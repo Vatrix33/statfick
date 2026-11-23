@@ -2138,7 +2138,47 @@ GM1's step, recorded in full in `Docs/Game/Foundation.md`, "How it works", step 
 - **The Windows items:** `Docs/Engine-Plan.md`, "Windows check", items 1, 2a, 2b, 2d, 5, 8g, 9a–9c, 9i rewritten for the
   game, item 10 new (GM1's own).
 
+### GM2 step 13: the new hero end to end, the packs' rules (2026-11-23 to 12-04)
+
+GM2's step, recorded in full in `Docs/Game/Hero.md`, "How it works", step 13; what it changed here:
+- **The flow** (`end_to_end.py`'s `hero_runs`, `end-to-end.sh`): GM2's new hero's flow after GM1's runs, on a per-user
+  folder of its own: the packaged game driven by the manager's GM2-P48 check option `--do click=|type=|key=` through a
+  new hero of every playable race with looks the shipped data has, three runs each (made, levelled in Dev Mode,
+  continued), then Dev Mode's carousel and the maker's refusals; every stage read from the log and held to the plan the
+  game's `HeroFlowPlanTests` makes of the unpacked packs. Found first: the flow had been failing on `main` since GM2 step
+  8 (two of GM1's runs expected "the stone page alone" where the race carousel shows now; the flow isn't in `test.sh`):
+  those two read the carousel's line now.
+- **The package check:** the game's packs must each be one the game mounts by its name (an area pack, or
+  `models-<name>.pak`), open as the engine opens a pack (the header, its version and flags, the index ending the file and
+  its hash), hold an entry and be at most 100 MiB (GitHub's limit for a file); each pack's size and entries are printed.
+  A race's `models-<race>.pak` missing or extra is refused by the rules that were there (the committed packs byte for
+  byte, the listings). The self-test's breaks 119 → 145 on the four archives (13 new on each game archive), and the new
+  rules' own 14 mutations all caught by it. On `2026.12.2.1` (main `3ec1ac63`, two race packs): the game's Linux archive
+  69.1 MB (58 files), Windows 65.3 MB (51); a package without `models-elf.pak` or with a stray `models-orc.pak` refused.
+  `end-to-end.sh`: 497 of 497 on the GPU (308 s) and on lavapipe (670 s). On `2026.12.3.1` (main `5abb0fc2`, the nine
+  races, eight race packs, 2026-12-03): the game's Linux archive 113.1 MB (118,567,046 bytes, 64 files), Windows 109.2 MB
+  (114,534,262 bytes, 57); its twelve packs `models.pak` 10,861,274 bytes (173 entries), the race packs from
+  `models-lizardman.pak` 4,471,460 (126) to `models-hobbit.pak` 10,407,352 (158), `ui.pak` 2,769,371, `data.pak` 110,751,
+  `audio.pak` 61,549: the largest a tenth of the 100 MiB limit; a package without `models-lizardman.pak` or with a stray
+  `models-orc.pak` refused; the self-test 145 of 145; `end-to-end.sh` 639 of 639 on the GPU (420 s) and on lavapipe
+  (843 s), 16 flows over the nine races (the other races alternately men and women, the beards changed). The final pass
+  on `2026.12.4.2` (main `61290b2f`: GM2-P51's shader build, the user's Q90 and Q82; 2026-12-04): the game's Linux archive
+  113.1 MB (118,573,720 bytes, 64 files), Windows 109.2 MB (114,540,921 bytes, 57), the editor's 41.9 MB (51) and 38.1 MB
+  (44); the twelve packs as `2026.12.3.1`'s; the self-test 145 of 145; `end-to-end.sh` 639 of 639 on the GPU (425 s) and
+  on lavapipe (784 s). Since GM2-P51 the engine assembly embeds the shaders' `manifest.txt` beside its binaries
+  (`Statventure.Shaders.manifest.txt`): a resource inside `Statventure.dll`, not a file, so the listings and every rule
+  stand as they were; in all four `2026.12.4.2` packages the embedded manifest is the tree's byte for byte and its 32
+  binaries the ones it names (read from the bundles by a scratch script, `claude-work/gm2/step13/package-shaders.py`).
+- **The listings:** a `file packs/models-<race>.pak` line per race pack, added to both game listings by the races' steps
+  as each commits its pack.
+
 ## Status
+
+**GM2 step 13 (2026-12-04):** `end-to-end.sh` holds GM2's new hero's flow too (639 expectations: 16 flows over the nine
+playable races, driven by the game's `--do`, read from its log), 639 of 639 on the GPU (425 s) and on lavapipe (784 s)
+from a fresh publish of `2026.12.4.2` on `61290b2f` with this step; `check-packages.sh` holds the game's packs to the
+rules the game mounts and opens them by, and its self-test (145 breaks, 145 caught) passes on the four archives.
+("How it works", "GM2 step 13"; `Docs/Game/Hero.md`, step 13.)
 
 **GM1 step 11 (2026-11-15):** `end-to-end.sh` is the game's flow (241 expectations, GM1-P20's `--run`, GM1-P21's lines,
 the start screen and the windows judged by their approved looks), 241 of 241 on the GPU (114 s) and on lavapipe (215 s)

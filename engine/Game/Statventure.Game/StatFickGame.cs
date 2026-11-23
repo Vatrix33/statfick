@@ -29,7 +29,8 @@ namespace Statventure.Game;
 /// given the settings, <see cref="GameSession"/>, <see cref="GameRandom.FromSystem"/> (its seed logged),
 /// <see cref="GameUi.Load"/>, every screen attached, the three volumes put on the sound and the window's maximized and
 /// full screen states on the window (both following <see cref="GameSettings.Changed"/>), the command <c>start-screen</c>,
-/// then the command line's <c>--open</c>, <c>--about</c> and <c>--run</c>. Each update keeps the window's state in the settings and
+/// then the command line's <c>--open</c>, <c>--about</c> and <c>--run</c>. Each update gives the page the next of the command
+/// line's <c>--do</c> steps (<see cref="CheckInput"/>, GM2-P48), keeps the window's state in the settings and
 /// brings the window forward when a later start asked (<see cref="SingleInstance"/>); <c>Unload</c> leaves the open
 /// character (saved), whether the run ends by Quit or by the window's close (which agrees at once: no question). No
 /// theme is started (Q15), and the data is read at the start only (Q18: no Reload).
@@ -52,6 +53,7 @@ public sealed class StatFickGame : Application
     public const string StartCommand = "start-screen";
 
     readonly GameOptions _options;
+    readonly CheckInput _input;
     readonly GameMods _mods;
     readonly IReadOnlyList<IGameScreen> _screens;
     (int Width, int Height) _windowed;
@@ -61,6 +63,7 @@ public sealed class StatFickGame : Application
         : base(options)
     {
         _options = game;
+        _input = new CheckInput(game.Do);
         _mods = mods;
         _screens = screens ?? NewScreens();
         Snapshot = snapshot;
@@ -106,6 +109,9 @@ public sealed class StatFickGame : Application
 
     /// <summary>The parts, once <c>Load</c> has made them (null before).</summary>
     public GameParts? Parts { get; private set; }
+
+    /// <summary>The command line's <c>--do</c> steps (GM2-P48), given to the page one a frame from the first update.</summary>
+    public CheckInput Steps => _input;
 
     /// <summary>Tests: called with the run's settings as soon as they are loaded, before the rest of the start uses them.</summary>
     internal Action<GameSettings>? SettingsLoaded { get; init; }
@@ -226,13 +232,27 @@ public sealed class StatFickGame : Application
             CrashOnPurposeNow(_options.Crash);
         TakeForwardRequest();
         KeepWindowState();
-        Parts!.Ui.Update(time.Total);
-        if (_options.Capture is { } capture && time.Frame == _options.Frames)
+        UpdatePage(time);
+        if (_options.Capture is { } capture && CaptureDue(time.Frame))
         {
             Log.Info("Game", $"window {Window.Width}x{Window.Height}, framebuffer {Window.FramebufferWidth}x{Window.FramebufferHeight}, scale {Window.ContentScale:0.###}, swapchain {Swapchain.Width}x{Swapchain.Height}");
             CaptureNextFrame(capture).ContinueWith(_ => Quit());
         }
     }
+
+    /// <summary>
+    /// The page's part of an update: the next <c>--do</c> step (GM2-P48) given to the page, then the page's own update,
+    /// which runs what the step set off. (Tests: a run's frames without the engine's loop, whose hidden window a
+    /// headless compositor stops after two presents.)
+    /// </summary>
+    internal void UpdatePage(in GameTime time)
+    {
+        _input.Update(Parts!.Ui.Document, time.Total, time.Frame);
+        Parts.Ui.Update(time.Total);
+    }
+
+    /// <summary>Whether <c>--capture</c> captures at <paramref name="frame"/>: its <c>--frames</c>-th, counted from the last <c>--do</c> step's frame when there are steps.</summary>
+    internal bool CaptureDue(long frame) => _options.Capture is not null && _input.OverAt is { } over && frame == over + _options.Frames;
 
     /// <summary>The game's own crash, for the checks (<c>--crash</c>, <c>--crash-thread</c>): on the main thread, or on a thread of its own.</summary>
     static void CrashOnPurposeNow(CrashOnPurpose where)

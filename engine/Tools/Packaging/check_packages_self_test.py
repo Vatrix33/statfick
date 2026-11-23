@@ -2,7 +2,11 @@
 to fail. Every archive given is unpacked afresh, broken one way (a file left out or added, a name, the folder, a pack,
 a mode or owner, a licence text, the Visual C++ runtime, the program's format, subsystem, bundle, symbols or version,
 a native library's needs, and on Linux the program's run), packed again and checked: the check must fail and name
-the rule. The archive packed again unbroken must pass. Prints each break as killed or SURVIVED."""
+the rule. The archive packed again unbroken must pass. Prints each break as killed or SURVIVED. The packs' own rules
+(GM2 step 13: a race's models pack missing or extra, a name the game doesn't mount, a pack the engine can't open, one
+with no entry or over 100 MiB) are shown on packs committed and shipped alike: those breaks give the check a scratch
+copy of the committed packs changed the same way (committed_as)."""
+import hashlib
 import os
 import shutil
 import struct
@@ -194,6 +198,56 @@ def mixed_mode_library(package, context):
     patch(package, entry, None, struct.pack("<I", flags & ~1), at + 16)
 
 
+def committed_as(context, change):
+    """The committed packs as a scratch copy of Assets/Packs changed by `change(folder)`, which the check then reads as the
+    committed ones (a rule about what may be committed shown on a pack that is committed and shipped alike)."""
+    folder = tempfile.mkdtemp(dir=context["work"])
+    for name in os.listdir(c.PACKS):
+        if name.endswith(".pak"):
+            shutil.copyfile(os.path.join(c.PACKS, name), os.path.join(folder, name))
+    change(folder)
+    context["packs"] = folder
+    return folder
+
+
+def pack_of(entries):
+    """A pack the engine opens (Docs/Assets.md's byte layout), its entries raw: {path: bytes}."""
+    body, index = bytearray(), bytearray()
+    for path in sorted(entries):
+        data = entries[path]
+        index += struct.pack("<H", len(path)) + path.encode("ascii")
+        index += struct.pack("<QQQI", c.PACK_HEADER + len(body), len(data), len(data), 0) + hashlib.sha256(data).digest()
+        body += data
+    at = c.PACK_HEADER + len(body)
+    header = b"SVPK" + struct.pack("<IIIQQ", 1, 0, len(entries), at, len(index)) + hashlib.sha256(bytes(index)).digest()
+    return header + bytes(body) + bytes(index)
+
+
+def damaged_pack(package, context, name, damage):
+    """The game's packs/<name> damaged by `damage(bytes) -> bytes`, committed so too (only the opening rule can tell)."""
+    data = damage(package.read("packs/" + name))
+    add(package, "packs/" + name, data)
+    committed_as(context, lambda folder: open(os.path.join(folder, name), "wb").write(data))
+
+
+def shipped_and_committed(package, context, name, data):
+    """A pack added to the game's packs/ and to the committed ones alike (the listing then says it is extra)."""
+    add(package, "packs/" + name, data)
+    committed_as(context, lambda folder: open(os.path.join(folder, name), "wb").write(data))
+
+
+def race_pack_left_out(package, context):
+    """A committed race's models pack left out of the package: the first committed models-*.pak when there is one, else a
+    stand-in models-test.pak committed (not shipped)."""
+    races = sorted(n for n in os.listdir(c.PACKS) if n.startswith(c.MODELS_PACK_PREFIX) and n.endswith(".pak"))
+    if races:
+        remove(package, "packs/" + races[0])
+        context["left_out"] = races[0]
+    else:
+        committed_as(context, lambda folder: shutil.copyfile(os.path.join(c.PACKS, "data.pak"), os.path.join(folder, "models-test.pak")))
+        context["left_out"] = "models-test.pak"
+
+
 def breaks():
     """(label, applies to (program, platform), break, problems the check must report, run the program)."""
     L, W = "linux", "windows"
@@ -228,6 +282,47 @@ def breaks():
         ("a pack in the editor's", ("statventure-editor", None),
          lambda p, x: add(p, "packs/ui.pak", open(os.path.join(c.PACKS, "ui.pak"), "rb").read()),
          ["packs: packs/ui.pak isn't a committed pack"], False),
+        # GM2 step 13: the race packs (Q77) and the packs' own form and size.
+        ("a race's models pack that isn't committed", ("stat-fick", None),
+         lambda p, x: add(p, "packs/models-test.pak", p.read("packs/data.pak")),
+         ["packs: packs/models-test.pak isn't a committed pack", "extra: packs/models-test.pak"], False),
+        ("a committed race's models pack left out", ("stat-fick", None), race_pack_left_out,
+         ["packs: Assets/Packs/{left_out} isn't in packs/"], False),
+        ("a pack the game doesn't mount, committed and shipped", ("stat-fick", None),
+         lambda p, x: shipped_and_committed(p, x, "Models-test.pak", p.read("packs/data.pak")),
+         ["packs: packs/Models-test.pak isn't a pack the game mounts", "extra: packs/Models-test.pak"], False),
+        ("a models pack with no name after the dash, committed and shipped", ("stat-fick", None),
+         lambda p, x: shipped_and_committed(p, x, "models-.pak", p.read("packs/data.pak")),
+         ["packs: packs/models-.pak isn't a pack the game mounts"], False),
+        ("a committed pack cut shorter than its header", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "data.pak", lambda d: d[:40]),
+         ["packs: packs/data.pak isn't a pack the engine opens: 40 bytes, shorter than the pack's header"], False),
+        ("a committed pack of another magic", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "data.pak", lambda d: b"SVPX" + d[4:]),
+         ["packs: packs/data.pak isn't a pack the engine opens: not a pack"], False),
+        ("a committed pack of another format version", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "audio.pak", lambda d: d[:4] + struct.pack("<I", 2) + d[8:]),
+         ["packs: packs/audio.pak isn't a pack the engine opens: format version 2"], False),
+        ("a committed pack with flags", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "audio.pak", lambda d: d[:8] + struct.pack("<I", 1) + d[12:]),
+         ["packs: packs/audio.pak isn't a pack the engine opens: format version 1, flags 1"], False),
+        ("a committed pack cut short by a byte", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "ui.pak", lambda d: d[:-1]),
+         ["packs: packs/ui.pak isn't a pack the engine opens: its index"], False),
+        ("a committed pack with a byte after its index", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "ui.pak", lambda d: d + b"\0"),
+         ["packs: packs/ui.pak isn't a pack the engine opens: its index"], False),
+        ("a committed pack whose index's last byte is flipped", ("stat-fick", None),
+         lambda p, x: damaged_pack(p, x, "models.pak", lambda d: d[:-1] + bytes([d[-1] ^ 0xFF])),
+         ["packs: packs/models.pak isn't a pack the engine opens: its index doesn't match its hash"], False),
+        ("a committed pack with no entry", ("stat-fick", None),
+         lambda p, x: shipped_and_committed(p, x, "models-test.pak", pack_of({})),
+         ["packs: packs/models-test.pak holds no entry"], False),
+        # A byte over GitHub's 100 MiB (104,857,600 bytes; the header, the entry and its index entry: 2 + 3 + 24 + 4 + 32
+        # bytes for "big"), written out rather than taken from the check, so a limit changed there is caught.
+        ("a committed pack a byte over 100 MiB", ("stat-fick", None),
+         lambda p, x: shipped_and_committed(p, x, "models-test.pak", pack_of({"big": bytes(104857601 - 64 - 65)})),
+         ["packs: packs/models-test.pak is 104857601 bytes, over GitHub's 100 MiB"], False),
         ("NOTICE.txt changed", None, lambda p, x: add(p, "NOTICE.txt", p.read("NOTICE.txt") + b"\n"),
          ["licence: NOTICE.txt differs from Tools/Packaging/NOTICE.txt"], False),
         ("the program without its executable bit", (None, L), lambda p, x: p.entries.__setitem__(p.program_file, "file"),
@@ -314,7 +409,7 @@ def run(archives, work):
             folder = tempfile.mkdtemp(dir=work)
             broken = c.unpack(archive, folder)
             real = tempfile.mkdtemp(dir=work)
-            context = {"flat": flat, "real": real, "picture": picture}
+            context = {"flat": flat, "real": real, "picture": picture, "work": work}
             try:
                 apply(broken, context)
             except (RuntimeError, ValueError, KeyError) as error:
@@ -327,15 +422,19 @@ def run(archives, work):
             saved = os.environ.get("XDG_DATA_HOME")
             if context.get("fake_real"):
                 os.environ["XDG_DATA_HOME"] = real
+            # A break about what may be committed reads its own committed packs (committed_as).
+            committed = c.PACKS
+            c.PACKS = context.get("packs", committed)
             try:
                 problems, _ = c.check(target, work, run=run_it)
             finally:
+                c.PACKS = committed
                 if saved is None:
                     os.environ.pop("XDG_DATA_HOME", None)
                 else:
                     os.environ["XDG_DATA_HOME"] = saved
             wanted = [e.replace("{program}", broken.program_file).replace("{native}", {"linux": "libzlib.so.1", "windows": "zlib.dll"}[broken.platform])
-                      for e in expected]
+                      .replace("{left_out}", context.get("left_out", "?")) for e in expected]
             missing = [w for w in wanted if not any(w in p for p in problems)]
             if missing:
                 survived += 1

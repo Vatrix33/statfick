@@ -157,9 +157,12 @@ the user and wait for their go-ahead before starting the next one.
   [--publish] --version <v>` runs the two Linux packages as a player and a modder would, headless (since GM1 step 11 the
   game's own flow: its first start, settings, About, crashes, a second start, the editor's mod and two broken ones, a
   character made in-process by the game's `PlayerFolderTests` continued and loaded with `--run`, a mod switched off;
-  the start screen and the windows judged by the approved look's colours read from their Chromium goldens; about 115 s
-  on the GPU, 215 s on lavapipe; not in
-  `test.sh`); the listings, licence texts and the Visual C++ runtime's pin are in `Tools/Packaging/`;
+  the start screen and the windows judged by the approved look's colours read from their Chromium goldens; since GM2
+  step 13 also the new hero's flow, driven by the game's `--do` and read from its log, for each playable race with looks
+  the shipped data has: about 425 s on the GPU and 780–840 s on lavapipe with the nine races (2026-12-04); not in
+  `test.sh`, so a step that changes a screen, a command, a log line or a pack the flow passes through runs it once and
+  keeps it passing: `Docs/Engine-Plan.md`, "How each step is finished", item 2); the listings, licence texts and the
+  Visual C++ runtime's pin are in `Tools/Packaging/`;
   `Tools/Scripts/editor.ps1` is `editor.sh` for Windows. Every M12 choice is asked, the editor's packaging too (M11's
   exception ended with M11).
   `Tools/Scripts/release.sh [--dry-run | --self-test]` makes a release, a draft on GitHub (a real one only on the user's word).
@@ -209,7 +212,10 @@ the user and wait for their go-ahead before starting the next one.
   data library `Game/Statventure.Game.Data`; its command line for checks only (`--capture <png> [--frames N]`,
   `--capture-splash <png>`, `--about`, `--open <screen>`, `--run <command>[=<argument>]` (GM1-P20: any command as a
   click runs it, e.g. `--run continue`, `--run load-character=<file>`; never `open-game-folder` from a script, it opens
-  a file manager), `--crash`, `--crash-thread`); run it from a script as
+  a file manager), `--do click=<selector>|type=<text>|key=<keys>` (GM2-P48, GM2 step 13: input given to the page as a
+  mouse and a keyboard give it, one step a frame after `--run`, each logged; a click waits up to 15 s for its element to
+  be there, laid out, visible, enabled and not covered; a step that can't be done leaves the ones after it; `--capture`
+  then counts from the last step: `Docs/Game/Hero.md`, "How it works", step 13), `--crash`, `--crash-thread`); run it from a script as
   `build.sh` lays it out (`$STATVENTURE_GAME/Statventure.Game`) with a scratch `XDG_DATA_HOME` and `ALSOFT_DRIVERS=null`,
   inside a headless cage.
 - The game's screens against Chromium (GM1-P17, `Docs/Game/Foundation.md`, "How it works", step 8): the game's tests

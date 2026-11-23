@@ -49,6 +49,37 @@ BUNDLE_SIGNATURE = bytes([0x8b, 0x12, 0x02, 0xb9, 0x6a, 0x61, 0x20, 0x38, 0x72, 
 SOURCE_LINK = bytes.fromhex("560511cc91a0384d9fec25ab9a351a6a")
 CAPTURE_FRAMES = "30"
 RUN_SECONDS = 180
+# The game's packs as the engine mounts them (S3-4 as the user's Q77 of GM2 changed it; Application.AreaPacks and
+# IsModelsPackName): the five area packs by name and the models packs beside models.pak, models-<name>.pak (lower case,
+# a name after the dash). A file in packs/ that is neither is never read by the game.
+AREA_PACKS = ("models", "audio", "ui", "world", "data")
+MODELS_PACK_PREFIX = "models-"
+# GitHub refuses a pushed file larger than 100 MiB (the reason for Q77's pack per race): a committed pack is at most that.
+PACK_MOST = 100 * 1024 * 1024
+PACK_HEADER = 64
+
+
+def is_game_pack(name):
+    """Whether the game mounts a file of packs/ named `name` (Application.GamePackFiles): an area pack or a models pack."""
+    return name in {area + ".pak" for area in AREA_PACKS} or (
+        len(name) > len(MODELS_PACK_PREFIX) + len(".pak") and name.startswith(MODELS_PACK_PREFIX) and name.endswith(".pak"))
+
+
+def pack_problem(data):
+    """Why `data` isn't a pack the engine opens (Docs/Assets.md, the byte layout and "Opening": the SVPK header, format
+    version 1, no flags, the index inside the file and ending it, its SHA-256 the header's), or None; and its entry count."""
+    if len(data) < PACK_HEADER:
+        return f"{len(data)} bytes, shorter than the pack's header", 0
+    magic, version, flags, count, at, length = struct.unpack_from("<4sIIIQQ", data, 0)
+    if magic != b"SVPK":
+        return "not a pack (no SVPK at its start)", 0
+    if version != 1 or flags != 0:
+        return f"format version {version}, flags {flags} (1 and 0 are the engine's)", 0
+    if at < PACK_HEADER or at + length != len(data):
+        return f"its index ({at}, {length} bytes) doesn't end the file ({len(data)} bytes)", 0
+    if hashlib.sha256(data[at:at + length]).digest() != data[32:64]:
+        return "its index doesn't match its hash (damaged)", 0
+    return None, count
 
 
 class Package:
@@ -390,7 +421,10 @@ def check_listing(package, problems):
 
 
 def check_packs(package, problems):
-    """M9 Q2, S9-A: the game's packs/ holds exactly the committed packs, byte for byte; the editor has none."""
+    """M9 Q2, S9-A: the game's packs/ holds exactly the committed packs, byte for byte; the editor has none. GM2 step 13
+    (Q77's packs): every one a pack the game mounts by its name (an area pack, or a models pack beside models.pak, so a
+    race's models-<race>.pak missing or extra is refused as any pack is), a pack the engine opens, holding entries, and
+    under GitHub's 100 MiB a file."""
     shipped = {e[len("packs/"):] for e, k in package.entries.items() if e.startswith("packs/") and k != "dir"}
     committed = {n for n in os.listdir(PACKS) if n.endswith(".pak")} if PROGRAMS[package.program]["packs"] else set()
     for name in sorted(committed - shipped):
@@ -401,6 +435,28 @@ def check_packs(package, problems):
         with open(os.path.join(PACKS, name), "rb") as f:
             if f.read() != package.read("packs/" + name):
                 problems.append(f"packs: packs/{name} differs from Assets/Packs/{name}")
+    for name in sorted(shipped):
+        if not is_game_pack(name):
+            problems.append(f"packs: packs/{name} isn't a pack the game mounts (an area pack or models-<name>.pak, S3-4 and Q77)")
+        data = package.read("packs/" + name)
+        problem, count = pack_problem(data)
+        if problem is not None:
+            problems.append(f"packs: packs/{name} isn't a pack the engine opens: {problem}")
+        elif count == 0:
+            problems.append(f"packs: packs/{name} holds no entry")
+        if len(data) > PACK_MOST:
+            problems.append(f"packs: packs/{name} is {len(data)} bytes, over GitHub's 100 MiB a file (Q77)")
+
+
+def pack_sizes(package):
+    """The packs' sizes for the check's report: "name bytes (entries)", in the order the game mounts them."""
+    shipped = sorted((e[len("packs/"):] for e, k in package.entries.items() if e.startswith("packs/") and k != "dir"),
+                     key=lambda n: (AREA_PACKS.index(n[:-4]) * 2 if n[:-4] in AREA_PACKS else 1, n))
+    sizes = []
+    for name in shipped:
+        data = package.read("packs/" + name)
+        sizes.append(f"{name} {len(data)} ({pack_problem(data)[1]})")
+    return sizes
 
 
 def check_texts(package, problems):
@@ -558,6 +614,7 @@ def check(archive, work, run=True):
             return problems, package
         check_listing(package, problems)
         check_packs(package, problems)
+        package.packs = pack_sizes(package)
         check_texts(package, problems)
         check_vc_runtime(package, problems)
         bundle = check_program(package, problems)
@@ -761,7 +818,8 @@ def main(argv):
                     print("  " + problem)
             else:
                 ran = " (ran)" if run and package.platform == "linux" else ""
-                print(f"ok {os.path.basename(archive)}: {size / 1048576:.1f} MB ({size} bytes), {files} files{ran}")
+                packs = f"; packs: {', '.join(package.packs)}" if getattr(package, "packs", None) else ""
+                print(f"ok {os.path.basename(archive)}: {size / 1048576:.1f} MB ({size} bytes), {files} files{ran}{packs}")
         return 1 if failed else 0
     finally:
         shutil.rmtree(work, ignore_errors=True)

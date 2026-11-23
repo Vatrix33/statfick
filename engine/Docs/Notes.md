@@ -936,6 +936,54 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   comparison of both projects logged before and after and tabled by golden; `groups.py`, `nearer.py`;
   `measure-final.sh`: the before with `main`'s engine sources and this branch's tests; `cost-variants.sh`).
 
+- 2026-12-02 (the PC, GM2 step 13's worker on the branch `gm2-step13`): **the new hero end to end, `--do`, the packs'
+  rules** (`Docs/Game/Hero.md`, "How it works", step 13; the manager's GM2-P48). **`end-to-end.sh` had been failing on
+  `main` since GM2 step 8** (241 of 243 on `76f64a22`): step 7 made two of GM1's runs expect "the stone page alone" for a
+  hero with no race, step 8's carousel shows there now, and the flow isn't part of `test.sh`, so no step's runs showed
+  it; a step that changes a screen the flow passes runs the flow. Found by the flow and fixed: the sheet's seal in Dev
+  Mode opened the race carousel below the sheet, out of sight (the sheet didn't hide first; no test had run the real seal
+  with the real carousel). Seen, not investigated (the manager's word: a task only if a person hears it): **every start
+  of the packaged game logs `[Audio] underrun at <t> s` warnings with OpenAL Soft's null device** (`ALSOFT_DRIVERS=null`),
+  2 to 9 a run in all 20 logs kept of a lavapipe run of `end-to-end.sh` (GM1's runs and the new hero's alike; the GPU
+  runs' logs the same, 3 or more), the first two at about 0.16 and 0.24 s of the sound's clock, logged right after the
+  game's start (2.5–3.7 s into the run, after the splash), later ones scattered up to about 9.5 s; the new hero's flow
+  allows these warnings and no other. The by-hand checks and "Windows check" item 11 now listen for a gap or click at
+  the start with the real device. Gotchas: `UiInput` takes the window's units (CSS px
+  times the page's zoom) and multiplies them by the device scale itself, while `UiDocument.HitTest` takes the layout's
+  (times the device scale too) and `GetBoundingClientRect` gives CSS px; a hidden window stops presenting after two
+  frames in a headless compositor, so a test of many frames runs `StatFickGame.UpdatePage` itself after `Compose`; a
+  new character's sheet logs its "no race" line inside `Session.New`, before the start screen's "a new character";
+  bash reads a running script as it goes: never edit `end-to-end.sh` while a run waits for the lock with it.
+- 2026-12-03 (the PC, GM2 step 13's worker, rebased onto `main` `5abb0fc2`, all nine playable races with looks): the
+  flow takes the nine races by itself (16 flows: the human's eight presets, the other races alternately a man and a
+  woman, the dwarf and the lizardman men, so both sexes and the beards are covered: the manager's word) and now changes each
+  of a race's own categories (those a human isn't offered: the lizardman's crest and tail, the Half-Beast's ears and tail,
+  the Merfolk's crest), and goes through every race of Dev Mode's carousel (28) by the arrow key. Gotcha, hit again after
+  the races' worker's note above: after the rebase onto the shading task the game's `LiveViewsTests` hung the GPU (`amdgpu
+  ring gfx_0.0.0 timeout`, `VK_ERROR_DEVICE_LOST`) and crashed the test host on lavapipe (SIGSEGV in a .NET thread pool
+  worker inside lavapipe's code), on `main`'s own commit as on the branch, though `main`'s full runs had passed: a
+  filtered run built with a plain `dotnet build` embeds whatever `Shaders/Bin/*.spv` holds, here the shaders from before
+  the shading task (`normals.comp`, `mesh.vert` changed) under its new C#. Compiled first, 1355 of 1355 on the GPU (since
+  GM2-P51, 2026-12-04, every build of the engine compiles them: the 2026-12-04 entry above). Each
+  hero run's log is kept in its run's folder now (`runs/NN-<run>/game.log`): the game keeps ten, the flow starts it 52
+  times; a runner of the worker's own (`claude-work/gm2/step13/flow-breaks.py`) replays `hero_runs` on those logs with one
+  line changed at a time, so the flow's checks are shown able to fail without starting the game (57 of 57). On
+  `2026.12.3.1`: 639 of 639 on the GPU in 420 s, on lavapipe in 843 s. Gotcha: the carousel opens on the first race's
+  figure (the human man, bearded) whatever race is chosen next, so a check over "every figure the run logged" reads
+  another race's look: read the chosen race's own lines.
+- 2026-12-04 (the PC, GM2 step 13's final pass, rebased onto `main` `61290b2f`, 10517 + 1375 = 11892 tests on the GPU and
+  lavapipe (`main`: 10517 + 1335 = 11852; 40 new, the game's)): **GM2 step 13 done** (`Docs/Game/Hero.md`, "How it
+  works", step 13). On `2026.12.4.2` the flow 639 of 639 on the GPU in 425 s and on lavapipe in 784 s: the carousel at
+  true sizes (Q83) and the cel shading at each sample (Q90) moved no check and no time past a bound (the longest program
+  run 25 s on lavapipe against the flow's 240 s). Gotchas: after a rebase a mutation list's text can have moved under it
+  (here the recolour's log line, now after Q83's `Among`) and `mutate.py` then SKIPs the mutation: look that each text is
+  found once in its file before the run (`claude-work/gm2/step13/mutations-apply-check.py`); since GM2-P51 a scratch
+  script needs no shader step before a build (the worker's own `game-tests.sh` guard went); the engine assembly embeds
+  `Statventure.Shaders.manifest.txt` beside its binaries, which a package's bundle shows (`package-shaders.py` reads it
+  from the four archives and holds it to the tree). Recipes: `final-chain.sh` (the final pass's runs one after another,
+  each taking the shared lock itself, its progress in `final-chain.status`), `full-run.sh` (the suite with a TRX file per
+  project) and `trx-classes.py` (the results counted by class: the new tests by name).
+
 ## Asking about design choices (user rule)
 
 On the Stat Fick engine and port work (the port notes (engine/Docs/Notes.md)), ask the user about design choices the moment they come up, with the question tool: 2–4 concrete options, the recommended one first with its reason. Then record the answer with its date under "User decisions" in `engine/Docs/Engine-Plan.md` (and in the port notes (engine/Docs/Notes.md) when it's a lasting decision).

@@ -3007,3 +3007,10 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   as they were; then the four widened limit sets tightened on the corrected pictures (`Docs/Game/Hero.md`, "Questions
   from the steps", Q90; "Decisions", GM2-P52; "How it works", "Q90 and Q82"; `Docs/Renderer-3D.md`, "Cel shading at
   each sample").
+- **2026-12-04, GM2 step 13 done and the manager's GM2-P48 (the branch `gm2-step13`):** the new hero's flow end to end
+  on the packaged game over the nine playable races (16 flows: both sexes, each race's own parts and the beards; Dev
+  Mode's level up, Continue, the carousel through all 28 races), driven by the game's check option `--do` (GM2-P48: the
+  page's own input, one step a frame, each logged) and read from its log, passing on the GPU and on lavapipe; the package
+  rules for the race packs; the seal's fix; GM2's "Windows check" item and the checks by hand on Linux, for the user.
+  10517 + 1375 = 11892 tests on the GPU and on lavapipe (40 new). GM2 ready to tick, on the user's word
+  (`Docs/Game/Hero.md`, "Decisions", GM2-P48; "How it works", step 13; "Checks by hand on Linux").

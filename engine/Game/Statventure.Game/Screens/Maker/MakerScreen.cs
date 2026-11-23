@@ -189,7 +189,7 @@ public sealed class MakerScreen : IGameScreen
                 var chosen = look.Preset == name;
                 var button = Radio(group, "maker-preset", $"preset:{name}", chosen, maker.Preset(name).Label);
                 button.SetAttribute("data-preset", name);
-                button.AddEventListener("click", _ => Change(() => maker.UsePreset(name)));
+                button.AddEventListener("click", _ => Change($"preset {name}", () => maker.UsePreset(name)));
             }
         }
         if (maker.Presets.Count == 0)
@@ -211,7 +211,7 @@ public sealed class MakerScreen : IGameScreen
             {
                 var button = Radio(row, "maker-option", $"part:{category}:{option}", option == chosen, maker.Part(option).Name);
                 button.SetAttribute("data-value", option);
-                button.AddEventListener("click", _ => Change(() => maker.SetPart(category, option)));
+                button.AddEventListener("click", _ => Change($"{category} {option}", () => maker.SetPart(category, option)));
             }
         }
         if (maker.OfferedSlots.Count == 0)
@@ -231,7 +231,7 @@ public sealed class MakerScreen : IGameScreen
                 button.SetAttribute("title", swatch.Name);
                 Swatch(button, swatch.Colour);
                 button.AppendText(swatch.Name);
-                button.AddEventListener("click", _ => Change(() => maker.SetColour(slot, swatch.Name)));
+                button.AddEventListener("click", _ => Change($"colour {slot} {swatch.Name}", () => maker.SetColour(slot, swatch.Name)));
             }
         }
     }
@@ -249,7 +249,7 @@ public sealed class MakerScreen : IGameScreen
         {
             var button = Radio(group, "maker-option", $"{key}:{value}", value == chosen, words);
             button.SetAttribute("data-value", value);
-            button.AddEventListener("click", _ => Change(() => choose(value)));
+            button.AddEventListener("click", _ => Change($"{key} {value}", () => choose(value)));
         }
     }
 
@@ -301,12 +301,17 @@ public sealed class MakerScreen : IGameScreen
         Render();
     }
 
-    /// <summary>A choice made: <c>maker-choice</c> and the maker shown again when it changed the look (nothing when it is the choice already).</summary>
-    void Change(Func<bool> choose)
+    /// <summary>
+    /// A choice made (<paramref name="what"/>: "preset human-male-3", "build strong", "hair hair-long", "colour skin tan"):
+    /// <c>maker-choice</c>, the look logged as it is now (GM2 step 13, <see cref="HeroLines.Look"/>) and the maker shown
+    /// again when it changed the look (nothing when it is the choice already).
+    /// </summary>
+    void Change(string what, Func<bool> choose)
     {
         if (!choose())
             return;
         _parts!.Ui.Sound(SoundNames.MakerChoice);
+        Log.Info("Maker", $"{what}: {HeroLines.Look(_maker!.Look!)}");
         Render();
     }
 

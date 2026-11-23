@@ -1,3 +1,4 @@
+using Statventure.Core;
 using Statventure.Game.Sounds;
 using Statventure.UI.Dom;
 
@@ -105,6 +106,8 @@ public sealed class GameDialogs
                 field.SetCustomValidity(problem);
                 field.ReportValidity();
                 _sound(SoundNames.Refused);
+                // What the bubble says, for the checks that read the log (GM2 step 13: the name a new hero is refused).
+                Log.Info("Ui", $"\"{question}\" refused \"{text.Replace("\\", "\\\\").Replace("\"", "\\\"")}\": {problem}");
                 return;
             }
             Answer(text);

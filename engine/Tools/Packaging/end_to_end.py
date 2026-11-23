@@ -30,6 +30,9 @@ mod: made in-process by the editor's test GameFolderModTests (step 14's flow and
 with --game on the unpacked game, built from this tree with the packages' version so the versions match, which also
 draws the editor's About dialog (the editor has no option of its own for it). The game never runs open-game-folder
 here (it would open a file manager on the user's screen), and its character file lies in the run's scratch folder.
+GM2's new hero's flow (GM2 step 13, `hero_runs`): on a per-user folder of its own, the packaged game driven by --do
+(GM2-P48) through a new hero of every playable race with looks the shipped data has, every stage read from its log and
+held to the plan the game's HeroFlowPlanTests makes of the unpacked packs (`hero_runs` says what it holds).
 """
 import datetime
 import json
@@ -75,9 +78,11 @@ CHARACTER, SLOT, CHARACTER_FILE, ODD_MOD = "Ser Alrik", "ser-alrik", "stat-fick-
 CHANGED_VALUES = FIRST_VALUES.replace("effects 60%", "effects 40%")
 GOOD_MOD, BROKEN_MOD = "ember-rite.pak", "broken-index.pak"
 # GM2 step 7 (Q26): the sheet opens only for a hero with a race and a look; PlayerFolderTests' character has neither (a new
-# hero), so opening it asks for the new hero's flow (GM2 step 8's race carousel) and the sheet stays hidden. Step 13 makes
-# the flow GM2's whole.
+# hero), so opening it asks for the new hero's flow and the sheet stays hidden: GM2 step 8's race carousel shows, on the
+# first playable race in the races' order, which with the editor's mod loaded is the mod's Ember Folk (a race made in the
+# editor, its order 0; no looks), among ten (the nine and the mod's). GM2 step 13's own flow makes heroes to the end.
 NEW_HERO_FLOW = "the hero has no race: the new hero's flow asked for"
+CAROUSEL_FOR_ALRIK = "the race carousel opened on ember-folk (10 races)"
 LOADED = "[Mods] ember-rite.pak: loaded (Ember Rite 1.0 by Vatrix)"
 BROKEN_PROBLEM = "the index doesn't match its hash (damaged)"
 ODD_PROBLEM = "charms/lucky: a record of type e2e.charm, which isn't a record type known here"
@@ -404,15 +409,15 @@ def character_page(path):
     return bool(text_bands(image, (0, 0, image.width, 120), bright=180)) and start_dialog(path) is None
 
 
-def page_alone(path):
-    """Neither the start screen nor the character's page: the stone page most and no lettering anywhere (Q26: a hero
-    without a race and a look doesn't get the sheet; GM2 step 8's new-hero flow, not in this package yet, shows nothing
-    of its own)."""
+def neither_start_nor_sheet(path):
+    """Neither the start screen nor the character's page (Q26: a hero without a race and a look doesn't get the sheet;
+    the new hero's flow shows instead, GM2 step 8's race carousel, which the log names): the stone page most, no start
+    dialog, no top bar's lettering along the top."""
     found, _ = colours(path)
     if not found or not near(found[0][1], STONE):
         return False
     image = Image.open(path).convert("RGB")
-    return not text_bands(image, (0, 0, image.width, image.height), bright=180) and start_dialog(path) is None
+    return not text_bands(image, (0, 0, image.width, 120), bright=180) and start_dialog(path) is None
 
 
 def lettering(image, band):
@@ -801,7 +806,9 @@ def player_runs(flow, p, build, logs):
     flow.check(f"game --run continue: {SLOT}'s hero has no race, so the new hero's flow is asked for (the log; Q26)",
                NEW_HERO_FLOW in messages(log, "Game") and log.find(f"Continue opens {SLOT}") < log.find(NEW_HERO_FLOW) < log.find(f"opened {SLOT}"),
                " | ".join(messages(log, "Game")))
-    judged(flow, "game --run continue", p.capture("game-continued"), "neither the start screen nor the character's page: the stone page alone (Q26)", page_alone)
+    flow.check(f"game --run continue: the race carousel shows for it, on the mod's race first (the log: {CAROUSEL_FOR_ALRIK})",
+               messages(log, "Races") == [CAROUSEL_FOR_ALRIK] and log.find(NEW_HERO_FLOW) < log.find(CAROUSEL_FOR_ALRIK), " | ".join(messages(log, "Races")))
+    judged(flow, "game --run continue", p.capture("game-continued"), "neither the start screen nor the character's page (Q26)", neither_start_nor_sheet)
     now = slot_times(p, SLOT)
     flow.check(f"game --run continue: the slot written back on quit ({SLOT}.dat newer, the save before kept as its backup)",
                None not in now and now[0] > saved[0] and now[1] == saved[0], f"{saved} -> {now}")
@@ -816,7 +823,9 @@ def player_runs(flow, p, build, logs):
                f"lastCharacter {settings.get('lastCharacter')}, recentPlaces {settings.get('recentPlaces')}")
     flow.check(f"game --run load-character: the file's hero has no race, so the new hero's flow is asked for (the log; Q26)",
                NEW_HERO_FLOW in messages(log, "Game") and log.find(f"loaded into {SLOT}-2") < log.find(NEW_HERO_FLOW), " | ".join(messages(log, "Game")))
-    judged(flow, "game --run load-character", p.capture("game-loaded"), "neither the start screen nor the character's page: the stone page alone (Q26)", page_alone)
+    flow.check(f"game --run load-character: the race carousel shows for it (the log: {CAROUSEL_FOR_ALRIK})",
+               messages(log, "Races") == [CAROUSEL_FOR_ALRIK] and log.find(NEW_HERO_FLOW) < log.find(CAROUSEL_FOR_ALRIK), " | ".join(messages(log, "Races")))
+    judged(flow, "game --run load-character", p.capture("game-loaded"), "neither the start screen nor the character's page (Q26)", neither_start_nor_sheet)
 
     # The good mod switched off in settings.json (Q3; what the mod list's switch writes), at the next start.
     settings = json.load(open(os.path.join(p.player, "settings.json"), encoding="utf-8"))
@@ -828,6 +837,277 @@ def player_runs(flow, p, build, logs):
     start_screen_lines(flow, "game with the mod switched off", log, f"{SLOT}-2", LEFT_OUT_LINE)
     settings_lines(flow, "game with the mod switched off", log, CHANGED_VALUES, [rows[0], f"{GOOD_MOD}: Off", rows[2]])
     settings_picture(flow, "game with the mod switched off", p.capture("game-mod-off"), (0, 1, 2))
+
+
+# --- The new hero's flow (GM2 step 13) ---------------------------------------------------------------------------------
+
+PLAN_TEST = "Statventure.Game.Tests.HeroFlowPlanTests.TheShippedDataPlansTheNewHerosFlow"
+
+
+class Heroes:
+    """The new hero's runs (GM2 step 13): the packaged game on a per-user folder of their own (the player's runs' mods and
+    characters aside), started as `Programs.start` starts it, each run's one new log read."""
+
+    def __init__(self, flow, p):
+        self.flow = flow
+        self.p = p
+        self.data_home = os.path.join(p.run_folder, "hero-player")
+        self.player = os.path.join(self.data_home, "stat-fick")
+        self.logs = os.path.join(self.player, "logs")
+        os.makedirs(self.data_home)
+        self.env = dict(os.environ, XDG_DATA_HOME=self.data_home, ALSOFT_DRIVERS="null")
+
+    def logs_now(self):
+        return set(os.listdir(self.logs)) if os.path.isdir(self.logs) else set()
+
+    def run(self, name, arguments):
+        """The game started with `arguments` and a capture two frames after its last --do step (the picture for a person
+        to look at, not judged; it ends the run); its exit, one new log, the log's first line; gives the log's text (""
+        without one). The log is kept in the run's folder as `game.log` too (the game keeps its last ten only)."""
+        flow, before = self.flow, self.logs_now()
+        capture = self.p.capture(name.replace(" ", "-").replace(":", ""))
+        folder = self.p.folder(name)
+        code, output, seconds = headless([self.p.game] + arguments + ["--capture", capture, "--frames", "2"], self.env, folder)
+        flow.check(f"{name}: ended with 0", code == 0, f"{code}: {output[-600:]}" if code != 0 else f"{seconds:.1f} s")
+        new = sorted(n for n in self.logs_now() - before if n.startswith("stat-fick-"))
+        if not flow.check(f"{name}: one new log", len(new) == 1, ", ".join(new) or "none"):
+            return ""
+        text = open(os.path.join(self.logs, new[0]), encoding="utf-8", errors="replace").read()
+        with open(os.path.join(folder, "game.log"), "w", encoding="utf-8") as kept:
+            kept.write(text)
+        self.p.game_logs[new[0]] = text
+        header = re.match(rf"^\s*[0-9.]+ INFO  \[Program\] stat-fick (\S+), commit ([0-9a-f]{{40}})$", text.splitlines()[0] if text else "")
+        flow.check(f"{name}: the log's first line names stat-fick {flow.version}", header is not None and header.group(1) == flow.version)
+        if header:
+            self.p.commits.add(header.group(2))
+        return text
+
+    def settings(self, **values):
+        """settings.json with `values` set (what the settings screen's switches write: Dev Mode's `devMode`)."""
+        path = os.path.join(self.player, "settings.json")
+        if not os.path.isfile(path) and not any(values.values()):
+            return   # a first start's defaults say so already
+        settings = json.load(open(path, encoding="utf-8")) if os.path.isfile(path) else {}
+        settings.update(values)
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(settings, f, indent=2)
+
+
+def do(*steps):
+    """The command line's --do steps (GM2-P48)."""
+    return [argument for step in steps for argument in ("--do", step)]
+
+
+def name_steps(name):
+    """The new character's name: the prompt's field clicked, its text cleared, the empty name refused (Enter), the name
+    typed and taken (Enter)."""
+    return ["click=.game-prompt-field", "key=Control+a", "key=Backspace", "key=Enter", f"type={name}", "key=Enter"]
+
+
+def said_as(step):
+    """A --do value as the game logs its step given (InputStep's words): click <selector>, type "<text>", key <keys>."""
+    kind, text = step.split("=", 1)
+    if kind == "type":
+        return 'type "' + text.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    return f"{kind} {text}"
+
+
+def given(flow, name, log, steps):
+    """Every --do step given, in order, none left (the log's [Game] --do lines)."""
+    said = [m for m in messages(log, "Game") if m.startswith("--do ")]
+    flow.check(f"{name}: its {len(steps)} --do steps given in order, none left (the log)",
+               said == [f"--do {said_as(step)}" for step in steps], " | ".join(said[-3:]))
+
+
+def in_order(flow, name, log, what, texts):
+    """Each of `texts` in a line of the log after the one before it."""
+    at, missing = 0, None
+    for text in texts:
+        found = log.find(text, at)
+        if found < 0:
+            missing = text
+            break
+        at = found + len(text)
+    flow.check(f"{name}: {what} (the log, in order)", missing is None, f"not after the one before: {missing}" if missing else "")
+
+
+UNDERRUN = re.compile(r"^underrun at [0-9.]+ s$")
+
+
+def no_warnings(flow, name, log, allowed=()):
+    """No warning or error in the log but those `allowed` (category, message), and OpenAL Soft's null device's underruns
+    (`[Audio] underrun at <t> s`: the sound's output, which the runs send nowhere, falling behind while a start loads; a
+    few in almost every run of the game, GM1's runs too, none of them the flow's)."""
+    found = [f"{level} [{category}] {message}" for level, category, message in lines_of(log)
+             if level in ("WARN", "ERROR") and (category, message) not in allowed
+             and not (category == "Audio" and UNDERRUN.match(message))]
+    flow.check(f"{name}: no warning or error (the log)", not found, " | ".join(found[:3]))
+
+
+def hero_runs(flow, p, build, logs):
+    """GM2 step 13's new hero's flow, for each playable race with looks the shipped data has (the human with each of its
+    eight presets, the other races alternately a man with its first man's preset and a woman with its last woman's, the
+    dwarf a man; the race and the preset are the plan's parameters): the plan of the
+    shipped data made in-process (HeroFlowPlanTests, built with the packages' version, on the unpacked game's packs),
+    then the packaged game driven by --do as a player drives it (GM2-P48), every stage read from its log: a new
+    character, the empty name refused, the name taken; the race chosen in the carousel; in the maker a random roll, the
+    preset, another build, each of the race's own parts (those a human isn't offered; else the hair), the beard where
+    one is offered (a man of a race without beards: none in any look logged) and another colour, each the look the plan
+    worked out; Begin, the hero's sheet with that look and its race's numbers, its figure; then,
+    Continued in Dev Mode (nothing gives EXP in GM2: Dev Mode's levelling without EXP, Q27), a level up and a point spent;
+    then Continued again outside Dev Mode: the same hero, look and points. Once at the end: Dev Mode's carousel through
+    every race, each with looks its figure, each enemy-only one its empty panel (Q69), and the maker refusing an
+    enemy-only race in Dev Mode and outside it (where the carousel lists the playable races only)."""
+    plan_file = os.path.join(p.run_folder, "hero-plan.json")
+    env = dict(os.environ, STATVENTURE_END_TO_END_GAME=p.game_folder, STATVENTURE_END_TO_END_PLAN=plan_file, STATVENTURE_END_TO_END_VERSION=flow.version)
+    if not one_test(flow, "the new hero's plan: what the shipped data offers and the numbers its rules give (HeroFlowPlanTests, one test)",
+                    "Tests/Statventure.Game.Tests", PLAN_TEST, build, os.path.join(logs, "plan-test.log"), env):
+        return
+    plan = json.load(open(plan_file, encoding="utf-8"))
+    flow.fact(f"the new hero's flow: {len(plan['flows'])} flows over {len({f['race'] for f in plan['flows']})} races "
+              f"({', '.join(sorted({f['race'] for f in plan['flows']}))}); {plan['playable']} playable races of {plan['races']}; "
+              f"the other races' men: {', '.join(f['race'] for f in plan['flows'] if f['race'] != 'human' and f['sex'] == 'male')}, "
+              f"women: {', '.join(f['race'] for f in plan['flows'] if f['race'] != 'human' and f['sex'] == 'female')}")
+    h = Heroes(flow, p)
+    attribute = plan["attribute"]
+    last = None
+    told = set()
+    for number, f in enumerate(plan["flows"], 1):
+        race, preset, hero_name = f["race"], f["preset"], f"Hero {number} {f['name']}"
+        label = f"new hero {number} ({race}, {preset})"
+        figure = f"#hero-view: the {race}'s figure, {f['figure']}"
+
+        # Made: the name, the race, the maker's steps, Begin.
+        parts = f["parts"]
+        steps = name_steps(hero_name) + [
+            f'click=.races-strip-item[data-race="{race}"]', "click=#races-choose", "click=#maker-random",
+            f'click=.maker-preset[data-preset="{preset}"]', f'click=[data-key="build:{f["build"]}"]']
+        for part in parts:
+            # Each part's row opened, its option chosen, the row closed again (a long list would push the colours down).
+            steps += [f'click=[data-key="head:part:{part["category"]}"]', f'click=[data-key="part:{part["category"]}:{part["option"]}"]',
+                      f'click=[data-key="head:part:{part["category"]}"]']
+        steps += [f'click=[data-key="head:colour:{f["slot"]}"]', f'click=[data-key="colour:{f["slot"]}:{f["swatch"]}"]', "click=#maker-begin"]
+        if (race, f["sex"]) not in told:
+            # What the maker offers the race's man or woman (its rows as the race has them: a part's options, a "none"
+            # among them or not), once for each.
+            told.add((race, f["sex"]))
+            flow.fact(f"{label}: the maker offers the {f['sex']} " + "; ".join(
+                f"{category} {len(options)}" + (" (one none)" if f"{category}-none" in options else " (no none)")
+                for category, options in f["offered"].items()) + "; the flow changes " + ", ".join(p["category"] for p in parts))
+        h.settings(devMode=False)
+        log = h.run(f"{label}: made", ["--run", "new-character"] + do(*steps))
+        given(flow, f"{label}: made", log, steps)
+        session = messages(log, "Session")
+        slot = session[0][len("a new character in "):] if session and session[0].startswith("a new character in ") else None
+        flow.check(f"{label}: made: the empty name refused with the bubble's words, the name taken into a new slot (the log)",
+                   slot is not None and session == [f"a new character in {slot}"]
+                   and messages(log, "Ui").count('"Name your character" refused "": Your character needs a name.') == 1
+                   and f"a new character, {slot}" in messages(log, "Game"), " | ".join(session + messages(log, "Ui")))
+        flow.check(f"{label}: made: the race carousel on the first playable race of {plan['playable']}, {race} chosen (the log)",
+                   messages(log, "Races") == [f"the race carousel opened on {plan['first']} ({plan['playable']} races)", f"{race} chosen: its look next"],
+                   " | ".join(messages(log, "Races")))
+        maker = messages(log, "Maker")
+        flow.check(f"{label}: made: the maker on the race's first preset, a roll, then the preset, the build, "
+                   f"{len(parts)} part{'s' if len(parts) > 1 else ''} ({', '.join(p['category'] for p in parts)}) and the colour each the planned look (the log)",
+                   len(maker) == 5 + len(parts) and maker[0] == f"the maker opened for the {race} ({f['startBody']}, preset {f['start']})"
+                   and maker[1].startswith("a random look: ") and maker[2:] == [f"preset {preset}: {f['presetLook']}", f"build {f['build']}: {f['buildLook']}"]
+                   + [f"{p['category']} {p['option']}: {p['look']}" for p in parts] + [f"colour {f['slot']} {f['swatch']}: {f['look']}"],
+                   " | ".join(m[:120] for m in maker))
+        if f["sex"] == "male" and "beard" not in f["offered"]:
+            # A man of a race without beards (Q76, the lizardman): no look of the race the run logged has a beard (a look
+            # names every row the maker offers it; the carousel opens on another race's figure first).
+            looks = messages(log, "Maker") + messages(log, "Sheet") + [m for m in messages(log, "Figures") if f" the {race}'s figure, " in m]
+            bearded = [m for m in looks if re.search(r"[;,] beard ", m)]
+            flow.check(f"{label}: made: a man of a race without beards: no beard in any look of the race the run logged (the log; Q76)",
+                       not bearded, " | ".join(m[:100] for m in bearded[:2]))
+        flow.check(f"{label}: made: Begin made the hero a {race}, {f['sex']}, body {f['body']} (the log)",
+                   slot is not None and messages(log, "Hero") == [f"{slot}: the hero is a {race}, {f['sex']}, body {f['body']}"], " | ".join(messages(log, "Hero")))
+        flow.check(f"{label}: made: the sheet shows the hero with its race's numbers and the look made (the log)",
+                   messages(log, "Sheet") == [f"{slot} shown: {hero_name}, {race}; {f['begun']}; look {f['look']}"], " | ".join(messages(log, "Sheet")))
+        figures = messages(log, "Figures")
+        flow.check(f"{label}: made: the carousel's figure of the race, the maker's last figure the look made, the sheet's the same (the log)",
+                   any(m.startswith(f"#races-figure: the {race}'s figure, ") for m in figures)
+                   and [m for m in figures if m.startswith("#maker-figure: ")][-1:] == [f"#maker-figure: the {race}'s figure, {f['figure']}"]
+                   and figures[-1:] == [figure], " | ".join(m[:100] for m in figures[-2:]))
+        in_order(flow, f"{label}: made", log, "each step before what it set off", [
+            "--do key Enter", '"Name your character" refused', f"--do type \"{hero_name}\"", "a new character in", "the race carousel opened",
+            "--do click #races-choose", "chosen: its look next", "the maker opened", "--do click #maker-random", "a random look: ",
+            f'--do click .maker-preset[data-preset="{preset}"]', f"preset {preset}: ", f'--do click [data-key="build:{f["build"]}"]', f"build {f['build']}: "]
+            + [text for p in parts for text in (f'--do click [data-key="part:{p["category"]}:{p["option"]}"]', f"{p['category']} {p['option']}: ")]
+            + [f'--do click [data-key="colour:{f["slot"]}:{f["swatch"]}"]', f"colour {f['slot']} {f['swatch']}: ", "--do click #maker-begin",
+               "the hero is a", "shown: "])
+        no_warnings(flow, f"{label}: made", log)
+        if slot is None:
+            continue
+        last = (slot, hero_name, f)
+
+        # Continued in Dev Mode (nothing gives EXP in GM2: Dev Mode levels up without it, Q27): a level up, a point spent.
+        steps = ["click=#level-up-button", f'click=.stat-stepper[data-action="increase"][data-stat="{attribute}"]']
+        h.settings(devMode=True)
+        log = h.run(f"{label}: levelled", ["--run", "continue"] + do(*steps))
+        given(flow, f"{label}: levelled", log, steps)
+        flow.check(f"{label}: levelled: Continue opened {slot}, the same hero and look, then the level up and the point on {attribute} (the log)",
+                   messages(log, "Session") == [f"opened {slot}"]
+                   and messages(log, "Sheet") == [f"{slot} shown: {hero_name}, {race}; {f['begun']}; look {f['look']}",
+                                                  f"level up: {f['levelled']}", f"a point spent on {attribute}: {f['spent']}"],
+                   " | ".join(messages(log, "Session") + messages(log, "Sheet")))
+        no_warnings(flow, f"{label}: levelled", log)
+
+        # Continued again outside Dev Mode: the same hero, look and points.
+        h.settings(devMode=False)
+        log = h.run(f"{label}: continued", ["--run", "continue"])
+        flow.check(f"{label}: continued: the same hero, look, level and points as saved, its figure the look (the log)",
+                   messages(log, "Session") == [f"opened {slot}"]
+                   and messages(log, "Sheet") == [f"{slot} shown: {hero_name}, {race}; {f['spent']}; look {f['look']}"]
+                   and figure in messages(log, "Figures"), " | ".join(messages(log, "Sheet")))
+        no_warnings(flow, f"{label}: continued", log)
+
+    if last is None:
+        return
+    slot, hero_name, f = last
+    enemy = plan["enemy"]
+    refused = f"open-maker: the {enemy} is no playable race, nothing done"
+    # Dev Mode's carousel (the seal): every race in turn by the arrow key (Q27, Q43), each race with looks its figure (its
+    # first preset; the hero's own look for the hero's race), each enemy-only one its panel empty (Q69); then left, the
+    # sheet again.
+    order = plan["order"]
+    steps = ["click=#race-select-button"] + ["key=ArrowRight"] * (len(order) - 1) + ["click=#races-leave"]
+    h.settings(devMode=True)
+    log = h.run("Dev Mode's carousel", ["--run", "continue"] + do(*steps))
+    given(flow, "Dev Mode's carousel", log, steps)
+    shown = [m for m in messages(log, "Figures") if m.startswith("#races-figure: ")]
+    figured = [o["race"] for o in order if o["looks"]]
+    empty = [o["race"] for o in order if not o["looks"]]
+    flow.check(f"Dev Mode's carousel: the seal opened it on the hero's race with all {plan['races']} races (the log)",
+               messages(log, "Races") == [f"the race carousel opened on {f['race']} ({plan['races']} races, Dev Mode)"], " | ".join(messages(log, "Races")))
+    flow.check(f"Dev Mode's carousel: each of the {len(figured)} races with looks shown with its figure (the log)",
+               all(any(m.startswith(f"#races-figure: the {r}'s figure, ") for m in shown) for r in figured),
+               ", ".join(r for r in figured if not any(m.startswith(f"#races-figure: the {r}'s figure, ") for m in shown)))
+    flow.check(f"Dev Mode's carousel: each of the {len(empty)} enemy-only races with its panel empty, each said once (the log; Q69)",
+               sorted(m for m in shown if "no look" in m) == sorted(f"#races-figure: no look for the {r}: the panel stays empty" for r in empty),
+               f"{sum(1 for m in shown if 'no look' in m)} said")
+    flow.check("Dev Mode's carousel: left for the sheet again (the log)",
+               len(messages(log, "Sheet")) == 2 and log.rfind("#races-figure: ") < log.rfind(f"{slot} shown: "), " | ".join(m[:60] for m in messages(log, "Sheet")))
+    no_warnings(flow, "Dev Mode's carousel", log)
+    log = h.run("Dev Mode's maker for an enemy-only race", ["--run", "continue", "--run", f"open-maker={enemy}"])
+    flow.check(f"Dev Mode's maker for an enemy-only race: refused, nothing shown (the log: {refused})",
+               messages(log, "Maker") == [refused], " | ".join(messages(log, "Maker")))
+    no_warnings(flow, "Dev Mode's maker for an enemy-only race", log, allowed=[("Maker", refused)])
+    # A new hero left in the carousel; continued, the maker refuses an enemy-only race as outside Dev Mode it must, and the
+    # carousel lists the playable races only.
+    h.settings(devMode=False)
+    steps = name_steps("Unfinished")
+    log = h.run("a hero left unfinished", ["--run", "new-character"] + do(*steps))
+    given(flow, "a hero left unfinished", log, steps)
+    flow.check("a hero left unfinished: the carousel shown, nothing chosen (the log)",
+               messages(log, "Races") == [f"the race carousel opened on {plan['first']} ({plan['playable']} races)"] and not messages(log, "Maker"),
+               " | ".join(messages(log, "Races")))
+    log = h.run("the maker for an enemy-only race", ["--run", "continue", "--run", f"open-maker={enemy}"])
+    flow.check(f"the maker for an enemy-only race: refused for the unfinished hero, the carousel of the {plan['playable']} playable races (the log)",
+               messages(log, "Maker") == [refused]
+               and messages(log, "Races") == [f"the race carousel opened on {plan['first']} ({plan['playable']} races)"],
+               " | ".join(messages(log, "Maker") + messages(log, "Races")))
+    no_warnings(flow, "the maker for an enemy-only race", log, allowed=[("Maker", refused)])
 
 
 def rotation(flow, p):
@@ -904,7 +1184,8 @@ def main(argv):
     for part, call in (("the game", lambda: game_runs(flow, p)), ("the editor", lambda: editor_runs(flow, p, other_game, other)),
                        ("the editor's mod", lambda: editor_mod(flow, p, build, logs)),
                        ("the player's runs", lambda: player_runs(flow, p, build, logs)),
-                       ("the logs kept", lambda: rotation(flow, p))):
+                       ("the logs kept", lambda: rotation(flow, p)),
+                       ("the new hero's flow", lambda: hero_runs(flow, p, build, logs))):
         try:
             call()
         except Exception as error:  # noqa: BLE001 (any of the flow's own problems is reported, not raised)

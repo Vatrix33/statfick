@@ -794,7 +794,7 @@ solution built for `win-x64` from Linux with 0 errors and the Windows natives co
    `Tests\Statventure.Tests` (the engine's and the editor's) then `Tests\Statventure.Game.Tests` (the game's), the second
    also when the first failed, and fails if either failed; it gives the same results as Linux, every test passing, none
    skipped, none held (the count of the `main` tested: `Docs/Game/Foundation.md`, Status, gives it at each GM1 step; GM1
-   step 11's own run was 4130 + 565 = 4695; the goldens are platform-pinned: the tests act as Chromium on Linux with the reference
+   step 11's own run was 4130 + 565 = 4695, GM2 step 13's 10517 + 1375 = 11892; the goldens are platform-pinned: the tests act as Chromium on Linux with the reference
    PC's font settings, `ReferencePlatform.cs`, `SystemFonts.cs`, so Windows must not need its own). Since GM2-P51
    (2026-12-03) the engine's build compiles the shaders itself (`build.ps1` and `publish.ps1` no longer do): the first
    build's output (at the default verbosity, `dotnet build Engine\Statventure`) says `shaders: 31 built, 0 up to date, 0
@@ -1023,11 +1023,68 @@ solution built for `win-x64` from Linux with 0 errors and the Windows natives co
    (Continue enabled). From: `Docs/Game/Foundation.md`, "How it works", "The start dialog drawn grey" and step 11;
    `Docs/Compositing-Port.md`, "The target's format".
 
+11. **GM2's items (recorded 2026-12-02 by GM2 step 13; `Docs/Game/Hero.md`, "How it works", step 13, gathers them).**
+   Nothing of GM2 has run on Windows. With the packaged `Stat Fick.exe` (item 9's zip) unless said; Linux's counterpart
+   of (a)–(c) is `Tools/Scripts/end-to-end.sh`'s new hero's flow (`Docs/Game/Hero.md`, "How it works", step 13) and of
+   the rest the by-hand list (Hero.md, "Checks by hand on Linux"). (a) *The race packs* (the user's Q77; "The race
+   packs"): the unpacked game's `packs\` holds `models.pak` and one `models-<race>.pak` per race with models of its own
+   (eight since step 9e: the dark elf, dwarf, elf, Goliath, Half-Beast, hobbit, lizardman and Merfolk; the human's are in
+   `models.pak`), as `Tools/Packaging/listings/stat-fick-windows.txt` names them; and `build.ps1` (item 1) copies each into
+   `$STATVENTURE_GAME\packs\` (run it twice: the second copies nothing). Passes: the game's log names `[Data] Pack
+   …\packs\models.pak`, then each `models-<race>.pak` in the ordinal order of the names, then `audio.pak`, `ui.pak` and
+   `data.pak` (S3-4 as Q77 changed it). Then a race's pack renamed `Models-Elf.pak` (capitals) and the game started
+   again: no `[Data] Pack` line names it (a models pack's name is matched exactly, lower case, on every system;
+   `Application.IsModelsPackName`); named back, it mounts at the next start. And `models.pak` renamed `MODELS.PAK`:
+   record whether it mounts (Windows' file system finds an area pack by `File.Exists` whatever its case, where Linux's
+   doesn't). From: `Docs/Game/Hero.md`, "How it works", "The race packs" (never run on Windows). (b) *The new hero's
+   flow in a real window* (steps 8, 11):
+   New character, a name, the race carousel (the arrow keys and the strip; each of the nine playable races with its
+   figure and its emblem), Choose, the maker (a preset, Random look, a build, a part of the race's own where it has one:
+   the lizardman's crest and tail, the Half-Beast's ears and tail, the Merfolk's crest; a colour, the arrow keys among a
+   row's options), Begin as <race>, the sheet; do it for at least the human and one race with a pack of its own. Passes:
+   as `end-to-end.sh` reads it on Linux (its log lines in `%APPDATA%\Stat Fick\logs\`: `[Races]`, `[Maker]`, `[Hero]`,
+   `[Sheet]`, `[Figures]`), and to the eye: each live figure stands relaxed and idles facing the screen's left (Q68) on
+   its dark panel, the carousel's emblem rocks about 35° each way once in 8 s (Q67, Q78) lit from the front (Q79), a
+   change in the maker drawn at once with no empty frame between, no figure on an enemy-only race in Dev Mode (Q69).
+   In the race carousel the nine races stand at their true sizes on one ground line (the user's Q83, `6acf026c`): the
+   Goliath fills the panel's height, the elves stand a little shorter, the human, the Half-Beast, the Merfolk and the
+   lizardman about three quarters of the panel, the dwarf a little over half, the hobbit well under half; in the maker
+   and on the sheet every race fills its panel as before. Step through all nine and look that none is cut at the top or
+   the sides and that all feet stand on one line. (c) *The live views paused and let go* (GM2-P16, P33): with a figure
+   showing, open the menu (Escape) and close it; minimize the window from the taskbar and restore it; leave the sheet
+   for the start screen and open another hero; browse the nine races ten times round. Passes: the figure stands still
+   while the menu is over it and while minimized, and goes on from where it stopped; Task Manager's memory of
+   `Stat Fick.exe` (and its GPU memory) comes back to about where it was after the browsing (no growth by tens of MB per
+   round). From: `Docs/Game/Hero.md`,
+   "How it works", step 11 (measured on Linux only). (d) *The emblem pictures at Windows' display scales* (step 10): the
+   game at 100 %, 150 % and 175 % (Settings › Display › Scale; restart it). Passes: the carousel's strip, its medallion
+   and the sheet's seal show each race's emblem sharp at each scale (a picture chosen per image by its size in device
+   pixels; 1 and 1.65 were measured, 1.5 and 1.75 never), the dark theme's seal sepia (Q72). (e) *GM2's sounds by ear*
+   (step 12, GM2-P17): the race chosen, a maker choice, Random look, a point spent (several quickly), Level up (Dev
+   Mode), Respec, Begin as <race>, at the first start's effects volume (60 %). Passes: as on Linux (Hero.md, "Checks by
+   hand on Linux", item 4): one sound per action, each the patch the user picked, nothing on hover. (f) *A hero made on
+   one system and read on the other* (step 6's `save.game` v2): a hero made on Linux (race, look, a level up and a point
+   spent in Dev Mode) saved as a character file (Menu › Save Character) and loaded on Windows (Menu › Load Character),
+   and one made on Windows loaded on Linux; and a slot's file (`saves\<slot>.dat`) copied across into the other's
+   `saves\` folder. Passes: the same name, race, look (the figure, the summary in the maker in Dev Mode), level, points
+   and attributes on the sheet on both; the file's JSON form the same text but for line endings. From: `Docs/Game/Hero.md`,
+   "How it works", step 6 (the save's form), step 13 (the flow's save and continue). (g) *The swapchain and the 3D views*
+   (step 11; item 10g's format question): the live figures and emblem composited into the page drawn in the right
+   colours (the dark panels warm brown, the skin and the emblems' gold not blue-tinted), at 1440 × 950 and full screen
+   (F11). From: `Docs/Game/Hero.md`, "How it works", step 11; `Docs/Compositing-Port.md`, "The target's format". (h) *The
+   sound at the start* (GM2 step 13's finding, 2026-12-02: every start on Linux logs a few `[Audio] underrun at <t> s`
+   warnings with OpenAL Soft's null device, the first at about 0.16 and 0.24 s of the sound's clock; `Docs/Notes.md`):
+   several starts of `Stat Fick.exe` on the real device at a comfortable level; the game plays no music before GM4
+   (GM1's Q15), so listen to the output in the first seconds after the splash and press New character, Settings and its
+   close at once. Passes: no click, crackle or gap; the first presses' sounds played whole; write down beside it how many
+   underruns the start's log has (`%APPDATA%\Stat Fick\logs\`). A person who hears something makes it a task (the
+   manager's word); nothing else is investigated. From: `Docs/Game/Hero.md`, "Checks by hand on Linux", item 8.
+
 When done, record: a Progress entry "Windows check" (date, what ran, results, anything that failed and why), a dated line
 in `Docs/Notes.md`, and the "Not checked: Windows" lines in `Docs/Assets.md`, Status (and its "How it works" notes),
 and in `Docs/Editor.md`, Status and "How it works" (item 8), and in `Docs/Packaging.md`, Status and "How it works"
-(item 9), and in `Docs/Game/Foundation.md`, Status and "How it works" (item 10), turned into "checked on Windows <date>";
-then this subsection marked done.
+(item 9), and in `Docs/Game/Foundation.md`, Status and "How it works" (item 10), and in `Docs/Game/Hero.md`, Status and
+"How it works" (item 11), turned into "checked on Windows <date>"; then this subsection marked done.
 
 **How each step is finished** (the user's standing rules, for every step of every milestone):
 1. Tests: `Tools/Scripts/test.sh` passes in full on the GPU and on lavapipe (the variables are in `CLAUDE.md`). Don't
@@ -1046,6 +1103,10 @@ then this subsection marked done.
    writes to the player's real folders (decided 2026-11-05, "Decision on test runs and the player's folders"): `mutate.py`
    prints `!!! WROTE TO THE PLAYER'S REAL FOLDERS` (and records it in the results file) when a mutation changed this
    machine's game folder or the Documents folder's top level; any such line is a bug to find before the step is done.
+   The end-to-end flow (the manager's order of 2026-12-02, from GM2 step 13): a step that changes a screen, a command, a
+   log line or a pack that `Tools/Scripts/end-to-end.sh` passes through also runs it once (on the GPU, `--publish`, under
+   the shared lock) and keeps it passing, its expectations brought along with the change. The flow isn't part of
+   `test.sh`, so nothing else shows it failing (GM2 step 13 found it failing on `main` since GM2 step 8).
 3. Docs: this file's Progress section (and "Current task"), the area's design doc, `Docs/Notes.md`, and on the user's
    PC Claude's memory file `stat-fick-port.md`.
 4. Commit each finished step to `main` and push, with the commands in `../CLAUDE.md` (a cloud session pushes a branch
@@ -4985,6 +5046,25 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     the same, no line comparison moved; the frame's cost on the PC's GPU 20–30 % on a cel view. Then the user's Q82 on
     the corrected pictures: `DetailedFigure`, `CarouselFigure`, `Emblem` and `LiveEmblem` tightened, each value by the
     rule (M6's where no sample measures past it). 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)).
+  - **GM2 step 13, end to end, the packages and the Windows items (2026-11-23 to 12-04, a worker on the branch
+    `gm2-step13`, rebased last on `61290b2f`; `Docs/Game/Hero.md`, "How it works", step 13):** the game's check option
+    `--do click=<selector>|type=<text>|key=<keys>` (the manager's GM2-P48, `Game/Statventure.Game/CheckInput.cs`): input
+    given to the page through the document's own input path, one step a frame after `--run`, each logged, a click waiting
+    up to 15 s for its element to be there, laid out, visible, enabled and not covered. The log lines the flow reads
+    (`HeroLines`: a look and a hero's numbers in one form each; `[Maker]`, `[Sheet]`, `[Ui]`, `[Figures]`).
+    `end-to-end.sh`'s new hero's flow over the nine playable races, planned from the shipped packs by the game's
+    `HeroFlowPlanTests` (16 flows: the human's eight presets, the other eight alternately a man and a woman with the dwarf
+    and the lizardman men, each race's own parts and every beard offered changed; made, levelled in Dev Mode, continued;
+    Dev Mode's carousel through all 28 races; the maker's refusals) and read from the log: 639 of 639 on the GPU (425 s)
+    and on lavapipe (784 s) on `2026.12.4.2`. Found and fixed on the way: the flow failing on `main` since GM2 step 8 (two
+    of GM1's runs) and the sheet's seal opening Dev Mode's carousel below the sheet (`DevModeSealTests`). The package
+    check's rules for the game's packs (mounted by their names, opened as the engine opens them, an entry, at most
+    100 MiB; the self-test 119 → 145 breaks); "Windows check" item 11 (GM2's, (a)–(h)) and `Docs/Game/Hero.md`'s "Checks
+    by hand on Linux" (eight items). 10517 + 1375 = 11892 tests on the GPU and lavapipe (`main` `61290b2f`: 10517 + 1335 =
+    11852; 40 new, the game's: `CheckInputTests` (18), `GameOptionsTests`' `--do` (14), `HeroLinesTests` (5) and
+    `HeroLinesFigureTests` (1), `HeroFlowPlanTests` (1), `DevModeSealTests` (1)), none held; mutations 77 + 11 + 6 on
+    the final tree, 93 killed, one that can't differ (the `--do` steps given after the page's update); the package
+    check's rules 14 of 14 killed; the flow's 57 breaks caught on each driver's logs; the real folders untouched.
 
 ## Milestones
 

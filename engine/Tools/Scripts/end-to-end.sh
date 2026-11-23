@@ -16,6 +16,13 @@
 # index has a byte flipped both left out and named, Continue enabled and run (--run continue: the slot written back on
 # quit), the character file loaded into a new slot (--run load-character=<file>), the good mod switched off; both
 # programs' logs (one per run, the version and commit first; after eleven runs ten kept; no game run starts a theme).
+# Then GM2's new hero's flow (GM2 step 13) on a per-user folder of its own, for each playable race with looks the shipped
+# data has (the human with each of its presets, every other race with its last: the plan the game's in-process
+# HeroFlowPlanTests makes of the unpacked packs): the packaged game driven by --do as a player drives it (GM2-P48), a new
+# character, the empty name refused, the race chosen in the carousel, a roll, the preset, another build and colour in the
+# maker, Begin, the sheet; Continued in Dev Mode for a level up and a point (nothing gives EXP in GM2), Continued again
+# outside it (the same hero, look and points); Dev Mode's carousel of every race with an enemy-only race's empty panel; the
+# maker refusing an enemy-only race in Dev Mode and outside it. Every stage read from the game's log.
 # The two in-process tests are built from this tree with the packages' version. One line per expectation, "ok" or
 # "FAIL"; it fails if any fails. Its pictures and logs stay in <work>/run/ (by default $STATVENTURE_CACHE/end-to-end/;
 # <work>/build and <work>/other-build keep its two builds for the next run). Linux only, never the player's real

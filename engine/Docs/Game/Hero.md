@@ -337,6 +337,22 @@ recorded by the race packs' task, "How it works", "The race packs"):**
   arrays, 14 % smaller; 16-bit positions, normals and weights, 44 %; the skeleton every part carries, about 3 KB a model)
   wait for GM3's armour fitted to every body (`Docs/Game-Plan.md`, "Engine items the port will meet").
 
+**GM2-P48, the packaged game driven by input for its checks (the manager, 2026-11-23, on step 13's stop; recorded by
+step 13, "How it works", step 13):** the new hero's flow needs a name typed, clicks and keys in the packaged game,
+headless, where `--run` runs commands only and a headless cage has no virtual input that stays inside it. A check option
+of the game, `--do click=<selector>|type=<text>|key=<keys>`, gives the page input through the document's own input path,
+one step a frame after `--run`'s commands, each logged; not an in-process flow (its stages before the save wouldn't be the
+packaged program's, and its document has no window for the live views) and not a command per action (it would bypass the
+click path and change other steps' screens); with leave to change GM1's `GameOptions.cs` and `StatFickGame.cs`; the plan
+of what the shipped data offers worked out in-process, the step's log lines, the package rules, Dev Mode for the level up
+and the two lists as proposed. **The manager's words on the flow since:** a step that changes a screen, a command, a log
+line or a pack the flow passes through runs `end-to-end.sh` once and keeps it passing (2026-12-02; `Docs/Engine-Plan.md`,
+"How each step is finished", item 2); the null device's `[Audio] underrun` warnings at the start a task only if a person
+hears something (2026-12-02; "Checks by hand on Linux", item 8); the eight other races played alternately as a man (the
+race's first man's preset) and a woman (its last woman's), the dwarf among the men, every beard offered changed and the
+lizardman's man shown to be offered none (Q76), still 16 flows (2026-12-03); the Q83 wording for the two by-hand lists
+(2026-12-04).
+
 **GM2-P49, a race's titles of the maker's colour rows (the manager, 2026-11-23, asked by the races' worker at step 9c;
 amended the same day on the records' guard; recorded by step 9c, "How it works", step 9c):** the titles some races give
 their colour rows, approved with each race's colour sheet (`races_data.py`'s `titles`: the hobbit's cloth "Waistcoat"
@@ -2441,6 +2457,12 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
       read from the log), the packages' listings with `data.pak` and `models.pak`, `check-packages.sh`'s rules for them,
       "Windows check" items for GM2, the checks by hand on Linux for GM2.
     - Finished: the flow passing on the GPU and lavapipe; the packages checked; GM2 ready to tick.
+    - **Done (2026-11-23 to 12-04, the branch `gm2-step13`, rebased last on `main` `61290b2f`; "How it works", step 13):**
+      the game's `--do` (GM2-P48) and the log lines the flow reads; `end-to-end.sh`'s new hero's flow over the nine
+      playable races (16 flows: the human's eight presets, the others alternately a man and a woman, each race's own parts
+      and the beards changed; Dev Mode's level up and point, Continue, Dev Mode's carousel through all 28 races, the
+      refusals), passing on the GPU and on lavapipe; the package rules for the race packs; the seal's fix; "Windows check"
+      item 11 and "Checks by hand on Linux". GM2 ready to tick, on the user's word.
 
 **Waves** (the first starts on the manager's go):
 - **Wave 1:** 1, then 2 (its tooling beside 1); 3 (the manager); 12 and 10's sketches when free.
@@ -3526,7 +3548,10 @@ picture comparisons); the manager's decisions of the same day ("Decisions", "Que
   saves nothing and sounds nothing of its own**, else the result goes to `GameSession.Change` and GM2-P17's sound plays:
   `point-spent` when the "+" spends a free point (Dev Mode's "+" with none left and "−" keep GM1's press), `level-up`
   (Dev Mode's too), `respec`. The seal: in Dev Mode it runs `open-races` (Q27), outside it is disabled with "<race> · Race
-  locked"; in full colour either way (Q48: `sheet.css`).
+  locked"; in full colour either way (Q48: `sheet.css`). *Corrected by step 13 (2026-12-02):* the seal ran `open-races`
+  with the sheet still showing, so Dev Mode's carousel opened below the sheet, out of sight (step 13's flow found it);
+  the sheet now hides first, as each of the flow's screens hides itself before it runs the next one's command (step 8),
+  and the carousel's × or the maker's Begin shows it again (`EndToEnd/DevModeSealTests.cs`; "How it works", step 13).
 - `SheetTexts`: JavaScript's `String(n)` (ECMA-262's Number::toString: shortest round-trip digits, plain from 10⁻⁶ to
   below 10²¹), the old `formatValue`, the EXP card's lines (checked against every case of `sheet-values.json`'s `texts`),
   the meters' `scaleX`, the attribute bars, the race's name ("Unknown race"), the seal's title, the line under the name.
@@ -7110,6 +7135,307 @@ held (`TheCelShadingFollowsTheDevice`, killed above).
 
 **Runs.** Each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device (`claude-work/gm2/races-repo/packs-task/full-gpu-q90.log`, `full-lavapipe-q90.log`, 2026-12-04, on `main` `93f97c3a` with this change): 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)); the GPU's run 803 s, lavapipe's 898 s, lock waits included (GM2-P51's on `6acf026c`: 870 s and 815 s): lavapipe's, the cloud's suite, 83 s longer, about 35 s of it the new tests (the maker's eight lizardman presets at 4 × 4 on two devices), the rest the 3D tests' shading at each sample and the machine's spread. The player's real folders the same before and after (the game folder there; the Documents folder's listing the same).
 
+### Step 13: end to end, the packages and the Windows items (2026-11-23 to 12-04, the branch `gm2-step13`)
+
+**Decided on the way.** The step stopped once (the rule for a hook the program lacks): the packaged game couldn't take a
+name, a click or a key headless (`--run` runs commands; the maker's choices, Begin and the sheet's Level up and "+" are
+clicks; a headless cage has no virtual input that stays inside it). **The manager's GM2-P48 (2026-11-23):** a check
+option that drives the page's own input, `--do click=<selector>`, `--do type=<text>`, `--do key=<keys>` (not an
+in-process flow, whose stages before the save wouldn't be the packaged program's and whose document has no window for
+the live views; not a command per action, which would bypass the click path and change other steps' screens), with
+leave for GM1's `GameOptions.cs` and `StatFickGame.cs`; the in-process plan of what the shipped data offers, the step's
+log lines, the package rules, Dev Mode for the level up and the two lists agreed as proposed.
+
+**Found first: `end-to-end.sh` had been failing on `main` since step 8.** On `76f64a22` it held 241 of 243: step 7 had
+made `--run continue` and `--run load-character` expect "the stone page alone" (no lettering anywhere) for a hero with no
+race, and step 8's race carousel shows there now (on the editor's mod's race Ember Folk, first in the races' order among
+ten). The flow isn't part of `test.sh`, so nothing showed it; the flow now reads the carousel's line
+(`the race carousel opened on ember-folk (10 races)`) and judges the picture as neither the start screen nor the sheet:
+245 of 245 again on the same archives.
+
+**Found by the flow: the seal opened Dev Mode's carousel out of sight.** The sheet's seal in Dev Mode (Q27) ran
+`open-races` with the sheet still showing, so the carousel (a section of the page, step 8) came after the sheet, below
+the window's bottom (the flow's click on a race in its strip: "its middle is outside the window"); step 8's rule is that
+each of the flow's screens hides itself before it runs the next one's command, the carousel alone on the page (Q26), and
+no test had run the real seal with the real carousel (step 7's recorded the command, step 8's ran it directly). A plain
+bug in code the flow exercises, so fixed here with a test of its own (`EndToEnd/DevModeSealTests.cs`): the sheet hides
+first; the carousel's × and the maker's Begin show it again.
+
+**`--do` (GM2-P48; `Game/Statventure.Game/CheckInput.cs`, `GameOptions.Do`, `InputStep`):** steps of input given to the
+page through the document's own input (`UiInput`'s pointer and key events, the path the window's input takes), in the
+order given after `--run`'s commands, at most one a frame, each before the page's own update in the frame
+(`StatFickGame.UpdatePage`), each logged as given (`[Game] --do click #maker-random`).
+- *click=<selector>*: the first element the selector finds, once it is there, laid out (a box), visible
+  (`visibility`), enabled (`IsDisabled`), its middle in the window and the element or something inside it what the page
+  finds at its middle (`HitTest`, so a covered element isn't clicked through its cover): the pointer moved to that middle
+  (in the window's units, CSS px times the page's zoom; asked of the page in the layout's, times the device scale),
+  pressed and let go with the main button. It waits up to 15 s of the game's clock (`CheckInput.Wait`); then
+  `[Game] --do click <selector>: <why> after 15 s, nothing done` (why: nothing matches it, it isn't laid out, it isn't
+  visible, it is disabled, its middle is outside the window, `<tag#id.class>` is over its middle).
+- *type=<text>*: each character (a Unicode scalar) a key of its own to whatever has the focus, as the window gives text
+  that came without a key (an input method's; `UiHostInput`'s `Text` event): what the field refuses (its `maxlength`), it
+  refuses.
+- *key=<keys>*: modifiers (`Control` or `Ctrl`, `Shift`, `Alt`, `Meta`) and one key joined by '+' ("+" itself the last
+  '+': `Shift++`), the key a name the window's key events give (`Enter`, `Escape`, `Tab`, `Backspace`, `Delete`, the
+  arrows, `Home`, `End`, `PageUp`, `PageDown`, `Insert`, `ContextMenu`, `F1`–`F25`) or one character as typed; its DOM
+  code its place on a US keyboard (`CheckInput.CodeOf`, `UiHostInput`'s table).
+- *A step that can't be done* is logged at Info with "nothing done" and doesn't change the exit code, as a refused
+  `--run` command; unlike `--run`, the steps after it aren't given (`--do <step>: not done (a step before it wasn't)`):
+  `--run`'s commands don't depend on each other, while every `--do` step acts on the page the ones before it left, so a
+  click or text given to a page that didn't do what it should would land elsewhere. A wrong `--do` value (an unknown
+  kind, a selector the page doesn't take, empty text, a key that is neither a name nor one character, an unknown
+  modifier) is a command-line problem as the others' (`[Game] the command line: … (ignored)`, a warning), and the `--do`
+  steps after it are left out for the same reason.
+- *`--capture`* counts its `--frames` from the last step's frame (`StatFickGame.CaptureDue`; with no steps, from the
+  start as before).
+
+**The log lines the flow reads** (each in the game's code, named and tested, `EndToEnd/HeroLinesTests.cs`):
+`Screens/Races/HeroLines.cs` writes a look in one form, `<race>, <sex>, body <body>[, preset <preset>]; <category> <part>,
+…; <slot> <swatch>, …` (the categories and slots in `LookNames`' order, so equal looks are one text), and a hero's
+numbers as the sheet shows them, `level 2, EXP 0, 4 free points, HP 35/36, Mana 19/19; STR 14 VIT 12 …; with the race
+STR 14 …` (JavaScript's `String(n)` for each, `SheetTexts.Number`). With them: `[Maker] <choice>: <look>` after each
+change of the maker (`preset <name>`, `sex <sex>`, `build <build>`, `<category> <part>`, `colour <slot> <swatch>`; the
+random roll keeps step 8's line); `[Sheet] <slot> shown: <name>, <race>; <numbers>; look <look>` whenever the sheet shows
+and `[Sheet] <action>: <numbers>` after each action done (`level up`, `a point spent on <attribute>`, `<attribute>
+raised|lowered`, `respec`, `EXP added`, `HP ±n`, `HP and Mana restored` …; nothing for one the rule refused); `[Ui]
+"<question>" refused "<text>": <the bubble's words>` (any prompt; the new character's name); `[Figures] #<surface>: the
+<race>'s figure, <look>` when a figure is built, built again or recoloured, and `#<surface>: no look for the <race>: the
+panel stays empty` once while a panel stays empty for a race (Q69's enemy-only races).
+
+**The flow** (`end_to_end.py`, `hero_runs`, after GM1's runs and the logs' rotation, on a per-user folder of its own;
+`end-to-end.sh` unchanged in its use). First the plan: the game's `HeroFlowPlanTests`, built with the packages' version,
+reads the unpacked game's packs (`Application.GamePackFiles`, as the game mounts them) and writes what the shipped data
+offers: for each playable race with looks, in the races' order, a flow (the human with each of its eight presets; the
+other races alternately a man, with the race's first preset of a man, and a woman, with its last of a woman, the
+alternation set so the dwarf is a man: the elf, the dwarf, the lizardman and the Goliath men, the dark elf, the hobbit,
+the Half-Beast and the Merfolk women, both sexes and the beards covered by the same 16 flows, the manager's word of
+2026-12-03; until then every other race with its last preset, a woman: the race and the preset are the flow's
+parameters), its maker's steps after a roll (the preset, the first other build of its sex, the parts: each of the race's
+own categories with a choice, those a human of the sex isn't offered by any of its presets (the lizardman's crest and
+tail, the Half-Beast's ears and tail, the Merfolk's crest), else its hair, else the first category with a choice, and
+the beard wherever the look offers one (every man's but the lizardman's, Q76), in the maker's order, each set to its
+first other option (added 2026-12-03 for the nine races), the first colour the look then offers with more than one
+swatch set to its first other swatch) with the look the maker logs after each, worked out by the maker's own rules
+(`LookMaker`: a preset sets every choice, so the roll before it can't change what follows), what the maker offers the
+look (each category's options), the hero's numbers once begun (`ActorRules.ChooseRace` on a new character, as Begin),
+after Dev Mode's level up and after a point on strength, and every race in the races' order with whether it is playable
+and has looks (Dev Mode's carousel's). The flow prints what the maker offers each race's man or woman (each category's
+count of options and whether a "none" is among them) beside its results. Then three runs a flow, each a
+start of the packaged game with `--run` and `--do` and a capture 2 frames after the last step (a picture for a person to
+look at, not judged: it ends the run; on lavapipe a frame of the 2400 × 2363 window with a live figure takes about a
+second), each read from its log:
+1. *Made:* `--run new-character`; the prompt's field clicked, its text selected and cleared, Enter (the empty name
+   refused, `[Ui] "Name your character" refused "": Your character needs a name.`), the name typed, Enter (`[Session] a
+   new character in <slot>`); the race carousel opened on the first playable race among the playable ones (`9 races`),
+   the race clicked in the strip and chosen (`[Races] <race> chosen: its look next`); in the maker (opened on the race's
+   first preset) a random roll, then the preset, the build, each part (its row opened, the option clicked, the row closed
+   again) and the colour, each `[Maker]` line the plan's look; Begin
+   (`[Hero] <slot>: the hero is a <race>, <sex>, body <body>`); the sheet shown with the race's numbers and that look; the
+   carousel's figure of the race, the maker's last figure and the sheet's figure that look (`[Figures]`); a man of a race
+   without beards (the lizardman, Q76): no beard in any look the run logged (a look names every row the maker offers);
+   every step given, each before what it set off; no warning or error (but OpenAL Soft's null device's `[Audio] underrun
+   at <t> s`, a few in almost every start of the game while it loads, GM1's runs' too).
+2. *Levelled:* `devMode` set in `settings.json` (what the settings screen's switch writes; nothing gives EXP in GM2, so
+   the level up is Dev Mode's levelling without EXP, Q27); `--run continue`, Level up and "+" on strength: the same hero
+   and look shown, then `[Sheet] level up: …` and `[Sheet] a point spent on strength: …`, the plan's numbers.
+3. *Continued:* Dev Mode off again; `--run continue`: the sheet shows the same hero, look, level and points as saved, its
+   figure that look.
+Once after the flows: *Dev Mode's carousel* (the last hero; the seal clicked: `the race carousel opened on <race> (28
+races, Dev Mode)`; then the right arrow key once less than the races, so every race is shown in turn, round from the last
+to the first: each race with looks with its figure, `#races-figure: the <race>'s figure, …`, each enemy-only race with its
+panel empty, `#races-figure: no look for the <race>: the panel stays empty`, once each, Q69; until 2026-12-02 the first
+enemy-only race alone, clicked in the strip; the carousel left: the sheet again); *Dev Mode's maker for an enemy-only
+race* (`--run open-maker=goblin`: `[Maker] open-maker: the goblin is no playable race, nothing done`); *a hero left
+unfinished* (named, the carousel shown, nothing chosen) and *the maker for an enemy-only race* for it outside Dev Mode
+(the same refusal; its carousel lists the playable races only). Each hero run's log is kept beside its output in its
+run's folder (`runs/NN-<run>/game.log`; the game itself keeps its last ten).
+
+**The packages** (`check_packages.py`, `check-packages.sh`): the game's `packs/` is still exactly the committed packs,
+byte for byte, and the listings name each shipped file, so a race's `models-<race>.pak` missing or extra is refused as
+any pack; new: every pack must be one the game mounts by its name (an area pack, or a models pack `models-<name>.pak`
+in lower case with a name after the dash: `Application.IsModelsPackName`), open as the engine opens a pack (the `SVPK`
+header, format version 1, no flags, the index inside the file and ending it, its SHA-256 the header's: Docs/Assets.md,
+"Opening"), hold at least one entry, and be at most 100 MiB (GitHub's limit for a pushed file, Q77's reason); each pack's
+bytes and entries are printed with the archive's size. The self-test's 13 new breaks on each game archive (a race's pack
+not committed, a committed one left out (the first committed race pack, else a stand-in), a name the game doesn't mount,
+no name after the dash, each way a pack doesn't open, a byte after its index, no entry, a byte over 100 MiB) run on packs
+committed and shipped alike (a scratch copy of the committed packs given to the check).
+`licenses.txt` covers `packs/models-*.pak` already (the race packs' task); the listings take a line per race pack as the
+races' steps commit them.
+
+**The lists:** "Windows check" item 11 (GM2's, (a)–(h); `Docs/Engine-Plan.md`) and "Checks by hand on Linux" below.
+
+**Tests** (the game's project): `GameOptionsTests` (`--do`'s steps in order beside `--run`, each as the log says it; every
+refusal and the `--do` steps after a refused one left out); `CheckInputTests` (on the real start screen, carousel, maker and
+sheet a new hero made by steps alone, the empty name refused on the way; one step a frame and the last one's frame
+kept; a click waiting for its element, then a pointer moved to its middle, pressed and let go, what lies inside the
+element its own; a covered element not clicked through its cover, given up after 15 s with the steps after it left, and
+clicked when the cover goes within the wait; each click's wait its own; nothing there, not laid out, not visible,
+disabled, outside the window: not clicked, each said; the middle right at a page zoom and a device scale of 1.65; typed
+text to the focused field, which refuses what it refuses; a key's value, modifiers and US code; a whole run of
+`StatFickGame`'s start and updates, `--run new-character` then the steps, the capture three frames after the last);
+`HeroLinesTests` and `HeroLinesFigureTests` (the log lines; the figures' on the GPU); `HeroFlowPlanTests` (the plan, in the
+suite on the committed packs: every race with looks once, the human's eight presets, every planned look one the checks
+take, each step changing the look, the parts the race's own categories where it has any (the human's rows read from the
+plan's own human flows) and each part's choice in the final look, the other races alternately men and women with the
+dwarf and the lizardman men, each with its first man's or last woman's preset, every man's beard changed where one is
+offered and none offered the lizardman's (Q76), every race in the races' order with its flags);
+`DevModeSealTests` (the seal's fix).
+
+**Shown able to fail.** *The C# rules* (`mutate.py` with the game's project, under the shared lock in a headless cage;
+`claude-work/gm2/step13/mutations.json`, made by `make-mutations.py`): 77 (`--do`'s parsing 18, `CheckInput` 27,
+`StatFickGame` 3, the log lines 27, the seal 2); the first run 69 killed, 8 survived; seven were gaps, closed with tests
+and killed in the rerun (`mutations-rerun.json`: a click on an element whose middle is a child of its own, the click at the
+middle and after a pointer move, each click's wait its own, a letter key's code in capitals, the base attributes apart
+from the current ones, a refused sheet action logging nothing), one can't differ (the steps given after the page's update
+instead of before: each step's effects are run by the next update either way, before the next step and before a capture,
+which is at least a frame after the last step). Nothing written to the player's real folders. *The package check's new
+rules* (`check-mutate.py`, a runner of its own: each mutation of `check_packages.py` with the self-test on the game's
+Linux archive): 14; the first run 12 killed, 2 survived (a pack with bytes after its index; a limit changed with the
+self-test reading the limit from the check), both closed in the self-test (a break with a byte after the index; the
+oversized pack's size written out) and 14 of 14 killed then. The self-test: 145 breaks, 145 caught on the four archives.
+After the rebase onto `main` `5abb0fc2` (2026-12-03) every mutation's text is still found once in its file; the 11 in the
+files `main` changed beside them ran again (`mutations-rebase.json`: the maker's five, where the colour rows' titles became
+the race's own, GM2-P49; `HeroLines`' six, whose order follows `LookNames`' slots, four new since 9d and 9e): 11 of 11
+killed. *The flow's checks* (2026-12-03; `flow-breaks.py`, a runner of its own: `hero_runs` replayed on a passing run's own plan
+and logs, each hero run's `game.log`, with nothing started; first as they are, every check passing, then once per break,
+each one change to one run's log as a game doing something else would have written it): 54 breaks (a step not given or
+given twice, the empty name not refused or with other words, no slot, the carousel on another race or count, another
+race chosen, the maker on another preset, no roll, each maker change missing or with another look, a race's own parts
+missing, in another order or without their step, Begin's body, the sheet's numbers, look and figure, the maker's last
+figure, a step logged after what it set off, a warning or an error in each kind of run, no level up or point or other
+numbers, another slot, the points or the look not kept, Dev Mode's carousel without its races or on another race, a race
+with looks without its figure, an enemy-only panel not said, said twice or said for a race with looks, an arrow key not
+given, the carousel not left, each refusal not made); on the GPU run's logs 53 caught first, the one left a break of the
+runner's own that changed nothing (the carousel's first race "changed" to itself), fixed: 54 of 54, and 54 of 54 on the
+lavapipe run's logs. With the men and the beards (the same day): three breaks more (an elf man's beard not changed or
+another; a beard on the lizardman man's carousel figure, which only the Q76 check sees), 57 of 57 on each driver's logs;
+the planner's new rules as mutations of the plan test (`mutations-sexes.json`: the alternation not set by the dwarf,
+every other race a woman, a man with the race's last man's preset, the beard not changed, no race with categories of
+its own, the race's own parts left out): 6 of 6 killed. The Q76 check failed in its first GPU run by a fault of its own:
+it read every `[Figures]` line, and the carousel first shows the human man, bearded; it reads the race's own figures now.
+*The final pass* (2026-12-04, on the tree rebased onto `main` `61290b2f`): every list again, each text first found once
+in its file (one had moved under the rebase onto Q83, the recolour's log line, now after `Among`: its mutation brought
+along): `mutations.json` 76 of 77 killed (the one left the steps given after the page's update, which can't differ,
+above), `mutations-rebase.json` 11 of 11, `mutations-sexes.json` 6 of 6; `check-mutate.py` 14 of 14 killed; the
+self-test 145 of 145; the flow's 57 breaks caught on each driver's logs of the final runs.
+
+**Runs** (each in a headless cage of its own, a scratch per-user folder, sound to the null device; on `main` `3ec1ac63`,
+step 9b's three races with looks; `claude-work/gm2/step13/`): `end-to-end.sh --publish --version 2026.12.2.1` on the GPU
+497 of 497 in 308 s, on lavapipe 497 of 497 in 670 s (10 flows over the human, the elf and the dark elf, taken from the
+shipped data by the plan with no change to the flow; with 30 frames after each hero run's last step lavapipe took 1596 s,
+a frame of the 2400 × 2363 window with a live figure about a second there); `check-packages.sh` ok on the four archives
+(the game's Linux 69.1 MB, 58 files, with `models-elf.pak` and `models-dark-elf.pak`; Windows 65.3 MB, 51); a package
+without `models-elf.pak` refused ("missing: packs/models-elf.pak", "packs: Assets/Packs/models-elf.pak isn't in packs/"),
+one with a stray `models-orc.pak` refused ("extra", "isn't a committed pack"). The player's real folders unchanged.
+Again on `main` `5abb0fc2` (2026-12-03, the nine playable races with looks, eight race packs): `publish.sh --version
+2026.12.3.1`, `check-packages.sh` ok on the four archives (the game's Linux 113.1 MB, 64 files, Windows 109.2 MB, 57; the
+largest pack `models.pak` 10,861,274 bytes, the race packs 4,471,460 to 10,407,352), a package without
+`models-lizardman.pak` or with a stray `models-orc.pak` refused, the self-test 145 of 145; `end-to-end.sh --version
+2026.12.3.1` on the GPU 638 of 638 in 418 s (16 flows over the nine races, taken by the plan by itself: the human's eight
+presets, `elf-female-4`, `dark-elf-female-4`, `dwarf-female-4`, `hobbit-female-4`, `lizardman-female-4` (its crest and
+tail changed; no hair row), `half-beast-female-4` (ears and tail, neither with a "none"), `goliath-female-4`,
+`merfolk-female-4` (its crest); Dev Mode's carousel through all 28 races, the nine with their figures, the 19 enemy-only
+races' panels said empty once each), on lavapipe 638 of 638 in 800 s. With the men and the beards (the manager's word,
+the same day), the other races' flows `elf-male-1`, `dark-elf-female-4`, `dwarf-male-1`, `hobbit-female-4`,
+`lizardman-male-1` (crest and tail; no beard row, no beard in any look of it logged, Q76), `half-beast-female-4`,
+`goliath-male-1`, `merfolk-female-4`, every man's beard changed (the human's four men's too): on the GPU 639 of 639 in
+420 s, on lavapipe 639 of 639 in 843 s (the first GPU run 638 of 639: the Q76 check's own fault, above). The game's
+own tests on the GPU 1355 of 1355 after the rebase. Rebased on `main` `6acf026c` (2026-12-04, the user's Q83: the
+carousel's figures at their true sizes; no log line the flow reads changed): `end-to-end.sh --publish --version
+2026.12.4.1` on the GPU 639 of 639 in 425 s, on lavapipe 639 of 639 in 835 s (the archives' sizes as 2026.12.3.1's); the
+flow's 57 breaks caught on both drivers' logs. No check of the flow depends on a figure's size: it reads the log, and the
+hero runs' captures are for a person to look at. The final pass, rebased on `main` `61290b2f` (2026-12-04: GM2-P51's
+shader build, the user's Q90 and Q82): `end-to-end.sh --publish --version 2026.12.4.2` on the GPU 639 of 639 in 425 s,
+on lavapipe 639 of 639 in 784 s (the longest program run 7 s and 25 s, the flow's bound 240 s); the archives as
+`Docs/Packaging.md` gives them, their engine embedding the shaders' manifest, the tree's; `test.sh` on the final tree
+10517 + 1375 = 11892 on the GPU and on lavapipe. The player's real folders unchanged by every run.
+
+## Checks by hand on Linux
+
+What only a person at a real window can check, gathered by step 13 (2026-12-02) from steps 1–12's "Not checked" and the
+user's own words on the looks; none of it has been run. Every check runs the game as `build.sh` lays it out, from
+`engine/` in a real terminal on the desktop, as GM1's list does (`Docs/Game/Foundation.md`, "Checks by hand on
+Linux"): `source Tools/Scripts/env.sh && Tools/Scripts/build.sh Release` once, then `XDG_DATA_HOME=/tmp/stat-fick-check
+"$STATVENTURE_GAME/Statventure.Game"` ("the game" below; delete `/tmp/stat-fick-check` to start afresh). The packaged
+game does the same: `Tools/Scripts/publish.sh --version <v>` (it writes `../release/`), then `mkdir -p /tmp/stat-fick-try
+&& tar -xzf ../release/stat-fick-<v>-linux.tar.gz -C /tmp/stat-fick-try` and `XDG_DATA_HOME=/tmp/stat-fick-check
+/tmp/stat-fick-try/stat-fick-<v>/stat-fick`. Sound plays at the desktop's volume: turn it down before items 4 and 8.
+Windows has its own list (`Docs/Engine-Plan.md`, "Windows check", item 11). GM1's eight checks stay open beside these.
+
+1. **The new hero's flow in a real window, through the nine races** (Q25–Q28, Q57, Q67–Q69, Q76, Q78–Q80, Q83; steps 7,
+   8, 11; what `end-to-end.sh` reads from the log, seen). The game on a fresh folder, then:
+   1. *The name.* Do: New character; clear the name and press OK. Expect: the field's bubble "Your character needs a
+      name." with the refused sound, the dialog staying. Then type a name and press OK.
+   2. *The race carousel.* Expect: the carousel on the first race, the human, with its live figure and its emblem. Do:
+      the right arrow key until every race has shown (round from the last to the first), then ‹ and ›, then a click on a
+      race in the strip. Expect at each race: its figure standing relaxed and idling (Q57), its front turned to the
+      screen's left (Q68), on the dark panel; the nine at their true sizes on one ground line (the user's Q83,
+      `6acf026c`): the Goliath fills the panel's height, the elves stand a little shorter, the human, the Half-Beast, the
+      Merfolk and the lizardman about three quarters of the panel, the dwarf a little over half, the hobbit well under
+      half; none cut at the top or the sides, all feet on one line; the emblem rocking about 35° each way, once in 8 s,
+      toward the right first (Q67, Q78), its face lit through the sway (Q79), its relief as the picture beside it in the
+      strip (Q80).
+   3. *The maker, a man.* Do: choose the human; a man's preset; Random look a few times; another build; open the Beard
+      row and pick another beard, open a colour row and pick another swatch, the arrow keys among a row's options. Expect:
+      the figure filling its panel (the maker's and the sheet's figures fill theirs, as before Q83); every change drawn
+      at once in the same figure, the beard too, no empty frame or old figure between.
+   4. *The sheet.* Do: Begin. Expect: the sheet with the hero's name, "HUMAN · LEVEL 1", the seal's emblem, the hero's
+      figure idling in the portrait panel in the look made, its beard with it.
+   5. *A woman, and a race's own parts.* Do: Menu › Start screen, New character, a name; choose the Half-Beast; a woman's
+      preset; open the Ears row and the Tail row and pick others (the Merfolk: its Crest row); Begin. Expect: no Beard row
+      for a woman; each change on the figure at once; the sheet as in 4 with "HALF-BEAST · LEVEL 1".
+   6. *A man of a race without beards.* Do: the same with the lizardman and a man's preset. Expect: neither a Hair nor a
+      Beard row, but its Crest and Tail rows (Q76); the figure with its crest and tail.
+   Write down anything that looks stiff, sinks into the ground, is cut off or flickers, with the race and the screen.
+2. **The live views paused, resumed and let go** (GM2-P16, P33, step 11). Do: with a figure showing in each screen,
+   open the menu (Escape) and close it; minimize and restore the window; leave for the start screen and open the hero
+   again; in the carousel go round the races ten times while `top -p $(pgrep -f Statventure.Game)` runs in another
+   terminal. Look for: the figure and the emblem stand still while the menu covers them and while minimized, and go on
+   from where they stopped (no jump to a later pose); the memory (RES) back near where it was after the rounds, not
+   growing by tens of MB a round.
+3. **The maker's lists** (Q16–Q24, Q40, GM2-P29, P36, Q73, steps 6, 8, 9). Do: in the maker, for a man and a woman of
+   each race with looks, open each row. Look for: each list in the approved order with "None" first where it has one
+   (Q23, Q24), each option named (Q20), beards for men only (GM2-P26), a colour row only for a colour the body or a
+   chosen part uses (a tie colour only with a tied style, a mark colour only with a mark: GM2-P29) and only with two
+   swatches or more (Q73: the human's brows and eye whites show no row), the presets four men's and four women's with
+   the old labels, the one the look started from marked. The nine races' own (steps 9b–9e): the lizardman with no hair
+   or beard row but its crests and tails, the Half-Beast's ears and tails and the lizardman's tails with no "None", the
+   Merfolk's fin crests and scale patterns and the Goliath's runes, beards for the men of every race but the lizardman
+   (Q76), each race's colour rows under its own titles where it gives them (GM2-P49: the hobbit's "Waistcoat" and
+   "Buttons", and the lizardman's, the Half-Beast's and the Merfolk's), the new slots' rows "Shirt", "Belly", "Fur" and
+   "Fur tips" (GM2-P40, Q84).
+4. **GM2's sounds by ear in the game** (Q38, GM2-P17, step 12; approved by ear as patches, never heard in the game). Do:
+   the game on a fresh folder (the effects volume 60 %), a comfortable level: choose a race; in the maker a preset, a
+   row's option and a colour, Random look several times; Begin; in Settings turn Dev Mode on; on the sheet Level up,
+   then "+" several times quickly while points are left, then once with none left, Respec; the seal (Dev Mode) and a
+   race chosen there. Look for (listen): the emblem stamped for a race chosen, the page flicked for a maker choice and a
+   preset (nothing for a choice that is already chosen), the pounce pot once a roll, the ink drop per point (quick ones
+   overlapping, not cut off; GM1's soft press once no point is left), gold leaf for a level up, the wax tablet for the
+   respec, the book clapped shut for Begin; one sound per action, nothing on hover, no music (GM1's Q15).
+   `Tools/Scripts/play-sounds.sh race-chosen maker-choice maker-random point-spent level-up respec hero-confirmed` plays
+   them alone.
+5. **The sheet's numbers after a level up and a point** (steps 2, 7). Do: a new hero of each race with looks; Dev Mode
+   on; Level up, "+" on two attributes; Dev Mode off; Menu › Start screen, Continue. Look for: level 2, 5 free points
+   less those spent, every attribute +1 and the raised ones +1 more, HP and Mana half of their new maxima added, the race's
+   modifiers in the current values (the carousel's "STR +2" …); after Continue the same numbers and the same figure.
+6. **A hero carried between Linux and Windows** ("Windows check", item 11f, this side of it). Do: a hero made as in
+   item 5, Menu › Save Character into a folder the Windows PC can read; there, Load Character; and a Windows hero's file
+   loaded here. Look for: the same name, race, look, level, points and attributes on both.
+7. **The emblems' pictures at a fractional scale** (step 10, Q36, Q71, Q72). Do: the desktop's display scale at 125 %,
+   150 % and 175 % (where the desktop offers them), the game at each. Look for: the strip's medallions, the carousel's
+   large one before its live emblem shows and the sheet's seal sharp at each (a picture chosen by its size in device
+   pixels; only 1 and 1.65 were measured), the dark theme's seal in its sepia tone (Q72), the light theme's in the
+   emblem's own colours.
+8. **The sound at the game's start** (step 13's finding; the manager's word of 2026-12-02: a task only if a person hears
+   something). Every start logs a few `[Audio] underrun at <t> s` warnings with OpenAL Soft's null device, the first at
+   about 0.16 and 0.24 s of the sound's clock (`Docs/Notes.md`, 2026-12-02). Do: the game on the real device at a
+   comfortable level, several starts; the game plays no music before GM4 (GM1's Q15), so listen to the output in the
+   first seconds after the splash and press New character, Settings and its close as soon as the start screen shows.
+   Look for (listen): no click, crackle or gap at the start; the first presses' sounds played whole. Its log
+   (`/tmp/stat-fick-check/stat-fick/logs/`) says how many underruns that start had: write them down beside what was
+   heard.
+
 ## Status
 
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
@@ -7416,3 +7742,16 @@ held (`TheCelShadingFollowsTheDevice`, killed above).
   Q82's tightening on the corrected pictures: `DetailedFigure`, `CarouselFigure` (4.4), `Emblem` and `LiveEmblem`, each
   value by the rule. Recorded: Q90, GM2-P52; Q82 done; Q83's paragraph corrected. 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)). Open: step 13's final
   pass.
+- **2026-12-04, step 13 done** (a worker, the branch `gm2-step13`, rebased last on `main` `61290b2f`; "How it works", step
+  13): the game's `--do` (the manager's GM2-P48) and the log lines the flow reads; `end-to-end.sh`'s new hero's flow over
+  the nine playable races (16 flows: the human's eight presets, the other eight alternately a man and a woman, their own
+  parts and every beard offered changed, the lizardman's man offered none, Q76; Dev Mode's level up and point, Continue,
+  Dev Mode's carousel through all 28 races, the refusals): 639 of 639 on the GPU (425 s) and on lavapipe (784 s) on
+  `2026.12.4.2`. Found and fixed: the flow failing on `main` since step 8, the seal opening Dev Mode's carousel out of
+  sight. The package rules for the race packs (the self-test 145 of 145); "Windows check" item 11 and "Checks by hand on
+  Linux" (eight items, none run yet). Recorded: the manager's GM2-P48 and his words on the flow. 10517 + 1375 = 11892
+  tests on the GPU and lavapipe (`main` `61290b2f`: 10517 + 1335 = 11852; 40 new, the game's: `CheckInputTests` (18),
+  `GameOptionsTests`' `--do` (14), `HeroLinesTests` (5) and `HeroLinesFigureTests` (1), `HeroFlowPlanTests` (1),
+  `DevModeSealTests` (1)), none held; mutations 77 + 11 + 6 on the final tree, 93 killed, one that can't differ (the
+  `--do` steps given after the page's update); the package check's rules 14 of 14; the flow's 57 breaks on each driver's
+  logs; the real folders untouched. **GM2's steps are all done: GM2 ready to tick, on the user's word.**

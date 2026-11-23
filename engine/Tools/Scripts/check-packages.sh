@@ -7,7 +7,10 @@
 # publish.sh runs it on what it makes; the release script runs it before a release. Not part of test.sh (Q28).
 # The rules: the archive's name (Q1, Q4) and its one folder <program>-<version>/; every path in it, file or folder, and
 # the executable bit, as Tools/Packaging/listings/ lists them (nothing missing, nothing extra); tar entries owned by 0;
-# the game's packs/ the committed packs byte for byte; NOTICE.txt and licenses/ Tools/Packaging's texts; on Windows
+# the game's packs/ the committed packs byte for byte, each one the game mounts by its name (an area pack, or a models
+# pack models-<name>.pak beside models.pak: a race's pack, GM2's Q77), a pack the engine opens (its SVPK header, version
+# and index's hash), holding entries, at most 100 MiB (GitHub's limit for a file; each pack's size and entries are
+# reported); NOTICE.txt and licenses/ Tools/Packaging's texts; on Windows
 # the Visual C++ runtime's DLLs vc-runtime.txt pins (Q9); the program ELF x86-64, or PE32+ x86-64 with the GUI
 # subsystem (Q6), single-file (Q5) with the files inside it the listing names, its own assemblies' symbols embedded
 # with paths from the repo's root (Q7); every native library's needs met in the folder (through $ORIGIN on Linux) or

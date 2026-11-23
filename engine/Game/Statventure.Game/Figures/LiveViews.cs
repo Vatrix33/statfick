@@ -106,6 +106,8 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
     readonly Func<VirtualFileSystem?> _data;
     readonly Dictionary<UiElement, LiveView> _views = new(ReferenceEqualityComparer.Instance);
     readonly Dictionary<UiElement, LookHero> _refused = new(ReferenceEqualityComparer.Instance);
+    // The race whose empty panel a surface shows and the log said (GM2 step 13), until something else shows there.
+    readonly Dictionary<UiElement, string> _empty = new(ReferenceEqualityComparer.Instance);
     readonly Action<UiElement> _covered;
     readonly Action<UiEvent> _visibility;
     FigureAnimation? _animation;
@@ -176,9 +178,19 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
             return;
         if (look is null || _data() is not { } data)
         {
+            var said = _empty.GetValueOrDefault(surface);
             Hide(surface);
+            // No look (an enemy-only race's, Q69; a race with no preset): the panel's ground alone, said once while it
+            // stays so for this race (GM2 step 13: the log says what each panel shows).
+            if (look is null)
+            {
+                if (said != race)
+                    Log.Info("Figures", $"#{surface.Id}: no look for the {race}: the panel stays empty");
+                _empty[surface] = race;
+            }
             return;
         }
+        _empty.Remove(surface);
         // The figure is its choices; where the look started (the maker's display) changes nothing of it.
         look = look with { Preset = null };
         // Refused already while the screen shows (asked again on every save of the hero): said once.
@@ -199,6 +211,7 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
                 // The same models in other colours: the palette in place.
                 shown.Recolour(HeroFigure.Resolve(data, look).Colours, look);
                 shown.Among(among);
+                Shown(surface, race, look);
                 return;
             }
             var figure = HeroFigure.Build(Device, data, look);
@@ -206,6 +219,7 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
             {
                 shown.Among(among);
                 shown.Use(figure, look, AnimationOf(data));
+                Shown(surface, race, look);
                 return;
             }
             Release(surface);
@@ -213,6 +227,7 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
             shown.Among(among);
             shown.Use(figure, look, AnimationOf(data));
             Add(surface, shown);
+            Shown(surface, race, look);
         }
         catch (Exception problem) when (problem is LookRefusedException or DataFileException)
         {
@@ -269,6 +284,10 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
         }
     }
 
+    /// <summary>A figure shown for a look (built, built again or recoloured), logged (GM2 step 13: the log says what each panel shows).</summary>
+    static void Shown(UiElement surface, string race, LookHero look) =>
+        Log.Info("Figures", $"#{surface.Id}: the {race}'s figure, {HeroLines.Look(look)}");
+
     public bool ShowEmblem(UiElement surface, string race, string? emblem)
     {
         if (_disposed)
@@ -306,6 +325,7 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
     public void Hide(UiElement surface)
     {
         _refused.Remove(surface);
+        _empty.Remove(surface);
         Release(surface);
     }
 

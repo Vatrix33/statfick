@@ -146,7 +146,13 @@ public sealed class SheetScreen : IGameScreen
             _document!.Body.AddClass(RailRoomClass);
         }
         Render();
+        if (_parts!.Session.Current is { } save)
+            Log.Info("Sheet", $"{_parts.Session.CurrentSlot} shown: {save.Name}, {(save.Hero.Race is { Length: > 0 } race ? race : "no race")}; {Said(save)}; " +
+                $"look {(save.Look is { } look ? HeroLines.Look(look) : "none")}");
     }
+
+    /// <summary>The hero's numbers as the log says them (GM2 step 13, <see cref="HeroLines.Numbers"/>), as the sheet shows them now.</summary>
+    string Said(SaveGame save) => HeroLines.Numbers(save.Hero, ActorRules.Evaluate(save.Hero, _context, DevMode));
 
     void Hide()
     {
@@ -329,10 +335,11 @@ public sealed class SheetScreen : IGameScreen
     }
 
     /// <summary>
-    /// A sheet action: <paramref name="act"/> on the open hero, and, unless the rule refused it (the same sheet back), the
-    /// result saved and <paramref name="sound"/> played (GM2-P17). Gives whether it was done.
+    /// A sheet action (<paramref name="what"/>: "level up", "a point spent on strength" …): <paramref name="act"/> on the
+    /// open hero, and, unless the rule refused it (the same sheet back), the result saved, <paramref name="sound"/> played
+    /// (GM2-P17) and the hero's numbers logged as they are now (GM2 step 13). Gives whether it was done.
     /// </summary>
-    bool Act(Func<ActorSheet, ActorSheet> act, string? sound = null)
+    bool Act(string what, Func<ActorSheet, ActorSheet> act, string? sound = null)
     {
         var session = _parts!.Session;
         if (session.Current is not { } save)
@@ -343,17 +350,24 @@ public sealed class SheetScreen : IGameScreen
         session.Change(current => current with { Hero = next });
         if (sound is not null)
             _parts.Ui.Sound(sound);
+        if (session.Current is { } saved)
+            Log.Info("Sheet", $"{what}: {Said(saved)}");
         return true;
     }
 
     /// <summary>Every control to its rule (the old page's handlers, <c>app.js</c> 1674–1716 and 2008–2139).</summary>
     void Wire()
     {
-        // The race's seal: in Dev Mode the race carousel (Q27); outside it the button is disabled ("Race locked").
+        // The race's seal: in Dev Mode the race carousel (Q27); outside it the button is disabled ("Race locked"). The sheet
+        // hides first, as each of the flow's screens hides itself before it runs the next one's command (GM2 step 8: the
+        // carousel is a section of the page with no sheet under it, Q26; found by GM2 step 13's flow, where it had opened
+        // below the sheet, out of sight). In Dev Mode the carousel can always open for the open hero (HeroFlow.CanOpen).
         Q("#race-select-button").AddEventListener("click", _ =>
         {
-            if (DevMode)
-                _parts!.Ui.Commands.Run(RacesCommand);
+            if (!DevMode)
+                return;
+            Hide();
+            _parts!.Ui.Commands.Run(RacesCommand);
         });
 
         // Dev Mode's EXP form (2037–2046).
@@ -361,7 +375,7 @@ public sealed class SheetScreen : IGameScreen
         {
             e.PreventDefault();
             var input = Q("#exp-input");
-            if (Act(hero => ActorRules.AddExperience(hero, _context, NumberOf(input.Value), DevMode)))
+            if (Act("EXP added", hero => ActorRules.AddExperience(hero, _context, NumberOf(input.Value), DevMode)))
                 input.Value = "";
         });
 
@@ -375,47 +389,54 @@ public sealed class SheetScreen : IGameScreen
                 if (amount <= 0)
                     return;
                 var change = int.Parse(button.GetAttribute("data-change")!, CultureInfo.InvariantCulture);
-                Act(hero => ActorRules.ChangeResource(hero, _context, resource, JsNumbers.ToInt(amount * change)));
+                Act($"{(resource == ActorResource.Hp ? "HP" : "Mana")} {(change > 0 ? "+" : "-")}{amount}",
+                    hero => ActorRules.ChangeResource(hero, _context, resource, JsNumbers.ToInt(amount * change)));
                 input.Value = "";
             });
-        Q("#restore-button").AddEventListener("click", _ => Act(hero => ActorRules.RestoreBoth(hero, _context)));
+        Q("#restore-button").AddEventListener("click", _ => Act("HP and Mana restored", hero => ActorRules.RestoreBoth(hero, _context)));
         foreach (var button in All(".resource-restore-button"))
-            button.AddEventListener("click", _ => Act(hero => ActorRules.RestoreResource(hero, _context,
-                button.GetAttribute("data-restore-resource") == "hp" ? ActorResource.Hp : ActorResource.Mana)));
+            button.AddEventListener("click", _ =>
+            {
+                var hp = button.GetAttribute("data-restore-resource") == "hp";
+                Act(hp ? "HP restored" : "Mana restored", hero => ActorRules.RestoreResource(hero, _context, hp ? ActorResource.Hp : ActorResource.Mana));
+            });
 
         // Dev Mode's purse (2066–2073).
         foreach (var input in All(".currency-input"))
             input.AddEventListener("input", _ =>
             {
-                Act(hero => ActorRules.SetPurse(hero, Coin(input), JsValues.ToInteger(NumberOf(input.Value)), DevMode));
+                Act($"{input.GetAttribute("data-currency")} set", hero => ActorRules.SetPurse(hero, Coin(input), JsValues.ToInteger(NumberOf(input.Value)), DevMode));
                 if (_parts!.Session.Current is { } save)
                     Field(input, SheetTexts.Number(save.Hero.Purse[Coin(input)]));
             });
 
         // Dev Mode's Armor and Evasion bonuses (2081–2090).
         foreach (var input in All(".defense-bonus-input"))
-            input.AddEventListener("input", _ => Act(hero => ActorRules.SetDefenseBonus(hero, _context, input.GetAttribute("data-defense")!, NumberOf(input.Value), DevMode)));
+            input.AddEventListener("input", _ => Act($"{input.GetAttribute("data-defense")} bonus set",
+                hero => ActorRules.SetDefenseBonus(hero, _context, input.GetAttribute("data-defense")!, NumberOf(input.Value), DevMode)));
 
         // The attributes: Dev Mode's fields and bonuses (1674–1693), the steppers (1696–1713).
         foreach (var input in All(".stat-input"))
-            input.AddEventListener("input", _ => Act(hero => ActorRules.SetBaseAttribute(hero, _context, input.GetAttribute("data-stat")!, NumberOf(input.Value), DevMode)));
+            input.AddEventListener("input", _ => Act($"{input.GetAttribute("data-stat")} set",
+                hero => ActorRules.SetBaseAttribute(hero, _context, input.GetAttribute("data-stat")!, NumberOf(input.Value), DevMode)));
         foreach (var input in All(".stat-bonus-input"))
-            input.AddEventListener("input", _ => Act(hero => ActorRules.SetBonus(hero, _context, input.GetAttribute("data-stat")!, NumberOf(input.Value), DevMode)));
+            input.AddEventListener("input", _ => Act($"{input.GetAttribute("data-stat")} bonus set",
+                hero => ActorRules.SetBonus(hero, _context, input.GetAttribute("data-stat")!, NumberOf(input.Value), DevMode)));
         foreach (var stepper in All(".stat-stepper"))
             stepper.AddEventListener("click", _ =>
             {
                 var key = stepper.GetAttribute("data-stat")!;
                 if (stepper.GetAttribute("data-action") == "decrease")
                 {
-                    Act(hero => ActorRules.Lower(hero, _context, key, DevMode));
+                    Act($"{key} lowered", hero => ActorRules.Lower(hero, _context, key, DevMode));
                     return;
                 }
                 // A free point spent sounds its ink drop (GM2-P17); Dev Mode's raise with none left keeps GM1's press.
                 var spends = _parts!.Session.Current?.Hero.FreePoints > 0;
-                Act(hero => ActorRules.Raise(hero, _context, key, DevMode), spends ? SoundNames.PointSpent : null);
+                Act(spends ? $"a point spent on {key}" : $"{key} raised", hero => ActorRules.Raise(hero, _context, key, DevMode), spends ? SoundNames.PointSpent : null);
             });
 
-        Q("#respec-button").AddEventListener("click", _ => Act(hero => ActorRules.Respec(hero, _context), SoundNames.Respec));
-        Q("#level-up-button").AddEventListener("click", _ => Act(hero => ActorRules.LevelUp(hero, _context, DevMode), SoundNames.LevelUp));
+        Q("#respec-button").AddEventListener("click", _ => Act("respec", hero => ActorRules.Respec(hero, _context), SoundNames.Respec));
+        Q("#level-up-button").AddEventListener("click", _ => Act("level up", hero => ActorRules.LevelUp(hero, _context, DevMode), SoundNames.LevelUp));
     }
 }
