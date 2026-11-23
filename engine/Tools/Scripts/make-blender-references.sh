@@ -25,10 +25,13 @@
 #    ground, scale, sun and its stand's moment) assembled as in 6 (Reference/live-view-scenes.json) and rendered into
 #    Golden/r3d-live-*.png; and the carousel's rocking emblems as their views hold them (Reference/live-emblem-scenes.json,
 #    written by the same tests) rendered into Golden/r3d-live-emblem-*.png.
+# 9. The posed models' normals (Reference/normal-scenes.json, the GM2 normals task: the test model normals.glb in poses,
+#    written by the tests, CornerNormalsTests): Tools/BlenderReference/evaluate_normals.py writes Blender's evaluated
+#    corner normals into Golden/normals-*.json.
 # Run the tests once first: they write Tests/Statventure.Tests/Reference/r3d-scenes.json,
-# anim-scenes.json, figure-scenes.json and humanoid-scenes.json (and the game's tests assembly-looks.json,
-# emblem-scenes.json, live-view-looks.json and live-emblem-scenes.json). Extra arguments name the scenes to render or
-# evaluate (all by default).
+# anim-scenes.json, figure-scenes.json, humanoid-scenes.json and normal-scenes.json (and the game's tests
+# assembly-looks.json, emblem-scenes.json, live-view-looks.json and live-emblem-scenes.json). Extra arguments name the
+# scenes to render or evaluate (all by default).
 #
 # --out <folder> (GM2 step 3a): everything is made into <folder> instead, laid out as the test project
 # (<folder>/Data/Models, Data/Terrain, Golden, Actual/blender-glow, with the scene files copied into
@@ -47,7 +50,7 @@ if [ "${1:-}" = "--out" ]; then
   OUT="$(cd "$2" && pwd)"
   shift 2
   mkdir -p "$OUT/Reference" "$OUT/Data/Models/humanoid" "$OUT/Data/Terrain" "$OUT/Golden"
-  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes; do
+  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes normal-scenes; do
     [ -f "$TESTS/Reference/$scenes.json" ] && cp "$TESTS/Reference/$scenes.json" "$OUT/Reference/"
   done
   # The figure scenes' model is the humanoid frame's sample (Tools/Models/humanoid, make-humanoid.sh), not made here.
@@ -124,4 +127,7 @@ if [ -f "$OUT/Reference/live-emblem-scenes.json" ]; then
   python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$OUT/Reference/live-emblem-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
 fi
 blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_animations.py" -- "$OUT/Reference/anim-scenes.json" "$OUT/Golden" "$@"
+if [ -f "$OUT/Reference/normal-scenes.json" ]; then
+  blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_normals.py" -- "$OUT/Reference/normal-scenes.json" "$OUT/Golden" "$@"
+fi
 blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_curves.py" -- "$OUT/Reference/curve-scenes.json" "$OUT/Golden" "$@"

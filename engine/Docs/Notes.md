@@ -819,6 +819,25 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   frame by frame for videos (`claude-work/gm2/step11/capture/`, `make-videos.sh`), every frame of the maker's videos
   counted for its figure's pixels (`empty-check.py`), the tests' data copied from the shipped data by a test with a write
   switch (`LiveViewData.OverlayFiles`), so the shipped data can change under it.
+- 2026-12-02 (the PC, GM2's engine task "the posed normals" on the branch `gm2-normals`, GM2-P24 and GM2-P35):
+  **Blender's custom normals posed, and a triangle lit at its corners** (`Docs/Game/Hero.md`, "How it works", "The posed
+  normals"; `Docs/Renderer-3D.md`, "GPU skinning, how it's done" and "Cel shading, the band's ramp"). Gotchas: Blender's
+  glTF importer keeps a file's normals as custom normals (two 16-bit angles in each smooth fan's space) and a pose turns
+  them with the fan: a normal recomputed from the posed triangles is not Blender's, even at rest, wherever the file's
+  normals aren't the triangles' (quads triangulated at export); its fans never cross a primitive, and its flat test
+  (all three corner normals within 0.9999999 of the face's) runs after it skins each vertex into its bind pose, which moves
+  positions by a float's last digit (a face exported exactly flat can fall either side); an engine's posed normals can be
+  read back from the GPU (`Renderer3D.Posed`) and held corner by corner to Blender's evaluated mesh
+  (`evaluate_normals.py`); Vulkan lets a GPU's `sin`/`cos` err by 2^-11 (0.028°), so a test of angles made on the GPU
+  can't ask for less; an angle under 0.03° needs an atan2 in double, not an arccosine of a float dot; the band's ramp
+  (`fwidth`) shades a surface seen nearly edge-on partly in shadow where every sample Blender takes is lit, which a
+  per-corner "lit" varying settles without a device feature; a needle's tip (a fan whose reference edge is nearly its
+  normal) is ill-conditioned under posing in Blender itself (zero normal or not by the last digit): don't test on one.
+  Blender's mesh sources for this (5.2.0's `mesh_normals.cc` and its helpers) are in the reference sources cache
+  (`blender-mesh/`), the importer in the pinned Blender (`5.2/scripts/addons_core/io_scene_gltf2/blender/imp/mesh.py`). Recipes: `claude-work/gm2/normals/tools/` (`probe_normals.py`: Blender's normals of a scene and its
+  rule in Python; `compare_posed.py`: the engine's read back against them; `apply-logger.py` and `table.py`: every 3D
+  comparison of both projects logged before and after and tabled by golden; `groups.py`, `nearer.py`;
+  `measure-final.sh`: the before with `main`'s engine sources and this branch's tests; `cost-variants.sh`).
 
 ## Asking about design choices (user rule)
 

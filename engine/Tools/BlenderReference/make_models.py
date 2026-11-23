@@ -2085,11 +2085,182 @@ def jiruan_acting(path):
     stack_actions(rig, actions)
     export(path, **ANIMATED)
 
+def twisted_tube(bm, deform, groups, start, end, radius, rings, segments, twist, weight, material_of=lambda r: 0):
+    """An open tube of quads from `start` to `end` (no caps: its ends are open edges), each ring turned `twist` degrees
+    further than the one before (so its quads are not flat, and the file's normals, the quads', are not its triangles'),
+    its radius swelling a fifth in the middle; weight(point) gives each vertex's {bone: weight}; material_of(ring
+    between r and r + 1) each band's material."""
+    start, end = Vector(start), Vector(end)
+    axis = (end - start).normalized()
+    side = axis.cross(Vector((0, 1, 0)))
+    if side.length < 1e-3:
+        side = axis.cross(Vector((1, 0, 0)))
+    side.normalize()
+    front = side.cross(axis).normalized()
+    made = []
+    for r in range(rings):
+        u = r / (rings - 1)
+        centre = start.lerp(end, u)
+        size = radius * (1 + 0.2 * math.sin(math.pi * u))
+        ring = []
+        for k in range(segments):
+            a = 2 * math.pi * k / segments + math.radians(twist * r)
+            vert = bm.verts.new(centre + size * (math.cos(a) * side + math.sin(a) * front))
+            for bone, w in weight(vert.co).items():
+                if w > 0:
+                    vert[deform][groups.index(bone)] = w
+            ring.append(vert)
+        made.append(ring)
+    for r in range(rings - 1):
+        for k in range(segments):
+            n = (k + 1) % segments
+            bm.faces.new((made[r][k], made[r][n], made[r + 1][n], made[r + 1][k])).material_index = material_of(r)
+
+
+def normals(path):
+    """The posed normals' test model (Docs/Renderer-3D.md, "GPU skinning, how it's done"): on a two-bone armature, an
+    open twisted tube of quads in two materials meeting at a ring halfway up (two primitives of one mesh sharing a
+    border), weighted from the lower bone to the upper about that ring so a bend folds it there; two open twisted tubes
+    crossing in one material (two pieces of one primitive, as a hair's locks), a bow of two bands meeting at one vertex
+    and a gently curved patch in the same primitive, across the bend; a patch whose normals were set by hand, turned
+    120° from its faces'; a dome with a flat quad, a strip with a quad wound the other way and a fan with a face of no
+    area (the fan walk's other rules); and a flat-shaded box on the upper bone. Smooth quads, triangulated by the
+    exporter, so the file's normals are the quads' and not its triangles' (as the humanoid models')."""
+    lower_material, upper_material = material("skin", "#a9805e"), material("cloth", "#7b5a3a")
+    rig = armature("Rig", [("Base", (0, 0, 0), (0, 0, 1), None, False), ("Bend", (0, 0, 1), (0, 0, 2), "Base", True)])
+    groups = ["Base", "Bend"]
+
+    def by_height(co):
+        t = min(max((co.z - 0.8) / 0.4, 0), 1)
+        return {"Base": 1 - t, "Bend": t}
+
+    # The lower six bands skin, the upper six cloth: the border is the ring at the bend.
+    skinned_mesh("strip", rig, groups, [lower_material, upper_material],
+                 lambda bm, deform: twisted_tube(bm, deform, groups, (0, 0, 0.1), (0, 0, 1.9), 0.25, 13, 14, 4, by_height,
+                                                 lambda r: 0 if r < 6 else 1))
+    crossing = material("metal.base", "#8a8f96")
+
+    def crossing_tubes(bm, deform):
+        twisted_tube(bm, deform, groups, (-0.55, -0.35, 0.95), (0.55, -0.35, 1.15), 0.07, 11, 10, 6, by_height)
+        twisted_tube(bm, deform, groups, (0.05, -0.75, 0.75), (-0.05, 0.05, 1.3), 0.06, 11, 10, -5, by_height)
+
+    def tubes_and_bow(bm, deform):
+        crossing_tubes(bm, deform)
+        # Two bands of quads meeting at one vertex only (a bow), across the bend: its corners there make two fans.
+        knot = bm.verts.new((0.45, 0.3, 1.0))
+        for v, w in by_height(knot.co).items():
+            knot[deform][groups.index(v)] = w
+        for side in (-1, 1):
+            ring = []
+            for k in range(3):
+                for j in range(3):
+                    if k == 0 and j == 1:
+                        ring.append(knot)
+                        continue
+                    co = Vector((0.45 + 0.12 * (j - 1) + 0.03 * k * k, 0.3 + 0.05 * (j - 1) ** 2, 1.0 + side * 0.15 * k))
+                    vert = bm.verts.new(co)
+                    for v, w in by_height(co).items():
+                        if w > 0:
+                            vert[deform][groups.index(v)] = w
+                    ring.append(vert)
+            grid = [ring[0:3], ring[3:6], ring[6:9]]
+            for k in range(2):
+                for j in range(2):
+                    quad = (grid[k][j], grid[k][j + 1], grid[k + 1][j + 1], grid[k + 1][j])
+                    bm.faces.new(quad if side > 0 else tuple(reversed(quad)))
+
+    def tubes_bow_and_dome(bm, deform):
+        tubes_and_bow(bm, deform)
+
+        def weigh(vert):
+            for v, w in by_height(vert.co).items():
+                if w > 0:
+                    vert[deform][groups.index(v)] = w
+            return vert
+
+        # A gently curved patch (a sphere of 15 m): its normals lie 0.05–0.2° off its faces', so the importer's flat
+        # test (0.9999999) shades it smooth where 0.9999 would shade it flat.
+        grid = [[weigh(bm.verts.new((0.6 + 0.05 * i, -0.3 + 0.05 * j, 0.95 + 0.04 * i - (0.05 * ((i - 3) ** 2 + (j - 3) ** 2)) * 0.05 / 15)))
+                 for j in range(7)] for i in range(7)]
+        for i in range(6):
+            for j in range(6):
+                bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+
+    skinned_mesh("tubes", rig, groups, [crossing], tubes_bow_and_dome)
+    # A patch whose normals were set by hand (custom normals), turned 120° from its faces': past the fan's edges' mean
+    # angle, the importer keeps them by the other branch (a negative angle factor).
+    def turned(bm, deform):
+        grid = [[bm.verts.new((-0.2 + 0.06 * i, -0.5, 0.85 + 0.06 * j)) for j in range(4)] for i in range(4)]
+        for row in grid:
+            for vert in row:
+                for v, w in by_height(vert.co).items():
+                    if w > 0:
+                        vert[deform][groups.index(v)] = w
+        for i in range(3):
+            for j in range(3):
+                bm.faces.new((grid[i][j], grid[i + 1][j], grid[i + 1][j + 1], grid[i][j + 1]))
+
+    patch = skinned_mesh("patch", rig, groups, [crossing], turned)
+    turn = Matrix.Rotation(math.radians(120), 3, "Z")
+    patch.data.normals_split_custom_set_from_vertices([tuple(turn @ v.normal) for v in patch.data.vertices])
+    # The walk's other rules, each on a piece of its own (one mesh, normals set by hand from the vertices so the file
+    # holds one vertex where the pieces' faces meet): a dome whose middle quad is flat with its own normal at its corners
+    # (the importer's flat test makes its triangles fans of their own; the faces about it keep their fans); a curved strip
+    # with one quad wound the other way (an edge whose two corners run the same way joins no fan); and a fan about a
+    # vertex with a face of no area (two of its corners at one place: Blender takes such a face's normal as +Z). Not a
+    # fan without a space (a needle's tip, whose normal is a small sum of nearly opposite faces' and turns by a degree
+    # with the positions' last digit, in Blender itself).
+    marks = {}
+
+    def facets(bm, deform):
+        def vert(co, weights=None):
+            v = bm.verts.new(co)
+            for bone, w in (weights or by_height(v.co)).items():
+                if w > 0:
+                    v[deform][groups.index(bone)] = w
+            return v
+
+        def quad(a, b, c, d):
+            bm.faces.new((a, b, c, d))
+            return len(bm.faces) - 1
+        steps = (-0.12, -0.04, 0.04, 0.12)
+        dome = [[vert((-0.6 + u, 0.45 - 3 * (u * u + w * w), 1.0 + w)) for w in steps] for u in steps]
+        # The dome: its middle quad's four corners at one height, so that quad is flat.
+        marks["flat"] = [quad(dome[i][j], dome[i + 1][j], dome[i + 1][j + 1], dome[i][j + 1]) for i in range(3) for j in range(3)][4]
+        strip = [[vert((-0.15 + 0.1 * i, 0.6 - 2 * (0.1 * i - 0.15) ** 2, 0.9 + 0.1 * j)) for j in range(3)] for i in range(4)]
+        marks["flipped"] = [quad(strip[i][j], strip[i + 1][j], strip[i + 1][j + 1], strip[i][j + 1]) for i in range(3) for j in range(2)][2]
+        marks["strip"] = range(len(bm.verts) - 12, len(bm.verts))
+        # The fan about the hub: its first two rim corners at one place, the face between them of no area.
+        hub = vert((-0.35, 0.5, 1.0))
+        rim = [vert((-0.35 + x, 0.51, 1.0 + z)) for x, z in ((0.06, 0), (0.06, 0), (0, 0.06), (-0.06, 0), (0, -0.06))]
+        for k in range(5):
+            bm.faces.new((hub, rim[k], rim[(k + 1) % 5]))
+
+    pieces = skinned_mesh("facets", rig, groups, [crossing], facets)
+    mesh = pieces.data
+    custom = [Vector(v.normal) for v in mesh.vertices]
+    flat = mesh.polygons[marks["flat"]]
+    for v in flat.vertices:
+        custom[v] = Vector(flat.normal)
+    # The strip's normals turned 80° about the up axis, well away from both its faces' normals and the flipped quad's
+    # opposite one (a normal near opposite its fan's is kept less exactly, and the exporter would part the vertex).
+    across = Matrix.Rotation(math.radians(80), 3, "Z")
+    for v in marks["strip"]:
+        custom[v] = across @ custom[v]
+    mesh.polygons[marks["flipped"]].flip()
+    mesh.normals_split_custom_set_from_vertices([tuple(n) for n in custom])
+    box = box_mesh("block", (0.3, 0.2, 0.25), [material("metal.trim", "#c9a46a")])
+    block = mesh_object("Block", box, rig, location=(0.35, 0, 1.55))
+    block.vertex_groups.new(name="Bend").add([v.index for v in box.vertices], 1.0, "REPLACE")
+    block.modifiers.new("Armature", "ARMATURE").object = rig
+    export(path, export_skins=True)
+
+
 # Builders by model name (evaluate_animations.py builds the animated ones again).
 BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage, "fringe": fringe, "glowing": glowing,
             "figure": figure, "reach": reach, "stocky": stocky, "sword": sword, "tabard": tabard, "pennant": pennant,
             "hierarchy": hierarchy, "dolly": dolly, "jiruan": jiruan,
-            "jiruan-acting": jiruan_acting}
+            "jiruan-acting": jiruan_acting, "normals": normals}
 
 
 def main():

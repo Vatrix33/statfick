@@ -30,8 +30,6 @@ public sealed class ModelPrimitive
     [Field(6)] public required uint[] Indices { get; init; }
     /// <summary>An index into <see cref="ModelData.Materials"/>, or −1 for glTF's default material.</summary>
     [Field(7)] public int Material { get; init; } = -1;
-    /// <summary>Vertices of flat faces given vertices of their own for skinning (Model), else null; not part of the record.</summary>
-    internal uint[]? FlatVertices { get; init; }
 }
 
 [Record("model.mesh", 1)]

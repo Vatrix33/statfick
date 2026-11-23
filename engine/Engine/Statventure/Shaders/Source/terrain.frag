@@ -13,6 +13,7 @@ layout(location = 0) centroid in vec3 vNormal;
 layout(location = 1) in vec3 vView;
 layout(location = 2) in vec3 vWorld;
 layout(location = 3) flat in uint vSheet;
+layout(location = 4) centroid in vec2 vLit;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out uvec2 outSurface;
 layout(location = 2) out uint outSheet;
@@ -57,7 +58,7 @@ void main()
     lit /= total;
     shadow /= total;
     vec3 n = normalize(vNormal);
-    outColor = celTone(n, lit, shadow);
+    outColor = celTone(n, lit, shadow, litThroughout());
     outSurface = surfaceRecord(vView);
     outSheet = vSheet;
 }

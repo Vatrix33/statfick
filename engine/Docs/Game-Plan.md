@@ -2410,13 +2410,20 @@ and waits for the user's go, asked when its milestone reaches it:
     and 160 / 155 on the GPU / lavapipe, the limit 157; the same after the ink's task), on the chain shirt's skirt in the
     lunge; the cause is suspected, not proven. A task of its own right after step 4b's merge: it proves the cause, then
     adds the two back under the user's limits (`claude-work/gm2/step4b/pending-samples/`), or comes back with numbers for the user.
+    **Done 2026-12-02** (the normals task, `Docs/Game/Hero.md`, "How it works", "The posed normals"): the cause was the
+    rule, not the borders: Blender keeps the file's normals as custom normals in each fan's space and turns them with it;
+    ported (`Docs/Renderer-3D.md`, "GPU skinning, how it's done"); both samples back (edge pixels the man's 179 → 83 / 85 on the GPU /
+    lavapipe, the woman's 166 / 169 → 64 / 68; the limit 157).
   - **The hair locks' seams up close (GM2-P35, the manager, 2026-11-21; found by GM2 step 9a):** two assembled close-ups
     (320 × 320) pass `DetailedFigure` in every measure but the shading's inside pixels: step 5's woman with the Ranger's
     long hair 31 / 39 on the GPU / lavapipe and the slender woman with the twin braids 26 / 22, the limit 24; faint seams 3
     to 28 levels darker along where two hair locks meet on lit hair, which Blender draws flat (suspected: the shading normals
     where two locks of one joined model cross; not proven). A task of its own finds the cause and brings both back under the
     user's limits before GM2 is ticked (`claude-work/gm2/step9a-repo/pending-samples/`, its README; `Docs/Game/Hero.md`,
-    "Decisions", GM2-P35).
+    "Decisions", GM2-P35). **Done 2026-12-02** (the normals task): the band's ramp shaded the sides of locks seen nearly
+    edge-on partly in shadow; a triangle lit at its three corners is lit now (`Docs/Renderer-3D.md`, "Cel shading, the
+    band's ramp"); both close-ups back (inside pixels the red one's 31 / 39 → 6 / 6, the twin braids' 26 / 22 → 10 / 9;
+    the limit 24).
 - Found by GM2 step 10 (2026-11-21; `Docs/Game/Hero.md`, "How it works", step 10; the user's Q70, "Accept for now, fix the
   engine later"):
   - **A line where one surface rises from another, seen nearly edge-on** (`Docs/Renderer-3D.md`, "Ink comparison": the
@@ -2834,7 +2841,7 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
 - **2026-11-18, GM2 step 4b (the first humanoid's clip library, the branch `gm2-step4b`):** the 34 clips the user approved
   as data in `Tools/Models/humanoid/clips/`, their library in `models.pak` (`models/humanoid/clips`), held to the
   hand-over's list, the keying's rules, the ground and Blender on both bodies, six posed figures under `DetailedFigure`
-  (two owed to GM2-P24's task); the figures' small state machine (`stand` looped, Q57); the figure mode's play list and
+  (two more back since GM2-P24's task); the figures' small state machine (`stand` looped, Q57); the figure mode's play list and
   label; the playing view for the user. The user's Q56, Q57, Q59 and the manager's GM2-P21–GM2-P24 recorded ("GM2's
   detail round"; `Docs/Game/Hero.md`); two requirements for GM3 and GM5 under their sections; three engine items
   ("Engine items the port will meet": the figure's ground, the stance loops' mask, a posed mesh's normals).

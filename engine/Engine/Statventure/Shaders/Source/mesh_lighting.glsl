@@ -1,5 +1,5 @@
 // The lighting of cel-shaded 3D surfaces (mesh_cel.frag, terrain.frag, water.frag): the sun's soft
-// shadow, hatching and the cel tone. Needs vWorld (world position) declared by the includer.
+// shadow, hatching and the cel tone. Needs vWorld (world position) and vLit (mesh.vert) declared by the includer.
 // How much of the sun a point sees (Docs/Renderer-3D.md, "Shadows"): the mean, over 16 directions
 // spread over the sun's disc, of whether the shadow map from that direction holds anything nearer
 // the light, as Blender renders a sized sun by jittering its shadow over the disc. The maps share
@@ -78,13 +78,29 @@ float hatchLine()
     return squareShare(w - d, a, b) - squareShare(-w - d, a, b);
 }
 
+// Whether the band can't cross the triangle drawn (mesh_cel.frag, terrain.frag; Docs/Renderer-3D.md, "Cel shading, the
+// band's ramp"): the normal anywhere on a triangle is its corners' normals mixed and normalized, so its light (N·L) is
+// never below the least of its corners'; when every corner is past the band edge, so is every point, and every sample
+// Blender takes on it is lit. Each corner says whether it is lit (mesh.vert's vLit, seen from in front and from behind),
+// mixed by the normal's own weights: 1 over a triangle whose corners all are, under 1 elsewhere on any other but within
+// a thousandth of the edge facing its unlit corner, where that corner weighs under a thousandth (and the light is the
+// lit corners' within as much). The thousandth stands above what interpolating ones in single precision leaves.
+bool litThroughout()
+{
+    return (gl_FrontFacing ? vLit.x : vLit.y) >= 0.999;
+}
+
 // The cel tone of a surface (Docs/Renderer-3D.md, "Cel shading"): the light band from the normal,
-// the sun's shadow for scenery, then hatching where in shadow.
-vec4 celTone(vec3 n, vec4 litTone, vec4 shadowTone)
+// the sun's shadow for scenery, then hatching where in shadow. litThroughout: the surface drawn is lit at
+// every point (a triangle lit at its three corners, litThroughout), so the band's ramp, which reads a
+// crossing into how fast the light changes across the pixel, has none to place there.
+vec4 celTone(vec3 n, vec4 litTone, vec4 shadowTone, bool litThroughout)
 {
     float diffuse = pc.scene.sun.w * max(dot(n, pc.scene.sun.xyz), 0.0);
     float width = fwidth(diffuse);
     float lit = width > 0.0 ? clamp((diffuse - pc.scene.band) / width + 0.5, 0.0, 1.0) : step(pc.scene.band, diffuse);
+    if (litThroughout)
+        lit = 1.0;
     if (pc.draw.receivesShadows != 0u && pc.scene.shadowMap != ~0u && lit > 0.0)
         lit *= sunVisibility(vWorld, n);
     vec4 tone = mix(shadowTone, litTone, lit);

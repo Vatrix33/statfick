@@ -29,7 +29,9 @@ to the battle and the map, is a `surface` element in the UI.
   surface lit by a sun of strength 3 falls below 0.3; EEVEE's diffuse is strength/π · N·L, so the
   edge is at N·L 0.314, 71.7° from the light. Engine defaults, settable per scene. Band edges are
   antialiased like Blender's render, over about a pixel from how fast the light changes on screen
-  (not shaded per MSAA sample).
+  (not shaded per MSAA sample). *How it's applied, found by GM2's normals task (2026-11-22; Status):* only on a
+  triangle the band can cross; one lit at its three corners is lit at every point, as each of Blender's samples on it
+  is ("Cel shading, the band's ramp" below).
 - **Terrain** (step 8): per region a 16-bit height image and a cover image on one grid (each point's
   cover: a palette slot), made in Blender (first versions can be generated from today's field
   functions); the engine builds the ground in chunks with level of detail; trees, rocks and ruins are
@@ -58,7 +60,11 @@ to the battle and the map, is a `surface` element in the UI.
   vertex (JOINTS_0/WEIGHTS_0, Blender's export default). A posed mesh's normals are recomputed from
   the bent surface as Blender does (measured: its posed normals are the deformed mesh's own smooth
   normals, each vertex averaging its faces weighted by their corner angles, sharp edges kept); the
-  bone matrices would turn them up to about 4° off at a bend.
+  bone matrices would turn them up to about 4° off at a bend. *As Blender does it, found by GM2's normals task
+  (2026-11-22; Status):* Blender keeps a glTF file's normals as custom normals in each smooth fan's space and a pose
+  turns them with that space; the smooth fan normals alone matched it on the step's test models, whose file normals are
+  their triangles' own (the same at rest, a hair apart posed), not on models of quads triangulated at export, or split
+  by material ("GPU skinning, how it's done").
 - **Hatching** (step 6): in every shadow-tone area (a model's shadow side, cast shadows on
   scenery), as the lizardman hatched: lines 6 px apart, 1 px wide, at 72°, 35% toward the ink (the
   old game's battle sprites in a 1080p window), times the device scale. Screen-aligned and moving
@@ -265,16 +271,54 @@ come up.
   compared with the cover's at the pixel's centre (a plane carried a pixel off the edge put a cover
   "behind" it: a rod's contour under a sheet was drawn, and the figures came out farther from
   Freestyle than with the rule above).
-- **GPU skinning, how it's done** (`Renderer3D.Skin`, `skin.comp`, `normals.comp`): `Model.Draw`
+- **GPU skinning, how it's done** (`Renderer3D.Skin`, `skin.comp`, `normals.comp`, `CornerFans`): `Model.Draw`
   takes a `ModelPose` (local transforms for some nodes) and gives each skinned primitive a
   `SkinJob` (its joint matrices: inverse bind matrix, then the joint's posed transform; posed bounds
   for the shadow fit). Before any pass, skin.comp blends each vertex's four joint matrices into a
   per-frame device buffer (one per frame in flight, reset at the frame's first use), then
-  normals.comp recomputes each vertex's normal as the angle-weighted sum of the triangles in its
-  fan; every pass draws from the posed buffer. Fans: Blender's importer shades a face flat when all
-  its normals equal its face normal, and posed such a face keeps its own normal (measured); so a
-  skinned primitive's flat triangles get vertices of their own at load (one-triangle fans), and the
-  smooth ones share fans by rest position and normal (a seam's split vertices share theirs).
+  normals.comp gives each vertex its normal as Blender's posed mesh has it; every pass draws from the posed buffer.
+  **The rule (Blender 5.2's, GM2's normals task, 2026-11-22):** the reference imports a model with Blender's glTF
+  importer at its defaults (`io_scene_gltf2/blender/imp/mesh.py`): every glTF vertex stays a vertex of its own (no
+  merging, so no fan crosses a primitive or a seam), a triangle is flat when each of its three normals · its face normal
+  is above 0.9999999 (`set_poly_smoothing`, single precision), and the file's normals become custom normals
+  (`normals_split_custom_set_from_vertices`). Blender's `mesh_normals.cc` (5.2.0, in the reference sources'
+  `blender-mesh/`) keeps a custom normal per smooth fan: the corners about a vertex joined across edges that exactly two
+  of its faces share with opposite winding, neither flat (`normals_calc_corners`, walked from the first unvisited corner
+  forward by next edges, reversed, then back; a closed fan turned to start at its lowest corner); the fan's own normal
+  (its faces' normals, Newell's, weighted by `safe_acos_approx` of their corner angles; a single corner's face normal);
+  its space (`corner_fan_space_define`: that normal, the first corner's next edge as the reference, the last corner's
+  previous edge as the other, the mean angle of the fan's edges to the normal, the angle between reference and other
+  about it); and the file's normal as two angles in it, each a 16-bit fraction of the space's own
+  (`corner_space_custom_normal_to_data`; none when within 1e-4 of the fan's normal). An armature moves the positions
+  only (`MOD_armature.cc`, `armature_deform.cc`), and the corner normal is those two angles read back in the posed
+  fan's space (`corner_space_custom_data_to_normal`; an invalid space, an edge within 0.8° of the normal, gives zero).
+  So a vertex keeps the file's normal turned and stretched as its own fan's edges turn: across a primitive's border each
+  side keeps the file's (whole-object) normal its own way, a lock of hair or a twisted quad keeps the quad's normal, not
+  its triangles'. The engine: `CornerFans.Of` at load (each fan walked as Blender walks it, given a vertex of its own,
+  a vertex whose corners fall into several fans split, as a flat triangle's corners are; the file's normal encoded at
+  rest in Blender's axes and single precision), the fans' corners in Blender's order and the two angles with an open
+  fan's flag in two buffers of the `SkinJob`; normals.comp makes each posed fan's space and reads the angles back.
+  Measured against Blender's evaluated meshes, corner by corner (the engine's posed normals read back,
+  `Renderer3D.Posed`): the man geared at the swing's hit within 0.23° on his body, face and mail (mean 0.002°; main's
+  rule before: mean 1.31°, 26,556 of 153,996 corners over 1°, up to 164°); the test model (`CornerNormalsTests`)
+  within 0.0091°. What it can't match: where a model has a vertex pair a float's last digit apart joined by triangles of
+  no area (every hair style with locks: 40 of the 171 committed models), both Blender's normals and the engine's are
+  that rounding (a speck a pixel or two wide up close); and a face exported exactly flat whose importer's test falls on
+  either side of 0.9999999 by the last digit (the importer first skins each vertex into its bind pose, which moves it
+  by that much: the mail's rows, 12 of 13,344 corners, 4°).
+- **Cel shading, the band's ramp** (`mesh_lighting.glsl`: `celTone`, `litThroughout`; GM2's normals task): the ramp
+  (the lit share = how far the light is past the band edge over its change across the pixel, `fwidth`) stands for
+  Blender's filtered samples where the band crosses the pixel. A triangle whose three corners are all past the band edge
+  is past it at every point (its normal anywhere is its corners' mixed and normalized, so N·L never falls below the
+  least of theirs), and every sample Blender takes on it is lit: such a triangle is lit, whatever the ramp reads. It
+  matters where the light changes fast across a pixel on a triangle that doesn't reach the band, a surface seen nearly
+  edge-on: the sides of hair locks where two lie together drew faint seams 3 to 28 levels dark (GM2-P35). Each corner
+  says whether it is lit (mesh.vert's `vLit`, a pair: seen from in front and from behind, the normal flipped as the
+  fragment's is on a back face; a corner without a normal is not), interpolated as the normal is (centroid): 1 over a
+  triangle whose corners all are, under 1 on any other except within a thousandth of the edge facing its unlit corner,
+  where that corner weighs under a thousandth and the light is the lit corners' within as much; `litThroughout` reads it
+  at 0.999 (above what interpolating ones in single precision leaves). No device feature. Models and terrain, not water
+  (its normal is tilted per pixel).
 - **Terrain, how it's drawn** (`Terrain`, `terrain.frag`, `water.frag`): `TerrainData.Load` reads a
   JSON (grid width and depth in points, cell size, the 16-bit height image mapped onto heightMin to
   heightMax, the cover image with each point's cover as an index into `covers`, palette slots, and
@@ -428,6 +472,15 @@ second time), and top-level objects without a mesh.)
   translated rig (so a skinned mesh placed by its node instead of its joints shows). Scenes place
   models (`Scene3D.Models`) and give the palette; Blender reads them with its own glTF importer and
   shows each material as its slot's palette colour or its base colour, keeping its backface culling.
+- **Posed normals** (GM2's normals task, 2026-11-22 to 12-02): `normals.glb` (`make_models.py`'s `normals`: quads in two
+  materials meeting at a bend; crossing tubes, a bow of two bands meeting at one vertex and a gently curved patch in one
+  material; a patch of hand-set normals turned 120°; a dome with a flat quad, a strip with a quad wound the other way and
+  a fan with a face of no area, normals set from the vertices; a flat box) is posed by `Reference/normal-scenes.json`
+  (written by `CornerNormalsTests`) and `Tools/BlenderReference/evaluate_normals.py` writes Blender's evaluated corner
+  normals per glTF mesh and primitive, triangle by triangle, in world space and glTF's axes, into
+  `Golden/normals-<pose>.json` (run by `make-blender-references.sh`, step 9; the scenes named `normals-…`). Not a fan
+  without a space (a needle's tip): its normal is a small sum of nearly opposite faces' and turns by a degree with the
+  positions' last digit in Blender itself (zero at rest, not posed), so no test can hold it.
 - **Cel shading in Blender** (`render_scenes.py`): model materials become the lizardman test's toon
   material: a white Diffuse BSDF → Shader to RGB → RGB to BW → constant colour ramp (shadow tone at
   0, lit tone from the band edge) → emission; the shadow tone from the palette or mixed toward the
@@ -829,7 +882,18 @@ Started 2026-10-30.
   and 179 on lavapipe, the woman 160 on the GPU and 155 on lavapipe; the limit 157; the same after the ink's task, which
   brought their ink well inside Q60's limits), about 80 of them in one place: the
   chain shirt's skirt at its front in the lunge, where the edge between the lit and the shadowed band runs a few pixels
-  apart. **Owed by the task of GM2-P24 (the manager, 2026-11-18):** a posed mesh's normals the whole object's, across its
-  primitives, as Blender's evaluated mesh has them (`normals.comp` recomputes them per primitive; that this is the cause
-  is suspected, not proven, and the task proves it first), then the two added back under the user's limits or numbers
-  brought to the user (their scenes, references, renders and measures: `claude-work/gm2/step4b/pending-samples/`).
+  apart. Left out until GM2-P24's task (below) found the cause, the normals' rule, and brought them back.
+- **GM2's normals task (2026-11-22 to 12-02, the branch `gm2-normals`; `Docs/Game/Hero.md`, "How it works", "The posed
+  normals").** GM2-P24's and GM2-P35's four samples back, two causes found and fixed: a skinned mesh's normals by Blender's
+  rule (its glTF importer's custom normals, kept in each smooth fan's space and turned with it: "GPU skinning, how it's
+  done"; `CornerFans`, `normals.comp`, `Renderer3D.Posed` for the tests), and the band's ramp left off triangles lit at
+  their three corners ("Cel shading, the band's ramp"; `litThroughout`, mesh.vert's `vLit`; no device feature).
+  The man's posed normals read back against Blender's evaluated mesh: before a mean 1.31° (26,556 of 153,996 corners past
+  1°), after a mean 0.002° within 0.23° on body, face and mail. Every 3D comparison of both projects measured before and
+  after on both drivers: 60 / 62 of the engine's 158 (GPU / lavapipe) and 156 / 164 of the game's 273 moved, every one
+  nearer Blender or the same but the figure mode's geared figure and the gear's swing (an edges' mean a thousandth more,
+  no pixel), two assemblies' inside pixels (1–2 more, their edge pixels 18 to 29 fewer) and the dark elf's race view's
+  (3 → 4 of 27 on the GPU); no ink comparison moved
+  (`Docs/Game/Hero.md`, "The posed normals", has the list). `CornerNormalsTests` (the test model `normals.glb` against Blender's
+  `Golden/normals-*.json`, `evaluate_normals.py`; the triangle lit at its corners). The cost: 16 geared figures at 1080p +0.13 ms on the GPU (1.67 → 1.80, +8 %) and +8 ms on lavapipe (426 →
+  434, +2 %), most of it the normals pass; a geared figure's skinning data +295 KB.

@@ -389,8 +389,8 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
     /// Each widened limit bites: the live emblem that measured worst for it fails once that limit is set back to the
     /// emblems' (<see cref="ReferenceLimits.Emblem"/>) and passes under the live emblems' as set: the dark elf's missed
     /// lines (its eclipse crescent's contour, 3.28 % on both drivers, against the emblems' 2 %); the elf's inside pixels
-    /// (97 on the GPU, 120 on lavapipe), held under one in 4,300 (95 at 640 px) on both drivers, the emblems' one in 4,200
-    /// letting the GPU's 97 through.
+    /// (90 on the GPU, 110 on lavapipe since the GM2 normals task's guard on the band, 97 and 120 before): the GPU's within
+    /// the emblems' one in 4,200 (97 at 640 px), so the test sets one in 4,600 (89), which both drivers' measures exceed.
     /// </summary>
     [Theory]
     [InlineData("missed", "dark-elf")]
@@ -401,7 +401,7 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
         var tighter = limit switch
         {
             "missed" => limits with { Missed = ReferenceLimits.Emblem.Missed },
-            "inside" => limits with { InsideEvery = 4300 },
+            "inside" => limits with { InsideEvery = 4600 },
             _ => throw new ArgumentException(limit),
         };
         var sample = EmblemSamples.Single(s => s.Name == $"live-emblem-{emblem}");

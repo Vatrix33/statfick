@@ -251,7 +251,7 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
     /// its rest transform, then its transform in the pose. The same for every skin that uses the joint
     /// (an inverse bind matrix also carries its own mesh's place); Blender poses its bones to deform the same.
     /// </summary>
-    static Dictionary<string, float[]>? Deformations(ModelObject3D placed)
+    internal static Dictionary<string, float[]>? Deformations(ModelObject3D placed)
     {
         if (placed.Pose.Count == 0 && placed.World == null)
             return null;

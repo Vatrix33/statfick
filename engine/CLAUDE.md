@@ -71,7 +71,9 @@ the user and wait for their go-ahead before starting the next one.
   `$STATVENTURE_BLENDER` to it; `Tools/Scripts/blender.sh` refuses any Blender but 5.2.x, the Flatpak's 5.3 among them,
   and runs it headless only). It also evaluates
   the animation scenes (`Docs/Animation.md`, "Reference harness": poses, NLA stacks, gear) and the F-curve scenes
-  (`Tools/BlenderReference/evaluate_curves.py`, `Docs/Scene.md`, "How it works", step 2), and renders the sandbox's
+  (`Tools/BlenderReference/evaluate_curves.py`, `Docs/Scene.md`, "How it works", step 2) and a posed test model's normals
+  (`evaluate_normals.py`, `Reference/normal-scenes.json`: Blender's custom normals, `Docs/Renderer-3D.md`, "GPU skinning,
+  how it's done"), and renders the sandbox's
   figure scenes. Its renders, evaluations and test models are committed, so the tests run where there's no Blender (the
   cloud). `--out <folder>` makes everything into a scratch folder and `Tools/BlenderReference/compare_references.py
   <folder>` compares it with what is committed (how a Blender build is proven: 5.2.0's, byte for byte).

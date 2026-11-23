@@ -1,42 +1,161 @@
 #version 460
-// GPU skinning, pass 2 (Docs/Renderer-3D.md, "GPU skinning"): normals recomputed from the moved
-// surface, as Blender does for a posed mesh: each vertex sums the normals of the triangles in its
-// smoothing fan (the vertices that share its rest position and normal: sharp edges stay sharp),
-// each weighted by the triangle's angle at that corner.
+// GPU skinning, pass 2 (Docs/Renderer-3D.md, "GPU skinning, how it's done"): each vertex's normal as Blender's posed mesh
+// has it. Blender's glTF importer keeps the file's normals as custom normals: each smooth fan of corners about a vertex
+// has a space made from its own geometry (the fan's normal, the sum of its faces' normals weighted by their corner
+// angles; its first edge; the mean angle of its edges to that normal and the angle between its first and last edges),
+// and the normal is kept as two angles in that space (found at rest: Model's CornerFans). An armature moves the
+// positions only; the normal is those angles read back in the posed fan's space (Blender 5.2's mesh_normals.cc:
+// normals_calc_corners, corner_fan_space_define, corner_space_custom_data_to_normal). Each vertex is one fan.
 #include "common.glsl"
 struct MeshVertex { vec3 position; vec3 normal; vec2 uv; };
-layout(buffer_reference, scalar) readonly buffer MeshVertices { MeshVertex items[]; };
 
 layout(local_size_x = 64) in;
 
 layout(buffer_reference, scalar) buffer PosedVertices { MeshVertex items[]; };
+// fans: count + 1 offsets, then the entries: triangle · 4 + corner, in Blender's order about the vertex.
 layout(buffer_reference, scalar) readonly buffer Fans { uint items[]; };
+// custom: the two angles as Blender stores them (16-bit each, signed), and 1 when the fan's last corner's previous edge
+// is an edge of its own (an open fan: Blender counts it among the fan's edges).
+layout(buffer_reference, scalar) readonly buffer Custom { uvec2 items[]; };
 layout(buffer_reference, scalar) readonly buffer Indices { uint items[]; };
-// fans: count + 1 offsets, then the entries: triangle · 4 + corner.
-layout(push_constant, scalar) uniform NormalsPush { PosedVertices posed; Fans fans; Indices indices; uint count; } normals;
+layout(push_constant, scalar) uniform NormalsPush { PosedVertices posed; Fans fans; Custom custom; Indices indices; uint count; } normals;
+
+const float PI = 3.14159265358979323846;
+const float PI2 = 6.28318530717958647692;
+// mesh_normals.cc's LNOR_SPACE_TRIGO_THRESHOLD.
+const float TRIGO = 1.0 - 1e-4;
+
+// BLI_math_base.hh's safe_acos_approx.
+float acosApprox(float x)
+{
+    float f = abs(x);
+    float m = f < 1.0 ? 1.0 - (1.0 - f) : 1.0;
+    float a = sqrt(1.0 - m) * (1.5707963267 + m * (-0.213300989 + m * (0.077980478 + m * -0.02164095)));
+    return x < 0.0 ? PI - a : a;
+}
+
+// BLI's math::normalize: zero for a vector too short to normalize.
+vec3 normalized(vec3 v)
+{
+    float lengthSquared = dot(v, v);
+    return lengthSquared > 1.0e-35 ? v / sqrt(lengthSquared) : vec3(0.0);
+}
+
+vec3 position(uint vertex)
+{
+    return normals.posed.items[vertex].position;
+}
+
+// A triangle's normal (Blender's face normal; a degenerate one is Blender's +Z, glTF's +Y).
+vec3 faceNormal(uint triangle)
+{
+    vec3 v1 = position(normals.indices.items[triangle * 3u]);
+    vec3 v2 = position(normals.indices.items[triangle * 3u + 1u]);
+    vec3 v3 = position(normals.indices.items[triangle * 3u + 2u]);
+    vec3 n = cross(v1 - v2, v2 - v3);
+    float d = dot(n, n);
+    return d > 1.0e-35 ? n * (1.0 / sqrt(d)) : vec3(0.0, 1.0, 0.0);
+}
+
+// The vertices before and after a fan's entry in its triangle.
+uint previousOf(uint entry)
+{
+    uint triangle = entry >> 2, corner = entry & 3u;
+    return normals.indices.items[triangle * 3u + (corner + 2u) % 3u];
+}
+
+uint nextOf(uint entry)
+{
+    uint triangle = entry >> 2, corner = entry & 3u;
+    return normals.indices.items[triangle * 3u + (corner + 1u) % 3u];
+}
 
 void main()
 {
     uint i = gl_GlobalInvocationID.x;
     if (i >= normals.count)
         return;
-    vec3 sum = vec3(0.0);
-    uint first = normals.fans.items[i], last = normals.fans.items[i + 1];
-    for (uint e = first; e < last; e++)
+    uint first = normals.fans.items[i], last = normals.fans.items[i + 1u];
+    if (first == last)
+        return;
+    uint entries = normals.count + 1u;
+    uint size = last - first;
+    vec3 here = position(i);
+    // The fan's own normal.
+    vec3 lnor;
+    if (size == 1u)
+        lnor = faceNormal(normals.fans.items[entries + first] >> 2);
+    else
     {
-        uint entry = normals.fans.items[normals.count + 1u + e];
-        uint triangle = entry >> 2, corner = entry & 3u;
-        vec3 a = normals.posed.items[normals.indices.items[triangle * 3u + corner]].position;
-        vec3 b = normals.posed.items[normals.indices.items[triangle * 3u + (corner + 1u) % 3u]].position;
-        vec3 c = normals.posed.items[normals.indices.items[triangle * 3u + (corner + 2u) % 3u]].position;
-        vec3 face = cross(b - a, c - a);
-        float area = length(face);
-        if (area <= 0.0)
-            continue;
-        float angle = acos(clamp(dot(normalize(b - a), normalize(c - a)), -1.0, 1.0));
-        sum += face / area * angle;
+        vec3 sum = vec3(0.0);
+        for (uint e = first; e < last; e++)
+        {
+            uint entry = normals.fans.items[entries + e];
+            vec3 previous = normalized(position(previousOf(entry)) - here);
+            vec3 next = normalized(position(nextOf(entry)) - here);
+            sum += faceNormal(entry >> 2) * acosApprox(dot(previous, next));
+        }
+        lnor = normalized(sum);
     }
-    float length2 = dot(sum, sum);
-    if (length2 > 0.0)
-        normals.posed.items[i].normal = sum * inversesqrt(length2);
+    // Its space (corner_fan_space_define): the first corner's next edge as the reference, the last corner's previous edge
+    // as the other.
+    uvec2 custom = normals.custom.items[i];
+    vec3 vecRef = normalized(position(nextOf(normals.fans.items[entries + first])) - here);
+    vec3 vecOther = normalized(position(previousOf(normals.fans.items[entries + last - 1u])) - here);
+    float dtpRef = dot(vecRef, lnor), dtpOther = dot(vecOther, lnor);
+    vec3 normal;
+    if (abs(dtpRef) >= TRIGO || abs(dtpOther) >= TRIGO)
+        normal = vec3(0.0);                          // an invalid space: Blender's zero normal
+    else
+    {
+        float refAlpha;
+        if (size > 1u)
+        {
+            float alpha = 0.0;
+            for (uint e = first; e < last; e++)
+                alpha += acosApprox(dot(normalized(position(nextOf(normals.fans.items[entries + e])) - here), lnor));
+            float edges = float(size);
+            if ((custom.y & 1u) != 0u)
+            {
+                alpha += acosApprox(dtpOther);
+                edges += 1.0;
+            }
+            refAlpha = alpha / edges;
+        }
+        else
+            refAlpha = (acosApprox(dtpRef) + acosApprox(dtpOther)) / 2.0;
+        vec3 reference = normalized(vecRef - lnor * dtpRef);
+        vec3 ortho = normalized(cross(lnor, reference));
+        vec3 otherProjected = normalized(vecOther - lnor * dtpOther);
+        float dtp = dot(reference, otherProjected);
+        float refBeta = PI2;
+        if (dtp < TRIGO)
+        {
+            float beta = acosApprox(dtp);
+            refBeta = dot(ortho, otherProjected) < 0.0 ? PI2 - beta : beta;
+        }
+        // The custom normal read back (corner_space_custom_data_to_normal).
+        int alphaData = bitfieldExtract(int(custom.x), 0, 16), betaData = bitfieldExtract(int(custom.x), 16, 16);
+        if (alphaData == 0 || refAlpha == 0.0 || refBeta == 0.0)
+            normal = lnor;
+        else
+        {
+            float alphaFactor = float(alphaData) / 32767.0;
+            float alpha = (alphaFactor > 0.0 ? refAlpha : PI2 - refAlpha) * alphaFactor;
+            // Into [−π, π] (the same sines and cosines), where Vulkan bounds their error (2^-11).
+            alpha = alpha < -PI ? alpha + PI2 : alpha;
+            float betaFactor = float(betaData) / 32767.0;
+            normal = lnor * cos(alpha);
+            if (betaFactor == 0.0)
+                normal += reference * sin(alpha);
+            else
+            {
+                float sinAlpha = sin(alpha);
+                float beta = (betaFactor > 0.0 ? refBeta : PI2 - refBeta) * betaFactor;
+                beta = beta > PI ? beta - PI2 : beta < -PI ? beta + PI2 : beta;
+                normal += reference * (sinAlpha * cos(beta)) + ortho * (sinAlpha * sin(beta));
+            }
+        }
+    }
+    normals.posed.items[i].normal = normal;
 }

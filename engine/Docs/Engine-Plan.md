@@ -4840,6 +4840,22 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     the maker, their figures live in the carousel and the maker (step 11's views); the presets and the carousel's live
     figures held to the old looks and to Blender; the user's Q74, Q76 and the approvals, the manager's GM2-P38 recorded.
     6440 + 1177 = 7617 tests on the GPU and lavapipe (`main` `50a749fb`: 5395 + 1131 = 6526; 1091 new: the engine's 1045, each new model's skeleton, rest and weights (780) and each new part of the head following the head alone (248), a build's bones per race and sex (4), each race's body's contacts (12), GM2-P45's (1); the game's 46, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (3), the maker (1)).
+  - **GM2's engine task "the posed normals" (GM2-P24, GM2-P35; 2026-11-22 to 12-02, a worker on the branch `gm2-normals`,
+    rebased on `3ec1ac6`; `Docs/Game/Hero.md`, "How it works", "The posed normals"; `Docs/Renderer-3D.md`, "GPU skinning,
+    how it's done" and "Cel shading, the band's ramp"):** the four comparison samples left out back under `DetailedFigure`
+    as it is, each cause proven first. A skinned mesh's normals by Blender's rule: its glTF importer's custom normals,
+    kept in each smooth fan's space and turned with it (`CornerFans` at load, `normals.comp` each frame; ported from
+    Blender 5.2.0's `mesh_normals.cc`); the man's posed normals within 0.23° of Blender's (mean 1.31° before). The band's
+    ramp left off a triangle lit at its three corners (mesh.vert's `vLit`, `litThroughout`; no device feature). The geared
+    man's and woman's swing at its hit (edge pixels 179 → 83 / 85, 166 / 169 → 64 / 68 on the GPU / lavapipe, the limit
+    157), step 5's red woman up close with the Ranger's long hair again and the twin braids up close (inside pixels 31 / 39
+    → 6 / 6, 26 / 22 → 10 / 9, the limit 24); every other 3D comparison nearer Blender or the same but five by a hair.
+    `CornerNormalsTests` (the test model `normals.glb` against Blender's evaluated corners, `evaluate_normals.py`).
+    6454 + 1179 = 7633 tests on the GPU and lavapipe (`main` `3ec1ac63`: 6440 + 1177 = 7617; 16 new: the engine's 14,
+    `CornerNormalsTests`' 10 and the two swings at their hit shaded and inked, the game's 2, the twin braids up close
+    shaded and inked), none held; the full suite on lavapipe 615 → 651 s (`main`'s and the branch's, one after the
+    other); mutations 27 + 22 + 4 (28 killed, 4 whose text had gone, 4 left, each accounted for); `make-humanoid.sh
+    check` 474 models, 34 clips and their measures the same; the real folders untouched.
 
 ## Milestones
 

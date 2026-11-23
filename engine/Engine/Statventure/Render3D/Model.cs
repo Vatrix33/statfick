@@ -59,14 +59,16 @@ struct FeatureEdge
 /// </summary>
 public sealed class SkinJob
 {
-    internal SkinJob(Mesh rest, GpuBuffer influences, GpuBuffer fans, Matrix4x4[] joints, Vector3 boundsMin, Vector3 boundsMax)
+    internal SkinJob(Mesh rest, GpuBuffer influences, GpuBuffer fans, GpuBuffer custom, Matrix4x4[] joints, Vector3 boundsMin, Vector3 boundsMax)
     {
-        (Rest, Influences, Fans, Joints, BoundsMin, BoundsMax) = (rest, influences, fans, joints, boundsMin, boundsMax);
+        (Rest, Influences, Fans, Custom, Joints, BoundsMin, BoundsMax) = (rest, influences, fans, custom, joints, boundsMin, boundsMax);
     }
 
     internal Mesh Rest { get; }
     internal GpuBuffer Influences { get; }
     internal GpuBuffer Fans { get; }
+    /// <summary>Each vertex's custom normal as Blender keeps it in its fan's space, and whether the fan is open (<see cref="CornerFans.Result"/>).</summary>
+    internal GpuBuffer Custom { get; }
     internal Matrix4x4[] Joints { get; }
     public Vector3 BoundsMin { get; }
     public Vector3 BoundsMax { get; }
@@ -80,8 +82,8 @@ public sealed class SkinJob
 /// </summary>
 public sealed class Model : IDisposable
 {
-    /// <summary>A skinned primitive's GPU data: its joints and weights, and its smoothing fans (count + 1 offsets, then triangle · 4 + corner entries).</summary>
-    sealed record SkinData(GpuBuffer Influences, GpuBuffer Fans);
+    /// <summary>A skinned primitive's GPU data: its joints and weights, its fans (count + 1 offsets, then triangle · 4 + corner entries) and their custom normals (<see cref="CornerFans.Result"/>).</summary>
+    sealed record SkinData(GpuBuffer Influences, GpuBuffer Fans, GpuBuffer Custom);
 
     readonly Mesh[][] _meshes;
     readonly FeatureEdges?[][] _features;
@@ -108,70 +110,14 @@ public sealed class Model : IDisposable
             foreach (var child in data.Nodes[node].Children)
                 stack.Push(child);
         }
-        // Skinned primitives draw with their flat faces split off (FlatFacesApart); everything else as read.
-        var drawn = data.Meshes.Select(mesh => new ModelMesh(mesh.Name, mesh.Primitives.Select(p => p.Joints != null ? FlatFacesApart(p) : p).ToArray())).ToArray();
+        // Skinned primitives draw with a vertex for each of Blender's fans (CornerFans); everything else as read.
+        var fans = data.Meshes.Select(mesh => mesh.Primitives.Select(p => p.Joints != null ? CornerFans.Of(p) : null).ToArray()).ToArray();
+        var drawn = data.Meshes.Select((mesh, m) => new ModelMesh(mesh.Name, mesh.Primitives.Select((p, i) => fans[m][i]?.Primitive ?? p).ToArray())).ToArray();
         _meshes = drawn.Select(mesh => mesh.Primitives.Select(p => Upload(device, p)).ToArray()).ToArray();
-        _skins = drawn.Select(mesh => mesh.Primitives.Select(p => SkinOf(device, p)).ToArray()).ToArray();
+        _skins = drawn.Select((mesh, m) => mesh.Primitives.Select((p, i) => SkinOf(device, p, fans[m][i])).ToArray()).ToArray();
         var surfaces = drawn.Select(mesh => FeaturesOf(device, mesh)).ToArray();
         _features = surfaces.Select(s => s.Features).ToArray();
         _islands = surfaces.Select(s => s.Islands).ToArray();
-    }
-
-    /// <summary>
-    /// Blender's importer shades a face flat when all its normals are the face's own; posed, such a
-    /// face keeps its own normal while smooth faces average their fans (measured). So a skinned
-    /// primitive's flat triangles get vertices of their own, and normals.comp gives each the normal of
-    /// its one triangle; the smooth triangles keep sharing theirs.
-    /// </summary>
-    static ModelPrimitive FlatFacesApart(ModelPrimitive p)
-    {
-        var flat = new bool[p.Indices.Length / 3];
-        for (var t = 0; t < flat.Length; t++)
-        {
-            Vector3 a = p.Positions[p.Indices[t * 3]], b = p.Positions[p.Indices[t * 3 + 1]], c = p.Positions[p.Indices[t * 3 + 2]];
-            var face = Vector3.Cross(b - a, c - a);
-            if (face.LengthSquared() == 0)
-                continue;
-            face = Vector3.Normalize(face);
-            flat[t] = Enumerable.Range(0, 3).All(k => Vector3.Dot(p.Normals[p.Indices[t * 3 + k]], face) > 0.9999f);
-        }
-        if (!flat.Any(f => f))
-            return p;
-        var order = new List<uint>();
-        var indices = new uint[p.Indices.Length];
-        var kept = new Dictionary<uint, uint>();
-        var flatVertices = new List<uint>();
-        for (var c = 0; c < indices.Length; c++)
-        {
-            var source = p.Indices[c];
-            if (flat[c / 3])
-            {
-                indices[c] = (uint)order.Count;
-                flatVertices.Add((uint)order.Count);
-                order.Add(source);
-            }
-            else
-            {
-                if (!kept.TryGetValue(source, out var index))
-                {
-                    kept[source] = index = (uint)order.Count;
-                    order.Add(source);
-                }
-                indices[c] = index;
-            }
-        }
-        T[] Take<T>(T[] values) => order.Select(i => values[i]).ToArray();
-        return new ModelPrimitive
-        {
-            Positions = Take(p.Positions),
-            Normals = Take(p.Normals),
-            TexCoords = p.TexCoords == null ? null : Take(p.TexCoords),
-            Joints = p.Joints == null ? null : Take(p.Joints),
-            Weights = p.Weights == null ? null : Take(p.Weights),
-            Indices = indices,
-            Material = p.Material,
-            FlatVertices = flatVertices.ToArray(),
-        };
     }
 
     /// <summary>
@@ -263,13 +209,13 @@ public sealed class Model : IDisposable
     }
 
     /// <summary>
-    /// A primitive's joints and weights, and its smoothing fans: for each vertex, the triangle
-    /// corners at vertices with its rest position and normal (a vertex split at a UV seam shares its
-    /// fan; at a sharp edge the normals differ, so the fans stay apart), as normals.comp sums them.
+    /// A primitive's joints and weights, and its fans as Blender's importer keeps them (<see cref="CornerFans"/>): each
+    /// vertex's corners in Blender's order, and the file's normal as its two angles in the fan's rest space, which
+    /// normals.comp reads back in the posed fan's space.
     /// </summary>
-    static SkinData? SkinOf(GpuDevice device, ModelPrimitive p)
+    static SkinData? SkinOf(GpuDevice device, ModelPrimitive p, CornerFans.Result? fans)
     {
-        if (p.Joints is not { } joints || p.Weights is not { } weights)
+        if (p.Joints is not { } joints || p.Weights is not { } weights || fans is null)
             return null;
         var influences = new SkinVertex[p.Positions.Length];
         for (var i = 0; i < influences.Length; i++)
@@ -279,33 +225,10 @@ public sealed class Model : IDisposable
                 Joints23 = joints[i].J2 | (uint)joints[i].J3 << 16,
                 Weights = weights[i],
             };
-        // A flat face's vertices are fans of their own (FlatFacesApart); smooth ones share by rest position and normal.
-        var flatVertices = new HashSet<uint>(p.FlatVertices ?? []);
-        var keys = new Dictionary<(Vector3, Vector3), int>();
-        var fanOf = new int[p.Positions.Length];
-        var fanCount = 0;
-        for (var i = 0; i < fanOf.Length; i++)
-            if (flatVertices.Contains((uint)i))
-                fanOf[i] = fanCount++;
-            else if (!keys.TryGetValue((p.Positions[i], p.Normals[i]), out fanOf[i]))
-                keys[(p.Positions[i], p.Normals[i])] = fanOf[i] = fanCount++;
-        var corners = new List<uint>[fanCount];
-        for (var f = 0; f < corners.Length; f++)
-            corners[f] = [];
-        for (var c = 0; c < p.Indices.Length; c++)
-            corners[fanOf[p.Indices[c]]].Add((uint)(c / 3 * 4 + c % 3));
-        var fans = new List<uint>(p.Positions.Length + 1);
-        var entries = new List<uint>();
-        for (var i = 0; i < p.Positions.Length; i++)
-        {
-            fans.Add((uint)entries.Count);
-            entries.AddRange(corners[fanOf[i]]);
-        }
-        fans.Add((uint)entries.Count);
-        fans.AddRange(entries);
         return new SkinData(
             GpuBuffer.CreateWithData<SkinVertex>(device, influences, VkBufferUsageFlags.StorageBufferBit),
-            GpuBuffer.CreateWithData<uint>(device, fans.ToArray(), VkBufferUsageFlags.StorageBufferBit));
+            GpuBuffer.CreateWithData<uint>(device, fans.Fans, VkBufferUsageFlags.StorageBufferBit),
+            GpuBuffer.CreateWithData<uint>(device, fans.Custom, VkBufferUsageFlags.StorageBufferBit));
     }
 
     /// <summary>A model from a .glb (or .gltf) file (<see cref="GltfImport"/>).</summary>
@@ -380,7 +303,7 @@ public sealed class Model : IDisposable
                     (corner & 2) == 0 ? mesh.BoundsMin.Y : mesh.BoundsMax.Y, (corner & 4) == 0 ? mesh.BoundsMin.Z : mesh.BoundsMax.Z), joint);
                 (min, max) = (Vector3.Min(min, point), Vector3.Max(max, point));
             }
-        return new SkinJob(mesh, data.Influences, data.Fans, joints, min, max);
+        return new SkinJob(mesh, data.Influences, data.Fans, data.Custom, joints, min, max);
     }
 
     public void Dispose()
@@ -395,6 +318,7 @@ public sealed class Model : IDisposable
         {
             data?.Influences.Dispose();
             data?.Fans.Dispose();
+            data?.Custom.Dispose();
         }
     }
 }

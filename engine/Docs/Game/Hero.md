@@ -186,8 +186,14 @@ after step 4b's merge makes a posed mesh's normals the whole object's, across it
 has them (the engine recomputes them per primitive); it proves that cause first (suspected, not proven), then adds the two
 samples back under the user's limits, or comes back with numbers for the user. Step 4b leaves them out of its tests and
 references and hands over everything they need (`claude-work/gm2/step4b/pending-samples/`; "How it works", step 4b).
-**Owed beside it (GM2-P35, 2026-11-21):** two assembled close-ups of step 9a, the hair locks' seams; their files in
-`claude-work/gm2/step9a-repo/pending-samples/` ("The manager's answers to step 9a" below).
+**Done (2026-12-02, the normals task; "How it works", "The posed normals"):** the cause proven was not the primitives'
+borders but the rule itself: Blender keeps a glTF file's normals as custom normals in each smooth fan's space (its fans
+don't cross primitives either) and a pose turns them with that space; the engine now does the same (`CornerFans`,
+`normals.comp`). Both samples back under `DetailedFigure`: the man's edge pixels 179 → 83 / 85 on the GPU / lavapipe and the woman's
+166 / 169 → 64 / 68 (the limit 157; their inside pixels 25 / 22 → 4 / 3 and 29 / 29 → 3 / 4, the limit 41; the woman's
+swing posed by "contacts kept", so her before is that pose's).
+Beside it GM2-P35 (2026-11-21, two assembled close-ups of step 9a, the hair locks' seams; "The manager's answers to step
+9a" below), done by the same task.
 
 **The manager's answers to step 4a (2026-11-16):** Blender runs with 8 threads for the family's models, always
 (`make-humanoid.sh`; QuadriFlow and the order of the edges Blender makes follow the thread count); the clip frame's test
@@ -232,7 +238,12 @@ hand-over, `claude-work/gm2/step9a/handover/HANDOVER.md`):**
   passed with (18 / 16), both failing samples' files wait in `claude-work/gm2/step9a-repo/pending-samples/` (README there),
   and an engine task of its own finds the cause and brings both back before GM2 is ticked (`Docs/Game-Plan.md`, "Engine
   items the port will meet"; owed beside GM2-P24's). The twin braids' look is compared at the sheet's three-quarter view
-  instead (it passes honestly: 2 / 3), so none of the six demanding looks is missing.
+  instead (it passes honestly: 2 / 3), so none of the six demanding looks is missing. **Done (2026-12-02, the normals
+  task; "How it works", "The posed normals"):** the cause was the band's ramp, not the normals: on the sides of locks
+  seen nearly edge-on it shaded triangles lit at all three corners partly in shadow; a triangle lit at its three corners is
+  lit now. Both close-ups back (the red one with the Ranger's long hair again, the twin braids' beside its three-quarter
+  sample): their inside pixels the red one's 31 / 39 → 6 / 6 on the GPU / lavapipe, the twin braids' 26 / 22 → 10 / 9 (the
+  limit 24; edge pixels 49 / 52 → 8 / 10 and 46 / 45 → 22 / 20, the limit 93).
 - **GM2-P36, a part's place in its category's list:** `look.part` gains an `order` (version 2), as a preset has in its race's
   list; each category's options by it, the same place by name; the game's in the approved lists' order (`parts.json`) with
   "None" first (0, then 10, 20 …). The maker, the random button and a refit use it (a hero switched to a man takes "None"
@@ -4077,14 +4088,11 @@ in 4,200, edge one in 1,100 and unlike 8.3 %), on both drivers (GPU / lavapipe; 
 frame's unlike ink 11.1 % and coverage 0.120, the others' unlike at most 6.4 %.) The nearest to its limit is death's
 unlike ink (7.06 % of 8.3 %).
 
-**Owed (GM2-P24):** the geared man and woman at the swing's hit (frame 17, three-quarter, 360 × 480) pass every measure
-but the edge pixels' (the man 178 on the GPU and 179 on lavapipe, the woman 160 and 155; the limit 157; measured again
-after the ink task, the same: the shading's, its ink now well inside, unlike 2.1–2.3 %), about 80 of them in one place,
-the chain shirt's skirt at its front in the lunge, where the edge between its lit and shadowed band runs a few pixels
-apart; suspected, not proven: `normals.comp` recomputes a posed mesh's normals per primitive where Blender's evaluated
-mesh averages across the object, and the fold lies at the mail's seams. Left out of the tests and references; their
-scenes, Blender's references, the engine's renders on both drivers (before and after the ink task), the difference
-pictures, the measures and the steps to add them back are in `claude-work/gm2/step4b/pending-samples/` for GM2-P24's task.
+The geared man and woman at the swing's hit (frame 17, three-quarter, 360 × 480) passed every measure then but the edge
+pixels' (the man 178 on the GPU and 179 on lavapipe, the woman 160 and 155; the limit 157), most of them on the chain
+shirt's skirt at its front in the lunge, and stayed out of this step's tests until GM2-P24's task found the cause (the
+normals' rule: Blender keeps the file's normals as custom normals in each fan's space, the engine recomputed them from
+the triangles; not the primitives' borders) and brought them back under `DetailedFigure` ("The posed normals" below).
 
 **The figures' small state machine** ("GM5 builds the battle's state machine, GM2 a small one for its figures"; Q57):
 `models/humanoid/machines/figure` in `models.pak`, from its JSON form `Assets/Models/humanoid/machines/figure.json`
@@ -4163,7 +4171,7 @@ frame is a meeting; `--play`'s syntax (`:` for the times, `+` for the clip laid 
 **For later steps.** *Step 11:* the machine above with the library `models/humanoid/clips`; a figure placed by its soles
 (GM2-P22: until that task, the soles are 24 mm under a figure's origin). *GM2-P22's task:* the woman's numbers above (her
 fallen body 24 mm under); then Q59's check on the hobbit's and the Goliath's bodies in step 9. *GM2-P24's task:* the two
-owed samples. *GM5:* the stance loops' mask (GM2-P21), `evade`'s move between `leap` and `land`, the battle's machine
+owed samples (done 2026-11-22). *GM5:* the stance loops' mask (GM2-P21), `evade`'s move between `leap` and `land`, the battle's machine
 beside `figure` in `machines/`. *GM3:* the bow's string and arrow; the weapons the clips were shown with.
 
 ### The figure's ground: a clip's hips by the body's legs, a figure by its soles (2026-11-20, the branch `gm2-figure-ground`)
@@ -4731,7 +4739,7 @@ slender with `mohawk`, the circlet and the brow scar (a close-up, 320 × 320), t
 `twin-braids`, the flower and freckles (three-quarter), the woman average with `side-braid`, the feather and the cheek
 scar (three-quarter). Step 5's samples (the tests' race over the game's data) take the presets' new parts (the man crop and
 stubble, the woman the Ranger's long hair, the figure's ground's kneeling woman too), but for the woman's close-up, which
-keeps the first humanoid's long tied hair (GM2-P35). `TheGamesOwnSamplesAreTheHumansPresetsBodiesAndLooks` holds each a look
+keeps the first humanoid's long tied hair (GM2-P35; back to the Ranger's long hair since the normals task, 2026-12-02). `TheGamesOwnSamplesAreTheHumansPresetsBodiesAndLooks` holds each a look
 the maker could make and every part named above among them. Measured under `ReferenceLimits.DetailedFigure` on both drivers
 after the rebase (GPU / lavapipe; `claude-work/gm2/step9a-repo/measure-*.txt`, `measure-table.md`; the limits for 172,800
 pixels 41 inside and 157 edge pixels, for a close-up's 102,400 24 and 93; edges' mean 4, missed 2 %, extra 3 %, unlike
@@ -4757,14 +4765,12 @@ pixels 41 inside and 157 edge pixels, for a close-up's 102,400 24 and 93; edges'
 | human-female-slender-twin-braids | 2 / 3 | 33 / 30 | 2.4 / 2.5 | 0.00 % | 0.04 % | 0.32 % | 0.069 |
 | human-female-side-braid | 1 / 0 | 19 / 18 | 2.0 | 0.00 % | 0.30 / 0.32 % | 0.35 % | 0.071 |
 
-The nearest to its limit is the geared man's edge pixels (146 of 157), as before 9a. **Owed (GM2-P35):** two close-ups
-passed every measure but the inside pixels: the woman's close-up with the Ranger's long hair 31 / 39 and the twin braids'
-close-up 26 / 22 (24 allowed): faint seams 3 to 28 levels darker along where two hair locks meet on lit hair, which Blender
-draws flat (suspected: the shading normals where the locks of one joined hair model cross; not proven). Both out of the
-tests, no limit touched; their files (list and scene entries, Blender's and the engine's pictures on both drivers, the
-numbers, the pixels marked) in `claude-work/gm2/step9a-repo/pending-samples/` (its README says how to bring them back); an
-engine task of its own before GM2 is ticked (`Docs/Game-Plan.md`, "Engine items the port will meet"). The twin braids' look
-is compared at three-quarter instead, the sheet's own view, where it passes (2 / 3), so none of the six looks is missing.
+The nearest to its limit was the geared man's edge pixels (146 of 157), as before 9a. Two close-ups passed every measure
+then but the inside pixels (the woman's close-up with the Ranger's long hair 31 / 39 and the twin braids' close-up 26 /
+22, 24 allowed: faint seams 3 to 28 levels darker along where two hair locks meet on lit hair, which Blender draws flat)
+and stayed out of this step's tests, no limit touched, the twin braids' look compared at three-quarter meanwhile (2 / 3),
+until GM2-P35's task found the cause (the band's ramp on the sides of locks seen nearly edge-on, not the normals) and
+brought both back ("The posed normals" below), the three-quarter sample kept beside the close-up.
 
 **The builds on the ground** (`HumanoidClipTests.BothBodiesStayOnTheGround`, the figure's ground's test, over the six bodies;
 every body's numbers in `claude-work/gm2/step9a-repo/ground-builds.txt`): the four builds' soles rest at −24.0 mm as the
@@ -5828,6 +5834,145 @@ listings and `BrowserTests`; to `LiveViewData.Races`, then the live views' data 
 `skin.belly` (9d), `fur`, `fur.tip` (9e) in `LookPart.Slots`' and the swatch's choices and `LookNames.Slots` (`crest` and
 `claws` are there already); a category without "None" and a race without a category (9d, 9e); the rows' titles (9c on).
 
+### The posed normals: Blender's custom normals, and a triangle lit at its corners (2026-11-22 to 12-02, the branch `gm2-normals`)
+
+The engine task of GM2-P24 and GM2-P35 (the manager's brief, 2026-11-22): the four comparison samples left out because
+the engine's shading differed from Blender's there are back in the tests under `DetailedFigure` as it is, each cause
+proven before anything changed. Two causes, two fixes, one commit. Rebased on `main` `3ec1ac63` (step 9b, the elf and the
+dark elf, on the keying kit `50a749fb`, on step 11's live figures `76f64a22`, on "contacts kept" `8e583b6`, which moved
+the woman's swing: her scene and Blender reference made again; the man's and the close-ups' references the same bytes;
+the keying kit and step 9b no renderer code).
+
+**GM2-P24's cause: the normals' rule, not the primitives' borders.** Blender's glTF importer keeps every glTF vertex
+(primitives are never welded) and the file's normals as custom normals, two angles in each smooth fan's own space; an
+armature moves the positions, and the normal is read back in the posed fan's space (`Docs/Renderer-3D.md`, "GPU skinning,
+how it's done": the rule and the Blender 5.2 sources it is ported from). The engine recomputed each normal from the posed
+triangles. The humanoid models are quads triangulated at export, cut by material and joined, so their file normals are
+not their triangles': even at rest the engine's were off by a mean 0.9–3.5° a model, hundreds of corners past 10°. Shown
+by a Blender probe evaluating each scene as the reference does (`claude-work/gm2/normals/tools/probe_normals.py`, which
+also ports Blender's rule in Python and meets Blender's evaluated normals within 0.04°) and by the engine's posed
+vertices read back from the GPU (`Renderer3D.Posed`), corner by corner: the man at the swing's hit before, a mean 1.31°,
+26,556 of 153,996 corners past 1°, up to 164°; at the skirt's front, where the edge pixels gathered, the mail's normals
+3.7–8.9° off and on the other side of the band edge (N·L 0.44 against Blender's 0.36, 0.29 against 0.41). GM2-P24's guess
+(fans across the primitives) is not Blender's rule: its fans never cross a primitive either; each side of a border keeps
+the file's normal in its own one-sided space, and posed the two sides part (the test model's border: 0.002° at rest, up
+to 30° in a gentle bend, 142° in a hard one, in Blender and in the engine alike). With the rule the man's normals are
+Blender's within 0.23° (mean 0.002°) but at two kinds of place below, and his edge pixels 179 → 83 (85 on lavapipe).
+
+**GM2-P35's cause: the band's ramp, not the normals.** At the seam pixels no corner's normal crosses the band edge (the
+lit hair at N·L 0.6–0.95, the engine's and Blender's alike); drawing the band without its ramp (an experiment) left 1
+inside pixel of the twin braids' 26. The seams are the sides of locks lying together, seen nearly edge-on, where the light
+changes fast across a pixel: the ramp (the lit share from how fast the light changes, `fwidth`) shaded fragments partly in
+shadow although every corner of their triangles was lit (a debug render of the ramp's lit share and of the share of
+samples on triangles lit at all three corners: 21 of the 26 pixels). Blender's samples there are all lit. The fix: a
+triangle lit at its three corners is lit (`Docs/Renderer-3D.md`, "Cel shading, the band's ramp"); alone it brings the
+twin braids 26 → 9 and the red close-up 31 → 12 and leaves the swing's edges where they were, the normals' rule alone the
+other way round. Five of the twin braids' pixels left are two specks where the braids have vertex pairs a float's last
+digit apart joined by triangles of no area (every hair style with locks has such: 40 of the 171 model files), where
+Blender's normals and the engine's are both that rounding.
+
+**The samples back** (as the pending samples' READMEs said): `HumanoidReferenceTests.Posed()`'s two lines; in
+`AssemblyTests` the red close-up back to the preset's long hair (`Woman(Red)`, the long-tied stand-in gone) and the twin
+braids up close (`GamesOwn`, the three-quarter sample's look shared, `TwinBraids`); their scenes written by the tests,
+their references by `make-blender-references.sh`. No limit touched:
+
+| Sample (size) | Inside pixels, GPU / lavapipe | Edge pixels, GPU / lavapipe | Edges' mean, GPU / lavapipe | Allowed |
+| --- | --- | --- | --- | --- |
+| The geared man, the swing at its hit (360 × 480) | 25 / 22 → 4 / 3 | 179 / 179 → 83 / 85 | 3.01 / 3.05 → 2.70 / 2.74 | 41, 157 |
+| The geared woman, the swing at its hit (360 × 480) | 29 / 29 → 3 / 4 | 166 / 169 → 64 / 68 | 2.98 / 3.03 → 2.68 / 2.73 | 41, 157 |
+| Step 5's red woman, the Ranger's long hair, up close (320 × 320) | 31 / 39 → 6 / 6 | 49 / 52 → 8 / 10 | 3.33 / 3.37 → 2.92 / 2.96 | 24, 93 |
+| The slender woman, twin braids, up close (320 × 320) | 26 / 22 → 10 / 9 | 46 / 45 → 22 / 20 | 3.10 / 3.20 → 2.76 / 2.86 | 24, 93 |
+
+(Before: `main`'s engine on the same references; the inks didn't move.)
+
+**What else moved** (every 3D comparison of both test projects logged before and after on both drivers,
+`claude-work/gm2/normals/final-*`, `final-table-*.txt`; before, `main`'s engine at `3ec1ac63` with this branch's
+tests): 60 of the engine's 158 comparisons on the GPU and 62 on lavapipe, 156 and 164 of the game's 273. No ink comparison
+moved (the ink doesn't read the normals). Nearer Blender in every measure, or the same, but where named:
+- The humanoid figures, all 22 shadings: the worst inside pixels 29 → 4 / 5 (GPU / lavapipe), the worst edge pixels 179
+  → 113 / 109 (the man in guard-hold now the worst), the edges' means 2.06–3.05 → 1.89–2.74.
+- M6's and M7's scenes (cel shapes, pose, ink models, the dolly, the shadows, terrain, Ji'ruan's stage): 25 / 23
+  comparisons moved, the edges' means by at most 0.007 / 0.009, the shadow measures' counted pixels by at most 107 / 127
+  of about 85,000 (no far pixel more or less), the shadow map's inside pixels 5 → 1; Ji'ruan's sequence against its own
+  scene: one comparison's inside pixel 1 → 0 on lavapipe.
+- The figure mode's geared figure and the gear's swing (`r3d-figure-gear`, `r3d-gear-swing`): the only ones farther, the
+  edges' mean by a thousandth (2.199 → 2.201, 2.319 → 2.320 on lavapipe), no inside or edge pixel.
+- The assemblies, all 47 shadings: the worst inside pixels 32 → 10 / 39 → 9, the worst edge pixels 167 → 153 / 149 → 139
+  (the geared man's death); two mixed: the slender mohawk's inside pixels 0 → 1 on the GPU and 1 → 3 on lavapipe (its edge
+  pixels 26 → 5, 24 → 6), the first human woman preset's 3 → 4 on the GPU (edge pixels 30 → 1). Step 9b's 20 (the elf's
+  and the dark elf's eight presets and two average bodies) all nearer: inside pixels 0–32 → 0–4 on the GPU and 0–29 → 0–7
+  on lavapipe (the elf woman's average body 32 / 29 → 4 / 5), edge pixels 14–48 → 2–9 and 12–51 → 1–11.
+- The emblems (Blender's own, 18): the worst inside pixels 20 → 0 / 34 → 1, edge pixels 28 → 23 / 33 → 26 (they aren't
+  skinned: the band's guard alone).
+- Step 11's live views (the maker, the races, the sheet at 1 and 1.65, and step 9b's elf and dark elf in the races at 1):
+  the worst inside pixels 48 → 17 / 43 → 16 (the maker at 1.65 48 → 8), edge pixels 92 → 38 / 95 → 37; one mixed, the
+  dark elf's race view on the GPU, inside pixels 3 → 4 (27 allowed; its edge pixels 4 → 4, their mean 2.59 → 2.57), the
+  elf's 2 → 2.
+- Step 11's live emblems at 640 px (`LiveEmblem`, 132 inside pixels allowed): the guard takes the elf's 97 → 90 on the GPU
+  and 120 → 110 on lavapipe, 0–3 from the others (82–86 → 81–84, 89–94 → 88–91); the rest sit where they were, a few on
+  each bead of the rim, on its lit side (4–7 levels darker than Blender's), which the guard doesn't reach. At their own
+  sizes against their large render (the engine's against the engine's): 75 / 80 of 90 moved, none past a pixel's measure
+  (inside 0 → 0, edge pixels 28 → 28 / 27 → 27).
+
+**Tests.** `CornerNormalsTests` (engine): the test model `normals.glb` (`make_models.py`'s `normals`: a twisted tube of
+quads in two materials meeting at the bend; two crossing twisted tubes, a bow of two bands meeting at one vertex and a
+gently curved patch in one material; a patch of hand-set normals turned 120° from its faces'; a dome with a flat quad, a
+strip with a quad wound the other way and a fan with a face of no area, for the walk's other rules; a flat box; two
+bones) at rest, leaning and bent, every corner's normal read back against Blender's evaluated mesh (`Golden/normals-rest.json`,
+`-leaning`, `-bent`, from `evaluate_normals.py`, run by `make-blender-references.sh` from `Reference/normal-scenes.json`,
+which the test writes) within 0.05° (Vulkan lets the GPU's sines and cosines err by 2^-11, 0.028°; measured at most
+0.0002° at rest, 0.0091° bent on lavapipe, 0.0243° on the GPU on the turned patch); a small triangle whose corners'
+normals spread 71.6° about the sun lit throughout, seen from in front and from behind (double-sided); the same with any
+one corner past the band edge keeping its band, and one whose corners lean one way with a corner just past the edge
+(within 5 % of it) keeping its band. `EachWidenedLimitBites` names the scenes now worst (inside pixels: the
+man's close-up, 3 / 5 of 102,400; edge pixels: the man in guard-hold, 113 / 109 of 172,800); step 11's
+`EachOfTheLiveEmblemsWidenedLimitsBites` the elf's inside pixels at one in 4,600 (89 allowed; the elf's 90 / 110 now, 97 /
+120 before); `ModelPackTests` counts 17 test models. Mutations (`claude-work/gm2/normals/mutations*.json`, `mutate.py`): the first
+list 27, against the rule as first written and the guard's first version (13 killed, 4 whose text had gone with the
+walk's rewrite, 10 left); the second 22, against the rule and the guard as committed (11 killed; the game's close-ups
+kill the guard's too); the third 4, after the test model's new pieces and the triangle just past the band edge (4
+killed: a winding mismatch joining a fan, flat faces not breaking fans, a face of no area without +Z, the band edge 5 %
+off). Left, each accounted for: an invalid space's zero normal (only at a needle's tip, where Blender's own normal turns
+by a degree with the positions' last digit: no test can hold it, no model has one), a single corner's angle from its
+reference edge alone (the same number: a lone corner's normal is its face's, at right angles to both its edges, so both
+arc cosines are 90°), a corner without a normal taken for lit (the same bound: the light is the other corners' then;
+it differs only on a triangle without any normal, which shades nothing defined) and a corner exactly at the band edge
+counted lit (a float equal to the edge).
+
+**The cost** (step 4a's frame probe, Release, medians; `claude-work/gm2/normals/cost-*`, `tools/cost_table.py`; `main`'s
+renderer before, the same since `76f64a22`). On the GPU (three alternating rounds, 2026-11-23, the machine quiet): 16
+geared figures at 1080p 1.67 → 1.80 ms (+0.13 ms, +8 %), 16 battle-detail men 1.05 → 1.10, one figure at 600 × 800 0.26 →
+0.28, 16 geared on the stage 5.00 → 5.12 (+2 %), an empty frame 0.49 → 0.50. On lavapipe (three alternating rounds of five
+runs of six frames): 16 geared 426.0 → 434.4 ms (+2 %), 16 men 388.8 → 395.8, battle men 157.7 → 158.1, one figure 12.73 →
+12.99. Where it goes (lavapipe, each part left out in turn): without the guard and its varying 433.0 (about 1 ms, inside
+the rounds' spread of 2–4 ms), without the normals pass 424.8: the new pass is about 10 ms of the 16 figures (0.6 ms a
+figure: each corner's fan walked, its faces' normals and angles, the space, two sines and cosines), where `main`'s took
+about 4 (422.1 without it). The first guard's +29 % (425 → 547) was each fragment reading its triangle's corners
+through `gl_PrimitiveID`; the varying took it away. On the GPU the same breakdown could only be taken under other
+workers' Blender renders (the GPU 40–70 % busy): indicative, the new pass about 0.19 ms of the 16 figures against
+`main`'s 0.10, the guard nothing measurable. Memory: a geared figure's skinning data 3.46 → 3.76 MB (+295 KB: the custom
+normals, two 16-bit angles and a flag a vertex; the fans' list the size of `main`'s, 765 KB), its posed
+vertices a frame 1 KB fewer (37,179 → 37,147 vertices: a fan's split for a flat face's); at load the fans walked in
+30–52 ms a figure (`main`'s flat faces 8–28). No skip taken: a figure is posed only when its view draws (a view draws
+only on a change; a live view is paused when covered or hidden) and a figure shown plays its clip, so its pose changes
+every frame; keeping a figure's posed vertices for a frame whose pose didn't change would need them kept per figure
+across the frames in flight (one arena a frame now, reset at its start) and its joints compared: provable, not simple,
+and nothing measured here would gain by it. The full suite on lavapipe, `main`'s and then the branch's under one hold
+of the lock (2026-12-02): 615 → 651 s (+36 s, 16 tests more; the GPU's 616 s).
+
+**Choices made (internal):** Blender's rule ported whole (the fan walk, the flat test at 0.9999999, `safe_acos_approx`,
+Newell's face normals, the 16-bit angles, an invalid space's zero normal) rather than the guess; the fans and the encoding
+at load (`CornerFans`, no new record version: the rule needs nothing the file doesn't hold), a vertex per fan; the guard
+by a varying, each corner's "lit" interpolated over the triangle (the manager's, 2026-11-23: no new device requirement
+where a varying can do it; a first version read the triangle's corners through `gl_PrimitiveID`, which asks for the
+`geometryShader` feature, and drew the same pictures but for 6 of 49 shadings' means by ±0.001); terrain guarded as models are, water not (its normal is tilted per pixel); the normals' test model and its
+Blender evaluation as references of their own (`normal-scenes.json`, `normals-*.json`) beside the pictures.
+
+**For the model builders (not changed here).** The hair styles' degenerate triangles (vertex pairs a float's last digit
+apart, of no area, from the locks' build) give specks a pixel or two wide up close, in Blender and the engine alike but not
+the same specks; welding vertices closer than about a micrometre before export (or not making them) would remove them, and
+change those 40 models' bytes and references.
+
 ## Status
 
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
@@ -5968,7 +6113,7 @@ listings and `BrowserTests`; to `LiveViewData.Races`, then the live views' data 
 - **2026-11-19, step 4b done** (a worker, the branch `gm2-step4b`; "How it works", step 4b): the first humanoid's 34
   approved clips in the repo as data and as the family's library in `models.pak`, held to the hand-over's list, to the
   rules they were keyed by, to the ground and to Blender on both bodies; six posed figures under `DetailedFigure` on both
-  drivers, two more owed to GM2-P24's task; the figures' small state machine (`stand` looped); the figure mode's play list
+  drivers, two more left out (back since GM2-P24's task, 2026-12-02); the figures' small state machine (`stand` looped); the figure mode's play list
   and label; the playing view for the user. The step's measuring sent the first set back once (the boots' toes up to 69 mm
   under the ground, the fallen body 66 mm over it; the clips keyed at every frame bending between frames in Blender), the
   manager re-keyed, and the user approved `death` and `meditate` again, then the playing view ("Yes, it plays right",
@@ -6071,4 +6216,14 @@ listings and `BrowserTests`; to `LiveViewData.Races`, then the live views' data 
   manager's GM2-P38. 6440 + 1177 = 7617 tests on the GPU and lavapipe (`main` `50a749fb`: 5395 + 1131 = 6526; 1091 new: the engine's 1045, each new model's skeleton, rest and weights (780) and each new part of the head following the head alone (248), a build's bones per race and sex (4), each race's body's contacts (12), GM2-P45's (1); the game's 46, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (3), the maker (1)). Rebased on "contacts kept": the elves' bodies within the man's ground bounds. Rebased on
   step 11 (2026-11-23): each elf's figure live in the carousel and the maker on the shipped data, the carousel's held to
   Blender.
-
+- **2026-12-02, GM2-P24's and GM2-P35's engine task "the posed normals" done** (a worker, the branch `gm2-normals`,
+  rebased on `main` `3ec1ac63`; "How it works", "The posed normals"): the four comparison samples left out are back under
+  `DetailedFigure` as it is, each cause proven first. GM2-P24's was the normals' rule, not the primitives' borders: a
+  skinned mesh's normals now Blender's (its glTF importer's custom normals, kept in each smooth fan's space and turned
+  with it; ported from Blender 5.2.0's `mesh_normals.cc`); GM2-P35's was the band's ramp on triangles lit at all three
+  corners, now lit (a varying, no device feature). The geared man's and woman's swing at its hit, step 5's red woman up
+  close with the Ranger's long hair again and the twin braids up close all pass; every other 3D comparison nearer Blender
+  or the same but five by a hair. No question for the user. 6454 + 1179 = 7633 tests on the GPU and on lavapipe
+  (`main` `3ec1ac63`: 6440 + 1177 = 7617; 16 new: 14 the engine's, 2 the game's), none held; mutations 27 + 22 + 4 (28
+  killed, 4 whose text had gone, 4 left, each accounted for); `make-humanoid.sh check` the same 474 models and 34
+  clips; the real folders untouched.

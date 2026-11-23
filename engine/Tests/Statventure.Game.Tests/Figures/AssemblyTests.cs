@@ -88,13 +88,6 @@ public class AssemblyTests(GpuFixture gpu)
 
     static LookHero Woman(params (string Slot, string Swatch)[] colours) => Preset("human-female-1") with { Colours = colours.ToDictionary(c => c.Slot, c => c.Swatch) };
 
-    /// <summary>
-    /// The woman with the first humanoid's long tied hair, as step 5's close-up passed with (the manager's GM2-P35: the
-    /// Ranger's long hair shows faint seams up close where its locks meet, an engine task's; the sample waits for it).
-    /// </summary>
-    static LookHero WomanLongTied(params (string Slot, string Swatch)[] colours) =>
-        Woman(colours) with { Parts = new Dictionary<string, string> { ["face"] = "face-human-female-1", ["hair"] = "hair-long-tied", ["marks"] = "marks-none", ["head-piece"] = "head-piece-none" } };
-
     static readonly (string, string)[] Ember =
     [
         ("skin", "Ember"), ("hair", "Ember"), ("eyes", "Ember"), ("brows", "Ember"), ("eye.white", "Ember"), ("cloth", "Ember"), ("cloth.trim", "Ember"),
@@ -106,6 +99,11 @@ public class AssemblyTests(GpuFixture gpu)
         ("skin", "Pale"), ("hair", "Red"), ("eyes", "Green"), ("brows", "Red"), ("lips", "Rose"), ("eye.white", "Ember"), ("cloth", "Blue"),
         ("cloth.trim", "Silver"), ("trousers", "Tan"), ("leather", "Black"), ("buckle", "Silver"),
     ];
+
+    /// <summary>The slender woman with the twin braids, the flower and freckles in the game's swatches (GM2 step 9a's demanding look; at three-quarter and up close).</summary>
+    static readonly LookHero TwinBraids = Human("female", "slender", "face-human-female-4", "hair-twin-braids", null, "marks-freckles", "head-piece-flower",
+        ("skin", "Porcelain"), ("hair", "Ash blond"), ("hair.tie", "Blue"), ("eyes", "Green"), ("lips", "Rose"), ("marking", "Brown"), ("cloth", "Violet"),
+        ("cloth.trim", "Bone"));
 
     /// <summary>The sample gear (GM2's, Q9): the chain shirt over the outfit, the sword in the right hand, the shield on the left arm, in the game's look file's metals.</summary>
     static readonly FigureGear Geared = new()
@@ -144,7 +142,7 @@ public class AssemblyTests(GpuFixture gpu)
         new("assembly-human-female-ember", Woman([.. Ember, ("lips", "Ember")]), new(), "front", 360, 480),
         new("assembly-human-male-red-back", Man([.. Red.Where(c => c.Item1 != "lips")]), new(), "back", 360, 480),
         new("assembly-human-female-red", Woman(Red), new(), "side", 360, 480),
-        new("assembly-human-female-red-close-up", WomanLongTied(Red), new(), "close-up", 320, 320),
+        new("assembly-human-female-red-close-up", Woman(Red), new(), "close-up", 320, 320),
         // Gear on it: a garment of the gear, two items on sockets, the gear's colours, posed.
         new("assembly-human-male-geared",
             Man(("skin", "Deep"), ("hair", "Ash"), ("eyes", "Blue"), ("brows", "Ember"), ("eye.white", "Ember"), ("cloth", "Green"), ("cloth.trim", "Ember"),
@@ -162,9 +160,9 @@ public class AssemblyTests(GpuFixture gpu)
             Geared, "side", 720, 400, "death", 60 / 60.0, GameLibrary),
         // GM2 step 9a (GM2-P30), in the game's own data and swatches: the human's eight presets in the sheet's three-quarter
         // view; the four new bodies plain (the first face and hair, the approved look's own colours) from the front; and six
-        // looks chosen for their demanding parts. (The twin braids' look at three-quarter: its close-up, and step 5's red
-        // close-up with the Ranger's long hair, show faint seams where hair locks meet, an engine task's before GM2 is ticked,
-        // GM2-P35; their files wait in claude-work/gm2/step9a-repo/pending-samples/.)
+        // looks chosen for their demanding parts, the twin braids also up close (it and step 5's red close-up with the
+        // Ranger's long hair were owed to GM2-P35's task: faint seams where hair locks meet, the band's ramp on triangles lit
+        // at their three corners; Docs/Game/Hero.md, "How it works", "The posed normals").
         .. new[] { "human-male-1", "human-male-2", "human-male-3", "human-male-4", "human-female-1", "human-female-2", "human-female-3", "human-female-4" }
             .Select(p => new Sample($"assembly-preset-{p}", Preset(p), new(), "three-quarter", 360, 480, GamesOwn: true)),
         .. new[] { ("male", "slender"), ("male", "strong"), ("female", "slender"), ("female", "strong") }
@@ -177,9 +175,8 @@ public class AssemblyTests(GpuFixture gpu)
             ("skin", "Fair"), ("hair", "Copper"), ("eyes", "Blue"), ("cloth", "Blue"), ("cloth.trim", "Crimson"), ("trousers", "Navy")), new(), "side", 360, 480, GamesOwn: true),
         new("assembly-human-female-strong-curls", Human("female", "strong", "face-human-female-2", "hair-curls", null, null, "head-piece-leaf-wreath",
             ("skin", "Deep"), ("hair", "Black"), ("eyes", "Amber"), ("lips", "Plum"), ("cloth", "Ochre"), ("cloth.trim", "Gold"), ("trousers", "Olive")), new(), "three-quarter", 360, 480, GamesOwn: true),
-        new("assembly-human-female-slender-twin-braids", Human("female", "slender", "face-human-female-4", "hair-twin-braids", null, "marks-freckles", "head-piece-flower",
-            ("skin", "Porcelain"), ("hair", "Ash blond"), ("hair.tie", "Blue"), ("eyes", "Green"), ("lips", "Rose"), ("marking", "Brown"), ("cloth", "Violet"),
-            ("cloth.trim", "Bone")), new(), "three-quarter", 360, 480, GamesOwn: true),
+        new("assembly-human-female-slender-twin-braids", TwinBraids, new(), "three-quarter", 360, 480, GamesOwn: true),
+        new("assembly-human-female-slender-twin-braids-close-up", TwinBraids, new(), "close-up", 320, 320, GamesOwn: true),
         new("assembly-human-female-side-braid", Human("female", "average", "face-human-female-5", "hair-side-braid", null, "marks-scar-cheek", "head-piece-feather",
             ("skin", "Tan"), ("hair", "Chestnut"), ("hair.tie", "Gold"), ("eyes", "Hazel"), ("lips", "Red"), ("marking", "Rose"), ("cloth", "Teal"), ("cloth.trim", "Silver"),
             ("trousers", "Grey"), ("leather", "Black")), new(), "three-quarter", 360, 480, GamesOwn: true),
@@ -273,7 +270,7 @@ public class AssemblyTests(GpuFixture gpu)
         using var folder = new ScratchFolder();
         using var data = Data(folder, gamesOwn: true);
         var own = Samples.Where(s => s.GamesOwn).ToList();
-        Assert.Equal(18 + 10 * Races.Length, own.Count);
+        Assert.Equal(19 + 10 * Races.Length, own.Count);
         var lookup = TestLooks.Lookup(data);
         foreach (var sample in own)
         {

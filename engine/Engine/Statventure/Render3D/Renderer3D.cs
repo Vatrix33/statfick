@@ -385,6 +385,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     {
         public ulong Posed;
         public ulong Fans;
+        public ulong Custom;
         public ulong Indices;
         public uint Count;
     }
@@ -422,8 +423,8 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
 
     /// <summary>
     /// Skins every item with a skinning job (Docs/Renderer-3D.md, "GPU skinning"): skin.comp moves the
-    /// vertices into this frame's device memory, normals.comp recomputes their normals; returns each
-    /// item's vertex address for drawing.
+    /// vertices into this frame's device memory, normals.comp gives them their normals as Blender's posed
+    /// mesh has them; returns each item's vertex address for drawing.
     /// </summary>
     ulong[] Skin(Frame frame, IReadOnlyList<DrawItem> items)
     {
@@ -450,27 +451,61 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             var job = items[i].Skin!;
             posed[i] = arena.Address + _arenaUsed[slot];
             _arenaUsed[slot] += (ulong)(job.Rest.VertexCount * 32 + 255) / 256 * 256;
-            commands.Push(new SkinPush
-            {
-                Rest = job.Rest.Vertices.Address,
-                Influences = job.Influences.Address,
-                Joints = frame.Upload<Matrix4x4>(job.Joints),
-                Posed = posed[i],
-                Count = (uint)job.Rest.VertexCount,
-            });
-            commands.Dispatch((job.Rest.VertexCount + 63) / 64);
+            PushSkin(commands, job, frame.Upload<Matrix4x4>(job.Joints), posed[i]);
         }
         commands.MemoryBarrier();
         commands.BindPipeline(device.Pipelines.GetCompute("normals.comp"));
         foreach (var i in jobs)
         {
-            var job = items[i].Skin!;
-            commands.Push(new NormalsPush { Posed = posed[i], Fans = job.Fans.Address, Indices = job.Rest.Indices.Address, Count = (uint)job.Rest.VertexCount });
-            commands.Dispatch((job.Rest.VertexCount + 63) / 64);
+            PushNormals(commands, items[i].Skin!, posed[i]);
             addresses[i] = posed[i];
         }
         commands.MemoryBarrier();
         return addresses;
+    }
+
+    static void PushSkin(CommandList commands, SkinJob job, ulong joints, ulong posed)
+    {
+        commands.Push(new SkinPush
+        {
+            Rest = job.Rest.Vertices.Address,
+            Influences = job.Influences.Address,
+            Joints = joints,
+            Posed = posed,
+            Count = (uint)job.Rest.VertexCount,
+        });
+        commands.Dispatch((job.Rest.VertexCount + 63) / 64);
+    }
+
+    static void PushNormals(CommandList commands, SkinJob job, ulong posed)
+    {
+        commands.Push(new NormalsPush { Posed = posed, Fans = job.Fans.Address, Custom = job.Custom.Address, Indices = job.Rest.Indices.Address, Count = (uint)job.Rest.VertexCount });
+        commands.Dispatch((job.Rest.VertexCount + 63) / 64);
+    }
+
+    /// <summary>
+    /// A skinning job's posed vertices as the passes draw them (skin.comp, then normals.comp), read back: what the tests
+    /// hold to Blender's posed mesh (Docs/Renderer-3D.md, "GPU skinning, how it's done").
+    /// </summary>
+    internal Vertex3D[] Posed(SkinJob job)
+    {
+        var size = (ulong)job.Rest.VertexCount * 32;
+        using var posed = GpuBuffer.Create(device, size, VkBufferUsageFlags.StorageBufferBit, MemoryKind.Device);
+        using var joints = GpuBuffer.CreateWithData<Matrix4x4>(device, job.Joints, VkBufferUsageFlags.StorageBufferBit);
+        using var readback = GpuBuffer.Create(device, size, 0, MemoryKind.Readback);
+        device.Immediate(commands =>
+        {
+            commands.BindPipeline(device.Pipelines.GetCompute("skin.comp"));
+            PushSkin(commands, job, joints.Address, posed.Address);
+            commands.MemoryBarrier();
+            commands.BindPipeline(device.Pipelines.GetCompute("normals.comp"));
+            PushNormals(commands, job, posed.Address);
+            commands.MemoryBarrier();
+            commands.CopyBuffer(posed, readback, size);
+        });
+        var vertices = new Vertex3D[job.Rest.VertexCount];
+        readback.Read<Vertex3D>(vertices);
+        return vertices;
     }
 
     [StructLayout(LayoutKind.Sequential)]

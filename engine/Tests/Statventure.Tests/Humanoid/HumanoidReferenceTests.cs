@@ -58,19 +58,19 @@ public class HumanoidReferenceTests(GpuFixture gpu)
     /// bent poses. The man in the chain shirt with the sword and the shield in guard-hold, at death's last frame (lying, so
     /// a wider picture from the side) and in evade's leap; in the chain shirt with empty hands (their weapons are GM3's) in
     /// swing-two-handed with the arms overhead and in bow at full draw (the string held to frame 34, loosed at 36); the
-    /// woman geared and standing relaxed (stand). The man and the woman geared at swing's hit (frame 17, three-quarter,
-    /// 360 × 480) are owed (the manager's GM2-P24, 2026-11-18): they pass every limit of DetailedFigure but the edge pixels'
-    /// (the man 178 on the GPU, 179 on lavapipe; the woman 160 on the GPU; the limit 157), on the chain shirt's skirt in the
-    /// lunge, so they are left out until GM2-P24's task (a posed mesh's normals the whole object's) adds them back
-    /// (Docs/Game/Hero.md, "How it works", step 4b).
+    /// woman geared and standing relaxed (stand); the man and the woman geared at swing's hit (frame 17, three-quarter,
+    /// 360 × 480), the chain shirt's skirt in the lunge, owed to GM2-P24's task until the engine posed its normals as
+    /// Blender does (the GM2 normals task, 2026-11-22; Docs/Game/Hero.md, "How it works", "The posed normals").
     /// </summary>
     static FigureReferenceTests.FigureScene[] Posed() =>
     [
+        PosedScene("male", "swing-hit", "swing", 17, "three-quarter", 360, 480),
         PosedScene("male", "swing-two-handed-overhead", "swing-two-handed", 12, "three-quarter", 360, 480, items: false),
         PosedScene("male", "bow-draw", "bow", 34, "side", 480, 480, items: false),
         PosedScene("male", "guard-hold", "guard-hold", 60, "three-quarter", 360, 480),
         PosedScene("male", "death-down", "death", 60, "side", 720, 400),
         PosedScene("male", "evade-leap", "evade", 11, "side", 360, 480),
+        PosedScene("female", "swing-hit", "swing", 17, "three-quarter", 360, 480),
         PosedScene("female", "stand", "stand", 60, "three-quarter", 360, 480),
     ];
 
@@ -154,20 +154,22 @@ public class HumanoidReferenceTests(GpuFixture gpu)
 
     /// <summary>
     /// Each widened limit bites: the scene that measured worst for it fails once that limit is set just under what the
-    /// scene measured on both drivers (the man's close-up: 23 inside pixels, 86–88 edge pixels; the woman geared from the
-    /// side: 7.56 % unlike), and passes under the limits as set.
+    /// scene measured on both drivers, and passes under the limits as set. Since the GM2 normals task (2026-11-22: Blender's
+    /// posed normals, a triangle lit at its corners lit throughout) the worst are the man's close-up for the inside pixels
+    /// (3 on the GPU, 5 on lavapipe; 23 before) and the man in guard-hold for the edge pixels (113 and 109; the man's
+    /// close-up 86–88 before); the woman geared from the side for unlike ink (7.56 %).
     /// </summary>
     [Theory]
     [InlineData("inside", "humanoid-male-close-up")]
-    [InlineData("edge", "humanoid-male-close-up")]
+    [InlineData("edge", "humanoid-male-guard-hold")]
     [InlineData("unlike", "humanoid-female-gear-side")]
     public void EachWidenedLimitBites(string limit, string name)
     {
         var limits = ReferenceLimits.DetailedFigure;
         var tighter = limit switch
         {
-            "inside" => limits with { InsideEvery = 4500 },          // allows 22 of 102,400
-            "edge" => limits with { EdgeEvery = 1200 },              // allows 85
+            "inside" => limits with { InsideEvery = 40000 },         // allows 2 of 102,400
+            "edge" => limits with { EdgeEvery = 1600 },              // allows 108 of 172,800
             "unlike" => limits with { Unlike = 0.075 },
             _ => throw new ArgumentException(limit),
         };

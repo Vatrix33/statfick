@@ -11,6 +11,7 @@ layout(location = 0) centroid in vec3 vNormal;
 layout(location = 1) in vec3 vView;
 layout(location = 2) in vec3 vWorld;
 layout(location = 3) flat in uint vSheet;
+layout(location = 4) centroid in vec2 vLit;
 layout(location = 0) out vec4 outColor;
 layout(location = 1) out uvec2 outSurface;
 layout(location = 2) out uint outSheet;
@@ -30,7 +31,7 @@ void main()
     vec2 gradient = slope(xz, vec2(0.93969262, 0.34202014), 1.5, 0.08, 0.3)
         + slope(xz, vec2(-0.42261826, 0.90630779), 0.6, 0.06, 0.18);
     vec3 n = normalize(vec3(-gradient.x, 1.0, -gradient.y));
-    outColor = celTone(n, pc.draw.color, pc.draw.shadow);
+    outColor = celTone(n, pc.draw.color, pc.draw.shadow, false);
     outSurface = surfaceRecord(vView);
     outSheet = vSheet;
 }

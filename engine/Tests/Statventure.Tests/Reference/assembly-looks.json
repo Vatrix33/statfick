@@ -183,7 +183,7 @@
         "body": "human-female-average",
         "parts": {
           "face": "face-human-female-1",
-          "hair": "hair-long-tied",
+          "hair": "hair-long-female",
           "marks": "marks-none",
           "head-piece": "head-piece-none"
         },
@@ -1154,6 +1154,52 @@
       "view": "three-quarter",
       "width": 360,
       "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-human-female-slender-twin-braids-close-up",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "human",
+        "sex": "female",
+        "body": "human-female-slender",
+        "parts": {
+          "face": "face-human-female-4",
+          "hair": "hair-twin-braids",
+          "marks": "marks-freckles",
+          "head-piece": "head-piece-flower"
+        },
+        "colours": {
+          "skin": "Porcelain",
+          "hair": "Ash blond",
+          "hair.tie": "Blue",
+          "eyes": "Green",
+          "brows": "Dark",
+          "lips": "Rose",
+          "cloth": "Violet",
+          "cloth.trim": "Bone",
+          "trousers": "Charcoal",
+          "marking": "Brown",
+          "eye.white": "Ivory",
+          "leather": "Brown",
+          "buckle": "Brass"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "close-up",
+      "width": 320,
+      "height": 320,
       "clip": null,
       "time": 0,
       "clips": null,
