@@ -8,7 +8,9 @@
   "races": [
     "human",
     "elf",
-    "dark-elf"
+    "dark-elf",
+    "dwarf",
+    "hobbit"
   ],
   "sexes": [
     "male",
@@ -54,6 +56,42 @@
         "dark-elf-female-slender",
         "dark-elf-female-average",
         "dark-elf-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/flower/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/flower/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/flower/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/flower/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
       ],
       "faces": []
     }

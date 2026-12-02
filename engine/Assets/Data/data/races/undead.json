@@ -1,6 +1,6 @@
 {
   "$types": {
-    "race": 1,
+    "race": 2,
     "race.modifiers": 1,
     "race.passive": 1,
     "effect": 1,

@@ -1998,6 +1998,758 @@
       ]
     },
     {
+      "name": "assembly-preset-dwarf-male-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "male",
+        "body": "dwarf-male-average",
+        "parts": {
+          "face": "face-dwarf-male-2",
+          "hair": "hair-none",
+          "beard": "beard-braided",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Ruddy",
+          "hair": "Copper",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Umber",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-male-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "male",
+        "body": "dwarf-male-average",
+        "parts": {
+          "face": "face-dwarf-male-5",
+          "hair": "hair-crop",
+          "beard": "beard-forked",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tan",
+          "hair": "Brown",
+          "eyes": "Dark",
+          "lips": "Natural",
+          "cloth": "Slate",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-male-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "male",
+        "body": "dwarf-male-average",
+        "parts": {
+          "face": "face-dwarf-male-4",
+          "hair": "hair-long-male",
+          "beard": "beard-long",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "White",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Pine",
+          "cloth.trim": "Gold",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-male-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "male",
+        "body": "dwarf-male-average",
+        "parts": {
+          "face": "face-dwarf-male-3",
+          "hair": "hair-topknot",
+          "beard": "beard-full",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Bronze",
+          "hair": "Black",
+          "eyes": "Dark",
+          "lips": "Natural",
+          "cloth": "Brick",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-female-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "female",
+        "body": "dwarf-female-average",
+        "parts": {
+          "face": "face-dwarf-female-3",
+          "hair": "hair-twin-braids",
+          "marks": "marks-freckles",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Ruddy",
+          "hair": "Copper",
+          "eyes": "Moss",
+          "lips": "Natural",
+          "cloth": "Umber",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-female-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "female",
+        "body": "dwarf-female-average",
+        "parts": {
+          "face": "face-dwarf-female-6",
+          "hair": "hair-braid",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tan",
+          "hair": "Blond",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Steel blue",
+          "cloth.trim": "Gold",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-female-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "female",
+        "body": "dwarf-female-average",
+        "parts": {
+          "face": "face-dwarf-female-2",
+          "hair": "hair-bun",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Umber",
+          "hair": "Dark brown",
+          "eyes": "Dark",
+          "lips": "Natural",
+          "cloth": "Rust",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-dwarf-female-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "female",
+        "body": "dwarf-female-average",
+        "parts": {
+          "face": "face-dwarf-female-5",
+          "hair": "hair-curls",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Pale",
+          "hair": "Auburn",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Olive",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-male-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-average",
+        "parts": {
+          "face": "face-hobbit-male-1",
+          "hair": "hair-curly-male",
+          "beard": "beard-none",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Chestnut",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Meadow",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-male-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-average",
+        "parts": {
+          "face": "face-hobbit-male-4",
+          "hair": "hair-curly-male",
+          "beard": "beard-none",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Honey",
+          "hair": "Honey blond",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Russet",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Moss",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-male-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-average",
+        "parts": {
+          "face": "face-hobbit-male-2",
+          "hair": "hair-curly-male",
+          "beard": "beard-none",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tan",
+          "hair": "Black-brown",
+          "eyes": "Dark",
+          "lips": "Natural",
+          "cloth": "Mulberry",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Bark",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-male-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-average",
+        "parts": {
+          "face": "face-hobbit-male-6",
+          "hair": "hair-messy",
+          "beard": "beard-none",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Cream",
+          "hair": "Auburn",
+          "eyes": "Green",
+          "lips": "Natural",
+          "cloth": "Pond",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Bark",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-female-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "female",
+        "body": "hobbit-female-average",
+        "parts": {
+          "face": "face-hobbit-female-1",
+          "hair": "hair-curls",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Cream",
+          "hair": "Copper",
+          "eyes": "Green",
+          "lips": "Natural",
+          "cloth": "Butter",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-female-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "female",
+        "body": "hobbit-female-average",
+        "parts": {
+          "face": "face-hobbit-female-3",
+          "hair": "hair-bun",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Honey",
+          "hair": "Chestnut",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Slate",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-female-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "female",
+        "body": "hobbit-female-average",
+        "parts": {
+          "face": "face-hobbit-female-5",
+          "hair": "hair-curly-female",
+          "marks": "marks-none",
+          "head-piece": "head-piece-flower"
+        },
+        "colours": {
+          "skin": "Tan",
+          "hair": "Black-brown",
+          "eyes": "Dark",
+          "lips": "Natural",
+          "cloth": "Sage",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Moss",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-hobbit-female-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "female",
+        "body": "hobbit-female-average",
+        "parts": {
+          "face": "face-hobbit-female-4",
+          "hair": "hair-braid",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Cream",
+          "hair": "Straw",
+          "eyes": "Violet",
+          "lips": "Natural",
+          "cloth": "Rose",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Bark",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
       "name": "assembly-elf-male-average",
       "look": {
         "$types": {
@@ -2164,6 +2916,194 @@
           "buckle": "Steel",
           "hair.tie": "Crimson",
           "marking": "Pale",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-dwarf-male-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "male",
+        "body": "dwarf-male-average",
+        "parts": {
+          "face": "face-dwarf-male-1",
+          "hair": "hair-swept-back",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "beard": "beard-none"
+        },
+        "colours": {
+          "skin": "Ruddy",
+          "hair": "Copper",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Umber",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-dwarf-female-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "female",
+        "body": "dwarf-female-average",
+        "parts": {
+          "face": "face-dwarf-female-1",
+          "hair": "hair-long-tied",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Ruddy",
+          "hair": "Copper",
+          "eyes": "Moss",
+          "lips": "Natural",
+          "cloth": "Umber",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-hobbit-male-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-average",
+        "parts": {
+          "face": "face-hobbit-male-1",
+          "hair": "hair-swept-back",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "beard": "beard-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Chestnut",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Meadow",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-hobbit-female-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "female",
+        "body": "hobbit-female-average",
+        "parts": {
+          "face": "face-hobbit-female-1",
+          "hair": "hair-long-tied",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Cream",
+          "hair": "Copper",
+          "eyes": "Green",
+          "lips": "Natural",
+          "cloth": "Butter",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
           "brows": "Dark",
           "eye.white": "Ivory"
         }

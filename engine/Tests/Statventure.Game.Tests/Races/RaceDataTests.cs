@@ -35,14 +35,46 @@ public class RaceDataTests
     ];
 
     /// <summary>
-    /// The races as the game holds them: races.json converted, each with the swatches its committed file has (the old game
-    /// has none: the maker's colours are given by the steps that make each race's parts, GM2 step 9, in the race's file
-    /// itself; GM2 step 6), so writing the races again keeps them.
+    /// The races as the game holds them: races.json converted, each with the swatches and the colour rows' titles its
+    /// committed file has (the old game has neither: the maker's colours and their rows' titles, GM2-P49, are given by the
+    /// steps that make each race's parts, GM2 step 9, in the race's file itself; GM2 step 6), so writing the races again
+    /// keeps them.
     /// </summary>
     internal static IReadOnlyList<RaceEntry> Converted =>
         [.. RaceOracle.FileRaces.Select(r => File.Exists(Path.Combine(RacesFolder, r.Id + ".json"))
-            ? r with { Race = r.Race with { Swatches = RecordSerializer.FromJson<Race>(File.ReadAllBytes(Path.Combine(RacesFolder, r.Id + ".json"))).Swatches } }
+            ? r with { Race = Kept(r.Race, RecordSerializer.FromJson<Race>(File.ReadAllBytes(Path.Combine(RacesFolder, r.Id + ".json")))) }
             : r)];
+
+    static Race Kept(Race converted, Race file) => converted with { Swatches = file.Swatches, ColourTitles = file.ColourTitles };
+
+    /// <summary>
+    /// The colour rows' titles of the game's races (GM2-P49; the titles approved with each race's colour sheet,
+    /// `races_data.py`'s `titles`): the hobbit names its cloth "Waistcoat" and its buckles "Buttons", in the slots' order;
+    /// every other race names none and its file has no key for them (a race file is as it was but for its version).
+    /// </summary>
+    [Fact]
+    public void OnlyARaceThatNamesARowItsOwnWayHasColourTitles()
+    {
+        var titled = new Dictionary<string, KeyValuePair<string, string>[]>
+        {
+            ["hobbit"] = [new("cloth", "Waistcoat"), new("buckle", "Buttons")],
+        };
+        var files = Directory.GetFiles(RacesFolder, "*.json");
+        Assert.Equal(28, files.Length);
+        foreach (var file in files)
+        {
+            var id = Path.GetFileNameWithoutExtension(file);
+            var text = File.ReadAllText(file);
+            var race = RecordSerializer.FromJson<Race>(text);
+            if (titled.TryGetValue(id, out var titles))
+                Assert.Equal(titles, race.ColourTitles!.ToArray());
+            else
+            {
+                Assert.Null(race.ColourTitles);
+                Assert.DoesNotContain("colourTitles", text);
+            }
+        }
+    }
 
     [Fact]
     public void TheCommittedRacesAreRacesJsonConverted()

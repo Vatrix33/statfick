@@ -220,7 +220,7 @@ public sealed class MakerScreen : IGameScreen
         foreach (var slot in maker.OfferedSlots)
         {
             var chosen = maker.SwatchesOf(slot).First(s => s.Name == look.Colours[slot]);
-            var row = Row(_choices, $"colour:{slot}", HeroTexts.Slot(slot), chosen.Name, chosen.Colour);
+            var row = Row(_choices, $"colour:{slot}", HeroTexts.Slot(slot, maker.Race), chosen.Name, chosen.Colour);
             if (row is null)
                 continue;
             row.AddClass("maker-swatches");

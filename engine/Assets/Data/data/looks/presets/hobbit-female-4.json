@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Storyteller",
+  "order": 80,
+  "look": {
+    "race": "hobbit",
+    "sex": "female",
+    "body": "hobbit-female-average",
+    "parts": {
+      "face": "face-hobbit-female-4",
+      "hair": "hair-braid",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Cream",
+      "hair": "Straw",
+      "eyes": "Violet",
+      "lips": "Natural",
+      "cloth": "Rose",
+      "shirt": "Linen",
+      "cloth.trim": "Gold",
+      "trousers": "Bark",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Green",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

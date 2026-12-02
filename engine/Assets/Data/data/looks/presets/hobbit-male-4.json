@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Burglar",
+  "order": 40,
+  "look": {
+    "race": "hobbit",
+    "sex": "male",
+    "body": "hobbit-male-average",
+    "parts": {
+      "face": "face-hobbit-male-6",
+      "hair": "hair-messy",
+      "beard": "beard-none",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Cream",
+      "hair": "Auburn",
+      "eyes": "Green",
+      "lips": "Natural",
+      "cloth": "Pond",
+      "shirt": "Linen",
+      "cloth.trim": "Gold",
+      "trousers": "Bark",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Green",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

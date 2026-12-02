@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Herbalist",
+  "order": 70,
+  "look": {
+    "race": "hobbit",
+    "sex": "female",
+    "body": "hobbit-female-average",
+    "parts": {
+      "face": "face-hobbit-female-5",
+      "hair": "hair-curly-female",
+      "marks": "marks-none",
+      "head-piece": "head-piece-flower"
+    },
+    "colours": {
+      "skin": "Tan",
+      "hair": "Black-brown",
+      "eyes": "Dark",
+      "lips": "Natural",
+      "cloth": "Sage",
+      "shirt": "Linen",
+      "cloth.trim": "Gold",
+      "trousers": "Moss",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Green",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

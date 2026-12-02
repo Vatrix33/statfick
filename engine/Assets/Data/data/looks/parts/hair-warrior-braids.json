@@ -8,7 +8,9 @@
   "races": [
     "human",
     "elf",
-    "dark-elf"
+    "dark-elf",
+    "dwarf",
+    "hobbit"
   ],
   "sexes": [
     "male"
@@ -32,6 +34,24 @@
         "dark-elf-male-slender",
         "dark-elf-male-average",
         "dark-elf-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/hair/warrior-braids/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/hair/warrior-braids/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
       ],
       "faces": []
     }

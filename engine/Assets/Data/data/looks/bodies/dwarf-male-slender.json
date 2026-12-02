@@ -1,0 +1,9 @@
+{
+  "$types": {
+    "look.body": 1
+  },
+  "race": "dwarf",
+  "sex": "male",
+  "build": "slender",
+  "model": "models/humanoid/bodies/dwarf-male-slender"
+}

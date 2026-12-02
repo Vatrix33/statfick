@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Wanderer",
+  "order": 20,
+  "look": {
+    "race": "hobbit",
+    "sex": "male",
+    "body": "hobbit-male-average",
+    "parts": {
+      "face": "face-hobbit-male-4",
+      "hair": "hair-curly-male",
+      "beard": "beard-none",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Honey",
+      "hair": "Honey blond",
+      "eyes": "Brown",
+      "lips": "Natural",
+      "cloth": "Russet",
+      "shirt": "Linen",
+      "cloth.trim": "Gold",
+      "trousers": "Moss",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Green",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

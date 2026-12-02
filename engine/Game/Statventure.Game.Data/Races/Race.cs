@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Looks;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -9,15 +10,16 @@ namespace Statventure.Game.Data.Races;
 // normalizeRaceDefinition keeps (old-game/scripts/app.js 2926–2954): the name, playable, the eight modifiers and the
 // passive (id, name, condition, description, effects), and the seal as the emblem's name (Q44); the accent colour that
 // was code (raceAccent, 2956–2958) is data now; the order the races come in is a number of each (Q43); the swatches'
-// field is the maker's (GM2-P7), empty until the approved look gives its values. The checks refuse what the old loader
+// field is the maker's (GM2-P7), empty until the approved look gives its values; version 2 (GM2-P49, the manager,
+// 2026-11-23) adds the titles a race gives some of the maker's colour rows (the hobbit's "Waistcoat"). The checks refuse what the old loader
 // refused, in the editor's words; what it refused that a record can't hold at all (not an object, a name or passive that
 // isn't there) the record's own form refuses, and what it refused across the file (not an array, a repeated id) can't
 // happen with one entry per path.
 
-/// <summary>A race (record <c>race</c>, the kind at <c>data/races</c>): its name, modifiers, passive, colour, emblem and place in the list.</summary>
+/// <summary>A race (record <c>race</c>, the kind at <c>data/races</c>): its name, modifiers, passive, colour, emblem, place in the list, swatches and colour rows' titles.</summary>
 [Kind("Race", "data/races")]
 [Help("A race a character can be: its attribute modifiers and its passive. The playable ones are offered to a new hero; the others are enemies' (and Dev Mode's).")]
-[Record("race", 1)]
+[Record("race", 2)]
 public sealed record Race
 {
     /// <summary>The accent colour of a race the old game named none for (<c>raceAccent</c>'s default).</summary>
@@ -46,6 +48,38 @@ public sealed record Race
 
     /// <summary>The colours the character maker offers for this race (GM2-P7; empty until the approved look gives them).</summary>
     [Field(8)] [Help("The colours the character maker offers for this race, each named, for a palette slot (skin, hair, eyes …).")] public IReadOnlyList<RaceSwatch> Swatches { get; init; } = [];
+
+    /// <summary>
+    /// The titles of the maker's colour rows this race names differently from the game (GM2-P49: the hobbit's cloth
+    /// "Waistcoat" and buckle "Buttons"), by palette slot; null (absent from its file) when it names none. A slot it
+    /// doesn't name keeps the game's title.
+    /// </summary>
+    [Field(9)] [Help("The titles of the character maker's colour rows where this race names a slot's row differently (the hobbit's cloth is \"Waistcoat\"): palette slot to title. Not set: every row keeps the game's title.")]
+    public IReadOnlyDictionary<string, string>? ColourTitles { get; init; }
+
+    /// <summary>Version 1 (GM2 step 1): no colour rows' titles.</summary>
+    [Record("race", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public required string Name { get; init; }
+        [Field(2)] public bool Playable { get; init; } = true;
+        [Field(3)] public RaceModifiers StatModifiers { get; init; } = new();
+        [Field(4)] public required RacePassive Passive { get; init; }
+        [Field(5)] public string Accent { get; init; } = DefaultAccent;
+        [Field(6)] public string? Emblem { get; init; }
+        [Field(7)] public int Order { get; init; }
+        [Field(8)] public IReadOnlyList<RaceSwatch> Swatches { get; init; } = [];
+
+        /// <summary>Every field kept; no titles (every row the game's).</summary>
+        public Race Upgrade() => new()
+        {
+            Name = Name, Playable = Playable, StatModifiers = StatModifiers, Passive = Passive, Accent = Accent, Emblem = Emblem,
+            Order = Order, Swatches = Swatches,
+        };
+    }
+
+    /// <summary>The title of the maker's colour row of <paramref name="slot"/> this race gives, or null (the game's then).</summary>
+    public string? ColourTitle(string slot) => ColourTitles is { } titles && titles.TryGetValue(slot, out var title) ? title : null;
 
     /// <summary>
     /// The race's modifier of the attribute <paramref name="attribute"/> at <paramref name="level"/> (the old game's
@@ -117,6 +151,20 @@ public sealed record Race
         }
     }
 
+    /// <summary>Each colour row's title is for a palette slot and says something (GM2-P49).</summary>
+    [Check]
+    static void ColourTitlesAreSlotsWithText(Race race, CheckContext check)
+    {
+        foreach (var (slot, title) in race.ColourTitles ?? new Dictionary<string, string>())
+        {
+            var at = RecordPath.Root.Field(nameof(ColourTitles)).Key(slot);
+            if (!LookNames.Slots.Contains(slot, StringComparer.Ordinal))
+                check.Report(at, $"\"{slot}\" isn't a palette slot ({string.Join(", ", LookNames.Slots)})");
+            else if (string.IsNullOrWhiteSpace(title))
+                check.Report(at, $"the {slot} row's title is empty");
+        }
+    }
+
     /// <summary>Whether <paramref name="text"/> is "#rrggbb".</summary>
     public static bool IsColour(string text) => text.Length == 7 && text[0] == '#' && text.Skip(1).All(char.IsAsciiHexDigit);
 
@@ -168,7 +216,7 @@ public sealed record RacePassive
 public sealed record RaceSwatch
 {
     [Field(1)] [Help("The palette slot it colours (skin, hair, eyes …).")]
-    [Choices("skin", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle")]
+    [Choices("skin", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "shirt", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle")]
     public string Slot { get; init; } = "";
     [Field(2)] [Help("The colour's name as players see it; a hero's look names the swatch by it.")] public string Name { get; init; } = "";
     [Field(3)] [Help("The colour (#rrggbb).")] [Colour] public string Colour { get; init; } = "#000000";

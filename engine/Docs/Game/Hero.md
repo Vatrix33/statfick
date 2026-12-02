@@ -328,7 +328,22 @@ recorded by the race packs' task, "How it works", "The race packs"):**
   arrays, 14 % smaller; 16-bit positions, normals and weights, 44 %; the skeleton every part carries, about 3 KB a model)
   wait for GM3's armour fitted to every body (`Docs/Game-Plan.md`, "Engine items the port will meet").
 
-### Questions from the steps (Q43–Q74 and Q76–Q81, the user, 2026-11-15 to 2026-11-22)
+**GM2-P49, a race's titles of the maker's colour rows (the manager, 2026-11-23, asked by the races' worker at step 9c;
+amended the same day on the records' guard; recorded by step 9c, "How it works", step 9c):** the titles some races give
+their colour rows, approved with each race's colour sheet (`races_data.py`'s `titles`: the hobbit's cloth "Waistcoat"
+and buckle "Buttons"; the Merfolk's cloth.trim "Sash", crest "Fins", marking "Marks and scales"; the Half-Beast's fur
+"Fur (ears and tail)", fur.tip "Fur tips"; the lizardman's cloth "Loincloth", cloth.trim "Flap and bands", crest
+"Crest", skin.belly "Belly"), are a field of the race record, `colourTitles` (palette slot to title; optional, absent
+from the file of a race that names none), not of the look body (a race's rows could then differ between its builds) and
+not the game's code (a mod's race couldn't name its rows). The maker shows the race's title where one is given, else the
+game's title for the slot; the game's titles gain the new slots' (GM2-P40): `shirt` "Shirt" (the others' with their
+steps). Checked on load as the record's other fields: each key a palette slot, each title text. Asked first as "the
+game's race files stay byte for byte"; amended because the records' guard (`Docs/Assets.md`, "Records") gives a new field
+a new version: **`race` version 2**, version 1 frozen (`Race.V1`) and upgraded with no titles, so a race written before
+(a mod's, in either form) reads as it is; the game's 28 race files change by their `"$types"` line only, where a race
+names nothing.
+
+### Questions from the steps (Q43–Q74 and Q76–Q82, the user, 2026-11-15 to 2026-12-02)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -527,6 +542,11 @@ the sheets the user saw: `claude-work/gm2/step9a/approval/races/`).
   hair; the presets stay as the old looks (made to each race's widest jaw, GM2-P26).
 - **The approvals of step 9b (2026-11-21), each "Yes" as shown:** the elf and the dark elf: their bodies, outfit and
   twelve faces; their colours (67 and 65 swatches); their eight presets each.
+- **The approvals of step 9c (2026-11-21, recorded by step 9c), each "Yes" as shown:** the dwarf and the hobbit: their
+  bodies, outfit and faces; their presets; their colours (68 and 73 swatches). With the hobbit's bodies the user chose its
+  outfit: a buttoned waistcoat over a long-sleeved shirt, breeches to the calf, bare feet; **the shirt a colour row of its
+  own** (the slot `shirt`, GM2-P40), the buttons the buckle's row named "Buttons" (brass, pewter, horn), the waistcoat the
+  cloth's row named "Waistcoat" (GM2-P49), the feet's hair the hair's colour, as the old game.
 - **Q77 (2026-11-22, the question tool, asked by the manager on the races' worker's measure of the pack's size): "A pack
   per race"** (the user told the numbers: the eight races as step 9a's method one `models.pak` of about 84 MB, 1,592
   entries, against GitHub's 100 MB a file; not "build the pack, don't commit it", not "one pack, stored smaller").
@@ -599,6 +619,14 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   crescent contour 3.28 % on both drivers and the elf's 120 inside pixels on lavapipe, plus about a tenth); both join the
   engine task the user accepted with Q70 (Game-Plan, "Engine items the port will meet"), after which the limits are
   measured again and tightened. (Not "fix the engine first", not "leave those two out".)
+- **Q82 The widened limits tightened after the last race** (the user, 2026-12-02, the question tool, asked by the manager
+  on the posed normals' task: every sample came nearer Blender, so the limits have room; recorded by step 9c): the
+  three widened limit sets, `ReferenceLimits.DetailedFigure`, `Emblem` and `LiveEmblem`, are tightened to the new
+  measures **once, after the last race step (9e)**, when all nine races are in the game and every sample exists, and
+  before GM2 is ticked; by the rule used after the ink task (Q58, Q60): the worst measured on either driver plus about a
+  tenth. (Not "now": a later race's sample could measure past a fresh limit; not "leave them".) Steps 9c to 9e touch no
+  limit and report their new samples' measures per driver, which the tightening is worked out from; it is a task of its
+  own after 9e. **Open until then:** the three limit sets' comments in `ReferenceLimits` still give the old measures.
 
 Step 10's, the nine emblems (the numbers the manager's): Q66 and Q67 and the medallions' approval came with the art
 (the manager's hand-over, `claude-work/gm2/step10/handover/HANDOVER.md`); Q70 was raised by step 10's comparison with
@@ -1160,6 +1188,8 @@ The kind `race` (GM2-P4): one entry per race at `data/races/<id>` in a new `data
 is committed (`Docs/Game-Plan.md`, "The data library and the editor"). Fields: the name, playable, the eight modifiers,
 the passive (id, name, condition, description, effects), the accent colour (`raceAccent`, now data: `[Colour]`), and
 GM2's own: the race's emblem (GM2-5) and its maker data (below). Its `[Check]`s are `normalizeRaceDefinition`'s rules.
+(Since GM2-P49, 2026-11-23, step 9c: version 2 adds `colourTitles`, the titles a race gives some of the maker's colour
+rows; "How it works", step 9c.)
 It is GM2's first real kind with `[Kind]`, so `stand-in.item` goes (GM1-P3): the editor's tests and the end-to-end mod
 switch to `race` entries.
 
@@ -2159,6 +2189,13 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
      (step 11's views); held to the old looks and to Blender (the carousel's live figure of each too). With the user's
      Q74, Q76 and the approvals of 9b, the manager's GM2-P38. Its choices: "How it works", step 9b ("Choices made"); what
      9c–9e need: there, "For 9c–9e".
+   - **9c done (2026-12-02, the races' worker, the branch `gm2-races`; "How it works", step 9c):** the dwarf (158 models,
+     `models-dwarf.pak`) and the hobbit (158 models, `models-hobbit.pak`; its bare feet, shirt and waistcoat), their
+     swatches, faces, bodies and eight presets each in `data.pak`, both playable in the maker and live in the carousel and
+     the maker; held to the old looks and to Blender (the carousel's live figure of each too). The forms' new things: the
+     slot `shirt` (GM2-P40) and a race's titles of its colour rows (the manager's GM2-P49: `race` version 2,
+     `colourTitles`; the hobbit's "Waistcoat" and "Buttons"). Recorded: the approvals of 9c and the hobbit's outfit.
+     Its choices: "How it works", step 9c ("Choices made").
    - **Before 9b–9e, the race packs' engine task done (2026-11-22, the races' worker, the branch `gm2-race-packs`; "How it
      works", "The race packs"):** the user's Q77 (a pack per race) in the mounts, the editor, `make-models-pack.sh` and the
      tests, and GM2-P44's deterministic builds; GM2-P45 and GM2-P46 recorded. Its choices: there ("Choices made"). What
@@ -2540,7 +2577,9 @@ The seven of Q38 as effect patches of the engine's existing nodes and rules (not
   name, null for none), `order` (Q43: 10, 20, … 280 in `races.json`'s order) and `swatches` (`race.swatch`: `slot`, `name`,
   `[Colour]` `colour`): **an empty list in all 28 races**: the swatches' values come with the approved look (step 3) and
   the maker's records (step 6), and the slot names' list is step 6's (GM2-P7); the shape only is here. JSON names are the
-  old file's (`statModifiers`, `passive`, `effects` …).
+  old file's (`statModifiers`, `passive`, `effects` …). (Step 9c, 2026-11-23, GM2-P49: `race` version 2 adds field 9,
+  `colourTitles`, a map of palette slot to the title of the maker's colour row, null and absent from the file when the
+  race names none; version 1 frozen as `Race.V1`, upgraded with no titles.)
 - **The checks** (`[Check]`, run by the editor and by the game's mod check alike, G4, G5), what the old loader refused
   in the editor's words: a name empty once JavaScript's `trim` takes its white space ("the name is empty", at `$.name`;
   the old "name must be a nonempty string"; JavaScript's set: U+FEFF, U+2028/9 and every space separator, not U+0085, which
@@ -2907,8 +2946,9 @@ field):
   `pupil` and `glint` fixed. They are written twice for now, here and in `look.py`'s `SLOTS` (GM2-P7's "one list both
   sides read" isn't made: no test reads `look.py`).
 - **The race's swatches** (step 1's `race.swatch`, the swatches staying in `race`, GM2-P7): the slot `[Choices]` the
-  fifteen, and the race's new check: each swatch named, no slot with two of one name ("the race has another skin colour
-  \"Fair\""). The converter from `races.json` now keeps each committed race's swatches (`RaceDataTests.Converted`), so the
+  fifteen (sixteen since step 9c: `shirt` after `cloth.trim`, GM2-P40), and the race's new check: each swatch named, no slot with two of one name ("the race has another skin colour
+  \"Fair\""). The converter from `races.json` now keeps each committed race's swatches (since step 9c also its colour
+  rows' titles, GM2-P49) (`RaceDataTests.Converted`), so the
   steps that fill them (9, with their approvals) write them into the races' JSON forms and run `make-data-pack.sh`.
 - **`LookData`**: the bodies, parts and presets of the data by name (`Load`, the game's: an entry of another kind there is
   the data's error, as the races'; `Read`, the checks': such an entry passed over), `Offered(body)` (each category's options
@@ -5972,6 +6012,144 @@ Blender evaluation as references of their own (`normal-scenes.json`, `normals-*.
 apart, of no area, from the locks' build) give specks a pixel or two wide up close, in Blender and the engine alike but not
 the same specks; welding vertices closer than about a micrometre before export (or not making them) would remove them, and
 change those 40 models' bytes and references.
+### Step 9c: the dwarf and the hobbit in the repo (2026-11-23 and 2026-12-02, the branch `gm2-races`)
+
+The plan's third of four (the manager, 2026-11-22): the dwarf's and the hobbit's models, packs and data from the races'
+tools that 9b brought in, the tests per race, and the forms' new things these two need first: the slot `shirt` (the
+hobbit's, GM2-P40) and the titles a race gives its colour rows (GM2-P49, asked by this step: the race record's version 2).
+Decided on the way: the manager's GM2-P49 (2026-11-23, amended the same day on the records' guard); recorded here: the
+approvals of 9c and the hobbit's outfit ("Decisions", "Questions from the steps"), GM2-P38's sizes for these two.
+
+**The forms** (GM2-P40, GM2-P49):
+- **`shirt`** joins the palette slots after `cloth.trim` (`LookPart.Slots`' and `race.swatch`'s choices, so
+  `LookNames.Slots`: sixteen, in `look.py`'s order); the game's title of its row is "Shirt" (`HeroTexts.Slot`). The game's
+  look file colours none of the races' new slots (`HumanoidModelTests`' swatches-only slots: the hair's tie, the marks and
+  now the shirt).
+- **The colour rows' titles:** `race` version 2 adds field 9, `colourTitles` (`IReadOnlyDictionary<string, string>?`:
+  palette slot to title; null and absent from the JSON form when the race names none: the writer leaves out a null
+  without a default). Version 1 is frozen as `Race.V1`, its `Upgrade()` keeping every field with no titles, so a race
+  written before (a mod's file or pack, JSON or binary) reads as it is (the record fixtures `goliath` and `every-effect`
+  are version 1's now; `colour-titles` is version 2's; `Layouts/race.txt` holds both). `Race.ColourTitle(slot)` gives the
+  race's title or null; the maker shows `HeroTexts.Slot(slot, race)`: the race's title, else the game's. The check
+  (`ColourTitlesAreSlotsWithText`, run on load as the record's others, in the editor and the mod check): each key a
+  palette slot ("\"cape\" isn't a palette slot (skin, hair, …)" at `$.colourTitles["cape"]`) and each title text ("the
+  buckle row's title is empty"); a wrong one is a problem at its path, never a crash. The spelling is the records' own
+  ("colour": `[Colour]`, `look.hero`'s `colours`, `race.swatch`'s `colour`). The editor shows and edits the field as
+  every other optional map of a record (its form's nullable and map editors; no editor code). The race converter keeps a
+  committed race's titles with its swatches (`RaceDataTests.Converted`). The game's 28 race files change by their
+  `"$types"` line only (`"race": 2`), but the hobbit's, which gains `"colourTitles": {"cloth": "Waistcoat", "buckle":
+  "Buttons"}` (in the slots' order); the live views' and the assembly tests' copies of the races follow by their write
+  switches. The other races' approved titles (`races_data.py`'s `titles`) come with their steps: the Merfolk's (9d),
+  the lizardman's (9d), the Half-Beast's (9e); the game's titles of `skin.belly`, `fur` and `fur.tip` with them (proposed:
+  "Belly", "Fur", "Fur tips").
+
+**The models** (the manifest's entries per race after the elves', by `claude-work/gm2/races-repo/tools/race_manifest.py`):
+- **The dwarf:** 158 models (6 bodies, 12 faces, 40 hair styles, 12 beards, 16 head pieces, 72 marks), built in 519 s
+  (8 threads, beside a build of the tests), 21.7 MB of `.glb`. Its beards on the dwarf's own heads (Q76: every beard to
+  every race's men but the lizardmen's).
+- **The hobbit:** 158 models (the same lists), built in 288 s, 23.4 MB of `.glb`; its bodies carry the bare feet (the
+  toes' lines in `brows`, the tufts in `hair`), the shirt (`shirt`), the waistcoat (`cloth`) with its buttons (`buckle`),
+  and the breeches (`trousers`).
+- **GM2-P45:** each built once and compared (`same_model.py`: the binary chunk byte for byte, the JSON but for the race's
+  name): the dwarf's 68 hair styles, beards and head pieces against the human's and the elf's, its beards against the
+  dark elf's; the hobbit's against the human's, the elf's and the dwarf's, its beards against the dark elf's: **none the
+  same** (their own skulls and jaws), so both races store their own.
+- `make-humanoid.sh check` over the dwarf's and the hobbit's 316: all equal (788 s, made again on 2026-12-02 after a usage cut-off
+  and a reboot had stopped the first; the packs made again from them the same bytes).
+
+**The packs** (Q77): `models-dwarf.pak` 9,594,592 bytes, 158 entries (stored: hair 3.96 MB, bodies 2.83, faces 1.75,
+beards 0.47, marks 0.31, head pieces 0.26); `models-hobbit.pak` 10,407,352 bytes, 158 entries (hair 3.95 MB, bodies
+3.82: the feet, faces 1.58, beards 0.48, marks 0.30, head pieces 0.26); `models.pak`, `models-elf.pak` and
+`models-dark-elf.pak` the same bytes; `data.pak` 47,520 → 65,022 bytes, 177 → 229 entries. The package listings name
+both.
+
+**The data** (`write_race_data.py`, now writing a race's `colourTitles` from `races_data.py`'s `titles`; then the race
+converter, the look writer, `make-data-pack.sh`): the races' swatches (the dwarf's 68, the hobbit's 73, its five shirts
+among them), twelve faces each, six bodies each, eight presets each (the old looks' labels and places, every slot
+coloured); the shared parts take the two races and their models.
+
+**The ground** (GM2-P38's sizes, GM2-P37's bounds; `HumanoidClipTests.BothBodiesStayOnTheGround` and
+`ContactsKeptTests.EveryRacesBodyKeepsItsContacts`, every body; `claude-work/gm2/races-repo/ground-9c.log`): the
+dwarf's six bodies' soles rest 20.90 mm under their origin (the human's 24.0 times 0.871, in its boots); the hobbit's
+bare feet are their soles: the men's 0.17–0.22 mm under the origin, the women's 1.22–1.28 mm over it (the figure stands
+on them all the same: a figure's ground is its own body's soles). Every one of the twelve within the man's bounds: at
+worst 2.01 mm under the ground (meditate, frame 43), death's end 1.92–1.93 mm under as the man's, planted feet within
+0.015 mm of the man's and 2.01 mm of the ground. No bound held them back.
+
+**The maker, the carousel and the live figures:** both races playable (the maker's lists the human's names with their
+own faces; a roll a valid look); the hobbit's rows "Waistcoat", "Shirt", "Buttons" (GM2-P49), its brows' and its eye
+whites' single swatches no rows (Q73). The live figures: `LiveViewData.Races` takes both (their race files and first
+men's presets, "Live Forgemaster", "Live Gardener"), so the carousel's figure of each is held to Blender
+(`live-races-dwarf-1`, `live-races-hobbit-1`) and the shipped-data test has a case for each. **Their framing:** step 11's
+rule frames the figure's own height in the panel (6 % of room), so the dwarf and the hobbit fill the carousel's and the
+maker's panels as the human does (the references `Golden/r3d-live-races-dwarf-1.png`, `-hobbit-1.png`; measured on the
+shipped data with a scratch probe, `claude-work/gm2/races-repo/tools/ZzScratchFraming.cs`, its pictures and numbers in
+`framing-9c/`: every race's figure 90 % of the panel's height in both screens, the dwarf's and the hobbit's 25.7–30.6 %
+of the panel's area against the human's 20.4–22.4 %, being broader for their height): neither stands small or cut; a
+short race shows no shorter than a tall one there (its size is the battle's, GM2-P38). The test data's
+dwarf (`HeroTestData`), "the race with no colours" of four maker tests, now has its swatches emptied by the test data
+(the game's dwarf has 68).
+
+**Tests** (7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows))): the race lists grown (`AssemblyTests.Races`, `LookMakerTests.Races`,
+`RacesScreenTests.Shipped`, `HumanoidModelTests.BodyRaces`, `LiveViewData.Races`, `HeroFlowTests`' shipped races,
+`BrowserTests`' packs); new: `RaceRecordTests.AVersion1RaceReadsWithNoColourTitles` (the two version-1 fixtures in both
+forms read, no titles, every field as written), `AColourTitleIsASlotsWithTextAndAbsentWhenNone` (the key and the text
+checked at their paths, the JSON without the key when none, the race's title or the game's),
+`RaceDataTests.OnlyARaceThatNamesARowItsOwnWayHasColourTitles` (the hobbit's two, no other race's key),
+`MakerScreenTests.AColourRowTakesItsRacesTitle` (the shipped hobbit's and human's rows); `TheRacesFixturesExist`
+(version 2's fixture), `TheRaceKindIsAKindOfTheGamesData` (the field), `EachListOfChoicesIsOne` and
+`HeroTextsTests` (the shirt), `GameModsTests`' newer version now 3.
+
+**Against Blender** (`DetailedFigure`, not touched; GPU / lavapipe; for 172,800 pixels 41 inside and 157 edge pixels,
+edges' mean 4, missed 2 %, extra 3 %, unlike 8.3 %, coverage 0.12), measured on `main` `7c343cb4` with the posed
+normals (GM2-P24, GM2-P35; `claude-work/gm2/races-repo/measure-9c-r-*.txt`, the table `measure-9c-r-table.md`; the
+step's measures before it, on `3ec1ac63`, in `measure-9c-table.md`):
+
+| Sample | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|
+| preset-dwarf-male-1 | 0 | 7 / 6 | 2.0 / 2.2 | 0.01 % | 0.27 % / 0.29 % | 0.28 % | 0.070 |
+| preset-dwarf-male-2 | 1 / 0 | 7 / 10 | 1.9 / 2.0 | 0.00 % | 0.26 % / 0.28 % | 0.52 % | 0.073 |
+| preset-dwarf-male-3 | 7 | 16 / 11 | 2.3 | 0.02 % | 0.32 % / 0.34 % | 0.37 % | 0.071 |
+| preset-dwarf-male-4 | 0 | 2 / 5 | 1.8 / 1.9 | 0.02 % | 0.44 % / 0.47 % | 1.13 % | 0.075 |
+| preset-dwarf-female-1 | 2 | 8 / 7 | 2.1 / 2.2 | 0.05 % | 0.57 % / 0.61 % | 1.03 % / 1.02 % | 0.074 |
+| preset-dwarf-female-2 | 1 | 10 / 11 | 2.1 | 0.02 % | 0.34 % / 0.38 % | 0.70 % / 0.73 % | 0.073 |
+| preset-dwarf-female-3 | 0 | 5 / 6 | 1.9 | 0.02 % | 0.31 % / 0.33 % | 0.62 % / 0.63 % | 0.072 |
+| preset-dwarf-female-4 | 0 | 13 / 14 | 2.1 | 0.01 % | 0.35 % / 0.37 % | 0.48 % / 0.47 % | 0.075 |
+| preset-hobbit-male-1 | 3 / 5 | 23 / 20 | 2.7 | 0.20 % | 0.16 % / 0.17 % | 0.66 % | 0.074 |
+| preset-hobbit-male-2 | 3 / 6 | 24 / 18 | 2.7 | 0.20 % | 0.16 % / 0.17 % | 0.78 % / 0.73 % | 0.074 |
+| preset-hobbit-male-3 | 3 / 4 | 14 / 11 | 2.3 / 2.4 | 0.20 % | 0.16 % / 0.17 % | 0.65 % / 0.63 % | 0.074 |
+| preset-hobbit-male-4 | 0 | 24 / 29 | 2.7 | 0.17 % | 0.19 % / 0.20 % | 0.93 % | 0.074 |
+| preset-hobbit-female-1 | 7 / 5 | 28 / 27 | 3.0 / 3.1 | 0.00 % / 0.02 % | 0.23 % / 0.24 % | 0.70 % | 0.075 |
+| preset-hobbit-female-2 | 1 | 27 / 24 | 2.6 / 2.7 | 0.03 % / 0.06 % | 0.58 % / 0.60 % | 0.92 % | 0.076 |
+| preset-hobbit-female-3 | 1 | 21 / 20 | 2.5 | 0.03 % / 0.05 % | 0.34 % / 0.33 % | 0.80 % | 0.075 |
+| preset-hobbit-female-4 | 2 / 1 | 30 | 2.8 | 0.05 % / 0.07 % | 0.38 % / 0.39 % | 0.96 % | 0.074 / 0.075 |
+| dwarf-male-average | 0 / 1 | 10 / 11 | 2.2 | 0.00 % | 0.59 % / 0.62 % | 0.47 % | 0.074 |
+| dwarf-female-average | 2 / 1 | 10 / 7 | 2.1 / 2.2 | 0.03 % | 0.66 % / 0.70 % | 0.30 % | 0.072 |
+| hobbit-male-average | 3 / 1 | 24 / 25 | 2.9 | 0.01 % | 0.26 % / 0.27 % | 0.34 % / 0.35 % | 0.072 |
+| hobbit-female-average | 2 / 3 | 25 / 24 | 3.1 / 3.2 | 0.00 % | 0.14 % / 0.15 % | 0.52 % | 0.070 |
+
+**The nearest to the limits:** the plain hobbit woman's edges' mean, 3.1 / 3.2 of 4, then the hobbit Baker's, 3.0 / 3.1;
+the most inside pixels 7 of 41 (the dwarf Elder's, the hobbit Baker's on the GPU), the most edge pixels the hobbit
+Storyteller's 30 of 157. Before the
+posed normals the plain hobbit woman had been at 38 / 40 inside pixels of 41 and 143 / 142 edge pixels of 157 (the
+waistcoat's boundary of light and shade over the bust): the normals' rule took it to 2 / 3 and 25 / 24. The lines are
+the same with either shading (the normals don't move them). The live figures (113,424 pixels: 27 inside, 103 edge
+pixels):
+
+| Sample | Size | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|---|
+| carousel, the dwarf (Live Forgemaster), 1 | 278 × 408 | 10 | 4 / 5 | 2.5 | 0 | 0.13 % | 0.13 % | 0.071 |
+| carousel, the hobbit (Live Gardener), 1 | 278 × 408 | 11 / 6 | 31 / 23 | 3.4 | 0.14 % | 0.39 % / 0.41 % | 0.72 % | 0.081 |
+
+**Shown able to fail** (`claude-work/gm2/races-repo/packs-task/mutations-9c.json`, made by `tools/make-mutations-9c.py`;
+`mutate.py` under the shared lock in a headless cage): **20 of 20 killed** (2026-12-02): GM2-P49 in the code: the maker's rows the game's titles only, a race's title not taken, the first title for every slot, a title's key any slot, a title of white space taken as text, the titles' check off, version 1's upgrade dropping the swatches or the emblem, the field added without a new version (the records' guard: 11 tests), the converter dropping a race's titles; in the data the hobbit's "Waistcoat" made "Vest", the dwarf given a title; the shirt's row titled "Undershirt" and the shirt gone from the swatches' slots; the presets against the old looks (the Miner's forked beard made full, the Runesmith's freckles taken off, the Herbalist's flower taken off, the Burglar's messy hair made curly); the live dwarf's tunic and the live hobbit's shirt in other swatches than Blender's (each by its comparison alone). And a model break (`tools/model-breaks-9c.py`): the hobbit man's toes inked, **1 of 1 killed**. The player's real folders unchanged.
+
+**Runs:** each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device (`claude-work/gm2/races-repo/packs-task/full-gpu-9c.log`, `full-lavapipe-9c.log`, 2026-12-02, on `main` `7c343cb4`, the posed normals): 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows)). Before them: `make-humanoid.sh check` of the 316 new models all equal, the packs made again from them the same bytes, the editor's `preview-cutscene` captured again in Chromium (its fixture lists the packs' models; the goldens the same), the mutations (on `3ec1ac63`, before the rebase: no rule of theirs moved with it). The player's real folders the same before and after every run.
+
+**Choices made (internal, recorded here):** the titles' map nullable (absent from a file that names none); the check's
+words after the record's others; `HeroTexts.Slot(slot, race)` as the maker's one call; the converter keeping the titles
+with the swatches; the test data's dwarf emptied of swatches (its tests' case kept); `GameModsTests`' newer version one
+past the current; the live views' race copies and the assembly tests' human copy written again by their switches.
 
 ## Status
 
@@ -6227,3 +6405,12 @@ change those 40 models' bytes and references.
   (`main` `3ec1ac63`: 6440 + 1177 = 7617; 16 new: 14 the engine's, 2 the game's), none held; mutations 27 + 22 + 4 (28
   killed, 4 whose text had gone, 4 left, each accounted for); `make-humanoid.sh check` the same 474 models and 34
   clips; the real folders untouched.
+- **2026-12-02, step 9c done** (the races' worker, the branch `gm2-races`; "How it works", step 9c): the dwarf's 158 models
+  (`models-dwarf.pak`, 9,594,592 bytes) and the hobbit's 158 (`models-hobbit.pak`, 10,407,352 bytes; none shared,
+  GM2-P45), their swatches, faces, bodies and presets in `data.pak`; both playable in the maker and live in the carousel
+  and the maker; their presets and live figures held to the old looks and to Blender; their bodies within the man's
+  ground bounds (the dwarf's soles 20.90 mm under the origin, the hobbit's bare feet about at it). The slot `shirt` and the
+  manager's GM2-P49 (a race's colour rows' titles: `race` version 2). 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows)). Recorded: the user's Q82 (the
+  widened limits tightened after 9e). Rebased on the posed normals (`7c343cb4`): the two races' samples measured again
+  with them, all nearer Blender. Open: Q82's tightening; until then the limit sets' comments give the old measures.
+

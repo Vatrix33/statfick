@@ -42,14 +42,14 @@ public class LookRecordTests
             (RecordShape.Of(type).Name, RecordShape.Of(type).Version, RecordShape.Of(type).Folder, RecordShape.Of(type).IsPackKind);
     }
 
-    /// <summary>Each list of choices written once and held by every field that chooses from it; the palette slots are step 4a's final fifteen.</summary>
+    /// <summary>Each list of choices written once and held by every field that chooses from it; the palette slots are step 4a's fifteen and GM2 step 9c's shirt (GM2-P40).</summary>
     [Fact]
     public void EachListOfChoicesIsOne()
     {
         Assert.Equal(["male", "female"], LookNames.Sexes);
         Assert.Equal(["slender", "average", "strong"], LookNames.Builds);
         Assert.Equal(["face", "brows", "hair", "beard", "crest", "ears", "tail", "marks", "head-piece"], LookNames.Categories);
-        Assert.Equal(["skin", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle"],
+        Assert.Equal(["skin", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "shirt", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle"],
             LookNames.Slots);
         Assert.Equal(LookNames.Sexes, LookNames.Choices(typeof(LookHero), nameof(LookHero.Sex)));
         Assert.Equal(LookNames.Sexes, LookNames.Choices(typeof(LookPart), nameof(LookPart.Sexes)));
@@ -133,7 +133,7 @@ public class LookRecordTests
         // A category no part of the body's is: "crest" with a part that isn't one.
         Assert.Equal(["\"hair-bald\" is a hair, not a crest (at $.parts[\"crest\"])"], looks.Problems(With(p => p["crest"] = "hair-bald")));
         // Colours: a slot that isn't one, a slot the race has no swatches of, a swatch the race hasn't, a slot left out.
-        Assert.Equal(["\"fur\" isn't a palette slot (skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, trousers, crest, marking, claws, eye.white, leather, buckle) (at $.colours[\"fur\"])"],
+        Assert.Equal(["\"fur\" isn't a palette slot (skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, shirt, trousers, crest, marking, claws, eye.white, leather, buckle) (at $.colours[\"fur\"])"],
             looks.Problems(With(colours: c => c["fur"] = "Ash")));
         Assert.Equal(["the human has no cloth colours (at $.colours[\"cloth\"])"], looks.Problems(With(colours: c => c["cloth"] = "Ash")));
         Assert.Equal(["the human has no hair colour \"Ruddy\" (at $.colours[\"hair\"])"], looks.Problems(With(colours: c => c["hair"] = "Ruddy")));
@@ -153,7 +153,7 @@ public class LookRecordTests
     {
         Assert.Empty(RecordChecks.Check(TestLooks.WayfarerLook with { Body = "nothing", Preset = "nothing" }));
         Assert.Equal(["\"wings\" isn't a category (face, brows, hair, beard, crest, ears, tail, marks, head-piece) (at $.parts[\"wings\"])",
-            "\"fur\" isn't a palette slot (skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, trousers, crest, marking, claws, eye.white, leather, buckle) (at $.colours[\"fur\"])"],
+            "\"fur\" isn't a palette slot (skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, shirt, trousers, crest, marking, claws, eye.white, leather, buckle) (at $.colours[\"fur\"])"],
             RecordChecks.Check(new LookHero { Parts = new Dictionary<string, string> { ["wings"] = "x" }, Colours = new Dictionary<string, string> { ["fur"] = "x" } }).Select(p => p.ToString()));
         Assert.Equal(["\"other\" isn't one of the choices: male, female (at $.sex)"], RecordChecks.Check(new LookHero { Sex = "other" }).Select(p => p.ToString()));
     }
@@ -171,7 +171,7 @@ public class LookRecordTests
         Assert.Equal(["\"human\" is there twice (at $.races[1])", "\"male\" is there twice (at $.sexes[2])", "\"hair\" is there twice (at $.slots[2])"],
             looks.Problems(braid with { Races = [TestLooks.Human, TestLooks.Human], Sexes = ["male", "female", "male"], Slots = ["hair", "hair.tie", "hair"] }));
         Assert.Equal(["\"wig\" isn't one of the choices: face, brows, hair, beard, crest, ears, tail, marks, head-piece (at $.category)"], looks.Problems(braid with { Category = "wig" }));
-        Assert.Equal(["\"fur\" isn't one of the choices: skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, trousers, crest, marking, claws, eye.white, leather, buckle (at $.slots[1])"],
+        Assert.Equal(["\"fur\" isn't one of the choices: skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, shirt, trousers, crest, marking, claws, eye.white, leather, buckle (at $.slots[1])"],
             looks.Problems(braid with { Slots = ["hair", "fur"] }));
         // The models: each for a body at least, each body one model's, each body of the part's races and sexes.
         Assert.Equal(["a model is for one body at least (at $.models[1].bodies)"],
@@ -378,7 +378,7 @@ public class LookRecordTests
             RecordChecks.Check(race with { Swatches = [race.Swatches[0], race.Swatches[1] with { Name = "Fair" }] }).Select(p => p.ToString()));
         // The same name in two slots is two swatches.
         Assert.Empty(RecordChecks.Check(race with { Swatches = [race.Swatches[0], race.Swatches[2] with { Name = "Fair" }] }));
-        Assert.Equal(["\"fur\" isn't one of the choices: skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, trousers, crest, marking, claws, eye.white, leather, buckle (at $.swatches[0].slot)"],
+        Assert.Equal(["\"fur\" isn't one of the choices: skin, hair, hair.tie, eyes, brows, lips, cloth, cloth.trim, shirt, trousers, crest, marking, claws, eye.white, leather, buckle (at $.swatches[0].slot)"],
             RecordChecks.Check(race with { Swatches = [race.Swatches[0] with { Slot = "fur" }] }).Select(p => p.ToString()));
     }
 

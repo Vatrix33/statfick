@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Races;
+using Statventure.Game.Screens.Races;
 using Statventure.Records;
 
 namespace Statventure.Game.Tests;
@@ -62,11 +64,63 @@ public class RaceRecordTests
     [Fact]
     public void TheRacesFixturesExist()
     {
-        // Version 1 of race, its parts and every effect subtype: the Goliath as converted, and a race holding one of each.
-        LibraryRecords.Ensure("goliath", RaceOracle.FileRaces.Single(r => r.Id == "goliath").Race);
-        LibraryRecords.Ensure("every-effect", EveryEffect());
+        // Version 1 of race, its parts and every effect subtype: the Goliath as converted, and a race holding one of each
+        // (written while version 1 was current: past version 1's fixtures now).
+        Assert.Equal(("race", 1), LibraryRecords.Table("race", "goliath", ".json")[0]);
+        Assert.Equal(("race", 1), LibraryRecords.Table("race", "every-effect", ".rec")[0]);
         var table = LibraryRecords.Table("race", "every-effect", ".json").Select(e => e.Name).ToHashSet();
         Assert.Superset(table, LibraryRecords.Types.Keys.Where(k => k != "save.game").ToHashSet());
+        // Version 2 (GM2-P49): a race naming two colour rows its own way.
+        LibraryRecords.Ensure("colour-titles", EveryEffect() with { ColourTitles = new Dictionary<string, string> { ["cloth"] = "Waistcoat", ["buckle"] = "Buttons" } });
+        Assert.Equal(("race", 2), LibraryRecords.Table("race", "colour-titles", ".json")[0]);
+    }
+
+    /// <summary>
+    /// A race written as version 1 (a mod's file or pack from before GM2-P49, in either form) reads as it is and upgrades
+    /// with every field kept and no colour rows' titles: the maker shows the game's titles for it.
+    /// </summary>
+    [Fact]
+    public void AVersion1RaceReadsWithNoColourTitles()
+    {
+        foreach (var label in new[] { "goliath", "every-effect" })
+            foreach (var form in new[] { ".json", ".rec" })
+            {
+                var race = (Race)LibraryRecords.Load("race", label, form);
+                Assert.Null(race.ColourTitles);
+                Assert.Null(race.ColourTitle("cloth"));
+                Assert.Equal("Cloth", HeroTexts.Slot("cloth", race));
+            }
+        var goliath = (Race)LibraryRecords.Load("race", "goliath", ".json");
+        Assert.Equal(LibraryRecords.Json(typeof(Race), RaceOracle.FileRaces.Single(r => r.Id == "goliath").Race), LibraryRecords.Json(typeof(Race), goliath));
+        Assert.Equal(LibraryRecords.Json(typeof(Race), EveryEffect()), LibraryRecords.Json(typeof(Race), (Race)LibraryRecords.Load("race", "every-effect", ".rec")));
+    }
+
+    /// <summary>
+    /// The colour rows' titles (GM2-P49): absent from the file when the race names none; each key a palette slot and each
+    /// title text, or the check says so (the record's usual way: a problem at its path, not a crash); the race's title
+    /// where it gives one, the game's elsewhere.
+    /// </summary>
+    [Fact]
+    public void AColourTitleIsASlotsWithTextAndAbsentWhenNone()
+    {
+        string[] Problems(Race race) => [.. RecordChecks.Check(race).Select(p => p.ToString())];
+        var plain = TestRaces.Good("x");
+        Assert.Null(plain.ColourTitles);
+        Assert.DoesNotContain("colourTitles", RecordSerializer.ToJson(plain));
+        var titled = plain with { ColourTitles = new Dictionary<string, string> { ["cloth"] = "Waistcoat", ["buckle"] = "Buttons", ["shirt"] = "Smock" } };
+        Assert.Empty(Problems(titled));
+        Assert.Contains("\"colourTitles\": {\n    \"cloth\": \"Waistcoat\",\n    \"buckle\": \"Buttons\",\n    \"shirt\": \"Smock\"\n  }", RecordSerializer.ToJson(titled));
+        Assert.Equal(("Waistcoat", "Buttons", "Smock", "Skin"), (HeroTexts.Slot("cloth", titled), HeroTexts.Slot("buckle", titled), HeroTexts.Slot("shirt", titled), HeroTexts.Slot("skin", titled)));
+        Assert.Equal(("Cloth", "Buckles", "Shirt"), (HeroTexts.Slot("cloth", plain), HeroTexts.Slot("buckle", plain), HeroTexts.Slot("shirt", plain)));
+        Assert.Equal([$"\"cape\" isn't a palette slot ({string.Join(", ", LookNames.Slots)}) (at $.colourTitles[\"cape\"])"],
+            Problems(plain with { ColourTitles = new Dictionary<string, string> { ["cloth"] = "Waistcoat", ["cape"] = "Cape" } }));
+        foreach (var empty in new[] { "", " ", "\t" })
+            Assert.Equal(["the buckle row's title is empty (at $.colourTitles[\"buckle\"])"],
+                Problems(plain with { ColourTitles = new Dictionary<string, string> { ["buckle"] = empty } }));
+        // Read from a file as written: a wrong key is the check's, not the reader's.
+        var read = RecordSerializer.FromJson<Race>(RecordSerializer.ToJson(plain with { ColourTitles = new Dictionary<string, string> { ["cape"] = "Cape" } }));
+        Assert.Equal("Cape", read.ColourTitle("cape"));
+        Assert.Single(Problems(read));
     }
 
     /// <summary>Each subtype's record name is <c>effect.</c> and the old game's type string, as the races' passives name them; the union is the 22 types the races use and <c>trap-limit-flat</c>.</summary>
@@ -89,7 +143,7 @@ public class RaceRecordTests
     {
         var shape = RecordShape.Of(typeof(Race));
         Assert.Equal(("race", "Race", "data/races", true), (shape.Name, shape.DisplayName, shape.Folder, shape.IsPackKind));
-        Assert.Equal(["name", "playable", "statModifiers", "passive", "accent", "emblem", "order", "swatches"], shape.Fields.Select(f => f.JsonName));
+        Assert.Equal(["name", "playable", "statModifiers", "passive", "accent", "emblem", "order", "swatches", "colourTitles"], shape.Fields.Select(f => f.JsonName));
         Assert.True(shape.Field("accent")!.IsColour);
         Assert.True(RecordShape.Of(typeof(RaceSwatch)).Field("colour")!.IsColour);
         Assert.Equal("data/races/dark-elf", RaceCatalogue.PathOf("dark-elf"));

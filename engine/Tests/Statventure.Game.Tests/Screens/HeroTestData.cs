@@ -10,7 +10,7 @@ namespace Statventure.Game.Tests;
 /// The race carousel's and the character maker's test data (GM2 step 8): the game's 28 races from the committed
 /// <c>data.pak</c> without its own looks (step 5's human bodies, parts and presets left out: <see cref="WithoutLooks"/>,
 /// so the tests and fixtures don't move as steps 9 and 9a fill the real data), and over them, in a scratch folder mounted
-/// on top, swatches for three races and the maker's records, every name reading as test data ("Test …"). The human has all six bodies (two sexes, three builds),
+/// on top, swatches for three races (none for the dwarf) and the maker's records, every name reading as test data ("Test …"). The human has all six bodies (two sexes, three builds),
 /// eight presets (four a sex, the old labels after "Test"), six categories (a required face, brows and hair; a beard for
 /// men with a "none"; marks and a head piece each with a "none") and four colour slots; the Half-Beast has the ears and
 /// the tail (required, no "none") and the lizardman the crest, so every category of the maker is somewhere; the dwarf
@@ -78,7 +78,7 @@ sealed class HeroTestData : IDisposable
 
     static RaceSwatch S(string slot, string name, string colour) => new() { Slot = slot, Name = name, Colour = colour };
 
-    /// <summary>The swatches given to three races (their other fields the committed race's).</summary>
+    /// <summary>The swatches given to three races and none to the dwarf (their other fields the committed race's).</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<RaceSwatch>> Swatches { get; } = new Dictionary<string, IReadOnlyList<RaceSwatch>>
     {
         [Human] =
@@ -88,6 +88,8 @@ sealed class HeroTestData : IDisposable
             S("eyes", "Test brown", "#5a3a20"), S("eyes", "Test green", "#4a7a4a"), S("eyes", "Test grey", "#7d8a90"),
             S("cloth", "Test madder", "#8e2a20"), S("cloth", "Test woad", "#2b4a62"), S("cloth", "Test moss", "#556b2f"), S("cloth", "Test undyed", "#cdb88c"),
         ],
+        // The dwarf without any (the race with no colours): the game's dwarf has its own since GM2 step 9c.
+        [Dwarf] = [],
         [HalfBeast] = [S("skin", "Test tawny", "#c08a5a"), S("hair", "Test russet", "#9a4a22"), S("hair", "Test grey", "#8a8a84")],
         // The crest's first: the maker shows the slots in the slots' order, not the race's.
         [Lizardman] = [S("crest", "Test ochre", "#c08a2a"), S("skin", "Test jade", "#4e7a52"), S("skin", "Test sand", "#c2a46a")],

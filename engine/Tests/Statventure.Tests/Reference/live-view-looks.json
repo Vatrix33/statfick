@@ -373,6 +373,99 @@
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
       "scale": 1
+    },
+    {
+      "name": "live-races-dwarf-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "dwarf",
+        "sex": "male",
+        "body": "dwarf-male-average",
+        "parts": {
+          "face": "face-dwarf-male-2",
+          "hair": "hair-none",
+          "beard": "beard-braided",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Ruddy",
+          "hair": "Copper",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Umber",
+          "cloth.trim": "Gold",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "-45",
+      "width": 278,
+      "height": 408,
+      "clip": "stand",
+      "time": 1,
+      "clips": "../../../Assets/Models/humanoid/clips.glb",
+      "background": "#0f0a07",
+      "scale": 1
+    },
+    {
+      "name": "live-races-hobbit-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-average",
+        "parts": {
+          "face": "face-hobbit-male-1",
+          "hair": "hair-curly-male",
+          "beard": "beard-none",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Chestnut",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Meadow",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "-45",
+      "width": 278,
+      "height": 408,
+      "clip": "stand",
+      "time": 1,
+      "clips": "../../../Assets/Models/humanoid/clips.glb",
+      "background": "#0f0a07",
+      "scale": 1
     }
   ]
 }

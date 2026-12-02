@@ -154,7 +154,7 @@ public class HumanoidModelTests
     }
 
     /// <summary>The races whose bodies the family makes: the human (GM2 steps 4a and 9a) and each race steps 9b–9e have brought in.</summary>
-    public static readonly string[] BodyRaces = ["human", "elf", "dark-elf"];
+    public static readonly string[] BodyRaces = ["human", "elf", "dark-elf", "dwarf", "hobbit"];
 
     /// <summary>Each race's two sexes, for the tests of a race's bodies.</summary>
     public static TheoryData<string, string> RaceSexes()
@@ -285,9 +285,10 @@ public class HumanoidModelTests
 
     /// <summary>
     /// The look's slots of GM2 step 9a that the game's look file doesn't colour: the hair's tie and the marks (a figure shows
-    /// them only in its race's swatches; the look file, made before them, colours the first humanoid's slots).
+    /// them only in its race's swatches; the look file, made before them, colours the first humanoid's slots); and the
+    /// races' slots (GM2-P40) as their steps bring them: the hobbit's shirt (9c).
     /// </summary>
-    static readonly string[] SwatchesOnly = ["hair.tie", "marking"];
+    static readonly string[] SwatchesOnly = ["hair.tie", "marking", "shirt"];
 
     /// <summary>
     /// Every material is a slot the game's look colours (so a figure shows in the look's colours, a hero's swatches over
@@ -323,7 +324,8 @@ public class HumanoidModelTests
     /// The drawn lines made as thin strips (the mail's rows of rings, the sword's fuller, which the battle's sword hasn't)
     /// have no outline of their own: they are their model's one piece without ink, named so (-unlined). A mark (GM2 step
     /// 9a: a freckle, a scar) is a flat piece on the skin with no outline at all: its model's one piece, without ink, in the
-    /// slot <c>marking</c>.
+    /// slot <c>marking</c>. The hobbit's bare feet (GM2 step 9c, the hand-over's <c>outfit.bare_feet</c>): its body's toes
+    /// are drawn lines, flat strips on the skin in the slot <c>brows</c> without ink, the body's one piece without.
     /// </summary>
     [Fact]
     public void TheStripsOfDrawnLinesHaveNoInk()
@@ -333,10 +335,11 @@ public class HumanoidModelTests
             var model = HumanoidFiles.Load(name);
             var inkless = model.Nodes.Where(n => n.Mesh >= 0 && !n.Ink).ToList();
             var mark = Unlevelled(name).StartsWith("parts/marks/", StringComparison.Ordinal);
-            var strips = Unlevelled(name).StartsWith("gear/chain-shirt/") || name == "gear/sword" || mark;
+            var toes = Unlevelled(name).StartsWith("bodies/hobbit-", StringComparison.Ordinal);
+            var strips = Unlevelled(name).StartsWith("gear/chain-shirt/") || name == "gear/sword" || mark || toes;
             Assert.True(inkless.Count == (strips ? 1 : 0), $"{name}: {string.Join(", ", inkless.Select(n => n.Name))} without ink");
             Assert.Equal(model.Nodes.Where(n => n.Mesh >= 0 && n.Name.EndsWith("-unlined", StringComparison.Ordinal)).Select(n => n.Name), inkless.Select(n => n.Name));
-            Assert.All(inkless.SelectMany(n => model.Meshes[n.Mesh].Primitives), p => Assert.Equal(mark ? "marking" : "metal.shade", model.Materials[p.Material].Slot));
+            Assert.All(inkless.SelectMany(n => model.Meshes[n.Mesh].Primitives), p => Assert.Equal(mark ? "marking" : toes ? "brows" : "metal.shade", model.Materials[p.Material].Slot));
             if (mark)
                 Assert.Equal(inkless, model.Nodes.Where(n => n.Mesh >= 0));
         }

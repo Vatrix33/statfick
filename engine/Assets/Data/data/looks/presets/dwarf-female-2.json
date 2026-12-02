@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Shieldmaiden",
+  "order": 60,
+  "look": {
+    "race": "dwarf",
+    "sex": "female",
+    "body": "dwarf-female-average",
+    "parts": {
+      "face": "face-dwarf-female-6",
+      "hair": "hair-braid",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Tan",
+      "hair": "Blond",
+      "eyes": "Blue",
+      "lips": "Natural",
+      "cloth": "Steel blue",
+      "cloth.trim": "Gold",
+      "trousers": "Stone",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Red",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

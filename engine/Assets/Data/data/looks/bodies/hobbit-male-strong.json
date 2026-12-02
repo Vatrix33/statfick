@@ -1,0 +1,9 @@
+{
+  "$types": {
+    "look.body": 1
+  },
+  "race": "hobbit",
+  "sex": "male",
+  "build": "strong",
+  "model": "models/humanoid/bodies/hobbit-male-strong"
+}

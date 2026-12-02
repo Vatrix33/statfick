@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Runesmith",
+  "order": 50,
+  "look": {
+    "race": "dwarf",
+    "sex": "female",
+    "body": "dwarf-female-average",
+    "parts": {
+      "face": "face-dwarf-female-3",
+      "hair": "hair-twin-braids",
+      "marks": "marks-freckles",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Ruddy",
+      "hair": "Copper",
+      "eyes": "Moss",
+      "lips": "Natural",
+      "cloth": "Umber",
+      "cloth.trim": "Gold",
+      "trousers": "Earth",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Gold",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

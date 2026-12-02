@@ -117,7 +117,7 @@ public class GameLookupTests
         Assert.NotSame(AssemblyLoadContext.Default, AssemblyLoadContext.GetLoadContext(kind.Assembly));
         var shape = RecordShape.Of(kind);
         Assert.Equal(("Race", "data/races"), (shape.DisplayName, shape.Folder));
-        Assert.Equal(["Name", "Playable", "StatModifiers", "Passive", "Accent", "Emblem", "Order", "Swatches"], shape.Fields.Select(f => f.Name));
+        Assert.Equal(["Name", "Playable", "StatModifiers", "Passive", "Accent", "Emblem", "Order", "Swatches", "ColourTitles"], shape.Fields.Select(f => f.Name));
         // The run loaded that build once: another copy of it is the same library, the same kinds.
         Assert.Equal(GameLibrary.Read(GameTesting.BuiltLibrary).Build, GameLibraryLoader.Run.Loaded!.Build);
         var again = GameLookup.Find(GameTesting.MakeGame(folder["copy"]), EditorView.Version).Game!;

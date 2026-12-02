@@ -1346,6 +1346,15 @@ the design and the tests):
   the old battles; in the builders the manager's GM2-P38), beards "Every race but lizardmen" (Q76), and each race's
   bodies, outfit, faces, colours and presets approved as shown; in `Docs/Game/Hero.md` ("Questions from the steps",
   "Decisions").
+  **GM2-P49 (2026-11-23, the manager, asked by the races' worker at step 9c; amended the same day):** a race's titles
+  of the maker's colour rows (the hobbit's "Waistcoat" and "Buttons", the approved sheets' wordings) are a field of the
+  race record, `colourTitles`, absent where a race names none; `race` version 2 as the records' guard asks (version 1
+  frozen and upgraded with no titles); the game's titles gain `shirt` "Shirt"; in `Docs/Game/Hero.md` ("Decisions") and
+  `Docs/Game-Plan.md` (GM2's status).
+  **Q82 (the user, 2026-12-02, asked by the manager on the posed normals' task):** the three widened limit sets
+  (`ReferenceLimits.DetailedFigure`, `Emblem`, `LiveEmblem`) are tightened once, after the last race step (9e) and before
+  GM2 is ticked, to the worst measured on either driver plus about a tenth (Q58's and Q60's rule); until then no step
+  touches them and their comments give the old measures; in `Docs/Game/Hero.md` ("Questions from the steps").
 - **Decisions for GM3 (2026-11-20, asked early at the user's request, before GM3 starts):** `Docs/Game-Plan.md`, GM3,
   "Decisions for GM3": GM3-1 the item models made for close-up, GM3-2 live 3D item pictures, GM3-3 armour fitted to
   every body, GM3-5 the hintless masterworks and Exotics designed by the port for approval (all as recommended); GM3-4,
@@ -4856,6 +4865,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     shaded and inked), none held; the full suite on lavapipe 615 → 651 s (`main`'s and the branch's, one after the
     other); mutations 27 + 22 + 4 (28 killed, 4 whose text had gone, 4 left, each accounted for); `make-humanoid.sh
     check` 474 models, 34 clips and their measures the same; the real folders untouched.
+  - **GM2 step 9c, the dwarf and the hobbit in the repo (2026-11-23 and 2026-12-02, the races' worker on the branch
+    `gm2-races`; `Docs/Game/Hero.md`, "How it works", step 9c):** the dwarf's and the hobbit's 158 models each in
+    `models-dwarf.pak` and `models-hobbit.pak` (none shared: GM2-P45's comparison), their swatches, faces, bodies and
+    presets in `data.pak`; both playable and live; the presets and the carousel's live figures held to the old looks and
+    to Blender; the slot `shirt` (GM2-P40) and the manager's GM2-P49 (a race's titles of its colour rows, `colourTitles`,
+    `race` version 2 with version 1 frozen). 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows)).
 
 ## Milestones
 

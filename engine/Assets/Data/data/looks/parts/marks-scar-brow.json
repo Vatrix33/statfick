@@ -8,7 +8,9 @@
   "races": [
     "human",
     "elf",
-    "dark-elf"
+    "dark-elf",
+    "dwarf",
+    "hobbit"
   ],
   "sexes": [
     "male",
@@ -409,6 +411,270 @@
       ],
       "faces": [
         "face-dark-elf-female-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-male-1/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": [
+        "face-dwarf-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-male-2/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": [
+        "face-dwarf-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-male-3/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": [
+        "face-dwarf-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-male-4/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": [
+        "face-dwarf-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-male-5/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": [
+        "face-dwarf-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-male-6/dwarf-male-average",
+      "bodies": [
+        "dwarf-male-slender",
+        "dwarf-male-average",
+        "dwarf-male-strong"
+      ],
+      "faces": [
+        "face-dwarf-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-female-1/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": [
+        "face-dwarf-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-female-2/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": [
+        "face-dwarf-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-female-3/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": [
+        "face-dwarf-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-female-4/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": [
+        "face-dwarf-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-female-5/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": [
+        "face-dwarf-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/dwarf-female-6/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": [
+        "face-dwarf-female-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-male-1/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": [
+        "face-hobbit-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-male-2/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": [
+        "face-hobbit-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-male-3/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": [
+        "face-hobbit-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-male-4/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": [
+        "face-hobbit-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-male-5/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": [
+        "face-hobbit-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-male-6/hobbit-male-average",
+      "bodies": [
+        "hobbit-male-slender",
+        "hobbit-male-average",
+        "hobbit-male-strong"
+      ],
+      "faces": [
+        "face-hobbit-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-female-1/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
+      ],
+      "faces": [
+        "face-hobbit-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-female-2/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
+      ],
+      "faces": [
+        "face-hobbit-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-female-3/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
+      ],
+      "faces": [
+        "face-hobbit-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-female-4/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
+      ],
+      "faces": [
+        "face-hobbit-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-female-5/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
+      ],
+      "faces": [
+        "face-hobbit-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-brow/hobbit-female-6/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
+      ],
+      "faces": [
+        "face-hobbit-female-6"
       ]
     }
   ],

@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Live Forgemaster",
+  "order": 10,
+  "look": {
+    "race": "dwarf",
+    "sex": "male",
+    "body": "dwarf-male-average",
+    "parts": {
+      "face": "face-dwarf-male-2",
+      "hair": "hair-none",
+      "beard": "beard-braided",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Ruddy",
+      "hair": "Copper",
+      "eyes": "Brown",
+      "lips": "Natural",
+      "cloth": "Umber",
+      "cloth.trim": "Gold",
+      "trousers": "Earth",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Gold",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

@@ -8,7 +8,9 @@
   "races": [
     "human",
     "elf",
-    "dark-elf"
+    "dark-elf",
+    "dwarf",
+    "hobbit"
   ],
   "sexes": [
     "female"
@@ -32,6 +34,24 @@
         "dark-elf-female-slender",
         "dark-elf-female-average",
         "dark-elf-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/hair/side-braid/dwarf-female-average",
+      "bodies": [
+        "dwarf-female-slender",
+        "dwarf-female-average",
+        "dwarf-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/hair/side-braid/hobbit-female-average",
+      "bodies": [
+        "hobbit-female-slender",
+        "hobbit-female-average",
+        "hobbit-female-strong"
       ],
       "faces": []
     }

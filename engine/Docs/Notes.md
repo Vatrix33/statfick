@@ -687,6 +687,20 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-02 (the PC, GM2's races' worker, step 9c on the branch `gm2-races`, 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows))): **the dwarf and the
+  hobbit** (`Docs/Game/Hero.md`, "How it works", step 9c). Gotchas: a new field on a record is a new version
+  (`Docs/Assets.md`, "Records": the layout of a version is frozen and the binary form has no field count), so every file of
+  the kind changes its `"$types"` line, the copies the tests write from them (`live-view-data`, `assembly-data`) follow by
+  their switches, and a test that makes "a version newer than the engine's" moves with it (`GameModsTests`); the look
+  writer writes bodies for the models in the committed models packs, so `make-models-pack.sh` runs before
+  `STATVENTURE_LOOK_DATA=write`; the test data's "race without swatches" was the game's dwarf until it had its own
+  (`HeroTestData` empties it now); the hobbit's toes are a drawn strip without ink in `brows` (the model tests' strips);
+  a whole test project run beside a Blender build doubles the build's time; a filtered `dotnet test` embeds the
+  compiled shaders in `Engine/Statventure/Shaders/Bin/` (ignored by git, compiled only by `build.sh` and `test.sh`), so
+  after a rebase that changes a shader compile them first (`dotnet Tools/ShaderCompiler/bin/Release/net10.0/`
+  `ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin`), else the new code runs the old
+  SPIR-V: GPU page faults, `VK_ERROR_DEVICE_LOST` in every 3D test, a crashed test host on lavapipe. Recipes: `claude-work/gm2/races-repo/tools/`
+  `build-race.sh`, `check-race.sh`, `refs-race.sh`, `pack-kinds.py` (a models pack's bytes by kind), `lists-9c.py`.
 - 2026-11-23 (the PC, GM2's races' worker, step 9b on the branch `gm2-races`, 6440 + 1177 = 7617 tests on the GPU and lavapipe (`main` `50a749fb`: 5395 + 1131 = 6526; 1091 new: the engine's 1045, each new model's skeleton, rest and weights (780) and each new part of the head following the head alone (248), a build's bones per race and sex (4), each race's body's contacts (12), GM2-P45's (1); the game's 46, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (3), the maker (1))): **the races' tools, the elf
   and the dark elf** (`Docs/Game/Hero.md`, "How it works", step 9b). Gotchas: a race's models carry its size (GM2-P38),
   so its figure's ground is its own body's soles (the elves' 24.96 mm under the origin), not the human's 24.0; a shared

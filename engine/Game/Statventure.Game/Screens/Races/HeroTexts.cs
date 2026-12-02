@@ -91,7 +91,10 @@ public static class HeroTexts
         _ => Capital(category),
     };
 
-    /// <summary>A palette slot as the maker's colours show it.</summary>
+    /// <summary>A palette slot's row as the maker shows it for <paramref name="race"/>: the race's own title (GM2-P49), else the game's.</summary>
+    public static string Slot(string slot, Race race) => race.ColourTitle(slot) ?? Slot(slot);
+
+    /// <summary>A palette slot as the maker's colours show it (the game's title of its row).</summary>
     public static string Slot(string slot) => slot switch
     {
         "skin" => "Skin",
@@ -102,6 +105,7 @@ public static class HeroTexts
         "lips" => "Lips",
         "cloth" => "Cloth",
         "cloth.trim" => "Trim",
+        "shirt" => "Shirt",
         "trousers" => "Trousers",
         "crest" => "Crest",
         "marking" => "Markings",

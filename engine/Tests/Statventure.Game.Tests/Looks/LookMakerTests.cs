@@ -318,7 +318,7 @@ public class LookMakerTests : IDisposable
     }
 
     /// <summary>The races of the game's data beside the human (GM2 steps 9b–9e), each brought in with its lists and presets.</summary>
-    static readonly string[] Races = ["elf", "dark-elf"];
+    static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit"];
 
     /// <summary>
     /// Every race of the game's own data is playable in the maker (steps 9b–9e, the hand-over's point 4): its eight presets

@@ -114,7 +114,7 @@ public class AssemblyTests(GpuFixture gpu)
     };
 
     /// <summary>The races of GM2 steps 9b–9e in the samples, each held to Blender as step 9a held the human (GM2-P30): its eight presets and its two average bodies plain.</summary>
-    internal static readonly string[] Races = ["elf", "dark-elf"];
+    internal static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit"];
 
     /// <summary>
     /// A race's average body plain (steps 9b–9e): the first face and the first humanoid's hair (swept back, long tied),

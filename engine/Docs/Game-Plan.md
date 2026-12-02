@@ -2886,3 +2886,11 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   and the dark elf's models, packs and data in the repo, both playable in the maker and live in the carousel and the
   maker; the user's Q74, Q76 and the
   approvals of 9b, the manager's GM2-P38 recorded ("GM2's detail round"; `Docs/Game/Hero.md`, "How it works", step 9b).
+- **2026-12-02, GM2 step 9c (the dwarf and the hobbit, the branch `gm2-races`):** their models, packs and data in the
+  repo, both playable in the maker and live in the carousel and the maker; the slot `shirt` and the manager's GM2-P49 (a
+  race's titles of the maker's colour rows: the race record's version 2, `colourTitles`; the hobbit's "Waistcoat" and
+  "Buttons"); the approvals of 9c recorded (`Docs/Game/Hero.md`, "Decisions", "How it works", step 9c).
+- **2026-12-02, the user's Q82 (recorded by step 9c):** the widened limit sets `DetailedFigure`, `Emblem` and
+  `LiveEmblem` tightened once after the last race step (9e), before GM2 is ticked, to the worst measured on either driver
+  plus about a tenth; open until then (the sets' comments give the old measures) (`Docs/Game/Hero.md`, "Questions from
+  the steps").

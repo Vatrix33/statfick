@@ -355,6 +355,30 @@ public class MakerScreenTests
     }
 
     /// <summary>
+    /// A colour row's title is its race's where the race gives one (GM2-P49, on the shipped data): the hobbit's cloth row is
+    /// its "Waistcoat" and its buckles' row "Buttons", its shirt's (GM2-P40) the game's "Shirt"; the human's rows are the
+    /// game's.
+    /// </summary>
+    [Fact]
+    public void AColourRowTakesItsRacesTitle()
+    {
+        foreach (var (race, titles) in new (string, string[])[]
+        {
+            ("hobbit", ["Skin", "Waistcoat", "Shirt", "Buttons"]),
+            ("human", ["Skin", "Cloth", null!, "Buckles"]),
+        })
+        {
+            using var s = new HeroScreensHarness(shipped: true);
+            s.NewHero();
+            s.Run(HeroFlow.MakerCommand, race);
+            Assert.Equal(race, s.Maker.Look!.Race);
+            string? Label(string slot) => s.Document.QuerySelectorAll("#maker-choices .maker-row").SingleOrDefault(r => r.GetAttribute("data-choice") == $"colour:{slot}")
+                ?.Q(".maker-row-label").TextContent;
+            Assert.Equal(titles, new[] { Label("skin"), Label("cloth"), Label("shirt"), Label("buckle") });
+        }
+    }
+
+    /// <summary>
     /// The colours a look shows (GM2-P29, on the shipped human, GM2 step 9a): a row for each slot its body or a chosen part
     /// uses, made again on each change: the man has no lips, the Duelist's high ponytail brings its tie, the Scholar's
     /// freckles their colour, gone with the mark, the colour kept.

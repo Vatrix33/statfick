@@ -19,7 +19,7 @@ public class RacesScreenTests
     static readonly string[] Playable = ["human", "elf", "dark-elf", "dwarf", "hobbit", "lizardman", "half-beast", "goliath", "merfolk"];
 
     /// <summary>The races the game's data has looks for: the human (GM2 step 9a) and each race steps 9b–9e have brought in.</summary>
-    static readonly string[] Shipped = ["human", "elf", "dark-elf"];
+    static readonly string[] Shipped = ["human", "elf", "dark-elf", "dwarf", "hobbit"];
 
     static HeroScreensHarness Opened(Action<HeroScreensHarness>? before = null, string? race = null, bool shipped = false)
     {
