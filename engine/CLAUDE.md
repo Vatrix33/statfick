@@ -124,6 +124,10 @@ the user and wait for their go-ahead before starting the next one.
   accent by one rule (`Game/Statventure.Game/Figures/Emblems.cs`, `emblems/palette.py`), held to Blender under
   `ReferenceLimits.Emblem` (the user's Q70); their pictures in `ui.pak` made by `Tools/Scripts/make-emblem-pictures.sh`
   (the game's tests write the scenes, Blender renders them, the tests make the pictures, `make-ui-pack.sh` packs them).
+- The style of every model after GM2 (GP-11, the user, 2026-12-02; `Docs/Game-Plan.md`, "Decisions for the plan"): the
+  anime look study's, described in `Docs/Game/Style.md` with its sheets in `Docs/Game/Style/` and its Blender scripts in
+  `Tools/Models/anime-study/` (README there: a reference, not the humanoid family; no build or test runs them). GM2's
+  models stay as approved; the old-style ones are reworked after the port.
 - Cutscenes (M10, `Docs/Scene.md`, step 7): `Tools/Scripts/play-cutscene.sh jiruan [--volume 0-100]` plays Ji'ruan's intro, the proof, with its sound in
   the sandbox's window (Escape or its Skip button skips, R replays; `--dump <folder>` writes its frames instead);
   `Tools/Scripts/make-cutscene-references.sh` captures the old game's card in Chromium at the sampled times.

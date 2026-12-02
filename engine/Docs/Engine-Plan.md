@@ -1377,6 +1377,16 @@ the design and the tests):
   effects and locations are examples, designed properly when the weather is built (WX12, WX13); Stormwake always rains
   (WX15); bosses whose mechanics touch the weather are integrated with it when ported (WX16); only battles in the open take the
   weather (WX17).
+- **GP-11, the anime style for every model after GM2 (the user, 2026-12-02, two messages after the manager's look study,
+  and nine answers the same day, GP-11a–GP-11i):** `Docs/Game-Plan.md`, "Decisions for the plan": GM2 finishes as
+  planned with its approved models; every model from GM3 on is made in the style of the study's elf woman and human man
+  (`Docs/Game/Style.md`, its sheets `Docs/Game/Style/`, its scripts `Tools/Models/anime-study/`); the old-style models
+  are reworked when the game is fully ported, the old ones the reference. Six fit models (a man and a woman in three
+  builds, the test models' proportions, on the game's skeleton with hair and cloth bones added, the four fingers moving
+  as one block, plain underclothes) made by the manager beside GM2 for test-fitting new-style gear; hair, cloth and a
+  little soft body swung by spring bones the engine simulates (not M7's keyed secondary motion), an engine part built
+  first in GM3; the rest the style asks is GM3's detail round (`Docs/Game/Style.md`, "Open questions for GM3's detail
+  round").
 - **At port time:** a requirement, not a question (the user, 2026-11-05, approving Ji'ruan's cutscene stage): the boss and
   enemy models are to be as detailed and high-quality as the cutscene scenes; the stand-in test figure is not the bar
   (`Docs/Scene.md`, "The bar for the port's cutscenes"). The questions: which sounds the game gets (sound effect patches; the port must add proper sound effects, user

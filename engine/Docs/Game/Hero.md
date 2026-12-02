@@ -45,6 +45,14 @@ plan", because it holds for every milestone with 3D art: **"I want you to note t
 into the 3D Models. I really want them to look very good".** How this doc plans for it is the design's own reading,
 marked as such ("Design", "Meeting GP-8"); what "very good" means was asked (Q1–Q6 of the detail round), not assumed.
 
+### The style after GM2 (GP-11, the user, 2026-12-02)
+
+Said to the manager after the anime look study and recorded as GP-11 in `Docs/Game-Plan.md`, "Decisions for the plan",
+with its nine answers (GP-11a–GP-11i): **GM2 is finished as planned; its approved models, parts, emblems and looks stay
+as they are.** The style of every model after GM2 is GP-11's (the study: `Docs/Game/Style.md`); GM2's old-style models
+are reworked only when the game is fully ported, themselves the reference for what each is to show. The six fit models
+of GP-11a–GP-11c are the manager's work beside GM2 (GP-11b) and change none of GM2's steps.
+
 ### The detail round (Q1–Q42, the user, 2026-11-15)
 
 Asked by the manager with the question tool in ten rounds of four, the options as this doc prepared them, then Q40, then Q41 and Q42, which the answers opened (in

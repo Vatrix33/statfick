@@ -177,6 +177,53 @@ gotcha: `Docs/Notes.md`, 2026-11-11); everything else anywhere; the Windows PC b
   with it when ported, each asked then (WX16). Only battles in the open take the weather; indoors and underground none
   unless the place gives its own (WX17).
 
+- GP-11 **Every model after GM2 in the anime style of the look study** (the user, 2026-12-02, said to the manager after
+  seeing the look study the manager had made on the user's request, an elf woman and a human man; recorded as said, as
+  GP-8): "Now that the anime models are done, i like them way more that the current player models. For now, finish GM2
+  as planned, then i want you to make a note: All future models will have this anime style the test models have, same
+  applies for the weapons, armors and everything else not mentioned. The current models that are still in the old style
+  will be reworked when the game is fully ported". And in a second message the same day: "These old models can be used
+  as reference for when the new models will be made. To test-fit the new-style weapons and armors, create a single model
+  for each body-style".
+  **The manager's reading (not the user's words):** GM2 is finished as planned, its approved models, parts, emblems and
+  looks unchanged. From GM3 on every new model (figures, weapons, armour, everything else) is made in the style of the
+  two test models: the look study of 2026-12-02, an elf woman and a human man, in the repo since the same day (the style
+  as built, what the user said while it was made and the open questions: `Docs/Game/Style.md`; its sheets
+  `Docs/Game/Style/`; its scripts `Tools/Models/anime-study/`). The models still in the old style are reworked when the
+  game is fully ported (after the last game milestone), not before, the old-style models (GM2's bodies, parts and looks)
+  the reference for what each new one is to show; the plan has no milestone for that rework yet. The new style gets fit
+  models, one per body style, on which new-style weapons and armour are test-fitted before the old bodies are reworked.
+  What the style asks of the engine and of the data is not decided by this: the answers below settle part of it, the
+  rest is asked in GM3's detail round (`Docs/Game/Style.md`, "Open questions for GM3's detail round").
+  **GP-11's answers (the user, 2026-12-02, the question tool, asked by the manager the same day; decisions for GM3's art
+  and engine work, not GM2's):**
+  - GP-11a **Which bodies get a fit model: "Six: both sexes, three builds (Recommended)"**: a man and a woman in each of
+    slender, average and strong, with human proportions; the other races are fitted later through their size ratios.
+  - GP-11b **When they are made, not the recommendation: "Now, beside GM2"**: the manager builds them itself (Blender
+    work) while GM2's steps go on unchanged. (Not "At GM3's start", the recommendation.)
+  - GP-11c **What a fit model is: "On the game's skeleton, plain clothes (Recommended)"**: weighted to the skeleton the
+    34 clips play on, in plain close-fitting underclothes, so gear attaches as in the game and can be checked standing,
+    walking and swinging.
+  - GP-11d **Proportions: "As the test models (Recommended)"**: about 7.5 heads (the woman 1.72 m, the man 1.81 m),
+    which is GM2's Q1; slender and strong differ in girth and muscle, not in height or head size. (The question's text
+    gave "about 7.5 heads … the man 1.81 m" for both; the user's answer was "As the test models", and the models as
+    built are the reference: measured to the top of the hair the woman is 7.5 heads and 1.72 m, the man 7.1 heads and
+    1.80 m, `Docs/Game/Style.md`, "Proportions"; the manager tells the user the man's measure.)
+  - GP-11e **Skeleton, not the recommendation: "Add hair and cloth bones now"**: the new-style models carry extra bones
+    so long hair, skirts and capes can swing. (Not the game's bones as they are, the recommendation.)
+  - GP-11f **Hands: "Separate fingers, moving together (Recommended)"**: five fingers modelled, the four moving as one
+    block and the thumb on its own (no finger bones, as GM2's Q2).
+  - GP-11g **How the extra bones move: "Simulated by the engine (Recommended)"**: spring bones, hair and cloth swinging
+    from the body's own movement in every clip, no keying; a new engine part (springs, simple collision with the body),
+    tested by its rules rather than against Blender. (M7's rule had secondary motion keyed in each clip, no simulation
+    and no spring bones: `Docs/Engine-Plan.md`, "Decisions for M7"; `Docs/Animation.md`.)
+  - GP-11h **What swings, not the recommendation: "Hair, cloth and soft body"**: long hair, skirts, capes and capelets,
+    wide sleeves, scarf ends and similar hanging pieces, and a little soft movement of the bust on female bodies. (Not
+    hair and cloth, the recommendation.)
+  - GP-11i **When the engine part is built: "First thing in GM3 (Recommended)"**: the fit models are made now with the
+    extra bones already in them (they play the 34 clips, hair and cloth still stiff); the engine part is planned and
+    asked about in GM3's detail round and built first there.
+
 **Earlier decisions that bind the plan** (each where it is recorded):
 - **Old saves are never imported.** "Saves start fresh" (`Docs/Engine-Plan.md`, "User decisions (2026-10-16)",
   Data); "old saves aren't imported, decided 2026-10-16" (Decisions for M9, "Character export and import";
@@ -206,6 +253,8 @@ gotcha: `Docs/Notes.md`, 2026-11-11); everything else anywhere; the Windows PC b
   own; classes stay `.json`, everything else goes into packs; Linux and Windows. The user's requirement of 2026-11-05:
   **the boss and enemy models are as detailed and high-quality as the cutscene scenes** ("At port time"). The first
   model of each rig family is approved before the rest of that rig is made (Decisions for M7, "Model approval").
+  **Since GP-11 (the user, 2026-12-02):** every model from GM3 on is made in the anime style of the look study
+  (`Docs/Game/Style.md`); GM2's models stay as approved until the old-style models are reworked after the port.
 - **Sound effects** (the user, 2026-11-03, Decisions for M8): the finished port has proper sound effects; the old game
   has none; which ones is asked at port time (the first asked for: slotting a rune).
 - **The data library** (M12-9, closing G3): the port's record kinds live in `Statventure.Game.Data`, which the game
@@ -247,6 +296,8 @@ the user's go, its questions asked first (GP-6).
   - Every forged weapon, armour piece, caster and rune; the 37 masterworks and Exotics; natural weapons; the 85
     artifacts and their level ramp; the 5 key items; the inventory and equipment screens.
   - The item models (parts per maker and material, garments on the bodies, unique designs) and the item pictures.
+  - Since GP-11 (2026-12-02): every model in the look study's anime style; GM3 begins with the engine part that swings
+    hair, cloth and soft body (spring bones, GP-11g–GP-11i).
 - [ ] **GM4 The continent and travel:**
   - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, fog over
     unentered regions, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
@@ -712,7 +763,9 @@ per rig family (`Docs/Animation.md`, "Clip set"); the records.
   into a figure at run time.
 
 **The art.** The game's new look first: candidates shown on the first humanoid, the chosen one then every model's
-(GM2-3, GM2-8); the engine's earlier models (Ji'ruan's stage) follow it later. The humanoid rig family: one skeleton
+(GM2-3, GM2-8; since GP-11, 2026-12-02, GM2's models only: every model after GM2 is in the anime style of the look
+study, `Docs/Game/Style.md`); the engine's earlier models (Ji'ruan's stage) follow it later.
+The humanoid rig family: one skeleton
 with the `socket.<slot>` bones, bodies for the nine playable races, both sexes and three builds (Q14, Q15), the maker's
 parts on them (faces, hair, beards, brows, eyes, crests, tails, markings, clothes, small head
 pieces; colours in palette slots), each race's eight old looks rebuilt as presets, and its clip set: about 28 clips
@@ -998,6 +1051,14 @@ from the limbs' tips to the drawing hand's socket while the hand holds it (in th
 to the marker `shoot`), straight between the tips otherwise, and an arrow lies on it until `shoot` (the user: "The bow
 string does not move"). The weapons the GM2 clips were shown with as stand-ins (a dagger, a staff, a greatsword, a bow, a
 crossbow, a flask in the left hand, a dagger as an off-hand weapon) are GM3's to make.
+**Since GP-11 (the user, 2026-12-02; "Decisions for the plan"):** GM3's models are made in the anime style of the look
+study (`Docs/Game/Style.md`), not in GM2's. GM3 begins with the swinging bones' engine part (spring bones swinging hair,
+cloth and a little soft body from the figure's own movement, with simple collision with the body; GP-11g, GP-11h),
+planned and asked about in its detail round and built first (GP-11i), with what `Docs/Game/Style.md` leaves open ("Open
+questions for GM3's detail round"). The six fit models (a man and a woman in each of three builds, on the game's
+skeleton with the extra hair and cloth bones, in plain underclothes; GP-11a–GP-11f), on which new-style weapons and
+armour are test-fitted, exist from the manager's work beside GM2 (GP-11b), in the manager's scratch until a step brings
+them into the repo (`Docs/Game/Style.md`, "What GP-11's answers settle").
 
 **How it is checked.** `ForgeRules` in Node, exhaustively over what the tests name: every id format encoded and decoded,
 generation by level, tier odds, prices, names, `armCharacter`; the item rules of `app.js` (power, hit and crit chance,
@@ -2521,6 +2582,10 @@ The sound questions are asked with their milestones (GM1-6).
 - GM3 (open, raised by GM2's Q59 showing, 2026-11-22): weapons and shields sized per race (the hobbit's and the Goliath's
   clips were approved with the sword and shield at the race's size) or one size for every race; to be asked with GM3's
   detail round (`Docs/Game/Hero.md`, Q59).
+- GM3 (open, raised by GP-11, 2026-12-02): what the anime style asks of the engine and the data beyond GP-11's answers
+  (the swinging bones' design, the painted face, the look's tones, the ink, gear on the old bodies, the maker, the
+  references, the sizes); to be asked with GM3's detail round (`Docs/Game/Style.md`, "Open questions for GM3's detail
+  round").
 - GM4-1 The map's finish: with parchment frame, compass, scale, inked labels / labels only. Answered: with the frame.
 - GM4-2 Settlements on the map: each its own from a kit / two shared models. Answered: two shared models (the three
   sites each their own, GM4-2b).
