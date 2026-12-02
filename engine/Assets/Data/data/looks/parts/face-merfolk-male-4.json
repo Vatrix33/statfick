@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "face",
+  "name": "Face 4",
+  "races": [
+    "merfolk"
+  ],
+  "sexes": [
+    "male"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/face/merfolk-male-4/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "eyes",
+    "brows",
+    "crest",
+    "eye.white"
+  ],
+  "order": 40
+}

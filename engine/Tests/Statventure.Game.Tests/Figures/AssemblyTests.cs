@@ -114,7 +114,7 @@ public class AssemblyTests(GpuFixture gpu)
     };
 
     /// <summary>The races of GM2 steps 9b–9e in the samples, each held to Blender as step 9a held the human (GM2-P30): its eight presets and its two average bodies plain.</summary>
-    internal static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit"];
+    internal static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk"];
 
     /// <summary>
     /// A race's average body plain (steps 9b–9e): the first face and the first humanoid's hair (swept back, long tied),
@@ -122,13 +122,22 @@ public class AssemblyTests(GpuFixture gpu)
     /// </summary>
     static LookHero RacePlain(string race, string sex)
     {
-        var parts = new Dictionary<string, string>
-        {
-            ["face"] = $"face-{race}-{sex}-1", ["hair"] = sex == "male" ? "hair-swept-back" : "hair-long-tied", ["marks"] = "marks-none", ["head-piece"] = "head-piece-none",
-        };
-        if (sex == "male")
+        // The categories the race has (its first preset's): no hair or beard for the lizardman (GM2 step 9d); a crest
+        // "None"; a category without "None" (a tail, GM2-P39) the first preset's.
+        var preset = Preset($"{race}-{sex}-1");
+        var parts = new Dictionary<string, string> { ["face"] = $"face-{race}-{sex}-1" };
+        if (preset.Parts.ContainsKey("hair"))
+            parts["hair"] = sex == "male" ? "hair-swept-back" : "hair-long-tied";
+        parts["marks"] = "marks-none";
+        parts["head-piece"] = "head-piece-none";
+        if (sex == "male" && preset.Parts.ContainsKey("beard"))
             parts["beard"] = "beard-none";
-        return Preset($"{race}-{sex}-1") with { Parts = parts };
+        if (preset.Parts.ContainsKey("crest"))
+            parts["crest"] = "crest-none";
+        foreach (var category in new[] { "ears", "tail" })
+            if (preset.Parts.TryGetValue(category, out var kept))
+                parts[category] = kept;
+        return preset with { Parts = parts };
     }
 
     // Every sample has colours of the tests' swatches, none the models' own: the game's presets have no colours until the
@@ -217,7 +226,36 @@ public class AssemblyTests(GpuFixture gpu)
     static LookHero Plain(string sex, string build) =>
         Human(sex, build, $"face-human-{sex}-1", sex == "male" ? "hair-swept-back" : "hair-long-tied", sex == "male" ? "beard-none" : null, null, null);
 
-    public static TheoryData<string> SampleNames => new(Samples.Select(s => s.Name));
+    /// <summary>
+    /// The samples whose comparisons with Blender are owed (left out of the shaded and inked comparisons, kept in the list,
+    /// assembled and rendered, so the task that owes them can run them), each with its reason. The manager's GM2-P50
+    /// (2026-12-02): the Merfolk Saltbraid's twin braids, lying against her dress, carry less ink along their outlines than
+    /// Freestyle's (unlike ink 814 of 8,426 line pixels, 9.66 % against 8.3 %, on both drivers): an engine task's, before
+    /// Q82's tightening (Docs/Game/Hero.md, "How it works", step 9d).
+    /// </summary>
+    internal static IReadOnlyDictionary<string, string> Owed { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["assembly-preset-merfolk-female-4"] = "GM2-P50: the twin braids' lines against the dress, an engine task's",
+    };
+
+    /// <summary>The samples compared with Blender (all but the owed).</summary>
+    public static TheoryData<string> SampleNames => new(Samples.Select(s => s.Name).Where(n => !Owed.ContainsKey(n)));
+
+    /// <summary>
+    /// What is owed is counted and named (so it can't be forgotten): one sample, the Saltbraid (GM2-P50), still a sample of
+    /// the list with its Blender references; nothing else left out.
+    /// </summary>
+    [Fact]
+    public void TheOwedComparisonsAreCountedAndStillSamples()
+    {
+        Assert.Equal(["assembly-preset-merfolk-female-4"], Owed.Keys);
+        Assert.All(Owed.Keys, name =>
+        {
+            Assert.Contains(Samples, s => s.Name == name);
+            Assert.True(File.Exists(Golden.GoldenPath("r3d-" + name)) && File.Exists(Golden.GoldenPath("r3d-" + name + "-ink")), $"{name}: no Blender references");
+        });
+        Assert.Equal(Samples.Count - Owed.Count, ((IEnumerable<object[]>)SampleNames).Count());
+    }
 
     /// <summary>The list Blender's side reads: the data folders (the game's, then the tests'), the models' folder, the background and each sample.</summary>
     internal static string ListJson()

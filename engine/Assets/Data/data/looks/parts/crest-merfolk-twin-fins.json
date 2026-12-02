@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "crest",
+  "name": "Twin fins",
+  "races": [
+    "merfolk"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/crest/twin-fins/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/crest/twin-fins/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "crest"
+  ],
+  "order": 30
+}

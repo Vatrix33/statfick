@@ -36,7 +36,7 @@ public sealed record LookPart
     public IReadOnlyList<LookPartModel> Models { get; init; } = [];
 
     [Field(6)] [Help("The palette slots its materials take their colours from.")]
-    [Choices("skin", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "shirt", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle")]
+    [Choices("skin", "skin.belly", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "shirt", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle")]
     public IReadOnlyList<string> Slots { get; init; } = [];
 
     [Field(7)] [Help("Where it comes in its category's list: lower numbers first, the same number by name. The game's: \"None\" 0, then 10, 20 … in the list's approved order.")]

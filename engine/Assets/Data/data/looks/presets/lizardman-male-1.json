@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Marshguard",
+  "order": 10,
+  "look": {
+    "race": "lizardman",
+    "sex": "male",
+    "body": "lizardman-male-average",
+    "parts": {
+      "face": "face-lizardman-male-1",
+      "crest": "crest-lizardman-spines",
+      "tail": "tail-lizardman-lizard",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Marsh",
+      "skin.belly": "Pale moss",
+      "eyes": "Gold",
+      "cloth": "Hide",
+      "cloth.trim": "Dark hide",
+      "crest": "Rust",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "marking": "Dark",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

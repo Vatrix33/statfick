@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Pearldiver",
+  "order": 30,
+  "look": {
+    "race": "merfolk",
+    "sex": "male",
+    "body": "merfolk-male-average",
+    "parts": {
+      "face": "face-merfolk-male-6",
+      "hair": "hair-crop",
+      "beard": "beard-none",
+      "crest": "crest-none",
+      "marks": "marks-scales-temple",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Pearl",
+      "hair": "Slate",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Seafoam",
+      "cloth.trim": "Pearl",
+      "trousers": "Mist",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Deep",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

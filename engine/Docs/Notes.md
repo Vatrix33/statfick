@@ -687,6 +687,16 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-03 (the PC, GM2's races' worker, step 9d on the branch `gm2-races`, 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1))): **the lizardman and the
+  Merfolk** (`Docs/Game/Hero.md`, "How it works", step 9d). Gotchas: "contacts kept" counts every worn model as the
+  body's (garments meet the ground), a rigid tail too, so a tail through the ground lifts the body in `death`; the
+  figure's ground is the soles at rest, a tail high behind changes it not; a part that isn't on the head (a tail) fails
+  the head parts' test (`ATailFollowsTheHipsAlone` beside it now); the races' old crests and tails are read from the
+  old looks' `crest` and `tail` objects (`style`); `python3` here has no numpy (the scratch measures in plain Python, or
+  with PIL); the engine's camera flips Y in its projection (Vulkan), so a point's picture row is (y/w + 1)/2 × height.
+  Recipes: `claude-work/gm2/races-repo/tools/ZzScratchTailProbe.cs` (tails in the clips, as the game wears them),
+  `ZzScratchTailPictures.cs` (a clip's frame from the side on a ground line, both bindings), `unlike-map.py` (where a
+  sample's lines carry unlike ink).
 - 2026-12-02 (the PC, GM2's races' worker, step 9c on the branch `gm2-races`, 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows))): **the dwarf and the
   hobbit** (`Docs/Game/Hero.md`, "How it works", step 9c). Gotchas: a new field on a record is a new version
   (`Docs/Assets.md`, "Records": the layout of a version is frozen and the binary form has no field count), so every file of

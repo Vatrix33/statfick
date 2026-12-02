@@ -10,7 +10,8 @@
     "elf",
     "dark-elf",
     "dwarf",
-    "hobbit"
+    "hobbit",
+    "merfolk"
   ],
   "sexes": [
     "male"
@@ -58,6 +59,15 @@
         "hobbit-male-slender",
         "hobbit-male-average",
         "hobbit-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/beard/moustache/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
       ],
       "faces": []
     }

@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Tidecaster",
+  "order": 20,
+  "look": {
+    "race": "merfolk",
+    "sex": "male",
+    "body": "merfolk-male-average",
+    "parts": {
+      "face": "face-merfolk-male-4",
+      "hair": "hair-topknot",
+      "beard": "beard-none",
+      "crest": "crest-none",
+      "marks": "marks-scales-brow",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Lagoon",
+      "hair": "Abyss",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Sea blue",
+      "cloth.trim": "Pearl",
+      "trousers": "Slate",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Deep",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

@@ -276,6 +276,27 @@ public class LookDataTests
     };
 
     /// <summary>
+    /// The old crests and tails (<c>sprite-humanoid.js</c>'s styles) as a race's own parts' keys (GM2 step 9d; the manager's
+    /// <c>parts-by-race.md</c>, "The old presets' parts by the new names"): a race's crest or tail part is
+    /// <c>crest-&lt;race&gt;-&lt;key&gt;</c>, <c>tail-&lt;race&gt;-&lt;key&gt;</c>; no crest is "None". The old <c>fin</c> is
+    /// the tall fin but on the Merfolk's Wavecrest, whose fin sits low under her curls (<see cref="CrestOf"/>).
+    /// </summary>
+    internal static IReadOnlyDictionary<string, string> OldCrests { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["spines"] = "spines", ["fin"] = "tall-fin", ["frill"] = "frill", ["feathers"] = "feathers",
+    };
+
+    /// <inheritdoc cref="OldCrests"/>
+    internal static IReadOnlyDictionary<string, string> OldTails { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["lizard"] = "lizard",
+    };
+
+    /// <summary>The crest part a preset's old crest is (<see cref="OldCrests"/>; the Wavecrest's low fin), or "None" for none.</summary>
+    internal static string CrestOf(string preset, string race, string? old) =>
+        old is null ? "crest-none" : preset == "merfolk-female-3" ? $"crest-{race}-low-fin" : $"crest-{race}-{OldCrests[old]}";
+
+    /// <summary>
     /// The styles both sexes' lists hold, each a part a sex (the manager's GM2-P36: each comes at another place in each list):
     /// <c>hair-long-male</c> and <c>hair-long-female</c> for the old <c>long</c>.
     /// </summary>
@@ -310,12 +331,30 @@ public class LookDataTests
             if (hair is not null)
                 Assert.True(look.Parts.TryGetValue("hair", out var part) && part == HairPart(hair, old.Sex), $"{name}: hair {look.Parts.GetValueOrDefault("hair")}, the old look's {hair}");
             var beard = old.Spec.TryGetProperty("beard", out var b) && b.ValueKind == JsonValueKind.Object ? b.GetProperty("style").GetString()! : "none";
-            if (old.Sex == LookNames.Male)
+            // A race with no beards (the lizardman, Q76) has no beard category.
+            var bearded = parts.Values.Any(p => p.Category == "beard" && p.Races.Contains(old.Race));
+            if (old.Sex == LookNames.Male && bearded)
                 Assert.True(look.Parts.GetValueOrDefault("beard") == OldBeards[beard], $"{name}: beard {look.Parts.GetValueOrDefault("beard")}, the old look's {beard}");
             else
-                Assert.False(look.Parts.ContainsKey("beard"), $"{name}: a woman's beard");
+                Assert.False(look.Parts.ContainsKey("beard"), $"{name}: a beard on a woman or a race without beards");
             var mark = old.Spec.TryGetProperty("scar", out _) ? "scar" : old.Spec.TryGetProperty("freckles", out _) ? "freckles" : "none";
-            Assert.True(look.Parts.GetValueOrDefault("marks") == OldMarks[mark], $"{name}: marks {look.Parts.GetValueOrDefault("marks")}, the old look's {mark}");
+            // A race with marks of its own (the Merfolk's scales, the Goliath's runes) wears one on each preset where the old
+            // look had none (the user's Q42 and the hand-over's presets).
+            var own = parts.Where(p => p.Value.Category == "marks" && p.Value.Races.SequenceEqual([old.Race])).Select(p => p.Key).ToList();
+            if (mark == "none" && own.Count > 0)
+                Assert.True(own.Contains(look.Parts.GetValueOrDefault("marks") ?? ""), $"{name}: marks {look.Parts.GetValueOrDefault("marks")}, not one of the {old.Race}'s own");
+            else
+                Assert.True(look.Parts.GetValueOrDefault("marks") == OldMarks[mark], $"{name}: marks {look.Parts.GetValueOrDefault("marks")}, the old look's {mark}");
+            // The crest and the tail (GM2 step 9d): the old look's by the table, where the race has the category.
+            string? Style(string key) => old.Spec.TryGetProperty(key, out var v) && v.ValueKind == JsonValueKind.Object ? v.GetProperty("style").GetString() : null;
+            if (parts.Values.Any(p => p.Category == "crest" && p.Races.Contains(old.Race)))
+                Assert.True(look.Parts.GetValueOrDefault("crest") == CrestOf(name, old.Race, Style("crest")), $"{name}: crest {look.Parts.GetValueOrDefault("crest")}, the old look's {Style("crest") ?? "none"}");
+            else
+                Assert.False(look.Parts.ContainsKey("crest"), $"{name}: a crest on a race without crests");
+            if (Style("tail") is { } tail && OldTails.TryGetValue(tail, out var tailKey))
+                Assert.True(look.Parts.GetValueOrDefault("tail") == $"tail-{old.Race}-{tailKey}", $"{name}: tail {look.Parts.GetValueOrDefault("tail")}, the old look's {tail}");
+            else if (Style("tail") is null)
+                Assert.False(look.Parts.ContainsKey("tail"), $"{name}: a tail the old look hadn't");
             if (hair is null)
                 continue;
             Assert.True(parts[look.Parts["hair"]].Slots.Contains("hair.tie") == OldTied.Contains(hair), $"{name}: {look.Parts["hair"]} and the old {hair} disagree on a tie");

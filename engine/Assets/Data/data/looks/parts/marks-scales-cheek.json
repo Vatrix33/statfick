@@ -1,0 +1,153 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "marks",
+  "name": "Cheek scales",
+  "races": [
+    "merfolk"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-male-1/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-male-2/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-male-3/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-male-4/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-male-5/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-male-6/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-female-1/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-female-2/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-female-3/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-female-4/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-female-5/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scales-cheek/merfolk-female-6/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-6"
+      ]
+    }
+  ],
+  "slots": [
+    "marking"
+  ],
+  "order": 70
+}

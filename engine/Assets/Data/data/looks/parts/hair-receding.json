@@ -10,7 +10,8 @@
     "elf",
     "dark-elf",
     "dwarf",
-    "hobbit"
+    "hobbit",
+    "merfolk"
   ],
   "sexes": [
     "male"
@@ -21,7 +22,10 @@
       "bodies": [
         "human-male-slender",
         "human-male-average",
-        "human-male-strong"
+        "human-male-strong",
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
       ],
       "faces": []
     },

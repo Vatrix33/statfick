@@ -1,0 +1,376 @@
+{
+  "$types": {
+    "race": 2,
+    "race.modifiers": 1,
+    "race.passive": 1,
+    "effect": 1,
+    "effect.defense-flat-per-enemy": 1,
+    "race.swatch": 1
+  },
+  "name": "Lizardman",
+  "playable": true,
+  "statModifiers": {
+    "strength": 1,
+    "vitality": 0,
+    "mind": -1,
+    "dexterity": 2,
+    "intelligence": -2,
+    "wisdom": -1,
+    "speed": 3,
+    "luck": 0
+  },
+  "passive": {
+    "id": "mud-runner",
+    "name": "Mud Runner",
+    "condition": "While in combat",
+    "description": "Increase Evasion by 2 for each enemy in combat.",
+    "effects": [
+      {
+        "$type": "effect.defense-flat-per-enemy",
+        "target": "evasion",
+        "amount": 2
+      }
+    ]
+  },
+  "accent": "#66806a",
+  "emblem": "lizardman",
+  "order": 60,
+  "swatches": [
+    {
+      "slot": "skin",
+      "name": "Marsh",
+      "colour": "#4f7040"
+    },
+    {
+      "slot": "skin",
+      "name": "Jade",
+      "colour": "#4f8a66"
+    },
+    {
+      "slot": "skin",
+      "name": "Teal",
+      "colour": "#37696a"
+    },
+    {
+      "slot": "skin",
+      "name": "Azure",
+      "colour": "#3f6694"
+    },
+    {
+      "slot": "skin",
+      "name": "Sand",
+      "colour": "#a48a5a"
+    },
+    {
+      "slot": "skin",
+      "name": "Gold",
+      "colour": "#a8873e"
+    },
+    {
+      "slot": "skin",
+      "name": "Ember",
+      "colour": "#8a3a30"
+    },
+    {
+      "slot": "skin",
+      "name": "Violet",
+      "colour": "#63498a"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Pale moss",
+      "colour": "#a8a868"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Sand",
+      "colour": "#c4a070"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Bone",
+      "colour": "#c0b89a"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Cloud",
+      "colour": "#a9b6c0"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Peach",
+      "colour": "#c48a70"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Gold",
+      "colour": "#c9a84a"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Mint",
+      "colour": "#8ab89a"
+    },
+    {
+      "slot": "skin.belly",
+      "name": "Lilac",
+      "colour": "#a08ab8"
+    },
+    {
+      "slot": "eyes",
+      "name": "Gold",
+      "colour": "#d0a838"
+    },
+    {
+      "slot": "eyes",
+      "name": "Orange",
+      "colour": "#d87a28"
+    },
+    {
+      "slot": "eyes",
+      "name": "Yellow",
+      "colour": "#d8b830"
+    },
+    {
+      "slot": "eyes",
+      "name": "Mint",
+      "colour": "#6ab088"
+    },
+    {
+      "slot": "eyes",
+      "name": "Red",
+      "colour": "#b03030"
+    },
+    {
+      "slot": "eyes",
+      "name": "Ice",
+      "colour": "#6fb0d8"
+    },
+    {
+      "slot": "eyes",
+      "name": "Violet",
+      "colour": "#8a48c8"
+    },
+    {
+      "slot": "eyes",
+      "name": "Bone",
+      "colour": "#c9c0a8"
+    },
+    {
+      "slot": "cloth",
+      "name": "Hide",
+      "colour": "#6e5238"
+    },
+    {
+      "slot": "cloth",
+      "name": "Slate blue",
+      "colour": "#3f5674"
+    },
+    {
+      "slot": "cloth",
+      "name": "Earth",
+      "colour": "#5e4630"
+    },
+    {
+      "slot": "cloth",
+      "name": "Charcoal",
+      "colour": "#2e3238"
+    },
+    {
+      "slot": "cloth",
+      "name": "Gold",
+      "colour": "#a8873e"
+    },
+    {
+      "slot": "cloth",
+      "name": "Bone",
+      "colour": "#b8ad92"
+    },
+    {
+      "slot": "cloth",
+      "name": "Teal",
+      "colour": "#2f6260"
+    },
+    {
+      "slot": "cloth",
+      "name": "Plum",
+      "colour": "#6e3e58"
+    },
+    {
+      "slot": "cloth",
+      "name": "Rust",
+      "colour": "#7a3d24"
+    },
+    {
+      "slot": "cloth",
+      "name": "Moss",
+      "colour": "#4a5338"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Dark hide",
+      "colour": "#47301e"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Charcoal",
+      "colour": "#2a2c30"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Bronze",
+      "colour": "#7a5a30"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Stone",
+      "colour": "#8a7e66"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Deep teal",
+      "colour": "#244a48"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Wine",
+      "colour": "#45243a"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Bone",
+      "colour": "#b8ab8e"
+    },
+    {
+      "slot": "crest",
+      "name": "Rust",
+      "colour": "#a8452f"
+    },
+    {
+      "slot": "crest",
+      "name": "Gold",
+      "colour": "#c9a030"
+    },
+    {
+      "slot": "crest",
+      "name": "Rose",
+      "colour": "#c48a9c"
+    },
+    {
+      "slot": "crest",
+      "name": "Black",
+      "colour": "#262020"
+    },
+    {
+      "slot": "crest",
+      "name": "Mint",
+      "colour": "#6ab0a0"
+    },
+    {
+      "slot": "crest",
+      "name": "Teal",
+      "colour": "#2f7f8f"
+    },
+    {
+      "slot": "crest",
+      "name": "Violet",
+      "colour": "#6a4a9a"
+    },
+    {
+      "slot": "crest",
+      "name": "Bone",
+      "colour": "#b8ab8e"
+    },
+    {
+      "slot": "claws",
+      "name": "Black",
+      "colour": "#1a1614"
+    },
+    {
+      "slot": "claws",
+      "name": "Horn",
+      "colour": "#5a4630"
+    },
+    {
+      "slot": "claws",
+      "name": "Bone",
+      "colour": "#b0a488"
+    },
+    {
+      "slot": "claws",
+      "name": "Grey",
+      "colour": "#56565a"
+    },
+    {
+      "slot": "leather",
+      "name": "Brown",
+      "colour": "#3a261b"
+    },
+    {
+      "slot": "leather",
+      "name": "Black",
+      "colour": "#181412"
+    },
+    {
+      "slot": "leather",
+      "name": "Tan",
+      "colour": "#6a4a2c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Brass",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Steel",
+      "colour": "#8a8e94"
+    },
+    {
+      "slot": "marking",
+      "name": "Dark",
+      "colour": "#1f2a1c"
+    },
+    {
+      "slot": "marking",
+      "name": "Pale",
+      "colour": "#c9c8a0"
+    },
+    {
+      "slot": "marking",
+      "name": "Rust",
+      "colour": "#8a3a2a"
+    },
+    {
+      "slot": "marking",
+      "name": "Gold",
+      "colour": "#b08a30"
+    },
+    {
+      "slot": "marking",
+      "name": "Black",
+      "colour": "#141414"
+    },
+    {
+      "slot": "brows",
+      "name": "Dark",
+      "colour": "#130c08"
+    },
+    {
+      "slot": "eye.white",
+      "name": "Ivory",
+      "colour": "#d2c7b2"
+    }
+  ],
+  "colourTitles": {
+    "skin.belly": "Belly",
+    "cloth": "Loincloth",
+    "cloth.trim": "Flap and bands",
+    "crest": "Crest"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "face",
+  "name": "Face 5",
+  "races": [
+    "merfolk"
+  ],
+  "sexes": [
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/face/merfolk-female-5/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "eyes",
+    "brows",
+    "lips",
+    "crest",
+    "eye.white"
+  ],
+  "order": 50
+}

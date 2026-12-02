@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Jadecrest",
+  "order": 50,
+  "look": {
+    "race": "lizardman",
+    "sex": "female",
+    "body": "lizardman-female-average",
+    "parts": {
+      "face": "face-lizardman-female-1",
+      "crest": "crest-lizardman-feathers",
+      "tail": "tail-lizardman-lizard",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Jade",
+      "skin.belly": "Pale moss",
+      "eyes": "Orange",
+      "cloth": "Gold",
+      "cloth.trim": "Bronze",
+      "crest": "Gold",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "marking": "Dark",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

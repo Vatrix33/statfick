@@ -154,7 +154,7 @@ public class HumanoidModelTests
     }
 
     /// <summary>The races whose bodies the family makes: the human (GM2 steps 4a and 9a) and each race steps 9b–9e have brought in.</summary>
-    public static readonly string[] BodyRaces = ["human", "elf", "dark-elf", "dwarf", "hobbit"];
+    public static readonly string[] BodyRaces = ["human", "elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk"];
 
     /// <summary>Each race's two sexes, for the tests of a race's bodies.</summary>
     public static TheoryData<string, string> RaceSexes()
@@ -262,13 +262,25 @@ public class HumanoidModelTests
         Assert.True(vertices > 0, $"{name} has no vertices");
     }
 
-    /// <summary>Every part (the faces, hair styles, beards, head pieces and marks, both levels): all of them lie on the head.</summary>
-    public static TheoryData<string> Parts() => new(HumanoidFiles.Figures().Where(n => Unlevelled(n).StartsWith("parts/", StringComparison.Ordinal)));
+    /// <summary>Every part of the head (the faces, hair styles, beards, head pieces, marks and crests, both levels): all but the tails.</summary>
+    public static TheoryData<string> Parts() => new(HumanoidFiles.Figures().Where(n => Unlevelled(n).StartsWith("parts/", StringComparison.Ordinal) && !IsTail(n)));
 
-    /// <summary>A part (a face, a hair style, a beard, a head piece, a mark) moves with the head as a whole (Q2: no face bones).</summary>
+    /// <summary>The tails (GM2 step 9d: the lizardman's six per body; GM2-P41).</summary>
+    public static TheoryData<string> Tails() => new(HumanoidFiles.Figures().Where(IsTail));
+
+    static bool IsTail(string name) => Unlevelled(name).StartsWith("parts/tail/", StringComparison.Ordinal);
+
+    /// <summary>A part (a face, a hair style, a beard, a head piece, a mark, a crest) moves with the head as a whole (Q2: no face bones).</summary>
     [Theory]
     [MemberData(nameof(Parts))]
-    public void APartOfTheHeadFollowsTheHeadAlone(string name)
+    public void APartOfTheHeadFollowsTheHeadAlone(string name) => FollowsAlone(name, "head");
+
+    /// <summary>A tail moves with the hips as a whole: rigid in GM2 (GM2-P41: chains come with the battle's animations).</summary>
+    [Theory]
+    [MemberData(nameof(Tails))]
+    public void ATailFollowsTheHipsAlone(string name) => FollowsAlone(name, "hips");
+
+    static void FollowsAlone(string name, string bone)
     {
         var model = HumanoidFiles.Load(name);
         var joints = model.Skins[0].Joints.Select(j => model.Nodes[j].Name).ToList();
@@ -277,7 +289,7 @@ public class HumanoidModelTests
             {
                 var (j, w) = (primitive.Joints![v], primitive.Weights![v]);
                 var followed = new[] { (j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W) }.Where(i => i.Item2 > 0).Select(i => (joints[i.Item1], i.Item2)).ToList();
-                Assert.True(followed is [("head", 1f)], $"{name}: vertex {v} follows {string.Join(", ", followed)}, not the head alone");
+                Assert.True(followed.Count == 1 && followed[0] == (bone, 1f), $"{name}: vertex {v} follows {string.Join(", ", followed)}, not the {bone} alone");
             }
     }
 
@@ -286,9 +298,10 @@ public class HumanoidModelTests
     /// <summary>
     /// The look's slots of GM2 step 9a that the game's look file doesn't colour: the hair's tie and the marks (a figure shows
     /// them only in its race's swatches; the look file, made before them, colours the first humanoid's slots); and the
-    /// races' slots (GM2-P40) as their steps bring them: the hobbit's shirt (9c).
+    /// races' slots (GM2-P40) as their steps bring them: the hobbit's shirt (9c); the lizardman's belly, the crests' and the
+    /// Merfolk's fins' membranes and the claws (9d).
     /// </summary>
-    static readonly string[] SwatchesOnly = ["hair.tie", "marking", "shirt"];
+    static readonly string[] SwatchesOnly = ["hair.tie", "marking", "shirt", "skin.belly", "crest", "claws"];
 
     /// <summary>
     /// Every material is a slot the game's look colours (so a figure shows in the look's colours, a hero's swatches over

@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Wavecrest",
+  "order": 70,
+  "look": {
+    "race": "merfolk",
+    "sex": "female",
+    "body": "merfolk-female-average",
+    "parts": {
+      "face": "face-merfolk-female-5",
+      "hair": "hair-curls",
+      "crest": "crest-merfolk-low-fin",
+      "marks": "marks-scales-temple",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Tide",
+      "hair": "Sea blue",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Deep blue",
+      "cloth.trim": "Pearl",
+      "trousers": "Slate",
+      "crest": "Sea blue",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Lagoon",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

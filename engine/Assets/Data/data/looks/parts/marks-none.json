@@ -9,7 +9,9 @@
     "elf",
     "dark-elf",
     "dwarf",
-    "hobbit"
+    "hobbit",
+    "lizardman",
+    "merfolk"
   ],
   "sexes": [
     "male",

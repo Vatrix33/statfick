@@ -4,7 +4,8 @@
     "race.modifiers": 1,
     "race.passive": 1,
     "effect": 1,
-    "effect.incoming-spell-damage-percent": 1
+    "effect.incoming-spell-damage-percent": 1,
+    "race.swatch": 1
   },
   "name": "Merfolk",
   "playable": true,
@@ -39,5 +40,391 @@
   "accent": "#4c9a8a",
   "emblem": "merfolk",
   "order": 280,
-  "swatches": []
+  "swatches": [
+    {
+      "slot": "skin",
+      "name": "Pearl",
+      "colour": "#8fa8ae"
+    },
+    {
+      "slot": "skin",
+      "name": "Foam",
+      "colour": "#7b9da6"
+    },
+    {
+      "slot": "skin",
+      "name": "Tide",
+      "colour": "#68909a"
+    },
+    {
+      "slot": "skin",
+      "name": "Lagoon",
+      "colour": "#5e8a7e"
+    },
+    {
+      "slot": "skin",
+      "name": "Kelp",
+      "colour": "#698a72"
+    },
+    {
+      "slot": "skin",
+      "name": "Storm",
+      "colour": "#5a6f84"
+    },
+    {
+      "slot": "skin",
+      "name": "Deep",
+      "colour": "#4f7480"
+    },
+    {
+      "slot": "hair",
+      "name": "Deep teal",
+      "colour": "#1f5560"
+    },
+    {
+      "slot": "hair",
+      "name": "Abyss",
+      "colour": "#163a48"
+    },
+    {
+      "slot": "hair",
+      "name": "Slate",
+      "colour": "#2f4a58"
+    },
+    {
+      "slot": "hair",
+      "name": "Sea blue",
+      "colour": "#23566f"
+    },
+    {
+      "slot": "hair",
+      "name": "Lagoon",
+      "colour": "#2f7480"
+    },
+    {
+      "slot": "hair",
+      "name": "Kelp",
+      "colour": "#2f4a20"
+    },
+    {
+      "slot": "hair",
+      "name": "Coral",
+      "colour": "#a8443f"
+    },
+    {
+      "slot": "hair",
+      "name": "Seaweed red",
+      "colour": "#6b2d2a"
+    },
+    {
+      "slot": "hair",
+      "name": "Pearl",
+      "colour": "#b9b4aa"
+    },
+    {
+      "slot": "hair",
+      "name": "Black",
+      "colour": "#15110f"
+    },
+    {
+      "slot": "eyes",
+      "name": "Deep sea",
+      "colour": "#1a4460"
+    },
+    {
+      "slot": "eyes",
+      "name": "Teal",
+      "colour": "#1f6f6a"
+    },
+    {
+      "slot": "eyes",
+      "name": "Sea green",
+      "colour": "#2f7a52"
+    },
+    {
+      "slot": "eyes",
+      "name": "Pearl",
+      "colour": "#9aa8b0"
+    },
+    {
+      "slot": "eyes",
+      "name": "Amber",
+      "colour": "#9a6a1c"
+    },
+    {
+      "slot": "eyes",
+      "name": "Coral",
+      "colour": "#b0504a"
+    },
+    {
+      "slot": "eyes",
+      "name": "Violet",
+      "colour": "#5a4a8a"
+    },
+    {
+      "slot": "eyes",
+      "name": "Dark",
+      "colour": "#0a0706"
+    },
+    {
+      "slot": "lips",
+      "name": "Natural",
+      "colour": "#5a7078"
+    },
+    {
+      "slot": "lips",
+      "name": "Coral",
+      "colour": "#a8544e"
+    },
+    {
+      "slot": "lips",
+      "name": "Pearl",
+      "colour": "#8f9aa0"
+    },
+    {
+      "slot": "lips",
+      "name": "Deep",
+      "colour": "#3a4a5a"
+    },
+    {
+      "slot": "cloth",
+      "name": "Tide",
+      "colour": "#2f5560"
+    },
+    {
+      "slot": "cloth",
+      "name": "Sea blue",
+      "colour": "#3a5070"
+    },
+    {
+      "slot": "cloth",
+      "name": "Seafoam",
+      "colour": "#557068"
+    },
+    {
+      "slot": "cloth",
+      "name": "Kelp",
+      "colour": "#4a6340"
+    },
+    {
+      "slot": "cloth",
+      "name": "Lagoon",
+      "colour": "#2f5f6c"
+    },
+    {
+      "slot": "cloth",
+      "name": "Coral",
+      "colour": "#9a5a4e"
+    },
+    {
+      "slot": "cloth",
+      "name": "Deep blue",
+      "colour": "#234a60"
+    },
+    {
+      "slot": "cloth",
+      "name": "Mist",
+      "colour": "#556e7a"
+    },
+    {
+      "slot": "cloth",
+      "name": "Sand",
+      "colour": "#a89a78"
+    },
+    {
+      "slot": "cloth",
+      "name": "Abyss",
+      "colour": "#1c2a34"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Pearl",
+      "colour": "#c0b8a0"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Coral",
+      "colour": "#b0605a"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Silver",
+      "colour": "#9a9c9e"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Deep",
+      "colour": "#1f3a48"
+    },
+    {
+      "slot": "trousers",
+      "name": "Deep",
+      "colour": "#2e3a3f"
+    },
+    {
+      "slot": "trousers",
+      "name": "Slate",
+      "colour": "#2e3440"
+    },
+    {
+      "slot": "trousers",
+      "name": "Mist",
+      "colour": "#3a474c"
+    },
+    {
+      "slot": "trousers",
+      "name": "Sand",
+      "colour": "#5a5240"
+    },
+    {
+      "slot": "trousers",
+      "name": "Charcoal",
+      "colour": "#292320"
+    },
+    {
+      "slot": "trousers",
+      "name": "Black",
+      "colour": "#151312"
+    },
+    {
+      "slot": "crest",
+      "name": "Lagoon",
+      "colour": "#2f7f8f"
+    },
+    {
+      "slot": "crest",
+      "name": "Sea blue",
+      "colour": "#3a7896"
+    },
+    {
+      "slot": "crest",
+      "name": "Deep",
+      "colour": "#1f4a5c"
+    },
+    {
+      "slot": "crest",
+      "name": "Coral",
+      "colour": "#b0504a"
+    },
+    {
+      "slot": "crest",
+      "name": "Gold",
+      "colour": "#b08a30"
+    },
+    {
+      "slot": "crest",
+      "name": "Pearl",
+      "colour": "#aab4b4"
+    },
+    {
+      "slot": "crest",
+      "name": "Violet",
+      "colour": "#5a4a8a"
+    },
+    {
+      "slot": "leather",
+      "name": "Brown",
+      "colour": "#3a261b"
+    },
+    {
+      "slot": "leather",
+      "name": "Black",
+      "colour": "#181412"
+    },
+    {
+      "slot": "leather",
+      "name": "Tan",
+      "colour": "#6a4a2c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Brass",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Steel",
+      "colour": "#8a8e94"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Pearl",
+      "colour": "#b9b2a0"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Lagoon",
+      "colour": "#2f7480"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Coral",
+      "colour": "#b0605a"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Blue",
+      "colour": "#2f4f7a"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Black",
+      "colour": "#1a1614"
+    },
+    {
+      "slot": "marking",
+      "name": "Pearl",
+      "colour": "#b8c4c4"
+    },
+    {
+      "slot": "marking",
+      "name": "Deep",
+      "colour": "#2a4a58"
+    },
+    {
+      "slot": "marking",
+      "name": "Lagoon",
+      "colour": "#2f8088"
+    },
+    {
+      "slot": "marking",
+      "name": "Coral",
+      "colour": "#b0605a"
+    },
+    {
+      "slot": "marking",
+      "name": "Gold",
+      "colour": "#b08a30"
+    },
+    {
+      "slot": "marking",
+      "name": "Dark",
+      "colour": "#1c262c"
+    },
+    {
+      "slot": "brows",
+      "name": "Dark",
+      "colour": "#130c08"
+    },
+    {
+      "slot": "eye.white",
+      "name": "Ivory",
+      "colour": "#d2c7b2"
+    }
+  ],
+  "colourTitles": {
+    "cloth.trim": "Sash",
+    "crest": "Fins",
+    "marking": "Marks and scales"
+  }
 }

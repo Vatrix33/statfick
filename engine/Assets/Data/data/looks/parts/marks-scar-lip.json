@@ -10,7 +10,8 @@
     "elf",
     "dark-elf",
     "dwarf",
-    "hobbit"
+    "hobbit",
+    "merfolk"
   ],
   "sexes": [
     "male",
@@ -675,6 +676,138 @@
       ],
       "faces": [
         "face-hobbit-female-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-male-1/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-male-2/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-male-3/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-male-4/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-male-5/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-male-6/merfolk-male-average",
+      "bodies": [
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
+      ],
+      "faces": [
+        "face-merfolk-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-female-1/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-female-2/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-female-3/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-female-4/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-female-5/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-lip/merfolk-female-6/merfolk-female-average",
+      "bodies": [
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
+      ],
+      "faces": [
+        "face-merfolk-female-6"
       ]
     }
   ],

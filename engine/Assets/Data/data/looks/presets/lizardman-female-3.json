@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Sunplume",
+  "order": 70,
+  "look": {
+    "race": "lizardman",
+    "sex": "female",
+    "body": "lizardman-female-average",
+    "parts": {
+      "face": "face-lizardman-female-3",
+      "crest": "crest-lizardman-feathers",
+      "tail": "tail-lizardman-lizard",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Gold",
+      "skin.belly": "Bone",
+      "eyes": "Mint",
+      "cloth": "Teal",
+      "cloth.trim": "Deep teal",
+      "crest": "Rust",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "marking": "Dark",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

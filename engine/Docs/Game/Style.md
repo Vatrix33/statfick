@@ -227,7 +227,10 @@ the decision (GP-11).
 
 ## What GP-11's answers settle (the user, 2026-12-02)
 
-In full in `Docs/Game-Plan.md`, GP-11a–GP-11i; decisions for GM3's art and engine work, not GM2's.
+In full in `Docs/Game-Plan.md`, GP-11a–GP-11j; decisions for GM3's art and engine work, not GM2's.
+- **The six fit bodies approved** (GP-11j, 2026-12-02, "Yes, all six"): the basis for test-fitting new-style weapons and
+  armour, in the manager's scratch until a step of GM3 brings them in; kept for GM3: the men's plain shoulders, the hair
+  stiff until simulated, the left hand touching the bust in the ready stance, no "contacts kept" data for them yet.
 - **The fit models** (the user's "create a single model for each body-style"): six, a man and a woman in each of the
   slender, average and strong builds, with human proportions; the other races fitted later through their size ratios
   (GP-11a). Made now, beside GM2, by the manager (Blender work), GM2's steps unchanged (GP-11b, not the recommendation,

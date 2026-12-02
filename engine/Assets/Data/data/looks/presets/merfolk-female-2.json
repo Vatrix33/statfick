@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Coralmaid",
+  "order": 60,
+  "look": {
+    "race": "merfolk",
+    "sex": "female",
+    "body": "merfolk-female-average",
+    "parts": {
+      "face": "face-merfolk-female-1",
+      "hair": "hair-braid",
+      "crest": "crest-none",
+      "marks": "marks-scales-cheek",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Foam",
+      "hair": "Coral",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Coral",
+      "cloth.trim": "Pearl",
+      "trousers": "Deep",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Coral",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

@@ -223,6 +223,13 @@ gotcha: `Docs/Notes.md`, 2026-11-11); everything else anywhere; the Windows PC b
   - GP-11i **When the engine part is built: "First thing in GM3 (Recommended)"**: the fit models are made now with the
     extra bones already in them (they play the 34 clips, hair and cloth still stiff); the engine part is planned and
     asked about in GM3's detail round and built first there.
+  - GP-11j **The fit bodies approved: "Yes, all six (Recommended)"** (the user, 2026-12-02, the question tool, asked by the
+    manager with the six shown: "Are these six bodies right as the basis for test-fitting new-style weapons and
+    armour?"; recorded by GM2 step 9d): the six new-style fit models the manager built, a woman and a man in each of the
+    slender, average and strong builds, in plain underclothes, on the game's skeleton with the extra hair and bust bones.
+    They stay in the manager's scratch (builders and `.blend` files) until a step of GM3 brings them into the repo. The
+    rough points known and kept for GM3: plain shoulders on the men, the hair stiff until it is simulated, the left hand
+    touching the bust in the ready stance, no "contacts kept" data for these bodies yet.
 
 **Earlier decisions that bind the plan** (each where it is recorded):
 - **Old saves are never imported.** "Saves start fresh" (`Docs/Engine-Plan.md`, "User decisions (2026-10-16)",
@@ -2955,6 +2962,14 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   repo, both playable in the maker and live in the carousel and the maker; the slot `shirt` and the manager's GM2-P49 (a
   race's titles of the maker's colour rows: the race record's version 2, `colourTitles`; the hobbit's "Waistcoat" and
   "Buttons"); the approvals of 9c recorded (`Docs/Game/Hero.md`, "Decisions", "How it works", step 9c).
+- **2026-12-03, GM2 step 9d (the lizardman and the Merfolk, the branch `gm2-races`):** their models, packs and data in
+  the repo (the lizardman without hair or beards, with crests and rigid tails, its belly a colour of its own; the
+  Merfolk's hair and head pieces the human's, its scales and fins), both playable and live; open: the tails in the death
+  clip, a finding for the user (`Docs/Game/Hero.md`, "How it works", step 9d).
+- **2026-12-02, the user's Q83 and Q84 and the manager's GM2-P50 (recorded by step 9d):** the race carousel's live
+  figures at their true sizes, the maker's filling the panel (Q83; built after 9e); "Belly", "Fur", "Fur tips" the game's
+  titles of the new colour rows (Q84); the Merfolk Saltbraid's comparison owed to an engine task (GM2-P50); open: Q83's
+  commit and that task (`Docs/Game/Hero.md`, "Questions from the steps", "Decisions").
 - **2026-12-02, the user's Q82 (recorded by step 9c):** the widened limit sets `DetailedFigure`, `Emblem` and
   `LiveEmblem` tightened once after the last race step (9e), before GM2 is ticked, to the worst measured on either driver
   plus about a tenth; open until then (the sets' comments give the old measures) (`Docs/Game/Hero.md`, "Questions from

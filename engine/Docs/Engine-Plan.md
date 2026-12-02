@@ -1351,6 +1351,11 @@ the design and the tests):
   race record, `colourTitles`, absent where a race names none; `race` version 2 as the records' guard asks (version 1
   frozen and upgraded with no titles); the game's titles gain `shirt` "Shirt"; in `Docs/Game/Hero.md` ("Decisions") and
   `Docs/Game-Plan.md` (GM2's status).
+  **Q83, Q84 (the user, 2026-12-02) and GM2-P50 (the manager, 2026-12-02), recorded by GM2 step 9d:** the race
+  carousel's live figures at their true sizes (one scale for every race), the maker's filling the panel (Q83: decided,
+  built after 9e in a commit of its own); the game's titles of the new colour rows "Belly", "Fur", "Fur tips" (Q84); the
+  Merfolk Saltbraid's comparison owed to an engine task on lines where a mesh lies close on another (GM2-P50); in
+  `Docs/Game/Hero.md` ("Questions from the steps", "Decisions").
   **Q82 (the user, 2026-12-02, asked by the manager on the posed normals' task):** the three widened limit sets
   (`ReferenceLimits.DetailedFigure`, `Emblem`, `LiveEmblem`) are tightened once, after the last race step (9e) and before
   GM2 is ticked, to the worst measured on either driver plus about a tenth (Q58's and Q60's rule); until then no step
@@ -1386,7 +1391,8 @@ the design and the tests):
   as one block, plain underclothes) made by the manager beside GM2 for test-fitting new-style gear; hair, cloth and a
   little soft body swung by spring bones the engine simulates (not M7's keyed secondary motion), an engine part built
   first in GM3; the rest the style asks is GM3's detail round (`Docs/Game/Style.md`, "Open questions for GM3's detail
-  round").
+  round"). GP-11j (2026-12-02): the six fit bodies approved as shown ("Yes, all six"), in the manager's scratch until a
+  step of GM3 brings them in.
 - **At port time:** a requirement, not a question (the user, 2026-11-05, approving Ji'ruan's cutscene stage): the boss and
   enemy models are to be as detailed and high-quality as the cutscene scenes; the stand-in test figure is not the bar
   (`Docs/Scene.md`, "The bar for the port's cutscenes"). The questions: which sounds the game gets (sound effect patches; the port must add proper sound effects, user
@@ -4881,6 +4887,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     presets in `data.pak`; both playable and live; the presets and the carousel's live figures held to the old looks and
     to Blender; the slot `shirt` (GM2-P40) and the manager's GM2-P49 (a race's titles of its colour rows, `colourTitles`,
     `race` version 2 with version 1 frozen). 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows)).
+  - **GM2 step 9d, the lizardman and the Merfolk in the repo (2026-12-02 and 03, the races' worker on the branch
+    `gm2-races`; `Docs/Game/Hero.md`, "How it works", step 9d):** the lizardman's 126 models and the Merfolk's 182 (its
+    hair and head pieces the human's, GM2-P45) in `models-lizardman.pak` and `models-merfolk.pak`, their data in
+    `data.pak`; the slot `skin.belly`, the races' own crests, tails and scales; both playable and live, held to the old
+    looks and to Blender, the Merfolk Saltbraid's comparison owed to an engine task (GM2-P50); the user's Q83, Q84 and
+    GP-11j recorded. 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1)). Open: the tails in `death`, Q83's commit, the Saltbraid's engine task.
 
 ## Milestones
 

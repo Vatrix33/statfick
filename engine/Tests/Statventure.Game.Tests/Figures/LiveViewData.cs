@@ -44,7 +44,7 @@ sealed class LiveViewData : IDisposable
     /// order: in the overlay each with its race file and a copy of its first man's preset (<see cref="PresetOf"/>), the
     /// carousel's figure of it.
     /// </summary>
-    public static IReadOnlyList<string> Races { get; } = ["elf", "dark-elf", "dwarf", "hobbit"];
+    public static IReadOnlyList<string> Races { get; } = ["elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk"];
 
     /// <summary>The overlay's preset of <paramref name="race"/> (one of <see cref="Races"/>): its first man's, renamed.</summary>
     public static string PresetOf(string race) => $"live-{race}-male-1";

@@ -94,10 +94,15 @@ public static class HeroTexts
     /// <summary>A palette slot's row as the maker shows it for <paramref name="race"/>: the race's own title (GM2-P49), else the game's.</summary>
     public static string Slot(string slot, Race race) => race.ColourTitle(slot) ?? Slot(slot);
 
-    /// <summary>A palette slot as the maker's colours show it (the game's title of its row).</summary>
+    /// <summary>
+    /// A palette slot as the maker's colours show it (the game's title of its row). The races' slots' titles (GM2-P40,
+    /// GM2-P49) are shown on a race that names none of its own (a mod's): <c>skin.belly</c>'s "Belly" (GM2 step 9d; the
+    /// user's Q84, 2026-12-02, with <c>fur</c>'s "Fur" and <c>fur.tip</c>'s "Fur tips", which come with their slots in 9e).
+    /// </summary>
     public static string Slot(string slot) => slot switch
     {
         "skin" => "Skin",
+        "skin.belly" => "Belly",
         "hair" => "Hair",
         "hair.tie" => "Hair ties",
         "eyes" => "Eyes",

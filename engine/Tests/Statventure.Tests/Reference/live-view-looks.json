@@ -466,6 +466,99 @@
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
       "scale": 1
+    },
+    {
+      "name": "live-races-lizardman-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "male",
+        "body": "lizardman-male-average",
+        "parts": {
+          "face": "face-lizardman-male-1",
+          "crest": "crest-lizardman-spines",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Marsh",
+          "skin.belly": "Pale moss",
+          "eyes": "Gold",
+          "cloth": "Hide",
+          "cloth.trim": "Dark hide",
+          "crest": "Rust",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "-45",
+      "width": 278,
+      "height": 408,
+      "clip": "stand",
+      "time": 1,
+      "clips": "../../../Assets/Models/humanoid/clips.glb",
+      "background": "#0f0a07",
+      "scale": 1
+    },
+    {
+      "name": "live-races-merfolk-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "male",
+        "body": "merfolk-male-average",
+        "parts": {
+          "face": "face-merfolk-male-1",
+          "hair": "hair-long-male",
+          "beard": "beard-none",
+          "crest": "crest-merfolk-tall-fin",
+          "marks": "marks-scales-cheek",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tide",
+          "hair": "Deep teal",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Tide",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Pearl",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "-45",
+      "width": 278,
+      "height": 408,
+      "clip": "stand",
+      "time": 1,
+      "clips": "../../../Assets/Models/humanoid/clips.glb",
+      "background": "#0f0a07",
+      "scale": 1
     }
   ]
 }

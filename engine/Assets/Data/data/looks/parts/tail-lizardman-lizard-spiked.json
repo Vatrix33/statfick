@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "tail",
+  "name": "Spiked",
+  "races": [
+    "lizardman"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/tail/lizard-spiked/lizardman-male-slender",
+      "bodies": [
+        "lizardman-male-slender"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-spiked/lizardman-male-average",
+      "bodies": [
+        "lizardman-male-average"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-spiked/lizardman-male-strong",
+      "bodies": [
+        "lizardman-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-spiked/lizardman-female-slender",
+      "bodies": [
+        "lizardman-female-slender"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-spiked/lizardman-female-average",
+      "bodies": [
+        "lizardman-female-average"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-spiked/lizardman-female-strong",
+      "bodies": [
+        "lizardman-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "claws"
+  ],
+  "order": 50
+}

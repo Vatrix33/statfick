@@ -1,0 +1,64 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "tail",
+  "name": "Finned",
+  "races": [
+    "lizardman"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/tail/lizard-finned/lizardman-male-slender",
+      "bodies": [
+        "lizardman-male-slender"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-finned/lizardman-male-average",
+      "bodies": [
+        "lizardman-male-average"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-finned/lizardman-male-strong",
+      "bodies": [
+        "lizardman-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-finned/lizardman-female-slender",
+      "bodies": [
+        "lizardman-female-slender"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-finned/lizardman-female-average",
+      "bodies": [
+        "lizardman-female-average"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/lizard-finned/lizardman-female-strong",
+      "bodies": [
+        "lizardman-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "crest"
+  ],
+  "order": 60
+}

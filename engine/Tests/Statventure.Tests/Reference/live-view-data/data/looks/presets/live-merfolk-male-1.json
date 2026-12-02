@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Live Reefwarden",
+  "order": 10,
+  "look": {
+    "race": "merfolk",
+    "sex": "male",
+    "body": "merfolk-male-average",
+    "parts": {
+      "face": "face-merfolk-male-1",
+      "hair": "hair-long-male",
+      "beard": "beard-none",
+      "crest": "crest-merfolk-tall-fin",
+      "marks": "marks-scales-cheek",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Tide",
+      "hair": "Deep teal",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Tide",
+      "cloth.trim": "Pearl",
+      "trousers": "Deep",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Pearl",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

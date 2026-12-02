@@ -49,8 +49,10 @@ public class RaceDataTests
 
     /// <summary>
     /// The colour rows' titles of the game's races (GM2-P49; the titles approved with each race's colour sheet,
-    /// `races_data.py`'s `titles`): the hobbit names its cloth "Waistcoat" and its buckles "Buttons", in the slots' order;
-    /// every other race names none and its file has no key for them (a race file is as it was but for its version).
+    /// `races_data.py`'s `titles`), in the slots' order: the hobbit's cloth "Waistcoat" and buckles "Buttons" (9c); the
+    /// lizardman's belly "Belly", cloth "Loincloth", trim "Flap and bands", crest "Crest" and the Merfolk's trim "Sash",
+    /// crest "Fins", marking "Marks and scales" (9d); every other race names none and its file has no key for them (a race
+    /// file is as it was but for its version).
     /// </summary>
     [Fact]
     public void OnlyARaceThatNamesARowItsOwnWayHasColourTitles()
@@ -58,6 +60,8 @@ public class RaceDataTests
         var titled = new Dictionary<string, KeyValuePair<string, string>[]>
         {
             ["hobbit"] = [new("cloth", "Waistcoat"), new("buckle", "Buttons")],
+            ["lizardman"] = [new("skin.belly", "Belly"), new("cloth", "Loincloth"), new("cloth.trim", "Flap and bands"), new("crest", "Crest")],
+            ["merfolk"] = [new("cloth.trim", "Sash"), new("crest", "Fins"), new("marking", "Marks and scales")],
         };
         var files = Directory.GetFiles(RacesFolder, "*.json");
         Assert.Equal(28, files.Length);

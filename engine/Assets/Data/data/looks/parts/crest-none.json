@@ -1,0 +1,18 @@
+{
+  "$types": {
+    "look.part": 2
+  },
+  "category": "crest",
+  "name": "None",
+  "races": [
+    "lizardman",
+    "merfolk"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [],
+  "slots": [],
+  "order": 0
+}

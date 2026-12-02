@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Kelpkeeper",
+  "order": 40,
+  "look": {
+    "race": "merfolk",
+    "sex": "male",
+    "body": "merfolk-male-average",
+    "parts": {
+      "face": "face-merfolk-male-2",
+      "hair": "hair-shaggy-male",
+      "beard": "beard-stubble",
+      "crest": "crest-none",
+      "marks": "marks-scales-jaw",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Kelp",
+      "hair": "Kelp",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Kelp",
+      "cloth.trim": "Pearl",
+      "trousers": "Deep",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Deep",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

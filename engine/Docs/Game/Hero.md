@@ -51,7 +51,8 @@ Said to the manager after the anime look study and recorded as GP-11 in `Docs/Ga
 with its nine answers (GP-11a–GP-11i): **GM2 is finished as planned; its approved models, parts, emblems and looks stay
 as they are.** The style of every model after GM2 is GP-11's (the study: `Docs/Game/Style.md`); GM2's old-style models
 are reworked only when the game is fully ported, themselves the reference for what each is to show. The six fit models
-of GP-11a–GP-11c are the manager's work beside GM2 (GP-11b) and change none of GM2's steps.
+of GP-11a–GP-11c are the manager's work beside GM2 (GP-11b) and change none of GM2's steps; approved as shown on
+2026-12-02 (GP-11j, recorded by step 9d).
 
 ### The detail round (Q1–Q42, the user, 2026-11-15)
 
@@ -351,7 +352,16 @@ a new version: **`race` version 2**, version 1 frozen (`Race.V1`) and upgraded w
 (a mod's, in either form) reads as it is; the game's 28 race files change by their `"$types"` line only, where a race
 names nothing.
 
-### Questions from the steps (Q43–Q74 and Q76–Q82, the user, 2026-11-15 to 2026-12-02)
+**GM2-P50, a comparison owed (the manager, 2026-12-02, on step 9d's report; recorded by step 9d, "How it works", step
+9d):** the Merfolk Saltbraid's sample (`assembly-preset-merfolk-female-4`) measures past `DetailedFigure` in its lines
+alone (unlike ink 814 of 8,426 line pixels, 9.66 % against 8.3 %, the same on both drivers; along both twin braids where
+they lie against her dress, 799 of the 814 the engine's line carrying less ink than Freestyle's). No limit is widened and
+no view or preset swapped: step 9d goes in with this comparison set aside as owed (`AssemblyTests.Owed`, counted by a
+test, its Blender references and scene committed), as GM2-P35 set two close-ups aside; an engine task (a worker of its
+own once 9d is on main, beside 9e) proves the cause first and brings the comparison back before Q82's tightening. The
+preset is in the game as approved; only its comparison waits.
+
+### Questions from the steps (Q43–Q74 and Q76–Q84, the user, 2026-11-15 to 2026-12-02)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -635,6 +645,21 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   tenth. (Not "now": a later race's sample could measure past a fresh limit; not "leave them".) Steps 9c to 9e touch no
   limit and report their new samples' measures per driver, which the tightening is worked out from; it is a task of its
   own after 9e. **Open until then:** the three limit sets' comments in `ReferenceLimits` still give the old measures.
+- **Q83 The live figures' sizes: "True sizes in carousel, full in maker (Recommended)"** (the user, 2026-12-02, the
+  question tool, asked by the manager on step 9c's finding that every race's live figure fills 90 % of its panel, so a
+  dwarf or a hobbit looks as tall as a human there; recorded by step 9d): in the race carousel every race shares one
+  scale, so a hobbit stands visibly shorter than a human and a Goliath taller; in the character maker the figure still
+  fills its panel. (Not "True sizes in both", not "Fill the panel in both".) **Decided and open:** built in a commit of
+  its own after 9e and before Q82's tightening (it moves the carousel's live comparisons, `live-races-<race>-1`, whose
+  Blender references are rendered again with the new framing; the maker's stay); steps 9d and 9e add each race's
+  carousel comparison as before. The manager's reading for when it is built (2026-12-02, internal): one scale for every
+  race the carousel lists that has a figure, set so the tallest of them stands as step 11's rule frames a figure today
+  (90 % of the panel's height) and the others by their heights' ratio to it; all on one ground line where the tallest's
+  feet stand; the emblem's view untouched; a race without a figure has none, as now.
+- **Q84 The game's titles of the new colour rows: "Yes, those three (Recommended)"** (the user, 2026-12-02, the question
+  tool, asked by the manager on step 9c's proposal; recorded by step 9d): `skin.belly` "Belly", `fur` "Fur", `fur.tip`
+  "Fur tips" (`HeroTexts.Slot`), seen only on a race that names its rows none of its own way (a mod's; the game's races
+  name these rows themselves, GM2-P49). "Belly" with step 9d's slot, "Fur" and "Fur tips" with step 9e's.
 
 Step 10's, the nine emblems (the numbers the manager's): Q66 and Q67 and the medallions' approval came with the art
 (the manager's hand-over, `claude-work/gm2/step10/handover/HANDOVER.md`); Q70 was raised by step 10's comparison with
@@ -2204,6 +2229,13 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
      slot `shirt` (GM2-P40) and a race's titles of its colour rows (the manager's GM2-P49: `race` version 2,
      `colourTitles`; the hobbit's "Waistcoat" and "Buttons"). Recorded: the approvals of 9c and the hobbit's outfit.
      Its choices: "How it works", step 9c ("Choices made").
+   - **9d done (2026-12-03, the races' worker, the branch `gm2-races`; "How it works", step 9d):** the lizardman (126
+     models, `models-lizardman.pak`: no hair or beards, its crests, its tails rigid with the hips, the belly's plates in
+     `skin.belly`) and the Merfolk (182 models, `models-merfolk.pak`; its hair and head pieces the human's, GM2-P45; its
+     scales, fin ears and fin crests), their swatches, titles, faces, bodies and eight presets each in `data.pak`, both
+     playable and live; held to the old looks and to Blender, the Saltbraid's comparison owed (GM2-P50). Recorded: the
+     user's Q83 and Q84, GP-11j, the manager's GM2-P50. Open: the tails in `death` (the user's), Q83's commit after 9e,
+     the Saltbraid's engine task. Its choices: "How it works", step 9d ("Choices made").
    - **Before 9b–9e, the race packs' engine task done (2026-11-22, the races' worker, the branch `gm2-race-packs`; "How it
      works", "The race packs"):** the user's Q77 (a pack per race) in the mounts, the editor, `make-models-pack.sh` and the
      tests, and GM2-P44's deterministic builds; GM2-P45 and GM2-P46 recorded. Its choices: there ("Choices made"). What
@@ -6159,6 +6191,139 @@ words after the record's others; `HeroTexts.Slot(slot, race)` as the maker's one
 with the swatches; the test data's dwarf emptied of swatches (its tests' case kept); `GameModsTests`' newer version one
 past the current; the live views' race copies and the assembly tests' human copy written again by their switches.
 
+### Step 9d: the lizardman and the Merfolk in the repo (2026-12-02 and 03, the branch `gm2-races`)
+
+The plan's third of four race steps (the manager, 2026-11-22): the lizardman's and the Merfolk's models, packs and data
+from the races' tools, the tests per race, and the forms' new things these two bring: the slot `skin.belly` (the
+lizardman's plates, Q75, GM2-P40) with its game title "Belly" (Q84), a race without a category (the lizardman: no hair,
+no beards, Q76), a category without "None" (the lizardman's tail, GM2-P39), the races' own crests and tails and the
+Merfolk's own marks (parts-by-race.md). Decided on the way: the manager's GM2-P50 (the Saltbraid's comparison owed) and
+the user's Q83 (the live figures' sizes: decided, built after 9e) and Q84 (the titles), recorded here with GP-11j (the
+fit bodies; `Docs/Game-Plan.md`). Rebased on GP-11's docs (`56bd03c7`).
+
+**The models** (`race_manifest.py`; 9b's form and order):
+- **The lizardman:** 126 models: 6 bodies (the muzzle heads' bodies: claws, the belly's plates in `skin.belly`, no
+  trousers, the women without a bust), 12 faces (the muzzle, slit eyes, no brows, nostrils), the head pieces it offers
+  (circlet, headband, feather, leaf wreath: 8), its marks (freckles and the brow, cheek and nose scars, a model per face:
+  48), eight crests per sex (16, GM2-P41) and six tails per body (36, GM2-P41: rigid to `hips`). Built in 114 s.
+- **The Merfolk:** the human's bodies with `webbed=True` (6), faces with the fin ears (12), beards (12), the six shared
+  marks and the six scale patterns per face (144), four fin crests per sex (8): 182 models. **GM2-P45:** its 40 hair
+  styles and 14 head pieces (all but earrings) built once and compared with the human's (`same_model.py`): **the same but
+  for the names** (54), so they aren't stored again (`drop_shared.py`) and its data names the human's (the hand-over
+  said so); its 12 beards differ (its own jaws). The dwarf's, the hobbit's and the elves' compared too: none the same;
+  the lizardman's eight head pieces against every race's: none the same. Built in 413 s (236, before the 54 dropped).
+- `make-humanoid.sh check` over the 308: all equal (496 s).
+
+**The packs** (Q77): `models-lizardman.pak` 4,471,460 bytes, 126 entries (stored: bodies 2.06 MB, faces 1.51, tails 0.37,
+marks 0.22, head pieces 0.18, crests 0.12); `models-merfolk.pak` 5,610,791 bytes, 182 entries (bodies 2.50 MB, faces
+1.66, marks 0.89, beards 0.47, crests 0.06); the other packs the same bytes; `data.pak` 65,022 → 87,865 bytes, 229 → 306
+entries. The package listings name both.
+
+**The data** (`write_race_data.py`, grown by this step: the race's own marks after the six shared, "marks-<key>"; its
+crests and tails as parts of its own, `crest-<race>-<key>` and `tail-<race>-<key>`, each race's list in its own order
+(parts-by-race.md: the Merfolk's fins come tall, low, twin, spines; the lizardman's spines first); a crest "None"
+shared, `crest-none`; no tail "None"; a preset's categories in the maker's order): the races' swatches (the lizardman's
+66 with eight belly tones, the Merfolk's 76), their `colourTitles` (GM2-P49: the lizardman's belly "Belly", cloth
+"Loincloth", trim "Flap and bands", crest "Crest"; the Merfolk's trim "Sash", crest "Fins", marking "Marks and
+scales"), twelve faces, six bodies and eight presets each. A crest is a model a sex worn on the sex's three bodies with
+any face; a tail a model a body.
+
+**The forms:** `skin.belly` joins the palette slots after `skin` (seventeen); the game's title of its row "Belly" (Q84:
+"Fur" and "Fur tips" come with 9e's slots). The model tests colour the races' new slots by their swatches only (the
+look file colours none of them: `skin.belly`, `crest`, `claws` beside 9c's `shirt`).
+
+**The tails in the clips** (a scratch probe, `claude-work/gm2/races-repo/tools/ZzScratchTailProbe.cs`, `tails-9d.txt`:
+each of the six tails on each of the six bodies, worn as the game wears it, in every whole-body clip at 60 fps): a tail
+is rigid with the hips (the hand-over), so it stands and moves as the hips do. **In every clip but `death` no tail comes
+lower than 250 mm over the ground** (the closest: the whip tail in `meditate`, frame 42), and no tail passes through a leg
+(its vertices more than 250 mm from the hips, inside a capsule about each thigh and shin). **In `stand` (what the live
+views play) and `meditate` a tail changes nothing of the body's motion** (42 body and tail pairs: the contacts' pass
+moves the hips by 0, no clamp, every line of the measure as the bare body's). **In `death`:** lying on its back the body
+drives the rigid tail into the ground at frame 27 or 28: the long, spiked and finned tails up to **567–580 mm**, the whip
+and the club 512–526 mm, the short one 243–255 mm; at the clip's end still 40–50 mm under (the short one 12–14 mm); and
+because "contacts kept" counts a worn model as the body (GM2-P37: garments meet the ground), the tail's contact lifts the
+dying body by **410–805 mm** with 28–29 keys clamped, its planted feet up to 72 mm off the man's. The long, spiked and
+finned tails cross the right thigh about frame 34 on the women's bodies (up to 9 vertices, 1–16 frames). Nothing in GM2
+plays `death` (the battle is a later milestone's): an open finding for the user, the tails shipped rigid as the
+hand-over has them, no rule or bound of "contacts kept" changed. Pictures from the side on a ground line, the game's way
+and with the tail left out of the contacts: `claude-work/gm2/races-repo/findings-9d/tails/` (`sheet-male-27-60.png`,
+`sheet-female-27-60.png`; `ZzScratchTailPictures.cs`).
+
+**The ground** (`HumanoidClipTests.BothBodiesStayOnTheGround`, `ContactsKeptTests.EveryRacesBodyKeepsItsContacts`;
+`ground-9d.log`): the lizardman's bare clawed feet are its soles, 0.11–0.26 mm over the origin (men) and 1.41 mm
+(women); the Merfolk's boots the human's, 23.98–24.00 mm under. Every one of the twelve within the man's bounds: at worst
+2.25 mm under the ground (meditate), death's end 1.92 mm under, planted feet within 0.020 mm of the man's.
+
+**The maker, the carousel and the live figures:** both races playable, their lists by parts-by-race.md (the lizardman
+without hair or beards, its head pieces and marks those that sit on a muzzle, its crests with "None" and its tails
+without; the Merfolk's head pieces all but earrings, its marks the shared six and the six scales, its fins with "None");
+a roll a valid look. `LiveViewData.Races` takes both ("Live Marshguard", "Live Reefwarden"); the carousel's figure of each
+held to Blender (`live-races-lizardman-1`, `live-races-merfolk-1`) and the shipped-data test has a case for each. Their
+framing as 9c's (90 % of the panel's height in both screens; the lizardman's tail makes it the broadest figure, 20.8 % of
+the carousel's panel; `framing-9d/`); Q83 will change the carousel's.
+
+**Tests** (8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1))): the race lists grown; `LookDataTests.EachPresetKeepsItsOldLooksHairBeardMarksAndTie` now holds
+the crests and tails by the old names (`OldCrests`, `OldTails`, the Wavecrest's low fin), no beard for a race without
+beards, and the race's own mark where the old look had none (the Merfolk's scales, Q42); `LookMakerTests`' lists by
+`OwnLists` (parts-by-race.md); `AssemblyTests`' plain samples by the race's categories, and `Owed` with
+`TheOwedComparisonsAreCountedAndStillSamples` (GM2-P50); `RaceDataTests`' titles of the two races; `HeroTextsTests`,
+`LookRecordTests` (the belly); `HumanoidModelTests.ATailFollowsTheHipsAlone` (new: each of the 36 tails rigid with the
+hips; the head parts' test now leaves the tails out).
+
+**Against Blender** (`DetailedFigure`, not touched; GPU / lavapipe; for 172,800 pixels 41 inside and 157 edge pixels,
+edges' mean 4, missed 2 %, extra 3 %, unlike 8.3 %, coverage 0.12; `measure-9d-*.txt`, `measure-9d-table.md`):
+
+| Sample | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|
+| preset-lizardman-male-1 | 0 | 2 / 3 | 2.0 | 0.07 % | 0.00 % | 3.18 % | 0.072 |
+| preset-lizardman-male-2 | 0 | 1 / 3 | 2.1 | 0.05 % | 0.00 % | 3.74 % / 3.75 % | 0.074 |
+| preset-lizardman-male-3 | 0 | 9 / 11 | 2.7 / 2.8 | 0.01 % | 0.49 % / 0.52 % | 3.77 % | 0.078 |
+| preset-lizardman-male-4 | 0 | 4 / 5 | 2.2 | 0.06 % | 0.00 % | 3.16 % | 0.072 |
+| preset-lizardman-female-1 | 0 | 4 / 7 | 2.6 | 0.12 % / 0.13 % | 0.06 % / 0.04 % | 4.08 % / 4.07 % | 0.075 |
+| preset-lizardman-female-2 | 0 | 11 / 15 | 2.8 / 2.9 | 0.06 % | 0.55 % / 0.60 % | 4.24 % | 0.078 |
+| preset-lizardman-female-3 | 0 | 8 | 2.7 | 0.06 % / 0.07 % | 0.06 % / 0.04 % | 3.90 % / 3.88 % | 0.075 / 0.074 |
+| preset-lizardman-female-4 | 0 | 3 / 4 | 2.4 | 0.13 % | 0.04 % | 4.33 % | 0.075 |
+| preset-merfolk-male-1 | 4 | 8 / 5 | 2.2 | 0.08 % | 0.05 % | 5.33 % | 0.082 |
+| preset-merfolk-male-2 | 0 | 10 / 8 | 2.2 | 0.01 % | 0.13 % / 0.15 % | 0.85 % / 0.90 % | 0.074 |
+| preset-merfolk-male-3 | 1 | 2 / 4 | 2.3 | 0.00 % | 0.10 % / 0.11 % | 0.68 % | 0.072 |
+| preset-merfolk-male-4 | 0 | 13 / 16 | 2.1 | 0.07 % | 0.14 % / 0.15 % | 3.86 % / 3.87 % | 0.082 |
+| preset-merfolk-female-1 | 6 / 4 | 4 | 2.4 / 2.5 | 0.05 % | 0.10 % | 4.73 % | 0.080 |
+| preset-merfolk-female-2 | 0 | 3 / 5 | 2.5 | 0.00 % | 0.27 % / 0.29 % | 2.00 % / 2.01 % | 0.077 |
+| preset-merfolk-female-3 | 0 | 7 / 8 | 2.3 | 0.02 % | 0.17 % / 0.18 % | 3.65 % / 3.66 % | 0.084 |
+| preset-merfolk-female-4 | 1 | 5 / 3 | 2.6 / 2.5 | 0.12 % | 0.17 % / 0.18 % | 9.66 % | 0.091 |
+| lizardman-male-average | 0 | 1 / 2 | 2.0 | 0.00 % | 0.14 % / 0.15 % | 0.08 % | 0.064 |
+| lizardman-female-average | 0 | 4 / 5 | 2.5 / 2.6 | 0.00 % | 0.00 % | 0.22 % | 0.064 |
+| merfolk-male-average | 1 | 3 / 7 | 2.5 | 0.01 % | 0.27 % / 0.29 % | 0.39 % | 0.075 |
+| merfolk-female-average | 0 / 1 | 9 / 7 | 2.6 / 2.7 | 0.08 % | 0.27 % / 0.29 % | 0.63 % | 0.075 |
+
+**The Saltbraid's comparison owed (GM2-P50):** `assembly-preset-merfolk-female-4` measures within every limit but unlike
+ink: 814 of 8,426 line pixels (9.66 %, the limit 8.3 %), the same on both drivers; 799 of them the engine's line carrying
+less ink than Freestyle's, along both twin braids where they lie against her dress (rows 80 to 160 of 480); Freestyle's
+outline there about 4 px wide, the engine's 2–3 px. The worker's reading, not a proven cause: where one mesh lies close on
+another, part of the engine's line is lost to the surface under it, while Freestyle strokes the braid's whole
+silhouette; the same twin braids pass on the dwarf's Runesmith and the human's samples, hanging clear of the body. Its
+pictures: `claude-work/gm2/races-repo/findings-9d/saltbraid-unlike-ink-map.png` (red where the engine has less ink) and
+`saltbraid-braids-freestyle-left-engine-right.png`. Set aside, its references committed, until the engine task. No other
+new sample within a tenth of a limit: the nearest the Saltbraid's own coverage 0.091 of 0.12, then the lizardman
+Azurefrill's edges' mean 2.8 / 2.9 of 4. The live figures (113,424 pixels: 27 inside, 103 edge pixels):
+
+| Sample | Size | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|---|
+| carousel, the lizardman (Live Marshguard), 1 | 278 × 408 | 12 / 14 | 11 / 9 | 2.3 | 0.29 % | 0 | 1.88 % | 0.072 |
+| carousel, the Merfolk (Live Reefwarden), 1 | 278 × 408 | 2 | 17 / 14 | 2.8 / 2.7 | 0.27 % | 0.17 % / 0.18 % | 4.60 % / 4.65 % | 0.085 |
+
+**Shown able to fail** (`claude-work/gm2/races-repo/packs-task/mutations-9d.json`, made by `tools/make-mutations-9d.py`;
+`mutate.py` under the shared lock in a headless cage): **16 of 16 killed** (2026-12-03): the belly's swatches refused and its row retitled; the presets against the old looks (the Marshguard's spines made a frill, the Jadecrest's long tail short, the Wavecrest's low fin tall, the Reefwarden's fin taken off, the Tidecaster's scales taken off, a lizardman given a beard); the lists (the Merfolk offered earrings, the Merfolk's spines first); the titles (the lizardman's loincloth, the Merfolk's sash); the owed comparison (nothing owed, a second sample owed: each by the count's test); the live lizardman's tail and the live Merfolk's tunic in other parts or swatches than Blender's (each by its comparison). And a model break (`tools/model-breaks-9d.py`): the long tail made to follow the neck (`ATailFollowsTheHipsAlone`), **1 of 1 killed**. Before them, the editor's `preview-cutscene` captured again in Chromium (its fixture lists the packs' models): the goldens the same. The player's real folders unchanged.
+
+**Runs:** each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device (`claude-work/gm2/races-repo/packs-task/full-gpu-9d.log`, `full-lavapipe-9d.log`, 2026-12-03, on `main` `56bd03c7`): 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1)). Before them: `make-humanoid.sh check` of the 308 new models all equal, the packs made from them, the editor's `preview-cutscene` captured again in Chromium (the goldens the same), the mutations. The player's real folders the same before and after every run.
+
+**Choices made (internal, recorded here):** a race's own crests and tails as parts of its own, named
+`<category>-<race>-<key>` (each race's list in its own order; the faces' way); a crest's "None" shared; the race's own
+marks after the six shared at 70–120; a preset's categories in the maker's order; the plain samples by the race's
+categories (a tail kept as the first preset's); the old crests' and tails' table in the test beside the hair's; the tail
+probe's "in a leg" a capsule round each thigh and shin at 0.8 of the body's median radius, the vertices near the hips left
+out; the tails' pictures from the engine (the game's binding and the tail left out of the contacts).
+
 ## Status
 
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
@@ -6421,4 +6586,12 @@ past the current; the live views' race copies and the assembly tests' human copy
   manager's GM2-P49 (a race's colour rows' titles: `race` version 2). 7722 + 1227 = 8949 tests on the GPU and lavapipe (`main` `7c343cb4`: 6454 + 1179 = 7633; 1316 new: the engine's 1268, each new model's skeleton, rest and weights (948) and each new part of the head following the head alone (304), a build's bones per race and sex (4), each new body's contacts (12); the game's 48, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2), GM2-P49's (4: a version-1 race read, the titles' checks, the shipped races' titles, the maker's rows)). Recorded: the user's Q82 (the
   widened limits tightened after 9e). Rebased on the posed normals (`7c343cb4`): the two races' samples measured again
   with them, all nearer Blender. Open: Q82's tightening; until then the limit sets' comments give the old measures.
+- **2026-12-03, step 9d done** (the races' worker, the branch `gm2-races`; "How it works", step 9d): the lizardman's 126
+  models (`models-lizardman.pak`, 4,471,460 bytes) and the Merfolk's 182 (`models-merfolk.pak`, 5,610,791 bytes; its 40
+  hair styles and 14 head pieces the human's, GM2-P45), their data in `data.pak`; both playable and live; held to the old
+  looks and to Blender but the Saltbraid's lines, owed to an engine task (GM2-P50); their bodies within the man's ground
+  bounds. The slot `skin.belly`, the races' own crests, tails and scales. Recorded: the user's Q83 (the live figures'
+  sizes, built after 9e) and Q84 (the new rows' titles), GP-11j (the fit bodies), the manager's GM2-P50. 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1)).
+  Open: the rigid tails in `death` (through the ground, the body lifted by the contacts: the user's word), Q83's commit,
+  the Saltbraid's engine task.
 

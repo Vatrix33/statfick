@@ -318,7 +318,32 @@ public class LookMakerTests : IDisposable
     }
 
     /// <summary>The races of the game's data beside the human (GM2 steps 9b–9e), each brought in with its lists and presets.</summary>
-    static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit"];
+    static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk"];
+
+    /// <summary>
+    /// What a race offers other than the human's lists (the manager's parts-by-race.md, 2026-11-21; GM2-P43): by category,
+    /// the names in the maker's order from the human's names and the sex, or null where the race hasn't the category (the
+    /// lizardman's hair and beards, Q76). Earrings only with ears of the human's kind or the elves'; the lizardman's head
+    /// pieces and marks only those that sit on a muzzle; the races' own marks, crests and tails (GM2-P39: no tail "None").
+    /// </summary>
+    static readonly Dictionary<string, Dictionary<string, Func<IReadOnlyList<string>, string, IReadOnlyList<string>?>>> OwnLists = new()
+    {
+        ["lizardman"] = new()
+        {
+            ["hair"] = (_, _) => null,
+            ["beard"] = (_, _) => null,
+            ["head-piece"] = (_, _) => ["None", "Circlet", "Headband", "Feather", "Leaf wreath"],
+            ["marks"] = (_, _) => ["None", "Freckles", "Scar over the brow", "Scar on the cheek", "Scar across the nose"],
+            ["crest"] = (_, _) => ["None", "Spines", "Tall fin", "Low fin", "Twin fins", "Frill", "Feathers", "Horns", "Crown"],
+            ["tail"] = (_, _) => ["Long", "Short", "Whip", "Club", "Spiked", "Finned"],
+        },
+        ["merfolk"] = new()
+        {
+            ["head-piece"] = (human, _) => [.. human.Where(n => n != "Earrings")],
+            ["marks"] = (human, _) => [.. human, "Cheek scales", "Brow scales", "Temple scales", "Nose scales", "Jaw scales", "Many scales"],
+            ["crest"] = (_, _) => ["None", "Tall fin", "Low fin", "Twin fins", "Spines"],
+        },
+    };
 
     /// <summary>
     /// Every race of the game's own data is playable in the maker (steps 9b–9e, the hand-over's point 4): its eight presets
@@ -355,14 +380,21 @@ public class LookMakerTests : IDisposable
                     }
                 }
             }
-            // The lists of each sex: the same names in the same order as the human's (faces their own: Face 1–6).
+            // The lists of each sex: the same names in the same order as the human's (faces their own: Face 1–6), but where
+            // the race offers its own (OwnLists, parts-by-race.md).
             foreach (var sex in new[] { "male", "female" })
             {
                 maker.UsePreset($"{race}-{sex}-1");
                 human.UsePreset($"human-{sex}-1");
-                Assert.Equal(human.Categories.Keys.Order(StringComparer.Ordinal), maker.Categories.Keys.Order(StringComparer.Ordinal));
-                foreach (var (category, options) in human.Categories)
-                    Assert.Equal(options.Select(p => human.Part(p).Name), maker.Categories[category].Select(p => maker.Part(p).Name));
+                var expected = human.Categories.ToDictionary(c => c.Key, c => (IReadOnlyList<string>)[.. c.Value.Select(p => human.Part(p).Name)]);
+                foreach (var (category, names) in OwnLists.GetValueOrDefault(race) ?? new())
+                    if (names(expected.GetValueOrDefault(category) ?? [], sex) is { } own)
+                        expected[category] = own;
+                    else
+                        expected.Remove(category);
+                Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), maker.Categories.Keys.Order(StringComparer.Ordinal));
+                foreach (var (category, names) in expected)
+                    Assert.Equal(category == "face" ? maker.Categories["face"].Select(p => maker.Part(p).Name) : names, maker.Categories[category].Select(p => maker.Part(p).Name));
                 Assert.All(maker.Categories["face"], p => Assert.StartsWith($"face-{race}-{sex}-", p, StringComparison.Ordinal));
             }
             var looks = new HashSet<string>();

@@ -10,7 +10,9 @@
     "elf",
     "dark-elf",
     "dwarf",
-    "hobbit"
+    "hobbit",
+    "lizardman",
+    "merfolk"
   ],
   "sexes": [
     "male",
@@ -22,7 +24,10 @@
       "bodies": [
         "human-male-slender",
         "human-male-average",
-        "human-male-strong"
+        "human-male-strong",
+        "merfolk-male-slender",
+        "merfolk-male-average",
+        "merfolk-male-strong"
       ],
       "faces": []
     },
@@ -31,7 +36,10 @@
       "bodies": [
         "human-female-slender",
         "human-female-average",
-        "human-female-strong"
+        "human-female-strong",
+        "merfolk-female-slender",
+        "merfolk-female-average",
+        "merfolk-female-strong"
       ],
       "faces": []
     },
@@ -92,6 +100,24 @@
         "hobbit-female-slender",
         "hobbit-female-average",
         "hobbit-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/headband/lizardman-male-average",
+      "bodies": [
+        "lizardman-male-slender",
+        "lizardman-male-average",
+        "lizardman-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/headband/lizardman-female-average",
+      "bodies": [
+        "lizardman-female-slender",
+        "lizardman-female-average",
+        "lizardman-female-strong"
       ],
       "faces": []
     }

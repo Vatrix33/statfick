@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Violetfin",
+  "order": 80,
+  "look": {
+    "race": "lizardman",
+    "sex": "female",
+    "body": "lizardman-female-average",
+    "parts": {
+      "face": "face-lizardman-female-2",
+      "crest": "crest-lizardman-tall-fin",
+      "tail": "tail-lizardman-lizard",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Violet",
+      "skin.belly": "Lilac",
+      "eyes": "Yellow",
+      "cloth": "Plum",
+      "cloth.trim": "Wine",
+      "crest": "Mint",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "marking": "Dark",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

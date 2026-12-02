@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Dunerunner",
+  "order": 30,
+  "look": {
+    "race": "lizardman",
+    "sex": "male",
+    "body": "lizardman-male-average",
+    "parts": {
+      "face": "face-lizardman-male-6",
+      "crest": "crest-lizardman-frill",
+      "tail": "tail-lizardman-lizard",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Sand",
+      "skin.belly": "Bone",
+      "eyes": "Orange",
+      "cloth": "Earth",
+      "cloth.trim": "Dark hide",
+      "crest": "Rust",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "marking": "Dark",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

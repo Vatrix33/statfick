@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Shellsinger",
+  "order": 50,
+  "look": {
+    "race": "merfolk",
+    "sex": "female",
+    "body": "merfolk-female-average",
+    "parts": {
+      "face": "face-merfolk-female-4",
+      "hair": "hair-long-female",
+      "crest": "crest-none",
+      "marks": "marks-scales-nose",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Foam",
+      "hair": "Lagoon",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Lagoon",
+      "cloth.trim": "Pearl",
+      "trousers": "Deep",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Pearl",
+      "marking": "Pearl",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

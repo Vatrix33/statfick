@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "crest",
+  "name": "Low fin",
+  "races": [
+    "lizardman"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/crest/low-fin/lizardman-male-average",
+      "bodies": [
+        "lizardman-male-slender",
+        "lizardman-male-average",
+        "lizardman-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/crest/low-fin/lizardman-female-average",
+      "bodies": [
+        "lizardman-female-slender",
+        "lizardman-female-average",
+        "lizardman-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "crest"
+  ],
+  "order": 30
+}

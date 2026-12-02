@@ -2750,6 +2750,762 @@
       ]
     },
     {
+      "name": "assembly-preset-lizardman-male-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "male",
+        "body": "lizardman-male-average",
+        "parts": {
+          "face": "face-lizardman-male-1",
+          "crest": "crest-lizardman-spines",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Marsh",
+          "skin.belly": "Pale moss",
+          "eyes": "Gold",
+          "cloth": "Hide",
+          "cloth.trim": "Dark hide",
+          "crest": "Rust",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-male-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "male",
+        "body": "lizardman-male-average",
+        "parts": {
+          "face": "face-lizardman-male-2",
+          "crest": "crest-lizardman-tall-fin",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Teal",
+          "skin.belly": "Mint",
+          "eyes": "Gold",
+          "cloth": "Slate blue",
+          "cloth.trim": "Charcoal",
+          "crest": "Gold",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-male-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "male",
+        "body": "lizardman-male-average",
+        "parts": {
+          "face": "face-lizardman-male-6",
+          "crest": "crest-lizardman-frill",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Sand",
+          "skin.belly": "Bone",
+          "eyes": "Orange",
+          "cloth": "Earth",
+          "cloth.trim": "Dark hide",
+          "crest": "Rust",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-male-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "male",
+        "body": "lizardman-male-average",
+        "parts": {
+          "face": "face-lizardman-male-4",
+          "crest": "crest-lizardman-spines",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Ember",
+          "skin.belly": "Sand",
+          "eyes": "Yellow",
+          "cloth": "Charcoal",
+          "cloth.trim": "Charcoal",
+          "crest": "Black",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-female-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "female",
+        "body": "lizardman-female-average",
+        "parts": {
+          "face": "face-lizardman-female-1",
+          "crest": "crest-lizardman-feathers",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Jade",
+          "skin.belly": "Pale moss",
+          "eyes": "Orange",
+          "cloth": "Gold",
+          "cloth.trim": "Bronze",
+          "crest": "Gold",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-female-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "female",
+        "body": "lizardman-female-average",
+        "parts": {
+          "face": "face-lizardman-female-6",
+          "crest": "crest-lizardman-frill",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Azure",
+          "skin.belly": "Cloud",
+          "eyes": "Gold",
+          "cloth": "Bone",
+          "cloth.trim": "Stone",
+          "crest": "Rose",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-female-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "female",
+        "body": "lizardman-female-average",
+        "parts": {
+          "face": "face-lizardman-female-3",
+          "crest": "crest-lizardman-feathers",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Gold",
+          "skin.belly": "Bone",
+          "eyes": "Mint",
+          "cloth": "Teal",
+          "cloth.trim": "Deep teal",
+          "crest": "Rust",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-lizardman-female-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "female",
+        "body": "lizardman-female-average",
+        "parts": {
+          "face": "face-lizardman-female-2",
+          "crest": "crest-lizardman-tall-fin",
+          "tail": "tail-lizardman-lizard",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Violet",
+          "skin.belly": "Lilac",
+          "eyes": "Yellow",
+          "cloth": "Plum",
+          "cloth.trim": "Wine",
+          "crest": "Mint",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-male-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "male",
+        "body": "merfolk-male-average",
+        "parts": {
+          "face": "face-merfolk-male-1",
+          "hair": "hair-long-male",
+          "beard": "beard-none",
+          "crest": "crest-merfolk-tall-fin",
+          "marks": "marks-scales-cheek",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tide",
+          "hair": "Deep teal",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Tide",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Pearl",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-male-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "male",
+        "body": "merfolk-male-average",
+        "parts": {
+          "face": "face-merfolk-male-4",
+          "hair": "hair-topknot",
+          "beard": "beard-none",
+          "crest": "crest-none",
+          "marks": "marks-scales-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Lagoon",
+          "hair": "Abyss",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Sea blue",
+          "cloth.trim": "Pearl",
+          "trousers": "Slate",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Deep",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-male-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "male",
+        "body": "merfolk-male-average",
+        "parts": {
+          "face": "face-merfolk-male-6",
+          "hair": "hair-crop",
+          "beard": "beard-none",
+          "crest": "crest-none",
+          "marks": "marks-scales-temple",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Pearl",
+          "hair": "Slate",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Seafoam",
+          "cloth.trim": "Pearl",
+          "trousers": "Mist",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Deep",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-male-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "male",
+        "body": "merfolk-male-average",
+        "parts": {
+          "face": "face-merfolk-male-2",
+          "hair": "hair-shaggy-male",
+          "beard": "beard-stubble",
+          "crest": "crest-none",
+          "marks": "marks-scales-jaw",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Kelp",
+          "hair": "Kelp",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Kelp",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Deep",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-female-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "female",
+        "body": "merfolk-female-average",
+        "parts": {
+          "face": "face-merfolk-female-4",
+          "hair": "hair-long-female",
+          "crest": "crest-none",
+          "marks": "marks-scales-nose",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Foam",
+          "hair": "Lagoon",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Lagoon",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Pearl",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-female-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "female",
+        "body": "merfolk-female-average",
+        "parts": {
+          "face": "face-merfolk-female-1",
+          "hair": "hair-braid",
+          "crest": "crest-none",
+          "marks": "marks-scales-cheek",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Foam",
+          "hair": "Coral",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Coral",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Coral",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-female-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "female",
+        "body": "merfolk-female-average",
+        "parts": {
+          "face": "face-merfolk-female-5",
+          "hair": "hair-curls",
+          "crest": "crest-merfolk-low-fin",
+          "marks": "marks-scales-temple",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tide",
+          "hair": "Sea blue",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Deep blue",
+          "cloth.trim": "Pearl",
+          "trousers": "Slate",
+          "crest": "Sea blue",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Lagoon",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-merfolk-female-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "female",
+        "body": "merfolk-female-average",
+        "parts": {
+          "face": "face-merfolk-female-3",
+          "hair": "hair-twin-braids",
+          "crest": "crest-none",
+          "marks": "marks-scales-many",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Pearl",
+          "hair": "Pearl",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Mist",
+          "cloth.trim": "Pearl",
+          "trousers": "Mist",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Lagoon",
+          "marking": "Deep",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
       "name": "assembly-elf-male-average",
       "look": {
         "$types": {
@@ -3104,6 +3860,195 @@
           "buckle": "Brass",
           "hair.tie": "Green",
           "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-lizardman-male-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "male",
+        "body": "lizardman-male-average",
+        "parts": {
+          "face": "face-lizardman-male-1",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "crest": "crest-none",
+          "tail": "tail-lizardman-lizard"
+        },
+        "colours": {
+          "skin": "Marsh",
+          "skin.belly": "Pale moss",
+          "eyes": "Gold",
+          "cloth": "Hide",
+          "cloth.trim": "Dark hide",
+          "crest": "Rust",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-lizardman-female-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "lizardman",
+        "sex": "female",
+        "body": "lizardman-female-average",
+        "parts": {
+          "face": "face-lizardman-female-1",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "crest": "crest-none",
+          "tail": "tail-lizardman-lizard"
+        },
+        "colours": {
+          "skin": "Jade",
+          "skin.belly": "Pale moss",
+          "eyes": "Orange",
+          "cloth": "Gold",
+          "cloth.trim": "Bronze",
+          "crest": "Gold",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "marking": "Dark",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-merfolk-male-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "male",
+        "body": "merfolk-male-average",
+        "parts": {
+          "face": "face-merfolk-male-1",
+          "hair": "hair-swept-back",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "beard": "beard-none",
+          "crest": "crest-none"
+        },
+        "colours": {
+          "skin": "Tide",
+          "hair": "Deep teal",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Tide",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Pearl",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-merfolk-female-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "merfolk",
+        "sex": "female",
+        "body": "merfolk-female-average",
+        "parts": {
+          "face": "face-merfolk-female-1",
+          "hair": "hair-long-tied",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "crest": "crest-none"
+        },
+        "colours": {
+          "skin": "Foam",
+          "hair": "Lagoon",
+          "eyes": "Deep sea",
+          "lips": "Natural",
+          "cloth": "Lagoon",
+          "cloth.trim": "Pearl",
+          "trousers": "Deep",
+          "crest": "Lagoon",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Pearl",
+          "marking": "Pearl",
           "brows": "Dark",
           "eye.white": "Ivory"
         }

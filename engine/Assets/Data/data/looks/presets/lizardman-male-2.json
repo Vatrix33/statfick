@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Tidecaller",
+  "order": 20,
+  "look": {
+    "race": "lizardman",
+    "sex": "male",
+    "body": "lizardman-male-average",
+    "parts": {
+      "face": "face-lizardman-male-2",
+      "crest": "crest-lizardman-tall-fin",
+      "tail": "tail-lizardman-lizard",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Teal",
+      "skin.belly": "Mint",
+      "eyes": "Gold",
+      "cloth": "Slate blue",
+      "cloth.trim": "Charcoal",
+      "crest": "Gold",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "marking": "Dark",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

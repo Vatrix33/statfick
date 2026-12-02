@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Saltbraid",
+  "order": 80,
+  "look": {
+    "race": "merfolk",
+    "sex": "female",
+    "body": "merfolk-female-average",
+    "parts": {
+      "face": "face-merfolk-female-3",
+      "hair": "hair-twin-braids",
+      "crest": "crest-none",
+      "marks": "marks-scales-many",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Pearl",
+      "hair": "Pearl",
+      "eyes": "Deep sea",
+      "lips": "Natural",
+      "cloth": "Mist",
+      "cloth.trim": "Pearl",
+      "trousers": "Mist",
+      "crest": "Lagoon",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Lagoon",
+      "marking": "Deep",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}
