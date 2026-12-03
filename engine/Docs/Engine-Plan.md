@@ -1362,7 +1362,12 @@ the design and the tests):
   carousel's live figures at their true sizes (one scale for every race), the maker's filling the panel (Q83: decided,
   built after 9e in a commit of its own); the game's titles of the new colour rows "Belly", "Fur", "Fur tips" (Q84); the
   Merfolk Saltbraid's comparison owed to an engine task on lines where a mesh lies close on another (GM2-P50); in
-  `Docs/Game/Hero.md` ("Questions from the steps", "Decisions").
+  `Docs/Game/Hero.md` ("Questions from the steps", "Decisions"). *GM2-P50 done 2026-12-03: the cause was Blender's
+  reference side, not the engine (below, Q86).*
+  **Q86 (the user, 2026-12-03, asked by the manager on GM2-P50's task):** the line where a part lies over the body on the
+  lizardman's and the Merfolk's pictures is the thin inner line, as the game draws it ("Thin, as the game draws it
+  (Recommended)"): the reference tool fixed so those two races are drawn like the other seven, the game unchanged; in
+  `Docs/Game/Hero.md` ("Questions from the steps").
   **Q82 (the user, 2026-12-02, asked by the manager on the posed normals' task):** the three widened limit sets
   (`ReferenceLimits.DetailedFigure`, `Emblem`, `LiveEmblem`) are tightened once, after the last race step (9e) and before
   GM2 is ticked, to the worst measured on either driver plus about a tenth (Q58's and Q60's rule); until then no step
@@ -4907,6 +4912,17 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     Blender; the user's Q85, Q87 and Q88 recorded (the hound's ears reworked after approval, in this step). All nine
     playable races in: GM2 step 9 done. 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2)). Open: Q83's commit, the Saltbraid's engine task (GM2-P50), Q82's
     tightening.
+  - **GM2-P50's task, the figure joined for Freestyle (2026-12-03, a worker on the branch `gm2-ink-contact`;
+    `Docs/Game/Hero.md`, "How it works", "The figure joined for Freestyle"):** the Saltbraid's owed comparison back with
+    no engine change. The cause, proven before anything changed: the reference harness (`render_scenes.py`, `bake_model`)
+    joins a figure's parts into one object for Freestyle, and for bodies whose names sort after the glTF importer's
+    bone shape ("Icosphere", which can't be selected; Blender sorts names case-insensitively: the lizardman's and the
+    Merfolk's) the join was cancelled with a warning alone, so each part was a Freestyle shape of its own and a part over
+    another was outlined (3 px against the engine's 1.8 px inner line). The harness fixed (a cancelled join an error);
+    the two races' 22 ink references made again, everything else of the references byte-equal (467; on the tree rebased on step 9e all 533, its races never affected); the Saltbraid's
+    unlike ink 9.66 → 0.68 % on both drivers, the two races' worst now 0.87 %; `AssemblyTests.Owed` removed. The user's
+    Q86: the thin line. 10482 + 1315 = 11797 tests on the GPU and lavapipe (`main` `5b6907d1`: 10482 + 1314 = 11796; the
+    Saltbraid's two comparisons back, the owed count's test gone).
 
 ## Milestones
 

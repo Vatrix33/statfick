@@ -227,35 +227,11 @@ public class AssemblyTests(GpuFixture gpu)
         Human(sex, build, $"face-human-{sex}-1", sex == "male" ? "hair-swept-back" : "hair-long-tied", sex == "male" ? "beard-none" : null, null, null);
 
     /// <summary>
-    /// The samples whose comparisons with Blender are owed (left out of the shaded and inked comparisons, kept in the list,
-    /// assembled and rendered, so the task that owes them can run them), each with its reason. The manager's GM2-P50
-    /// (2026-12-02): the Merfolk Saltbraid's twin braids, lying against her dress, carry less ink along their outlines than
-    /// Freestyle's (unlike ink 814 of 8,426 line pixels, 9.66 % against 8.3 %, on both drivers): an engine task's, before
-    /// Q82's tightening (Docs/Game/Hero.md, "How it works", step 9d).
+    /// Every sample, compared with Blender (the Merfolk Saltbraid's comparison, owed by step 9d, back since GM2-P50's task:
+    /// Blender's side had drawn the lizardman's and the Merfolk's parts as objects of their own, Docs/Game/Hero.md, "How
+    /// it works", "The figure joined for Freestyle").
     /// </summary>
-    internal static IReadOnlyDictionary<string, string> Owed { get; } = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        ["assembly-preset-merfolk-female-4"] = "GM2-P50: the twin braids' lines against the dress, an engine task's",
-    };
-
-    /// <summary>The samples compared with Blender (all but the owed).</summary>
-    public static TheoryData<string> SampleNames => new(Samples.Select(s => s.Name).Where(n => !Owed.ContainsKey(n)));
-
-    /// <summary>
-    /// What is owed is counted and named (so it can't be forgotten): one sample, the Saltbraid (GM2-P50), still a sample of
-    /// the list with its Blender references; nothing else left out.
-    /// </summary>
-    [Fact]
-    public void TheOwedComparisonsAreCountedAndStillSamples()
-    {
-        Assert.Equal(["assembly-preset-merfolk-female-4"], Owed.Keys);
-        Assert.All(Owed.Keys, name =>
-        {
-            Assert.Contains(Samples, s => s.Name == name);
-            Assert.True(File.Exists(Golden.GoldenPath("r3d-" + name)) && File.Exists(Golden.GoldenPath("r3d-" + name + "-ink")), $"{name}: no Blender references");
-        });
-        Assert.Equal(Samples.Count - Owed.Count, ((IEnumerable<object[]>)SampleNames).Count());
-    }
+    public static TheoryData<string> SampleNames => new(Samples.Select(s => s.Name));
 
     /// <summary>The list Blender's side reads: the data folders (the game's, then the tests'), the models' folder, the background and each sample.</summary>
     internal static string ListJson()

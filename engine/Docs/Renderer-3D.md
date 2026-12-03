@@ -545,6 +545,25 @@ second time), and top-level objects without a mesh.)
   second render with every surface held out over a transparent film: `Golden/r3d-<scene>-ink.png`,
   whose alpha is the lines' coverage. The engine renders its line coverage alone for the test
   (`Renderer3D.InkCoverageOnly`) and its shading without lines (widths 0).
+  **The join, and the trap it fell into until GM2-P50's task (2026-12-03; `Docs/Game/Hero.md`, "How it works", "The
+  figure joined for Freestyle"):** Blender's join takes the selected editable meshes into the active object and, when
+  the active object isn't one of them, cancels with a warning alone, no Python error ("Active object is not a selected
+  mesh", 5.2.0's `editors/mesh/mesh_join.cc`, `join_objects_exec`). The glTF importer adds a bone shape per armature (an
+  "Icosphere" in its collection "glTF_not_exported", hidden in the viewport and in renders:
+  `io_scene_gltf2/blender/imp/node.py`, `armature_display`), which can't be selected, and Blender keeps names sorted
+  case-insensitively (`blenkernel/intern/lib_id.cc`, `id_sort_by_name`). `bake_model` made the model's first inked mesh
+  the active object, so for a skinned figure whose body's name sorts after "Icosphere" (the lizardman's `lizardman-…`
+  and the Merfolk's `merfolk-…` bodies; the human's, the elves', the dwarf's, the hobbit's, the Half-Beast's and the
+  Goliath's sort before it) the bone shape was the target and the join never happened: each of the figure's files (body,
+  face, hair, crest, tail) stayed a Freestyle shape of its own, and Freestyle's "Contour" (a silhouette or border whose
+  occludee is another shape: `Predicates1D.h`, `ContourUP1D`) outlined a part over another part at the outline's
+  width (3 px where the engine, one model per figure, draws the 1.8 px inner line). Now the join's target is the first
+  inked mesh that could be selected, and a join that is cancelled, or leaves more than one object, stops the run. The
+  other operators `bake_model` calls (`make_single_user`, `convert`, `parent_clear`) act on the selected objects, not
+  the active one (`editors/object/object_relations.cc`, `object_add.cc`), so they were never touched by it. No check
+  without Blender can see it (the committed renders keep no record of how Blender grouped a figure; the engine's
+  comparisons are the witness, and they found it, `ReferenceLimits.DetailedFigure`'s unlike ink on the Saltbraid): the
+  harness's own error holds it.
 - **Freestyle's limits seen:** a face seen exactly edge-on (a flat top under a level orthographic
   side view) is neither clearly contour nor not, and Freestyle draws it thin with odd corners; the
   test camera looks slightly down. Contour or not is decided per view edge by a vote of its
@@ -897,3 +916,13 @@ Started 2026-10-30.
   (`Docs/Game/Hero.md`, "The posed normals", has the list). `CornerNormalsTests` (the test model `normals.glb` against Blender's
   `Golden/normals-*.json`, `evaluate_normals.py`; the triangle lit at its corners). The cost: 16 geared figures at 1080p +0.13 ms on the GPU (1.67 → 1.80, +8 %) and +8 ms on lavapipe (426 →
   434, +2 %), most of it the normals pass; a geared figure's skinning data +295 KB.
+- **GM2-P50's task (2026-12-03, the branch `gm2-ink-contact`; `Docs/Game/Hero.md`, "How it works", "The figure joined
+  for Freestyle").** The Merfolk Saltbraid's owed ink comparison (unlike ink 9.66 %) was the reference harness's, not
+  the engine's: `bake_model`'s join of a figure for Freestyle was cancelled for the lizardman's and the Merfolk's bodies
+  ("Ink lines in Blender": the importer's bone shape as the join's target), so each of their parts was a Freestyle shape
+  of its own and a part over another part was outlined at 3 px where the engine draws the 1.8 px inner line. The harness
+  fixed (a cancelled join stops the run); 22 ink references made again (the two races' assembled samples and carousel
+  views), the other 467 files of the references byte-equal (all 533 on the tree rebased on step 9e, its Half-Beast and
+  Goliath never affected); no engine code changed, so no other comparison and no cost
+  moved; the Saltbraid 9.66 → 0.68 % unlike ink on both drivers, the two races' worst now 0.87 %. The user's Q86 kept the
+  thin line the game draws.

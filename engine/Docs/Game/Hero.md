@@ -359,9 +359,16 @@ they lie against her dress, 799 of the 814 the engine's line carrying less ink t
 no view or preset swapped: step 9d goes in with this comparison set aside as owed (`AssemblyTests.Owed`, counted by a
 test, its Blender references and scene committed), as GM2-P35 set two close-ups aside; an engine task (a worker of its
 own once 9d is on main, beside 9e) proves the cause first and brings the comparison back before Q82's tightening. The
-preset is in the game as approved; only its comparison waits.
+preset is in the game as approved; only its comparison waits. **Done (2026-12-03, the task on the branch
+`gm2-ink-contact`; "How it works", "The figure joined for Freestyle"):** the cause was on Blender's side: the reference
+harness's join of the figure for Freestyle was cancelled for the lizardman's and the Merfolk's bodies (the glTF
+importer's bone shape, which can't be selected, sorted first), so every part lying over another (the braids over the
+dress) was Freestyle's outline, 3 px, where the engine draws the 1.8 px inner line, as for the other seven races; the
+engine's line was whole (the reading "lost to the surface under it" was wrong). The harness fixed, the two races' 22
+ink references made again, the Saltbraid's comparison back (unlike ink 9.66 % → 0.68 % on both drivers, no engine
+change) and `AssemblyTests.Owed` removed with its counting test; the user's Q86 kept the thin line.
 
-### Questions from the steps (Q43–Q74, Q76–Q85, Q87 and Q88, the user, 2026-11-15 to 2026-12-03)
+### Questions from the steps (Q43–Q74 and Q76–Q88, the user, 2026-11-15 to 2026-12-03)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -669,6 +676,18 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   stiff in every other clip. GM2 ships them rigid as approved; the chains come when that engine part exists, before any
   battle. (Not "Bones, keyed by hand", not "Own death clip for tailed races", not "Leave tails rigid".) Nothing of the
   tails or of "contacts kept" changes in GM2.
+- **Q86 The line where a part lies over the body, on the lizardman's and the Merfolk's pictures: "Thin, as the game draws
+  it (Recommended)"** (the user, 2026-12-03, the question tool, asked by the manager on GM2-P50's task, shown a
+  lizardman and two Merfolk presets drawn both ways, `claude-work/gm2/ink-contact/for-user/lines-two-ways-close.png`;
+  recorded by that task, "How it works", "The figure joined for Freestyle"). Asked: "For the lizardman and the Merfolk
+  only, that tool drew hair, braids, crests and fins lying over the body with the thick outline (3 px) instead of the
+  thin inner line (1.8 px). So those two races' approval sheets showed slightly thicker lines there than the game draws
+  and than the other seven races' sheets showed. Which line weight is right?" The answer: the reference tool is fixed so
+  the lizardman's and the Merfolk's pictures are drawn like the other seven races'; the game itself doesn't change. (Not
+  "Thick, as on those two sheets", which would have changed the engine and the look of all nine races.) So the two
+  races' approval pictures of 2026-11 (`claude-work/gm2/step9a/approval/races/lizardman-*.png`, `merfolk-*.png`, drawn
+  by `make-humanoid.sh render` through the failing join) show those lines thicker than the game draws them and Q86
+  keeps; from the fix on `make-humanoid.sh render` draws them thin. No model, data or pack of the two races changes.
 - **Q87 The hound's ears: "Rework them to show (Recommended)"** (the user, 2026-12-03, the question tool, asked by the
   manager on step 9e's finding; recorded by step 9e): asked "the hound's drooping ears vanish under nearly every hair
   style: they show only on a bald head or the shortest crops, while the other five ears stand clear above all hair. You
@@ -2270,6 +2289,12 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
      looks and to Blender. With it **steps 9b–9e are done**: all nine playable races in the game with their looks.
      Recorded: the user's Q85 (tails simulated like hair, in GM3), Q87 and Q88 (the hound's ears reworked to show, the
      new shape approved and taken in). Its choices: "How it works", step 9e ("Choices made").
+   - **After 9e, GM2-P50's task done (2026-12-03, a worker, the branch `gm2-ink-contact`; "How it works", "The figure
+     joined for Freestyle"):** the cause was Blender's side, not the engine's: the reference harness's join of a figure for
+     Freestyle was cancelled for the lizardman's and the Merfolk's bodies (the glTF importer's bone shape sorted first),
+     so their parts over the body were outlined; fixed in `render_scenes.py`, their 22 ink references made again, the
+     Saltbraid's comparison back and `AssemblyTests.Owed` gone; the user's Q86 (the thin line, as the game draws it). No
+     engine change. Its choices: there.
    - **Before 9b–9e, the race packs' engine task done (2026-11-22, the races' worker, the branch `gm2-race-packs`; "How it
      works", "The race packs"):** the user's Q77 (a pack per race) in the mounts, the editor, `make-models-pack.sh` and the
      tests, and GM2-P44's deterministic builds; GM2-P45 and GM2-P46 recorded. Its choices: there ("Choices made"). What
@@ -6347,6 +6372,12 @@ Azurefrill's edges' mean 2.8 / 2.9 of 4. The live figures (113,424 pixels: 27 in
 | carousel, the lizardman (Live Marshguard), 1 | 278 × 408 | 12 / 14 | 11 / 9 | 2.3 | 0.29 % | 0 | 1.88 % | 0.072 |
 | carousel, the Merfolk (Live Reefwarden), 1 | 278 × 408 | 2 | 17 / 14 | 2.8 / 2.7 | 0.27 % | 0.17 % / 0.18 % | 4.60 % / 4.65 % | 0.085 |
 
+*The ink columns of both tables superseded (2026-12-03, GM2-P50's task):* the lizardman's and the Merfolk's references
+had been drawn through a join of the figure that Blender's side cancelled (each part outlined over the body); the 22
+ink references were made again and every ink measure above (missed, extra, unlike, coverage) moved, the Saltbraid's
+unlike 9.66 % to 0.68 %; the new measures per driver, which Q82's tightening takes: "How it works", "The figure joined
+for Freestyle". The shading columns (inside, edge, edges' mean) stand: no shading reference changed.
+
 **Shown able to fail** (`claude-work/gm2/races-repo/packs-task/mutations-9d.json`, made by `tools/make-mutations-9d.py`;
 `mutate.py` under the shared lock in a headless cage): **16 of 16 killed** (2026-12-03): the belly's swatches refused and its row retitled; the presets against the old looks (the Marshguard's spines made a frill, the Jadecrest's long tail short, the Wavecrest's low fin tall, the Reefwarden's fin taken off, the Tidecaster's scales taken off, a lizardman given a beard); the lists (the Merfolk offered earrings, the Merfolk's spines first); the titles (the lizardman's loincloth, the Merfolk's sash); the owed comparison (nothing owed, a second sample owed: each by the count's test); the live lizardman's tail and the live Merfolk's tunic in other parts or swatches than Blender's (each by its comparison). And a model break (`tools/model-breaks-9d.py`): the long tail made to follow the neck (`ATailFollowsTheHipsAlone`), **1 of 1 killed**. Before them, the editor's `preview-cutscene` captured again in Chromium (its fixture lists the packs' models): the goldens the same. The player's real folders unchanged.
 
@@ -6495,6 +6526,160 @@ the old ears and tails by the preset's beast in a table beside the crests'; the 
 checked with the hair by engine pictures (every style, each ear, two views).
 
 ## Status
+### The figure joined for Freestyle: GM2-P50's comparison back (2026-12-03, the branch `gm2-ink-contact`)
+
+GM2-P50's task (the manager's brief, 2026-12-03): prove why the engine's line along the Merfolk Saltbraid's twin braids,
+where they lie against her dress, carried less ink than Freestyle's, then fix it in the engine by Blender's rule. The
+cause turned out to be Blender's side (the reference harness), so the task stopped and reported; the manager's answer,
+with the user's Q86: fix the harness, no engine change. Scratch, tools and logs: `claude-work/gm2/ink-contact/`.
+
+**Reproduced on `main`** (`cd50639f`; every 3D comparison of both test projects logged on the GPU and on lavapipe, the
+renders kept): the Saltbraid 814 of 8,426 line pixels with unlike ink, 9.66 %, 799 of them the engine's ink under 0.75
+of Freestyle's, on both drivers; nothing else failing.
+
+**What it was:** Freestyle drew each braid over the dress with its "Outline" lineset (the outline's 3 px) as well as its
+"Inner" one (1.8 px), where the engine draws the inner line (a figure is one model: the docs' rule, "Ink lines, how
+they're found"; gear drawn with its wearer's owner). Rendered with each lineset alone, the braids over the dress are in
+both; in the 7 × 7 pixels about the 799 pixels the engine's ink is 783 and Freestyle's "Inner" lineset's alone 791,
+against the committed reference's 1,172. So the engine's line was whole there (step 9d's reading, a line lost to the
+surface under it, was not the cause). The view map showed why: the Saltbraid's figure was four Freestyle shapes (the
+body, the face, the hair, the scales), and Freestyle's "Contour" is a silhouette or border whose occludee is another
+shape (`ContourUP1D`, Blender 5.2.0's `freestyle/intern/stroke/Predicates1D.h`), so the hair over the dress was an
+outline. The reference harness joins a figure's inked parts into one object for exactly that reason
+(`Docs/Renderer-3D.md`, "Ink lines in Blender"), and the join had been cancelled: the glTF importer adds a bone shape
+per armature, an "Icosphere" in a hidden collection ("glTF_not_exported": `io_scene_gltf2/blender/imp/node.py`,
+`armature_display`), which can't be selected; Blender keeps names sorted case-insensitively (`blenkernel/intern/lib_id.cc`,
+`id_sort_by_name`); `bake_model` made the first inked mesh the active object, which for a body named after "Icosphere"
+(`lizardman-…`, `merfolk-…`) was the bone shape; and the join cancels with a warning alone when the active object isn't
+a selected mesh (`editors/mesh/mesh_join.cc`, `join_objects_exec`): Blender's log said "Active object is not a selected
+mesh". The human's, the elves', the dwarf's, the hobbit's, the Half-Beast's and the Goliath's bodies sort before it, so
+only step 9d's two races were drawn so, and only the parts lying over other parts showed it (the 18 other samples of the
+two races passed, at 2 to 5 % unlike ink). Proven by changing that alone: the Saltbraid's figure joined, `main`'s
+unchanged engine measures 55 of 8,101 (0.68 %) on both drivers; the dwarf's Runesmith (the same twin braids on the dress,
+its join never cancelled) 1.03 % either way. Pictures: `saltbraid-braids-committed-joined-engine.png`,
+`split-linesets-crop.png`, `saltbraid-unlike-committed-left-joined-right.png`.
+
+**The fix** (`Tools/BlenderReference/render_scenes.py`, `bake_model`): the join's target is the first inked mesh that
+could be selected, and a join that is cancelled or leaves more than one object is an error that stops the run. The
+other operators there (`make_single_user`, `convert`, `parent_clear`) act on the selected objects, not the active one
+(`editors/object/object_relations.cc`, `object_add.cc`), so they were never touched by it. **Checked for the same trap**
+(an operator that takes the active object after a glTF import) in every Blender-side script: `render.py` (its own
+import leaves the bone shape out already; its pictures go through `render_scenes.py`, fixed by this), `assemble.py` (no
+operator: through `render_scenes.py`), `make_models.py` (edit mode on rigs it makes itself), `evaluate_animations.py`
+(the NLA's transitions with an imported armature active: not a mesh join, and its evaluations are held to the engine),
+`evaluate_normals.py` (an import alone), `clips/kit/bake.py` (an export alone), the family's `kit.py` (`join`: pieces its
+builders make, never imported; all 1,056 committed models hold one mesh per ink flag, so no join of theirs was ever
+cancelled), `lighten.py` (QuadriFlow, already refused when it does nothing), `rig.py` (rigs it makes itself), the emblems'
+scripts (through `kit.py`). None other is wrong; none changed. The models' builds don't run the harness's bake:
+`make-humanoid.sh check` gives the same bytes.
+
+**What moved:** every reference made with the fixed harness into scratch (`make-blender-references.sh --out`, 1,116 s on
+the GPU) against what was committed: 467 byte-equal, 22 different, exactly the ink of the lizardman's and the Merfolk's
+20 assembled samples and of their two carousel views (`live-races-lizardman-1`, `live-races-merfolk-1`); no shading
+reference, model, evaluation or scene file moved. The 22 made again in place by the harness (the scenes named), the
+same bytes as the full run's. The engine unchanged, so no other comparison moved (every 3D comparison of both projects
+logged before and after on both drivers, `before/`, `after/`: of the engine's 158 none, of the game's 361 the 22 inks
+alone, the same on both). The 22 now, the engine against them (the same on both drivers but where
+two numbers are given, GPU / lavapipe; Q82's tightening takes these):
+
+| Sample | Lines | Missed % | Extra % | Ink off % | Coverage | Unlike % (before → after) |
+| --- | --- | --- | --- | --- | --- | --- |
+| lizardman-female-average | 7688 | 0.00 | 0.00 | −1.70 / −1.75 | 0.064 | 0.22 → 0.13 |
+| lizardman-male-average | 7533 | 0.00 | 0.14 / 0.15 | −1.22 / −1.26 | 0.064 | 0.08 → 0.05 |
+| merfolk-female-average | 8302 | 0.08 | 0.27 / 0.29 | −1.47 / −1.51 | 0.074 | 0.63 → 0.64 |
+| merfolk-male-average | 8220 | 0.00 | 0.27 / 0.29 | −1.18 / −1.24 | 0.075 | 0.39 → 0.38 |
+| preset-lizardman-female-1 | 8312 | 0.06 / 0.07 | 0.06 / 0.04 | −2.53 / −2.63 | 0.067 | 4.08 / 4.07 → 0.28 / 0.25 |
+| preset-lizardman-female-2 | 8137 | 0.06 | 0.55 / 0.60 | −1.32 / −1.37 | 0.069 | 4.24 → 0.52 |
+| preset-lizardman-female-3 | 8296 | 0.06 / 0.07 | 0.06 / 0.04 | −2.50 / −2.60 | 0.067 | 3.90 / 3.88 → 0.28 / 0.25 |
+| preset-lizardman-female-4 | 8133 | 0.07 | 0.05 | −2.10 / −2.15 | 0.066 | 4.33 → 0.39 |
+| preset-lizardman-male-1 | 8121 | 0.04 | 0.00 | −2.33 / −2.38 | 0.065 | 3.18 → 0.05 |
+| preset-lizardman-male-2 | 8040 | 0.02 | 0.00 | −2.09 / −2.13 | 0.066 | 3.74 / 3.75 → 0.20 |
+| preset-lizardman-male-3 | 8028 | 0.01 | 0.49 / 0.52 | −1.29 / −1.33 | 0.071 | 3.77 → 0.36 |
+| preset-lizardman-male-4 | 8112 | 0.04 | 0.00 | −2.30 / −2.35 | 0.065 | 3.16 → 0.05 |
+| preset-merfolk-female-1 | 8100 | 0.00 | 0.11 / 0.12 | −1.84 / −1.89 | 0.070 | 4.73 → 0.05 / 0.04 |
+| preset-merfolk-female-2 | 7692 | 0.00 | 0.27 / 0.29 | −1.74 / −1.79 | 0.074 | 2.00 / 2.01 → 0.68 |
+| preset-merfolk-female-3 | 8654 | 0.00 | 0.18 / 0.20 | −2.57 / −2.62 | 0.074 | 3.65 / 3.66 → 0.37 / 0.38 |
+| preset-merfolk-female-4, the Saltbraid | 8101 | 0.05 | 0.18 / 0.20 | −2.24 / −2.29 | 0.072 | 9.66 → 0.68 |
+| preset-merfolk-male-1, the Reefwarden | 8048 | 0.01 | 0.05 | −2.06 / −2.11 | 0.070 | 5.33 → 0.02 |
+| preset-merfolk-male-2 | 7731 | 0.00 | 0.13 / 0.15 | −1.31 / −1.33 | 0.073 | 0.85 / 0.90 → 0.81 / 0.87 |
+| preset-merfolk-male-3 | 7791 | 0.00 | 0.10 / 0.11 | −2.11 / −2.15 | 0.070 | 0.68 → 0.37 |
+| preset-merfolk-male-4 | 8610 | 0.00 | 0.14 / 0.15 | −2.53 / −2.57 | 0.074 | 3.86 / 3.87 → 0.57 / 0.58 |
+| live, the carousel's lizardman | 6071 | 0.23 | 0.00 | −3.27 / −3.31 | 0.069 | 1.88 → 0.49 |
+| live, the carousel's Merfolk | 5834 | 0.17 | 0.17 / 0.18 | −2.21 / −2.27 | 0.076 | 4.60 / 4.65 → 0.72 |
+
+(Before, as step 9d's tables: the lines 7,534 to 8,848 a sample, the coverage up to 0.091, the ink up to 6.11 % under
+Freestyle's.) Every measure nearer Freestyle or the same, but by a pixel or two: the Merfolk woman's average body's
+unlike ink 52 → 53 pixels (0.63 → 0.64 %, its lines fewer), and the extra lines of four samples by 0.01–0.02 points
+(thinner Freestyle lines leave an engine pixel or two without one beside them). The two races' worst unlike ink is now
+0.87 % (the Merfolk man's second preset, on lavapipe), their worst coverage 0.076.
+
+**Step 9e's samples** (merged first, `5b6907d1`; this task rebased on it): the Half-Beast's and the Goliath's bodies sort
+before the bone shape (`half-beast-…`, `goliath-…`), so their joins never cancelled: every reference made again by the
+fixed harness on the rebased tree is the same bytes as committed, their 44 among them (`make-blender-references.sh --out` on `8183e1b5`, 895 s: 533 files byte-equal, none different). Their ink, the
+engine against them on the rebased tree (GPU / lavapipe where they differ), for Q82's tightening with the 22 above:
+
+| Sample | Lines | Missed % | Extra % | Ink off % | Coverage | Unlike % |
+| --- | --- | --- | --- | --- | --- | --- |
+| goliath-female-average | 8112 | 0.00 | 0.22 / 0.23 | −1.83 / −1.91 | 0.067 | 0.31 |
+| goliath-male-average | 8188 | 0.00 | 0.43 / 0.47 | −0.88 / −0.92 | 0.072 | 0.27 |
+| half-beast-female-average | 7864 | 0.00 | 0.04 | −2.08 / −2.13 | 0.066 | 0.29 / 0.28 |
+| half-beast-male-average | 7990 | 0.00 | 0.19 / 0.20 | −1.86 / −1.89 | 0.071 | 0.40 |
+| preset-goliath-female-1 | 7838 | 0.00 | 0.14 / 0.15 | −1.78 / −1.84 | 0.070 | 0.63 |
+| preset-goliath-female-2 | 7874 | 0.00 | 0.20 / 0.21 | −1.58 / −1.63 | 0.071 | 0.52 |
+| preset-goliath-female-3 | 8275 | 0.00 | 0.06 | −1.83 / −1.91 | 0.067 | 0.12 |
+| preset-goliath-female-4 | 8146 | 0.00 | 0.23 / 0.25 | −1.93 / −1.97 | 0.070 | 0.53 |
+| preset-goliath-male-1 | 7953 | 0.00 | 0.41 / 0.44 | −1.57 / −1.63 | 0.069 | 0.21 |
+| preset-goliath-male-2 | 7901 | 0.00 | 0.26 / 0.28 | −1.69 / −1.74 | 0.071 | 0.62 / 0.65 |
+| preset-goliath-male-3 | 8548 | 0.00 | 0.13 / 0.14 | −2.07 / −2.12 | 0.070 | 0.26 |
+| preset-goliath-male-4 | 7995 | 0.00 | 0.26 / 0.28 | −1.61 / −1.65 | 0.070 | 0.55 |
+| preset-half-beast-female-1 | 8775 | 0.03 | 0.10 / 0.11 | −2.32 / −2.37 | 0.070 | 0.22 |
+| preset-half-beast-female-2 | 8393 | 0.05 | 0.41 / 0.44 | −1.79 / −1.84 | 0.075 | 0.73 |
+| preset-half-beast-female-3 | 7899 | 0.00 | 0.16 / 0.17 | −2.12 / −2.20 | 0.071 | 0.15 / 0.13 |
+| preset-half-beast-female-4 | 8714 | 0.00 | 0.15 / 0.16 | −2.85 / −2.89 | 0.072 | 0.56 |
+| preset-half-beast-male-1 | 8783 | 0.01 | 0.15 / 0.16 | −1.92 / −1.96 | 0.072 | 0.38 |
+| preset-half-beast-male-2 | 8552 | 0.05 | 0.30 / 0.32 | −2.05 / −2.12 | 0.074 | 0.35 / 0.34 |
+| preset-half-beast-male-3 | 8083 | 0.02 | 0.16 / 0.17 | −2.18 / −2.24 | 0.071 | 0.10 |
+| preset-half-beast-male-4 | 7875 | 0.00 | 0.08 | −2.16 / −2.23 | 0.069 | 0.19 / 0.15 |
+| live, the carousel's Goliath | 5761 | 0.07 | 0.07 | −2.63 / −2.68 | 0.073 | 0.47 |
+| live, the carousel's Half-Beast | 6194 | 0.02 | 0.00 | −2.93 / −2.98 | 0.072 | 0.03 |
+
+**The approval pictures (the user's Q86):** the lizardman's and the Merfolk's approval sheets of 2026-11
+(`claude-work/gm2/step9a/approval/races/`, made by the manager's `race_looks.py` through `make-humanoid.sh render`, which
+draws through the same `bake_model`) showed every part over the body (hair, braids, crests, fins, tails, the face's
+contour over the neck) with the outline's 3 px; the game never drew them so. Shown both, the user chose the thin line, as
+the game draws it (Q86): `make-humanoid.sh render` draws the two races like the other seven from now on. No model, data
+or pack of theirs changed.
+
+**Tests:** the Saltbraid's two comparisons back as every sample's (`TheEngineShadesTheAssembledLookAsBlenderDid`,
+`TheEngineInksTheAssembledLookAsFreestyleDid`), and with nothing owed `AssemblyTests.Owed` and its counting test
+`TheOwedComparisonsAreCountedAndStillSamples` removed (the cleaner of the two ways the brief offered). **No test without
+Blender can see the trap:** the committed renders keep no record of how Blender grouped a figure, and a check of a
+reference's line widths inside a figure would need the engine's own picture to know where parts lie over parts, which
+is the comparison itself (it found this; its tolerance let the 18 other samples' 2–5 % through). So the harness's own
+error holds it: a cancelled join stops `make-blender-references.sh`. **Shown able to fail** (`tools/harness-mutations.py`,
+the harness for the Saltbraid and a lizardman preset; a runner of its own, `mutate.py` having no command form; the
+control, the fix as committed, the same bytes as the references): **5 mutations, 4 killed, 1 accounted for.** Killed:
+the join's target the first inked mesh again, the guard kept (the run stops: "the join … was cancelled"); the old code
+(the first inked mesh, no guard: the run passes, the two inks differ from the references, as the Saltbraid's comparison
+fails at 9.66 %); the guard's count taken out with the old target (the operator's own CANCELLED stops it); every inked
+mesh taken as joinable, the bone shapes not left out (the run stops). Left: the guard taken out with the target fixed,
+which can't differ: with the fixed target no join is cancelled in any scene (every reference made with the guard in,
+489 files, the run never stopped), so the guard has nothing to catch until a scene brings a mesh that can't be joined.
+
+**Runs:** each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device, on
+the committed tree rebased on step 9e (`claude-work/gm2/ink-contact/full-final-gpu.log`, `full-final-lavapipe.log`):
+10482 + 1315 = 11797 tests on the GPU and on lavapipe (`main` `5b6907d1`: 10482 + 1314 = 11796; the Saltbraid's shading
+and ink comparisons back, `TheOwedComparisonsAreCountedAndStillSamples` gone). Before them: every reference made by the
+fixed harness into scratch on `cd50639f` (467 byte-equal, the 22) and again on the rebased tree (533 byte-equal),
+`make-humanoid.sh check` on `cd50639f` (1,064 models all equal, the 34 clips the same and their measures as recorded,
+2,559 s; step 9e's models are its own, built by the same unchanged builders), the mutations. The player's real folders
+the same before and after.
+
+**Choices made (internal, recorded here):** the harness's fix (the join's target the first inked mesh that could be
+selected, a cancelled join an error) rather than leaving the bone shapes out at the import (the same bytes; this one
+holds for any other mesh that can't be selected); the 22 references made in place by the harness with the scenes named
+(the full run into scratch proving the rest); `Owed` removed rather than kept empty; no Blender-free test (above).
+
 
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
   eight answers (GM2-1–GM2-8) and the word recorded as GP-8: the plan's GM2 section checked against the code of the old
@@ -6772,4 +6957,12 @@ checked with the hair by engine pictures (every style, each ear, two views).
   The slots `fur` and `fur.tip`, the Half-Beast's ears and tails. All nine playable races have their looks: steps 9b–9e
   done. Recorded: the user's Q85, Q87 and Q88 (the hound's ears reworked to show above the hair, the new shape approved
   and taken into this step). 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2)). Open: Q83's commit, the Saltbraid's engine task (GM2-P50), Q82's tightening.
+- **2026-12-03, GM2-P50's task done** (a worker, the branch `gm2-ink-contact`; "How it works", "The figure joined for
+  Freestyle"): the Saltbraid's comparison back, and the cause not the engine's: Blender's reference side had cancelled
+  the join of the lizardman's and the Merfolk's figures for Freestyle (the glTF importer's bone shape sorted first), so
+  every part of theirs over the body was outlined at 3 px; the harness fixed, the two races' 22 ink references made
+  again (everything else byte-equal), the Saltbraid's unlike ink 9.66 → 0.68 % on both drivers, the two races' worst now
+  0.87 %; `AssemblyTests.Owed` removed. Recorded: the user's Q86 (the thin line, as the game draws it; the two races'
+  approval sheets of 2026-11 had shown it thick). No engine change. 10482 + 1315 = 11797 tests on the GPU and lavapipe
+  (`main` `5b6907d1`: 10482 + 1314 = 11796). Open: Q83's commit, Q82's tightening.
 

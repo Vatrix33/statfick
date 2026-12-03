@@ -2980,6 +2980,12 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   figures at their true sizes, the maker's filling the panel (Q83; built after 9e); "Belly", "Fur", "Fur tips" the game's
   titles of the new colour rows (Q84); the Merfolk Saltbraid's comparison owed to an engine task (GM2-P50); open: Q83's
   commit and that task (`Docs/Game/Hero.md`, "Questions from the steps", "Decisions").
+- **2026-12-03, GM2-P50's task done and the user's Q86 (the branch `gm2-ink-contact`):** the Saltbraid's comparison back
+  without an engine change: Blender's reference side had cancelled the join of the lizardman's and the Merfolk's
+  figures for Freestyle (the glTF importer's bone shape sorted first), so their parts over the body were outlined; the
+  harness fixed, their 22 ink references made again; the user chose the thin line the game draws (Q86), so those two
+  races' approval sheets of 2026-11 showed those lines thicker than the game keeps (`Docs/Game/Hero.md`, "Questions from
+  the steps", "How it works", "The figure joined for Freestyle").
 - **2026-12-02, the user's Q82 (recorded by step 9c):** the widened limit sets `DetailedFigure`, `Emblem` and
   `LiveEmblem` tightened once after the last race step (9e), before GM2 is ticked, to the worst measured on either driver
   plus about a tenth; open until then (the sets' comments give the old measures) (`Docs/Game/Hero.md`, "Questions from

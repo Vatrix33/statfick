@@ -288,11 +288,24 @@ def bake_model(objects, noink):
             for collection in list(o.users_collection):
                 collection.objects.unlink(o)
             noink.objects.link(o)
-    if len(inked) > 1:
-        for o in inked:
-            o.select_set(True)
-        bpy.context.view_layer.objects.active = inked[0]
-        bpy.ops.object.join()
+    for o in inked:
+        o.select_set(True)
+    # Joined into a mesh the join takes (GM2-P50): Blender joins the selected editable meshes into the active object and,
+    # when the active object isn't one of them, cancels with a warning alone ("Active object is not a selected mesh",
+    # editors/mesh/mesh_join.cc, join_objects_exec), no Python error. The glTF importer adds a bone shape per armature,
+    # an "Icosphere" in its collection "glTF_not_exported", hidden (io_scene_gltf2/blender/imp/node.py,
+    # armature_display), which can't be selected; and Blender sorts names case-insensitively (blenkernel/intern/
+    # lib_id.cc, id_sort_by_name), so a body named after it (the lizardman's, the Merfolk's) put the bone shape first:
+    # the join was cancelled and each of the figure's files stayed a Freestyle shape of its own, a part over another
+    # part outlined as another object (the user's Q86: the thin inner line, as the game draws it). So the join's
+    # target is the first inked mesh that could be selected, and a join that leaves more than one is an error.
+    joining = [o for o in inked if o.select_get()]
+    if len(joining) > 1:
+        names = [o.name for o in joining]
+        bpy.context.view_layer.objects.active = joining[0]
+        done = bpy.ops.object.join()
+        if "FINISHED" not in done or sum(name in bpy.data.objects for name in names) != 1:
+            raise RuntimeError(f"the join of {names} into one object for Freestyle was cancelled ({done})")
     bpy.ops.object.select_all(action="DESELECT")
     # glTF splits a mesh's materials into primitives with their own vertices; welded again, the
     # edge where they meet is the crease it was in Blender rather than two open borders on top of

@@ -687,6 +687,21 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-03 (the PC, GM2-P50's task on the branch `gm2-ink-contact`, 10482 + 1315 = 11797 tests on the GPU and lavapipe
+  (`main` `5b6907d1`: 10482 + 1314 = 11796; the Saltbraid's two comparisons back, the owed count's test gone)): **the
+  figure joined for Freestyle** (`Docs/Game/Hero.md`, "How it works", "The figure joined for Freestyle";
+  `Docs/Renderer-3D.md`, "Ink lines in Blender"). The trap, for anyone writing Blender-side scripts: an operator that
+  takes the active object, run on objects a glTF import brought in, can silently do nothing. The importer adds a bone
+  shape per armature ("Icosphere", in its hidden collection "glTF_not_exported") that can't be selected; Blender sorts
+  names case-insensitively, so it lands first in any name-ordered list for a model named after "icosphere" (`j`–`z`:
+  the lizardman's and the Merfolk's bodies); `bpy.ops.object.join()` with it active cancels with a warning
+  ("Active object is not a selected mesh") and raises nothing. Make the active object one that `select_get()` says is
+  selected, and check an operator's result (`"FINISHED" in bpy.ops…()`) or what it should have made. The lizardman's
+  and the Merfolk's references and approval sheets of 2026-11 drew each part over the body with the outline's width;
+  the user chose the thin line (Q86). How it was found: Freestyle's linesets rendered one at a time
+  (`claude-work/gm2/ink-contact/tools/fs_probe.py`: also writes every ViewEdge's nature, occludee and Contour verdict
+  from a style module), and `tools/inkcmp.py`, `CompareInk` in Python, to hold an engine render against any Freestyle
+  render without the tests.
 - 2026-12-03 (the PC, GM2's races' worker, step 9e on the branch `gm2-races`, 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2))): **the Half-Beast and the
   Goliath** (`Docs/Game/Hero.md`, "How it works", step 9e). Gotchas: a slot that becomes real breaks the tests that used it
   as the example of one that isn't (the record tests' "fur", "scales" now); the old looks' ears are a string (`beast`,
