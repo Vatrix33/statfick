@@ -1351,6 +1351,10 @@ the design and the tests):
   race record, `colourTitles`, absent where a race names none; `race` version 2 as the records' guard asks (version 1
   frozen and upgraded with no titles); the game's titles gain `shirt` "Shirt"; in `Docs/Game/Hero.md` ("Decisions") and
   `Docs/Game-Plan.md` (GM2's status).
+  **Q89 (the user, 2026-12-03, recorded by GM2's Q83 commit):** the race carousel's figures, at their true sizes (Q83),
+  held to Blender under a limit set of their own, "Own limit for carousel figures": `ReferenceLimits.CarouselFigure`, the
+  detailed figures' with the edges' mean at 4.8 (the hobbit's 4.4, drawn at 42 % of the panel, plus about a tenth); the
+  only limit touched; Q82's tightening keeps it; in `Docs/Game/Hero.md` ("Questions from the steps").
   **Q87 and Q88 (the user, 2026-12-03, recorded by GM2 step 9e):** the Half-Beast's hound ears, hidden by nearly every
   hair style, "Rework them to show" (Q87); the manager's new shape (rising a little from the top of the head, folding
   over and hanging as broad rounded flaps outside the hair to the jaw) "Yes, use the new shape" (Q88), approved before
@@ -1360,7 +1364,7 @@ the design and the tests):
   approved, the chains before any battle; in `Docs/Game/Hero.md` ("Questions from the steps") and `Docs/Game/Style.md`.
   **Q83, Q84 (the user, 2026-12-02) and GM2-P50 (the manager, 2026-12-02), recorded by GM2 step 9d:** the race
   carousel's live figures at their true sizes (one scale for every race), the maker's filling the panel (Q83: decided,
-  built after 9e in a commit of its own); the game's titles of the new colour rows "Belly", "Fur", "Fur tips" (Q84); the
+  built after 9e in a commit of its own, done 2026-12-03); the game's titles of the new colour rows "Belly", "Fur", "Fur tips" (Q84); the
   Merfolk Saltbraid's comparison owed to an engine task on lines where a mesh lies close on another (GM2-P50); in
   `Docs/Game/Hero.md` ("Questions from the steps", "Decisions"). *GM2-P50 done 2026-12-03: the cause was Blender's
   reference side, not the engine (below, Q86).*
@@ -4923,6 +4927,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     unlike ink 9.66 → 0.68 % on both drivers, the two races' worst now 0.87 %; `AssemblyTests.Owed` removed. The user's
     Q86: the thin line. 10482 + 1315 = 11797 tests on the GPU and lavapipe (`main` `5b6907d1`: 10482 + 1314 = 11796; the
     Saltbraid's two comparisons back, the owed count's test gone).
+  - **GM2's Q83, true sizes in the race carousel (2026-12-03, the races' worker on the branch `gm2-races`;
+    `Docs/Game/Hero.md`, "How it works", "Q83: true sizes in the carousel"):** every race's figure in the carousel at one
+    scale, the tallest's (the Goliath's) framed as a figure alone, on one ground line; the maker's and the sheet's figure
+    filling its panel as before; `assemble.py` frames the same from the data (`among`); the carousel's ten live
+    comparisons rendered again, under their own limits (the user's Q89: `ReferenceLimits.CarouselFigure`, the edges' mean
+    4.8). 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1)). Open: Q82's tightening, step 13's final pass.
 
 ## Milestones
 

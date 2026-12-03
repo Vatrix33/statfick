@@ -5,8 +5,9 @@ namespace Statventure.Tests.Render3D;
 /// on the geometry's edges and inside surfaces (<see cref="Render3DReferenceTests.CompareShadowed"/>) and the ink
 /// lines' (<see cref="Render3DReferenceTests.CompareInk"/>). <see cref="M6"/> is M6's, measured over the test
 /// scenes, for every scene but a detailed stage or figure (<see cref="DetailedFigure"/>, GM2 step 4a: the humanoid
-/// family's figures) or a race emblem (<see cref="Emblem"/>, GM2 step 10; the carousel's live emblem: <see cref="LiveEmblem"/>,
-/// GM2 step 11). <see cref="DetailedStage"/> (Docs/Scene.md, S7-12) is set from
+/// family's figures; the race carousel's live figures at their true sizes: <see cref="CarouselFigure"/>, Q89) or a race
+/// emblem (<see cref="Emblem"/>, GM2 step 10; the carousel's live emblem: <see cref="LiveEmblem"/>, GM2 step 11).
+/// <see cref="DetailedStage"/> (Docs/Scene.md, S7-12) is set from
 /// the measurement of Ji'ruan's stage (step 7's ink study), where two things part the engine from Freestyle
 /// that M6's scenes don't have: Freestyle drops the far scenery's sub-pixel detail (bark, branches and foliage
 /// 30 m away: about 56 % of the extra lines), and it draws no line where separate objects meet or rest in each
@@ -133,5 +134,22 @@ internal sealed record ReferenceLimits
         // Measured 82–120 inside pixels off by more than 2 levels of 409,600 (the elf's on lavapipe, one in 3,413; 97 on
         // the GPU): one in 3,100 allows 132.
         InsideEvery = 3100,
+    };
+
+    /// <summary>
+    /// The race carousel's live figures (GM2 step 11 with the user's Q83: every race at its true size among the races',
+    /// LiveViewReferenceTests' <c>live-races-*</c> samples, the human's at 1 and 1.65 and each other race's at 1): the
+    /// detailed figures' limits with the edges' mean widened, the user's Q89 ("Own limit for carousel figures", 2026-12-03),
+    /// the worst measured on the PC's GPU and on lavapipe plus about a tenth. Why: drawn at its true size the hobbit's
+    /// figure is 42 % of the panel's height (it filled 90 % before), and on a figure so small the pixels along the edges of
+    /// fine features (its curls, its eyes, its furry feet: the feet's edges differ by 6.3 on average, the body's by 3.9)
+    /// weigh more in the edges' average, where the engine's MSAA and Blender's filter smooth an edge differently; the two
+    /// pictures match. The rest are DetailedFigure's. The sheet's and the maker's figures and the assembly samples stay
+    /// under <see cref="DetailedFigure"/>.
+    /// </summary>
+    public static readonly ReferenceLimits CarouselFigure = DetailedFigure with
+    {
+        // Measured 2.1–4.4 levels (the hobbit's, 4.4 on both drivers; 3.4 when it filled the panel): 4.8 allows it.
+        EdgeMean = 4.8,
     };
 }

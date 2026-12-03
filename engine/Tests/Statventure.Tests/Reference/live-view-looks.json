@@ -144,7 +144,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-1.65",
@@ -190,7 +220,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1.65
+      "scale": 1.65,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-maker-1",
@@ -326,7 +386,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-dark-elf-1",
@@ -372,7 +462,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-dwarf-1",
@@ -418,7 +538,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-hobbit-1",
@@ -465,7 +615,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-lizardman-1",
@@ -510,7 +690,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-half-beast-1",
@@ -561,7 +771,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-goliath-1",
@@ -607,7 +847,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     },
     {
       "name": "live-races-merfolk-1",
@@ -655,7 +925,37 @@
       "time": 1,
       "clips": "../../../Assets/Models/humanoid/clips.glb",
       "background": "#0f0a07",
-      "scale": 1
+      "scale": 1,
+      "among": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      }
     }
   ]
 }

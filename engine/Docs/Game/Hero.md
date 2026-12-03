@@ -368,7 +368,7 @@ engine's line was whole (the reading "lost to the surface under it" was wrong). 
 ink references made again, the Saltbraid's comparison back (unlike ink 9.66 % → 0.68 % on both drivers, no engine
 change) and `AssemblyTests.Owed` removed with its counting test; the user's Q86 kept the thin line.
 
-### Questions from the steps (Q43–Q74 and Q76–Q88, the user, 2026-11-15 to 2026-12-03)
+### Questions from the steps (Q43–Q74 and Q76–Q89, the user, 2026-11-15 to 2026-12-03)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -656,13 +656,16 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   question tool, asked by the manager on step 9c's finding that every race's live figure fills 90 % of its panel, so a
   dwarf or a hobbit looks as tall as a human there; recorded by step 9d): in the race carousel every race shares one
   scale, so a hobbit stands visibly shorter than a human and a Goliath taller; in the character maker the figure still
-  fills its panel. (Not "True sizes in both", not "Fill the panel in both".) **Decided and open:** built in a commit of
-  its own after 9e and before Q82's tightening (it moves the carousel's live comparisons, `live-races-<race>-1`, whose
-  Blender references are rendered again with the new framing; the maker's stay); steps 9d and 9e add each race's
-  carousel comparison as before. The manager's reading for when it is built (2026-12-02, internal): one scale for every
-  race the carousel lists that has a figure, set so the tallest of them stands as step 11's rule frames a figure today
-  (90 % of the panel's height) and the others by their heights' ratio to it; all on one ground line where the tallest's
-  feet stand; the emblem's view untouched; a race without a figure has none, as now.
+  fills its panel. (Not "True sizes in both", not "Fill the panel in both".) **Decided and done** (2026-12-03, a commit
+  of its own after 9e and before Q82's tightening: "How it works", "Q83: true sizes in the carousel"; it moved the
+  carousel's live comparisons, `live-races-1`, `live-races-1.65` and `live-races-<race>-1`, whose Blender references
+  were rendered again with the new framing; the maker's and the sheet's stay). The manager's reading (2026-12-02,
+  internal), as built: one scale for every race the carousel lists that has a figure, set so the tallest of them stands
+  as step 11's rule frames a figure (90 % of the panel's height) and the others by their heights' ratio to it; all on one
+  ground line where the tallest's feet stand; the emblem's view untouched; a race without a figure has none, as before.
+  The height the figure's as step 11's framing measures it (to the top of whatever it wears); the tallest on the shipped
+  data the Goliath, whose head is its highest point, so ears and crests change nothing; a mod's taller race rescales the
+  list.
 - **Q84 The game's titles of the new colour rows: "Yes, those three (Recommended)"** (the user, 2026-12-02, the question
   tool, asked by the manager on step 9c's proposal; recorded by step 9d): `skin.belly` "Belly", `fur` "Fur", `fur.tip`
   "Fur tips" (`HeroTexts.Slot`), seen only on a race that names its rows none of its own way (a mod's; the game's races
@@ -706,6 +709,18 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   (`claude-work/gm2/hound-ears/approval/ears.py`): `parts/ears.py` with `hound` rewritten and a helper `smooth` (a path
   and its radii on a Catmull-Rom curve) above it, used by the hound alone; taken into step 9e ("How it works", step 9e:
   the two hound models built again, the same bytes as the manager's; the other ten ears the same bytes).
+- **Q89 The carousel's figures' limits: "Own limit for carousel figures (Recommended)"** (the user, 2026-12-03, the
+  question tool, asked by the manager on Q83's finding, with the hobbit's Blender and engine pictures side by side and
+  their difference; recorded by Q83's commit): asked "The hobbit is drawn small (42% of the panel's height), and at that
+  size one measure of its comparison with the Blender picture is over: the average difference along edges is 4.4, the
+  limit is 4.0 (it was 3.4 when the hobbit filled the panel). The two pictures match; what differs is how edges are
+  smoothed on such a small figure (curls, eyes, furry feet). All other races pass. How should this be handled?". The
+  carousel's figures get a limit set of their own, `ReferenceLimits.CarouselFigure`: the detailed figures' with the
+  edges' mean at 4.8 (the hobbit's 4.4 on both drivers plus about a tenth), nothing else changed; the comparison stays on
+  exactly what the carousel shows (`live-races-*`: the human's at 1 and 1.65 and each other race's); the sheet's, the
+  maker's and the assembly samples stay under `DetailedFigure` ("How it works", "Q83: true sizes in the carousel"). (Not
+  "Compare small races at larger size", not "Compare as before, filling the panel".) Q82's tightening keeps this edges'
+  mean and follows `DetailedFigure`'s other values.
 
 Step 10's, the nine emblems (the numbers the manager's): Q66 and Q67 and the medallions' approval came with the art
 (the manager's hand-over, `claude-work/gm2/step10/handover/HANDOVER.md`); Q70 was raised by step 10's comparison with
@@ -2295,6 +2310,11 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
      so their parts over the body were outlined; fixed in `render_scenes.py`, their 22 ink references made again, the
      Saltbraid's comparison back and `AssemblyTests.Owed` gone; the user's Q86 (the thin line, as the game draws it). No
      engine change. Its choices: there.
+   - **Q83 done (2026-12-03, the races' worker, the branch `gm2-races`; "How it works", "Q83: true sizes in the
+     carousel"):** the race carousel's figures at one scale, the tallest's (the Goliath's), on one ground line; the
+     maker's and the sheet's figure filling its panel as before; `assemble.py` framing the same from the data; the
+     carousel's ten live comparisons rendered again, under their own limits (the user's Q89: the edges' mean 4.8, the
+     hobbit drawn small). Its choices: "How it works", "Q83" ("Choices made").
    - **Before 9b–9e, the race packs' engine task done (2026-11-22, the races' worker, the branch `gm2-race-packs`; "How it
      works", "The race packs"):** the user's Q77 (a pack per race) in the mounts, the editor, `make-models-pack.sh` and the
      tests, and GM2-P44's deterministic builds; GM2-P45 and GM2-P46 recorded. Its choices: there ("Choices made"). What
@@ -5055,7 +5075,8 @@ the figure's surface points at rest as it stands on its node (`ModelData.RestPoi
 figure mode's `Lift`: its body's and garments' skinned at rest, its items' at their sockets) turned, their
 box's middle the target, the box's height or its width over the picture's aspect, whichever is larger, with 6 % of room on
 each side, orthographic, 5° down from 5 m beyond the figure's reach; held equal to the figure mode's
-(`ThePortraitsFrameAsTheFigureModeDoes`, with gear on) and to `assemble.py`'s within 10⁻⁴.
+(`ThePortraitsFrameAsTheFigureModeDoes`, with gear on) and to `assemble.py`'s within 10⁻⁴. (Since the user's Q83 the
+carousel's figure is framed among the races' at one scale, the tallest's: "Q83: true sizes in the carousel", below.)
 
 **The live emblem** (`LiveEmblems`, `LiveEmblem`; Q36, Q67, Q78): the race's `emblem` (Q44) names its model, step 10's
 `Emblems.ModelPath(emblem)` (`models/humanoid/emblems/<emblem>` in `models.pak`; the nine races with one: the human, the
@@ -6525,7 +6546,6 @@ Blender's. The player's real folders the same before and after.
 the old ears and tails by the preset's beast in a table beside the crests'; the record tests' bad slot "scales"; the ears
 checked with the hair by engine pictures (every style, each ear, two views).
 
-## Status
 ### The figure joined for Freestyle: GM2-P50's comparison back (2026-12-03, the branch `gm2-ink-contact`)
 
 GM2-P50's task (the manager's brief, 2026-12-03): prove why the engine's line along the Merfolk Saltbraid's twin braids,
@@ -6680,6 +6700,138 @@ selected, a cancelled join an error) rather than leaving the bone shapes out at 
 holds for any other mesh that can't be selected); the 22 references made in place by the harness with the scenes named
 (the full run into scratch proving the rest); `Owed` removed rather than kept empty; no Blender-free test (above).
 
+### Q83: true sizes in the carousel (2026-12-03, the branch `gm2-races`)
+
+The user's Q83 (2026-12-02, "True sizes in carousel, full in maker"), built in a commit of its own after step 9e as the
+manager's reading says ("Questions from the steps", Q83): in the race carousel every race's figure stands at one scale,
+so a hobbit is visibly shorter than a human and the Goliath taller; the maker's and the sheet's figure still fills its
+panel.
+
+**The rule** (`Portraits.CameraAmong`): the carousel gives its view the look of every race of its list that has a
+figure, as it shows it (`IHeroViews.ShowFigure` with a lineup: each race's first preset; in Dev Mode the hero's own look
+in its race's place; a race with no figure, an enemy-only one or one without looks, gives none, so Dev Mode's longer list
+is the same rule over the races with figures). The tallest of them (`Portraits.HeightOf`; the first of the tallest in the
+list's order; a look the data can't build left out) is framed as step 11 frames a figure alone (`CameraFor`: its height
+1 / 1.12 of the panel's, about 90 %), and every figure is drawn at that framed height, so each stands at its height's
+share of the tallest's; each figure's camera is its own (centred across the panel by its own box, as before) moved up or
+down the picture, along the camera's up, so its ground (the node's origin, where every figure stands by its soles) falls
+on the row of the tallest's soles: one ground line for all. The tallest's own camera is step 11's. The emblem's view is
+untouched; the maker's and the sheet's figure is framed alone (`CameraFor`), as before.
+
+**What "height" measures:** the figure as step 11's framing measures it: from its soles to the highest point of anything
+it wears (`Portraits.RestPoints`: its body's and its parts' meshes at rest; hair, ears, crests and head pieces count).
+Measured without the GPU (`Portraits.RestPoints(data, look)`: the look's models read as `ModelData`, raised to the
+figure's soles, the same points as the built figure's, held equal by the test), once per data and look. On the shipped
+data the heights of the first presets are:
+
+| Race (first preset) | Height (m) | What reaches highest | Share of the tallest |
+|---|---|---|---|
+| goliath (Stonebrow) | 2.233 | its head (its face part) | 100 % |
+| elf, dark elf | 1.983 | the long hair | 88.8 % |
+| half-beast | 1.879 | the wolf's ears | 84.1 % |
+| merfolk | 1.878 | the tall fin crest | 84.1 % |
+| lizardman | 1.865 | the spines crest | 83.5 % |
+| human | 1.836 | the cropped hair | 82.2 % |
+| dwarf | 1.331 | its head (its face part) | 59.6 % |
+| hobbit | 1.028 | the curly hair | 46.1 % |
+
+The Goliath is the tallest either way: nothing stands above its head, so measuring the body and head alone would give the
+same scale; the wolf's ears and the Merfolk's fin stand 0.35 m under it and change nothing of the picture. (A mod's
+taller race, or a hero's own look in Dev Mode taller than every race's, rescales the whole list: the tallest figure of
+the list sets the scale.) The widest figure, the lizardman with its tail (1.10 m across in the three-quarter view), has
+1.70 m of room at the Goliath's scale: every figure fits the panel. (A figure wider than the tallest's framing allows
+would be cut at the sides; none of the nine is.)
+
+**Blender's side:** `assemble.py` frames a list's scene among others when it names `among` (the tallest's look, which
+the live views' list now writes for the carousel's samples): it assembles that look too, frames it as `render.py`'s
+`view_spec` frames a figure, and frames the scene's figure at its height on its ground (`framed_among`; `view_spec`
+takes a given target), so the engine's camera is still held to the one Blender frames from the data on its own
+(`TheViewsHoldWhatBlendersAssemblyHolds`, within 10⁻⁴; checked before the render with a scratch assembly: every carousel
+camera the engine's, the sheet's, the maker's and the Goliath's scenes unchanged byte for byte).
+
+**What the carousel shows** (the shipped data, 278 × 408 at device scale 1; the engine's pictures:
+`claude-work/gm2/races-repo/framing-q83/carousel-true-sizes.png`, the nine side by side; `carousel-before.png` the same
+figures each filling the panel, as before; `framing.txt`):
+
+| Race | Rows drawn | Share of the panel's height | Before (filling) |
+|---|---|---|---|
+| goliath | 25–392 | 90.2 % | 90.2 % |
+| elf, dark elf | 65–391 | 80.1 % | 90.4 % |
+| half-beast | 81–391 | 76.2 % | 90.4 % |
+| merfolk | 82–391 | 76.0 % | 90.2 % |
+| lizardman | 84–392 | 75.7 % | 90.2 % |
+| human | 88–391 | 74.5 % | 90.2 % |
+| dwarf | 170–390 | 54.2 % | 90.4 % |
+| hobbit | 218–389 | 42.2 % | 90.4 % |
+
+**Tests** (10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1))): `TheCarouselShowsEveryRaceAtItsTrueSizeOnOneGround` (the shipped data, all nine: the Goliath
+the tallest, one framed height, the tallest's as step 11 frames it alone, its own camera step 11's; each ground on the
+tallest's row, each centred by its own box; the pictures' lowest rows within 5 pixels of one another (389–392 on the
+GPU, 389–393 on lavapipe: the soles' fronts at other depths, the outline; first set at 3, which lavapipe's Goliath
+passed by one) and each figure's
+drawn height its share of the tallest's within 4; the heights read without the GPU the built figure's points; shown
+alone the figure fills its panel again and among the races stands at its size again, framed again with the same look);
+the shipped-data theory's carousel figure standing on the panel's lowest tenth and its maker figure framed alone;
+`HeroViewsTests`: the carousel gives its figure the lineup of the races with a figure (Dev Mode: the hero's own look in
+its race's place), the maker its figure alone; `LiveViewReferenceTests`' carousel samples under `CarouselFigure`
+(Q89), its set and its bite (below).
+
+**Against Blender:** the carousel's ten live comparisons (`live-races-1`, `live-races-1.65` and `live-races-<race>-1`)
+rendered again with the new framing through the ink task's fixed harness (GM2-P50; 80 s; the Goliath's two references
+the same bytes, its camera step 11's own; `live-view-scenes.json` the same bytes as the scratch assembly). Measured per
+driver (GPU / lavapipe, one number where both agree; for 113,424 pixels 27 inside and 103 edge pixels allowed, at 1.65's
+310,040 pixels 73 and 281; edges' mean 4, missed 2 %, extra 3 %, unlike 8.3 %, coverage 0.12;
+`claude-work/gm2/races-repo/measure-live-q83-*.txt`, `measure-live-q83-table.md`):
+
+| Sample | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|
+| live-races-1 | 5 | 16 / 20 | 2.6 | 0.00 % | 0.02 % | 0.11 % / 0.09 % | 0.075 |
+| live-races-1.65 | 6 | 23 / 25 | 2.3 / 2.2 | 0.02 % | 0.13 % | 0.30 % / 0.29 % | 0.055 |
+| live-races-elf-1 | 2 / 1 | 6 / 8 | 2.7 / 2.6 | 0.04 % | 0.02 % | 0.14 % | 0.068 / 0.069 |
+| live-races-dark-elf-1 | 3 | 4 / 6 | 2.6 | 0.00 % | 0.00 % | 0.06 % | 0.068 |
+| live-races-dwarf-1 | 9 / 10 | 3 / 5 | 2.8 | 0.03 % | 0.17 % / 0.18 % | 0.75 % | 0.079 |
+| live-races-hobbit-1 | 9 / 7 | 22 / 19 | **4.4** | 0.04 % | 0.07 % / 0.08 % | 0.91 % / 0.98 % | 0.085 |
+| live-races-lizardman-1 | **24 / 26** | 11 / 12 | 2.5 | 0.16 % | 0.00 % | 0.52 % | 0.069 |
+| live-races-half-beast-1 | 6 / 5 | 7 / 9 | 2.5 | 0.00 % | 0.00 % | 0.06 % | 0.072 |
+| live-races-goliath-1 | 1 | 1 | 2.1 | 0.07 % | 0.07 % | 0.47 % | 0.073 |
+| live-races-merfolk-1 | 7 | 14 | 3.0 / 2.9 | 0.21 % | 0.19 % / 0.20 % | 0.72 % | 0.077 |
+
+**The hobbit's edges' mean** (4.4 on both drivers, 3.4 when it filled the panel) was over `DetailedFigure`'s 4: drawn at
+42 % of the panel's height, the pixels along the edges of its fine features weigh more in the average, where the
+engine's MSAA and Blender's filter smooth an edge differently (by rows: its feet's edges 6.3 on average, a quarter of
+the sum; its legs' 4.5, its hair's and face's 4.3, its body's 3.9; without the feet 4.0); the pictures match
+(`claude-work/gm2/races-repo/q83/hobbit/blender-engine-diff.png`). Asked, the user's Q89: the carousel's figures under a
+limit set of their own, `ReferenceLimits.CarouselFigure` (`DetailedFigure` with the edges' mean 4.8), held by
+`TheCarouselFiguresLimitsAreTheFiguresWithTheEdgesMeanWidened` (the set, and the ten samples it holds) and
+`TheCarouselFiguresWidenedLimitBites` (the hobbit passes at 4.8, fails at 4.3 and under `DetailedFigure`). The only
+limit touched. **The lizardman's inside pixels** (24 / 26 of 27; 12 / 14 when it filled the panel) pass, within a tenth
+of the limit: one faint column of pixels (x 106–107, rows 256–306 of 408) down the front of its left leg, 3–14 levels
+darker in the engine where Blender's is even; there the body's `skin` primitive's vertex column of the leg's front runs
+(vertices 309, 312, 533, 529, 528, 523, 520, 519, 508, 507, 511, 504, 501: inner edges between facets 17–22° apart, the
+normals shared, no seam, no primitive's border), lit well inside the band (N·L 0.55–0.69 at rest against the band's edge
+at 0.12, facing the camera at 0.93–0.98); behind it the leg's back column (N·L about −0.47, facing away) projects onto
+the same pixels. Left for the manager to decide whether it wants a task
+(`claude-work/gm2/races-repo/q83/lizardman/inside.png`, `tools/leg-line.py`).
+
+**Shown able to fail** (`claude-work/gm2/races-repo/packs-task/mutations-q83.json`, made by
+`tools/make-mutations-q83.py`; `mutate.py` under the shared lock in a headless cage): **15 of 15 killed.** Q83's rules
+(`mutations-q83.json.log`, 450 s): each figure its own framed height; each figure's ground where its own box puts it;
+each centred where the tallest is; the shortest setting the scale; the lineup left out; the heights by the bodies alone;
+a new lineup with the same look not framed again; the carousel's figure alone; its lineup the shown race alone; Dev
+Mode's lineup without the hero's own look; the maker's figure among others. Q89's limit (`mutations-q89.json`,
+`mutations-q89.json.log`, 292 s): the carousel's comparisons back under `DetailedFigure`; its edges' mean 4.2 or 6; the
+sheet's and the maker's figures under the carousel's limits. The player's real folders the same before and after.
+
+**Runs:** each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device (`claude-work/gm2/races-repo/packs-task/full-gpu-q83.log`, `full-lavapipe-q83.log`, 2026-12-03, on `main` `5abb0fc2`): 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1)). Before them: the carousel's ten references rendered through the fixed harness, measured on both drivers, the mutations. The player's real folders the same before and after every run.
+
+**Choices made (internal, recorded here):** `CarouselFigure`'s samples chosen by their screen (the carousel's), its
+bite test the hobbit's shading at 4.3, just under its measure; the lineup given by the screen with each figure (an overload of
+`IHeroViews.ShowFigure`; the views that frame nothing take it as the figure alone); the ground the node's origin (where
+every figure stands by its soles) on the tallest's row, each figure still centred across by its own box; the heights read
+from the models' data without the GPU, cached per data and look; Blender's side given the tallest's look (`among`) and
+framing on its own.
+
+## Status
 
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
   eight answers (GM2-1–GM2-8) and the word recorded as GP-8: the plan's GM2 section checked against the code of the old
@@ -6965,4 +7117,10 @@ holds for any other mesh that can't be selected); the 22 references made in plac
   0.87 %; `AssemblyTests.Owed` removed. Recorded: the user's Q86 (the thin line, as the game draws it; the two races'
   approval sheets of 2026-11 had shown it thick). No engine change. 10482 + 1315 = 11797 tests on the GPU and lavapipe
   (`main` `5b6907d1`: 10482 + 1314 = 11796). Open: Q83's commit, Q82's tightening.
+- **2026-12-03, Q83 done** (the races' worker, the branch `gm2-races`; "How it works", "Q83: true sizes in the
+  carousel"): the race carousel shows every race at its true size, one scale (the tallest's, the Goliath's, framed as a
+  figure alone) and one ground line; the maker's and the sheet's figure fills its panel as before; Blender's side frames
+  the same (`assemble.py`'s `among`); the carousel's ten live comparisons rendered again, under their own limits (the
+  user's Q89, recorded). 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1)). Open: Q82's
+  tightening, step 13's final pass.
 

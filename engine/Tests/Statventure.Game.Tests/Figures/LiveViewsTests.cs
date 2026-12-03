@@ -259,8 +259,9 @@ public class LiveViewsTests(GpuFixture gpu)
     /// <summary>
     /// On the game's data as it ships (<c>data.pak</c> with its presets and every models pack, as the game mounts them),
     /// each race with looks shows its first preset standing in the carousel and, taken, the same look in the maker: a figure
-    /// on the race's own body drawn into the panel, not an empty one. The playable races with bodies in the shipped data
-    /// are those and no others.
+    /// on the race's own body drawn into the panel, not an empty one, standing on the panel's lowest tenth in the carousel
+    /// (at its true size: <see cref="TheCarouselShowsEveryRaceAtItsTrueSizeOnOneGround"/>) and filling the panel in the
+    /// maker, framed alone (the user's Q83). The playable races with bodies in the shipped data are those and no others.
     /// </summary>
     [Theory]
     [MemberData(nameof(ShippedRaces))]
@@ -279,20 +280,131 @@ public class LiveViewsTests(GpuFixture gpu)
         var first = looks.PresetsOf(race)[0];
         var shown = FigureIn(s.Races, s.Surface.Races);
         Assert.Equal(looks.Presets[first].Look, shown.Look);
-        AssertDrawn(shown, $"the carousel's {race}");
+        AssertDrawn(shown, $"the carousel's {race}", fills: false);
         s.S.Click(s.H.Q("#races-choose"));
         s.H.Frame();
         Assert.Equal(["maker-figure"], s.Live);
         var made = FigureIn(s.Maker, s.Surface.Maker);
         Assert.Equal(looks.Presets[first].Look, made.Look);
         AssertDrawn(made, $"the maker's {race}");
+        // The maker's figure alone in its panel (Q83: "full in maker"), however tall the races beside it in the carousel.
+        Assert.Null(made.Tallest);
+        AssertCamera(Portraits.CameraFor(Portraits.RestPoints(made.Actor!), Portraits.TurnOf(Portraits.Light), made.Size.Width, made.Size.Height), made.View.Camera);
     }
 
     /// <summary>
-    /// A figure of its race's own body drawn into its view's picture: on the panel's ground (its four corners), its pixels a
-    /// twentieth of the picture at least, from the top tenth to the bottom tenth (a standing figure framed with 6 % of room).
+    /// The carousel shows every race at its true size (the user's Q83, 2026-12-02, "True sizes in carousel, full in
+    /// maker"): on the game's data as it ships, each race's first preset is drawn at one framed height, the tallest
+    /// figure's (the Goliath's, 2.23 m to the top of its head; the heights measured as step 11's framing measures a figure,
+    /// to whatever it wears highest) framed as step 11 frames a figure alone (its height about 90 % of the panel's), so each
+    /// stands at its height's share of the tallest's; every figure's ground (where it stands by its soles) on the row of
+    /// the tallest's, each centred across the panel by its own box. The heights are those of the figures the carousel
+    /// builds (read from the data without the GPU, the same points as the built figure's), and the pictures show it: the
+    /// lowest rows within 5 pixels of one another (measured 389–392 on the GPU, 389–393 on lavapipe: the soles' fronts lie
+    /// at other depths under the camera's 5° and the outline is 3 pixels wide; the ground's own row is held exactly by the
+    /// cameras above), each figure's drawn height its share of the tallest's within 4 pixels.
     /// </summary>
-    void AssertDrawn(LiveFigure live, string what)
+    [Fact]
+    public void TheCarouselShowsEveryRaceAtItsTrueSizeOnOneGround()
+    {
+        using var data = new LiveViewData(shipped: true);
+        var looks = LookData.Load(data.Data);
+        var races = LiveViewData.Races.Prepend("human").ToList();
+        var points = races.ToDictionary(r => r, r => Portraits.RestPoints(data.Data, looks.Presets[looks.PresetsOf(r)[0]].Look));
+        var heights = races.ToDictionary(r => r, r => Portraits.HeightOf(points[r]));
+        var tallest = races.MaxBy(r => heights[r])!;
+        Assert.Equal("goliath", tallest);
+        Assert.InRange(heights[tallest], 2.2f, 2.3f);
+        Assert.InRange(heights["hobbit"] / heights[tallest], 0.4f, 0.5f);
+        using var s = new LiveScreens(gpu.Device, data);
+        s.S.NewHero();
+        s.H.Frame();
+        var drawn = new Dictionary<string, (int Top, int Bottom)>();
+        foreach (var race in races)
+        {
+            s.S.Click(s.H.Q($"#races-strip .races-strip-item[data-race=\"{race}\"]"));
+            s.H.Frame();
+            var shown = FigureIn(s.Races, s.Surface.Races);
+            Assert.Equal(points[race], Portraits.RestPoints(shown.Actor!));
+            Assert.Equal(looks.Presets[looks.PresetsOf(tallest)[0]].Look with { Preset = null }, shown.Tallest);
+            var (width, height) = shown.Size;
+            var turn = Portraits.TurnOf(Portraits.Light);
+            var camera = shown.View.Camera;
+            var frame = Portraits.CameraFor(points[tallest], turn, width, height);
+            var alone = Portraits.CameraFor(points[race], turn, width, height);
+            // One framed height, the tallest's as step 11 frames it alone; the tallest's camera step 11's own.
+            Assert.Equal(frame.OrthographicHeight, camera.OrthographicHeight, 5);
+            if (race == tallest)
+                AssertCamera(alone, camera);
+            // Its ground (the node's origin) on the tallest's row; across the panel its own box's middle where it alone is.
+            Assert.Equal(Screen(frame, Vector3.Zero, width, height).Y, Screen(camera, Vector3.Zero, width, height).Y, 3);
+            Assert.Equal(width / 2f, Screen(camera, alone.Target, width, height).X, 3);
+            drawn[race] = DrawnRows(shown);
+        }
+        // The pictures: every figure's lowest row near the others' (the soles' fronts lie at other depths under a camera
+        // looking 5° down, and the outline is 3 pixels wide: within 5), its drawn height its share of the tallest's.
+        var low = drawn.Values.Min(d => d.Bottom);
+        var tall = drawn[tallest].Bottom - drawn[tallest].Top;
+        var rows = string.Join(", ", races.Select(r => $"{r} {drawn[r].Top}–{drawn[r].Bottom}"));
+        var wrong = new List<string>();
+        foreach (var race in races)
+        {
+            var (top, bottom) = drawn[race];
+            if (bottom - low > 5)
+                wrong.Add($"the {race}'s lowest row {bottom}, the lowest of all {low}");
+            var share = heights[race] / heights[tallest] * tall;
+            if (MathF.Abs(bottom - top - share) > 4)
+                wrong.Add($"the {race} drawn {bottom - top} pixels tall, its share of the {tallest}'s {tall}: {share:F1}");
+        }
+        Assert.True(wrong.Count == 0, $"{string.Join("; ", wrong)} (rows drawn: {rows})");
+        // The same figure shown alone fills its panel again, and among the races again stands at its size: framed again
+        // each time, though its look stayed.
+        var merfolk = FigureIn(s.Races, s.Surface.Races);
+        var look = merfolk.Look!;
+        var (w, h) = merfolk.Size;
+        s.Races.ShowFigure(s.Surface.Races, "merfolk", look);
+        Assert.Same(merfolk, FigureIn(s.Races, s.Surface.Races));
+        Assert.Null(merfolk.Tallest);
+        AssertCamera(Portraits.CameraFor(points["merfolk"], Portraits.TurnOf(Portraits.Light), w, h), merfolk.View.Camera);
+        s.Races.ShowFigure(s.Surface.Races, "merfolk", look, [.. races.Select(r => looks.Presets[looks.PresetsOf(r)[0]].Look)]);
+        AssertCamera(Portraits.CameraAmong(points["merfolk"], points[tallest], Portraits.TurnOf(Portraits.Light), w, h), merfolk.View.Camera);
+    }
+
+    /// <summary>Where <paramref name="point"/> falls in <paramref name="camera"/>'s picture of <paramref name="width"/> × <paramref name="height"/> pixels (from its top left; orthographic).</summary>
+    static Vector2 Screen(Camera camera, Vector3 point, int width, int height)
+    {
+        var forward = Vector3.Normalize(camera.Target - camera.Position);
+        var right = Vector3.Normalize(Vector3.Cross(forward, camera.Up));
+        var up = Vector3.Cross(right, forward);
+        var offset = point - camera.Target;
+        var pixels = height / camera.OrthographicHeight;
+        return new Vector2(width / 2f + Vector3.Dot(offset, right) * pixels, height / 2f - Vector3.Dot(offset, up) * pixels);
+    }
+
+    /// <summary>The first and last rows of a figure's picture with anything drawn off the panel's ground.</summary>
+    (int Top, int Bottom) DrawnRows(LiveFigure live)
+    {
+        var (width, height) = live.Size;
+        var picture = LiveViewReferenceTests.Render(gpu.Device, live.View, width, height, 1);
+        var ground = picture[0, 0];
+        var (top, bottom) = (height, -1);
+        for (var y = 0; y < height; y++)
+            for (var x = 0; x < width; x++)
+            {
+                var p = picture[x, y];
+                if (Math.Abs(p.R - ground.R) + Math.Abs(p.G - ground.G) + Math.Abs(p.B - ground.B) > 6)
+                    (top, bottom) = (Math.Min(top, y), Math.Max(bottom, y));
+            }
+        return (top, bottom);
+    }
+
+    /// <summary>
+    /// A figure of its race's own body drawn into its view's picture: on the panel's ground (its four corners), standing on
+    /// the panel's lowest tenth (a standing figure framed with 6 % of room); filling the panel, its pixels a twentieth of the
+    /// picture at least and its top in the top tenth (the maker's and the sheet's), or at its true size, a hundredth (the
+    /// carousel's: the hobbit's 46 % of the Goliath's height).
+    /// </summary>
+    void AssertDrawn(LiveFigure live, string what, bool fills = true)
     {
         Assert.StartsWith($"models/humanoid/bodies/{live.Look!.Race}-", live.Figure!.Plan.Body);
         var (width, height) = live.Size;
@@ -309,7 +421,7 @@ public class LiveViewsTests(GpuFixture gpu)
                 count++;
                 (top, bottom) = (Math.Min(top, y), Math.Max(bottom, y));
             }
-        Assert.True(count * 20 >= width * height && top < height / 10 && bottom > height * 9 / 10,
+        Assert.True((fills ? count * 20 >= width * height && top < height / 10 : count * 100 >= width * height) && bottom > height * 9 / 10,
             $"{what}: {count} of {width * height} pixels drawn, rows {top}–{bottom} of {height}");
     }
 

@@ -21,6 +21,15 @@ public interface IHeroViews
     /// </summary>
     void ShowFigure(UiElement surface, string race, LookHero? look);
 
+    /// <summary>
+    /// The figure of <paramref name="look"/> in <paramref name="surface"/> as <see cref="ShowFigure(UiElement, string, LookHero?)"/>
+    /// shows it, standing among the figures of <paramref name="lineup"/> at one scale (the race carousel's: the look of
+    /// every race of its list that has one, the user's Q83): the tallest of them framed as a figure alone is, each at its
+    /// height's share of it, all on the tallest's ground. Views that frame nothing (the tests' screens) take it as the
+    /// figure alone.
+    /// </summary>
+    void ShowFigure(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero> lineup) => ShowFigure(surface, race, look);
+
     /// <summary>The race's emblem (<paramref name="emblem"/>, its name; null: none) live in <paramref name="surface"/>; whether a view shows there now (else the medallion keeps its picture or its ✦).</summary>
     bool ShowEmblem(UiElement surface, string race, string? emblem);
 

@@ -310,7 +310,8 @@ def view_spec(options, name, view, look, models, points, focus, ground=0.0):
         target = rotation @ focus if focus is not None else Vector(((min(xs) + max(xs)) / 2, max(ys) - 0.15 * tall, (min(zs) + max(zs)) / 2))
         extent = options.get("extent") or 0.3 * tall
     else:
-        target = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2))
+        # A target given (assemble.py's figure among others at one scale, the race carousel's: Q83), else the box's middle.
+        target = Vector(options["target"]) if options.get("target") else Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2))
         extent = options.get("extent") or max(max(ys) - min(ys), (max(xs) - min(xs)) / aspect) * margin
     elevation = math.radians(options["elevation"])
     reach = max(max(xs) - min(xs), max(ys) - min(ys), max(zs) - min(zs))

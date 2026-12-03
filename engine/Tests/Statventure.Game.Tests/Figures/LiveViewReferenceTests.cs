@@ -19,12 +19,14 @@ namespace Statventure.Game.Tests;
 /// (the sheet's hero, the race carousel's first preset, the maker's look after a preset is picked), as the screen lays its
 /// view out at the game's first window (1440 × 950) at device scales 1 and 1.65, and the carousel's figure of each other
 /// race with a body of its own at 1 (GM2 step 9: <see cref="LiveViewData.Races"/>, a race pack's body), at a moment of
-/// its stand, is written as a list (<c>Reference/live-view-looks.json</c>: the look, the view's size, ground, scale, turn
+/// its stand (the carousel's at its true size among the races', framed by the tallest's look, the user's Q83: the list's
+/// <c>among</c>), is written as a list (<c>Reference/live-view-looks.json</c>: the look, the view's size, ground, scale, turn
 /// and sun, the clip's moment; <c>STATVENTURE_LIVE_VIEWS=write</c>) that the humanoid scripts' assemble.py assembles and
 /// frames on its own from the data as step 5's looks are (<c>make-blender-references.sh</c>, step 7:
 /// <c>Reference/live-view-scenes.json</c>, rendered into <c>Golden/r3d-live-*.png</c>); the view is held to it: the same
 /// models, palette and camera, then the shading and the
-/// lines under <see cref="ReferenceLimits.DetailedFigure"/> (the user's Q55, Q58, Q60; unchanged). The carousel's rocking
+/// lines under <see cref="ReferenceLimits.DetailedFigure"/> (the user's Q55, Q58, Q60; unchanged), the carousel's under its
+/// own, <see cref="ReferenceLimits.CarouselFigure"/> (the edges' mean widened, the user's Q89). The carousel's rocking
 /// emblem of each of step 10's nine races, at 1 and 1.65, is written as its view holds it
 /// (<c>Reference/live-emblem-scenes.json</c>) and held to Blender's render of that scene under the emblems' own limits
 /// (<see cref="ReferenceLimits.LiveEmblem"/>: the emblems' with two widened, the user's Q81).
@@ -175,6 +177,9 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
                 ["background"] = Hex(figure.View.Background!.Value),
                 ["scale"] = sample.Scale,
             };
+            // The carousel's figure among the races' at one scale (Q83): the tallest's look, which assemble.py frames by.
+            if (figure.Tallest is { } tallest)
+                scene["among"] = JsonNode.Parse(RecordSerializer.ToJson(tallest));
             // The portraits' own sun only where it isn't the game's (Portraits.Light).
             if (figure.View.Sun != style.SunLight)
                 scene["sun"] = new JsonObject { ["direction"] = V(figure.View.Sun.Direction), ["strength"] = figure.View.Sun.Strength, ["angle"] = figure.View.Sun.Angle };
@@ -360,14 +365,47 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
         Assert.True(inkProblems.Length == 0, $"{name}: {inkProblems}; lines in {linesPath}");
     }
 
-    /// <summary>Each screen's figure shades and inks as Blender's assembly of the same look in the same view.</summary>
+    /// <summary>
+    /// Each screen's figure shades and inks as Blender's assembly of the same look in the same view: the sheet's and the
+    /// maker's under the detailed figures' limits, the carousel's (at its true size, Q83) under its own (the user's Q89).
+    /// </summary>
     [Theory]
     [MemberData(nameof(SampleNames))]
     public void TheLiveFigureDrawsAsBlendersAssembly(string name)
     {
         var sample = Samples.Single(s => s.Name == name);
         using var shown = new Shown(gpu.Device, sample);
-        Compare(name, shown.Figure.View, shown.Figure.Size, sample.Scale, ReferenceLimits.DetailedFigure);
+        Compare(name, shown.Figure.View, shown.Figure.Size, sample.Scale, LimitsOf(sample));
+    }
+
+    /// <summary>The limits a sample is held to: the carousel's figures <see cref="ReferenceLimits.CarouselFigure"/> (Q89), the others <see cref="ReferenceLimits.DetailedFigure"/>.</summary>
+    internal static ReferenceLimits LimitsOf(Sample sample) => sample.Screen == "races" ? ReferenceLimits.CarouselFigure : ReferenceLimits.DetailedFigure;
+
+    /// <summary>The carousel's figures' limits are the detailed figures' with the edges' mean widened to 4.8 (the user's Q89), held to ten samples: the human's two and each other race's.</summary>
+    [Fact]
+    public void TheCarouselFiguresLimitsAreTheFiguresWithTheEdgesMeanWidened()
+    {
+        Assert.Equal(ReferenceLimits.DetailedFigure with { EdgeMean = 4.8 }, ReferenceLimits.CarouselFigure);
+        Assert.Equal(["live-races-1", "live-races-1.65", .. LiveViewData.Races.Select(r => $"live-races-{r}-1")],
+            Samples.Where(s => LimitsOf(s) == ReferenceLimits.CarouselFigure).Select(s => s.Name));
+    }
+
+    /// <summary>
+    /// The carousel's widened limit bites (Q89): the hobbit's figure, drawn at 42 % of the panel's height, whose edges differ
+    /// by 4.4 on average on both drivers, passes under the carousel's limits (4.8) and fails just under its measure (4.3),
+    /// as under the detailed figures' 4.
+    /// </summary>
+    [Fact]
+    public void TheCarouselFiguresWidenedLimitBites()
+    {
+        var sample = Samples.Single(s => s.Name == "live-races-hobbit-1");
+        using var shown = new Shown(gpu.Device, sample);
+        var (width, height) = shown.Figure.Size;
+        var shading = Render(gpu.Device, shown.Figure.View, width, height, sample.Scale, lines: false);
+        var reference = ImageFile.Load(Golden.GoldenPath("r3d-" + sample.Name));
+        Assert.Equal("", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.CarouselFigure));
+        Assert.StartsWith("edges differ by 4.", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.CarouselFigure with { EdgeMean = 4.3 }));
+        Assert.NotEqual("", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.DetailedFigure));
     }
 
     /// <summary>The carousel's rocking emblem of each race (step 10's) draws as Blender's render of its scene, under the live emblems' limits (Q81).</summary>

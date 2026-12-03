@@ -1,4 +1,6 @@
 using System.Numerics;
+using Statventure.Game.Data.Looks;
+using Statventure.Packs;
 using Statventure.Render3D;
 using Statventure.Scene;
 
@@ -32,7 +34,8 @@ public enum PortraitLight
 /// middle the camera's target,
 /// the box's height or its width over the picture's aspect, whichever is larger, with 6 % of room on each side, an
 /// orthographic camera looking 5° down from 5 m beyond the figure's reach. Framed at rest, so a clip's frames share one
-/// camera.
+/// camera. The sheet's and the maker's figure fills its panel so; the race carousel's stands among the other races' at
+/// one scale, the tallest's (<see cref="CameraAmong"/>: the user's Q83).
 /// </summary>
 public static class Portraits
 {
@@ -75,6 +78,70 @@ public static class Portraits
         foreach (var item in actor.Items)
             points.AddRange(item.Model.Data.RestPoints(item.Socket.ItemTransform(rest, lift)));
         return points;
+    }
+
+    /// <summary>
+    /// The rest points of <paramref name="look"/>'s figure, read from <paramref name="data"/>'s models without making them
+    /// on a GPU: what <see cref="RestPoints(Actor)"/> gives for the actor <see cref="HeroFigure.Build"/> makes of the look
+    /// with no gear (its body's meshes and its parts', at rest, raised to its soles). The race carousel measures every race's
+    /// figure by them (<see cref="CameraAmong"/>). <see cref="HeroFigure.Resolve"/>'s refusal, or a model that doesn't read,
+    /// is thrown.
+    /// </summary>
+    public static List<Vector3> RestPoints(VirtualFileSystem data, LookHero look)
+    {
+        var plan = HeroFigure.Resolve(data, look);
+        var body = ModelData.Load(data, plan.Body);
+        var garments = plan.GarmentModels.Select(path => ModelData.Load(data, path)).ToList();
+        var lift = Matrix4x4.CreateTranslation(0, -Actor.GroundOf(body, garments), 0);
+        var points = body.RestPoints(lift);
+        foreach (var garment in garments)
+            points.AddRange(garment.RestPoints(lift));
+        return points;
+    }
+
+    /// <summary>
+    /// A figure's height as <see cref="CameraFor"/> measures it, from its rest points: from its lowest point to its highest,
+    /// whatever reaches highest (its head, or what it wears above it: hair, ears, a crest, a head piece); 0 for none.
+    /// </summary>
+    public static float HeightOf(IReadOnlyList<Vector3> restPoints)
+    {
+        if (restPoints.Count == 0)
+            return 0;
+        var (low, high) = (float.MaxValue, float.MinValue);
+        foreach (var point in restPoints)
+            (low, high) = (MathF.Min(low, point.Y), MathF.Max(high, point.Y));
+        return high - low;
+    }
+
+    /// <summary>
+    /// The camera framing a figure among others at one scale (the race carousel: the user's Q83, 2026-12-02, "True sizes
+    /// in carousel, full in maker"): <paramref name="tallest"/> is the rest points of the tallest figure it stands among
+    /// (<see cref="HeightOf"/>; the figure's own when it is the tallest), framed as <see cref="CameraFor"/> frames a figure
+    /// (its height 1 / (1 + 2 × <see cref="Margin"/>) of the picture's, about 90 %); every figure is drawn at that framed
+    /// height, so each stands at its height's share of the tallest's, on one ground line: the row where the tallest's
+    /// soles stand (the node's origin, where each figure stands by its soles). Across the picture a figure is centred by its
+    /// own box as <see cref="CameraFor"/> centres it: its camera is its own, moved up or down the picture (along the
+    /// camera's up) to that ground and given the tallest's framed height. The tallest's own camera is
+    /// <see cref="CameraFor"/>'s.
+    /// </summary>
+    public static Camera CameraAmong(IReadOnlyList<Vector3> restPoints, IReadOnlyList<Vector3> tallest, float turn, int width, int height)
+    {
+        var own = CameraFor(restPoints, turn, width, height);
+        var frame = CameraFor(tallest, turn, width, height);
+        var elevation = Elevation * MathF.PI / 180;
+        var up = new Vector3(0, MathF.Cos(elevation), -MathF.Sin(elevation));
+        var target = own.Target + Vector3.Dot(frame.Target - own.Target, up) * up;
+        return new Camera
+        {
+            Projection = own.Projection,
+            Target = target,
+            Up = own.Up,
+            Near = own.Near,
+            Far = own.Far,
+            OrthographicHeight = frame.OrthographicHeight,
+            VerticalFieldOfView = own.VerticalFieldOfView,
+            Position = target + (own.Position - own.Target),
+        };
     }
 
     /// <summary>

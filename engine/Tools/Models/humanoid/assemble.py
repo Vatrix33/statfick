@@ -147,11 +147,48 @@ def style_of(records):
     return style, sun
 
 
-def scene_of(name, look, gear, records, models, background, view, size, pose_options, sun_override=None):
+def rest_points(assembled, options):
+    """An assembled figure's surface points at rest, standing by its soles (render.py's figure_points of its models
+    raised by its ground), with `options` but its own models, garments and items."""
+    import render
+    figure = dict(options, models=[assembled["body"]], garments=assembled["garments"],
+                  items=[f"{glb}@{socket}" for glb, socket in assembled["items"]])
+    lift = render.lift_of(render.figure_ground(figure))
+    return render.figure_points(render.figure_models(figure, render.rest_pose(assembled["body"]), lift))
+
+
+def framed_among(view, size, margin, elevation, points, tallest):
+    """The framing of a figure among others at one scale (the game's race carousel: the user's Q83, 2026-12-02, "True
+    sizes in carousel"; Game/Statventure.Game/Figures/Portraits.cs, CameraAmong): `tallest` the rest points of the
+    tallest figure it stands among (its own when it is the tallest), framed as render.py's view_spec frames a figure; the
+    figure drawn at that framed height, centred across the picture by its own box, its target moved along the camera's up
+    so its ground (the origin, where it stands by its soles) is on the row of the tallest's. The target and the extent."""
+    import math
+    import render
+    from mathutils import Matrix, Vector
+    width, height = (int(v) for v in size.lower().split("x"))
+    turn = render.VIEWS[view] if view in render.VIEWS else float(view)
+    rotation = Matrix.Rotation(math.radians(turn), 4, "Y")
+
+    def framing(of):
+        turned = [rotation @ p for p in of]
+        xs, ys, zs = [p.x for p in turned], [p.y for p in turned], [p.z for p in turned]
+        middle = Vector(((min(xs) + max(xs)) / 2, (min(ys) + max(ys)) / 2, (min(zs) + max(zs)) / 2))
+        return middle, max(max(ys) - min(ys), (max(xs) - min(xs)) / (width / height)) * (1 + 2 * margin)
+
+    own, _ = framing(points)
+    frame, extent = framing(tallest)
+    up = Vector((0, math.cos(math.radians(elevation)), -math.sin(math.radians(elevation))))
+    return own + (frame - own).dot(up) * up, extent
+
+
+def scene_of(name, look, gear, records, models, background, view, size, pose_options, sun_override=None, among=None):
     """One scene of render_scenes.py's format: the assembled figure in the data's style, posed (a clip at a time, or at
     rest; a clip's locations following the body's size, render.py's pose_at), standing by its soles (GM2-P22, as the
     game's HeroFigure stands), turned for the view and framed at rest as render.py frames a figure (the sandbox's figure
-    mode alike); the sun the data's, or `sun_override` (the game's live portraits' own, GM2 step 11)."""
+    mode alike), or, with `among` (the look of the tallest figure it stands among: the game's race carousel, Q83), at
+    that one's scale on its ground (framed_among); the sun the data's, or `sun_override` (the game's live portraits' own,
+    GM2 step 11)."""
     import render
     assembled = resolve(look, records, models, gear)
     style, sun = style_of(records)
@@ -166,6 +203,10 @@ def scene_of(name, look, gear, records, models, background, view, size, pose_opt
     lift = render.lift_of(ground)
     figure = render.figure_models(options, pose, lift)
     points = render.figure_points(render.figure_models(options, render.rest_pose(assembled["body"]), lift))
+    if among is not None:
+        tallest = rest_points(resolve(among, records, models), options)
+        target, extent = framed_among(view, size, options["margin"], options["elevation"], points, tallest)
+        options.update(target=list(target), extent=extent)
     focus = render.bone_point(assembled["body"], options.get("focus") or "head")
     focus = (lift @ focus.to_4d()).xyz if focus is not None else None
     the_look = {"background": background, "style": style, "sun": sun, "palette": assembled["palette"], "shadows": {}}
@@ -179,7 +220,8 @@ def from_list(list_path, out_path):
     GM2 step 11) into a scene file at out_path, its models by their paths from the models folder, named relative to the
     file's folder. A scene read against other data folders than the list's names its own ("data": the game's alone, say,
     where the list's add the tests' race); a scene may give its own "background" (else the list's), "scale" (the device
-    scale: the line widths, the hatching and the glow; else 1) and "sun" (else the data's style's)."""
+    scale: the line widths, the hatching and the glow; else 1), "sun" (else the data's style's) and "among" (the look of
+    the tallest figure it stands among at one scale, the race carousel's: Q83; else it fills its picture)."""
     base =os.path.dirname(os.path.abspath(list_path))
     with open(list_path) as f:
         listed = json.load(f)
@@ -201,7 +243,7 @@ def from_list(list_path, out_path):
                 "scale": item.get("scale")}
         records = records_of(item.get("data") or listed["data"])
         scenes.append(scene_of(item["name"], item["look"], item.get("gear"), records, models, item.get("background", listed["background"]),
-                               item["view"], f"{item['width']}x{item['height']}", pose, item.get("sun")))
+                               item["view"], f"{item['width']}x{item['height']}", pose, item.get("sun"), item.get("among")))
     out_dir = os.path.dirname(os.path.abspath(out_path))
     for spec in scenes:
         for model in spec["models"]:

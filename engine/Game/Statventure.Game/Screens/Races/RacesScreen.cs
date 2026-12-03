@@ -15,8 +15,9 @@ namespace Statventure.Game.Screens.Races;
 /// The race carousel (Q28, Q36, Q41, Q27; Docs/Game/Hero.md, "The new hero's flow" and "How it works", step 8), the new
 /// hero's second step after its name (Q25), in place of the old race dialog (<c>old-game/index.html</c> 302–331,
 /// <c>renderRaces</c>): one race at a time, its figure large in a dark portrait panel (the race's first preset, idling in a
-/// fixed three-quarter view: GM2 step 11) beside the old list's content for it (its emblem, live and slowly turning for
-/// this race only, Q36; its name and kind; its eight modifiers; its passive's name and description), the previous and
+/// fixed three-quarter view: GM2 step 11; at its true size among the list's races, the user's Q83) beside the old list's
+/// content for it (its emblem, live and slowly turning for this race only, Q36; its name and kind; its eight modifiers;
+/// its passive's name and description), the previous and
 /// next race by the stage's buttons and the arrow keys (round from the last to the first), every race of the list as a
 /// small emblem under it to go to at once. The list is the playable races, and in Dev Mode every race (Q27), in the races'
 /// order (Q43), following the setting while it shows. Its button takes the race: a playable race opens the maker
@@ -257,7 +258,8 @@ public sealed class RacesScreen : IGameScreen
             else
                 item.RemoveAttribute("aria-current");
         }
-        Views.ShowFigure(_figure!, id, FigureLook(id, hero));
+        // At its true size among the list's races (the user's Q83): every race of the list with a figure, as it shows it.
+        Views.ShowFigure(_figure!, id, FigureLook(id, hero), [.. _shown.Select(r => FigureLook(r.Id, hero)).OfType<LookHero>()]);
         _emblem.ToggleClass("is-live", Views.ShowEmblem(_emblemView!, id, race.Emblem));
     }
 

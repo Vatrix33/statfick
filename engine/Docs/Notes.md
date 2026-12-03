@@ -687,6 +687,17 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-03 (the PC, GM2's races' worker, Q83 on the branch `gm2-races`, 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1))): **true sizes in the race
+  carousel** (`Docs/Game/Hero.md`, "How it works", "Q83: true sizes in the carousel"). Gotchas: the live views' cameras
+  are framed on both sides (the engine's `Portraits`, Blender's `assemble.py` from the data on its own), so a change of
+  the framing is made on both and the list tells Blender's side what it needs (`among`, the tallest's look); before any
+  render, `assemble.py` alone over the list into a scratch scene file shows whether the two agree (copy it over
+  `Reference/live-view-scenes.json`, run `TheViewsHoldWhatBlendersAssemblyHolds`, put the committed one back). A look's
+  figure's rest points can be read without the GPU (`Portraits.RestPoints(data, look)`, `ModelData.Load`). A figure drawn
+  smaller weighs its fine features' edges more in the comparison's edges' mean (the hobbit at 42 % of the panel: 3.4 →
+  4.4, over `DetailedFigure`'s 4; the user's Q89 gave the carousel's figures `CarouselFigure`, 4.8). Recipes:
+  `claude-work/gm2/races-repo/tools/assemble-live.sh` (that scratch assembly), `ZzScratchTrueSizes.cs` (the carousel's
+  nine side by side, and as before), `ZzScratchLineup.cs` (each race's figure's height, what reaches highest, width).
 - 2026-12-03 (the PC, GM2-P50's task on the branch `gm2-ink-contact`, 10482 + 1315 = 11797 tests on the GPU and lavapipe
   (`main` `5b6907d1`: 10482 + 1314 = 11796; the Saltbraid's two comparisons back, the owed count's test gone)): **the
   figure joined for Freestyle** (`Docs/Game/Hero.md`, "How it works", "The figure joined for Freestyle";

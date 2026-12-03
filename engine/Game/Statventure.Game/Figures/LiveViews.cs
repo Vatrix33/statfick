@@ -83,7 +83,8 @@ public static class LiveEmblems
 /// (<c>models/humanoid/clips</c>), in the game's style and sun (<see cref="GameStyle"/>; the sun as
 /// <see cref="Portraits.Light"/> says), on the surface's computed <c>background-color</c> (the sheet's
 /// <c>--portrait-ground</c>, the carousel's and the maker's panel's), framed as render.py frames a figure for the
-/// surface's laid-out size. Shown again with the same look nothing is built; with other colours on the same body and parts
+/// surface's laid-out size (the carousel's among the other races' figures at one scale, the tallest's: the user's Q83,
+/// <see cref="Portraits.CameraAmong"/>). Shown again with the same look nothing is built; with other colours on the same body and parts
 /// the palette changes in place; with another body or parts the figure is built again into the same view, its clock
 /// carried on, so neither the old figure nor an empty view shows between. A look the data can't build (a mod gone under
 /// a slot's save: <see cref="LookRefusedException"/>, or a model that doesn't read) is logged and shows nothing; a null
@@ -109,6 +110,9 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
     readonly Action<UiEvent> _visibility;
     FigureAnimation? _animation;
     (VirtualFileSystem Data, RenderStyle Style)? _style;
+    readonly Dictionary<LookHero, float?> _heights = [];
+    VirtualFileSystem? _measured;
+    (LookHero Look, List<Vector3> Points)? _tallest;
     bool _disposed;
 
     /// <param name="device">The GPU the views render on.</param>
@@ -156,7 +160,17 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
     /// <summary>The view in <paramref name="surface"/>, if any (the tests' look at it).</summary>
     internal LiveView? ViewIn(UiElement surface) => _views.GetValueOrDefault(surface);
 
-    public void ShowFigure(UiElement surface, string race, LookHero? look)
+    public void ShowFigure(UiElement surface, string race, LookHero? look) => Show(surface, race, look, null);
+
+    /// <summary>
+    /// The figure among <paramref name="lineup"/>'s (the race carousel's, the user's Q83): the tallest of them and of the
+    /// look (<see cref="Portraits.HeightOf"/>; a look the data can't build left out) sets the scale and the ground every
+    /// figure of the lineup is framed by (<see cref="Portraits.CameraAmong"/>); the heights are measured from the models'
+    /// data once per data and look, without making them on the GPU.
+    /// </summary>
+    public void ShowFigure(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero> lineup) => Show(surface, race, look, lineup);
+
+    void Show(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero>? lineup)
     {
         if (_disposed)
             return;
@@ -171,25 +185,32 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
         if (_refused.GetValueOrDefault(surface) == look)
             return;
         _refused.Remove(surface);
+        var among = lineup is null ? null : TallestOf(data, look, lineup);
         var shown = _views.GetValueOrDefault(surface) as LiveFigure;
         if (shown?.Look == look)
+        {
+            shown.Among(among);
             return;
+        }
         try
         {
             if (shown?.Look is { } before && before.Body == look.Body && SameParts(before, look))
             {
                 // The same models in other colours: the palette in place.
                 shown.Recolour(HeroFigure.Resolve(data, look).Colours, look);
+                shown.Among(among);
                 return;
             }
             var figure = HeroFigure.Build(Device, data, look);
             if (shown is not null)
             {
+                shown.Among(among);
                 shown.Use(figure, look, AnimationOf(data));
                 return;
             }
             Release(surface);
             shown = new LiveFigure(this, surface);
+            shown.Among(among);
             shown.Use(figure, look, AnimationOf(data));
             Add(surface, shown);
         }
@@ -203,6 +224,50 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
 
     static bool SameParts(LookHero a, LookHero b) =>
         a.Parts.Count == b.Parts.Count && a.Parts.All(p => b.Parts.TryGetValue(p.Key, out var part) && part == p.Value);
+
+    /// <summary>
+    /// The tallest figure of <paramref name="lineup"/> and <paramref name="look"/> (the first of the tallest, in the
+    /// lineup's order) with its rest points; null when none can be built. Each look's height is measured once per data.
+    /// </summary>
+    (LookHero Look, List<Vector3> Points)? TallestOf(VirtualFileSystem data, LookHero look, IReadOnlyList<LookHero> lineup)
+    {
+        if (_measured != data)
+        {
+            _heights.Clear();
+            _tallest = null;
+            _measured = data;
+        }
+        (LookHero Look, float Height, List<Vector3>? Points)? best = null;
+        foreach (var each in lineup.Select(l => l with { Preset = null }).Append(look))
+        {
+            List<Vector3>? points = null;
+            if (!_heights.TryGetValue(each, out var height))
+            {
+                points = RestPointsOf(data, each);
+                _heights[each] = height = points is null ? null : Portraits.HeightOf(points);
+            }
+            if (height is { } h && (best is null || h > best.Value.Height))
+                best = (each, h, points);
+        }
+        if (best is not { } tallest)
+            return null;
+        if (_tallest is { } kept && kept.Look == tallest.Look)
+            return kept;
+        return _tallest = tallest.Points is { } measured ? (tallest.Look, measured) : RestPointsOf(data, tallest.Look) is { } again ? (tallest.Look, again) : null;
+    }
+
+    /// <summary>A look's figure's rest points read from the data (<see cref="Portraits.RestPoints(VirtualFileSystem, LookHero)"/>); null when the data can't build it.</summary>
+    static List<Vector3>? RestPointsOf(VirtualFileSystem data, LookHero look)
+    {
+        try
+        {
+            return Portraits.RestPoints(data, look);
+        }
+        catch (Exception problem) when (problem is LookRefusedException or DataFileException)
+        {
+            return null;
+        }
+    }
 
     public bool ShowEmblem(UiElement surface, string race, string? emblem)
     {
@@ -452,6 +517,7 @@ sealed class LiveFigure : LiveView
 {
     HeroFigure? _figure;
     List<Vector3> _points = [];
+    (LookHero Look, List<Vector3> Points)? _among;
 
     public LiveFigure(LiveHeroViews owner, UiElement surface) : base(owner, surface, "figure") =>
         Node.SetLocal(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitY, Portraits.TurnOf(owner.Light) * MathF.PI / 180), Vector3.One);
@@ -461,6 +527,19 @@ sealed class LiveFigure : LiveView
 
     /// <summary>The figure shown.</summary>
     public HeroFigure? Figure => _figure;
+
+    /// <summary>The look of the tallest figure it stands among at one scale (the carousel's, Q83: <see cref="Portraits.CameraAmong"/>); null: it fills its surface.</summary>
+    public LookHero? Tallest => _among?.Look;
+
+    /// <summary>Stands among others at one scale, <paramref name="tallest"/> the tallest's look and rest points (null: alone, filling its surface); framed again when that changed.</summary>
+    public void Among((LookHero Look, List<Vector3> Points)? tallest)
+    {
+        if (tallest?.Look == _among?.Look && ReferenceEquals(tallest?.Points, _among?.Points))
+            return;
+        _among = tallest;
+        if (Actor is not null && Size.Width > 0)
+            Frame();
+    }
 
     /// <summary>The actor on the node (the figure's model, garments, items and palette, with the state machine's animator).</summary>
     public Actor? Actor { get; private set; }
@@ -502,7 +581,9 @@ sealed class LiveFigure : LiveView
         Scene.Refresh();
     }
 
-    protected override void Frame() => View.Camera = Portraits.CameraFor(_points, Portraits.TurnOf(Owner.Light), Size.Width, Size.Height);
+    protected override void Frame() => View.Camera = _among is { } among
+        ? Portraits.CameraAmong(_points, among.Points, Portraits.TurnOf(Owner.Light), Size.Width, Size.Height)
+        : Portraits.CameraFor(_points, Portraits.TurnOf(Owner.Light), Size.Width, Size.Height);
 
     protected override void Advance(double seconds) => Scene.Advance(seconds);
 

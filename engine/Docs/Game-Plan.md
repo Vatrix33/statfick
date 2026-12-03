@@ -988,7 +988,9 @@ design is open.
   seen by "The pictures' camera"** (2026-11-22: step 10's picture camera, about 5° up, so at rest it shows its relief as
   the picture beside it; the level camera had put the relief's horizontal faces exactly edge-on). **Q81: its limits
   "Accept for now, as before"** (2026-11-22: `ReferenceLimits.LiveEmblem`, the emblems' with missed lines 3.6 % and inside
-  pixels one in 3,100, joining Q70's engine item; "Engine items the port will meet").
+  pixels one in 3,100, joining Q70's engine item; "Engine items the port will meet"). **Q89: the carousel's figures'
+  limits "Own limit for carousel figures"** (2026-12-03, with Q83's true sizes: `ReferenceLimits.CarouselFigure`, the
+  detailed figures' with the edges' mean 4.8, the hobbit drawn small; `Docs/Game/Hero.md`, "Questions from the steps").
 
 ## GM3 Arms and armour: the forge, artifacts and the inventory
 
@@ -2962,6 +2964,10 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   repo, both playable in the maker and live in the carousel and the maker; the slot `shirt` and the manager's GM2-P49 (a
   race's titles of the maker's colour rows: the race record's version 2, `colourTitles`; the hobbit's "Waistcoat" and
   "Buttons"); the approvals of 9c recorded (`Docs/Game/Hero.md`, "Decisions", "How it works", step 9c).
+- **2026-12-03, the user's Q83 built (its own commit after step 9e) and Q89:** the race carousel shows every race at its
+  true size (one scale, the tallest's; one ground line), the maker's figure filling its panel as before; the carousel's
+  figures held to Blender under a limit set of their own (Q89: the edges' mean 4.8, the hobbit drawn small)
+  (`Docs/Game/Hero.md`, "How it works", "Q83: true sizes in the carousel"; "Questions from the steps").
 - **2026-12-03, GM2 step 9e (the Half-Beast and the Goliath, the branch `gm2-races`):** their models, packs and data
   in the repo (the Half-Beast's ears and tails, its fur a colour of its own; the Goliath the tallest, its runes), both
   playable and live: all nine playable races have their looks, GM2's step 9 done (`Docs/Game/Hero.md`, "How it works",
