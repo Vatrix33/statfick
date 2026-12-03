@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Bramblehide",
+  "order": 30,
+  "look": {
+    "race": "half-beast",
+    "sex": "male",
+    "body": "half-beast-male-average",
+    "parts": {
+      "face": "face-half-beast-male-2",
+      "hair": "hair-crop",
+      "beard": "beard-full",
+      "ears": "ears-half-beast-bear",
+      "tail": "tail-half-beast-bear",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Bronze",
+      "hair": "Brown",
+      "fur": "Brown",
+      "fur.tip": "Dark brown",
+      "eyes": "Brown",
+      "lips": "Natural",
+      "cloth": "Umber",
+      "cloth.trim": "Bone",
+      "trousers": "Brown",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Moss",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

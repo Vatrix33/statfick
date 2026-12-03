@@ -3506,6 +3506,790 @@
       ]
     },
     {
+      "name": "assembly-preset-half-beast-male-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "male",
+        "body": "half-beast-male-average",
+        "parts": {
+          "face": "face-half-beast-male-5",
+          "hair": "hair-shaggy-male",
+          "beard": "beard-none",
+          "ears": "ears-half-beast-wolf",
+          "tail": "tail-half-beast-wolf",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Tan",
+          "hair": "Wolf grey",
+          "fur": "Wolf grey",
+          "fur.tip": "White",
+          "eyes": "Gold",
+          "lips": "Natural",
+          "cloth": "Moss",
+          "cloth.trim": "Bone",
+          "trousers": "Hide",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-male-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "male",
+        "body": "half-beast-male-average",
+        "parts": {
+          "face": "face-half-beast-male-3",
+          "hair": "hair-spiky",
+          "beard": "beard-none",
+          "ears": "ears-half-beast-fox",
+          "tail": "tail-half-beast-fox",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Sand",
+          "hair": "Ember",
+          "fur": "Ember",
+          "fur.tip": "White",
+          "eyes": "Amber",
+          "lips": "Natural",
+          "cloth": "Bark",
+          "cloth.trim": "Bone",
+          "trousers": "Hide",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-male-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "male",
+        "body": "half-beast-male-average",
+        "parts": {
+          "face": "face-half-beast-male-2",
+          "hair": "hair-crop",
+          "beard": "beard-full",
+          "ears": "ears-half-beast-bear",
+          "tail": "tail-half-beast-bear",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Bronze",
+          "hair": "Brown",
+          "fur": "Brown",
+          "fur.tip": "Dark brown",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Umber",
+          "cloth.trim": "Bone",
+          "trousers": "Brown",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-male-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "male",
+        "body": "half-beast-male-average",
+        "parts": {
+          "face": "face-half-beast-male-6",
+          "hair": "hair-messy",
+          "beard": "beard-none",
+          "ears": "ears-half-beast-lynx",
+          "tail": "tail-half-beast-lynx",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Sand",
+          "fur": "Sand",
+          "fur.tip": "Black",
+          "eyes": "Jade",
+          "lips": "Natural",
+          "cloth": "Pine",
+          "cloth.trim": "Bone",
+          "trousers": "Hide",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-female-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "female",
+        "body": "half-beast-female-average",
+        "parts": {
+          "face": "face-half-beast-female-6",
+          "hair": "hair-long-female",
+          "ears": "ears-half-beast-wolf",
+          "tail": "tail-half-beast-wolf",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Silver",
+          "fur": "Silver",
+          "fur.tip": "White",
+          "eyes": "Ice blue",
+          "lips": "Natural",
+          "cloth": "Slate",
+          "cloth.trim": "Bone",
+          "trousers": "Charcoal",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-female-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "female",
+        "body": "half-beast-female-average",
+        "parts": {
+          "face": "face-half-beast-female-1",
+          "hair": "hair-braid",
+          "ears": "ears-half-beast-fox",
+          "tail": "tail-half-beast-fox",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Porcelain",
+          "hair": "Russet",
+          "fur": "Russet",
+          "fur.tip": "White",
+          "eyes": "Amber",
+          "lips": "Natural",
+          "cloth": "Leaf",
+          "cloth.trim": "Bone",
+          "trousers": "Hide",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-female-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "female",
+        "body": "half-beast-female-average",
+        "parts": {
+          "face": "face-half-beast-female-2",
+          "hair": "hair-bun",
+          "ears": "ears-half-beast-bear",
+          "tail": "tail-half-beast-bear",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Bronze",
+          "hair": "Chestnut",
+          "fur": "Chestnut",
+          "fur.tip": "Dark brown",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Ochre",
+          "cloth.trim": "Bone",
+          "trousers": "Brown",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-half-beast-female-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "female",
+        "body": "half-beast-female-average",
+        "parts": {
+          "face": "face-half-beast-female-4",
+          "hair": "hair-curls",
+          "ears": "ears-half-beast-lynx",
+          "tail": "tail-half-beast-lynx",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Porcelain",
+          "hair": "Snow",
+          "fur": "Snow",
+          "fur.tip": "Grey",
+          "eyes": "Gold",
+          "lips": "Natural",
+          "cloth": "Dusk blue",
+          "cloth.trim": "Bone",
+          "trousers": "Grey",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-male-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-male-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-6",
+          "hair": "hair-topknot",
+          "beard": "beard-none",
+          "marks": "marks-runes-cheek",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Slate",
+          "hair": "Black",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Pine",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Coal",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-male-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-4",
+          "hair": "hair-long-male",
+          "beard": "beard-braided",
+          "marks": "marks-runes-band",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Limestone",
+          "hair": "Stone grey",
+          "eyes": "Storm",
+          "lips": "Natural",
+          "cloth": "Dun",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Storm blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-male-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-5",
+          "hair": "hair-crop",
+          "beard": "beard-none",
+          "marks": "marks-runes-eye",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Basalt",
+          "hair": "Coal",
+          "eyes": "Dark",
+          "lips": "Natural",
+          "cloth": "Bark",
+          "cloth.trim": "Bone",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Chalk",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-female-1",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "female",
+        "body": "goliath-female-average",
+        "parts": {
+          "face": "face-goliath-female-4",
+          "hair": "hair-braid",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Limestone",
+          "hair": "Coal",
+          "eyes": "Sky",
+          "lips": "Natural",
+          "cloth": "Storm blue",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Sky",
+          "marking": "Storm blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-female-2",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "female",
+        "body": "goliath-female-average",
+        "parts": {
+          "face": "face-goliath-female-2",
+          "hair": "hair-bun",
+          "marks": "marks-runes-chin",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Brown",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Lichen",
+          "cloth.trim": "Bone",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-female-3",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "female",
+        "body": "goliath-female-average",
+        "parts": {
+          "face": "face-goliath-female-1",
+          "hair": "hair-long-female",
+          "marks": "marks-runes-temple",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Pale stone",
+          "hair": "Snow",
+          "eyes": "Ice",
+          "lips": "Natural",
+          "cloth": "Cloud",
+          "cloth.trim": "Bone",
+          "trousers": "Grey",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Storm blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-preset-goliath-female-4",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "female",
+        "body": "goliath-female-average",
+        "parts": {
+          "face": "face-goliath-female-6",
+          "hair": "hair-twin-braids",
+          "marks": "marks-runes-cheek",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Basalt",
+          "hair": "Black",
+          "eyes": "Brown",
+          "lips": "Natural",
+          "cloth": "Rust",
+          "cloth.trim": "Bone",
+          "trousers": "Earth",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Gold",
+          "marking": "Chalk",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
       "name": "assembly-elf-male-average",
       "look": {
         "$types": {
@@ -4049,6 +4833,202 @@
           "buckle": "Brass",
           "hair.tie": "Pearl",
           "marking": "Pearl",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-half-beast-male-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "male",
+        "body": "half-beast-male-average",
+        "parts": {
+          "face": "face-half-beast-male-1",
+          "hair": "hair-swept-back",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "beard": "beard-none",
+          "ears": "ears-half-beast-wolf",
+          "tail": "tail-half-beast-wolf"
+        },
+        "colours": {
+          "skin": "Tan",
+          "hair": "Wolf grey",
+          "fur": "Wolf grey",
+          "fur.tip": "White",
+          "eyes": "Gold",
+          "lips": "Natural",
+          "cloth": "Moss",
+          "cloth.trim": "Bone",
+          "trousers": "Hide",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-half-beast-female-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "half-beast",
+        "sex": "female",
+        "body": "half-beast-female-average",
+        "parts": {
+          "face": "face-half-beast-female-1",
+          "hair": "hair-long-tied",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "ears": "ears-half-beast-wolf",
+          "tail": "tail-half-beast-wolf"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Silver",
+          "fur": "Silver",
+          "fur.tip": "White",
+          "eyes": "Ice blue",
+          "lips": "Natural",
+          "cloth": "Slate",
+          "cloth.trim": "Bone",
+          "trousers": "Charcoal",
+          "claws": "Black",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Moss",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-goliath-male-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-average",
+        "parts": {
+          "face": "face-goliath-male-1",
+          "hair": "hair-swept-back",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none",
+          "beard": "beard-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [],
+        "colours": {}
+      },
+      "view": "front",
+      "width": 360,
+      "height": 480,
+      "clip": null,
+      "time": 0,
+      "clips": null,
+      "data": [
+        "../../../Assets/Data"
+      ]
+    },
+    {
+      "name": "assembly-goliath-female-average",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "female",
+        "body": "goliath-female-average",
+        "parts": {
+          "face": "face-goliath-female-1",
+          "hair": "hair-long-tied",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Limestone",
+          "hair": "Coal",
+          "eyes": "Sky",
+          "lips": "Natural",
+          "cloth": "Storm blue",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Sky",
+          "marking": "Storm blue",
           "brows": "Dark",
           "eye.white": "Ivory"
         }

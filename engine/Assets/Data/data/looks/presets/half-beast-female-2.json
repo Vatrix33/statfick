@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Russetail",
+  "order": 60,
+  "look": {
+    "race": "half-beast",
+    "sex": "female",
+    "body": "half-beast-female-average",
+    "parts": {
+      "face": "face-half-beast-female-1",
+      "hair": "hair-braid",
+      "ears": "ears-half-beast-fox",
+      "tail": "tail-half-beast-fox",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Porcelain",
+      "hair": "Russet",
+      "fur": "Russet",
+      "fur.tip": "White",
+      "eyes": "Amber",
+      "lips": "Natural",
+      "cloth": "Leaf",
+      "cloth.trim": "Bone",
+      "trousers": "Hide",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Moss",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

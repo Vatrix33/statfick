@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Live Stonebrow",
+  "order": 10,
+  "look": {
+    "race": "goliath",
+    "sex": "male",
+    "body": "goliath-male-average",
+    "parts": {
+      "face": "face-goliath-male-2",
+      "hair": "hair-none",
+      "beard": "beard-full",
+      "marks": "marks-runes-brow",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Granite",
+      "hair": "Ash",
+      "eyes": "Glacier",
+      "lips": "Natural",
+      "cloth": "Hide",
+      "cloth.trim": "Bone",
+      "trousers": "Stone",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Red",
+      "marking": "Deep blue",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

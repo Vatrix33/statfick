@@ -73,7 +73,7 @@ public class HeroTextsTests
         Assert.Equal("Human · Female · Strong", HeroTexts.Summary(human, look, "strong", null));
         Assert.Equal(["STR", "VIT", "MND", "DEX", "INT", "WIS", "SPD", "LCK"], HeroTexts.Attributes.Select(a => a.Short));
         Assert.Equal(["Face", "Brows", "Hair", "Beard", "Crest", "Ears", "Tail", "Marks", "Head piece"], LookNames.Categories.Select(HeroTexts.Category));
-        Assert.Equal(["Skin", "Belly", "Hair", "Hair ties", "Eyes", "Brows", "Lips", "Cloth", "Trim", "Shirt", "Trousers", "Crest", "Markings", "Claws", "Eye whites", "Leather", "Buckles"],
+        Assert.Equal(["Skin", "Belly", "Hair", "Hair ties", "Eyes", "Brows", "Lips", "Cloth", "Trim", "Shirt", "Trousers", "Crest", "Fur", "Fur tips", "Markings", "Claws", "Eye whites", "Leather", "Buckles"],
             LookNames.Slots.Select(HeroTexts.Slot));
         Assert.Equal(("Odd", "Odd", ""), (HeroTexts.Category("odd"), HeroTexts.Slot("odd"), HeroTexts.Capital("")));
     }

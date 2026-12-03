@@ -292,6 +292,23 @@ public class LookDataTests
         ["lizard"] = "lizard",
     };
 
+    /// <summary>
+    /// The Half-Beast's old ears and tails by the preset's beast (GM2 step 9e; parts-by-race.md, Hero.md's reading of the
+    /// eight looks as wolf, fox, bear and lynx): the old <c>beast</c> ears a wolf's, a fox's or a lynx's, <c>beast-round</c> a
+    /// bear's; the old <c>wolf</c> tail a wolf's or a fox's, <c>tuft</c> a bear's or a lynx's; a preset's ears and tail the
+    /// same beast's.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, string[]> OldBeastEars { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["beast"] = ["wolf", "fox", "lynx"], ["beast-round"] = ["bear"],
+    };
+
+    /// <inheritdoc cref="OldBeastEars"/>
+    internal static IReadOnlyDictionary<string, string[]> OldBeastTails { get; } = new Dictionary<string, string[]>(StringComparer.Ordinal)
+    {
+        ["wolf"] = ["wolf", "fox"], ["tuft"] = ["bear", "lynx"],
+    };
+
     /// <summary>The crest part a preset's old crest is (<see cref="OldCrests"/>; the Wavecrest's low fin), or "None" for none.</summary>
     internal static string CrestOf(string preset, string race, string? old) =>
         old is null ? "crest-none" : preset == "merfolk-female-3" ? $"crest-{race}-low-fin" : $"crest-{race}-{OldCrests[old]}";
@@ -353,8 +370,22 @@ public class LookDataTests
                 Assert.False(look.Parts.ContainsKey("crest"), $"{name}: a crest on a race without crests");
             if (Style("tail") is { } tail && OldTails.TryGetValue(tail, out var tailKey))
                 Assert.True(look.Parts.GetValueOrDefault("tail") == $"tail-{old.Race}-{tailKey}", $"{name}: tail {look.Parts.GetValueOrDefault("tail")}, the old look's {tail}");
-            else if (Style("tail") is null)
+            else if (Style("tail") is { } beastTail)
+                Assert.True(OldBeastTails[beastTail].Select(k => $"tail-{old.Race}-{k}").Contains(look.Parts.GetValueOrDefault("tail")),
+                    $"{name}: tail {look.Parts.GetValueOrDefault("tail")}, the old look's {beastTail}");
+            else
                 Assert.False(look.Parts.ContainsKey("tail"), $"{name}: a tail the old look hadn't");
+            // The Half-Beast's ears (GM2 step 9e): the old look's kind by the preset's beast, the tail the same beast's.
+            var oldEars = old.Spec.TryGetProperty("ears", out var e) && e.ValueKind == JsonValueKind.String ? e.GetString()! : null;
+            if (oldEars is not null && OldBeastEars.TryGetValue(oldEars, out var earBeasts))
+            {
+                var ears = look.Parts.GetValueOrDefault("ears");
+                var beast = earBeasts.SingleOrDefault(k => ears == $"ears-{old.Race}-{k}");
+                Assert.True(beast is not null, $"{name}: ears {ears}, the old look's {oldEars}");
+                Assert.True(look.Parts.GetValueOrDefault("tail") == $"tail-{old.Race}-{beast}", $"{name}: the {beast}'s ears with the tail {look.Parts.GetValueOrDefault("tail")}");
+            }
+            else
+                Assert.False(look.Parts.ContainsKey("ears"), $"{name}: ears of a part where the old look had {oldEars ?? "none"}");
             if (hair is null)
                 continue;
             Assert.True(parts[look.Parts["hair"]].Slots.Contains("hair.tie") == OldTied.Contains(hair), $"{name}: {look.Parts["hair"]} and the old {hair} disagree on a tie");

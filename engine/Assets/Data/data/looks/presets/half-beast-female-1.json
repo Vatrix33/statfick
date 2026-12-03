@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Moonfang",
+  "order": 50,
+  "look": {
+    "race": "half-beast",
+    "sex": "female",
+    "body": "half-beast-female-average",
+    "parts": {
+      "face": "face-half-beast-female-6",
+      "hair": "hair-long-female",
+      "ears": "ears-half-beast-wolf",
+      "tail": "tail-half-beast-wolf",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Fair",
+      "hair": "Silver",
+      "fur": "Silver",
+      "fur.tip": "White",
+      "eyes": "Ice blue",
+      "lips": "Natural",
+      "cloth": "Slate",
+      "cloth.trim": "Bone",
+      "trousers": "Charcoal",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Moss",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

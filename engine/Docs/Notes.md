@@ -687,6 +687,17 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-03 (the PC, GM2's races' worker, step 9e on the branch `gm2-races`, 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2))): **the Half-Beast and the
+  Goliath** (`Docs/Game/Hero.md`, "How it works", step 9e). Gotchas: a slot that becomes real breaks the tests that used it
+  as the example of one that isn't (the record tests' "fur", "scales" now); the old looks' ears are a string (`beast`,
+  `beast-round`, `fin`, `long`, `none`), their tails an object with a `style`; a race whose hair is the human's (GM2-P45)
+  is built whole first and its shared models dropped after the comparison (`drop_shared.py`), so its manifest entries
+  shrink between the build and the commit; a part's shape approved while its step runs (the hound's ears, Q88) is taken
+  in by building its models through the manifest, comparing them with the hand-over's, `make-humanoid.sh check` on every
+  model of the changed builder (the others the same bytes) and the race's pack made again. Recipes:
+  `claude-work/gm2/races-repo/tools/ZzScratchEarsSheet.cs` (each ear with every hair style, two views, as sheets;
+  `STATVENTURE_EARS_ONLY` draws one ears), `ZzScratchTailProbe.cs` with `STATVENTURE_TAIL_RACE`,
+  `ZzScratchTailPictures.cs` with `STATVENTURE_TAIL_PRESETS`, `scenes-diff.py` (which assembled scenes changed).
 - 2026-12-03 (the PC, GM2's races' worker, step 9d on the branch `gm2-races`, 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1))): **the lizardman and the
   Merfolk** (`Docs/Game/Hero.md`, "How it works", step 9d). Gotchas: "contacts kept" counts every worn model as the
   body's (garments meet the ground), a rigid tail too, so a tail through the ground lifts the body in `death`; the

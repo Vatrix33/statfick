@@ -1,0 +1,9 @@
+{
+  "$types": {
+    "look.body": 1
+  },
+  "race": "goliath",
+  "sex": "female",
+  "build": "strong",
+  "model": "models/humanoid/bodies/goliath-female-strong"
+}

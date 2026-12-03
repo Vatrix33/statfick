@@ -1,0 +1,9 @@
+{
+  "$types": {
+    "look.body": 1
+  },
+  "race": "half-beast",
+  "sex": "female",
+  "build": "slender",
+  "model": "models/humanoid/bodies/half-beast-female-slender"
+}

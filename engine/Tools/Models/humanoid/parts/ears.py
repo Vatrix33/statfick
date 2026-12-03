@@ -81,15 +81,44 @@ def cat(head, m):
     return pair(head, m, yaw=38.0, pitch=54.0, height=0.074, width=0.040, depth=0.016, point=0.80, splay=0.22)
 
 
+def smooth(points, radii, steps=3):
+    """A path and its radii with `steps` points to each span, on a Catmull-Rom curve through the points."""
+    def at(values, i, t):
+        a, b, c, d = (values[min(max(j, 0), len(values) - 1)] for j in (i - 1, i, i + 1, i + 2))
+        return ((b * 2.0) + (c - a) * t + (a * 2.0 - b * 5.0 + c * 4.0 - d) * (t * t) + (b * 3.0 - a - c * 3.0 + d) * (t * t * t)) * 0.5
+    wide = [V((w, thin, 0)) for w, thin in radii]
+    path, out = [], []
+    for i in range(len(points) - 1):
+        for step in range(steps):
+            t = step / steps
+            path.append(at(points, i, t))
+            r = at(wide, i, t)
+            out.append((r.x, r.y))
+    path.append(points[-1])
+    out.append(radii[-1])
+    return path, out
+
+
 def hound(head, m):
-    """Long ears folded over, hanging beside the head."""
+    """Long drop ears: each rises a little from the top of the head beside the others' place, folds over and hangs down
+    outside the hair to the jaw's height, a broad flap turned half to the front (reworked on the user's Q87, 2026-12-03:
+    the first shape lay against the skull and vanished under nearly every hair style)."""
     pieces = []
     for side in (1, -1):
-        start = head.on(side * 62.0, 48.0, 1.0)
-        path = [start + V((0, 0, -0.006)), start + V((side * 0.020, 0.000, 0.010)), head.on(side * 84.0, 28.0, 1.10), head.on(side * 90.0, 4.0, 1.12),
-                head.on(side * 90.0, -18.0, 1.10)]
-        pieces.append(k.tube(f"{head.name}-ear{side}", path, [(0.020, 0.010), (0.028, 0.009), (0.034, 0.008), (0.034, 0.007), (0.018, 0.005)], side=V((0, 1, 0)), n=8,
-                             material=m["fur"], bulge=(0.004, 0.010)))
+        root = head.on(side * 50.0, 46.0, 0.95)
+        out = k.direction(side * 50.0, 46.0)
+        rise = (out * 0.60 + V((side * 0.34, 0, 0.72))).normalized()
+        p1 = root + rise * 0.026
+        p2 = p1 + V((side * 0.022, -0.004, 0.004))                 # the fold's top
+        p3 = p2 + V((side * 0.018, -0.008, -0.026))
+        p4 = p3 + V((side * 0.007, -0.010, -0.044))
+        p5 = p4 + V((-side * 0.003, -0.008, -0.044))
+        p6 = p5 + V((-side * 0.005, -0.004, -0.026))                # the tip, by the jaw
+        points = [root - rise * 0.010, root + rise * 0.006, p1, p2, p3, p4, p5, p6]
+        radii = [(0.021, 0.013), (0.026, 0.012), (0.030, 0.011), (0.034, 0.010), (0.040, 0.009), (0.043, 0.008), (0.036, 0.007), (0.012, 0.004)]
+        path, radii = smooth(points, radii)
+        broad = V((side * 0.62, 0.78, 0))                           # the flap's width: its face looks out and forward
+        pieces.append(k.tube(f"{head.name}-ear{side}", path, radii, side=broad, n=10, material=m["fur"], bulge=(0.004, 0.010)))
     return pieces
 
 

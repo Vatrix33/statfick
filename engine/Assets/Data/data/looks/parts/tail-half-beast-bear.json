@@ -1,0 +1,63 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "tail",
+  "name": "Bear",
+  "races": [
+    "half-beast"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/tail/bear/half-beast-male-slender",
+      "bodies": [
+        "half-beast-male-slender"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/bear/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-average"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/bear/half-beast-male-strong",
+      "bodies": [
+        "half-beast-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/bear/half-beast-female-slender",
+      "bodies": [
+        "half-beast-female-slender"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/bear/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-average"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/tail/bear/half-beast-female-strong",
+      "bodies": [
+        "half-beast-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "fur"
+  ],
+  "order": 40
+}

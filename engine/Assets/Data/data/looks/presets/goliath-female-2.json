@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Ridgewalker",
+  "order": 60,
+  "look": {
+    "race": "goliath",
+    "sex": "female",
+    "body": "goliath-female-average",
+    "parts": {
+      "face": "face-goliath-female-2",
+      "hair": "hair-bun",
+      "marks": "marks-runes-chin",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Granite",
+      "hair": "Brown",
+      "eyes": "Brown",
+      "lips": "Natural",
+      "cloth": "Lichen",
+      "cloth.trim": "Bone",
+      "trousers": "Earth",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Red",
+      "marking": "Deep blue",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

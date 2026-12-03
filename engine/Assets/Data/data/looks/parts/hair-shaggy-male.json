@@ -11,7 +11,9 @@
     "dark-elf",
     "dwarf",
     "hobbit",
-    "merfolk"
+    "merfolk",
+    "half-beast",
+    "goliath"
   ],
   "sexes": [
     "male"
@@ -25,7 +27,10 @@
         "human-male-strong",
         "merfolk-male-slender",
         "merfolk-male-average",
-        "merfolk-male-strong"
+        "merfolk-male-strong",
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
       ],
       "faces": []
     },
@@ -56,6 +61,15 @@
         "hobbit-male-slender",
         "hobbit-male-average",
         "hobbit-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/hair/shaggy/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
       ],
       "faces": []
     }

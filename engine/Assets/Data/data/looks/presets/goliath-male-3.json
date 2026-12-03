@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Cairnkeeper",
+  "order": 30,
+  "look": {
+    "race": "goliath",
+    "sex": "male",
+    "body": "goliath-male-average",
+    "parts": {
+      "face": "face-goliath-male-4",
+      "hair": "hair-long-male",
+      "beard": "beard-braided",
+      "marks": "marks-runes-band",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Limestone",
+      "hair": "Stone grey",
+      "eyes": "Storm",
+      "lips": "Natural",
+      "cloth": "Dun",
+      "cloth.trim": "Bone",
+      "trousers": "Stone",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Red",
+      "marking": "Storm blue",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

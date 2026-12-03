@@ -1,0 +1,153 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "marks",
+  "name": "Temple runes",
+  "races": [
+    "goliath"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-male-1/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-male-2/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-male-3/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-male-4/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-male-5/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-male-6/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-female-1/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-female-2/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-female-3/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-female-4/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-female-5/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/runes-temple/goliath-female-6/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-6"
+      ]
+    }
+  ],
+  "slots": [
+    "marking"
+  ],
+  "order": 110
+}

@@ -5,7 +5,8 @@
     "race.passive": 1,
     "effect": 1,
     "effect.unarmed-name": 1,
-    "effect.unarmed-power-per-levels": 1
+    "effect.unarmed-power-per-levels": 1,
+    "race.swatch": 1
   },
   "name": "Half-Beast",
   "playable": true,
@@ -39,5 +40,445 @@
   "accent": "#9a6a3f",
   "emblem": "half-beast",
   "order": 70,
-  "swatches": []
+  "swatches": [
+    {
+      "slot": "skin",
+      "name": "Porcelain",
+      "colour": "#c9a48c"
+    },
+    {
+      "slot": "skin",
+      "name": "Fair",
+      "colour": "#bd9273"
+    },
+    {
+      "slot": "skin",
+      "name": "Sand",
+      "colour": "#b08a66"
+    },
+    {
+      "slot": "skin",
+      "name": "Tan",
+      "colour": "#aa7a5a"
+    },
+    {
+      "slot": "skin",
+      "name": "Bronze",
+      "colour": "#8e5f3f"
+    },
+    {
+      "slot": "skin",
+      "name": "Brown",
+      "colour": "#6e452d"
+    },
+    {
+      "slot": "hair",
+      "name": "Wolf grey",
+      "colour": "#55555a"
+    },
+    {
+      "slot": "hair",
+      "name": "Silver",
+      "colour": "#77777c"
+    },
+    {
+      "slot": "hair",
+      "name": "Ember",
+      "colour": "#9a4a1e"
+    },
+    {
+      "slot": "hair",
+      "name": "Russet",
+      "colour": "#a2561f"
+    },
+    {
+      "slot": "hair",
+      "name": "Chestnut",
+      "colour": "#5e3a1c"
+    },
+    {
+      "slot": "hair",
+      "name": "Brown",
+      "colour": "#4a3018"
+    },
+    {
+      "slot": "hair",
+      "name": "Dark brown",
+      "colour": "#2a1a11"
+    },
+    {
+      "slot": "hair",
+      "name": "Sand",
+      "colour": "#86694a"
+    },
+    {
+      "slot": "hair",
+      "name": "Snow",
+      "colour": "#b9b4aa"
+    },
+    {
+      "slot": "hair",
+      "name": "Black",
+      "colour": "#15110f"
+    },
+    {
+      "slot": "fur",
+      "name": "Wolf grey",
+      "colour": "#55555a"
+    },
+    {
+      "slot": "fur",
+      "name": "Silver",
+      "colour": "#77777c"
+    },
+    {
+      "slot": "fur",
+      "name": "Ember",
+      "colour": "#9a4a1e"
+    },
+    {
+      "slot": "fur",
+      "name": "Russet",
+      "colour": "#a2561f"
+    },
+    {
+      "slot": "fur",
+      "name": "Chestnut",
+      "colour": "#5e3a1c"
+    },
+    {
+      "slot": "fur",
+      "name": "Brown",
+      "colour": "#4a3018"
+    },
+    {
+      "slot": "fur",
+      "name": "Dark brown",
+      "colour": "#2a1a11"
+    },
+    {
+      "slot": "fur",
+      "name": "Sand",
+      "colour": "#86694a"
+    },
+    {
+      "slot": "fur",
+      "name": "Snow",
+      "colour": "#b9b4aa"
+    },
+    {
+      "slot": "fur",
+      "name": "Black",
+      "colour": "#15110f"
+    },
+    {
+      "slot": "fur.tip",
+      "name": "White",
+      "colour": "#c4c0b6"
+    },
+    {
+      "slot": "fur.tip",
+      "name": "Cream",
+      "colour": "#b0a488"
+    },
+    {
+      "slot": "fur.tip",
+      "name": "Grey",
+      "colour": "#77726c"
+    },
+    {
+      "slot": "fur.tip",
+      "name": "Russet",
+      "colour": "#7a3d1c"
+    },
+    {
+      "slot": "fur.tip",
+      "name": "Dark brown",
+      "colour": "#2a1a11"
+    },
+    {
+      "slot": "fur.tip",
+      "name": "Black",
+      "colour": "#1a1614"
+    },
+    {
+      "slot": "eyes",
+      "name": "Gold",
+      "colour": "#c9a030"
+    },
+    {
+      "slot": "eyes",
+      "name": "Amber",
+      "colour": "#b07a22"
+    },
+    {
+      "slot": "eyes",
+      "name": "Brown",
+      "colour": "#3a2414"
+    },
+    {
+      "slot": "eyes",
+      "name": "Jade",
+      "colour": "#4f9a76"
+    },
+    {
+      "slot": "eyes",
+      "name": "Ice blue",
+      "colour": "#5f96c0"
+    },
+    {
+      "slot": "eyes",
+      "name": "Green",
+      "colour": "#2f5a38"
+    },
+    {
+      "slot": "eyes",
+      "name": "Grey",
+      "colour": "#56606a"
+    },
+    {
+      "slot": "eyes",
+      "name": "Dark",
+      "colour": "#0a0706"
+    },
+    {
+      "slot": "lips",
+      "name": "Natural",
+      "colour": "#7c4238"
+    },
+    {
+      "slot": "lips",
+      "name": "Rose",
+      "colour": "#96524e"
+    },
+    {
+      "slot": "lips",
+      "name": "Red",
+      "colour": "#8a2420"
+    },
+    {
+      "slot": "lips",
+      "name": "Plum",
+      "colour": "#5c2a34"
+    },
+    {
+      "slot": "cloth",
+      "name": "Moss",
+      "colour": "#4a5338"
+    },
+    {
+      "slot": "cloth",
+      "name": "Bark",
+      "colour": "#5e3d20"
+    },
+    {
+      "slot": "cloth",
+      "name": "Umber",
+      "colour": "#5a3d26"
+    },
+    {
+      "slot": "cloth",
+      "name": "Pine",
+      "colour": "#3f5a4f"
+    },
+    {
+      "slot": "cloth",
+      "name": "Slate",
+      "colour": "#3f4c56"
+    },
+    {
+      "slot": "cloth",
+      "name": "Leaf",
+      "colour": "#557240"
+    },
+    {
+      "slot": "cloth",
+      "name": "Ochre",
+      "colour": "#72562e"
+    },
+    {
+      "slot": "cloth",
+      "name": "Dusk blue",
+      "colour": "#4a586f"
+    },
+    {
+      "slot": "cloth",
+      "name": "Rust",
+      "colour": "#7a3d24"
+    },
+    {
+      "slot": "cloth",
+      "name": "Charcoal",
+      "colour": "#2a2624"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Bone",
+      "colour": "#b8ab8e"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Hide",
+      "colour": "#5a4028"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Black",
+      "colour": "#1f1c1a"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Red",
+      "colour": "#8a2a24"
+    },
+    {
+      "slot": "trousers",
+      "name": "Hide",
+      "colour": "#4a4238"
+    },
+    {
+      "slot": "trousers",
+      "name": "Brown",
+      "colour": "#3f2e22"
+    },
+    {
+      "slot": "trousers",
+      "name": "Charcoal",
+      "colour": "#292320"
+    },
+    {
+      "slot": "trousers",
+      "name": "Grey",
+      "colour": "#4a4a48"
+    },
+    {
+      "slot": "trousers",
+      "name": "Olive",
+      "colour": "#3a3d28"
+    },
+    {
+      "slot": "trousers",
+      "name": "Black",
+      "colour": "#151312"
+    },
+    {
+      "slot": "claws",
+      "name": "Black",
+      "colour": "#1a1614"
+    },
+    {
+      "slot": "claws",
+      "name": "Horn",
+      "colour": "#5a4630"
+    },
+    {
+      "slot": "claws",
+      "name": "Bone",
+      "colour": "#b0a488"
+    },
+    {
+      "slot": "claws",
+      "name": "Grey",
+      "colour": "#56565a"
+    },
+    {
+      "slot": "leather",
+      "name": "Brown",
+      "colour": "#3a261b"
+    },
+    {
+      "slot": "leather",
+      "name": "Black",
+      "colour": "#181412"
+    },
+    {
+      "slot": "leather",
+      "name": "Tan",
+      "colour": "#6a4a2c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Brass",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Steel",
+      "colour": "#8a8e94"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Moss",
+      "colour": "#4a5338"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Red",
+      "colour": "#8f2a2e"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Blue",
+      "colour": "#2f4f7a"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Black",
+      "colour": "#1a1614"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "White",
+      "colour": "#b9b2a0"
+    },
+    {
+      "slot": "marking",
+      "name": "Brown",
+      "colour": "#7b4a34"
+    },
+    {
+      "slot": "marking",
+      "name": "Dark",
+      "colour": "#2e1a12"
+    },
+    {
+      "slot": "marking",
+      "name": "Rose",
+      "colour": "#a8685a"
+    },
+    {
+      "slot": "marking",
+      "name": "Pale",
+      "colour": "#d9ac98"
+    },
+    {
+      "slot": "marking",
+      "name": "Red",
+      "colour": "#8a3a30"
+    },
+    {
+      "slot": "brows",
+      "name": "Dark",
+      "colour": "#130c08"
+    },
+    {
+      "slot": "eye.white",
+      "name": "Ivory",
+      "colour": "#d2c7b2"
+    }
+  ],
+  "colourTitles": {
+    "fur": "Fur (ears and tail)",
+    "fur.tip": "Fur tips"
+  }
 }

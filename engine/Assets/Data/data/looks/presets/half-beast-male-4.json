@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Tuftear",
+  "order": 40,
+  "look": {
+    "race": "half-beast",
+    "sex": "male",
+    "body": "half-beast-male-average",
+    "parts": {
+      "face": "face-half-beast-male-6",
+      "hair": "hair-messy",
+      "beard": "beard-none",
+      "ears": "ears-half-beast-lynx",
+      "tail": "tail-half-beast-lynx",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Fair",
+      "hair": "Sand",
+      "fur": "Sand",
+      "fur.tip": "Black",
+      "eyes": "Jade",
+      "lips": "Natural",
+      "cloth": "Pine",
+      "cloth.trim": "Bone",
+      "trousers": "Hide",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Moss",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

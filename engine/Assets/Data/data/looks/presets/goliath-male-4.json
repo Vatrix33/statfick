@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Cliffbreaker",
+  "order": 40,
+  "look": {
+    "race": "goliath",
+    "sex": "male",
+    "body": "goliath-male-average",
+    "parts": {
+      "face": "face-goliath-male-5",
+      "hair": "hair-crop",
+      "beard": "beard-none",
+      "marks": "marks-runes-eye",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Basalt",
+      "hair": "Coal",
+      "eyes": "Dark",
+      "lips": "Natural",
+      "cloth": "Bark",
+      "cloth.trim": "Bone",
+      "trousers": "Earth",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Red",
+      "marking": "Chalk",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

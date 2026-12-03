@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Live Greyhowl",
+  "order": 10,
+  "look": {
+    "race": "half-beast",
+    "sex": "male",
+    "body": "half-beast-male-average",
+    "parts": {
+      "face": "face-half-beast-male-5",
+      "hair": "hair-shaggy-male",
+      "beard": "beard-none",
+      "ears": "ears-half-beast-wolf",
+      "tail": "tail-half-beast-wolf",
+      "marks": "marks-none",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Tan",
+      "hair": "Wolf grey",
+      "fur": "Wolf grey",
+      "fur.tip": "White",
+      "eyes": "Gold",
+      "lips": "Natural",
+      "cloth": "Moss",
+      "cloth.trim": "Bone",
+      "trousers": "Hide",
+      "claws": "Black",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Moss",
+      "marking": "Brown",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

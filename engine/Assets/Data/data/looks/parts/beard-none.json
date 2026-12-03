@@ -10,7 +10,9 @@
     "dark-elf",
     "dwarf",
     "hobbit",
-    "merfolk"
+    "merfolk",
+    "half-beast",
+    "goliath"
   ],
   "sexes": [
     "male"

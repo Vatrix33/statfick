@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "face",
+  "name": "Face 1",
+  "races": [
+    "goliath"
+  ],
+  "sexes": [
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/face/goliath-female-1/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "eyes",
+    "brows",
+    "lips",
+    "eye.white"
+  ],
+  "order": 10
+}

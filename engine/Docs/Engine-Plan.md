@@ -1351,6 +1351,13 @@ the design and the tests):
   race record, `colourTitles`, absent where a race names none; `race` version 2 as the records' guard asks (version 1
   frozen and upgraded with no titles); the game's titles gain `shirt` "Shirt"; in `Docs/Game/Hero.md` ("Decisions") and
   `Docs/Game-Plan.md` (GM2's status).
+  **Q87 and Q88 (the user, 2026-12-03, recorded by GM2 step 9e):** the Half-Beast's hound ears, hidden by nearly every
+  hair style, "Rework them to show" (Q87); the manager's new shape (rising a little from the top of the head, folding
+  over and hanging as broad rounded flaps outside the hair to the jaw) "Yes, use the new shape" (Q88), approved before
+  9e's final runs and taken into step 9e; in `Docs/Game/Hero.md` ("Questions from the steps").
+  **Q85 (the user, 2026-12-03, recorded by GM2 step 9e):** tails "Simulated like hair": a chain of bones swung and
+  bent by GM3's simulation (GP-11g), resting on the ground instead of passing through it; GM2 ships them rigid as
+  approved, the chains before any battle; in `Docs/Game/Hero.md` ("Questions from the steps") and `Docs/Game/Style.md`.
   **Q83, Q84 (the user, 2026-12-02) and GM2-P50 (the manager, 2026-12-02), recorded by GM2 step 9d:** the race
   carousel's live figures at their true sizes (one scale for every race), the maker's filling the panel (Q83: decided,
   built after 9e in a commit of its own); the game's titles of the new colour rows "Belly", "Fur", "Fur tips" (Q84); the
@@ -4893,6 +4900,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     `data.pak`; the slot `skin.belly`, the races' own crests, tails and scales; both playable and live, held to the old
     looks and to Blender, the Merfolk Saltbraid's comparison owed to an engine task (GM2-P50); the user's Q83, Q84 and
     GP-11j recorded. 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1)). Open: the tails in `death`, Q83's commit, the Saltbraid's engine task.
+  - **GM2 step 9e, the Half-Beast and the Goliath in the repo (2026-12-03, the races' worker on the branch `gm2-races`;
+    `Docs/Game/Hero.md`, "How it works", step 9e):** the Half-Beast's 150 models (its hair and head pieces the human's,
+    GM2-P45) and the Goliath's 230 in `models-half-beast.pak` and `models-goliath.pak`, their data in `data.pak`; the
+    slots `fur` and `fur.tip`, the Half-Beast's ears and tails; both playable and live, held to the old looks and to
+    Blender; the user's Q85, Q87 and Q88 recorded (the hound's ears reworked after approval, in this step). All nine
+    playable races in: GM2 step 9 done. 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2)). Open: Q83's commit, the Saltbraid's engine task (GM2-P50), Q82's
+    tightening.
 
 ## Milestones
 

@@ -11,7 +11,9 @@
     "dark-elf",
     "dwarf",
     "hobbit",
-    "merfolk"
+    "merfolk",
+    "half-beast",
+    "goliath"
   ],
   "sexes": [
     "female"
@@ -25,7 +27,10 @@
         "human-female-strong",
         "merfolk-female-slender",
         "merfolk-female-average",
-        "merfolk-female-strong"
+        "merfolk-female-strong",
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
       ],
       "faces": []
     },
@@ -56,6 +61,15 @@
         "hobbit-female-slender",
         "hobbit-female-average",
         "hobbit-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/hair/curly/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
       ],
       "faces": []
     }

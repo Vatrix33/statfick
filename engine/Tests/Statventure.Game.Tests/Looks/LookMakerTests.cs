@@ -318,7 +318,7 @@ public class LookMakerTests : IDisposable
     }
 
     /// <summary>The races of the game's data beside the human (GM2 steps 9b–9e), each brought in with its lists and presets.</summary>
-    static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk"];
+    static readonly string[] Races = ["elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk", "half-beast", "goliath"];
 
     /// <summary>
     /// What a race offers other than the human's lists (the manager's parts-by-race.md, 2026-11-21; GM2-P43): by category,
@@ -342,6 +342,16 @@ public class LookMakerTests : IDisposable
             ["head-piece"] = (human, _) => [.. human.Where(n => n != "Earrings")],
             ["marks"] = (human, _) => [.. human, "Cheek scales", "Brow scales", "Temple scales", "Nose scales", "Jaw scales", "Many scales"],
             ["crest"] = (_, _) => ["None", "Tall fin", "Low fin", "Twin fins", "Spines"],
+        },
+        ["half-beast"] = new()
+        {
+            ["head-piece"] = (human, _) => [.. human.Where(n => n != "Earrings")],
+            ["ears"] = (_, _) => ["Wolf", "Fox", "Lynx", "Bear", "Cat", "Hound"],
+            ["tail"] = (_, _) => ["Wolf", "Fox", "Lynx", "Bear", "Tufted", "Curled"],
+        },
+        ["goliath"] = new()
+        {
+            ["marks"] = (human, _) => [.. human, "Brow runes", "Cheek runes", "Chin rune", "Eye rune", "Temple runes", "Rune band"],
         },
     };
 

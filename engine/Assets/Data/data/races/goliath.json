@@ -5,7 +5,8 @@
     "race.passive": 1,
     "effect": 1,
     "effect.max-hp-percent": 1,
-    "effect.defense-permanent-percent": 1
+    "effect.defense-permanent-percent": 1,
+    "race.swatch": 1
   },
   "name": "Goliath",
   "playable": true,
@@ -44,5 +45,346 @@
   "accent": "#7d7a72",
   "emblem": "goliath",
   "order": 80,
-  "swatches": []
+  "swatches": [
+    {
+      "slot": "skin",
+      "name": "Pale stone",
+      "colour": "#979388"
+    },
+    {
+      "slot": "skin",
+      "name": "Limestone",
+      "colour": "#8c877c"
+    },
+    {
+      "slot": "skin",
+      "name": "Sandstone",
+      "colour": "#94836c"
+    },
+    {
+      "slot": "skin",
+      "name": "Granite",
+      "colour": "#807c73"
+    },
+    {
+      "slot": "skin",
+      "name": "Slate",
+      "colour": "#74716a"
+    },
+    {
+      "slot": "skin",
+      "name": "Basalt",
+      "colour": "#68655f"
+    },
+    {
+      "slot": "skin",
+      "name": "Iron",
+      "colour": "#5a5852"
+    },
+    {
+      "slot": "hair",
+      "name": "Black",
+      "colour": "#15110f"
+    },
+    {
+      "slot": "hair",
+      "name": "Coal",
+      "colour": "#2a2622"
+    },
+    {
+      "slot": "hair",
+      "name": "Ash",
+      "colour": "#3c3833"
+    },
+    {
+      "slot": "hair",
+      "name": "Stone grey",
+      "colour": "#5f5b55"
+    },
+    {
+      "slot": "hair",
+      "name": "Iron grey",
+      "colour": "#77726c"
+    },
+    {
+      "slot": "hair",
+      "name": "Snow",
+      "colour": "#b9b4aa"
+    },
+    {
+      "slot": "hair",
+      "name": "Brown",
+      "colour": "#4a3018"
+    },
+    {
+      "slot": "hair",
+      "name": "Rust",
+      "colour": "#6b2d17"
+    },
+    {
+      "slot": "hair",
+      "name": "Slate blue",
+      "colour": "#3a4450"
+    },
+    {
+      "slot": "eyes",
+      "name": "Glacier",
+      "colour": "#2f5a78"
+    },
+    {
+      "slot": "eyes",
+      "name": "Sky",
+      "colour": "#3f78a0"
+    },
+    {
+      "slot": "eyes",
+      "name": "Ice",
+      "colour": "#6f9fb8"
+    },
+    {
+      "slot": "eyes",
+      "name": "Storm",
+      "colour": "#56606a"
+    },
+    {
+      "slot": "eyes",
+      "name": "Brown",
+      "colour": "#3a2414"
+    },
+    {
+      "slot": "eyes",
+      "name": "Dark",
+      "colour": "#0a0706"
+    },
+    {
+      "slot": "eyes",
+      "name": "Amber",
+      "colour": "#8a5a1c"
+    },
+    {
+      "slot": "eyes",
+      "name": "Moss",
+      "colour": "#3f5a2f"
+    },
+    {
+      "slot": "lips",
+      "name": "Natural",
+      "colour": "#6e4a44"
+    },
+    {
+      "slot": "lips",
+      "name": "Rose",
+      "colour": "#8a5650"
+    },
+    {
+      "slot": "lips",
+      "name": "Rust",
+      "colour": "#7a3a30"
+    },
+    {
+      "slot": "lips",
+      "name": "Slate",
+      "colour": "#4a4048"
+    },
+    {
+      "slot": "cloth",
+      "name": "Hide",
+      "colour": "#5a4a3a"
+    },
+    {
+      "slot": "cloth",
+      "name": "Pine",
+      "colour": "#3f5a4f"
+    },
+    {
+      "slot": "cloth",
+      "name": "Dun",
+      "colour": "#6a5a40"
+    },
+    {
+      "slot": "cloth",
+      "name": "Bark",
+      "colour": "#4f4032"
+    },
+    {
+      "slot": "cloth",
+      "name": "Storm blue",
+      "colour": "#3f4f6a"
+    },
+    {
+      "slot": "cloth",
+      "name": "Lichen",
+      "colour": "#5a6840"
+    },
+    {
+      "slot": "cloth",
+      "name": "Cloud",
+      "colour": "#6a7884"
+    },
+    {
+      "slot": "cloth",
+      "name": "Rust",
+      "colour": "#7a3d24"
+    },
+    {
+      "slot": "cloth",
+      "name": "Snow",
+      "colour": "#b0aa9a"
+    },
+    {
+      "slot": "cloth",
+      "name": "Charcoal",
+      "colour": "#2a2624"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Bone",
+      "colour": "#b8ab8e"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Stone",
+      "colour": "#8a8478"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Iron",
+      "colour": "#5a5c60"
+    },
+    {
+      "slot": "cloth.trim",
+      "name": "Red",
+      "colour": "#8a2a24"
+    },
+    {
+      "slot": "trousers",
+      "name": "Stone",
+      "colour": "#3c3630"
+    },
+    {
+      "slot": "trousers",
+      "name": "Earth",
+      "colour": "#3f2e22"
+    },
+    {
+      "slot": "trousers",
+      "name": "Charcoal",
+      "colour": "#292320"
+    },
+    {
+      "slot": "trousers",
+      "name": "Grey",
+      "colour": "#4a4a48"
+    },
+    {
+      "slot": "trousers",
+      "name": "Slate",
+      "colour": "#2e3440"
+    },
+    {
+      "slot": "trousers",
+      "name": "Black",
+      "colour": "#151312"
+    },
+    {
+      "slot": "leather",
+      "name": "Brown",
+      "colour": "#3a261b"
+    },
+    {
+      "slot": "leather",
+      "name": "Black",
+      "colour": "#181412"
+    },
+    {
+      "slot": "leather",
+      "name": "Tan",
+      "colour": "#6a4a2c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Brass",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "buckle",
+      "name": "Steel",
+      "colour": "#8a8e94"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Red",
+      "colour": "#8f2a2e"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Sky",
+      "colour": "#4f8fa8"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Gold",
+      "colour": "#bb8d3c"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Bone",
+      "colour": "#b8ab8e"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Green",
+      "colour": "#3d5f3a"
+    },
+    {
+      "slot": "hair.tie",
+      "name": "Black",
+      "colour": "#1a1614"
+    },
+    {
+      "slot": "marking",
+      "name": "Deep blue",
+      "colour": "#1f3a58"
+    },
+    {
+      "slot": "marking",
+      "name": "Storm blue",
+      "colour": "#3f6a80"
+    },
+    {
+      "slot": "marking",
+      "name": "Chalk",
+      "colour": "#c9c5b8"
+    },
+    {
+      "slot": "marking",
+      "name": "Rust",
+      "colour": "#8a3a2a"
+    },
+    {
+      "slot": "marking",
+      "name": "Coal",
+      "colour": "#1f1c1c"
+    },
+    {
+      "slot": "marking",
+      "name": "Brown",
+      "colour": "#6b4a3a"
+    },
+    {
+      "slot": "brows",
+      "name": "Dark",
+      "colour": "#130c08"
+    },
+    {
+      "slot": "eye.white",
+      "name": "Ivory",
+      "colour": "#d2c7b2"
+    }
+  ]
 }

@@ -361,7 +361,7 @@ test, its Blender references and scene committed), as GM2-P35 set two close-ups 
 own once 9d is on main, beside 9e) proves the cause first and brings the comparison back before Q82's tightening. The
 preset is in the game as approved; only its comparison waits.
 
-### Questions from the steps (Q43–Q74 and Q76–Q84, the user, 2026-11-15 to 2026-12-02)
+### Questions from the steps (Q43–Q74, Q76–Q85, Q87 and Q88, the user, 2026-11-15 to 2026-12-03)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -660,6 +660,33 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   tool, asked by the manager on step 9c's proposal; recorded by step 9d): `skin.belly` "Belly", `fur` "Fur", `fur.tip`
   "Fur tips" (`HeroTexts.Slot`), seen only on a race that names its rows none of its own way (a mod's; the game's races
   name these rows themselves, GM2-P49). "Belly" with step 9d's slot, "Fur" and "Fur tips" with step 9e's.
+- **Q85 How tails behave: "Simulated like hair (Recommended)"** (the user, 2026-12-03, the question tool, asked by the
+  manager on step 9d's finding; recorded by step 9e): asked "Tails are rigid (they only follow the hips). In the death
+  clip the lizardman's tail goes up to 58 cm through the ground, and the ground-contact pass then lifts the whole dying
+  body up to 80 cm into the air. Nothing in GM2 plays that clip; it matters once battles do. The Half-Beast's tails will
+  behave the same. How should tails behave?". Tails get a chain of bones and swing and bend by the engine's simulation
+  planned first in GM3 for hair and cloth (GP-11g), resting on the ground instead of passing through it, and stop being
+  stiff in every other clip. GM2 ships them rigid as approved; the chains come when that engine part exists, before any
+  battle. (Not "Bones, keyed by hand", not "Own death clip for tailed races", not "Leave tails rigid".) Nothing of the
+  tails or of "contacts kept" changes in GM2.
+- **Q87 The hound's ears: "Rework them to show (Recommended)"** (the user, 2026-12-03, the question tool, asked by the
+  manager on step 9e's finding; recorded by step 9e): asked "the hound's drooping ears vanish under nearly every hair
+  style: they show only on a bald head or the shortest crops, while the other five ears stand clear above all hair. You
+  approved the six ear shapes on a head without long hair. What should happen with the hound ears?". The manager
+  reshapes them (Blender, the manager's) to start higher on the head and hang down outside the hair, shows the user the
+  new shape on several hair styles, and it lands as a small follow-up after the last race step (`parts/ears.py`'s
+  `hound`, the two hound models built again, the packs and references that change). (Not "Leave them as approved", not
+  "Replace the hound".) **Decided and done:** the new shape approved the same day (Q88) before step 9e's final runs, so
+  step 9e took it in itself instead of a follow-up. (Q86, the line weight of Blender's references, is the ink task's,
+  GM2-P50.)
+- **Q88 The hound's new ears: "Yes, use the new shape (Recommended)"** (the user, 2026-12-03, the question tool, asked by
+  the manager on Q87's rework with the sheet `claude-work/gm2/hound-ears/approval/hound-ears.png`: the woman on top, the
+  man below, the approved shape in the first row and the reworked under it, on a bald head and seven hair styles each,
+  front and three-quarter; recorded by step 9e): asked "They now rise a little from the top of the head, fold over and
+  hang as broad rounded flaps outside the hair down to the jaw. Is the new shape right?". The manager's hand-over
+  (`claude-work/gm2/hound-ears/approval/ears.py`): `parts/ears.py` with `hound` rewritten and a helper `smooth` (a path
+  and its radii on a Catmull-Rom curve) above it, used by the hound alone; taken into step 9e ("How it works", step 9e:
+  the two hound models built again, the same bytes as the manager's; the other ten ears the same bytes).
 
 Step 10's, the nine emblems (the numbers the manager's): Q66 and Q67 and the medallions' approval came with the art
 (the manager's hand-over, `claude-work/gm2/step10/handover/HANDOVER.md`); Q70 was raised by step 10's comparison with
@@ -2236,6 +2263,13 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
      playable and live; held to the old looks and to Blender, the Saltbraid's comparison owed (GM2-P50). Recorded: the
      user's Q83 and Q84, GP-11j, the manager's GM2-P50. Open: the tails in `death` (the user's), Q83's commit after 9e,
      the Saltbraid's engine task. Its choices: "How it works", step 9d ("Choices made").
+   - **9e done (2026-12-03, the races' worker, the branch `gm2-races`; "How it works", step 9e):** the Half-Beast (150
+     models, `models-half-beast.pak`: its hair and head pieces the human's, GM2-P45; six ears and six tails without
+     "None", the fur in `fur` and `fur.tip`) and the Goliath (230 models, `models-goliath.pak`: size 1.162, its runes),
+     their swatches, titles, faces, bodies and eight presets each in `data.pak`, both playable and live; held to the old
+     looks and to Blender. With it **steps 9b–9e are done**: all nine playable races in the game with their looks.
+     Recorded: the user's Q85 (tails simulated like hair, in GM3), Q87 and Q88 (the hound's ears reworked to show, the
+     new shape approved and taken in). Its choices: "How it works", step 9e ("Choices made").
    - **Before 9b–9e, the race packs' engine task done (2026-11-22, the races' worker, the branch `gm2-race-packs`; "How it
      works", "The race packs"):** the user's Q77 (a pack per race) in the mounts, the editor, `make-models-pack.sh` and the
      tests, and GM2-P44's deterministic builds; GM2-P45 and GM2-P46 recorded. Its choices: there ("Choices made"). What
@@ -6245,7 +6279,8 @@ because "contacts kept" counts a worn model as the body (GM2-P37: garments meet 
 dying body by **410–805 mm** with 28–29 keys clamped, its planted feet up to 72 mm off the man's. The long, spiked and
 finned tails cross the right thigh about frame 34 on the women's bodies (up to 9 vertices, 1–16 frames). Nothing in GM2
 plays `death` (the battle is a later milestone's): an open finding for the user, the tails shipped rigid as the
-hand-over has them, no rule or bound of "contacts kept" changed. Pictures from the side on a ground line, the game's way
+hand-over has them, no rule or bound of "contacts kept" changed. (Answered by the user's Q85, 2026-12-03: tails
+simulated like hair, by GM3's engine part, before any battle; "Questions from the steps".) Pictures from the side on a ground line, the game's way
 and with the tail left out of the contacts: `claude-work/gm2/races-repo/findings-9d/tails/` (`sheet-male-27-60.png`,
 `sheet-female-27-60.png`; `ZzScratchTailPictures.cs`).
 
@@ -6323,6 +6358,141 @@ marks after the six shared at 70–120; a preset's categories in the maker's ord
 categories (a tail kept as the first preset's); the old crests' and tails' table in the test beside the hair's; the tail
 probe's "in a leg" a capsule round each thigh and shin at 0.8 of the body's median radius, the vertices near the hips left
 out; the tails' pictures from the engine (the game's binding and the tail left out of the contacts).
+
+### Step 9e: the Half-Beast and the Goliath in the repo (2026-12-03, the branch `gm2-races`)
+
+The last of the four race steps (the manager, 2026-11-22): the Half-Beast's and the Goliath's models, packs and data from
+the races' tools, the tests per race, and the forms' last new things: the slots `fur` and `fur.tip` (the Half-Beast's ears
+and tails, GM2-P40) with the game's titles "Fur" and "Fur tips" (Q84), the Half-Beast's ears, a category without "None"
+beside its tail (GM2-P39). With it the shipped data holds looks for all nine playable races. Decided on the way: the
+user's Q85 (tails simulated like hair, in GM3; it answers step 9d's finding), Q87 (the hound's ears reworked to show
+above the hair; this step's finding) and Q88 (the new shape approved, taken in here), recorded here.
+
+**The models** (`race_manifest.py`; 9b's form and order):
+- **The Half-Beast:** the human's bodies with `claws` (6), its faces (12), beards (12), the six shared marks per face (72),
+  six ears per sex (12, GM2-P41: made on the average body with the first face, worn with any face on the sex's three
+  bodies) and six tails per body (36, rigid with `hips`): 150 models. **GM2-P45:** its 40 hair styles and 14 head pieces
+  (all but earrings) built once and compared with the human's: **the same but for the names** (54), so not stored again,
+  its data naming the human's (the hand-over said so); its 12 beards differ (its own jaws), and nothing of it is any other
+  race's. Built in 376 s (204, before the 54 dropped).
+- **The Goliath:** size 1.162 (GM2-P38: the tallest), its bodies with the bracers' outfit (6), faces (12), the shared sets
+  fitted to its head (40 hair styles, 12 beards, 16 head pieces), the six shared marks and the six rune patterns per face
+  (144): 230 models. None the same as another race's (`same_model.py` against every race). Built in 682 s.
+- `make-humanoid.sh check` over the 380: all equal (1087 s).
+
+**How the beast ears sit with the shared hair** (the manager checked them on the first heads only; here every hair style
+of each sex with each of the six ears, the average body and the first face, from the front and three-quarter, drawn by the
+engine: `claude-work/gm2/races-repo/findings-9e/ears/<sex>-ears-half-beast-<ears>.png`, `tools/ZzScratchEarsSheet.cs`):
+the wolf's, the fox's, the lynx's, the cat's and the bear's ears stand clear above every hair style of both sexes (the
+hair's crown about their roots, the bear's small round ears lowest but seen); **the approved hound's drooping ears were
+hidden by nearly every hair style** (from the front and three-quarter they showed only with no hair or the shortest
+crops): asked the same day, the user's Q87, "Rework them to show". **The hound's shape was reworked after approval:**
+the manager's new shape (rising a little from the top of the head, folding over and hanging as broad rounded flaps
+outside the hair down to the jaw) approved by the user's Q88 the same day, before this step's final runs, so taken in
+here: `parts/ears.py`'s `hound` rewritten with a helper `smooth` (a Catmull-Rom path) used by the hound alone, the two
+hound models built again through the manifest (35,524 and 35,724 bytes, the same bytes as the manager's builds), the
+other ten ears the same bytes as before (`make-humanoid.sh check` on the twelve: the two hounds differing before the
+build, all equal after it), `models-half-beast.pak` made again (no record changed, so `data.pak` the same). Drawn again
+with every hair style, the reworked ears show beside and below every one of each sex's 21 hair choices (20 styles and
+none), from the front and three-quarter (`claude-work/gm2/races-repo/findings-9e/ears-q88/<sex>-ears-half-beast-hound.png`; the approved
+shape's sheets kept beside the others in `findings-9e/ears/`). No sample, reference or picture of the game's tests
+shows the hound's ears (every Half-Beast preset wears a wolf's, a fox's, a bear's or a lynx's, the plain samples the
+first preset's), so none was rendered again; they are in the two hound models (`parts/ears/hound/half-beast-<sex>-average`,
+held by the model tests), their part (`ears-half-beast-hound`, "Hound" in the maker's list), `models-half-beast.pak`
+and the structural walk's every part on every body.
+
+**The packs** (Q77): `models-half-beast.pak` 5,724,964 bytes (5,711,592 with the first hound), 150 entries;
+`models-goliath.pak` 10,266,434 bytes, 230 entries; the other packs the same bytes; `data.pak` 87,865 → 110,751 bytes,
+306 → 376 entries. The package listings name both: nine race packs beside `models.pak`.
+
+**The data** (`write_race_data.py`, its ears and tails as 9d's crests and tails: `ears-half-beast-<key>`,
+`tail-half-beast-<key>`, no "None"): the races' swatches (the Half-Beast's 87, its fur ten and the tips six; the Goliath's
+68), the Half-Beast's `colourTitles` (GM2-P49: fur "Fur (ears and tail)", fur.tip "Fur tips"; the Goliath names none),
+twelve faces, six bodies and eight presets each (each Half-Beast preset one beast's ears and tail: wolf, fox, bear, lynx,
+as Hero.md read the old looks; each Goliath preset a rune pattern, Q42).
+
+**The forms:** `fur` and `fur.tip` join the palette slots after `crest` (nineteen, as `look.py`'s `SLOTS`); their game
+titles "Fur" and "Fur tips" (Q84). The model tests colour them by the swatches only. The record tests' example of a
+slot that isn't one is "scales" now ("fur" is one).
+
+**The tails in the clips** (as 9d's, `tails-9e.txt`; answered by Q85): the six Half-Beast tails on its six bodies, worn
+as the game wears them. **In `stand`, `meditate`, `idle`, `evade` and `stumble` a tail changes nothing of the body's
+motion** (180 body, tail and clip triples: every line of the measure as the bare body's), and outside `death` no tail
+comes lower than 80 mm over the ground (the wolf's in `meditate`, the women's bodies). **In `death`:** the long tails go
+into the ground at frame 25–27, the fox's up to 409 mm, the wolf's 326 mm and the tufted one 328 mm (the lynx's 25 mm, the
+bear's and the curled one's not at all); at the end the fox's 20 mm under, the tufted 13 mm, the wolf's 3 mm; "contacts
+kept" lifts the dying body by up to 506 mm with up to 29 keys clamped (the short tails: 33 mm, none); the fox's tail
+crosses the right thigh about frames 45–57 (up to 10 vertices). Pictures as 9d's:
+`claude-work/gm2/races-repo/findings-9e/tails/sheet-half-beast-male-1-27-60.png` and `sheet-half-beast-female-2-27-60.png`.
+As the lizardman's: shipped rigid; their chains and simulation come with GM3's engine part (Q85).
+
+**The ground** (`ground-9e.log`): the Half-Beast's boots the human's, 23.99–24.00 mm under the origin; **the Goliath's
+27.88–27.89 mm** (24.0 × 1.162). Every one of the twelve within the man's bounds: at worst 2.23 mm under the ground
+(meditate), death's end 1.92–1.94 mm under, planted feet within 0.017 mm of the man's.
+
+**The maker, the carousel and the live figures:** both races playable, their lists by parts-by-race.md (the Half-Beast's
+head pieces all but earrings, its ears and tails without "None"; the Goliath's marks the shared six and the six runes); a
+roll a valid look. `LiveViewData.Races` takes both ("Live Greyhowl", "Live Stonebrow"); the carousel's figure of each held
+to Blender (`live-races-half-beast-1`, `live-races-goliath-1`), the shipped-data test a case for each. Framed as the
+others (90 % of the panel's height; the Goliath 23.2 % of the carousel's panel, 25.5 % of the maker's; `framing-9e/`);
+Q83 changes the carousel's next. **The race lists reach their final form** (all nine playable races have looks):
+`HeroFlowTests`' shipped races with looks, `LiveViewsTests`' shipped-data races (`LiveViewData.Races` and the human),
+`RacesScreenTests.Shipped`, `AssemblyTests.Races`, `LookMakerTests.Races`, `HumanoidModelTests.BodyRaces`,
+`BrowserTests`' packs and the package listings.
+
+**Tests** (10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2))): the race lists at their final nine; `LookDataTests`' old ears and tails by the preset's beast
+(`OldBeastEars`, `OldBeastTails`: the old `beast` ears a wolf's, a fox's or a lynx's, `beast-round` a bear's, the old
+`wolf` tail a wolf's or a fox's, `tuft` a bear's or a lynx's, a preset's ears and tail the same beast's) and the
+Goliath's runes where the old looks had none; `LookMakerTests`' lists (`OwnLists`); `RaceDataTests`' titles;
+`HeroTextsTests` and `LookRecordTests` (the fur slots).
+
+**Against Blender** (`DetailedFigure`, not touched; GPU / lavapipe; for 172,800 pixels 41 inside and 157 edge pixels,
+edges' mean 4, missed 2 %, extra 3 %, unlike 8.3 %, coverage 0.12; `measure-9e-*.txt`, `measure-9e-table.md`):
+
+| Sample | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|
+| preset-half-beast-male-1 | 2 / 1 | 11 / 16 | 2.0 / 1.9 | 0.01 % | 0.15 % / 0.16 % | 0.38 % | 0.072 |
+| preset-half-beast-male-2 | 0 / 2 | 17 / 15 | 2.2 | 0.05 % | 0.30 % / 0.32 % | 0.35 % / 0.34 % | 0.074 |
+| preset-half-beast-male-3 | 3 | 4 / 6 | 1.8 / 1.9 | 0.02 % | 0.16 % / 0.17 % | 0.10 % | 0.071 |
+| preset-half-beast-male-4 | 0 | 12 / 14 | 2.1 | 0.00 % | 0.08 % | 0.19 % / 0.15 % | 0.069 |
+| preset-half-beast-female-1 | 5 | 9 / 8 | 2.1 / 2.2 | 0.03 % | 0.10 % / 0.11 % | 0.22 % | 0.070 |
+| preset-half-beast-female-2 | 2 / 3 | 23 / 21 | 2.5 | 0.05 % | 0.41 % / 0.44 % | 0.73 % | 0.075 |
+| preset-half-beast-female-3 | 0 | 16 | 1.9 | 0.00 % | 0.16 % / 0.17 % | 0.15 % / 0.13 % | 0.071 |
+| preset-half-beast-female-4 | 1 | 20 / 23 | 2.6 | 0.00 % | 0.15 % / 0.16 % | 0.56 % | 0.072 |
+| preset-goliath-male-1 | 0 | 2 / 5 | 1.7 / 1.8 | 0.00 % | 0.41 % / 0.44 % | 0.21 % | 0.069 |
+| preset-goliath-male-2 | 0 | 4 / 5 | 1.7 | 0.00 % | 0.26 % / 0.28 % | 0.62 % / 0.65 % | 0.071 |
+| preset-goliath-male-3 | 3 / 2 | 11 / 4 | 1.8 | 0.00 % | 0.13 % / 0.14 % | 0.26 % | 0.070 |
+| preset-goliath-male-4 | 1 / 0 | 4 / 5 | 1.5 | 0.00 % | 0.26 % / 0.28 % | 0.55 % | 0.070 |
+| preset-goliath-female-1 | 0 | 2 / 4 | 1.9 / 2.0 | 0.00 % | 0.14 % / 0.15 % | 0.63 % | 0.070 |
+| preset-goliath-female-2 | 0 | 3 / 4 | 1.8 / 1.9 | 0.00 % | 0.20 % / 0.21 % | 0.52 % | 0.071 |
+| preset-goliath-female-3 | 5 / 4 | 11 / 12 | 2.2 | 0.00 % | 0.06 % | 0.12 % | 0.067 |
+| preset-goliath-female-4 | 0 | 11 | 1.8 | 0.00 % | 0.23 % / 0.25 % | 0.53 % | 0.070 |
+| half-beast-male-average | 1 / 0 | 7 | 2.1 / 2.0 | 0.00 % | 0.19 % / 0.20 % | 0.40 % | 0.071 |
+| half-beast-female-average | 0 | 5 | 2.2 | 0.00 % | 0.04 % | 0.29 % / 0.28 % | 0.066 |
+| goliath-male-average | 0 / 1 | 4 | 1.8 / 1.9 | 0.00 % | 0.43 % / 0.47 % | 0.27 % | 0.072 |
+| goliath-female-average | 0 / 1 | 5 / 7 | 2.0 | 0.00 % | 0.22 % / 0.23 % | 0.31 % | 0.067 |
+
+No new sample within a tenth of a limit: the nearest the Half-Beast Snowpelt's edges' mean 2.6 of 4 and the Russetail's
+coverage 0.075 of 0.12. The live figures (113,424 pixels: 27 inside, 103 edge pixels):
+
+| Sample | Size | Inside | Edge | Edges' mean | Missed | Extra | Unlike | Coverage |
+|---|---|---|---|---|---|---|---|---|
+| carousel, the Half-Beast (Live Greyhowl), 1 | 278 × 408 | 4 | 10 | 2.4 / 2.3 | 0.02 % | 0 | 0.03 % | 0.072 |
+| carousel, the Goliath (Live Stonebrow), 1 | 278 × 408 | 1 | 1 | 2.1 | 0.07 % | 0.07 % | 0.47 % | 0.073 |
+
+**Shown able to fail** (`claude-work/gm2/races-repo/packs-task/mutations-9e.json`, made by `tools/make-mutations-9e.py`;
+`mutate.py` under the shared lock in a headless cage): **14 of 14 killed** (`mutations-9e.json.log`, 773 s): a slot
+`fur` gone from the forms; the fur's and the tips' game titles changed; a preset's ears or tail another beast's (four:
+Greyhowl's ears a fox's, Bramblehide's round ears a wolf's, Tuftear's tail a wolf's, Honeypaw's tail the curled one);
+Peakrunner's runes gone; Stonebrow's beard gone; the Half-Beast offered earrings; the cat's ears first in the list; the
+Half-Beast's fur row titled plainly "Fur"; the live Half-Beast's fur and the live Goliath's tunic another swatch than
+Blender's. The player's real folders the same before and after.
+
+**Runs:** each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device (`claude-work/gm2/races-repo/packs-task/full-gpu-9e.log`, `full-lavapipe-9e.log`, 2026-12-03, on `main` `cd50639f`): 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2)). Before them: `make-humanoid.sh check` of the 380 new models all equal (and of the twelve ears after the hound's rework), the packs made from them, the editor's `preview-cutscene` captured again in Chromium (the goldens the same), the mutations. The player's real folders the same before and after every run.
+
+**Choices made (internal, recorded here):** the Half-Beast's ears as its crests' and tails' form, `ears-<race>-<key>`;
+the old ears and tails by the preset's beast in a table beside the crests'; the record tests' bad slot "scales"; the ears
+checked with the hair by engine pictures (every style, each ear, two views).
 
 ## Status
 
@@ -6592,6 +6762,14 @@ out; the tails' pictures from the engine (the game's binding and the tail left o
   looks and to Blender but the Saltbraid's lines, owed to an engine task (GM2-P50); their bodies within the man's ground
   bounds. The slot `skin.belly`, the races' own crests, tails and scales. Recorded: the user's Q83 (the live figures'
   sizes, built after 9e) and Q84 (the new rows' titles), GP-11j (the fit bodies), the manager's GM2-P50. 8958 + 1270 = 10228 tests on the GPU and lavapipe (`main` `56bd03c7`: 7722 + 1227 = 8949; 1279 new: the engine's 1236, each new model's skeleton, rest and weights (924), each new part of the head following the head alone (260), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 43, the races' Blender samples shaded and inked (38: the Saltbraid's two owed), the live figures against Blender (2) and on the shipped data (2), the owed comparisons counted (1)).
-  Open: the rigid tails in `death` (through the ground, the body lifted by the contacts: the user's word), Q83's commit,
+  Open: the rigid tails in `death` (through the ground, the body lifted by the contacts: the user's word; answered by
+  Q85, 2026-12-03, simulated like hair in GM3), Q83's commit,
   the Saltbraid's engine task.
+- **2026-12-03, step 9e done** (the races' worker, the branch `gm2-races`; "How it works", step 9e): the Half-Beast's 150
+  models (`models-half-beast.pak`, 5,724,964 bytes; its 40 hair styles and 14 head pieces the human's, GM2-P45) and the
+  Goliath's 230 (`models-goliath.pak`, 10,266,434 bytes), their data in `data.pak`; both playable and live; held to the
+  old looks and to Blender; their bodies within the man's ground bounds (the Goliath's soles 27.89 mm under the origin).
+  The slots `fur` and `fur.tip`, the Half-Beast's ears and tails. All nine playable races have their looks: steps 9b–9e
+  done. Recorded: the user's Q85, Q87 and Q88 (the hound's ears reworked to show above the hair, the new shape approved
+  and taken into this step). 10482 + 1314 = 11796 tests on the GPU and lavapipe (`main` `cd50639f`: 8958 + 1270 = 10228; 1568 new: the engine's 1524, each new model's skeleton, rest and weights (1140), each new part of the head following the head alone (332), each tail following the hips alone (36), a build's bones per race and sex (4), each new body's contacts (12); the game's 44, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (2)). Open: Q83's commit, the Saltbraid's engine task (GM2-P50), Q82's tightening.
 

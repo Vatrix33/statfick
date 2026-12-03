@@ -12,7 +12,9 @@
     "dwarf",
     "hobbit",
     "lizardman",
-    "merfolk"
+    "merfolk",
+    "half-beast",
+    "goliath"
   ],
   "sexes": [
     "male",
@@ -941,6 +943,270 @@
       ],
       "faces": [
         "face-merfolk-female-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-male-1/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": [
+        "face-half-beast-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-male-2/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": [
+        "face-half-beast-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-male-3/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": [
+        "face-half-beast-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-male-4/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": [
+        "face-half-beast-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-male-5/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": [
+        "face-half-beast-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-male-6/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": [
+        "face-half-beast-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-female-1/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": [
+        "face-half-beast-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-female-2/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": [
+        "face-half-beast-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-female-3/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": [
+        "face-half-beast-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-female-4/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": [
+        "face-half-beast-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-female-5/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": [
+        "face-half-beast-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/half-beast-female-6/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": [
+        "face-half-beast-female-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-male-1/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-male-2/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-male-3/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-male-4/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-male-5/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-male-6/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": [
+        "face-goliath-male-6"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-female-1/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-1"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-female-2/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-2"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-female-3/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-3"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-female-4/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-4"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-female-5/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-5"
+      ]
+    },
+    {
+      "model": "models/humanoid/parts/marks/scar-cheek/goliath-female-6/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
+      ],
+      "faces": [
+        "face-goliath-female-6"
       ]
     }
   ],

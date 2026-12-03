@@ -154,7 +154,7 @@ public class HumanoidModelTests
     }
 
     /// <summary>The races whose bodies the family makes: the human (GM2 steps 4a and 9a) and each race steps 9b–9e have brought in.</summary>
-    public static readonly string[] BodyRaces = ["human", "elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk"];
+    public static readonly string[] BodyRaces = ["human", "elf", "dark-elf", "dwarf", "hobbit", "lizardman", "merfolk", "half-beast", "goliath"];
 
     /// <summary>Each race's two sexes, for the tests of a race's bodies.</summary>
     public static TheoryData<string, string> RaceSexes()
@@ -299,9 +299,9 @@ public class HumanoidModelTests
     /// The look's slots of GM2 step 9a that the game's look file doesn't colour: the hair's tie and the marks (a figure shows
     /// them only in its race's swatches; the look file, made before them, colours the first humanoid's slots); and the
     /// races' slots (GM2-P40) as their steps bring them: the hobbit's shirt (9c); the lizardman's belly, the crests' and the
-    /// Merfolk's fins' membranes and the claws (9d).
+    /// Merfolk's fins' membranes and the claws (9d); the Half-Beast's fur and its tips (9e).
     /// </summary>
-    static readonly string[] SwatchesOnly = ["hair.tie", "marking", "shirt", "skin.belly", "crest", "claws"];
+    static readonly string[] SwatchesOnly = ["hair.tie", "marking", "shirt", "skin.belly", "crest", "claws", "fur", "fur.tip"];
 
     /// <summary>
     /// Every material is a slot the game's look colours (so a figure shows in the look's colours, a hero's swatches over

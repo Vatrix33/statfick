@@ -216,7 +216,7 @@ public sealed record RacePassive
 public sealed record RaceSwatch
 {
     [Field(1)] [Help("The palette slot it colours (skin, hair, eyes …).")]
-    [Choices("skin", "skin.belly", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "shirt", "trousers", "crest", "marking", "claws", "eye.white", "leather", "buckle")]
+    [Choices("skin", "skin.belly", "hair", "hair.tie", "eyes", "brows", "lips", "cloth", "cloth.trim", "shirt", "trousers", "crest", "fur", "fur.tip", "marking", "claws", "eye.white", "leather", "buckle")]
     public string Slot { get; init; } = "";
     [Field(2)] [Help("The colour's name as players see it; a hero's look names the swatch by it.")] public string Name { get; init; } = "";
     [Field(3)] [Help("The colour (#rrggbb).")] [Colour] public string Colour { get; init; } = "#000000";

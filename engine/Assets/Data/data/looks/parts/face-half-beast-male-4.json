@@ -1,0 +1,32 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "face",
+  "name": "Face 4",
+  "races": [
+    "half-beast"
+  ],
+  "sexes": [
+    "male"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/face/half-beast-male-4/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "eyes",
+    "brows",
+    "eye.white"
+  ],
+  "order": 40
+}

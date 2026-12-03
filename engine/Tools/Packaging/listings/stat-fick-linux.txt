@@ -58,6 +58,8 @@ file packs/data.pak
 file packs/models-dark-elf.pak
 file packs/models-dwarf.pak
 file packs/models-elf.pak
+file packs/models-goliath.pak
+file packs/models-half-beast.pak
 file packs/models-hobbit.pak
 file packs/models-lizardman.pak
 file packs/models-merfolk.pak

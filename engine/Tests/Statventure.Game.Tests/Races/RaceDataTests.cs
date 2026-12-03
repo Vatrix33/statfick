@@ -51,7 +51,8 @@ public class RaceDataTests
     /// The colour rows' titles of the game's races (GM2-P49; the titles approved with each race's colour sheet,
     /// `races_data.py`'s `titles`), in the slots' order: the hobbit's cloth "Waistcoat" and buckles "Buttons" (9c); the
     /// lizardman's belly "Belly", cloth "Loincloth", trim "Flap and bands", crest "Crest" and the Merfolk's trim "Sash",
-    /// crest "Fins", marking "Marks and scales" (9d); every other race names none and its file has no key for them (a race
+    /// crest "Fins", marking "Marks and scales" (9d); the Half-Beast's fur "Fur (ears and tail)", tips "Fur tips" (9e); every
+    /// other race names none and its file has no key for them (a race
     /// file is as it was but for its version).
     /// </summary>
     [Fact]
@@ -62,6 +63,7 @@ public class RaceDataTests
             ["hobbit"] = [new("cloth", "Waistcoat"), new("buckle", "Buttons")],
             ["lizardman"] = [new("skin.belly", "Belly"), new("cloth", "Loincloth"), new("cloth.trim", "Flap and bands"), new("crest", "Crest")],
             ["merfolk"] = [new("cloth.trim", "Sash"), new("crest", "Fins"), new("marking", "Marks and scales")],
+            ["half-beast"] = [new("fur", "Fur (ears and tail)"), new("fur.tip", "Fur tips")],
         };
         var files = Directory.GetFiles(RacesFolder, "*.json");
         Assert.Equal(28, files.Length);

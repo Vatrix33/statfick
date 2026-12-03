@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "ears",
+  "name": "Fox",
+  "races": [
+    "half-beast"
+  ],
+  "sexes": [
+    "male",
+    "female"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/ears/fox/half-beast-male-average",
+      "bodies": [
+        "half-beast-male-slender",
+        "half-beast-male-average",
+        "half-beast-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/ears/fox/half-beast-female-average",
+      "bodies": [
+        "half-beast-female-slender",
+        "half-beast-female-average",
+        "half-beast-female-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "fur",
+    "fur.tip"
+  ],
+  "order": 20
+}

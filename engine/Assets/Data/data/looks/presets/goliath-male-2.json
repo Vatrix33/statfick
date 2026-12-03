@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Peakrunner",
+  "order": 20,
+  "look": {
+    "race": "goliath",
+    "sex": "male",
+    "body": "goliath-male-average",
+    "parts": {
+      "face": "face-goliath-male-6",
+      "hair": "hair-topknot",
+      "beard": "beard-none",
+      "marks": "marks-runes-cheek",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Slate",
+      "hair": "Black",
+      "eyes": "Brown",
+      "lips": "Natural",
+      "cloth": "Pine",
+      "cloth.trim": "Bone",
+      "trousers": "Stone",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Red",
+      "marking": "Coal",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

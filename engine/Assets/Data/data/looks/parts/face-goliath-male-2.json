@@ -1,0 +1,32 @@
+{
+  "$types": {
+    "look.part": 2,
+    "look.part.model": 2
+  },
+  "category": "face",
+  "name": "Face 2",
+  "races": [
+    "goliath"
+  ],
+  "sexes": [
+    "male"
+  ],
+  "models": [
+    {
+      "model": "models/humanoid/parts/face/goliath-male-2/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": []
+    }
+  ],
+  "slots": [
+    "skin",
+    "eyes",
+    "brows",
+    "eye.white"
+  ],
+  "order": 20
+}

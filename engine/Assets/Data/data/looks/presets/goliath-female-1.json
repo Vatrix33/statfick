@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "look.preset": 1,
+    "look.hero": 1
+  },
+  "label": "Runebearer",
+  "order": 50,
+  "look": {
+    "race": "goliath",
+    "sex": "female",
+    "body": "goliath-female-average",
+    "parts": {
+      "face": "face-goliath-female-4",
+      "hair": "hair-braid",
+      "marks": "marks-runes-brow",
+      "head-piece": "head-piece-none"
+    },
+    "colours": {
+      "skin": "Limestone",
+      "hair": "Coal",
+      "eyes": "Sky",
+      "lips": "Natural",
+      "cloth": "Storm blue",
+      "cloth.trim": "Bone",
+      "trousers": "Stone",
+      "leather": "Brown",
+      "buckle": "Brass",
+      "hair.tie": "Sky",
+      "marking": "Storm blue",
+      "brows": "Dark",
+      "eye.white": "Ivory"
+    }
+  }
+}

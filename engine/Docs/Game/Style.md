@@ -252,7 +252,9 @@ In full in `Docs/Game-Plan.md`, GP-11a–GP-11j; decisions for GM3's art and eng
   (GP-11g). It swings long hair, skirts, capes and capelets, wide sleeves, scarf ends and similar hanging pieces, and a
   little soft movement of the bust on female bodies (GP-11h, not the recommendation, which was hair and cloth). This
   differs from M7's rule for secondary motion, keyed in each clip with no simulation and no spring bones
-  (`Docs/Engine-Plan.md`, "Decisions for M7"; `Docs/Animation.md`).
+  (`Docs/Engine-Plan.md`, "Decisions for M7"; `Docs/Animation.md`). **Tails too** (the user's Q85, 2026-12-03, "Simulated
+  like hair", `Docs/Game/Hero.md`): each race's tail gets a chain of bones the same simulation swings and bends, resting
+  on the ground instead of passing through it; GM2's tails stay rigid as approved until then, before any battle.
 - **When:** the fit models are made now with the extra bones in them (they play the 34 clips with hair and cloth still
   stiff); the engine part is planned and asked about in GM3's detail round and built first in GM3 (GP-11i).
 - **The fit models as found (2026-12-02, the manager's work since the answers, in the manager's scratch):** they stand

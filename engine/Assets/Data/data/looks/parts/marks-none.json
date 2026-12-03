@@ -11,7 +11,9 @@
     "dwarf",
     "hobbit",
     "lizardman",
-    "merfolk"
+    "merfolk",
+    "half-beast",
+    "goliath"
   ],
   "sexes": [
     "male",

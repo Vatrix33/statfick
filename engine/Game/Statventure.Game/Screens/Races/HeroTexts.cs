@@ -96,8 +96,8 @@ public static class HeroTexts
 
     /// <summary>
     /// A palette slot as the maker's colours show it (the game's title of its row). The races' slots' titles (GM2-P40,
-    /// GM2-P49) are shown on a race that names none of its own (a mod's): <c>skin.belly</c>'s "Belly" (GM2 step 9d; the
-    /// user's Q84, 2026-12-02, with <c>fur</c>'s "Fur" and <c>fur.tip</c>'s "Fur tips", which come with their slots in 9e).
+    /// GM2-P49) are shown on a race that names none of its own (a mod's): <c>skin.belly</c>'s "Belly" (GM2 step 9d),
+    /// <c>fur</c>'s "Fur" and <c>fur.tip</c>'s "Fur tips" (9e), the user's Q84 (2026-12-02).
     /// </summary>
     public static string Slot(string slot) => slot switch
     {
@@ -113,6 +113,8 @@ public static class HeroTexts
         "shirt" => "Shirt",
         "trousers" => "Trousers",
         "crest" => "Crest",
+        "fur" => "Fur",
+        "fur.tip" => "Fur tips",
         "marking" => "Markings",
         "claws" => "Claws",
         "eye.white" => "Eye whites",

@@ -2962,6 +2962,16 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   repo, both playable in the maker and live in the carousel and the maker; the slot `shirt` and the manager's GM2-P49 (a
   race's titles of the maker's colour rows: the race record's version 2, `colourTitles`; the hobbit's "Waistcoat" and
   "Buttons"); the approvals of 9c recorded (`Docs/Game/Hero.md`, "Decisions", "How it works", step 9c).
+- **2026-12-03, GM2 step 9e (the Half-Beast and the Goliath, the branch `gm2-races`):** their models, packs and data
+  in the repo (the Half-Beast's ears and tails, its fur a colour of its own; the Goliath the tallest, its runes), both
+  playable and live: all nine playable races have their looks, GM2's step 9 done (`Docs/Game/Hero.md`, "How it works",
+  step 9e).
+- **2026-12-03, the user's Q87 and Q88 (recorded by step 9e):** the hound's ears reworked to show above the hair
+  (Q87); the manager's new shape approved, "Yes, use the new shape" (Q88), and taken into step 9e itself
+  (`Docs/Game/Hero.md`, "Questions from the steps").
+- **2026-12-03, the user's Q85 (recorded by step 9e):** the races' tails simulated like hair by GM3's engine part (a
+  chain of bones each, resting on the ground, swinging in every clip), GM2's shipped rigid as approved; it answers step
+  9d's finding on the tails in the death clip (`Docs/Game/Hero.md`, "Questions from the steps"; `Docs/Game/Style.md`).
 - **2026-12-03, GM2 step 9d (the lizardman and the Merfolk, the branch `gm2-races`):** their models, packs and data in
   the repo (the lizardman without hair or beards, with crests and rigid tails, its belly a colour of its own; the
   Merfolk's hair and head pieces the human's, its scales and fins), both playable and live; open: the tails in the death

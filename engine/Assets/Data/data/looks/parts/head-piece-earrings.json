@@ -10,7 +10,8 @@
     "elf",
     "dark-elf",
     "dwarf",
-    "hobbit"
+    "hobbit",
+    "goliath"
   ],
   "sexes": [
     "male",
@@ -92,6 +93,24 @@
         "hobbit-female-slender",
         "hobbit-female-average",
         "hobbit-female-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/earrings/goliath-male-average",
+      "bodies": [
+        "goliath-male-slender",
+        "goliath-male-average",
+        "goliath-male-strong"
+      ],
+      "faces": []
+    },
+    {
+      "model": "models/humanoid/parts/head-piece/earrings/goliath-female-average",
+      "bodies": [
+        "goliath-female-slender",
+        "goliath-female-average",
+        "goliath-female-strong"
       ],
       "faces": []
     }
