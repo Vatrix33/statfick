@@ -293,7 +293,8 @@ the user's go, its questions asked first (GP-6).
     Quit, zoom, fullscreen, About and credits), the settings screen with Dev Mode's switch and the mod list; the
     interface sounds.
   - The game's stylesheet in `ui.pak`; the game-screen references recaptured (GM1-1); the symbols outside the fonts.
-- [ ] **GM2 The hero: the character sheet, races and looks:**
+- [x] **GM2 The hero: the character sheet, races and looks** (done 2026-12-04, ticked on the user's word; 11892 tests,
+  10517 + 1375, on the GPU and on lavapipe; `3c477eef`):
   - The sheet (attributes, levelling and EXP, HP, Mana, Armor, Evasion, the purse) with a live 3D figure of the hero
     (GM2-2), the actor record every combatant shares, the race carousel and the character maker (GM2-1, GM2-6, GM2-7),
     the 28 races' records and the nine playable races' passives.
@@ -304,7 +305,9 @@ the user's go, its questions asked first (GP-6).
     artifacts and their level ramp; the 5 key items; the inventory and equipment screens.
   - The item models (parts per maker and material, garments on the bodies, unique designs) and the item pictures.
   - Since GP-11 (2026-12-02): every model in the look study's anime style; GM3 begins with the engine part that swings
-    hair, cloth and soft body (spring bones, GP-11g–GP-11i).
+    hair, cloth and soft body (spring bones, GP-11g–GP-11i), and the races' tails with it (Q85).
+  - The next milestone, waiting for the user's go (GP-6; not started): its five questions and GM3-6 answered early
+    (2026-11-20, "Decisions for GM3"), its detail round to come with its design doc.
 - [ ] **GM4 The continent and travel:**
   - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, fog over
     unentered regions, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
@@ -967,6 +970,11 @@ design is open.
   hidden** ("Hide the row"): a colour row is shown only when its slot has two or more swatches (the human's brows and eye
   whites disappear from the maker; a race or a mod that gives them more swatches gets the row); the look still holds the
   swatch.
+- Q75 (2026-11-21, asked by the manager with the question tool with the other races' art; recorded at GM2's close,
+  2026-12-04): **the lizardman's front, "Paler plates, own colour"**: the throat, the chest and the belly a second colour
+  of their own, chosen from a list: a colour row only lizardmen have (the slot `skin.belly`, its title "Belly", Q84;
+  eight belly swatches in the race's data and a belly colour in each of its presets), shown to the user on the sheet
+  `lizardman-belly.png` before the answer; built by step 9d (`Docs/Game/Hero.md`, "Questions from the steps").
 - Q67–Q69 came with step 11's live views (asked by the manager with the question tool, 2026-11-20; in full in
   `Docs/Game/Hero.md`, "Questions from the steps"). **Q67: the carousel's live emblem rocks from side to side** ("Rock from
   side to side": about 35° to each side and back, the motif always readable, its back never seen; it changes Q36's
@@ -991,6 +999,9 @@ design is open.
   pixels one in 3,100, joining Q70's engine item; "Engine items the port will meet"). **Q89: the carousel's figures'
   limits "Own limit for carousel figures"** (2026-12-03, with Q83's true sizes: `ReferenceLimits.CarouselFigure`, the
   detailed figures' with the edges' mean 4.8, the hobbit drawn small; `Docs/Game/Hero.md`, "Questions from the steps").
+- The other questions from the steps, not repeated here: Q66 and Q70–Q72 with step 10's emblems (2026-11-20 and 21),
+  Q74 and Q76 with the other races' art (2026-11-21), Q77 (2026-11-22), and Q82–Q88 and Q90 (2026-12-02 to 04), each in
+  full in `Docs/Game/Hero.md`, "Questions from the steps", and in Status below on its date.
 
 ## GM3 Arms and armour: the forge, artifacts and the inventory
 
@@ -1064,7 +1075,10 @@ crossbow, a flask in the left hand, a dagger as an off-hand weapon) are GM3's to
 study (`Docs/Game/Style.md`), not in GM2's. GM3 begins with the swinging bones' engine part (spring bones swinging hair,
 cloth and a little soft body from the figure's own movement, with simple collision with the body; GP-11g, GP-11h),
 planned and asked about in its detail round and built first (GP-11i), with what `Docs/Game/Style.md` leaves open ("Open
-questions for GM3's detail round"). The six fit models (a man and a woman in each of three builds, on the game's
+questions for GM3's detail round"). The races' tails join it (the user's Q85, 2026-12-03, `Docs/Game/Hero.md`,
+"Questions from the steps"): GM2 ships them rigid as approved, and each gets a chain of bones the same simulation swings
+and bends, resting on the ground, before any battle (in GM2's `death` clip the lizardman's rigid tail passed up to 58 cm
+through the ground). The six fit models (a man and a woman in each of three builds, on the game's
 skeleton with the extra hair and cloth bones, in plain underclothes; GP-11a–GP-11f), on which new-style weapons and
 armour are test-fitted, exist from the manager's work beside GM2 (GP-11b), in the manager's scratch until a step brings
 them into the repo (`Docs/Game/Style.md`, "What GP-11's answers settle").
@@ -2577,8 +2591,9 @@ answered in its section (GP-7); GM1's thirteen were all answered on 2026-11-12 (
 GM1-12 and GM1-13, which came out of GM1-3's answer), and GM1's detail round (Q1–Q26 and Q16b on 2026-11-13, Q27–Q34
 on 2026-11-14; "GM1's detail round"), so none of GM1's is left; GM1 is done (2026-11-15). GM2's five were answered on
 2026-11-15 with three follow-ups their answers raised (GM2-6–GM2-8), all eight in "Decisions for GM2"; GM2's detail
-round, Q1–Q42, was answered the same day ("GM2's detail round"). GM3's five were answered early, on 2026-11-20 at the
-user's request, with the user's word GM3-6 on the rarities ("Decisions for GM3"), and GM4's the same day (GM4-4 by GP-9,
+round, Q1–Q42, was answered the same day ("GM2's detail round"); GM2 is done (2026-12-04). GM3's five were answered
+early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the rarities ("Decisions for GM3"), and GM4's
+the same day (GM4-4 by GP-9,
 the rest with a follow-up, GM4-2b; "Decisions for GM4"); they stay in the list below, marked.
 The sound questions are asked with their milestones (GM1-6).
 
@@ -3012,5 +3027,20 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   Mode's level up, Continue, the carousel through all 28 races), driven by the game's check option `--do` (GM2-P48: the
   page's own input, one step a frame, each logged) and read from its log, passing on the GPU and on lavapipe; the package
   rules for the race packs; the seal's fix; GM2's "Windows check" item and the checks by hand on Linux, for the user.
-  10517 + 1375 = 11892 tests on the GPU and on lavapipe (40 new). GM2 ready to tick, on the user's word
-  (`Docs/Game/Hero.md`, "Decisions", GM2-P48; "How it works", step 13; "Checks by hand on Linux").
+  10517 + 1375 = 11892 tests on the GPU and on lavapipe (40 new; `Docs/Game/Hero.md`, "Decisions", GM2-P48; "How it
+  works", step 13; "Checks by hand on Linux"). GM2 ticked on the user's word the same day (the entry below).
+- **2026-12-04, GM2 done and ticked on the user's word (docs only, the branch `gm2-tick`):** the user, asked by the
+  manager with the question tool whether GM2 should be ticked now (all thirteen steps on `main`, 11892 tests passing on
+  the GPU and on lavapipe, the new hero's flow 639 of 639 on both), answered "Tick it now (Recommended)": a docs round
+  marks GM2 done, the user's eight checks by hand stay an open list as GM1's did, anything found becomes a task, and the
+  port stops until the user's go for GM3 (`Docs/Game/Hero.md`, "Decisions", "GM2's tick"). GM2 ran from 2026-11-15 to
+  2026-12-04; every step is on `main`, each one commit, from the design (`8a761b57`) to step 13 (`3c477eef`), with the
+  engine tasks beside them (`Docs/Engine-Plan.md`, "Current task" and Progress, "GM2 done"); the full suite on `main`
+  10517 + 1375 = 11892 tests, passing on the GPU and on lavapipe, none held; the end-to-end flow 639 of 639 on both;
+  nothing of GM2 open. Recorded at the close: the user's Q75 (2026-11-21, the lizardman's front, "Paler plates, own
+  colour"; built by step 9d, its answer recorded nowhere until now; "GM2's detail round"). Ticked under "Milestones".
+  **What waits:** GM3 starts only on the user's go (GP-6), from GP-11 (its first work the engine part that swings hair,
+  cloth, a little soft body and the races' tails, Q85) and its early answers ("Decisions for GM3"); GM3 is not started.
+  **Left for the user:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
+  (`Docs/Game/Hero.md`), none run yet; "Windows check" items 1–11 (`Docs/Engine-Plan.md`; item 11 GM2's own); the older
+  lists `Docs/Engine-Plan.md`'s "How to continue" names.

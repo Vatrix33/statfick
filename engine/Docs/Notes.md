@@ -983,6 +983,11 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   from the four archives and holds it to the tree). Recipes: `final-chain.sh` (the final pass's runs one after another,
   each taking the shared lock itself, its progress in `final-chain.status`), `full-run.sh` (the suite with a TRX file per
   project) and `trx-classes.py` (the results counted by class: the new tests by name).
+- 2026-12-04 (the PC, the manager's docs worker on the branch `gm2-tick`, docs only, no tests run): **GM2 done and
+  ticked on the user's word** (2026-11-15 to 2026-12-04; Engine-Plan.md, "Current task" and Progress, "GM2 done";
+  `Docs/Game-Plan.md`, "Milestones"; `Docs/Game/Hero.md`, Status and "Decisions", "GM2's tick"): 10517 + 1375 = 11892
+  tests on `main` (`3c477eef`), passing on the GPU and on lavapipe, none held; nothing is being built; GM3 waits for the
+  user's go.
 
 ## Asking about design choices (user rule)
 

@@ -192,10 +192,12 @@ the user and wait for their go-ahead before starting the next one.
   the steps, how each works, the user's "Checks by hand on Linux"). The next, GM2, started on the user's go (below).
   The old game was frozen for the recapture from 2026-11-13 until the manager's ok of 2026-11-15; a later change to it
   makes the game-screen references stale again (`Docs/Game/Foundation.md`, "Decisions").
-- GM2 (The hero: the sheet, races and looks), started 2026-11-15 on the user's go: its design doc `Docs/Game/Hero.md`
-  (the user's GM2-1–GM2-8 and detail round Q1–Q42, GP-8 the user's word on the 3D models, the manager's GM2-P1–P16; what
-  exists, the method, the design, what GM2 makes with its counts, the steps), decided; no step started. Its 3D work runs
-  in Blender 5.2 through `$STATVENTURE_BLENDER` (the PC's Flatpak is 5.3; GM2-P10): the pinned 5.2.0 since step 3a.
+- GM2 (The hero: the sheet, races and looks), done 2026-12-04, ticked on the user's word (started 2026-11-15; 10517 +
+  1375 = 11892 tests): its design doc `Docs/Game/Hero.md` (the user's GM2-1–GM2-8, detail round Q1–Q42 and questions
+  from the steps Q43–Q90, GP-8 the user's word on the 3D models, the manager's GM2-P1–GM2-P52; what exists, the method,
+  the design, what GM2 makes with its counts, the steps, how each works, the user's "Checks by hand on Linux"). Its 3D
+  work ran in Blender 5.2 through `$STATVENTURE_BLENDER` (the PC's Flatpak is 5.3; GM2-P10): the pinned 5.2.0 since step
+  3a. The next, GM3, waits for the user's go (`Docs/Engine-Plan.md`, "Current task").
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

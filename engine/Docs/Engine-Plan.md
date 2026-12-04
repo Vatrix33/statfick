@@ -12,38 +12,48 @@ GM12 dissolved, the three new regions built by GM4 and filled in by GM6, GM9, GM
 Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weather" below; `Docs/Port-Tasks/15_Weather/`;
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
-**Current task (2026-11-22): GM2 (The hero) is being built; no step waits on the user. On `main`: steps 1, 2, 3a, 4
-(4a, 4b), 5, 6, 7, 8, 9a (the human), 10 (the emblems) and 12, with the engine tasks they needed (thin rounded borders,
-the ink's cover, the figure's ground, the colour scheme, a model pack per race (Q77)). In work, each by a worker of the
-manager on a branch of its own: step 11 (the live figures; the user approved its videos on 2026-11-22), steps 9b to 9e
-(the other eight races: the user approved all their art on 2026-11-21), the engine task "contacts kept"
-(GM2-P37). Left after them: the clips shown to the user on the hobbit's and the Goliath's bodies (Q59), the engine task
-that brings back four pending comparison samples (GM2-P24, GM2-P35), the keying kit into the repo (GM2-P23), step 13
-(end to end) and GM2's tick. Each step's state: `Docs/Game/Hero.md`, "Steps" and Status.** The user's
-answers (asked by
-the manager with the question tool, 2026-11-15; `Docs/Game-Plan.md`, GM2, "Decisions for GM2"): GM2-1 a character maker
-(not the recommendation), GM2-2 a live 3D figure on the sheet (not the recommendation), GM2-3 a new palette proposed with
-the first humanoid (not the recommendation), GM2-4 the Goliath and the Human left to GM17's balance pass, GM2-5 all nine
-seals as 3D emblems (not the recommendation), and the follow-ups GM2-6 presets and a random button (not the
-recommendation), GM2-7 the look changed only when the hero is made, GM2-8 everything of the look open: colours, light,
-line widths and hatching (not the recommendation). The user's word said with them is GP-8 ("I want you to note that i
-want to assign a lot of effort into the 3D Models. I really want them to look very good"; `Docs/Game-Plan.md`,
-"Decisions for the plan"). The design doc (docs only, the branch `gm2-design` from `8c7d07d`) holds what exists in the
-old game and the engine, the method, the design (the actor record and its rules, the effect records, `save.game` v2,
-the look as a parameter set, the sheet with its figure, the race picker and the maker, the humanoid rig family and its
-Blender family, the new look, the emblems, the design's way of meeting GP-8, what GM2 makes with its counts, where the
-answers pull against each other) and thirteen steps in five waves, the 3D steps the manager's own and the rules side
-running beside them. **The detail round** (the user, 2026-11-15, Q1–Q39 as the doc prepared them, the manager's Q40, and Q41–Q42, which the answers opened;
-`Docs/Game-Plan.md`, "GM2's detail round"): twelve not the recommendation: heroic proportions (Q1), stylised faces and
-mitten hands with no face bones (Q2), a sword and shield with a chain shirt as the sample gear (Q9), one plain outfit per
-race and sex (Q18), a large set of parts (Q19), presets as a list with random and no locks (Q21), the Half-Beast's parts
-free (Q22), optional marks (Q23), a race carousel (Q28), the sheet's figure idle in a fixed view (Q31) in a dark portrait
-panel (Q32), nine new emblem motifs (Q37); about six faces per race and sex (Q40). So GM2 makes 54 bodies (9 races × 2
-sexes × 3 builds), about 108 faces, 72 presets and nine emblems. **The manager's GM2-P1–P16** all as proposed, with
-Blender 5.2 pinned through `$STATVENTURE_BLENDER` (the first art step verifies the 56 references with it first). The two
-questions the answers opened were answered the same day as recommended (Q41: the carousel's and the maker's figures
-idle in the sheet's fixed view; Q42: the Goliath's and Merfolk's presets wear marks): nothing is open. Found: the PC's Flatpak Blender is now 5.3 while every reference is 5.2's
-(GM2-P10); the rig has 17 body materials, not 15; the game's screen tests mask no 3D view yet.
+**Current task (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
+word; nothing is being built; the port waits for the user's go for GM3.** GM2 ran from 2026-11-15 (the user's go) to
+2026-12-04 on its design doc `Docs/Game/Hero.md` (the branch `gm2-design` from `8c7d07d`, `8a761b57`: the design and
+thirteen steps, step 9 as 9a–9e, in five waves). Its decisions: the user's GM2-1–GM2-8 and GP-8 (2026-11-15), the
+detail round Q1–Q42 (2026-11-15) and the questions from the steps, Q43–Q90 (2026-11-15 to 2026-12-04), in
+`Docs/Game-Plan.md` ("Decisions for GM2", "GM2's detail round", Status) and Hero.md ("Decisions"); GP-11 with
+GP-11a–GP-11j (2026-12-02), the style after GM2, in `Docs/Game-Plan.md`, "Decisions for the plan"; the manager's
+GM2-P1–GM2-P52 (2026-11-15 to 2026-12-04), in Hero.md, "Decisions"; nothing of GM2 is open. **The user's word for the
+tick** (2026-12-04, the question tool; Hero.md, "Decisions", "GM2's tick"): asked whether GM2 should be ticked now, all
+thirteen steps on `main`, 11892 tests passing on the GPU and on lavapipe and the new hero's flow 639 of 639 on both:
+"Tick it now (Recommended)": a docs round marks GM2 done, the user's eight hand checks stay an open list as GM1's did,
+anything found becomes a task, and the port stops until the user's go for GM3. **On `main` (`3c477eef`), each one
+commit from the design to step 13** (Progress, "GM2 started" to "GM2 done"; Hero.md, "How it works" and Status): the
+character sheet with the hero's live 3D figure, the actor record and its rules held to the old game by its oracle, the
+28 races' records, the race carousel and the character maker, `save.game` v2, the game's look, the humanoid rig family
+with its 34 clips and their keying kit, all nine playable races with their looks (a models pack per race), the nine
+emblems and seven sounds, with the engine tasks the steps needed; the looks, clips and sounds approved by the user.
+**The full suite on `main` (`3c477eef`) is 10517 + 1375 = 11892 tests (the engine's project and the game's), passing on
+the GPU and on lavapipe, none held** (2026-12-04, step 13's runs on its final tree `f4e37c3e`, which differs from
+`3c477eef` in docs only; GM2 started at 4695). **The end-to-end flow** with GM2's new hero's flow over the nine races
+(the game's `--do`, GM2-P48): 639 of 639 on the GPU (425 s) and on lavapipe (784 s). **The packages at
+`2026.12.4.2`:** the game's Linux archive 113.1 MB (64 files) and Windows 109.2 MB (57), the editor's Linux 41.9 MB (51)
+and Windows 38.1 MB (44). **Nothing is being built. Next, on the user's go: GM3** (Arms and armour: the forge, artifacts
+and the inventory; `Docs/Game-Plan.md`, GM3): its five questions and the user's GM3-6 answered early (2026-11-20,
+"Decisions for GM3"), its detail round to come with its design doc. What it starts from: GP-11 (every model after GM2 in
+the anime look study's style, `Docs/Game/Style.md`; GM2's old-style models kept as approved and reworked after the
+port); first the engine part that swings hair, cloth and a little soft body by spring bones (GP-11g–GP-11i), and the
+races' tails with it (the user's Q85, 2026-12-03: GM2 ships them rigid; their chains of bones come with that part,
+before any battle; Hero.md, "Questions from the steps"); the six fit models the user approved (GP-11j), kept in the
+manager's scratch on the PC (`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm2/anime-fit/`), not in the repo
+until a GM3 step brings them in (a cloud session can't see them); the open questions for its detail round in
+`Docs/Game/Style.md`, "Open questions for GM3's detail round", and `Docs/Game-Plan.md`, "What this plan leaves open"
+(GM3's two open items). **For the user, none blocking:** the checks by hand on Linux, GM1's eight
+(`Docs/Game/Foundation.md`) and GM2's eight (Hero.md), each doc's "Checks by hand on Linux", none run yet; "Windows
+check" below, items 1–11 (item 11 GM2's own; nothing of GM2 has run on Windows; item 1 holds the Windows side of
+GM2-P51's shader build, unchecked); the older lists the paragraph "Before it (2026-11-15)" names. **Later tasks GM2
+leaves:** the hair styles' zero-area triangles drawn as specks ("Small tasks left from earlier milestones");
+`terrain.frag` and `water.frag` shading once per pixel, GM2-P52's known difference (`Docs/Renderer-3D.md`, "Cel shading
+at each sample"); the rigid tails (above, with GM3's engine part); the sound's underruns at the game's start, a task
+only if a person hears something (Hero.md, "Checks by hand on Linux", item 8); the engine items GM2's steps found, in
+"Small tasks left from earlier milestones" and `Docs/Game-Plan.md`, "Engine items the port will meet". **Read next:**
+`Docs/Game-Plan.md` ("How to use this plan", GM3's section), then `Docs/Game/Style.md`; GM2's record is Hero.md.
 
 **Before it (2026-11-15): GM1 (Foundation) is done and ticked.** GM1 ran from 2026-11-13 (the user's go) to 2026-11-15 on its design doc
 `Docs/Game/Foundation.md` (docs only, the branch `gm1-design` from `2bd4da9`, `52958e2`: GM1's section of
@@ -776,6 +786,14 @@ what needs the user's machines):**
     where Chromium draws them dark (about 500 pixels of `game-screen-settings-mods-dark@1`, 196 levels). **Done
     2026-11-22** (GM2's engine task, the branch `gm2-color-scheme`; `Docs/Compositing-Port.md`, "Colour schemes";
     Progress, "GM2's engine task: colour schemes").
+- The hair styles' zero-area triangles drawn as specks (found by GM2's engine task "the posed normals", 2026-11-22 to
+  12-02, `Docs/Game/Hero.md`, "How it works", "The posed normals", "For the model builders"; recorded here at GM2's
+  close, 2026-12-04; a model task, not the engine's; open, no go yet).
+  - *What happens:* the hair styles' models (40, as that task counted them) carry degenerate triangles from the locks'
+    build: vertex pairs a float's last digit apart, of no area. Up close they draw as specks a pixel or two wide, in
+    Blender and in the engine alike, but not the same specks.
+  - *Where to start:* weld vertices closer than about a micrometre before export in the hair builders (or not make
+    them); it changes those models' bytes and their references.
 - The "Known differences" lists (`Docs/Compositing-Port.md`, "Known differences left (SVG)"; `Docs/Scripting.md`, "Known
   differences left"; `Docs/Animation.md`, "Known differences from Blender's NLA"; M5's Progress, "Known differences left (not
   yet ported)") are accepted differences, not tasks, unless the port finds the game needs one.
@@ -1419,16 +1437,33 @@ the design and the tests):
   and GM2-P47 (the live emblems held to Blender at 640 px, step 10's approved size; their own sizes a measured record);
   **step 11's live figures approved (2026-11-22): "Yes, all three screens"**, and its live emblem under its own light
   (2026-11-22): "Yes, it is right"; in the same two places.
-  **Q74 and Q76 and the approvals of steps 9b–9e (2026-11-21, asked by the manager with the races' art; recorded by the
-  step each concerns, 9b the first):** the races' sizes "Yes, the old sizes" (Q74: each race as tall beside a human as in
-  the old battles; in the builders the manager's GM2-P38), beards "Every race but lizardmen" (Q76), and each race's
-  bodies, outfit, faces, colours and presets approved as shown; in `Docs/Game/Hero.md` ("Questions from the steps",
-  "Decisions").
+  **Q74–Q76 and the approvals of steps 9b–9e (2026-11-21, asked by the manager with the races' art; recorded by the
+  step each concerns, 9b the first; Q75 only at GM2's close, 2026-12-04):** the races' sizes "Yes, the old sizes" (Q74:
+  each race as tall beside a human as in the old battles; in the builders the manager's GM2-P38), the lizardman's front
+  "Paler plates, own colour" (Q75: the throat, the chest and the belly a second colour chosen from a list, a colour row
+  only lizardmen have, the slot `skin.belly`, "Belly" by Q84; built by step 9d), beards "Every race but lizardmen" (Q76),
+  and each race's bodies, outfit, faces, colours and presets approved as shown; in `Docs/Game/Hero.md` ("Questions from
+  the steps", "Decisions").
+  **GM2-P48 (2026-11-23, the manager, on step 13's stop; recorded by step 13):** the packaged game driven by input for
+  its checks: a check option of the game, `--do click=<selector>|type=<text>|key=<keys>`, gives the page input through
+  the document's own input path, one step a frame after `--run`'s commands, each logged (not an in-process flow, not a
+  command per action); with the manager's words on the flow since: a step that changes a screen, a command, a log line
+  or a pack the flow passes through runs `end-to-end.sh` once and keeps it passing (2026-12-02; "How each step is
+  finished", item 2), the null device's underrun warnings at the start a task only if a person hears something
+  (2026-12-02); in `Docs/Game/Hero.md` ("Decisions") and `Docs/Game-Plan.md` (GM2's status).
   **GM2-P49 (2026-11-23, the manager, asked by the races' worker at step 9c; amended the same day):** a race's titles
   of the maker's colour rows (the hobbit's "Waistcoat" and "Buttons", the approved sheets' wordings) are a field of the
   race record, `colourTitles`, absent where a race names none; `race` version 2 as the records' guard asks (version 1
   frozen and upgraded with no titles); the game's titles gain `shirt` "Shirt"; in `Docs/Game/Hero.md` ("Decisions") and
   `Docs/Game-Plan.md` (GM2's status).
+  **GM2-P51 (2026-12-03, the manager, after the trap met on 2026-12-02 and 2026-12-03):** a build must never run stale
+  compiled shaders: a tooling task of its own makes it impossible to build or test the engine with shader binaries that
+  aren't its sources', on Linux, in the cloud and on Windows, preferably by the build compiling them incrementally, else
+  by the build refusing by content and a test proving them before any GPU work; no shader, limit or picture changes; the
+  stale case proved on lavapipe or without drawing, never on the GPU; in `Docs/Game/Hero.md` ("Decisions") and
+  `Docs/Game-Plan.md` (GM2's status). *Done 2026-12-04: the engine's build compiles them by content before it embeds
+  them, and the tests stop before any GPU work when the embedded ones aren't the sources' (`Docs/Renderer-3D.md`, "The
+  shaders' build"; its Windows side unchecked, "Windows check", item 1).*
   **Q90 (the user, 2026-12-04, the question tool, asked by the manager with the per-sample prototype's measures and the
   lizardman's legs before and after; recorded by its commit with Q82's tightening) and GM2-P52 (the manager, 2026-12-04):**
   when the cel shading's per-sample fix is made: "Now, before the limits (Recommended)": the fix goes in before the test
@@ -1466,6 +1501,10 @@ the design and the tests):
   GM2 is ticked, to the worst measured on either driver plus about a tenth (Q58's and Q60's rule); until then no step
   touches them and their comments give the old measures; in `Docs/Game/Hero.md` ("Questions from the steps"). *Done
   2026-12-04 with Q90's fix, in one commit: `Docs/Game/Hero.md`, "How it works", "Q90 and Q82".*
+  **GM2's tick (the user, 2026-12-04, the question tool, asked by the manager with all thirteen steps on `main`):** "Tick
+  it now (Recommended)": a docs round marks GM2 done; the user's eight checks by hand stay an open list, as GM1's did;
+  anything found becomes a task; then the port stops until the user's go for GM3; in `Docs/Game/Hero.md` ("Decisions",
+  "GM2's tick") and `Docs/Game-Plan.md` (Status). Nothing of GM2 is open; GM2 is done (2026-12-04).
 - **Decisions for GM3 (2026-11-20, asked early at the user's request, before GM3 starts):** `Docs/Game-Plan.md`, GM3,
   "Decisions for GM3": GM3-1 the item models made for close-up, GM3-2 live 3D item pictures, GM3-3 armour fitted to
   every body, GM3-5 the hintless masterworks and Exotics designed by the port for approval (all as recommended); GM3-4,
@@ -5065,6 +5104,30 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     `HeroLinesFigureTests` (1), `HeroFlowPlanTests` (1), `DevModeSealTests` (1)), none held; mutations 77 + 11 + 6 on
     the final tree, 93 killed, one that can't differ (the `--do` steps given after the page's update); the package
     check's rules 14 of 14 killed; the flow's 57 breaks caught on each driver's logs; the real folders untouched.
+  - **GM2 done (2026-12-04, 10517 + 1375 = 11892 tests):** GM2 ran from 2026-11-15 (the user's go) to 2026-12-04 on
+    `Docs/Game/Hero.md` (the user's GM2-1–GM2-8, GP-8, the detail round Q1–Q42 and the questions from the steps,
+    Q43–Q90; GP-11 with GP-11a–GP-11j for the models after GM2; the manager's GM2-P1–GM2-P52; nothing open).
+    On `main`, each one commit, from the design (`8a761b57`) to step 13 (`3c477eef`): the thirteen steps (9 as 9a–9e),
+    the keying kit (GM2-P23), the engine tasks beside them (the engine fixes, thin rounded borders, the ink's depth
+    allowance, the figure's ground, colour schemes, the race packs, contacts kept, the posed normals, GM2-P50's join,
+    GM2-P51's shader build, Q90's cel shading at each sample with Q82's limits) and Q83's true sizes (the entries above,
+    "GM2 started" to "GM2 step 13"), and GP-11's docs with the look study (`56bd03c7`; `Docs/Game/Style.md`). What it
+    gives: the character sheet with the hero's live 3D figure, the actor
+    record and its rules matching the old game through its oracle, the 28 races' records, the race carousel and the
+    character maker, `save.game` v2, the game's look, the humanoid rig family with its 34 clips, all nine playable races
+    with their looks in a models pack each, the nine emblems and GM2's seven sounds; its looks, clips and sounds approved
+    by the user. The full suite passes on the GPU and on lavapipe: 10517 + 1375 = 11892 tests, none held (GM2 started at
+    4695; step 13's runs on its final tree `f4e37c3e`, which differs from `3c477eef` in docs only); the end-to-end flow,
+    with GM2's new hero's flow over the nine races, 639 of 639 on both; the packages at `2026.12.4.2`: the game's Linux
+    archive 113.1 MB (64 files) and Windows 109.2 MB (57), the editor's Linux 41.9 MB (51) and Windows 38.1 MB (44);
+    mutations: every list killed or its survivors accounted for (each entry above); the player's real folders unchanged
+    (each entry above). Recorded at GM2's close: as a small task, the hair styles' zero-area triangles ("Small tasks left
+    from earlier milestones"); the user's Q75 (2026-11-21), built by step 9d but recorded nowhere until then, and the
+    manager's GM2-P48 and GM2-P51 in the decisions index above. Not checked: Windows ("Windows check", item 11, GM2's
+    own, and item 1's shader build), a real window (`Docs/Game/Hero.md`, "Checks by hand on Linux", eight items, none
+    run). Ticked under `Docs/Game-Plan.md`, "Milestones", on the user's word (2026-12-04, the question tool: "Tick it
+    now (Recommended)"; `Docs/Game/Hero.md`, "Decisions", "GM2's tick"; docs only, the branch `gm2-tick`); GM3 waits for
+    the user's go.
 
 ## Milestones
 
@@ -5126,4 +5189,5 @@ Each milestone is finished only when its tests pass.
   - Pack editing.
 - [x] **M12 Packaging** (done 2026-11-12):
   - Linux and Windows publish into the shipped folder layout, crash logs.
-- The game's milestones (GM1–GM18; GM12 dissolved by GP-9, 2026-11-20) are in `Docs/Game-Plan.md`.
+- The game's milestones (GM1–GM18; GM12 dissolved by GP-9, 2026-11-20) are in `Docs/Game-Plan.md`, ticked there: GM1
+  done 2026-11-15 (4130 + 565 = 4695 tests), GM2 done 2026-12-04 (10517 + 1375 = 11892 tests).

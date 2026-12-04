@@ -8,7 +8,9 @@ character maker in place of the old appearance step (GM2-1, GM2-6, GM2-7), a liv
 humanoid's approval, and the nine race seals as 3D emblems (GM2-5). Written on 2026-11-15 (docs only, the branch
 `gm2-design` from `8c7d07d`), checked against the code of the old game and the engine that day; the user's detail round
 (Q1–Q42) and the manager's decisions on the proposals (GM2-P1–GM2-P16) were recorded the same day and the design and
-the steps made final. **The design is decided; nothing is open; no step started.**
+the steps made final. **GM2 is done: every step is on `main` (step 13 the last, `3c477eef`), and GM2 was ticked on the
+user's word on 2026-12-04 ("Decisions", "GM2's tick"; Status). Nothing of it is open but the checks by hand ("Checks by
+hand on Linux").**
 
 Paths are relative to `engine/` unless they start with `old-game/`. "The old game" is `old-game/` on `main`
 (unchanged since GM1's recapture, `cde21a4`).
@@ -416,7 +418,7 @@ it needs another design. *Found and put right: the hatching read the sample's pl
 every M6 comparison is nearer Blender or the same.* (5) No approved look changes but these: lines of this kind gone and
 band edges a fraction of a pixel crisper; a picture changing beyond edge and band-edge pixels stops the task.
 
-### Questions from the steps (Q43–Q74 and Q76–Q90, the user, 2026-11-15 to 2026-12-04)
+### Questions from the steps (Q43–Q90, the user, 2026-11-15 to 2026-12-04)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -611,6 +613,12 @@ the sheets the user saw: `claude-work/gm2/step9a/approval/races/`).
   human as in the old game's battles: with the human man at 1.81 m, the elf and the dark elf 1.95 m (1.08), the dwarf 1.33 m
   (0.73), the hobbit 1.01 m (0.56), the Goliath 1.23 of the human; the women likewise beside the human woman; the
   lizardman, the Half-Beast and the Merfolk the human's size. In the builders: the manager's GM2-P38.
+- **Q75 (2026-11-21): the lizardman's front, "Paler plates, own colour"**: the throat, the chest and the belly are a
+  second colour of their own, chosen from a list: a colour row only lizardmen have (the slot `skin.belly`; the game's
+  title of its row "Belly", Q84, the race's own title the same, GM2-P49), shown to the user on the sheet
+  `lizardman-belly.png` before the answer. In the data: eight belly swatches in `data/races/lizardman.json` and a belly
+  colour in each of the race's eight presets; built by step 9d ("How it works", step 9d). (Recorded at GM2's close,
+  2026-12-04, from the manager's log: step 9d built it without recording the answer.)
 - **Q76 (2026-11-21): beards, "Every race but lizardmen"**: all twelve beards are offered to the men of every race that has
   hair; the presets stay as the old looks (made to each race's widest jaw, GM2-P26).
 - **The approvals of step 9b (2026-11-21), each "Yes" as shown:** the elf and the dark elf: their bodies, outfit and
@@ -816,6 +824,14 @@ step 10 ("How it works", step 10).
 - **Q72 The sheet's seal in the dark theme** (2026-11-21, the same captures): **"Keep the sepia tone"**: the old
   stylesheet's filter on the seal's image in the dark theme (`game.css`, `html.dark-mode .hero-sigil img`, step 7's approved
   stylesheet) stays and tones the emblem; the light theme shows the emblem's own colours.
+
+### GM2's tick (the user, 2026-12-04)
+
+Asked by the manager with the question tool once step 13 was on `main`: "All thirteen steps of GM2 (the hero: sheet,
+races, looks) are on main: 11892 tests pass on the GPU and on lavapipe, and the new-hero flow passes 639 of 639 checks on
+both. Should GM2 be ticked as done now?" **Answer: "Tick it now (Recommended)"**, whose text was: a docs round marks GM2
+done; the user's eight hand checks stay an open list, as GM1's did; anything the user finds becomes a task; the manager
+then stops and waits for the user's go for GM3. Done by the docs round on the branch `gm2-tick` (Status).
 
 ### Earlier decisions that bind GM2
 
@@ -2462,7 +2478,7 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
       playable races (16 flows: the human's eight presets, the others alternately a man and a woman, each race's own parts
       and the beards changed; Dev Mode's level up and point, Continue, Dev Mode's carousel through all 28 races, the
       refusals), passing on the GPU and on lavapipe; the package rules for the race packs; the seal's fix; "Windows check"
-      item 11 and "Checks by hand on Linux". GM2 ready to tick, on the user's word.
+      item 11 and "Checks by hand on Linux". GM2 ticked on the user's word the same day ("Decisions", "GM2's tick").
 
 **Waves** (the first starts on the manager's go):
 - **Wave 1:** 1, then 2 (its tooling beside 1); 3 (the manager); 12 and 10's sketches when free.
@@ -7438,6 +7454,22 @@ Windows has its own list (`Docs/Engine-Plan.md`, "Windows check", item 11). GM1'
 
 ## Status
 
+**GM2 done (2026-12-04; ticked in `Docs/Game-Plan.md`, "Milestones", on the user's word, "Decisions", "GM2's tick"; the
+docs round on the branch `gm2-tick`, docs only).** GM2 ran from 2026-11-15 (the user's go) to 2026-12-04. Every step is
+on `main`, each one commit, from the design (`8a761b57`) to step 13 (`3c477eef`), with the keying kit, the engine tasks
+beside them and Q83's true sizes (each with its entry below; `Docs/Engine-Plan.md`, Progress, "GM2 started" to "GM2
+done"), and GP-11's docs with the look study (`56bd03c7`; `Docs/Game/Style.md`). The full suite on `main`
+(`3c477eef`): 10517 + 1375 = 11892 tests, passing on the GPU and on lavapipe, none held (step 13's runs on its final
+tree, `f4e37c3e`, which differs from `3c477eef` in docs only); the end-to-end flow 639 of 639 on both on `2026.12.4.2`.
+Recorded at the close: the user's Q75 ("Questions from the steps"), built by step 9d but recorded nowhere until then.
+Nothing of GM2 is held or open but the checks by hand. **Open for the user:** the eight "Checks by hand on Linux" above
+and GM1's eight (`Docs/Game/Foundation.md`), none run yet; "Windows check" items 1–11 (`Docs/Engine-Plan.md`; item 11
+GM2's own, item 1 with GM2-P51's shader build); what a check finds becomes a task. **Left for later:** the rigid tails,
+whose chains of bones come with GM3's spring bones before any battle (Q85); the hair styles' zero-area triangles
+(`Docs/Engine-Plan.md`, "Small tasks left from earlier milestones"); terrain and water shaded once per pixel (GM2-P52,
+`Docs/Renderer-3D.md`, "Cel shading at each sample"); the sound's underruns at the start, a task only if a person hears
+something ("Checks by hand on Linux", item 8). GM3 starts on the user's go (`Docs/Engine-Plan.md`, "Current task").
+
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
   eight answers (GM2-1–GM2-8) and the word recorded as GP-8: the plan's GM2 section checked against the code of the old
   game and the engine (what moved: "Where the plan was wrong or has moved"), the method, the design, 39 questions for the
@@ -7754,4 +7786,5 @@ Windows has its own list (`Docs/Engine-Plan.md`, "Windows check", item 11). GM1'
   `GameOptionsTests`' `--do` (14), `HeroLinesTests` (5) and `HeroLinesFigureTests` (1), `HeroFlowPlanTests` (1),
   `DevModeSealTests` (1)), none held; mutations 77 + 11 + 6 on the final tree, 93 killed, one that can't differ (the
   `--do` steps given after the page's update); the package check's rules 14 of 14; the flow's 57 breaks on each driver's
-  logs; the real folders untouched. **GM2's steps are all done: GM2 ready to tick, on the user's word.**
+  logs; the real folders untouched. **GM2's steps are all done;** GM2 ticked on the user's word the same day (the
+  paragraph at the head of Status).
