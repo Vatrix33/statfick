@@ -306,8 +306,9 @@ the user's go, its questions asked first (GP-6).
   - The item models (parts per maker and material, garments on the bodies, unique designs) and the item pictures.
   - Since GP-11 (2026-12-02): every model in the look study's anime style; GM3 begins with the engine part that swings
     hair, cloth and soft body (spring bones, GP-11g–GP-11i), and the races' tails with it (Q85).
-  - The next milestone, waiting for the user's go (GP-6; not started): its five questions and GM3-6 answered early
-    (2026-11-20, "Decisions for GM3"), its detail round to come with its design doc.
+  - Started 2026-12-04 on the user's go: its five questions and GM3-6 answered early (2026-11-20), GM3-7 and its detail
+    round Q1–Q16 on 2026-12-04 ("Decisions for GM3"); its design doc `Docs/Game/Arms.md` (21 steps in five waves, the
+    springs first); three picture questions open (O1–O3).
 - [ ] **GM4 The continent and travel:**
   - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, fog over
     unentered regions, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
@@ -1010,42 +1011,51 @@ favourites; item details with stats, parts, runes and effects), equipping into t
 armour slot and two artifact slots (two-handed weapons take both hands; race restrictions), rarity tags and colours
 (common, uncommon, rare, epic, legendary, masterwork, exotic, the Exotic's moving wave). Every weapon and armour piece
 is forged: a main part and two secondary parts by makers from materials at a level, which set power, scaling, hit, crit,
-pierce, Mana cost and price; up to 3 rune slots on weapons by level (0 below 40, 3 from 85; Cherubim always 4) and up to
-2 on armour; staffs and wands with a stone or jewel, a handle and an inscription; named masterworks with fixed main
-makers and Mythilium; Exotics in Exium (worn above Level 100 from GM15); a matching bonus when every part is one
-maker's; the 85 artifacts with their effects, the masterwork artifacts fixed at the level they were found (Levels
-1–200); the 5 key items. Every item a 3D model, worn on the figure as it is made.
+pierce, Mana cost and price; up to 3 rune slots on weapons by level (0 below 40, 3 from 85, then a 4 % chance of one
+more and a further 15 % of a second, so a Level 1 weapon can have 2; Cherubim always 4) and up to 2 on armour (1 from
+Level 40, 2 from 60, with the 4 % chance); staffs and wands with a stone or jewel, a handle and an inscription; named
+masterworks with fixed main makers and Mythilium; Exotics, the three weapons in Exium and the two armour pieces in
+Mythilium (worn above Level 100 from GM15); a matching bonus when every part is one maker's; the 85 artifacts with their
+effects, the masterwork artifacts fixed at the level they were found (Levels 1–200); the 5 key items. Every item a 3D
+model; weapons and shields in the figure's hands; armour shown as its own picture and worn on the figure once the bodies
+are reworked after the port (GM3's Q1, 2026-12-04; `Docs/Game/Arms.md`).
 
 **What the old game has.**
 - `forge-engine.js` (1,884 lines, pure, `ForgeRules`): 8 weapon makers (Roundtable, Dwarven, Elven, Boreal Bolt, Abyss,
-  Hellmade, Hearthforge, Outlaw; `MAKERS` 19–36), 39 weapon materials (9 common, 7 uncommon, 8 rare, 7 epic, 6
+  Hellmade, Hearthforge, Outlaw; `MAKERS` 19–36, which holds 11 entries: 45–52 add the Institute of Magic, the Church of
+  Talos and Vampiric, makers of casters and armour only), 39 weapon materials (9 common, 7 uncommon, 8 rare, 7 epic, 6
   legendary, Mythilium, Exium; `MATERIAL_ROWS` 76–118), 12 caster handles, 12 stones in 3 tiers and 12 inks (124–164),
   23 weapon types (21, staff, wand; `WEAPONS` 196–221), 24 runes (228–253), 12 armour types (3 heavy, 3 light, 3
   clothing, 3 shields; `ARMORS` 800–813), 11 armour makers (adding the Institute of Magic, the Church of Talos and
   Vampiric), 48 armour materials (841–890), `MASTERWORKS` 37 entries (32 masterworks, 22 weapons and 10 armour pieces,
   and 5 Exotics; 1101–1383), 4 natural weapons (Beast Claws, Sunhorn Antlers, Vulcanic Ram Horns, Stardragon Claws;
   1524–1529), tier odds by level, `MAX_LEVEL` 200, prices, names, every id format, `armCharacter` (an enemy's gear,
-  used by GM5 and GM9); the reforge rules (1787–1873) go with GM6, `LEGACY_ITEMS` (1575–1619) is not ported.
-- `forge-art.js` (1,046): every part per maker style and material palette (`PALETTES` 39 at 17–58), maker logos
-  (`LOGOS` 8), `MASTERWORK_LAYOUT`, armour portraits, rune glyphs (`RUNE_GLYPHS` 24), artifact looks (`ARTIFACT_STYLE`
+  used by GM5 and GM9); the reforge rules (1787–1873) go with GM6, `LEGACY_ITEMS` (1575–1645, with `RETIRED_ITEMS` and
+  `migrateLegacyItems` to 1720) is not ported.
+- `forge-art.js` (1,046): every part per maker style and material palette (`PALETTES` 50: 39 at 17–57 and 11 cloths and
+  leathers at 573–585, for the 50 distinct materials), maker logos (`LOGOS` 11), `MASTERWORK_LAYOUT`, armour portraits, rune glyphs (`RUNE_GLYPHS` 24), artifact looks (`ARTIFACT_STYLE`
   per rarity; `ARTIFACT_SHAPES` draws 49 objects, while the 85 records name 50 shapes and 76 glyphs in their `look`;
   `MASTERWORK_ARTIFACTS` 5); `sprite-equipment.js` (492: weapons in 17 sprite shapes, masterwork weapon and shield
   designs, `armorLayers` for the rig).
 - `app.js` 3222–4737: parsing, masterwork artifact levels (`masterworkArtifactAt`, a straight line through Levels 1 and
-  80), item power, hit and crit chance, labels (`artifactEffectLabel` for about 40 artifact kinds), equip rules, the
-  inventory and catalogue windows, item details, `getItem(id)` (catalogue ids, forged ids, masterwork templates,
-  levelled artifacts, runes, ingredients).
+  80), item power, hit and crit chance, labels (`artifactEffectLabel` for 110 kinds, 96 of them in GM3's data, 89 new
+  to the port), equip rules, the inventory and catalogue windows, item details, `getItem(id)` (catalogue ids, forged ids,
+  masterwork templates, levelled artifacts, runes, ingredients); and outside those lines 252–311, 451–560, 662–690, 1192,
+  1213–1325, 1439–1457, 3019–3036 and 5726–5855, the key items in `combat.js` 6349–6368 (`Docs/Game/Arms.md`, "What
+  exists").
 - `objects/artifacts.json`: 85 (32 uncommon, 24 rare, 16 epic, 8 legendary, 5 masterwork: Second Wind, Wraithguard,
   Arrowtip Rain, Titanfall, Treasure Seeker; all `placeholderArt: true`); `objects/key-items.json`: 5 (Gem of False
   Dreams, Vial of Dragonblood, Blood Crystal, Shadow Crystal, Phylactery Core).
 - Screens 7 (inventory), 8 (item catalogue, Dev); capture `game-inventory`. Checks: `masterwork-elementals-browser.js`
   (22 mutations), `artifact-rework-browser.js` (12 entries, 85 mutations), `new-masterworks-browser.js` (10 entries,
-  103 mutations), the forge parts of `limitless-browser.js`.
+  103 mutations), the forge parts of `limitless-browser.js`, and `masterwork-rarity-browser.js` (32 lines; not named
+  here until GM3's design).
 
 **What the engine provides.** `Animation/Gear.cs` (`ActorItem` on `socket.<slot>` bones; `ActorGarment` skinned to the
 wearer, garments "made per body type", Decisions for M7, "Gear in detail"), `Render3D/Palette.cs` (one sword model in
-every metal, one robe in every cloth), glow from emission (runes, Exotic parts), `surface` views for item pictures, the
-UI's long lists (with the painter's limit, "Engine items the port will meet").
+every metal, one robe in every cloth; one palette a figure today, so each item gets its own, GM3-P11), glow from emission
+(runes, Exotic parts), `surface` views for item pictures (stills from one renderer, a live view in the details,
+GM3-P19), the UI's long lists (with the painter's limit, "Engine items the port will meet", which GM3 removes, Q12).
 
 **What is new.** The placeholder art of tasks 1, 3, 4, 5 and 7 remade as proper art (`Docs/Port-Tasks/README.md`,
 "Placeholder art the port remakes fully"): task 1's six masterworks (the Plasma Blade's red laser beam from its gem,
@@ -1059,12 +1069,14 @@ defining feature"). The Exotic colour and wave are real and kept. Task 14's thre
 materials come with GM16. The Transformer's two looks (GM3-4).
 
 **The art.** Weapon parts for 23 types in 8 makers' styles (main, guard, third part), caster parts (12 stones in 3
-tiers, 12 handles, 12 inscriptions), armour for 12 types in 11 makers' styles with the makers' helmets, made per body
-type (GM3-3), shields; materials as palette slots (39 weapon and 48 armour materials); 37 unique masterwork and Exotic
-designs; 4 natural weapons and the Half-Beast's claws; 24 rune glyphs glowing on the parts; 85 artifacts (80 from the
-shapes in four rarity styles, 5 masterwork designs); 5 key items; the maker logos. The item pictures in the UI (GM3-2).
-Blender script families: `weapon-parts`, `caster-parts`, `garments`, `shields`, `masterworks` (one script per design),
-`artifacts`, `key-items`. The Blender reference checks each part and design rendered alone and worn by a GM2 figure
+tiers, 12 handles, 12 inscriptions), armour for 12 types in 11 makers' styles with the makers' helmets, fitted to the
+six fit bodies (GM3-3 read by GM3's Q1: the 54 bodies with their rework), shields; materials as tones of their own (50
+materials: 39 weapon and 48 armour, sharing 37 ids; each item its own palette, GM3-P11, GM3-P14); 37 unique masterwork
+and Exotic designs; 4 natural weapons and the Half-Beast's claws; 24 rune glyphs glowing on the parts (Q4); 85 artifacts
+(80 from the shapes in four rarity styles, 5 masterwork designs); 5 key items; the maker logos kept as the old 11 SVG
+marks (Q14). The item pictures in the UI (GM3-2). Blender script families: `weapon-parts`, `caster-parts`, `garments`,
+`shields`, `masterworks` (one script per design), `artifacts`, `key-items`. The Blender reference checks each part and
+design rendered alone and worn, armour by the fit bodies, weapons and shields by GM2's figures and the fit bodies
 (`ReferenceLimits.M6`), and gear on sockets against Blender's evaluation (`Docs/Animation.md`, "Rendered gear").
 **A requirement from GM2's clips (the manager, 2026-11-18; `Docs/Game/Hero.md`, "Decisions"):** a real bow's string runs
 from the limbs' tips to the drawing hand's socket while the hand holds it (in the bow's stance `hold-bow` and in `bow` up
@@ -1081,20 +1093,24 @@ and bends, resting on the ground, before any battle (in GM2's `death` clip the l
 through the ground). The six fit models (a man and a woman in each of three builds, on the game's
 skeleton with the extra hair and cloth bones, in plain underclothes; GP-11a–GP-11f), on which new-style weapons and
 armour are test-fitted, exist from the manager's work beside GM2 (GP-11b), in the manager's scratch until a step brings
-them into the repo (`Docs/Game/Style.md`, "What GP-11's answers settle").
+them into the repo (`Docs/Game/Style.md`, "What GP-11's answers settle"; GM3's step 2 brings them as six mannequins,
+GM3-P22).
 
-**How it is checked.** `ForgeRules` in Node, exhaustively over what the tests name: every id format encoded and decoded,
-generation by level, tier odds, prices, names, `armCharacter`; the item rules of `app.js` (power, hit and crit chance,
-equip rules, the masterwork ramp, `getItem`) through the test client; the four task checks above rule by rule; the
-inventory against `game-inventory`. The masterworks' and artifacts' battle effects are checked in GM5. Not checkable
-against the old game: the models (Blender and the user's approval only).
+**How it is checked.** `ForgeRules` in Node, each part once (every combination can't be: about 5.2 million weapon part
+combinations a level; GM3-P29): every id format encoded and decoded, generation by level, tier odds, prices, names,
+`armCharacter`; the item rules of `app.js` (power, hit and crit chance, equip rules, the masterwork ramp, `getItem`)
+through the test client; the five task checks above rule by rule; the inventory, the details, the paper doll's slots
+and the catalogue as captures for approval, then Chromium on the port's markup (GM3-2's pictures, Q6 and Q15 change
+them, so not against `game-inventory`). The masterworks' and artifacts' battle effects are checked in GM5. Not checkable
+against the old game: the models (Blender and the user's approval only); the spring bones by their rules and three-vrm
+(GP-11g, GM3-P2).
 
 **Depends on / needed by.** Depends on GM2 (the bodies the garments fit, the sockets). Needed by GM5 (weapon attacks,
 armour, artifact effects), GM6 (every shop's stock, reforging), GM7 (casters, runes at the tower), GM9 (enemies' gear),
 GM15 (Exotics, gear above Level 100), GM16 (task 14's items).
 
-**Weight: XL.** About 4,900 old lines; the largest item art set: 23 × 8 weapon part sets, 12 × 11 armour sets times the
-body types, 37 unique designs, 85 artifacts.
+**Weight: XL.** About 4,900 old lines; the largest item art set: 23 × 8 weapon part sets, 60 armour designs on the six
+fit bodies (about 414 garments with the masterworks'), 37 unique designs, 85 artifacts; the spring bones.
 
 **Open questions for the user.**
 - GM3-1 **How detailed the item models are** ("the level of detail of the item models", "At port time"): (a) made for
@@ -1144,6 +1160,26 @@ comes with its design doc when GM3 starts.
   armors get a more fantasy-style look." So common and uncommon items look realistic; rare, epic, legendary, masterwork
   and Exotic items look more fantastic the higher they go. How this meets the makers' styles, the
   materials and the artifacts' four rarity styles is for GM3's design doc and its detail round to propose and ask.
+  (Changed by GM3-7, 2026-12-04: every item in the anime style, common and uncommon plain and grounded rather than
+  realistic.)
+
+**GM3 started on 2026-12-04 on the user's go ("Go ahead", the question tool, after GM2's tick the same day).** With it:
+- GM3-7 **Armour and items in the anime style too** (the user, 2026-12-04, in the user's own words to the manager): "One
+  change for the style of armors and items: They should also get a fitting style for the anime models". Asked with the
+  question tool how that fits GM3-6, the user chose **"Rarity ladder stays, all anime (Recommended)"**: every armour piece
+  and item in the anime style of the test models (clean shapes, two-tone shading, ink lines); common and uncommon plain,
+  grounded designs in that style, rare and above more fantastic, as GM3-6 says. (Not "Fantasy-anime at every rarity",
+  which has no plain end.)
+- **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
+  compact), **three picture questions open** (O1 how new-style items look beside the old-style heroes, O2 the figures' own
+  shadows, O3 how the rarity ladder is built; asked by the manager with sample pictures he makes) and **the manager's
+  GM3-P1–GM3-P38**: `Docs/Game/Arms.md`, "Decisions". In short: armour fitted to the six fit bodies now and to the 54
+  bodies at their rework, the hero's figure keeping its plain outfit with weapons and shields in its hands (Q1); weapons
+  and shields scaled to the race (Q2); the tails keeping their shape (Q3); runes as glowing glyphs (Q4); the Dev catalogue
+  making everything GM3 makes (Q5); pictures in the rows, the details and the doll's slots, only the details' turning
+  (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
+  checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
+  engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
 
 ## GM4 The continent and travel
 
@@ -2400,7 +2436,8 @@ ports them; `Docs/Compositing-Port.md`, "Next", asks to come back to it when new
 Each is recorded in `Docs/Engine-Plan.md`, "Small tasks left from earlier milestones", or `Docs/Packaging.md`, Status,
 and waits for the user's go, asked when its milestone reaches it:
 - "The painter paints every row of a scroll container" (2,021 rows took 109 ms a frame): the inventory (GM3), the shops
-  (GM6), the spell book (GM7), the classes (GM8).
+  (GM6), the spell book (GM7), the classes (GM8). The user's go: GM3's Q12 (2026-12-04, "Fix it in the engine"), built by
+  GM3's step 10 (`Docs/Game/Arms.md`).
 - "Music switch during a fade-in": the region crossfade (GM4).
 - "A stop for sound effects": GM1-6's sounds (GM1's own don't need it: each ends by itself, `Docs/Game/Foundation.md`).
 - The CSS today's old stylesheet uses and the engine lacks (`@property`, `-webkit-text-fill-color`, `background-clip:
@@ -2529,7 +2566,9 @@ and waits for the user's go, asked when its milestone reaches it:
     byte planes 44 % (a picture then differs by sub-pixel amounts: the Blender comparisons measured again, no longer
     `GltfImport`'s bit for bit). Every part also carries the whole skeleton (32 nodes, 30 inverse bind matrices), about
     3 KB a model stored, about half of a mark's. The numbers: `claude-work/gm2/races-repo/size/variants-table.txt`
-    (`Docs/Game/Hero.md`, "Decisions", GM2-P46; "How it works", "The race packs").
+    (`Docs/Game/Hero.md`, "Decisions", GM2-P46; "How it works", "The race packs"). Since GM3's Q1 (2026-12-04: armour
+    on the six fit bodies only until the rework, about 62 MB before the ladder) still not now: measured again when GM3's
+    first armour batch is packed (GM3-P23, `Docs/Game/Arms.md`).
   - **Joined by GM2 step 11 (the user's Q81, 2026-11-22, "Accept for now, as before"): the live emblem turned.** In the
     carousel's live emblem's comparison (640 × 640, step 10's pictures' camera, Q80, its own light from the front, Q79,
     the pose 1 s into the sway, 24.7° to the right) two more part the engine from Blender: **the contour Freestyle draws
@@ -2592,7 +2631,9 @@ GM1-12 and GM1-13, which came out of GM1-3's answer), and GM1's detail round (Q1
 on 2026-11-14; "GM1's detail round"), so none of GM1's is left; GM1 is done (2026-11-15). GM2's five were answered on
 2026-11-15 with three follow-ups their answers raised (GM2-6–GM2-8), all eight in "Decisions for GM2"; GM2's detail
 round, Q1–Q42, was answered the same day ("GM2's detail round"); GM2 is done (2026-12-04). GM3's five were answered
-early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the rarities ("Decisions for GM3"), and GM4's
+early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the rarities ("Decisions for GM3"); GM3
+started on 2026-12-04, its GM3-7 and detail round (Q1–Q16) answered that day, three picture questions open
+(`Docs/Game/Arms.md`); GM4's
 the same day (GM4-4 by GP-9,
 the rest with a follow-up, GM4-2b; "Decisions for GM4"); they stay in the list below, marked.
 The sound questions are asked with their milestones (GM1-6).
@@ -2603,13 +2644,13 @@ The sound questions are asked with their milestones (GM1-6).
 - GM3-4 The Transformer: kite shield / round copper shield. Answered: round copper shield.
 - GM3-5 Masterworks and Exotics without a hint: designed by the port and approved / described by the user. Answered:
   designed by the port and approved.
-- GM3 (open, raised by GM2's Q59 showing, 2026-11-22): weapons and shields sized per race (the hobbit's and the Goliath's
-  clips were approved with the sword and shield at the race's size) or one size for every race; to be asked with GM3's
-  detail round (`Docs/Game/Hero.md`, Q59).
-- GM3 (open, raised by GP-11, 2026-12-02): what the anime style asks of the engine and the data beyond GP-11's answers
-  (the swinging bones' design, the painted face, the look's tones, the ink, gear on the old bodies, the maker, the
-  references, the sizes); to be asked with GM3's detail round (`Docs/Game/Style.md`, "Open questions for GM3's detail
-  round").
+- GM3 (raised by GM2's Q59 showing, 2026-11-22): weapons and shields sized per race or one size for every race.
+  Answered 2026-12-04 by GM3's Q2: one model, scaled to the race (`Docs/Game/Arms.md`, "Decisions").
+- GM3 (raised by GP-11, 2026-12-02): what the anime style asks of the engine and the data beyond GP-11's answers (the
+  swinging bones' design, the painted face, the look's tones, the ink, gear on the old bodies, the maker, the references,
+  the sizes). Answered, decided or deferred on 2026-12-04 by GM3's detail round and the manager's GM3-P
+  (`Docs/Game/Style.md`, "Open questions for GM3's detail round", marked); three picture questions stay open, O1–O3
+  (`Docs/Game/Arms.md`, "Open questions").
 - GM4-1 The map's finish: with parchment frame, compass, scale, inked labels / labels only. Answered: with the frame.
 - GM4-2 Settlements on the map: each its own from a kit / two shared models. Answered: two shared models (the three
   sites each their own, GM4-2b).
@@ -2662,7 +2703,8 @@ The sound questions are asked with their milestones (GM1-6).
 - GM18-2 The editor for the game's kinds: the generic form / special views.
 
 Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15),
-GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detail round comes with its design doc), GM4 0 (GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
+GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
+2026-12-04, its three picture questions O1–O3 open in `Docs/Game/Arms.md`), GM4 0 (GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
 36 in all (55 when the plan was written).
 
 ## Status
@@ -3044,3 +3086,13 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   **Left for the user:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
   (`Docs/Game/Hero.md`), none run yet; "Windows check" items 1–11 (`Docs/Engine-Plan.md`; item 11 GM2's own); the older
   lists `Docs/Engine-Plan.md`'s "How to continue" names.
+- **2026-12-04, GM3 started on the user's go (docs only, the branch `gm3-design`):** the user's "Go ahead" (the question
+  tool, after GM2's tick) and GM3-7 (armour and items in the anime style too, the rarity ladder kept: "Decisions for
+  GM3"); GM3's design doc `Docs/Game/Arms.md`, written from two surveys of the same day (the rules, the data and the
+  screens; the engine and the art) checked against the code: the user's detail round Q1–Q16 (Q15 not the recommendation),
+  three picture questions open for the manager to ask with samples (O1–O3), the manager's GM3-P1–GM3-P38, the design,
+  the counts and 21 steps in five waves, the springs first. GM3's section above corrected where the code contradicts it
+  (Exotic armour in Mythilium, 110 effect labels, 11 logos, 50 palettes, the rune slots' chances, the fifth check, the
+  item rules outside 3222–4737, "each part once", the inventory's captures, armour on the fit bodies); the open items
+  of GP-11 and Q59 answered ("What this plan leaves open"); the painter's long lists given the user's go (Q12, "Engine
+  items the port will meet"). Step 1 (the springs) started the same day on `gm3-springs`.

@@ -988,6 +988,16 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   `Docs/Game-Plan.md`, "Milestones"; `Docs/Game/Hero.md`, Status and "Decisions", "GM2's tick"): 10517 + 1375 = 11892
   tests on `main` (`3c477eef`), passing on the GPU and on lavapipe, none held; nothing is being built; GM3 waits for the
   user's go.
+- 2026-12-04 (the PC, GM3's design lead on the branch `gm3-design` from `2c652631`, docs only, nothing built or run):
+  **GM3 started on the user's go** ("Go ahead"; GM3-7, armour and items in the anime style too): `Docs/Game/Arms.md`
+  from two surveys of the same day (`claude-work/gm3/design/rules-ui.md`, `engine-art.md`, with their scratch scripts
+  that ran the old forge in the cache's Node), the user's detail round Q1–Q16, three picture questions open (O1–O3), the
+  manager's GM3-P1–GM3-P38, 21 steps; Engine-Plan.md "Current task", the decisions index and Progress, "GM3 started";
+  `Docs/Game-Plan.md`'s GM3 section corrected; `Docs/Game/Style.md`'s questions marked. Gotcha for the records: a record
+  version's layout signature holds each field's default written as JSON (`RecordLayout.MakeSignature`), so a non-null
+  field added to a nested record (`actor.sheet` v2's gear) changes the signature of the record that holds it with a
+  default (`save.game` v2) and needs that one raised too (GM3-P30), though the file format itself versions each type on
+  its own.
 
 ## Asking about design choices (user rule)
 

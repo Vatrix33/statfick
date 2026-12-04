@@ -12,8 +12,35 @@ GM12 dissolved, the three new regions built by GM4 and filled in by GM6, GM9, GM
 Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weather" below; `Docs/Port-Tasks/15_Weather/`;
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
-**Current task (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
-word; nothing is being built; the port waits for the user's go for GM3.** GM2 ran from 2026-11-15 (the user's go) to
+**Current task (2026-12-04): GM3 (Arms and armour: the forge, artifacts and the inventory) started on the user's go;
+its design is decided but for three picture questions, and wave 1 is running.** The user's go: "Go ahead" (2026-12-04,
+the question tool, after GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder
+kept; `Docs/Game-Plan.md`, "Decisions for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch
+`gm3-design` from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the
+screens; the engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's
+detail round Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact), the manager's GM3-P1–GM3-P38,
+what exists with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the
+`effect` union v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game` v3,
+the screens, the spring bones, the item model families, the item pictures, the fit bodies as mannequins, the look for
+new-style models), the counts and 21 steps in five waves. In short: armour is fitted to the six fit bodies now and to
+the 54 bodies at their rework; until then the hero's figure keeps its plain outfit and holds its weapons and shield,
+scaled to its race (Q1, Q2); armour's large picture is worn by a plain mannequin (Q8); pictures in the rows, the details
+and the doll's slots, drawn once into stills, the details' turning (Q6, Q7, GM3-P19); the painter's long lists fixed in
+the engine (Q12); pictures on materials and painted faces wait for the first milestone that shows a new-style face
+(GM3-P21). **Running (wave 1):** step 1, the springs in the engine (`VRMC_springBone` 1.0 held to three-vrm, GM3-P2),
+the engine worker on `gm3-springs`; next to start beside it: step 2 (the fit bodies into the repo as mannequins), step 3
+(the forge's tables as records), and the manager's step 4 (the samples). **Waiting on the user:** O1 (how new-style items
+look beside the old-style heroes until the rework: the study's colours, warm ink and no hatching, or toned toward the
+game's look), O2 (the figures' own shadows), O3 (how the rarity ladder is built, and whether each part follows the item's
+rarity or its own material's), each asked by the manager with step 4's sample pictures; the models (steps 9, 13, 19)
+and parts of steps 6 and 11 wait for them. **For the user, none blocking:** the checks by hand on Linux, GM1's eight
+(`Docs/Game/Foundation.md`) and GM2's eight (`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11.
+**Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps"), then `Docs/Game/Style.md`; the fit bodies are in the
+manager's scratch on the PC (`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm2/anime-fit/`) until step 2
+brings them in (a cloud session can't see them).
+
+**Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
+word.** GM2 ran from 2026-11-15 (the user's go) to
 2026-12-04 on its design doc `Docs/Game/Hero.md` (the branch `gm2-design` from `8c7d07d`, `8a761b57`: the design and
 thirteen steps, step 9 as 9a–9e, in five waves). Its decisions: the user's GM2-1–GM2-8 and GP-8 (2026-11-15), the
 detail round Q1–Q42 (2026-11-15) and the questions from the steps, Q43–Q90 (2026-11-15 to 2026-12-04), in
@@ -34,26 +61,17 @@ the GPU and on lavapipe, none held** (2026-12-04, step 13's runs on its final tr
 `3c477eef` in docs only; GM2 started at 4695). **The end-to-end flow** with GM2's new hero's flow over the nine races
 (the game's `--do`, GM2-P48): 639 of 639 on the GPU (425 s) and on lavapipe (784 s). **The packages at
 `2026.12.4.2`:** the game's Linux archive 113.1 MB (64 files) and Windows 109.2 MB (57), the editor's Linux 41.9 MB (51)
-and Windows 38.1 MB (44). **Nothing is being built. Next, on the user's go: GM3** (Arms and armour: the forge, artifacts
-and the inventory; `Docs/Game-Plan.md`, GM3): its five questions and the user's GM3-6 answered early (2026-11-20,
-"Decisions for GM3"), its detail round to come with its design doc. What it starts from: GP-11 (every model after GM2 in
-the anime look study's style, `Docs/Game/Style.md`; GM2's old-style models kept as approved and reworked after the
-port); first the engine part that swings hair, cloth and a little soft body by spring bones (GP-11g–GP-11i), and the
-races' tails with it (the user's Q85, 2026-12-03: GM2 ships them rigid; their chains of bones come with that part,
-before any battle; Hero.md, "Questions from the steps"); the six fit models the user approved (GP-11j), kept in the
-manager's scratch on the PC (`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm2/anime-fit/`), not in the repo
-until a GM3 step brings them in (a cloud session can't see them); the open questions for its detail round in
-`Docs/Game/Style.md`, "Open questions for GM3's detail round", and `Docs/Game-Plan.md`, "What this plan leaves open"
-(GM3's two open items). **For the user, none blocking:** the checks by hand on Linux, GM1's eight
+and Windows 38.1 MB (44). **For the user, none blocking:** the checks by hand on Linux, GM1's eight
 (`Docs/Game/Foundation.md`) and GM2's eight (Hero.md), each doc's "Checks by hand on Linux", none run yet; "Windows
 check" below, items 1–11 (item 11 GM2's own; nothing of GM2 has run on Windows; item 1 holds the Windows side of
 GM2-P51's shader build, unchecked); the older lists the paragraph "Before it (2026-11-15)" names. **Later tasks GM2
 leaves:** the hair styles' zero-area triangles drawn as specks ("Small tasks left from earlier milestones");
 `terrain.frag` and `water.frag` shading once per pixel, GM2-P52's known difference (`Docs/Renderer-3D.md`, "Cel shading
-at each sample"); the rigid tails (above, with GM3's engine part); the sound's underruns at the game's start, a task
-only if a person hears something (Hero.md, "Checks by hand on Linux", item 8); the engine items GM2's steps found, in
-"Small tasks left from earlier milestones" and `Docs/Game-Plan.md`, "Engine items the port will meet". **Read next:**
-`Docs/Game-Plan.md` ("How to use this plan", GM3's section), then `Docs/Game/Style.md`; GM2's record is Hero.md.
+at each sample"); the rigid tails (GM3's step 5 gives them chains, Q85); the sound's underruns at the game's start, a
+task only if a person hears something (Hero.md, "Checks by hand on Linux", item 8); the engine items GM2's steps found,
+in "Small tasks left from earlier milestones" and `Docs/Game-Plan.md`, "Engine items the port will meet". GM2's record
+is Hero.md. **Next was GM3** (Arms and armour: the forge, artifacts and the inventory; `Docs/Game-Plan.md`, GM3), its
+five questions and GM3-6 answered early (2026-11-20): started 2026-12-04 on the user's go (the paragraph above).
 
 **Before it (2026-11-15): GM1 (Foundation) is done and ticked.** GM1 ran from 2026-11-13 (the user's go) to 2026-11-15 on its design doc
 `Docs/Game/Foundation.md` (docs only, the branch `gm1-design` from `2bd4da9`, `52958e2`: GM1's section of
@@ -459,7 +477,8 @@ what needs the user's machines):**
   frame to paint on the PC's GPU (Release; 3.5 ms with 29 rows), about 0.05 ms a row, though only some 24 are in the
   pane's view; Blink paints a scroller's content within its cull rect (the visible rect and an interest margin). The
   editor's list makes only the rows near its view now (P37), so nothing waits on it; a long list or table in the game (the
-  port's shops, inventories) would. Where to start: `UI/Paint/UiPainter` with a scroll container of many rows, against
+  port's shops, inventories) would. **The user's go: GM3's Q12 (2026-12-04, "Fix it in the engine"), built by GM3's step
+  10 (`Docs/Game/Arms.md`).** Where to start: `UI/Paint/UiPainter` with a scroll container of many rows, against
   Blink's cull rect (`CullRect`, `PaintLayerPainter`'s interest rect); `claude-work/m11/step8/ListBenchmark` times it.
 - A status line's text grayscale at 1.65 beside a tall scroller (found 2026-11-07 by M11 step 10, Progress, "M11 step
   10"; open, no go yet: the user decides when): the editor's status line (`footer.status` in `Tools/Editor/Shell/Shell.css`:
@@ -1511,6 +1530,13 @@ the design and the tests):
   not the recommendation, the Transformer the round copper shield everywhere; and the user's word GM3-6: the higher an
   item's rarity, the more fantasy its look (common and uncommon realistic, rare and up fantastic). GM3-1 answers "the
   level of detail of the item models" below. GM3's detail round comes with its design doc.
+  **GM3 started on the user's go (2026-12-04, "Go ahead") with GM3-7** (the user's own words, then the question tool:
+  "Rarity ladder stays, all anime (Recommended)": armour and items in the anime style too, common and uncommon plain and
+  grounded instead of realistic), in `Docs/Game-Plan.md`, "Decisions for GM3". **GM3's detail round (Q1–Q16, answered
+  2026-12-04; Q15 not the recommendation: the doll's slots compact)**, three picture questions open (O1–O3, asked by
+  the manager with samples) and **the manager's GM3-P1–GM3-P38** (2026-12-04), in `Docs/Game/Arms.md` ("Decisions").
+  Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
+  earlier milestones"), built by GM3's step 10.
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
   regions designed and built by GM4 as far as the map goes and filled in by GM6, GM9, GM10 and GM11 with their systems;
   GM4-4 answered by it, GM12's questions moved (GM4-9, GM4-10, GM9-6); 17 milestones, the numbers kept.
@@ -1536,8 +1562,9 @@ the design and the tests):
   as one block, plain underclothes) made by the manager beside GM2 for test-fitting new-style gear; hair, cloth and a
   little soft body swung by spring bones the engine simulates (not M7's keyed secondary motion), an engine part built
   first in GM3; the rest the style asks is GM3's detail round (`Docs/Game/Style.md`, "Open questions for GM3's detail
-  round"). GP-11j (2026-12-02): the six fit bodies approved as shown ("Yes, all six"), in the manager's scratch until a
-  step of GM3 brings them in.
+  round"; answered, decided or deferred on 2026-12-04, each marked there, `Docs/Game/Arms.md`). GP-11j (2026-12-02): the
+  six fit bodies approved as shown ("Yes, all six"), in the manager's scratch until a step of GM3 brings them in (GM3's
+  step 2, as six mannequins, GM3-P22).
 - **At port time:** a requirement, not a question (the user, 2026-11-05, approving Ji'ruan's cutscene stage): the boss and
   enemy models are to be as detailed and high-quality as the cutscene scenes; the stand-in test figure is not the bar
   (`Docs/Scene.md`, "The bar for the port's cutscenes"). The questions: which sounds the game gets (sound effect patches; the port must add proper sound effects, user
@@ -5128,6 +5155,19 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     run). Ticked under `Docs/Game-Plan.md`, "Milestones", on the user's word (2026-12-04, the question tool: "Tick it
     now (Recommended)"; `Docs/Game/Hero.md`, "Decisions", "GM2's tick"; docs only, the branch `gm2-tick`); GM3 waits for
     the user's go.
+  - **GM3 started: the design doc (2026-12-04, docs only, on the branch `gm3-design` from `2c652631`):** the user's go for
+    GM3 ("Go ahead") and GM3-7 (armour and items in the anime style too, the rarity ladder kept; `Docs/Game-Plan.md`,
+    "Decisions for GM3"). `Docs/Game/Arms.md` written from two surveys made that day for the manager (the rules, the data
+    and the screens; the engine and the art), checked against the code of the old game and the port: the user's detail
+    round Q1–Q16 the same day (Q15 not the recommendation), three picture questions open (O1–O3), the manager's
+    GM3-P1–GM3-P38, the boundary, the method, the design and 21 steps in five waves, the springs first. Found: Exotic
+    armour is Mythilium, not Exium; `artifactEffectLabel` labels 110 kinds, 96 in GM3's data and 89 new to the port;
+    `LOGOS` 11, `PALETTES` 50; extra rune slots by chance; a fifth old check (`masterwork-rarity-browser.js`); the item
+    rules outside `app.js` 3222–4737; about 5.2 million weapon part combinations a level (so the oracle covers each part
+    once); `save.game`'s layout signature holds its `hero` field's default as JSON, so `actor.sheet` v2's gear raises
+    `save.game` to v3 (GM3-P30). `Docs/Game-Plan.md`'s GM3 section corrected, its open items of Q59 and GP-11 answered,
+    `Docs/Game/Style.md`'s ten questions marked. No code changed, nothing run. Step 1 (the springs) started the same day
+    on `gm3-springs`.
 
 ## Milestones
 
@@ -5190,4 +5230,4 @@ Each milestone is finished only when its tests pass.
 - [x] **M12 Packaging** (done 2026-11-12):
   - Linux and Windows publish into the shipped folder layout, crash logs.
 - The game's milestones (GM1–GM18; GM12 dissolved by GP-9, 2026-11-20) are in `Docs/Game-Plan.md`, ticked there: GM1
-  done 2026-11-15 (4130 + 565 = 4695 tests), GM2 done 2026-12-04 (10517 + 1375 = 11892 tests).
+  done 2026-11-15 (4130 + 565 = 4695 tests), GM2 done 2026-12-04 (10517 + 1375 = 11892 tests), GM3 started 2026-12-04.

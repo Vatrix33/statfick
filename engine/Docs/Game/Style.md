@@ -271,7 +271,9 @@ In full in `Docs/Game-Plan.md`, GP-11a–GP-11j; decisions for GM3's art and eng
 ## Open questions for GM3's detail round
 
 Questions only, for the manager to put to the user with the question tool; each with what the engine and the data do
-today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). None is answered here.
+today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). None is answered here. **Since 2026-12-04**
+GM3's detail round and the manager's decisions have answered, decided or deferred each; the line *Since 2026-12-04*
+under each says which and where (`Docs/Game/Arms.md`, "Decisions"); the text above it is kept as written.
 
 1. **The spring bones in the engine and its data** (GP-11g–GP-11i leave the design open): where a part's or a garment's
    extra bones live and how they join a figure's skeleton; their parameters (stiffness, damping, limits, gravity, how a
@@ -286,6 +288,9 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    ground", GM2-P22) and its contacts kept on every body (GM2-P37). The engine has no simulation of any kind for
    figures; everything a figure does is evaluated from clips, comparable with Blender's evaluation
    (`Docs/Animation.md`), which the springs won't be.
+   *Since 2026-12-04: decided.* The reference, the step, the data path, the seek, the references and the ground
+   (GM3-P2–GM3-P7), each piece bringing its own chain (GM3-P8), the videos (GM3-P9), the test models (GM3-P10); the tails
+   keep their shape (Q3); collision with the body and the ground only (Q16). Built by Arms.md's steps 1 and 5.
 2. **The painted face.** It needs a picture on a figure's material. *Today:* a model's material
    (`Render3D/ModelData.cs`, `ModelMaterial`) holds a name (its palette slot), a base colour, double-sidedness,
    emission, unlit and hatching, and no picture; the importer keeps a primitive's first UV set (`TexCoords`, glTF's
@@ -297,6 +302,8 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    study's face also needs its shadow (the picture times a tint), the plain colour behind the face (a test on the
    surface's place), and its filtering (Blender's Cubic, 2048 px); a face picture can't blink or change expression (GM2
    has no face bones and no expression clips, Q2), unless pictures are swapped, which nothing does today.
+   *Since 2026-12-04: deferred* to the first milestone that shows a new-style face in the game (GM3-P21: after GM3's Q1
+   and Q8 none is shown in GM3), with the picture's size and the Blender reference (point 8).
 3. **The face's leaned normals.** *Today:* the engine draws a model's own normals (the file's, `ModelPrimitive.Normals`)
    and, since the posed-normals task (2026-12-02, GM2-P24), keeps them as Blender keeps a glTF file's normals, custom
    normals in each smooth fan's space turned with the pose (`CornerFans`, `normals.comp`; `Docs/Renderer-3D.md`, "GPU
@@ -304,6 +311,8 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    head carries its custom normals as the file's and the engine then shades the face as Blender does has not been tried
    (no model with normals leaned like the face's is among the engine's tests). The ink doesn't use them: the engine's
    crease test takes each triangle's own face normal.
+   *Since 2026-12-04: settled by a trial* (GM3's engine and art survey, lavapipe): the export carries the leaned normals
+   exactly and the engine shades them as Blender does; nothing more is needed (Arms.md, "What exists", "The engine").
 4. **The look's tones against the game's look** (`render.style`, the game's "Ember, hearth",
    `Tools/Models/humanoid/looks/ember-hearth.json`). *Today:* a material's two tones come from its palette slot: the lit
    colour from the palette, the shadow from the palette's own shadow tone for that slot when it has one
@@ -319,12 +328,18 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    with their own cast shadows. The game's look is a record a mod can restyle (Q12); the study's colours (bright,
    saturated) are not the game's (dark, muted, on a dark warm ground). Q7 of GM2's detail round: a new renderer rule
    only when the user asks for one.
+   *Since 2026-12-04: decided for GM3's new-style models* (gear and the mannequins): their own lit, shadow, shine and
+   glow tones, a band each, a hard highlight following the view, no hatching, flat two tones (GM3-P14–GM3-P16,
+   GM3-P18). *Open:* their colours beside the old-style heroes (O1) and the figures' own shadows (O2). *Not decided:* the
+   swatches' shadow tints and the hair's ring, which no GM3 figure needs (Arms.md, "The look for new-style models").
 5. **The ink.** *Today:* the outline's and the inner lines' widths, the ink's colour and the crease angle are the look's
    (the game's: 3.0 and 1.8 px at a device scale of 1, `#080605`, 120°), drawn at a fixed width on screen whatever the
    model's size; lines from silhouettes, open edges, creases and breaks in a surface, and none at colour boundaries
    (`Docs/Renderer-3D.md`, "Ink lines"). The study's: 2.3 and 1.25 px at 1000 pixels to the metre, a warm dark ink,
    lines at material boundaries, no creases. The game's figures are drawn far smaller on screen than the study's views
    (the sheet's portrait panel is 480 px, Q49), so the same pixel widths sit heavier on them.
+   *Since 2026-12-04:* widths per kind of view, decided (GM3-P17); the ink's colour and lines at material boundaries
+   open with O1.
 6. **Gear in the new style on the old-style bodies until they are reworked.** *Today and decided:* garments are made per
    body and skinned (Decisions for M7), each armour piece fitted to each of the maker's 54 bodies and the humanoid enemy
    bodies that wear forged armour (GM3-3), fitted by script so a rebuild runs the fit again (`Docs/Game/Hero.md`, "The
@@ -332,6 +347,9 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    (GM3-6). GP-11 has new-style gear test-fitted on the six fit models while the game's heroes keep GM2's 54 old-style
    bodies until the rework after the port. Open: whether GM3's gear is also fitted to the 54 old bodies for the game
    until then, in which look it is shown on them, and what is fitted again when the bodies are reworked.
+   *Since 2026-12-04: answered* by GM3's Q1 ("Fit models only"): armour on the six fit bodies now and on the reworked
+   bodies later, the heroes in their plain outfits holding weapons and shields; armour's large picture on a plain
+   mannequin (Q8); the look of the weapons and shields beside the old-style heroes open (O1).
 7. **The maker's parts and swatches on such figures.** *Today:* GM2's maker offers about six modelled faces per race and
    sex (Q16, Q40), hair, beards, head pieces and marks as models (Q61: 20 and 20 hair styles, 12 beards, 8 head pieces,
    6 marks; a mark made for each face, Q65), and per race a list of swatches per palette slot (Q17, Q63: the human's
@@ -339,6 +357,7 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    colours in its picture (the irises, brows, lips, blush), which a slot's swatch doesn't reach; marks on a painted face
    would be painted too. GP-11 reworks GM2's parts with the rest after the port; what the maker offers on a new-style
    figure (faces as pictures, eye and lip colours, marks, hair) is open.
+   *Since 2026-12-04: deferred* to the rework (GM3-P21: how a painted face takes the maker's colours with it).
 8. **The Blender reference for textured figures.** *Today:* every figure is held to Blender's render of the same model
    in the same look (`ReferenceLimits.DetailedFigure`, GM2's Q55, Q58, Q60), Blender's side built from the look file's
    slots and style by the family's `render.py` and `assemble.py` with the ink laid over the shading as the engine lays
@@ -347,6 +366,8 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    a mask by position, Cubic filtering) is EEVEE's and has no counterpart in the engine. How a picture is filtered on
    both sides, and at what limits a painted face is compared, is open; the spring bones are tested by their rules
    (GP-11g).
+   *Since 2026-12-04: deferred* with the pictures on materials (GM3-P21); the springs off in the figure comparisons with
+   one skinning check on a simulated pose (GM3-P6).
 9. **Detail levels and model sizes.** *Today:* two levels from one sculpt, "full" for the sheet, the maker and the
    carousel and "battle" for the stage (GM2-P20); a geared man 57,546 triangles in 23 primitives at the full level,
    16,686 in 22 at the battle level (Q54, one primitive per material and ink flag, GM2-P19); a pack per race (Q77):
@@ -355,11 +376,16 @@ today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). Non
    holds the emblems' PNGs), but no model record names one. The study, not lightened: 195,616 triangles for the elf and
    134,688 for the man, and a 2048 × 2048 picture a face (130 KB and 76 KB as PNG; 16 MiB each as 8-bit RGBA in memory,
    before any mip levels).
+   *Since 2026-12-04: decided:* the budgets set after a lighten trial on a fit body (GM3-P24, Arms.md's step 2); the
+   smaller model record still not now, measured again with the first armour batch (GM3-P23); a face picture's size
+   deferred with the painted face (GM3-P21).
 10. **What the fit bodies' first poses showed** (the manager, 2026-12-02; open points for GM3's questions, as found):
     without the engine's "contacts kept" data for these bodies the shoes stand up to 5 cm off the ground's level in some
     clips (GM2-P37's contact groups are data the clip library names with the body it was keyed on, the man in his
     outfit, `Docs/Game/Hero.md`, "Contacts kept"); in the ready stance the left hand's fingers enter the woman's bust;
     long front locks pass through a raised forearm or a shield until they are simulated with collision.
+    *Since 2026-12-04:* the locks collide with the arms but not with shields (Q16); the shoes and the hand measured on
+    the bodies in the engine by Arms.md's step 2 and reported.
 
 ## The study in the repo
 

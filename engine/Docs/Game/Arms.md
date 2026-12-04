@@ -1,0 +1,1253 @@
+# Arms and armour (GM3)
+
+The game's third milestone (`Docs/Game-Plan.md`, GM3): every forged weapon, armour piece, caster and rune, the 37
+masterworks and Exotics, the natural weapons, the 85 artifacts with the masterwork artifacts' level ramp and the 5 key
+items, as records and rules held to the old game; the inventory, the item details, the paper doll's slots and Dev Mode's
+catalogue; the item models in the anime style (GP-11, GM3-7), their pictures in the screens, the weapons and shields in
+the hero's hands; and first, the engine part that swings hair, cloth, a little soft body and the races' tails (spring
+bones: GP-11g–GP-11i, Q85). Written on 2026-12-04 (docs only, the branch `gm3-design` from `2c652631`) from two surveys
+made that day for the manager, one of the rules, the data and the screens and one of the engine and the art, each
+checked against the code of the old game and the port at `2c652631`; the user's detail round (Q1–Q16) and the manager's
+decisions (GM3-P1–GM3-P38) were recorded the same day and the design and the steps made final, but for three questions
+the manager asks with sample pictures he makes ("Decisions", "Open questions"). The surveys stay in the manager's
+scratch (`claude-work/gm3/design/rules-ui.md`, `engine-art.md`); what the design takes of them is here.
+
+Paths are relative to `engine/` unless they start with `old-game/`. "The old game" is `old-game/` on `main`, unchanged
+since its last commit `63aeeeda` (2026-11-12), so the plan's line numbers in it still hold. Short names: FE
+`old-game/scripts/forge-engine.js`, FA `old-game/scripts/forge-art.js`, SE `old-game/scripts/sprite-equipment.js`;
+`app.js`, `combat.js`, `styles.css` and `index.html` are the old game's.
+
+## Decisions
+
+### The user's decisions for GM3 (2026-11-20)
+
+Asked early at the user's request; in full, with the options not taken, in `Docs/Game-Plan.md`, GM3, "Decisions for
+GM3". In short:
+- **GM3-1** The item models made for close-up: each part modelled for the details and the shops, the same model small in
+  a hand in battle.
+- **GM3-2** The item pictures live 3D views of the item's own model in its materials and runes (how many are live:
+  GM3-P19).
+- **GM3-3** Each armour piece fitted to each playable body (the maker's 54) and each humanoid enemy body that wears forged
+  armour (read for GP-11's time by Q1).
+- **GM3-4, not the recommendation:** the Transformer the round copper shield everywhere.
+- **GM3-5** Masterworks and Exotics without a design hint designed by the port from each one's name, effect and maker,
+  shown as renders a few at a time for approval.
+- **GM3-6** The user's word: the higher an item's rarity, the more fantasy its look (its "common and uncommon armors may
+  look realistic" changed by GM3-7).
+
+### The go and GM3-7 (the user, 2026-12-04)
+
+- **The go for GM3: "Go ahead"** (the question tool, asked by the manager after GM2's tick the same day).
+- **GM3-7 Armour and items in the anime style too** (the user's own words to the manager): "One change for the style of
+  armors and items: They should also get a fitting style for the anime models". Then, asked with the question tool how
+  that fits GM3-6: **"Rarity ladder stays, all anime (Recommended)"**: every armour piece and item is made in the anime
+  style of the test models (clean shapes, two-tone shading, ink lines); common and uncommon are plain, grounded designs in
+  that style; rare and above grow more fantastic, as GM3-6 says. (Not "Fantasy-anime at every rarity", which has no plain
+  end.) How the ladder is built is open (O3).
+
+### The detail round (Q1–Q16, the user, 2026-12-04)
+
+Asked by the manager with the question tool on 2026-12-04, from the two surveys' questions (their ids in brackets: E the
+engine and art survey's, R the rules and screens survey's). One answer is not the recommendation: **Q15**. The options
+not taken are the surveys' where the manager didn't word them anew (he did for Q1, Q2 and Q8; Q6 was asked anew with
+Q1's fact).
+- **Q1 Armour on the bodies until the rework (E6): "Fit models only (Recommended)".** Armour is fitted to the six fit
+  bodies now (about 414 garments: 60 designs and 9 masterwork garments, on six bodies each) and to the reworked bodies
+  later. Until then a hero's figure keeps its plain outfit (GM2's Q18); equipped armour counts in the rules and shows as
+  its own picture; weapons and shields show in the hero's hands. It reads GM3-3 (a) for GP-11's time: the fit to the 54
+  bodies comes with their rework. (Not "Also on the 54 old bodies": about 4,140 garments, packs about 620 MB, refitted at
+  the rework; not "Rework hero bodies first".)
+- **Q2 Weapons and shields per race (E17; the plan's open item from GM2's Q59): "Scaled to the race (Recommended)"**: one
+  model, scaled by the race's size in the hand, as Q59 showed the sword and shield. (Not one size for every race; not
+  small, medium and large models.)
+- **Q3 Tails standing (E4): "Keeps its shape, swings (Recommended)"**: stiff enough to hold its approved shape and swing
+  around it; on the ground only when the figure goes down. (Not heavy, lying on the ground behind a standing figure; not
+  per tail kind.)
+- **Q4 Runes on items (E21): "Glowing glyphs on the item (Recommended)"**: each fitted rune's glyph glowing on its slot
+  on the part, as the plan's art list has it. (Not glowing dots as the old game, with glyphs on rune stones only.)
+- **Q5 The Dev catalogue (R1): "Everything GM3 makes (Recommended)"**: besides the old "Forge: <type>" of the 23 weapon
+  types, the artifacts and the key items, also the 12 armour types and the 37 masterworks and Exotics forged at the
+  hero's level, and the 24 runes; Dev Mode only. (Not the same without the five Exotics; not the old catalogue as it is.)
+- **Q6 The pictures' places (R2; asked with the fact that the figure wears no armour until the rework): "Rows, details
+  and doll slots (Recommended)"**: a square picture in each inventory row (about 64 px) and each catalogue row (about
+  44 px); the large one in the details; a small one in each filled slot of the paper doll. (Not without pictures in the
+  doll's slots, the survey's recommendation before Q1's fact; not with the catalogue left as text.)
+- **Q7 Motion (R3): "Details turn, rows still (Recommended)"**: the rows' and the slots' pictures still, at a fixed
+  three-quarter view; the details' picture turning slowly. (Not all still; not a row's picture turning while it is
+  hovered or selected.)
+- **Q8 An armour piece's large picture (E20): "On a plain mannequin (Recommended)"**: the piece worn by a tailor's dummy
+  of the hero's sex and build: the fit body in one neutral tone, no face or hair. The small pictures (rows, slots) show
+  the piece alone. (Not "The piece alone"; not "On the anime figure", which needed painted faces in the engine now.)
+- **Q9 What a modder can change of the forge (R4): "Tables as data, formulas fixed (Recommended)"**: makers, materials,
+  shapes, armour parts, weapon and armour types, stones, inks, runes, masterworks and natural weapons as records; the
+  formulas' constants (rarity and tier odds, prices, slot levels and chances, name prefixes) as code, balance GM17's. (Not
+  a forge settings record of the constants besides; not only masterworks, artifacts and key items as records.)
+- **Q10 The checks on the forge's records (R5): "Only what the ids need (Recommended)"**: unique 2-letter maker codes;
+  unique 3-letter material, stone, ink and rune codes; references that exist; a masterwork's shapes among its type's;
+  fixed slots at most 4; no limits on the numbers. (Not ranges on the numbers within the old tables' extremes.)
+- **Q11 Missing items (R6): "Kept, shown as unavailable (Recommended)"**: an id whose data isn't loaded stays in the pack
+  and the slot, shown as "Unavailable" with "This item's data isn't loaded: a mod that adds it may be switched off.",
+  counting for nothing, whole again when the mod returns. (Not dropped silently when the character opens; not kept in the
+  pack but taken off its slot.)
+- **Q12 Long lists (R9): "Fix it in the engine (Recommended)"**: the engine item "The painter paints every row of a
+  scroll container" done in GM3: rows outside a scroller's view are not painted; the screens make pictures only for rows
+  in view. The user's go for that item. (Not the inventory making its rows only where seen, as the editor's list does;
+  not nothing until a list is measured slow.)
+- **Q13 Sounds (R7): "Five sounds (Recommended)"**, each approved by ear later: a weapon equipped (steel drawn), armour
+  put on (leather and buckles), an artifact worn (a small chime), an item taken off, a piece forged in Dev Mode (an anvil
+  strike); the star GM1's toggle, a refusal GM1's refusal. (Not two, equipped and taken off; not none new.)
+- **Q14 The makers' logos (R8): "Keep the old marks (Recommended)"**: the 11 inline SVG marks at 16–46 px, as the old
+  windows have them. (Not redrawn in the anime style as pictures.)
+- **Q15, not the recommendation: the doll's filled slots (R11): "Compact"**: the item's name, rarity and three key
+  numbers (a weapon's Power, Accuracy and Crit chance; armour's Armor, Evasion and Level; an artifact's description), with
+  its small picture (Q6) and "Remove"; the rest in the tooltip. Captures are shown to the user before tests. (Not "As the
+  old game", the recommendation: name, logo, rarity, "Remove" and every stat in two columns, about 330 px tall for a
+  forged weapon, with parts and runes in the tooltip.)
+- **Q16 Collision (E5): "Body and ground only (Recommended)"**: the swinging pieces collide with the head, neck, trunk,
+  arms and legs and with the ground; not with shields or held items. (Not the body with the shield and large held items.)
+
+### Open questions (asked by the manager with sample pictures he makes)
+
+Open on 2026-12-04; each waits for the manager's samples (step 4), then the user's answer, recorded here with its date.
+- **O1 How new-style items look beside the old-style heroes until the rework (E12, E14):** the study's colours, warm ink
+  and no hatching, or toned toward the game's look. *Facts:* the game's look "Ember, hearth" is dark and muted on a dark
+  warm ground, its ink `#080605`, no lines where materials meet; the study's colours are bright and saturated, its ink a
+  warm `#4a2a2c`, with lines at material boundaries; the heroes keep GM2's old-style bodies until the rework (GP-11), and
+  hold GM3's weapons and shields (Q1). *Samples:* a forged sword and shield both ways in a GM2 hero's hands on the
+  sheet's panel. *Waiting for it:* the models' colours and ink (steps 9, 13, 19, and step 18 for what they bring); step
+  6's ink colour and material-boundary lines.
+- **O2 The figures' own shadows (E13):** whether figures cast shadows on themselves and each other (hair on the neck, an
+  arm on the body), as the study's figures do. *Facts:* figures receive no shadows (Decisions for M6); a sharp figure-sized
+  shadow map a view is about 16 MiB, medium to large engine work with bias work on thin hair; the survey's options: on
+  every view, only in battle, none. *Samples:* a fit body with and without. *Waiting for it:* step 6b, made only if the
+  answer asks for shadows.
+- **O3 How the rarity ladder is built, and whether each part follows the item's rarity or its own material's (E16,
+  E16b).** *Facts:* a weapon's rarity is its main part's material's (FE 74–75; a caster's its handle's, 123), the guard
+  and the third part have materials and rarities of their own; the old art changes only colours by rarity. The survey's
+  ways: one shape per part and maker, each rarity adding finish and pieces (uncommon trim, rare the maker's motif and a
+  gem, epic larger motif and faint glow, legendary glowing channels; about 1.5 times the triangles); a model per band
+  (plain, fantastic, high fantasy; three times the models); a model per rarity (five times); and each part shaped by the
+  item's rarity or by its own material's. *Samples:* a longsword of Roundtable parts at all seven rarities in a row; one
+  heavy armour (Roundtable or Church full plate) on the average woman fit body likewise; the rare longsword by Elven and
+  Hellmade beside the Roundtable one; one artifact shape in its four rarity styles; each way of building the ladder as a
+  row of its own. *Waiting for it:* the models (steps 9, 13, 19), and step 11's rarity pieces if the answer needs the
+  engine.
+
+### The manager's decisions (GM3-P1–GM3-P38, 2026-12-04)
+
+Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
+surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
+user approved).
+- **GM3-P1 The design doc is `Docs/Game/Arms.md`**: the plan's rule (`Docs/Game/<Aspect>.md`), GM3's aspect being arms
+  and armour.
+
+The springs:
+- **GM3-P2 `VRMC_springBone` 1.0 (with its limits and extended collider extensions), ported and held to three-vrm run in
+  Node at the fixed step, plus rule tests (E-M1)**: the algorithm the anime-model world uses, with MIT reference
+  implementations (pixiv's `three-vrm`, `UniVRM`); an outside implementation as the reference is the project's method,
+  and the rule tests cover what three-vrm doesn't (the fixed step, the seek, the ground, the contacts).
+- **GM3-P3 A fixed step of 1/60 s, at most 6 steps a frame, in double precision with only +, −, ×, ÷ and √ inside the
+  step (E-M2)**: the state after a time is the same however it is split into frames, and IEEE-exact operations give the
+  same numbers on the GPU's machine, on lavapipe and on Windows, so the tests pin exact trajectories (1/120 s only if
+  fast swings pass through capsules).
+- **GM3-P4 The data path: bone custom properties → the joints' glTF extras → the model node's record (`ModelNode` v3);
+  the parameters as named presets, data records in `data/springs/` (E-M3, E2 a)**: Blender 5.2's exporter writes a bone's
+  custom properties as its joint's extras with `export_extras` on, as the repo exports; presets are tuned and modded
+  without rebuilding a model.
+- **GM3-P5 After a seek the springs replay the last second at the fixed step (E-M4)**: they hang as continuous playback
+  would leave them, with no settling the player sees; a figure built afresh starts at rest and replays its first second.
+- **GM3-P6 The springs off in the `DetailedFigure` comparisons, with one skinning check on a simulated pose (E-M5)**:
+  Blender can't run the simulation; the engine's simulated pose written into a scene and rendered by Blender still holds
+  the swung skinning to Blender.
+- **GM3-P7 Vertices weighted to chain joints leave the ground's and the contacts' shapes (`Actor.GroundOf`,
+  `ModelData.LowestAtRest`, `Contacts.cs`) (E-M6)**: otherwise a tail's lowest point lifts the figure (Q85's 80 cm in
+  `death`).
+- **GM3-P8 Each hanging piece brings its own chain, joined to the body by bone names; the body keeps only the bust's two
+  bones (E1 a)**: any hair style or garment gets the chains it needs and a modder adds one with the piece; the fit women's
+  26 hair bones become the hair part's.
+- **GM3-P9 The motion is shown to the user as three variants side by side per kind of piece, from the engine's figure
+  mode on a floor (E3 a, E-M15)**: one round instead of many, and Blender can't show the simulation.
+- **GM3-P10 The springs' test models come from `Tools/BlenderReference/make_models.py` (E-M14)**: regenerable and
+  committed, as the engine's other test models; the fit woman is the demo.
+
+The items:
+- **GM3-P11 Each item and each armour garment has its own palette (E-M7)**: a figure's items and garments share the
+  actor's one palette today (`Scene/Actor.cs` 131, 135), so a sword and armour of different metals would fight over one
+  slot (Hero.md, "Where the plan was wrong" 9).
+- **GM3-P12 Items are made to the clips' grips and measured; IK only if that fails (E-M8)**: the 34 clips are keyed and
+  approved, and the keying kit's `measure` already finds grips out of reach.
+- **GM3-P13 A bow's string is a skinned mesh whose nock bone follows the drawing hand's socket by state (E-M9)**: the
+  plan's requirement from GM2's clips; Blender's reference by a Copy Location constraint, evaluated as the gear scenes
+  are.
+- **GM3-P14 Gear materials carry lit, shadow, shine and glow tones of their own (E9 a, for gear).**
+- **GM3-P15 Each material its own band edge, and a hard highlight that follows the view on metal and gems (E10 a, for
+  items).**
+- **GM3-P16 No hatching on new-style models; scenery keeps it (E11 a).**
+- **GM3-P17 Ink widths per kind of view (portraits, battle, item pictures), chosen when each is shown (E15 a).**
+- **GM3-P18 Flat two tones, a pattern only as modelled detail where a material's identity needs it (E22 a).**
+  GM3-P14–GM3-P18 for one reason: they are the look study the user approved (GP-11; `Docs/Game/Style.md`, "Shading",
+  "The ink"), and are shown with the samples; what remains of the look is O1 and O2.
+
+The item pictures:
+- **GM3-P19 Each item drawn once by one shared renderer into still pictures for the rows and the doll's slots; the
+  details' picture a live turning view (E19 a, E-M16; Q7)**: a view costs about 160 bytes a pixel (GM2 step 11), so 40
+  visible rows as live views would hold 72–160 MiB against 2–4 MB of stills.
+- **GM3-P20 The pictures have a light of their own and a fixed pose per kind of item (E18 a), shown at the screens'
+  approval**: every item reads the same way, as the emblems' own light did (Q79).
+
+Not in GM3:
+- **GM3-P21 Pictures on materials and the painted face (the survey's step S4, E7, E-M10, E-M11) come with the first
+  milestone that shows a new-style face in the game; how a painted face takes the maker's colours (E8) with the rework**:
+  after Q1 and Q8 no new-style face is shown in GM3's game (the heroes keep GM2's bodies; the mannequin has none).
+- **GM3-P22 The fit bodies enter the repo as the six mannequins (Q8), the fit woman's long hair a part of its own with
+  its chains for the springs' demo**: the mannequins are what the game shows (armour's large picture); the hair is the
+  springs' test of long hair.
+
+Sizes and timing:
+- **GM3-P23 GM2-P46's smaller model record not now; measured again when the first armour batch is packed (E-M12)**: Q1
+  keeps the armour near 62 MB of packs before the ladder.
+- **GM3-P24 The budgets (triangles a figure and an item part at each detail level) set after step 2's lighten trial
+  (E-M17)**: the fit bodies are 2.3–2.6 times GM2's geared man at full detail, the battle level must come back near
+  GM2's (about 17–25k), and the numbers come from a trial on a fit body, not a guess.
+- **GM3-P25 The fit bodies come into the repo in wave 1, beside the springs (E-M13)**: the springs' demo and every fit
+  check need them.
+
+The rules (the rules survey's M1–M12, each as recommended, and R10):
+- **GM3-P26 The kinds' shape (M1)**: one `forge.material` for the 50 materials with optional weapon, armour and handle
+  sides; one `forge.maker` merging the three maker tables and the matching bonus; shapes and armour parts as records:
+  the shared ids agree in code, name and rarity in every old table (checked by running FE in Node).
+- **GM3-P27 Items in the save as the old id strings (M2)**: the grammar is ported and held to the oracle anyway, later
+  milestones' data (drop tables, shops, enemy files, class requirements, quests) names items so, and a forged item is one
+  short string.
+- **GM3-P28 One `effect` union, v2, with the 89 new subtypes and the grown fields (M3)**, not a union of its own for
+  items: the 7 strings races and items share mean the same on both (checked), as GM2-P3 has it.
+- **GM3-P29 The oracle covers each part once, with the curves, generation and the client module: about 10 MB committed,
+  in files of at most about 3 MB (M4)**: every combination can't be (about 5.2 million weapon part combinations a level),
+  and a seeded sample (about 2 MB) would leave parts unchecked.
+- **GM3-P30 The gear is `actor.gear`, a field of `actor.sheet` v2, and `save.game` goes to v3 (M5, with the versioning
+  read on 2026-12-04)**: a companion's and an enemy's gear (GM11, GM9) are the same record. The record format versions
+  each type on its own (a file's `$types` table; `Docs/Assets.md`, "Records"), so a save holding `actor.sheet` 1 reads and
+  upgrades as it is; but `save.game` v2's committed layout signature
+  (`Tests/Statventure.Game.Tests/Data/Records/Layouts/save.game.txt`) holds its `hero` field's default written as JSON
+  (`Engine/Statventure/Records/RecordLayout.cs`, `MakeSignature` and `JsonText`), and the writer writes every field but
+  a null whose default is null (`RecordLayout.cs` 100–101). The gear field, non-null with an empty gear for its default as the sheet's other
+  parts (attributes, bonuses, purse), changes that default, so the layout guard fails on `save.game` v2: it goes to v3
+  (`SaveGame.V2` frozen, its `Upgrade()` keeping the name, the hero and the look).
+- **GM3-P31 The gear on open (M6)**: a slot holding an item the hero's race can't wear is emptied silently
+  (`enforceRaceEquipmentRestrictions`, `app.js` 3027); the checks refuse what the game can't make (an equipped id not
+  carried in enough copies; an off hand holding a two-handed weapon the primary hand doesn't); unknown ids stay (Q11). As
+  the old game, in Q45's spirit.
+- **GM3-P32 Limitless's `wearable` and the "Level N required" mark in GM3, Limitless always off (M7)**: the equip rule
+  and the rows' markup are final now and the oracle's equip cases above Level 100 agree; GM15 adds the switch.
+- **GM3-P33 The rune items in GM3 as records, details and the Runes tab; fitting and removing runes in GM7 (M8)**: they
+  are inventory items with details, and Q5 adds them to the catalogue.
+- **GM3-P34 The pure helpers ported with Node cases of their own: `formatPrice`, `salePrice`, `walletValue`
+  (`shop-engine.js` 7–35), `critChanceFromRating` and `criticalMultiplier` (`combat-engine.js` 21, 52) (M9)**: the
+  details' prices, the crit chance and Treasure Seeker's luck per platinum need them.
+- **GM3-P35 The screens' texts held to the old functions (M10)**: the oracle's client module returns each old function's
+  text (rows, meta, stat rows, details, messages) and the port's markup is compared by text, as GM2 did for `selectRace`.
+- **GM3-P36 An `IItemViews` seam with `NoItemViews` (M11)**: the screens' steps don't wait for the art (a box shows its
+  dark ground, as `NoHeroViews` does).
+- **GM3-P37 The steps' order (M12)**: the rules independent of the art; of the screens only the live pictures (step 20)
+  wait for models; merged with the engine and art side's order ("Steps").
+- **GM3-P38 The texts that named the browser's files (R10), as GM2 did**: the inventory's line "85 artifacts · 71
+  consumables · 5 key items loaded" dropped with its "↻ Refresh files" button; the catalogue's intro "Choose from every
+  item in the game." (the old one named `artifacts.json` and `consumables.json`).
+
+### Earlier decisions that bind GM3
+
+- **The plan's:** GP-3 (a milestone closes with its final art), GP-4 (every model regenerable from its Blender script),
+  GP-6, GP-7, GP-8 (a lot of effort in the 3D models), GP-11 with GP-11a–GP-11j (every model after GM2 in the look
+  study's style; the six fit bodies; spring bones simulated by the engine for hair, cloth and a little soft body, built
+  first in GM3); the requirement for the bow string (`Docs/Game-Plan.md`, GM3, from GM2's clips).
+- **The engine's:** Decisions for M6 (figures and items receive no shadows, reopened only if O2 asks; `.glb` models; cel
+  shading in two tones; glow from emission; colours as palette slots; every 3D view a `surface`, rendered when something
+  changes); Decisions for M7, "Gear in detail" (items on `socket.<slot>` bones, garments skinned per body, no shape keys;
+  its keyed secondary motion changed by GP-11g); M9 (records with frozen past versions, `Upgrade()` and fixtures).
+- **GM1's** (`Docs/Game/Foundation.md`): GM1-5 (fresh randomness on every load; the tests hand the service its draws),
+  GM1-6 (each milestone's sounds asked and approved by ear), GM1-8 (screens from the old panels in the Gothic ink theme,
+  captures before tests), GM1-12 and GM1-13 (Dev Mode), GM1-P17 (the screens' Chromium fixtures), GM1-P19 (generated
+  files at merges).
+- **GM2's** (`Docs/Game/Hero.md`): Q18 (one plain outfit per race and sex), Q29 and Q49 (the paper doll), Q33 (the slots
+  inert until GM3), Q34 (the rail, each tool with its milestone), Q45 (a loaded sheet corrected silently), Q59 (the sword
+  and shield shown at the race's size), Q85 (tails on chains, "Simulated like hair"); GM2-P3 (one `effect` union), GM2-P7
+  (a figure's colours by the gear's own palette slots), GM2-P12 (3D boxes masked in the screens' fixtures), GM2-P13 (the
+  oracle), GM2-P15 (`RandomPicks`), GM2-P16 (a screen keeps only the live views it shows), GM2-P19 and GM2-P20 (pieces
+  joined per ink flag; two detail levels), GM2-P37 (contacts kept), GM2-P46 (the smaller model record when the armour
+  comes).
+- **Old saves are never imported** (2026-10-16): `LEGACY_ITEMS` and the old-save checks aren't ported. "What the port
+  never does" (`Docs/Game-Plan.md`): the browser's "↻ Refresh files" lines aren't carried.
+
+## What exists (checked against the code, 2026-12-04)
+
+Nothing of GM3 yet: the sheet's five slots are inert (`equipment-slot-future`,
+`Game/Statventure.Game/Screens/Sheet/SheetMarkup.cs` 203–233), the rail's Inventory tool is disabled (195),
+`SheetContext`'s artifact and equipment totals are zero, and no item record, model or picture exists.
+
+### The old game: the forge's rules (FE: 1,884 lines, pure, 99 exports for Node at 1874–1883)
+
+- **Makers:** `MAKERS` holds 11: the eight weapon makers at 19–36 (Roundtable, Dwarven, Elven, Boreal Bolt, Abyss,
+  Hellmade, Hearthforge, Outlaw) and at 45–52 the Institute of Magic, the Church of Talos and Vampiric with no weapon
+  parts; codes `rt dw el bb ab hm hf ol im ct vp`. Which weapon parts each makes: heads 7 (not Boreal Bolt), handles 7
+  (not Boreal Bolt), bodies 6, guards 8, strings 5. `CASTER_MAKERS` (53–63) 8 (Vampiric restricted, Abyss
+  `fromMainPart`). `ARMOR_MAKERS` (823–840) 11 with their categories: Roundtable and Dwarven heavy and shield; Elven and
+  Boreal Bolt light and clothing; Abyss heavy and light; Hellmade all four; Hearthforge heavy, light and shield; Outlaw
+  light, clothing and shield; the Institute clothing; the Church heavy, clothing and shield; Vampiric light and clothing,
+  restricted.
+- **Materials:** 39 weapon materials (`MATERIAL_ROWS` 76–118: 9 common, 7 uncommon, 8 rare, 7 epic, 6 legendary, and
+  Mythilium and Exium, both not natural); 12 caster handles (11 natural and Mythilium); 48 armour materials (841–890: 17
+  metal, 10 wood, 12 fabric, 9 leather). 50 distinct ids: 37 armour materials are weapon materials too and the handles
+  are woods and Mythilium; every shared id has the same code, name and rarity in each table, and no material code clashes
+  with another or with a stone's or an ink's. A weapon's rarity is its main part's material's (74–75; a caster's its
+  handle's, 123). Exium is Mythilium's numbers +3 each for finalPct, hit, crit and pierce (`limitless-browser.js` 68),
+  only on the three Exotic weapons; the two Exotic armour pieces are Mythilium (`uniqueMaterial`, 1388; refused on any
+  other piece, `limitless-browser.js` 77, 84, 89–91).
+- **Caster parts:** 12 stones (one per element) in the tiers Lesser 5, Regular 10 and Greater 20 (158); 12 inks
+  (124–164).
+- **Types:** 26 part shapes (`SHAPES` 170–184) and `CRIT` (189–194); 23 weapon types (196–221: 21 regular, the staff and
+  the wand; the club Outlaw's only, the quarterstaff with no third part and unarmed bonuses, the spear's two-handed
+  primary bonus 0.2); 12 armour types (800–813: 3 heavy, 3 light, 3 clothing, 3 shields) with 9 part roles.
+- **Runes:** 24 (228–253: 8 scaling, 12 element, then heft, precision, vital-hit and empower; 19 rare, 5 epic). A
+  weapon's slots by level (0 below 40, 3 from 85), then `rollSlots` (317–322) adds one with a 4 % chance and a second
+  with a further 15 %, up to 3 (so a Level 1 weapon can have 2); armour (`rollArmorSlots`, 902–907) 1 from Level 40 and 2
+  from 60, with the 4 % chance, up to 2; only Cherubim says `s4`.
+- **Masterworks:** `MASTERWORKS` (1101–1383) 37: 32 masterworks (22 weapons, 4 of them casters; 10 armour pieces) and 5
+  Exotics (Fletcher, Winged Hussar, Cherubim; Tough-Out a tower shield, Connected Balancer a brigandine); 16 flagged
+  `placeholderArt`. The old forge has no level rule for Exotics (1347–1389; their drops above Level 100 are Limitless's).
+- **The rest:** 4 natural weapons (1524–1530; `naturalWeapon` 1531–1545); `armCharacter` (1725–1776, an enemy's gear);
+  the reforge rules (1787–1873, GM6's); `LEGACY_ITEMS` 1575–1645, `RETIRED_ITEMS` (1646) and `migrateLegacyItems`
+  (1664–1720), not ported; `MAX_LEVEL` 200 (270), `levelCurve` (274), the rarity odds points (283; above Level 100 the
+  odds stay Level 100's), `TIER_ANCHORS` (287; tier odds [85,13,2], [15,75,10] and [3,17,80] at Levels 1, 50 and 100).
+- **The ids:** a forged weapon `weapon-forged-<type>-<lvl>-<mk><mat>-<mk><mat>-<mk><mat>|x-s<0–3><rune codes>`
+  (428–475); a caster `weapon-forged-<staff|wand>-<lvl>-<mk><stone><tier>-<mk><handle>-<mk><ink>` (428–449); forged
+  armour `armor-forged-<type>-<lvl>-<p>-<p>-<p>-s<0–2><runes>` (964–988); masterworks `weapon-masterwork-<key>-…` and
+  `armor-masterwork-…` (1438–1500); the templates `masterwork-<key>` (1509–1513) and
+  `forge-(weapon|armor)-[12]-types~rarity@element` (1553–1574); `rune-<id>` (780–789); `natural-<kind>` (1531–1545);
+  artifacts `artifact-<slug>-artifact`, a masterwork one `…-lv<1–200>` (`app.js` 3322, 280); `key-item-<slug>`
+  (`combat.js` 6362). Maker codes have 2 letters; material, stone, ink and rune codes 3.
+- **Measured** (FE run in the build cache's Node, 2026-12-04): a regular forged weapon has about 5.2 million part
+  combinations a level, before slots, runes and levels; each (maker, material) option once per type and slot is 4,210
+  cases for weapons and at most 5,121 for armour; the casters have 831,168 combinations over the staff and the wand. A
+  built item as JSON: a weapon 1,341 bytes, armour 1,348, a caster 1,651, Cherubim at Level 120 1,580, a rune item 490, a
+  natural weapon 646.
+
+### The old game: the items' art (FA: 1,046 lines, window-only; SE: 492)
+
+- Forged weapons are drawn by parts in the pictures and in battle alike (SE 179 hands any forged item to
+  `ForgeArt.sprite`, FA 527–533); SE's 17 sprite shapes draw only old catalogue items. So one 3D part set serves the
+  pictures and the battle, as GM3-1 says.
+- **Weapon parts** `[main, guard, third]` per type (FE 196–221): a blade with a crossguard and a grip (the pommel the third
+  part's); axe, blunt and spear heads by the main part's maker, the haft by the third's, a cap at the butt by the
+  guard's; the quarterstaff's haft the main part, caps and a wrap the guard's; a bow's limbs, grip and string; the
+  crossbow's stock by its maker, its prod, string and bolt fixed. Outlaw parts jittered by the item's id (FA 464). The 2D
+  drawings by maker: 8 blade outlines, 8 crossguards, 8 pommels, grips in 3 widths and 7 wraps, hafts in 3 outlines with
+  7 band patterns, axe heads 7 × 2 sizes, blunt heads (an anvil; hammers in 4 outlines; maces, knobs and flails 7), 7
+  spearheads and the lance's collar, 4 bow curves, 8 bow grips, 6 crossbow stocks.
+- **Casters:** 12 handles drawn as a haft in the handle maker's style; 12 stones, one faceted cut in 3 tier sizes
+  coloured per stone and glowing, in a setting by maker (6); 12 inks written along the handle in 6 hands by maker,
+  glowing. No runes on casters.
+- **Materials:** `PALETTES` 50 (39 at FA 17–57, 11 cloths and leathers at 573–585), each a kind, a base, a light and a
+  dark tone; 16 surface patterns (rust, grain, char, waves, runes, frost, birch, bands, rose, veins, cracks, leaves, bark,
+  stars, scales, fur), 17 glowing materials; trims, gems and wraps per maker (`STYLE`, 11).
+- **Armour:** in the pictures the maker adds only an overlay mark (FA 610–626); in battle, layers on the rig (SE
+  306–478): plate with a gorget, tassets, pauldrons, gauntlets, greaves and a helmet hiding the hair; chain with a coif;
+  light armour with bracers and boots; clothing with wide sleeves, robe skirts or coat tails. Helmets by the main maker
+  (FA 756): Dwarven horned, Abyss and Hellmade spiked, the Church crested, Roundtable a great helm, else a bascinet
+  (crested for Godforged). Capes only on Godforged (SE 380); a wizard hat only for "Woven Starlight" names (SE 468–471);
+  Seventh Cycle's rings and cape sit in a path a chain piece never reaches (SE 318–327), so they are never drawn.
+- **Masterworks:** design hints in FA and SE for about a dozen (an anvil head, a wing guard, the trident lance, the red
+  beam, the imp sigil, bark and the seasons' sigil, Godforged's gold, star, crest and cape); `MASTERWORK_SHIELDS`
+  `impshield` and `transformer` (SE 241: the round copper shield of GM3-4).
+- **Natural weapons:** Beast Claws (three claw tips over each hand), Stardragon Claws (the same, glowing white), Vulcanic
+  Ram Horns (molten horns on the head); Sunhorn Antlers have no visual (absent from `sprite-catalog.js` 519–523).
+- **Runes:** 24 SVG glyphs (`RUNE_GLYPHS`, FA 789–806), drawn only on the rune stone item (815–822) and the Magic Tower's
+  slots; fitted runes are small glowing dots along a blade (466), small diamonds in armour pictures.
+- **Artifacts:** 49 shapes drawn (`ARTIFACT_SHAPES`, FA 945–995; the records name them and `masterwork`); rarity changes
+  the metal, the gem and its facets, epic adds two side stones and filigree, legendary a halo of 12 glowing rays and a
+  core (921–926, 1020–1024); the records' 76 glyph names fall on 5 abstract marks by a hash (934–943); 5 masterwork
+  artifacts drawn by hand (1004–1013). Key items have no art (a "◆" in the details).
+- **The makers' logos:** 11 marks (`LOGOS`, FA 554–568), inline SVG at 16, 18, 26, 34 and 46 px (`styles.css`
+  3820–3860), in the windows and on the kite's and the tower shield's faces.
+- **Holding:** two-handed weapons drawn once in the front hand; grip angles per kind; no quivers anywhere.
+- **The pictures' boxes** (`styles.css` 3827–3833, 3943): a weapon lying 420 × 112 CSS px, upright 150 tall, armour 156
+  tall, goods and runes 220 × 128, small forms 112 × 54 and 42 × 42; on a dark ground `#17110d` with a radial glow in the
+  rarity's colour.
+
+### The old game: the item rules, the files, the screens, the checks
+
+- **The item rules** sit in `app.js` 3222–4737 (parsing, `masterworkArtifactAt` 3539–3556, item power, hit and crit
+  chance, the labels, the equip rules 4036–4133, the inventory and catalogue windows, the details, `getItem` 3712–3715
+  with `unavailableItem` 3717–3733) and outside it: `ARTIFACT_EFFECT_KINDS` and `ARTIFACT_EFFECT_FIELDS` 252–274, the
+  masterwork artifact constants and `rampedValue` 278–283, `equipmentSlotDefinitions` 304–311, the artifact fold 451–544,
+  `artifactWeaponModifier` and `artifactSpellModifier` 546–560, `normalizeWeaponType` and `classWeaponBonus` 662–690,
+  `wieldsTurnAndSpeedLock` 1192, max HP and Mana with gear 1213–1230, the equipped defence items and the spell modifiers
+  1232–1296, `calculateEquipmentDefense` 1298–1325, `normalizeCharacter`'s gear 1439–1457, `raceDisallowsItem` and
+  `enforceRaceEquipmentRestrictions` 3019–3036, `openInventory` 5726–5749 and the filters 5833–5855. The key items are
+  parsed in `combat.js` 6349–6368.
+- **The effect labels:** `artifactEffectLabel` (3786–3925) labels 110 kinds (111 keys; `damage-percent-vs-race` twice, at
+  3826 and 3896, the later winning). GM3's data uses 96: 56 in the artifacts, 45 in the masterworks, 5 in both
+  (`evasion-flat`, `spell-cost-percent`, `healing-received-percent`, `healing-given-percent`,
+  `incoming-spell-damage-percent`). 7 of the 96 are the port's effect subtypes already (`stat-permanent-percent`,
+  `max-hp-percent`, `spell-cost-percent`, `spell-power-percent`, `trap-limit-flat`, `incoming-spell-damage-percent`,
+  `defense-cap`); 89 are new. 14 labelled kinds are used by none of GM3's data. The loader accepts 65 artifact kinds
+  (3298–3303 and 252–264).
+- **Masterwork artifacts** (3539–3556): a straight line through Levels 1 and 80, rising past 80 (`rampedValue`, 282);
+  one decimal (two with `rampDecimals`); the price to the nearest 100; a plain id is the Level 80 copy, and so is the
+  catalogue's Add; `-lv80` is a second id with the same numbers, so the two don't stack.
+- **Equipping:** an equipped item stays in the pack (`canEquipItem` counts the copies the slots need,
+  `requiredEquipmentCounts` 4070–4090); a two-handed weapon's id fills both hands (4061–4063), the off hand then showing
+  "Occupied by two-handed weapon" (4146–4148); two copies of one artifact may be worn if both are owned; each actor has
+  its own pack (`companions.js` 257–419); one race restriction, the Hobbit's (no heavy armour, `races.json` 77), which
+  forged armour meets by its category.
+- **The files:** `objects/artifacts.json` 85 (32 uncommon, 24 rare, 16 epic, 8 legendary, 5 masterwork, all
+  `placeholderArt`; 1–3 effects each, Worldtree Acorn 9; prices uncommon 1,600–2,600, rare 5,500–7,000, epic
+  15,000–18,500, legendary 35,000–40,000, the masterworks by `priceRamp` [2000, 36000], in no shop and no automatic drop;
+  50 shape names and 76 glyph names in their `look`); `objects/key-items.json` 5 (Masterwork, price 0, in the catalogue,
+  in no shop, not sellable; their uses GM5's, GM6's and GM8's).
+- **The screens:** the inventory (`index.html` 394–436) and the Dev catalogue (438–462) in a dialog `min(1160px, 100%)`
+  wide and at most `calc(100dvh - 48px)` tall (`styles.css` 2607); the capture `game-inventory`
+  (`Tests/Statventure.Tests/Golden/game-inventory.png`, 1440 × 950, light: a Level 30 forged longsword and full plate,
+  "85 artifacts · 71 consumables · 5 key items loaded" with "↻ Refresh files", "Item catalogue ready"); no capture of the
+  catalogue. The old catalogue forges only the 23 weapon types ("Forge: <type>" at the character's level, source `loot`, a
+  0.3 rune fill; `app.js` 4295–4346) and adds artifacts, key items and consumables; forged armour, masterworks, Exotics,
+  runes and templates are `catalogueAvailable: false` (FE 652, 729, 787, 1074, 1512, 1543). The Exotic wave (`styles.css`
+  3726–3749) and the needs-Limitless border (4140–4148).
+- **The checks:** `masterwork-elementals-browser.js` (8 entries), `artifact-rework-browser.js` (12),
+  `new-masterworks-browser.js` (10), `limitless-browser.js` (14), and `masterwork-rarity-browser.js` (32 lines: the 37
+  masterwork items and 5 key items load as Masterwork, the orange accent in both themes, masterworks out of shop stock),
+  which the plan didn't name; the smoke test's forged ids in the inventory, favourites and autosave (`smoke.cjs` 27, 32).
+  GM3's entries: `runMasterworkElementalItemChecks` and `runMasterworkElementalRuneChecks`; Peace and Balance's speed
+  lock; `checkArtifactSheetEffects`; `checkMasterworkArtifacts` (its drop and golem halves GM5's);
+  `checkArtifactCatalogue` (but the 32 retired ids); `checkExoticForging` (but the reforge offers, GM6's, and Sparkling's
+  pool, GM5's); `checkLimitlessLooks`' item half; Treasure Seeker's luck per platinum; each masterwork entry's
+  definitions; `masterwork-rarity` but its old-save half. Not portable: `checkArtifactLooks` (the placeholder SVGs) and
+  `checkArtifactsInOldSaves`.
+
+### The port: what GM2 left for GM3
+
+- **`actor.sheet` v1** (`Game/Statventure.Game.Data/Actors/ActorSheet.cs`, fields 1–11), whose rule is that later
+  milestones add their parts as fields of their own records, each a new version (Hero.md, "The actor record and its
+  calculations"); `save.game` v2 holds it (`Saves/SaveGame.cs`).
+- **`SheetContext`** (`Actors/SheetContext.cs`): `Artifacts` gives `ArtifactSheetTotals` (the stats flat, percent and
+  permanent percent; HP and Mana flat and percent; 42–53), lacking the fold's weapon, armour, evasion, spell and trap
+  fields; `Equipment` gives `EquipmentSheetTotals` (the speed lock, HP percent, the defence caps, `DefenseFor` returning
+  `EquipmentDefense(Armor, EvasionDebuff, EvasionFlat, EvasionPercent)`; 73–84). Both zero.
+- **The `effect` union v1** (`Effects/Effect.cs` 18–43): 23 subtypes named after the old strings; adding subtypes is a new
+  version of the union (Hero.md, "The effect interpreter"). `RaceTotals.EquipmentRestrictions` is folded and read by
+  nothing.
+- **`RandomPicks`** (`Game/Statventure.Game/Random/RandomPicks.cs`): `Pick`, `WeightedIndex` and `PickWeighted` in FE
+  305–310's form (GM2-P15): the forge's draws.
+- **The paper doll** (`Screens/Sheet/SheetMarkup.cs` 203–233; Q29, Q49): the five slots with the old ids, inert; the
+  hands' slots about 350 px wide beside the 480 px portrait (golden `game-screen-sheet-doll-light@1.png`); the rail's
+  Inventory disabled (195); Dev Mode's controls `[data-dev-only]` (`SheetScreen.cs` 303).
+- **`FigureGear`** (`Figures/HeroFigure.cs` 15–31): garments, `FigureItem(Model, Socket)`, colours by the gear's own
+  palette slots (GM2-P7); `HeroFigure.Build(device, data, look, gear?)`; `IHeroViews` and `NoHeroViews`, the pattern for
+  a 3D seam with a stand-in (Hero.md 4052–4059).
+- **The oracle** (`Tools/OldGameOracle/`, GM2-P13): nine modules, about 4.4 MB of committed results (`race-fold.json`
+  2.84 MB); the test client's save hook takes 10 MiB.
+- **The screens' tools:** the fixtures (GM1-P17: 12 levels or 0.2 % at 1 and 1.65; 3D boxes masked, GM2-P12; one live
+  view a screen, GM2-P16); the command line's `--do` (GM2-P48) and the end-to-end flow's hero part
+  (`Tools/Packaging/end_to_end.py`, 1,212 lines); `SoundNames` (`Sounds/SoundNames.cs`: GM1's eight and the hero's
+  seven); the old stylesheet with `@property` and `background-clip: text` (GM1 step 1a), so the Exotic wave can be
+  drawn; inline SVG painted by the engine (`UI/Paint/UiPainter.Svg.cs`), so the logos can;
+  `Tests/Statventure.Tests/Reference/game-capture.js`, which makes the Level 30 longsword and full plate.
+
+### The engine: figures, gear, materials, views
+
+- **No simulation of any kind for figures:** a pose is the clips at the animator's time (`Scene/Actor.cs` `Refresh()`
+  86–114, `Draw` 117–136, items placed by their sockets at 131, garments by `Garment.WorldMatrices` at 135);
+  `Scene/SceneView.cs` `Advance` (102–131) moves the animators and redraws only on a change; `Animator.Seek` (78) jumps
+  without events; a live view paused under a window advances nothing. M7's keyed secondary motion (`Docs/Engine-Plan.md`,
+  "Decisions for M7") is changed by GP-11g.
+- **Garments** (`Animation/Gear.cs` 46–88): a joint the wearer has moves as the wearer's bone of its name; any other is
+  placed by its own hierarchy at its rest offset (82): the seam where a garment's chain joints will be driven. **Items**
+  (`ActorItem(Model, Socket, ItemAnimation?)`, Actor.cs 144) may have their own skeleton and clips mirrored from the
+  wearer's states (Gear.cs 96–161). Items and garments draw with the actor's one palette (Actor.cs 131, 135).
+  `Skeleton(model, worn)` (`Animation/Skeleton.cs` 22–32) merges worn models' nodes by name for the clips.
+- **Ground and contacts:** `Actor.GroundOf` (60–67) takes the lowest point at rest of the body and the garments (a tail
+  counts: tails are garments, `Tools/Models/humanoid/parts/tail.py`); GM2-P37's contacts are worked out at bind per
+  skeleton, worn set and clip (`Animation/Contacts.cs`). The lizardman's rigid tail passes up to 58 cm through the ground
+  in `death`, and the contact pass lifts the body up to 80 cm (Q85).
+- **The model data:** `ModelNode` (`Render3D/ModelData.cs` 69–88, record v2) has no extras; `GltfImport.ExtrasOf`
+  (143–196) reads extras for ink, hatching, animation events, measures, contacts and the light's angle only.
+  `ModelMaterial` (46–59, v1): a slot name, a base colour, double-sidedness, emission, unlit, hatching; no picture.
+  `TEXCOORD_0` is kept in the vertex buffer, but no mesh shader samples a picture and the exports write no images
+  (`Tools/BlenderReference/make_models.py` 177); the device has bindless textures with mip levels
+  (`Graphics/Bindless.cs`, `Graphics/GpuImage.cs`). Blender 5.2's glTF exporter writes a bone's custom properties as its
+  joint node's extras when extras are on (`io_scene_gltf2/blender/exp/joints.py` 89, 108–110), and the repo's exports set
+  `export_extras=True` (`make_models.py` 176): read in the exporter's source, not yet run on a bone.
+- **Tones** (`Render3D/Palette.cs` 41–47): a slot's lit colour and its own shadow if the look gives one, else the lit
+  colour mixed toward the ink (`shadowMix` 0.58); a fixed material can't carry its own shadow colour. One band edge a view
+  (0.36 in the game's look); no highlight of any kind; no colour for back faces; hatching in every shadow unless a
+  material turns it off; one sun per look; figures receive no shadows (Decisions for M6).
+- **Ink:** the look's widths (3.0 and 1.8 px at scale 1, fixed on screen), `#080605`, crease 120°, lines at silhouettes,
+  open edges, creases and surface breaks, none at colour boundaries (`Docs/Renderer-3D.md`, "Ink lines"); primitives are
+  one per material and ink flag (GM2-P19).
+- **Sizes:** two detail levels from one sculpt (`Tools/Models/humanoid/levels.py`, GM2-P20); GM2's geared man 57,546
+  triangles at full and 16,686 at battle; `models.pak` 10.9 MB and eight race packs of 4.5–10.4 MB, about 72 MB of
+  models, 1,444 manifest entries; a vertex 48 bytes, Brotli keeping about 40 % (GM2-P46).
+- **Views** (`Render3D/View3D.cs`): rendered only on a change; a 308 × 438 figure view held 24.6 MiB (about 160 bytes a
+  pixel), a frame 0.34–0.56 ms on the GPU and 27–34 ms on lavapipe (Hero.md 5298–5314); a view's `surface` takes its
+  computed background colour. The UI's painter paints every row of a scroll container, seen or not (2,021 rows: 109 ms a
+  frame; `Docs/Engine-Plan.md`, "Small tasks left from earlier milestones").
+- **Tried by the survey** (2026-12-04, lavapipe, headless, scratch): the study's leaned face normals survive the repo's
+  export exactly (largest difference 0.0°) and the engine shades them as Blender does (0.44–0.51 % of the figure's pixels
+  past 12 levels, as with plain normals): the builders set them in Blender and nothing more is needed (Style.md point 3).
+
+### The fit bodies (the manager's scratch, `claude-work/gm2/anime-fit/`)
+
+The six of GP-11j as builders and `.blend` files, never exported: EEVEE toon materials and a face picture; the women 58
+bones (the game's 30: 23 deforming and 7 sockets; `bust.L` and `bust.R` on the chest; 26 hair bones, `hair.back1..5` of
+four links and `hair.front.L/R` of three, `skeleton.py` 43–103), the men 30; no cloth bones (plain underclothes);
+weighted, no motion; no palette slots, no colliders. The woman 148,136 triangles, the man 130,936 (the head 31–32k, the
+hair 15–33k, the top 19.7k): 2.3–2.6 times GM2's geared man at full detail. Found on their first poses (Style.md point
+10): shoes up to 5 cm off the ground in some clips without contacts data, the left hand's fingers in the bust in the
+ready stance, long front locks through a raised forearm or a shield.
+
+### Where the plan was wrong or has moved
+
+Found on 2026-12-04 against `Docs/Game-Plan.md`'s GM3 section (corrected there where a sentence was wrong):
+1. "Exotics in Exium": only the three Exotic weapons; the two Exotic armour pieces are Mythilium.
+2. "`artifactEffectLabel` for about 40 artifact kinds": 110; GM3's data uses 96, 89 of them new to the port.
+3. "`LOGOS` 8": 11. "`PALETTES` 39 at 17–58": 50, a second block at FA 573–585. "39 weapon and 48 armour materials": 50
+   distinct, sharing ids.
+4. "`LEGACY_ITEMS` (1575–1619)": 1575–1645, with `RETIRED_ITEMS` and `migrateLegacyItems` to 1720. "`MAKERS` 19–36":
+   11 entries, 45–52 adding three makers of casters and armour only.
+5. "Up to 3 rune slots on weapons by level (0 below 40, 3 from 85)": the standard count; extra slots by chance (4 %,
+   then 15 %), so a Level 1 weapon can have two; armour 1 from 40, 2 from 60.
+6. The checks: a fifth, `masterwork-rarity-browser.js`, and the smoke test's forged ids.
+7. The item rules "at 3222–4737": also at 252–311, 451–560, 662–690, 1192, 1213–1325, 1439–1457, 3019–3036 and
+   5726–5855, and the key items in `combat.js` 6349–6368.
+8. "`ForgeRules` in Node, exhaustively over what the tests name": every combination can't be (about 5.2 million a
+   level); each part once (GM3-P29).
+9. "The inventory against `game-inventory`": GM3-2's pictures, Q6 and Q15 change the screens; captures for approval,
+   then Chromium on the port's markup, as GM2's sheet (Hero.md, "Method").
+10. "Every item a 3D model, worn on the figure as it is made" and armour "made per body type (GM3-3)": since Q1, armour
+    is fitted to the six fit bodies now and worn on the figure after the bodies' rework; weapons and shields are in the
+    hands now.
+11. "Materials as palette slots": one palette a figure today (Hero.md, "Where the plan was wrong" 9); each item and
+    garment its own (GM3-P11), its tones its material's (GM3-P14).
+12. "The maker logos" among the art: the old SVG marks are kept (Q14).
+13. "The Blender reference checks each part and design ... worn by a GM2 figure": armour worn by the fit bodies; weapons
+    and shields by GM2's figures and the fit bodies.
+14. GM3-6's "common and uncommon armors may look realistic": GM3-7, every item in the anime style, the low rarities
+    plain and grounded.
+15. Not in the plan: Seventh Cycle's rings and cape are never drawn (SE 318–327), Sunhorn Antlers have no visual, key
+    items have no art, 16 of the 37 masterworks are placeholders.
+16. "`surface` views for item pictures": stills from one renderer, a live view only in the details (GM3-P19); the
+    painter's limit for long lists is removed by GM3 (Q12).
+
+## The boundary
+
+| Milestone or time | GM3 takes | The later one keeps |
+| --- | --- | --- |
+| GM5 battle | All 96 kinds as records with labels and their sheet side (power, accuracy, crit chance and damage, armour, evasion, HP %, caps, the speed lock, the artifacts' totals); `naturalWeapon` as a rule; `armCharacter` | The battle side of every kind; weapon attacks; drops (artifacts 1 %, masterwork drops, Sparkling, the Shadow Crystal); the Titanfall golem; Treasure Seeker's battle silver; potions in battle; the figures' weapons in battle clips |
+| GM6 towns | `formatPrice`, `salePrice`, `walletValue` for the details' prices and Treasure Seeker's luck; the Consumables and Ingredients tabs, empty | Stock, buying, selling; reforging (FE 1787–1873, `reforge.js`); consumables and ingredients as records; a potion's Use outside battle; Bloody Mary's and the Storm Reliquary's offers (`shopOffer`, `soldAt` kept as data in GM3) |
+| GM7 magic | The casters as items (stats, parts, `spellEffectText`); the rune items (records, details, the Runes tab; GM3-P33) | Fitting and removing runes at the tower and their fees; the weapon and armour spell modifiers when casting (`app.js` 1244–1296) |
+| GM8 classes | Class totals zero (`classWeaponBonus` reads them) | The classes' item bonuses; Relic Warden ×1.1; the key items as class requirements |
+| GM9 bestiary | `armCharacter` and the placeholder templates, ported and held to Node | Enemy files naming templates; drop tables; enemies wearing gear; the humanoid enemy bodies' armour fits (GM3-3), in the new style |
+| GM11 companions | The gear record per actor, so a companion's is the same | The companion sheet's gear; giving and taking; recruits' starting gear |
+| GM15 Limitless | `wearable` and "Level N required", Limitless always off (GM3-P32) | The switch; gear above Level 100 taken off when it goes off; the sheet's wave; Exotic drops |
+| GM16 dungeons | The kinds a mod or GM16 adds to | Task 14's three masterworks, its Exotic and the smithing materials |
+| The first milestone that shows a new-style face | — | Pictures on materials, the painted face, its Blender reference, the face picture's size (GM3-P21) |
+| The rework after the port | The six fit bodies and the armour fitted to them | Armour fitted to the reworked bodies and worn on the heroes' figures (Q1); the maker's colours on painted faces (E8, GM3-P21); new-style hair with its ring of light and the swatches' shadow tints (not decided); GM2's hair and outfits swinging |
+
+## Method
+
+GM3 has five kinds of work, each with its reference. Every check runs headless and silent, on scratch per-user folders,
+never the player's real ones; Blender work runs only on the user's PC ("How each step is finished", items 1 and 2).
+- **Rules against the old game** (GM2's oracle, `Tools/OldGameOracle/`): FE in Node (the tables, every id grammar and its
+  refusals, the items built from ids, the curves, generation with scripted draws, `armCharacter`), the item rules inside
+  `app.js` in the test client (power, hit, crit, armour, the equipment's defence, the artifact fold, the equip rules,
+  `getItem`, the masterwork ramp, the labels and the screens' texts), and `shop-engine.js` and `combat-engine.js`'s
+  helpers (GM3-P34), each a module of cases whose results are committed and reproduced byte for byte. Each GM3
+  expectation of the old checks ("What exists") gets a port test with the same expectation, named after its entry. Draws
+  through the randomness service in the old order; the tests hand it the draws and check how many it took. Numbers as the
+  old game computes them (doubles, `floor`, `ceil`, JavaScript's `round` at the same points).
+- **Screens against Chromium.** The inventory, the details, the catalogue and the doll's slots are new or changed (GM3-2's
+  pictures, Q6, Q15): built from the old markup, classes and panels (GM1-8), shown to the user as captures in both
+  themes first, then tested against Chromium rendering the port's own markup (GM1-P17, at 1 and 1.65, 12 levels /
+  0.2 %), every picture's box masked (GM2-P12) and tested on its own; the texts against the old functions (GM3-P35).
+- **3D against Blender** (`Docs/Renderer-3D.md`, "Method"; `Docs/Animation.md`, "Reference harness"): every part and
+  design rendered alone and worn, by Blender and the engine from the same `.glb` (`ReferenceLimits.M6` for items,
+  `DetailedFigure` for the fit bodies, or another limit only with the user's word); gear on sockets, the bow string and
+  the item pictures against Blender's evaluation and render; every model regenerable from its script (GP-4), checked
+  byte for byte on the PC.
+- **The springs by their rules and three-vrm** (GP-11g, GM3-P2): no Blender comparison of motion; rule tests, three-vrm's
+  trajectories, exact determinism across drivers, one skinning check on a simulated pose (GM3-P6).
+- **What only the user's eye or ear can judge**, each approved before its tests: the samples and the three open
+  questions (step 4); the swing of each kind of piece (GM3-P9); every model family in batches (GP-8: as many rounds as the
+  user wants); the screens' captures (the compact slots among them, Q15); the item pictures' light and pose (GM3-P20);
+  the five sounds by ear (Q13). Measured before the user sees a clip or a model (the manager's rule): grips in reach, the
+  tails' and the locks' distances into colliders and the ground, no frame-to-frame jump past a bound.
+
+## Design
+
+The design the steps work from, decided (GM3-1–GM3-7, Q1–Q16, GM3-P1–GM3-P38) but for O1–O3, each choice naming its
+question or decision.
+
+### The records (Q9, Q10; GM3-P26, GM3-P28)
+
+13 kinds and 310 entries, all written from the old game by a converter in the game's tests as the races are
+(`STATVENTURE_FORGE_DATA=write`, and the items' likewise), from a new oracle module (`forge-tables`) and the two JSON
+files, committed under `Assets/Data/` and packed into `data.pak` by `make-data-pack.sh`. Ids are the old ones; every
+field's `[Help]` names the old field.
+
+| Kind | Entries | From | Fields |
+| --- | --- | --- | --- |
+| `forge.maker` | 11, `data/forge/makers/<id>` | `MAKERS`, `ARMOR_MAKERS`, `CASTER_MAKERS`, `MATCHING_BONUS` | code (2 letters), name, byName, motto, flavor; weapon roles and bonus, the matching bonus; armour categories, flavor and bonus; caster parts, effects, `fromMainPart`; restricted, lootOnly, price % |
+| `forge.material` | 50, `data/forge/materials/<id>` | `MATERIAL_ROWS`, `ARMOR_MATERIAL_LIST`, `CASTER_HANDLE_ROWS` | code (3), name, rarity, natural; a weapon side (roles, makers, bonus), an armour side (kind, bonus, onlyOutlaw, noOutlaw), a handle side (makers, effects) |
+| `forge.shape` | 26 | `SHAPES` | name, role |
+| `forge.armor-part` | 9 | `ARMOR_PARTS` | name, material kinds |
+| `forge.weapon` | 23 | `WEAPONS`, `CRIT` | name, ranged, handed, power at Levels 1 and 100, primary and secondary stats with their ratios, shapes, crit base and damage, onlyMaker, unarmedBonuses, twoHandedPrimaryBonus, caster (jewel or gem), kindName, itemType |
+| `forge.armor` | 12 | `ARMORS` | name, category, armour at Levels 1 and 100, scaling, evasion %, roles |
+| `forge.stone` | 12 | `STONE_ROWS` | code, name, element, makers |
+| `forge.ink` | 12 | `INK_ROWS` | code, name, element, makers, effects |
+| `forge.rune` | 24 | `RUNES`, `ARMOR_RUNE_EFFECTS`, `ARMOR_RUNE_RESIST` | code (3), name, rarity, group, weapon effect, armour effect |
+| `forge.masterwork` | 37, `data/forge/masterworks/<key>` | `MASTERWORKS` | name, type, shapes, mainMaker, effects (`effect`), story, element, resist, soldAt, shopOffer, armorBonusPercent, attacksAs, fixedRunes, totalsBonus, exotic, fixedSlots, perRuneBonus |
+| `forge.natural-weapon` | 4 | `NATURAL_WEAPONS` | name, primary, secondary, crit, fixed level, masterwork, description |
+| `item.artifact` | 85, `data/items/artifacts/<id>` | `artifacts.json` | name, rarity, price, price ramp, description (a template for masterworks), effects with their ramps and decimals, shopAvailable, automaticDrop, catalogueAvailable |
+| `item.key-item` | 5, `data/items/key-items/<id>` | `key-items.json` | name, rarity, description, price, catalogueAvailable, playerSellable |
+
+- **Left out:** `placeholderArt`, `color` and `look` (shape and glyph): the models replace them; the art side keeps the
+  artifacts' shape names as the brief of each model.
+- **Two helper records,** not kinds: `forge.bonus` (one field per bonus key: `finalPct`, `hit`, `crit`, `pierce`,
+  `element`, `spellCost`, `pricePct`, `primaryPct`, `secondaryPct`, `basePowerPct`; armour's `armorPct`, `evasion`,
+  `resist`, `resistAll`, `hpPct`, `thorns`, `lifesteal`, `critDefense`, `totalArmorPct`), which the totals add (FE
+  `totals` 491–516, `armorTotals` 989–1064) and which are not effects; `forge.caster-effect` (`{stat: cost|power,
+  amount, element, categories, excludeElement}`), which `casterEffects` turns into `spell-cost-percent` and
+  `spell-power-percent` effects with categories.
+- **The constants stay code** (Q9): `RARITIES`, `RARITY_PRICE`, `ODDS_POINTS`, `TIER_ANCHORS`, the slot levels and
+  chances, `RUNE_PRICE`, `RUNE_FIT_SHARE`, `RUNE_REMOVAL_MULTIPLIER`, `ELEMENT_SHARE`, the name prefixes,
+  `ARMOR_CATEGORY_PRICE`, `MASTERWORK_MYTHILIUM_CHANCE`, the natural weapons' curves, the masterwork artifacts' base
+  level 80 and cap 200.
+- **The `effect` union v2** (GM3-P28): 89 new subtypes (`effect.<kind>`) with the fields the old code reads for each
+  (`ARTIFACT_EFFECT_FIELDS` 265–274 and the masterworks'), 112 in all; existing subtypes grow fields where items use them
+  (`spell-cost-percent` gains `MaxTier`, `MinTier`, `SummonOnly`, `Categories`, `ExcludeElement`;
+  `incoming-spell-damage-percent` an optional element), each to its own v2; an artifact effect carries a weapon type
+  (melee, ranged, bow, magic-wand, spell-staff) where the old loader allows it (3484–3488); the ramp is the artifact's (a
+  list of effect index, field, values at Levels 1 and 80, decimals 1 or 2), allowed only on masterwork artifacts
+  (3509–3519).
+- **The checks** (G4): for artifacts what `parseItemFile` (3337–3537) refused (ids starting `artifact-`, no duplicates, a
+  name, one of the seven rarities, a description, a whole price of 0 or more, a known effect kind, a stat among the
+  eight, weapon types only on weapon effects, elements only where allowed, the per-kind fields: percentages 0–100, turns
+  and counts 1–20, ramps and `priceRamp` only on masterworks); for key items `combat.js` 6358–6364's; for the forge's
+  tables, which had no loader, only what the ids and rules need (Q10).
+- **Versions:** `effect` v1 → v2 and each grown subtype to its v2, with their `Upgrade()`s and fixtures
+  (`LibraryRecordLayoutTests`); the new kinds start at v1.
+
+### `ForgeRules` and `ItemRules`, held to the oracle (GM3-P29, GM3-P34, GM3-P35)
+
+In `Statventure.Game.Data` (`Forge/`, `Items/`), plain functions of the records and a draw source, as `ActorRules` is.
+- **`ForgeRules`**, FE without reforge, the legacy items and the tower's id edits: `levelCurve`, `rarityOdds`,
+  `tierOdds`, `rollSlots`, `rollArmorSlots`; `partOptions` and `pickPart` (the rarity fallback, the main maker weighted
+  1.5); `generate`, `generateArmor`, `generateCaster`, `generateMasterwork`; `encode` and `decode` for every grammar;
+  `totals`, `armorTotals`, `stats`, `price` and the casters' price; the names, descriptions and texts (`statPrefix`,
+  `name`, `description`, `effectText`, `runeText`, `armorRuneText`, `spellEffectText`, `describePart`,
+  `matchingBonusText`); `buildItem`, `buildArmorItem`, `buildRuneItem`, the masterwork and placeholder templates,
+  `naturalWeapon`; `armCharacter`. The old `item()` cache of 4,000 entries is a cost choice, not a rule, and isn't kept.
+- **`ItemRules`**, the old item functions with the sheet's values as inputs: `getItem`'s families in the old order
+  (catalogue entries, levelled masterwork artifacts, forged ids, rune ids, templates; an id that resolves to nothing is
+  the old `unavailableItem`, Q11); `masterworkArtifactAt`; `calculateItemPower`, `calculateWeaponHitChance`,
+  `weaponCritRating` with `critChanceFromRating` and `criticalMultiplier`, `forgedArmorValue`,
+  `calculateEquipmentDefense`, `equippedDefenseCap`, the worn armour's HP %, `wieldsTurnAndSpeedLock`; the artifact fold
+  (`ArtifactSheetTotals` grows the fold's other fields, with the weapon and spell modifiers by type and element and the
+  luck per platinum from the purse); `itemEquipSlots`, `candidateEquipment`, `requiredEquipmentCounts`, `canEquipItem`,
+  equip and unequip with their five messages (4094–4102, 4112, 4131); the labels (`itemTypeLabel`, `itemKindLabel`,
+  `itemCategoryLabel`, `itemRarityLabel`, `artifactEffectLabel`, `forgedItemStats`, `forgedArmorStats`,
+  `equipmentItemStats`, `forgedAvailability`). `SheetContext.Artifacts` and `.Equipment` are then built from the hero's
+  gear.
+- **The oracle's new modules** (about 10 MB committed, files of at most about 3 MB):
+
+| Module | Where | Covers | Size, estimated |
+| --- | --- | --- | --- |
+| `forge-tables` | Node | every table and constant: the converter's source and the check that the records equal the old tables | ~0.3 MB |
+| `forge-ids` | Node | every grammar round-tripped; the refusals (unknown codes, a wrong slot count, `s4` off Cherubim, Exium off an Exotic weapon, runes beyond the slots, Levels 0 and 201, the caster and armour forms, templates, `-lv` artifacts) | ~0.3 MB |
+| `forge-items-weapons` | Node | the built item (the fields the port reads) for each (maker, material) option once per type and slot (4,210), every one-maker combination, each rune on each type, slots 0–3 | ~2.5 MB |
+| `forge-items-armour` | Node | the same for armour (at most 5,121), every armour rune, slots 0–2 | ~2.5 MB |
+| `forge-items-casters` | Node | each stone × tier × maker, handle × maker and ink × maker once per type; the caster masterworks | ~0.3 MB |
+| `forge-items-masterworks` | Node | the 37 at Levels 1, 50, 100, 150 and 200, with their fixed runes; Cherubim's per-rune bonus with 0–4 runes; Exium's parts | ~0.4 MB |
+| `forge-curves` | Node | one fixed id per type (35) at every level 1–200 (power, scaling, price); the natural weapons at 1–200 | ~0.8 MB |
+| `forge-generate` | Node | the four generators and `armCharacter` with scripted draws, over the types, Levels 1, 20, 40, 60, 85, 100, 150 and 200, both sources | ~0.6 MB |
+| `item-helpers` | Node | GM3-P34's five helpers over their edges | small |
+| `item-rules` | test client | power, hit, crit chance and damage, armour and the equipment's defence over sample sheets; the fold (each artifact alone and in pairs); the equip rules (slots, counts, two-handed, the Hobbit, Limitless off); `getItem` per family; `masterworkArtifactAt` 1–200 for the 5; every label in the data and its edges; the stat rows' labels, values and titles; the details' and the rows' texts and messages | ~2–3 MB, under the 10 MiB hook |
+
+### The ids (GM3-P27)
+
+The old grammars unchanged ("What exists"), encoded and decoded by `ForgeRules` and held to `forge-ids`. The save, later
+milestones' data and the oracle's cases name items by these strings. The grammar fixes the codes' lengths, hence Q10's
+checks: a mod's maker needs a 2-letter code no other maker has.
+
+### The gear, the equip rules and the paper doll (Q11, Q15; GM3-P30–GM3-P32)
+
+- **`actor.gear` v1** (`[NotAPackKind]`), a field of `actor.sheet` v2: `Items` (the old `inventory`, ids in order,
+  repeated for quantity), `Equipment` (`PrimaryHand`, `OffHand`, `Armor`, `Artifact1`, `Artifact2`, each an id or none;
+  a two-handed weapon's id in both hands), `Favourites` (ids; one star marks every copy). `ActorSheet.V1.Upgrade()` gives
+  empty gear; `save.game` v3 (GM3-P30) with `SaveGame.V2` frozen; fixtures for the layout guard.
+- **On open** (GM3-P31): a slot the race can't wear emptied silently; the checks refuse an equipped id not carried in
+  enough copies and an off hand holding a two-handed weapon the primary hand doesn't; unknown ids stay (Q11).
+- **The equip rules** are the old ones (4036–4133) with their messages in the status line: a weapon in the primary hand,
+  or the off hand if one-handed; armour in the armour slot, a shield in the off hand; an artifact in either artifact
+  slot; the race restriction hides the buttons; a two-handed weapon takes both hands, and equipping in the primary hand
+  frees an off hand of a two-handed weapon; the copies counted; two copies of one artifact worn only if both are owned;
+  `wearable` with Limitless off (no gear above Level 100, GM3-P32).
+- **The paper doll** (Q15, Q6): the five slots lose `equipment-slot-future`. A filled slot shows the item's small still
+  picture, its name, its rarity tag, three key numbers (a weapon's Power, Accuracy and Crit chance; armour's Armor,
+  Evasion and Level; an artifact's description) and "Remove"; the rest (the maker's logo, every stat, parts and runes)
+  in the old tooltip beside the slot (4407–4428). An empty slot shows "Empty · Choose item", which opens the inventory
+  filtered to it (`openInventory(slot)`); the off hand under a two-handed weapon "Occupied by two-handed weapon".
+- **The figure** (Q1, Q2): rebuilt through `FigureGear` on each change, wearing the weapons and the shield on their
+  sockets (both hands for a two-handed weapon; `socket.shield.L` for a shield), scaled by the race's size in the hand;
+  armour isn't worn on the figure until the bodies' rework, and the plain outfit stays; artifacts aren't worn visibly.
+  Stand-in models until the art.
+
+### The screens (Q5–Q7, Q11, Q15; GM3-P35, GM3-P36, GM3-P38)
+
+From the old markup and classes (GM1-8), shown as captures in both themes first, then held to Chromium on the port's
+markup (GM1-P17) with every picture's box masked (GM2-P12).
+- **The inventory** (`index.html` 394–436): the header ("FIELD INVENTORY", "Your *inventory*", "N items" with copies
+  counted, ×); no source line (GM3-P38, "What the port never does"); "OWNED ITEMS", "Your *belongings*", the "+" in Dev
+  Mode (`data-dev-only`), the seven filters (All, Weapons, Armor, Artifacts, Consumables, Ingredients, Runes; Consumables
+  and Ingredients empty until GM6). The rows (4268–4276) in pack order: a square still picture (about 64 px, Q6), the
+  name, ×quantity, the rarity tag, the category, the kind, "· Lv N" on forged pieces, "Level N required" (GM3-P32);
+  ★/☆; the equip buttons, disabled when the rule says no. The status line and the empty states (4262–4265: "No items
+  owned yet. Use + to add one from the catalogue." in Dev Mode; "…Visit a Blacksmith or General Store…" otherwise).
+- **The details pane**, following hover and focus (4280–4281): forged pieces (4440–4454: the eyebrow with type and
+  level, the maker with logo and motto, the large live picture, badges, availability or price and sell price, the stat
+  list, the parts with their logos, the runes, empty or fixed); artifacts with a masterwork's level (4520–4536); key
+  items (4509–4516), rune items (4540–4550), unavailable items (4517–4519, Q11's text). The picture in the old box (a
+  weapon lying 420 × 112, upright 150 tall, armour 156 tall, artifacts and runes 220 × 128) on the dark ground with the
+  rarity's radial glow; an armour piece on the plain mannequin of the hero's sex and build (Q8); turning slowly (Q7).
+- **The Exotic wave** (the tag's moving colour, the row's glow; `styles.css` 3726–3749): drawn by the engine; the
+  fixtures freeze it, as the capture script's `animation: none` does.
+- **The Dev catalogue** (`index.html` 438–462): "ITEM CATALOGUE", "Add an *item*", the intro "Choose from every item in
+  the game." (GM3-P38), the search and five filters; "Forge: <type>" for the 23 weapon types and (Q5) the 12 armour types
+  first, then the 37 masterworks and Exotics, all at the hero's level, then the catalogue's items (artifacts, key items,
+  the 24 runes) with their price or "Not sold by shops", each with Add and a square picture (about 44 px, Q6). Forging is
+  the generator with `source: "loot"` and a 0.3 rune fill at the hero's level; Add puts the item in the pack, shows its
+  details and says so in the status line.
+- **The sheet:** the slots as above and the rail's Inventory tool enabled (Q34's rule).
+- **The pictures through `IItemViews`** (GM3-P36): `NoItemViews` (the dark box) until the real views (step 20).
+- **Fixtures (a first list):** the inventory empty with Dev Mode off and on; one of each family (a forged weapon, a
+  caster, armour, a shield, a masterwork, an Exotic, an artifact, a masterwork artifact, a key item, a rune, an
+  unavailable item); each filter; slot-filtered; each family's details; a long name; the catalogue plain, searched and
+  per filter; the sheet with all five slots filled, with a two-handed weapon, with the tooltip open, and the narrow doll;
+  both themes, at 1 and 1.65.
+
+### Getting items in GM3 (Q5)
+
+Without shops (GM6), battles (GM5) or the tower (GM7), the only source is Dev Mode's catalogue, as in the old game, now
+with everything GM3 makes so each can be tried and approved on the figure and in the details. In normal play the pack
+stays empty in GM3, the old text sending the player to the shops GM6 brings.
+
+### Sounds (Q13)
+
+Five new patches, approved by ear, named in `SoundNames` (names the step's): a weapon equipped, armour put on (one for
+every category), an artifact worn, an item taken off, a piece forged in Dev Mode; one per action through
+`parts.Ui.Sound` (GM2-P17's form). The star plays GM1's `ui-toggle`, a refusal `ui-refused`, the windows `ui-open` and
+`ui-close`.
+
+### The editor
+
+The new kinds with `[Kind(name, folder)]` and `[Help]`; `[References]` for makers, materials, shapes, weapon and armour
+types, runes, masterworks and race ids in effects (`damage-percent-vs-race`, `incoming-race-damage-percent`);
+`[Choices]` for rarities, elements, stats, armour categories, part roles and weapon types in effects. Enemy ids
+(Titanfall's `steelguard-golem-level-35`) and class ids stay strings until GM9 and GM8 make those kinds. The `effect`
+union's list shows 112 subtypes; a grouping by source (race, item, both) is the editor's own design, the manager's, asked
+only if it changes what a modder sees. `data/springs/` presets are records the editor lists. No item preview in GM3 (the
+editor's views of the game's kinds are GM18-2's).
+
+### End to end
+
+After GM2's hero flow (`Tools/Packaging/end_to_end.py`): Dev Mode on, the Inventory opened
+(`--do click=#inventory-open-button`) and "+"; a longsword forged (`click=[data-forge-type=longsword]`, the log's
+"<name> forged and added to your inventory"); equipped with its "Primary" button ("… equipped in Primary hand"); the
+sheet captured and the slot judged by the approved look's colours; the character continued and the sword still worn;
+an armour piece forged and its slot filled. `check-packages.sh` gains the new `data.pak` entries and the models' packs.
+
+### The springs (GP-11g–GP-11i, Q85; Q3, Q16; GM3-P2–GM3-P10)
+
+- **The algorithm** (GM3-P2): `VRMC_springBone` 1.0 with `VRMC_springBone_limit` and `VRMC_springBone_extended_collider`
+  1.0. Per joint from root to tip: inertia `(currentTail − prevTail) · (1 − drag)`; stiffness `dt · (parent world
+  rotation · initial local rotation · bone axis) · stiffness`; external `dt · gravity direction · gravity power`; the next
+  tail their sum with the current tail, put back at the bone's length from its head; pushed out of each sphere and
+  capsule collider (radius plus the joint's hit radius) and the length kept again; the bone turned from its rest axis onto
+  the new tail. Positions in a chain's "center" node's space when it names one, so moving the whole figure doesn't fling
+  it. **Taken:** the joints' parameters (stiffness, gravity power and direction, drag, hit radius), sphere and capsule
+  colliders in collider groups the chains name, the limits' cone and hinge, the extended collider's plane (the ground),
+  the center space, root-to-tip order. **Not taken:** the frame-rate-dependent update (three-vrm and UniVRM step once a
+  rendered frame), VRM's 7 cm virtual tail (the bone's own tail from Blender instead), the VRM JSON extension as a file
+  format, inside colliders.
+- **Where it runs:** in `Actor.Refresh`, after the clips' pose and the contacts and before skinning: the skeleton's world
+  matrices with the actor's placement (so a lunge swings the hair), the chains stepped, each chain joint's local rotation
+  written back into the pose. Garment-borne chains run the same way after the wearer's bones (their root's parent a
+  wearer bone by name, through `Garment`'s seam); an item's chains (a tassel, a banner) in its own skeleton after the
+  socket. The springs never move a bone a clip or the contacts move.
+- **The clock** (GM3-P3, GM3-P5): a fixed 1/60 s step with the time carried between frames, at most 6 steps a frame (a
+  longer gap drops the rest); on the CPU in double precision, chains in data order, only +, −, ×, ÷ and √ in the step (a
+  from-to rotation needs no trigonometry). A held animator still steps the springs so they settle; a paused or hidden
+  live view doesn't advance, so they freeze with it; settled springs stop causing redraws (every tail moving under
+  1e-6 m a step). After a jump (a sequence's restart, a cutscene sought in the editor) the last second is replayed at the
+  fixed step; a figure built afresh starts at rest and replays its first second.
+- **Where chains and parameters live** (GM3-P4, GM3-P8): the chains' joints and the colliders are geometry, made by the
+  Blender scripts and carried in the model (a chain's root names its preset and collider groups; a collider bone its
+  shape and radius; bone custom properties to joint extras); `ModelNode` v3 holds them and `GltfImport.ExtrasOf` reads
+  them. The parameters are named presets, data records at `data/springs/<name>` (`hair-long`, `skirt-pleated`,
+  `tail-lizard`, `bust` …). Each hanging piece brings its chain, its root parented to a body bone by name (`head`,
+  `hips`, `chest`); the body keeps only `bust.L` and `bust.R`; chain joints are left out of clip binding.
+- **Colliders** (Q16): per body, generated by its builder from its own mesh (each capsule fitted to its bone's vertices):
+  a head sphere, neck, chest and hips capsules, upper arms, forearms, thighs and shins, hands as spheres; the ground a
+  plane at the figure's ground (y 0 after `Actor.Placement`) for tails, long hair and capes. Each chain names the groups
+  it collides with (hair: head, neck, chest, upper arms; skirts: hips, thighs; tails: thighs, ground). No shields or held
+  items. About 80 chain joints a figure against about 15 colliders: an estimate under 0.1 ms of CPU a frame per figure,
+  under 1 ms for a stage's 16 (measured by step 1).
+- **The bust** (GP-11h): one joint a side, high stiffness, low drag, a cone limit of about 6–8°, no colliders; female
+  bodies only.
+- **Tails** (Q3, Q85): stiff enough to keep their approved shape and swing around it; on the ground, by the plane
+  collider, only when the figure goes down. GM2's 72 tail models (12 kinds × 6 bodies, `parts/tail/*`) get chains and are
+  rebuilt, the lizardman's and the Half-Beast's packs with them. Vertices weighted to chain joints leave
+  `Actor.GroundOf`, `ModelData.LowestAtRest` and the contact shapes (GM3-P7), so `death` no longer lifts the figure.
+- **The old-style models meanwhile:** GM2's hair stays bound to the head and its outfits skinned as approved until the
+  rework; the tails are the exception (Q85).
+- **Tests** (GM3-P2, GM3-P6, GM3-P10), each shown able to fail: test chains built by `make_models.py` (a pendulum, a ring
+  of skirt panels, a tail over a ground, a hair chain around a head sphere); the length kept exactly every step; gravity
+  alone hangs a chain straight down; stiffness 1 and gravity 0 keep it at rest; no tail inside a collider or under the
+  ground after a step (distance ≥ radius − 1e-9); limits never exceeded; drag above 0 loses energy; frame splits of 1/30,
+  1/60, 1/144 s and uneven ones give identical states; the seek replay equals continuous playback; a paused view's state
+  unchanged; a long gap capped; three-vrm run in Node (the build cache's) on the test scenes, one call per fixed step, its
+  tails per step committed as JSON and the engine held to them within 1e-9 m; a recorded trajectory equal on the GPU, on
+  lavapipe and on Windows; the swung skinning against Blender once (the engine's pose at a chosen time rendered by
+  Blender), every other figure comparison with the springs off. Mutations: the length constraint dropped, a collider
+  skipped, the frame's delta used for the step, gravity's sign, drag ignored, the cone, the center space, the seek
+  replay, the ground plane, the contacts' exclusion, the step cap.
+- **What the user sees** (GM3-P9): engine videos on a floor (`Tools/Scripts/play-figure.sh --dump` with a floor scene,
+  headless, in a cage), side and three-quarter: the fit woman (long hair, bust), a skirted and caped test outfit through
+  the 34 clips, the lizardman's tail through `idle`, `advance`, `swing`, `hurt`, `death`; each kind of piece in three
+  variants side by side, lighter to heavier, one picked, then corrections by word. Measured before: every tail point's
+  distance into colliders and the ground per frame, every chain's largest angle, no frame-to-frame jump past a bound.
+
+### The items' model families (GM3-1, GM3-4–GM3-7; Q1, Q2, Q4, Q14; GM3-P11–GM3-P13, GM3-P18)
+
+- **A weapon is a composite item:** the main part's model carries named join points (empties exported as nodes:
+  `join.guard`, `join.handle`, `join.pommel`, the rune slots `rune.1..4`) where the engine places the guard and third
+  part models. Each part a rigid model shared by every type of its family, one model per part shape and maker; a type's
+  length by its own handle and blade shapes, never by stretching (GM3-1's close-up detail doesn't survive it). The old
+  rule of which part's maker shapes what (the head by the main part's maker, the haft by the third's, the butt cap by the
+  guard's) is kept. `ActorItem` takes a list of part models joined at points.
+- **Materials are tones, never models** (GM3-P11, GM3-P14, GM3-P18): each part model's materials are role slots (`main`,
+  `main.trim`, `wrap`, `gem` …) filled from the part's material: its lit, shadow, shine and glow tones; flat two tones,
+  a pattern (grain, frost, scales …) only as modelled detail where a material's identity needs it. Each item and each
+  armour garment draws with its own palette, so a sword and armour of different metals sit on one figure.
+- **Armour:** one garment design per type and main maker (the old rule: the maker shapes the piece, FA 610–626, 756),
+  the lining and fittings role slots coloured by their materials; fitted by script to the six fit bodies (Q1), so a
+  rebuild runs the fit again (as GM2's chain shirt, `gear.py`, `outfit.py`); the helmets with heavy armour by the main
+  maker, hiding the hair as the old plate's do; capes on Godforged only. Shields are rigid items.
+- **Casters:** handles by maker in two sizes, stone settings by maker, the stone's cut in three tier sizes, the
+  inscriptions in six hands, glowing; no runes.
+- **Bows** (GM3-P13): the string a thin skinned mesh with three bones (two tips fixed to the limbs, a nock bone) whose
+  nock follows the drawing hand's socket in `hold-bow` and in `bow` until the marker `shoot`, then straight between the
+  tips; an arrow model on the nock until `shoot`. An item bone constrained to a wearer socket by state; Blender's
+  reference a Copy Location constraint.
+- **Runes** (Q4): each fitted rune's glyph, a modelled glyph from the old SVG path (no pictures on materials in GM3,
+  GM3-P21), glowing in its element's colour on its slot (`rune.<n>`) by emission; on armour and shields likewise.
+- **Glow:** runes, the caster's stones and inks and glowing materials by emission (`Docs/Renderer-3D.md`, "Glow").
+- **The race's size** (Q2): one model, scaled at the socket by the race's size in the hand (a scale on `ActorItem`).
+- **Grips** (GM3-P12): an item's origin is its grip and its axes the socket's (`rig.py` 30: `socket.hand.L/R`,
+  `socket.hip.L/R`, `socket.shield.L`, `socket.back`, `socket.head`); a two-handed item's second grip lies where the clips
+  put the off hand, measured per item and clip ("grips out of reach"); IK only if that fails. The stand-ins GM2's clips
+  were shown with (a dagger, a staff, a greatsword, a bow, a crossbow, a flask in the left hand, an off-hand dagger) are
+  GM3's to make.
+- **The ladder** (GM3-6, GM3-7; O3): every rarity in the anime style; common and uncommon plain and grounded; rare and
+  above more fantastic; the maker's silhouette kept; masterworks and Exotics each their own design (GM3-5), the Exotic's
+  wave in the UI. How it is built is O3's.
+- **Artifacts:** the 49 shapes as models in the old four rarity styles' structure (metal, gem cut, side stones, halo),
+  drawn in the anime look; 5 masterwork artifacts their own (Second Wind a glass lung with wind, Wraithguard a pale
+  gauntlet trailing mist, Arrowtip Rain a quiver with falling arrowheads, Titanfall a cracked stone fist, Treasure Seeker
+  a gilded compass over coins). Key items: 5 designs of their own (no old art). Natural weapons: claws, glowing claws,
+  ram horns; the Sunhorn Antlers designed new (no old visual).
+- **The masterworks** (GM3-5): each its own design from its name, effect, maker and the old hints, a few at a time; the
+  Transformer the round copper shield (GM3-4); Doctor's Orders the forged robe in white; Winged Hussar's wings its
+  defining feature; Seventh Cycle's rings and cape designed though the old game never drew them.
+- **Logos** (Q14): the 11 old SVG marks in the windows; on a modelled kite or tower shield's face the maker's mark is
+  modelled.
+- **Checking an item on a figure:** each new item on each fit body standing, walking and swinging (`clip-video` for rigid
+  items; for garments a Blender measure of body vertices outside the garment's inner surface per frame, the largest
+  penetration per clip), rendered on a floor, then approved; weapons and shields also in GM2 heroes' hands on the
+  smallest and largest bodies (the hobbit's, the Goliath's; Q2); the Blender references hold each part and design alone
+  and worn (`ReferenceLimits.M6`, the gear scenes).
+
+### The item pictures (GM3-2; Q6–Q8; GM3-P19, GM3-P20)
+
+- **How:** one shared `Renderer3D` and target draws each item once into a still picture, kept while its list shows (a
+  cache keyed by item and look, bounded); the rows (about 64 px), the catalogue's rows (about 44 px) and the doll's slots
+  take stills; the details' picture is one live view turning slowly. A still is the live view's picture at the same pose,
+  pixel for pixel (a test holds them equal). About 45–100 KB a still at 1.65; 40 rows 2–4 MB.
+- **When:** pictures only for rows in view (Q12): the first frame shows the visible rows' pictures, or their dark boxes
+  for a frame or two; a row scrolled into view shows its picture within two frames, under a per-frame budget; a reused
+  row never shows another item's picture; a still costs nothing a frame once drawn; a row out of view holds no live
+  view. How many at once (the rules survey's measure of the old dialog): about 5 rows at 1440 × 950, 10 at 2560 × 1440,
+  20 at 3840 × 2160; the catalogue 11–25; one large view; the sheet's figure paused under the inventory (GM2-P16).
+- **What a picture shows:** a forged or masterwork piece from its spec (type, level, rarity; its three parts, each with
+  its shape or role, maker and material, a stone's tier; its runes with their elements for the glow; a masterwork's key;
+  `attacksAs`; the element); an artifact by its id and rarity; a key item or rune by its id; a natural weapon by its kind.
+  An armour piece's large picture worn by the plain mannequin of the hero's sex and build (Q8: the fit body in one
+  neutral tone, no face or hair), its small pictures the piece alone as fitted to that body. A light of its own and a
+  fixed pose per kind (blades diagonal, armour from the front …), the same for every item (GM3-P20), on the old box's
+  dark ground with the rarity's radial glow (the view over the CSS ground or the glow drawn in 3D: the step's, shown at
+  the screens' approval).
+- **Tests:** a still equal to its live view; the memory bounded and given back; the frame budget; every box masked in
+  the screens' fixtures and each picture held to Blender on its own; the views' memory and frame cost measured on the GPU
+  and on lavapipe (GM2-P16's rule).
+
+### The fit bodies in the repo (GP-11a–GP-11j; Q8; GM3-P22, GM3-P24, GM3-P25)
+
+A new Blender script family, `Tools/Models/anime/`, from the manager's builders (read only): the six bodies as
+mannequins (the fit body in one neutral tone, no face or hair, `bust.L` and `bust.R` on the women; GM3-P8), the fit
+woman's long hair as a part of its own with its 26 bones as chains, each body's colliders by its builder; exported to
+`.glb` with palette slots and extras, built byte for byte twice (GP-4), its manifest, a `make-humanoid.sh`-style build
+and check. The game ships the mannequins for armour's large picture (packed with the first armour batch); the hair is
+the springs' demo, not a hero's choice. A lighten trial on one body gives the budgets (GM3-P24). The fit bodies' first
+poses' findings (shoes over the ground without contacts data, the hand in the bust, the locks through a forearm) are
+measured on them in the engine (GM2-P37's contacts are worked out per skeleton at bind) and reported.
+
+### The look for new-style models (GP-11; GM3-P14–GM3-P18; O1, O2)
+
+As the study the user approved (`Docs/Game/Style.md`, "Shading", "The ink"), for GM3's items, armour and the
+mannequins: each material its own lit and shadow colour (no mix toward the ink), shine and glow; its own band edge (the
+band into each draw, not the scene's); a hard highlight following the view on metal and gems, held to Blender by
+building the reference's highlight from the same formula in shader nodes (not EEVEE's Glossy); no hatching (the material
+flag, set by every new model, scenery keeping it); flat two tones; ink widths per kind of view (portraits, battle, item
+pictures), each chosen when shown. Open: the colours and the ink beside the old-style heroes (O1: the study's colours,
+warm ink and material-boundary lines, or toned toward the game's look) and the figures' own shadows (O2). Not in GM3:
+pictures on materials, painted faces, their filtering and references (GM3-P21). Not decided, since no new-style face or
+hair is in GM3's game: the maker's swatches with shadow tints (the other half of the survey's E9) and the hair's ring
+of light (of E10), for the milestone that brings new-style heroes (the rework, or the first that shows a new-style face).
+
+### What GM3 makes, with counts
+
+| What | How many | From |
+| --- | --- | --- |
+| Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records | Q9, GM3-P26 |
+| Effects | the `effect` union v2: 89 new subtypes, 112 in all, grown fields | GM3-P28 |
+| The gear in the save | `actor.gear` v1, `actor.sheet` v2, `save.game` v3 | GM3-P30 |
+| The oracle | 10 new modules, about 10 MB | GM3-P29, GM3-P34 |
+| Screens | the inventory with its details, the doll's compact slots, the Dev catalogue with Q5's 73 entries more | Q5, Q6, Q15 |
+| Sounds | 5 | Q13 |
+| Spring presets | about 6 (long hair, bust, pleated skirt, cape, the tails' kinds) | GM3-P4 |
+| Fit bodies | 6 mannequins and the fit woman's hair part | GM3-P22 |
+| Tails rebuilt with chains | 72 (12 kinds × 6 bodies) | Q3, Q85 |
+| Spring test models | 4 test chains and a skirted, caped test outfit | GM3-P10 |
+| Weapon parts | about 175 part models (blades 4 × 7, axe heads 2 × 7, blunt heads 4 × 7, spearheads 2 × 7, handles 3 × 7 and the staff's 7, the club 1, guards 4 × 8, bow limbs 3 × 6, crossbow stocks 6) before the ladder | GM3-1, O3 |
+| Caster parts | about 35 (handles about 6 makers × 2 sizes, settings 6 × 2, 3 stone cuts, 6 hands) | |
+| Strings and arrows | 2 | GM3-P13 |
+| Body armour | 60 designs (heavy 3 × 6, light 3 × 7, clothing 3 × 7), each on 6 fit bodies: 360 garments | Q1 |
+| Helmets | about 7 designs (the five old styles, the coif, Godforged's crest), fitted per head | |
+| Shields | 18 (3 types × 6 makers), rigid | |
+| Masterworks and Exotics | 37 designs: 25 weapons and 3 shields rigid, 9 armour garments on 6 bodies (54) | GM3-5 |
+| Natural weapons | 4 | |
+| Rune glyphs | 24, modelled | Q4, GM3-P21 |
+| Artifacts | 49 shapes, about 10 shared rarity pieces, 5 masterwork designs | |
+| Key items | 5 | |
+| Item pictures | one shared renderer for stills, one live view in the details | GM3-P19 |
+
+The garments come to about 414 (360 and 54) before the ladder, about 62 MB of packs at GM2's rate (about 150 KB packed
+a garment); weapons and shields about 230 rigid parts, 15–25 MB; the ladder multiplies the parts by about 1.5, 3 or 5
+by O3's answer. A full build of the garments about 20 minutes at GM2's rate (about 3 s a model). **The same as work:**
+
+| Work | Made how | Step |
+| --- | --- | --- |
+| The springs | the engine part, its reference and rules | 1, 5 |
+| The fit bodies | the manager's builders brought into a family | 2 |
+| The samples for O1–O3 | the manager in Blender | 4 |
+| Weapon and caster parts | the first maker's full set for approval, then the other seven, by the manager | 9 |
+| Armour, helmets, shields | per maker on the six fit bodies, in batches, by the manager | 13 |
+| Masterworks, Exotics, artifacts, key items, natural weapons, rune glyphs | a few at a time, by the manager | 19 |
+| The families in the repo | each approved batch brought in, built, packed and tested by a worker | 18 |
+
+**Approvals in all**, at the counts above: the samples and O1–O3 (step 4); the swing, about five kinds of piece (step
+5); the weapon parts (about 9 batches: one per maker and the casters), the armour (about 11, one per maker, with the
+helmets and shields), the masterworks and Exotics (about 8 batches of a few), the artifacts (about 4), the key items,
+natural weapons and glyphs (about 2): some 35 model stops, each more than once if the user asks; the screens' captures
+(steps 15, 16, 17), the pictures' light and pose (step 14 or 20), the sounds (step 17).
+
+### Where the answers pull against each other
+
+Each resolved without a choice the user didn't make.
+1. **GM2-2 (the figure wears the equipped gear) and Q1:** the figure wears the weapons and the shield; armour shows as
+   its pictures (the slot's, the details' on the mannequin) until the bodies' rework. Q6 and Q8 were asked on that fact.
+2. **GM3-3 (a) and Q1:** the fits to the 54 bodies come with their rework; the humanoid enemy bodies' with GM9, in the
+   new style.
+3. **Q8's mannequin "of the hero's sex and build" and the races:** the fit bodies have human proportions (GP-11a), so a
+   dwarf's or a Goliath's armour is shown on the human fit body of its sex and build, fitted to it; the races' own fits
+   come with the rework.
+4. **Q16 and Style.md point 10:** the arms collide, so locks no longer pass through a raised forearm; shields don't, so
+   locks may pass through one.
+5. **Q3 and Q85 ("resting on the ground"):** a standing figure's tail holds its shape; it lies on the ground when the
+   figure goes down.
+6. **Q4 (glyphs on items) and GM3-P21 (no pictures on materials):** the glyphs are modelled, 24 meshes from the old SVG
+   paths.
+7. **Q15 (compact) and GM1-8 (the old panels):** a deviation from the old slots by the user's choice, shown as captures
+   before tests; the old content stays in the tooltip.
+8. **Q5 (Exotics at the hero's level) and GM15:** the old forge has no level rule for Exotics, so Dev Mode's catalogue
+   makes them at the hero's level (at most 100 with Limitless off); their drops above 100 stay GM15's.
+9. **GM3-P16 (no hatching on new-style models) and O1's second answer (toned toward the game's look):** whether toning
+   toward the game's look brings its hatching to the items is part of what O1's samples show; GM3-P16 stands until O1
+   is answered.
+10. **Q2 (scaled to the race) and GM3-1 (close-up):** a hobbit's sword is the same model smaller in the hand; the
+    pictures show every item at one scale.
+
+## Left to the steps
+
+Small internal choices, each recorded by the step that makes it; a step that finds one players or modders would see
+stops and asks.
+- The records' field names beyond the table; the converters' and the oracle's case lists in GM3-P29's form; the five
+  sounds' names; the commands and log lines the end-to-end flow reads.
+- Where a material's tones are stored (fields of `forge.material` or a record of their own per material): the step that
+  writes the first tones (11 or 18) proposes it to the manager, as GM2-P7 was decided.
+- Where the race's size in the hand comes from (Q2): a step that adds a field to `race` asks the user, as Q43 and Q44
+  were asked.
+- Which pack the item models go in: `models.pak`, or packs of their own asked of the user (as GM2's Q77, a pack per
+  race, was).
+- The gear's palette slot names; the table from an item's parts and makers to part models; the join points' names; the
+  colliders per body; the presets' values (tuned in the videos, GM3-P9).
+- The pictures' camera per kind and the light's direction (shown at the screens' approval, GM3-P20); the cache's bound
+  and the frame budget (measured); whether the rarity's glow is the CSS ground under the view or drawn in 3D.
+- The scenes of the Blender comparisons; the bodies the springs' videos use beyond the fit woman and the lizardman.
+- A step whose screen meets an engine item ("Engine items the port will meet" in `Docs/Game-Plan.md`) stops and reports.
+
+## Steps
+
+Final (2026-12-04) but for what waits for O1–O3. Each step ends as "How each step is finished" says (`Docs/Game-Plan.md`):
+its tests, the full suite (both test projects) on the GPU and on lavapipe under the shared lock inside a headless
+compositor, a mutation list for every rule it adds, its entry under "How it works" and Status here, its Progress line,
+`Docs/Notes.md`; a step that changes a screen, a command, a log line or a pack the end-to-end flow passes through runs
+it once. At most four workers at once, each in its own worktree on the branch `gm3-step<k>` (step 1's `gm3-springs`);
+one full run or mutation run at a time. Workers don't touch Engine-Plan's "Current task" (the merge worker does).
+Generated files at merges as GM1-P19 (`data.pak`, `models.pak`, the race packs, `ui.pak`, `audio.pak`,
+`Reference/game-screen-fixtures.json`, the oracle's results: the step merged second makes them again).
+
+**Steps with an approval stop twice or more:** first what the user must see (renders, videos, captures, sounds) under
+`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step<k>/approval/`, reported to the manager, who shows the
+user; then, with the verdict, the tests and the rest. A change the user asks for is made and shown again before any test
+is written on it.
+
+**The 3D design work is the manager's own** (steps 4, 9, 13 and 19), in Blender 5.2 on the user's PC (GM2-P10), with
+priority over workers (GP-8): most of GM3's weight; workers bring the approved models into the repo's families, build,
+pack and test them (steps 2, 5, 18). **The rules (3, 7, 8, 12) and the screens (15, 16, 17) run beside them** on
+stand-ins (`NoItemViews`, stand-in item models), never shipped (GP-3). Each step names its kind of work and the surveys'
+name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rules and screens survey's).
+
+| Step | Wave | Who | After | Waits for |
+| --- | --- | --- | --- | --- |
+| 1 The springs in the engine | 1 | a worker (engine), running | — | — |
+| 2 The fit bodies in the repo | 1 | a worker (models) | — | — |
+| 3 The forge's tables as records | 1 | a worker (rules) | — | — |
+| 4 The samples for the open questions | 1 | the manager | — | — (it asks O1–O3) |
+| 5 The springs on the figures | 2 | a worker (engine and models) | 1, 2 | — |
+| 6 The tones and the ink for new-style models | 2 | a worker (engine) | — | O1 for its ink colour and boundary lines |
+| 6b The figures' own shadows | 2 | a worker (engine) | 6 | O2 (made only if it asks) |
+| 7 `ForgeRules` | 2 | a worker (rules) | 3 | — |
+| 8 Artifacts, key items, the effect kinds | 2 | a worker (rules) | 3 | — |
+| 9 Weapon and caster parts | 2 | the manager | 4 | O1, O3 |
+| 10 The painter's long lists | 3 | a worker (engine) | — | — |
+| 11 Composite items | 3 | a worker (engine) | 5, 6 | O3 for the ladder's pieces |
+| 12 The item rules and the gear in the save | 3 | a worker (rules) | 7, 8 | — |
+| 13 Armour, helmets, shields | 3 | the manager | 2, 9's first batch | O1, O3 |
+| 14 The item pictures | 4 | a worker (engine) | 6, 10, 11 | — |
+| 15 The inventory and the details | 4 | a worker (screens) | 10, 12 | — |
+| 16 The paper doll and equipping | 4 | a worker (screens) | 12 | — |
+| 17 The Dev catalogue and the sounds | 4 | a worker (screens) | 15, 16 | — |
+| 18 The families in the repo | 3–5, per batch | a worker (models) | 11 and each approved batch | the batches (so O1, O3) |
+| 19 Masterworks, Exotics, artifacts, key items, natural weapons, glyphs | 4 | the manager | 9 | O1, O3 |
+| 20 The live pictures in the screens | 5 | a worker (screens) | 14–17, 18's first batch | the first models |
+| 21 End to end and the close | 5 | a worker | 20 | the first weapons in the hands |
+
+**Wave 1** (in parallel; the springs first, GP-11i)
+
+1. **The springs in the engine** (engine; the survey's S1). Running since 2026-12-04, the engine worker on `gm3-springs`.
+   - Owns: the spring files in `Engine/Statventure/Animation/` (new), their tests, the reference harness for three-vrm
+     (Node, its package fetched once into the build cache as Node is) with its committed trajectories, and
+     `Docs/Animation.md`'s new section ("Spring bones").
+   - The rest of the springs' design (GM3-P4, GM3-P7, GM3-P10: the calls in `Scene/Actor.cs`, `Scene/SceneView.cs` and
+     `Animation/Gear.cs`; `ModelNode` v3 with `GltfImport`'s chain and collider extras; the presets' record and its
+     loader; the ground's and the contacts' exclusion; the test chain models in `make_models.py`) goes with step 1 as far
+     as its brief takes it; what it leaves is step 5's, named at step 1's merge.
+   - Must not touch: `Tools/Models/humanoid/`'s models and manifest, the packs, the renderer's shaders, the old game, the
+     game's program and data library, the other wave-1 steps' files.
+   - Finished: the rule tests and three-vrm's trajectories (within 1e-9 m) pass in `test.sh` on the GPU and lavapipe, a
+     recorded trajectory exact on both; the cost measured (a figure's chains a frame); the mutations of "The springs"
+     killed; docs current. No approval (the motion is step 5's).
+2. **The fit bodies in the repo** (models; S2; GM3-P22, GM3-P24, GM3-P25).
+   - Owns: the family `Tools/Models/anime/` (the six mannequins and the fit woman's hair part by script from the
+     manager's builders, colliders by the builders as extras, glb export with palette slots), its manifest and its build
+     and check (`make-humanoid.sh`'s form or a script beside it), the models in `Assets/Models/anime/` (not packed yet);
+     a lighten trial on one fit body (a battle level) measured and reported for GM3-P24; the bodies played through the 34
+     clips in the figure mode and the poses' findings measured (Style.md point 10).
+   - Must not touch: the manager's scratch (read only), `Tools/Models/humanoid/`, the engine, the packs.
+   - Finished: each model built twice to the same bytes; rendered by Blender beside the manager's approved sheets, the
+     same to the eye (the manager's check); the counts and the trial reported. No approval of the user (GP-11j approved
+     the bodies; the mannequin's tone is shown with step 4's samples).
+3. **The forge's tables as records** (rules; A1; Q9, Q10; GM3-P26).
+   - Owns: `Game/Statventure.Game.Data/Forge/` (the eleven forge kinds and the two helpers), `Assets/Data/data/forge/`,
+     the oracle module `forge-tables`, the converter (`STATVENTURE_FORGE_DATA=write`), `data.pak`, tests.
+   - Must not touch: the screens, `Effect.cs`'s existing subtypes, models, step 1's and step 2's files.
+   - Finished: every record equals the old table; Q10's checks; `data.pak` made; the editor shows the kinds; mutations
+     killed. No approval.
+4. **The samples for the open questions** (the manager, Blender; his own).
+   - O3: a longsword of Roundtable parts at the seven rarities in a row; one heavy armour on the average woman fit body
+     likewise; the rare longsword by Elven and Hellmade beside the Roundtable one; one artifact shape in the four rarity
+     styles; each way of building the ladder as its own row. O1: a forged sword and shield in a GM2 hero's hands on the
+     sheet's panel in the study's colours and warm ink, and toned toward the game's look. O2: a fit body with and without
+     its own shadows. The mannequin's neutral tone shown with them.
+   - Then the three questions asked with the question tool and answered here ("Open questions").
+
+**Wave 2**
+
+5. **The springs on the figures** (engine and models; S3; Q3, Q16; GM3-P4, GM3-P7–GM3-P9). After 1 and 2.
+   - Owns: what of the springs' joins step 1 leaves (listed in step 1); the chains and presets of the fit woman's hair and
+     bust, a test skirt and cape; the 72 tails with chains (`Tools/Models/humanoid/parts/tail.py`; the lizardman's and
+     the Half-Beast's packs rebuilt); the colliders by the body builders (the fit bodies' and the tailed races'); the
+     approval videos (GM3-P9).
+   - Must not touch: GM2's other models, the renderer, the rules and the screens.
+   - Approval stop: the videos (hair, bust, skirt, cape, tails; three variants each), a variant picked per kind, then
+     corrections by word; measured before (the tails' and locks' distances into colliders and the ground, the largest
+     angles, no jump past a bound).
+   - Finished: Q85's `death` without the lift; the tests on the real chains; the springs running in the game's live
+     figures (the sheet, the carousel, the maker: tails swing), their comparisons with the springs off and one skinning
+     check (GM3-P6); the cost of the carousel's figure measured on the GPU and lavapipe.
+6. **The tones and the ink for new-style models** (engine; S5's decided part; GM3-P14–GM3-P17).
+   - Owns: per-material lit, shadow, shine and glow tones; the band per material in each draw; the hard highlight
+     following the view and its Blender rule in shader nodes; hatching off by the material flag for new-style models;
+     ink widths per kind of view; each with its reference scenes and tests; `Docs/Renderer-3D.md`. When O1 is answered:
+     the ink's colour and material-boundary lines for new-style models as the answer says (the harness's Freestyle
+     `select_material_boundary`).
+   - Must not touch: `Animation/`, the springs, models, the game's screens.
+   - Finished: a test item and a fit mannequin held to Blender in these rules; GM2's look and figures unchanged (their
+     references pass as they are). No approval (the samples showed the look).
+   - **6b, only if O2 asks for them:** figures' own shadows (a figure-sized sharp shadow map a view, bias for thin
+     hair; an M6 decision changed), with their Blender references.
+7. **`ForgeRules`** (rules; A2; GM3-P27, GM3-P29). After 3.
+   - Owns: `Forge/ForgeRules*.cs`; the modules `forge-ids`, `forge-items-weapons`, `forge-items-armour`,
+     `forge-items-casters`, `forge-items-masterworks`, `forge-curves`, `forge-generate`; tests.
+   - Must not touch: the item rules, the save, the screens.
+   - Finished: every module's cases equal; `armCharacter` and the templates done; mutations killed. No approval.
+8. **Artifacts, key items and the effect kinds** (rules; A3; GM3-P28). After 3; beside 7.
+   - Owns: `Items/` (`item.artifact`, `item.key-item`), `Effects/` (the union v2, the 89 subtypes, the grown fields, the
+     labels), the masterwork ramp, the artifact fold, the converter for the two files.
+   - Must not touch: `ForgeRules`, the screens.
+   - Finished: the 85 and the 5 written from the JSON; the labels of all 110 kinds equal the old ones; the fold equal on
+     the `item-rules` cases; the union's upgrade fixtures; mutations killed. No approval.
+9. **Weapon and caster parts** (the manager, Blender). After 4; waits for O1 and O3.
+   - The first maker's full set of weapon parts for approval, then the other seven; the casters' parts; the string and
+     the arrow; made to the clips' grips and measured (GM3-P12); shown on the fit bodies and in GM2 heroes' hands (the
+     hobbit's and the Goliath's at their sizes), standing, walking and swinging; batches approved.
+
+**Wave 3**
+
+10. **The painter's long lists** (engine; Q12: the engine item "The painter paints every row of a scroll container").
+    - Owns: `UI/Paint/` (a scroller's content painted within its cull rect as Blink's `CullRect` and
+      `PaintLayerPainter`'s interest rect), its tests against Chromium, `claude-work/m11/step8/ListBenchmark`'s measure,
+      `Docs/Compositing-Port.md`.
+    - Must not touch: the game's screens, the editor's own list (it keeps P37's rows).
+    - Finished: 2,021 rows painted in about the time of the rows in view; every engine, editor and game screen fixture
+      unchanged; mutations killed.
+11. **Composite items** (engine; S6; Q2, Q4; GM3-P11, GM3-P13). After 5 (`Actor.cs`, `Gear.cs`) and 6 (the tones).
+    - Owns: parts joined at points in `ActorItem`; a palette per item and garment; the race's scale at the socket; the
+      bow string's nock by state and the arrow; the rune glyphs' slots and glow; the gear scenes' Blender references.
+      When O3 is answered: the ladder's pieces if the answer needs the engine.
+    - Must not touch: models beyond stand-ins, the screens, the rules.
+    - Finished: a stand-in forged sword of three parts by three makers and a bow through `hold-bow` and `bow` held to
+      Blender's evaluation; a sword and a shield on the hobbit and the Goliath scaled; a sword and armour of two metals on
+      one fit body, each in its own colours; mutations killed.
+12. **The item rules and the gear in the save** (rules; A4; GM3-P30–GM3-P32, GM3-P34, GM3-P35). After 7 and 8.
+    - Owns: `Items/ItemRules*.cs`; `actor.gear`, `actor.sheet` v2, `save.game` v3 and their fixtures; `SheetContext`'s
+      two seams filled; the modules `item-rules` and `item-helpers`; the old checks' item and sheet halves.
+    - Must not touch: the screens, models.
+    - Finished: equal on every case; a GM2 save opens with empty gear; GM3-P31's corrections; mutations killed. No
+      approval.
+13. **Armour, helmets and shields** (the manager, Blender). After 2 and 9's first batch; waits for O1 and O3.
+    - Per maker: the body armour designs fitted to the six fit bodies (Q1), the helmets, the shields; measured
+      (penetration per clip) and shown on the fit bodies standing, walking and swinging, and on the mannequin as the
+      details will show it (Q8); batches approved.
+
+**Wave 4**
+
+14. **The item pictures** (engine; S7; Q6–Q8; GM3-P19, GM3-P20). After 6, 10 and 11.
+    - Owns: the shared renderer, the stills' cache and its frame budget, the details' live view; the pictures' camera and
+      light per kind; the mannequin for armour's large picture; tests (a still equal to its live view, memory bounds, the
+      budget); `Docs/Renderer-3D.md`.
+    - Must not touch: the screens' markup, models beyond stand-ins.
+    - Finished: the tests; the memory and frame cost measured on the GPU and lavapipe; the light and pose shown to the
+      user on stand-ins or the first models (GM3-P20).
+15. **The inventory and the details** (screens; B1; Q6, Q7, Q11; GM3-P35, GM3-P36, GM3-P38). After 10 and 12.
+    - Owns: `Screens/Inventory/`, its stylesheet, `IItemViews` and `NoItemViews`, the rail's Inventory enabled, the
+      fixtures.
+    - Must not touch: the sheet's slots, the catalogue, models.
+    - Approval stop: captures in both themes (the families, the details, the empty states).
+    - Finished: the fixtures pass at 1 and 1.65; the texts equal the old functions'; rows in view only (step 10).
+16. **The paper doll and equipping** (screens; B2; Q1, Q2, Q15). After 12; beside 15.
+    - Owns: the sheet's slot markup (compact, Q15) and tooltip, the slots' small pictures through `IItemViews`, the
+      equip actions and the status line, the figure's `FigureGear` from the gear (weapons and shields only, Q1; stand-in
+      models until the art).
+    - Must not touch: the inventory's list, the models.
+    - Approval stop: the captures of the compact slots (Q15) in both themes, all five filled, with a two-handed weapon,
+      with the tooltip open, the narrow doll.
+    - Finished: the fixtures; the figure rebuilt on every change.
+17. **The Dev catalogue and the sounds** (screens; B3; Q5, Q13). After 15 and 16.
+    - Owns: the catalogue screen with Q5's additions; the five sound patches (approved by ear: candidates played with
+      `play-sounds.sh --candidates`), `SoundNames`, their calls in the inventory's, the doll's and the catalogue's
+      actions; `end_to_end.py`'s forge-and-equip steps.
+    - Must not touch: the rules, models.
+    - Approval stops: the catalogue's captures; the sounds by ear.
+    - Finished: the fixtures; each sound's fixture against Chromium (GM2 step 12's form); the end-to-end flow with the
+      forge and the equip passing on the GPU and lavapipe.
+18. **The families in the repo** (models; S8; GM3-P23). After 11; once per approved batch of steps 9, 13 and 19.
+    - Owns: the Blender families `weapon-parts`, `caster-parts`, `garments` (fitted by script to the six fit bodies),
+      `shields`, `masterworks`, `artifacts`, `key-items` from the manager's approved scripts; their models, references
+      and tests; the mannequins packed with the first armour batch; the packs (in `models.pak`, or a pack of their own
+      asked of the user as GM2's Q77 was); the parts' table; the materials' tones (with "Left to the steps").
+    - Must not touch: the manager's scratch, GM2's models, the engine.
+    - Finished per batch: built byte for byte, each part and design held to Blender alone and worn, the pack sizes
+      measured (GM2-P46's record measured again at the first armour batch, GM3-P23).
+19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9;
+    waits for O1 and O3.
+    - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
+      the four rarity styles and the 5 masterwork artifacts; the 5 key items; the 4 natural weapons; the 24 glyphs;
+      batches approved.
+
+**Wave 5**
+
+20. **The live pictures in the screens** (screens; B4). After 14–17 and 18's first batch.
+    - Owns: the real `IItemViews` on step 14's renderer in the inventory, the details, the catalogue and the doll's
+      slots; the views' counts and cost measured on the GPU and lavapipe (GM2-P16's rule); the masks.
+    - Must not touch: models.
+    - Finished: "The item pictures"' timings met (the first frame, two frames for a scrolled row, no stale picture) and
+      measured; masks in place; the screens' fixtures unchanged.
+21. **End to end and the close** (C). After 20 and the first weapons and shields in the hands.
+    - Owns: `end_to_end.py`'s last steps (an armour piece forged and its slot and picture; the sword in the hero's hand
+      on the sheet); the old checks' remaining GM3 halves; `check-packages.sh`'s new entries; the user's "Checks by hand
+      on Linux" gathered from the steps; the docs.
+    - Finished: the flow passing on the GPU and lavapipe; every GM3 expectation of the old checks held; the tick asked
+      of the user.
+
+## How it works
+
+Each step's entry is added here when it lands.
+
+## Checks by hand on Linux
+
+What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
+list); none yet.
+
+## Status
+
+**GM3 started on 2026-12-04 on the user's go; the design is decided but for O1–O3; step 1 is running.** Open for the
+user: O1–O3, asked by the manager with step 4's samples.
+
+- **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
+  `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
+  the art), checked against the code of the old game and the port: what moved ("Where the plan was wrong or has
+  moved"), the boundary, the method, the design, the counts and 21 steps in five waves. Recorded the same day: the
+  user's detail round Q1–Q16 (Q15 not the recommendation: compact slots), the three open picture questions O1–O3, and the
+  manager's GM3-P1–GM3-P38 (the versioning read for GM3-P30: `save.game` goes to v3). Step 1 (the springs) started the
+  same day on `gm3-springs`, beside this doc.
