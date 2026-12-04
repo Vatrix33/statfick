@@ -687,6 +687,25 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-04 (the PC, GM2-P51's task on the branch `gm2-shader-build`, 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new, the engine's: the compiler's rules and the tests' check, `CompiledShadersTests`)): **the stale-shader trap
+  solved: a build never runs stale compiled shaders** (`Docs/Renderer-3D.md`, "The shaders' build"; `Docs/Game/Hero.md`,
+  "How it works", "The shaders' build"). Until now `Shaders/Bin/*.spv` was compiled only by `build.sh` and `test.sh`, and
+  a plain `dotnet build` or a filtered `dotnet test` embedded whatever lay there: twice (2026-12-02 and 03) a worktree
+  whose binaries predated the posed normals ran their new code, and every 3D test faulted the PC's GPU (the 9c entry
+  below). Now every build of the engine compiles them first, by content (a manifest pairs each binary with its
+  source, the includes and the compiler's settings; file times don't count), and the tests stop before any GPU work when
+  the embedded shaders aren't the sources' (a `--no-build` run after a source changed: "The engine's compiled shaders
+  aren't its sources' (…)"). Nothing to run first any more, in a clean clone or after a rebase; the scripts' own compile
+  steps are gone. Gotchas: an MSBuild target hooked with `BeforeTargets="PrepareResources"` runs after its dependencies,
+  too late to add embedded resources without their metadata; a `ProjectReference` to an executable copies its apphost,
+  `.deps.json` and `.runtimeconfig.json` into every program above it, publishes too, unless `Private="false"`;
+  `Environment.Exit` inside a module initializer hangs the process when the same assembly has registered an exit
+  handler (`PerUserFolders`' in the tests, when its initializer runs first: .NET runs the handlers on the finalizer
+  thread and waits, and the handler waits for the module initializer), so the tests' guard kills the process; this
+  session's sandbox refuses a command naming a path with "Source" in it beside `source` or `git` (scripts in a file).
+  Recipes: `claude-work/gm2/shader-build/tools/` (`runner.py`: the build's rules on clean copies of the tree, with
+  `--mutation`; `tree.sh` a clean copy of the worktree or a commit; `res.sh` an assembly's resources with their hashes;
+  `bundle_extract.py` a single-file program's entries; `publish-tree.sh` a tree's four packages).
 - 2026-12-03 (the PC, GM2's races' worker, Q83 on the branch `gm2-races`, 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1))): **true sizes in the race
   carousel** (`Docs/Game/Hero.md`, "How it works", "Q83: true sizes in the carousel"). Gotchas: the live views' cameras
   are framed on both sides (the engine's `Portraits`, Blender's `assemble.py` from the data on its own), so a change of
@@ -746,7 +765,9 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   compiled shaders in `Engine/Statventure/Shaders/Bin/` (ignored by git, compiled only by `build.sh` and `test.sh`), so
   after a rebase that changes a shader compile them first (`dotnet Tools/ShaderCompiler/bin/Release/net10.0/`
   `ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin`), else the new code runs the old
-  SPIR-V: GPU page faults, `VK_ERROR_DEVICE_LOST` in every 3D test, a crashed test host on lavapipe. Recipes: `claude-work/gm2/races-repo/tools/`
+  SPIR-V: GPU page faults, `VK_ERROR_DEVICE_LOST` in every 3D test, a crashed test host on lavapipe (solved 2026-12-04 by
+  GM2-P51: the engine's build compiles them by content, the tests stop on stale ones; GM2-P51's entry of 2026-12-04
+  above). Recipes: `claude-work/gm2/races-repo/tools/`
   `build-race.sh`, `check-race.sh`, `refs-race.sh`, `pack-kinds.py` (a models pack's bytes by kind), `lists-9c.py`.
 - 2026-11-23 (the PC, GM2's races' worker, step 9b on the branch `gm2-races`, 6440 + 1177 = 7617 tests on the GPU and lavapipe (`main` `50a749fb`: 5395 + 1131 = 6526; 1091 new: the engine's 1045, each new model's skeleton, rest and weights (780) and each new part of the head following the head alone (248), a build's bones per race and sex (4), each race's body's contacts (12), GM2-P45's (1); the game's 46, the races' Blender samples shaded and inked (40), the live figures against Blender (2) and on the shipped data (3), the maker (1))): **the races' tools, the elf
   and the dark elf** (`Docs/Game/Hero.md`, "How it works", step 9b). Gotchas: a race's models carry its size (GM2-P38),

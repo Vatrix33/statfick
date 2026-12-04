@@ -417,6 +417,50 @@ come up.
   camera's place, field of view and projection at two aspects and the sun's direction on a stage's
   frames (`Golden/stage-dolly.json`), and a render through them (`scene-dolly`).
 
+## The shaders' build
+
+(GM2-P51, the manager's, 2026-12-03; `Docs/Game/Hero.md`, "How it works", "The shaders' build". The engine's shaders,
+the canvas's and the 3D renderer's alike.)
+
+- **Every build of the engine compiles its shaders before it embeds them.** The sources are
+  `Engine/Statventure/Shaders/Source/` (`*.vert`, `*.frag`, `*.comp` are stages, `*.glsl` includes); the SPIR-V goes to
+  `Shaders/Bin/<stage>.spv` (git-ignored) with `Shaders/Bin/manifest.txt`, and the engine embeds both
+  (`Statventure.Shaders.<stage>.spv`, read by `ShaderLibrary`; `Statventure.Shaders.manifest.txt`). The engine's project
+  (`Statventure.csproj`) references `Tools/ShaderCompiler` for the build's order only (`ReferenceOutputAssembly` and
+  `Private` false: nothing of the compiler is referenced, copied or published, and ShaderC's package doesn't flow to the
+  engine or its programs; built in the engine's configuration and for no runtime, `GlobalPropertiesToRemove`, so it runs
+  on the machine that builds even in a publish for Windows), and its target `CompileShaders`, the first of
+  `PrepareResources`' steps, runs it (`dotnet <its dll> Shaders/Source Shaders/Bin`, the dotnet that runs the build)
+  and then takes `Shaders/Bin`'s files as embedded resources: so `dotnet build`, `dotnet test` (filtered or not), the
+  scripts, a publish and an IDE's build all embed the sources' shaders, a clean clone included (no `Shaders/Bin` yet),
+  with no step before. A solution build compiles them once (the engine is one project instance).
+- **What is compiled, by content** (`Tools/ShaderCompiler/ShaderBuild.cs`): the manifest pairs each binary's SHA-256
+  with its source's, under the includes' hashes and the compiler's settings (`shaderc <BRUTAL.ShaderC's version>
+  Vulkan_1_3 Performance`). A stage is compiled again when its binary is missing or isn't the one recorded, or its
+  source, any include or the settings differ; a binary with no stage is removed. File times don't count: a checkout or a
+  copy can leave a binary newer than a source it doesn't belong to (the trap of 2026-12-02 and 03: a worktree's older
+  `Shaders/Bin` ran with the posed normals' new code, every 3D test faulted the PC's GPU and the test host crashed on
+  lavapipe). Usually nothing is stale: the step takes about 40 ms and leaves the files as they were, so the engine
+  isn't compiled again; a full compile of the 31 stages takes 0.3 s. A binary or the manifest is rewritten only when its
+  bytes change (an include's change compiles every stage, but rewrites only the binaries that came out different).
+- **A stage that doesn't compile fails the build**: its error is printed as MSBuild's (`<file>(<line>): error GLSL:
+  ...`, shown at any verbosity), its old binary removed, its record dropped, the exit code 1.
+- **One compile of a folder at a time:** the compiler holds `Shaders/Bin/.lock` (an exclusive open; two builds of the
+  engine at once, in two processes, wait for each other: the second finds the first's binaries current); each file is
+  written beside its place and moved over it.
+- **The tests' guard** (`Tests/Statventure.Tests/Infrastructure/CompiledShaders.cs`, linked into the game's tests):
+  before any test of the process runs (a module initializer), the engine's embedded binaries are held to its embedded
+  manifest and the manifest to the repo's sources; on a difference (a run with `--no-build` after a source changed, an
+  engine built some other way) the process prints one message naming the difference and what to run, removes its
+  scratch per-user folder and kills itself, before any GPU device is made (`dotnet test` shows "The active test run was
+  aborted" with the message). Not `Environment.Exit`: .NET runs the exit handlers on the finalizer thread and waits for
+  them, and a handler of the test assembly (`PerUserFolders`', registered by its own module initializer when that runs
+  first, as in the game's tests) waits for the module initializer still running: the process hangs.
+- `Tools/ShaderCompiler <source folder> <output folder> [--force]` still runs by hand (`--force` compiles every stage).
+  Until GM2-P51 the scripts (`build.sh`, `test.sh` through it, `publish.sh`, `end-to-end.sh`, `play-figure.sh`,
+  `mutate.py`, and the PowerShell ones) compiled them first and a plain `dotnet build` embedded whatever lay in
+  `Shaders/Bin`; those steps are gone, the scripts' commands unchanged.
+
 ## Reference harness
 
 (M7 added to these scenes: models placed by a matrix, posed by node world matrices and grouped, a
@@ -926,3 +970,8 @@ Started 2026-10-30.
   Goliath never affected); no engine code changed, so no other comparison and no cost
   moved; the Saltbraid 9.66 → 0.68 % unlike ink on both drivers, the two races' worst now 0.87 %. The user's Q86 kept the
   thin line the game draws.
+- **GM2-P51's task (2026-12-03/04, the branch `gm2-shader-build`; "The shaders' build" above; `Docs/Game/Hero.md`, "How it
+  works", "The shaders' build").** No build runs stale compiled shaders any more: the engine's build compiles them by
+  content before it embeds them, and the tests stop before any GPU work when the embedded ones aren't the sources'. No
+  shader, limit or picture changed: the compiled bytes are main's, byte for byte, in `Shaders/Bin`, in the engine and
+  in the four packages.

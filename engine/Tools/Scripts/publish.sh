@@ -74,9 +74,7 @@ vc_runtime() {
   echo "$folder"
 }
 
-# The shaders the engine embeds, as build.sh compiles them (a clean tree has none).
-dotnet build Tools/ShaderCompiler -c Release -v quiet -nologo >/dev/null
-dotnet Tools/ShaderCompiler/bin/Release/net10.0/ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin
+# (The shaders the engine embeds are compiled by the engine's build in each publish: GM2-P51.)
 runtime_folder=()
 for package in "${packages[@]}"; do
   if [[ "$package" == *-windows ]]; then

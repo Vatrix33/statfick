@@ -30,6 +30,9 @@
   <ItemGroup>
     <!-- The sandbox's figure mode (GM2 step 3a), compiled in here as the sandbox compiles it: its tests are in Sandbox/. -->
     <Compile Include="../../Samples/Statventure.Sandbox/Figure/*.cs" LinkBase="Sandbox/Figure" />
+    <!-- The shader compiler's bookkeeping (GM2-P51): Infrastructure/CompiledShaders checks the engine's embedded shaders
+         against the sources with it before any test runs; its tests are in Infrastructure/CompiledShadersTests. -->
+    <Compile Include="../../Tools/ShaderCompiler/ShaderBuild.cs" Link="Infrastructure/ShaderBuild.cs" />
   </ItemGroup>
 
   <ItemGroup>

@@ -59,10 +59,8 @@ if [ -n "$dump" ] && [ -z "${STATVENTURE_FIGURE_CAGED:-}" ] && command -v cage >
 fi
 
 cd "$STATVENTURE_SOURCE"
-# The engine's shaders first (build.sh's two lines: a clone or a worktree has none compiled until then).
-if ! output="$(dotnet build Tools/ShaderCompiler -c Release -v quiet -nologo 2>&1 \
-  && dotnet Tools/ShaderCompiler/bin/Release/net10.0/ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin 2>&1 \
-  && dotnet build Samples/Statventure.Sandbox -c Release -v quiet -nologo 2>&1)"; then
+# The sandbox (the engine's build compiles its shaders first: GM2-P51).
+if ! output="$(dotnet build Samples/Statventure.Sandbox -c Release -v quiet -nologo 2>&1)"; then
   echo "$output" >&2
   exit 1
 fi

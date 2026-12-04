@@ -368,6 +368,21 @@ engine's line was whole (the reading "lost to the surface under it" was wrong). 
 ink references made again, the Saltbraid's comparison back (unlike ink 9.66 % → 0.68 % on both drivers, no engine
 change) and `AssemblyTests.Owed` removed with its counting test; the user's Q86 kept the thin line.
 
+**GM2-P51, a build must never run stale compiled shaders (the manager, 2026-12-03, after the trap met twice: on
+2026-12-02 by the races' worker and on 2026-12-03 by GM2-P50's):** the compiled shaders (`Shaders/Bin/*.spv`,
+git-ignored) were compiled only by `build.sh` and `test.sh`, and a plain `dotnet build` or a filtered `dotnet test`
+embedded whatever lay in `Shaders/Bin`; after the posed normals changed `normals.comp` and `mesh.vert`, a worktree whose
+binaries were older ran the new engine code with the old shaders: every 3D test faulted the PC's GPU
+(`VK_ERROR_DEVICE_LOST`, amdgpu page faults and a ring timeout) and the test host crashed on lavapipe. The PC is the
+user's own machine, where a hung GPU is a harm. A tooling task of its own: make it impossible to build or test the
+engine with shader binaries that aren't its sources', on Linux, in the cloud and on Windows; preferably the build
+compiles them (incrementally, so `dotnet build`, `dotnet test`, the scripts and an IDE all get current shaders with no
+second step), else the build refuses by content and a test proves the embedded shaders are the sources' before any GPU
+work; the scripts keep working, the packages hold the same shaders, no shader, limit or picture changes; the stale case
+proved on lavapipe or without drawing, never on the GPU. **Done (2026-12-04, the branch `gm2-shader-build`; "How it
+works", "The shaders' build"; `Docs/Renderer-3D.md`, "The shaders' build"):** the engine's build compiles them by content
+before it embeds them, and the tests stop before any GPU work when the embedded ones aren't the sources'.
+
 ### Questions from the steps (Q43–Q74 and Q76–Q89, the user, 2026-11-15 to 2026-12-03)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
@@ -2315,6 +2330,10 @@ an empty panel, placeholder emblem pictures), never shipped (GP-3).
      maker's and the sheet's figure filling its panel as before; `assemble.py` framing the same from the data; the
      carousel's ten live comparisons rendered again, under their own limits (the user's Q89: the edges' mean 4.8, the
      hobbit drawn small). Its choices: "How it works", "Q83" ("Choices made").
+   - **Beside them, GM2-P51's task done (2026-12-04, a worker, the branch `gm2-shader-build`; "How it works", "The
+     shaders' build"):** every build of the engine compiles its shaders by content before it embeds them, and the tests
+     stop before any GPU work when the embedded ones aren't the sources'; the scripts' own compile steps gone, their
+     commands unchanged; no shader, limit or picture changed. Its choices: there ("Choices made").
    - **Before 9b–9e, the race packs' engine task done (2026-11-22, the races' worker, the branch `gm2-race-packs`; "How it
      works", "The race packs"):** the user's Q77 (a pack per race) in the mounts, the editor, `make-models-pack.sh` and the
      tests, and GM2-P44's deterministic builds; GM2-P45 and GM2-P46 recorded. Its choices: there ("Choices made"). What
@@ -2513,7 +2532,7 @@ parts:
 its files). `Statventure.Sandbox --figure <body.glb> [--clips <glb>] [--look <name or file>] [--garment <glb>]…
 [--item <glb>@<socket>]… [--view …] [--size WxH] [--elevation] [--margin] [--extent] [--focus] [--perspective]
 [--dump <folder> [--fps N] [--times t,…] [--scene-file <file>]]`, run by `Tools/Scripts/play-figure.sh <body.glb> …`
-(it compiles the shaders and builds the sandbox in Release first).
+(it builds the sandbox in Release first, whose build of the engine compiles the shaders: GM2-P51).
 - `FigureLook`: the look file read strictly, as `look.py` writes it (every key, nothing else, each value of its kind, an
   `InvalidDataException` naming the first problem), into `CelStyle`, `SunLight`, the background and a `Palette`; the
   slot names aren't checked here (look.py's list).
@@ -6831,6 +6850,121 @@ every figure stands by its soles) on the tallest's row, each figure still centre
 from the models' data without the GPU, cached per data and look; Blender's side given the tallest's look (`among`) and
 framing on its own.
 
+### The shaders' build: a build never runs stale compiled shaders (GM2-P51; 2026-12-03/04, the branch `gm2-shader-build`)
+
+GM2-P51's task (the manager's brief, 2026-12-03; "Decisions", GM2-P51): make it impossible to build or test the engine
+with shader binaries that aren't its sources', on Linux, in the cloud and on Windows. How it works now, for whoever
+builds: `Docs/Renderer-3D.md`, "The shaders' build".
+
+**Chosen: the build compiles them** (the brief's preferred way), not "the build refuses": refusing would have kept the
+second step a developer must remember and only turned forgetting it into an error, while compiling closes the trap for
+every route at once (`dotnet build`, `dotnet test` filtered or not, the scripts, a publish, an IDE). It is sound here
+because the compile is cheap (all 31 stages 0.3 s; about 40 ms when nothing is stale, which is nearly always) and
+because MSBuild's own project graph does what made it look hard: the compiler is a `ProjectReference` of the engine, so
+the restore, the build order, the configuration, a publish's `--artifacts-path` and a solution build that builds it once
+are MSBuild's; `ReferenceOutputAssembly="false"` and `Private="false"` keep it out of the engine and of every program
+(nothing referenced, copied or published; NuGet doesn't flow ShaderC's package), `GlobalPropertiesToRemove` keeps a
+runtime given to the engine (`-r win-x64`) off it, so it always runs where the build runs; its output's path comes back
+through `OutputItemType`. The engine's target `CompileShaders`, the first of `PrepareResources`' steps, runs it with the
+dotnet that runs the build and embeds what it leaves. The tests' guard is a second layer for what skips the build.
+
+**What a plain build does now** (each shown by the runner below, on clean copies of the tree):
+- *A clean clone* (no `Shaders/Bin`): compiles all 31 stages and embeds them with the manifest; a solution build compiles
+  them once.
+- *Unchanged*: compiles nothing, rewrites nothing, and the engine isn't compiled again (`shaders: 0 built, 31 up to
+  date, 0 failed`).
+- *A stale binary* (another stage's bytes planted in `mesh.vert.spv`, dated an hour after its source): compiled again,
+  that stage only.
+- *A binary newer than its source*: file times don't count; a binary is kept only when its bytes are the ones the
+  manifest pairs with its source as it is. The trap itself, `Shaders/Bin` compiled from the sources before the posed
+  normals (`7c343cb4^`), the old way (no manifest) or with its manifest, dated after today's sources: every stage
+  compiled again, the embedded shaders main's.
+- *A source touched but the same*: nothing compiled. *An include changed*: every stage compiled, only the binaries that
+  came out different rewritten. *A stage removed*: its binary removed and no longer embedded. *A stage that doesn't
+  compile*: the build fails with its error as MSBuild's (`…/skin.comp(36): error GLSL: 'this' : Reserved word.` for a
+  line of English added at its end; shown at quiet verbosity), its old binary removed.
+- *A test run with `--no-build` after a source changed*: the test process stops at once, before any test (the module
+  initializer of both test projects; the process killed, its scratch per-user folder removed), `dotnet test` saying "The
+  active test run was aborted. Reason: Test host process crashed : The engine's compiled shaders aren't its sources'
+  (mesh.vert changed). Build the engine again before testing (…)"; the game's tests the same ("(normals.comp
+  changed)"). The same run without `--no-build` compiles and passes.
+- *`--no-dependencies`*: compiles with the compiler already built; in a clean clone it fails saying the compiler isn't
+  built. *The engine built for a runtime* (`-r win-x64`): the compiler still built for this machine and run.
+
+**The proof.** `claude-work/gm2/shader-build/tools/runner.py` (scenarios S1–S16 and S9b on clean copies of the tree in
+folders whose names have a space, as the repo's; the one 3D test it runs, `CornerNormalsTests`, on lavapipe only; a run
+the guard should stop is killed as hung after 240 s): 73 of 73 held on the tree rebased on `6acf026c` (`runner-r4.log`).
+Never reproduced on the GPU. Main's compiled shaders (`baseline-bin`, main's compiler on main's sources) are the bytes
+in `Shaders/Bin` and in the engine after every scenario. The packages: main's four (`6acf026c`, its route: the compiler
+run first) and this tree's four (no step before), published from one folder (the same paths in their symbols) with the
+same time: every file of the four packages and every entry of their four single-file programs is the same bytes but the
+engine's assembly, whose 31 shaders are main's byte for byte and which embeds the manifest besides
+(`compare_packages.py`; `check-packages.sh` gives both sets the same problems, the scratch copies having no git, and
+their listings unchanged). The wiring, the compiler's program and the guard's stop broken one at a time through the
+runner (`--mutation`): 16 breaks, 14 caught; the two left are each a second safety for a rule the other holds, caught
+together (W4, the target hooked after the resources are split, beside the binaries' metadata: W4b without both; P3, exit
+code 0, beside the errors in MSBuild's form, which fail `Exec` by themselves: P3b without both). The guard's four (G1 no
+stop, G2 the game's tests without it, G3 `Environment.Exit` back, which hangs the game's tests, G4 the scratch folder
+left) on the rebased tree; the others on `5abb0fc2`, their files unchanged since. The C# rules with `mutate.py`
+(`mutations.json` there, 33): 29 killed by the tests; the three that break the guard's reading end the test process
+with the guard's message before any test, which `mutate.py` reads as a survivor (checked by hand, `guard-mutations.py`,
+again after the guard's change: each run aborted naming its difference, "blur.frag.spv isn't embedded", "the engine
+embeds no shader manifest"); one can't differ ("a stage with no record counted current": a missing record's source hash
+fails the next comparison, its missing binary the one after); a test of a new stage added for it
+(`ANewStageIsCompiled`) and the rule broken where nothing stands in (`mutations-2.json`): killed. The real folders
+unchanged by every mutation.
+
+**The hang found on the way.** The runner's first full pass with S9b (2026-12-03) stopped at the game's tests' guard
+and was lost to the PC's reboot before anyone read it; its rerun on 2026-12-04 hung at the same place: the guard ended
+the process with `Environment.Exit`, and in the game's tests that waits forever ("Facts found"). Now the guard kills the
+process; G3 puts the old exit back and the runner catches it.
+
+**Runs:** each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device
+(`claude-work/gm2/shader-build/logs/full-final-gpu.log`, `full-final-lavapipe.log`, 2026-12-04, on the commit rebased on
+`main` `6acf026c`): 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new,
+the engine's `CompiledShadersTests`); no warning from the new code. The clean clone (`clean-clone.sh`: the commit's
+`git archive` in a folder whose name has a space, no `Shaders/Bin`, no script run first): a plain `dotnet build` of the
+solution compiled the 31 stages once (`shaders: 31 built, 0 up to date, 0 failed`) into main's bytes, then a plain
+filtered `dotnet test` (`CornerNormalsTests`, lavapipe) passed. The player's real folders the same before and after
+every run.
+
+**Windows and the cloud.** Nothing to install or run differently: the cloud's setup is unchanged (the compiler's
+package was already restored with the solution); `build.ps1` and `publish.ps1` lost their two compile lines, as
+`build.sh`, `publish.sh`, `end-to-end.sh`, `play-figure.sh` and `mutate.py` did; `test.ps1` and `test.sh` are unchanged.
+The Windows check's item 1 gained what to look at (Engine-Plan.md, "Windows check"): the build's command there (the
+dotnet that runs MSBuild, `DOTNET_HOST_PATH`, the paths quoted), the lock (an exclusive open) and the moves over old
+files, and an IDE's build, unchecked.
+
+**Choices made (internal, recorded here):** the compiler as a `ProjectReference` rather than a nested `dotnet build`
+from the target (that would run outside MSBuild's graph: its own restore, global properties to scrub, two builds of the
+compiler racing in one build, servers left running); the manifest beside the binaries and embedded with them (the
+tests hold the engine to the sources with it), its includes taken as one set (an include's change compiles every stage,
+as the old time rule did; the bytes that come out the same aren't rewritten); the compiler's settings line from the
+ShaderC package's version and the options as compiled (a change to either compiles every stage); the lock as an
+exclusive open of `Shaders/Bin/.lock`, files written beside and moved over; a failed stage's binary removed; errors in
+MSBuild's form; the guard kills the test process rather than throwing (one message, not one per test, and no test code
+runs) or calling `Environment.Exit` (which hangs: "Facts found"), and removes the run's scratch per-user folder itself
+(the one exit handler of ours that matters: `PerUserFolders`'); the target first in `PrepareResourcesDependsOn` and its items given the metadata
+`SplitResourcesByCulture` would give them (two safeties: either alone embeds them; the runner's W4 and W4b); the scripts'
+compile steps removed rather than kept (they would compile twice); `mutate.py` no longer compiles shaders itself; `dotnet
+clean` leaves `Shaders/Bin` (a folder of the source tree, shared by every configuration).
+
+**Facts found:** a target with `BeforeTargets="PrepareResources"` runs after `PrepareResources`' own dependencies, so
+`SplitResourcesByCulture` has already run and items added then without its metadata aren't embedded (the first try
+built an engine with no shaders); a project that references an executable gets the executable's apphost, `.deps.json`
+and `.runtimeconfig.json` copied into its output and every referencing program's, publishes included, unless the
+reference is `Private="false"`; NuGet doesn't flow the packages of a `ReferenceOutputAssembly="false"` reference; the
+engine is RID-agnostic, so a publish builds it, and its references, without the runtime (`-r` on the engine itself
+reaches its references unless removed); MSBuild's `Exec` fails when the command prints an error in MSBuild's form even
+with exit code 0 (the runner's P3); .NET's `FileShare.None` is a `flock` on Linux, which also holds between two opens in
+one process; `dotnet test` reports a test host ended in a module initializer as "Test host process crashed : <its
+standard error>"; `Environment.Exit` in a module initializer hangs the process for good when an exit handler
+(`AppDomain.ProcessExit`) of the same assembly is registered: .NET runs the handlers on the finalizer thread and waits
+for them, and the handler's code can't run until the module initializer ends (the runner's S9b found it on the
+reboot's rerun: the game's tests compile the linked `PerUserFolders.cs` before `CompiledShaders.cs`, so its initializer
+runs first and adds its handler; the engine's tests compile them in name order, the guard first, and didn't hang; a
+native stack of the hung host: the main thread waiting, the finalizer thread in the JIT waiting on the runtime's lock).
+
 ## Status
 
 - **2026-11-15:** written on the user's go for GM2 (docs only, the branch `gm2-design` from `8c7d07d`), after the user's
@@ -7123,4 +7257,10 @@ framing on its own.
   the same (`assemble.py`'s `among`); the carousel's ten live comparisons rendered again, under their own limits (the
   user's Q89, recorded). 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1)). Open: Q82's
   tightening, step 13's final pass.
+- **2026-12-04, GM2-P51's task done** (a worker, the branch `gm2-shader-build`; "How it works", "The shaders' build"): a
+  build never runs stale compiled shaders. Every build of the engine compiles them by content before it embeds them (a
+  clean clone, a rebase, a filtered `dotnet test`: no step before), a stage that doesn't compile fails the build, and the
+  tests stop before any GPU work when the embedded shaders aren't the sources' (a `--no-build` run after a source
+  changed). The scripts' compile steps gone, their commands unchanged; no shader, limit or picture changed (the compiled
+  bytes main's, in the engine and the packages). Recorded: the manager's GM2-P51. 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new, the engine's: the compiler's rules and the tests' check, `CompiledShadersTests`).
 

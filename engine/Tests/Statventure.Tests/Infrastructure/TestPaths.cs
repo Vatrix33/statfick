@@ -23,6 +23,12 @@ public static class TestPaths
     public static string Packs => Path.GetFullPath(Path.Combine(ProjectDirectory(), "..", "..", "Assets", "Packs"));
 
     /// <summary>
+    /// The engine's shader sources, which its build compiles and embeds (GM2-P51): the repo's
+    /// engine/Engine/Statventure/Shaders/Source/.
+    /// </summary>
+    public static string ShaderSources => Path.GetFullPath(Path.Combine(ProjectDirectory(), "..", "..", "Engine", "Statventure", "Shaders", "Source"));
+
+    /// <summary>
     /// The committed models packs in the order the game mounts them (the user's Q77 of GM2: <c>models.pak</c>, then a
     /// <c>models-&lt;race&gt;.pak</c> for each race with models of its own; <see cref="Statventure.Core.Application.GamePackFiles"/>).
     /// </summary>

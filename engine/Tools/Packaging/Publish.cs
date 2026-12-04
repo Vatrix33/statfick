@@ -1,5 +1,6 @@
 // Makes the packages (M12; Docs/Packaging.md, "How it works", step 3): a .NET file-based program, shared by
-// Tools/Scripts/publish.sh and publish.ps1, which compile the shaders and fetch the Visual C++ runtime first.
+// Tools/Scripts/publish.sh and publish.ps1, which fetch the Visual C++ runtime first (each publish's build of the engine
+// compiles the shaders it embeds: GM2-P51).
 //   dotnet run Tools/Packaging/Publish.cs -- --engine <engine folder> --version <v|dev> --time <unix seconds>
 //       [--vc-runtime <folder>] <package>...
 // A package is stat-fick-linux, stat-fick-windows, statventure-editor-linux or statventure-editor-windows. Each is

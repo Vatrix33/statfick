@@ -1,16 +1,12 @@
-# Windows: builds Statventure: compiles the engine shaders, then the solution, then lays out the game
-# folder ($env:STATVENTURE_GAME): the game's program (Game/Statventure.Game, since GM1 step 2) with the committed
-# packs in packs\ beside it (Docs/Assets.md, step 9; S9-A).
+# Windows: builds Statventure: the solution (the engine's build compiles its shaders first, GM2-P51:
+# Docs/Renderer-3D.md, "The shaders' build"), then lays out the game folder ($env:STATVENTURE_GAME): the game's program
+# (Game/Statventure.Game, since GM1 step 2) with the committed packs in packs\ beside it (Docs/Assets.md, step 9; S9-A).
 #   Tools\Scripts\build.ps1 [-Config Debug|Release]
 param([string]$Config = "Debug")
 $ErrorActionPreference = "Stop"
 . (Join-Path $PSScriptRoot "env.ps1")
 Push-Location $env:STATVENTURE_SOURCE
 try {
-    dotnet build Tools/ShaderCompiler -c Release -v quiet -nologo | Out-Null
-    if ($LASTEXITCODE) { throw "the shader compiler didn't build" }
-    dotnet Tools/ShaderCompiler/bin/Release/net10.0/ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin
-    if ($LASTEXITCODE) { throw "the shaders didn't compile" }
     dotnet build Statventure.slnx -c $Config -v quiet -nologo
     if ($LASTEXITCODE) { throw "the build failed" }
     # The game folder: the game as the build just made it (framework-dependent), then packs\ made the

@@ -75,11 +75,7 @@ function Get-VcRuntime {
 
 Push-Location $env:STATVENTURE_SOURCE
 try {
-    # The shaders the engine embeds, as build.ps1 compiles them (a clean tree has none).
-    dotnet build Tools/ShaderCompiler -c Release -v quiet -nologo | Out-Null
-    if ($LASTEXITCODE) { throw "the shader compiler didn't build" }
-    dotnet Tools/ShaderCompiler/bin/Release/net10.0/ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin
-    if ($LASTEXITCODE) { throw "the shaders didn't compile" }
+    # (The shaders the engine embeds are compiled by the engine's build in each publish: GM2-P51.)
     # The archives are dated at the commit's time, so one commit gives the same archives.
     $time = git log -1 --format=%ct
     if ($LASTEXITCODE) { throw "git couldn't give the commit's time" }

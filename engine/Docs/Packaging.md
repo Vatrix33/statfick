@@ -79,7 +79,8 @@ handling beyond the log line.
 
 ### Building and publishing today
 
-- **`Tools/Scripts/build.sh` and `build.ps1`** compile the shaders, build the solution (Debug unless told), then
+- **`Tools/Scripts/build.sh` and `build.ps1`** compile the shaders (since GM2-P51 the engine's build does), build the
+  solution (Debug unless told), then
   `dotnet publish Samples/Statventure.Sandbox -c <config> --no-build -o $STATVENTURE_GAME`: framework-dependent,
   no runtime id, so every runtime's native libraries come along (S9-A); then `packs/` is made to hold exactly
   `Assets/Packs/*.pak`. `$STATVENTURE_GAME` is `<repo>/runtime` (git-ignored), on the PC
@@ -1046,8 +1047,9 @@ Filled in as the steps are done.
 - **The publish, `Tools/Packaging/Publish.cs` (left to the step; chosen):** a .NET 10 file-based program (`dotnet run
   Tools/Packaging/Publish.cs -- --engine <engine> --version <v> --time <commit time> [--vc-runtime <folder>]
   <package>...`), so publish.sh and publish.ps1 share one layout and one archive writer (tested here; only the
-  PowerShell around it is untested); the scripts compile the shaders first, as build.sh does (a clean tree has
-  none), and fetch the Visual C++ runtime. It refuses a version not of Q1's form. Per package: `dotnet publish <the
+  PowerShell around it is untested); the scripts compiled the shaders first, as build.sh did (a clean tree has
+  none; since GM2-P51, 2026-12-03, each publish's build of the engine compiles them: `Docs/Renderer-3D.md`, "The shaders'
+  build"), and fetch the Visual C++ runtime. It refuses a version not of Q1's form. Per package: `dotnet publish <the
   program's project> -c Release -r linux-x64|win-x64 -p:DebugType=embedded -p:ContinuousIntegrationBuild=true
   [-p:Version=<v>] --artifacts-path release/.publish/artifacts -o release/.publish/<package>/<program>-<v>`; the
   executable renamed to M12-2's name (`Statventure.Sandbox` → `stat-fick` and `Stat Fick.exe`, `Statventure.Editor` →
@@ -1921,7 +1923,8 @@ below; the commands, the headless runs, the editor's part and the logs' rotation
   that version in `release/` (made first with `--publish`, which runs `publish.sh --version <v>` and so checks them;
   else checked first with `check-packages.sh --version <v>`: the Windows two checked, the Linux two run); `end-to-end.sh
   [--work <folder>] <stat-fick-<v>-linux.tar.gz> <statventure-editor-<v>-linux.tar.gz>` takes the two given (no check:
-  the caller's; the break runs give broken ones). It compiles the shaders (for its own build, below) and runs
+  the caller's; the break runs give broken ones). It compiled the shaders for its own build (below) until GM2-P51 (since
+  then that build compiles them, as every build of the engine does) and runs
   `Tools/Packaging/end_to_end.py`, which prints one line per expectation, `ok` or `FAIL` with its name and what it saw,
   a few facts (the archives' sizes, the GPU, the newest logs' first lines, the commit) and `end to end: N of N
   expectations held in <s> s; ALL PASSED` (or `FAILED: n`, exit 1). A part of the flow that stops on a problem of its

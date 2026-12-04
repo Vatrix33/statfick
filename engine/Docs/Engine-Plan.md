@@ -795,10 +795,22 @@ solution built for `win-x64` from Linux with 0 errors and the Windows natives co
    also when the first failed, and fails if either failed; it gives the same results as Linux, every test passing, none
    skipped, none held (the count of the `main` tested: `Docs/Game/Foundation.md`, Status, gives it at each GM1 step; GM1
    step 11's own run was 4130 + 565 = 4695; the goldens are platform-pinned: the tests act as Chromium on Linux with the reference
-   PC's font settings, `ReferencePlatform.cs`, `SystemFonts.cs`, so Windows must not need its own). From: `build.ps1`
+   PC's font settings, `ReferencePlatform.cs`, `SystemFonts.cs`, so Windows must not need its own). Since GM2-P51
+   (2026-12-03) the engine's build compiles the shaders itself (`build.ps1` and `publish.ps1` no longer do): the first
+   build's output (at the default verbosity, `dotnet build Engine\Statventure`) says `shaders: 31 built, 0 up to date, 0
+   failed` and leaves `Engine\Statventure\Shaders\Bin\` with 31 `.spv` files, `manifest.txt` and `.lock`, a second
+   build `shaders: 0 built, 31 up to date, 0 failed`; then a comment added at the end of
+   `Engine\Statventure\Shaders\Source\mesh.vert` and `dotnet test Tests\Statventure.Tests --no-build --filter
+   "FullyQualifiedName~CompiledShaders"` aborts at once with "The engine's compiled shaders aren't its sources'
+   (mesh.vert changed)", and the same without `--no-build` passes (`shaders: 1 built, 30 up to date`); the same with the
+   game's tests (`Tests\Statventure.Game.Tests`, a filter of one game test): aborted at once, not hung; the comment taken
+   out again. Unchecked there: the build's command (the dotnet that runs MSBuild, `DOTNET_HOST_PATH`, with the repo's path
+   quoted), the compiler's lock (an exclusive open) and its writes moved over the old files, and Visual Studio's or
+   Rider's build of the engine. From: `build.ps1`
    never run (M9 step 9, `Docs/Assets.md`, "How it works", step 9, and Status, step 9); the game in place of the sandbox
    and the second test project (GM1 step 2, `Docs/Game/Foundation.md`, "How it works", step 2); the setup scripts from the
-   move to GitHub (Progress, "Moved to one git repo for GitHub").
+   move to GitHub (Progress, "Moved to one git repo for GitHub"); the shaders' build (GM2-P51, `Docs/Renderer-3D.md`, "The
+   shaders' build").
 2. **M9's per-step items.** (a) *Packs* (step 1): the game running from `$STATVENTURE_GAME` (its packs open); replace
    `packs\ui.pak` while it runs (`build.ps1` again after a change to a pack, or a copy renamed over it). The game has no
    Reload (GM1, the user's Q18: data and mods are read at the start only), so what the item can still test is the file
@@ -3676,7 +3688,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **M0 is done** (2026-10-16):
   - `Statventure.slnx`, `Directory.Build.props`.
   - `Tools/Scripts/env.sh`, `build.sh` (shaders, then the solution), `test.sh` and `accept-golden.sh`.
-  - `Tools/ShaderCompiler`: `Engine/Statventure/Shaders/Source/*.vert|frag|comp` become `Shaders/Bin/*.spv`, embedded. `*.glsl` files are includes.
+  - `Tools/ShaderCompiler`: `Engine/Statventure/Shaders/Source/*.vert|frag|comp` become `Shaders/Bin/*.spv`, embedded. `*.glsl` files are includes. (Since GM2-P51, 2026-12-03, run by the engine's own build, by content: `Docs/Renderer-3D.md`, "The shaders' build".)
   - `Core/Log`, `Core/NativeLibraries`, xUnit tests.
 - **M1 is done** (2026-10-16):
   - **Platform:** `Platform/Window` (GLFW; logical units versus pixels; cursors, clipboard, fullscreen) and `Platform/Input` (an event queue plus state).
@@ -3980,7 +3992,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     corner is the product of the two edges' (the canvas: the distance to the corner point); and, not checked, a blurred
     shadow under a non-uniform scale (Skia blurs with one sigma, `mapRadius`; the canvas blurs in the box's units).
     `Tools/Scripts/mutate.py` compiles the shaders (build.sh's step, forced) before building when a mutation's file is a
-    shader source, and again once it is put back: it built only the test project, which leaves the embedded SPIR-V as it was,
+    shader source, and again once it is put back (until GM2-P51, 2026-12-03, when the engine's build began to compile
+    them): it built only the test project, which leaves the embedded SPIR-V as it was,
     so a shader mutation ran the unmutated shader and read as a survivor (checked: a syntax error is "BUILD FAILED", the
     isotropic rule changes `canvas.frag.spv`, the restored source gives the same bytes back). The full suite (2380) passes on the GPU
     (1 min 16 s) and on lavapipe (1 min 26 s), run again with the final tests. Mutations: 10 (`mutate.py`,
@@ -4933,6 +4946,18 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     filling its panel as before; `assemble.py` frames the same from the data (`among`); the carousel's ten live
     comparisons rendered again, under their own limits (the user's Q89: `ReferenceLimits.CarouselFigure`, the edges' mean
     4.8). 10482 + 1318 = 11800 tests on the GPU and lavapipe (`main` `5abb0fc2`: 10482 + 1315 = 11797; 3 new, the game's: the carousel's true sizes on the shipped data (1), the carousel's limit set and the ten samples it holds (1), its widened limit's bite (1)). Open: Q82's tightening, step 13's final pass.
+  - **GM2-P51's task, a build never runs stale compiled shaders (2026-12-03/04, a worker on the branch `gm2-shader-build`;
+    `Docs/Renderer-3D.md`, "The shaders' build"; `Docs/Game/Hero.md`, "How it works", "The shaders' build"):** the trap
+    met on 2026-12-02 and 03 (a worktree's older `Shaders/Bin` embedded by a plain build: every 3D test faulted the PC's
+    GPU, the test host crashed on lavapipe) closed. Every build of the engine compiles its shaders before it embeds them
+    (the compiler a `ProjectReference` for the build's order only, the target `CompileShaders` first in
+    `PrepareResources`), by content (a manifest beside the binaries, embedded with them: each binary's hash with its
+    source's, the includes', the compiler's settings; file times don't count), one compile of the folder at a time, a
+    stage that doesn't compile failing the build; the tests stop before any GPU work when the embedded shaders aren't the
+    sources' (a module initializer in both test projects). The scripts' compile steps gone (`build.sh`, `build.ps1`,
+    `publish.sh`, `publish.ps1`, `end-to-end.sh`, `play-figure.sh`, `mutate.py`), their commands unchanged; nothing new
+    to install. No shader, limit or picture changed: the compiled bytes are main's in `Shaders/Bin`, in the engine and in
+    the four packages. 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new, the engine's: the compiler's rules and the tests' check, `CompiledShadersTests`).
 
 ## Milestones
 

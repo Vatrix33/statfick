@@ -24,11 +24,14 @@
   </ItemGroup>
 
   <!-- The tests' shared infrastructure, linked from the engine's tests where it is (not moved, so their steps aren't
-       disturbed): the per-user folders pointed into a scratch folder before any test runs, the reference PC's platform
-       and fonts, the GPU device, golden images, the committed folders. Their paths (golden images, the system fonts'
-       table) stay the engine's tests' own. -->
+       disturbed): the per-user folders pointed into a scratch folder before any test runs, the engine's embedded shaders
+       checked against their sources before any test runs (GM2-P51, with the shader compiler's bookkeeping), the
+       reference PC's platform and fonts, the GPU device, golden images, the committed folders. Their paths (golden
+       images, the system fonts' table) stay the engine's tests' own. -->
   <ItemGroup>
     <Compile Include="../Statventure.Tests/Infrastructure/PerUserFolders.cs" Link="Infrastructure/PerUserFolders.cs" />
+    <Compile Include="../Statventure.Tests/Infrastructure/CompiledShaders.cs" Link="Infrastructure/CompiledShaders.cs" />
+    <Compile Include="../../Tools/ShaderCompiler/ShaderBuild.cs" Link="Infrastructure/ShaderBuild.cs" />
     <Compile Include="../Statventure.Tests/Infrastructure/ReferencePlatform.cs" Link="Infrastructure/ReferencePlatform.cs" />
     <Compile Include="../Statventure.Tests/Infrastructure/SystemFonts.cs" Link="Infrastructure/SystemFonts.cs" />
     <Compile Include="../Statventure.Tests/Infrastructure/GpuFixture.cs" Link="Infrastructure/GpuFixture.cs" />

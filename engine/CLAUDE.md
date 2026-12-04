@@ -24,6 +24,13 @@ the user and wait for their go-ahead before starting the next one.
   `Game/Statventure.Game.Data` referenced; the shared infrastructure linked from the engine's tests); `test.sh` runs
   both, and the suite's count is their sum. `mutate.py` takes a mutation's `"project"` (the engine's tests without one).
   `build.sh` lays out the game (`stat-fick` once published; `Statventure.Game` in `$STATVENTURE_GAME`), not the sandbox.
+  Every build of the engine compiles its shaders before it embeds them (GM2-P51, 2026-12-03; `Docs/Renderer-3D.md`, "The
+  shaders' build"): `Engine/Statventure/Shaders/Source/` into the git-ignored `Shaders/Bin/` with a manifest, each stage
+  compiled again when its source, an include or its binary differs from what the manifest records (by content, never by
+  file times; a stage that doesn't compile fails the build), so a plain `dotnet build` or a filtered `dotnet test` in a
+  clean clone or after a rebase has the sources' shaders with no step before. A test run with `--no-build` after a shader
+  source changed stops before any test with one message ("The engine's compiled shaders aren't its sources' (…)"):
+  build again.
   Tests make their windows hidden (`WindowOptions.Visible = false`: a surface and a swapchain all the same, nothing
   shown; the default stays visible for the game). The one exception is `SwapchainTests`: a hidden surface isn't paced
   by every compositor, and wlroots hangs its five vsync frames (`Docs/Editor.md`, "How it works", step 3).

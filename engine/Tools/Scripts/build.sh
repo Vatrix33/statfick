@@ -1,14 +1,12 @@
 #!/usr/bin/env bash
-# Builds Statventure: compiles the engine shaders, then the solution, then lays out the game folder
-# ($STATVENTURE_GAME): the game's program (Game/Statventure.Game, since GM1 step 2) with the committed packs in packs/
-# beside it (Docs/Assets.md, step 9; S9-A).
+# Builds Statventure: the solution (the engine's build compiles its shaders first, GM2-P51: Docs/Renderer-3D.md, "The
+# shaders' build"), then lays out the game folder ($STATVENTURE_GAME): the game's program (Game/Statventure.Game, since
+# GM1 step 2) with the committed packs in packs/ beside it (Docs/Assets.md, step 9; S9-A).
 #   Tools/Scripts/build.sh [Debug|Release]
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 CONFIG="${1:-Debug}"
 cd "$STATVENTURE_SOURCE"
-dotnet build Tools/ShaderCompiler -c Release -v quiet -nologo >/dev/null
-dotnet Tools/ShaderCompiler/bin/Release/net10.0/ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin
 dotnet build Statventure.slnx -c "$CONFIG" -v quiet -nologo
 # The game folder: the game as the build just made it (framework-dependent), then packs/ made the committed packs
 # exactly: a pack no longer committed goes, a changed one is copied beside its place and renamed over it, so a game

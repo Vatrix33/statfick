@@ -2992,6 +2992,10 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
   harness fixed, their 22 ink references made again; the user chose the thin line the game draws (Q86), so those two
   races' approval sheets of 2026-11 showed those lines thicker than the game keeps (`Docs/Game/Hero.md`, "Questions from
   the steps", "How it works", "The figure joined for Freestyle").
+- **2026-12-03/04, the manager's GM2-P51 and its task done (the branch `gm2-shader-build`):** a build never runs stale
+  compiled shaders: the engine's build compiles them by content before it embeds them, the tests stop before any GPU
+  work when the embedded ones aren't the sources'; no shader, limit or picture changed (`Docs/Game/Hero.md`, "Decisions",
+  GM2-P51; "How it works", "The shaders' build").
 - **2026-12-02, the user's Q82 (recorded by step 9c):** the widened limit sets `DetailedFigure`, `Emblem` and
   `LiveEmblem` tightened once after the last race step (9e), before GM2 is ticked, to the worst measured on either driver
   plus about a tenth; open until then (the sets' comments give the old measures) (`Docs/Game/Hero.md`, "Questions from

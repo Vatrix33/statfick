@@ -53,8 +53,6 @@ else
   [ "$publish" = 0 ] && [ ${#archives[@]} -eq 2 ] || usage
 fi
 cd "$STATVENTURE_SOURCE"
-# The shaders the engine embeds, for the in-process flow's build (as build.sh and publish.sh compile them).
-dotnet build Tools/ShaderCompiler -c Release -v quiet -nologo >/dev/null
-dotnet Tools/ShaderCompiler/bin/Release/net10.0/ShaderCompiler.dll Engine/Statventure/Shaders/Source Engine/Statventure/Shaders/Bin >/dev/null
+# (The in-process flow's build compiles the shaders the engine embeds, as every build of the engine does: GM2-P51.)
 mkdir -p "$work"
 exec python3 -I "$STATVENTURE_SOURCE/Tools/Packaging/end_to_end.py" --work "$(cd "$work" && pwd -P)" "${archives[@]}"

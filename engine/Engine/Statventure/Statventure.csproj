@@ -21,8 +21,43 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Engine shaders, compiled to SPIR-V by Tools/ShaderCompiler before the build. -->
-    <EmbeddedResource Include="Shaders/Bin/*.spv" LogicalName="Statventure.Shaders.%(Filename).spv" />
+    <!-- The engine's shaders (GM2-P51; Docs/Renderer-3D.md, "The shaders' build"): Shaders/Source compiled to SPIR-V in
+         Shaders/Bin (git-ignored) by Tools/ShaderCompiler as part of every build of the engine, then embedded with the
+         compiler's manifest (the target CompileShaders below), so no build or test of the engine, its programs or its
+         tests embeds binaries that aren't its sources'. The compiler is built first through this reference, in the
+         engine's configuration and for no runtime (it runs on the machine that builds); nothing of it is referenced,
+         copied or published (ReferenceOutputAssembly, Private) and its packages don't flow to the engine. -->
+    <ProjectReference Include="../../Tools/ShaderCompiler/ShaderCompiler.csproj" ReferenceOutputAssembly="false" Private="false"
+                      OutputItemType="StatventureShaderCompiler" GlobalPropertiesToRemove="RuntimeIdentifier;SelfContained" />
+  </ItemGroup>
+
+  <!-- After the compiler is built (ResolveProjectReferences) and before the resources are named and embedded (the first
+       of PrepareResources' steps; the Common targets append theirs to this list): compiles the stages that aren't
+       current (ShaderBuild.cs: by content; usually none, about 40 ms), fails the build when one doesn't compile (its
+       error shown as an MSBuild error), then embeds every binary and the manifest. The binaries are taken here, not by a
+       wildcard at evaluation, so a clean tree (no Shaders/Bin) embeds the ones just compiled; their metadata is the one
+       SplitResourcesByCulture gives, so they are embedded whichever runs first. One compile of the folder at a time (the
+       compiler's lock), for two builds of the engine at once. -->
+  <PropertyGroup>
+    <PrepareResourcesDependsOn>CompileShaders;$(PrepareResourcesDependsOn)</PrepareResourcesDependsOn>
+  </PropertyGroup>
+  <Target Name="CompileShaders" DependsOnTargets="ResolveProjectReferences" Condition="'$(DesignTimeBuild)' != 'true'">
+    <PropertyGroup>
+      <_StatventureDotnet>$(DOTNET_HOST_PATH)</_StatventureDotnet>
+      <_StatventureDotnet Condition="'$(_StatventureDotnet)' == ''">dotnet</_StatventureDotnet>
+    </PropertyGroup>
+    <Error Condition="'@(StatventureShaderCompiler)' == '' or !Exists('@(StatventureShaderCompiler)')"
+           Text="The shader compiler (Tools/ShaderCompiler) isn't built, so the engine's shaders can't be compiled: build the engine with its references (not with --no-dependencies)." />
+    <Exec Command="&quot;$(_StatventureDotnet)&quot; &quot;@(StatventureShaderCompiler)&quot; &quot;$(MSBuildProjectDirectory)/Shaders/Source&quot; &quot;$(MSBuildProjectDirectory)/Shaders/Bin&quot;"
+          StandardOutputImportance="high" />
+    <ItemGroup>
+      <_StatventureShaderBinary Include="Shaders/Bin/*.spv;Shaders/Bin/manifest.txt" />
+      <EmbeddedResource Include="@(_StatventureShaderBinary)" LogicalName="Statventure.Shaders.%(_StatventureShaderBinary.Filename)%(_StatventureShaderBinary.Extension)"
+                        Type="Non-Resx" WithCulture="false" />
+    </ItemGroup>
+  </Target>
+
+  <ItemGroup>
     <EmbeddedResource Include="UI/Resources/*.png" LogicalName="Statventure.UI.%(Filename).png" />
     <!-- The engine's own Lato (regular, bold, its OFL text) and BRUTAL's notice (M12 step 4: UI/EngineFonts.cs, UI/Credits.cs). -->
     <EmbeddedResource Include="UI/Resources/*.ttf" LogicalName="Statventure.UI.%(Filename).ttf" />
