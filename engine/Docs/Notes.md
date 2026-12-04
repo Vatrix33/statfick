@@ -998,6 +998,11 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   field added to a nested record (`actor.sheet` v2's gear) changes the signature of the record that holds it with a
   default (`save.game` v2) and needs that one raised too (GM3-P30), though the file format itself versions each type on
   its own.
+- 2026-12-04 (the PC, the manager's docs worker on the branch `gm3-answers` from `6ad708bc`, docs only, nothing built or
+  run): **GM3's picture round answered** (O1–O3, all as recommended; `Docs/Game/Arms.md`, "The picture round"): the
+  study's look for new-style items everywhere (O1), new-style figures' own shadows on every view, so step 6b is made
+  (O2), one shape per part and maker with each rarity adding finish, every part shaped by the item's rarity (O3); the
+  manager's GM3-P46 (the mannequin's warm light grey); step 4 done (the samples scratch in `claude-work/gm3/samples/`).
 
 ## Asking about design choices (user rule)
 

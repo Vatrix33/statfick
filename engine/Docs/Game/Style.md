@@ -272,8 +272,9 @@ In full in `Docs/Game-Plan.md`, GP-11a–GP-11j; decisions for GM3's art and eng
 
 Questions only, for the manager to put to the user with the question tool; each with what the engine and the data do
 today (read from the code and the docs on 2026-12-02, `main` at `7c343cb4`). None is answered here. **Since 2026-12-04**
-GM3's detail round and the manager's decisions have answered, decided or deferred each; the line *Since 2026-12-04*
-under each says which and where (`Docs/Game/Arms.md`, "Decisions"); the text above it is kept as written.
+GM3's detail round, its picture round (O1–O3) and the manager's decisions have answered, decided or deferred each; the
+line *Since 2026-12-04* under each says which and where (`Docs/Game/Arms.md`, "Decisions"); the text above it is kept
+as written.
 
 1. **The spring bones in the engine and its data** (GP-11g–GP-11i leave the design open): where a part's or a garment's
    extra bones live and how they join a figure's skeleton; their parameters (stiffness, damping, limits, gravity, how a
@@ -330,8 +331,10 @@ under each says which and where (`Docs/Game/Arms.md`, "Decisions"); the text abo
    only when the user asks for one.
    *Since 2026-12-04: decided for GM3's new-style models* (gear and the mannequins): their own lit, shadow, shine and
    glow tones, a band each, a hard highlight following the view, no hatching, flat two tones (GM3-P14–GM3-P16,
-   GM3-P18). *Open:* their colours beside the old-style heroes (O1) and the figures' own shadows (O2). *Not decided:* the
-   swatches' shadow tints and the hair's ring, which no GM3 figure needs (Arms.md, "The look for new-style models").
+   GM3-P18). *Answered* in the picture round (Arms.md, "The picture round"): the study's colours everywhere, also beside
+   the old-style heroes (O1, "The study's look"); new-style figures cast shadows on themselves on every view (O2, "Yes,
+   on every view"; Arms.md's step 6b). *Not decided:* the swatches' shadow tints and the hair's ring, which no GM3
+   figure needs (Arms.md, "The look for new-style models").
 5. **The ink.** *Today:* the outline's and the inner lines' widths, the ink's colour and the crease angle are the look's
    (the game's: 3.0 and 1.8 px at a device scale of 1, `#080605`, 120°), drawn at a fixed width on screen whatever the
    model's size; lines from silhouettes, open edges, creases and breaks in a surface, and none at colour boundaries
@@ -339,7 +342,8 @@ under each says which and where (`Docs/Game/Arms.md`, "Decisions"); the text abo
    lines at material boundaries, no creases. The game's figures are drawn far smaller on screen than the study's views
    (the sheet's portrait panel is 480 px, Q49), so the same pixel widths sit heavier on them.
    *Since 2026-12-04:* widths per kind of view, decided (GM3-P17); the ink's colour and lines at material boundaries
-   open with O1.
+   *answered* by O1 ("The study's look"): the study's warm brown ink and lines where materials meet for new-style models
+   (Arms.md, "The picture round"; step 6 confirms the ink's colour against "The ink" and "The palettes" above).
 6. **Gear in the new style on the old-style bodies until they are reworked.** *Today and decided:* garments are made per
    body and skinned (Decisions for M7), each armour piece fitted to each of the maker's 54 bodies and the humanoid enemy
    bodies that wear forged armour (GM3-3), fitted by script so a rebuild runs the fit again (`Docs/Game/Hero.md`, "The
@@ -349,7 +353,8 @@ under each says which and where (`Docs/Game/Arms.md`, "Decisions"); the text abo
    until then, in which look it is shown on them, and what is fitted again when the bodies are reworked.
    *Since 2026-12-04: answered* by GM3's Q1 ("Fit models only"): armour on the six fit bodies now and on the reworked
    bodies later, the heroes in their plain outfits holding weapons and shields; armour's large picture on a plain
-   mannequin (Q8); the look of the weapons and shields beside the old-style heroes open (O1).
+   mannequin (Q8); the look of the weapons and shields beside the old-style heroes *answered* by O1 ("The study's
+   look": the study's look in their hands too; Arms.md, "The picture round").
 7. **The maker's parts and swatches on such figures.** *Today:* GM2's maker offers about six modelled faces per race and
    sex (Q16, Q40), hair, beards, head pieces and marks as models (Q61: 20 and 20 hair styles, 12 beards, 8 head pieces,
    6 marks; a mark made for each face, Q65), and per race a list of swatches per palette slot (Q17, Q63: the human's

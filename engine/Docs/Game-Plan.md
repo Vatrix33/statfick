@@ -308,7 +308,7 @@ the user's go, its questions asked first (GP-6).
     hair, cloth and soft body (spring bones, GP-11g–GP-11i), and the races' tails with it (Q85).
   - Started 2026-12-04 on the user's go: its five questions and GM3-6 answered early (2026-11-20), GM3-7 and its detail
     round Q1–Q16 on 2026-12-04 ("Decisions for GM3"); its design doc `Docs/Game/Arms.md` (21 steps in five waves, the
-    springs first); three picture questions open (O1–O3).
+    springs first); its three picture questions (O1–O3) answered the same day.
 - [ ] **GM4 The continent and travel:**
   - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, fog over
     unentered regions, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
@@ -1171,9 +1171,13 @@ comes with its design doc when GM3 starts.
   grounded designs in that style, rare and above more fantastic, as GM3-6 says. (Not "Fantasy-anime at every rarity",
   which has no plain end.)
 - **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
-  compact), **three picture questions open** (O1 how new-style items look beside the old-style heroes, O2 the figures' own
-  shadows, O3 how the rarity ladder is built; asked by the manager with sample pictures he makes) and **the manager's
-  GM3-P1–GM3-P38**: `Docs/Game/Arms.md`, "Decisions". In short: armour fitted to the six fit bodies now and to the 54
+  compact), **its picture round** (O1–O3, the user, 2026-12-04, the question tool, asked by the manager with the sample
+  pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46: `Docs/Game/Arms.md`,
+  "Decisions". The picture round: new-style items in the study's look everywhere, also in an old-style hero's hand
+  (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
+  new-style figures casting shadows on themselves on every view (O2); one shape per part and maker, each rarity adding
+  finish and pieces, every part shaped by the item's rarity and coloured by its own material (O3); the mannequin a warm
+  light grey (GM3-P46). In short: armour fitted to the six fit bodies now and to the 54
   bodies at their rework, the hero's figure keeping its plain outfit with weapons and shields in its hands (Q1); weapons
   and shields scaled to the race (Q2); the tails keeping their shape (Q3); runes as glowing glyphs (Q4); the Dev catalogue
   making everything GM3 makes (Q5); pictures in the rows, the details and the doll's slots, only the details' turning
@@ -2632,7 +2636,7 @@ on 2026-11-14; "GM1's detail round"), so none of GM1's is left; GM1 is done (202
 2026-11-15 with three follow-ups their answers raised (GM2-6–GM2-8), all eight in "Decisions for GM2"; GM2's detail
 round, Q1–Q42, was answered the same day ("GM2's detail round"); GM2 is done (2026-12-04). GM3's five were answered
 early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the rarities ("Decisions for GM3"); GM3
-started on 2026-12-04, its GM3-7 and detail round (Q1–Q16) answered that day, three picture questions open
+started on 2026-12-04, its GM3-7, detail round (Q1–Q16) and three picture questions (O1–O3) answered that day
 (`Docs/Game/Arms.md`); GM4's
 the same day (GM4-4 by GP-9,
 the rest with a follow-up, GM4-2b; "Decisions for GM4"); they stay in the list below, marked.
@@ -2649,8 +2653,8 @@ The sound questions are asked with their milestones (GM1-6).
 - GM3 (raised by GP-11, 2026-12-02): what the anime style asks of the engine and the data beyond GP-11's answers (the
   swinging bones' design, the painted face, the look's tones, the ink, gear on the old bodies, the maker, the references,
   the sizes). Answered, decided or deferred on 2026-12-04 by GM3's detail round and the manager's GM3-P
-  (`Docs/Game/Style.md`, "Open questions for GM3's detail round", marked); three picture questions stay open, O1–O3
-  (`Docs/Game/Arms.md`, "Open questions").
+  (`Docs/Game/Style.md`, "Open questions for GM3's detail round", marked); the three picture questions O1–O3 answered
+  the same day (`Docs/Game/Arms.md`, "The picture round").
 - GM4-1 The map's finish: with parchment frame, compass, scale, inked labels / labels only. Answered: with the frame.
 - GM4-2 Settlements on the map: each its own from a kit / two shared models. Answered: two shared models (the three
   sites each their own, GM4-2b).
@@ -2704,7 +2708,7 @@ The sound questions are asked with their milestones (GM1-6).
 
 Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15),
 GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
-2026-12-04, its three picture questions O1–O3 open in `Docs/Game/Arms.md`), GM4 0 (GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
+2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 0 (GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
 36 in all (55 when the plan was written).
 
 ## Status
@@ -3096,3 +3100,10 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   item rules outside 3222–4737, "each part once", the inventory's captures, armour on the fit bodies); the open items
   of GP-11 and Q59 answered ("What this plan leaves open"); the painter's long lists given the user's go (Q12, "Engine
   items the port will meet"). Step 1 (the springs) started the same day on `gm3-springs`.
+- **2026-12-04, GM3's picture round (docs only, the branch `gm3-answers`):** the user's answers to O1–O3, asked by the
+  manager with the question tool (four questions, O3 as two) and step 4's sample pictures (scratch on the PC), all as
+  recommended: new-style items in the study's look everywhere, also in an old-style hero's hand (O1); new-style figures'
+  own shadows on every view, so GM3's step 6b is made (O2); one shape per part and maker with each rarity adding finish
+  and pieces, every part shaped by the item's rarity and coloured by its own material (O3); with the manager's GM3-P46
+  (the mannequin's warm light grey) ("Decisions for GM3"; `Docs/Game/Arms.md`, "The picture round"). GM3's design is
+  decided in full; step 4 done; wave 1 running (steps 1, 2 and 3 on their branches, none merged yet).

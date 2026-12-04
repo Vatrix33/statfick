@@ -9,8 +9,9 @@ bones: GP-11g–GP-11i, Q85). Written on 2026-12-04 (docs only, the branch `gm3-
 made that day for the manager, one of the rules, the data and the screens and one of the engine and the art, each
 checked against the code of the old game and the port at `2c652631`; the user's detail round (Q1–Q16) and the manager's
 decisions (GM3-P1–GM3-P38) were recorded the same day and the design and the steps made final, but for three questions
-the manager asks with sample pictures he makes ("Decisions", "Open questions"). The surveys stay in the manager's
-scratch (`claude-work/gm3/design/rules-ui.md`, `engine-art.md`); what the design takes of them is here.
+the manager asked with sample pictures he made, answered the same day ("Decisions", "The picture round"). The surveys
+stay in the manager's scratch (`claude-work/gm3/design/rules-ui.md`, `engine-art.md`); what the design takes of them is
+here.
 
 Paths are relative to `engine/` unless they start with `old-game/`. "The old game" is `old-game/` on `main`, unchanged
 since its last commit `63aeeeda` (2026-11-12), so the plan's line numbers in it still hold. Short names: FE
@@ -43,7 +44,8 @@ GM3". In short:
   that fits GM3-6: **"Rarity ladder stays, all anime (Recommended)"**: every armour piece and item is made in the anime
   style of the test models (clean shapes, two-tone shading, ink lines); common and uncommon are plain, grounded designs in
   that style; rare and above grow more fantastic, as GM3-6 says. (Not "Fantasy-anime at every rarity", which has no plain
-  end.) How the ladder is built is open (O3).
+  end.) How the ladder is built is O3's ("The picture round": one shape per part and maker, each rarity adding finish
+  and pieces).
 
 ### The detail round (Q1–Q16, the user, 2026-12-04)
 
@@ -106,32 +108,75 @@ Q1's fact).
 - **Q16 Collision (E5): "Body and ground only (Recommended)"**: the swinging pieces collide with the head, neck, trunk,
   arms and legs and with the ground; not with shields or held items. (Not the body with the shield and large held items.)
 
-### Open questions (asked by the manager with sample pictures he makes)
+### The picture round (O1–O3, the user, 2026-12-04)
 
-Open on 2026-12-04; each waits for the manager's samples (step 4), then the user's answer, recorded here with its date.
-- **O1 How new-style items look beside the old-style heroes until the rework (E12, E14):** the study's colours, warm ink
-  and no hatching, or toned toward the game's look. *Facts:* the game's look "Ember, hearth" is dark and muted on a dark
-  warm ground, its ink `#080605`, no lines where materials meet; the study's colours are bright and saturated, its ink a
-  warm `#4a2a2c`, with lines at material boundaries; the heroes keep GM2's old-style bodies until the rework (GP-11), and
-  hold GM3's weapons and shields (Q1). *Samples:* a forged sword and shield both ways in a GM2 hero's hands on the
-  sheet's panel. *Waiting for it:* the models' colours and ink (steps 9, 13, 19, and step 18 for what they bring); step
-  6's ink colour and material-boundary lines.
-- **O2 The figures' own shadows (E13):** whether figures cast shadows on themselves and each other (hair on the neck, an
-  arm on the body), as the study's figures do. *Facts:* figures receive no shadows (Decisions for M6); a sharp figure-sized
-  shadow map a view is about 16 MiB, medium to large engine work with bias work on thin hair; the survey's options: on
-  every view, only in battle, none. *Samples:* a fit body with and without. *Waiting for it:* step 6b, made only if the
-  answer asks for shadows.
+Asked by the manager with the question tool on 2026-12-04, four questions in one round (O3 as two), with the sample
+pictures he made for them that day in Blender 5.2 (step 4). Every answer is the recommendation. The samples are scratch
+on the PC, not in the repo (`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/samples/`, made by the scripts
+`itemkit.py`, `sword.py`, `artifact.py`, `armour.py`, `export_item.py`, `compose.py` and `sheets.py`; the sheets the
+user saw in `samples/for-user/`): sketches for the questions, not the final models, which are steps 9, 13 and 19's.
+- `1-sword-ladder.png`: a Roundtable longsword from common to legendary (Iron, Damascus Steel, Blacksteel, Vulcan Alloy,
+  Star Metal), one shape, each rarity adding finish and pieces: a plain bar guard and a wheel pommel; a middle plate,
+  ferrules and a rimmed pommel; gilded lily ends, a gilded fuller and a blue stone; a crown with glowing stones; the
+  table's ring with twelve stones.
+- `2-sword-shapes.png`: the same ladder with the blade's own outline changing by band.
+- `3-sword-makers.png`: the rare longsword by Roundtable, Elven and Hellmade.
+- `4-amulet.png`: one amulet in the four artifact rarity styles.
+- `5-armour-ladder.png`: a Roundtable full plate at the five rarities on the average woman fit body as a plain mannequin
+  in a warm light grey (lit `#e7e0d4`, shadow `#b5abae`; GM3-P46).
+- `6-hero-with-new-sword.png`: a GM2 hero, rendered through `make-humanoid.sh assemble` in the look "Ember, hearth",
+  holding GM2's sample sword; then a new-style sword in the study's bright tones with its own shadow tones and no
+  hatching; then the same sword toned to the game's look and hatched.
+- `7-ink.png`: the hilt with the warm brown ink `#43282a` and lines where materials meet; with the game's black ink and
+  such lines; with black ink and no such lines, as the engine draws today.
+- `8-own-shadows.png`: the average fit woman with and without shadows cast on herself.
+
+The answers:
+- **O1 How new-style items look beside the old-style heroes until the rework (E12, E14): "The study's look
+  (Recommended)"**: bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where
+  materials meet; everywhere, also in an old-style hero's hand, where the item stands out a little beside the old-style
+  hero until the rework; nothing is made twice. (Not "Study's look, black ink": the same tones with the game's black ink
+  and lines where materials meet; not "Toned in the hero's hands": the study's look in the items' own pictures, toned
+  to the game's look with hatching in an old-style hero's hand until the rework; not "Toned everywhere": toned with
+  hatching and black ink until the rework, then retuned.) *Facts:* the game's look "Ember, hearth" is dark and muted on
+  a dark warm ground, its ink `#080605`, no lines where materials meet; the study's colours are bright and saturated,
+  its ink a warm `#4a2a2c` (the elf's; the man's `#43282a`, `Docs/Game/Style.md`, "The palettes"), with lines at
+  material boundaries; the heroes keep GM2's old-style bodies until the rework (GP-11), and hold GM3's weapons and
+  shields (Q1).
+  *Samples:* `6-hero-with-new-sword.png`, `7-ink.png`. *Sets going:* GM3-P16 (no hatching on new-style models) stands;
+  step 6 makes the warm ink and the lines where materials meet for new-style models, the ink the study's (`#43282a` on
+  the fit models and the samples), which the step confirms against `Docs/Game/Style.md`, reporting if the study's two
+  inks (`#4a2a2c`, `#43282a`) need a choice; steps 9, 13 and 19 make the models in this look, once, and step 18 brings
+  them in.
+- **O2 New-style figures' own shadows (E13): "Yes, on every view (Recommended)"**: new-style figures (in GM3 the armour
+  on the mannequin; later the reworked heroes) cast shadows on themselves, such as hair on the neck, an arm on the body,
+  a shoulder plate on the chest, as in the study's pictures the user approved; engine work of medium to large size in
+  GM3 (a sharp shadow map a view, about 16 MiB each, with care for thin hair). (Not "Only in close views": the item
+  details, the sheet and the maker, not in battle; not "No, as today"; not "Decide at the rework".) *Facts:* figures
+  receive no shadows (Decisions for M6); the survey's options were on every view, only in battle, none. *Samples:*
+  `8-own-shadows.png`. *Sets going:* step 6b is made (Decisions for M6 changed for new-style figures); what it leaves
+  open is the step's to report with options, not to decide: whether old-style figures (GM2's heroes, until their
+  rework) keep receiving no shadows (the question was about new-style figures, and a look the user approved is not
+  changed without their word), and how an item in an old-style hero's hand is shadowed.
 - **O3 How the rarity ladder is built, and whether each part follows the item's rarity or its own material's (E16,
-  E16b).** *Facts:* a weapon's rarity is its main part's material's (FE 74–75; a caster's its handle's, 123), the guard
-  and the third part have materials and rarities of their own; the old art changes only colours by rarity. The survey's
-  ways: one shape per part and maker, each rarity adding finish and pieces (uncommon trim, rare the maker's motif and a
-  gem, epic larger motif and faint glow, legendary glowing channels; about 1.5 times the triangles); a model per band
-  (plain, fantastic, high fantasy; three times the models); a model per rarity (five times); and each part shaped by the
-  item's rarity or by its own material's. *Samples:* a longsword of Roundtable parts at all seven rarities in a row; one
-  heavy armour (Roundtable or Church full plate) on the average woman fit body likewise; the rare longsword by Elven and
-  Hellmade beside the Roundtable one; one artifact shape in its four rarity styles; each way of building the ladder as a
-  row of its own. *Waiting for it:* the models (steps 9, 13, 19), and step 11's rarity pieces if the answer needs the
-  engine.
+  E16b)**, asked as two questions:
+  - **How the ladder is built: "One shape, more finish (Recommended)"**: one shape per part and maker; each rarity adds
+    finish and pieces (uncommon trim, rare the maker's motif and a stone, epic a larger motif and faint glow, legendary
+    glowing parts); the maker stays recognisable at every rarity; about 1.5 times the triangles. (Not "A shape per
+    band": three shapes per part and maker, plain for common and uncommon, fantastic for rare and epic, high fantasy for
+    legendary, three times the models; not "A shape per rarity": five times the models.)
+  - **Which rarity shapes each part: "The item's rarity (Recommended)"**: every part is shaped by the item's rarity; a
+    part's own material only gives its colours (a legendary blade with an iron guard gets the legendary guard, in
+    iron); one look per item. (Not "Each part's own material": a common-material guard on a legendary blade looks
+    common.)
+
+  *Facts:* a weapon's rarity is its main part's material's (FE 74–75; a caster's its handle's, 123), the guard and the
+  third part have materials and rarities of their own; the old art changes only colours by rarity. *Samples:*
+  `1-sword-ladder.png`, `2-sword-shapes.png`, `3-sword-makers.png`, `4-amulet.png`, `5-armour-ladder.png`. *Sets going:*
+  steps 9, 13 and 19 model one shape per part and maker with the rarity's added finish and pieces, every part shaped by
+  the item's rarity and coloured by its own material; step 11's composite items pick each part's variant by the item's
+  rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
+  9's first batch ("What GM3 makes, with counts").
 
 ### The manager's decisions (GM3-P1–GM3-P38, 2026-12-04)
 
@@ -186,7 +231,7 @@ The items:
 - **GM3-P17 Ink widths per kind of view (portraits, battle, item pictures), chosen when each is shown (E15 a).**
 - **GM3-P18 Flat two tones, a pattern only as modelled detail where a material's identity needs it (E22 a).**
   GM3-P14–GM3-P18 for one reason: they are the look study the user approved (GP-11; `Docs/Game/Style.md`, "Shading",
-  "The ink"), and are shown with the samples; what remains of the look is O1 and O2.
+  "The ink"), and were shown with the samples; what remained of the look, O1 and O2, the picture round answered.
 
 The item pictures:
 - **GM3-P19 Each item drawn once by one shared renderer into still pictures for the rows and the doll's slots; the
@@ -254,16 +299,22 @@ The rules (the rules survey's M1–M12, each as recommended, and R10):
   consumables · 5 key items loaded" dropped with its "↻ Refresh files" button; the catalogue's intro "Choose from every
   item in the game." (the old one named `artifacts.json` and `consumables.json`).
 
+The mannequin (with the picture round, 2026-12-04):
+- **GM3-P46 The mannequin's tone is a palette colour, a warm light grey as the armour sample showed it (lit `#e7e0d4`,
+  shadow `#b5abae`; `5-armour-ladder.png`)**: Q8's "one neutral tone", not asked on its own; the user confirms it with
+  the first armour batch's approval (step 13).
+
 ### Earlier decisions that bind GM3
 
 - **The plan's:** GP-3 (a milestone closes with its final art), GP-4 (every model regenerable from its Blender script),
   GP-6, GP-7, GP-8 (a lot of effort in the 3D models), GP-11 with GP-11a–GP-11j (every model after GM2 in the look
   study's style; the six fit bodies; spring bones simulated by the engine for hair, cloth and a little soft body, built
   first in GM3); the requirement for the bow string (`Docs/Game-Plan.md`, GM3, from GM2's clips).
-- **The engine's:** Decisions for M6 (figures and items receive no shadows, reopened only if O2 asks; `.glb` models; cel
-  shading in two tones; glow from emission; colours as palette slots; every 3D view a `surface`, rendered when something
-  changes); Decisions for M7, "Gear in detail" (items on `socket.<slot>` bones, garments skinned per body, no shape keys;
-  its keyed secondary motion changed by GP-11g); M9 (records with frozen past versions, `Upgrade()` and fixtures).
+- **The engine's:** Decisions for M6 (figures and items receive no shadows, changed for new-style figures by O2's
+  answer, step 6b; `.glb` models; cel shading in two tones; glow from emission; colours as palette slots; every 3D view
+  a `surface`, rendered when something changes); Decisions for M7, "Gear in detail" (items on `socket.<slot>` bones,
+  garments skinned per body, no shape keys; its keyed secondary motion changed by GP-11g); M9 (records with frozen past
+  versions, `Upgrade()` and fixtures).
 - **GM1's** (`Docs/Game/Foundation.md`): GM1-5 (fresh randomness on every load; the tests hand the service its draws),
   GM1-6 (each milestone's sounds asked and approved by ear), GM1-8 (screens from the old panels in the Gothic ink theme,
   captures before tests), GM1-12 and GM1-13 (Dev Mode), GM1-P17 (the screens' Chromium fixtures), GM1-P19 (generated
@@ -575,16 +626,17 @@ never the player's real ones; Blender work runs only on the user's PC ("How each
   byte for byte on the PC.
 - **The springs by their rules and three-vrm** (GP-11g, GM3-P2): no Blender comparison of motion; rule tests, three-vrm's
   trajectories, exact determinism across drivers, one skinning check on a simulated pose (GM3-P6).
-- **What only the user's eye or ear can judge**, each approved before its tests: the samples and the three open
-  questions (step 4); the swing of each kind of piece (GM3-P9); every model family in batches (GP-8: as many rounds as the
-  user wants); the screens' captures (the compact slots among them, Q15); the item pictures' light and pose (GM3-P20);
-  the five sounds by ear (Q13). Measured before the user sees a clip or a model (the manager's rule): grips in reach, the
-  tails' and the locks' distances into colliders and the ground, no frame-to-frame jump past a bound.
+- **What only the user's eye or ear can judge**, each approved before its tests: the samples and the picture round
+  (step 4, done 2026-12-04); the swing of each kind of piece (GM3-P9); every model family in batches (GP-8: as many
+  rounds as the user wants); the screens' captures (the compact slots among them, Q15); the item pictures' light and
+  pose (GM3-P20); the five sounds by ear (Q13). Measured before the user sees a clip or a model (the manager's rule):
+  grips in reach, the tails' and the locks' distances into colliders and the ground, no frame-to-frame jump past a
+  bound.
 
 ## Design
 
-The design the steps work from, decided (GM3-1–GM3-7, Q1–Q16, GM3-P1–GM3-P38) but for O1–O3, each choice naming its
-question or decision.
+The design the steps work from, decided (GM3-1–GM3-7, Q1–Q16, the picture round O1–O3, the manager's GM3-P decisions),
+each choice naming its question or decision.
 
 ### The records (Q9, Q10; GM3-P26, GM3-P28)
 
@@ -830,14 +882,16 @@ an armour piece forged and its slot filled. `check-packages.sh` gains the new `d
 
 - **A weapon is a composite item:** the main part's model carries named join points (empties exported as nodes:
   `join.guard`, `join.handle`, `join.pommel`, the rune slots `rune.1..4`) where the engine places the guard and third
-  part models. Each part a rigid model shared by every type of its family, one model per part shape and maker; a type's
-  length by its own handle and blade shapes, never by stretching (GM3-1's close-up detail doesn't survive it). The old
-  rule of which part's maker shapes what (the head by the main part's maker, the haft by the third's, the butt cap by the
-  guard's) is kept. `ActorItem` takes a list of part models joined at points.
-- **Materials are tones, never models** (GM3-P11, GM3-P14, GM3-P18): each part model's materials are role slots (`main`,
-  `main.trim`, `wrap`, `gem` …) filled from the part's material: its lit, shadow, shine and glow tones; flat two tones,
-  a pattern (grain, frost, scales …) only as modelled detail where a material's identity needs it. Each item and each
-  armour garment draws with its own palette, so a sword and armour of different metals sit on one figure.
+  part models. Each part a rigid model shared by every type of its family, one design per part shape and maker, in the
+  variant of the item's rarity (O3, "The ladder" below); a type's length by its own handle and blade shapes, never by
+  stretching (GM3-1's close-up detail doesn't survive it). The old rule of which part's maker shapes what (the head by
+  the main part's maker, the haft by the third's, the butt cap by the guard's) is kept. `ActorItem` takes a list of part
+  models joined at points.
+- **Materials are tones, never models** (GM3-P11, GM3-P14, GM3-P18; O3): each part model's materials are role slots
+  (`main`, `main.trim`, `wrap`, `gem` …) filled from the part's own material: its lit, shadow, shine and glow tones; a
+  part's material gives only its colours, never its shape (O3); flat two tones, a pattern (grain, frost, scales …) only
+  as modelled detail where a material's identity needs it. Each item and each armour garment draws with its own
+  palette, so a sword and armour of different metals sit on one figure.
 - **Armour:** one garment design per type and main maker (the old rule: the maker shapes the piece, FA 610–626, 756),
   the lining and fittings role slots coloured by their materials; fitted by script to the six fit bodies (Q1), so a
   rebuild runs the fit again (as GM2's chain shirt, `gear.py`, `outfit.py`); the helmets with heavy armour by the main
@@ -859,7 +913,10 @@ an armour piece forged and its slot filled. `check-packages.sh` gains the new `d
   GM3's to make.
 - **The ladder** (GM3-6, GM3-7; O3): every rarity in the anime style; common and uncommon plain and grounded; rare and
   above more fantastic; the maker's silhouette kept; masterworks and Exotics each their own design (GM3-5), the Exotic's
-  wave in the UI. How it is built is O3's.
+  wave in the UI. Built as O3's answers say: one shape per part and maker, each rarity adding finish and pieces
+  (uncommon trim, rare the maker's motif and a stone, epic a larger motif and faint glow, legendary glowing parts), the
+  maker recognisable at every rarity, about 1.5 times the triangles; every part shaped by the item's rarity and coloured
+  by its own material (a legendary blade with an iron guard has the legendary guard, in iron), one look per item.
 - **Artifacts:** the 49 shapes as models in the old four rarity styles' structure (metal, gem cut, side stones, halo),
   drawn in the anime look; 5 masterwork artifacts their own (Second Wind a glass lung with wind, Wraithguard a pale
   gauntlet trailing mist, Arrowtip Rain a quiver with falling arrowheads, Titanfall a cracked stone fist, Treasure Seeker
@@ -899,10 +956,11 @@ an armour piece forged and its slot filled. `check-packages.sh` gains the new `d
   the screens' fixtures and each picture held to Blender on its own; the views' memory and frame cost measured on the GPU
   and on lavapipe (GM2-P16's rule).
 
-### The fit bodies in the repo (GP-11a–GP-11j; Q8; GM3-P22, GM3-P24, GM3-P25)
+### The fit bodies in the repo (GP-11a–GP-11j; Q8; GM3-P22, GM3-P24, GM3-P25, GM3-P46)
 
 A new Blender script family, `Tools/Models/anime/`, from the manager's builders (read only): the six bodies as
-mannequins (the fit body in one neutral tone, no face or hair, `bust.L` and `bust.R` on the women; GM3-P8), the fit
+mannequins (the fit body in one neutral tone, a palette colour, the warm light grey of GM3-P46, no face or hair,
+`bust.L` and `bust.R` on the women; GM3-P8), the fit
 woman's long hair as a part of its own with its 26 bones as chains, each body's colliders by its builder; exported to
 `.glb` with palette slots and extras, built byte for byte twice (GP-4), its manifest, a `make-humanoid.sh`-style build
 and check. The game ships the mannequins for armour's large picture (packed with the first armour batch); the hair is
@@ -917,11 +975,17 @@ mannequins: each material its own lit and shadow colour (no mix toward the ink),
 band into each draw, not the scene's); a hard highlight following the view on metal and gems, held to Blender by
 building the reference's highlight from the same formula in shader nodes (not EEVEE's Glossy); no hatching (the material
 flag, set by every new model, scenery keeping it); flat two tones; ink widths per kind of view (portraits, battle, item
-pictures), each chosen when shown. Open: the colours and the ink beside the old-style heroes (O1: the study's colours,
-warm ink and material-boundary lines, or toned toward the game's look) and the figures' own shadows (O2). Not in GM3:
-pictures on materials, painted faces, their filtering and references (GM3-P21). Not decided, since no new-style face or
-hair is in GM3's game: the maker's swatches with shadow tints (the other half of the survey's E9) and the hair's ring
-of light (of E10), for the milestone that brings new-style heroes (the rework, or the first that shows a new-style face).
+pictures), each chosen when shown. **The study's look everywhere** (O1): the same tones, no hatching, the warm brown ink
+(the study's, `#43282a` on the fit models and the samples; step 6 confirms it against `Docs/Game/Style.md`) and lines
+where materials meet, also in an old-style hero's hand, where the item stands out a little beside the hero until the
+rework; nothing made twice. **New-style figures' own shadows on every view** (O2, step 6b): in GM3 the armour on the
+mannequin, later the reworked heroes, cast shadows on themselves (hair on the neck, an arm on the body, a shoulder plate
+on the chest), from a sharp shadow map a view (about 16 MiB each, with care for thin hair); the old-style figures and an
+item in an old-style hero's hand are step 6b's to report with options ("Where the answers pull against each other",
+12). The mannequin's tone a warm light grey (GM3-P46). Not in GM3: pictures on materials, painted faces, their
+filtering and references (GM3-P21). Not decided, since no new-style face or hair is in GM3's game: the maker's swatches
+with shadow tints (the other half of the survey's E9) and the hair's ring of light (of E10), for the milestone that
+brings new-style heroes (the rework, or the first that shows a new-style face).
 
 ### What GM3 makes, with counts
 
@@ -937,7 +1001,7 @@ of light (of E10), for the milestone that brings new-style heroes (the rework, o
 | Fit bodies | 6 mannequins and the fit woman's hair part | GM3-P22 |
 | Tails rebuilt with chains | 72 (12 kinds × 6 bodies) | Q3, Q85 |
 | Spring test models | 4 test chains and a skirted, caped test outfit | GM3-P10 |
-| Weapon parts | about 175 part models (blades 4 × 7, axe heads 2 × 7, blunt heads 4 × 7, spearheads 2 × 7, handles 3 × 7 and the staff's 7, the club 1, guards 4 × 8, bow limbs 3 × 6, crossbow stocks 6) before the ladder | GM3-1, O3 |
+| Weapon parts | about 175 part designs (blades 4 × 7, axe heads 2 × 7, blunt heads 4 × 7, spearheads 2 × 7, handles 3 × 7 and the staff's 7, the club 1, guards 4 × 8, bow limbs 3 × 6, crossbow stocks 6), one shape each with the rarities' finish and pieces (O3); the models that makes worked out by step 9's first batch | GM3-1, O3 |
 | Caster parts | about 35 (handles about 6 makers × 2 sizes, settings 6 × 2, 3 stone cuts, 6 hands) | |
 | Strings and arrows | 2 | GM3-P13 |
 | Body armour | 60 designs (heavy 3 × 6, light 3 × 7, clothing 3 × 7), each on 6 fit bodies: 360 garments | Q1 |
@@ -951,8 +1015,11 @@ of light (of E10), for the milestone that brings new-style heroes (the rework, o
 | Item pictures | one shared renderer for stills, one live view in the details | GM3-P19 |
 
 The garments come to about 414 (360 and 54) before the ladder, about 62 MB of packs at GM2's rate (about 150 KB packed
-a garment); weapons and shields about 230 rigid parts, 15–25 MB; the ladder multiplies the parts by about 1.5, 3 or 5
-by O3's answer. A full build of the garments about 20 minutes at GM2's rate (about 3 s a model). **The same as work:**
+a garment); weapons and shields about 230 rigid parts, 15–25 MB. O3's answer, one shape with each rarity adding finish
+and pieces, puts the ladder at about 1.5 times the triangles (the answer's estimate), not three or five times the
+models; how many models the finish and pieces make, and what they add to the packs, is worked out by step 9's first
+batch (the garments' by step 13's first). A full build of the garments about 20 minutes at GM2's rate (about 3 s a
+model). **The same as work:**
 
 | Work | Made how | Step |
 | --- | --- | --- |
@@ -964,11 +1031,11 @@ by O3's answer. A full build of the garments about 20 minutes at GM2's rate (abo
 | Masterworks, Exotics, artifacts, key items, natural weapons, rune glyphs | a few at a time, by the manager | 19 |
 | The families in the repo | each approved batch brought in, built, packed and tested by a worker | 18 |
 
-**Approvals in all**, at the counts above: the samples and O1–O3 (step 4); the swing, about five kinds of piece (step
-5); the weapon parts (about 9 batches: one per maker and the casters), the armour (about 11, one per maker, with the
-helmets and shields), the masterworks and Exotics (about 8 batches of a few), the artifacts (about 4), the key items,
-natural weapons and glyphs (about 2): some 35 model stops, each more than once if the user asks; the screens' captures
-(steps 15, 16, 17), the pictures' light and pose (step 14 or 20), the sounds (step 17).
+**Approvals in all**, at the counts above: the samples and O1–O3 (step 4, done 2026-12-04); the swing, about five kinds
+of piece (step 5); the weapon parts (about 9 batches: one per maker and the casters), the armour (about 11, one per
+maker, with the helmets and shields), the masterworks and Exotics (about 8 batches of a few), the artifacts (about 4),
+the key items, natural weapons and glyphs (about 2): some 35 model stops, each more than once if the user asks; the
+screens' captures (steps 15, 16, 17), the pictures' light and pose (step 14 or 20), the sounds (step 17).
 
 ### Where the answers pull against each other
 
@@ -990,11 +1057,20 @@ Each resolved without a choice the user didn't make.
    before tests; the old content stays in the tooltip.
 8. **Q5 (Exotics at the hero's level) and GM15:** the old forge has no level rule for Exotics, so Dev Mode's catalogue
    makes them at the hero's level (at most 100 with Limitless off); their drops above 100 stay GM15's.
-9. **GM3-P16 (no hatching on new-style models) and O1's second answer (toned toward the game's look):** whether toning
-   toward the game's look brings its hatching to the items is part of what O1's samples show; GM3-P16 stands until O1
-   is answered.
+9. **GM3-P16 (no hatching on new-style models) and O1:** the answer is the study's look everywhere, without hatching,
+   also in an old-style hero's hand, so GM3-P16 stands; the answers that toned the items with the game's hatching were
+   not taken.
 10. **Q2 (scaled to the race) and GM3-1 (close-up):** a hobbit's sword is the same model smaller in the hand; the
     pictures show every item at one scale.
+11. **O1 (the study's look in an old-style hero's hand) and GM2's approved look ("Ember, hearth"):** the item stands out
+    a little beside the old-style hero until the rework, as the answer says; nothing is made twice.
+12. **O2 (new-style figures' own shadows) and Decisions for M6 (figures receive no shadows):** the M6 decision changes
+    for new-style figures (step 6b). The question was about new-style figures: whether old-style figures (GM2's heroes,
+    until their rework) keep receiving no shadows, and how an item in an old-style hero's hand is shadowed, step 6b
+    reports with options and doesn't decide; a look the user approved is not changed without their word.
+13. **O3 (every part shaped by the item's rarity) and the old forge (a weapon's rarity its main part's material's, the
+    guard and the third part with rarities of their own, FE 74–75):** the rules and the ids keep each part's own
+    material and rarity, as the old game has them; in the model a part's own material gives only its colours.
 
 ## Left to the steps
 
@@ -1008,8 +1084,14 @@ stops and asks.
   were asked.
 - Which pack the item models go in: `models.pak`, or packs of their own asked of the user (as GM2's Q77, a pack per
   race, was).
-- The gear's palette slot names; the table from an item's parts and makers to part models; the join points' names; the
-  colliders per body; the presets' values (tuned in the videos, GM3-P9).
+- The gear's palette slot names; the table from an item's parts, makers and rarity to part models (O3: each part's
+  variant by the item's rarity); the join points' names; the colliders per body; the presets' values (tuned in the
+  videos, GM3-P9).
+- How many models the ladder's finish and pieces make (O3) and what they add to the packs: worked out by step 9's first
+  batch.
+- Seen by players, so reported with options and not decided by the step: step 6's ink colour if the study's two inks
+  (`#4a2a2c`, `#43282a`) need a choice (O1); step 6b's old-style figures' shadows and the shadows on an item in an
+  old-style hero's hand (O2).
 - The pictures' camera per kind and the light's direction (shown at the screens' approval, GM3-P20); the cache's bound
   and the frame budget (measured); whether the rarity's glow is the CSS ground under the view or drawn in 3D.
 - The scenes of the Blender comparisons; the bodies the springs' videos use beyond the fit woman and the lizardman.
@@ -1017,7 +1099,8 @@ stops and asks.
 
 ## Steps
 
-Final (2026-12-04) but for what waits for O1–O3. Each step ends as "How each step is finished" says (`Docs/Game-Plan.md`):
+Final (2026-12-04), with what waited for O1–O3 set by the picture round the same day. Each step ends as "How each step
+is finished" says (`Docs/Game-Plan.md`):
 its tests, the full suite (both test projects) on the GPU and on lavapipe under the shared lock inside a headless
 compositor, a mutation list for every rule it adds, its entry under "How it works" and Status here, its Progress line,
 `Docs/Notes.md`; a step that changes a screen, a command, a log line or a pack the end-to-end flow passes through runs
@@ -1040,25 +1123,25 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | Step | Wave | Who | After | Waits for |
 | --- | --- | --- | --- | --- |
 | 1 The springs in the engine | 1 | a worker (engine), running | — | — |
-| 2 The fit bodies in the repo | 1 | a worker (models) | — | — |
-| 3 The forge's tables as records | 1 | a worker (rules) | — | — |
-| 4 The samples for the open questions | 1 | the manager | — | — (it asks O1–O3) |
+| 2 The fit bodies in the repo | 1 | a worker (models), running | — | — |
+| 3 The forge's tables as records | 1 | a worker (rules), running | — | — |
+| 4 The samples for the open questions | 1 | the manager, done | — | — (it asked O1–O3, answered 2026-12-04) |
 | 5 The springs on the figures | 2 | a worker (engine and models) | 1, 2 | — |
-| 6 The tones and the ink for new-style models | 2 | a worker (engine) | — | O1 for its ink colour and boundary lines |
-| 6b The figures' own shadows | 2 | a worker (engine) | 6 | O2 (made only if it asks) |
+| 6 The tones and the ink for new-style models | 2 | a worker (engine) | — | — (O1 answered) |
+| 6b The figures' own shadows | 2 | a worker (engine) | 6 | — (O2 answered: made) |
 | 7 `ForgeRules` | 2 | a worker (rules) | 3 | — |
 | 8 Artifacts, key items, the effect kinds | 2 | a worker (rules) | 3 | — |
-| 9 Weapon and caster parts | 2 | the manager | 4 | O1, O3 |
+| 9 Weapon and caster parts | 2 | the manager | 4 | — (O1, O3 answered) |
 | 10 The painter's long lists | 3 | a worker (engine) | — | — |
-| 11 Composite items | 3 | a worker (engine) | 5, 6 | O3 for the ladder's pieces |
+| 11 Composite items | 3 | a worker (engine) | 5, 6 | — (O3 answered) |
 | 12 The item rules and the gear in the save | 3 | a worker (rules) | 7, 8 | — |
-| 13 Armour, helmets, shields | 3 | the manager | 2, 9's first batch | O1, O3 |
+| 13 Armour, helmets, shields | 3 | the manager | 2, 9's first batch | — (O1, O3 answered) |
 | 14 The item pictures | 4 | a worker (engine) | 6, 10, 11 | — |
 | 15 The inventory and the details | 4 | a worker (screens) | 10, 12 | — |
 | 16 The paper doll and equipping | 4 | a worker (screens) | 12 | — |
 | 17 The Dev catalogue and the sounds | 4 | a worker (screens) | 15, 16 | — |
-| 18 The families in the repo | 3–5, per batch | a worker (models) | 11 and each approved batch | the batches (so O1, O3) |
-| 19 Masterworks, Exotics, artifacts, key items, natural weapons, glyphs | 4 | the manager | 9 | O1, O3 |
+| 18 The families in the repo | 3–5, per batch | a worker (models) | 11 and each approved batch | the batches |
+| 19 Masterworks, Exotics, artifacts, key items, natural weapons, glyphs | 4 | the manager | 9 | — (O1, O3 answered) |
 | 20 The live pictures in the screens | 5 | a worker (screens) | 14–17, 18's first batch | the first models |
 | 21 End to end and the close | 5 | a worker | 20 | the first weapons in the hands |
 
@@ -1077,7 +1160,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - Finished: the rule tests and three-vrm's trajectories (within 1e-9 m) pass in `test.sh` on the GPU and lavapipe, a
      recorded trajectory exact on both; the cost measured (a figure's chains a frame); the mutations of "The springs"
      killed; docs current. No approval (the motion is step 5's).
-2. **The fit bodies in the repo** (models; S2; GM3-P22, GM3-P24, GM3-P25).
+2. **The fit bodies in the repo** (models; S2; GM3-P22, GM3-P24, GM3-P25, GM3-P46). Running since 2026-12-04, a worker
+   on `gm3-step2`.
    - Owns: the family `Tools/Models/anime/` (the six mannequins and the fit woman's hair part by script from the
      manager's builders, colliders by the builders as extras, glb export with palette slots), its manifest and its build
      and check (`make-humanoid.sh`'s form or a script beside it), the models in `Assets/Models/anime/` (not packed yet);
@@ -1086,8 +1170,9 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - Must not touch: the manager's scratch (read only), `Tools/Models/humanoid/`, the engine, the packs.
    - Finished: each model built twice to the same bytes; rendered by Blender beside the manager's approved sheets, the
      same to the eye (the manager's check); the counts and the trial reported. No approval of the user (GP-11j approved
-     the bodies; the mannequin's tone is shown with step 4's samples).
-3. **The forge's tables as records** (rules; A1; Q9, Q10; GM3-P26).
+     the bodies; the mannequin's tone, shown with step 4's samples, is GM3-P46's warm light grey, lit `#e7e0d4` and
+     shadow `#b5abae`, confirmed by the user with the first armour batch).
+3. **The forge's tables as records** (rules; A1; Q9, Q10; GM3-P26). Running since 2026-12-04, a worker on `gm3-step3`.
    - Owns: `Game/Statventure.Game.Data/Forge/` (the eleven forge kinds and the two helpers), `Assets/Data/data/forge/`,
      the oracle module `forge-tables`, the converter (`STATVENTURE_FORGE_DATA=write`), `data.pak`, tests.
    - Must not touch: the screens, `Effect.cs`'s existing subtypes, models, step 1's and step 2's files.
@@ -1099,7 +1184,14 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      styles; each way of building the ladder as its own row. O1: a forged sword and shield in a GM2 hero's hands on the
      sheet's panel in the study's colours and warm ink, and toned toward the game's look. O2: a fit body with and without
      its own shadows. The mannequin's neutral tone shown with them.
-   - Then the three questions asked with the question tool and answered here ("Open questions").
+   - Then the three questions asked with the question tool and answered here ("The picture round").
+   - **Done (2026-12-04):** the manager made the samples in Blender 5.2, scratch on the PC
+     (`claude-work/gm3/samples/`, its sheets in `samples/for-user/`): `1-sword-ladder.png` (the longsword from common to
+     legendary, five material rarities), `2-sword-shapes.png`, `3-sword-makers.png`, `4-amulet.png`,
+     `5-armour-ladder.png` (a Roundtable full plate on the average woman fit body as the mannequin),
+     `6-hero-with-new-sword.png` (a new-style sword in a GM2 hero's hand, both ways), `7-ink.png`,
+     `8-own-shadows.png` ("The picture round" says what each shows); then asked O1, O2 and O3 (as two questions) in one
+     round with the question tool, all four answered as recommended, and set the mannequin's tone (GM3-P46).
 
 **Wave 2**
 
@@ -1118,14 +1210,20 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 6. **The tones and the ink for new-style models** (engine; S5's decided part; GM3-P14–GM3-P17).
    - Owns: per-material lit, shadow, shine and glow tones; the band per material in each draw; the hard highlight
      following the view and its Blender rule in shader nodes; hatching off by the material flag for new-style models;
-     ink widths per kind of view; each with its reference scenes and tests; `Docs/Renderer-3D.md`. When O1 is answered:
-     the ink's colour and material-boundary lines for new-style models as the answer says (the harness's Freestyle
-     `select_material_boundary`).
+     ink widths per kind of view; each with its reference scenes and tests; `Docs/Renderer-3D.md`. Since O1 ("The
+     study's look"): the warm brown ink and the lines where materials meet for new-style models (the harness's Freestyle
+     `select_material_boundary`), with GM3-P16's no hatching. The ink's colour is the study's, `#43282a` on the fit
+     models and the samples; the step confirms it against `Docs/Game/Style.md` ("The ink", "The palettes"), and if the
+     study's two inks (`#4a2a2c` the elf's, `#43282a` the man's) need a choice, reports it with options.
    - Must not touch: `Animation/`, the springs, models, the game's screens.
    - Finished: a test item and a fit mannequin held to Blender in these rules; GM2's look and figures unchanged (their
      references pass as they are). No approval (the samples showed the look).
-   - **6b, only if O2 asks for them:** figures' own shadows (a figure-sized sharp shadow map a view, bias for thin
-     hair; an M6 decision changed), with their Blender references.
+   - **6b, made (O2, "Yes, on every view"):** new-style figures' own shadows on every view (in GM3 the armour on the
+     mannequin; later the reworked heroes): a figure-sized sharp shadow map a view (about 16 MiB each), bias for thin
+     hair; Decisions for M6 changed for new-style figures; with their Blender references. Left open, the step's to
+     report with options, not to decide: whether old-style figures (GM2's heroes, until their rework) keep receiving no
+     shadows (the user's question was about new-style figures, and a look the user approved is not changed without their
+     word); how an item in an old-style hero's hand is shadowed.
 7. **`ForgeRules`** (rules; A2; GM3-P27, GM3-P29). After 3.
    - Owns: `Forge/ForgeRules*.cs`; the modules `forge-ids`, `forge-items-weapons`, `forge-items-armour`,
      `forge-items-casters`, `forge-items-masterworks`, `forge-curves`, `forge-generate`; tests.
@@ -1137,10 +1235,13 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - Must not touch: `ForgeRules`, the screens.
    - Finished: the 85 and the 5 written from the JSON; the labels of all 110 kinds equal the old ones; the fold equal on
      the `item-rules` cases; the union's upgrade fixtures; mutations killed. No approval.
-9. **Weapon and caster parts** (the manager, Blender). After 4; waits for O1 and O3.
+9. **Weapon and caster parts** (the manager, Blender). After 4 (O1 and O3 answered).
    - The first maker's full set of weapon parts for approval, then the other seven; the casters' parts; the string and
      the arrow; made to the clips' grips and measured (GM3-P12); shown on the fit bodies and in GM2 heroes' hands (the
      hobbit's and the Goliath's at their sizes), standing, walking and swinging; batches approved.
+   - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity and
+     coloured by its own material (O3); in the study's look (O1). The first batch works out how many models the finish
+     and pieces make and what they add to the packs ("What GM3 makes, with counts").
 
 **Wave 3**
 
@@ -1154,7 +1255,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 11. **Composite items** (engine; S6; Q2, Q4; GM3-P11, GM3-P13). After 5 (`Actor.cs`, `Gear.cs`) and 6 (the tones).
     - Owns: parts joined at points in `ActorItem`; a palette per item and garment; the race's scale at the socket; the
       bow string's nock by state and the arrow; the rune glyphs' slots and glow; the gear scenes' Blender references.
-      When O3 is answered: the ladder's pieces if the answer needs the engine.
+      Since O3: each part's variant picked by the item's rarity and its colours by the part's own material (a legendary
+      blade with an iron guard has the legendary guard, in iron).
     - Must not touch: models beyond stand-ins, the screens, the rules.
     - Finished: a stand-in forged sword of three parts by three makers and a bow through `hold-bow` and `bow` held to
       Blender's evaluation; a sword and a shield on the hobbit and the Goliath scaled; a sword and armour of two metals on
@@ -1165,10 +1267,13 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
     - Must not touch: the screens, models.
     - Finished: equal on every case; a GM2 save opens with empty gear; GM3-P31's corrections; mutations killed. No
       approval.
-13. **Armour, helmets and shields** (the manager, Blender). After 2 and 9's first batch; waits for O1 and O3.
+13. **Armour, helmets and shields** (the manager, Blender). After 2 and 9's first batch (O1 and O3 answered).
     - Per maker: the body armour designs fitted to the six fit bodies (Q1), the helmets, the shields; measured
       (penetration per clip) and shown on the fit bodies standing, walking and swinging, and on the mannequin as the
       details will show it (Q8); batches approved.
+    - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity
+      and coloured by its own material (O3); in the study's look (O1). The first batch works out the garments' count
+      after the ladder, and its approval confirms the mannequin's tone (GM3-P46).
 
 **Wave 4**
 
@@ -1209,11 +1314,14 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
     - Must not touch: the manager's scratch, GM2's models, the engine.
     - Finished per batch: built byte for byte, each part and design held to Blender alone and worn, the pack sizes
       measured (GM2-P46's record measured again at the first armour batch, GM3-P23).
-19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9;
-    waits for O1 and O3.
+19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9
+    (O1 and O3 answered).
     - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
       the four rarity styles and the 5 masterwork artifacts; the 5 key items; the 4 natural weapons; the 24 glyphs;
       batches approved.
+    - In the study's look (O1); the ladder as O3 sets it, one shape with each rarity's added finish and pieces, every
+      part shaped by the item's rarity and coloured by its own material (the artifacts' four rarity styles so, as
+      `4-amulet.png` showed).
 
 **Wave 5**
 
@@ -1241,8 +1349,9 @@ list); none yet.
 
 ## Status
 
-**GM3 started on 2026-12-04 on the user's go; the design is decided but for O1–O3; step 1 is running.** Open for the
-user: O1–O3, asked by the manager with step 4's samples.
+**GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
+day); wave 1 is running (steps 1, 2 and 3, each on its own branch, none merged yet); step 4 is done.** Nothing of GM3
+waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -1251,3 +1360,11 @@ user: O1–O3, asked by the manager with step 4's samples.
   user's detail round Q1–Q16 (Q15 not the recommendation: compact slots), the three open picture questions O1–O3, and the
   manager's GM3-P1–GM3-P38 (the versioning read for GM3-P30: `save.game` goes to v3). Step 1 (the springs) started the
   same day on `gm3-springs`, beside this doc.
+- **2026-12-04, the picture round (docs only, the branch `gm3-answers` from `6ad708bc`):** step 4 done, the manager's
+  samples made in Blender 5.2 (scratch on the PC, `claude-work/gm3/samples/`, eight sheets); with them the user answered
+  O1–O3 in one round of four questions, all as recommended ("Decisions", "The picture round"): the study's look for
+  new-style items everywhere, also in an old-style hero's hand (O1); new-style figures' own shadows on every view, so
+  step 6b is made (O2); one shape per part and maker with each rarity adding finish and pieces, every part shaped by the
+  item's rarity and coloured by its own material (O3). Recorded with them: the manager's GM3-P46 (the mannequin's warm
+  light grey). Set going in the design, "Where the answers pull against each other" (9, 11–13), "Left to the steps" and
+  the steps (6, 6b, 9, 11, 13, 18, 19). Steps 2 and 3 running on `gm3-step2` and `gm3-step3`, beside step 1.

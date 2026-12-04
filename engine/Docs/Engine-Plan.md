@@ -13,31 +13,35 @@ Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weat
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
 **Current task (2026-12-04): GM3 (Arms and armour: the forge, artifacts and the inventory) started on the user's go;
-its design is decided but for three picture questions, and wave 1 is running.** The user's go: "Go ahead" (2026-12-04,
-the question tool, after GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder
-kept; `Docs/Game-Plan.md`, "Decisions for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch
-`gm3-design` from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the
-screens; the engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's
-detail round Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact), the manager's GM3-P1–GM3-P38,
-what exists with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the
-`effect` union v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game` v3,
-the screens, the spring bones, the item model families, the item pictures, the fit bodies as mannequins, the look for
-new-style models), the counts and 21 steps in five waves. In short: armour is fitted to the six fit bodies now and to
-the 54 bodies at their rework; until then the hero's figure keeps its plain outfit and holds its weapons and shield,
-scaled to its race (Q1, Q2); armour's large picture is worn by a plain mannequin (Q8); pictures in the rows, the details
-and the doll's slots, drawn once into stills, the details' turning (Q6, Q7, GM3-P19); the painter's long lists fixed in
-the engine (Q12); pictures on materials and painted faces wait for the first milestone that shows a new-style face
-(GM3-P21). **Running (wave 1):** step 1, the springs in the engine (`VRMC_springBone` 1.0 held to three-vrm, GM3-P2),
-the engine worker on `gm3-springs`; next to start beside it: step 2 (the fit bodies into the repo as mannequins), step 3
-(the forge's tables as records), and the manager's step 4 (the samples). **Waiting on the user:** O1 (how new-style items
-look beside the old-style heroes until the rework: the study's colours, warm ink and no hatching, or toned toward the
-game's look), O2 (the figures' own shadows), O3 (how the rarity ladder is built, and whether each part follows the item's
-rarity or its own material's), each asked by the manager with step 4's sample pictures; the models (steps 9, 13, 19)
-and parts of steps 6 and 11 wait for them. **For the user, none blocking:** the checks by hand on Linux, GM1's eight
-(`Docs/Game/Foundation.md`) and GM2's eight (`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11.
-**Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps"), then `Docs/Game/Style.md`; the fit bodies are in the
-manager's scratch on the PC (`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm2/anime-fit/`) until step 2
-brings them in (a cloud session can't see them).
+its design is decided in full, and wave 1 is running.** The user's go: "Go ahead" (2026-12-04, the question tool, after
+GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept;
+`Docs/Game-Plan.md`, "Decisions for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch `gm3-design`
+from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the screens; the
+engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's detail round
+Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact) and picture round O1–O3 (2026-12-04, asked
+by the manager with step 4's samples, all as recommended), the manager's GM3-P1–GM3-P38 and GM3-P46, what exists with
+the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the `effect` union v2,
+`ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game` v3, the screens, the
+spring bones, the item model families, the item pictures, the fit bodies as mannequins, the look for new-style models),
+the counts and 21 steps in five waves. In short: armour is fitted to the six fit bodies now and to the 54 bodies at
+their rework; until then the hero's figure keeps its plain outfit and holds its weapons and shield, scaled to its race
+(Q1, Q2); armour's large picture is worn by a plain mannequin in a warm light grey (Q8, GM3-P46); pictures in the rows,
+the details and the doll's slots, drawn once into stills, the details' turning (Q6, Q7, GM3-P19); the painter's long
+lists fixed in the engine (Q12); new-style items in the study's look everywhere, also in an old-style hero's hand
+(bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
+new-style figures casting shadows on themselves on every view (O2, so step 6b is made); one shape per part and maker,
+each rarity adding finish and pieces, every part shaped by the item's rarity and coloured by its own material (O3);
+pictures on materials and painted faces wait for the first milestone that shows a new-style face (GM3-P21). **Running
+(wave 1), each on its own branch, none merged yet:** step 1, the springs in the engine (`VRMC_springBone` 1.0 held to
+three-vrm, GM3-P2), on `gm3-springs`; step 2, the fit bodies in the repo as mannequins, on `gm3-step2`; step 3, the
+forge's tables as records, on `gm3-step3`. **Done:** step 4, the manager's samples (scratch on the PC,
+`claude-work/gm3/samples/`) and the picture round with them. **Nothing of GM3 waits on the user.** **Next:** wave 2 as
+wave 1 lands (steps 5–8), and the manager's step 9 (weapon and caster parts, shown to the user in batches for
+approval). **For the user, none blocking:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and
+GM2's eight (`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11. **Read next:** `Docs/Game/Arms.md`
+("Decisions", "Steps"), then `Docs/Game/Style.md`; the fit bodies are in the manager's scratch on the PC
+(`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm2/anime-fit/`) until step 2 brings them in, and step 4's
+samples in `claude-work/gm3/samples/` (a cloud session can't see them).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
@@ -1533,8 +1537,11 @@ the design and the tests):
   **GM3 started on the user's go (2026-12-04, "Go ahead") with GM3-7** (the user's own words, then the question tool:
   "Rarity ladder stays, all anime (Recommended)": armour and items in the anime style too, common and uncommon plain and
   grounded instead of realistic), in `Docs/Game-Plan.md`, "Decisions for GM3". **GM3's detail round (Q1–Q16, answered
-  2026-12-04; Q15 not the recommendation: the doll's slots compact)**, three picture questions open (O1–O3, asked by
-  the manager with samples) and **the manager's GM3-P1–GM3-P38** (2026-12-04), in `Docs/Game/Arms.md` ("Decisions").
+  2026-12-04; Q15 not the recommendation: the doll's slots compact)**, **its picture round (O1–O3, answered 2026-12-04
+  with the manager's samples, all as recommended: the study's look for new-style items everywhere; new-style figures'
+  own shadows on every view; one shape per part and maker with each rarity adding finish, every part shaped by the
+  item's rarity)** and **the manager's GM3-P1–GM3-P38** (2026-12-04) and GM3-P46 (the mannequin's tone, the same day),
+  in `Docs/Game/Arms.md` ("Decisions").
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
   earlier milestones"), built by GM3's step 10.
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
