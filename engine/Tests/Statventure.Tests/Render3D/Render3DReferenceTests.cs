@@ -1,6 +1,7 @@
 using System.Numerics;
 using System.Text;
 using System.Text.Json;
+using Statventure.Graphics;
 using Statventure.Imaging;
 using Statventure.Render3D;
 using Statventure.Scene;
@@ -55,20 +56,7 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
     [MemberData(nameof(SceneNames))]
     public void TheEngineDrawsWhatBlenderDrew(string name)
     {
-        var scene = Scenes3D.All.Single(s => s.Name == name);
-        var reference = Golden.GoldenPath("r3d-" + name);
-        Assert.True(File.Exists(reference), $"no Blender reference for {name}: run Tools/Scripts/make-blender-references.sh");
-        var shadowed = scene.Models.Any(m => m.Scenery) || scene.Terrain != null;
-        // The shading alone: the lines are compared with Freestyle's on their own (TheEngineInksWhatFreestyleInked).
-        var unlined = scene with { Style = scene.Style with { OutlineWidth = 0, InnerWidth = 0 } };
-        var actual = Render(unlined);
-        var expected = ImageFile.Load(reference);
-        // Scenes with scenery receive shadows: their soft fringes are compared on their own terms, where
-        // one falls in view (else the scene is one without shadows).
-        var unshadowed = shadowed ? Render(unlined, shadows: false) : null;
-        var problems = unshadowed != null && !unshadowed.Pixels.AsSpan().SequenceEqual(actual.Pixels)
-            ? CompareShadowed(expected, actual, unshadowed)
-            : Compare(expected, actual);
+        var (problems, actual) = AgainstBlender(name);
         var actualPath = Golden.ActualPath("r3d-" + name);
         if (problems.Length > 0)
         {
@@ -79,6 +67,26 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
             ImageFile.SavePng(actualPath, actual);
         else if (File.Exists(actualPath))
             File.Delete(actualPath);
+    }
+
+    /// <summary>A scene's shading (its lines off) drawn on a device and compared with Blender's under M6's limits: what failed ("" when nothing), and the render.</summary>
+    internal (string Problems, RgbaImage Actual) AgainstBlender(string name, GpuDevice? device = null)
+    {
+        var scene = Scenes3D.All.Single(s => s.Name == name);
+        var reference = Golden.GoldenPath("r3d-" + name);
+        Assert.True(File.Exists(reference), $"no Blender reference for {name}: run Tools/Scripts/make-blender-references.sh");
+        var shadowed = scene.Models.Any(m => m.Scenery) || scene.Terrain != null;
+        // The shading alone: the lines are compared with Freestyle's on their own (TheEngineInksWhatFreestyleInked).
+        var unlined = scene with { Style = scene.Style with { OutlineWidth = 0, InnerWidth = 0 } };
+        var actual = Render(unlined, device: device);
+        var expected = ImageFile.Load(reference);
+        // Scenes with scenery receive shadows: their soft fringes are compared on their own terms, where
+        // one falls in view (else the scene is one without shadows).
+        var unshadowed = shadowed ? Render(unlined, shadows: false, device: device) : null;
+        var problems = unshadowed != null && !unshadowed.Pixels.AsSpan().SequenceEqual(actual.Pixels)
+            ? CompareShadowed(expected, actual, unshadowed)
+            : Compare(expected, actual);
+        return (problems, actual);
     }
 
     [Theory]
@@ -178,9 +186,10 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
         Assert.Equal([0x20, 0xc0, 0xa0], new[] { (int)covered.Pixels[i], covered.Pixels[i + 1], covered.Pixels[i + 2] });
     }
 
-    internal RgbaImage Render(Scene3D scene, bool inkOnly = false, bool shadows = true, Func<int, int>? terrainLevels = null, bool water = true)
+    /// <summary>A scene as the engine draws it (on <paramref name="device"/>: the tests' device unless given).</summary>
+    internal RgbaImage Render(Scene3D scene, bool inkOnly = false, bool shadows = true, Func<int, int>? terrainLevels = null, bool water = true, GpuDevice? device = null)
     {
-        var device = gpu.Device;
+        device ??= gpu.Device;
         var meshes = new Dictionary<Shape3D, Mesh>();
         var models = new List<Model>();
         Terrain? terrain = null;

@@ -16,6 +16,12 @@ public sealed record GpuDeviceOptions
     /// <summary>Use the Khronos validation layer when it is installed (or STATVENTURE_VALIDATION=1).</summary>
     public bool Validation { get; init; } = Environment.GetEnvironmentVariable("STATVENTURE_VALIDATION") == "1";
     public int FramesInFlight { get; init; } = 2;
+    /// <summary>
+    /// Shade the cel surfaces at each sample where the device can (its <c>sampleRateShading</c> feature; the user's Q90,
+    /// Docs/Renderer-3D.md, "Cel shading"); false makes the device run as one without the feature does, with the cel
+    /// shading once per pixel (the tests' second device, the fallback's).
+    /// </summary>
+    public bool SampleRateShading { get; init; } = true;
 }
 
 /// <summary>
@@ -43,6 +49,11 @@ public sealed unsafe partial class GpuDevice : IDisposable
     public PipelineCache Pipelines { get; }
     /// <summary>Dual-source blending is available (needed for LCD subpixel text).</summary>
     public bool SupportsDualSourceBlend { get; }
+    /// <summary>
+    /// Sample-rate shading is on (the device's <c>sampleRateShading</c> feature, unless <see cref="GpuDeviceOptions.SampleRateShading"/>
+    /// turned it off): the cel surfaces are shaded at each sample (Render3D.Renderer3D.CelShading), else once per pixel.
+    /// </summary>
+    public bool SupportsSampleRateShading { get; }
 
     readonly VkSemaphore _timeline;
     ulong _submitted;
@@ -55,9 +66,10 @@ public sealed unsafe partial class GpuDevice : IDisposable
     long _frameNumber;
     bool _disposed;
 
-    GpuDevice(GpuDeviceOptions options, Instance instance, PhysicalDevice physicalDevice, Device device, int queueFamily, bool dualSourceBlend)
+    GpuDevice(GpuDeviceOptions options, Instance instance, PhysicalDevice physicalDevice, Device device, int queueFamily, bool dualSourceBlend, bool sampleRateShading)
     {
         SupportsDualSourceBlend = dualSourceBlend;
+        SupportsSampleRateShading = sampleRateShading;
         Options = options;
         Instance = instance;
         PhysicalDevice = physicalDevice;
@@ -174,10 +186,15 @@ public sealed unsafe partial class GpuDevice : IDisposable
             TimelineSemaphore = true,
         };
         var dualSource = (bool)chosen.GetFeatures().DualSrcBlend;
+        // Enabled only where it is used: a device run without it (options.SampleRateShading false) is one without it.
+        var sampleRate = options.SampleRateShading && (bool)chosen.GetFeatures().SampleRateShading;
         var features2 = new VkPhysicalDeviceFeatures2
         {
             Next = &v12,
-            Features = new VkPhysicalDeviceFeatures { ShaderInt64 = true, SamplerAnisotropy = true, FillModeNonSolid = true, IndependentBlend = true, DualSrcBlend = dualSource },
+            Features = new VkPhysicalDeviceFeatures
+            {
+                ShaderInt64 = true, SamplerAnisotropy = true, FillModeNonSolid = true, IndependentBlend = true, DualSrcBlend = dualSource, SampleRateShading = sampleRate,
+            },
         };
         var deviceExtensions = new HashSet<string>();
         if (!options.Headless)
@@ -188,7 +205,7 @@ public sealed unsafe partial class GpuDevice : IDisposable
             QueueCreateInfos = new ReadOnlySpan<VkDeviceQueueCreateInfo>(&queueInfo, 1),
             Next = &features2,
         });
-        return new GpuDevice(options, instance, chosen, device, family, dualSource);
+        return new GpuDevice(options, instance, chosen, device, family, dualSource, sampleRate);
     }
 
     static bool SupportsRequiredFeatures(PhysicalDevice device)

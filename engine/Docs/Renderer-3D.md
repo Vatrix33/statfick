@@ -31,7 +31,9 @@ to the battle and the map, is a `surface` element in the UI.
   antialiased like Blender's render, over about a pixel from how fast the light changes on screen
   (not shaded per MSAA sample). *How it's applied, found by GM2's normals task (2026-11-22; Status):* only on a
   triangle the band can cross; one lit at its three corners is lit at every point, as each of Blender's samples on it
-  is ("Cel shading, the band's ramp" below).
+  is ("Cel shading, the band's ramp" below). *Changed by the user's Q90 (2026-12-04): the cel-shaded meshes are shaded
+  at each MSAA sample, the band a hard step there as each of Blender's samples has it, where the device has sample-rate
+  shading; once per pixel as before where it hasn't ("Cel shading at each sample" below).*
 - **Terrain** (step 8): per region a 16-bit height image and a cover image on one grid (each point's
   cover: a palette slot), made in Blender (first versions can be generated from today's field
   functions); the engine builds the ground in chunks with level of detail; trees, rocks and ruins are
@@ -319,6 +321,57 @@ come up.
   where that corner weighs under a thousandth and the light is the lit corners' within as much; `litThroughout` reads it
   at 0.999 (above what interpolating ones in single precision leaves). No device feature. Models and terrain, not water
   (its normal is tilted per pixel).
+- **Cel shading at each sample** (the user's Q90 and the manager's GM2-P52, 2026-12-04; `mesh_cel.frag`,
+  `mesh_lighting.glsl`'s `celToneAtSample`, `Renderer3D.CelShading`, `GraphicsPipelineDesc.SampleShading`,
+  `GpuDevice.SupportsSampleRateShading`): *why:* a pixel can hold two surfaces whose light at the pixel's centre differs.
+  Shaded once per pixel, each surface's fragment took the band's ramp at the pixel's centre on its own triangle, and the
+  ramp gave a sample on the far surface the light of a point it doesn't show: down the lizardman's legs in the carousel
+  and the maker, where the forward leg's inner side, seen nearly edge-on, covers three of a pixel's four samples and the
+  back leg's front the fourth, the back leg's light at the centre was right at the band edge (N·L about 0.38 against the
+  edge's 0.377), so the visible sample took about half the shadow: a column of pixels 3–17 levels dark that Blender,
+  which shades each sample where it lies, doesn't draw (Q83's finding; `Docs/Game/Hero.md`, "How it works", "Q90 and
+  Q82"). *How:* the cel meshes' pipelines run the fragment shader at each sample the triangle covers (sample-rate
+  shading, `minSampleShading` 1), the inputs declared `sample` (the normal, the world position, the corners' lit flags),
+  and the band a hard step at the sample (lit or not, as each of Blender's samples is before its filter); the resolve
+  averages the four, the shadow lookup is the sample's own, the `litThroughout` guard stays. Two things read the pixel's
+  centre so they stay as they were: the surface record for the ink (`surfaceRecord(interpolateAtOffset(vView, 0))`, the
+  same in every sample: every ink comparison the same bytes, `CelPerSampleTests.TheInkIsTheSameAtEachSample`) and the
+  hatching (`hatchLine` from `floor(FragCoord) + 0.5`: a per-sample invocation's `FragCoord` is its sample's, which moved
+  the hatch line's exact box filter by up to 3/8 of a pixel and blurred it: the rise found on M6's edges by the
+  prototype, every hatched scene's edges' mean up to 0.24 farther from Blender, gone; `TheHatchingIsTheSameAtEachSample`).
+  *The fallback:* a device without `sampleRateShading` (the feature enabled only where it is) runs
+  `mesh_cel_pixel.frag`, the shader as it was, once per pixel (`celTone`, the band's ramp), chosen at startup by
+  `Renderer3D.CelShading`; a pipeline asking for sample shading of a device without it is refused. The tests run a
+  second device as one without it (`GpuFixture.PixelRateDevice`, `GpuDeviceOptions.SampleRateShading = false`): its
+  pictures pass M6's limits (`TheFallbackDrawsWhatBlenderDrew`) and keep the line (`BandLineTests`). The PC's RX 9070
+  (RADV) and lavapipe both have the feature; the Windows PC's GPU is the Windows check's item 6. *Terrain and water stay
+  once per pixel* (`terrain.frag`, `water.frag`, `celTone`), on every device: the cost measured was the meshes' alone, no
+  line of this kind has been seen on ground or water, and the old ramp is nearer Blender's filter on a broad band edge
+  (a ramp over a pixel against four samples' five levels); a known difference, worth changing if a line of this kind
+  appears on terrain. *What moved:* every cel comparison against Blender nearer it or the same (GPU / lavapipe: M6's 29
+  of 39 nearer, none farther; the figures' 133 and the carousel's 10 all nearer, their edges' means down 0.10–0.42; the
+  emblems' and the live emblems' all nearer; the inside pixels off by more than 2 over all samples 210 → 13 on the
+  figures, 72 → 0 on the carousel, 747 → 1 on the live emblems), band edges a fraction of a pixel crisper, the edge pixels
+  past their contrast up a little on the emblems (307 → 345); no ink comparison moved; changed pixels where Blender's 3 × 3
+  is one colour: 1,577 of 406,874 changed, 1,563 of them nearer Blender. *The cost* (2026-12-04, the final code; each
+  frame submitted and waited for, as the engine has no GPU timer: the mean of 20 frames after 10, the median of 7 runs,
+  on lavapipe of 3 frames after 2 and 3 runs; Release, headless, under the shared lock; once per pixel on the tests'
+  second device, the fallback, the shading as before Q90, against at each sample, two rounds each, the medians' range;
+  `claude-work/gm2/races-repo/q90/cost/`):
+
+  | View | Size | PC's GPU (RX 9070 XT): once per pixel → at each sample | lavapipe |
+  | --- | --- | --- | --- |
+  | Ji'ruan's stage, full window at 1.65, 1.4 s | 2376 × 1568 | 5.94–6.20 → 7.81–7.83 ms (+29 %) | 616–619 → 756–759 ms (+23 %) |
+  | the same, 7.0 s | | 3.63–3.76 → 4.42–4.47 ms (+20 %) | 622–625 → 759–760 ms (+22 %) |
+  | the same, 3.4 s | | 4.76–5.42 → 5.12–5.23 ms (its runs spread 4.1–6.6 ms) | 628–629 → 765–766 ms (+22 %) |
+  | the maker's figure at 1.65 | 542 × 886 | 0.316–0.320 → 0.409–0.412 ms (+29 %) | 28.9–29.8 → 43.4–43.6 ms (+48 %) |
+  | the carousel's human at 1.65 | 460 × 674 | 0.258–0.261 → 0.315–0.319 ms (+22 %) | 30.8–33.2 → 48.4–48.7 ms (+52 %) |
+  | the carousel's lizardman at 1.65 | 460 × 674 | 0.233–0.235 → 0.281–0.282 ms (+20 %) | 19.1–21.4 → 29.1–29.5 ms (+45 %) |
+  | the sheet's man at 1.65 | 509 × 724 | 0.284 → 0.365–0.376 ms (+30 %) | 27.6–31.4 → 41.2–41.5 ms (+40 %) |
+
+  On the GPU 20–30 % on a cel view's frame (the prototype's 20–35 %, as the user was told with Q90). The full suite on
+  lavapipe (the cloud's) 898 s against 815 s before, about 35 s of it the new tests (`Docs/Game/Hero.md`, "How it
+  works", "Q90 and Q82", Runs).
 - **Terrain, how it's drawn** (`Terrain`, `terrain.frag`, `water.frag`): `TerrainData.Load` reads a
   JSON (grid width and depth in points, cell size, the 16-bit height image mapped onto heightMin to
   heightMax, the cover image with each point's cover as an index into `covers`, palette slots, and
@@ -681,7 +734,7 @@ second time), and top-level objects without a mesh.)
   The stray pixels lie on the ground at trunk bases, on the plates, the mid trees and the king. Each widened
   limit put back to M6's fails the comparison. The user approved these limits exactly as set (2026-11-05;
   `Docs/Scene.md`, "Step details", S7-13).
-- **Detailed figures** (GM2 step 4a, the user's Q55, tightened by Q58; `ReferenceLimits.DetailedFigure`): the game's
+- **Detailed figures** (GM2 step 4a, the user's Q55, tightened by Q58, Q60 and Q82: "Q82's tightening" below; `ReferenceLimits.DetailedFigure`): the game's
   humanoid figures in its look (`HumanoidReferenceTests`, 14 scenes, shading by `Compare` with a profile and ink by
   `CompareInk`), set the same way from the measurement on the GPU and on lavapipe. Without shadows the stray pixels are
   counted apart, inside and on edges (`InsideEvery`, `EdgeEvery`; M6: none). First set on 2026-11-16 (Q55: "approve the
@@ -740,6 +793,38 @@ second time), and top-level objects without a mesh.)
   now draws a little less ink there than Freestyle, 6.5 % less). Each widened limit set just under what its worst scene
   measured fails that scene (`EachWidenedLimitBites`: the stray pixels on the man's close-up, the unlike ink on the
   woman geared from the side).
+- **Q82's tightening, on the cel shading at each sample** (the user's Q82 and Q90, 2026-12-04; `ReferenceLimits`;
+  `Docs/Game/Hero.md`, "How it works", "Q90 and Q82"): the four sets past M6's (the detailed figures, step 5's assembled
+  looks and the live figures; the carousel's figures, Q89; the emblems, Q70; the live emblems, Q81) measured once more on
+  every comparison on the GPU and on lavapipe, after the band was shaded at each sample, and each value set by the same
+  rule (a value stays wider than M6's only where a sample measures past M6's, at the worst on either driver plus about
+  a tenth; never wider than it was). Shares of the frame as one pixel in N (what the worst sample is allowed):
+
+  | Set | Value | Was | Worst before, GPU / lavapipe | Worst after, GPU / lavapipe (sample) | Now |
+  | --- | --- | --- | --- | --- | --- |
+  | `DetailedFigure` | Inside pixels | 1 in 4,200 | 10 / 9 of 102,400 | 4 / 4 of 102,400 (the woman's close-up with twin braids) | 1 in 23,000 (4) |
+  | `DetailedFigure` | Edge pixels | 1 in 1,100 | 121 / 116 of 172,800 | 111 / 108 of 172,800 (the man geared) | 1 in 1,400 (123) |
+  | `DetailedFigure` | Unlike ink | 8.3 % | 7.55 / 7.56 % | the same (the woman geared, side) | 8.3 % |
+  | `DetailedFigure` | Edges' mean; missed, extra, total ink, coverage | M6's | 3.19; 0.24, 1.82, 6.55 %, 0.098 | 2.90; the lines the same | M6's |
+  | `CarouselFigure` | Edges' mean | 4.8 | 4.40 / 4.41 | 3.99 / 4.01 (the hobbit) | 4.4 |
+  | `Emblem` | Inside pixels | the figures' 1 in 4,200 | 0 / 1 of 409,600 | 0 / 1 (every emblem, lavapipe) | 1 in 370,000 (1) |
+  | `Emblem` | Edge pixels | the figures' 1 in 1,100 | 23 / 26 of 409,600 | 26 / 28 (the dwarf) | 1 in 13,000 (31) |
+  | `Emblem` | Unlike ink | the figures' 8.3 % | 4.02 / 4.03 % | the same (the dark elf) | 4.4 % |
+  | `Emblem` | Extra lines, total ink, coverage | 14.3 %, 18.6 %, 0.154 | 13.02 %, 16.95 %, 0.140 | the same (the Half-Beast) | the same |
+  | `LiveEmblem` | Inside pixels | 1 in 3,100 | 90 / 110 of 409,600 (the elf) | 1 / 2 (the dwarf) | 1 in 180,000 (2) |
+  | `LiveEmblem` | Edge pixels | the emblems' 1 in 1,100 | 32 / 32 of 409,600 | 34 / 36 (the Goliath) | 1 in 10,000 (40) |
+  | `LiveEmblem` | Missed lines | 3.6 % | 3.28 % | the same (the dark elf) | 3.6 % |
+  | `LiveEmblem` | Extra lines | the emblems' 14.3 % | 8.71 / 8.97 % | the same (the lizardman) | 9.9 % |
+  | `LiveEmblem` | Total ink | the emblems' 18.6 % | 11.12 / 11.10 % | the same (the elf) | 12.2 % |
+  | `LiveEmblem` | Coverage | the emblems' 0.154 | 0.125 | the same (the dark elf) | 0.137 |
+  | `LiveEmblem` | Unlike ink | the emblems' 8.3 % | 6.80 % | the same (the dark elf) | 7.5 % |
+
+  The emblems' and the live emblems' edges' means (3.80, 3.46 at most) and missed lines (the emblems' 1.54 %) are M6's.
+  M6 and `DetailedStage` weren't Q82's and are as they were; every comparison passes them with the same margins or
+  wider (M6: the edges' mean 2.93 of 4, the strays 7 of 10, the inside off by 16 0.04 % of 0.2 %, the shadows' left over
+  9.10 % of 10 %; the stage: the strays 245 of 255, the shadows' left over 6.82 % of 10 %; the lines unchanged). Each
+  widened value set just under its worst fails that sample on both drivers (the bite tests; the emblems' inside pixel on
+  lavapipe alone, where it is), and each value is under a mutation.
 - **Terrain chunks** (`TheTerrainsLevelsMeetWithoutCracks`): the reference scenes draw every chunk
   at stride 1 (cells 4-6 pixels on screen), so the levels are checked on their own: both terrain
   views drawn with the four chunks at strides 1, 2, 4 and 8 over a magenta background and without
@@ -975,3 +1060,9 @@ Started 2026-10-30.
   content before it embeds them, and the tests stop before any GPU work when the embedded ones aren't the sources'. No
   shader, limit or picture changed: the compiled bytes are main's, byte for byte, in `Shaders/Bin`, in the engine and
   in the four packages.
+- **GM2's Q90 and Q82 (2026-12-04, the branch `gm2-races`; "Cel shading at each sample" and "Reference harness", "Q82's
+  tightening" above; `Docs/Game/Hero.md`, "How it works", "Q90 and Q82").** The cel-shaded meshes shaded at each sample
+  where the device can (the band a hard step there, the ink's record and the hatching from the pixel's centre), once per
+  pixel as before where it can't; terrain and water as they were. The line the band drew down the lizardman's legs gone;
+  every shading comparison nearer Blender or the same, no line comparison moved; 20–30 % on a cel view's frame on the
+  PC's GPU. Then the four limit sets past M6's tightened on the corrected pictures by the user's Q82.

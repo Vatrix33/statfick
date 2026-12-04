@@ -8,13 +8,29 @@ public sealed class GpuFixture : IDisposable
 {
     public GpuDevice Device { get; }
 
+    readonly Lazy<GpuDevice> _pixelRate = new(() => GpuDevice.Create(new GpuDeviceOptions
+    {
+        Headless = true, ApplicationName = "Statventure Tests", SampleRateShading = false,
+    }));
+
     public GpuFixture()
     {
         Log.Level = LogLevel.Warning;
         Device = GpuDevice.Create(new GpuDeviceOptions { Headless = true, ApplicationName = "Statventure Tests" });
     }
 
-    public void Dispose() => Device.Dispose();
+    /// <summary>
+    /// A second device on the same GPU run as one without sample-rate shading (the user's Q90): the cel shading's
+    /// fallback, once per pixel (Render3D.Renderer3D.CelShading). Made the first time a test asks for it.
+    /// </summary>
+    public GpuDevice PixelRateDevice => _pixelRate.Value;
+
+    public void Dispose()
+    {
+        if (_pixelRate.IsValueCreated)
+            _pixelRate.Value.Dispose();
+        Device.Dispose();
+    }
 }
 
 [CollectionDefinition("GPU")]

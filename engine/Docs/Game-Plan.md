@@ -2999,4 +2999,11 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; its detai
 - **2026-12-02, the user's Q82 (recorded by step 9c):** the widened limit sets `DetailedFigure`, `Emblem` and
   `LiveEmblem` tightened once after the last race step (9e), before GM2 is ticked, to the worst measured on either driver
   plus about a tenth; open until then (the sets' comments give the old measures) (`Docs/Game/Hero.md`, "Questions from
-  the steps").
+  the steps"). *Done 2026-12-04 with Q90's fix, below.*
+- **2026-12-04, the user's Q90 and the manager's GM2-P52, with Q82's tightening (the branch `gm2-races`):** the cel
+  shading at each sample ("Now, before the limits (Recommended)"): the line the band drew down the lizardman's legs in the
+  carousel and the maker gone, every comparison of the shading nearer Blender or the same, band edges a fraction of a
+  pixel crisper, the lines unchanged; a device without sample-rate shading keeps the shading as it was; terrain and water
+  as they were; then the four widened limit sets tightened on the corrected pictures (`Docs/Game/Hero.md`, "Questions
+  from the steps", Q90; "Decisions", GM2-P52; "How it works", "Q90 and Q82"; `Docs/Renderer-3D.md`, "Cel shading at
+  each sample").

@@ -687,6 +687,21 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   views seam and a `SurfaceViews` with the painter's `SurfaceTexture` (`claude-work/gm2/step8/capture/`); the old game's
   picker in any state through its test client (`claude-work/gm2/step8/old-picker/`). This session's sandbox refuses a
   shell heredoc with quotes and `cd` with `git` in one command: write the script to a file and run it.
+- 2026-12-04 (the PC, GM2's races' worker, Q90 and Q82 on the branch `gm2-races`, 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five))): **the cel shading
+  at each sample, then the limits tightened** (`Docs/Game/Hero.md`, "How it works", "Q90 and Q82"; `Docs/Renderer-3D.md`,
+  "Cel shading at each sample"). Gotchas: with sample-rate shading a fragment shader's `gl_FragCoord` is the sample's
+  place, not the pixel's centre, so anything that filters over the pixel's square from it (the hatching's exact box)
+  moves by up to 3/8 of a pixel and blurs: read `floor(gl_FragCoord.xy) + 0.5`; an input read at the centre in a
+  per-sample shader is `interpolateAtOffset(v, vec2(0.0))` (the ink's surface record, the same in every sample, keeps the
+  ink's bytes); the `sample` qualifier on an input needs the device's `sampleRateShading` (the SPIR-V capability), and
+  with it both drivers shade at each sample whatever the pipeline's flag (a mutation dropping the flag survives); a
+  shader that can't run without the feature needs a second source file for the devices without it (the shader build
+  has no defines). In a test, `toX + 1` with `toX = int.MaxValue` wraps to `int.MinValue`: a loop bounded by it never
+  runs and the test passes on nothing (caught here only because the counts were printed). Recipes:
+  `claude-work/gm2/races-repo/q83/lizardman/prototype/tools/` (`apply-logger.py`: a scratch logger of every comparison
+  with its limit set, `measure.sh`, `sets.py`, `deltas.py`), `q90/tools/` (`limits.py`: each limit value's worst per
+  driver and the rule's value; `samples.py`; `diffmap.py` and `changed.py`: where two renders differ over Blender's,
+  inside or on edges, nearer or farther; `cost-final.sh`: the cost, the game's device against the fallback's).
 - 2026-12-04 (the PC, GM2-P51's task on the branch `gm2-shader-build`, 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new, the engine's: the compiler's rules and the tests' check, `CompiledShadersTests`)): **the stale-shader trap
   solved: a build never runs stale compiled shaders** (`Docs/Renderer-3D.md`, "The shaders' build"; `Docs/Game/Hero.md`,
   "How it works", "The shaders' build"). Until now `Shaders/Bin/*.spv` was compiled only by `build.sh` and `test.sh`, and

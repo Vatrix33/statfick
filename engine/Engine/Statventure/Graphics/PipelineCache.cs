@@ -43,6 +43,11 @@ public sealed record GraphicsPipelineDesc
     public VkSampleCountFlags Samples { get; init; } = VkSampleCountFlags._1Bit;
     public bool Wireframe { get; init; }
     public bool ColorWrite { get; init; } = true;
+    /// <summary>
+    /// The fragment shader runs at each sample, not once per pixel (sample-rate shading; only on a device with it:
+    /// <see cref="GpuDevice.SupportsSampleRateShading"/>).
+    /// </summary>
+    public bool SampleShading { get; init; }
 
     internal string Key()
     {
@@ -50,7 +55,7 @@ public sealed record GraphicsPipelineDesc
         key.Append(VertexShader).Append('|').Append(FragmentShader).Append('|').Append(Topology).Append('|').Append(Blend);
         foreach (var format in ColorFormats)
             key.Append('|').Append(format);
-        key.Append('|').Append(DepthFormat).Append(DepthTest).Append(DepthWrite).Append(DepthCompare).Append(Cull).Append(FrontFace).Append(Samples).Append(Wireframe).Append(ColorWrite);
+        key.Append('|').Append(DepthFormat).Append(DepthTest).Append(DepthWrite).Append(DepthCompare).Append(Cull).Append(FrontFace).Append(Samples).Append(Wireframe).Append(ColorWrite).Append(SampleShading);
         return key.ToString();
     }
 }
@@ -142,7 +147,15 @@ public sealed unsafe class PipelineCache : IDisposable
             FrontFace = desc.FrontFace,
             LineWidth = 1f,
         };
-        var multisample = new VkPipelineMultisampleStateCreateInfo { RasterizationSamples = desc.Samples };
+        if (desc.SampleShading && !_device.SupportsSampleRateShading)
+            throw new InvalidOperationException($"{desc.FragmentShader}: sample-rate shading asked of a device without it");
+        // Sample-rate shading: the fragment shader runs once for each sample the primitive covers (minSampleShading 1).
+        var multisample = new VkPipelineMultisampleStateCreateInfo
+        {
+            RasterizationSamples = desc.Samples,
+            SampleShadingEnable = desc.SampleShading,
+            MinSampleShading = desc.SampleShading ? 1f : 0f,
+        };
         var depth = new VkPipelineDepthStencilStateCreateInfo
         {
             DepthTestEnable = desc.DepthTest,

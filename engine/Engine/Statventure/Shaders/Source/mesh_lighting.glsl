@@ -1,5 +1,5 @@
-// The lighting of cel-shaded 3D surfaces (mesh_cel.frag, terrain.frag, water.frag): the sun's soft
-// shadow, hatching and the cel tone. Needs vWorld (world position) and vLit (mesh.vert) declared by the includer.
+// The lighting of cel-shaded 3D surfaces (mesh_cel.frag, mesh_cel_pixel.frag, terrain.frag, water.frag): the sun's
+// soft shadow, hatching and the cel tone. Needs vWorld (world position) and vLit (mesh.vert) declared by the includer.
 // How much of the sun a point sees (Docs/Renderer-3D.md, "Shadows"): the mean, over 16 directions
 // spread over the sun's disc, of whether the shadow map from that direction holds anything nearer
 // the light, as Blender renders a sized sun by jittering its shadow over the disc. The maps share
@@ -50,7 +50,9 @@ float sunVisibility(vec3 world, vec3 normal)
 
 // How much of this pixel the nearest hatch line covers: a band of the hatch width across the
 // screen, its lines a spacing apart from the model's anchor, against the pixel's square (whose
-// projection across the lines is a trapezoid: the exact box filter of a straight band).
+// projection across the lines is a trapezoid: the exact box filter of a straight band). The pixel's
+// square about its centre, also where the shader runs at each sample (mesh_cel.frag), whose FragCoord is
+// the sample's: there each sample takes the pixel's share, so the resolve keeps it.
 float squareShare(float x, float a, float b)
 {
     // The part of a unit square, projected on a direction with |components| a ≥ b, lying below x (from its centre).
@@ -71,14 +73,14 @@ float hatchLine()
     vec4 clip = pc.scene.viewProjection * vec4(pc.draw.anchor, 1.0);
     vec2 anchor = (clip.xy / clip.w * 0.5 + 0.5) * pc.scene.viewport;
     vec2 n = pc.scene.hatchNormal;
-    float t = dot(gl_FragCoord.xy - anchor, n);
+    float t = dot(floor(gl_FragCoord.xy) + 0.5 - anchor, n);
     float d = t - pc.scene.hatchSpacing * round(t / pc.scene.hatchSpacing);
     float a = max(abs(n.x), abs(n.y)), b = min(abs(n.x), abs(n.y));
     float w = 0.5 * pc.scene.hatchWidth;
     return squareShare(w - d, a, b) - squareShare(-w - d, a, b);
 }
 
-// Whether the band can't cross the triangle drawn (mesh_cel.frag, terrain.frag; Docs/Renderer-3D.md, "Cel shading, the
+// Whether the band can't cross the triangle drawn (mesh_cel.frag, mesh_cel_pixel.frag, terrain.frag; Docs/Renderer-3D.md, "Cel shading, the
 // band's ramp"): the normal anywhere on a triangle is its corners' normals mixed and normalized, so its light (N·L) is
 // never below the least of its corners'; when every corner is past the band edge, so is every point, and every sample
 // Blender takes on it is lit. Each corner says whether it is lit (mesh.vert's vLit, seen from in front and from behind),
@@ -90,23 +92,47 @@ bool litThroughout()
     return (gl_FrontFacing ? vLit.x : vLit.y) >= 0.999;
 }
 
-// The cel tone of a surface (Docs/Renderer-3D.md, "Cel shading"): the light band from the normal,
-// the sun's shadow for scenery, then hatching where in shadow. litThroughout: the surface drawn is lit at
-// every point (a triangle lit at its three corners, litThroughout), so the band's ramp, which reads a
-// crossing into how fast the light changes across the pixel, has none to place there.
-vec4 celTone(vec3 n, vec4 litTone, vec4 shadowTone, bool litThroughout)
+// The tone from the band's lit share (Docs/Renderer-3D.md, "Cel shading"): the sun's shadow for scenery, then
+// hatching where in shadow.
+vec4 celShade(vec3 n, float lit, vec4 litTone, vec4 shadowTone)
 {
-    float diffuse = pc.scene.sun.w * max(dot(n, pc.scene.sun.xyz), 0.0);
-    float width = fwidth(diffuse);
-    float lit = width > 0.0 ? clamp((diffuse - pc.scene.band) / width + 0.5, 0.0, 1.0) : step(pc.scene.band, diffuse);
-    if (litThroughout)
-        lit = 1.0;
     if (pc.draw.receivesShadows != 0u && pc.scene.shadowMap != ~0u && lit > 0.0)
         lit *= sunVisibility(vWorld, n);
     vec4 tone = mix(shadowTone, litTone, lit);
     // Hatching where in shadow: Blender mixes each sample in shadow toward the ink on a line, so the
-    // pixel takes the line's share times its shadow's.
+    // pixel takes the line's share times its shadow's (shaded at each sample, each takes the pixel's share
+    // times its own shadow, and the resolve averages them).
     if (pc.draw.hatch != 0u && lit < 1.0)
         tone = mix(tone, vec4(pc.scene.ink.rgb, 1.0), pc.scene.hatchInk * hatchLine() * (1.0 - lit));
     return tone;
+}
+
+// The sun's light on a surface of normal n: the white Diffuse BSDF's, strength / π · N·L.
+float celLight(vec3 n)
+{
+    return pc.scene.sun.w * max(dot(n, pc.scene.sun.xyz), 0.0);
+}
+
+// The cel tone of a surface shaded once per pixel (terrain.frag, water.frag, and mesh_cel_pixel.frag on a device
+// without sample-rate shading; Docs/Renderer-3D.md, "Cel shading"): the band's lit share of the pixel is how far the
+// light is past the edge over how much it changes across the pixel (fwidth), as Blender's filtered samples smooth it.
+// litThroughout: the surface drawn is lit at every point (a triangle lit at its three corners, litThroughout), so the
+// band's ramp, which reads a crossing into how fast the light changes across the pixel, has none to place there.
+vec4 celTone(vec3 n, vec4 litTone, vec4 shadowTone, bool litThroughout)
+{
+    float diffuse = celLight(n);
+    float width = fwidth(diffuse);
+    float lit = width > 0.0 ? clamp((diffuse - pc.scene.band) / width + 0.5, 0.0, 1.0) : step(pc.scene.band, diffuse);
+    if (litThroughout)
+        lit = 1.0;
+    return celShade(n, lit, litTone, shadowTone);
+}
+
+// The cel tone at one sample (mesh_cel.frag, which runs at each sample; the user's Q90): lit or not, a hard step at
+// the band edge where the sample lies, as each of Blender's samples is before its filter averages them; the resolve
+// averages the pixel's four. litThroughout as above (a triangle lit at its three corners is lit at every sample).
+vec4 celToneAtSample(vec3 n, vec4 litTone, vec4 shadowTone, bool litThroughout)
+{
+    float lit = litThroughout ? 1.0 : step(pc.scene.band, celLight(n));
+    return celShade(n, lit, litTone, shadowTone);
 }

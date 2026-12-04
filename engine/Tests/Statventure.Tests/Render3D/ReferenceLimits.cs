@@ -69,87 +69,111 @@ internal sealed record ReferenceLimits
 
     /// <summary>
     /// Detailed figures (GM2 step 4a; Docs/Game/Hero.md, "How it works", step 4a, "The detailed figures' limits"): the
-    /// humanoid family's figures in the game's look (HumanoidReferenceTests' 14 scenes, 360 × 480 and the 320 × 320
-    /// close-ups; step 5's six assembled looks are held to them too), measured on the PC's GPU and on lavapipe; a limit
-    /// stays widened only where a scene measures past M6's, at the worst plus about a tenth, the rest M6's. First set on
-    /// 2026-11-16 (the user's Q55, "approve the limits now, refine the lines after"), then tightened after GM2's ink task
-    /// (the user's Q58 and Q60, 2026-11-18: each sample's sheet, a covered edge hidden as Freestyle hides it, the
-    /// meshes' silhouettes; Docs/Renderer-3D.md, "Feature edges, how they're drawn"). What still parts the engine from
-    /// Blender here: MSAA's edges on the figures' many small forms (the shading's stray pixels, untouched by the ink
-    /// task), and lines Freestyle judges by a long edge's middle where the engine sees them pixel by pixel (the sword's
-    /// and the shield's seen from the side). M6's: missed lines (measured 0–0.09 %), extra lines (0.09–1.82 %), the
-    /// mean coverage difference (0.067–0.093), the total ink (0.10–6.56 % off Freestyle's) and the edges' mean
-    /// (2.06–2.81 levels).
+    /// humanoid family's figures in the game's look (HumanoidReferenceTests' scenes, 360 × 480 and the 320 × 320
+    /// close-ups; the game's assembled looks and the sheet's and the maker's live figures are held to them too), measured
+    /// on the PC's GPU and on lavapipe; a limit stays widened only where a scene measures past M6's, at the worst plus
+    /// about a tenth, the rest M6's. First set on 2026-11-16 (the user's Q55, "approve the limits now, refine the lines
+    /// after"), then tightened after GM2's ink task (the user's Q58 and Q60, 2026-11-18: each sample's sheet, a covered
+    /// edge hidden as Freestyle hides it, the meshes' silhouettes; Docs/Renderer-3D.md, "Feature edges, how they're
+    /// drawn"), and once more after the last race (the user's Q82) on the cel shading at each sample (the user's Q90,
+    /// 2026-12-04: the band a hard step at each sample, as Blender's; Docs/Renderer-3D.md, "Cel shading at each sample"),
+    /// over the 133 samples (266 measures). What still parts the engine from Blender here: MSAA's edges on the
+    /// figures' many small forms, and lines Freestyle judges by a long edge's middle where the engine sees them pixel by
+    /// pixel (the sword's and the shield's seen from the side). M6's: missed lines (measured 0–0.24 %), extra lines
+    /// (0–1.82 %), the mean coverage difference (0.050–0.098), the total ink (0.1–6.55 % off Freestyle's) and the
+    /// edges' mean (1.38–2.90 levels).
     /// </summary>
     public static readonly ReferenceLimits DetailedFigure = M6 with
     {
-        // Measured 1–23 inside pixels off by more than 2 levels; the worst share 23 of 102,400 (the man's close-up, one
-        // in 4,452): one in 4,200 allows 24 there, 41 in a full view.
-        InsideEvery = 4200,
-        // Measured 12–88 edge pixels beyond; the worst share 88 of 102,400 (the man's close-up on lavapipe, one in 1,164):
-        // one in 1,100 allows 93 there, 157 in a full view.
-        EdgeEvery = 1100,
-        // Measured 0.13–7.56 % (the woman geared from the side, both drivers: the sword's and the shield's lines; 12.71 %
+        // Measured 0–4 inside pixels off by more than 2 levels (23 before Q90); the worst share 4 of 102,400 (the woman's
+        // close-up with twin braids, assembled, both drivers; one in 25,600): one in 23,000 allows 4 there, 7 in a full view.
+        InsideEvery = 23000,
+        // Measured 0–152 edge pixels beyond; the worst share 111 of 172,800 (the man geared, assembled, on the GPU; 108 on
+        // lavapipe; one in 1,557): one in 1,400 allows 123 there, 73 in a close-up.
+        EdgeEvery = 1400,
+        // Measured 0.02–7.56 % (the woman geared from the side, both drivers: the sword's and the shield's lines; 12.71 %
         // before the ink task).
         Unlike = 0.083,
     };
 
     /// <summary>
     /// The race emblems (GM2 step 10; Docs/Game/Hero.md, "How it works", step 10; EmblemReferenceTests' nine medallions at
-    /// 640 × 640 from the pictures' camera, 5° up): the detailed figures' limits with three widened, the user's Q70
-    /// ("Accept for now, fix the engine later", 2026-11-21), each the worst measured on the PC's GPU and on lavapipe plus
-    /// about a tenth. What parts the engine from Blender: the engine draws a line along the top of every raised outline,
+    /// 640 × 640 from the pictures' camera, 5° up, each on two grounds): M6's limits with six widened, each the worst
+    /// measured on the PC's GPU and on lavapipe plus about a tenth: three for the lines, the user's Q70 ("Accept for now,
+    /// fix the engine later", 2026-11-21), and the shading's stray pixels and unlike ink, which until Q82 were the detailed
+    /// figures', tightened to the emblems' own measures by Q82's rule on the cel shading at each sample (the user's Q90,
+    /// 2026-12-04). What parts the engine from Blender: the engine draws a line along the top of every raised outline,
     /// where its side, seen nearly edge-on, rises from the field or from the outline under it; no mesh edge runs there, so
     /// Freestyle draws none (the engine "can't tell two surfaces crossing from a silhouette": Docs/Renderer-3D.md, "Ink
     /// comparison"). An engine task is to stop that line (Docs/Game-Plan.md, "Engine items the port will meet"); then these
-    /// are measured again and tightened. The rest are DetailedFigure's: the shading (inside 20–34 pixels off by more than 2
-    /// levels of 409,600, edge 20–33, the edges' mean 3.1–3.9), missed lines (0–1.54 %) and unlike ink (0.09–4.03 %).
+    /// are measured again and tightened. M6's: the edges' mean (measured 2.97–3.80 levels) and missed lines (0–1.54 %).
     /// </summary>
-    public static readonly ReferenceLimits Emblem = DetailedFigure with
+    public static readonly ReferenceLimits Emblem = M6 with
     {
+        // Measured 0 inside pixels off by more than 2 levels on the GPU, 1 of 409,600 in each on lavapipe (a rim bead's;
+        // 20–34 before the GM2 normals task): one in 370,000 allows 1.
+        InsideEvery = 370000,
+        // Measured 17–28 edge pixels beyond (the dwarf's, 26 on the GPU and 28 on lavapipe, of 409,600): one in 13,000
+        // allows 31.
+        EdgeEvery = 13000,
         // Measured 5.50–13.02 % (the Half-Beast's claw marks on lavapipe; 12.77 % on the GPU).
         Extra = 0.143,
         // Measured 6.01–16.95 % more ink than Freestyle's (the Half-Beast's, on the GPU).
         TotalInk = 0.186,
         // Measured 0.097–0.140 (the Half-Beast's).
         Coverage = 0.154,
+        // Measured 0.09–4.03 % (the dark elf's, 4.02 % on the GPU).
+        Unlike = 0.044,
     };
 
     /// <summary>
     /// The carousel's live emblems (GM2 step 11; Docs/Game/Hero.md, "How it works", step 11; LiveViewReferenceTests' nine
     /// scenes at 640 × 640 by step 10's pictures' camera, 5° up, the user's Q80, under the emblem's own light from the
-    /// front, Q79, the pose 1 s into the sway, 24.7° to the right; the manager's GM2-P47 the size): the emblems' limits
-    /// (<see cref="Emblem"/>) with two widened, the user's Q81 ("Accept for now, as before", 2026-11-22), each the worst
-    /// measured on the PC's GPU and on lavapipe plus about a tenth. What parts the engine from Blender in the turned
-    /// medallion: Freestyle draws a contour where a raised inner wall or the edge of a lit crescent is seen nearly edge-on
-    /// (the dark elf's eclipse crescent: the engine draws none there), and the rim's beads have single pixels inside the
-    /// gold a few levels apart at the light's band edge (most on lavapipe). Both joined the engine task the user accepted
-    /// with Q70 (Docs/Game-Plan.md, "Engine items the port will meet": the engine's lines on raised relief); then these
-    /// are measured again and tightened. The rest are the emblems'.
+    /// front, Q79, the pose 1 s into the sway, 24.7° to the right; the manager's GM2-P47 the size): M6's limits with seven
+    /// widened, each the worst measured on the PC's GPU and on lavapipe plus about a tenth: the missed lines, the user's Q81
+    /// ("Accept for now, as before", 2026-11-22), and the rest, which until Q82 were the emblems', tightened to the live
+    /// emblems' own measures by Q82's rule on the cel shading at each sample (the user's Q90, 2026-12-04). What parts the
+    /// engine from Blender in the turned medallion: Freestyle draws a contour where a raised inner wall or the edge of a lit
+    /// crescent is seen nearly edge-on (the dark elf's eclipse crescent: the engine draws none there), joined to the engine
+    /// task the user accepted with Q70 (Docs/Game-Plan.md, "Engine items the port will meet": the engine's lines on raised
+    /// relief); then these are measured again and tightened. (The rim's beads' single pixels inside the gold at the light's
+    /// band edge, 82–120 inside pixels and Q81's other widened limit, went with the band shaded at each sample.) M6's: the
+    /// edges' mean (measured 2.92–3.46 levels).
     /// </summary>
-    public static readonly ReferenceLimits LiveEmblem = Emblem with
+    public static readonly ReferenceLimits LiveEmblem = M6 with
     {
+        // Measured 0–2 inside pixels off by more than 2 levels of 409,600 (the dwarf's, 1 on the GPU and 2 on lavapipe;
+        // 82–120 before Q90): one in 180,000 allows 2.
+        InsideEvery = 180000,
+        // Measured 12–36 edge pixels beyond (the Goliath's, 34 on the GPU and 36 on lavapipe): one in 10,000 allows 40.
+        EdgeEvery = 10000,
         // Measured 0.01–3.28 % (the dark elf's crescent contour, the same on both drivers).
         Missed = 0.036,
-        // Measured 82–120 inside pixels off by more than 2 levels of 409,600 (the elf's on lavapipe, one in 3,413; 97 on
-        // the GPU): one in 3,100 allows 132.
-        InsideEvery = 3100,
+        // Measured 6.34–8.97 % (the lizardman's, on lavapipe; 8.71 % on the GPU).
+        Extra = 0.099,
+        // Measured 4.85–11.12 % more ink than Freestyle's (the elf's, on the GPU).
+        TotalInk = 0.122,
+        // Measured 0.102–0.125 (the dark elf's).
+        Coverage = 0.137,
+        // Measured 1.73–6.80 % (the dark elf's, both drivers).
+        Unlike = 0.075,
     };
 
     /// <summary>
     /// The race carousel's live figures (GM2 step 11 with the user's Q83: every race at its true size among the races',
     /// LiveViewReferenceTests' <c>live-races-*</c> samples, the human's at 1 and 1.65 and each other race's at 1): the
     /// detailed figures' limits with the edges' mean widened, the user's Q89 ("Own limit for carousel figures", 2026-12-03),
-    /// the worst measured on the PC's GPU and on lavapipe plus about a tenth. Why: drawn at its true size the hobbit's
-    /// figure is 42 % of the panel's height (it filled 90 % before), and on a figure so small the pixels along the edges of
-    /// fine features (its curls, its eyes, its furry feet: the feet's edges differ by 6.3 on average, the body's by 3.9)
-    /// weigh more in the edges' average, where the engine's MSAA and Blender's filter smooth an edge differently; the two
-    /// pictures match. The rest are DetailedFigure's. The sheet's and the maker's figures and the assembly samples stay
-    /// under <see cref="DetailedFigure"/>.
+    /// the worst measured on the PC's GPU and on lavapipe plus about a tenth, tightened by Q82's rule on the cel shading
+    /// at each sample (the user's Q90, 2026-12-04). Why: drawn at its true size the hobbit's figure is 42 % of the panel's
+    /// height (it filled 90 % before), and on a figure so small the pixels along the edges of fine features (its curls,
+    /// its eyes, its furry feet) weigh more in the edges' average, where the engine's MSAA and Blender's filter smooth an
+    /// edge differently; the two pictures match. The rest are DetailedFigure's. The sheet's and the maker's figures and the
+    /// assembly samples stay under <see cref="DetailedFigure"/>.
     /// </summary>
     public static readonly ReferenceLimits CarouselFigure = DetailedFigure with
     {
-        // Measured 2.1–4.4 levels (the hobbit's, 4.4 on both drivers; 3.4 when it filled the panel): 4.8 allows it.
-        EdgeMean = 4.8,
+        // Measured 1.98–4.01 levels (the hobbit's, 4.01 on lavapipe and 3.99 on the GPU; 4.4 on both before Q90, 3.4 when it
+        // filled the panel): 4.4 allows it.
+        EdgeMean = 4.4,
     };
 }

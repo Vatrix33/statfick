@@ -25,11 +25,12 @@ namespace Statventure.Game.Tests;
 /// frames on its own from the data as step 5's looks are (<c>make-blender-references.sh</c>, step 7:
 /// <c>Reference/live-view-scenes.json</c>, rendered into <c>Golden/r3d-live-*.png</c>); the view is held to it: the same
 /// models, palette and camera, then the shading and the
-/// lines under <see cref="ReferenceLimits.DetailedFigure"/> (the user's Q55, Q58, Q60; unchanged), the carousel's under its
+/// lines under <see cref="ReferenceLimits.DetailedFigure"/> (the user's Q55, Q58, Q60, Q82), the carousel's under its
 /// own, <see cref="ReferenceLimits.CarouselFigure"/> (the edges' mean widened, the user's Q89). The carousel's rocking
 /// emblem of each of step 10's nine races, at 1 and 1.65, is written as its view holds it
-/// (<c>Reference/live-emblem-scenes.json</c>) and held to Blender's render of that scene under the emblems' own limits
-/// (<see cref="ReferenceLimits.LiveEmblem"/>: the emblems' with two widened, the user's Q81).
+/// (<c>Reference/live-emblem-scenes.json</c>) and held to Blender's render of that scene under the live emblems' own limits
+/// (<see cref="ReferenceLimits.LiveEmblem"/>: M6's with the missed lines widened, the user's Q81, and the rest at their own
+/// measures, Q82's tightening on the cel shading at each sample, Q90).
 /// </summary>
 [Collection("GPU")]
 public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutputHelper output)
@@ -381,19 +382,23 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
     /// <summary>The limits a sample is held to: the carousel's figures <see cref="ReferenceLimits.CarouselFigure"/> (Q89), the others <see cref="ReferenceLimits.DetailedFigure"/>.</summary>
     internal static ReferenceLimits LimitsOf(Sample sample) => sample.Screen == "races" ? ReferenceLimits.CarouselFigure : ReferenceLimits.DetailedFigure;
 
-    /// <summary>The carousel's figures' limits are the detailed figures' with the edges' mean widened to 4.8 (the user's Q89), held to ten samples: the human's two and each other race's.</summary>
+    /// <summary>
+    /// The carousel's figures' limits are the detailed figures' with the edges' mean widened (the user's Q89; 4.4 since
+    /// Q82's tightening on the cel shading at each sample, Q90), held to ten samples: the human's two and each other race's.
+    /// </summary>
     [Fact]
     public void TheCarouselFiguresLimitsAreTheFiguresWithTheEdgesMeanWidened()
     {
-        Assert.Equal(ReferenceLimits.DetailedFigure with { EdgeMean = 4.8 }, ReferenceLimits.CarouselFigure);
+        Assert.Equal(ReferenceLimits.DetailedFigure with { EdgeMean = 4.4 }, ReferenceLimits.CarouselFigure);
         Assert.Equal(["live-races-1", "live-races-1.65", .. LiveViewData.Races.Select(r => $"live-races-{r}-1")],
             Samples.Where(s => LimitsOf(s) == ReferenceLimits.CarouselFigure).Select(s => s.Name));
     }
 
     /// <summary>
     /// The carousel's widened limit bites (Q89): the hobbit's figure, drawn at 42 % of the panel's height, whose edges differ
-    /// by 4.4 on average on both drivers, passes under the carousel's limits (4.8) and fails just under its measure (4.3),
-    /// as under the detailed figures' 4.
+    /// by 4.01 on average on lavapipe and 3.99 on the GPU (4.4 on both before the cel shading at each sample, Q90), passes
+    /// under the carousel's limits (4.4) and fails just under its measure on both drivers (3.98). (Under the detailed
+    /// figures' 4 it fails on lavapipe alone: the limit the carousel still needs of its own.)
     /// </summary>
     [Fact]
     public void TheCarouselFiguresWidenedLimitBites()
@@ -404,8 +409,7 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
         var shading = Render(gpu.Device, shown.Figure.View, width, height, sample.Scale, lines: false);
         var reference = ImageFile.Load(Golden.GoldenPath("r3d-" + sample.Name));
         Assert.Equal("", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.CarouselFigure));
-        Assert.StartsWith("edges differ by 4.", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.CarouselFigure with { EdgeMean = 4.3 }));
-        Assert.NotEqual("", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.DetailedFigure));
+        Assert.StartsWith("edges differ by ", Render3DReferenceTests.Compare(reference, shading, ReferenceLimits.CarouselFigure with { EdgeMean = 3.98 }));
     }
 
     /// <summary>The carousel's rocking emblem of each race (step 10's) draws as Blender's render of its scene, under the live emblems' limits (Q81).</summary>
@@ -418,28 +422,46 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
         Compare(name, shown.Emblem!.View, (EmblemSize, EmblemSize), sample.Scale, ReferenceLimits.LiveEmblem, Colors.LinearFromHex(EmblemGround));
     }
 
-    /// <summary>The live emblems' limits are the emblems' with two widened where the turned medallions measured past them (the user's Q81).</summary>
+    /// <summary>
+    /// The live emblems' limits are M6's with seven widened where the turned medallions measured past them: the missed
+    /// lines (the user's Q81), and the rest by Q82's tightening on the cel shading at each sample (Q90), which until then
+    /// were the emblems' or Q81's.
+    /// </summary>
     [Fact]
-    public void TheLiveEmblemsLimitsAreTheEmblemsWidenedWhereMeasured() =>
-        Assert.Equal(ReferenceLimits.Emblem with { Missed = 0.036, InsideEvery = 3100 }, ReferenceLimits.LiveEmblem);
+    public void TheLiveEmblemsLimitsAreM6sWidenedWhereMeasured() =>
+        Assert.Equal(ReferenceLimits.M6 with
+        {
+            InsideEvery = 180000, EdgeEvery = 10000, Missed = 0.036, Extra = 0.099, TotalInk = 0.122, Coverage = 0.137, Unlike = 0.075,
+        }, ReferenceLimits.LiveEmblem);
 
     /// <summary>
-    /// Each widened limit bites: the live emblem that measured worst for it fails once that limit is set back to the
-    /// emblems' (<see cref="ReferenceLimits.Emblem"/>) and passes under the live emblems' as set: the dark elf's missed
-    /// lines (its eclipse crescent's contour, 3.28 % on both drivers, against the emblems' 2 %); the elf's inside pixels
-    /// (90 on the GPU, 110 on lavapipe since the GM2 normals task's guard on the band, 97 and 120 before): the GPU's within
-    /// the emblems' one in 4,200 (97 at 640 px), so the test sets one in 4,600 (89), which both drivers' measures exceed.
+    /// Each widened limit bites: the live emblem that measured worst for it fails once that limit is set just under what it
+    /// measured on both drivers and passes under the live emblems' as set: the dark elf's missed lines (its eclipse
+    /// crescent's contour, 3.28 % on both drivers, against M6's 2 %), coverage (0.125) and unlike ink (6.80 %); the
+    /// dwarf's inside pixels (1 on the GPU, 2 on lavapipe; the elf's 90 and 110 before the cel shading at each sample,
+    /// Q90); the Goliath's edge pixels (34 and 36 of 409,600); the lizardman's extra lines (8.71 and 8.97 %); the elf's
+    /// ink (11.10–11.12 % over Freestyle's).
     /// </summary>
     [Theory]
     [InlineData("missed", "dark-elf")]
-    [InlineData("inside", "elf")]
+    [InlineData("coverage", "dark-elf")]
+    [InlineData("unlike", "dark-elf")]
+    [InlineData("extra", "lizardman")]
+    [InlineData("ink", "elf")]
+    [InlineData("inside", "dwarf")]
+    [InlineData("edge", "goliath")]
     public void EachOfTheLiveEmblemsWidenedLimitsBites(string limit, string emblem)
     {
         var limits = ReferenceLimits.LiveEmblem;
         var tighter = limit switch
         {
-            "missed" => limits with { Missed = ReferenceLimits.Emblem.Missed },
-            "inside" => limits with { InsideEvery = 4600 },
+            "missed" => limits with { Missed = ReferenceLimits.M6.Missed },
+            "coverage" => limits with { Coverage = 0.124 },
+            "unlike" => limits with { Unlike = 0.067 },
+            "extra" => limits with { Extra = 0.085 },
+            "ink" => limits with { TotalInk = 0.11 },
+            "inside" => limits with { InsideEvery = int.MaxValue },  // M6's: none
+            "edge" => limits with { EdgeEvery = 12500 },             // allows 32 of 409,600
             _ => throw new ArgumentException(limit),
         };
         var sample = EmblemSamples.Single(s => s.Name == $"live-emblem-{emblem}");
@@ -448,7 +470,7 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
         var ground = Colors.LinearFromHex(EmblemGround);
         string Problems(ReferenceLimits set)
         {
-            if (limit == "inside")
+            if (limit is "inside" or "edge")
                 return Render3DReferenceTests.Compare(ImageFile.Load(Golden.GoldenPath("r3d-" + sample.Name)), Render(gpu.Device, view, EmblemSize, EmblemSize, 1, ground, lines: false), set);
             var lines = Render(gpu.Device, view, EmblemSize, EmblemSize, 1, ground, inkOnly: true);
             return Render3DReferenceTests.CompareInk(Render3DReferenceTests.InkCoverage(ImageFile.Load(Golden.GoldenPath("r3d-" + sample.Name + "-ink")), alpha: true),

@@ -383,7 +383,24 @@ proved on lavapipe or without drawing, never on the GPU. **Done (2026-12-04, the
 works", "The shaders' build"; `Docs/Renderer-3D.md`, "The shaders' build"):** the engine's build compiles them by content
 before it embeds them, and the tests stop before any GPU work when the embedded ones aren't the sources'.
 
-### Questions from the steps (Q43–Q74 and Q76–Q89, the user, 2026-11-15 to 2026-12-03)
+**GM2-P52, the cel shading at each sample as built (the manager, 2026-12-04, on the user's Q90 and the per-sample
+prototype's measures; recorded by its commit, "How it works", "Q90 and Q82"):** (1) The method is the prototype's
+variant b3: the cel inputs taken at each sample, the band a hard step at each sample, the `litThroughout` guard and the
+sun's shadow kept, the ink's surface record taken at the pixel's centre so no ink comparison moves (0 of 194, held by a
+test). (2) A device without `sampleRateShading` keeps today's shader as a second compiled variant, chosen at startup by
+the device (what the user was told); the tests can force it on a device that has the feature; its pictures are held to
+Blender where the limits this commit doesn't tighten allow it (a few M6 scenes) and shown to differ from the per-sample
+ones (the lizardman's line). (3) `terrain.frag` and `water.frag` stay once per pixel, as in the prototype measured: the
+cost the user was told is the prototype's, no such line has been seen on ground or water, and the old ramp is nearer
+Blender's filter on broad band edges; a known difference, worth changing if a line of this kind is seen on terrain.
+(4) M6's rise on edge pixels (the same under the prototype's variants a and b3) found before landing, bounded to about
+an hour: a fault to put right, the honest difference between a box resolve and Blender's filter to state, or a stop if
+it needs another design. *Found and put right: the hatching read the sample's place (a per-sample invocation's
+`FragCoord` is its sample's), which moved the hatch lines' exact box filter and blurred them; read at the pixel's centre,
+every M6 comparison is nearer Blender or the same.* (5) No approved look changes but these: lines of this kind gone and
+band edges a fraction of a pixel crisper; a picture changing beyond edge and band-edge pixels stops the task.
+
+### Questions from the steps (Q43–Q74 and Q76–Q90, the user, 2026-11-15 to 2026-12-04)
 
 Q43 and Q44 raised by step 1 (the `race` kind's fields; the docs didn't answer them) and asked by the manager with the
 question tool the same day; both the recommended option. Q45 asked by the manager on 2026-11-16 for step 6 (step 2 had
@@ -666,7 +683,9 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   before GM2 is ticked; by the rule used after the ink task (Q58, Q60): the worst measured on either driver plus about a
   tenth. (Not "now": a later race's sample could measure past a fresh limit; not "leave them".) Steps 9c to 9e touch no
   limit and report their new samples' measures per driver, which the tightening is worked out from; it is a task of its
-  own after 9e. **Open until then:** the three limit sets' comments in `ReferenceLimits` still give the old measures.
+  own after 9e. **Done (2026-12-04), in one commit with Q90's fix, on the corrected pictures** ("How it works", "Q90 and
+  Q82"): the three sets and the carousel's (Q89) tightened, each value by the rule, the limit sets' comments with the new
+  measures.
 - **Q83 The live figures' sizes: "True sizes in carousel, full in maker (Recommended)"** (the user, 2026-12-02, the
   question tool, asked by the manager on step 9c's finding that every race's live figure fills 90 % of its panel, so a
   dwarf or a hobbit looks as tall as a human there; recorded by step 9d): in the race carousel every race shares one
@@ -735,7 +754,18 @@ manager's), and the manager's GM2-P33 with them ("How it works", step 11).
   exactly what the carousel shows (`live-races-*`: the human's at 1 and 1.65 and each other race's); the sheet's, the
   maker's and the assembly samples stay under `DetailedFigure` ("How it works", "Q83: true sizes in the carousel"). (Not
   "Compare small races at larger size", not "Compare as before, filling the panel".) Q82's tightening keeps this edges'
-  mean and follows `DetailedFigure`'s other values.
+  mean and follows `DetailedFigure`'s other values. *Since 2026-12-04 (Q90 and Q82): the edges' mean 4.4, on the hobbit's
+  4.01 on lavapipe and 3.99 on the GPU with the cel shading at each sample; the set still needs it of its own on lavapipe.*
+- **Q90 When the cel shading's per-sample fix is made: "Now, before the limits (Recommended)"** (the user, 2026-12-04,
+  the question tool, asked by the manager with the per-sample prototype's numbers and the lizardman's legs before and
+  after, `claude-work/gm2/races-repo/q83/lizardman/prototype/legs-before-after.png`; recorded by its commit with Q82's
+  tightening). The option as the user saw it: the fix goes in before the test limits are tightened (Q82), so they are
+  tightened once on the corrected pictures; a graphics card without the needed feature keeps today's shading. The cost
+  the user was told: 20–35 % more frame time for 3D views on the PC's GPU (Ji'ruan's stage at full size 5.3 → 7.0 ms, a
+  figure view 0.3 → 0.4 ms). What the fix is: the line the band drew down the lizardman's legs in the carousel and the
+  maker (Q83's finding: a pixel where the forward leg's inner side covers three samples and the back leg the fourth took
+  the band's ramp at the pixel's centre on the back leg, right at the band edge) goes when the cel surfaces are shaded at
+  each sample as Blender shades its samples. Built as the manager's GM2-P52 ("Decisions"; "How it works", "Q90 and Q82").
 
 Step 10's, the nine emblems (the numbers the manager's): Q66 and Q67 and the medallions' approval came with the art
 (the manager's hand-over, `claude-work/gm2/step10/handover/HANDOVER.md`); Q70 was raised by step 10's comparison with
@@ -6830,7 +6860,14 @@ darker in the engine where Blender's is even; there the body's `skin` primitive'
 normals shared, no seam, no primitive's border), lit well inside the band (N·L 0.55–0.69 at rest against the band's edge
 at 0.12, facing the camera at 0.93–0.98); behind it the leg's back column (N·L about −0.47, facing away) projects onto
 the same pixels. Left for the manager to decide whether it wants a task
-(`claude-work/gm2/races-repo/q83/lizardman/inside.png`, `tools/leg-line.py`).
+(`claude-work/gm2/races-repo/q83/lizardman/inside.png`, `tools/leg-line.py`). *Two corrections (2026-12-04, the
+look the manager asked for after this commit, "Q90 and Q82" below): the band's edge in this view is at N·L 0.377 (the
+game's band 0.36 over the sun's strength 3 / π), not 0.12; and that vertex column and its N·L were the rest pose's,
+not the posed figure's the carousel draws. The cause, found on the posed figure: at those pixels the forward leg's inner
+side, seen nearly edge-on, covers three of the four samples and the back leg's front the fourth; the back leg's
+triangles there reach under the band edge (no `litThroughout`), and their light at the pixel's centre is right at the
+edge (N·L about 0.38), so the band's ramp, read once per pixel, gave the one visible sample about half the shadow. Gone
+with the cel shading at each sample (the user's Q90).*
 
 **Shown able to fail** (`claude-work/gm2/races-repo/packs-task/mutations-q83.json`, made by
 `tools/make-mutations-q83.py`; `mutate.py` under the shared lock in a headless cage): **15 of 15 killed.** Q83's rules
@@ -6964,6 +7001,114 @@ for them, and the handler's code can't run until the module initializer ends (th
 reboot's rerun: the game's tests compile the linked `PerUserFolders.cs` before `CompiledShaders.cs`, so its initializer
 runs first and adds its handler; the engine's tests compile them in name order, the guard first, and didn't hang; a
 native stack of the hung host: the main thread waiting, the finalizer thread in the JIT waiting on the runtime's lock).
+
+### Q90 and Q82: the cel shading at each sample, then the limits tightened (2026-12-04, the branch `gm2-races`)
+
+**What was asked.** Q83's commit left one finding for the manager: a faint column of pixels down the front of the
+carousel lizardman's left leg, 3–14 levels darker than Blender's. A bounded look (the manager's word after Q83) found the
+cause (Q83's paragraph above, corrected): a pixel where the forward leg's inner side, seen nearly edge-on, covers three of
+the four MSAA samples and the back leg's front the fourth; the back leg's triangles there reach under the band edge, so
+the `litThroughout` guard doesn't hold them, and their light at the pixel's centre is right at the edge (N·L about 0.38
+against 0.377), so the band's ramp, read once per pixel at the centre, gave the one visible sample about half the shadow.
+The maker's eight lizardman presets have it too, at 1 and 1.65 (6–14 inside pixels against the engine's own picture at
+4 × 4 its pixels filtered down, in runs of 3–7 down a column). A bounded prototype (sample-rate shading on the cel
+pipeline) measured two ways: the shader unchanged, run at each sample (farther from Blender everywhere, the line
+unchanged: the ramp still spreads over a pixel) and the band a hard step at each sample, the ink's surface record at the
+pixel's centre (the line gone, the figures nearer Blender; `claude-work/gm2/races-repo/q83/lizardman/prototype/`). The
+user's Q90: "Now, before the limits"; the manager's GM2-P52 the method ("Decisions"). One commit with Q82's tightening,
+since the four bite tests the fix breaks (their samples no longer need the widened values) can't be shown to bite
+until the values are tightened.
+
+**The shading** (`Docs/Renderer-3D.md`, "Cel shading at each sample"): `mesh_cel.frag` runs at each sample (the
+pipeline's `SampleShading`, `minSampleShading` 1; its normal, world position and corners' lit flags declared `sample`),
+`celToneAtSample` a hard step at the band edge, the shadow lookup at the sample, `litThroughout` kept; the ink's surface
+record from the view position at the pixel's centre (`interpolateAtOffset`), and the hatching from the pixel's centre
+(`hatchLine`: a per-sample invocation's `FragCoord` is its sample's). A device without `sampleRateShading` runs
+`mesh_cel_pixel.frag` (the shader as it was) once per pixel, chosen by `Renderer3D.CelShading` at startup; the feature is
+enabled only where it is used (`GpuDeviceOptions.SampleRateShading`, true unless a test turns it off); a pipeline asking
+for sample shading of a device without it is refused. Terrain and water stay once per pixel (GM2-P52).
+
+**M6's rise, found and put right (GM2-P52's item 4).** The prototype's two variants moved M6's hatched scenes' edges
+equally (the edges' mean up to 0.24 farther from Blender: `figure-today` 1.82 → 2.06, `gear-swing` 2.32 → 2.54,
+`cel-side` 1.79 → 1.98), so the band's step wasn't it. The changed pixels drawn over Blender's
+(`claude-work/gm2/races-repo/q90/m6/diff-*.png`): diagonal stripes over every face in shadow, the hatching. `hatchLine`
+filters the hatch band exactly over the pixel's square about `FragCoord`, which at each sample is the sample's place (up
+to 3/8 of a pixel off the centre): four box filters a quarter-pixel apart, averaged, blurred every line. Read at the
+pixel's centre, each sample takes the pixel's share and the resolve keeps it: every M6 comparison nearer Blender or the
+same (29 of 39 nearer, none farther, on both drivers), the hatched surfaces in full shadow the same bytes as once per
+pixel (`TheHatchingIsTheSameAtEachSample`).
+
+**What moved, measured on every comparison against Blender on both drivers** (`claude-work/gm2/races-repo/q83/lizardman/
+prototype/q90-1/`, the scratch logger's logs; `q90/limits-1.md`): every shading comparison nearer Blender or the same;
+the edges' means down on the figures by 0.10–0.33 (the hobbit woman assembled 3.13 → 2.85 on the GPU, 3.19 → 2.90 on
+lavapipe), on the carousel by 0.13–0.42 (the hobbit 4.40 → 3.99 and 4.41 → 4.01), on the emblems by 0.07–0.09 and on the
+live emblems by 0.09–0.12; the inside pixels off by more than 2 over all samples, GPU: the figures 210 → 13, the
+carousel 72 → 0 (the lizardman 24 → 0), the live emblems 747 → 1 (the elf's rim beads 90 → 0); the edge pixels past
+their contrast down on the figures (2,058 → 1,716) and the live emblems (252 → 144), up a little on the emblems (307 →
+345: band edges a fraction of a pixel crisper); Ji'ruan's stage the same within 0.003. No ink comparison moved (194 of
+194 the same numbers). The pixels changed where Blender's 3 × 3 is one colour: 1,577 of the 406,874 changed (GPU), 1,563
+of them nearer Blender (the lines and the beads), 9 farther, single pixels beside a band edge; no picture changed
+beyond edge and band-edge pixels (GM2-P52's item 5).
+
+**Q82's tightening** (`ReferenceLimits`; the table per set and value, old limit, worst before and after on each driver,
+the sample and the new limit: `Docs/Renderer-3D.md`, "Reference harness", "Q82's tightening"; for the user,
+`claude-work/gm2/races-repo/q90/for-user/limits-before-after.md`). By the rule of Q58 and Q60: a value stays wider than
+M6's only where a sample measures past M6's, at the worst on either driver plus about a tenth, never wider than it was.
+`DetailedFigure`: inside pixels one in 23,000 (was 4,200), edge pixels one in 1,400 (was 1,100), unlike ink 8.3 % kept
+(7.56 % measured). `CarouselFigure` (Q89): the edges' mean 4.4 (was 4.8; the hobbit 4.01 on lavapipe, 3.99 on the GPU:
+it still needs a value of its own, on lavapipe), the rest `DetailedFigure`'s. `Emblem`: M6's with six widened (its stray
+pixels and unlike ink now its own, they were the figures'): inside one in 370,000 (lavapipe's one pixel in each emblem;
+none on the GPU), edge one in 13,000, unlike 4.4 %, extra lines 14.3 %, total ink 18.6 % and coverage 0.154 kept.
+`LiveEmblem`: M6's with seven widened: inside one in 180,000 (was 3,100), edge one in 10,000, missed lines 3.6 % kept,
+extra lines 9.9 %, total ink 12.2 %, coverage 0.137, unlike 7.5 % (all were the emblems'). M6 and `DetailedStage` are
+not Q82's and kept; every comparison passes them, their margins the same or wider (M6's edges' mean 2.93 of 4, its
+strays 7 of 10; the stage's strays 245 of 255, its shadows' left over 6.82 % of 10 %).
+
+**Tests.** `CelPerSampleTests` (the engine's): the cel shading follows the device (the tests' device has the feature,
+the second device run without it hasn't; the meshes' pipelines as the renderer asks for them, the cel ones at each sample
+only there; a pipeline asking for it of a device without it refused); the band a hard step at each sample (a quad whose
+band edge crosses it slanted: at most five colours at each sample, more than ten once per pixel); the hatching the same
+bytes at each sample in full shadow; the ink the same bytes at each sample on six M6 scenes; the fallback's pictures
+held to Blender under M6's limits on five scenes. `BandLineTests` (the game's): the carousel's lizardman against
+Blender, no inside pixel at each sample, the line in the legs' columns once per pixel (at least 15); each of the
+maker's eight lizardman presets against its own picture at 4 × 4 filtered down, at most one lone pixel at each sample
+(none on the GPU; on lavapipe one in two of the men's, where the legs part), at least five once per pixel. The bite
+tests moved to the new values and samples: `HumanoidReferenceTests.EachWidenedLimitBites` (the woman's close-up's 2
+inside pixels, guard-hold's 108 / 105 edge pixels, the unlike ink as before), `EmblemReferenceTests.EachWidenedLimitBites`
+(three new rows: the dark elf's unlike ink, the dwarf's edge pixels, the inside pixel on lavapipe alone),
+`EachOfTheLiveEmblemsWidenedLimitsBites` (seven rows), `TheCarouselFiguresWidenedLimitBites` (the hobbit fails at 3.98
+on both drivers; under the detailed figures' 4 on lavapipe alone, so that assertion went); the structure tests hold the
+new values (`TheEmblemsLimitsAreM6sWidenedWhereMeasured` and `TheLiveEmblemsLimitsAreM6sWidenedWhereMeasured` renamed:
+the sets aren't derived from the figures' and the emblems' any more). 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)).
+
+**The cost** (`Docs/Renderer-3D.md`, "Cel shading at each sample", the table; each frame submitted and waited for, the
+fallback's device against the game's, two rounds under the lock): on the PC's GPU 20–30 % more on a cel view's frame
+(Ji'ruan's stage, full window at 1.65: 5.9–6.2 → 7.8 ms; the maker's figure at 1.65: 0.32 → 0.41 ms; the carousel's
+0.26 → 0.32 ms; the sheet's 0.28 → 0.37 ms), the prototype's 20–35 % as the user was told; on lavapipe 22 % on the
+stage (0.62 → 0.76 s) and 40–52 % on the figure views (the maker's 29 → 44 ms). The live emblems at their own sizes
+(GM2-P47's record, step 11 above, measured again on both drivers, `claude-work/gm2/races-repo/q90/record/`): met by none
+of the sets, as before; the shading against the large render scaled down a little farther (the edges' means up to 0.1
+higher, up to 5 more edge pixels past their contrast: the band edges crisper than a Lanczos filter makes them), the lines
+the same.
+
+**Shown able to fail** (`claude-work/gm2/races-repo/q90/mutations-q90.json`, made by `q90/tools/make-mutations.py`;
+`mutate.py` under the shared lock in a headless cage): **29 of 31 killed** (`mutations-q90.json.log`, on the GPU, 284 s;
+`mutations-q90-lavapipe.json.log`, lavapipe's own). The method's rules: the cel pipelines asked once per pixel in the
+renderer's description; a pipeline asking for sample shading of a device without it not refused; the band a ramp at
+each sample (`CelPerSampleTests`; and the game's legs, 8 of 9 `BandLineTests` failing); the inputs at the centroid (no
+`sample` on the normal: the legs, 5 of 9); the ink's surface record at each sample (4 of `CelPerSampleTests`' 14); the
+hatching at the sample's own place; the fallback never chosen (all 14 of `CelPerSampleTests`) and always (the device's
+test and the band's; the legs, all 9); the device's option ignored; the fallback's shader broken (its pictures are held).
+Q82's values, each set just under its worst with the comparisons alone as the filter (not the structure tests, which
+hold every value exactly): the 16 values of the GPU killed by their comparisons (the detailed figures' three, the
+carousel's edges' mean, the emblems' five, the live emblems' seven), and the emblems' inside pixel on lavapipe (all nine
+emblems fail with none allowed). **Survived, two, one rule:** the pipeline cache dropping the flag from the multisample
+state (the engine's tests and the game's legs): with the shader's inputs declared `sample`, both drivers run it at each
+sample whatever the flag (Vulkan: an input decorated `Sample` may enable sample shading, and both do), so no picture can
+differ here; the flag stays for a device that would run such a shader once per pixel, and the renderer's asking for it is
+held (`TheCelShadingFollowsTheDevice`, killed above).
+
+**Runs.** Each full run under the shared lock in a headless cage, a scratch per-user folder, sound to the null device (`claude-work/gm2/races-repo/packs-task/full-gpu-q90.log`, `full-lavapipe-q90.log`, 2026-12-04, on `main` `93f97c3a` with this change): 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)); the GPU's run 803 s, lavapipe's 898 s, lock waits included (GM2-P51's on `6acf026c`: 870 s and 815 s): lavapipe's, the cloud's suite, 83 s longer, about 35 s of it the new tests (the maker's eight lizardman presets at 4 × 4 on two devices), the rest the 3D tests' shading at each sample and the machine's spread. The player's real folders the same before and after (the game folder there; the Documents folder's listing the same).
 
 ## Status
 
@@ -7263,4 +7408,11 @@ native stack of the hung host: the main thread waiting, the finalizer thread in 
   tests stop before any GPU work when the embedded shaders aren't the sources' (a `--no-build` run after a source
   changed). The scripts' compile steps gone, their commands unchanged; no shader, limit or picture changed (the compiled
   bytes main's, in the engine and the packages). Recorded: the manager's GM2-P51. 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new, the engine's: the compiler's rules and the tests' check, `CompiledShadersTests`).
-
+- **2026-12-04, Q90 and Q82 done** (the races' worker, the branch `gm2-races`; "How it works", "Q90 and Q82"): the cel
+  shading at each sample (the user's Q90, "Now, before the limits"; the manager's GM2-P52): the line the band drew down
+  the lizardman's legs in the carousel and the maker gone, every shading comparison against Blender nearer it or the
+  same, the lines unchanged; a device without sample-rate shading keeps the shading as before (a second shader, chosen at
+  startup); terrain and water as they were; the hatching read at the pixel's centre (M6's rise in the prototype). Then
+  Q82's tightening on the corrected pictures: `DetailedFigure`, `CarouselFigure` (4.4), `Emblem` and `LiveEmblem`, each
+  value by the rule. Recorded: Q90, GM2-P52; Q82 done; Q83's paragraph corrected. 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)). Open: step 13's final
+  pass.

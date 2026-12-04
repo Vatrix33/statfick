@@ -155,7 +155,7 @@ public enum Shading
 {
     /// <summary>One colour, no light.</summary>
     Flat,
-    /// <summary>Two tones from the sun (Docs/Renderer-3D.md, "Cel shading").</summary>
+    /// <summary>Two tones from the sun (Docs/Renderer-3D.md, "Cel shading"; at each sample where the device can, <see cref="Renderer3D.CelShading"/>).</summary>
     Cel,
     /// <summary>Cel-shaded in the covers' tones, blended (<see cref="DrawItem.Terrain"/>; Docs/Renderer-3D.md, "Terrain").</summary>
     Terrain,
@@ -546,12 +546,16 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// clockwise; glTF takes the determinant's sign as the winding order.
     /// </param>
     Pipeline MeshPipeline(Shading shading, bool doubleSided, bool mirrored) =>
-        _pipelines[(int)shading * 4 + (doubleSided ? 2 : 0) + (mirrored ? 1 : 0)] ??= device.Pipelines.Get(new GraphicsPipelineDesc
+        _pipelines[(int)shading * 4 + (doubleSided ? 2 : 0) + (mirrored ? 1 : 0)] ??= device.Pipelines.Get(MeshPipelineDesc(device, shading, doubleSided, mirrored));
+
+    /// <summary>A mesh pipeline as <see cref="MeshPipeline"/> asks for it on a device.</summary>
+    internal static GraphicsPipelineDesc MeshPipelineDesc(GpuDevice device, Shading shading, bool doubleSided, bool mirrored) =>
+        new()
         {
             VertexShader = "mesh.vert",
             FragmentShader = shading switch
             {
-                Shading.Cel => "mesh_cel.frag",
+                Shading.Cel => CelShading(device).Shader,
                 Shading.Terrain => "terrain.frag",
                 Shading.Water => "water.frag",
                 _ => "mesh_flat.frag",
@@ -567,7 +571,17 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             Cull = doubleSided ? VkCullModeFlags.None : VkCullModeFlags.BackBit,
             FrontFace = mirrored ? VkFrontFace.Clockwise : VkFrontFace.CounterClockwise,
             Samples = RenderTarget3D.Samples,
-        });
+            SampleShading = shading == Shading.Cel && CelShading(device).PerSample,
+        };
+
+    /// <summary>
+    /// The cel-shaded meshes' fragment shader on a device (the user's Q90, the manager's GM2-P52; Docs/Renderer-3D.md, "Cel
+    /// shading at each sample"): with sample-rate shading, <c>mesh_cel.frag</c> at each sample, the band a hard step there as each of
+    /// Blender's samples has it; without, <c>mesh_cel_pixel.frag</c> once per pixel, the band a ramp over the pixel, as
+    /// before Q90. Terrain and water stay once per pixel on every device.
+    /// </summary>
+    internal static (string Shader, bool PerSample) CelShading(GpuDevice device) =>
+        device.SupportsSampleRateShading ? ("mesh_cel.frag", true) : ("mesh_cel_pixel.frag", false);
 
     Pipeline EdgesPipeline => _edges ??= device.Pipelines.Get(new GraphicsPipelineDesc
     {

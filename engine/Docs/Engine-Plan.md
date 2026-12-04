@@ -861,7 +861,12 @@ solution built for `win-x64` from Linux with 0 errors and the Windows natives co
    `Docs/Audio.md`, Status, "Not checked automatically"; GM1 step 2 (the window's state).
 6. **GPU renders on a Windows GPU.** Do: item 1's `test.ps1` on the Windows PC's GPU (the M6 and M7 goldens are in it).
    Passes: every render golden passes as on this PC's AMD GPU and on lavapipe; a failure is reported as it is, its rule
-   found, not given a wider margin. From: the Small tasks' Windows bullet ("M6, M7 and M8 never did").
+   found, not given a wider margin. Since the user's Q90 (2026-12-04; `Docs/Renderer-3D.md`, "Cel shading at each
+   sample") the cel shading runs at each sample where the device has `sampleRateShading`: `CelPerSampleTests`'
+   `TheCelShadingFollowsTheDevice` says whether the Windows PC's GPU has it (it fails naming the GPU when not; then the
+   game shades once per pixel there, the fallback, and the comparisons Q82 tightened on the per-sample pictures fail:
+   report it, don't widen them); the same class's tests of the fallback (a second device run as one without the feature)
+   pass there as here. From: the Small tasks' Windows bullet ("M6, M7 and M8 never did"); Q90.
 7. **Do the tests' redirected folders hold on Windows?** The test process sets `APPDATA`, `LOCALAPPDATA` and
    `USERPROFILE` to a scratch folder ("Decision on test runs and the player's folders"), but this machine's game folder
    and Documents folder come from the known-folder API there (`Environment.GetFolderPath(ApplicationData)` and
@@ -1363,10 +1368,21 @@ the design and the tests):
   race record, `colourTitles`, absent where a race names none; `race` version 2 as the records' guard asks (version 1
   frozen and upgraded with no titles); the game's titles gain `shirt` "Shirt"; in `Docs/Game/Hero.md` ("Decisions") and
   `Docs/Game-Plan.md` (GM2's status).
+  **Q90 (the user, 2026-12-04, the question tool, asked by the manager with the per-sample prototype's measures and the
+  lizardman's legs before and after; recorded by its commit with Q82's tightening) and GM2-P52 (the manager, 2026-12-04):**
+  when the cel shading's per-sample fix is made: "Now, before the limits (Recommended)": the fix goes in before the test
+  limits are tightened (Q82), so they are tightened once on the corrected pictures; a graphics card without the needed
+  feature keeps today's shading (the cost told: 20–35 % more frame time for 3D views on the PC's GPU, Ji'ruan's stage at
+  full size 5.3 → 7.0 ms, a figure view 0.3 → 0.4 ms). GM2-P52, the build: the cel inputs per sample, the band a hard
+  step per sample, the ink's surface record at the pixel's centre (no ink comparison moves); today's shader the fallback
+  on a device without `sampleRateShading`, chosen at startup; terrain and water once per pixel as before; the M6 rise's
+  cause found first (the hatching read at the sample's place: put right). In `Docs/Game/Hero.md` ("Questions from the
+  steps", "Decisions") and `Docs/Renderer-3D.md` ("Cel shading at each sample").
   **Q89 (the user, 2026-12-03, recorded by GM2's Q83 commit):** the race carousel's figures, at their true sizes (Q83),
   held to Blender under a limit set of their own, "Own limit for carousel figures": `ReferenceLimits.CarouselFigure`, the
   detailed figures' with the edges' mean at 4.8 (the hobbit's 4.4, drawn at 42 % of the panel, plus about a tenth); the
-  only limit touched; Q82's tightening keeps it; in `Docs/Game/Hero.md` ("Questions from the steps").
+  only limit touched; Q82's tightening keeps it (since 2026-12-04 at 4.4, on the hobbit's 4.01 at each sample); in
+  `Docs/Game/Hero.md` ("Questions from the steps").
   **Q87 and Q88 (the user, 2026-12-03, recorded by GM2 step 9e):** the Half-Beast's hound ears, hidden by nearly every
   hair style, "Rework them to show" (Q87); the manager's new shape (rising a little from the top of the head, folding
   over and hanging as broad rounded flaps outside the hair to the jaw) "Yes, use the new shape" (Q88), approved before
@@ -1387,7 +1403,8 @@ the design and the tests):
   **Q82 (the user, 2026-12-02, asked by the manager on the posed normals' task):** the three widened limit sets
   (`ReferenceLimits.DetailedFigure`, `Emblem`, `LiveEmblem`) are tightened once, after the last race step (9e) and before
   GM2 is ticked, to the worst measured on either driver plus about a tenth (Q58's and Q60's rule); until then no step
-  touches them and their comments give the old measures; in `Docs/Game/Hero.md` ("Questions from the steps").
+  touches them and their comments give the old measures; in `Docs/Game/Hero.md` ("Questions from the steps"). *Done
+  2026-12-04 with Q90's fix, in one commit: `Docs/Game/Hero.md`, "How it works", "Q90 and Q82".*
 - **Decisions for GM3 (2026-11-20, asked early at the user's request, before GM3 starts):** `Docs/Game-Plan.md`, GM3,
   "Decisions for GM3": GM3-1 the item models made for close-up, GM3-2 live 3D item pictures, GM3-3 armour fitted to
   every body, GM3-5 the hintless masterworks and Exotics designed by the port for approval (all as recommended); GM3-4,
@@ -4958,6 +4975,16 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     `publish.sh`, `publish.ps1`, `end-to-end.sh`, `play-figure.sh`, `mutate.py`), their commands unchanged; nothing new
     to install. No shader, limit or picture changed: the compiled bytes are main's in `Shaders/Bin`, in the engine and in
     the four packages. 10503 + 1318 = 11821 tests on the GPU and lavapipe (`main` `6acf026c`: 10482 + 1318 = 11800; 21 new, the engine's: the compiler's rules and the tests' check, `CompiledShadersTests`).
+  - **GM2's Q90 and Q82, the cel shading at each sample and the limits tightened (2026-12-04, the races' worker on the
+    branch `gm2-races`; `Docs/Renderer-3D.md`, "Cel shading at each sample", "Reference harness", "Q82's tightening";
+    `Docs/Game/Hero.md`, "How it works", "Q90 and Q82"):** the cel-shaded meshes are shaded at each MSAA sample where the
+    device has sample-rate shading (the inputs per sample, the band a hard step there as each of Blender's samples has
+    it; the ink's surface record and the hatching read at the pixel's centre), once per pixel as before where it hasn't
+    (`mesh_cel_pixel.frag`, chosen at startup; the tests' second device runs as one); terrain and water as they were.
+    The line the band drew down the lizardman's legs is gone, every shading comparison against Blender is nearer it or
+    the same, no line comparison moved; the frame's cost on the PC's GPU 20–30 % on a cel view. Then the user's Q82 on
+    the corrected pictures: `DetailedFigure`, `CarouselFigure`, `Emblem` and `LiveEmblem` tightened, each value by the
+    rule (M6's where no sample measures past it). 10517 + 1335 = 11852 tests on the GPU and lavapipe (`main` `93f97c3a`: 10503 + 1318 = 11821; 31 new: the engine's 14, `CelPerSampleTests`; the game's 17, `BandLineTests` (9) and the bite tests' new rows (the emblems' three, the live emblems' five)).
 
 ## Milestones
 

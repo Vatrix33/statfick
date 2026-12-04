@@ -146,21 +146,23 @@ public class HumanoidReferenceTests(GpuFixture gpu)
 
     /// <summary>
     /// The detailed figures' limits are M6's but where these scenes were measured past them (the PC's GPU and lavapipe;
-    /// each the worst plus about a tenth: ReferenceLimits.DetailedFigure's comments; the user's Q55, Q58 and Q60).
+    /// each the worst plus about a tenth: ReferenceLimits.DetailedFigure's comments; the user's Q55, Q58 and Q60, and Q82's
+    /// tightening on the cel shading at each sample, Q90).
     /// </summary>
     [Fact]
     public void TheDetailedFiguresLimitsAreM6sWidenedWhereMeasured() =>
-        Assert.Equal(ReferenceLimits.M6 with { InsideEvery = 4200, EdgeEvery = 1100, Unlike = 0.083 }, ReferenceLimits.DetailedFigure);
+        Assert.Equal(ReferenceLimits.M6 with { InsideEvery = 23000, EdgeEvery = 1400, Unlike = 0.083 }, ReferenceLimits.DetailedFigure);
 
     /// <summary>
-    /// Each widened limit bites: the scene that measured worst for it fails once that limit is set just under what the
-    /// scene measured on both drivers, and passes under the limits as set. Since the GM2 normals task (2026-11-22: Blender's
-    /// posed normals, a triangle lit at its corners lit throughout) the worst are the man's close-up for the inside pixels
-    /// (3 on the GPU, 5 on lavapipe; 23 before) and the man in guard-hold for the edge pixels (113 and 109; the man's
-    /// close-up 86–88 before); the woman geared from the side for unlike ink (7.56 %).
+    /// Each widened limit bites: a scene measured past M6's for it fails once that limit is set just under what the scene
+    /// measured on both drivers, and passes under the limits as set. Since the cel shading at each sample (the user's Q90,
+    /// 2026-12-04) the woman's close-up for the inside pixels (2 on both drivers; the man's close-up had 3 and 5 before, 0
+    /// now; the worst share is an assembled look's, the woman's close-up with twin braids, 4, held by the game's
+    /// AssemblyTests) and the man in guard-hold for the edge pixels (108 on the GPU, 105 on lavapipe; 113 and 109 before);
+    /// the woman geared from the side for unlike ink (7.56 %).
     /// </summary>
     [Theory]
-    [InlineData("inside", "humanoid-male-close-up")]
+    [InlineData("inside", "humanoid-female-close-up")]
     [InlineData("edge", "humanoid-male-guard-hold")]
     [InlineData("unlike", "humanoid-female-gear-side")]
     public void EachWidenedLimitBites(string limit, string name)
@@ -168,8 +170,8 @@ public class HumanoidReferenceTests(GpuFixture gpu)
         var limits = ReferenceLimits.DetailedFigure;
         var tighter = limit switch
         {
-            "inside" => limits with { InsideEvery = 40000 },         // allows 2 of 102,400
-            "edge" => limits with { EdgeEvery = 1600 },              // allows 108 of 172,800
+            "inside" => limits with { InsideEvery = 60000 },         // allows 1 of 102,400
+            "edge" => limits with { EdgeEvery = 1700 },              // allows 101 of 172,800
             "unlike" => limits with { Unlike = 0.075 },
             _ => throw new ArgumentException(limit),
         };

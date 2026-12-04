@@ -22,9 +22,10 @@ namespace Statventure.Game.Tests;
 /// Blender's harness reads them (<c>Reference/emblem-scenes.json</c>, <c>STATVENTURE_EMBLEM_SCENES=write</c>);
 /// make-blender-references.sh renders them into <c>Golden/r3d-emblem-*.png</c> and <c>-ink.png</c>, from which the game's
 /// pictures are made (<see cref="EmblemPicturesTests"/>). The engine's shading (lines off) and lines are held to Blender's
-/// under the emblems' limits (<see cref="ReferenceLimits.Emblem"/>: the detailed figures' with the extra lines, the total
-/// ink and the coverage widened, the user's Q70 of 2026-11-21, until an engine task stops the line the engine draws where a
-/// raised outline rises from the field).
+/// under the emblems' limits (<see cref="ReferenceLimits.Emblem"/>: M6's with the extra lines, the total ink and the
+/// coverage widened, the user's Q70 of 2026-11-21, until an engine task stops the line the engine draws where a raised
+/// outline rises from the field; and the shading's stray pixels and unlike ink at the emblems' own measures, Q82's
+/// tightening on the cel shading at each sample, Q90).
 /// </summary>
 [Collection("GPU")]
 public class EmblemReferenceTests(GpuFixture gpu)
@@ -212,21 +213,31 @@ public class EmblemReferenceTests(GpuFixture gpu)
         Assert.True(problems.Length == 0, $"{name}: {problems}; lines in {actualPath}");
     }
 
-    /// <summary>The emblems' limits are the detailed figures' with three widened where the emblems measured past them (the user's Q70).</summary>
+    /// <summary>
+    /// The emblems' limits are M6's with six widened where the emblems measured past them: the lines' three (the user's
+    /// Q70) and the shading's stray pixels and unlike ink by Q82's tightening on the cel shading at each sample (Q90),
+    /// which until then were the detailed figures'.
+    /// </summary>
     [Fact]
-    public void TheEmblemsLimitsAreTheDetailedFiguresWidenedWhereMeasured() =>
-        Assert.Equal(ReferenceLimits.DetailedFigure with { Extra = 0.143, TotalInk = 0.186, Coverage = 0.154 }, ReferenceLimits.Emblem);
+    public void TheEmblemsLimitsAreM6sWidenedWhereMeasured() =>
+        Assert.Equal(ReferenceLimits.M6 with { InsideEvery = 370000, EdgeEvery = 13000, Extra = 0.143, TotalInk = 0.186, Coverage = 0.154, Unlike = 0.044 },
+            ReferenceLimits.Emblem);
 
     /// <summary>
-    /// Each widened limit bites: the emblem that measured worst for it (the Half-Beast's claw marks: extra lines 12.77 % on the
-    /// GPU and 13.02 % on lavapipe, ink 16.88–16.95 % over Freestyle's, coverage 0.139–0.140) fails once that limit is set just
-    /// under what it measured on both drivers, and passes under the limits as set.
+    /// Each widened limit bites: the emblem that measured worst for it fails once that limit is set just under what it
+    /// measured on both drivers, and passes under the limits as set: the Half-Beast's claw marks (extra lines 12.77 % on the
+    /// GPU and 13.02 % on lavapipe, ink 16.88–16.95 % over Freestyle's, coverage 0.139–0.140), the dark elf's unlike ink
+    /// (4.02–4.03 %), the dwarf's edge pixels (26 and 28 of 409,600). The inside pixels are lavapipe's alone (one in each
+    /// emblem, a rim bead's; none on the GPU): the white lizardman's fails with none allowed where it has one.
     /// </summary>
     [Theory]
-    [InlineData("extra")]
-    [InlineData("ink")]
-    [InlineData("coverage")]
-    public void EachWidenedLimitBites(string limit)
+    [InlineData("extra", "half-beast")]
+    [InlineData("ink", "half-beast")]
+    [InlineData("coverage", "half-beast")]
+    [InlineData("unlike", "dark-elf")]
+    [InlineData("edge", "dwarf")]
+    [InlineData("inside", "lizardman")]
+    public void EachWidenedLimitBites(string limit, string emblem)
     {
         var limits = ReferenceLimits.Emblem;
         var tighter = limit switch
@@ -234,12 +245,26 @@ public class EmblemReferenceTests(GpuFixture gpu)
             "extra" => limits with { Extra = 0.125 },
             "ink" => limits with { TotalInk = 0.165 },
             "coverage" => limits with { Coverage = 0.135 },
+            "unlike" => limits with { Unlike = 0.040 },
+            "edge" => limits with { EdgeEvery = 16000 },              // allows 25 of 409,600
+            "inside" => limits with { InsideEvery = int.MaxValue },   // M6's: none
             _ => throw new ArgumentException(limit),
         };
         using var data = Data();
-        using var shown = new Shown(gpu.Device, data, RaceOf(data, "half-beast"), Grounds[0].Colour);
-        var expected = Render3DReferenceTests.InkCoverage(ImageFile.Load(Golden.GoldenPath("r3d-" + SceneName("half-beast", "") + "-ink")), alpha: true);
-        var actual = Render3DReferenceTests.InkCoverage(Render(gpu.Device, shown.View, inkOnly: true), alpha: false);
+        if (limit is "edge" or "inside")
+        {
+            var (suffix, ground) = limit == "inside" ? Grounds[1] : Grounds[0];
+            using var shown = new Shown(gpu.Device, data, RaceOf(data, emblem), ground);
+            var reference = ImageFile.Load(Golden.GoldenPath("r3d-" + SceneName(emblem, suffix)));
+            var shading = Render(gpu.Device, shown.View, lines: false);
+            Assert.Equal("", Render3DReferenceTests.Compare(reference, shading, limits));
+            if (limit == "edge" || gpu.Device.IsSoftware)
+                Assert.NotEqual("", Render3DReferenceTests.Compare(reference, shading, tighter));
+            return;
+        }
+        using var inked = new Shown(gpu.Device, data, RaceOf(data, emblem), Grounds[0].Colour);
+        var expected = Render3DReferenceTests.InkCoverage(ImageFile.Load(Golden.GoldenPath("r3d-" + SceneName(emblem, "") + "-ink")), alpha: true);
+        var actual = Render3DReferenceTests.InkCoverage(Render(gpu.Device, inked.View, inkOnly: true), alpha: false);
         Assert.Equal("", Render3DReferenceTests.CompareInk(expected, actual, Size, limits));
         Assert.NotEqual("", Render3DReferenceTests.CompareInk(expected, actual, Size, tighter));
     }

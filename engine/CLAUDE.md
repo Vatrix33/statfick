@@ -119,7 +119,9 @@ the user and wait for their go-ahead before starting the next one.
   figures are held to Blender's under `ReferenceLimits.DetailedFigure` (the user's Q55, tightened by Q58 and Q60 after
   GM2's ink task: each sample's sheet, a covered edge hidden as Freestyle hides it and the meshes' silhouettes,
   `Docs/Renderer-3D.md`, "Feature edges, how they're drawn"; a limit stays widened only where a scene measures past M6's,
-  at the worst plus about a tenth).
+  at the worst plus about a tenth; tightened once more by Q82 on the cel shading at each sample, the user's Q90 of
+  2026-12-04: `Docs/Renderer-3D.md`, "Cel shading at each sample", where a device without sample-rate shading keeps
+  shading once per pixel and the tests' `GpuFixture.PixelRateDevice` runs as one).
   Since step 5 (`Docs/Game/Hero.md`, "How it works", step 5) the game builds a hero's figure from its look
   (`Game/Statventure.Game/Figures/HeroFigure.cs`), and `Tools/Models/humanoid/assemble.py` assembles the same look in
   Blender from the data: `make-humanoid.sh assemble --out <folder> --name <stem> --look-hero <look.json> --data <folder>
