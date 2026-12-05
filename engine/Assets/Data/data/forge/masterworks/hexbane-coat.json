@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Hexbane Coat",
+  "type": "coat",
+  "shapes": [
+    "weave",
+    "lining",
+    "trim"
+  ],
+  "mainMaker": "boreal-bolt",
+  "story": "A Boreal Bolt hunter's long coat, lined with silvered thread. Witches who curse its wearer feel their own spells come home.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 270
+}

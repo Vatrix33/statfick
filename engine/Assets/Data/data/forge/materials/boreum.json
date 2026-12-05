@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "bor",
+  "name": "Boreum",
+  "rarity": "uncommon",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard",
+      "handle",
+      "body"
+    ],
+    "makers": [
+      "dwarven",
+      "boreal-bolt"
+    ],
+    "bonus": {
+      "crit": 1,
+      "pierce": 3
+    },
+    "order": 120
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "resist": {
+        "ice": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 60
+  }
+}

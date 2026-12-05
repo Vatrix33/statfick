@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "ref",
+  "name": "Rune of Reflex",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "dexterity"
+  },
+  "order": 40
+}

@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Fletcher",
+  "type": "dagger",
+  "shapes": [
+    "short-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "mainMaker": "abyss",
+  "story": "An Abyss dagger fletched like an arrow; wherever it bites, the armor around the wound comes apart.",
+  "fixedRunes": [],
+  "exotic": true,
+  "order": 330
+}

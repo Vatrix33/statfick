@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "pre",
+  "name": "Rune of Precision",
+  "rarity": "rare",
+  "group": "precision",
+  "effect": {
+    "hit": 15
+  },
+  "armorEffect": {
+    "evasion": 15
+  },
+  "order": 220
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "tar",
+  "name": "Rune of Tarot",
+  "rarity": "rare",
+  "group": "element",
+  "effect": {
+    "element": "basic"
+  },
+  "order": 90
+}

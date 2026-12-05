@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.natural-weapon": 1
+  },
+  "name": "Stardragon Claws",
+  "primary": "strength",
+  "secondary": "dexterity",
+  "critBase": 4,
+  "critDamage": 15,
+  "level": 100,
+  "masterwork": true,
+  "description": "Anatemis's celestial claws, harder than starmetal and bright as a dying star.",
+  "order": 40
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "kno",
+  "name": "Rune of Knowledge",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "intelligence"
+  },
+  "order": 50
+}

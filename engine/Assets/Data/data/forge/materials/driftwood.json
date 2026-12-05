@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "dri",
+  "name": "Driftwood",
+  "rarity": "common",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "outlaw"
+    ],
+    "bonus": {
+      "hit": -10
+    },
+    "order": 20
+  },
+  "armor": {
+    "kind": "wood",
+    "bonus": {
+      "evasion": -5
+    },
+    "onlyOutlaw": true,
+    "noOutlaw": false,
+    "order": 180
+  }
+}

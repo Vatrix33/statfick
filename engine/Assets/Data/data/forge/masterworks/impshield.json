@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Impshield",
+  "type": "kite-shield",
+  "shapes": [
+    "face",
+    "rim",
+    "grip"
+  ],
+  "mainMaker": "abyss",
+  "story": "Great Imp Ji'ruan's retinue carried it before him; its grinning imp sigil drinks the darkness hurled at it.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 150
+}

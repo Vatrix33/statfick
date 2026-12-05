@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "lap",
+  "name": "Lapis Lazuli",
+  "element": "ice",
+  "makers": [
+    "institute-of-magic",
+    "abyss",
+    "vampiric"
+  ],
+  "order": 70
+}

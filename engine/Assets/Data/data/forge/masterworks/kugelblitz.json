@@ -1,0 +1,19 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Kugelblitz",
+  "type": "shortbow",
+  "shapes": [
+    "small-limb",
+    "reinforcement",
+    "light-string"
+  ],
+  "mainMaker": "church-of-talos",
+  "story": "The Church of Talos strung it with the Lightning Elementals' ball lightning; every arrow bursts across the enemy line and leaves their magic sputtering.",
+  "fixedRunes": [
+    "charge"
+  ],
+  "exotic": false,
+  "order": 310
+}

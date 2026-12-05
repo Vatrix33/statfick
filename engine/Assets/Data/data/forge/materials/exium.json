@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1
+  },
+  "code": "exi",
+  "name": "Exium",
+  "rarity": "exotic",
+  "natural": false,
+  "weapon": {
+    "roles": [
+      "head",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "elven",
+      "boreal-bolt",
+      "abyss",
+      "hellmade",
+      "hearthforge",
+      "outlaw",
+      "institute-of-magic",
+      "church-of-talos",
+      "vampiric"
+    ],
+    "bonus": {
+      "finalPct": 8,
+      "hit": 8,
+      "crit": 8,
+      "pierce": 8
+    },
+    "order": 390
+  }
+}

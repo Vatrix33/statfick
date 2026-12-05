@@ -1,0 +1,62 @@
+{
+  "$types": {
+    "forge.maker": 1,
+    "forge.maker.armor": 1,
+    "forge.bonus": 1,
+    "forge.maker.caster": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "vp",
+  "name": "Vampiric",
+  "motto": "Old blood, high station.",
+  "flavor": "Vampiric artisans crowned it like a relic of old blood and high station.",
+  "roles": [],
+  "lootOnly": false,
+  "order": 110,
+  "armor": {
+    "categories": [
+      "light",
+      "clothing"
+    ],
+    "bonus": {
+      "lifesteal": 5
+    },
+    "flavor": "Vampiric tailors cut it like a court garment of old blood and high station.",
+    "restricted": true
+  },
+  "caster": {
+    "parts": [
+      "jewel",
+      "gem",
+      "inscription"
+    ],
+    "effects": [
+      {
+        "stat": "power",
+        "amount": 8,
+        "categories": [
+          "damage"
+        ]
+      },
+      {
+        "stat": "cost",
+        "amount": -8,
+        "categories": [
+          "damage"
+        ],
+        "excludeElement": "blood"
+      },
+      {
+        "stat": "cost",
+        "amount": 8,
+        "element": "blood",
+        "categories": [
+          "damage"
+        ]
+      }
+    ],
+    "fromMainPart": false,
+    "restricted": true,
+    "order": 70
+  }
+}

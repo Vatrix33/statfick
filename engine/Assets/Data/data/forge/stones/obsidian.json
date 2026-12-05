@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "obs",
+  "name": "Obsidian",
+  "element": "dark",
+  "makers": [
+    "abyss",
+    "hellmade",
+    "vampiric"
+  ],
+  "order": 90
+}

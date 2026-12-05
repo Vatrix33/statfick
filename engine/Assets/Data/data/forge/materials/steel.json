@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "ste",
+  "name": "Steel",
+  "rarity": "common",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "elven",
+      "boreal-bolt",
+      "hearthforge",
+      "hellmade"
+    ],
+    "bonus": {
+      "hit": 7
+    },
+    "order": 50
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "armorPct": 5
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 30
+  }
+}

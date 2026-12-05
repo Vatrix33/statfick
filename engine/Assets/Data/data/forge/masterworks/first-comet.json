@@ -1,0 +1,19 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "First Comet",
+  "type": "mace",
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "medium-handle"
+  ],
+  "mainMaker": "hearthforge",
+  "story": "Hammered from the fallen star the Earth Elementals guarded for an age; its blows land like the comet that made it and leave the struck reeling.",
+  "fixedRunes": [
+    "basalt"
+  ],
+  "exotic": false,
+  "order": 250
+}

@@ -1,0 +1,22 @@
+{
+  "$types": {
+    "forge.armor": 1,
+    "forge.scaling": 1
+  },
+  "name": "Tower Shield",
+  "category": "shield",
+  "armorAtLevel1": 18,
+  "armorAtLevel100": 95,
+  "scaling": {
+    "stat": "strength",
+    "atLevel1": 0.05,
+    "atLevel100": 0.22
+  },
+  "evasionPercent": -20,
+  "parts": [
+    "face",
+    "rim",
+    "grip"
+  ],
+  "order": 120
+}

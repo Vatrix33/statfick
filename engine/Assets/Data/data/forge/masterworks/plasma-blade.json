@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "forge.masterwork": 1,
+    "forge.masterwork.attacks-as": 1
+  },
+  "name": "Plasma Blade",
+  "type": "wand",
+  "shapes": [],
+  "mainMaker": "hellmade",
+  "story": "The Fire Elementals' ruby burns so hot that a blade of red light leaps from it: it casts like a wand and cuts like a sword.",
+  "element": "fire",
+  "attacksAs": {
+    "type": "longsword",
+    "scaling": [
+      "intelligence",
+      "dexterity"
+    ],
+    "element": "fire"
+  },
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 230
+}

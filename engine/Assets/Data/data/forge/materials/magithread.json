@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "mag",
+  "name": "Magithread",
+  "rarity": "uncommon",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "elven"
+    ],
+    "bonus": {
+      "pierce": 5
+    },
+    "order": 160
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "spellCost": 3
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 310
+  }
+}

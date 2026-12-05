@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.ink": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "lgr",
+  "name": "Light Green Ink",
+  "element": "nature",
+  "effects": [
+    {
+      "stat": "cost",
+      "amount": 15,
+      "element": "nature"
+    }
+  ],
+  "order": 100
+}

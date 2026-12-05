@@ -1,0 +1,22 @@
+{
+  "$types": {
+    "forge.armor": 1,
+    "forge.scaling": 1
+  },
+  "name": "Buckler",
+  "category": "shield",
+  "armorAtLevel1": 6,
+  "armorAtLevel100": 40,
+  "scaling": {
+    "stat": "dexterity",
+    "atLevel1": 0.05,
+    "atLevel100": 0.14
+  },
+  "evasionPercent": 0,
+  "parts": [
+    "face",
+    "rim",
+    "grip"
+  ],
+  "order": 100
+}

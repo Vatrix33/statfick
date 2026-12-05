@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "rei",
+  "name": "Reinforced Wood",
+  "rarity": "uncommon",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "boreal-bolt",
+      "abyss",
+      "hearthforge",
+      "outlaw"
+    ],
+    "bonus": {
+      "finalPct": 3
+    },
+    "order": 140
+  },
+  "armor": {
+    "kind": "wood",
+    "bonus": {
+      "armorPct": 5
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 220
+  }
+}

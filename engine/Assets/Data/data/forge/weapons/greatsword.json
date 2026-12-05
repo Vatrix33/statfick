@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Greatsword",
+  "ranged": false,
+  "handed": 2,
+  "powerAtLevel1": 12,
+  "powerAtLevel100": 130,
+  "primary": {
+    "stat": "strength",
+    "atLevel1": 0.3,
+    "atLevel100": 1.5
+  },
+  "secondary": {
+    "stat": "speed",
+    "atLevel1": 0.1,
+    "atLevel100": 0.6
+  },
+  "shapes": [
+    "heavy-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "critBase": 4,
+  "critDamage": 15,
+  "unarmedBonuses": false,
+  "order": 30
+}

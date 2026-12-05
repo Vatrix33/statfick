@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Hellish Rebuke",
+  "type": "wand",
+  "shapes": [],
+  "mainMaker": "hellmade",
+  "story": "Archdevil Saffron's infernal wand: it makes his fire cheap, and every wound dealt to him returns as flame.",
+  "element": "fire",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 60
+}

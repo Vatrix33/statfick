@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Quasar Jet",
+  "type": "longsword",
+  "shapes": [
+    "long-blade",
+    "pommel",
+    "short-handle"
+  ],
+  "mainMaker": "roundtable",
+  "story": "Forged from the fallen scales of the White Star. It never misses, and each critical strike gathers light for the next, like a star collapsing into a jet of fire.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 70
+}

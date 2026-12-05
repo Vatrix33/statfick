@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Staff of the Guild",
+  "type": "staff",
+  "shapes": [],
+  "mainMaker": "institute-of-magic",
+  "story": "An ancient guildmaster's staff, carried beyond the grave; the dead it calls rise stronger than they ever lived.",
+  "element": "death",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 110
+}

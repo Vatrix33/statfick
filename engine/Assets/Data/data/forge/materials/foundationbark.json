@@ -1,0 +1,68 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1,
+    "forge.material.handle": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "fou",
+  "name": "Foundationbark",
+  "rarity": "epic",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "boreal-bolt",
+      "abyss",
+      "outlaw"
+    ],
+    "bonus": {
+      "finalPct": 5,
+      "pierce": 8
+    },
+    "order": 290
+  },
+  "armor": {
+    "kind": "wood",
+    "bonus": {
+      "armorPct": 8,
+      "resist": {
+        "earth": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 260
+  },
+  "handle": {
+    "makers": [
+      "church-of-talos",
+      "hearthforge"
+    ],
+    "effects": [
+      {
+        "stat": "cost",
+        "amount": 20,
+        "categories": [
+          "summon"
+        ]
+      },
+      {
+        "stat": "power",
+        "amount": 3,
+        "categories": [
+          "damage"
+        ]
+      }
+    ],
+    "order": 90
+  }
+}

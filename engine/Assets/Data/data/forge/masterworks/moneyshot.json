@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Moneyshot",
+  "type": "longbow",
+  "shapes": [
+    "long-limb",
+    "reinforcement",
+    "light-string"
+  ],
+  "mainMaker": "outlaw",
+  "story": "An outlaw's longbow strung with gilded gut. Only Sparkling enemies carry it, and every fifth shot it pays out.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 300
+}

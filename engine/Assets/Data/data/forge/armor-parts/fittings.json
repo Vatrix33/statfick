@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "forge.armor-part": 1
+  },
+  "name": "Fittings",
+  "kinds": [
+    "metal",
+    "leather"
+  ],
+  "order": 60
+}

@@ -1,0 +1,21 @@
+forge.bonus 1
+  1 finalPct: float64? = null
+  2 basePowerPct: float64? = null
+  3 primaryPct: float64? = null
+  4 secondaryPct: float64? = null
+  5 hit: float64? = null
+  6 crit: float64? = null
+  7 pierce: float64? = null
+  8 spellCost: float64? = null
+  9 pricePct: float64? = null
+  10 element: string? = null
+  11 secondaryStat: string? = null
+  12 armorPct: float64? = null
+  13 evasion: float64? = null
+  14 hpPct: float64? = null
+  15 thorns: float64? = null
+  16 lifesteal: float64? = null
+  17 critDefense: float64? = null
+  18 totalArmorPct: float64? = null
+  19 resist: map<string, float64>? = null
+  20 resistAll: float64? = null

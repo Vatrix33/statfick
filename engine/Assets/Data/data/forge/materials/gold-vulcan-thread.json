@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "gvt",
+  "name": "Gold-Vulcan Thread",
+  "rarity": "legendary",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "roundtable",
+      "boreal-bolt"
+    ],
+    "bonus": {
+      "finalPct": 4,
+      "hit": 4,
+      "crit": 4,
+      "pierce": 4
+    },
+    "order": 370
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "armorPct": 4,
+      "resist": {
+        "fire": 8,
+        "lightning": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 390
+  }
+}

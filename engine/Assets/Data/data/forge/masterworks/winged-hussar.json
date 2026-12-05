@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Winged Hussar",
+  "type": "longsword",
+  "shapes": [
+    "long-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "mainMaker": "roundtable",
+  "story": "A Roundtable longsword with a crossguard of spread wings; the lighter its wielder's step, the harder it strikes.",
+  "fixedRunes": [],
+  "exotic": true,
+  "order": 350
+}

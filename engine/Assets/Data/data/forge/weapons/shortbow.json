@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Shortbow",
+  "ranged": true,
+  "handed": 2,
+  "powerAtLevel1": 7,
+  "powerAtLevel100": 70,
+  "primary": {
+    "stat": "dexterity",
+    "atLevel1": 0.3,
+    "atLevel100": 1.2
+  },
+  "secondary": {
+    "stat": "speed",
+    "atLevel1": 0.1,
+    "atLevel100": 0.6
+  },
+  "shapes": [
+    "small-limb",
+    "reinforcement",
+    "light-string"
+  ],
+  "critBase": 7,
+  "critDamage": 0,
+  "unarmedBonuses": false,
+  "order": 160
+}

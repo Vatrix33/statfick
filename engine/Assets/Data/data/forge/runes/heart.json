@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "hea",
+  "name": "Rune of Heart",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "vitality"
+  },
+  "order": 20
+}

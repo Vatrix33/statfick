@@ -1,0 +1,22 @@
+{
+  "$types": {
+    "forge.armor": 1,
+    "forge.scaling": 1
+  },
+  "name": "Scale Armor",
+  "category": "light",
+  "armorAtLevel1": 62,
+  "armorAtLevel100": 74,
+  "scaling": {
+    "stat": "vitality",
+    "atLevel1": 0.08,
+    "atLevel100": 0.2
+  },
+  "evasionPercent": -20,
+  "parts": [
+    "shell",
+    "lining",
+    "fittings"
+  ],
+  "order": 40
+}

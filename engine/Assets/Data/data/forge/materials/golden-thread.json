@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "gth",
+  "name": "Golden Thread",
+  "rarity": "rare",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "elven",
+      "hearthforge"
+    ],
+    "bonus": {
+      "crit": 3,
+      "pricePct": 5
+    },
+    "order": 230
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "pricePct": 5,
+      "resist": {
+        "holy": 6
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 330
+  }
+}

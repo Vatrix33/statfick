@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Noble Hero",
+  "type": "crossbow",
+  "shapes": [
+    "heft",
+    "mechanism",
+    "strong-string"
+  ],
+  "mainMaker": "roundtable",
+  "story": "A Roundtable crossbow that never strikes a fiend only once: each bolt is answered by a second.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 290
+}

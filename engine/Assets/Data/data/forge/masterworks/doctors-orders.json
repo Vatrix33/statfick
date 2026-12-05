@@ -1,0 +1,18 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Doctor's Orders",
+  "type": "robe",
+  "shapes": [
+    "weave",
+    "lining",
+    "trim"
+  ],
+  "mainMaker": "institute-of-magic",
+  "story": "The Institute's healers wear it white so that every stain shows. Its wards were stitched by physicians who refused to lose a patient.",
+  "soldAt": "Institute of Magic",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 170
+}

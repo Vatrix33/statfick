@@ -1,0 +1,21 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "vel",
+  "name": "Velvet",
+  "rarity": "rare",
+  "natural": true,
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "spellCost": 2,
+      "evasion": 5
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 350
+  }
+}

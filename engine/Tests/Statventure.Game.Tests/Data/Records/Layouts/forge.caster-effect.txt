@@ -1,0 +1,6 @@
+forge.caster-effect 1
+  1 stat: string = "cost"
+  2 amount: float64 = 0
+  3 element: string? = null
+  4 categories: list<string>? = null
+  5 excludeElement: string? = null

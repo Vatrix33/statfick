@@ -5175,6 +5175,17 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     `save.game` to v3 (GM3-P30). `Docs/Game-Plan.md`'s GM3 section corrected, its open items of Q59 and GP-11 answered,
     `Docs/Game/Style.md`'s ten questions marked. No code changed, nothing run. Step 1 (the springs) started the same day
     on `gm3-springs`.
+  - **GM3 step 3, the forge's tables as records (2026-12-04 to 12-05, a worker on the branch `gm3-step3`):** the old
+    `forge-engine.js` tables as the game data library's records (`Game/Statventure.Game.Data/Forge/`: the eleven kinds,
+    their parts and three helpers, 21 record types at v1 under the layout guard; `ForgeTables` reads them in the old
+    orders), 220 entries in `Assets/Data/data/forge/` written by the game's tests' converter
+    (`STATVENTURE_FORGE_DATA=write`) from the new oracle module `forge-tables` and each held to its old table entries, the
+    masterworks but their effects (the manager's GM3-P44: step 8's); Q10's checks, the masterworks' shapes by the role in
+    each place (Q10 corrected 2026-12-04, told to the user: the literal reading refuses four old masterworks); an `order`
+    on every kind (GM3-P45), held to the old id lists; `data.pak` made again (596 entries); the editor's eleven kinds (the
+    entry list's goldens with `data/forge` recaptured, list-marks 860 px tall). 10519 + 1414 = 11933 tests on the GPU and
+    on lavapipe (41 new); mutations 72 killed of 73, one equivalent; the end-to-end flow 639 of 639 on the GPU (428 s)
+    (`Docs/Game/Arms.md`, "How it works", step 3).
 
 ## Milestones
 

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "bra",
+  "name": "Rune of Brain",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "mind"
+  },
+  "order": 30
+}

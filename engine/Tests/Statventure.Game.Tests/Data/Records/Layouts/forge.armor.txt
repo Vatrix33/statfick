@@ -1,0 +1,9 @@
+forge.armor 1
+  1 name: string = ""
+  2 category: string = "heavy"
+  3 armorAtLevel1: float64 = 0
+  4 armorAtLevel100: float64 = 0
+  5 scaling: forge.scaling = {"stat":"strength","atLevel1":0,"atLevel100":0}
+  6 evasionPercent: float64 = 0
+  7 parts: list<string> = []
+  8 order: int32 = 0

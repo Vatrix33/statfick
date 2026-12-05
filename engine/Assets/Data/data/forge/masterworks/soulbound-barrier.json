@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Soulbound Barrier",
+  "type": "garb",
+  "shapes": [
+    "weave",
+    "lining",
+    "trim"
+  ],
+  "mainMaker": "institute-of-magic",
+  "story": "A living shroud bound to its wearer's soul: it turns spells aside while its wearer is whole.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 210
+}

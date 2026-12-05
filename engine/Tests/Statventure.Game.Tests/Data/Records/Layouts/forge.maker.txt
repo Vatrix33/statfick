@@ -1,0 +1,13 @@
+forge.maker 1
+  1 code: string = ""
+  2 name: string = ""
+  3 byName: string? = null
+  4 motto: string = ""
+  5 flavor: string = ""
+  6 roles: list<string> = []
+  7 bonus: forge.bonus? = null
+  8 matching: forge.bonus? = null
+  9 lootOnly: bool = false
+  10 order: int32 = 0
+  11 armor: forge.maker.armor? = null
+  12 caster: forge.maker.caster? = null

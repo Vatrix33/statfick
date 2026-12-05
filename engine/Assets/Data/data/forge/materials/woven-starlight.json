@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "wst",
+  "name": "Woven Starlight",
+  "rarity": "legendary",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "elven",
+      "hellmade",
+      "hearthforge"
+    ],
+    "bonus": {
+      "finalPct": 5,
+      "hit": 10
+    },
+    "order": 360
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "evasion": 8,
+      "resist": {
+        "holy": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 380
+  }
+}

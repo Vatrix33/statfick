@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Quarterstaff",
+  "ranged": false,
+  "handed": 2,
+  "powerAtLevel1": 2,
+  "powerAtLevel100": 40,
+  "primary": {
+    "stat": "wisdom",
+    "atLevel1": 0.3,
+    "atLevel100": 0.8
+  },
+  "secondary": {
+    "stat": "strength",
+    "atLevel1": 0.1,
+    "atLevel100": 0.6
+  },
+  "shapes": [
+    "staff-shaft",
+    "reinforcement",
+    null
+  ],
+  "critBase": 5,
+  "critDamage": 0,
+  "unarmedBonuses": true,
+  "order": 100
+}

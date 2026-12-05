@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "forge.masterwork": 1,
+    "forge.bonus": 1
+  },
+  "name": "Cherubim",
+  "type": "lance",
+  "shapes": [
+    "spearhead",
+    "pommel",
+    "long-handle"
+  ],
+  "mainMaker": "church-of-talos",
+  "story": "The Church of Talos's holy lance, with four sockets for the runes of its order; every rune set in it burns brighter.",
+  "element": "holy",
+  "fixedRunes": [],
+  "exotic": true,
+  "fixedSlots": 4,
+  "perRuneBonus": {
+    "finalPct": 12,
+    "pierce": 12
+  },
+  "order": 360
+}

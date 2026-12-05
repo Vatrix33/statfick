@@ -1,0 +1,6 @@
+forge.ink 1
+  1 code: string = ""
+  2 name: string = ""
+  3 element: string = "basic"
+  4 effects: list<forge.caster-effect> = []
+  5 order: int32 = 0

@@ -1,0 +1,8 @@
+{
+  "$types": {
+    "forge.shape": 1
+  },
+  "name": "Mechanism",
+  "role": "guard",
+  "order": 160
+}

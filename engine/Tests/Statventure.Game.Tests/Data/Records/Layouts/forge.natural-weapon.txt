@@ -1,0 +1,10 @@
+forge.natural-weapon 1
+  1 name: string = ""
+  2 primary: string = "strength"
+  3 secondary: string = "dexterity"
+  4 critBase: float64 = 0
+  5 critDamage: float64 = 0
+  6 level: int32? = null
+  7 masterwork: bool = false
+  8 description: string = ""
+  9 order: int32 = 0

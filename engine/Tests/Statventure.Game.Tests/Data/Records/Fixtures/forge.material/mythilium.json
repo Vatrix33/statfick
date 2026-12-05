@@ -1,0 +1,74 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1,
+    "forge.material.handle": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "myt",
+  "name": "Mythilium",
+  "rarity": "masterwork",
+  "natural": false,
+  "weapon": {
+    "roles": [
+      "head",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "elven",
+      "boreal-bolt",
+      "abyss",
+      "hellmade",
+      "hearthforge",
+      "outlaw",
+      "institute-of-magic",
+      "church-of-talos",
+      "vampiric"
+    ],
+    "bonus": {
+      "finalPct": 5,
+      "hit": 5,
+      "crit": 5,
+      "pierce": 5
+    },
+    "order": 380
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "armorPct": 10,
+      "evasion": 10,
+      "resistAll": 5
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 170
+  },
+  "handle": {
+    "makers": [
+      "institute-of-magic",
+      "church-of-talos",
+      "dwarven",
+      "elven",
+      "hellmade",
+      "abyss",
+      "vampiric",
+      "hearthforge"
+    ],
+    "effects": [
+      {
+        "stat": "cost",
+        "amount": 15
+      },
+      {
+        "stat": "power",
+        "amount": 15
+      }
+    ],
+    "order": 120
+  }
+}

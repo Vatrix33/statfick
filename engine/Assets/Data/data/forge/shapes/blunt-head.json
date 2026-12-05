@@ -1,0 +1,8 @@
+{
+  "$types": {
+    "forge.shape": 1
+  },
+  "name": "Blunt Head",
+  "role": "head",
+  "order": 60
+}

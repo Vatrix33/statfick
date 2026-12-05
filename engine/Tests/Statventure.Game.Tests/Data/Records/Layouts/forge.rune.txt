@@ -1,0 +1,8 @@
+forge.rune 1
+  1 code: string = ""
+  2 name: string = ""
+  3 rarity: string = "rare"
+  4 group: string = ""
+  5 effect: forge.bonus = {}
+  6 armorEffect: forge.bonus? = null
+  7 order: int32 = 0

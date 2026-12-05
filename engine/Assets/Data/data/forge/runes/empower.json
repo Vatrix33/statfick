@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "emp",
+  "name": "Rune of Empower",
+  "rarity": "rare",
+  "group": "empower",
+  "effect": {
+    "finalPct": 5
+  },
+  "armorEffect": {
+    "totalArmorPct": 5
+  },
+  "order": 240
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "sap",
+  "name": "Sapphire",
+  "element": "lightning",
+  "makers": [
+    "institute-of-magic",
+    "church-of-talos",
+    "abyss"
+  ],
+  "order": 60
+}

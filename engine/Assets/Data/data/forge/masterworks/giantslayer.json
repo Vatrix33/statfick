@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Giantslayer",
+  "type": "greatsword",
+  "shapes": [
+    "heavy-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "mainMaker": "roundtable",
+  "story": "Forged by knights to fell giants, it bites deeper the bigger the foe. Zik Lun tore it from the last knight who came for him.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 30
+}

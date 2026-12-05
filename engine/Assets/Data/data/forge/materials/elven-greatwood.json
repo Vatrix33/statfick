@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1,
+    "forge.material.handle": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "egw",
+  "name": "Elven Greatwood",
+  "rarity": "epic",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "elven",
+      "hellmade",
+      "hearthforge"
+    ],
+    "bonus": {
+      "hit": 4,
+      "crit": 4,
+      "spellCost": 3
+    },
+    "order": 280
+  },
+  "armor": {
+    "kind": "wood",
+    "bonus": {
+      "evasion": 6,
+      "resist": {
+        "nature": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 250
+  },
+  "handle": {
+    "makers": [
+      "church-of-talos",
+      "elven"
+    ],
+    "effects": [
+      {
+        "stat": "cost",
+        "amount": 8
+      },
+      {
+        "stat": "power",
+        "amount": 5,
+        "categories": [
+          "support"
+        ]
+      }
+    ],
+    "order": 80
+  }
+}

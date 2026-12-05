@@ -25,10 +25,12 @@ static class GameTesting
 
     /// <summary>
     /// How many record kinds the library brings beside the engine's: the save, the race with its three parts, the effect
-    /// union and its 23 effects, the actor record with its three parts (GM2 step 2), and the maker's five: the look, the
-    /// body, the part and its model, the preset (GM2 step 6).
+    /// union and its 23 effects, the actor record with its three parts (GM2 step 2), the maker's five: the look, the
+    /// body, the part and its model, the preset (GM2 step 6), and the forge's 21: its eleven kinds, the maker's armour and
+    /// casters' sides, the material's three sides, the masterwork's shop offer and attack, the bonus, the spell effect and
+    /// the scaling (GM3 step 3).
     /// </summary>
-    public const int LibraryKinds = 38;
+    public const int LibraryKinds = 59;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

@@ -1,0 +1,61 @@
+{
+  "$types": {
+    "forge.maker": 1,
+    "forge.bonus": 1,
+    "forge.maker.armor": 1,
+    "forge.maker.caster": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "hf",
+  "name": "Hearthforge",
+  "motto": "Masters of the folded flame.",
+  "flavor": "Only Hearthforge masters could fold and temper it this finely.",
+  "roles": [
+    "head",
+    "handle",
+    "guard",
+    "body"
+  ],
+  "bonus": {
+    "primaryPct": 10,
+    "secondaryPct": 10
+  },
+  "matching": {
+    "hit": 3,
+    "crit": 3
+  },
+  "lootOnly": false,
+  "order": 70,
+  "armor": {
+    "categories": [
+      "heavy",
+      "light",
+      "shield"
+    ],
+    "bonus": {
+      "armorPct": 5,
+      "evasion": 6
+    },
+    "flavor": "Only Hearthforge masters could fit and temper it this finely.",
+    "restricted": false
+  },
+  "caster": {
+    "parts": [
+      "handle",
+      "inscription"
+    ],
+    "effects": [
+      {
+        "stat": "cost",
+        "amount": 5
+      },
+      {
+        "stat": "power",
+        "amount": 3
+      }
+    ],
+    "fromMainPart": false,
+    "restricted": false,
+    "order": 80
+  }
+}

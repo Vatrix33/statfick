@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "forge.armor-part": 1
+  },
+  "name": "Lining",
+  "kinds": [
+    "fabric",
+    "leather"
+  ],
+  "order": 50
+}

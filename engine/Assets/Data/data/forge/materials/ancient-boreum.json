@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "abo",
+  "name": "Ancient Boreum",
+  "rarity": "legendary",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "elven",
+      "boreal-bolt",
+      "hearthforge"
+    ],
+    "bonus": {
+      "finalPct": 6,
+      "crit": 4,
+      "pierce": 12
+    },
+    "order": 340
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "armorPct": 8,
+      "resist": {
+        "ice": 12
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 160
+  }
+}

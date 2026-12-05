@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "wit",
+  "name": "Rune of Wit",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "wisdom"
+  },
+  "order": 60
+}

@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "pin",
+  "name": "Boreal Pine",
+  "rarity": "rare",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "boreal-bolt",
+      "hellmade",
+      "outlaw"
+    ],
+    "bonus": {
+      "finalPct": 5
+    },
+    "order": 210
+  },
+  "armor": {
+    "kind": "wood",
+    "bonus": {
+      "armorPct": 3,
+      "resist": {
+        "ice": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 230
+  }
+}

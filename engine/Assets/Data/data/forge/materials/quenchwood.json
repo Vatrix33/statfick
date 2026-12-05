@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "que",
+  "name": "Quenchwood",
+  "rarity": "common",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "dwarven",
+      "elven",
+      "boreal-bolt",
+      "hearthforge",
+      "hellmade",
+      "outlaw"
+    ],
+    "bonus": {
+      "pierce": 4
+    },
+    "order": 70
+  },
+  "armor": {
+    "kind": "wood",
+    "bonus": {
+      "resist": {
+        "fire": 6
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 200
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "iro",
+  "name": "Iron",
+  "rarity": "common",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "boreal-bolt",
+      "hearthforge",
+      "outlaw"
+    ],
+    "bonus": {
+      "finalPct": 3
+    },
+    "order": 40
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "armorPct": 3
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 20
+  }
+}

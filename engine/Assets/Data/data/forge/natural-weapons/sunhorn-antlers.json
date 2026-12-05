@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "forge.natural-weapon": 1
+  },
+  "name": "Sunhorn Antlers",
+  "primary": "strength",
+  "secondary": "dexterity",
+  "critBase": 4,
+  "critDamage": 18,
+  "masterwork": false,
+  "description": "Antlers that burn like midsummer noon, swept low to gore and toss.",
+  "order": 20
+}

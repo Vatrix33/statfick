@@ -1,0 +1,18 @@
+forge.masterwork 1
+  1 name: string = ""
+  2 type: string = ""
+  3 shapes: list<string?> = []
+  4 mainMaker: string? = null
+  5 story: string = ""
+  6 element: string? = null
+  7 resist: map<string, float64>? = null
+  8 soldAt: string? = null
+  9 shopOffer: forge.masterwork.shop-offer? = null
+  10 armorBonusPercent: float64? = null
+  11 attacksAs: forge.masterwork.attacks-as? = null
+  12 fixedRunes: list<string> = []
+  13 totalsBonus: forge.bonus? = null
+  14 exotic: bool = false
+  15 fixedSlots: int32? = null
+  16 perRuneBonus: forge.bonus? = null
+  17 order: int32 = 0

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "cin",
+  "name": "Rune of Cinder",
+  "rarity": "rare",
+  "group": "element",
+  "effect": {
+    "element": "fire"
+  },
+  "order": 100
+}

@@ -3107,3 +3107,9 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   and pieces, every part shaped by the item's rarity and coloured by its own material (O3); with the manager's GM3-P46
   (the mannequin's warm light grey) ("Decisions for GM3"; `Docs/Game/Arms.md`, "The picture round"). GM3's design is
   decided in full; step 4 done; wave 1 running (steps 1, 2 and 3 on their branches, none merged yet).
+- **2026-12-05, GM3 step 3 done (the branch `gm3-step3`):** the forge's eleven tables (makers, materials, shapes, armour
+  parts, weapon and armour types, stones, inks, runes, masterworks, natural weapons) as the game data library's records,
+  220 entries written from the old game's tables and held to them, the masterworks' effects left to step 8 (GM3-P44);
+  Q10's checks, a masterwork's shapes by the role in each place (Q10 corrected 2026-12-04, told to the user); an order on
+  every kind as the races' (GM3-P45); `data.pak` made again; the kinds in the editor. 10519 + 1414 = 11933 tests on the GPU
+  and on lavapipe (41 new; `Docs/Game/Arms.md`, "How it works", step 3).

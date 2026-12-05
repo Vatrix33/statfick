@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "hef",
+  "name": "Rune of Heft",
+  "rarity": "rare",
+  "group": "heft",
+  "effect": {
+    "pierce": 15
+  },
+  "armorEffect": {
+    "armorPct": 15
+  },
+  "order": 210
+}

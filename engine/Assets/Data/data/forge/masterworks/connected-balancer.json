@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Connected Balancer",
+  "type": "brigandine",
+  "shapes": [
+    "shell",
+    "lining",
+    "fittings"
+  ],
+  "mainMaker": "boreal-bolt",
+  "story": "Boreal Bolt plates linked by a thread no one can see: every wound and every blessing its wearer receives is spread among their friends.",
+  "fixedRunes": [],
+  "exotic": true,
+  "order": 370
+}

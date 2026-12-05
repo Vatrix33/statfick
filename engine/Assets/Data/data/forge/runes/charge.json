@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "cha",
+  "name": "Rune of Charge",
+  "rarity": "rare",
+  "group": "element",
+  "effect": {
+    "element": "lightning"
+  },
+  "order": 140
+}

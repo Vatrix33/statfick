@@ -1,0 +1,18 @@
+forge.weapon 1
+  1 name: string = ""
+  2 ranged: bool = false
+  3 handed: int32 = 1
+  4 powerAtLevel1: float64 = 0
+  5 powerAtLevel100: float64 = 0
+  6 primary: forge.scaling = {"stat":"strength","atLevel1":0,"atLevel100":0}
+  7 secondary: forge.scaling? = null
+  8 shapes: list<string?> = []
+  9 critBase: float64 = 0
+  10 critDamage: float64 = 0
+  11 onlyMaker: string? = null
+  12 unarmedBonuses: bool = false
+  13 twoHandedPrimaryBonus: float64? = null
+  14 caster: string? = null
+  15 kindName: string? = null
+  16 itemType: string? = null
+  17 order: int32 = 0

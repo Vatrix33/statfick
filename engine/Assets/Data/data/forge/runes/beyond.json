@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "bey",
+  "name": "Rune of Beyond",
+  "rarity": "epic",
+  "group": "element",
+  "effect": {
+    "element": "death"
+  },
+  "order": 190
+}

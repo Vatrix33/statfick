@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "sth",
+  "name": "Steel Thread",
+  "rarity": "uncommon",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "boreal-bolt",
+      "hellmade",
+      "outlaw"
+    ],
+    "bonus": {
+      "finalPct": 2
+    },
+    "order": 150
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "armorPct": 4
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 300
+  }
+}

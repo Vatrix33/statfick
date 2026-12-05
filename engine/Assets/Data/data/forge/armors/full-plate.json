@@ -1,0 +1,22 @@
+{
+  "$types": {
+    "forge.armor": 1,
+    "forge.scaling": 1
+  },
+  "name": "Full Plate",
+  "category": "heavy",
+  "armorAtLevel1": 76,
+  "armorAtLevel100": 100,
+  "scaling": {
+    "stat": "vitality",
+    "atLevel1": 0.1,
+    "atLevel100": 0.22
+  },
+  "evasionPercent": -60,
+  "parts": [
+    "plates",
+    "lining",
+    "fittings"
+  ],
+  "order": 10
+}

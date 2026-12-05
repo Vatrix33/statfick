@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1
+  },
+  "code": "elv",
+  "name": "Elvenleaf String",
+  "rarity": "common",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "elven",
+      "boreal-bolt",
+      "hellmade"
+    ],
+    "bonus": {
+      "element": "basic"
+    },
+    "order": 90
+  }
+}

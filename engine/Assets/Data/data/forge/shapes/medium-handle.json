@@ -1,0 +1,8 @@
+{
+  "$types": {
+    "forge.shape": 1
+  },
+  "name": "Medium Handle",
+  "role": "handle",
+  "order": 180
+}

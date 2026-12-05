@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "mus",
+  "name": "Rune of Muscle",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "strength"
+  },
+  "order": 10
+}

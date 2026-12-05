@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "forge.armor-part": 1
+  },
+  "name": "Plates",
+  "kinds": [
+    "metal"
+  ],
+  "order": 10
+}

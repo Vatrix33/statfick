@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "aby",
+  "name": "Abyssal Iron",
+  "rarity": "epic",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard"
+    ],
+    "makers": [
+      "dwarven",
+      "boreal-bolt",
+      "abyss",
+      "hearthforge",
+      "outlaw"
+    ],
+    "bonus": {
+      "hit": 5,
+      "crit": 5,
+      "pierce": 8
+    },
+    "order": 270
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "thorns": 5,
+      "resist": {
+        "dark": 10
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 130
+  }
+}

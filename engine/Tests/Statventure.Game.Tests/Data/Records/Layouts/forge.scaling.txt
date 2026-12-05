@@ -1,0 +1,4 @@
+forge.scaling 1
+  1 stat: string = "strength"
+  2 atLevel1: float64 = 0
+  3 atLevel100: float64 = 0

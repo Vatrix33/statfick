@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "forge.maker": 1,
+    "forge.bonus": 1,
+    "forge.maker.armor": 1
+  },
+  "code": "rt",
+  "name": "Roundtable",
+  "motto": "Knightly steel in the oldest patterns.",
+  "flavor": "Its clean, knightly lines follow the Roundtable's oldest patterns.",
+  "roles": [
+    "head",
+    "handle",
+    "body",
+    "guard",
+    "string"
+  ],
+  "bonus": {
+    "primaryPct": 15
+  },
+  "matching": {
+    "finalPct": 3
+  },
+  "lootOnly": false,
+  "order": 10,
+  "armor": {
+    "categories": [
+      "heavy",
+      "shield"
+    ],
+    "bonus": {
+      "armorPct": 10
+    },
+    "flavor": "Its knightly cut follows the Roundtable's oldest patterns.",
+    "restricted": false
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "zir",
+  "name": "Zircon",
+  "element": "earth",
+  "makers": [
+    "institute-of-magic",
+    "elven",
+    "hellmade"
+  ],
+  "order": 40
+}

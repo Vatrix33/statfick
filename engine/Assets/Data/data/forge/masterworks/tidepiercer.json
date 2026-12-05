@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "forge.masterwork": 1,
+    "forge.bonus": 1
+  },
+  "name": "Tidepiercer",
+  "type": "lance",
+  "shapes": [
+    "spearhead",
+    "crossguard",
+    "long-handle"
+  ],
+  "mainMaker": "dwarven",
+  "story": "Dwarven smiths forged it for the Water Elementals' champion, three-pronged like the tide's own spear; it slips through armor as water through sand.",
+  "fixedRunes": [
+    "humidity"
+  ],
+  "totalsBonus": {
+    "pierce": 50
+  },
+  "exotic": false,
+  "order": 240
+}

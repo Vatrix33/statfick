@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "dam",
+  "name": "Damascus Steel",
+  "rarity": "uncommon",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "boreal-bolt",
+      "abyss",
+      "hellmade",
+      "hearthforge"
+    ],
+    "bonus": {
+      "hit": 9
+    },
+    "order": 100
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "evasion": 4
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 40
+  }
+}

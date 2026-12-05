@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Jackhammer",
+  "type": "greathammer",
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "long-handle"
+  ],
+  "mainMaker": "elven",
+  "story": "The Avatar of the Land swings the living rock itself; every blow shakes the ground beneath the whole battle line.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 130
+}

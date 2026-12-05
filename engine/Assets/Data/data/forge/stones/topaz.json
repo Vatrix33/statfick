@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "top",
+  "name": "Topaz",
+  "element": "holy",
+  "makers": [
+    "church-of-talos",
+    "elven",
+    "vampiric"
+  ],
+  "order": 80
+}

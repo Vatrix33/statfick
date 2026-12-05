@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "wol",
+  "name": "Wolfhide",
+  "rarity": "uncommon",
+  "natural": true,
+  "armor": {
+    "kind": "leather",
+    "bonus": {
+      "evasion": 3,
+      "resist": {
+        "ice": 4
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 430
+  }
+}

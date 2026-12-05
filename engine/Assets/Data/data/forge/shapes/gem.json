@@ -1,0 +1,8 @@
+{
+  "$types": {
+    "forge.shape": 1
+  },
+  "name": "Gem",
+  "role": "gem",
+  "order": 230
+}

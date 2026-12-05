@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Sunder",
+  "type": "greathammer",
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "long-handle"
+  ],
+  "mainMaker": "hearthforge",
+  "story": "A warhammer from the False Dreamer's hoard that cracks the vessel of a spellcaster's power and pours it out for its bearer's friends.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 100
+}

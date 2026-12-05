@@ -1,0 +1,6 @@
+forge.material.armor 1
+  1 kind: string = "metal"
+  2 bonus: forge.bonus = {}
+  3 onlyOutlaw: bool = false
+  4 noOutlaw: bool = false
+  5 order: int32 = 0

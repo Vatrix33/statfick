@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "nul",
+  "name": "Nullstone",
+  "rarity": "legendary",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "dwarven",
+      "boreal-bolt",
+      "abyss",
+      "hellmade",
+      "hearthforge"
+    ],
+    "bonus": {
+      "hit": 9,
+      "crit": 9,
+      "pierce": 9
+    },
+    "order": 330
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "resistAll": 6
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 150
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "acc",
+  "name": "Rune of Accel",
+  "rarity": "rare",
+  "group": "scaling",
+  "effect": {
+    "secondaryStat": "speed"
+  },
+  "order": 70
+}

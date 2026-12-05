@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Ballista Bow",
+  "ranged": true,
+  "handed": 2,
+  "powerAtLevel1": 15,
+  "powerAtLevel100": 150,
+  "primary": {
+    "stat": "vitality",
+    "atLevel1": 0.5,
+    "atLevel100": 1.6
+  },
+  "secondary": {
+    "stat": "strength",
+    "atLevel1": 0.1,
+    "atLevel100": 0.6
+  },
+  "shapes": [
+    "long-limb",
+    "reinforcement",
+    "strong-string"
+  ],
+  "critBase": 3,
+  "critDamage": 25,
+  "unarmedBonuses": false,
+  "order": 190
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "eme",
+  "name": "Emerald",
+  "element": "wind",
+  "makers": [
+    "institute-of-magic",
+    "church-of-talos",
+    "elven"
+  ],
+  "order": 50
+}

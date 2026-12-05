@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "forge.natural-weapon": 1
+  },
+  "name": "Vulcanic Ram Horns",
+  "primary": "strength",
+  "secondary": "vitality",
+  "critBase": 3,
+  "critDamage": 25,
+  "masterwork": false,
+  "description": "Molten horns and a stone-plated skull made to batter the gates of a god's forge.",
+  "order": 30
+}

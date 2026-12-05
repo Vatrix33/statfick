@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Greathammer",
+  "ranged": false,
+  "handed": 2,
+  "powerAtLevel1": 15,
+  "powerAtLevel100": 160,
+  "primary": {
+    "stat": "vitality",
+    "atLevel1": 0.5,
+    "atLevel100": 1.8
+  },
+  "secondary": {
+    "stat": "strength",
+    "atLevel1": 0.1,
+    "atLevel100": 0.4
+  },
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "long-handle"
+  ],
+  "critBase": 3,
+  "critDamage": 25,
+  "unarmedBonuses": false,
+  "order": 90
+}

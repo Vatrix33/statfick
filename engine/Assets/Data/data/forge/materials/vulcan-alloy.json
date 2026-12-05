@@ -1,0 +1,43 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "vul",
+  "name": "Vulcan Alloy",
+  "rarity": "epic",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "elven",
+      "boreal-bolt",
+      "hearthforge"
+    ],
+    "bonus": {
+      "finalPct": 3,
+      "crit": 2,
+      "pierce": 4
+    },
+    "order": 250
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "armorPct": 4,
+      "resist": {
+        "fire": 10
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 110
+  }
+}

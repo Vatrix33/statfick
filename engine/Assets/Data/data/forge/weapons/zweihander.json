@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Zweihander",
+  "ranged": false,
+  "handed": 2,
+  "powerAtLevel1": 12,
+  "powerAtLevel100": 140,
+  "primary": {
+    "stat": "strength",
+    "atLevel1": 0.3,
+    "atLevel100": 1.3
+  },
+  "secondary": {
+    "stat": "luck",
+    "atLevel1": 0.2,
+    "atLevel100": 0.7
+  },
+  "shapes": [
+    "heavy-blade",
+    "crossguard",
+    "medium-handle"
+  ],
+  "critBase": 5,
+  "critDamage": 15,
+  "unarmedBonuses": false,
+  "order": 40
+}

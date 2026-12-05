@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "scr",
+  "name": "Scrap Metal",
+  "rarity": "common",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "guard"
+    ],
+    "makers": [
+      "outlaw"
+    ],
+    "bonus": {
+      "finalPct": -15
+    },
+    "order": 10
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "armorPct": -15
+    },
+    "onlyOutlaw": true,
+    "noOutlaw": false,
+    "order": 10
+  }
+}

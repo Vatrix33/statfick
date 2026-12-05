@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Rootbark",
+  "type": "scale-armor",
+  "shapes": [
+    "shell",
+    "lining",
+    "fittings"
+  ],
+  "mainMaker": "elven",
+  "story": "Juila the Grand Forest Matriarch grew it from her own bark; it blossoms, burns, withers and freezes as the seasons turn.",
+  "resist": {
+    "nature": 15
+  },
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 160
+}

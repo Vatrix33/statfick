@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.ink": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "cyn",
+  "name": "Cyan Ink",
+  "element": "ice",
+  "effects": [
+    {
+      "stat": "cost",
+      "amount": 15,
+      "element": "ice"
+    }
+  ],
+  "order": 70
+}

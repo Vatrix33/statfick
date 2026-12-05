@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Stunted Sword",
+  "type": "longsword",
+  "shapes": [
+    "short-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "mainMaker": "outlaw",
+  "story": "Short and misshapen, it has an uncanny talent for finishing off the wounded, goblins most of all.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 10
+}

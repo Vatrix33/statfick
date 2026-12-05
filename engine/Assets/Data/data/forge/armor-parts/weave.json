@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "forge.armor-part": 1
+  },
+  "name": "Weave",
+  "kinds": [
+    "fabric"
+  ],
+  "order": 30
+}

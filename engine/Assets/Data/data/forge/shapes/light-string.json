@@ -1,0 +1,8 @@
+{
+  "$types": {
+    "forge.shape": 1
+  },
+  "name": "Light String",
+  "role": "string",
+  "order": 200
+}

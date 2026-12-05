@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "drk",
+  "name": "Drakehide",
+  "rarity": "epic",
+  "natural": true,
+  "armor": {
+    "kind": "leather",
+    "bonus": {
+      "armorPct": 4,
+      "resist": {
+        "fire": 10
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 460
+  }
+}

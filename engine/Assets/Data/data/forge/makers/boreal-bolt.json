@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "forge.maker": 1,
+    "forge.bonus": 1,
+    "forge.maker.armor": 1
+  },
+  "code": "bb",
+  "name": "Boreal Bolt",
+  "motto": "Effect over form. The hunt comes first.",
+  "flavor": "Boreal Bolt left it bare: every ounce serves the hunt for the undead.",
+  "roles": [
+    "body",
+    "guard",
+    "string"
+  ],
+  "bonus": {
+    "crit": 10
+  },
+  "matching": {
+    "basePowerPct": 5
+  },
+  "lootOnly": false,
+  "order": 40,
+  "armor": {
+    "categories": [
+      "light",
+      "clothing"
+    ],
+    "bonus": {
+      "resist": {
+        "dark": 15,
+        "blood": 15
+      }
+    },
+    "flavor": "Boreal Bolt cut it bare and quiet, made for hunting the undead.",
+    "restricted": false
+  }
+}

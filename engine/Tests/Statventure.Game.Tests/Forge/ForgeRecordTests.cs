@@ -1,0 +1,336 @@
+using Statventure.Game.Data.Forge;
+using Statventure.Packs;
+using Statventure.Records;
+using Statventure.Tests.Infrastructure;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>
+/// The forge's records' checks (Q10, "only what the ids need", GM3 step 3; Docs/Game/Arms.md, "How it works", step 3): a
+/// maker's code two small letters, a material's, a stone's, an ink's and a rune's three, none the same as another of its
+/// kind's; references that exist; a masterwork's shapes in its type's places (the role rule, corrected 2026-12-04); at most
+/// four fixed slots; no limits on the numbers. Each against a copy of the game's forge data in a scratch folder, mounted as
+/// the game's data with the references' lookup over it, as the editor and the mod check give them. And the kinds' order
+/// rule (GM3-P45) and their layout fixtures.
+/// </summary>
+public class ForgeRecordTests
+{
+    /// <summary>The game's forge records copied into a scratch folder, mounted as the data; an entry written there replaces or adds one.</summary>
+    sealed class TestForge : IDisposable
+    {
+        readonly ScratchFolder _folder = new();
+        VirtualFileSystem? _data;
+
+        public TestForge()
+        {
+            foreach (var (path, record) in OldForgeTables.Records)
+                Write(path, record);
+        }
+
+        public void Write(string path, object record)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(_folder[path + ".json"])!);
+            File.WriteAllBytes(_folder[path + ".json"], RecordSerializer.ToJsonUtf8(record.GetType(), record));
+            _data?.Dispose();
+            _data = null;
+        }
+
+        public void Delete(string path)
+        {
+            File.Delete(_folder[path + ".json"]);
+            _data?.Dispose();
+            _data = null;
+        }
+
+        public VirtualFileSystem Data => _data ??= new VirtualFileSystem([Mount.Folder(_folder.Root)]);
+
+        /// <summary>Every problem of <paramref name="record"/> with the data and the references resolved over it.</summary>
+        public IReadOnlyList<string> Problems(object record) => [.. RecordChecks.Check(record, Data, TestLooks.Lookup(Data)).Select(p => p.ToString())];
+
+        public void Dispose()
+        {
+            _data?.Dispose();
+            _folder.Dispose();
+        }
+    }
+
+    static T Game<T>(string folder, string id) where T : class =>
+        (T)OldForgeTables.Records.Single(r => r.Path == folder + "/" + id).Record;
+
+    static ForgeMaker Maker(string id) => Game<ForgeMaker>(ForgeNames.MakersFolder, id);
+    static ForgeMaterial Material(string id) => Game<ForgeMaterial>(ForgeNames.MaterialsFolder, id);
+    static ForgeMasterwork Masterwork(string id) => Game<ForgeMasterwork>(ForgeNames.MasterworksFolder, id);
+
+    [Theory]
+    [InlineData("r")]
+    [InlineData("rtx")]
+    [InlineData("Rt")]
+    [InlineData("r1")]
+    [InlineData("r-")]
+    [InlineData("")]
+    public void AMakersCodeIsTwoSmallLetters(string code)
+    {
+        using var forge = new TestForge();
+        Assert.Equal([$"\"{code}\" isn't a maker's code: 2 small letters a–z (the forged ids read it so) (at $.code)"], forge.Problems(Maker("elven") with { Code = code }));
+        // Checked alone, the same.
+        Assert.Equal([$"\"{code}\" isn't a maker's code: 2 small letters a–z (the forged ids read it so) (at $.code)"],
+            RecordChecks.Check(Maker("elven") with { Code = code }).Select(p => p.ToString()));
+    }
+
+    [Theory]
+    [InlineData("ab")]
+    [InlineData("abcd")]
+    [InlineData("Abc")]
+    [InlineData("ab1")]
+    public void AMaterialsStonesInksAndRunesCodeIsThreeSmallLetters(string code)
+    {
+        using var forge = new TestForge();
+        Assert.Equal([$"\"{code}\" isn't a material's code: 3 small letters a–z (the forged ids read it so) (at $.code)"], forge.Problems(Material("iron") with { Code = code }));
+        Assert.Equal([$"\"{code}\" isn't a stone's code: 3 small letters a–z (the forged ids read it so) (at $.code)"],
+            forge.Problems(Game<ForgeStone>(ForgeNames.StonesFolder, "ruby") with { Code = code }));
+        Assert.Equal([$"\"{code}\" isn't an ink's code: 3 small letters a–z (the forged ids read it so) (at $.code)"],
+            forge.Problems(Game<ForgeInk>(ForgeNames.InksFolder, "red-ink") with { Code = code }));
+        Assert.Equal([$"\"{code}\" isn't a rune's code: 3 small letters a–z (the forged ids read it so) (at $.code)"],
+            forge.Problems(Game<ForgeRune>(ForgeNames.RunesFolder, "heft") with { Code = code }));
+    }
+
+    /// <summary>A second entry of a kind with a code another has: both are refused, each naming the two (the forged ids name an entry by its code).</summary>
+    [Fact]
+    public void NoTwoOfAKindHaveOneCode()
+    {
+        using var forge = new TestForge();
+        var mirror = Maker("elven") with { Name = "Mirror" };
+        forge.Write(ForgeNames.MakersFolder + "/mirror", mirror);
+        const string makers = "2 makers have the code \"el\" (elven, mirror): the forged ids name a maker by its code, so each needs its own (at $.code)";
+        Assert.Equal([makers], forge.Problems(mirror));
+        Assert.Equal([makers], forge.Problems(Maker("elven")));
+        Assert.Empty(forge.Problems(Maker("dwarven")));
+        foreach (var (folder, id, copy, kind) in new (string, string, object, string)[]
+        {
+            (ForgeNames.MaterialsFolder, "iron", Material("iron"), "material"),
+            (ForgeNames.StonesFolder, "ruby", Game<ForgeStone>(ForgeNames.StonesFolder, "ruby"), "stone"),
+            (ForgeNames.InksFolder, "red-ink", Game<ForgeInk>(ForgeNames.InksFolder, "red-ink"), "ink"),
+            (ForgeNames.RunesFolder, "heft", Game<ForgeRune>(ForgeNames.RunesFolder, "heft"), "rune"),
+        })
+        {
+            forge.Write(folder + "/twin", copy);
+            var code = (string)copy.GetType().GetProperty("Code")!.GetValue(copy)!;
+            Assert.Equal([$"2 {kind}s have the code \"{code}\" ({id}, twin): the forged ids name a {kind} by its code, so each needs its own (at $.code)"], forge.Problems(copy));
+            forge.Delete(folder + "/twin");
+            Assert.Empty(forge.Problems(copy));
+        }
+        // A code that isn't one is reported for that alone, though another entry has it too.
+        forge.Write(ForgeNames.MakersFolder + "/mirror", mirror with { Code = "x" });
+        forge.Write(ForgeNames.MakersFolder + "/elven", Maker("elven") with { Code = "x" });
+        Assert.Equal(["\"x\" isn't a maker's code: 2 small letters a–z (the forged ids read it so) (at $.code)"], forge.Problems(Maker("elven") with { Code = "x" }));
+    }
+
+    /// <summary>Only within a kind: the game's own rune of Cinder and stone Cinnabar share "cin", and that's no clash (a forged id reads each in its place).</summary>
+    [Fact]
+    public void ACodeIsOnlyItsKindsOwn()
+    {
+        using var forge = new TestForge();
+        Assert.Equal("cin", Game<ForgeRune>(ForgeNames.RunesFolder, "cinder").Code);
+        Assert.Equal("cin", Game<ForgeStone>(ForgeNames.StonesFolder, "cinnabar").Code);
+        Assert.Empty(forge.Problems(Game<ForgeRune>(ForgeNames.RunesFolder, "cinder")));
+        Assert.Empty(forge.Problems(Game<ForgeStone>(ForgeNames.StonesFolder, "cinnabar")));
+        // A material with a stone's code, an ink with a rune's: none.
+        Assert.Empty(forge.Problems(Material("iron") with { Code = "rub" }));
+        Assert.Empty(forge.Problems(Game<ForgeInk>(ForgeNames.InksFolder, "red-ink") with { Code = "hef" }));
+    }
+
+    /// <summary>References that exist (the records' marks, resolved over the data as the editor does): makers, shapes, armour parts, runes, weapon types.</summary>
+    [Fact]
+    public void ReferencesNameEntriesThatExist()
+    {
+        using var forge = new TestForge();
+        Assert.Equal(["no forge maker \"nobody\" (data/forge/makers/nobody) (at $.weapon.makers[1])"],
+            forge.Problems(Material("iron") with { Weapon = Material("iron").Weapon! with { Makers = ["roundtable", "nobody"] } }));
+        Assert.Equal(["no forge maker \"nobody\" (data/forge/makers/nobody) (at $.handle.makers[0])"],
+            forge.Problems(Material("oakwood") with { Handle = Material("oakwood").Handle! with { Makers = ["nobody"] } }));
+        Assert.Equal(["no forge maker \"nobody\" (data/forge/makers/nobody) (at $.makers[0])"],
+            forge.Problems(Game<ForgeStone>(ForgeNames.StonesFolder, "ruby") with { Makers = ["nobody"] }));
+        var longsword = Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "longsword");
+        Assert.Equal(["no forge part shape \"no-blade\" (data/forge/shapes/no-blade) (at $.shapes[0])"],
+            forge.Problems(longsword with { Shapes = ["no-blade", "crossguard", "short-handle"] }));
+        Assert.Equal(["no forge maker \"nobody\" (data/forge/makers/nobody) (at $.onlyMaker)"], forge.Problems(longsword with { OnlyMaker = "nobody" }));
+        Assert.Equal(["no forge armour part \"skin\" (data/forge/armor-parts/skin) (at $.parts[2])"],
+            forge.Problems(Game<ForgeArmor>(ForgeNames.ArmorsFolder, "robe") with { Parts = ["weave", "lining", "skin"] }));
+        Assert.Equal(["no forge maker \"nobody\" (data/forge/makers/nobody) (at $.mainMaker)", "no forge rune \"nothing\" (data/forge/runes/nothing) (at $.fixedRunes[0])"],
+            forge.Problems(Masterwork("tidepiercer") with { MainMaker = "nobody", FixedRunes = ["nothing"] }));
+        Assert.Equal(["no forge weapon type \"club-of-ages\" (data/forge/weapons/club-of-ages) (at $.attacksAs.type)"],
+            forge.Problems(Masterwork("plasma-blade") with { AttacksAs = Masterwork("plasma-blade").AttacksAs! with { Type = "club-of-ages" } }));
+        // A masterwork's type: a weapon type or an armour type.
+        Assert.Equal(["no forge weapon type or armour type \"glaive\" (data/forge/weapons/glaive, data/forge/armors/glaive) (at $.type)"],
+            forge.Problems(Masterwork("keening") with { Type = "glaive" }));
+        // A reference to an entry of another kind isn't one.
+        forge.Write(ForgeNames.MakersFolder + "/iron", Material("iron"));
+        Assert.Equal(["data/forge/makers/iron isn't a forge maker: it holds a forge.material record (at $.makers[0])"],
+            forge.Problems(Game<ForgeStone>(ForgeNames.StonesFolder, "ruby") with { Makers = ["iron"] }));
+    }
+
+    /// <summary>The game's 37 masterworks pass the shapes rule: Stunted Sword's short blade, Bloody Mary's crossguard and long handle, Quasar Jet's pommel and Tidepiercer's crossguard among them (the role in each place, not the type's own shape).</summary>
+    [Fact]
+    public void TheGamesMasterworksFillTheirTypesPlaces()
+    {
+        using var forge = new TestForge();
+        var masterworks = OldForgeTables.Masterworks();
+        Assert.Equal(37, masterworks.Count);
+        foreach (var (id, masterwork) in masterworks)
+            Assert.Empty(forge.Problems(masterwork).Select(p => $"{id}: {p}"));
+        Assert.Equal("short-blade", Masterwork("stunted-sword").Shapes[0]);
+        Assert.Equal("long-blade", Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "longsword").Shapes[0]);
+    }
+
+    /// <summary>Each way a masterwork's shapes miss its type's places is refused at its place.</summary>
+    [Fact]
+    public void AMasterworksShapesFillTheRolesOfItsTypesParts()
+    {
+        using var forge = new TestForge();
+        var keening = Masterwork("keening");
+        // A shape of another role in a place.
+        Assert.Equal(["\"pommel\" is a guard, and a longsword's part 1 is a head (\"long-blade\") (at $.shapes[0])"],
+            forge.Problems(keening with { Shapes = ["pommel", "crossguard", "short-handle"] }));
+        Assert.Equal(["\"long-handle\" is a handle, and a longsword's part 2 is a guard (\"crossguard\") (at $.shapes[1])"],
+            forge.Problems(keening with { Shapes = ["long-blade", "long-handle", "short-handle"] }));
+        // A shape of the role, though not the type's own: fine (Stunted Sword's short blade).
+        Assert.Empty(forge.Problems(keening with { Shapes = ["thin-blade", "pommel", "long-handle"] }));
+        // A shape that isn't one.
+        Assert.Equal(["no forge part shape \"no-blade\" (data/forge/shapes/no-blade) (at $.shapes[0])"],
+            forge.Problems(keening with { Shapes = ["no-blade", "crossguard", "short-handle"] }));
+        // None where the type has a part; one where it has none (the quarterstaff's third).
+        Assert.Equal(["a longsword's part 3 is a handle: the masterwork needs a shape there (at $.shapes[2])"],
+            forge.Problems(keening with { Shapes = ["long-blade", "crossguard", null] }));
+        var peace = Masterwork("peace-and-balance");
+        Assert.Equal(["a quarterstaff has no part 3: the masterwork's shape there must be left out (at $.shapes[2])"],
+            forge.Problems(peace with { Shapes = ["staff-shaft", "reinforcement", "short-handle"] }));
+        // Three places, no more, no fewer.
+        Assert.Equal(["a masterwork of a longsword has three places for its parts (its id names three), not 2 (at $.shapes)"],
+            forge.Problems(keening with { Shapes = ["long-blade", "crossguard"] }));
+        Assert.Equal(["a masterwork of a longsword has three places for its parts (its id names three), not 4 (at $.shapes)"],
+            forge.Problems(keening with { Shapes = ["long-blade", "crossguard", "short-handle", "pommel"] }));
+        // A staff's or wand's masterwork has none.
+        Assert.Equal(["a wand's masterwork has no shapes: its parts are the wand's gem, handle and inscription (at $.shapes)"],
+            forge.Problems(Masterwork("lament") with { Shapes = ["gem"] }));
+        // An armour masterwork's are its type's part roles, each in its place.
+        var rootbark = Masterwork("rootbark");
+        Assert.Equal(["a scale armor's part 1 is its shell: the masterwork's part there is the same, not \"plates\" (at $.shapes[0])"],
+            forge.Problems(rootbark with { Shapes = ["plates", "lining", "fittings"] }));
+        Assert.Equal(["a scale armor's part 3 is its fittings: the masterwork's part there is the same, not none (at $.shapes[2])"],
+            forge.Problems(rootbark with { Shapes = ["shell", "lining", null] }));
+        Assert.Equal(["a masterwork of a scale-armor has three places for its parts (its id names three), not 0 (at $.shapes)"],
+            forge.Problems(rootbark with { Shapes = [] }));
+        // Checked alone (no data): nothing to check them against.
+        Assert.Empty(RecordChecks.Check(keening with { Shapes = ["pommel"] }));
+    }
+
+    /// <summary>At most four fixed slots, and none below 0 (a masterwork's id says s0 to s4).</summary>
+    [Theory]
+    [InlineData(5, true)]
+    [InlineData(-1, true)]
+    [InlineData(4, false)]
+    [InlineData(0, false)]
+    public void AMasterworkHasAtMostFourFixedSlots(int slots, bool refused)
+    {
+        var cherubim = Masterwork("cherubim") with { FixedSlots = slots };
+        string[] expected = refused ? [$"a masterwork has 0 to 4 rune slots, not {slots} (its id says s0 to s4) (at $.fixedSlots)"] : [];
+        Assert.Equal(expected, RecordChecks.Check(cherubim).Select(p => p.ToString()));
+    }
+
+    /// <summary>A resistance is to one of the twelve elements, in a bonus and a masterwork's own; the words' choices are the marks'.</summary>
+    [Fact]
+    public void TheWordsAreAmongTheirChoices()
+    {
+        var bonus = new ForgeBonus { Resist = new Dictionary<string, double> { ["fire"] = 5, ["steam"] = 5 } };
+        Assert.Equal(["\"steam\" isn't one of the elements: basic, fire, water, earth, wind, lightning, ice, holy, dark, nature, death, blood (at $.resist[\"steam\"])"],
+            RecordChecks.Check(bonus).Select(p => p.ToString()));
+        Assert.Equal(["\"steam\" isn't one of the elements: basic, fire, water, earth, wind, lightning, ice, holy, dark, nature, death, blood (at $.resist[\"steam\"])"],
+            RecordChecks.Check(Masterwork("rootbark") with { Resist = new Dictionary<string, double> { ["steam"] = 15 } }).Select(p => p.ToString()));
+        Assert.Equal(["\"mithril\" isn't one of the choices: common, uncommon, rare, epic, legendary, masterwork, exotic (at $.rarity)"],
+            RecordChecks.Check(Material("iron") with { Rarity = "mithril" }).Select(p => p.ToString()));
+        Assert.Equal(["\"steam\" isn't one of the choices: basic, fire, water, earth, wind, lightning, ice, holy, dark, nature, death, blood (at $.weapon.bonus.element)"],
+            RecordChecks.Check(Material("elvenleaf-string") with { Weapon = Material("elvenleaf-string").Weapon! with { Bonus = new() { Element = "steam" } } }).Select(p => p.ToString()));
+    }
+
+    /// <summary>No limits on the numbers (Q10): a bonus far beyond the old tables', a negative armour, a weapon of 9 hands, all pass.</summary>
+    [Fact]
+    public void TheNumbersHaveNoLimits()
+    {
+        using var forge = new TestForge();
+        Assert.Empty(forge.Problems(Material("iron") with { Weapon = Material("iron").Weapon! with { Bonus = new() { FinalPct = 1e9, Crit = -1e9, Pierce = 400 } } }));
+        Assert.Empty(forge.Problems(Game<ForgeArmor>(ForgeNames.ArmorsFolder, "robe") with { ArmorAtLevel1 = -50, EvasionPercent = 900 }));
+        Assert.Empty(forge.Problems(Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "longsword") with { Handed = 9, CritBase = 250 }));
+    }
+
+    /// <summary>
+    /// The tables' order (GM3-P45): by <c>order</c>, the same number by id, whatever the files' names; a material's three
+    /// sides and a maker's casters' side each by its own, the same number there by id too; an entry without a side isn't
+    /// in its list. A kind's entries are those directly in its folder: one in a folder below isn't of the table.
+    /// </summary>
+    [Fact]
+    public void TheTablesAreByOrderThenById()
+    {
+        using var folder = new ScratchFolder();
+        void Write(string path, object record)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(folder[path + ".json"])!);
+            File.WriteAllBytes(folder[path + ".json"], RecordSerializer.ToJsonUtf8(record.GetType(), record));
+        }
+        var rune = new ForgeRune { Code = "aaa", Name = "A", Group = "g" };
+        Write(ForgeNames.RunesFolder + "/a", rune with { Order = 30 });
+        Write(ForgeNames.RunesFolder + "/b", rune with { Order = 10 });
+        Write(ForgeNames.RunesFolder + "/c-2", rune with { Order = 20 });
+        Write(ForgeNames.RunesFolder + "/c-10", rune with { Order = 20 });
+        Write(ForgeNames.RunesFolder + "/d", rune with { Order = -5 });
+        Write(ForgeNames.RunesFolder + "/old/e", rune with { Order = 1 });
+        var iron = Material("iron");
+        Write(ForgeNames.MaterialsFolder + "/x", iron with { Weapon = iron.Weapon! with { Order = 20 }, Armor = iron.Armor! with { Order = 10 }, Handle = null });
+        Write(ForgeNames.MaterialsFolder + "/y", iron with { Weapon = iron.Weapon! with { Order = 10 }, Armor = iron.Armor! with { Order = 20 }, Handle = new() { Order = 5 } });
+        Write(ForgeNames.MaterialsFolder + "/z", iron with { Weapon = null, Armor = iron.Armor! with { Order = 15 }, Handle = new() { Order = 1 } });
+        Write(ForgeNames.MaterialsFolder + "/w", iron with { Weapon = iron.Weapon! with { Order = 10 }, Armor = iron.Armor! with { Order = 15 }, Handle = new() { Order = 5 } });
+        var maker = Maker("elven");
+        Write(ForgeNames.MakersFolder + "/p", maker with { Order = 2, Caster = maker.Caster! with { Order = 9 } });
+        Write(ForgeNames.MakersFolder + "/q", maker with { Order = 1, Caster = maker.Caster! with { Order = 3 } });
+        Write(ForgeNames.MakersFolder + "/r", maker with { Order = 3, Caster = null });
+        Write(ForgeNames.MakersFolder + "/o", maker with { Order = 4, Caster = maker.Caster! with { Order = 9 } });
+        using var data = new VirtualFileSystem([Mount.Folder(folder.Root)]);
+        var tables = ForgeTables.Load(data);
+        Assert.Equal(["d", "b", "c-10", "c-2", "a"], tables.Runes.Keys);
+        Assert.Equal(["w", "y", "x"], tables.WeaponMaterials);
+        Assert.Equal(["x", "w", "z", "y"], tables.ArmorMaterials);
+        Assert.Equal(["z", "w", "y"], tables.HandleMaterials);
+        Assert.Equal(["q", "p", "r", "o"], tables.Makers.Keys);
+        Assert.Equal(["q", "o", "p"], tables.CasterMakers);
+        Assert.Equal(["w", "x", "y", "z"], tables.Materials.Keys);
+    }
+
+    /// <summary>The game reads its forge data strictly (an entry of another kind in a forge folder is the data's error); the checks pass over it.</summary>
+    [Fact]
+    public void AnEntryOfAnotherKindIsTheDatasErrorAndTheChecksPassOverIt()
+    {
+        using var forge = new TestForge();
+        forge.Write(ForgeNames.RunesFolder + "/iron", Material("iron"));
+        Assert.Throws<DataFileException>(() => ForgeTables.Load(forge.Data).Runes);
+        Assert.Equal(24, ForgeTables.Read(forge.Data).Runes.Count);
+        Assert.DoesNotContain("iron", ForgeTables.Read(forge.Data).Runes.Keys);
+    }
+
+    /// <summary>The layout guard's fixtures of the forge's kinds and their parts (GM3 step 3: every type at version 1), from the game's own entries.</summary>
+    [Fact]
+    public void EveryForgeKindHasItsFixtures()
+    {
+        LibraryRecords.Ensure("vampiric", Maker("vampiric"));
+        LibraryRecords.Ensure("mythilium", Material("mythilium"));
+        LibraryRecords.Ensure("staff-shaft", Game<ForgeShape>(ForgeNames.ShapesFolder, "staff-shaft"));
+        LibraryRecords.Ensure("shell", Game<ForgeArmorPart>(ForgeNames.ArmorPartsFolder, "shell"));
+        LibraryRecords.Ensure("quarterstaff", Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "quarterstaff"));
+        LibraryRecords.Ensure("full-plate", Game<ForgeArmor>(ForgeNames.ArmorsFolder, "full-plate"));
+        LibraryRecords.Ensure("diamond", Game<ForgeStone>(ForgeNames.StonesFolder, "diamond"));
+        LibraryRecords.Ensure("white-ink", Game<ForgeInk>(ForgeNames.InksFolder, "white-ink"));
+        LibraryRecords.Ensure("empower", Game<ForgeRune>(ForgeNames.RunesFolder, "empower"));
+        LibraryRecords.Ensure("bloody-mary", Masterwork("bloody-mary"));
+        LibraryRecords.Ensure("plasma-blade", Masterwork("plasma-blade"));
+        LibraryRecords.Ensure("cherubim", Masterwork("cherubim"));
+        LibraryRecords.Ensure("stardragon-claws", Game<ForgeNaturalWeapon>(ForgeNames.NaturalWeaponsFolder, "stardragon-claws"));
+    }
+}

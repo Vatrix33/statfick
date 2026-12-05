@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "boi",
+  "name": "Boiled Leather",
+  "rarity": "common",
+  "natural": true,
+  "armor": {
+    "kind": "leather",
+    "bonus": {
+      "armorPct": 4
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 410
+  }
+}

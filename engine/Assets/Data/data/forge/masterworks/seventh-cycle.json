@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Seventh Cycle",
+  "type": "chainmail",
+  "shapes": [
+    "plates",
+    "lining",
+    "fittings"
+  ],
+  "mainMaker": "hellmade",
+  "story": "Seven infernal cycles are etched into its links; every wound its wearer takes winds them tighter, until the seventh releases them all at once.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 200
+}

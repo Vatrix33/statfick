@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "dgh",
+  "name": "Dragonhide",
+  "rarity": "legendary",
+  "natural": true,
+  "armor": {
+    "kind": "leather",
+    "bonus": {
+      "armorPct": 8,
+      "resist": {
+        "fire": 8,
+        "lightning": 8,
+        "ice": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 480
+  }
+}

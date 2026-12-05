@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "cri",
+  "name": "Rune of Crimson",
+  "rarity": "epic",
+  "group": "element",
+  "effect": {
+    "element": "blood"
+  },
+  "order": 200
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "day",
+  "name": "Rune of Day",
+  "rarity": "epic",
+  "group": "element",
+  "effect": {
+    "element": "holy"
+  },
+  "order": 160
+}

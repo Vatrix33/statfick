@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Mace",
+  "ranged": false,
+  "handed": 1,
+  "powerAtLevel1": 12,
+  "powerAtLevel100": 120,
+  "primary": {
+    "stat": "vitality",
+    "atLevel1": 0.4,
+    "atLevel100": 1.2
+  },
+  "secondary": {
+    "stat": "strength",
+    "atLevel1": 0.1,
+    "atLevel100": 0.8
+  },
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "medium-handle"
+  ],
+  "critBase": 4,
+  "critDamage": 10,
+  "unarmedBonuses": false,
+  "order": 80
+}

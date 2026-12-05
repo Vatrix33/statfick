@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Keening",
+  "type": "longsword",
+  "shapes": [
+    "long-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "mainMaker": "elven",
+  "story": "A blade from the False Dreamer's hoard that wails as it cuts; every wound it opens echoes through the enemy's ranks.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 90
+}

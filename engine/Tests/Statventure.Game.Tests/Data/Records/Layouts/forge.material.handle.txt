@@ -1,0 +1,4 @@
+forge.material.handle 1
+  1 makers: list<string> = []
+  2 effects: list<forge.caster-effect> = []
+  3 order: int32 = 0

@@ -1,0 +1,6 @@
+forge.stone 1
+  1 code: string = ""
+  2 name: string = ""
+  3 element: string = "basic"
+  4 makers: list<string> = []
+  5 order: int32 = 0

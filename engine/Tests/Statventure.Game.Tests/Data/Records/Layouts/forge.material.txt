@@ -1,0 +1,8 @@
+forge.material 1
+  1 code: string = ""
+  2 name: string = ""
+  3 rarity: string = "common"
+  4 natural: bool = true
+  5 weapon: forge.material.weapon? = null
+  6 armor: forge.material.armor? = null
+  7 handle: forge.material.handle? = null

@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Longsword",
+  "ranged": false,
+  "handed": 1,
+  "powerAtLevel1": 10,
+  "powerAtLevel100": 100,
+  "primary": {
+    "stat": "strength",
+    "atLevel1": 0.3,
+    "atLevel100": 1.2
+  },
+  "secondary": {
+    "stat": "dexterity",
+    "atLevel1": 0.1,
+    "atLevel100": 0.8
+  },
+  "shapes": [
+    "long-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "critBase": 6,
+  "critDamage": 5,
+  "unarmedBonuses": false,
+  "order": 10
+}

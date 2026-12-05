@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "voi",
+  "name": "Voidthread",
+  "rarity": "epic",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "roundtable",
+      "boreal-bolt",
+      "hellmade",
+      "outlaw"
+    ],
+    "bonus": {
+      "pierce": 10
+    },
+    "order": 300
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "resist": {
+        "dark": 10
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 360
+  }
+}

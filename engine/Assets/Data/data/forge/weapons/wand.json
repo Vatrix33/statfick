@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Wand",
+  "ranged": false,
+  "handed": 1,
+  "powerAtLevel1": 3,
+  "powerAtLevel100": 3,
+  "primary": {
+    "stat": "dexterity",
+    "atLevel1": 0.3,
+    "atLevel100": 0.3
+  },
+  "shapes": [
+    "gem",
+    "wand-handle",
+    "inscription"
+  ],
+  "critBase": 5,
+  "critDamage": 0,
+  "unarmedBonuses": false,
+  "caster": "gem",
+  "kindName": "Spell Wand",
+  "itemType": "magic-wand",
+  "order": 230
+}

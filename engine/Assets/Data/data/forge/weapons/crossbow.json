@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Crossbow",
+  "ranged": true,
+  "handed": 2,
+  "powerAtLevel1": 11,
+  "powerAtLevel100": 130,
+  "primary": {
+    "stat": "strength",
+    "atLevel1": 0.3,
+    "atLevel100": 1.5
+  },
+  "secondary": {
+    "stat": "luck",
+    "atLevel1": 0.2,
+    "atLevel100": 0.5
+  },
+  "shapes": [
+    "heft",
+    "mechanism",
+    "strong-string"
+  ],
+  "critBase": 8,
+  "critDamage": 10,
+  "unarmedBonuses": false,
+  "order": 200
+}

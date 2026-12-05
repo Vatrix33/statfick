@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Tough-Out",
+  "type": "tower-shield",
+  "shapes": [
+    "face",
+    "rim",
+    "grip"
+  ],
+  "mainMaker": "hearthforge",
+  "story": "A Hearthforge tower shield that refuses to let its bearer fall; even a killing blow sometimes leaves them standing.",
+  "fixedRunes": [],
+  "exotic": true,
+  "order": 340
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Golden Apex",
+  "type": "staff",
+  "shapes": [],
+  "mainMaker": "institute-of-magic",
+  "story": "The crown of the White Star's hoard: a diamond that breaks pure force into all the colors of the sky.",
+  "element": "basic",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 80
+}

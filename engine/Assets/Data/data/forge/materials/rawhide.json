@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "raw",
+  "name": "Rawhide",
+  "rarity": "common",
+  "natural": true,
+  "armor": {
+    "kind": "leather",
+    "bonus": {
+      "evasion": 2
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 400
+  }
+}

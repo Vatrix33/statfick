@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "hem",
+  "name": "Hematite",
+  "element": "death",
+  "makers": [
+    "hellmade",
+    "abyss",
+    "vampiric"
+  ],
+  "order": 120
+}

@@ -1,0 +1,15 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "aqu",
+  "name": "Aquamarine",
+  "element": "water",
+  "makers": [
+    "institute-of-magic",
+    "church-of-talos",
+    "elven",
+    "vampiric"
+  ],
+  "order": 30
+}

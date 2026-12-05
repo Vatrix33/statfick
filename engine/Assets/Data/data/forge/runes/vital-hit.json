@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "vit",
+  "name": "Rune of Vital Hit",
+  "rarity": "rare",
+  "group": "vital-hit",
+  "effect": {
+    "crit": 8
+  },
+  "armorEffect": {
+    "critDefense": 8
+  },
+  "order": 230
+}

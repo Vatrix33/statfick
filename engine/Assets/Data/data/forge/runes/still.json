@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "sti",
+  "name": "Rune of Still",
+  "rarity": "rare",
+  "group": "element",
+  "effect": {
+    "element": "ice"
+  },
+  "order": 150
+}

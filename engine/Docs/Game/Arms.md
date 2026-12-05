@@ -87,6 +87,13 @@ Q1's fact).
 - **Q10 The checks on the forge's records (R5): "Only what the ids need (Recommended)"**: unique 2-letter maker codes;
   unique 3-letter material, stone, ink and rune codes; references that exist; a masterwork's shapes among its type's;
   fixed slots at most 4; no limits on the numbers. (Not ranges on the numbers within the old tables' extremes.)
+  *Corrected 2026-12-04 (the manager, told to the user):* "a masterwork's shapes among its type's" read literally (each
+  place the type's own shape) refuses four of the old game's masterworks: Stunted Sword (a longsword with a short blade),
+  Bloody Mary (a spear with a crossguard and a long handle), Quasar Jet (a longsword with a pommel) and Tidepiercer (a
+  lance with a crossguard). The check is the role rule: each of a weapon masterwork's three places holds a shape of the
+  role of the type's part there (head, guard, handle, body or string), none where the type has no part (the
+  quarterstaff's third); a staff's or wand's masterwork has no shapes; an armour masterwork's three are its type's parts
+  in their places. FE's decode reads a masterwork's id so (1483–1495); all 37 pass it (GM3 step 3).
 - **Q11 Missing items (R6): "Kept, shown as unavailable (Recommended)"**: an id whose data isn't loaded stays in the pack
   and the slot, shown as "Unavailable" with "This item's data isn't loaded: a mod that adds it may be switched off.",
   counting for nothing, whole again when the mod returns. (Not dropped silently when the character opens; not kept in the
@@ -298,6 +305,24 @@ The rules (the rules survey's M1–M12, each as recommended, and R10):
 - **GM3-P38 The texts that named the browser's files (R10), as GM2 did**: the inventory's line "85 artifacts · 71
   consumables · 5 key items loaded" dropped with its "↻ Refresh files" button; the catalogue's intro "Choose from every
   item in the game." (the old one named `artifacts.json` and `consumables.json`).
+- **GM3-P44 The masterworks' `effects` are step 8's: step 3 writes `forge.masterwork` v1 with every other field, and
+  step 8 adds the field to that v1 in place (no v2)** (asked by step 3's worker, 2026-12-04): the old masterworks' effect
+  lists (36 of the 37; Plasma Blade has none) use 45 effect kinds, keyed `kind` (the races' are keyed `type`), three of
+  them subtypes the `effect` union has: `defense-cap` and `incoming-spell-damage-percent` (with and without an element) as
+  they are, `spell-cost-percent` with an element as it is and with `summonOnly`, a field it grows in step 8 (GM3-P28); 35
+  of the 36 need a new subtype (all but Godforged Plate), and the subtypes are step 8's (`Effects/`). Nothing of the kind
+  has shipped, so rewriting its v1 breaks no file; no stand-in field; steps 7 and 8 can still run side by side. Step 8
+  adds the `effects` field (a list of `effect`), its part of the forge converter, its comparison with the oracle (whose
+  `MASTERWORKS` case returns the effects keyed `kind`) and its test, and rewrites the kind's v1 layout, data files and
+  fixtures in place.
+- **GM3-P45 Every forge kind has an `order`, as the races' (Q43)** (asked by step 3's worker, 2026-12-04): 10, 20, … in
+  the old table's order, the same number by id; a material has one per side (weapon, armour, handle: the three old
+  tables order the materials each their own way), and a maker's casters' side has its own (`CASTER_MAKERS`). The old
+  rules read the tables in order, and a data folder's entries have no order of their own: a forged id lists its runes in
+  `RUNE_IDS`' order (`normalizeSpec` sorts them so), the scripted draws pick by index (`partOptions`,
+  `armorPartOptions`, `casterMakers`), and the id lists (`MAKER_IDS`, `WEAPON_IDS`, `ARMOR_IDS`, `MASTERWORK_IDS`,
+  `RUNE_IDS` …) are the tables' orders. Each `order`'s `[Help]` says what it is for; a test holds the port's ordered lists
+  to the old lists.
 
 The mannequin (with the picture round, 2026-12-04):
 - **GM3-P46 The mannequin's tone is a palette colour, a warm light grey as the armour sample showed it (lit `#e7e0d4`,
@@ -587,6 +612,10 @@ Found on 2026-12-04 against `Docs/Game-Plan.md`'s GM3 section (corrected there w
     items have no art, 16 of the 37 masterworks are placeholders.
 16. "`surface` views for item pictures": stills from one renderer, a live view only in the details (GM3-P19); the
     painter's limit for long lists is removed by GM3 (Q12).
+17. Q10's "a masterwork's shapes among its type's" (found by step 3): read literally it refuses Stunted Sword, Bloody
+    Mary, Quasar Jet and Tidepiercer, whose shapes differ from their types' own; the check is the role in each place
+    (corrected under Q10, 2026-12-04). And "The records"' table gave the inks makers: `INK_ROWS` has none (any maker of
+    inscriptions takes any ink), so `forge.ink` has none.
 
 ## The boundary
 
@@ -654,9 +683,9 @@ field's `[Help]` names the old field.
 | `forge.weapon` | 23 | `WEAPONS`, `CRIT` | name, ranged, handed, power at Levels 1 and 100, primary and secondary stats with their ratios, shapes, crit base and damage, onlyMaker, unarmedBonuses, twoHandedPrimaryBonus, caster (jewel or gem), kindName, itemType |
 | `forge.armor` | 12 | `ARMORS` | name, category, armour at Levels 1 and 100, scaling, evasion %, roles |
 | `forge.stone` | 12 | `STONE_ROWS` | code, name, element, makers |
-| `forge.ink` | 12 | `INK_ROWS` | code, name, element, makers, effects |
+| `forge.ink` | 12 | `INK_ROWS` | code, name, element, effects (no makers: "Where the plan was wrong" 17) |
 | `forge.rune` | 24 | `RUNES`, `ARMOR_RUNE_EFFECTS`, `ARMOR_RUNE_RESIST` | code (3), name, rarity, group, weapon effect, armour effect |
-| `forge.masterwork` | 37, `data/forge/masterworks/<key>` | `MASTERWORKS` | name, type, shapes, mainMaker, effects (`effect`), story, element, resist, soldAt, shopOffer, armorBonusPercent, attacksAs, fixedRunes, totalsBonus, exotic, fixedSlots, perRuneBonus |
+| `forge.masterwork` | 37, `data/forge/masterworks/<key>` | `MASTERWORKS` | name, type, shapes, mainMaker, effects (`effect`; step 8's, GM3-P44), story, element, resist, soldAt, shopOffer, armorBonusPercent, attacksAs, fixedRunes, totalsBonus, exotic, fixedSlots, perRuneBonus |
 | `forge.natural-weapon` | 4 | `NATURAL_WEAPONS` | name, primary, secondary, crit, fixed level, masterwork, description |
 | `item.artifact` | 85, `data/items/artifacts/<id>` | `artifacts.json` | name, rarity, price, price ramp, description (a template for masterworks), effects with their ramps and decimals, shopAvailable, automaticDrop, catalogueAvailable |
 | `item.key-item` | 5, `data/items/key-items/<id>` | `key-items.json` | name, rarity, description, price, catalogueAvailable, playerSellable |
@@ -991,7 +1020,7 @@ brings new-style heroes (the rework, or the first that shows a new-style face).
 
 | What | How many | From |
 | --- | --- | --- |
-| Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records | Q9, GM3-P26 |
+| Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records (3 as built by step 3, with `forge.scaling`, and 7 records of the forge kinds' parts: 21 forge record types) | Q9, GM3-P26 |
 | Effects | the `effect` union v2: 89 new subtypes, 112 in all, grown fields | GM3-P28 |
 | The gear in the save | `actor.gear` v1, `actor.sheet` v2, `save.game` v3 | GM3-P30 |
 | The oracle | 10 new modules, about 10 MB | GM3-P29, GM3-P34 |
@@ -1124,7 +1153,7 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | --- | --- | --- | --- | --- |
 | 1 The springs in the engine | 1 | a worker (engine), running | — | — |
 | 2 The fit bodies in the repo | 1 | a worker (models), running | — | — |
-| 3 The forge's tables as records | 1 | a worker (rules), running | — | — |
+| 3 The forge's tables as records | 1 | a worker (rules), done 2026-12-05 | — | — |
 | 4 The samples for the open questions | 1 | the manager, done | — | — (it asked O1–O3, answered 2026-12-04) |
 | 5 The springs on the figures | 2 | a worker (engine and models) | 1, 2 | — |
 | 6 The tones and the ink for new-style models | 2 | a worker (engine) | — | — (O1 answered) |
@@ -1172,12 +1201,17 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      same to the eye (the manager's check); the counts and the trial reported. No approval of the user (GP-11j approved
      the bodies; the mannequin's tone, shown with step 4's samples, is GM3-P46's warm light grey, lit `#e7e0d4` and
      shadow `#b5abae`, confirmed by the user with the first armour batch).
-3. **The forge's tables as records** (rules; A1; Q9, Q10; GM3-P26). Running since 2026-12-04, a worker on `gm3-step3`.
+3. **The forge's tables as records** (rules; A1; Q9, Q10; GM3-P26, GM3-P44, GM3-P45). Running since 2026-12-04, a worker
+   on `gm3-step3`; done 2026-12-05 ("How it works", step 3).
    - Owns: `Game/Statventure.Game.Data/Forge/` (the eleven forge kinds and the two helpers), `Assets/Data/data/forge/`,
      the oracle module `forge-tables`, the converter (`STATVENTURE_FORGE_DATA=write`), `data.pak`, tests.
    - Must not touch: the screens, `Effect.cs`'s existing subtypes, models, step 1's and step 2's files.
+   - The masterworks' `effects` are left to step 8 (GM3-P44): `forge.masterwork` v1 has every other field.
    - Finished: every record equals the old table; Q10's checks; `data.pak` made; the editor shows the kinds; mutations
      killed. No approval.
+   - **Done (2026-12-05):** 220 entries of the eleven kinds, each equal to its old table entries (the masterworks but
+     their effects); Q10's checks with the role rule; the orders (GM3-P45) held to the old lists; `data.pak` made; the
+     editor's kinds; 21 record types under the layout guard; 10519 + 1414 = 11933 tests on the GPU and on lavapipe (41 new).
 4. **The samples for the open questions** (the manager, Blender; his own).
    - O3: a longsword of Roundtable parts at the seven rarities in a row; one heavy armour on the average woman fit body
      likewise; the rare longsword by Elven and Hellmade beside the Roundtable one; one artifact shape in the four rarity
@@ -1231,7 +1265,10 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - Finished: every module's cases equal; `armCharacter` and the templates done; mutations killed. No approval.
 8. **Artifacts, key items and the effect kinds** (rules; A3; GM3-P28). After 3; beside 7.
    - Owns: `Items/` (`item.artifact`, `item.key-item`), `Effects/` (the union v2, the 89 subtypes, the grown fields, the
-     labels), the masterwork ramp, the artifact fold, the converter for the two files.
+     labels), the masterwork ramp, the artifact fold, the converter for the two files; and (GM3-P44) the `effects` field
+     of `forge.masterwork` (a list of `effect`), its part of the forge converter (`OldForgeTables`), its comparison with
+     the oracle's `MASTERWORKS` (`ForgeOldForms`, `ForgeDataTests`) and its test, the kind's v1 rewritten in place (its
+     layout `forge.masterwork.txt`, its 37 data files, its fixtures; `data.pak` made again).
    - Must not touch: `ForgeRules`, the screens.
    - Finished: the 85 and the 5 written from the JSON; the labels of all 110 kinds equal the old ones; the fold equal on
      the `item-rules` cases; the union's upgrade fixtures; mutations killed. No approval.
@@ -1342,6 +1379,62 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 
 Each step's entry is added here when it lands.
 
+### Step 3: the forge's tables as records (2026-12-05)
+
+- **The oracle** (`Tools/OldGameOracle/modules/forge-tables.cjs`, Node over FE alone): one case per table, the table as
+  FE exports it (`MAKERS`, `ARMOR_MAKERS`, `CASTER_MAKERS`, `MATCHING_BONUS`, `MATERIALS`, `ARMOR_MATERIALS`,
+  `CASTER_HANDLES`, `SHAPES`, `ARMOR_PARTS`, `WEAPONS`, `CRIT`, `ARMORS`, `STONES`, `INKS`, `RUNES`, `MASTERWORKS` whole
+  with their effects keyed `kind`, `NATURAL_WEAPONS`); `ARMOR_RUNE_EFFECTS`, which FE doesn't export, read through
+  `armorTotals` (a plain full plate with one rune against none: what each rune adds on armour, its element resistance and
+  its scaling stat); the constants the records leave to code (Q9) and the id lists (`MAKER_IDS`, `WEAPON_IDS`,
+  `REGULAR_IDS`, `CASTER_IDS`, `RUNE_IDS`, `ARMOR_IDS`, `MASTERWORK_IDS`, `EXOTIC_IDS`). 20 cases,
+  `Reference/old-game/forge-tables.json`, held to the old game by `OldGameReferenceTests` as every module.
+- **The records** (`Game/Statventure.Game.Data/Forge/`, all v1; the folders and words in `ForgeNames`): the eleven kinds
+  `forge.maker`, `forge.material`, `forge.shape`, `forge.armor-part`, `forge.weapon`, `forge.armor`, `forge.stone`,
+  `forge.ink`, `forge.rune`, `forge.masterwork`, `forge.natural-weapon`, each at `data/forge/<kind's folder>/<the old
+  id>`; their parts `forge.maker.armor` and `forge.maker.caster` (the armour and casters' maker tables' sides),
+  `forge.material.weapon`, `.armor` and `.handle` (the three material tables' sides, each optional), and
+  `forge.masterwork.shop-offer` and `.attacks-as`; the helpers `forge.bonus` (one optional field per old bonus key, the
+  resistances a map in the old key order), `forge.caster-effect` and `forge.scaling` (a stat with its share at Levels 1
+  and 100): 21 record types under the layout guard, with fixtures from the game's own entries. Every `[Help]` names the
+  old field. A rune holds its weapon effect and its armour effect (`ARMOR_RUNE_EFFECTS`' part, the element runes' 25 %
+  resistance and the scaling runes' stat being `armorTotals`' constants). Left out: the masterworks' `placeholderArt`,
+  `color` and `effects` (GM3-P44: step 8 adds the last to this v1).
+- **The orders** (GM3-P45): every kind's `order`, a material's per side, a maker's casters' side its own; `ForgeTables`
+  reads the tables from the data as the game and the checks need them, each kind in its order (the same number by id),
+  and the side lists `WeaponMaterials`, `ArmorMaterials`, `HandleMaterials`, `CasterMakers`; `Load` strict (an entry of
+  another kind in a forge folder is the data's `DataFileException`), `Read` the checks' (it passes over one).
+- **The checks** (Q10, corrected 2026-12-04): a maker's code 2 small letters a–z, a material's, stone's, ink's and
+  rune's 3, and with the data no two of a kind with one code (both refused, each naming the two; a rune and a stone may
+  share one, as Cinder and Cinnabar do); references by the records' marks (a material's makers on its weapon and handle
+  sides, a stone's makers, a weapon type's shapes and only maker, an armour type's parts, a masterwork's main maker,
+  fixed runes and attack's weapon type); a masterwork's type a weapon or armour type and its shapes the role rule (Q10's
+  note); fixed slots 0 to 4; the elements of a resistance map among the twelve; the words among their choices; no
+  limits on the numbers.
+- **The data** (`Assets/Data/data/forge/`, 220 files: 11 makers, 50 materials (39 with a weapon side, 48 with an
+  armour side, 12 with a handle side), 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks,
+  24 runes, 37 masterworks, 4 natural weapons) is the converter's (`Tests/Statventure.Game.Tests/Forge/OldForgeTables.cs`)
+  output, written with `STATVENTURE_FORGE_DATA=write` (`ForgeDataTests`); a key of an old table it doesn't know is
+  refused. `make-data-pack.sh` packs it into `data.pak` (596 entries).
+- **The tests** (`Forge/ForgeDataTests.cs`, `ForgeRecordTests.cs`; the editor's `Editor/Game/ForgeKindTests.cs`): the
+  committed data is the converter's output; every kind has its tables' entries; each record, written back in the old
+  form (`ForgeOldForms`), equals its entry in each old table it is in (a maker in its four, a material in its three, a
+  weapon type in `WEAPONS` and `CRIT`, a rune on a weapon and on armour), the masterworks every field but `effects`,
+  which isn't compared yet (step 8's, GM3-P44); the ordered lists equal the old lists; the 220 records pass their checks
+  with the game's data and the references over it, and so do all 37 masterworks the role rule; each check's refusals;
+  `data.pak` holds the same records. In the editor the game's 220 entries are of their kinds, a mod's material opens in
+  the form with its sides, its code's checks at their field (another material's code after the checks' pause), a maker
+  that isn't one at its place, and New entry offers the eleven kinds in their folders; `Assets/Data` holds the forge's
+  files only directly in the eleven kinds' folders (`LookDataTests`). Mutations (`claude-work/gm3/step3/mutations.json`,
+  71, and `mutations-assets.json`, 2): each check's rule, each reference mark, each refusal of the role rule, the literal
+  reading of Q10 (the game's masterworks refused), the orders (the tables', the sides', ties, data files moved in the
+  order), the kinds in the editor and `Assets/Data`'s folders; 72 killed (three of them after tests were added for a
+  side's ties, an entry in a folder below its kind's and a malformed code another entry shares), one equivalent (the
+  role compared only where the shape isn't the place's own: the same shape has the same role).
+- **For step 7:** `ForgeTables` gives the tables in the old orders; a `forge.bonus` keeps no key order but the
+  resistances' (the totals add by key); a weapon type's id is read by the forged ids' grammar as small letters only (FE
+  456), which no check holds yet.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -1350,8 +1443,8 @@ list); none yet.
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
-day); wave 1 is running (steps 1, 2 and 3, each on its own branch, none merged yet); step 4 is done.** Nothing of GM3
-waits on the user.
+day); wave 1 is running (steps 1, 2 and 3, each on its own branch, none merged yet; step 3 done on `gm3-step3`); step 4
+is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -1368,3 +1461,8 @@ waits on the user.
   item's rarity and coloured by its own material (O3). Recorded with them: the manager's GM3-P46 (the mannequin's warm
   light grey). Set going in the design, "Where the answers pull against each other" (9, 11–13), "Left to the steps" and
   the steps (6, 6b, 9, 11, 13, 18, 19). Steps 2 and 3 running on `gm3-step2` and `gm3-step3`, beside step 1.
+- **2026-12-05, step 3 done (`gm3-step3`):** the forge's eleven tables as records, 220 entries written from the old
+  tables by the converter and held to them through the new oracle module `forge-tables`, the masterworks but their
+  effects (the manager's GM3-P44: step 8's); Q10's checks, the masterworks' shapes by the role in each place (Q10's
+  correction, told to the user); an `order` on every kind (GM3-P45); `data.pak` made again; the editor shows the kinds
+  ("How it works", step 3). 10519 + 1414 = 11933 tests on the GPU and on lavapipe (41 new).

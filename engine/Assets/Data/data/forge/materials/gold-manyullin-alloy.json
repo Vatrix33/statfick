@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "gma",
+  "name": "Gold-Manyullin Alloy",
+  "rarity": "rare",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "head",
+      "handle",
+      "guard",
+      "body"
+    ],
+    "makers": [
+      "roundtable",
+      "dwarven",
+      "elven",
+      "boreal-bolt"
+    ],
+    "bonus": {
+      "crit": 8,
+      "pricePct": 10
+    },
+    "order": 190
+  },
+  "armor": {
+    "kind": "metal",
+    "bonus": {
+      "pricePct": 10,
+      "hpPct": 4
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 90
+  }
+}

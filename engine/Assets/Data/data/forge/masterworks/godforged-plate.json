@@ -1,0 +1,18 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Godforged Plate",
+  "type": "full-plate",
+  "shapes": [
+    "plates",
+    "lining",
+    "fittings"
+  ],
+  "mainMaker": "hearthforge",
+  "story": "Plate the god of the forge made for himself. Nothing pierces it easily, but nothing dodges in it either.",
+  "armorBonusPercent": 25,
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 190
+}

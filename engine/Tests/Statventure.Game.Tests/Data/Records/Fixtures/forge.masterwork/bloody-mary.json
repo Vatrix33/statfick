@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "forge.masterwork": 1,
+    "forge.masterwork.shop-offer": 1
+  },
+  "name": "Bloody Mary",
+  "type": "spear",
+  "shapes": [
+    "spearhead",
+    "crossguard",
+    "long-handle"
+  ],
+  "mainMaker": "boreal-bolt",
+  "story": "A crimson-tipped spear the Ravenwatch blacksmith trades for five Blood Crystals.",
+  "shopOffer": {
+    "regionId": "duskpine-forest",
+    "settlementId": "ravenwatch",
+    "costItemId": "key-item-blood-crystal",
+    "costQuantity": 5
+  },
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 20
+}

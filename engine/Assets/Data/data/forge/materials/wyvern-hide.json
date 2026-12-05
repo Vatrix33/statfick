@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.armor": 1,
+    "forge.bonus": 1
+  },
+  "code": "wyv",
+  "name": "Wyvern Hide",
+  "rarity": "rare",
+  "natural": true,
+  "armor": {
+    "kind": "leather",
+    "bonus": {
+      "evasion": 3,
+      "resist": {
+        "wind": 8
+      }
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": false,
+    "order": 440
+  }
+}

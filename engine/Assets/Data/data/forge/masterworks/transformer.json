@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Transformer",
+  "type": "kite-shield",
+  "shapes": [
+    "face",
+    "rim",
+    "grip"
+  ],
+  "mainMaker": "church-of-talos",
+  "story": "Tankina's copper-bound shield converts sorcery into strength: every spell beyond the Basic that strikes it hardens its bearer.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 220
+}

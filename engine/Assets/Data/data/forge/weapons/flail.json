@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Flail",
+  "ranged": false,
+  "handed": 1,
+  "powerAtLevel1": 11,
+  "powerAtLevel100": 110,
+  "primary": {
+    "stat": "strength",
+    "atLevel1": 0.3,
+    "atLevel100": 1.1
+  },
+  "secondary": {
+    "stat": "luck",
+    "atLevel1": 0.2,
+    "atLevel100": 0.9
+  },
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "short-handle"
+  ],
+  "critBase": 5,
+  "critDamage": 10,
+  "unarmedBonuses": false,
+  "order": 150
+}

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "cin",
+  "name": "Cinnabar",
+  "element": "blood",
+  "makers": [
+    "hellmade",
+    "abyss",
+    "vampiric"
+  ],
+  "order": 110
+}

@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "forge.maker": 1,
+    "forge.bonus": 1,
+    "forge.maker.armor": 1,
+    "forge.maker.caster": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "el",
+  "name": "Elven",
+  "motto": "Shaped along the grain of living things.",
+  "flavor": "Elven craft bent it along the grain of living things.",
+  "roles": [
+    "head",
+    "handle",
+    "body",
+    "guard",
+    "string"
+  ],
+  "bonus": {
+    "secondaryPct": 15
+  },
+  "matching": {
+    "hit": 5
+  },
+  "lootOnly": false,
+  "order": 30,
+  "armor": {
+    "categories": [
+      "light",
+      "clothing"
+    ],
+    "bonus": {
+      "evasion": 12
+    },
+    "flavor": "Elven hands shaped it to move like leaves in the wind.",
+    "restricted": false
+  },
+  "caster": {
+    "parts": [
+      "jewel",
+      "gem",
+      "handle",
+      "inscription"
+    ],
+    "effects": [
+      {
+        "stat": "cost",
+        "amount": 15,
+        "categories": [
+          "support"
+        ]
+      }
+    ],
+    "fromMainPart": false,
+    "restricted": false,
+    "order": 40
+  }
+}

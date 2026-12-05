@@ -1,0 +1,6 @@
+forge.maker.caster 1
+  1 parts: list<string> = []
+  2 effects: list<forge.caster-effect> = []
+  3 fromMainPart: bool = false
+  4 restricted: bool = false
+  5 order: int32 = 0

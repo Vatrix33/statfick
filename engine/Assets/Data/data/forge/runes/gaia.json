@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "gai",
+  "name": "Rune of Gaia",
+  "rarity": "epic",
+  "group": "element",
+  "effect": {
+    "element": "nature"
+  },
+  "order": 180
+}

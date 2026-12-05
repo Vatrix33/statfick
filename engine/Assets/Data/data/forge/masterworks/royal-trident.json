@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Royal Trident",
+  "type": "spear",
+  "shapes": [
+    "spearhead",
+    "pommel",
+    "medium-handle"
+  ],
+  "mainMaker": "hellmade",
+  "story": "The three-pronged spear of the Deep Sea King, flawless as a pearl; every wound its bearer takes only stirs the tide.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 40
+}

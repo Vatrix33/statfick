@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Lance",
+  "ranged": false,
+  "handed": 2,
+  "powerAtLevel1": 12,
+  "powerAtLevel100": 140,
+  "primary": {
+    "stat": "vitality",
+    "atLevel1": 0.4,
+    "atLevel100": 1.5
+  },
+  "secondary": {
+    "stat": "dexterity",
+    "atLevel1": 0.1,
+    "atLevel100": 0.6
+  },
+  "shapes": [
+    "spearhead",
+    "pommel",
+    "long-handle"
+  ],
+  "critBase": 3,
+  "critDamage": 20,
+  "unarmedBonuses": false,
+  "order": 140
+}

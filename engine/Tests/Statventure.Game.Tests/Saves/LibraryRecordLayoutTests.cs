@@ -21,7 +21,7 @@ public class LibraryRecordLayoutTests
     /// <summary>
     /// The library's record types: the save, since GM2 step 1 the race with its parts and the effect union with its 23
     /// subtypes, since step 2 the actor record and its parts, since step 6 the maker's records (the look, the body, the
-    /// part and its model, the preset).
+    /// part and its model, the preset); since GM3 step 3 the forge's eleven kinds with their parts and helpers (21 types).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -29,6 +29,10 @@ public class LibraryRecordLayoutTests
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.purse", "actor.sheet",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Order(StringComparer.Ordinal),
+             "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
+             "forge.masterwork", "forge.masterwork.attacks-as", "forge.masterwork.shop-offer", "forge.material", "forge.material.armor",
+             "forge.material.handle", "forge.material.weapon", "forge.natural-weapon", "forge.rune", "forge.scaling", "forge.shape", "forge.stone",
+             "forge.weapon",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game"],
             LibraryRecords.Types.Keys);

@@ -49,7 +49,9 @@ the user and wait for their go-ahead before starting the next one.
   average body (`Docs/Game/Hero.md`, "How it works", step 6), then `make-data-pack.sh`. Since GM2 step 5 `data.pak` also
   holds the first humanoid's bodies, parts and human presets and the game's look, `render/styles/game` (the engine's
   `render.style`, written from `Tools/Models/humanoid/looks/ember-hearth.json` with `STATVENTURE_STYLE_DATA=write`,
-  `GameStyleTests`).
+  `GameStyleTests`). Since GM3 step 3 also the forge's eleven tables (`data/forge/<kind>/<id>.json`, 220 entries,
+  written from the old `forge-engine.js` tables by the game's tests' converter with `STATVENTURE_FORGE_DATA=write`,
+  `ForgeDataTests`; `Docs/Game/Arms.md`, "How it works", step 3).
 - The old game's oracle (GM2-P13, GM2 step 2; `Docs/Game/Hero.md`, "How it works", step 2):
   `Tools/Scripts/make-old-game-references.sh [module ...]` runs the old game's own code on each module's case list
   (`Tools/OldGameOracle/modules/<module>.cjs`: its pure modules in Node, the cache's; the rules inside `app.js` in its
@@ -57,8 +59,8 @@ the user and wait for their go-ahead before starting the next one.
   old-game/<module>.json`, committed, the same bytes on every run (a test fails when the old game changed under them).
   The modules now: the levelling curves and the cap, the races' fold and loading rules (step 1's oracle, folded in), the
   new hero, the sheet's values and actions, a loaded character's correction (`save-correction`, Q45) and the old game's
-  72 looks (`look-catalogue`, Node over `sprite-catalog.js`; GM2 step 6). A later milestone adds a module (a case list
-  and a small `run`) and its test.
+  72 looks (`look-catalogue`, Node over `sprite-catalog.js`; GM2 step 6), and the forge's tables (`forge-tables`, Node
+  over `forge-engine.js`; GM3 step 3). A later milestone adds a module (a case list and a small `run`) and its test.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's

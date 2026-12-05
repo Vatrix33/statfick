@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "forge.maker": 1,
+    "forge.bonus": 1,
+    "forge.maker.armor": 1
+  },
+  "code": "ol",
+  "name": "Outlaw",
+  "motto": "Lashed together. Barely holding.",
+  "flavor": "Outlaw hands lashed it together; it barely holds.",
+  "roles": [
+    "head",
+    "handle",
+    "body",
+    "guard",
+    "string"
+  ],
+  "bonus": {
+    "finalPct": -10,
+    "pricePct": -50
+  },
+  "lootOnly": true,
+  "order": 80,
+  "armor": {
+    "categories": [
+      "light",
+      "clothing",
+      "shield"
+    ],
+    "bonus": {
+      "pricePct": -50,
+      "armorPct": -10
+    },
+    "flavor": "Outlaw hands lashed it together; it barely holds.",
+    "restricted": false
+  }
+}

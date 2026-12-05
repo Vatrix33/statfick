@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Lament",
+  "type": "wand",
+  "shapes": [],
+  "mainMaker": "elven",
+  "story": "A siren's wand of pale driftwood around a drowned aquamarine. Its song reaches one more listener than the caster meant.",
+  "element": "water",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 280
+}

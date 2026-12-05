@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.ink": 1,
+    "forge.caster-effect": 1
+  },
+  "code": "lbl",
+  "name": "Light Blue Ink",
+  "element": "lightning",
+  "effects": [
+    {
+      "stat": "cost",
+      "amount": 15,
+      "element": "lightning"
+    }
+  ],
+  "order": 60
+}

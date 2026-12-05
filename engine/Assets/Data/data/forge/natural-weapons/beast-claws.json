@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "forge.natural-weapon": 1
+  },
+  "name": "Beast Claws",
+  "primary": "strength",
+  "secondary": "dexterity",
+  "critBase": 4,
+  "critDamage": 15,
+  "masterwork": false,
+  "description": "Natural claws, as sharp as the beast is seasoned.",
+  "order": 10
+}

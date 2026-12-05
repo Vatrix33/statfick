@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.rune": 1,
+    "forge.bonus": 1
+  },
+  "code": "nig",
+  "name": "Rune of Night",
+  "rarity": "epic",
+  "group": "element",
+  "effect": {
+    "element": "dark"
+  },
+  "order": 170
+}

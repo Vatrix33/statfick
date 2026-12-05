@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.stone": 1
+  },
+  "code": "jad",
+  "name": "Jade",
+  "element": "nature",
+  "makers": [
+    "church-of-talos",
+    "elven",
+    "vampiric"
+  ],
+  "order": 100
+}

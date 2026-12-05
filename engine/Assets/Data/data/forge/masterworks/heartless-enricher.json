@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Heartless Enricher",
+  "type": "dagger",
+  "shapes": [
+    "short-blade",
+    "crossguard",
+    "short-handle"
+  ],
+  "mainMaker": "abyss",
+  "story": "A heartless collector's dagger, steeped in the wealth of dead empires; from the off-hand it slips through any armor.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 120
+}

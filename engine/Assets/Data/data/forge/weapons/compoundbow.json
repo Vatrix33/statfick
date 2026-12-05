@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Compound Bow",
+  "ranged": true,
+  "handed": 2,
+  "powerAtLevel1": 12,
+  "powerAtLevel100": 120,
+  "primary": {
+    "stat": "speed",
+    "atLevel1": 0.3,
+    "atLevel100": 1.4
+  },
+  "secondary": {
+    "stat": "luck",
+    "atLevel1": 0.2,
+    "atLevel100": 0.6
+  },
+  "shapes": [
+    "short-limb",
+    "reinforcement",
+    "strong-string"
+  ],
+  "critBase": 7,
+  "critDamage": 5,
+  "unarmedBonuses": false,
+  "order": 210
+}

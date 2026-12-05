@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "forge.material": 1,
+    "forge.material.weapon": 1,
+    "forge.bonus": 1,
+    "forge.material.armor": 1
+  },
+  "code": "wma",
+  "name": "Woven Mana",
+  "rarity": "epic",
+  "natural": true,
+  "weapon": {
+    "roles": [
+      "string"
+    ],
+    "makers": [
+      "elven",
+      "boreal-bolt",
+      "hellmade"
+    ],
+    "bonus": {
+      "finalPct": 5,
+      "spellCost": 3
+    },
+    "order": 310
+  },
+  "armor": {
+    "kind": "fabric",
+    "bonus": {
+      "spellCost": 5
+    },
+    "onlyOutlaw": false,
+    "noOutlaw": true,
+    "order": 370
+  }
+}

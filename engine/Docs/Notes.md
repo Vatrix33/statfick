@@ -1003,6 +1003,15 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   study's look for new-style items everywhere (O1), new-style figures' own shadows on every view, so step 6b is made
   (O2), one shape per part and maker with each rarity adding finish, every part shaped by the item's rarity (O3); the
   manager's GM3-P46 (the mannequin's warm light grey); step 4 done (the samples scratch in `claude-work/gm3/samples/`).
+- 2026-12-04 to 12-05 (the PC, a worker on the branch `gm3-step3`, paused overnight on the user's word): **GM3 step 3
+  done**, the forge's tables as records (`Docs/Game/Arms.md`, "How it works", step 3; 10519 + 1414 = 11933 tests on the
+  GPU and on lavapipe). Gotchas: the editor's checks across entries (a code another entry has, a reference) show only
+  after the checks' pause, so an editor test calls `Session.Checks.Run()` and draws a frame first; a new top folder in
+  the repo's data.pak (`data/forge`) moves the 12 editor goldens that show the entry list and the row count of
+  `EntryListTests`, and pushed list-marks to 860 px (where the tree overflows, Chromium scrolls the focused tree into
+  view); `LookDataTests` lists the folders `Assets/Data` may hold; a worktree-isolated worker can't run `source …` in a
+  compound Bash command (a wrapper script in scratch does it). Recipes in `claude-work/gm3/step3/`: `env-run.sh`,
+  `ftest.sh` (a filtered run in a headless cage), `full-run.sh`, `mutate.sh`, `e2e.sh`.
 
 ## Asking about design choices (user rule)
 

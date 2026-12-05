@@ -1,0 +1,19 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Peace and Balance",
+  "type": "quarterstaff",
+  "shapes": [
+    "staff-shaft",
+    "reinforcement",
+    null
+  ],
+  "mainMaker": "elven",
+  "story": "The Wind Elementals carried it in the still eye of every storm; no gust can push its bearer from their course.",
+  "fixedRunes": [
+    "breeze"
+  ],
+  "exotic": false,
+  "order": 260
+}

@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "forge.weapon": 1,
+    "forge.scaling": 1
+  },
+  "name": "Spear",
+  "ranged": false,
+  "handed": 1,
+  "powerAtLevel1": 11,
+  "powerAtLevel100": 110,
+  "primary": {
+    "stat": "dexterity",
+    "atLevel1": 0.3,
+    "atLevel100": 1.2
+  },
+  "secondary": {
+    "stat": "vitality",
+    "atLevel1": 0.2,
+    "atLevel100": 0.8
+  },
+  "shapes": [
+    "spearhead",
+    "pommel",
+    "medium-handle"
+  ],
+  "critBase": 6,
+  "critDamage": 5,
+  "unarmedBonuses": false,
+  "twoHandedPrimaryBonus": 0.2,
+  "order": 130
+}

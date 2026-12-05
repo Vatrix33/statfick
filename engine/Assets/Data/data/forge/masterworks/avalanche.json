@@ -1,0 +1,19 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Avalanche",
+  "type": "brigandine",
+  "shapes": [
+    "shell",
+    "lining",
+    "fittings"
+  ],
+  "mainMaker": "roundtable",
+  "story": "Roundtable plates the Ice Elementals buried beneath the glacier; every blow its wearer takes gathers snow, until the whole slope comes down on the enemy.",
+  "fixedRunes": [
+    "still"
+  ],
+  "exotic": false,
+  "order": 320
+}

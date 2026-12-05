@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "forge.masterwork": 1
+  },
+  "name": "Anvil Hammer",
+  "type": "mace",
+  "shapes": [
+    "blunt-head",
+    "pommel",
+    "medium-handle"
+  ],
+  "mainMaker": "hearthforge",
+  "story": "Ornn shaped the first anvil with it; every blow it strikes carries the weight of its bearer's armor.",
+  "fixedRunes": [],
+  "exotic": false,
+  "order": 50
+}
