@@ -30,6 +30,27 @@ public static class LayoutUnit
     public static float FromRaw(long raw) => raw / 64f;
 
     /// <summary>
+    /// <c>LayoutUnit::Round</c>: a whole number of pixels, halves up (the raw count plus 32, shifted down by 6; toward
+    /// positive infinity for negative values too).
+    /// </summary>
+    public static int RoundToInt(float value) => (Raw(value) + 32) >> 6;
+
+    /// <summary>
+    /// <c>SnapSizeToPixel</c> (<c>layout_unit.h</c>): a size's whole pixels where it lies, its end and its start rounded
+    /// from the location's fraction (<c>(fraction + size).Round() - fraction.Round()</c>), at least one pixel for a
+    /// size of more than 4/64 px that rounds to none. (<c>Fraction()</c> keeps the location's sign: the raw count's
+    /// remainder.)
+    /// </summary>
+    public static int SnapSizeToPixel(float size, float location)
+    {
+        var fraction = Raw(location) % 64;
+        var result = ((fraction + Raw(size) + 32) >> 6) - ((fraction + 32) >> 6);
+        if (result == 0 && Math.Abs(Raw(size)) > 4)
+            return size > 0 ? 1 : -1;
+        return result;
+    }
+
+    /// <summary>
     /// A LayoutUnit divided by a whole number (<c>operator/(LayoutUnit, int)</c>): the raw 1/64 count divided as integers,
     /// so the quotient is truncated toward zero to a 1/64 step (Blink's <c>free_space / 2</c> of every centring).
     /// </summary>

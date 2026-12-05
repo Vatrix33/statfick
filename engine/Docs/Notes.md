@@ -1085,6 +1085,25 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   races, then "and"); the later one counts, so the label says "and". A masterwork artifact's description shows "NaN" for
   an amount its effects haven't (no item's has), and its level reads with leading zeros (`-lv007` is Level 7). Ported as
   they are. The user was told; nothing has been changed.
+- 2026-12-05 and 2026-12-06 (the PC, GM3 step 23 on the branch `gm3-step23`): **the scroller's end as Chromium's;
+  three-vrm and three.js credited** (`Docs/Compositing-Port.md`, "Where a scroller ends"; `Docs/Game/Arms.md`, "How it
+  works", step 23; GM3-P53, GM3-P57, GM3-P58; 10731 + 1489 = 12220 tests on the GPU and on lavapipe). Gotchas:
+  - Chromium's largest scroll offset is the difference of two sizes each made whole first
+    (`PaintLayerScrollableArea::MaximumScrollOffsetInt`), not the difference rounded: a content of 300.6 px in a box of
+    100.3 scrolls 201 px, of 300.3 in 100.6 199. A rule like this is cheapest found on a probe page of many fractions
+    measured in Chromium (`Tools/PaintReference --measure=layout` through `make-scaled-layout-references.sh <scale>
+    <zoom> <fixture list>`) before reading the source; the source then named the functions.
+  - The game's and the editor's fixtures carry the engine's own scroll offsets into Chromium (`data-scroll-top`), and
+    Chromium clamps them to its own end: an engine that scrolls a pixel too far shows as every line a pixel apart in the
+    comparison, not as a different fixture.
+  - A hidden scroller (`overflow: hidden`) whose range is a pixel or none: Chromium draws its text grayscale, the engine
+    LCD; within the paint limits on the probe pages, left (Game-Plan's engine items).
+  - three.js's `LICENSE` has a UTF-8 "©" in its copyright line; the credits row spells it the same, as
+    `EveryCopyrightAndNoteLineIsInItsLicenceText` compares the texts as they are. The licence texts under
+    `Tools/Packaging/licenses/` are `-text` (`.gitattributes`): copied byte for byte, never through an editor that
+    changes line ends.
+  - Under worktree isolation a Bash command that `cd`s, loops over `git show`, or holds a heredoc with several paths is
+    refused as unverifiable; put the work in a script in the scratch folder and run that.
 
 ## Asking about design choices (user rule)
 

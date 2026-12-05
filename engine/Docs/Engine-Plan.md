@@ -38,10 +38,10 @@ shape per part and maker, each rarity adding finish and pieces, every part shape
 its own material (O3); pictures on materials and painted faces wait for the first milestone that shows a new-style face
 (GM3-P21). **Landed:** step 3, the forge's tables as records (`5b29c1b5`); step 1, the springs in the engine
 (`d9b2146d`); step 2, the fit bodies in the repo as mannequins (`8afef84e`); step 7, `ForgeRules` (`68a51036`); step
-8, artifacts, key items and the effect kinds (the commit after it); step 4, the manager's samples, done before (scratch
-on the PC, `claude-work/gm3/samples/`). **Running (wave 2), each on its own branch:** step 23, the scroller's end and
-the credits; steps 5 (the springs on the figures) and 6 (the tones and the ink for new-style models), started on
-2026-12-06 after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
+8, artifacts, key items and the effect kinds (`e07f188b`); step 23, the scroller's end and the credits (the commit
+after it); step 4, the manager's samples, done before (scratch on the PC, `claude-work/gm3/samples/`). **Running (wave
+2), each on its own branch:** steps 5 (the springs on the figures) and 6 (the tones and the ink for new-style models),
+started on 2026-12-06 after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
 `~/.cache/stat-fick-build/claude-work/gm3/step9/` (its `RESUME.md`; nothing of it in the repo yet): Roundtable's 20
 weapon types in five rarities approved by the user on 2026-12-05 as the pattern for the other makers (Q19); Dwarven's 16
 types approved by the user on 2026-12-06 (Q21), Elven's 20 types (Q22) and Boreal Bolt's 20 (Q23) the same day; next
@@ -5264,6 +5264,16 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     (`Docs/Game/Arms.md`, "How it works", step 8). Recorded with it: the manager's GM3-P55 and GM3-P56 (2026-12-05) and
     GM3-P59 (2026-12-06), the user's Q23 (Boreal Bolt's weapons approved) and Q24 (step 2's mannequins match the
     approved fit models), 2026-12-06.
+  - **GM3 step 23: the scroller's end as Chromium's; three-vrm and three.js credited (2026-12-06, on the branch
+    `gm3-step23`):** a scroller and the page stop at Chromium 152's largest offset, its contents and its visible size
+    each a whole number of device pixels before the one is taken from the other
+    (`PaintLayerScrollableArea::MaximumScrollOffsetInt`; `LayoutBox.MaxScrollOffset`), held to Chromium on three new
+    pages at six scales (`ScrollEndReferenceTests`, 43); no other comparison moved. three-vrm 3.6.1 and three.js 0.187.0
+    credited after Chromium (GM3-P53, GM3-P57, GM3-P58: three.js's MIT licence at the head of `SpringMath.cs`), their
+    licence texts in all four packages, the listings, the credits' and the Abouts' captures made again (39 components).
+    10731 + 1489 = 12220 tests on the GPU and on lavapipe (43 new); mutations 26, 21 killed, 5 standing (four that
+    can't differ, one no game screen shows today); the end-to-end flow 639 of 639 on the GPU (454 s)
+    (`Docs/Compositing-Port.md`, "Where a scroller ends"; `Docs/Game/Arms.md`, "How it works", step 23).
 
 ## Milestones
 

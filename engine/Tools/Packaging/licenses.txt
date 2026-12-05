@@ -49,6 +49,8 @@ text licenses/CommunityToolkit.HighPerformance-ThirdPartyNotices.txt nuget:Commu
 text licenses/Lato-OFL.txt repo:old-game/objects/fonts/Lato-OFL.txt
 text licenses/STIX-OFL.txt repo:old-game/objects/fonts/STIX-OFL.txt
 text licenses/Chromium-LICENSE.txt fixed:https://raw.githubusercontent.com/chromium/chromium/152.0.7977.89/LICENSE
+text licenses/three-vrm-LICENSE.txt fixed:https://raw.githubusercontent.com/pixiv/three-vrm/v3.6.1/LICENSE
+text licenses/three.js-LICENSE.txt fixed:https://raw.githubusercontent.com/mrdoob/three.js/r187/LICENSE
 
 # The texts and the game's own data.
 cover NOTICE.txt -
@@ -92,8 +94,10 @@ cover vcruntime140.dll -
 cover vcruntime140_1.dll -
 cover msvcp140.dll -
 # Inside the single-file program. The engine embeds Lato for its own screens, BRUTAL's logo and notice for the splash
-# and the credits (step 4), and Chromium 152's search field cancel images (UI/Resources/README.md).
-cover bundle:Statventure.dll licenses/Lato-OFL.txt NOTICE.txt licenses/BRUTAL-LICENSE.txt licenses/Chromium-LICENSE.txt
+# and the credits (step 4), and Chromium 152's search field cancel images (UI/Resources/README.md); its spring bones'
+# step is three-vrm 3.6.1's, ported to C# (GM3 step 1, GM3-P53; Docs/Animation.md, "Spring bones"), with three.js
+# 0.187.0's vector, quaternion and matrix formulas (SpringMath.cs, GM3-P58).
+cover bundle:Statventure.dll licenses/Lato-OFL.txt NOTICE.txt licenses/BRUTAL-LICENSE.txt licenses/Chromium-LICENSE.txt licenses/three-vrm-LICENSE.txt licenses/three.js-LICENSE.txt
 cover bundle:Statventure.*.dll -
 cover bundle:*.deps.json -
 cover bundle:*.runtimeconfig.json -

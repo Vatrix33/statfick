@@ -317,6 +317,23 @@ public sealed class LayoutBox
     public float MarginBoxWidth => Width + Margin.Horizontal;
     public float MarginBoxHeight => Height + Margin.Vertical;
 
+    /// <summary>
+    /// How far a scroll container (or the viewport) scrolls each way, in whole device pixels: Blink's
+    /// <c>PaintLayerScrollableArea::MaximumScrollOffsetInt</c> (its <c>ComputeScrollableSize</c>), the contents size less
+    /// the visible size, each a whole number of pixels of its own, not their difference rounded. The contents size is
+    /// <c>ContentsSize</c>'s: the scrollable overflow united with the padding box less its scrollbars
+    /// (<c>UpdateScrollDimensions</c>), snapped to pixels at the padding box's offset in the box
+    /// (<c>PixelSnappedContentsSize</c>, <c>SnapSizeToPixel</c>: rounded, at least a pixel for more than 4/64 px). The
+    /// visible size is the overflow clip rect's, the padding box less its scrollbars, rounded (<c>ToRoundedSize</c>; the
+    /// viewport's is whole pixels already, <c>RootScrollerVisibleArea</c>). Blink raises the contents to the visible size
+    /// where smaller; being at least the padding box, they never are. So a scroller whose overflow and padding box end at
+    /// different fractions of a pixel stops a pixel short of, or past, their difference rounded
+    /// (Docs/Compositing-Port.md, "Where a scroller ends").
+    /// </summary>
+    public Vector2 MaxScrollOffset => new(
+        LayoutUnit.SnapSizeToPixel(MathF.Max(ScrollWidth, PaddingBoxWidth), Border.Left) - LayoutUnit.RoundToInt(PaddingBoxWidth),
+        LayoutUnit.SnapSizeToPixel(MathF.Max(ScrollHeight, PaddingBoxHeight), Border.Top) - LayoutUnit.RoundToInt(PaddingBoxHeight));
+
     public RectF BorderRect => new(0, 0, Width, Height);
     public RectF PaddingRect => new(Border.Left, Border.Top, PaddingBoxWidth, PaddingBoxHeight);
     public RectF ContentRect => new(ContentLeft, ContentTop, ContentWidth, ContentHeight);

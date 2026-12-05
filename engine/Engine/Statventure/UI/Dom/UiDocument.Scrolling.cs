@@ -75,17 +75,17 @@ public sealed partial class UiDocument
     /// <summary>Scrolls by a distance in CSS px.</summary>
     public void ScrollBy(UiElement scroller, Vector2 delta, ScrollMode mode = ScrollMode.Auto) => LayoutScrollBy(scroller, delta * Zoom, mode);
 
-    /// <summary>How far a scroller can scroll, in device pixels.</summary>
+    /// <summary>
+    /// How far a scroller can scroll, in whole device pixels (Blink's MaximumScrollOffsetInt, <see
+    /// cref="LayoutBox.MaxScrollOffset"/>): every offset is clamped to it (ScrollableArea::ClampScrollOffset).
+    /// </summary>
     internal Vector2 LayoutMaxScroll(UiElement scroller)
     {
         if (scroller == Root)
-        {
-            var viewport = Layout.Viewport;
-            return new Vector2(MathF.Max(0, viewport.ScrollWidth - viewport.PaddingBoxWidth), MathF.Max(0, viewport.ScrollHeight - viewport.PaddingBoxHeight));
-        }
+            return Layout.Viewport.MaxScrollOffset;
         if (scroller.Document != this || scroller.Box is not { IsScrollContainer: true } box)
             return Vector2.Zero;
-        return new Vector2(MathF.Max(0, box.ScrollWidth - box.PaddingBoxWidth), MathF.Max(0, box.ScrollHeight - box.PaddingBoxHeight));
+        return box.MaxScrollOffset;
     }
 
     /// <summary>Where a scroller is scrolled to now, in device pixels.</summary>

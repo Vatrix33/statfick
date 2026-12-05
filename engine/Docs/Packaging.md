@@ -1121,8 +1121,12 @@ Filled in as the steps are done.
   images, `search_cancel.png` and `search_cancel_pressed.png`, since before M12 (`UI/Resources/README.md`), and the
   BSD licence asks for its notice with a binary; taken from Chromium's GitHub mirror at 152.0.7977.89, `LICENSE`, into
   the reference sources' `chromium-152-source/license/`; in no package or repo file, so its `text` line's source is
-  `fixed:`, a text kept as committed; step 4's credits view doesn't list Chromium yet; GM3 step 23 adds three-vrm's MIT
-  licence text and its credits row, GM3-P53 and GM3-P57). Kept byte for byte as given, some with CRLF line ends, by
+  `fixed:`, a text kept as committed; step 4's credits view doesn't list Chromium yet); since GM3 step 23 (2026-12-06,
+  GM3-P53, GM3-P57, GM3-P58) `three-vrm-LICENSE.txt` (three-vrm 3.6.1's MIT licence, "Copyright (c) 2019-2026 pixiv
+  Inc.": the engine's spring bones' step is a port of three-vrm's order of operations; from pixiv's repository at
+  `v3.6.1`, `LICENSE`, the same bytes as the npm package's, `fixed:`) and `three.js-LICENSE.txt` (three.js 0.187.0's MIT
+  licence, "Copyright © 2010-2026 three.js authors": the springs' vector, quaternion and matrix formulas are three.js's;
+  from three.js's repository at `r187`, `LICENSE`, the same bytes as the npm package's, `fixed:`). Kept byte for byte as given, some with CRLF line ends, by
   `Tools/Packaging/.gitattributes` (`-text`; the repo's rule otherwise makes every text LF).
   `Tools/Packaging/licenses.txt` says where each text came from (`text` lines: `nuget:<package>/<path>`, `*` for any
   part of a name, `{rid}` the runtime; `repo:<path>`) and which texts cover which file (`cover` lines: a pattern on the
@@ -1134,7 +1138,8 @@ Filled in as the steps are done.
   inside it BRUTAL's assemblies (BRUTAL License; Vulkan's, Vulkan Abstractions' and glTF's notices for those three),
   `Microsoft.Extensions.*` and .NET's libraries (MIT), CommunityToolkit (MIT), HarfBuzzSharp (MIT and its notices),
   `Statventure.dll` (ours, with step 4's Lato (OFL), BRUTAL's logo and notice (BRUTAL License, `NOTICE.txt`) and
-  Chromium's two images (`Chromium-LICENSE.txt`)); beside it `libglfw`/`glfw3.dll` (zlib/libpng
+  Chromium's two images (`Chromium-LICENSE.txt`), and since GM3 step 23 three-vrm's spring step ported to C# with
+  three.js's formulas in it (`three-vrm-LICENSE.txt`, `three.js-LICENSE.txt`)); beside it `libglfw`/`glfw3.dll` (zlib/libpng
   licence), `libfreetype`/`freetype.dll` (FTL), `libpng18`/`png18.dll` (libpng), `libzlib`/`zlib.dll` (zlib),
   `libopenal`/`OpenAL32.dll` (LGPL-2.0-or-later and its four parts), `libstb`/`stb.dll`, `libvma`/`vma.dll` (MIT),
   `libVulkanEx`/`VulkanEx.dll` (BRUTAL's own native: BRUTAL License), `libgli`/`gli.dll` (MIT), `libKtx`/`Ktx.dll`
@@ -1193,7 +1198,8 @@ Filled in as the steps are done.
   Documents folder's top level compared before and after (as `mutate.py` does).
 - **The listings, `Tools/Packaging/listings/`:** made by `check-packages.sh --listing` from a good archive (version-free):
   the game's Linux package 84 paths and its program's 210 files, Windows 77 and 210, the editor's 52 and 210, 45 and
-  210 (step 4's embedded resources changed no file inside the programs; its rebase added `Chromium-LICENSE.txt`). A change meant to alter the packages (a new native library, a new file in the stand-in's `Data/`, a new package)
+  210 (step 4's embedded resources changed no file inside the programs; its rebase added `Chromium-LICENSE.txt`; GM3
+  step 23 added `three-vrm-LICENSE.txt` and `three.js-LICENSE.txt` to all four, made again by `--listing`). A change meant to alter the packages (a new native library, a new file in the stand-in's `Data/`, a new package)
   makes its listing again in the same commit; step 6 adds the data library's lines.
 - **The check's own test, `check-packages.sh --self-test <archive>...`** (`Tools/Packaging/check_packages_self_test.py`;
   Q28's checks aren't C# tests): each archive packed again unbroken must pass, then is broken one way at a time and
@@ -1374,7 +1380,7 @@ package's, its first line BRUTAL's copyright line, so the line shows once), `whi
 each with its name and version (`h3`), its licence and its copyright lines as its licence text states them, and its
 notes; "Licences": "The full texts of these licences are in the licenses folder beside the program (BRUTAL's in
 licenses/BRUTAL-LICENSE.txt), and BRUTAL's notice in NOTICE.txt." Lato 13/20 px, headings bold, the licence names in `--muted`. **The components**
-(`Credits.Components`, 36; 37 with the follow-up's Chromium): every component the shipped texts name: FreeType 2.14.3 (FTL, with its credit, "Portions
+(`Credits.Components`, 36; 37 with the follow-up's Chromium; 39 with GM3 step 23's three-vrm and three.js): every component the shipped texts name: FreeType 2.14.3 (FTL, with its credit, "Portions
 of this software are copyright © 2026 The FreeType Project (https://freetype.org). All rights reserved.", the year
 BRUTAL's FreeType notice gives, and "This software is based in part of the work of the FreeType Team."), its BDF and
 PCF drivers, libpng, zlib, GLFW with SDL_GameControllerDB and the Wayland protocol descriptions, OpenAL Soft 1.25.2
@@ -1401,6 +1407,17 @@ compared byte for byte with the engine's own copies. **The follow-up (2026-11-08
 credits list "Chromium 152 (the search field's cancel button images, in the engine)", BSD 3-Clause License, "Copyright
 2015 The Chromium Authors", last, with the fonts (what the engine itself embeds besides BRUTAL's logo); 37 components.
 `credits` and `credits-end` captured again (the new lines, and the top's scrollbar thumb shorter for them).
+**GM3 step 23 (2026-12-06, GM3-P53, GM3-P57, GM3-P58; `Docs/Game/Arms.md`, "How it works", step 23):** three-vrm and
+three.js credited the same way, last, after Chromium (what the engine itself contains besides BRUTAL's libraries):
+"three-vrm 3.6.1 (its spring bones' step, ported to C#, in the engine)", MIT License, "Copyright (c) 2019-2026 pixiv
+Inc.", `licenses/three-vrm-LICENSE.txt`; "three.js 0.187.0 (its vector and quaternion formulas, in the engine's spring
+bones)", MIT License, "Copyright © 2010-2026 three.js authors", `licenses/three.js-LICENSE.txt`; 39 components.
+`credits`, `credits-end`, the editor's `about`, `about-end` and the game's `about-top-dark`, `about-top-light`,
+`about-end-dark` captured again at 1 and 1.65 (the tops only for the scrollbar thumb), with the scroller's end as
+Chromium's (`Docs/Compositing-Port.md`, "Where a scroller ends"; the first row alone had moved `about-end-dark` at 1×
+by 1 px). Pixels past 12 levels (lavapipe / GPU, at 1; at 1.65):
+`credits` 2 / 2; 323 / 324, `credits-end` 198 / 199; 218 / 218, `about` 43 / 43; 152 / 153, `about-end` 43 / 43;
+296 / 297, `about-top-dark` 0 / 0; 277 / 277, `about-top-light` 2 / 3; 290 / 289, `about-end-dark` 0 / 0; 160 / 159.
 **For steps 5 and 6:** the sandbox's About button shows `new Credits("Statventure Sandbox", ProgramInfo.Of(…))`
 (its own document) and the editor's dialog `Credits.Markup("Statventure Editor", EditorView's ProgramInfo)` with
 `Credits.Css` in its document (its scroller its own).

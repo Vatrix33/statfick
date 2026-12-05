@@ -602,12 +602,14 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
     `spring-reference` as Node is). It runs on the test scenes the tests write (`Reference/spring-scenes.json`), one
     `update` per fixed step, and writes every joint's tail after each step to `Reference/spring-reference.json`.
     `Tools/Scripts/make-spring-references.sh` makes both (a minute).
-  - **The licence** (GM3-P53, GM3-P57). The engine's step is a port of three-vrm's order of operations, so its MIT
-    notice travels with every copy. In the source now: `SpringSolver.cs` opens with three-vrm's copyright line and
+  - **The licence** (GM3-P53, GM3-P57, GM3-P58). The engine's step is a port of three-vrm's order of operations, so its
+    MIT notice travels with every copy. In the source: `SpringSolver.cs` opens with three-vrm's copyright line and
     permission notice in full (its `LICENSE` at `v3.6.1`) and which of its functions follow which of three-vrm's files;
-    `length.mjs`, which quotes one three-vrm function, carries the same notice. The licence text shipped with the
-    packages and the credits' entry come with GM3 step 23 (`Docs/Game/Arms.md`, GM3-P57), before any package leaves the
-    PC.
+    `length.mjs`, which quotes one three-vrm function, carries the same notice. `SpringMath.cs`'s formulas are three.js's
+    (`Vector3`, `Quaternion`, `Matrix4` at `r187`, the 0.187.0 the reference runs on), so it opens with three.js's MIT
+    licence in full ("Copyright © 2010-2026 three.js authors"; GM3-P58). Since GM3 step 23 both texts ship with the
+    packages (`licenses/three-vrm-LICENSE.txt`, `licenses/three.js-LICENSE.txt`, covering `Statventure.dll`) and both
+    are rows of the credits, last after Chromium's (`Docs/Packaging.md`, "How it works", step 4).
   - **The length patch.** `length.mjs` replaces three-vrm's `_calcWorldSpaceBoneLength` by the specification's length
     (GM3-P39). It checks the packages' versions and the replaced function's source text, so a changed three-vrm fails
     loudly. The limits are three-vrm's own classes.

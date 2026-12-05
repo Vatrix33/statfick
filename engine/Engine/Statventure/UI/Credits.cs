@@ -41,7 +41,8 @@ public sealed class Credits : IDisposable
     /// <summary>
     /// The shipped components, in the credits' order: BRUTAL's libraries with what each contains (as each package's
     /// third-party notices list them), then HarfBuzz, .NET and its libraries, then what the engine itself embeds besides
-    /// BRUTAL's logo: the fonts and Chromium's two search field images.
+    /// BRUTAL's logo: the fonts, Chromium's two search field images, three-vrm's spring bones' step (ported to C#) and
+    /// three.js's vector and quaternion formulas in it.
     /// </summary>
     public static IReadOnlyList<CreditedComponent> Components { get; } =
     [
@@ -138,6 +139,10 @@ public sealed class Credits : IDisposable
             "licenses/STIX-OFL.txt"),
         new("Chromium 152 (the search field's cancel button images, in the engine)", "BSD 3-Clause License",
             ["Copyright 2015 The Chromium Authors"], "licenses/Chromium-LICENSE.txt"),
+        new("three-vrm 3.6.1 (its spring bones' step, ported to C#, in the engine)", "MIT License",
+            ["Copyright (c) 2019-2026 pixiv Inc."], "licenses/three-vrm-LICENSE.txt"),
+        new("three.js 0.187.0 (its vector and quaternion formulas, in the engine's spring bones)", "MIT License",
+            ["Copyright © 2010-2026 three.js authors"], "licenses/three.js-LICENSE.txt"),
     ];
 
     /// <summary>The credits' stylesheet (the editor's dark look, Lato 13 px; every rule under <c>.credits</c>).</summary>

@@ -2593,6 +2593,15 @@ and waits for the user's go, asked when its milestone reaches it:
     band's edge** (inside pixels up to 120 at 640 px on lavapipe, 97 on the GPU). Meanwhile the live emblems are held to
     `ReferenceLimits.LiveEmblem` (the emblems' with missed lines 3.6 % and inside pixels one in 3,100); with the line on
     raised relief, these are measured again and tightened.
+- **Where a scroller ends** (found by GM3 step 1, 2026-12-05: three-vrm's credits row moved the game's About scrolled to
+  its end at 1× by 1 px against Chromium; GM3-P53, GM3-P57). **Met and fixed by GM3 step 23** (2026-12-06;
+  `Docs/Compositing-Port.md`, "Where a scroller ends"; `Docs/Game/Arms.md`, "How it works", step 23): a scroller stops
+  at Chromium's largest offset, its contents and its visible size each a whole number of device pixels before the
+  difference (`PaintLayerScrollableArea::MaximumScrollOffsetInt`), not the difference of the unrounded sizes rounded.
+  No other comparison of the engine's, the editor's or the game's moved. Found beside it and left (layout's, not the
+  scroller's end; for the manager): an `overflow: auto` box overflowing by under a pixel, whose rounded sizes are equal,
+  gets a scrollbar in the engine where Chromium gives it none (`PaintLayerScrollableArea::HasVerticalOverflow`), and a
+  hidden scroller whose range is a pixel or none draws its text LCD in the engine where Chromium's is grayscale.
 
 ### The three decision-id collisions
 

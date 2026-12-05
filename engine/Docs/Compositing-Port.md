@@ -856,6 +856,112 @@ the colour mixers), and every value checked against the reference PC's Chromium.
   out of `AffectsChildrenEquals` beside the computed list (the used scheme changes only with the list or with the
   preference, which restyles everything). Nothing written to the player's real folders.
 
+## Where a scroller ends (GM3 step 23, 2026-12-05 and 06, the branch `gm3-step23`)
+
+**A scroller stops where Blink's whole-pixel sizes put it, not at their difference rounded.** Found by GM3 step 1 (GM3-P53):
+with three-vrm's row the game's About scrolled to its end stopped at 3607 device px in the engine and at 3606 in
+Chromium, every line of it a pixel apart (`game-screen-about-end-dark@1`: 29,741 pixels past 12 levels on lavapipe,
+29,719 on the GPU; the limit 0.2 %). Its scroller's content is 4163.2656 px high (266449/64), its padding box 556.7031
+(35629/64): their difference, 3606.5625, rounds to 3607; Chromium takes 4163 − 557.
+
+- **The rule (Chromium 152, files saved in `reference-src/chromium-152-source/scroll-end/`).** Every scroll offset is
+  clamped to `ScrollableArea::MaximumScrollOffset()` (`ClampScrollOffset`, `scrollable_area.cc`), which is
+  `PaintLayerScrollableArea::MaximumScrollOffsetInt()` (`paint_layer_scrollable_area.cc`): `ComputeScrollableSize()`, the
+  contents size less the visible size, **each a whole number of pixels of its own**:
+  - the contents, `ContentsSize()` = `PixelSnappedContentsSize(PhysicalPaddingBoxRect().offset)`:
+    `ToPixelSnappedRect(PhysicalRect(offset, overflow_rect_.size)).size()`, so `SnapSizeToPixel(size, offset)`
+    (`layout_unit.h`: `(fraction + size).Round() − fraction.Round()`, halves up, at least one pixel for a size over 4/64
+    px), where `overflow_rect_` is the box's scrollable overflow united with its padding box less its scrollbars
+    (`UpdateScrollDimensions`, `LayoutContentRect(kExcludeScrollbars)`). The offset is the border's width, whole device
+    pixels (borders are), so its fraction is 0: the contents are the overflow (at least the padding box) rounded.
+  - the visible size, `ToRoundedSize(OverflowClipRect(kIgnoreOverlayScrollbarSize).size)`: the padding box less its
+    scrollbars, rounded (the root scroller's `RootScrollerVisibleArea()`, the viewport's, whole pixels already).
+  - `contents_size.SetToMax(visible_size)`; the difference is the largest offset, per axis.
+  The DOM's values follow from it: `scrollTop` at the end is that offset over the zoom (`Element::scrollTop`,
+  `element.cc`); `scrollHeight` and `clientHeight` are each rounded on their own (`AdjustLayoutUnit(...).Round()`), as
+  the engine already had them.
+- **Where the engine differed.** `UiDocument.LayoutMaxScroll` took `ScrollHeight − PaddingBoxHeight` unrounded, and
+  `SetScrollOffset` rounded the offset (half away from zero) after clamping: the same as Chromium's whenever the two sizes'
+  fractions round the same way, a pixel past it or short of it otherwise (content 300.6 in a padding box of 100.3: the
+  engine 200, Chromium 301 − 100 = 201; 300.3 in 100.6: 200 against 199). The page's own end was already Chromium's: its
+  visible size, the viewport less its scrollbars, is whole device pixels, and rounding the difference then rounds the
+  contents alone.
+- **The fix.** `LayoutBox.MaxScrollOffset` (`UI/Layout/LayoutBox.cs`): per axis `LayoutUnit.SnapSizeToPixel(max(scroll
+  size, padding box size), border) − LayoutUnit.RoundToInt(padding box size)`; `LayoutMaxScroll` returns it for a scroll
+  container and for the viewport. `LayoutUnit.RoundToInt` (`LayoutUnit::Round`) and `LayoutUnit.SnapSizeToPixel` are new in
+  `UI/Layout/LayoutUnit.cs`. Everything that clamps an offset goes through `LayoutMaxScroll` (a script's scroll, a wheel,
+  keys, a scrollbar's drag and arrows, autoscroll, scroll into view, the offsets kept after a layout), so all of it
+  stops at Chromium's end now. The scrollbar's thumb already rounded the two sizes apart (`ScrollbarGeometry`), so its
+  range is the offsets' range again.
+- **How it was found to be Chromium's.** A probe page of 91 scrollers (72 with padding boxes 100 px plus a fraction and
+  contents 300 px plus one, at whole and half pixel tops, and borders, padding, `auto` and `scroll`, small overflows, the
+  horizontal axis) measured in Chromium through `Tools/PaintReference --measure=layout` at 1, 1.25, 1.5, 1.65 and 1.75:
+  this rule matched all 390 offsets, the engine's old one missed 89, a rule snapping from the scroller's place on the
+  page 98 (`claude-work/gm3/step23/probe/`).
+- **Left as it was:**
+  - *An `overflow: auto` box overflowing by under a pixel.* Chromium gives it a scrollbar only when its scroll size and
+    client size, each rounded, differ (`PaintLayerScrollableArea::HasVerticalOverflow`: `ScrollHeight().Round() >
+    client_height.Round()`); the engine whenever the overflow is past the padding box by more than 0.01 px
+    (`Scrollbars.Update`, `LayoutEngine.cs`). A box of 100 px with content 100.4 px has no scrollbar in Chromium and one in
+    the engine. Layout's, not the scroller's end: reported to the manager, not changed.
+  - *The compositor's idea of the range* (`PropertyTreeBuilder`'s scroll nodes, used only to grow a visual rect over
+    every offset a scroller can take for overlap testing) stays the unrounded difference; Chromium's scroll node takes
+    the contents and the container each snapped from the scroller's place (`ScrollNode` contents and container rects).
+    It decides no pixel the references show.
+- **Tests.** `Tests/Statventure.Tests/Ui/ScrollEndReferenceTests.cs`: three main-frame pages (`scroll-end-fractions`, 72
+  scrollers; `scroll-end-kinds`, borders, padding, scrollbars, small overflows, content shorter than its box, a box and
+  content under a pixel, one of 1/16 device px or less, the horizontal axis, both axes; `scroll-end-page`, the page
+  itself), every scroller scrolled to
+  100000; Chromium's references by `make-scaled-paint-references.sh <scale> <page zoom> scroll-end-fixtures.json` and
+  `make-scaled-layout-references.sh <scale> <page zoom> scroll-end-fixtures.json` (its fixture list, a third argument
+  now, as the paint script's) at 1, 1.25, 1.5, 1.65, 1.75 and 1.65 × 1.2: every box to 0.002 device px, each scroller's
+  `clientWidth`, `clientHeight`, `scrollWidth`, `scrollHeight` and the offset it stopped at, and the pages' pictures at 1
+  and 1.65 (12 levels, 0.2 %).
+- **What moved** (both test projects on `main` before the fix and filtered to every picture comparison with the fix,
+  on the GPU and on lavapipe, each comparison's pixels past 12 levels logged by a scratch line): nothing. Of 357
+  comparisons each driver, none changed its count; no fixture list changed (the game's screens write their scroll
+  offsets into their fixtures, all the same). The scrolled ones, the same before and after (pixels past 12 levels,
+  lavapipe / GPU; the limit 0.2 % of the picture):
+
+  | Comparison | At 1 | At 1.65 | Scrolled to (device px, at 1 and at 1.65) |
+  | --- | --- | --- | --- |
+  | `editor-about-end` | 213 / 212 | 506 / 507 | its end |
+  | `game-screen-about-end-dark` | 0 / 0 | 171 / 169 | its end |
+  | `game-screen-settings-dev-mode-dark`, `-light` | 2 / 2, 4 / 12 | 115 / 113, 165 / 164 | its end |
+  | `game-screen-settings-mods-dark`, `-light` | 29 / 29, 54 / 57 | 162 / 162, 259 / 261 | its end |
+  | `game-screen-settings-no-mods-dark`, `-light` | 1 / 1, 3 / 3 | 100 / 99, 189 / 188 | its end |
+  | `ui-credits-end` | 198 / 199 | 151 / 151 | its end |
+  | `ui-scrollbars` (and at 1.65 × 1.2: 123 / 123) | 18 / 18 | 107 / 107 | one scroller its end |
+  | `ui-color-scheme-scrollbars-dark`, `-light` | 20 / 20, 20 / 20 | 192 / 208, 175 / 175 | one scroller its end |
+  | `editor-form-controls-end` | 1,948 / 1,947 | 6,595 / 6,563 | 1020 of 1033, 1683 of 1704 |
+  | `game-screen-picker-load-long-dark`, `-light` | 0 / 0, 2 / 3 | 782 / 781, 741 / 740 | 18000 of 59709, 29700 of 98516 |
+  | `game-screen-sheet-attributes-dark`, `-light` | 339 / 344, 335 / 330 | 541 / 545, 1,098 / 1,043 | the page, 1600 of 1619, 2640 of 2658 |
+  | `game-screen-sheet-dev-attributes-dark` | 354 / 356 | 1,412 / 1,414 | the page, 1640 of 1668, 2706 of 2736 |
+  | `game-screen-sheet-doll-dark`, `-light` | 370 / 370, 344 / 340 | 573 / 571, 1,064 / 1,058 | the page, 1000 of 1619, 1650 of 2658 |
+  | `game-screen-sheet-narrow-doll-dark` | 84 / 84 | 31 / 30 | the page, 1400 of 2664, 2310 of 4373 |
+
+  **With the two credits rows** (three-vrm's and three.js's, GM3-P53, GM3-P58; the credits' and the Abouts' captures
+  made again by their scripts in a headless cage): `game-screen-about-end-dark` 0 / 0 at 1 (three-vrm's row with the
+  old end had made it 29,741 / 29,719, the engine's end 3607 against Chromium's 3606; both 3681 now) and 160 / 159 at
+  1.65; `editor-about-end` 43 / 43 and 296 / 297; `ui-credits-end` 198 / 199 and 218 / 218; the tops (`ui-credits`,
+  `editor-about`, `game-screen-about-top-dark` and `-light`) the same counts, their captures changed only in the
+  scrollbar's thumb.
+- **Breaks** (`mutate.py` under the lock in a headless cage; `claude-work/gm3/step23/mutations/scroll-end.json`, made
+  by `make-mutations.py`): 18. Killed 13: the old rule (each axis), the difference rounded, both sizes snapped from the
+  scroller's place on the page, the visible size truncated or ceiled (each axis), the contents truncated or ceiled,
+  `SnapSizeToPixel` without its pixel under half a pixel, with a pixel for any size above none (it survived the first
+  run; killed once `scroll-end-kinds` had a box of 1.3/64 to 2.5/64 device px, captured again, its pictures the same
+  bytes), and with halves down, `RoundToInt` with halves down. **5 standing:** four that can't differ: the contents
+  without the padding box (each axis: the engine's scrollable overflow starts from the padding box,
+  `LayoutEngine.ScrollableOverflow`, as Blink's does), the contents snapped without the padding box's offset (the offset
+  is the border's width, whole device pixels), the page's end by the old rule (the viewport's visible size is whole
+  device pixels and the page's offset is rounded when set, so the old rule gave Chromium's end there); and one that no
+  game screen shows today: the old rule through the game's 182 screen comparisons (with both rows every scrolled game
+  screen's two sizes round alike, the About's 4237.86 and 556.70 px at 1 ending at 3681 either way; the rule itself is
+  held by the pages above). The credits' rows (`rows.json`): 8, all killed (each row left out, its copyright line
+  wrong, its text's name wrong, its text not listed, for three-vrm and three.js). Nothing written to the player's real
+  folders.
+
 ## Status (2026-10-25)
 
 **All 22 game screens composite exactly like Chromium** (`CompositingReferenceTests`: every screen

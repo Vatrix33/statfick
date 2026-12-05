@@ -344,6 +344,15 @@ The springs:
   engine item, so the scroller's end and the credits row (with the licence text in the packages, the listings and the
   captures, kept on the branch `gm3-step23-wip`) are step 23's. Not chosen: fixing the scroller inside step 1, leaving
   a comparison failing, touching the limit.
+- **GM3-P58 three.js's MIT notice travels with the springs' formulas too (the manager, 2026-12-05)**: step 1's
+  `Engine/Statventure/Animation/SpringMath.cs` takes its vector, quaternion and matrix formulas from three.js in three.js's
+  order of operations, so three.js's notice goes where three-vrm's goes (GM3-P53), by step 23 with it: its licence text and
+  copyright line ("Copyright © 2010-2026 three.js authors", plain MIT) in `SpringMath.cs`'s header comment with the
+  version the reference runs on (three.js 0.187.0, `Tools/SpringReference/package-lock.json`; its `LICENSE` at `r187`, the
+  same bytes as the installed package's); the text in the packages beside three-vrm's (`licenses/three.js-LICENSE.txt`, a
+  `text` and the `cover` line in `Tools/Packaging/licenses.txt`); a credits row after three-vrm's, "three.js 0.187.0 (its
+  vector and quaternion formulas, in the engine's spring bones)", MIT License, its copyright line. The captures it moves
+  are the ones three-vrm's row moves, made once with both rows.
 
 The items:
 - **GM3-P11 Each item and each armour garment has its own palette (E-M7)**: a figure's items and garments share the
@@ -1414,7 +1423,7 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | 20 The live pictures in the screens | 5 | a worker (screens) | 14–17, 18's first batch | the first models |
 | 21 End to end and the close | 5 | a worker | 20 | the first weapons in the hands |
 | 22 The second hand's grip | 3 | a worker (engine) | 5 | — |
-| 23 The scroller's end as Chromium's; three-vrm credited | 2 | a worker (engine), running | 1 | — |
+| 23 The scroller's end as Chromium's; three-vrm credited | 2 | a worker (engine), done 2026-12-06 | 1 | — |
 
 **Wave 1** (in parallel; the springs first, GP-11i)
 
@@ -1572,7 +1581,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
 
 23. **The scroller's end as Chromium's; three-vrm credited** (engine; GM3-P53, GM3-P57). After 1. Running since
-    2026-12-05, a worker on `gm3-step23` (from `5b29c1b5`; it rebases on `main` with steps 1 and 2).
+    2026-12-05, a worker on `gm3-step23` (from `5b29c1b5`; it rebases on `main` with steps 1 and 2); done 2026-12-06
+    ("How it works", step 23).
     - Why: adding three-vrm's credits row (GM3-P53: three-vrm's MIT notice travels with the ported spring code) moved
       the capture `game-screen-about-end-dark@1` by 1 px: scrolled to its end the engine's scroller stands at
       `scrollTop` 3607 where Chromium stands one less (both stood at 3532 before the row). That is an engine item (the
@@ -1589,6 +1599,13 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
       an end listed before and after; mutations killed; the end-to-end flow run once; the full suite on the GPU and on
       lavapipe.
     - It lands before GM3's tick, and no package leaves the PC before it has landed (GM3-P57).
+    - **Done (2026-12-06):** a scroller and the page stop at Chromium's largest offset, the contents and the visible
+      size each made whole before the difference (`LayoutBox.MaxScrollOffset`); `game-screen-about-end-dark@1` 0 pixels
+      past 12 levels with the rows in, on both drivers (29,741 with three-vrm's row and the old end); every scrolled
+      comparison listed before and after, none moved (`Docs/Compositing-Port.md`, "Where a scroller ends"); three
+      new reference pages (`ScrollEndReferenceTests`, 43); three-vrm's and three.js's rows (GM3-P58), texts and
+      listings; the captures made again; 26 mutations, 21 killed, 5 standing; the end-to-end flow 639 of 639;
+      10731 + 1489 = 12220 tests on the GPU and on lavapipe (43 new).
 
 **Wave 3**
 
@@ -2125,6 +2142,46 @@ comparison sheets are scratch).
   gives the labels the races' and classes' names; `item-rules` doesn't measure again what `artifact-rules` does. The
   screens (15–17) show `EffectLabels.Label` for an artifact's effects and the masterworks'.
 
+### Step 23: the scroller's end as Chromium's; three-vrm and three.js credited (2026-12-06)
+
+GM3-P53, GM3-P57, GM3-P58; the rule written out in `Docs/Compositing-Port.md`, "Where a scroller ends".
+- **The scroller's end:** a scroller (and the page) stops at Chromium 152's largest offset,
+  `PaintLayerScrollableArea::MaximumScrollOffsetInt`: its contents (the scrollable overflow, at least the padding box)
+  and its visible size (the padding box less its scrollbars) each made a whole number of device pixels first
+  (`SnapSizeToPixel` from the padding box's place, `ToRoundedSize`), then the one taken from the other
+  (`LayoutBox.MaxScrollOffset`, with `LayoutUnit.RoundToInt` and `LayoutUnit.SnapSizeToPixel`; `UiDocument.LayoutMaxScroll`
+  returns it, and every scroll is clamped to it). Before, the engine rounded the difference of the unrounded sizes, a
+  pixel off Chromium's wherever the two sizes' fractions round apart: the game's About at its end with three-vrm's row,
+  3607 against 3606 at 1×. Measured first on a probe page in Chromium (390 offsets at five scales: this rule all, the
+  engine's old one 89 wrong). No comparison of the engine's, the editor's or the game's moved with it (the table in
+  Compositing-Port.md); two differences found beside it left to the manager (`Docs/Game-Plan.md`, "Engine items the
+  port will meet").
+- **The credits:** three-vrm 3.6.1 (the spring step, `SpringSolver.cs`) and three.js 0.187.0 (the formulas,
+  `SpringMath.cs`, whose head now carries three.js's MIT licence in full, GM3-P58) are rows 38 and 39, after Chromium,
+  each with its copyright line and its licence text, `licenses/three-vrm-LICENSE.txt` and `licenses/three.js-LICENSE.txt`
+  (taken byte for byte from the tags `v3.6.1` and `r187`, the same bytes as the pinned npm packages'), shipped in all
+  four packages and covering `Statventure.dll` (`Tools/Packaging/licenses.txt`; `Docs/Packaging.md`, step 4 and step 3's
+  shipped set). The listings made again by `check-packages.sh --listing`. The
+  captures made again by their scripts in a headless cage (`credits`, `credits-end`, the editor's `about` and
+  `about-end`, the game's `about-top-dark`, `about-top-light` and `about-end-dark`, at 1 and 1.65; the splashes came out
+  the same bytes): the tops differ from main's only in the scrollbar's thumb, the ends by the two rows' lines;
+  `game-screen-about-end-dark@1` 0 pixels past 12 levels on both drivers (with three-vrm's row and the old end,
+  29,741), at 1.65 160 and 159 (lavapipe, GPU).
+- **Tests:** `Ui/ScrollEndReferenceTests.cs` (43): three pages in Chromium's main frame, `scroll-end-fractions` (72
+  scrollers, boxes and contents a whole pixel plus a fraction, at whole and half pixel places), `scroll-end-kinds`
+  (borders, padding, `auto` and `scroll`, overflows under a pixel, content shorter than its box, a box under 1/16 device
+  px, both axes) and `scroll-end-page` (the page itself), every scroller scrolled past its end, at 1, 1.25, 1.5, 1.65,
+  1.75 and 1.65 × 1.2: every box, each scroller's `clientWidth`, `clientHeight`, `scrollWidth`, `scrollHeight` and the
+  offset it stopped at exactly as Chromium's, the pictures at 1 and 1.65 within the paint fixtures' limits.
+  `make-scaled-layout-references.sh` takes a fixture list as its third argument, as the paint script does. 10731 + 1489
+  = 12220 tests on the GPU and on lavapipe (43 new); the end-to-end flow 639 of 639 on the GPU (454 s).
+- **Checked by breaking:** 26 mutations (`claude-work/gm3/step23/mutations/`: `scroll-end.json`, 18; `rows.json`, 8),
+  21 killed: the rule's two sizes, their rounding and snapping each way, and each credits row left out, its copyright
+  line wrong, its text's name wrong, its text not listed (three-vrm's and three.js's); `SnapSizeToPixel`'s pixel for
+  any size above none only after the kinds page gained a scroller under 1/16 device px. 5 standing, explained in
+  Compositing-Port.md: four that can't differ, and the old rule through the game's screens, whose ends it gives alike
+  today.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -2133,8 +2190,8 @@ list); none yet.
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
-day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5, 6 and 23, each on its own branch; steps 7 and
-8 done); step 4 is done.** Nothing of GM3 waits on the user.
+day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, each on its own branch; steps 7, 8 and
+23 done); step 4 is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -2185,3 +2242,8 @@ day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5, 6 and 23
   GM3-P59 (2026-12-06: GM2's copies of the race files follow the data's record version), and the user's Q23 (Boreal
   Bolt's weapons approved) and Q24 (step 2's mannequins match the approved fit models), 2026-12-06. 10688 + 1489 = 12177
   tests on the GPU and on lavapipe (66 new); 115 mutations, 114 killed, 1 that can't differ.
+- **2026-12-06, step 23 (the scroller's end; three-vrm and three.js credited), on `gm3-step23`:** done ("How it works",
+  step 23). A scroller ends where Chromium's does (its two sizes made whole before the difference); no other comparison
+  moved. Recorded with it: the manager's GM3-P58 (2026-12-05: three.js's MIT notice with `SpringMath.cs`'s formulas, in
+  the source, the packages and the credits). 10731 + 1489 = 12220 tests on the GPU and on lavapipe (43 new); 26
+  mutations, 21 killed, 5 standing (four that can't differ, one no game screen shows today).

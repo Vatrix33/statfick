@@ -1,3 +1,30 @@
+// The vector, quaternion and matrix formulas of this file are three.js's (https://github.com/mrdoob/three.js at r187, the
+// npm package three 0.187.0 the springs' reference runs on, Tools/SpringReference/package-lock.json: src/math/Vector3.js,
+// Quaternion.js and Matrix4.js), in three.js's order of operations (GM3-P58; Docs/Animation.md, "Spring bones"). three.js's
+// licence, as its LICENSE at r187 gives it:
+//
+// The MIT License
+//
+// Copyright © 2010-2026 three.js authors
+//
+// Permission is hereby granted, free of charge, to any person obtaining a copy
+// of this software and associated documentation files (the "Software"), to deal
+// in the Software without restriction, including without limitation the rights
+// to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+// copies of the Software, and to permit persons to whom the Software is
+// furnished to do so, subject to the following conditions:
+//
+// The above copyright notice and this permission notice shall be included in
+// all copies or substantial portions of the Software.
+//
+// THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+// IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+// FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+// AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+// LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+// OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+// THE SOFTWARE.
+
 using System.Numerics;
 
 namespace Statventure.Animation;
