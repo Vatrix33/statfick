@@ -1049,6 +1049,15 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   which exports double-sided (kept, GM3-P49); the figure mode's `--focus` frames a bone's rest place, not its posed one
   (close-ups of a posed hand need the scene file's pose, `claude-work/gm3/step2/tools/show_pose.py`); the system's
   Python has no numpy (Blender's has).
+- 2026-12-05 and 06 (the PC, a worker on the branch `gm3-step7`): **GM3 step 7 done**, `ForgeRules`
+  (`Docs/Game/Arms.md`, "How it works", step 7; 10686 + 1425 = 12111 tests on the GPU and on lavapipe). Gotchas: an
+  oracle module's `run` mustn't change its input (the runner writes the input after `run`: `armCharacter` changes the
+  character it is given, so the module hands it a copy); a module whose case list calls the old code must survive the
+  old code throwing (record the draws in a `try`); the built items' bulk cases go in a lean form, or a module passes
+  3 MB; a spec's level is whole, so `encode` cases with fractional levels can't be ported; the old `generate` throws on
+  some option sets (a TypeError), so the tests take a throw for a throw and don't count the draws then. Recipes in
+  `claude-work/gm3/step7/`: those of step 3 and `make-mutations.py` (a mutation list written and each `old` text checked
+  to occur once).
 
 ## Asking about design choices (user rule)
 

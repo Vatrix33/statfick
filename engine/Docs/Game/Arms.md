@@ -185,12 +185,13 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q21, the user, 2026-12-05 and 2026-12-06)
+### Questions from the steps (Q17–Q22, the user, 2026-12-05 and 2026-12-06)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
-built the hands Q17 chose and Q21 on 2026-12-06 with Dwarven's set, on sheets he made for them in Blender 5.2 (scratch
-on the PC, not in the repo: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/for-user/`). Q17 not the
-recommendation; Q18–Q21 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions for GM3", too.
+built the hands Q17 chose, Q21 and Q22 on 2026-12-06 with Dwarven's and Elven's sets, on sheets he made for them in
+Blender 5.2 (scratch on the PC, not in the repo: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/
+for-user/`). Q17 not the recommendation; Q18–Q22 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions
+for GM3", too.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -229,6 +230,12 @@ recommendation; Q18–Q21 the recommended option. Recorded in `Docs/Game-Plan.md
   Roundtable's approved pattern (Q19): plain blocks and rivets; iron straps and bands; bronze, chevrons and square
   garnets; glowing runes on dark plates and battlements; the hold's six-sided badge and glowing stones. Dwarven makes no
   limbs, stocks or strings: a bow's and a crossbow's are another maker's. Step 9 goes on with Elven.
+- **Q22 Elven's weapons: "Approved (Recommended)"** (2026-12-06): Elven's 20 weapon types at five rarities, on six
+  sheets the manager made in Blender 5.2 (scratch on the PC, `claude-work/gm3/step9/for-user/el-00-set.png`,
+  `el-01-blades.png`, `el-02-heads-1.png`, `el-03-heads-2.png`, `el-04-staff-bows.png`, `el-05-bows.png`). Elven makes
+  every part of its weapons, the limbs, the stock and the strings too. Its ladder: plain leaf shapes; the living vine
+  and veins; gilding, gold leaves and oval green stones; sprouting leaves and tendrils; gold leaf wings and glowing
+  blossoms. Step 9 goes on with Boreal Bolt.
 
 ### The manager's decisions (GM3-P1–GM3-P57, 2026-12-04 and 2026-12-05)
 
@@ -458,6 +465,21 @@ The grips (2026-12-05):
   side does the same. A new engine step in wave 3 after step 5 (it touches the clip binding beside `Contacts.cs`): step 22,
   "The second hand's grip" ("Steps"); step 9's pictures stand in for it with the same solve in Blender.
 
+From step 7 (asked by its worker, 2026-12-05):
+- **GM3-P54 A built item keeps its own spell effects in the forge's form and names its masterwork by key; the `effect`
+  list is the item rules'**: what `ForgeRules` builds holds the effects the forge itself gives it as step 3's
+  `forge.caster-effect` (a staff's or wand's merged list from `casterItemEffects`; a weapon's or armour's spellCost > 0 as
+  one cost effect) and its masterwork's key, and no `effect` list. The old item's `effects` is the masterwork's
+  `effects` (step 8's field, GM3-P44) followed by those own effects turned into `effect` subtypes that only step 8's v2
+  has (`categories`, `excludeElement`), so step 7 could build it only on step 8's types. Step 12's `getItem` builds the
+  list (the masterwork's effects, then the own effects as v2 subtypes) and compares it whole on its cases; the label
+  branch of `artifactEffectLabel` for a `spell-cost-percent` or `spell-power-percent` with `categories` or
+  `excludeElement` (app.js 3787), which only forged staffs' and wands' effects reach, is step 12's through
+  `ForgeRules.SpellEffectText`. Step 7's tests hold the own effects field by field against the old list's tail; the
+  oracle asserts its head is `MASTERWORKS[key].effects`, unchanged. Not chosen: the item carrying `effect` values, with
+  the comparison filled by whichever of steps 7 and 8 merged second (it bends both steps' "Must not touch"); step 7
+  building the list itself after rebasing onto step 8 if it landed first (the same, and a wait).
+
 ### Earlier decisions that bind GM3
 
 - **The plan's:** GP-3 (a milestone closes with its final art), GP-4 (every model regenerable from its Blender script),
@@ -641,7 +663,8 @@ Nothing of GM3 yet: the sheet's five slots are inert (`equipment-slot-future`,
   version of the union (Hero.md, "The effect interpreter"). `RaceTotals.EquipmentRestrictions` is folded and read by
   nothing.
 - **`RandomPicks`** (`Game/Statventure.Game/Random/RandomPicks.cs`): `Pick`, `WeightedIndex` and `PickWeighted` in FE
-  305–310's form (GM2-P15): the forge's draws.
+  305–310's form (GM2-P15): the forge's draws. (Corrected at step 7: they are in the program, which the data library
+  can't see, so `ForgeRules` has its own two in FE's form on a `Func<double>`: "How it works", step 7.)
 - **The paper doll** (`Screens/Sheet/SheetMarkup.cs` 203–233; Q29, Q49): the five slots with the old ids, inert; the
   hands' slots about 350 px wide beside the 480 px portrait (golden `game-screen-sheet-doll-light@1.png`); the rail's
   Inventory disabled (195); Dev Mode's controls `[data-dev-only]` (`SheetScreen.cs` 303).
@@ -1448,11 +1471,16 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      report with options, not to decide: whether old-style figures (GM2's heroes, until their rework) keep receiving no
      shadows (the user's question was about new-style figures, and a look the user approved is not changed without their
      word); how an item in an old-style hero's hand is shadowed.
-7. **`ForgeRules`** (rules; A2; GM3-P27, GM3-P29). After 3.
+7. **`ForgeRules`** (rules; A2; GM3-P27, GM3-P29, GM3-P54). Running since 2026-12-05, a worker on `gm3-step7`; done
+   2026-12-06 ("How it works", step 7).
    - Owns: `Forge/ForgeRules*.cs`; the modules `forge-ids`, `forge-items-weapons`, `forge-items-armour`,
      `forge-items-casters`, `forge-items-masterworks`, `forge-curves`, `forge-generate`; tests.
    - Must not touch: the item rules, the save, the screens.
    - Finished: every module's cases equal; `armCharacter` and the templates done; mutations killed. No approval.
+   - **Done (2026-12-06):** the seven modules' 13,568 cases equal (7.8 MB, made twice byte for byte); the built items in
+     GM3-P54's shape; `armCharacter`, the templates and the natural weapons; 10686 + 1425 = 12111 tests on the GPU and
+     on lavapipe (11 new); 168 mutations, 156 killed, 12 that can't differ. **Left to step 12** (GM3-P54): a forged
+     item's `effect` list and `artifactEffectLabel`'s branch for the casters' spell effects.
 8. **Artifacts, key items and the effect kinds** (rules; A3; GM3-P28). After 3; beside 7.
    - Owns: `Items/` (`item.artifact`, `item.key-item`), `Effects/` (the union v2, the 89 subtypes, the grown fields, the
      labels), the masterwork ramp, the artifact fold, the converter for the two files; and (GM3-P44) the `effects` field
@@ -1460,6 +1488,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      the oracle's `MASTERWORKS` (`ForgeOldForms`, `ForgeDataTests`) and its test, the kind's v1 rewritten in place (its
      layout `forge.masterwork.txt`, its 37 data files, its fixtures; `data.pak` made again).
    - Must not touch: `ForgeRules`, the screens.
+   - Nothing of the built items is step 8's: their `effect` list and the label branch for the casters' spell effects are
+     step 12's (GM3-P54).
    - Finished: the 85 and the 5 written from the JSON; the labels of all 110 kinds equal the old ones; the fold equal on
      the `item-rules` cases; the union's upgrade fixtures; mutations killed. No approval.
 9. **Weapon and caster parts** (the manager, Blender). After 4 (O1 and O3 answered).
@@ -1473,7 +1503,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      (Q19) as the pattern for the other seven makers; with it the user's Q17 (the fit hands modelled closed, the
      manager's builder change, brought in by step 5; their fingers weighted to the hand by Q20) and Q18 (the flail's
      chain and ball a chain of spring bones in the item's model, its rig built here). Dwarven's 16 types approved on
-     2026-12-06 (Q21). Next: the other six makers, the casters' parts and the pictures in GM2 heroes' hands.
+     2026-12-06 (Q21), Elven's 20 the same day (Q22). Next: the other five makers (Boreal Bolt first), the casters'
+     parts and the pictures in GM2 heroes' hands.
 
 Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
 
@@ -1517,6 +1548,9 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
 12. **The item rules and the gear in the save** (rules; A4; GM3-P30–GM3-P32, GM3-P34, GM3-P35). After 7 and 8.
     - Owns: `Items/ItemRules*.cs`; `actor.gear`, `actor.sheet` v2, `save.game` v3 and their fixtures; `SheetContext`'s
       two seams filled; the modules `item-rules` and `item-helpers`; the old checks' item and sheet halves.
+    - Also owns (GM3-P54): a forged item's `effect` list, its masterwork's `effects` (step 8's field) then the item's own
+      forge effects (`ForgeItem.OwnEffects`) as step 8's v2 subtypes; `artifactEffectLabel`'s branch for a spell cost or
+      power effect with `categories` or `excludeElement`, through `ForgeRules.SpellEffectText`.
     - Must not touch: the screens, models.
     - Finished: equal on every case; a GM2 save opens with empty gear; GM3-P31's corrections; mutations killed. No
       approval.
@@ -1795,6 +1829,108 @@ byte changed) and the pack's prune (without it `models.pak` changes and the pack
 No reference picture of these models is in the tests yet, so step 6b's own shadows (O2) renew none of step 2's (the
 comparison sheets are scratch).
 
+### Step 7: `ForgeRules` (2026-12-05 and 06)
+
+- **The rules** (`Game/Statventure.Game.Data/Forge/ForgeRules*.cs`, one class over `ForgeTables`, `new
+  ForgeRules(tables)`, holding nothing but the tables' code maps and id lists): FE without reforge (GM6), the legacy
+  items (never imported) and the tower's id edits (GM7), each function under its FE name in its summary. `ForgeRules.cs`
+  the constants Q9 left to code, `levelCurve`, `rarityOdds`, `tierOdds`, `weightedIndex`, `pick`, `rollRarity`,
+  `rollSlots`, `rollArmorSlots`, the id lists and JavaScript's number text (`String(n)`) for the texts; `.Parts`
+  `partOptions`, `pickPart`, armour's two, `casterMakers`, the masterworks' makers; `.Generate` `generate`,
+  `generateCaster`, `generateArmor`, `generateMasterwork`, `armCharacter`; `.Ids` `encode` and `decode` for the five
+  grammars (regular weapons, staffs and wands, armour, weapon masterworks in the regular and the caster form, armour
+  masterworks), the rune items (`rune-<id>`), the masterwork templates (`masterwork-<key>`) and the placeholders'
+  `forge-weapon-…` and `forge-armor-…` (`TemplateSpec`); `.Totals` `totals`, `armorTotals`, `stats`, `price`,
+  `casterPrice`, `armorPrice`, the matching maker and bonus, the rune prices; `.Texts` `statPrefix`, `name`,
+  `description`, `effectText`, `runeText`, armour's name, description and texts, the masterwork description,
+  `casterEffects`, `spellEffectText`, the caster's name and description, `describePart`, `matchingBonusText`; `.Items`
+  `item(id)` (rune items, masterwork templates, placeholders, then the forged ids), `buildItem`, `buildArmorItem`,
+  `buildRuneItem`, `buildMasterworkTemplate`, `buildTemplateItem`, `naturalWeapon`; `.Values` the records. No `item()`
+  cache: an item is built on each call.
+- **Draws:** a `Func<double>` (FE's `random` option), called once a draw in FE's order. The data library can't see the
+  program's `IGameRandom` and `RandomPicks` (GM2-P15, "What exists"), so `ForgeRules` has `WeightedIndex` and `Pick` in
+  FE's form: a pick from an empty list takes its draw and gives nothing, as FE's does (`RandomPicks.Pick` refuses an
+  empty list). The game hands it `IGameRandom.Next`.
+- **Numbers and words** as FE makes them: JavaScript's `Math.round` (`JsNumbers.Round`), `clampLevel` (0 and NaN as 1,
+  floored, held to 1–200; a spec's level is whole), `||` where FE takes a falsy value as missing, numbers in texts as
+  `String(n)` writes them, "−" (U+2212) for a minus and " · " between effects. `levelCurve` is the C library's `pow`, as
+  V8's on Linux.
+- **The built item (GM3-P54):** `ForgeItem`, a record per family: `ForgeWeaponItem` (staffs and wands too, with
+  `Forged.Caster`; a caster masterwork that attacks as a melee weapon with its `AttacksAs`), `ForgeArmorItem`,
+  `ForgeRuneItem`, `ForgeNaturalWeaponItem`, `ForgePlaceholderItem`; a masterwork template is its sample's family with
+  no `Forged`. The old item's fields under their old names; `OwnEffects` the item's own spell effects as
+  `forge.caster-effect` (a staff's or wand's merged `casterItemEffects`; a weapon's or armour's spellCost > 0 as one
+  cost effect), `Masterwork` the masterwork's key (armour's too, which the old item has only in its details),
+  `MasterworkTemplate` a template's key. No `effect` list: step 12 builds it.
+- **Where the old code throws** on an id it decodes or options it takes (a TypeError: "Ported as it is" below), the port
+  throws `ForgeRulesException`; the tests hold each such case to a throw.
+- **The oracle** (seven modules, Node over FE alone, their shared helpers in `Tools/OldGameOracle/shared/forge-cases.cjs`;
+  7.8 MB in all; each made twice byte for byte):
+
+| Module | Cases | Size | Covers |
+| --- | --- | --- | --- |
+| `forge-ids` | 613 | 0.23 MB | every weapon type and armour type at the eight levels (generated, both sources); every masterwork; the edges of each grammar (levels 0, 201 and `007`, slot counts, unknown codes, a part where none is or none where one is, a maker or material out of place, runes beyond the slots or of one group, `s4` off Cherubim, Exium off an Exotic, the caster grammar's tiers, a caster masterwork in both grammars); ids that aren't forged (`-lv` artifacts, near misses of each prefix), placeholders, rune items, templates, `null`; `encode` on specs (the level held, the runes ordered) |
+| `forge-items-weapons` | 5,200 | 2.97 MB | every (maker, material) option of each part once per type and slot (4,442), with the texts at each option's first case; every one-maker piece; each rune on each type (504); slots 0–3 filled; Mythilium where it decodes; the makers of no weapon part on each part (18 throws) |
+| `forge-items-armour` | 5,525 | 2.79 MB | each material of the part's kinds by each maker of the category, once per type and part (5,121); every one-maker piece; each rune on each type (288); slots 0–2 filled; Vampiric pieces |
+| `forge-items-casters` | 494 | 0.51 MB | per type each stone × maker (the three tiers by the first maker, one by each other), each handle × maker, each ink × maker; plain pieces at 1, 100 and 200; the caster masterworks at four levels and with other handles and inks |
+| `forge-items-masterworks` | 243 | 0.45 MB | the 37 generated at Levels 1, 50, 100, 150 and 200; the 37 templates; Cherubim with 0–4 runes; Tidepiercer past 100 armour pierce; Exium and Mythilium on an Exotic's other parts; a rune of a fixed rune's group beside it; 11 placeholders; the 24 rune items |
+| `forge-curves` | 239 | 0.22 MB | `levelCurve`, `rarityOdds`, `tierOdds` and the four natural weapons at Levels 1–200 and 0, −5, 201, 250, 1.5, 99.9, NaN; each type's plain piece at every level 1–200 (power, ratios, price); pieces and natural weapons whole past 100 and below 1; each type's plain id |
+| `forge-generate` | 1,254 | 0.67 MB | `generate` and `generateArmor` over every type at the eight levels and both sources, no type with each caster share, each rarity, maximum, element and maker, level edges; `generateMasterwork` for each key; constant draws 0 and 0.999, and draws equal to a chance (a caster share, a rune fill chance, the epic rune's 20 %); `armCharacter` on 21 bearers at four enemy levels and the edges |
+
+- **The forms:** a case's output is the whole old item (`full`: every field, the parts' texts, the matching bonus text,
+  the own effects after the oracle asserted the masterwork's effects head the old list unchanged) or, for the bulk cases,
+  a lean form (what changes with a part: name, rarity, price, shop, power, armour, ratios, element, the totals' non-zero
+  keys; the description and the part's text at an option's first case), so no file passes 3 MB. A generated case's draws
+  are recorded from a seeded mulberry32 and replayed by the tests' `ScriptedRandom`: the same spec and id, every draw
+  taken (where the old code throws, the throw only: the port may throw a draw sooner).
+- **The tests** (`Tests/Statventure.Game.Tests/Forge/ForgeRulesOracleTests.cs`, 11; the old forms written by
+  `ForgeItemForms.cs`): the ids read and written (each decoded spec, its id again, forged or not, the template's spec,
+  the rune, the masterwork template); the four item modules field by field (keys in any order but the resistances'); the
+  curves (`levelCurve` within an ulp for other C libraries, the rest exactly) and the plain pieces at every level built
+  from the oracle's plain ids; the generators on their draws; every masterwork and template naming its key; and three
+  rules the data never reaches: the numbers in texts as the sheet's `SheetTexts.Number` writes them (held to V8 there) at
+  every scale, `weightedIndex` with no weight above 0 (as `RandomPicks`), spell effects that add up to 0 dropped.
+- **Mutations** (`claude-work/gm3/step7/mutations.json`, 168, written and checked by `make-mutations.py` there): every
+  constant, curve, odds anchor, comparison and draw order, each grammar's checks, the totals' factors and sources, the
+  prices, the texts' words, order and signs, the items' fields, the templates' sample, `armCharacter`'s hands and
+  marks; 156 killed (six after the first run: cases where a draw equals a chance, Tidepiercer past 100 pierce, and the
+  three rule tests above; FE's `doubled` flag on the effect texts, which nothing passes, dropped instead of covered).
+  12 can't differ: with any data, `clampLevel`'s 0 (the clamp makes it 1 too), `armCharacter`'s line 1752 and the off
+  hand the armour loop reads ("Ported as it is" 7), a part's merged bonus keeping a 0 (its text skips a 0 as a missing
+  value), a matching maker of one part (every regular type has two or more); with the game's data, a cap above legendary
+  (the odds have five rarities and no natural material is above legendary), the code maps' order on a repeated code
+  (step 3's checks refuse one), a maker by a shape's second role (the one such shape, the staff shaft, is a head too, and
+  every maker of handles makes heads), the first part's element winning (one material has an element, a string, and no
+  type has two), base power below 1 (the lowest is 2, and nothing lowers it), `totalArmorPct` in the armour prefix (no
+  entry sets it) and an Exotic weapon's rarity (its main part is Exium, itself exotic).
+- **Ported as it is** (the old game's, each held by the oracle; reported, nothing changed):
+  1. A regular weapon whose second or third part is by a maker of no weapon part (Institute of Magic, Church of Talos,
+     Vampiric) decodes, and its totals throw (FE 500: the maker has no `effect`); the main part by one builds. The port
+     throws too; step 3's `forge.maker` `bonus` Help says "(not set: nothing)", true only for the main part.
+  2. A caster masterwork's key in the weapon masterworks' regular grammar with slots 0–3 throws (FE 1485: a caster
+     masterwork has no `parts`); with `s4` it is refused.
+  3. Decode checks neither that a regular weapon's maker makes the part's shape nor that it works the material (only
+     the material's roles); armour decode takes any material of the part's kinds by any maker of the category, Outlaw
+     on a fine material and a crude one by another maker included; Mythilium decodes on a regular weapon's head or body;
+     a masterwork id may carry a rune of its fixed rune's group (the fixed one isn't in the id).
+  4. A placeholder's `~exotic` is taken as its rarity (only `~masterwork` is refused, FE 1560); FE's `lootOnly` is never
+     read.
+  5. `generate` with a fixed maker that makes none of a fixed type's main part (Boreal Bolt on a longsword) throws (FE
+     376–377: `pickPart` finds nothing); a staff or wand with an element no stone has is made and then can't be encoded
+     (no maker): the port throws in `generateCaster`.
+  6. Every masterwork has a main maker, so the old rule for one without (`masterworkMainMakerOk`) is unreachable with
+     the data; ported.
+  7. In `armCharacter`, a two-handed new primary put in the off hand too when another weapon placeholder was there (FE
+     1752) is always replaced by that placeholder's own forged piece a few lines later; ported, so the armour loop
+     (1766) reads the off hand as it then is, which is never an armour placeholder after a change.
+- **For the later steps:** step 12 builds a forged item's `effect` list (GM3-P54) and is the lookup `armCharacter` takes
+  (combat.js 1390 hands it `getItem`); `Item` throws `ForgeRulesException` on the ids of "Ported as it is" 1 and 2,
+  where the old `getItem` met a TypeError; `SpellEffectText` labels the casters' effects. Steps 15–17 have the texts
+  (`Name`, `Description`, `DescribePart`, `MatchingBonusText`, `EffectText`, `RuneText`, `ArmorRuneText`) and the
+  prices; the catalogue's forging is `Generate`, `GenerateArmor` and `GenerateMasterwork` with fixed options (maker,
+  rarity, element, type) and `PartOptions` for the parts. Step 8: the Help of `effect.spell-cost-percent` has the sign
+  backwards (app.js 2387: `cost × (1 − total/100)`, a positive amount a discount).
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -1803,8 +1939,8 @@ list); none yet.
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
-day); wave 1 is running (steps 1, 2 and 3, each on its own branch; steps 3 and 1 done, step 2 running); step 4 is
-done.** Nothing of GM3 waits on the user.
+day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5, 6, 8 and 23, each on its own branch; step 7
+done); step 4 is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -1841,3 +1977,9 @@ done.** Nothing of GM3 waits on the user.
   the models packs) settled its questions. Comparison sheets for the manager in scratch
   (`claude-work/gm3/step2/approval/`); no approval of the user. 10686 + 1414 = 12100 tests on the GPU and on lavapipe
   (30 new); 35 mutations, all killed. Wave 1 has landed with it.
+- **2026-12-06, step 7 done (`gm3-step7`, worked on 2026-12-05):** `ForgeRules`, the old forge without reforge on the
+  records, held to seven new oracle modules (13,568 cases) case for case; the manager's GM3-P54 (asked by the step: a
+  built item keeps its own spell effects in the forge's form and names its masterwork by key; the `effect` list and its
+  label branch are step 12's); the old game's oddities ported as they are and listed ("How it works", step 7). Recorded
+  with it: the user's Q22 (Elven's weapons approved, 2026-12-06). 10686 + 1425 = 12111 tests on the GPU and on lavapipe
+  (11 new); 168 mutations, 156 killed, 12 that can't differ.

@@ -1184,13 +1184,15 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q21, the user, 2026-12-05 and 06, the question tool, asked by the manager with
+- **GM3's questions from the steps** (Q17–Q22, the user, 2026-12-05 and 06, the question tool, asked by the manager with
   step 9's batches and, Q20, when he built the hands Q17 chose; Q17 not the recommendation): `Docs/Game/Arms.md`,
   "Questions from the steps". The fit bodies' hands modelled closed round a grip as GM2's mitten hands, no engine work
   (Q17; not finger joints, the recommendation); the flail's chain and ball swinging by the springs (Q18); Roundtable's
   20 weapon types at five rarities approved as the pattern for the other seven makers' weapons (Q19); the closed fingers
   and thumbs weighted to the hand bone, so the animations no longer turn them and the hand is the same fist in every
-  clip (Q20, "B: fingers stay put"); Dwarven's 16 weapon types at five rarities approved (Q21, 2026-12-06).
+  clip (Q20, "B: fingers stay put"); Dwarven's 16 weapon types at five rarities approved (Q21, 2026-12-06); Elven's 20
+  weapon types at five rarities approved, Elven making every part of its weapons, the limbs, the stock and the strings
+  too (Q22, 2026-12-06).
 
 ## GM4 The continent and travel
 
@@ -3135,3 +3137,10 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   the item, step 22), the user's Q17–Q20 (2026-12-05, with step 9's first batch) and step 23 (GM3-P57) recorded with it;
   the docs corrected where they said the repo is private (public on purpose, the user, 2026-12-05). 10686 + 1414 = 12100
   tests on the GPU and on lavapipe (30 new); mutations 35, all killed.
+- **2026-12-06, GM3 step 7 done (the branch `gm3-step7`, worked on 2026-12-05):** `ForgeRules`, the old forge's rules on
+  the records (the curves, the generators and `armCharacter`, every id grammar, the totals, prices, names and texts, the
+  built items and templates, the natural weapons), held to seven new oracle modules case for case; a built item keeps
+  its own spell effects in the forge's form and its masterwork by key, its `effect` list is step 12's (the manager's
+  GM3-P54); the user's Q22 (Elven's weapons approved, 2026-12-06) recorded with it. 10686 + 1425 = 12111 tests on the
+  GPU and on lavapipe (11 new); mutations 168, 156 killed, 12 that can't differ (`Docs/Game/Arms.md`, "How it works",
+  step 7).

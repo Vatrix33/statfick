@@ -59,8 +59,11 @@ the user and wait for their go-ahead before starting the next one.
   old-game/<module>.json`, committed, the same bytes on every run (a test fails when the old game changed under them).
   The modules now: the levelling curves and the cap, the races' fold and loading rules (step 1's oracle, folded in), the
   new hero, the sheet's values and actions, a loaded character's correction (`save-correction`, Q45) and the old game's
-  72 looks (`look-catalogue`, Node over `sprite-catalog.js`; GM2 step 6), and the forge's tables (`forge-tables`, Node
-  over `forge-engine.js`; GM3 step 3). A later milestone adds a module (a case list and a small `run`) and its test.
+  72 looks (`look-catalogue`, Node over `sprite-catalog.js`; GM2 step 6), the forge's tables (`forge-tables`, Node
+  over `forge-engine.js`; GM3 step 3) and its rules (GM3 step 7, Node over `forge-engine.js`, their helpers in
+  `shared/forge-cases.cjs`: `forge-ids`, `forge-items-weapons`, `forge-items-armour`, `forge-items-casters`,
+  `forge-items-masterworks`, `forge-curves`, `forge-generate`; `Docs/Game/Arms.md`, "How it works", step 7). A later
+  milestone adds a module (a case list and a small `run`) and its test.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's
@@ -213,7 +216,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q21, the manager's GM3-P1–GM3-P57; what exists, the boundary, the method,
+  samples) and questions from the steps Q17–Q22, the manager's GM3-P1–GM3-P57; what exists, the boundary, the method,
   the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's "Checks by hand on
   Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2;
   `Docs/Animation.md`, "Spring bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and
