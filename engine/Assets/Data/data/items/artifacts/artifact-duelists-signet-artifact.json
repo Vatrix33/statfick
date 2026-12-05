@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1,
+    "effect.weapon-crit-flat": 1
+  },
+  "name": "Duelist's Signet",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "Dexterity +10% and critical chance +4.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "dexterity",
+      "amount": 10
+    },
+    {
+      "$type": "effect.weapon-crit-flat",
+      "amount": 4,
+      "weaponType": ""
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 350
+}

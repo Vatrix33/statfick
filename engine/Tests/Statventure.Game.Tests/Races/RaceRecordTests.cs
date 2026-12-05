@@ -16,6 +16,10 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class RaceRecordTests
 {
+    /// <summary>The union's version-1 subtypes (GM2's 23), as <see cref="Effect.V1"/> lists them.</summary>
+    internal static IReadOnlyList<Type> Version1Types =>
+        [.. typeof(Effect.V1).GetCustomAttributes(typeof(SubtypeAttribute), false).Cast<SubtypeAttribute>().OrderBy(s => s.Tag).Select(s => s.Type)];
+
     /// <summary>A race holding one effect of every subtype, each field away from its default, and a swatch.</summary>
     internal static Race EveryEffect() => new()
     {
@@ -123,7 +127,11 @@ public class RaceRecordTests
         Assert.Single(Problems(read));
     }
 
-    /// <summary>Each subtype's record name is <c>effect.</c> and the old game's type string, as the races' passives name them; the union is the 22 types the races use and <c>trap-limit-flat</c>.</summary>
+    /// <summary>
+    /// Each subtype's record name is <c>effect.</c> and the old game's type string, as the races' passives name them; the
+    /// union's version 1 is the 22 types the races use and <c>trap-limit-flat</c> (version 2, GM3 step 8, adds the items'
+    /// 103: <c>ItemRecordTests</c>).
+    /// </summary>
     [Fact]
     public void EachEffectIsNamedAfterTheOldType()
     {
@@ -135,7 +143,8 @@ public class RaceRecordTests
         var used = RaceOracle.Rules.GetProperty("races").EnumerateArray()
             .SelectMany(r => r.GetProperty("passive").GetProperty("effects").EnumerateArray()).Select(e => e.GetProperty("type").GetString()!).ToHashSet();
         Assert.Equal(22, used.Count);
-        Assert.Equal(used.Append("trap-limit-flat").Order(StringComparer.Ordinal), Effect.Types.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(used.Append("trap-limit-flat").Order(StringComparer.Ordinal), Version1Types.Select(Effect.TypeOf).Order(StringComparer.Ordinal));
+        Assert.Equal(Effect.Types.Values.Take(23), Version1Types);
     }
 
     [Fact]

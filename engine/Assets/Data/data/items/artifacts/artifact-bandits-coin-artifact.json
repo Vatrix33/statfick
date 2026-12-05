@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.money-percent": 1
+  },
+  "name": "Bandit's Coin",
+  "rarity": "uncommon",
+  "priceSilver": 1600,
+  "description": "+15% silver from battles.",
+  "effects": [
+    {
+      "$type": "effect.money-percent",
+      "amount": 15
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 180
+}

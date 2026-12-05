@@ -12,8 +12,8 @@ namespace Statventure.Game.Tests;
 /// The forge's tables as records (GM3 step 3; GM3-P26, GM3-P44, GM3-P45; Docs/Game/Arms.md, "How it works", step 3): the
 /// converter's output from the <c>forge-tables</c> oracle results is exactly the committed JSON forms in
 /// <c>Assets/Data/data/forge/</c> (written with <c>STATVENTURE_FORGE_DATA=write</c>); each committed record, written back
-/// in its old table's form apart from the converter, is its old entry (the masterworks but for their effects, GM3 step
-/// 8's); the kinds list in the old tables' orders; every record passes its checks against the game's data; and the game,
+/// in its old table's form apart from the converter, is its old entry (the masterworks' effects since GM3 step 8,
+/// GM3-P44); the kinds list in the old tables' orders; every record passes its checks against the game's data; and the game,
 /// mounting its packs, has the tables from <c>data.pak</c>.
 /// </summary>
 public class ForgeDataTests
@@ -208,12 +208,12 @@ public class ForgeDataTests
     }
 
     /// <summary>
-    /// Each masterwork is its MASTERWORKS entry but for its <c>effects</c>, which aren't compared yet (GM3-P44: the field and
-    /// their comparison are GM3 step 8's, with the <c>effect</c> union's new kinds), and the <c>placeholderArt</c> and
-    /// <c>color</c> the records leave out.
+    /// Each masterwork is its MASTERWORKS entry but for the <c>placeholderArt</c> and <c>color</c> the records leave out, its
+    /// effects too (GM3 step 8, GM3-P44): each old effect with its members at their field's default left out, which a
+    /// record can't tell from absent (<see cref="OldEffects.Comparable"/>).
     /// </summary>
     [Fact]
-    public void EachMasterworkIsItsOldEntryButItsEffectsWhichAreStep8s()
+    public void EachMasterworkIsItsOldEntry()
     {
         var t = Committed();
         foreach (var (id, old) in ForgeOracle.Entries("MASTERWORKS"))
@@ -221,6 +221,7 @@ public class ForgeDataTests
             var kept = JsonNode.Parse(old.GetRawText())!.AsObject();
             foreach (var key in OldForgeTables.MasterworkKeysLeftOut)
                 kept.Remove(key);
+            kept["effects"] = new JsonArray([.. old.GetProperty("effects").EnumerateArray().Select(e => JsonNode.Parse(OldEffects.Comparable(e).GetRawText()))]);
             using var expected = JsonDocument.Parse(kept.ToJsonString());
             Same(expected.RootElement, ForgeOldForms.Masterwork(t.Masterworks[id]), $"the masterwork {id}");
         }

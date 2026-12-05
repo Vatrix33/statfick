@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.max-mana-percent": 1
+  },
+  "name": "Wellspring Drop",
+  "rarity": "uncommon",
+  "priceSilver": 2200,
+  "description": "Maximum Mana +12%.",
+  "effects": [
+    {
+      "$type": "effect.max-mana-percent",
+      "amount": 12
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 100
+}

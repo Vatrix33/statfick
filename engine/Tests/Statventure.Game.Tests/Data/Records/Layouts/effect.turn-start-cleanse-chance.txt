@@ -1,0 +1,2 @@
+effect.turn-start-cleanse-chance 1
+  1 amount: float64 = 0

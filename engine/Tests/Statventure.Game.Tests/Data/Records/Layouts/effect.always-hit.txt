@@ -1,0 +1,2 @@
+effect.always-hit 1
+  1 amount: float64 = 0

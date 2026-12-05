@@ -3,7 +3,7 @@
     "race": 2,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 1,
+    "effect": 2,
     "effect.healing-disabled": 1,
     "effect.spellcasting-disabled": 1,
     "effect.death-save-decay": 1

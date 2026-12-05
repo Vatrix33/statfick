@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.party-damage-armor-percent": 1
+  },
+  "name": "Banner of Kings",
+  "rarity": "legendary",
+  "priceSilver": 40000,
+  "description": "You and every ally deal +12% damage and have Armor +12%.",
+  "effects": [
+    {
+      "$type": "effect.party-damage-armor-percent",
+      "amount": 12,
+      "armor": 12
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 790
+}

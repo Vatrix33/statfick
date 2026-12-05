@@ -19,8 +19,9 @@ GM2's tick the same day), with GM3-7 (armour and items in the anime style too, t
 from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the screens; the
 engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's detail round
 Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact), picture round O1–O3 (2026-12-04, asked by the
-manager with step 4's samples, all as recommended) and questions from the steps Q17–Q22 (2026-12-05 and 06, with step
-9's batches; Q17 not the recommendation: the fit bodies' hands modelled closed, their fingers weighted to the hand by
+manager with step 4's samples, all as recommended) and questions from the steps Q17–Q24 (2026-12-05 and 06, with step
+9's batches and step 2's comparison sheets; Q17 not the recommendation: the fit bodies' hands modelled closed, their
+fingers weighted to the hand by
 Q20), the manager's GM3-P1–GM3-P38 and GM3-P46 with the steps' GM3-P39–GM3-P57 (GM3-P54–GM3-P56 on steps 7 and 8's
 branches), what exists with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310
 entries, the `effect` union v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with
@@ -36,15 +37,16 @@ where materials meet; O1); new-style figures casting shadows on themselves on ev
 shape per part and maker, each rarity adding finish and pieces, every part shaped by the item's rarity and coloured by
 its own material (O3); pictures on materials and painted faces wait for the first milestone that shows a new-style face
 (GM3-P21). **Landed:** step 3, the forge's tables as records (`5b29c1b5`); step 1, the springs in the engine
-(`d9b2146d`); step 2, the fit bodies in the repo as mannequins (`8afef84e`); step 7, `ForgeRules` (the commit after
-it); step 4, the manager's samples, done before (scratch on the PC, `claude-work/gm3/samples/`). **Running (wave 2),
-each on its own branch:** step 8, artifacts, key items and the effect kinds; step 23, the scroller's end and the
-credits; steps 5 (the springs on the figures) and 6 (the tones and the ink for new-style models), started on
+(`d9b2146d`); step 2, the fit bodies in the repo as mannequins (`8afef84e`); step 7, `ForgeRules` (`68a51036`); step
+8, artifacts, key items and the effect kinds (the commit after it); step 4, the manager's samples, done before (scratch
+on the PC, `claude-work/gm3/samples/`). **Running (wave 2), each on its own branch:** step 23, the scroller's end and
+the credits; steps 5 (the springs on the figures) and 6 (the tones and the ink for new-style models), started on
 2026-12-06 after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
 `~/.cache/stat-fick-build/claude-work/gm3/step9/` (its `RESUME.md`; nothing of it in the repo yet): Roundtable's 20
 weapon types in five rarities approved by the user on 2026-12-05 as the pattern for the other makers (Q19); Dwarven's 16
-types approved by the user on 2026-12-06 (Q21), Elven's 20 types the same day (Q22); Boreal Bolt being built, then
-Abyss, Hellmade, Hearthforge, Outlaw, the casters' parts, the club, the string and the arrow. **Waiting on the user,
+types approved by the user on 2026-12-06 (Q21), Elven's 20 types (Q22) and Boreal Bolt's 20 (Q23) the same day; next
+Abyss, then Hellmade, Hearthforge, Outlaw, the casters' parts, the club, the string and the arrow, and the pictures in
+GM2 heroes' hands. **Waiting on the user,
 none blocking:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
 (`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11. **When GM3 is ticked, stop and wait for the
 user's go for GM4.** **Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps", "How it works"), then
@@ -1553,11 +1555,13 @@ the design and the tests):
   2's questions, 2026-12-05: the fit models double-sided; the spring extras step 5's and `Assets/Models/anime/` out of
   the models packs until step 18) and GM3-P51 (2026-12-05: the second hand brought to the item by a two-bone solve when
   a clip is bound to a body, step 22), with the rest of GM3-P39–GM3-P57 (steps 1 and 3's questions and the manager's on
-  their work, 2026-12-04 and 05), and **GM3's questions from the steps** (Q17–Q22, the user, 2026-12-05 and 06; Q17 not
+  their work, 2026-12-04 and 05) and GM3-P59 (step 8's, 2026-12-06: GM2's copies of the race files follow the data's
+  record version), and **GM3's questions from the steps** (Q17–Q24, the user, 2026-12-05 and 06; Q17 not
   the recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
   flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
-  Dwarven's weapons approved (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06)), in
-  `Docs/Game/Arms.md` ("Decisions").
+  Dwarven's weapons approved (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06);
+  Boreal Bolt's weapons approved, the hunters' maker (Q23, 2026-12-06); step 2's mannequins match the approved fit
+  models (Q24, 2026-12-06)), in `Docs/Game/Arms.md` ("Decisions").
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
   earlier milestones"), built by GM3's step 10.
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
@@ -5246,6 +5250,20 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     10686 + 1425 = 12111 tests on the GPU and on lavapipe (11 new); mutations 156 killed of 168, 12 that can't differ
     (`Docs/Game/Arms.md`, "How it works", step 7, with the old game's oddities ported as they are). Recorded with it:
     the user's Q22 (Elven's weapons approved, 2026-12-06).
+  - **GM3 step 8, artifacts, key items and the effect kinds (2026-12-05 and 06, a worker on `gm3-step8`):** the old
+    `artifacts.json` and `key-items.json` as the records `item.artifact` and `item.key-item`
+    (`Game/Statventure.Game.Data/Items/`), 85 and 5 entries in `Assets/Data/data/items/` written by the game's tests'
+    converter (`STATVENTURE_ITEM_DATA=write`) and each held to its old entry; the `effect` union at v2 with 103 new
+    subtypes, 126 in all, every one of the 110 kinds `artifactEffectLabel` names labelled as the old one (GM3-P55),
+    `spell-cost-percent` and `spell-power-percent` v2 with the forge's fields (GM3-P56; the cost's Help corrected: the
+    amount is taken off); the masterwork artifacts' levels, the artifact fold (`ArtifactSheetTotals`; step 12 wires it),
+    the masterworks' `effects` (GM3-P44, v1 in place); the oracle's new module `artifact-rules` (0.99 MB); `data.pak` made
+    again (686 entries); the two kinds in the editor (the entry list's goldens with `data/items` recaptured); GM2's
+    copies of the race files written again with GM2's switches (the manager's GM3-P59). 10688 + 1489 = 12177 tests on
+    the GPU and on lavapipe (66 new); mutations 114 killed of 115, one equivalent; the end-to-end flow 639 of 639
+    (`Docs/Game/Arms.md`, "How it works", step 8). Recorded with it: the manager's GM3-P55 and GM3-P56 (2026-12-05) and
+    GM3-P59 (2026-12-06), the user's Q23 (Boreal Bolt's weapons approved) and Q24 (step 2's mannequins match the
+    approved fit models), 2026-12-06.
 
 ## Milestones
 

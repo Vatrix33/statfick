@@ -1,0 +1,5 @@
+effect.low-hp-summon 1
+  1 amount: float64 = 0
+  2 thresholdPercent: float64 = 0
+  3 enemyId: string = ""
+  4 strengthPercent: float64? = null

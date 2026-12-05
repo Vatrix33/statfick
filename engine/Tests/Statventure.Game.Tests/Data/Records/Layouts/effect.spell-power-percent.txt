@@ -1,3 +1,10 @@
 effect.spell-power-percent 1
   1 element: string = ""
   2 amount: float64 = 0
+
+effect.spell-power-percent 2
+  1 element: string = ""
+  2 amount: float64 = 0
+  3 maxTier: float64? = null
+  4 categories: list<string> = []
+  5 excludeElement: string = ""

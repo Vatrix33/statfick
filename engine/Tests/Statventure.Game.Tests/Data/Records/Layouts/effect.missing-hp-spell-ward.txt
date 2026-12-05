@@ -1,0 +1,3 @@
+effect.missing-hp-spell-ward 1
+  1 amount: float64 = 0
+  2 missingHpPercentPerPoint: float64 = 0

@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.party-mana-drain-on-hit-percent": 1
   },
   "name": "Sunder",
   "type": "greathammer",
@@ -10,6 +12,12 @@
     "long-handle"
   ],
   "mainMaker": "hearthforge",
+  "effects": [
+    {
+      "$type": "effect.party-mana-drain-on-hit-percent",
+      "amount": 10
+    }
+  ],
   "story": "A warhammer from the False Dreamer's hoard that cracks the vessel of a spellcaster's power and pours it out for its bearer's friends.",
   "fixedRunes": [],
   "exotic": false,

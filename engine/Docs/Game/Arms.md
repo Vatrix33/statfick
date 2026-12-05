@@ -185,13 +185,14 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q22, the user, 2026-12-05 and 2026-12-06)
+### Questions from the steps (Q17–Q24, the user, 2026-12-05 and 2026-12-06)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
-built the hands Q17 chose, Q21 and Q22 on 2026-12-06 with Dwarven's and Elven's sets, on sheets he made for them in
-Blender 5.2 (scratch on the PC, not in the repo: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/
-for-user/`). Q17 not the recommendation; Q18–Q22 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions
-for GM3", too.
+built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
+for them in Blender 5.2 (scratch on the PC, not in the repo: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/
+gm3/step9/for-user/`), Q24 the same day with step 2's comparison sheets (scratch, `claude-work/gm3/step2/approval/`).
+Q17 not the recommendation; Q18–Q24 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions for GM3",
+too.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -236,6 +237,20 @@ for GM3", too.
   every part of its weapons, the limbs, the stock and the strings too. Its ladder: plain leaf shapes; the living vine
   and veins; gilding, gold leaves and oval green stones; sprouting leaves and tendrils; gold leaf wings and glowing
   blossoms. Step 9 goes on with Boreal Bolt.
+- **Q23 Boreal Bolt's weapons: "Approved (Recommended)"** (2026-12-06): Boreal Bolt's parts on the 20 weapon types at
+  five rarities, on six sheets the manager made in Blender 5.2 (scratch on the PC,
+  `claude-work/gm3/step9/for-user/bb-00-set.png`, `bb-01-blades.png`, `bb-02-butts.png`, `bb-03-staff-bows.png`,
+  `bb-04-bows.png`, `bb-05-whole.png`). Boreal Bolt is the hunters' maker: it makes the crossguard, the butt spike,
+  the quarterstaff's caps and every part of a bow and of a crossbow (the limbs, the grip and the string; the stock,
+  the mechanism and the string); the blades, hilts, heads, hafts and the staff's shaft are left to Roundtable. One
+  shape a type; its ladder: common bare wood, flat steel and dark cord; uncommon riveted steel plates bound with cord;
+  rare silver, the hunts tallied and sights; epic silver braces and the arrow mark; legendary a ring to aim through and
+  lines of cold light. Step 9 goes on with Abyss.
+- **Q24 The fit bodies' mannequins: "They match (Recommended)"** (2026-12-06): step 2's six mannequins (in the repo
+  since `8afef84e`) match the six fit models the user approved; the armour of steps 10 and 11 is fitted on them as
+  they are. Shown on seven comparison sheets, each approved model beside its mannequin (scratch on the PC,
+  `claude-work/gm3/step2/approval/compare-front.png`, `compare-three-quarter.png`, `compare-side.png`,
+  `compare-back.png`, `compare-hair.png`, `compare-hair-bones.png`, `compare-poses.png`).
 
 ### The manager's decisions (GM3-P1–GM3-P57, 2026-12-04 and 2026-12-05)
 
@@ -380,7 +395,8 @@ The rules (the rules survey's M1–M12, each as recommended, and R10):
   milestones' data (drop tables, shops, enemy files, class requirements, quests) names items so, and a forged item is one
   short string.
 - **GM3-P28 One `effect` union, v2, with the 89 new subtypes and the grown fields (M3)**, not a union of its own for
-  items: the 7 strings races and items share mean the same on both (checked), as GM2-P3 has it.
+  items: the 7 strings races and items share mean the same on both (checked), as GM2-P3 has it. (The count is GM3-P55's:
+  103 new subtypes, 126 in all.)
 - **GM3-P29 The oracle covers each part once, with the curves, generation and the client module: about 10 MB committed,
   in files of at most about 3 MB (M4)**: every combination can't be (about 5.2 million weapon part combinations a level),
   and a seeded sample (about 2 MB) would leave parts unchecked.
@@ -479,6 +495,40 @@ From step 7 (asked by its worker, 2026-12-05):
   oracle asserts its head is `MASTERWORKS[key].effects`, unchanged. Not chosen: the item carrying `effect` values, with
   the comparison filled by whichever of steps 7 and 8 merged second (it bends both steps' "Must not touch"); step 7
   building the list itself after rebasing onto step 8 if it landed first (the same, and a wait).
+
+From step 8 (asked by its worker, 2026-12-05 and 06):
+- **GM3-P55 Every kind the old label function names gets a subtype: 103 new subtypes, 126 in all, all 110 labelled**
+  (asked by step 8's worker, 2026-12-05): GM3-P28's 89 left out 14 kinds `artifactEffectLabel` names: eight the artifacts'
+  loader and fold take though no old artifact uses them (`stat-flat`, `stat-percent`, `max-hp-flat`, `max-mana-flat`,
+  `weapon-power-flat`, `armor-flat`, `spell-cost-flat`, `spell-power-flat`) and six the old weapons' and armour's JSON
+  loader took though no item has had them since the forge took the catalogue's place (`spell-add-element` …
+  `restore-mana-on-elemental-hit-percent`). All 14 are subtypes, so every label is held to the old one; the six's rule is
+  the battle milestone's, as each one's `[Help]` and "How it works" (step 8) say. The counts in "The records", "What GM3
+  makes" and steps 8's entry follow.
+- **GM3-P56 Step 8's own client module `artifact-rules`, `spell-power-percent` v2, and `ArtifactSheetTotals` step 8's
+  to grow** (asked by step 8's worker, 2026-12-05): the labels (the 85 artifacts' and the 37 masterworks' effects, every
+  kind with its fields varied), the masterwork artifacts at Levels 1–200, the fold (each artifact alone and in pairs,
+  with the purse and the Relic Warden), the weapon and spell modifiers and the two loaders' refusals are measured by a
+  module of step 8's in the test client (committed files at most about 3 MB each, the module under the 10 MiB hook); step
+  12's `item-rules` doesn't repeat them. `spell-power-percent` grows to v2 as `spell-cost-percent` does (`maxTier`,
+  `categories`, `excludeElement`; v1 frozen, upgraded with none of them); `incoming-spell-damage-percent` stays v1 (its
+  element is a v1 field already). Step 8 grows `ArtifactSheetTotals` (that record only) to the old fold's fields; step 12
+  wires `SheetContext.Artifacts`. GM2's sheet tests pass unchanged. With it (the manager's word on step 8's naming, the
+  same day): `item.artifact` and `item.key-item` each have an `order` (10, 20, … in the old file's order, as GM3-P45's),
+  their ids' starts `artifact-` and `key-item-` are their name rules, and a rarity is a select of the seven;
+  `item.artifact` also has `playerSellable` and `droppable`, its `shopOffer` a helper of its own (`item.shop-offer`, the
+  forge masterwork's fields: the shops' milestone, GM6, may fold the two), and `item.key-item` `automaticDrop`. The
+  standing rule since: a field the old loader reads for a kind that the design's table leaves off is added, optional,
+  with the old default, its rule left to the milestone that reads it.
+- **GM3-P59 GM2's copies of the race files follow the data's record version** (the manager, 2026-12-06, asked by step
+  8's worker; a tooling choice): the live views' overlay (`Tests/Statventure.Tests/Reference/live-view-data/data/races/`,
+  nine races) and the assembly overlay (`Reference/assembly-data/data/races/human.json`) are copies of the shipped race
+  files that GM2's tests hold to what the data makes (`LiveViewsTests.TheLiveViewsDataIsUpToDate`,
+  `AssemblyTests.TheListIsUpToDate`). With the `effect` union at v2 (GM3-P28, GM3-P55, GM3-P56) step 8 writes them again
+  with GM2's own switches (`STATVENTURE_LIVE_VIEWS=write`, `STATVENTURE_ASSEMBLY_LOOKS=write`) and GM2's tests stay as
+  they are. Why: a record's JSON form always names its types' current versions, so the copies move with the data; what
+  moves is the type table (`"effect": 2`; elf's and dark-elf's `spell-cost-percent` at v2, its three new fields written
+  at their defaults), no value, and no picture (Blender's `assemble.py` reads neither the type table nor the effects).
 
 ### Earlier decisions that bind GM3
 
@@ -852,8 +902,8 @@ field's `[Help]` names the old field.
 | `forge.rune` | 24 | `RUNES`, `ARMOR_RUNE_EFFECTS`, `ARMOR_RUNE_RESIST` | code (3), name, rarity, group, weapon effect, armour effect |
 | `forge.masterwork` | 37, `data/forge/masterworks/<key>` | `MASTERWORKS` | name, type, shapes, mainMaker, effects (`effect`; step 8's, GM3-P44), story, element, resist, soldAt, shopOffer, armorBonusPercent, attacksAs, fixedRunes, totalsBonus, exotic, fixedSlots, perRuneBonus |
 | `forge.natural-weapon` | 4 | `NATURAL_WEAPONS` | name, primary, secondary, crit, fixed level, masterwork, description |
-| `item.artifact` | 85, `data/items/artifacts/<id>` | `artifacts.json` | name, rarity, price, price ramp, description (a template for masterworks), effects with their ramps and decimals, shopAvailable, automaticDrop, catalogueAvailable |
-| `item.key-item` | 5, `data/items/key-items/<id>` | `key-items.json` | name, rarity, description, price, catalogueAvailable, playerSellable |
+| `item.artifact` | 85, `data/items/artifacts/<id>` | `artifacts.json` | name, rarity, price, price ramp, description (a template for masterworks), effects with their ramps and decimals, shopAvailable, automaticDrop, catalogueAvailable, playerSellable, droppable, shopOffer (`item.shop-offer`), order (GM3-P56) |
+| `item.key-item` | 5, `data/items/key-items/<id>` | `key-items.json` | name, rarity, description, price, catalogueAvailable, playerSellable, droppable, automaticDrop, order (GM3-P56) |
 
 - **Left out:** `placeholderArt`, `color` and `look` (shape and glyph): the models replace them; the art side keeps the
   artifacts' shape names as the brief of each model.
@@ -867,10 +917,11 @@ field's `[Help]` names the old field.
   chances, `RUNE_PRICE`, `RUNE_FIT_SHARE`, `RUNE_REMOVAL_MULTIPLIER`, `ELEMENT_SHARE`, the name prefixes,
   `ARMOR_CATEGORY_PRICE`, `MASTERWORK_MYTHILIUM_CHANCE`, the natural weapons' curves, the masterwork artifacts' base
   level 80 and cap 200.
-- **The `effect` union v2** (GM3-P28): 89 new subtypes (`effect.<kind>`) with the fields the old code reads for each
-  (`ARTIFACT_EFFECT_FIELDS` 265–274 and the masterworks'), 112 in all; existing subtypes grow fields where items use them
-  (`spell-cost-percent` gains `MaxTier`, `MinTier`, `SummonOnly`, `Categories`, `ExcludeElement`;
-  `incoming-spell-damage-percent` an optional element), each to its own v2; an artifact effect carries a weapon type
+- **The `effect` union v2** (GM3-P28, GM3-P55): 103 new subtypes (`effect.<kind>`) with the fields the old code reads
+  for each (`ARTIFACT_EFFECT_FIELDS` 265–274 and the masterworks'), 126 in all; existing subtypes grow fields where items
+  use them (`spell-cost-percent` gains `MaxTier`, `MinTier`, `SummonOnly`, `Categories`, `ExcludeElement`;
+  `spell-power-percent` `MaxTier`, `Categories`, `ExcludeElement`, GM3-P56; `incoming-spell-damage-percent` keeps v1,
+  whose element it already has), each to its own v2; an artifact effect carries a weapon type
   (melee, ranged, bow, magic-wand, spell-staff) where the old loader allows it (3484–3488); the ramp is the artifact's (a
   list of effect index, field, values at Levels 1 and 80, decimals 1 or 2), allowed only on masterwork artifacts
   (3509–3519).
@@ -902,8 +953,11 @@ In `Statventure.Game.Data` (`Forge/`, `Items/`), plain functions of the records 
   equip and unequip with their five messages (4094–4102, 4112, 4131); the labels (`itemTypeLabel`, `itemKindLabel`,
   `itemCategoryLabel`, `itemRarityLabel`, `artifactEffectLabel`, `forgedItemStats`, `forgedArmorStats`,
   `equipmentItemStats`, `forgedAvailability`). `SheetContext.Artifacts` and `.Equipment` are then built from the hero's
-  gear.
-- **The oracle's new modules** (about 10 MB committed, files of at most about 3 MB):
+  gear. (Step 8 made `masterworkArtifactAt`, the artifact fold with the modifiers and `artifactEffectLabel` as
+  `Items/MasterworkArtifacts.cs`, `Items/ArtifactFold.cs` and `Effects/EffectLabels.cs`, with the loaders' cleaning in
+  `Items/ArtifactLoading.cs` and `KeyItemLoading.cs`: `ItemRules` calls them.)
+- **The oracle's new modules**, eleven (about 10 MB committed, files of at most about 3 MB; `artifact-rules` step 8's,
+  GM3-P56):
 
 | Module | Where | Covers | Size, estimated |
 | --- | --- | --- | --- |
@@ -916,7 +970,8 @@ In `Statventure.Game.Data` (`Forge/`, `Items/`), plain functions of the records 
 | `forge-curves` | Node | one fixed id per type (35) at every level 1–200 (power, scaling, price); the natural weapons at 1–200 | ~0.8 MB |
 | `forge-generate` | Node | the four generators and `armCharacter` with scripted draws, over the types, Levels 1, 20, 40, 60, 85, 100, 150 and 200, both sources | ~0.6 MB |
 | `item-helpers` | Node | GM3-P34's five helpers over their edges | small |
-| `item-rules` | test client | power, hit, crit chance and damage, armour and the equipment's defence over sample sheets; the fold (each artifact alone and in pairs); the equip rules (slots, counts, two-handed, the Hobbit, Limitless off); `getItem` per family; `masterworkArtifactAt` 1–200 for the 5; every label in the data and its edges; the stat rows' labels, values and titles; the details' and the rows' texts and messages | ~2–3 MB, under the 10 MiB hook |
+| `artifact-rules` (step 8, GM3-P56) | test client | the catalogue as the old loaders made it (85 artifacts, 5 key items); `artifactEffectLabel` over the 85's and the 37 masterworks' effects and 1,519 crafted effects (every kind, each field varied, the forge's branch); `masterworkArtifactAt` 1–200 for the 5 with the levelled ids read and made; the fold (each artifact alone and in pairs, crafted wears of every summed kind, Treasure Seeker's purse, the Relic Warden); `artifactWeaponModifier` and `artifactSpellModifier`; `parseItemFile`'s 127 and `loadConsumables`' 17 refusal cases | 0.99 MB, measured |
+| `item-rules` | test client | power, hit, crit chance and damage, armour and the equipment's defence over sample sheets; the equip rules (slots, counts, two-handed, the Hobbit, Limitless off); `getItem` per family; the labels step 8's module doesn't measure; the stat rows' labels, values and titles; the details' and the rows' texts and messages (not again what `artifact-rules` measures: the fold, the masterwork artifacts, the effects' labels) | ~2–3 MB, under the 10 MiB hook |
 
 ### The ids (GM3-P27)
 
@@ -1205,10 +1260,10 @@ brings new-style heroes (the rework, or the first that shows a new-style face).
 
 | What | How many | From |
 | --- | --- | --- |
-| Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records (3 as built by step 3, with `forge.scaling`, and 7 records of the forge kinds' parts: 21 forge record types) | Q9, GM3-P26 |
-| Effects | the `effect` union v2: 89 new subtypes, 112 in all, grown fields | GM3-P28 |
+| Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records (3 as built by step 3, with `forge.scaling`, and 7 records of the forge kinds' parts: 21 forge record types; step 8's 4 item record types, the two kinds with the ramp and the shop offer, and Turning Seasons' two parts of the union) | Q9, GM3-P26, GM3-P56 |
+| Effects | the `effect` union v2: 103 new subtypes, 126 in all, grown fields | GM3-P28, GM3-P55 |
 | The gear in the save | `actor.gear` v1, `actor.sheet` v2, `save.game` v3 | GM3-P30 |
-| The oracle | 10 new modules, about 10 MB | GM3-P29, GM3-P34 |
+| The oracle | 11 new modules, about 10 MB | GM3-P29, GM3-P34, GM3-P56 |
 | Screens | the inventory with its details, the doll's compact slots, the Dev catalogue with Q5's 73 entries more | Q5, Q6, Q15 |
 | Sounds | 5 | Q13 |
 | Spring presets | about 6 (long hair, bust, pleated skirt, cape, the tails' kinds) | GM3-P4 |
@@ -1481,9 +1536,11 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      GM3-P54's shape; `armCharacter`, the templates and the natural weapons; 10686 + 1425 = 12111 tests on the GPU and
      on lavapipe (11 new); 168 mutations, 156 killed, 12 that can't differ. **Left to step 12** (GM3-P54): a forged
      item's `effect` list and `artifactEffectLabel`'s branch for the casters' spell effects.
-8. **Artifacts, key items and the effect kinds** (rules; A3; GM3-P28). After 3; beside 7.
-   - Owns: `Items/` (`item.artifact`, `item.key-item`), `Effects/` (the union v2, the 89 subtypes, the grown fields, the
-     labels), the masterwork ramp, the artifact fold, the converter for the two files; and (GM3-P44) the `effects` field
+8. **Artifacts, key items and the effect kinds** (rules; A3; GM3-P28, GM3-P55, GM3-P56, GM3-P59). After 3; beside 7.
+   Running since 2026-12-05, a worker on `gm3-step8`; done 2026-12-06 ("How it works", step 8).
+   - Owns: `Items/` (`item.artifact`, `item.key-item`), `Effects/` (the union v2, the 103 subtypes (GM3-P55), the grown
+     fields, the labels), the masterwork ramp, the artifact fold (`ArtifactSheetTotals`, GM3-P56), the converter for the
+     two files, the client module `artifact-rules` (GM3-P56); and (GM3-P44) the `effects` field
      of `forge.masterwork` (a list of `effect`), its part of the forge converter (`OldForgeTables`), its comparison with
      the oracle's `MASTERWORKS` (`ForgeOldForms`, `ForgeDataTests`) and its test, the kind's v1 rewritten in place (its
      layout `forge.masterwork.txt`, its 37 data files, its fixtures; `data.pak` made again).
@@ -1491,7 +1548,12 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - Nothing of the built items is step 8's: their `effect` list and the label branch for the casters' spell effects are
      step 12's (GM3-P54).
    - Finished: the 85 and the 5 written from the JSON; the labels of all 110 kinds equal the old ones; the fold equal on
-     the `item-rules` cases; the union's upgrade fixtures; mutations killed. No approval.
+     the `artifact-rules` cases; the union's upgrade fixtures; mutations killed. No approval.
+   - **Done (2026-12-06):** the 85 artifacts and 5 key items equal to the old files; 103 new subtypes, 126 in all, the
+     110 kinds labelled as the old ones (1,519 crafted labels); the fold on its 206 wears; the masterworks' 48 effects;
+     `data.pak` made again (686 entries); GM2's copies of the race files written again (GM3-P59); 10688 + 1489 = 12177
+     tests on the GPU and on lavapipe (66 new); 115 mutations, 114 killed, 1 that can't differ; the end-to-end flow
+     639 of 639.
 9. **Weapon and caster parts** (the manager, Blender). After 4 (O1 and O3 answered).
    - The first maker's full set of weapon parts for approval, then the other seven; the casters' parts; the string and
      the arrow; made to the clips' grips and measured (GM3-P12); shown on the fit bodies and in GM2 heroes' hands (the
@@ -1503,8 +1565,9 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      (Q19) as the pattern for the other seven makers; with it the user's Q17 (the fit hands modelled closed, the
      manager's builder change, brought in by step 5; their fingers weighted to the hand by Q20) and Q18 (the flail's
      chain and ball a chain of spring bones in the item's model, its rig built here). Dwarven's 16 types approved on
-     2026-12-06 (Q21), Elven's 20 the same day (Q22). Next: the other five makers (Boreal Bolt first), the casters'
-     parts and the pictures in GM2 heroes' hands.
+     2026-12-06 (Q21), Elven's 20 (Q22) and Boreal Bolt's 20 (Q23) the same day. Next: Abyss, then Hellmade,
+     Hearthforge, Outlaw, the casters' parts, the club, the string and the arrow, and the pictures in GM2 heroes'
+     hands.
 
 Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
 
@@ -1551,6 +1614,10 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
     - Also owns (GM3-P54): a forged item's `effect` list, its masterwork's `effects` (step 8's field) then the item's own
       forge effects (`ForgeItem.OwnEffects`) as step 8's v2 subtypes; `artifactEffectLabel`'s branch for a spell cost or
       power effect with `categories` or `excludeElement`, through `ForgeRules.SpellEffectText`.
+    - With step 8 (GM3-P56): `item-rules` doesn't measure again what step 8's `artifact-rules` does (the fold, the
+      masterwork artifacts, the effects' labels); step 12 builds `SheetContext.Artifacts` with step 8's `ArtifactFold`
+      and gives `EffectLabels` its `SpellEffectText` (`EffectLabelNames`, a function of an `effect`) as step 7's
+      `ForgeRules.SpellEffectText`, which takes the forge's `ForgeCasterEffect`, of the v2 spell effect.
     - Must not touch: the screens, models.
     - Finished: equal on every case; a GM2 save opens with empty gear; GM3-P31's corrections; mutations killed. No
       approval.
@@ -1739,7 +1806,6 @@ The engine's spring bones (GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48
   packages and the credits row are step 23's (GM3-P57: the row moved the game's About end capture at 1× by 1 px, an
   engine difference in the scroller's end; the work kept on `gm3-step23-wip`).
 - **Left:** to step 5 and to item work, as step 1 says ("Steps").
-
 ### Step 2: the fit bodies in the repo as mannequins (2026-12-04 and 05, the branch `gm3-step2`)
 
 **The family `Tools/Models/anime/`** (its README), a port of the manager's approved builders
@@ -1931,6 +1997,134 @@ comparison sheets are scratch).
   rarity, element, type) and `PartOptions` for the parts. Step 8: the Help of `effect.spell-cost-percent` has the sign
   backwards (app.js 2387: `cost × (1 − total/100)`, a positive amount a discount).
 
+### Step 8: artifacts, key items and the effect kinds (2026-12-05 and 06)
+
+- **The oracle** (`Tools/OldGameOracle/modules/artifact-rules.cjs`, GM3-P56; in the old game's page, as the race rules):
+  eight parts over the old files and functions as they are (`artifacts.json`, `key-items.json`, `races.json`, `app.js`,
+  `combat.js`, `forge-engine.js`, `shop-engine.js`), its crafted inputs in `Tools/OldGameOracle/cases/artifact-cases.json`
+  (written once by a scratch script from the effect records' fields, kept by hand since): the catalogue as `parseItemFile`
+  and `loadConsumables` made it, with each artifact effect's `artifactEffectLabel` and the race and class names it read;
+  the 37 masterworks' effects with their labels; 1,519 crafted effects' labels (every kind, its amount negative, zero, in
+  tenths' halves and past 10²¹, each other field varied, defaulted, unset and empty, the tiers' and summons' ends, the
+  forge's branch); the five masterwork artifacts at Levels 1–200 through `getItem`, eleven levelled ids read and eleven
+  levels made into ids (`masterworkArtifactIdAt`); the fold (`calculateArtifactEffectsUncached`, the worn artifacts,
+  purse and class levels stubbed) of each artifact alone, in 85 pairs and in 36 crafted wears (every summed kind, the
+  kept modifiers, Treasure Seeker at three levels with five purses, the Relic Warden's class level about 4); the weapon
+  and spell modifiers (11 weapon types × 5 kinds, 48 spells × 4 kinds); `parseItemFile`'s refusals on 127 crafted entries
+  (one rule broken at a time, and the edges) and `loadConsumables`' on 17 (through a `fetch` stub, restored after). 8
+  cases, `Reference/old-game/artifact-rules.json`, 0.99 MB.
+- **The records** (`Game/Statventure.Game.Data/Items/`, all v1; the folders, prefixes and word lists in `ItemNames`):
+  `item.artifact` at `data/items/artifacts/<id>` (name, rarity, priceSilver, priceRamp, description, effects, ramps,
+  shopAvailable, automaticDrop, catalogueAvailable, playerSellable, droppable, shopOffer, order) and `item.key-item` at
+  `data/items/key-items/<id>` (name, rarity, description, priceSilver, catalogueAvailable, playerSellable, droppable,
+  automaticDrop, order); the helpers `item.artifact.ramp` and `item.shop-offer`. What a modder meets (GM3-P56): the old
+  ids are the entries' names, their starts `artifact-` and `key-item-` the kinds' name rules (`ArtifactNameRule`,
+  `KeyItemNameRule`: one segment, the start and more); the rarity a select of the seven, in small letters; `order` 10,
+  20, … in the old file's order (the catalogue lists by it, the same number by id: `ItemCatalogue`); every flag the old
+  loaders read as `!== false` true when absent, with `playerSellable`, `droppable`, `shopOffer` and the key item's
+  `automaticDrop` saying in their `[Help]` that their rule comes with a later milestone's (the shops', GM6; the loot's).
+  `item.shop-offer` has the same fields as step 3's `forge.masterwork.shop-offer` (region, settlement, item, quantity);
+  the shops' milestone (GM6) may fold the two. Left out: an artifact's `look` and `placeholderArt`; a key item's `type`
+  (always `key-item`) and `shopAvailable` (the old loader refused any but false; the converter does too).
+- **The ramps' shape:** `priceRamp` is the old pair as it is (the prices at Levels 1 and 80). An effect's `ramp` and
+  `rampDecimals` move off the effect, whose union the races and the forge share, to the artifact's `ramps`, a list of
+  `{effect, ramp, rampDecimals}`: `effect` the effect's place in the list (from 0), `ramp` the old object as it is (each
+  ramped field, `amount` or `strengthPercent`, with its values at Levels 1 and 80), `rampDecimals` 1 or 2 (not set: 1, as
+  `rampDecimals || 1`). The checks hold a ramp to a masterwork artifact, an effect it has, once each, the fields the old
+  rule ramps.
+- **The `effect` union v2** (GM3-P28, GM3-P55, GM3-P56; `Effects/ArtifactEffects.cs`, `EquipmentEffects.cs`): 103 new
+  subtypes after GM2's 23 (tags 24–82 the artifacts' loader's kinds in its order, 83–126 the old weapons' and armour's
+  loader's and then the masterworks' in the order `MASTERWORKS` names them), 126 in all, with Turning Seasons' two parts
+  (`effect.turning-seasons.season`, `.timed`). Each field is one the old code reads, under its old name, with the old
+  default where the old rules agree on one; a number the old rules read differently when absent is optional (not set:
+  absent; a low-HP summon's strength, an optional Mana or Armor share), and Critical Chain's `maxAmount`, which the old
+  battle reads as Infinity in one place and 300 in the other, is not set when absent ("Game inconsistency" in
+  `Docs/Notes.md`). `spell-cost-percent` v2 adds `minTier`, `maxTier`, `summonOnly`, `categories`, `excludeElement`;
+  `spell-power-percent` v2 `maxTier`, `categories`, `excludeElement`; both v1s frozen with their `Upgrade()`, which keeps
+  every field and limits nothing. Its `amount` Help said "added to the Mana cost"; the old rule takes it off
+  (`artifactSpellModifier`, the label's "reduction"): corrected to "taken off the Mana cost (below 0 makes spells
+  dearer)", the rule unchanged. The six kinds of the old weapons' and armour's loader that no item has had since the
+  forge (`spell-add-element`, `damage-percent-vs-slower`, `bonus-basic-attack-percent`, `golden-apex-choice`,
+  `weapon-crit-percent-vs-class`, `restore-mana-on-elemental-hit-percent`) are records whose rule is the battle
+  milestone's, as their `[Help]` says; so are all the battle's kinds (GM5).
+- **The labels** (`Effects/EffectLabels.cs`): `artifactEffectLabel` (app.js 3786–3925) for every kind, the 110 it names
+  and the races' 16 others by their type string, with the tiers' and summons' ends; numbers as the old one writes them
+  (`formatValue`, JavaScript's `String`, `toFixed(1)` exactly: `JsValues`); the races' and classes' names from
+  `EffectLabelNames` (an id with no name shows as the id). A `spell-cost-percent` or `spell-power-percent` with
+  categories or an excluded element is the forge's text (`ForgeRules.spellEffectText`, step 7's), which
+  `EffectLabelNames.SpellEffectText` gives: step 12 passes it; without it the label throws. Not ported here (the forge's).
+- **The loaders** (`ArtifactLoading`, `KeyItemLoading`): an artifact as `parseItemFile` left it (the name trimmed, its
+  first letter a capital; the rarity in small letters; each effect with only the fields the artifacts' loader kept, its
+  weapon type and element trimmed and in small letters, "meele" read as melee, race ids slugified once each; a masterwork
+  artifact the Level-80 copy); a key item's name trimmed (its first letter as written). The records hold the files as
+  written; the catalogue (`ItemCatalogue.Load`, strict, and `Read`, the checks') gives them by id in their order.
+- **The masterwork artifacts** (`MasterworkArtifacts`): `At(baseId, artifact, level)` is `masterworkArtifactAt` (each
+  ramped field on the straight line through its Levels 1 and 80 values, rounded to its decimals; the description's
+  `{amount}`, `{amount2}` and `{strength}` filled, "NaN" for an effect it hasn't; the price ramp to the nearest 100, not
+  below 0), its id always `<base>-lv<level>`; the catalogue's plain id is the Level-80 copy, as `getItem` gave it.
+  `ParseId` reads `<base>-lv<1–3 digits>` at Levels 1–200 (`-lv007` is Level 7), `IdAt` makes the id of any number
+  (clamped to 1–200 after `toInteger`, NaN as 1).
+- **The fold** (`ArtifactFold`, GM3-P56): `Of(worn, walletSilver, relicWardenLevel)` is `calculateArtifactEffectsUncached`
+  in its order into `ArtifactSheetTotals` (grown to every field of the old totals: the weapon, armour, evasion, accuracy,
+  spell cost and power, trap limit, the modifiers kept aside); Treasure Seeker's Luck counts whole Platinums of the purse
+  (`floor(wallet / 10000 × amount)`); a Relic Warden of class level 4 or more has the attributes' three totals × 1.1.
+  `WeaponModifier` and `SpellModifier` are `artifactWeaponModifier` and `artifactSpellModifier`. GM2's sheet doesn't read
+  the new fields yet (step 12 wires `SheetContext.Artifacts`): its tests pass unchanged.
+- **The checks** (G4; `ItemArtifact`, `ItemKeyItem`, `ItemChecks`): what `parseItemFile` (3364–3535) refused, at the
+  field: a name; a whole price of 0 or more; a ramp or price ramp only on a masterwork artifact, a price ramp two whole
+  numbers; each effect a kind the artifacts' loader took (65), a finite amount, a stat among the eight, the low-HP kinds'
+  threshold and summons, a weapon type on the weapon kinds and an element on the spell kinds and the two element kinds
+  only, among their words, race ids, `ARTIFACT_EFFECT_FIELDS`' percentages (0–100) and turns and counts (1–20), a tier
+  1–10; a shop offer's three ids and whole quantity. A key item: a name and a whole price. Duplicate ids can't be (an
+  entry is its id). Where the port parts from the old loaders on purpose (`ArtifactRulesTests` holds each as a
+  difference): a rarity in capitals or padded, which the old loaders made small (and the artifacts' trimmed), is refused
+  by the select; an empty weapon type or element, which the old artifacts' loader refused, is none (the record can't tell
+  it from absent); an empty category list, which the old label took to the forge's branch (`[]` is true), is none (the
+  forge's tables never write one, FE 695).
+- **The masterworks' effects** (GM3-P44): `forge.masterwork` v1's field 5, `effects` (a list of `effect`), the fields
+  after it one number on; the converter (`OldForgeTables`) reads each effect into its subtype (a member no field has is
+  refused), `ForgeOldForms` writes it back; the 37 data files, the layout and the three fixtures rewritten in place. 48
+  effects on 36 masterworks (Plasma Blade has none), 45 kinds.
+- **The data** (`Assets/Data/data/items/`, 90 files) is the converter's (`Tests/Statventure.Game.Tests/Items/
+  OldItemFiles.cs`, with `OldEffects` for the effects) output, written with `STATVENTURE_ITEM_DATA=write`
+  (`ItemDataTests`); a key it doesn't know is refused. The races' 28 files and the 37 masterworks' are written again with
+  the union at v2 (`STATVENTURE_RACE_DATA=write`, `STATVENTURE_FORGE_DATA=write`), and with them GM2's two copies of race
+  files, the live views' nine and the assembly's human (`STATVENTURE_LIVE_VIEWS=write`, `STATVENTURE_ASSEMBLY_LOOKS=write`;
+  GM3-P59). `make-data-pack.sh` packs it all into `data.pak` (686 entries).
+- **Comparing with the old objects:** a record can't tell a member written at its default (`turns: 2`, `amount: 0`,
+  `target: null`) from one left out, and the old rules read the two alike; both sides are compared with the members at
+  their field's default left out (`OldEffects.ToOld` and `Comparable`), keys in any order (`ForgeOldForms.Difference`).
+- **The tests** (`Items/ItemDataTests.cs`, `ItemRecordTests.cs`, `ArtifactRulesTests.cs`; the editor's
+  `Editor/Game/ItemKindTests.cs`): the committed data is the converter's output; each artifact and key item, written back
+  in its old form apart from the converter (`ItemOldForms`), is its old entry; the orders; the 90 records pass their
+  checks; `data.pak` holds them. Against the oracle: the catalogue as the old loaders made it, each label of the 85's and
+  the masterworks' effects, the 1,519 crafted labels (the forge's branch through a given `SpellEffectText`, and throwing
+  without one), 110 kinds labelled; the five masterwork artifacts at every level, the ids read and made; the fold on its
+  206 wears, exactly; the modifiers; each loader refusal, the port refusing the same entries by the converter, the name
+  rule or a check, but the listed differences. The fixtures: an artifact holding one of each of the 126 effects with
+  ramps and a shop offer, the game's Second Wind Artifact and Shadow Crystal; GM2's race fixtures read as v2 with every
+  effect kept. In the editor the game's 90 entries are of their kinds and named by their ids, a mod's artifact opens in
+  the form (its rarity a select, its checks at their fields) and New entry offers the two kinds; `Assets/Data` holds the
+  items only directly in their two folders (`LookDataTests`); the entry list's goldens with `data/items` recaptured
+  (list-marks 880 px tall). What the oracle can't show has tests of its own: a forge text given with a small first letter
+  gets its capital (the forge's own begins with its sign); an amount that isn't a number counts as 0 in the fold and the
+  loader still cleans a rarity in capitals (neither can be written in a record's JSON); an effect's numbers are finite;
+  JavaScript's `String`, `toFixed(1)` and `formatValue` at their edges (`JsNumberTextTests`); a falling price ramp and
+  the ramps' decimals (`ItemRecordTests`). Mutations (`claude-work/gm3/step8/mutations.json`, 115): each label rule
+  (the forge's branch, the signs, the ends, the "and", the names, the defaults the old `||` gives), the number texts,
+  the masterwork artifacts' ramp, price, description and ids, the fold's sums, Relic Warden and Treasure Seeker, the
+  modifiers, the loaders' cleaning, each check, the catalogue's order and strictness, the name rules and the two
+  `Upgrade()`s; 114 killed (eight of them after the oracle's three label cases and the tests above were added), one
+  equivalent: the weapon modifier's exact type compared in small letters, which the mechanical comparison implies
+  (`normalizeWeaponType` makes both small first).
+- **For steps 7, 12 and 15–17:** step 7's `ForgeRules.SpellEffectText` is the labels' forge branch (`EffectLabelNames`);
+  step 7's built items hold no effect list, step 12 builds it from `forge.masterwork.effects` and the casters' effects as
+  `spell-cost-percent` and `spell-power-percent` v2 with their categories (GM3-P54). Step 12 wires
+  `SheetContext.Artifacts` to `ArtifactFold.Of` with the worn artifacts (`ArtifactLoading.Load`, a levelled id through
+  `MasterworkArtifacts.ParseId` and `At`), the purse's worth (`ShopRules.walletValue`) and the Relic Warden's level, and
+  gives the labels the races' and classes' names; `item-rules` doesn't measure again what `artifact-rules` does. The
+  screens (15–17) show `EffectLabels.Label` for an artifact's effects and the masterworks'.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -1939,8 +2133,8 @@ list); none yet.
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
-day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5, 6, 8 and 23, each on its own branch; step 7
-done); step 4 is done.** Nothing of GM3 waits on the user.
+day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5, 6 and 23, each on its own branch; steps 7 and
+8 done); step 4 is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -1974,12 +2168,20 @@ done); step 4 is done.** Nothing of GM3 waits on the user.
   each exactly the approved `.blend`'s and built twice to the same bytes; the lighten trial for GM3-P24 (about 18.7k and
   24.9k triangles for the woman with her hair at two battle levels); the 34 clips' findings measured in the engine and
   recorded, the clips unchanged. The manager's GM3-P49 (double-sided) and GM3-P50 (the extras step 5's; `anime/` out of
-  the models packs) settled its questions. Comparison sheets for the manager in scratch
-  (`claude-work/gm3/step2/approval/`); no approval of the user. 10686 + 1414 = 12100 tests on the GPU and on lavapipe
-  (30 new); 35 mutations, all killed. Wave 1 has landed with it.
+  the models packs) settled its questions. Comparison sheets in scratch (`claude-work/gm3/step2/approval/`), shown to
+  the user on 2026-12-06: the mannequins match the approved fit models (Q24). 10686 + 1414 = 12100 tests on the GPU and
+  on lavapipe (30 new); 35 mutations, all killed. Wave 1 has landed with it.
 - **2026-12-06, step 7 done (`gm3-step7`, worked on 2026-12-05):** `ForgeRules`, the old forge without reforge on the
   records, held to seven new oracle modules (13,568 cases) case for case; the manager's GM3-P54 (asked by the step: a
   built item keeps its own spell effects in the forge's form and names its masterwork by key; the `effect` list and its
   label branch are step 12's); the old game's oddities ported as they are and listed ("How it works", step 7). Recorded
   with it: the user's Q22 (Elven's weapons approved, 2026-12-06). 10686 + 1425 = 12111 tests on the GPU and on lavapipe
   (11 new); 168 mutations, 156 killed, 12 that can't differ.
+- **2026-12-06, step 8 done (`gm3-step8`, worked on 2026-12-05):** the 85 artifacts and 5 key items as records, written
+  from the old files by the converter and held to them and to the new oracle module `artifact-rules`; the `effect` union
+  at v2, 103 new subtypes, 126 in all, the 110 labelled (GM3-P55); the forge's spell fields (GM3-P56, the cost's Help
+  corrected); the masterwork artifacts' levels; the fold; the masterworks' effects (GM3-P44); `data.pak` made again; the
+  editor shows the kinds ("How it works", step 8). Recorded with it: the manager's GM3-P55 and GM3-P56 (2026-12-05) and
+  GM3-P59 (2026-12-06: GM2's copies of the race files follow the data's record version), and the user's Q23 (Boreal
+  Bolt's weapons approved) and Q24 (step 2's mannequins match the approved fit models), 2026-12-06. 10688 + 1489 = 12177
+  tests on the GPU and on lavapipe (66 new); 115 mutations, 114 killed, 1 that can't differ.

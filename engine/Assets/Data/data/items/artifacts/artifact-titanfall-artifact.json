@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.low-hp-summon": 1,
+    "item.artifact.ramp": 1
+  },
+  "name": "Titanfall",
+  "rarity": "masterwork",
+  "priceSilver": 25000,
+  "priceRamp": [
+    2000,
+    36000
+  ],
+  "description": "When you fall below 50% maximum HP, a Steelguard Golem at {strength}% of its strength (HP and damage) aids you for the rest of the battle. The armored Elemental protects allies. Triggers once per combat; re-equipping does not reset it.",
+  "effects": [
+    {
+      "$type": "effect.low-hp-summon",
+      "amount": 1,
+      "thresholdPercent": 50,
+      "enemyId": "steelguard-golem-level-35",
+      "strengthPercent": 130
+    }
+  ],
+  "ramps": [
+    {
+      "effect": 0,
+      "ramp": {
+        "strengthPercent": [
+          40,
+          130
+        ]
+      }
+    }
+  ],
+  "shopAvailable": false,
+  "automaticDrop": false,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 840
+}

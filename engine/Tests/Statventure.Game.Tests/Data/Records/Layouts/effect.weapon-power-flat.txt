@@ -1,0 +1,3 @@
+effect.weapon-power-flat 1
+  1 amount: float64 = 0
+  2 weaponType: string = ""

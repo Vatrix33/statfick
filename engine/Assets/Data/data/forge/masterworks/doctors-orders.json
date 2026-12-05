@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.healing-given-percent": 1,
+    "effect.healing-received-percent": 1
   },
   "name": "Doctor's Orders",
   "type": "robe",
@@ -10,6 +13,16 @@
     "trim"
   ],
   "mainMaker": "institute-of-magic",
+  "effects": [
+    {
+      "$type": "effect.healing-given-percent",
+      "amount": 50
+    },
+    {
+      "$type": "effect.healing-received-percent",
+      "amount": 25
+    }
+  ],
   "story": "The Institute's healers wear it white so that every stain shows. Its wards were stitched by physicians who refused to lose a patient.",
   "soldAt": "Institute of Magic",
   "fixedRunes": [],

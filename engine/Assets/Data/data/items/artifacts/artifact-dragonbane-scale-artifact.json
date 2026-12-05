@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.damage-percent-vs-race": 1
+  },
+  "name": "Dragonbane Scale",
+  "rarity": "rare",
+  "priceSilver": 6000,
+  "description": "+15% damage against dragons.",
+  "effects": [
+    {
+      "$type": "effect.damage-percent-vs-race",
+      "amount": 15,
+      "raceIds": [
+        "dragon"
+      ]
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 540
+}

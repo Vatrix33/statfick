@@ -126,7 +126,10 @@ static class ForgeOldForms
         ["code"] = r.Code, ["name"] = r.Name, ["rarity"] = r.Rarity, ["group"] = r.Group, ["effect"] = Bonus(r.Effect),
     };
 
-    /// <summary>A masterwork's entry of <c>MASTERWORKS</c> without its <c>effects</c> (GM3 step 8's, GM3-P44), <c>placeholderArt</c> and <c>color</c>.</summary>
+    /// <summary>
+    /// A masterwork's entry of <c>MASTERWORKS</c> without its <c>placeholderArt</c> and <c>color</c>, its effects each as
+    /// <see cref="OldEffects.ToOld"/> writes it (GM3 step 8, GM3-P44; held to the old ones made <see cref="OldEffects.Comparable"/>).
+    /// </summary>
     public static JsonObject Masterwork(ForgeMasterwork m)
     {
         var o = new JsonObject { ["name"] = m.Name, ["type"] = m.Type };
@@ -134,6 +137,7 @@ static class ForgeOldForms
             o["parts"] = new JsonArray([.. m.Shapes.Select(s => s is null ? null : JsonValue.Create(s))]);
         if (m.MainMaker is not null)
             o["mainMaker"] = m.MainMaker;
+        o["effects"] = new JsonArray([.. m.Effects.Select(e => (JsonNode)OldEffects.ToOld(e))]);
         o["story"] = m.Story;
         if (m.Element is not null)
             o["element"] = m.Element;

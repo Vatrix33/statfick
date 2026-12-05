@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.exp-percent": 1
+  },
+  "name": "Studious Quill",
+  "rarity": "uncommon",
+  "priceSilver": 2000,
+  "description": "+10% EXP from battles.",
+  "effects": [
+    {
+      "$type": "effect.exp-percent",
+      "amount": 10
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 190
+}

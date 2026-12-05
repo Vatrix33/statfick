@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.ranged-splash-percent": 1,
+    "item.artifact.ramp": 1
+  },
+  "name": "Arrowtip Rain",
+  "rarity": "masterwork",
+  "priceSilver": 24000,
+  "priceRamp": [
+    2000,
+    36000
+  ],
+  "description": "Each time a ranged attack deals damage, deal {amount}% of that damage to all other enemies. Misses and melee attacks do not trigger it.",
+  "effects": [
+    {
+      "$type": "effect.ranged-splash-percent",
+      "amount": 25
+    }
+  ],
+  "ramps": [
+    {
+      "effect": 0,
+      "ramp": {
+        "amount": [
+          6,
+          25
+        ]
+      }
+    }
+  ],
+  "shopAvailable": false,
+  "automaticDrop": false,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 830
+}

@@ -1,3 +1,4 @@
+using Statventure.Game.Data.Effects;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Forge;
@@ -5,9 +6,9 @@ namespace Statventure.Game.Data.Forge;
 /// <summary>
 /// A masterwork or an Exotic (record <c>forge.masterwork</c>, the kind at <c>data/forge/masterworks</c>; FE's
 /// <c>MASTERWORKS</c>, 1101–1383, by its key): a named weapon, staff, wand or piece of armour of a type, its shapes, main
-/// maker and story, and its own additions. Left out: <c>placeholderArt</c> and <c>color</c> (the models replace them).
-/// Its <c>effects</c> aren't here yet: they need the <c>effect</c> union's new kinds, GM3 step 8's, which adds the field
-/// to this version (GM3-P44).
+/// maker, effects and story, and its own additions. Left out: <c>placeholderArt</c> and <c>color</c> (the models replace
+/// them). Its <c>effects</c> came with the <c>effect</c> union's new kinds in GM3 step 8, added to this version in place
+/// in the old order (GM3-P44: field 5, the fields after it one number on).
 /// </summary>
 [Kind("Forge masterwork", ForgeNames.MasterworksFolder)]
 [Help("A masterwork or an Exotic: a named item of a weapon or armour type with its own shapes, main maker, story and additions, forged at the level of whoever gets it.")]
@@ -21,22 +22,24 @@ public sealed record ForgeMasterwork
     public IReadOnlyList<string?> Shapes { get; init; } = [];
 
     [Field(4)] [Help("mainMaker: the maker of its main part, always (not set: any maker who makes it).")] [References(typeof(ForgeMaker))] public string? MainMaker { get; init; }
-    [Field(5)] [Help("story: the sentences its description ends with.")] public string Story { get; init; } = "";
-    [Field(6)] [Help("element: the element it deals whatever its parts (a staff's or wand's: its stone's).")]
+    [Field(5)] [Help("effects: what it does besides its parts' and runes' bonuses, each an effect the battle and the item rules read (the old effects, keyed kind).")]
+    public IReadOnlyList<Effect> Effects { get; init; } = [];
+    [Field(6)] [Help("story: the sentences its description ends with.")] public string Story { get; init; } = "";
+    [Field(7)] [Help("element: the element it deals whatever its parts (a staff's or wand's: its stone's).")]
     [Choices("basic", "fire", "water", "earth", "wind", "lightning", "ice", "holy", "dark", "nature", "death", "blood")]
     public string? Element { get; init; }
-    [Field(7)] [Help("resist: % resistance to each element named that it adds.")] [Unit("%")] public IReadOnlyDictionary<string, double>? Resist { get; init; }
-    [Field(8)] [Help("soldAt: the shop it is sold at, as its description names it (not set: found, not bought).")] public string? SoldAt { get; init; }
-    [Field(9)] [Help("shopOffer: the settlement whose shop offers it for an item.")] public ForgeShopOffer? ShopOffer { get; init; }
-    [Field(10)] [Help("armorBonusPercent: % added to its armour.")] [Unit("%")] public double? ArmorBonusPercent { get; init; }
-    [Field(11)] [Help("attacksAs: the weapon type a staff or wand attacks as, with its scalings and element.")] public ForgeAttacksAs? AttacksAs { get; init; }
-    [Field(12)] [Help("fixedRunes: runes that are part of it: never in its id or its slots, never taken out.")] [References(typeof(ForgeRune))]
+    [Field(8)] [Help("resist: % resistance to each element named that it adds.")] [Unit("%")] public IReadOnlyDictionary<string, double>? Resist { get; init; }
+    [Field(9)] [Help("soldAt: the shop it is sold at, as its description names it (not set: found, not bought).")] public string? SoldAt { get; init; }
+    [Field(10)] [Help("shopOffer: the settlement whose shop offers it for an item.")] public ForgeShopOffer? ShopOffer { get; init; }
+    [Field(11)] [Help("armorBonusPercent: % added to its armour.")] [Unit("%")] public double? ArmorBonusPercent { get; init; }
+    [Field(12)] [Help("attacksAs: the weapon type a staff or wand attacks as, with its scalings and element.")] public ForgeAttacksAs? AttacksAs { get; init; }
+    [Field(13)] [Help("fixedRunes: runes that are part of it: never in its id or its slots, never taken out.")] [References(typeof(ForgeRune))]
     public IReadOnlyList<string> FixedRunes { get; init; } = [];
-    [Field(13)] [Help("totalsBonus: what it adds to its totals besides its parts.")] public ForgeBonus? TotalsBonus { get; init; }
-    [Field(14)] [Help("exotic: an Exotic, kept apart from the masterworks (never in the shops' or the Guild's lists).")] public bool Exotic { get; init; }
-    [Field(15)] [Help("fixedSlots: its rune slots, always this many (at most 4; not set: rolled as any weapon's).")] public int? FixedSlots { get; init; }
-    [Field(16)] [Help("perRuneBonus: what each rune in it adds besides its own effect.")] public ForgeBonus? PerRuneBonus { get; init; }
-    [Field(17)] [Help("Where it comes in the masterworks' list (MASTERWORKS' order): lower first, the same number by id. The game's are 10, 20, … in the old order.")]
+    [Field(14)] [Help("totalsBonus: what it adds to its totals besides its parts.")] public ForgeBonus? TotalsBonus { get; init; }
+    [Field(15)] [Help("exotic: an Exotic, kept apart from the masterworks (never in the shops' or the Guild's lists).")] public bool Exotic { get; init; }
+    [Field(16)] [Help("fixedSlots: its rune slots, always this many (at most 4; not set: rolled as any weapon's).")] public int? FixedSlots { get; init; }
+    [Field(17)] [Help("perRuneBonus: what each rune in it adds besides its own effect.")] public ForgeBonus? PerRuneBonus { get; init; }
+    [Field(18)] [Help("Where it comes in the masterworks' list (MASTERWORKS' order): lower first, the same number by id. The game's are 10, 20, … in the old order.")]
     public int Order { get; init; }
 
     /// <summary>Q10: at most four fixed slots (a masterwork's id says <c>s0</c> to <c>s4</c>, FE 1475).</summary>

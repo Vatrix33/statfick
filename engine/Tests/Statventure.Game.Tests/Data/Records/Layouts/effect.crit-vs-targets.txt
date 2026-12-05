@@ -1,0 +1,5 @@
+effect.crit-vs-targets 1
+  1 classIds: list<string> = []
+  2 raceIds: list<string> = []
+  3 chance: float64 = 0
+  4 damage: float64 = 0

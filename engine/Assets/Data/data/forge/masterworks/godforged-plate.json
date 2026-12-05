@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.defense-cap": 1
   },
   "name": "Godforged Plate",
   "type": "full-plate",
@@ -10,6 +12,13 @@
     "fittings"
   ],
   "mainMaker": "hearthforge",
+  "effects": [
+    {
+      "$type": "effect.defense-cap",
+      "target": "evasion",
+      "amount": 0
+    }
+  ],
   "story": "Plate the god of the forge made for himself. Nothing pierces it easily, but nothing dodges in it either.",
   "armorBonusPercent": 25,
   "fixedRunes": [],

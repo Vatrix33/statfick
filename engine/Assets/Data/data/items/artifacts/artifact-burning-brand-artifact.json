@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.on-hit-burn": 1
+  },
+  "name": "Burning Brand",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "Weapon hits have a 20% chance to burn the target for 3% of its maximum HP per turn for 2 turns.",
+  "effects": [
+    {
+      "$type": "effect.on-hit-burn",
+      "amount": 3,
+      "chance": 20,
+      "durationTurns": 2
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 500
+}

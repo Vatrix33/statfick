@@ -10,13 +10,13 @@ namespace Statventure.Game.Tests;
 /// (<c>data/forge/&lt;kind&gt;/&lt;the old id&gt;</c>), and their JSON forms, which <c>Assets/Data/data/forge/</c> holds
 /// (written with <c>STATVENTURE_FORGE_DATA=write</c>, <c>ForgeDataTests</c>). Each kind's <c>order</c> is 10, 20, … in its
 /// table's order. A key the converter doesn't know is refused, so nothing of a table is dropped unseen: only the
-/// masterworks' <c>placeholderArt</c> and <c>color</c> are left out (Arms.md, "The records"), and their <c>effects</c>,
-/// which are GM3 step 8's (GM3-P44).
+/// masterworks' <c>placeholderArt</c> and <c>color</c> are left out (Arms.md, "The records"). Their <c>effects</c> (GM3
+/// step 8, GM3-P44) are the <c>effect</c> union's subtypes, made by <see cref="OldEffects"/>.
 /// </summary>
 static class OldForgeTables
 {
-    /// <summary>The masterworks' keys the records leave out: <c>effects</c> (step 8's, GM3-P44), <c>placeholderArt</c> and <c>color</c>.</summary>
-    public static readonly IReadOnlyList<string> MasterworkKeysLeftOut = ["effects", "placeholderArt", "color"];
+    /// <summary>The masterworks' keys the records leave out: <c>placeholderArt</c> and <c>color</c>.</summary>
+    public static readonly IReadOnlyList<string> MasterworkKeysLeftOut = ["placeholderArt", "color"];
 
     static readonly Lazy<IReadOnlyList<(string Path, object Record)>> All = new(() =>
     [
@@ -213,13 +213,17 @@ static class OldForgeTables
         [.. ForgeOracle.Entries("MASTERWORKS").Select((e, i) =>
         {
             var m = e.Value;
-            Known(m, e.Id, ["name", "type", "parts", "mainMaker", "story", "element", "resist", "soldAt", "shopOffer", "armorBonusPercent", "attacksAs",
+            Known(m, e.Id, ["name", "type", "parts", "mainMaker", "effects", "story", "element", "resist", "soldAt", "shopOffer", "armorBonusPercent", "attacksAs",
                 "fixedRunes", "totalsBonus", "exotic", "fixedSlots", "perRuneBonus", .. MasterworkKeysLeftOut]);
             return (e.Id, new ForgeMasterwork
             {
                 Name = Text(m, "name"), Type = Text(m, "type"),
                 Shapes = m.TryGetProperty("parts", out var parts) ? [.. parts.EnumerateArray().Select(OptionalText)] : [],
-                MainMaker = OptionalText(m, "mainMaker"), Story = Text(m, "story"), Element = OptionalText(m, "element"),
+                MainMaker = OptionalText(m, "mainMaker"),
+                Effects = m.TryGetProperty("effects", out var effects)
+                    ? [.. effects.EnumerateArray().Select((effect, n) => OldEffects.FromOld(effect, $"the masterwork {e.Id}'s effect {n + 1}"))]
+                    : [],
+                Story = Text(m, "story"), Element = OptionalText(m, "element"),
                 Resist = m.TryGetProperty("resist", out var resist) ? Resist(resist) : null, SoldAt = OptionalText(m, "soldAt"),
                 ShopOffer = m.TryGetProperty("shopOffer", out var offer) ? ShopOffer(e.Id, offer) : null,
                 ArmorBonusPercent = m.TryGetProperty("armorBonusPercent", out var armorBonus) ? Number(armorBonus) : null,

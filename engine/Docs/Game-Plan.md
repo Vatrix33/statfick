@@ -1039,7 +1039,7 @@ are reworked after the port (GM3's Q1, 2026-12-04; `Docs/Game/Arms.md`).
   designs, `armorLayers` for the rig).
 - `app.js` 3222–4737: parsing, masterwork artifact levels (`masterworkArtifactAt`, a straight line through Levels 1 and
   80), item power, hit and crit chance, labels (`artifactEffectLabel` for 110 kinds, 96 of them in GM3's data, 89 new
-  to the port), equip rules, the inventory and catalogue windows, item details, `getItem(id)` (catalogue ids, forged ids,
+  to the port; with the 14 more it names that no data uses, 103 new subtypes, 126 in all: GM3-P55), equip rules, the inventory and catalogue windows, item details, `getItem(id)` (catalogue ids, forged ids,
   masterwork templates, levelled artifacts, runes, ingredients); and outside those lines 252–311, 451–560, 662–690, 1192,
   1213–1325, 1439–1457, 3019–3036 and 5726–5855, the key items in `combat.js` 6349–6368 (`Docs/Game/Arms.md`, "What
   exists").
@@ -1184,15 +1184,18 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q22, the user, 2026-12-05 and 06, the question tool, asked by the manager with
-  step 9's batches and, Q20, when he built the hands Q17 chose; Q17 not the recommendation): `Docs/Game/Arms.md`,
-  "Questions from the steps". The fit bodies' hands modelled closed round a grip as GM2's mitten hands, no engine work
-  (Q17; not finger joints, the recommendation); the flail's chain and ball swinging by the springs (Q18); Roundtable's
-  20 weapon types at five rarities approved as the pattern for the other seven makers' weapons (Q19); the closed fingers
-  and thumbs weighted to the hand bone, so the animations no longer turn them and the hand is the same fist in every
-  clip (Q20, "B: fingers stay put"); Dwarven's 16 weapon types at five rarities approved (Q21, 2026-12-06); Elven's 20
-  weapon types at five rarities approved, Elven making every part of its weapons, the limbs, the stock and the strings
-  too (Q22, 2026-12-06).
+- **GM3's questions from the steps** (Q17–Q24, the user, 2026-12-05 and 06, the question tool, asked by the manager with
+  step 9's batches, Q20 when he built the hands Q17 chose and Q24 with step 2's comparison sheets; Q17 not the
+  recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a grip
+  as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
+  swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
+  seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
+  them and the hand is the same fist in every clip (Q20, "B: fingers stay put"); Dwarven's 16 weapon types at five
+  rarities approved (Q21, 2026-12-06); Elven's 20 weapon types at five rarities approved, Elven making every part of its
+  weapons, the limbs, the stock and the strings too (Q22, 2026-12-06); Boreal Bolt's parts on the 20 weapon types at
+  five rarities approved, the hunters' maker making the crossguard, the butt spike, the quarterstaff's caps and every
+  part of a bow and of a crossbow (Q23, 2026-12-06); step 2's six mannequins match the six approved fit models, the
+  armour of steps 10 and 11 fitted on them as they are (Q24, "They match", 2026-12-06).
 
 ## GM4 The continent and travel
 
@@ -3144,3 +3147,12 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   GM3-P54); the user's Q22 (Elven's weapons approved, 2026-12-06) recorded with it. 10686 + 1425 = 12111 tests on the
   GPU and on lavapipe (11 new); mutations 168, 156 killed, 12 that can't differ (`Docs/Game/Arms.md`, "How it works",
   step 7).
+- **2026-12-06, GM3 step 8 done (the branch `gm3-step8`, worked on 2026-12-05):** the 85 artifacts and 5 key items as
+  the game data library's records, written from the old files and held to them; every effect kind the old artifacts,
+  weapons, armour and masterworks use, 103 new, 126 in all, each of the 110 the old label names labelled as the old one
+  (GM3-P55); the forge's spell fields on `spell-cost-percent` and `spell-power-percent` (GM3-P56); the masterwork
+  artifacts' levels and the artifacts' sum for the sheet (step 12 wires it); the masterworks' effects (GM3-P44);
+  `data.pak` made again; the two kinds in the editor; GM2's copies of the race files following the data's record version
+  (the manager's GM3-P59); the user's Q23 (Boreal Bolt's weapons approved) and Q24 (step 2's mannequins match the
+  approved fit models), 2026-12-06, recorded with it. 10688 + 1489 = 12177 tests on the GPU and on lavapipe (66 new);
+  mutations 115, 114 killed, 1 that can't differ (`Docs/Game/Arms.md`, "How it works", step 8).

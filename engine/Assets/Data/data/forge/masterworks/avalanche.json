@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.avalanche-counters": 1
   },
   "name": "Avalanche",
   "type": "brigandine",
@@ -10,6 +12,14 @@
     "fittings"
   ],
   "mainMaker": "roundtable",
+  "effects": [
+    {
+      "$type": "effect.avalanche-counters",
+      "amount": 30,
+      "maximum": 7,
+      "durationTurns": 3
+    }
+  ],
   "story": "Roundtable plates the Ice Elementals buried beneath the glacier; every blow its wearer takes gathers snow, until the whole slope comes down on the enemy.",
   "fixedRunes": [
     "still"

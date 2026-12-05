@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.turn-start-star": 1
+  },
+  "name": "Starfall Orb",
+  "rarity": "legendary",
+  "priceSilver": 35000,
+  "description": "At the start of your turn, a falling star deals Holy damage equal to 15% of your maximum Mana to a random enemy.",
+  "effects": [
+    {
+      "$type": "effect.turn-start-star",
+      "amount": 15,
+      "element": "holy"
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 780
+}

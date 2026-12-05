@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.fifth-attack-boost": 1
   },
   "name": "Moneyshot",
   "type": "longbow",
@@ -10,6 +12,15 @@
     "light-string"
   ],
   "mainMaker": "outlaw",
+  "effects": [
+    {
+      "$type": "effect.fifth-attack-boost",
+      "amount": 50,
+      "every": 5,
+      "criticalAmount": 200,
+      "echoPercent": 5
+    }
+  ],
   "story": "An outlaw's longbow strung with gilded gut. Only Sparkling enemies carry it, and every fifth shot it pays out.",
   "fixedRunes": [],
   "exotic": false,

@@ -1,0 +1,3 @@
+effect.critical-chain-damage-percent 1
+  1 amount: float64 = 0
+  2 maxAmount: float64? = null

@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.armor-break-on-hit": 1
   },
   "name": "Fletcher",
   "type": "dagger",
@@ -10,6 +12,14 @@
     "short-handle"
   ],
   "mainMaker": "abyss",
+  "effects": [
+    {
+      "$type": "effect.armor-break-on-hit",
+      "amount": 20,
+      "critAmount": 40,
+      "durationTurns": 1
+    }
+  ],
   "story": "An Abyss dagger fletched like an arrow; wherever it bites, the armor around the wound comes apart.",
   "fixedRunes": [],
   "exotic": true,

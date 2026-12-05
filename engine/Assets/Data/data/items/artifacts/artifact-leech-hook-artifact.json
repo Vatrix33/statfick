@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.weapon-lifesteal-percent": 1
+  },
+  "name": "Leech Hook",
+  "rarity": "uncommon",
+  "priceSilver": 2400,
+  "description": "Weapon hits heal you for 3% of the damage dealt.",
+  "effects": [
+    {
+      "$type": "effect.weapon-lifesteal-percent",
+      "amount": 3
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 200
+}

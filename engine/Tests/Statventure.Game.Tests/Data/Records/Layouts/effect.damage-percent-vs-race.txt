@@ -1,0 +1,3 @@
+effect.damage-percent-vs-race 1
+  1 amount: float64 = 0
+  2 raceIds: list<string> = []

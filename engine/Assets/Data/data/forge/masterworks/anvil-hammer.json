@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.bonus-damage-from-armor-percent": 1
   },
   "name": "Anvil Hammer",
   "type": "mace",
@@ -10,6 +12,12 @@
     "medium-handle"
   ],
   "mainMaker": "hearthforge",
+  "effects": [
+    {
+      "$type": "effect.bonus-damage-from-armor-percent",
+      "amount": 15
+    }
+  ],
   "story": "Ornn shaped the first anvil with it; every blow it strikes carries the weight of its bearer's armor.",
   "fixedRunes": [],
   "exotic": false,

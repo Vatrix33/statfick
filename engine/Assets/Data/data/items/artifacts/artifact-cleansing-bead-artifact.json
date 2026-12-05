@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.turn-start-cleanse-chance": 1
+  },
+  "name": "Cleansing Bead",
+  "rarity": "rare",
+  "priceSilver": 5500,
+  "description": "At the start of your turn, a 20% chance to remove one debuff from you.",
+  "effects": [
+    {
+      "$type": "effect.turn-start-cleanse-chance",
+      "amount": 20
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 530
+}

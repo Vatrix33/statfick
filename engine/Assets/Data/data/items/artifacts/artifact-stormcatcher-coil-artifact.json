@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.spell-hit-mana-percent": 1
+  },
+  "name": "Stormcatcher Coil",
+  "rarity": "rare",
+  "priceSilver": 5500,
+  "description": "When an enemy's spell damages you, restore 4% of your maximum Mana.",
+  "effects": [
+    {
+      "$type": "effect.spell-hit-mana-percent",
+      "amount": 4
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 430
+}

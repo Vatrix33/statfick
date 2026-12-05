@@ -2,3 +2,13 @@ effect.spell-cost-percent 1
   1 amount: float64 = 0
   2 namePrefix: string = ""
   3 element: string = ""
+
+effect.spell-cost-percent 2
+  1 amount: float64 = 0
+  2 namePrefix: string = ""
+  3 element: string = ""
+  4 minTier: float64? = null
+  5 maxTier: float64? = null
+  6 summonOnly: bool = false
+  7 categories: list<string> = []
+  8 excludeElement: string = ""

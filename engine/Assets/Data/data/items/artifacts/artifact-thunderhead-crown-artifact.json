@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.on-hit-stun-chance": 1
+  },
+  "name": "Thunderhead Crown",
+  "rarity": "epic",
+  "priceSilver": 18000,
+  "description": "Weapon hits have a 15% chance to stun the target for 1 turn.",
+  "effects": [
+    {
+      "$type": "effect.on-hit-stun-chance",
+      "amount": 15
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 700
+}

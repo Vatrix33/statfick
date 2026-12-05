@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.all-stats-on-damage": 1
   },
   "name": "Royal Trident",
   "type": "spear",
@@ -10,6 +12,14 @@
     "medium-handle"
   ],
   "mainMaker": "hellmade",
+  "effects": [
+    {
+      "$type": "effect.all-stats-on-damage",
+      "amount": 5,
+      "maxStacks": 3,
+      "durationTurns": 2
+    }
+  ],
   "story": "The three-pronged spear of the Deep Sea King, flawless as a pearl; every wound its bearer takes only stirs the tide.",
   "fixedRunes": [],
   "exotic": false,

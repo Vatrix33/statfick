@@ -1,0 +1,4 @@
+effect.armor-break-on-hit 1
+  1 amount: float64 = 0
+  2 critAmount: float64 = 0
+  3 durationTurns: float64 = 1

@@ -1,11 +1,31 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.spell-cost-percent": 2,
+    "effect.summon-empowerment": 1
   },
   "name": "Staff of the Guild",
   "type": "staff",
   "shapes": [],
   "mainMaker": "institute-of-magic",
+  "effects": [
+    {
+      "$type": "effect.spell-cost-percent",
+      "amount": 10,
+      "namePrefix": "",
+      "element": "",
+      "summonOnly": true,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.summon-empowerment",
+      "amount": 40,
+      "manaPercent": 40,
+      "damagePercent": 30
+    }
+  ],
   "story": "An ancient guildmaster's staff, carried beyond the grave; the dead it calls rise stronger than they ever lived.",
   "element": "death",
   "fixedRunes": [],

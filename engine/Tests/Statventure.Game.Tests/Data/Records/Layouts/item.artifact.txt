@@ -1,0 +1,15 @@
+item.artifact 1
+  1 name: string = ""
+  2 rarity: string = "common"
+  3 priceSilver: float64 = 0
+  4 priceRamp: list<float64>? = null
+  5 description: string = ""
+  6 effects: list<effect> = []
+  7 ramps: list<item.artifact.ramp> = []
+  8 shopAvailable: bool = true
+  9 automaticDrop: bool = true
+  10 catalogueAvailable: bool = true
+  11 playerSellable: bool = true
+  12 droppable: bool = true
+  13 shopOffer: item.shop-offer? = null
+  14 order: int32 = 0

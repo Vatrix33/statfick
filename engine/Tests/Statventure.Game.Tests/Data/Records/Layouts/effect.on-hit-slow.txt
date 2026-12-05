@@ -1,0 +1,4 @@
+effect.on-hit-slow 1
+  1 amount: float64 = 0
+  2 chance: float64 = 0
+  3 durationTurns: float64 = 0

@@ -1,0 +1,2 @@
+effect.party-revive 1
+  1 amount: float64 = 0

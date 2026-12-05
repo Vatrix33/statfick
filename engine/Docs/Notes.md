@@ -1058,6 +1058,33 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   some option sets (a TypeError), so the tests take a throw for a throw and don't count the draws then. Recipes in
   `claude-work/gm3/step7/`: those of step 3 and `make-mutations.py` (a mutation list written and each `old` text checked
   to occur once).
+- 2026-12-05 and 06 (the PC, a worker on the branch `gm3-step8`): **GM3 step 8 done**, artifacts, key items and the
+  effect kinds (`Docs/Game/Arms.md`, "How it works", step 8; 10688 + 1489 = 12177 tests on the GPU and on lavapipe (66
+  new)). Gotchas: `RecordShape.Of` throws on a past version (`Effect.V1`), so a test reads a frozen union's subtypes
+  from its `[Subtype]` attributes (`RaceRecordTests.Version1Types`); a field added to a record in place (GM3-P44,
+  `forge.masterwork.effects`) needs its data, layout and fixtures written again together (an old fixture fails with "the
+  type table doesn't list effect", and data.pak with it until `make-data-pack.sh` runs); a new folder in the repo's
+  data.pak (`data/items`) moves the editor goldens that show the entry list again, as step 3's did (the row count of
+  `EntryListTests` 324, list-marks 880 px tall); a record version raised in a union the races use moves GM2's copies of
+  the race files (`Reference/live-view-data/`, `assembly-data/`), written again with `STATVENTURE_LIVE_VIEWS=write` and
+  `STATVENTURE_ASSEMBLY_LOOKS=write` (GM3-P59); the old label takes the forge's branch on
+  `categories: []` (an empty array is true in JavaScript), so the oracle's crafted cases leave the forge's fields out
+  and the empty list is a case of its own. Recipes in `claude-work/gm3/step8/` (step 3's, and `tools/`: the oracle's
+  case maker `make_cases.py`, the mutation list's maker `make_mutations.py`).
+
+  **Game inconsistency:** Critical Chain's `maxAmount` is read as Infinity when absent in one place of the old battle
+  (`combat.js` 2657) and as 300 in the next (2658); every item gives 300. The port's field is optional (absent: not set)
+  and the battle milestone (GM5) settles it. The user was told; nothing has been changed.
+
+  **Game inconsistency:** the old loaders clean an artifact's and a key item's name differently: an artifact's is trimmed
+  and gets a capital first letter (`app.js` `parseItemFile`), a key item's is only trimmed (`combat.js`
+  `loadConsumables`, 6360). The port's loaders do the same (`ArtifactLoading`, `KeyItemLoading`). The user was told;
+  nothing has been changed.
+
+  **Game inconsistency:** the old `artifactEffectLabel` table names `damage-percent-vs-race` twice ("or" between the
+  races, then "and"); the later one counts, so the label says "and". A masterwork artifact's description shows "NaN" for
+  an amount its effects haven't (no item's has), and its level reads with leading zeros (`-lv007` is Level 7). Ported as
+  they are. The user was told; nothing has been changed.
 
 ## Asking about design choices (user rule)
 

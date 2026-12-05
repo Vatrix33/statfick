@@ -1,0 +1,4 @@
+effect.damage-percent-vs-wounded 1
+  1 amount: float64 = 0
+  2 hpPercent: float64 = 30
+  3 raceBonus: map<string, float64> = {}

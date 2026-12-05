@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.kill-restore-percent": 1
+  },
+  "name": "Soulharvest Sickle",
+  "rarity": "epic",
+  "priceSilver": 15000,
+  "description": "Defeating an enemy restores 15% of your maximum HP.",
+  "effects": [
+    {
+      "$type": "effect.kill-restore-percent",
+      "amount": 15,
+      "mana": 0
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 640
+}

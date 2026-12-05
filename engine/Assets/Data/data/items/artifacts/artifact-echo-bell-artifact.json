@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.free-spell-chance": 1
+  },
+  "name": "Echo Bell",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "Each spell has a 10% chance to cost no Mana.",
+  "effects": [
+    {
+      "$type": "effect.free-spell-chance",
+      "amount": 10
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 470
+}

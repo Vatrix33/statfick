@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.max-hp-percent": 1
+  },
+  "name": "Heartwood Amulet",
+  "rarity": "rare",
+  "priceSilver": 6000,
+  "description": "Maximum HP +18%.",
+  "effects": [
+    {
+      "$type": "effect.max-hp-percent",
+      "amount": 18
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 360
+}

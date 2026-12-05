@@ -1,0 +1,2 @@
+effect.money-percent 1
+  1 amount: float64 = 0

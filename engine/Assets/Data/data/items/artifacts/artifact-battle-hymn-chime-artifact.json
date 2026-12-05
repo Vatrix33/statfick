@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.kill-restore-percent": 1
+  },
+  "name": "Battle Hymn Chime",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "Defeating an enemy restores 5% of your maximum HP and 5% of your maximum Mana.",
+  "effects": [
+    {
+      "$type": "effect.kill-restore-percent",
+      "amount": 5,
+      "mana": 5
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 560
+}

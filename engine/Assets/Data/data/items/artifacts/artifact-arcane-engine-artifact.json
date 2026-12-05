@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.spell-cost-percent": 2,
+    "effect.spell-power-percent": 2
+  },
+  "name": "Arcane Engine",
+  "rarity": "epic",
+  "priceSilver": 17000,
+  "description": "Spells cost 10% less Mana and deal +8% damage.",
+  "effects": [
+    {
+      "$type": "effect.spell-cost-percent",
+      "amount": 10,
+      "namePrefix": "",
+      "element": "",
+      "summonOnly": false,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.spell-power-percent",
+      "element": "",
+      "amount": 8,
+      "categories": [],
+      "excludeElement": ""
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 690
+}

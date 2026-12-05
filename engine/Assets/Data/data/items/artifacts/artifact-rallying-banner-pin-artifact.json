@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.battle-start-party-stats-percent": 1
+  },
+  "name": "Rallying Banner Pin",
+  "rarity": "rare",
+  "priceSilver": 7000,
+  "description": "At the start of each battle: you and your allies get all attributes +6% for 2 turns.",
+  "effects": [
+    {
+      "$type": "effect.battle-start-party-stats-percent",
+      "amount": 6,
+      "durationTurns": 2
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 490
+}

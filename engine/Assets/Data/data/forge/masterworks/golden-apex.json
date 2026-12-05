@@ -1,11 +1,19 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.prism-basic-damage": 1
   },
   "name": "Golden Apex",
   "type": "staff",
   "shapes": [],
   "mainMaker": "institute-of-magic",
+  "effects": [
+    {
+      "$type": "effect.prism-basic-damage",
+      "amount": 25
+    }
+  ],
   "story": "The crown of the White Star's hoard: a diamond that breaks pure force into all the colors of the sky.",
   "element": "basic",
   "fixedRunes": [],

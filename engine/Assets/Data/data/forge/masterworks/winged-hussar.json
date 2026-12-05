@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.evasion-percent": 1,
+    "effect.damage-per-evasion": 1
   },
   "name": "Winged Hussar",
   "type": "longsword",
@@ -10,6 +13,17 @@
     "short-handle"
   ],
   "mainMaker": "roundtable",
+  "effects": [
+    {
+      "$type": "effect.evasion-percent",
+      "amount": 15
+    },
+    {
+      "$type": "effect.damage-per-evasion",
+      "amount": 1,
+      "evasion": 4
+    }
+  ],
   "story": "A Roundtable longsword with a crossguard of spread wings; the lighter its wielder's step, the harder it strikes.",
   "fixedRunes": [],
   "exotic": true,

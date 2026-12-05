@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.turn-and-speed-lock": 1
   },
   "name": "Peace and Balance",
   "type": "quarterstaff",
@@ -10,6 +12,12 @@
     null
   ],
   "mainMaker": "elven",
+  "effects": [
+    {
+      "$type": "effect.turn-and-speed-lock",
+      "amount": 0
+    }
+  ],
   "story": "The Wind Elementals carried it in the still eye of every storm; no gust can push its bearer from their course.",
   "fixedRunes": [
     "breeze"

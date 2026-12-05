@@ -1,0 +1,4 @@
+item.artifact.ramp 1
+  1 effect: int32 = 0
+  2 ramp: map<string, list<float64>> = {}
+  3 rampDecimals: float64? = null

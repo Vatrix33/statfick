@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.mark-on-hit": 1
   },
   "name": "Claw of Beowulf",
   "type": "zweihander",
@@ -10,6 +12,14 @@
     "medium-handle"
   ],
   "mainMaker": "boreal-bolt",
+  "effects": [
+    {
+      "$type": "effect.mark-on-hit",
+      "amount": 20,
+      "chance": 35,
+      "durationTurns": 2
+    }
+  ],
   "story": "A storm-black blade that once anointed Talos's sacrifices. The wolves of the north dragged it from the altar long ago, and it still marks whatever it bites.",
   "fixedRunes": [],
   "exotic": false,

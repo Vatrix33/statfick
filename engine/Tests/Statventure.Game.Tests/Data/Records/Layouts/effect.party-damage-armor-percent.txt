@@ -1,0 +1,3 @@
+effect.party-damage-armor-percent 1
+  1 amount: float64 = 0
+  2 armor: float64? = null

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "item.key-item": 1
+  },
+  "name": "Vial of Dragonblood",
+  "rarity": "masterwork",
+  "description": "A vial of blood obtained from a dragon. Only the brave or foolish dare to drink it.",
+  "priceSilver": 0,
+  "catalogueAvailable": true,
+  "playerSellable": false,
+  "droppable": true,
+  "automaticDrop": true,
+  "order": 20
+}

@@ -5,19 +5,27 @@ namespace Statventure.Game.Data.Effects;
 
 // The effect records (GM2-P3; Docs/Game/Hero.md, "The effect interpreter" and "How it works", step 1): one union,
 // `effect`, with a subtype per type string of the old game, its record name `effect.<the old type>` and its fields the
-// ones the old code reads for that type. GM2 brings the 22 types the races' passives use and `trap-limit-flat`, which the
-// old race fold reads though no race uses it. The sheet side (what a race's effects add up to on the character sheet)
-// is RaceTotals' fold; the battle side of every type is GM5's, so the seven battle-only types are records only, read by
-// nothing yet. A later milestone that adds types makes a new version of the union (M9's rule); none changes what an
-// existing type means. Numbers are the old game's JavaScript numbers (doubles); where the old code reads a number with
-// toNumber or toInteger, the rules do the same with the field (JsValues), so a value the old code would have passed by
-// (not finite) counts as the same default. No field has limits or choices the old loader didn't have (G4): a target the
-// old code doesn't know is passed by, as there.
+// ones the old code reads for that type. GM2 brought the 22 types the races' passives use and `trap-limit-flat`, which the
+// old race fold reads though no race uses it (version 1, Effect.V1). GM3 step 8 (GM3-P28; Docs/Game/Arms.md, "The
+// records" and "How it works", step 8) made version 2: the kinds the items' effects name (the old artifacts' and
+// masterworks' `kind`, the same strings as the races' `type` where both use one), each a subtype with the fields the old
+// loaders and rules read (ArtifactEffects.cs, EquipmentEffects.cs), and `spell-cost-percent` grown to its version 2 with
+// the fields items give it. The sheet side (what a race's effects add up to on the character sheet) is RaceTotals' fold,
+// an artifact's the artifact fold's (Items/ArtifactFold.cs); the battle side of every type is GM5's, so the battle-only
+// types are records only, read by nothing yet. A later milestone that adds types makes a new version of the union (M9's
+// rule); none changes what an existing type means. Numbers are the old game's JavaScript numbers (doubles); where the old
+// code reads a number with toNumber or toInteger, the rules do the same with the field (JsValues), so a value the old
+// code would have passed by (not finite) counts as the same default. No field has limits or choices the old loader didn't
+// have (G4): a target the old code doesn't know is passed by, as there; what the artifacts' loader refused is the
+// artifact's check (Items/ItemArtifact.cs), not the effect's, since the forge's masterworks hold effects with no loader.
 
-/// <summary>An effect of a passive (the old game's <c>{ type, … }</c> objects), one subtype per effect type.</summary>
-[Record("effect", 1)]
+/// <summary>
+/// An effect of a passive or an item (the old game's <c>{ type, … }</c> objects of the races, <c>{ kind, … }</c> of the
+/// artifacts and the masterworks), one subtype per effect type.
+/// </summary>
+[Record("effect", 2)]
 [Kind("Effect")]
-[Help("What a passive does: one effect type with its own values. A race's passive can hold several.")]
+[Help("What a passive or an item does: one effect type with its own values. A race's passive, an artifact and a masterwork can hold several.")]
 [Subtype(1, typeof(MaxHpPerLevels))]
 [Subtype(2, typeof(MaxManaPerLevels))]
 [Subtype(3, typeof(MaxHpPercent))]
@@ -41,6 +49,109 @@ namespace Statventure.Game.Data.Effects;
 [Subtype(21, typeof(ConditionalStatsPercentVsHigherMaxHp))]
 [Subtype(22, typeof(DeathSaveDecay))]
 [Subtype(23, typeof(SpellPowerPercent))]
+[Subtype(24, typeof(StatFlat))]
+[Subtype(25, typeof(StatPercent))]
+[Subtype(26, typeof(MaxHpFlat))]
+[Subtype(27, typeof(MaxManaFlat))]
+[Subtype(28, typeof(MaxManaPercent))]
+[Subtype(29, typeof(WeaponPowerFlat))]
+[Subtype(30, typeof(WeaponPowerPercent))]
+[Subtype(31, typeof(ArmorFlat))]
+[Subtype(32, typeof(ArmorPercent))]
+[Subtype(33, typeof(EvasionFlat))]
+[Subtype(34, typeof(EvasionPercent))]
+[Subtype(35, typeof(WeaponHitFlat))]
+[Subtype(36, typeof(WeaponHitPercent))]
+[Subtype(37, typeof(WeaponCritFlat))]
+[Subtype(38, typeof(SpellCostFlat))]
+[Subtype(39, typeof(SpellPowerFlat))]
+[Subtype(40, typeof(LowHpTurnStartHealPercent))]
+[Subtype(41, typeof(LowHpSummon))]
+[Subtype(42, typeof(MeleeHitGuardPerRarity))]
+[Subtype(43, typeof(RangedSplashPercent))]
+[Subtype(44, typeof(MoneyPercent))]
+[Subtype(45, typeof(ExpPercent))]
+[Subtype(46, typeof(WeaponLifestealPercent))]
+[Subtype(47, typeof(DamageLifestealPercent))]
+[Subtype(48, typeof(MeleeThornsPercent))]
+[Subtype(49, typeof(TurnStartHealPercent))]
+[Subtype(50, typeof(TurnStartManaPercent))]
+[Subtype(51, typeof(FirstHitGuardPercent))]
+[Subtype(52, typeof(FirstStrikeDamagePercent))]
+[Subtype(53, typeof(DamagePercentVsRace))]
+[Subtype(54, typeof(ElementResistancePercent))]
+[Subtype(55, typeof(HealingReceivedPercent))]
+[Subtype(56, typeof(HealingGivenPercent))]
+[Subtype(57, typeof(SpellHitManaPercent))]
+[Subtype(58, typeof(DamagePercentVsLowHp))]
+[Subtype(59, typeof(DamagePercentVsLargerMaxHp))]
+[Subtype(60, typeof(BattleStartWeaponPowerPercent))]
+[Subtype(61, typeof(FreeSpellChance))]
+[Subtype(62, typeof(BattleStartBarrierPercent))]
+[Subtype(63, typeof(BattleStartPartyStatsPercent))]
+[Subtype(64, typeof(OnHitBurn))]
+[Subtype(65, typeof(OnHitSlow))]
+[Subtype(66, typeof(OnHitArmorShred))]
+[Subtype(67, typeof(TurnStartCleanseChance))]
+[Subtype(68, typeof(KillRestorePercent))]
+[Subtype(69, typeof(EvadeNextAttackPercent))]
+[Subtype(70, typeof(DeathSave))]
+[Subtype(71, typeof(SpellChainPercent))]
+[Subtype(72, typeof(FirstTurnAp))]
+[Subtype(73, typeof(AllyLowHpBarrier))]
+[Subtype(74, typeof(OnHitStunChance))]
+[Subtype(75, typeof(OnHitPoison))]
+[Subtype(76, typeof(LowHpFury))]
+[Subtype(77, typeof(PartyRevive))]
+[Subtype(78, typeof(TurnStartStar))]
+[Subtype(79, typeof(PartyDamageArmorPercent))]
+[Subtype(80, typeof(CritDamagePercent))]
+[Subtype(81, typeof(AllMoneyPercent))]
+[Subtype(82, typeof(LuckPerPlatinum))]
+[Subtype(83, typeof(SpellAddElement))]
+[Subtype(84, typeof(DamagePercentVsSlower))]
+[Subtype(85, typeof(DamageAndPierceVsLargerMaxHp))]
+[Subtype(86, typeof(BonusBasicAttackPercent))]
+[Subtype(87, typeof(GoldenApexChoice))]
+[Subtype(88, typeof(UnreducibleCleavePercent))]
+[Subtype(89, typeof(CleavePercent))]
+[Subtype(90, typeof(WeaponPowerFromArmorPercent))]
+[Subtype(91, typeof(PartyManaDrainOnHitPercent))]
+[Subtype(92, typeof(BonusDamageFromArmorPercent))]
+[Subtype(93, typeof(MarkOnHit))]
+[Subtype(94, typeof(AllStatsOnDamage))]
+[Subtype(95, typeof(SummonEmpowerment))]
+[Subtype(96, typeof(OffhandArmorPiercePercent))]
+[Subtype(97, typeof(WeaponCritPercentVsClass))]
+[Subtype(98, typeof(ManaRetaliation))]
+[Subtype(99, typeof(IncomingRaceDamagePercent))]
+[Subtype(100, typeof(RestoreManaOnElementalHitPercent))]
+[Subtype(101, typeof(AllStatsOnNonbasicSpellDamagePerTier))]
+[Subtype(102, typeof(DamageCharge))]
+[Subtype(103, typeof(ArmorFromMaxHpPercent))]
+[Subtype(104, typeof(MissingHpSpellWard))]
+[Subtype(105, typeof(DamagePercentVsWounded))]
+[Subtype(106, typeof(ElementResistance))]
+[Subtype(107, typeof(CritVsTargets))]
+[Subtype(108, typeof(AlwaysHit))]
+[Subtype(109, typeof(CriticalChainDamagePercent))]
+[Subtype(110, typeof(PrismBasicDamage))]
+[Subtype(111, typeof(AbsorbElementSpellChance))]
+[Subtype(112, typeof(TurningSeasons))]
+[Subtype(113, typeof(ArmorPierceBonus))]
+[Subtype(114, typeof(StunOnHitChance))]
+[Subtype(115, typeof(TurnAndSpeedLock))]
+[Subtype(116, typeof(SpellReflectPercent))]
+[Subtype(117, typeof(ExtraTargetSpell))]
+[Subtype(118, typeof(SecondStrike))]
+[Subtype(119, typeof(FifthAttackBoost))]
+[Subtype(120, typeof(SpellCostMarkOnDamage))]
+[Subtype(121, typeof(AvalancheCounters))]
+[Subtype(122, typeof(ArmorBreakOnHit))]
+[Subtype(123, typeof(LethalSurviveChance))]
+[Subtype(124, typeof(DamagePerEvasion))]
+[Subtype(125, typeof(PerRuneDamagePierce))]
+[Subtype(126, typeof(SharedBurden))]
 public abstract record Effect
 {
     /// <summary>The record names' common start: a subtype is <c>effect.&lt;the old type&gt;</c>.</summary>
@@ -55,6 +166,33 @@ public abstract record Effect
     /// <summary>Every subtype, in tag order, by the old game's type string.</summary>
     public static IReadOnlyDictionary<string, Type> Types { get; } =
         typeof(Effect).GetCustomAttributes<SubtypeAttribute>(false).OrderBy(s => s.Tag).ToDictionary(s => TypeOf(s.Type), s => s.Type);
+
+    /// <summary>The union's version 1 (GM2 step 1): the 22 types the races use and <c>trap-limit-flat</c>, tags 1–23 as version 2 keeps them.</summary>
+    [Record("effect", 1)]
+    [Subtype(1, typeof(MaxHpPerLevels))]
+    [Subtype(2, typeof(MaxManaPerLevels))]
+    [Subtype(3, typeof(MaxHpPercent))]
+    [Subtype(4, typeof(UnarmedPowerPerLevels))]
+    [Subtype(5, typeof(UnarmedName))]
+    [Subtype(6, typeof(SpellCostPercent))]
+    [Subtype(7, typeof(TrapLimitFlat))]
+    [Subtype(8, typeof(HealingDisabled))]
+    [Subtype(9, typeof(SpellcastingDisabled))]
+    [Subtype(10, typeof(DebuffImmunity))]
+    [Subtype(11, typeof(StatPermanentPercent))]
+    [Subtype(12, typeof(DefensePermanentPercent))]
+    [Subtype(13, typeof(DefenseFlatPerEnemy))]
+    [Subtype(14, typeof(DefenseCap))]
+    [Subtype(15, typeof(EquipmentRestriction))]
+    [Subtype(16, typeof(AllStatsFlatPerLevelUp))]
+    [Subtype(17, typeof(IncomingSpellDamagePercent))]
+    [Subtype(18, typeof(TurnStartRestorePercent))]
+    [Subtype(19, typeof(SpellDamageManaBurnPercent))]
+    [Subtype(20, typeof(IncomingSpellMissChance))]
+    [Subtype(21, typeof(ConditionalStatsPercentVsHigherMaxHp))]
+    [Subtype(22, typeof(DeathSaveDecay))]
+    [Subtype(23, typeof(SpellPowerPercent))]
+    public abstract record V1;
 }
 
 /// <summary>Help texts the effects share.</summary>
@@ -62,6 +200,14 @@ static class EffectHelp
 {
     public const string Interval = "How many character levels each step takes: the amount is added once for every full interval of the level (below 1: 1; a fraction rounded down).";
     public const string Element = "A spell element in small letters (fire, water, holy …); empty: every element.";
+    public const string Attribute = "The attribute: strength, vitality, mind, dexterity, intelligence, wisdom, speed or luck (any other counts for nothing).";
+    public const string WeaponType = "Only weapons of this type: melee, ranged, bow, magic-wand or spell-staff (empty: every weapon).";
+    public const string MaxTier = "Only spells of this tier or lower (not set: every tier).";
+    public const string Threshold = "Below this share of maximum HP.";
+    public const string Turns = "How many turns it lasts.";
+    public const string Chance = "The chance on each hit.";
+    public const string Races = "The races, by id (goblin, undead …).";
+    public const string Classes = "The classes, by id (monster …).";
 }
 
 // ---------- The sheet side: what the old race fold reads (calculateRaceEffectsUncached, app.js 1101–1164) ----------
@@ -114,15 +260,38 @@ public sealed record UnarmedName : Effect
     [Field(1)] [Help("The unarmed attacks' name, as Claws (empty: no name; with several, the last one counts).")] public string Name { get; init; } = "";
 }
 
-/// <summary><c>spell-cost-percent</c>: spells' Mana cost + amount %, all spells or those of a name's start or an element.</summary>
-[Record("effect.spell-cost-percent", 1)]
+/// <summary>
+/// <c>spell-cost-percent</c>: spells' Mana cost − amount % (a positive amount a discount: the old cost is
+/// <c>cost × (1 − total / 100)</c>, <c>app.js</c> 2387), all spells or those of a name's start, an element, a tier range,
+/// summons or categories. Version 2 (GM3 step 8) adds what items give it: the artifacts' highest tier (<c>maxTier</c>,
+/// <c>app.js</c> 3520–3523), the equipment's lowest tier and summons only (3397–3399, a masterwork's <c>summonOnly</c>), the
+/// casters' categories and excluded element (FE <c>casterItemEffects</c>, 667–709).
+/// </summary>
+[Record("effect.spell-cost-percent", 2)]
 [Kind("Spell cost percent")]
-[Help("Changes what spells cost in Mana by a percentage: every spell, or only spells whose name starts with a text or of one element.")]
+[Help("Makes spells cheaper (or dearer) in Mana by a percentage: every spell, or only spells whose name starts with a text, of one element, of some tiers, summons or of some categories.")]
 public sealed record SpellCostPercent : Effect
 {
-    [Field(1)] [Help("The percentage added to the Mana cost (below 0 makes spells cheaper).")] [Unit("%")] public double Amount { get; init; }
+    [Field(1)] [Help("The percentage taken off the Mana cost (below 0 makes spells dearer).")] [Unit("%")] public double Amount { get; init; }
     [Field(2)] [Help("Only spells whose name starts with this text, in any case (empty: not limited by name).")] public string NamePrefix { get; init; } = "";
     [Field(3)] [Help("Only spells of this element (empty: not limited by element).")] public string Element { get; init; } = "";
+    [Field(4)] [Help("Only spells of this tier or higher (not set: no lowest tier).")] public double? MinTier { get; init; }
+    [Field(5)] [Help("Only spells of this tier or lower (not set: no highest tier).")] public double? MaxTier { get; init; }
+    [Field(6)] [Help("Only summoning spells.")] public bool SummonOnly { get; init; }
+    [Field(7)] [Help("Only spells of these categories, as a caster's stone or ink names them (empty: not limited by category).")] public IReadOnlyList<string> Categories { get; init; } = [];
+    [Field(8)] [Help("Not spells of this element (empty: none left out).")] public string ExcludeElement { get; init; } = "";
+
+    /// <summary>Version 1 (GM2 step 1): the races' fields.</summary>
+    [Record("effect.spell-cost-percent", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public double Amount { get; init; }
+        [Field(2)] public string NamePrefix { get; init; } = "";
+        [Field(3)] public string Element { get; init; } = "";
+
+        /// <summary>Every field kept; not limited by tier, summons, category or an excluded element.</summary>
+        public SpellCostPercent Upgrade() => new() { Amount = Amount, NamePrefix = NamePrefix, Element = Element };
+    }
 }
 
 /// <summary><c>trap-limit-flat</c>: more traps active at once (no race uses it; the old race fold reads it).</summary>
@@ -277,12 +446,29 @@ public sealed record DeathSaveDecay : Effect
 /// <summary>
 /// <c>spell-power-percent</c>: spells of an element + amount % power (Spirit of the Grove). In the old game nothing reads it
 /// from a race: the battle's spell power takes timed effects and classes' passives, the passives' list only shows it.
+/// Version 2 (GM3 step 8, GM3-P56) adds what items give it: the artifacts' highest tier (<c>maxTier</c>, <c>app.js</c>
+/// 3520–3523, read by the artifact fold's spell modifiers) and the casters' categories and excluded element (FE
+/// <c>casterItemEffects</c>, 667–709).
 /// </summary>
-[Record("effect.spell-power-percent", 1)]
+[Record("effect.spell-power-percent", 2)]
 [Kind("Spell power percent")]
-[Help("Spells of an element (or all) are stronger by a percentage.")]
+[Help("Spells of an element (or all, up to a tier, of some categories) are stronger by a percentage.")]
 public sealed record SpellPowerPercent : Effect
 {
     [Field(1)] [Help(EffectHelp.Element)] public string Element { get; init; } = "";
     [Field(2)] [Help("The percentage added to spell power.")] [Unit("%")] public double Amount { get; init; }
+    [Field(3)] [Help(EffectHelp.MaxTier)] public double? MaxTier { get; init; }
+    [Field(4)] [Help("Only spells of these categories, as a caster's stone or ink names them (empty: not limited by category).")] public IReadOnlyList<string> Categories { get; init; } = [];
+    [Field(5)] [Help("Not spells of this element (empty: none left out).")] public string ExcludeElement { get; init; } = "";
+
+    /// <summary>Version 1 (GM2 step 1): the races' fields.</summary>
+    [Record("effect.spell-power-percent", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public string Element { get; init; } = "";
+        [Field(2)] public double Amount { get; init; }
+
+        /// <summary>Every field kept; not limited by tier, category or an excluded element.</summary>
+        public SpellPowerPercent Upgrade() => new() { Element = Element, Amount = Amount };
+    }
 }

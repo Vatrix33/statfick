@@ -1,6 +1,8 @@
 {
   "$types": {
     "forge.masterwork": 1,
+    "effect": 2,
+    "effect.armor-pierce-bonus": 1,
     "forge.bonus": 1
   },
   "name": "Tidepiercer",
@@ -11,6 +13,12 @@
     "long-handle"
   ],
   "mainMaker": "dwarven",
+  "effects": [
+    {
+      "$type": "effect.armor-pierce-bonus",
+      "amount": 50
+    }
+  ],
   "story": "Dwarven smiths forged it for the Water Elementals' champion, three-pronged like the tide's own spear; it slips through armor as water through sand.",
   "fixedRunes": [
     "humidity"

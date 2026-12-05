@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.element-resistance-percent": 1
+  },
+  "name": "Thunderstone Earring",
+  "rarity": "uncommon",
+  "priceSilver": 2000,
+  "description": "Lightning damage you take −12%.",
+  "effects": [
+    {
+      "$type": "effect.element-resistance-percent",
+      "amount": 12,
+      "element": "lightning"
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 290
+}

@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1,
+    "effect.turn-start-heal-percent": 1
+  },
+  "name": "Worldtree Acorn",
+  "rarity": "legendary",
+  "priceSilver": 36000,
+  "description": "All eight attributes +10%; restore 3% of your maximum HP at the start of your turn.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "strength",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "vitality",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "mind",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "dexterity",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "intelligence",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "wisdom",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "speed",
+      "amount": 10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "luck",
+      "amount": 10
+    },
+    {
+      "$type": "effect.turn-start-heal-percent",
+      "amount": 3
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 770
+}

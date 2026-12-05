@@ -3,11 +3,11 @@
     "race": 2,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 1,
+    "effect": 2,
     "effect.all-stats-flat-per-level-up": 1,
     "effect.defense-permanent-percent": 1,
     "effect.incoming-spell-damage-percent": 1,
-    "effect.spell-cost-percent": 1
+    "effect.spell-cost-percent": 2
   },
   "name": "Dragon",
   "playable": false,
@@ -45,7 +45,10 @@
         "$type": "effect.spell-cost-percent",
         "amount": 80,
         "namePrefix": "Dragonbreath",
-        "element": ""
+        "element": "",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
       }
     ]
   },

@@ -1,0 +1,4 @@
+effect.on-hit-armor-shred 1
+  1 amount: float64 = 0
+  2 durationTurns: float64 = 0
+  3 maxStacks: float64 = 0

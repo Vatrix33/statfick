@@ -1,6 +1,10 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.turning-seasons": 1,
+    "effect.turning-seasons.season": 1,
+    "effect.turning-seasons.timed": 1
   },
   "name": "Rootbark",
   "type": "scale-armor",
@@ -10,6 +14,75 @@
     "fittings"
   ],
   "mainMaker": "elven",
+  "effects": [
+    {
+      "$type": "effect.turning-seasons",
+      "amount": 0,
+      "turns": 2,
+      "seasons": [
+        {
+          "id": "spring",
+          "name": "Spring",
+          "regenHpPercent": 3,
+          "effects": []
+        },
+        {
+          "id": "summer",
+          "name": "Summer",
+          "regenHpPercent": 0,
+          "effects": [
+            {
+              "type": "outgoing-attack-damage-percent",
+              "amount": 10,
+              "attackKinds": [
+                "melee",
+                "ranged"
+              ],
+              "element": ""
+            },
+            {
+              "type": "spell-power-percent",
+              "amount": 10,
+              "attackKinds": [],
+              "element": ""
+            }
+          ]
+        },
+        {
+          "id": "autumn",
+          "name": "Autumn",
+          "regenHpPercent": 0,
+          "effects": [
+            {
+              "type": "melee-retaliation-percent",
+              "amount": 15,
+              "attackKinds": [],
+              "element": "nature"
+            }
+          ]
+        },
+        {
+          "id": "winter",
+          "name": "Winter",
+          "regenHpPercent": 0,
+          "effects": [
+            {
+              "type": "incoming-weapon-damage-percent",
+              "amount": -15,
+              "attackKinds": [],
+              "element": ""
+            },
+            {
+              "type": "incoming-spell-damage-percent",
+              "amount": -15,
+              "attackKinds": [],
+              "element": ""
+            }
+          ]
+        }
+      ]
+    }
+  ],
   "story": "Juila the Grand Forest Matriarch grew it from her own bark; it blossoms, burns, withers and freezes as the seasons turn.",
   "resist": {
     "nature": 15

@@ -1,0 +1,871 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.max-hp-per-levels": 1,
+    "effect.max-mana-per-levels": 1,
+    "effect.max-hp-percent": 1,
+    "effect.unarmed-power-per-levels": 1,
+    "effect.unarmed-name": 1,
+    "effect.spell-cost-percent": 2,
+    "effect.trap-limit-flat": 1,
+    "effect.healing-disabled": 1,
+    "effect.spellcasting-disabled": 1,
+    "effect.debuff-immunity": 1,
+    "effect.stat-permanent-percent": 1,
+    "effect.defense-permanent-percent": 1,
+    "effect.defense-flat-per-enemy": 1,
+    "effect.defense-cap": 1,
+    "effect.equipment-restriction": 1,
+    "effect.all-stats-flat-per-level-up": 1,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.turn-start-restore-percent": 1,
+    "effect.spell-damage-mana-burn-percent": 1,
+    "effect.incoming-spell-miss-chance": 1,
+    "effect.conditional-stats-percent-vs-higher-max-hp": 1,
+    "effect.death-save-decay": 1,
+    "effect.spell-power-percent": 2,
+    "effect.stat-flat": 1,
+    "effect.stat-percent": 1,
+    "effect.max-hp-flat": 1,
+    "effect.max-mana-flat": 1,
+    "effect.max-mana-percent": 1,
+    "effect.weapon-power-flat": 1,
+    "effect.weapon-power-percent": 1,
+    "effect.armor-flat": 1,
+    "effect.armor-percent": 1,
+    "effect.evasion-flat": 1,
+    "effect.evasion-percent": 1,
+    "effect.weapon-hit-flat": 1,
+    "effect.weapon-hit-percent": 1,
+    "effect.weapon-crit-flat": 1,
+    "effect.spell-cost-flat": 1,
+    "effect.spell-power-flat": 1,
+    "effect.low-hp-turn-start-heal-percent": 1,
+    "effect.low-hp-summon": 1,
+    "effect.melee-hit-guard-per-rarity": 1,
+    "effect.ranged-splash-percent": 1,
+    "effect.money-percent": 1,
+    "effect.exp-percent": 1,
+    "effect.weapon-lifesteal-percent": 1,
+    "effect.damage-lifesteal-percent": 1,
+    "effect.melee-thorns-percent": 1,
+    "effect.turn-start-heal-percent": 1,
+    "effect.turn-start-mana-percent": 1,
+    "effect.first-hit-guard-percent": 1,
+    "effect.first-strike-damage-percent": 1,
+    "effect.damage-percent-vs-race": 1,
+    "effect.element-resistance-percent": 1,
+    "effect.healing-received-percent": 1,
+    "effect.healing-given-percent": 1,
+    "effect.spell-hit-mana-percent": 1,
+    "effect.damage-percent-vs-low-hp": 1,
+    "effect.damage-percent-vs-larger-max-hp": 1,
+    "effect.battle-start-weapon-power-percent": 1,
+    "effect.free-spell-chance": 1,
+    "effect.battle-start-barrier-percent": 1,
+    "effect.battle-start-party-stats-percent": 1,
+    "effect.on-hit-burn": 1,
+    "effect.on-hit-slow": 1,
+    "effect.on-hit-armor-shred": 1,
+    "effect.turn-start-cleanse-chance": 1,
+    "effect.kill-restore-percent": 1,
+    "effect.evade-next-attack-percent": 1,
+    "effect.death-save": 1,
+    "effect.spell-chain-percent": 1,
+    "effect.first-turn-ap": 1,
+    "effect.ally-low-hp-barrier": 1,
+    "effect.on-hit-stun-chance": 1,
+    "effect.on-hit-poison": 1,
+    "effect.low-hp-fury": 1,
+    "effect.party-revive": 1,
+    "effect.turn-start-star": 1,
+    "effect.party-damage-armor-percent": 1,
+    "effect.crit-damage-percent": 1,
+    "effect.all-money-percent": 1,
+    "effect.luck-per-platinum": 1,
+    "effect.spell-add-element": 1,
+    "effect.damage-percent-vs-slower": 1,
+    "effect.damage-and-pierce-vs-larger-max-hp": 1,
+    "effect.bonus-basic-attack-percent": 1,
+    "effect.golden-apex-choice": 1,
+    "effect.unreducible-cleave-percent": 1,
+    "effect.cleave-percent": 1,
+    "effect.weapon-power-from-armor-percent": 1,
+    "effect.party-mana-drain-on-hit-percent": 1,
+    "effect.bonus-damage-from-armor-percent": 1,
+    "effect.mark-on-hit": 1,
+    "effect.all-stats-on-damage": 1,
+    "effect.summon-empowerment": 1,
+    "effect.offhand-armor-pierce-percent": 1,
+    "effect.weapon-crit-percent-vs-class": 1,
+    "effect.mana-retaliation": 1,
+    "effect.incoming-race-damage-percent": 1,
+    "effect.restore-mana-on-elemental-hit-percent": 1,
+    "effect.all-stats-on-nonbasic-spell-damage-per-tier": 1,
+    "effect.damage-charge": 1,
+    "effect.armor-from-max-hp-percent": 1,
+    "effect.missing-hp-spell-ward": 1,
+    "effect.damage-percent-vs-wounded": 1,
+    "effect.element-resistance": 1,
+    "effect.crit-vs-targets": 1,
+    "effect.always-hit": 1,
+    "effect.critical-chain-damage-percent": 1,
+    "effect.prism-basic-damage": 1,
+    "effect.absorb-element-spell-chance": 1,
+    "effect.turning-seasons": 1,
+    "effect.turning-seasons.season": 1,
+    "effect.turning-seasons.timed": 1,
+    "effect.armor-pierce-bonus": 1,
+    "effect.stun-on-hit-chance": 1,
+    "effect.turn-and-speed-lock": 1,
+    "effect.spell-reflect-percent": 1,
+    "effect.extra-target-spell": 1,
+    "effect.second-strike": 1,
+    "effect.fifth-attack-boost": 1,
+    "effect.spell-cost-mark-on-damage": 1,
+    "effect.avalanche-counters": 1,
+    "effect.armor-break-on-hit": 1,
+    "effect.lethal-survive-chance": 1,
+    "effect.damage-per-evasion": 1,
+    "effect.per-rune-damage-pierce": 1,
+    "effect.shared-burden": 1,
+    "item.artifact.ramp": 1,
+    "item.shop-offer": 1
+  },
+  "name": "every effect",
+  "rarity": "masterwork",
+  "priceSilver": 12000,
+  "priceRamp": [
+    900,
+    36000
+  ],
+  "description": "Heals {amount}% and {amount2}.",
+  "effects": [
+    {
+      "$type": "effect.max-hp-per-levels",
+      "amount": 12,
+      "interval": 5
+    },
+    {
+      "$type": "effect.max-mana-per-levels",
+      "amount": 12,
+      "interval": 5
+    },
+    {
+      "$type": "effect.max-hp-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.unarmed-power-per-levels",
+      "amount": 12,
+      "interval": 5
+    },
+    {
+      "$type": "effect.unarmed-name",
+      "name": "Claws"
+    },
+    {
+      "$type": "effect.spell-cost-percent",
+      "amount": 12,
+      "namePrefix": "Fire",
+      "element": "fire",
+      "minTier": 3,
+      "maxTier": 5,
+      "summonOnly": false,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.trap-limit-flat",
+      "amount": 12
+    },
+    {
+      "$type": "effect.healing-disabled"
+    },
+    {
+      "$type": "effect.spellcasting-disabled"
+    },
+    {
+      "$type": "effect.debuff-immunity"
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "strength",
+      "amount": 12
+    },
+    {
+      "$type": "effect.defense-permanent-percent",
+      "target": "armor",
+      "amount": 12
+    },
+    {
+      "$type": "effect.defense-flat-per-enemy",
+      "target": "armor",
+      "amount": 12
+    },
+    {
+      "$type": "effect.defense-cap",
+      "target": "armor",
+      "amount": 12
+    },
+    {
+      "$type": "effect.equipment-restriction",
+      "category": "weapon",
+      "typeName": "bow",
+      "target": "x"
+    },
+    {
+      "$type": "effect.all-stats-flat-per-level-up",
+      "amount": 12
+    },
+    {
+      "$type": "effect.incoming-spell-damage-percent",
+      "element": "fire",
+      "amount": 12
+    },
+    {
+      "$type": "effect.turn-start-restore-percent",
+      "hp": 5,
+      "unlessDamagedByElement": "fire",
+      "lookbackTurns": 1
+    },
+    {
+      "$type": "effect.spell-damage-mana-burn-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.incoming-spell-miss-chance",
+      "amount": 12
+    },
+    {
+      "$type": "effect.conditional-stats-percent-vs-higher-max-hp",
+      "targets": [
+        "strength"
+      ],
+      "amount": 12
+    },
+    {
+      "$type": "effect.death-save-decay",
+      "initialChance": 50,
+      "reduction": 10,
+      "excludedElements": [
+        "holy"
+      ]
+    },
+    {
+      "$type": "effect.spell-power-percent",
+      "element": "fire",
+      "amount": 12,
+      "maxTier": 5,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.stat-flat",
+      "target": "strength",
+      "amount": 12
+    },
+    {
+      "$type": "effect.stat-percent",
+      "target": "strength",
+      "amount": 12
+    },
+    {
+      "$type": "effect.max-hp-flat",
+      "amount": 12
+    },
+    {
+      "$type": "effect.max-mana-flat",
+      "amount": 12
+    },
+    {
+      "$type": "effect.max-mana-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.weapon-power-flat",
+      "amount": 12,
+      "weaponType": "ranged"
+    },
+    {
+      "$type": "effect.weapon-power-percent",
+      "amount": 12,
+      "weaponType": "ranged"
+    },
+    {
+      "$type": "effect.armor-flat",
+      "amount": 12
+    },
+    {
+      "$type": "effect.armor-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.evasion-flat",
+      "amount": 12
+    },
+    {
+      "$type": "effect.evasion-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.weapon-hit-flat",
+      "amount": 12,
+      "weaponType": "ranged"
+    },
+    {
+      "$type": "effect.weapon-hit-percent",
+      "amount": 12,
+      "weaponType": "ranged"
+    },
+    {
+      "$type": "effect.weapon-crit-flat",
+      "amount": 12,
+      "weaponType": "ranged"
+    },
+    {
+      "$type": "effect.spell-cost-flat",
+      "amount": 12,
+      "element": "fire",
+      "maxTier": 5
+    },
+    {
+      "$type": "effect.spell-power-flat",
+      "amount": 12,
+      "element": "fire",
+      "maxTier": 5
+    },
+    {
+      "$type": "effect.low-hp-turn-start-heal-percent",
+      "amount": 12,
+      "thresholdPercent": 25
+    },
+    {
+      "$type": "effect.low-hp-summon",
+      "amount": 12,
+      "thresholdPercent": 25,
+      "enemyId": "steelguard-golem-level-35",
+      "strengthPercent": 130
+    },
+    {
+      "$type": "effect.melee-hit-guard-per-rarity",
+      "amount": 12
+    },
+    {
+      "$type": "effect.ranged-splash-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.money-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.exp-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.weapon-lifesteal-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.damage-lifesteal-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.melee-thorns-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.turn-start-heal-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.turn-start-mana-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.first-hit-guard-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.first-strike-damage-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.damage-percent-vs-race",
+      "amount": 12,
+      "raceIds": [
+        "goblin",
+        "undead"
+      ]
+    },
+    {
+      "$type": "effect.element-resistance-percent",
+      "amount": 12,
+      "element": "fire"
+    },
+    {
+      "$type": "effect.healing-received-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.healing-given-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.spell-hit-mana-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.damage-percent-vs-low-hp",
+      "amount": 12,
+      "thresholdPercent": 25
+    },
+    {
+      "$type": "effect.damage-percent-vs-larger-max-hp",
+      "amount": 12
+    },
+    {
+      "$type": "effect.battle-start-weapon-power-percent",
+      "amount": 12,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.free-spell-chance",
+      "amount": 12
+    },
+    {
+      "$type": "effect.battle-start-barrier-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.battle-start-party-stats-percent",
+      "amount": 12,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.on-hit-burn",
+      "amount": 12,
+      "chance": 35,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.on-hit-slow",
+      "amount": 12,
+      "chance": 35,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.on-hit-armor-shred",
+      "amount": 12,
+      "durationTurns": 3,
+      "maxStacks": 4
+    },
+    {
+      "$type": "effect.turn-start-cleanse-chance",
+      "amount": 12
+    },
+    {
+      "$type": "effect.kill-restore-percent",
+      "amount": 12,
+      "mana": 5
+    },
+    {
+      "$type": "effect.evade-next-attack-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.death-save",
+      "amount": 12
+    },
+    {
+      "$type": "effect.spell-chain-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.first-turn-ap",
+      "amount": 12
+    },
+    {
+      "$type": "effect.ally-low-hp-barrier",
+      "amount": 12,
+      "thresholdPercent": 25
+    },
+    {
+      "$type": "effect.on-hit-stun-chance",
+      "amount": 12
+    },
+    {
+      "$type": "effect.on-hit-poison",
+      "amount": 12,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.low-hp-fury",
+      "amount": 12,
+      "thresholdPercent": 25,
+      "evasion": 6
+    },
+    {
+      "$type": "effect.party-revive",
+      "amount": 12
+    },
+    {
+      "$type": "effect.turn-start-star",
+      "amount": 12,
+      "element": "fire"
+    },
+    {
+      "$type": "effect.party-damage-armor-percent",
+      "amount": 12,
+      "armor": 7
+    },
+    {
+      "$type": "effect.crit-damage-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.all-money-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.luck-per-platinum",
+      "amount": 12
+    },
+    {
+      "$type": "effect.spell-add-element",
+      "amount": 12,
+      "element": "fire"
+    },
+    {
+      "$type": "effect.damage-percent-vs-slower",
+      "amount": 12
+    },
+    {
+      "$type": "effect.damage-and-pierce-vs-larger-max-hp",
+      "amount": 12,
+      "stepPercent": 20,
+      "maxAmount": 60,
+      "thresholdPercent": 25,
+      "armorPiercePercent": 15
+    },
+    {
+      "$type": "effect.bonus-basic-attack-percent",
+      "amount": 12,
+      "armorPiercePercent": 15
+    },
+    {
+      "$type": "effect.golden-apex-choice",
+      "amount": 12
+    },
+    {
+      "$type": "effect.unreducible-cleave-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.cleave-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.weapon-power-from-armor-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.party-mana-drain-on-hit-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.bonus-damage-from-armor-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.mark-on-hit",
+      "amount": 12,
+      "chance": 35,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.all-stats-on-damage",
+      "amount": 12,
+      "maxStacks": 4,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.summon-empowerment",
+      "amount": 12,
+      "manaPercent": 40,
+      "damagePercent": 30
+    },
+    {
+      "$type": "effect.offhand-armor-pierce-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.weapon-crit-percent-vs-class",
+      "amount": 12,
+      "classIds": [
+        "monster",
+        "no-such-class"
+      ]
+    },
+    {
+      "$type": "effect.mana-retaliation",
+      "amount": 12,
+      "element": "fire",
+      "manaCost": 50
+    },
+    {
+      "$type": "effect.incoming-race-damage-percent",
+      "amount": 12,
+      "raceIds": [
+        "goblin",
+        "undead"
+      ]
+    },
+    {
+      "$type": "effect.restore-mana-on-elemental-hit-percent",
+      "amount": 12,
+      "element": "fire"
+    },
+    {
+      "$type": "effect.all-stats-on-nonbasic-spell-damage-per-tier",
+      "amount": 12,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.damage-charge",
+      "amount": 12,
+      "maximum": 7,
+      "fullBonusPercent": 200
+    },
+    {
+      "$type": "effect.armor-from-max-hp-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.missing-hp-spell-ward",
+      "amount": 12,
+      "missingHpPercentPerPoint": 2
+    },
+    {
+      "$type": "effect.damage-percent-vs-wounded",
+      "amount": 12,
+      "hpPercent": 30,
+      "raceBonus": {
+        "goblin": 50,
+        "elf": 12.5
+      }
+    },
+    {
+      "$type": "effect.element-resistance",
+      "amount": 12,
+      "elements": [
+        "dark",
+        "death",
+        "blood"
+      ]
+    },
+    {
+      "$type": "effect.crit-vs-targets",
+      "classIds": [
+        "monster",
+        "no-such-class"
+      ],
+      "raceIds": [
+        "goblin",
+        "undead"
+      ],
+      "chance": 35,
+      "damage": 25
+    },
+    {
+      "$type": "effect.always-hit",
+      "amount": 12
+    },
+    {
+      "$type": "effect.critical-chain-damage-percent",
+      "amount": 12,
+      "maxAmount": 60
+    },
+    {
+      "$type": "effect.prism-basic-damage",
+      "amount": 12
+    },
+    {
+      "$type": "effect.absorb-element-spell-chance",
+      "element": "fire",
+      "chance": 35
+    },
+    {
+      "$type": "effect.turning-seasons",
+      "amount": 12,
+      "turns": 2,
+      "seasons": [
+        {
+          "id": "spring",
+          "name": "Spring",
+          "regenHpPercent": 3,
+          "effects": []
+        },
+        {
+          "id": "summer",
+          "name": "Summer",
+          "regenHpPercent": 0,
+          "effects": [
+            {
+              "type": "outgoing-attack-damage-percent",
+              "amount": 10,
+              "attackKinds": [
+                "melee",
+                "ranged"
+              ],
+              "element": ""
+            },
+            {
+              "type": "spell-power-percent",
+              "amount": 10,
+              "attackKinds": [],
+              "element": ""
+            }
+          ]
+        },
+        {
+          "id": "autumn",
+          "name": "Autumn",
+          "regenHpPercent": 0,
+          "effects": [
+            {
+              "type": "melee-retaliation-percent",
+              "amount": 15,
+              "attackKinds": [],
+              "element": "nature"
+            }
+          ]
+        },
+        {
+          "id": "winter",
+          "name": "Winter",
+          "regenHpPercent": 0,
+          "effects": [
+            {
+              "type": "incoming-weapon-damage-percent",
+              "amount": -15,
+              "attackKinds": [],
+              "element": ""
+            },
+            {
+              "type": "incoming-spell-damage-percent",
+              "amount": -15,
+              "attackKinds": [],
+              "element": ""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "$type": "effect.armor-pierce-bonus",
+      "amount": 12
+    },
+    {
+      "$type": "effect.stun-on-hit-chance",
+      "amount": 12,
+      "chance": 35
+    },
+    {
+      "$type": "effect.turn-and-speed-lock",
+      "amount": 12
+    },
+    {
+      "$type": "effect.spell-reflect-percent",
+      "amount": 12
+    },
+    {
+      "$type": "effect.extra-target-spell",
+      "amount": 12
+    },
+    {
+      "$type": "effect.second-strike",
+      "amount": 12
+    },
+    {
+      "$type": "effect.fifth-attack-boost",
+      "amount": 12,
+      "every": 5,
+      "criticalAmount": 200,
+      "echoPercent": 5
+    },
+    {
+      "$type": "effect.spell-cost-mark-on-damage",
+      "amount": 12,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.avalanche-counters",
+      "amount": 12,
+      "maximum": 7,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.armor-break-on-hit",
+      "amount": 12,
+      "critAmount": 40,
+      "durationTurns": 3
+    },
+    {
+      "$type": "effect.lethal-survive-chance",
+      "amount": 12
+    },
+    {
+      "$type": "effect.damage-per-evasion",
+      "amount": 12,
+      "evasion": 6
+    },
+    {
+      "$type": "effect.per-rune-damage-pierce",
+      "amount": 12
+    },
+    {
+      "$type": "effect.shared-burden",
+      "amount": 12
+    }
+  ],
+  "ramps": [
+    {
+      "effect": 0,
+      "ramp": {
+        "amount": [
+          1,
+          12
+        ]
+      }
+    },
+    {
+      "effect": 40,
+      "ramp": {
+        "amount": [
+          0.5,
+          4
+        ],
+        "strengthPercent": [
+          50,
+          130
+        ]
+      },
+      "rampDecimals": 2
+    }
+  ],
+  "shopAvailable": false,
+  "automaticDrop": false,
+  "catalogueAvailable": true,
+  "playerSellable": false,
+  "droppable": true,
+  "shopOffer": {
+    "regionId": "north",
+    "settlementId": "frosthold",
+    "costItemId": "key-item-shadow-crystal",
+    "costQuantity": 3
+  },
+  "order": 860
+}

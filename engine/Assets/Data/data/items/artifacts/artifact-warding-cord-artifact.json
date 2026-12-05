@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.first-hit-guard-percent": 1
+  },
+  "name": "Warding Cord",
+  "rarity": "uncommon",
+  "priceSilver": 1800,
+  "description": "The first hit you take each battle deals 25% less damage.",
+  "effects": [
+    {
+      "$type": "effect.first-hit-guard-percent",
+      "amount": 25
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 240
+}

@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.damage-and-pierce-vs-larger-max-hp": 1
   },
   "name": "Giantslayer",
   "type": "greatsword",
@@ -10,6 +12,16 @@
     "short-handle"
   ],
   "mainMaker": "roundtable",
+  "effects": [
+    {
+      "$type": "effect.damage-and-pierce-vs-larger-max-hp",
+      "amount": 10,
+      "stepPercent": 20,
+      "maxAmount": 60,
+      "thresholdPercent": 0,
+      "armorPiercePercent": 20
+    }
+  ],
   "story": "Forged by knights to fell giants, it bites deeper the bigger the foe. Zik Lun tore it from the last knight who came for him.",
   "fixedRunes": [],
   "exotic": false,

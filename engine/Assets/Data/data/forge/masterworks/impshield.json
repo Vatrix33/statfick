@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.incoming-race-damage-percent": 1,
+    "effect.absorb-element-spell-chance": 1
   },
   "name": "Impshield",
   "type": "kite-shield",
@@ -10,6 +13,21 @@
     "grip"
   ],
   "mainMaker": "abyss",
+  "effects": [
+    {
+      "$type": "effect.incoming-race-damage-percent",
+      "amount": -15,
+      "raceIds": [
+        "impid",
+        "demon"
+      ]
+    },
+    {
+      "$type": "effect.absorb-element-spell-chance",
+      "element": "dark",
+      "chance": 5
+    }
+  ],
   "story": "Great Imp Ji'ruan's retinue carried it before him; its grinning imp sigil drinks the darkness hurled at it.",
   "fixedRunes": [],
   "exotic": false,

@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.melee-thorns-percent": 1
+  },
+  "name": "Thornknot Brooch",
+  "rarity": "uncommon",
+  "priceSilver": 2200,
+  "description": "Melee attackers take 8% of the damage they deal you.",
+  "effects": [
+    {
+      "$type": "effect.melee-thorns-percent",
+      "amount": 8
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 210
+}

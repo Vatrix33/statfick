@@ -3,7 +3,7 @@
     "race": 2,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 1,
+    "effect": 2,
     "effect.incoming-spell-damage-percent": 1,
     "effect.defense-cap": 1
   },

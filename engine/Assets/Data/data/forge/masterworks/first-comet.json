@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.stun-on-hit-chance": 1
   },
   "name": "First Comet",
   "type": "mace",
@@ -10,6 +12,13 @@
     "medium-handle"
   ],
   "mainMaker": "hearthforge",
+  "effects": [
+    {
+      "$type": "effect.stun-on-hit-chance",
+      "amount": 25,
+      "chance": 25
+    }
+  ],
   "story": "Hammered from the fallen star the Earth Elementals guarded for an age; its blows land like the comet that made it and leave the struck reeling.",
   "fixedRunes": [
     "basalt"

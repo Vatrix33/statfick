@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.lethal-survive-chance": 1
   },
   "name": "Tough-Out",
   "type": "tower-shield",
@@ -10,6 +12,12 @@
     "grip"
   ],
   "mainMaker": "hearthforge",
+  "effects": [
+    {
+      "$type": "effect.lethal-survive-chance",
+      "amount": 25
+    }
+  ],
   "story": "A Hearthforge tower shield that refuses to let its bearer fall; even a killing blow sometimes leaves them standing.",
   "fixedRunes": [],
   "exotic": true,

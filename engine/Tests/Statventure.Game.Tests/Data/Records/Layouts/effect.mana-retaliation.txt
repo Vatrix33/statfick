@@ -1,0 +1,4 @@
+effect.mana-retaliation 1
+  1 amount: float64 = 0
+  2 element: string = ""
+  3 manaCost: float64 = 0

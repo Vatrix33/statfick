@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.trap-limit-flat": 1
+  },
+  "name": "Snare Twine",
+  "rarity": "uncommon",
+  "priceSilver": 2400,
+  "description": "Trap limit +1.",
+  "effects": [
+    {
+      "$type": "effect.trap-limit-flat",
+      "amount": 1
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 320
+}

@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.spell-reflect-percent": 1
   },
   "name": "Hexbane Coat",
   "type": "coat",
@@ -10,6 +13,17 @@
     "trim"
   ],
   "mainMaker": "boreal-bolt",
+  "effects": [
+    {
+      "$type": "effect.incoming-spell-damage-percent",
+      "element": "",
+      "amount": -10
+    },
+    {
+      "$type": "effect.spell-reflect-percent",
+      "amount": 25
+    }
+  ],
   "story": "A Boreal Bolt hunter's long coat, lined with silvered thread. Witches who curse its wearer feel their own spells come home.",
   "fixedRunes": [],
   "exotic": false,

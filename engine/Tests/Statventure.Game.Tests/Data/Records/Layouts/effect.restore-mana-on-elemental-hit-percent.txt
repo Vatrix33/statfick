@@ -1,0 +1,3 @@
+effect.restore-mana-on-elemental-hit-percent 1
+  1 amount: float64 = 0
+  2 element: string = ""

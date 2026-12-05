@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1
+  },
+  "name": "Scholar's Signet",
+  "rarity": "uncommon",
+  "priceSilver": 2000,
+  "description": "Intelligence +8%.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "intelligence",
+      "amount": 8
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 50
+}

@@ -1,0 +1,35 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1,
+    "effect.max-hp-percent": 1,
+    "effect.armor-percent": 1
+  },
+  "name": "Heart of the Mountain",
+  "rarity": "legendary",
+  "priceSilver": 36000,
+  "description": "Vitality +20%, maximum HP +25% and Armor +15%.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "vitality",
+      "amount": 20
+    },
+    {
+      "$type": "effect.max-hp-percent",
+      "amount": 25
+    },
+    {
+      "$type": "effect.armor-percent",
+      "amount": 15
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 730
+}

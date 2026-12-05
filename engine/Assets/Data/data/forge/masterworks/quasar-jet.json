@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.always-hit": 1,
+    "effect.critical-chain-damage-percent": 1
   },
   "name": "Quasar Jet",
   "type": "longsword",
@@ -10,6 +13,17 @@
     "short-handle"
   ],
   "mainMaker": "roundtable",
+  "effects": [
+    {
+      "$type": "effect.always-hit",
+      "amount": 1
+    },
+    {
+      "$type": "effect.critical-chain-damage-percent",
+      "amount": 30,
+      "maxAmount": 300
+    }
+  ],
   "story": "Forged from the fallen scales of the White Star. It never misses, and each critical strike gathers light for the next, like a star collapsing into a jet of fire.",
   "fixedRunes": [],
   "exotic": false,

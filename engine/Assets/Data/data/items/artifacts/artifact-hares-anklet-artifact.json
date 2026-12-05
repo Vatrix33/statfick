@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1
+  },
+  "name": "Hare's Anklet",
+  "rarity": "uncommon",
+  "priceSilver": 2200,
+  "description": "Speed +6%.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "speed",
+      "amount": 6
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 70
+}

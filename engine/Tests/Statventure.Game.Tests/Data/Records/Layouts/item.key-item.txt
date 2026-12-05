@@ -1,0 +1,10 @@
+item.key-item 1
+  1 name: string = ""
+  2 rarity: string = "common"
+  3 description: string = ""
+  4 priceSilver: float64 = 0
+  5 catalogueAvailable: bool = true
+  6 playerSellable: bool = true
+  7 droppable: bool = true
+  8 automaticDrop: bool = true
+  9 order: int32 = 0

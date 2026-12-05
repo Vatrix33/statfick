@@ -51,7 +51,9 @@ the user and wait for their go-ahead before starting the next one.
   `render.style`, written from `Tools/Models/humanoid/looks/ember-hearth.json` with `STATVENTURE_STYLE_DATA=write`,
   `GameStyleTests`). Since GM3 step 3 also the forge's eleven tables (`data/forge/<kind>/<id>.json`, 220 entries,
   written from the old `forge-engine.js` tables by the game's tests' converter with `STATVENTURE_FORGE_DATA=write`,
-  `ForgeDataTests`; `Docs/Game/Arms.md`, "How it works", step 3).
+  `ForgeDataTests`; `Docs/Game/Arms.md`, "How it works", step 3), and since GM3 step 8 the 85 artifacts and 5 key items
+  (`data/items/artifacts|key-items/<id>.json`, written from the old `objects/artifacts.json` and `key-items.json` with
+  `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8).
 - The old game's oracle (GM2-P13, GM2 step 2; `Docs/Game/Hero.md`, "How it works", step 2):
   `Tools/Scripts/make-old-game-references.sh [module ...]` runs the old game's own code on each module's case list
   (`Tools/OldGameOracle/modules/<module>.cjs`: its pure modules in Node, the cache's; the rules inside `app.js` in its
@@ -62,8 +64,10 @@ the user and wait for their go-ahead before starting the next one.
   72 looks (`look-catalogue`, Node over `sprite-catalog.js`; GM2 step 6), the forge's tables (`forge-tables`, Node
   over `forge-engine.js`; GM3 step 3) and its rules (GM3 step 7, Node over `forge-engine.js`, their helpers in
   `shared/forge-cases.cjs`: `forge-ids`, `forge-items-weapons`, `forge-items-armour`, `forge-items-casters`,
-  `forge-items-masterworks`, `forge-curves`, `forge-generate`; `Docs/Game/Arms.md`, "How it works", step 7). A later
-  milestone adds a module (a case list and a small `run`) and its test.
+  `forge-items-masterworks`, `forge-curves`, `forge-generate`; `Docs/Game/Arms.md`, "How it works", step 7), and the
+  artifacts' and key items' rules (`artifact-rules`, in the test client: the loaders, the effects' labels, the masterwork
+  artifacts' levels, the fold; its crafted inputs in `Tools/OldGameOracle/cases/artifact-cases.json`; GM3 step 8). A
+  later milestone adds a module (a case list and a small `run`) and its test.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's
@@ -216,7 +220,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q22, the manager's GM3-P1–GM3-P57; what exists, the boundary, the method,
+  samples) and questions from the steps Q17–Q24, the manager's GM3-P1–GM3-P57; what exists, the boundary, the method,
   the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's "Checks by hand on
   Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2;
   `Docs/Animation.md`, "Spring bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and

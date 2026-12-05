@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.evasion-flat": 1,
+    "effect.incoming-spell-damage-percent": 1
   },
   "name": "Stormhide Cuirass",
   "type": "leather-armor",
@@ -10,6 +13,17 @@
     "fittings"
   ],
   "mainMaker": "church-of-talos",
+  "effects": [
+    {
+      "$type": "effect.evasion-flat",
+      "amount": 10
+    },
+    {
+      "$type": "effect.incoming-spell-damage-percent",
+      "element": "lightning",
+      "amount": -50
+    }
+  ],
   "story": "Supple stormbeast hide that the Church of Talos threads with lightning. It turns blows aside and drinks half of every lightning spell.",
   "soldAt": "Storm Reliquary · Church of Talos",
   "fixedRunes": [],

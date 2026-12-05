@@ -1,11 +1,19 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.extra-target-spell": 1
   },
   "name": "Lament",
   "type": "wand",
   "shapes": [],
   "mainMaker": "elven",
+  "effects": [
+    {
+      "$type": "effect.extra-target-spell",
+      "amount": 50
+    }
+  ],
   "story": "A siren's wand of pale driftwood around a drowned aquamarine. Its song reaches one more listener than the caster meant.",
   "element": "water",
   "fixedRunes": [],

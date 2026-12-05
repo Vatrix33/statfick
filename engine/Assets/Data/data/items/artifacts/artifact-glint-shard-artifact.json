@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.weapon-crit-flat": 1
+  },
+  "name": "Glint Shard",
+  "rarity": "uncommon",
+  "priceSilver": 2400,
+  "description": "Critical chance +4.",
+  "effects": [
+    {
+      "$type": "effect.weapon-crit-flat",
+      "amount": 4,
+      "weaponType": ""
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 150
+}

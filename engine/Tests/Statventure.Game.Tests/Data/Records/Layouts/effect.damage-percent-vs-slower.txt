@@ -1,0 +1,2 @@
+effect.damage-percent-vs-slower 1
+  1 amount: float64 = 0

@@ -1,0 +1,5 @@
+effect.turning-seasons.season 1
+  1 id: string = ""
+  2 name: string = ""
+  3 regenHpPercent: float64 = 0
+  4 effects: list<effect.turning-seasons.timed> = []

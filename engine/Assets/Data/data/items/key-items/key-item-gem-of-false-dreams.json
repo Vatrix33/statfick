@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "item.key-item": 1
+  },
+  "name": "Gem of False Dreams",
+  "rarity": "masterwork",
+  "description": "A strange gem of unknown origins. Grants the holder unimaginable power when used.",
+  "priceSilver": 0,
+  "catalogueAvailable": true,
+  "playerSellable": false,
+  "droppable": true,
+  "automaticDrop": true,
+  "order": 10
+}

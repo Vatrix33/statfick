@@ -1,0 +1,6 @@
+effect.damage-and-pierce-vs-larger-max-hp 1
+  1 amount: float64 = 0
+  2 stepPercent: float64 = 0
+  3 maxAmount: float64? = null
+  4 thresholdPercent: float64 = 0
+  5 armorPiercePercent: float64 = 0

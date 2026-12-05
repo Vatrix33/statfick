@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.damage-percent-vs-wounded": 1
   },
   "name": "Stunted Sword",
   "type": "longsword",
@@ -10,6 +12,16 @@
     "short-handle"
   ],
   "mainMaker": "outlaw",
+  "effects": [
+    {
+      "$type": "effect.damage-percent-vs-wounded",
+      "amount": 25,
+      "hpPercent": 30,
+      "raceBonus": {
+        "goblin": 50
+      }
+    }
+  ],
   "story": "Short and misshapen, it has an uncanny talent for finishing off the wounded, goblins most of all.",
   "fixedRunes": [],
   "exotic": false,

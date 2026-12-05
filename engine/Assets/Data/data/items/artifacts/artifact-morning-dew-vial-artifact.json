@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.turn-start-heal-percent": 1
+  },
+  "name": "Morning Dew Vial",
+  "rarity": "uncommon",
+  "priceSilver": 2600,
+  "description": "Restore 2% of your maximum HP at the start of your turn.",
+  "effects": [
+    {
+      "$type": "effect.turn-start-heal-percent",
+      "amount": 2
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 220
+}

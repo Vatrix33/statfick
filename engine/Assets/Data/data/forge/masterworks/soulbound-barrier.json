@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.armor-from-max-hp-percent": 1,
+    "effect.missing-hp-spell-ward": 1
   },
   "name": "Soulbound Barrier",
   "type": "garb",
@@ -10,6 +13,17 @@
     "trim"
   ],
   "mainMaker": "institute-of-magic",
+  "effects": [
+    {
+      "$type": "effect.armor-from-max-hp-percent",
+      "amount": 25
+    },
+    {
+      "$type": "effect.missing-hp-spell-ward",
+      "amount": 50,
+      "missingHpPercentPerPoint": 2
+    }
+  ],
   "story": "A living shroud bound to its wearer's soul: it turns spells aside while its wearer is whole.",
   "fixedRunes": [],
   "exotic": false,

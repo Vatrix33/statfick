@@ -1,0 +1,4 @@
+effect.low-hp-fury 1
+  1 amount: float64 = 0
+  2 thresholdPercent: float64 = 0
+  3 evasion: float64? = null

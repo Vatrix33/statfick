@@ -1,0 +1,3 @@
+effect.weapon-crit-percent-vs-class 1
+  1 amount: float64 = 0
+  2 classIds: list<string> = []

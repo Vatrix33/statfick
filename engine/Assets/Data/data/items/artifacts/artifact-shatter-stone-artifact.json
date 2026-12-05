@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.on-hit-armor-shred": 1
+  },
+  "name": "Shatter Stone",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "Weapon hits lower the target's Armor by 5% for 2 turns, stacking up to 3 times.",
+  "effects": [
+    {
+      "$type": "effect.on-hit-armor-shred",
+      "amount": 5,
+      "durationTurns": 2,
+      "maxStacks": 3
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 520
+}

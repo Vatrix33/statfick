@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.damage-percent-vs-race": 1
+  },
+  "name": "Silver Nail",
+  "rarity": "uncommon",
+  "priceSilver": 1800,
+  "description": "+12% damage against undead.",
+  "effects": [
+    {
+      "$type": "effect.damage-percent-vs-race",
+      "amount": 12,
+      "raceIds": [
+        "undead"
+      ]
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 270
+}

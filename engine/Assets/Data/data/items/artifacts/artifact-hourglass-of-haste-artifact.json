@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.first-turn-ap": 1
+  },
+  "name": "Hourglass of Haste",
+  "rarity": "epic",
+  "priceSilver": 15000,
+  "description": "+1 AP on your first turn of each battle.",
+  "effects": [
+    {
+      "$type": "effect.first-turn-ap",
+      "amount": 1
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 670
+}

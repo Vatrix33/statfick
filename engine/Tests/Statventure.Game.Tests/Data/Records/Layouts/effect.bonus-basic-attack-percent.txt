@@ -1,0 +1,3 @@
+effect.bonus-basic-attack-percent 1
+  1 amount: float64 = 0
+  2 armorPiercePercent: float64 = 0

@@ -1,0 +1,54 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.weapon-hit-percent": 1,
+    "effect.melee-hit-guard-per-rarity": 1,
+    "item.artifact.ramp": 1
+  },
+  "name": "Wraithguard",
+  "rarity": "masterwork",
+  "priceSilver": 35000,
+  "priceRamp": [
+    2000,
+    36000
+  ],
+  "description": "Melee weapons gain {amount}% hit chance. After a melee hit, take {amount2}% less damage until your next turn, plus {amount2}% per rarity of the weapon above Common. Repeated hits refresh, rather than stack, the protection.",
+  "effects": [
+    {
+      "$type": "effect.weapon-hit-percent",
+      "amount": 50,
+      "weaponType": "melee"
+    },
+    {
+      "$type": "effect.melee-hit-guard-per-rarity",
+      "amount": 10
+    }
+  ],
+  "ramps": [
+    {
+      "effect": 0,
+      "ramp": {
+        "amount": [
+          10,
+          50
+        ]
+      }
+    },
+    {
+      "effect": 1,
+      "ramp": {
+        "amount": [
+          2,
+          10
+        ]
+      }
+    }
+  ],
+  "shopAvailable": false,
+  "automaticDrop": false,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 820
+}

@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.shared-burden": 1
   },
   "name": "Connected Balancer",
   "type": "brigandine",
@@ -10,6 +12,12 @@
     "fittings"
   ],
   "mainMaker": "boreal-bolt",
+  "effects": [
+    {
+      "$type": "effect.shared-burden",
+      "amount": 50
+    }
+  ],
   "story": "Boreal Bolt plates linked by a thread no one can see: every wound and every blessing its wearer receives is spread among their friends.",
   "fixedRunes": [],
   "exotic": true,

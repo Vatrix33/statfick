@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.unreducible-cleave-percent": 1
   },
   "name": "Keening",
   "type": "longsword",
@@ -10,6 +12,12 @@
     "short-handle"
   ],
   "mainMaker": "elven",
+  "effects": [
+    {
+      "$type": "effect.unreducible-cleave-percent",
+      "amount": 40
+    }
+  ],
   "story": "A blade from the False Dreamer's hoard that wails as it cuts; every wound it opens echoes through the enemy's ranks.",
   "fixedRunes": [],
   "exotic": false,

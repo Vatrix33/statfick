@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.ally-low-hp-barrier": 1
+  },
+  "name": "Warden's Bell",
+  "rarity": "epic",
+  "priceSilver": 15500,
+  "description": "The first time each of your allies (not you) drops below 30% HP in a battle, they get a barrier of 15% of their maximum HP.",
+  "effects": [
+    {
+      "$type": "effect.ally-low-hp-barrier",
+      "amount": 15,
+      "thresholdPercent": 30
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 680
+}

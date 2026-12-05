@@ -1,0 +1,4 @@
+effect.all-stats-on-damage 1
+  1 amount: float64 = 0
+  2 maxStacks: float64 = 0
+  3 durationTurns: float64 = 0

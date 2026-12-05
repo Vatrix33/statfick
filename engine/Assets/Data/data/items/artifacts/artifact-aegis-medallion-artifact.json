@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.armor-percent": 1,
+    "effect.incoming-spell-damage-percent": 1
+  },
+  "name": "Aegis Medallion",
+  "rarity": "epic",
+  "priceSilver": 16500,
+  "description": "Armor +20% and spell damage you take −10%.",
+  "effects": [
+    {
+      "$type": "effect.armor-percent",
+      "amount": 20
+    },
+    {
+      "$type": "effect.incoming-spell-damage-percent",
+      "element": "",
+      "amount": -10
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 610
+}

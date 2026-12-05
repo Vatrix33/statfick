@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.damage-lifesteal-percent": 1
+  },
+  "name": "Bloodmoon Chalice",
+  "rarity": "epic",
+  "priceSilver": 18500,
+  "description": "All damage you deal with weapons and spells heals you for 10% of it.",
+  "effects": [
+    {
+      "$type": "effect.damage-lifesteal-percent",
+      "amount": 10
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 660
+}

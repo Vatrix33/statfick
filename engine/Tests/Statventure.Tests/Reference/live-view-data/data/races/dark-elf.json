@@ -3,9 +3,9 @@
     "race": 2,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 1,
+    "effect": 2,
     "effect.max-mana-per-levels": 1,
-    "effect.spell-cost-percent": 1,
+    "effect.spell-cost-percent": 2,
     "race.swatch": 1
   },
   "name": "Dark Elf",
@@ -35,7 +35,10 @@
         "$type": "effect.spell-cost-percent",
         "amount": 3,
         "namePrefix": "",
-        "element": ""
+        "element": "",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
       }
     ]
   },

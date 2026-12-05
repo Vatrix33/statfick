@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1
+  },
+  "name": "Ironbound Signet",
+  "rarity": "rare",
+  "priceSilver": 6000,
+  "description": "Strength and Vitality +8%.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "strength",
+      "amount": 8
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "vitality",
+      "amount": 8
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 330
+}

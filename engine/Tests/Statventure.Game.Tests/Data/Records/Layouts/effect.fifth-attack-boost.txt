@@ -1,0 +1,5 @@
+effect.fifth-attack-boost 1
+  1 amount: float64 = 0
+  2 every: float64 = 5
+  3 criticalAmount: float64 = 0
+  4 echoPercent: float64 = 0

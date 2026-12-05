@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.all-stats-on-nonbasic-spell-damage-per-tier": 1
   },
   "name": "Transformer",
   "type": "kite-shield",
@@ -10,6 +12,13 @@
     "grip"
   ],
   "mainMaker": "church-of-talos",
+  "effects": [
+    {
+      "$type": "effect.all-stats-on-nonbasic-spell-damage-per-tier",
+      "amount": 10,
+      "durationTurns": 3
+    }
+  ],
   "story": "Tankina's copper-bound shield converts sorcery into strength: every spell beyond the Basic that strikes it hardens its bearer.",
   "fixedRunes": [],
   "exotic": false,

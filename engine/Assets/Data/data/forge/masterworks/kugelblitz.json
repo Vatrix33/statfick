@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.cleave-percent": 1,
+    "effect.spell-cost-mark-on-damage": 1
   },
   "name": "Kugelblitz",
   "type": "shortbow",
@@ -10,6 +13,17 @@
     "light-string"
   ],
   "mainMaker": "church-of-talos",
+  "effects": [
+    {
+      "$type": "effect.cleave-percent",
+      "amount": 15
+    },
+    {
+      "$type": "effect.spell-cost-mark-on-damage",
+      "amount": 50,
+      "durationTurns": 1
+    }
+  ],
   "story": "The Church of Talos strung it with the Lightning Elementals' ball lightning; every arrow bursts across the enemy line and leaves their magic sputtering.",
   "fixedRunes": [
     "charge"

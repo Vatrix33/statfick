@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.damage-percent-vs-low-hp": 1
+  },
+  "name": "Executioner's Mark",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "+20% damage against enemies below 30% HP.",
+  "effects": [
+    {
+      "$type": "effect.damage-percent-vs-low-hp",
+      "amount": 20,
+      "thresholdPercent": 30
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 440
+}

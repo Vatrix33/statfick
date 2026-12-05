@@ -1,6 +1,9 @@
 {
   "$types": {
     "forge.masterwork": 1,
+    "effect": 2,
+    "effect.element-resistance": 1,
+    "effect.crit-vs-targets": 1,
     "forge.masterwork.shop-offer": 1
   },
   "name": "Bloody Mary",
@@ -11,6 +14,28 @@
     "long-handle"
   ],
   "mainMaker": "boreal-bolt",
+  "effects": [
+    {
+      "$type": "effect.element-resistance",
+      "amount": 15,
+      "elements": [
+        "dark",
+        "death",
+        "blood"
+      ]
+    },
+    {
+      "$type": "effect.crit-vs-targets",
+      "classIds": [
+        "monster"
+      ],
+      "raceIds": [
+        "undead"
+      ],
+      "chance": 30,
+      "damage": 25
+    }
+  ],
   "story": "A crimson-tipped spear the Ravenwatch blacksmith trades for five Blood Crystals.",
   "shopOffer": {
     "regionId": "duskpine-forest",

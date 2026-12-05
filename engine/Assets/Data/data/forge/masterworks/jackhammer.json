@@ -1,6 +1,9 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.weapon-power-from-armor-percent": 1,
+    "effect.cleave-percent": 1
   },
   "name": "Jackhammer",
   "type": "greathammer",
@@ -10,6 +13,16 @@
     "long-handle"
   ],
   "mainMaker": "elven",
+  "effects": [
+    {
+      "$type": "effect.weapon-power-from-armor-percent",
+      "amount": 20
+    },
+    {
+      "$type": "effect.cleave-percent",
+      "amount": 10
+    }
+  ],
   "story": "The Avatar of the Land swings the living rock itself; every blow shakes the ground beneath the whole battle line.",
   "fixedRunes": [],
   "exotic": false,

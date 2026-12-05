@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "item.key-item": 1
+  },
+  "name": "Phylactery Core",
+  "rarity": "masterwork",
+  "description": "A soul-bound core required to transcend mortality. Consumed when acquiring the Lich class.",
+  "priceSilver": 0,
+  "catalogueAvailable": true,
+  "playerSellable": false,
+  "droppable": true,
+  "automaticDrop": true,
+  "order": 50
+}

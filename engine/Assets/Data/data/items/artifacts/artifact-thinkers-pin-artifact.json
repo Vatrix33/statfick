@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.stat-permanent-percent": 1
+  },
+  "name": "Thinker's Pin",
+  "rarity": "uncommon",
+  "priceSilver": 2000,
+  "description": "Mind +8%.",
+  "effects": [
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "mind",
+      "amount": 8
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 30
+}

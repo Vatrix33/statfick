@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.damage-charge": 1
   },
   "name": "Seventh Cycle",
   "type": "chainmail",
@@ -10,6 +12,14 @@
     "fittings"
   ],
   "mainMaker": "hellmade",
+  "effects": [
+    {
+      "$type": "effect.damage-charge",
+      "amount": 10,
+      "maximum": 7,
+      "fullBonusPercent": 200
+    }
+  ],
   "story": "Seven infernal cycles are etched into its links; every wound its wearer takes winds them tighter, until the seventh releases them all at once.",
   "fixedRunes": [],
   "exotic": false,

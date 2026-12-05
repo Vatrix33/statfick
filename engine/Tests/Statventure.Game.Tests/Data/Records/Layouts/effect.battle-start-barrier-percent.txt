@@ -1,0 +1,2 @@
+effect.battle-start-barrier-percent 1
+  1 amount: float64 = 0

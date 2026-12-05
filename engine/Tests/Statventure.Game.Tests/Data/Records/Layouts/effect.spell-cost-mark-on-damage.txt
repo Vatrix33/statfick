@@ -1,0 +1,3 @@
+effect.spell-cost-mark-on-damage 1
+  1 amount: float64 = 0
+  2 durationTurns: float64 = 0

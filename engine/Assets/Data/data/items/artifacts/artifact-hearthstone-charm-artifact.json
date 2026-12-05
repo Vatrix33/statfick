@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.max-hp-percent": 1
+  },
+  "name": "Hearthstone Charm",
+  "rarity": "uncommon",
+  "priceSilver": 2200,
+  "description": "Maximum HP +10%.",
+  "effects": [
+    {
+      "$type": "effect.max-hp-percent",
+      "amount": 10
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 90
+}

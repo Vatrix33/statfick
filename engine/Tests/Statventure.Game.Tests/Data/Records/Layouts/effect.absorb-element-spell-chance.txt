@@ -1,0 +1,3 @@
+effect.absorb-element-spell-chance 1
+  1 element: string = ""
+  2 chance: float64 = 0

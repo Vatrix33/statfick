@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.second-strike": 1
   },
   "name": "Noble Hero",
   "type": "crossbow",
@@ -10,6 +12,12 @@
     "strong-string"
   ],
   "mainMaker": "roundtable",
+  "effects": [
+    {
+      "$type": "effect.second-strike",
+      "amount": 25
+    }
+  ],
   "story": "A Roundtable crossbow that never strikes a fiend only once: each bolt is answered by a second.",
   "fixedRunes": [],
   "exotic": false,

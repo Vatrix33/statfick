@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "item.key-item": 1
+  },
+  "name": "Blood Crystal",
+  "rarity": "masterwork",
+  "description": "A crimson crystal in the shape of a heart. Can be used to replace one's own heart.",
+  "priceSilver": 0,
+  "catalogueAvailable": true,
+  "playerSellable": false,
+  "droppable": true,
+  "automaticDrop": true,
+  "order": 30
+}

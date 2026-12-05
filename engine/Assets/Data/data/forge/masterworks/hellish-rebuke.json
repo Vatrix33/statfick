@@ -1,11 +1,31 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.spell-cost-percent": 2,
+    "effect.mana-retaliation": 1
   },
   "name": "Hellish Rebuke",
   "type": "wand",
   "shapes": [],
   "mainMaker": "hellmade",
+  "effects": [
+    {
+      "$type": "effect.spell-cost-percent",
+      "amount": 20,
+      "namePrefix": "",
+      "element": "fire",
+      "summonOnly": false,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.mana-retaliation",
+      "amount": 20,
+      "element": "fire",
+      "manaCost": 50
+    }
+  ],
   "story": "Archdevil Saffron's infernal wand: it makes his fire cheap, and every wound dealt to him returns as flame.",
   "element": "fire",
   "fixedRunes": [],

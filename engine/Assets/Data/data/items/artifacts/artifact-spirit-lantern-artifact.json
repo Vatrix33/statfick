@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.damage-percent-vs-race": 1
+  },
+  "name": "Spirit Lantern",
+  "rarity": "rare",
+  "priceSilver": 6000,
+  "description": "+15% damage against elementals.",
+  "effects": [
+    {
+      "$type": "effect.damage-percent-vs-race",
+      "amount": 15,
+      "raceIds": [
+        "elemental"
+      ]
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 550
+}

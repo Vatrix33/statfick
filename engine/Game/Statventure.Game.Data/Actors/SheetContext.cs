@@ -38,7 +38,11 @@ public sealed record SheetContext
         this with { Races = races.ToDictionary(r => r.Id, r => r.Race, StringComparer.Ordinal) };
 }
 
-/// <summary>The worn artifacts' totals the sheet reads (the old <c>emptyArtifactEffects</c>' fields; GM3 fills them).</summary>
+/// <summary>
+/// The worn artifacts' totals (the old <c>emptyArtifactEffects</c>' fields, app.js 451–477; GM3 step 8's fold,
+/// <c>Items.ArtifactFold</c>, fills them, step 12 wires them to the gear): the sheet reads the attributes', HP's and Mana's;
+/// the weapons', armour's, spells' and traps' are read by the item rules and the battle.
+/// </summary>
 public sealed record ArtifactSheetTotals
 {
     public static ArtifactSheetTotals None { get; } = new();
@@ -50,6 +54,54 @@ public sealed record ArtifactSheetTotals
     public double MaxHpPercent { get; init; }
     public double MaxManaFlat { get; init; }
     public double MaxManaPercent { get; init; }
+
+    /// <summary>Weapon power added (<c>weapon-power-flat</c> naming no weapon type).</summary>
+    public double WeaponPowerFlat { get; init; }
+
+    /// <summary>Weapon power's percentage (<c>weapon-power-percent</c> naming no weapon type).</summary>
+    public double WeaponPowerPercent { get; init; }
+
+    /// <summary>Crit Rating added (<c>weapon-crit-flat</c> naming no weapon type).</summary>
+    public double WeaponCritFlat { get; init; }
+
+    /// <summary>The weapon effects that name a weapon type, in order (the old <c>weaponModifiers</c>; <c>artifactWeaponModifier</c> reads them).</summary>
+    public IReadOnlyList<Effect> WeaponModifiers { get; init; } = [];
+
+    /// <summary>Armor added (<c>armor-flat</c>).</summary>
+    public double ArmorFlat { get; init; }
+
+    /// <summary>Armor's percentage (<c>armor-percent</c>).</summary>
+    public double ArmorPercent { get; init; }
+
+    /// <summary>Evasion added (<c>evasion-flat</c>).</summary>
+    public double EvasionFlat { get; init; }
+
+    /// <summary>Evasion's percentage (<c>evasion-percent</c>).</summary>
+    public double EvasionPercent { get; init; }
+
+    /// <summary>Accuracy added (<c>weapon-hit-flat</c> naming no weapon type).</summary>
+    public double WeaponHitFlat { get; init; }
+
+    /// <summary>Accuracy's percentage (<c>weapon-hit-percent</c> naming no weapon type).</summary>
+    public double WeaponHitPercent { get; init; }
+
+    /// <summary>Mana taken off every spell's cost (<c>spell-cost-flat</c> naming no element and no tier).</summary>
+    public double SpellCostFlat { get; init; }
+
+    /// <summary>Every spell's cost percentage taken off (<c>spell-cost-percent</c> naming no element and no tier).</summary>
+    public double SpellCostPercent { get; init; }
+
+    /// <summary>Spell power added (<c>spell-power-flat</c> naming no element and no tier).</summary>
+    public double SpellPowerFlat { get; init; }
+
+    /// <summary>Spell power's percentage (<c>spell-power-percent</c> naming no element and no tier).</summary>
+    public double SpellPowerPercent { get; init; }
+
+    /// <summary>The spell effects that name an element or a highest tier, in order (the old <c>spellModifiers</c>; <c>artifactSpellModifier</c> reads them).</summary>
+    public IReadOnlyList<Effect> SpellModifiers { get; init; } = [];
+
+    /// <summary>Traps added to the limit (<c>trap-limit-flat</c>).</summary>
+    public double TrapLimitFlat { get; init; }
 }
 
 /// <summary>The classes' totals the sheet reads (the old <c>emptyClassEffects</c>' fields; GM8 fills them).</summary>

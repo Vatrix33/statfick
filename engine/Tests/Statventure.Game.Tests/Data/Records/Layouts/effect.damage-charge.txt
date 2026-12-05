@@ -1,0 +1,4 @@
+effect.damage-charge 1
+  1 amount: float64 = 0
+  2 maximum: float64 = 0
+  3 fullBonusPercent: float64 = 0

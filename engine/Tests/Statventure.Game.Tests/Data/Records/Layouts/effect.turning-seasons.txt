@@ -1,0 +1,4 @@
+effect.turning-seasons 1
+  1 amount: float64 = 0
+  2 turns: float64 = 2
+  3 seasons: list<effect.turning-seasons.season> = []

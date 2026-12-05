@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.low-hp-turn-start-heal-percent": 1,
+    "item.artifact.ramp": 1
+  },
+  "name": "Second Wind",
+  "rarity": "masterwork",
+  "priceSilver": 7000,
+  "priceRamp": [
+    2000,
+    36000
+  ],
+  "description": "At the start of your turn, if you have less than 25% HP, restore {amount}% of your maximum HP.",
+  "effects": [
+    {
+      "$type": "effect.low-hp-turn-start-heal-percent",
+      "amount": 9,
+      "thresholdPercent": 25
+    }
+  ],
+  "ramps": [
+    {
+      "effect": 0,
+      "ramp": {
+        "amount": [
+          3,
+          9
+        ]
+      }
+    }
+  ],
+  "shopAvailable": false,
+  "automaticDrop": false,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 810
+}

@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.max-mana-percent": 1,
+    "effect.spell-cost-percent": 2
+  },
+  "name": "Moonwell Pendant",
+  "rarity": "rare",
+  "priceSilver": 6500,
+  "description": "Maximum Mana +20% and spells cost 4% less Mana.",
+  "effects": [
+    {
+      "$type": "effect.max-mana-percent",
+      "amount": 20
+    },
+    {
+      "$type": "effect.spell-cost-percent",
+      "amount": 4,
+      "namePrefix": "",
+      "element": "",
+      "summonOnly": false,
+      "categories": [],
+      "excludeElement": ""
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 370
+}

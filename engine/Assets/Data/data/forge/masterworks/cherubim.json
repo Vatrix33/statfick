@@ -1,6 +1,8 @@
 {
   "$types": {
     "forge.masterwork": 1,
+    "effect": 2,
+    "effect.per-rune-damage-pierce": 1,
     "forge.bonus": 1
   },
   "name": "Cherubim",
@@ -11,6 +13,12 @@
     "long-handle"
   ],
   "mainMaker": "church-of-talos",
+  "effects": [
+    {
+      "$type": "effect.per-rune-damage-pierce",
+      "amount": 12
+    }
+  ],
   "story": "The Church of Talos's holy lance, with four sockets for the runes of its order; every rune set in it burns brighter.",
   "element": "holy",
   "fixedRunes": [],

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "item.key-item": 1
+  },
+  "name": "Shadow Crystal",
+  "rarity": "masterwork",
+  "description": "A shard of black glass. Looking through it reveals the truth of the world.",
+  "priceSilver": 0,
+  "catalogueAvailable": true,
+  "playerSellable": false,
+  "droppable": true,
+  "automaticDrop": true,
+  "order": 40
+}

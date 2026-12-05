@@ -3,9 +3,9 @@
     "race": 2,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 1,
+    "effect": 2,
     "effect.incoming-spell-damage-percent": 1,
-    "effect.spell-power-percent": 1
+    "effect.spell-power-percent": 2
   },
   "name": "Dryad",
   "playable": false,
@@ -33,7 +33,9 @@
       {
         "$type": "effect.spell-power-percent",
         "element": "nature",
-        "amount": 20
+        "amount": 20,
+        "categories": [],
+        "excludeElement": ""
       }
     ]
   },

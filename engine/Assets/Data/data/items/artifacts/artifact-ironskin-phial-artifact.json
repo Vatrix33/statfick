@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.battle-start-barrier-percent": 1
+  },
+  "name": "Ironskin Phial",
+  "rarity": "rare",
+  "priceSilver": 6000,
+  "description": "At the start of each battle: a barrier of 8% of your maximum HP.",
+  "effects": [
+    {
+      "$type": "effect.battle-start-barrier-percent",
+      "amount": 8
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 480
+}

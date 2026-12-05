@@ -373,8 +373,9 @@ game's five font faces); every importer is tested on the test assets, packed ins
 - **The old game's tables (`data.pak`):** at port time (decision "Scope"); the class record and
   loader too, M9 only mounting the shipped `classes/` folder (Q27). So far the races (`data/races/`, GM2 step 1,
   `Docs/Game/Hero.md`, "How it works", step 1) and the forge's eleven tables (`data/forge/<kind>/`, GM3 step 3, written
-  with `STATVENTURE_FORGE_DATA=write`; `Docs/Game/Arms.md`, "How it works", step 3), each JSON form under
-  `Assets/Data/` packed by `make-data-pack.sh`.
+  with `STATVENTURE_FORGE_DATA=write`; `Docs/Game/Arms.md`, "How it works", step 3) and the artifacts and key items
+  (`data/items/artifacts/`, `data/items/key-items/`, GM3 step 8, written with `STATVENTURE_ITEM_DATA=write`; "How it
+  works", step 8), each JSON form under `Assets/Data/` packed by `make-data-pack.sh`.
 
 ## Steps
 

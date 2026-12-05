@@ -1,0 +1,2 @@
+effect.evade-next-attack-percent 1
+  1 amount: float64 = 0

@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.masterwork": 1
+    "forge.masterwork": 1,
+    "effect": 2,
+    "effect.offhand-armor-pierce-percent": 1
   },
   "name": "Heartless Enricher",
   "type": "dagger",
@@ -10,6 +12,12 @@
     "short-handle"
   ],
   "mainMaker": "abyss",
+  "effects": [
+    {
+      "$type": "effect.offhand-armor-pierce-percent",
+      "amount": 100
+    }
+  ],
   "story": "A heartless collector's dagger, steeped in the wealth of dead empires; from the off-hand it slips through any armor.",
   "fixedRunes": [],
   "exotic": false,

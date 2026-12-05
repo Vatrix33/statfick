@@ -120,7 +120,8 @@ public class RaceTotalsTests
     public void EachEffectTypeIsOnTheSheetSideOrTheBattleSide()
     {
         Assert.Empty(RaceTotals.SheetSide.Intersect(RaceTotals.BattleSide));
-        Assert.Equal(Effect.Types.Values.ToHashSet(), RaceTotals.SheetSide.Union(RaceTotals.BattleSide).ToHashSet());
+        // The union's version-1 subtypes, the races' (the items' kinds of version 2 are on neither: the fold passes them by).
+        Assert.Equal(RaceRecordTests.Version1Types.ToHashSet(), RaceTotals.SheetSide.Union(RaceTotals.BattleSide).ToHashSet());
         Assert.Equal((16, 7), (RaceTotals.SheetSide.Count, RaceTotals.BattleSide.Count));
         Assert.Equal(
             ["conditional-stats-percent-vs-higher-max-hp", "death-save-decay", "incoming-spell-damage-percent", "incoming-spell-miss-chance",

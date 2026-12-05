@@ -1,0 +1,5 @@
+item.shop-offer 1
+  1 regionId: string = ""
+  2 settlementId: string = ""
+  3 costItemId: string = ""
+  4 costQuantity: float64 = 0

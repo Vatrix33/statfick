@@ -7,6 +7,7 @@
   "type": "wand",
   "shapes": [],
   "mainMaker": "hellmade",
+  "effects": [],
   "story": "The Fire Elementals' ruby burns so hot that a blade of red light leaps from it: it casts like a wand and cuts like a sword.",
   "element": "fire",
   "attacksAs": {

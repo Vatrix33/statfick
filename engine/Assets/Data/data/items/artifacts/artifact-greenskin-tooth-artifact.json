@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.damage-percent-vs-race": 1
+  },
+  "name": "Greenskin Tooth",
+  "rarity": "uncommon",
+  "priceSilver": 1600,
+  "description": "+12% damage against goblins and orcs.",
+  "effects": [
+    {
+      "$type": "effect.damage-percent-vs-race",
+      "amount": 12,
+      "raceIds": [
+        "goblin",
+        "orc"
+      ]
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 260
+}

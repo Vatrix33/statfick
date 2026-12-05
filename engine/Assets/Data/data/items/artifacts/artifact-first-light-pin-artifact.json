@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.first-strike-damage-percent": 1
+  },
+  "name": "First Light Pin",
+  "rarity": "uncommon",
+  "priceSilver": 1800,
+  "description": "Your first attack or spell each battle deals +20% damage.",
+  "effects": [
+    {
+      "$type": "effect.first-strike-damage-percent",
+      "amount": 20
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 250
+}

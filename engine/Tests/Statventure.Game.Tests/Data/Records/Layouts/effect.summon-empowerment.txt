@@ -1,0 +1,4 @@
+effect.summon-empowerment 1
+  1 amount: float64 = 0
+  2 manaPercent: float64 = 0
+  3 damagePercent: float64 = 0

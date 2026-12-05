@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.artifact": 1,
+    "effect": 2,
+    "effect.low-hp-fury": 1
+  },
+  "name": "Tide-turner Compass",
+  "rarity": "epic",
+  "priceSilver": 15500,
+  "description": "While you are below 50% HP: +20% damage and Evasion +10.",
+  "effects": [
+    {
+      "$type": "effect.low-hp-fury",
+      "amount": 20,
+      "thresholdPercent": 50,
+      "evasion": 10
+    }
+  ],
+  "ramps": [],
+  "shopAvailable": true,
+  "automaticDrop": true,
+  "catalogueAvailable": true,
+  "playerSellable": true,
+  "droppable": true,
+  "order": 720
+}
