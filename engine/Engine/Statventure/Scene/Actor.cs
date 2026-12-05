@@ -11,7 +11,9 @@ namespace Statventure.Scene;
 /// <see cref="Ground"/>), coloured by <see cref="Palette"/>, with gear: items on its sockets (with their own clips, if
 /// any) and garments on its bones. The figure and its gear are one model for the renderer (one outline, one glow mask;
 /// the hatching anchored at its placement's origin); picking gives the actor back. Its bones aren't scene
-/// nodes. The scene advances its animator by the frame's time times the scene's rate.
+/// nodes. The scene advances its animator by the frame's time times the scene's rate. With <see cref="SpringPresets"/>
+/// its spring chains and its garments' swing after the clips' pose (<see cref="FigureSprings"/>; Docs/Animation.md,
+/// "Spring bones").
 /// </summary>
 public sealed class Actor : SceneAttachment
 {
@@ -21,6 +23,10 @@ public sealed class Actor : SceneAttachment
     ActorGarment[] _shownGarments = [];
     Palette? _palette;
     float _ground;
+    IReadOnlyDictionary<string, SpringPreset>? _springPresets;
+    FigureSprings? _springs;
+    bool _springsStale = true;
+    PoseBuffer? _pastPose;
 
     public Actor(Model model, Animator animator)
     {
@@ -51,17 +57,40 @@ public sealed class Actor : SceneAttachment
     public float Ground { get => _ground; set => Set(ref _ground, value); }
 
     /// <summary>
+    /// The spring presets by name (<see cref="SpringPreset.LoadAll"/>) its chains swing by, or null: the springs off, its
+    /// chain joints at rest (GM3-P6: the figure comparisons with Blender run so). Set, the chains of its body and garments
+    /// are found again at the next refresh (those it had keep their state; new ones replay their last second, GM3-P43).
+    /// </summary>
+    public IReadOnlyDictionary<string, SpringPreset>? SpringPresets
+    {
+        get => _springPresets;
+        set
+        {
+            if (ReferenceEquals(_springPresets, value))
+                return;
+            _springPresets = value;
+            _springsStale = true;
+            Changed();
+        }
+    }
+
+    /// <summary>Its springs as the last refresh left them, or null (off, or no chain).</summary>
+    public FigureSprings? Springs => _springs;
+
+    /// <summary>
     /// A figure's ground as its models say it: the lowest point at rest (<see cref="ModelData.LowestAtRest"/>) of its body
     /// and of the garments it wears (footwear among them; a bare sole, a claw or a hoof alike: whatever reaches lowest), its
-    /// rigid items left out (a staff or a blade may reach lower than the feet without the figure standing on it); 0 when
-    /// none has a mesh. To the micrometre (the vertices skinned at rest carry float noise far under it; Blender's side,
+    /// rigid items left out (a staff or a blade may reach lower than the feet without the figure standing on it), and what
+    /// a spring chain moves (GM3-P7: the body's chains', a garment's own and what follows a body's chain bone by name); 0
+    /// when none has a mesh. To the micrometre (the vertices skinned at rest carry float noise far under it; Blender's side,
     /// Tools/Models/humanoid/render.py's figure_ground, rounds alike, so both raise a figure by the same number).
     /// </summary>
     public static float GroundOf(ModelData body, IEnumerable<ModelData> garments)
     {
         float? lowest = body.LowestAtRest();
+        var skeleton = new Skeleton(body);
         foreach (var garment in garments)
-            if (garment.LowestAtRest() is { } y && (lowest is not { } low || y < low))
+            if (garment.LowestAtRest(skeleton.SpringMovedOf(garment)) is { } y && (lowest is not { } low || y < low))
                 lowest = y;
         return lowest is { } ground ? (float)(Math.Round(ground * 1e6) / 1e6) : 0;
     }
@@ -80,10 +109,11 @@ public sealed class Actor : SceneAttachment
     }
 
     /// <summary>
-    /// Evaluates the figure's and its items' poses at the animator's time: whether anything differs
-    /// from the last evaluation (a channel's value, gear added or taken off).
+    /// Evaluates the figure's and its items' poses at the animator's time, then steps its springs by
+    /// <paramref name="seconds"/> of the scene's frame (Docs/Animation.md, "Spring bones"): whether anything differs
+    /// from the last evaluation (a channel's value, gear added or taken off, a chain not yet settled).
     /// </summary>
-    public bool Refresh()
+    public bool Refresh(double seconds = 0)
     {
         Animator.Stack.Evaluate(Animator.Time, _pose);
         var changed = !Same(_pose, _lastPose);
@@ -94,6 +124,7 @@ public sealed class Actor : SceneAttachment
             _shownItems = [.. Items];
             _shownGarments = [.. Garments];
             _itemPoses.Clear();
+            _springsStale = true;
         }
         while (_itemPoses.Count < Items.Count)
         {
@@ -110,7 +141,40 @@ public sealed class Actor : SceneAttachment
             changed |= !Same(now, last);
             last.CopyFrom(now);
         }
-        return changed;
+        return RefreshSprings(seconds) | changed;
+    }
+
+    /// <summary>
+    /// The springs brought up to the frame (after the clips' pose and their contacts, before skinning): found again when the
+    /// presets or the garments changed, then stepped. Whether what they draw changed.
+    /// </summary>
+    bool RefreshSprings(double seconds)
+    {
+        var changed = false;
+        if (_springsStale)
+        {
+            _springsStale = false;
+            var before = _springs;
+            _springs = null;
+            if (_springPresets is { } presets)
+            {
+                var springs = new FigureSprings(Model.Data, [.. Garments.Select(g => (g.Model.Data, g.Garment))], presets, before);
+                _springs = springs.IsEmpty ? null : springs;
+            }
+            changed = before != null || _springs != null;
+        }
+        if (_springs is not { } chains)
+            return changed;
+        var figure = Node?.World ?? Matrix4x4.Identity;
+        return chains.Update(seconds, Animator.Time, Animator.Seeks, figure, Placement, _pose.ToPose(), PoseAt) | changed;
+    }
+
+    /// <summary>The clips' pose at an earlier time of the animator's clock (the springs' replay, GM3-P5).</summary>
+    ModelPose PoseAt(double time)
+    {
+        _pastPose ??= new PoseBuffer(Animator.Stack.Skeleton);
+        Animator.Stack.Evaluate(time, _pastPose);
+        return _pastPose.ToPose();
     }
 
     /// <summary>Adds the figure's and its gear's draw items for the last evaluated poses, placed by its node.</summary>
@@ -119,6 +183,7 @@ public sealed class Actor : SceneAttachment
         var placement = Placement;
         var style = drawing.Style;
         var pose = _pose.ToPose();
+        var worn = _springs?.Apply(pose);
         var data = Model.Data;
         Model.Draw(items, placement, _palette, style, pose: pose, owner: this);
         if (Items.Count == 0 && Garments.Count == 0)
@@ -132,7 +197,8 @@ public sealed class Actor : SceneAttachment
         }
         var rest = data.WorldMatrices();
         foreach (var garment in Garments)
-            garment.Model.Draw(items, placement, _palette, style, owner: this, world: garment.Garment.WorldMatrices(rest, world), anchor: placement.Translation);
+            garment.Model.Draw(items, placement, _palette, style, owner: this,
+                world: garment.Garment.WorldMatrices(rest, world, worn?.GetValueOrDefault(garment.Garment)), anchor: placement.Translation);
     }
 
     static bool Same(PoseBuffer a, PoseBuffer b) =>

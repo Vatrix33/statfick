@@ -52,6 +52,21 @@ public class RecordDraftTests
         Assert.True(count >= 40, $"only {count} fixtures");
     }
 
+    /// <summary>
+    /// A value of a record type newer than a pack's stored form, as that form's version: the models packs' nodes stored as
+    /// <c>model.node</c> 2 before GM3's springs made it 3 (none of them has a chain, a collider or a limit).
+    /// </summary>
+    static object StoredForm(object value, int version) => value switch
+    {
+        Statventure.Render3D.ModelNode { Spring: null, Collider: null, Limit: null } n when version == 2 =>
+            new Statventure.Render3D.ModelNode.V2(n.Name, n.Parent, n.Children, n.Local, n.Translation, n.Rotation, n.Scale, n.Mesh, n.Skin) { Ink = n.Ink, Camera = n.Camera, Light = n.Light },
+        _ => value,
+    };
+
+    /// <summary>
+    /// Every record of every committed pack read into a draft and built back is its stored bytes, written at the versions it
+    /// was stored in (a pack made before a record type's newer version keeps the older form: <see cref="StoredForm"/>).
+    /// </summary>
     [Fact]
     public void EveryCommittedPacksRecordsBuildBackToTheirStoredForm()
     {
@@ -65,8 +80,10 @@ public class RecordDraftTests
             {
                 var content = pack.Read(entry);
                 var type = kinds.Find(RecordSerializer.RootTypeName(content))!;
-                var built = Build(RecordDraft.From(RecordSerializer.FromBinary(type, content)));
-                Assert.True(content.AsSpan().SequenceEqual(RecordSerializer.ToBinary(type, built)), $"{file}: {entry.Path} isn't built back to its stored form");
+                var value = RecordSerializer.ReadBinary(type, content, out var session);
+                var built = Build(RecordDraft.From(value));
+                var stored = new RecordWriteOptions { Versions = session.Entries.ToDictionary(e => e.Family.Name, e => e.Version), Downgrade = StoredForm };
+                Assert.True(content.AsSpan().SequenceEqual(RecordSerializer.WriteBinary(type, built, stored)), $"{file}: {entry.Path} isn't built back to its stored form");
                 records++;
             }
         }

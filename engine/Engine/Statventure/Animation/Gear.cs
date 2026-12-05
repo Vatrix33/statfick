@@ -58,11 +58,16 @@ public sealed class Garment
 
     public ModelData Clothing { get; }
 
+    /// <summary>The wearer's node a garment's joint follows by name, or −1 (a node that isn't a joint, or a name the wearer hasn't).</summary>
+    public int WearerNodeOf(int node) => _wearerNode[node];
+
     /// <summary>
     /// The garment's node world matrices for the wearer's pose: a joint matched by name at its rest
-    /// world times the wearer bone's deformation; any other node by the hierarchy over them.
+    /// world times the wearer bone's deformation; any other node by the hierarchy over them, at its local transform in
+    /// <paramref name="own"/> where that gives one (the garment's own spring chains, GM3-P8: Docs/Animation.md, "Spring
+    /// bones"), else at rest.
     /// </summary>
-    public Matrix4x4[] WorldMatrices(Matrix4x4[] wearerRest, Matrix4x4[] wearerPosed)
+    public Matrix4x4[] WorldMatrices(Matrix4x4[] wearerRest, Matrix4x4[] wearerPosed, ModelPose? own = null)
     {
         var nodes = Clothing.Nodes;
         var world = new Matrix4x4[nodes.Count];
@@ -78,6 +83,8 @@ public sealed class Garment
                 Matrix4x4.Invert(wearerRest[w], out var inverse);
                 world[node] = _rest[node] * (inverse * wearerPosed[w]);
             }
+            else if (own != null && own.TryGet(node, out var local))
+                world[node] = Matrix4x4.CreateScale(local.Scale) * Matrix4x4.CreateFromQuaternion(local.Rotation) * Matrix4x4.CreateTranslation(local.Translation) * parent;
             else
                 world[node] = nodes[node].Local * parent;
             foreach (var child in nodes[node].Children)

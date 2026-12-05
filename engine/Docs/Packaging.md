@@ -1120,7 +1120,8 @@ Filled in as the steps are done.
   images, `search_cancel.png` and `search_cancel_pressed.png`, since before M12 (`UI/Resources/README.md`), and the
   BSD licence asks for its notice with a binary; taken from Chromium's GitHub mirror at 152.0.7977.89, `LICENSE`, into
   the reference sources' `chromium-152-source/license/`; in no package or repo file, so its `text` line's source is
-  `fixed:`, a text kept as committed; step 4's credits view doesn't list Chromium yet). Kept byte for byte as given, some with CRLF line ends, by
+  `fixed:`, a text kept as committed; step 4's credits view doesn't list Chromium yet; GM3 step 23 adds three-vrm's MIT
+  licence text and its credits row, GM3-P53 and GM3-P57). Kept byte for byte as given, some with CRLF line ends, by
   `Tools/Packaging/.gitattributes` (`-text`; the repo's rule otherwise makes every text LF).
   `Tools/Packaging/licenses.txt` says where each text came from (`text` lines: `nuget:<package>/<path>`, `*` for any
   part of a name, `{rid}` the runtime; `repo:<path>`) and which texts cover which file (`cover` lines: a pattern on the

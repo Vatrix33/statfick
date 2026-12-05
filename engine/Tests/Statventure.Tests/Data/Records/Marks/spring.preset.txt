@@ -1,0 +1,14 @@
+spring.preset "Spring preset" in data/springs by PlainNames
+  help: How a hanging piece swings: how strongly it keeps its shape, how gravity pulls it, how quickly it calms, and how thick it is against colliders.
+  stiffness "Stiffness": limits 0 or more
+    help: How strongly each bone turns back to its shape at rest (in the turn of the bone it hangs from).
+  gravityPower "Gravity power": limits 0 or more
+    help: How strongly gravity pulls the chain (0: not at all).
+  gravityDirection "Gravity direction"
+    help: The way gravity pulls, in the world (x right, y up, z toward the front a figure faces); any length but 0.
+  drag "Drag": limits 0 or more and at most 1
+    help: How much of its motion a bone loses each step (0: it swings on, 1: it stops at once).
+  hitRadius "Hit radius": unit m; limits 0 or more
+    help: How far from a collider each bone's tail keeps.
+  limitAngle "Limit angle": unit °; limits 0 or more and at most 180
+    help: How far a bone with a limit may turn from its limit's axis: a cone's half angle, a hinge's swing either way (180: a cone holds nothing).

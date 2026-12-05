@@ -1,0 +1,7 @@
+spring.preset 1
+  1 stiffness: float64 = 1
+  2 gravityPower: float64 = 0
+  3 gravityDirection: vector3 = [0, -1, 0]
+  4 drag: float64 = 0.4
+  5 hitRadius: float64 = 0
+  6 limitAngle: float64 = 180

@@ -33,13 +33,17 @@ public static class GltfImport
             if (!SupportedRequired.Contains(extension))
                 throw new NotSupportedException($"{path} requires the glTF extension {extension}");
         var reader = new AccessorReader(loader, path);
-        var (inkless, unhatched, events, angles, measures, contacts) = ExtrasOf(path);
+        var (inkless, unhatched, events, angles, measures, contacts, springs, colliders, limits) = ExtrasOf(path);
         var cameras = (gltf.Cameras ?? []).Select((c, i) => ReadCamera(c, i, path)).ToArray();
         var lights = ReadLights(gltf, angles, path);
         var nodes = ReadNodes(gltf, path, cameras.Length, lights.Length);
         for (var i = 0; i < nodes.Length; i++)
+        {
             if (inkless.Contains(i))
                 nodes[i] = nodes[i] with { Ink = false };
+            if (springs.ContainsKey(i) || colliders.ContainsKey(i) || limits.ContainsKey(i))
+                nodes[i] = nodes[i] with { Spring = springs.GetValueOrDefault(i), Collider = colliders.GetValueOrDefault(i), Limit = limits.GetValueOrDefault(i) };
+        }
         var materials = (gltf.Materials ?? []).Select(ReadMaterial).ToArray();
         for (var i = 0; i < materials.Length; i++)
             if (unhatched.Contains(i))
@@ -138,10 +142,15 @@ public static class GltfImport
     /// property, which a family's clip library sets: GM2-P22, <see cref="ModelAnimation.Measure"/>), anything else there
     /// refused; and each animation's <c>"contacts"</c> (GM2-P37, <see cref="ModelAnimation.Contacts"/>), an object
     /// <c>{"keyedOn": "&lt;model&gt;", "root": "&lt;joint&gt;", "chains": [["top", "middle", "end"], ...]}</c>, the action's
-    /// custom property the clip library sets, anything else there refused.
+    /// custom property the clip library sets, anything else there refused; and each node's <c>"spring"</c> (GM3-P4, a spring
+    /// chain's root: <c>{"preset": "&lt;name&gt;", "colliders": ["&lt;group&gt;", ...]}</c>, the bone's custom property) and
+    /// <c>"collider"</c> (<c>{"shape": "sphere", "radius": r, "offset": [x, y, z], "group": "&lt;group&gt;"}</c>, a capsule with
+    /// its <c>"tail": [x, y, z]</c> too) and <c>"limit"</c> (GM3-P47, a chain's joint: <c>{"shape": "cone" or "hinge", "rotation":
+    /// [x, y, z, w]}</c>), anything else there refused.
     /// </summary>
     static (HashSet<int> Inkless, HashSet<int> Unhatched, Dictionary<int, ModelAnimationEvent[]> Events, Dictionary<int, double> Angles,
-        Dictionary<int, string[]> Measures, Dictionary<int, ModelContacts> Contacts) ExtrasOf(string path)
+        Dictionary<int, string[]> Measures, Dictionary<int, ModelContacts> Contacts, Dictionary<int, ModelSpring> Springs,
+        Dictionary<int, ModelCollider> Colliders, Dictionary<int, ModelLimit> Limits) ExtrasOf(string path)
     {
         var bytes = File.ReadAllBytes(path);
         ReadOnlySpan<byte> json = bytes;
@@ -193,7 +202,80 @@ public static class GltfImport
                 index++;
             }
         }
-        return (Off(root, "nodes"u8, "ink"u8), Off(root, "materials"u8, "hatch"u8), events, angles, measures, contacts);
+        var springs = new Dictionary<int, ModelSpring>();
+        var colliders = new Dictionary<int, ModelCollider>();
+        var limits = new Dictionary<int, ModelLimit>();
+        if (root.TryGetProperty("nodes"u8, out var nodeList) && nodeList.ValueKind == JsonValueKind.Array)
+        {
+            var index = 0;
+            foreach (var node in nodeList.EnumerateArray())
+            {
+                if (node.ValueKind == JsonValueKind.Object && node.TryGetProperty("extras"u8, out var extras) && extras.ValueKind == JsonValueKind.Object)
+                {
+                    if (extras.TryGetProperty("spring"u8, out var spring))
+                        springs[index] = SpringOf(spring) ?? throw new InvalidDataException(
+                            $"{path}: node {index}'s spring isn't {{\"preset\": a preset's name, \"colliders\": a list of collider groups}}");
+                    if (extras.TryGetProperty("collider"u8, out var collider))
+                        colliders[index] = ColliderOf(collider) ?? throw new InvalidDataException(
+                            $"{path}: node {index}'s collider isn't {{\"shape\": \"sphere\" or \"capsule\", \"radius\": a number, \"offset\": [x, y, z], \"tail\": [x, y, z] (a capsule's), \"group\": a name}}");
+                    if (extras.TryGetProperty("limit"u8, out var limit))
+                        limits[index] = LimitOf(limit) ?? throw new InvalidDataException(
+                            $"{path}: node {index}'s limit isn't {{\"shape\": \"cone\" or \"hinge\", \"rotation\": [x, y, z, w]}}");
+                }
+                index++;
+            }
+        }
+        return (Off(root, "nodes"u8, "ink"u8), Off(root, "materials"u8, "hatch"u8), events, angles, measures, contacts, springs, colliders, limits);
+
+        // A spring chain's root: exactly its two keys of their kinds, or null.
+        static ModelSpring? SpringOf(JsonElement spring)
+        {
+            if (spring.ValueKind != JsonValueKind.Object || spring.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray() is not ["colliders", "preset"]
+                || spring.GetProperty("preset"u8) is not { ValueKind: JsonValueKind.String } preset
+                || spring.GetProperty("colliders"u8) is not { ValueKind: JsonValueKind.Array } groups
+                || groups.EnumerateArray().Any(g => g.ValueKind != JsonValueKind.String))
+                return null;
+            return new ModelSpring { Preset = preset.GetString()!, Colliders = [.. groups.EnumerateArray().Select(g => g.GetString()!)] };
+        }
+
+        // A collider: a sphere's four keys or a capsule's five, of their kinds, or null.
+        static ModelCollider? ColliderOf(JsonElement collider)
+        {
+            if (collider.ValueKind != JsonValueKind.Object || !collider.TryGetProperty("shape"u8, out var shape) || shape.ValueKind != JsonValueKind.String)
+                return null;
+            var kind = shape.GetString() switch { "sphere" => ColliderShape.Sphere, "capsule" => ColliderShape.Capsule, _ => (ColliderShape?)null };
+            string[] keys = kind == ColliderShape.Capsule ? ["group", "offset", "radius", "shape", "tail"] : ["group", "offset", "radius", "shape"];
+            if (kind is not { } known || !collider.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).SequenceEqual(keys)
+                || collider.GetProperty("radius"u8) is not { ValueKind: JsonValueKind.Number } radius
+                || collider.GetProperty("group"u8) is not { ValueKind: JsonValueKind.String } group
+                || Point(collider.GetProperty("offset"u8)) is not { } offset)
+                return null;
+            var tail = Vector3.Zero;
+            if (known == ColliderShape.Capsule)
+            {
+                if (Point(collider.GetProperty("tail"u8)) is not { } end)
+                    return null;
+                tail = end;
+            }
+            return new ModelCollider { Shape = known, Radius = radius.GetSingle(), Offset = offset, Tail = tail, Group = group.GetString()! };
+        }
+
+        // A joint's limit: exactly its two keys of their kinds, or null.
+        static ModelLimit? LimitOf(JsonElement limit)
+        {
+            if (limit.ValueKind != JsonValueKind.Object || limit.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal).ToArray() is not ["rotation", "shape"]
+                || limit.GetProperty("shape"u8) is not { ValueKind: JsonValueKind.String } shape
+                || shape.GetString() switch { "cone" => LimitShape.Cone, "hinge" => LimitShape.Hinge, _ => (LimitShape?)null } is not { } kind
+                || limit.GetProperty("rotation"u8) is not { ValueKind: JsonValueKind.Array } rotation
+                || rotation.GetArrayLength() != 4 || rotation.EnumerateArray().Any(c => c.ValueKind != JsonValueKind.Number))
+                return null;
+            return new ModelLimit { Shape = kind, Rotation = new Quaternion(rotation[0].GetSingle(), rotation[1].GetSingle(), rotation[2].GetSingle(), rotation[3].GetSingle()) };
+        }
+
+        static Vector3? Point(JsonElement point) =>
+            point.ValueKind == JsonValueKind.Array && point.GetArrayLength() == 3 && point.EnumerateArray().All(c => c.ValueKind == JsonValueKind.Number)
+                ? new Vector3(point[0].GetSingle(), point[1].GetSingle(), point[2].GetSingle())
+                : null;
 
         // The contacts' object, exactly its three keys of their kinds, or null.
         static ModelContacts? ContactsOf(JsonElement kept)

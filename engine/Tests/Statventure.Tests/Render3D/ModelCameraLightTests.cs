@@ -45,10 +45,10 @@ public class ModelCameraLightTests
 {
     static string Dolly => Path.Combine(Render3DReferenceTests.ModelDirectory, "dolly.glb");
 
-    /// <summary>The dolly stage's .glb with its JSON changed, written into the folder (the container put together again).</summary>
-    internal static string Patched(TempFolder folder, string name, Action<JsonNode> change)
+    /// <summary>The dolly stage's .glb (or <paramref name="source"/>) with its JSON changed, written into the folder (the container put together again).</summary>
+    internal static string Patched(TempFolder folder, string name, Action<JsonNode> change, string? source = null)
     {
-        var bytes = File.ReadAllBytes(Dolly);
+        var bytes = File.ReadAllBytes(source ?? Dolly);
         var length = BitConverter.ToInt32(bytes, 12);
         var json = JsonNode.Parse(bytes.AsSpan(20, length))!;
         change(json);

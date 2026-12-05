@@ -93,10 +93,11 @@ the user and wait for their go-ahead before starting the next one.
   front,three-quarter,side,back,close-up [...]` (a figure or a scene file in a look, drawn by the references' own
   Blender side, the ink laid over the shading as the engine lays it), `look list|write|check`, `framing`. The engine's
   playing view of a figure in a look: the sandbox's figure mode, `Tools/Scripts/play-figure.sh <body.glb> [--clips
-  <glb>] [--play <clip>[+<clip>][:times],...] [--look <look>] [--view ...] [--size WxH] [--dump <folder> [--label]]`
-  (keys: Space, Right/Left, Down/Up, A/D, 1-5, Escape; `--dump` writes frames and, with ffmpeg, `playing.mp4`, headless
-  in a cage of its own; `--play` plays the named clips in turn, `idle+hold-bow` one laid over another, `--label` names
-  the clip on a dump's frames: GM2 step 4b).
+  <glb>] [--play <clip>[+<clip>][:times],...] [--look <look>] [--view ...] [--size WxH] [--springs <data folder>]
+  [--dump <folder> [--label]]` (keys: Space, Right/Left, Down/Up, A/D, 1-5, Escape; `--dump` writes frames and, with
+  ffmpeg, `playing.mp4`, headless in a cage of its own; `--play` plays the named clips in turn, `idle+hold-bow` one laid
+  over another, `--label` names the clip on a dump's frames: GM2 step 4b; `--springs` swings the figure's spring chains
+  by a data folder's presets, `data/springs/<name>.json`: GM3 step 1).
   Since step 4a (`Docs/Game/Hero.md`, "How it works", step 4a) the first humanoid's models are built by the family's
   scripts (`manifest.json`: each model's builder, arguments and detail level, `levels.py`'s "full", which the game
   ships, or "battle", the geared man's in the tests' data) into `Assets/Models/humanoid/`, always with 8 Blender threads
@@ -139,6 +140,11 @@ the user and wait for their go-ahead before starting the next one.
   anime look study's, described in `Docs/Game/Style.md` with its sheets in `Docs/Game/Style/` and its Blender scripts in
   `Tools/Models/anime-study/` (README there: a reference, not the humanoid family; no build or test runs them). GM2's
   models stay as approved; the old-style ones are reworked after the port.
+- The spring bones (GM3 step 1, `Docs/Animation.md`, "Spring bones"): `Tools/Scripts/make-spring-references.sh` writes
+  the test scenes (`Reference/spring-scenes.json`, from the test models `make_models.py` makes: `springs`,
+  `springs-cape`, `springs-pendulum`, `springs-limits`) and runs pixiv's three-vrm on them in Node
+  (`Tools/SpringReference/`, its bone length the specification's, `length.mjs`; the packages pinned, installed once into
+  the build cache's `spring-reference`) into `Reference/spring-reference.json`; a minute.
 - Cutscenes (M10, `Docs/Scene.md`, step 7): `Tools/Scripts/play-cutscene.sh jiruan [--volume 0-100]` plays Ji'ruan's intro, the proof, with its sound in
   the sandbox's window (Escape or its Skip button skips, R replays; `--dump <folder>` writes its frames instead);
   `Tools/Scripts/make-cutscene-references.sh` captures the old game's card in Chromium at the sampled times.
@@ -205,7 +211,7 @@ the user and wait for their go-ahead before starting the next one.
   samples), the manager's GM3-P1–GM3-P38 and GM3-P46; what exists, the boundary, the method, the design, what GM3 makes
   with its counts, 21 steps in five waves, how each works, the user's "Checks by hand on Linux"). Its first work is the
   spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2; `Docs/Animation.md`, "Spring
-  bones", when it lands); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and the hero's
+  bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and the hero's
   figure holds only weapons and shields until the bodies' rework (Q1); its 3D design work is the manager's, in Blender
   5.2 as GM2's (`$STATVENTURE_BLENDER`). Where it stands: `Docs/Engine-Plan.md`, "Current task".
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in

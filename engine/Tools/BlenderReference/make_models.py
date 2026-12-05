@@ -1,7 +1,7 @@
 # Builds the 3D test models in Blender and exports them as .glb into
 # Tests/Statventure.Tests/Data/Models (Docs/Renderer-3D.md, step 2). This script is their source.
 # Run by Tools/Scripts/make-blender-references.sh --models:
-#   blender -b --factory-startup --python make_models.py -- <output folder>
+#   blender -b --factory-startup --python make_models.py -- <output folder> [<model name>...]
 #
 # Material names are palette slots (metal.base, cloth, ...); a second material named like a first
 # gets Blender's ".001" suffix, which the engine strips.
@@ -2256,19 +2256,232 @@ def normals(path):
     export(path, export_skins=True)
 
 
+# The spring bones' test models (GM3-P10; Docs/Animation.md, "Spring bones"). A chain is a line of bones: its root's
+# custom property "spring" names its preset and the collider groups it meets ({"preset": name, "colliders": [group, ...]}),
+# its last bone is its tail (non-deforming: its head is where the bone before it ends); a body bone's custom property
+# "collider" is a sphere or capsule in the bone's own space (y along the bone): {"shape", "radius", "offset", "group"} and
+# a capsule's "tail"; a chain bone's custom property "limit" (GM3-P47) its cone or hinge: {"shape": "cone" or "hinge",
+# "rotation": [x, y, z, w]}, the limit's turn from the bone's own axes (the angle is the preset's). The exporter writes
+# armature bones' custom properties as their joints' extras.
+def chain_bones(prefix, points, parent, end=0.04):
+    """A spring chain's bones through these points (Blender's coordinates): <prefix>.0, <prefix>.1 … from each point to
+    the next, then <prefix>.end, the chain's tail, `end` long on along the last bone."""
+    bones = []
+    for i in range(len(points) - 1):
+        bones.append((f"{prefix}.{i}", points[i], points[i + 1], parent if i == 0 else f"{prefix}.{i - 1}", i > 0))
+    tip = Vector(points[-1]) + (Vector(points[-1]) - Vector(points[-2])).normalized() * end
+    bones.append((f"{prefix}.end", points[-1], tuple(tip), f"{prefix}.{len(points) - 2}", True, False))
+    return bones
+
+
+def chain_of(bones, prefix):
+    """The (bone, head, tail) of a chain's bones but its tail, for chain_tube."""
+    return [(b[0], b[1], b[2]) for b in bones if b[0].startswith(prefix + ".") and not b[0].endswith(".end")]
+
+
+def spring(rig, root, preset, colliders):
+    rig.data.bones[root]["spring"] = {"preset": preset, "colliders": colliders}
+
+
+def collider(rig, bone, group, radius, offset=(0, 0, 0), tail=None):
+    value = {"shape": "sphere" if tail is None else "capsule", "radius": radius, "offset": list(offset), "group": group}
+    if tail is not None:
+        value["tail"] = list(tail)
+    rig.data.bones[bone]["collider"] = value
+
+
+def limit(rig, bone, shape, rotation=(0, 0, 0, 1)):
+    rig.data.bones[bone]["limit"] = {"shape": shape, "rotation": list(rotation)}
+
+
+def springs_bones():
+    """The test figure's bones (FIGURE_BONES) with four kinds of chain: a rope hanging from the hips in front of the left
+    thigh, a tail from the back of the hips down over the ground, a ring of eight skirt panels about the hips and three
+    locks of hair about the back of the head."""
+    bones = list(FIGURE_BONES)
+    bones += chain_bones("rope", [(0.16, -0.11, 0.9 - 0.15 * i) for i in range(6)], "hips")
+    bones += chain_bones("tail", [(0, 0.1, 0.95), (0, 0.24, 0.8), (0, 0.36, 0.62), (0, 0.45, 0.43), (0, 0.5, 0.24)], "hips")
+    for k in range(8):
+        a = 2 * math.pi * k / 8
+        c, s = math.cos(a), math.sin(a)
+        bones += chain_bones(f"skirt.{k}", [(0.17 * c, 0.15 * s, 0.93), (0.2 * c, 0.18 * s, 0.78), (0.23 * c, 0.21 * s, 0.63)], "hips")
+    for k, x in enumerate((-0.06, 0, 0.06)):
+        bones += chain_bones(f"hair.{k}", [(x, 0.09, 1.8), (x * 1.6, 0.16, 1.68), (x * 1.6, 0.16, 1.54), (x * 1.4, 0.13, 1.4)], "head")
+    return bones
+
+
+def springs_colliders(rig):
+    """The test figure's colliders: the head a sphere, the chest and the hips capsules, the thighs and shins capsules."""
+    bone = {b.name: b for b in rig.data.bones}
+    collider(rig, "head", "head", 0.13, offset=(0, 0.12, 0))
+    collider(rig, "chest", "body", 0.13, tail=(0, bone["chest"].length, 0))
+    collider(rig, "hips", "hips", 0.15, tail=(0, bone["hips"].length, 0))
+    for side in ("L", "R"):
+        collider(rig, f"thigh.{side}", "legs", 0.075, tail=(0, bone[f"thigh.{side}"].length, 0))
+        collider(rig, f"shin.{side}", "legs", 0.06, tail=(0, bone[f"shin.{side}"].length, 0))
+
+
+def springs(path):
+    """The springs' test figure (GM3-P10): the animation test figure's body with a rope, a tail, a skirt of eight panels
+    and three locks of hair on spring chains (each a tube skinned to its bones), the body's colliders, and two actions at
+    60 fps: "walk" (a one-second loop: the thighs swing 30° each way in turn, the hips bob) and "fall" (1.5 s: the hips
+    drop 0.55 m and lean back 60°, the thighs come forward, so the tail and the rope reach the ground)."""
+    bpy.context.scene.render.fps, bpy.context.scene.render.fps_base = 60, 1
+    bones = springs_bones()
+    rig = armature("Springs", bones)
+    bone = {b[0]: b for b in bones}
+    groups = DEFORMING(bones)
+    cloth, skin, hair = material("cloth", "#6a4f7a"), material("skin", "#c49a74"), material("hair", "#3a2a20")
+
+    def build(bm, deform):
+        chain_tube(bm, deform, groups, [("hips", (0, 0, 0.88), (0, 0, 1.1)), ("spine", (0, 0, 1.1), (0, 0, 1.3)),
+                                        ("chest", (0, 0, 1.3), (0, 0, 1.52))], [0.13, 0.12, 0.14, 0.18], 0, segments=14, depth=0.65)
+        chain_tube(bm, deform, groups, [("neck", (0, 0, 1.49), (0, 0, 1.6)), ("head", (0, 0, 1.6), (0, 0, 1.64))], [0.05, 0.05, 0.05], 1, step=0.03, blend=0.02)
+        head = bmesh.ops.create_uvsphere(bm, u_segments=16, v_segments=10, radius=0.12, matrix=Matrix.Translation((0, 0, 1.72)))["verts"]
+        weighted(bm, deform, groups, head, "head")
+        for side in ("L", "R"):
+            arm = [(n, bone[n][1], bone[n][2]) for n in (f"upper_arm.{side}", f"forearm.{side}", f"hand.{side}")]
+            chain_tube(bm, deform, groups, arm, [0.05, 0.045, 0.04, 0.035], 1)
+            leg = [(n, bone[n][1], bone[n][2]) for n in (f"thigh.{side}", f"shin.{side}")]
+            chain_tube(bm, deform, groups, leg, [0.075, 0.06, 0.05], 1, segments=12)
+            x = 0.11 if side == "L" else -0.11
+            foot = bmesh.ops.create_cube(bm, size=1, matrix=Matrix.Translation((x, -0.05, 0.05)) @ Matrix.Diagonal((0.09, 0.22, 0.08, 1)))["verts"]
+            weighted(bm, deform, groups, foot, f"foot.{side}")
+        chain_tube(bm, deform, groups, chain_of(bones, "rope"), [0.014] * 6, 0, segments=8, step=0.05, blend=0.02)
+        chain_tube(bm, deform, groups, chain_of(bones, "tail"), [0.05, 0.042, 0.032, 0.022, 0.012], 1, segments=10, step=0.05, blend=0.03)
+        for k in range(8):
+            chain_tube(bm, deform, groups, chain_of(bones, f"skirt.{k}"), [0.05, 0.06, 0.07], 0, segments=8, step=0.05, blend=0.03, depth=0.3)
+        for k in range(3):
+            chain_tube(bm, deform, groups, chain_of(bones, f"hair.{k}"), [0.025, 0.022, 0.018, 0.01], 2, segments=8, step=0.04, blend=0.03)
+        for face in bm.faces:
+            if face.material_index not in (0, 1, 2):
+                face.material_index = 1
+
+    skinned_mesh("body", rig, groups, [cloth, skin, hair], build)
+    spring(rig, "rope.0", "test-rope", ["legs", "ground"])
+    spring(rig, "tail.0", "test-tail", ["legs", "ground"])
+    for k in range(8):
+        spring(rig, f"skirt.{k}.0", "test-skirt", ["hips", "legs"])
+    for k in range(3):
+        spring(rig, f"hair.{k}.0", "test-hair", ["head", "body"])
+    springs_colliders(rig)
+    rig.animation_data_create()
+
+    walk = bpy.data.actions.new("walk")
+    for frame, k in ((1, 0), (16, 1), (31, 0), (46, -1), (61, 0)):
+        keys(rig, walk, frame, "thigh.L", rotation=((1, 0, 0), 30 * k))
+        keys(rig, walk, frame, "thigh.R", rotation=((1, 0, 0), -30 * k))
+        keys(rig, walk, frame, "hips", location=(0, 0.03 * abs(k), 0))
+
+    fall = bpy.data.actions.new("fall")
+    for frame, k in ((1, 0), (61, 1), (91, 1)):
+        keys(rig, fall, frame, "hips", location=(0, -0.55 * k, 0), rotation=((1, 0, 0), -60 * k))
+        keys(rig, fall, frame, "thigh.L", rotation=((1, 0, 0), 70 * k))
+        keys(rig, fall, frame, "thigh.R", rotation=((1, 0, 0), 70 * k))
+
+    stack_actions(rig, (walk, fall))
+    export(path, **ANIMATED)
+
+
+def springs_pendulum(path):
+    """A pendulum (GM3-P10): a post with a chain of three 0.2 m bones held out level from its top (stiffness 0 in its
+    preset, so gravity alone swings it down), each a tube skinned to its bone."""
+    bones = [("post", (0, 0, 0), (0, 0, 1.5), None, False)]
+    bones += chain_bones("pendulum", [(0.2 * i, 0, 1.5) for i in range(4)], "post")
+    rig = armature("Pendulum", bones)
+    groups = DEFORMING(bones)
+
+    def build(bm, deform):
+        chain_tube(bm, deform, groups, [("post", (0, 0, 0), (0, 0, 1.5))], [0.03, 0.03], 0, segments=8, step=0.25)
+        chain_tube(bm, deform, groups, chain_of(bones, "pendulum"), [0.02] * 4, 1, segments=8, step=0.05, blend=0.02)
+
+    skinned_mesh("pendulum", rig, groups, [material("wood", "#7a5a3a"), material("metal", "#8a8a96")], build)
+    spring(rig, "pendulum.0", "test-pendulum", [])
+    export(path, export_skins=True)
+
+
+def springs_limits(path):
+    """The limits' test model (GM3-P47): a post with two chains of two 0.16–0.25 m bones from its top, "cone" held out
+    forward (cone limits: the first along the bone, the second tilted 20° about its X) and "hinge" hanging down at its
+    side (hinge limits: the first bending about its X, the second turned 90° about its own axis, so bending about its Z),
+    and a ball on the post in front of the hinge chain, which the hinge chain meets."""
+    bones = [("post", (0, 0, 0), (0, 0, 1.5), None, False)]
+    bones += chain_bones("cone", [(0, -0.06, 1.45), (0, -0.22, 1.42), (0, -0.38, 1.39)], "post")
+    bones += chain_bones("hinge", [(0.08, 0, 1.45), (0.08, 0, 1.2), (0.08, 0, 0.95)], "post")
+    rig = armature("Limits", bones)
+    groups = DEFORMING(bones)
+
+    def build(bm, deform):
+        chain_tube(bm, deform, groups, [("post", (0, 0, 0), (0, 0, 1.5))], [0.03, 0.03], 0, segments=8, step=0.25)
+        chain_tube(bm, deform, groups, chain_of(bones, "cone"), [0.03, 0.025, 0.02], 1, segments=8, step=0.04, blend=0.02)
+        chain_tube(bm, deform, groups, chain_of(bones, "hinge"), [0.02, 0.018, 0.015], 1, segments=8, step=0.05, blend=0.02)
+
+    skinned_mesh("limits", rig, groups, [material("wood", "#7a5a3a"), material("metal", "#8a8a96")], build)
+    spring(rig, "cone.0", "test-cone", [])
+    spring(rig, "hinge.0", "test-hinge", ["ball"])
+    half = math.radians(10)
+    limit(rig, "cone.0", "cone")
+    limit(rig, "cone.1", "cone", (math.sin(half), 0, 0, math.cos(half)))
+    limit(rig, "hinge.0", "hinge")
+    limit(rig, "hinge.1", "hinge", (0, math.sqrt(0.5), 0, math.sqrt(0.5)))
+    post = rig.data.bones["post"].matrix_local.inverted()
+    collider(rig, "post", "ball", 0.05, offset=tuple(post @ Vector((0.08, -0.07, 1.15))))
+    export(path, export_skins=True)
+
+
+def springs_cape(path):
+    """A cape for the springs' test figure (GM3-P8: a garment brings its own chains): three strips of four bones hanging
+    from the chest down the back, each strip's root a spring chain meeting the wearer's body, hips and legs; a cloth
+    skinned to them (each column to its strip by height, the top row to the chest), on a rig of the figure's bones, by
+    whose names it is worn."""
+    bones = list(FIGURE_BONES)
+    for name, x in (("cape.L", 0.12), ("cape.M", 0), ("cape.R", -0.12)):
+        bones += chain_bones(name, [(x, 0.15, 1.46 - 0.2 * i) for i in range(5)], "chest")
+    rig = armature("Figure", bones)
+    groups = DEFORMING(bones)
+    cloth = material("cloth", "#2f5a8a", culled=False)
+
+    def build(bm, deform):
+        columns, rows = 8, 16
+        grid = [[None] * (columns + 1) for _ in range(rows + 1)]
+        for r in range(rows + 1):
+            z = 1.46 - 0.8 * r / rows
+            u = min(r / rows * 4, 3.999)
+            for c in range(columns + 1):
+                x = 0.16 - 0.32 * c / columns
+                vert = bm.verts.new((x, 0.15 + 0.03 * abs(x) / 0.16, z))
+                strip = "cape.L" if c < 3 else "cape.M" if c < 6 else "cape.R"
+                if r == 0:
+                    vert[deform][groups.index("chest")] = 1.0
+                else:
+                    vert[deform][groups.index(f"{strip}.{int(u)}")] = 1.0
+                grid[r][c] = vert
+        for r in range(rows):
+            for c in range(columns):
+                bm.faces.new((grid[r][c], grid[r][c + 1], grid[r + 1][c + 1], grid[r + 1][c]))
+
+    skinned_mesh("cape", rig, groups, [cloth], build)
+    for name in ("cape.L", "cape.M", "cape.R"):
+        spring(rig, f"{name}.0", "test-cape", ["body", "hips", "legs"])
+    export(path, export_skins=True)
+
+
 # Builders by model name (evaluate_animations.py builds the animated ones again).
 BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage, "fringe": fringe, "glowing": glowing,
             "figure": figure, "reach": reach, "stocky": stocky, "sword": sword, "tabard": tabard, "pennant": pennant,
             "hierarchy": hierarchy, "dolly": dolly, "jiruan": jiruan,
-            "jiruan-acting": jiruan_acting, "normals": normals}
+            "jiruan-acting": jiruan_acting, "normals": normals,
+            "springs": springs, "springs-pendulum": springs_pendulum, "springs-cape": springs_cape, "springs-limits": springs_limits}
 
 
 def main():
-    output = sys.argv[sys.argv.index("--") + 1]
+    """Builds every model into the folder, or only those named after it."""
+    arguments = sys.argv[sys.argv.index("--") + 1:]
+    output, names = arguments[0], arguments[1:] or list(BUILDERS)
     os.makedirs(output, exist_ok=True)
-    for name, build in BUILDERS.items():
+    for name in names:
         reset()
-        build(os.path.join(output, name + ".glb"))
+        BUILDERS[name](os.path.join(output, name + ".glb"))
 
 
 if __name__ == "__main__":

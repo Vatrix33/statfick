@@ -159,7 +159,7 @@ public sealed class FigureSandbox(FigureSpec spec, FigureRun run) : Application(
             return;
         }
         var (at, file) = _dumps.Dequeue();
-        _figure.Seek(at);
+        _figure.Show(at, 1 / run.Fps);
         var (clip, clipTime) = _figure.Clips.At(at);
         _index.Add(string.Create(CultureInfo.InvariantCulture,
             $"{file} {at:0.######} {(clip < 0 ? "-" : _figure.Clips.NameOf(clip))} {clipTime:0.######}"));

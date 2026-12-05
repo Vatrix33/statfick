@@ -4,16 +4,17 @@
 #   Tools/Scripts/play-figure.sh <body.glb> [--clips <glb>] [--play <clip>[+<clip>][:times],...] [--look <name or file>]
 #       [--garment <glb>]... [--item <glb>@<socket>]... [--view front|three-quarter|side|back|close-up|<degrees>]
 #       [--size WxH] [--elevation degrees] [--margin fraction] [--extent metres] [--focus <bone>] [--perspective degrees]
-#       [--dump <folder> [--fps N] [--times t,...] [--scene-file <file>] [--label]]
+#       [--springs <data folder>] [--dump <folder> [--fps N] [--times t,...] [--scene-file <file>] [--label]]
 # In a window of --size (600x800 by default; keys: Space play/pause, Right/Left a frame, Down/Up the next/previous
 # clip, A/D turn 15°, 1-5 the views, F11 full screen, Escape quits), no sound. --play (GM2 step 4b) plays the named
 # clips in turn instead of every clip of the library once: "idle:2,swing:3" plays the idle twice then the swing three
 # times; "idle+hold-bow" lays the second clip over the first (a layer above that replaces only what it keys, as the
-# stance loops of the arms over the idle). --label names the clip on a dump's frames. --dump writes the frames instead
-# (frame-NNNN.png at --size and frames.txt; one cycle of every clip at --fps, 30 by default, or the --times given) and,
-# when ffmpeg is installed, the video <folder>/playing.mp4 from them (H.264); on a machine with cage (the PC) a dump
-# runs inside a headless cage of its own with an output of --size (no window on the user's screen) and a scratch
-# per-user folder. A look by name is Tools/Models/humanoid/looks/<name>.json (today's by default). A Release build.
+# stance loops of the arms over the idle). --springs swings the figure's spring chains by a data folder's presets
+# (data/springs/<name>.json; Docs/Animation.md, "Spring bones"). --label names the clip on a dump's frames. --dump
+# writes the frames instead (frame-NNNN.png at --size and frames.txt; one cycle of every clip at --fps, 30 by default,
+# or the --times given) and, when ffmpeg is installed, the video <folder>/playing.mp4 from them (H.264); on a machine
+# with cage (the PC) a dump runs inside a headless cage of its own with an output of --size (no window on the user's
+# screen) and a scratch per-user folder. A look by name is Tools/Models/humanoid/looks/<name>.json (today's by default). A Release build.
 set -euo pipefail
 source "$(dirname "$0")/env.sh"
 SELF="$STATVENTURE_SCRIPTS/play-figure.sh"
@@ -28,7 +29,7 @@ while [ $# -gt 0 ]; do
     --dump) dump="$2"; mkdir -p "$dump"; dump="$(cd "$dump" && pwd)"; args+=(--dump "$dump"); shift 2 ;;
     --fps) fps="$2"; args+=(--fps "$2"); shift 2 ;;
     --size) size="$2"; args+=(--size "$2"); shift 2 ;;
-    --look | --clips | --garment | --scene-file)
+    --look | --clips | --garment | --scene-file | --springs)
       value="$2"
       # Files by absolute path (the sandbox runs from its own folder); a look's name as it is.
       if [ -e "$value" ] || [ "$1" = --scene-file ]; then value="$(cd "$(dirname "$value")" && pwd)/$(basename "$value")"; fi

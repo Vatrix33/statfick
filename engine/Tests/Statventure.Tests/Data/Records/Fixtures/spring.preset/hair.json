@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "spring.preset": 1
+  },
+  "stiffness": 0.75,
+  "gravityPower": 0.5,
+  "gravityDirection": [0, -1, 0.25],
+  "drag": 0.375,
+  "hitRadius": 0.0125,
+  "limitAngle": 30
+}

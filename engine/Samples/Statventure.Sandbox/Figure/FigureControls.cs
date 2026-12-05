@@ -54,11 +54,11 @@ public sealed class FigureControls(FigureView figure)
         }
     }
 
-    /// <summary>A frame: the clock moved on while playing, the figure posed at its time.</summary>
+    /// <summary>A frame: the clock moved on while playing, the figure posed at its time (its springs, if any, stepping through the frame).</summary>
     public void Advance(double seconds)
     {
         if (Playing)
             Time += seconds;
-        figure.Seek(Time);
+        figure.Show(Time, seconds);
     }
 }

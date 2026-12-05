@@ -9,6 +9,7 @@ using System.Numerics;
 using System.Text.Json;
 using Statventure.Animation;
 using Statventure.Graphics;
+using Statventure.Packs;
 using Statventure.Render3D;
 using Statventure.Scene;
 
@@ -40,6 +41,11 @@ public sealed record FigureSpec
     public string? Focus { get; init; }
     /// <summary>A perspective camera's vertical field of view in degrees; null: orthographic.</summary>
     public float? Perspective { get; init; }
+    /// <summary>
+    /// A data folder whose spring presets (data/springs/&lt;name&gt;.json) swing the figure's spring chains (--springs; Docs/Animation.md,
+    /// "Spring bones"); null: the springs off, the chains at rest.
+    /// </summary>
+    public string? Springs { get; init; }
 }
 
 /// <summary>render.py's views and framing (Tools/Models/humanoid/render.py, view_spec): the same numbers on both sides.</summary>
@@ -285,6 +291,11 @@ public sealed class FigureView : IDisposable
         if (Clips.OverLayer(skeleton) is { } over)
             stack.Layers.Add(over);
         Actor = new Actor(Body, new Animator(stack)) { Palette = spec.Look.Palette };
+        if (spec.Springs is { } springs)
+        {
+            using var data = new VirtualFileSystem([Mount.Folder(springs)]);
+            Actor.SpringPresets = SpringPreset.LoadAll(data);
+        }
         foreach (var garment in garments)
             Actor.Garments.Add(new ActorGarment(garment, new Garment(garment.Data, skeleton)));
         foreach (var (path, socketName) in spec.Items)
@@ -351,12 +362,35 @@ public sealed class FigureView : IDisposable
         }
     }
 
-    /// <summary>Poses the figure at a playing time.</summary>
+    /// <summary>Poses the figure at a playing time (a jump: its springs replay their last second).</summary>
     public void Seek(double time)
     {
         _time = time;
         Actor.Animator.Seek(Clips.Wrap(time));
         Scene.Advance(0);
+    }
+
+    /// <summary>
+    /// A frame of <paramref name="seconds"/> showing the playing time <paramref name="time"/>. Without springs, a
+    /// <see cref="Seek"/>. With them (Docs/Animation.md, "Spring bones"), a time that moved on by the frame (or stayed: held) is
+    /// played on as the game plays its figures, the springs stepping through the frame; round the cycle, or any other jump, a seek.
+    /// </summary>
+    public void Show(double time, double seconds)
+    {
+        var step = time - _time;
+        if (Spec.Springs is null || step != 0 && Math.Abs(step - seconds) > 1e-9)
+        {
+            Seek(time);
+            return;
+        }
+        _time = time;
+        var to = Clips.Wrap(time);
+        var from = Actor.Animator.Time;
+        if (to > from)
+            Actor.Animator.Advance(to - from);
+        else if (to < from)
+            Actor.Animator.Seek(to);
+        Scene.Advance(seconds);
     }
 
     /// <summary>The clip shown and its time, for the caption and the dump's index.</summary>

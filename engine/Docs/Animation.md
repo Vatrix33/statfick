@@ -424,6 +424,276 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   (not its in-tangent), snorm16 rotations, a joint resting turned and scaled 2, a plain node's
   absolute channel, channels for nodes a model lacks.
 
+## Spring bones
+
+GM3 step 1 (2026-12-04 and 2026-12-05, the branch `gm3-springs`). The design and its decisions are in
+`Docs/Game/Arms.md`, "The springs" (GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48); this is how they are built and
+what was measured. Hair, cloth, tails and a little soft body swing on chains of bones that a simulation moves after the
+clips and before skinning. The algorithm is `VRMC_springBone` 1.0 with `VRMC_springBone_limit` 1.0 (the cone and the
+hinge) and `VRMC_springBone_extended_collider` 1.0's plane (the ground), held to pixiv's three-vrm run in Node, and then
+a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.cs`, `SpringSolver.cs`,
+`SpringPreset.cs` and `FigureSprings.cs`; the joins are in `Render3D/ModelData.cs`, `Render3D/GltfImport.cs`,
+`Animation/Skeleton.cs`, `Contacts.cs`, `Gear.cs`, `Animator.cs`, `Scene/Actor.cs` and `Scene/SceneView.cs`.
+
+- **The data** (GM3-P4, GM3-P8). The chains and the colliders are geometry in the model; their numbers are presets.
+  - Blender 5.2's exporter writes custom properties of the armature's data bones (not pose bones) as the joints' glTF
+    extras (`export_extras`). `GltfImport` reads three keys strictly (exactly the keys named, else the file is refused
+    with the form spelled out) into `ModelNode` version 3:
+    - `spring` on a chain's root: `{"preset": "<name>", "colliders": ["<group>", …]}` (`ModelSpring`);
+    - `collider` on a body bone: `{"shape": "sphere", "radius": r, "offset": [x, y, z], "group": "<group>"}`, a capsule
+      with `"tail": [x, y, z]` too (`ModelCollider`; the offset and the tail in the bone's space, the radius in metres
+      in the world, as VRM's);
+    - `limit` on a chain's joint: `{"shape": "cone" | "hinge", "rotation": [x, y, z, w]}` (`ModelLimit`, GM3-P47).
+  - `make_models.py`'s `spring`, `collider` and `limit` write them. A chain is the root and its line of single children
+    down to a leaf. The leaf is the chain's tail (the last bone's end, a Blender `<name>.end` bone that deforms
+    nothing); the joints are the root and every bone below it but the leaf (`ModelData.SpringChains`). `SpringMoved`
+    marks the root and everything below it.
+  - `"ground"` among a chain's groups is the figure's ground: a plane at the figure's node, normal up (its y 0 is where
+    the figure stands, `Actor.Placement` having raised the model by its `Ground`).
+  - The model's rules (`SpringRules`, each its own problem at its path):
+    - a chain: a root naming no preset; a group without a name or named twice; a chain starting inside another; a
+      chain that branches or has no tail; a bone of no length;
+    - a collider: one on a chain's bone or tail; a radius not finite or below 0; an offset or tail not three finite
+      numbers; a sphere with a tail; a collider in no group or in `ground`;
+    - a limit: one not on a chain's joint; a rotation not four finite numbers of length 1 (within 0.001; the engine
+      makes it exactly unit in double).
+  - The presets: the record `spring.preset` 1, the kind "Spring preset" at `data/springs/<name>`. Its fields, with their
+    defaults:
+    - `stiffness` (1), `gravityPower` (0), `gravityDirection` ([0, −1, 0], any length but 0), `drag` (0.4, 0 to 1);
+    - `hitRadius` (0 m), `limitAngle` (180°, 0 to 180; GM3-P47).
+
+    Its rules are its limits in the record's own words. `SpringPreset.LoadAll(folder)` loads a data folder's presets by
+    name, and a broken one names its file. One preset holds for all of a chain's joints.
+  - A worn model's chain (a garment's, a hair part's) hangs from the body's bone of its root's parent's name
+    (`Garment`'s seam; `Garment.WearerNodeOf`). A worn chain hanging from a bone the body's springs move is refused, and
+    a chain the body already has by that name is the body's.
+- **The step** (`SpringSolver.Step`; GM3-P2, GM3-P3, GM3-P39). Each chain is stepped from root to tip, each joint in
+  turn:
+  - **The forces.** The next tail is the current tail plus `(current − previous)·(1 − drag)` plus
+    `axis·stiffness·dt` plus `gravity·power·dt`. The axis is the bone's rest direction under its parent as the parent is
+    now.
+  - **The length and the limit.** The tail is put back at the joint's length from its head, its direction held by the
+    limit.
+  - **The colliders.** The tail is pushed out of each collider in the joint's groups in turn: a sphere and a capsule
+    (its nearest point on the segment) by their radius plus the hit radius, the ground's plane to the hit radius above
+    it. After each push the length and the limit are kept again.
+  - **The last pass**, unless it is off (below).
+  - **The turn.** The joint is turned from its rest so its bone points at the tail.
+
+  Per the specification, **a joint's length is taken once, at rest, in the world** (GM3-P39). three-vrm 3.6.1 takes it
+  again at every update from the child's world place as the last update left it, before the child itself has moved
+  (`_calcWorldSpaceBoneLength`). In a moving chain its length so follows the frame's movement, and so the frame rate:
+  settled states matched, fast moves didn't, by millimetres. The reference harness makes three-vrm take the
+  specification's length (below).
+
+  The numbers are `SpringMath`'s `DVector3`, `DQuaternion` and `DAffine` in double precision, each operation in
+  three.js's order. Inside the step there are only +, −, ×, ÷ and √ (a turn from one direction to another needs no
+  trigonometry, GM3-P3), so the trajectories are the same bits on every machine (the recorded hashes, below).
+- **The limits** (GM3-P47): `VRMC_springBone_limit` 1.0's cone and hinge, as three-vrm 3.6.1's
+  `VRMSpringBoneLimitCone` and `VRMSpringBoneLimitHinge` do them.
+  - **The space.** A limit's space is the joint's rest turn under its parent as the parent is now. It is turned so its Y
+    is the bone's rest axis (about X for an axis straight down, three-vrm's special case; the shortest way otherwise),
+    then by the limit's `rotation`.
+  - **The two shapes.** A cone keeps the bone within the angle of that Y. A hinge keeps it in the space's YZ plane,
+    within the angle of Y either way; the identity hinge bends about the bone's own X.
+  - **The angle.** The angle is the preset's `limitAngle` (degrees, so step 5 tunes the bust's cone by its variants
+    without rebuilding a model), turned to radians as `limitAngle · (π / 180)` and held from 0 to π.
+  - **The cosine.** It is taken once, when the chain is set up, by `SpringMath.Cos`: + − × ÷ alone, so the same bits on
+    Linux and Windows, where the C runtimes' cosines may differ in the last bit.
+    - Up to π/2 it uses the cosine's series, nested from its 13th term down.
+    - Past π/2 it takes −cos(π − x), with π − x worked out exactly as (π's double − x) + 1.2246467991473532e-16 (π's
+      remainder).
+    - It is within 2.64e-16 of `Math.Cos` over 0 to π, and exactly 1 at 0 and −1 at π.
+  - **Not taken.** The specification's spherical limit is left out: it needs atan2, asin, sine and cosine inside the
+    step.
+- **The last pass** (GM3-P48: `SpringSolver.TurnOut`, `LastPass`). three-vrm's step leaves a tail inside a collider
+  while a body drives a chain into it; the pass takes it out.
+  - **When.** After the joint's step (the forces, the length, the collisions, each push's length and limit) and before
+    its turn is written. A tail still inside a collider of its own groups, or under the ground when the chain names it,
+    is turned out by the smallest turn of its bone about its head, and the length is kept exactly.
+  - **The closed forms** (+ − × ÷ √): the bone's direction d must satisfy n·d ≥ c.
+    - For the ground, n is the plane's normal and c = (hit radius + clearance − the head's height over the plane) /
+      length.
+    - For a sphere, n is the unit from its centre to the head and c = (r² − D² − L²) / (2·L·D), where r is the radius
+      plus the hit radius plus the clearance, D the head's distance from the centre and L the length.
+    - A capsule is taken as a sphere at its nearest point to the tail, taken again in each round, as it moves while the
+      bone turns.
+  - **The smallest turn.** The bone keeps its direction across n and takes n·d = c exactly. A head farther inside than
+    the bone is long (c ≥ 1) points straight out along n.
+  - **The straight-on rule.** Where the bone points straight into the collider (the squared sine under 1e-12), no turn
+    is the smallest. It turns toward its rest direction across n; if that too is straight on, toward the world's X (Z
+    where n leans more to X than to Z).
+  - **The rounds.** 16 rounds over the joint's colliders in order, then the limit after each round. The limit wins: a
+    limit is never exceeded, even where that leaves the tail inside. The pass stops at the first round that leaves no
+    tail inside. Otherwise it keeps the least deep of three-vrm's tail and each round's end (the first of equals), so
+    the pass never leaves a tail deeper than it found it.
+  - **The clearance.** It is 1e-12 m, past the distance's rounding, so a tail turned out tests outside.
+  - **Same bits.** A tail inside nothing is returned untouched: with no tail inside, the states are the same bits as
+    without the pass (tested on every scene, step by step).
+  - **Where it runs.** The pass is on in the figures, the sandbox and the game. It is off only to hold the step to
+    three-vrm, which has no such pass (the reference is made and compared with it off and is unchanged).
+  - **The cases it can't clear**, measured in `SpringPassTests` (Arms.md's test line names them):
+    - **A head deeper inside than the bone is long:** a head 0.3 m under the ground, a bone of 0.2 m, points straight up
+      and its tail stays 0.1200 m inside.
+    - **Colliders that leave no free direction:** a skirt panel between two thighs is left 0.0398 m inside one,
+      three-vrm's own depth (the pass keeps the least deep).
+    - **A limit that holds the bone inside:** a 10° cone pointed into a ball leaves the tail 0.0366 m inside it.
+    - **A narrow corner:** two colliders meeting at a narrow angle that 16 rounds don't close on. Of the scenes, only
+      the tail's: 7.40e-6 m into a shin's capsule at step 133 (joint 3), while it lies on the ground. 64 rounds clear
+      it; 4 leave the tail 3.5e-3 m inside and the rope 4e-5 m.
+
+    The largest depth into a collider and under the ground (the hit radius counted) over every step and joint of each
+    reference scene, without the pass (three-vrm's step) and with it:
+
+    | Scene | Into a collider, without | Under the ground, without | Into a collider, with | Under the ground, with |
+    | --- | --- | --- | --- | --- |
+    | pendulum | 0 | 0 | 0 | 0 |
+    | rope | 0.0139 m | 0.110 m | 0 | 0 |
+    | tail | 0.0253 m | 0.0512 m | 7.40e-6 m (the corner) | 0 |
+    | skirt | 0.0120 m | 0 | 0 | 0 |
+    | hair | 0.00267 m | 0 | 0 | 0 |
+    | cape | 0.00033 m | 0 | 0 | 0 |
+    | limits | 0.00324 m | 0 | 0 | 0 |
+
+  - **At rest on the ground.** A chain lying at rest on the ground lies on the surface: the tail's lowest point is
+    1.0e-12 m outside its hit radius with the pass, and 1.008 cm inside it without.
+- **On a figure** (`FigureSprings`; GM3-P3, GM3-P5, GM3-P40–GM3-P43). `Actor.Refresh(seconds)` evaluates the clips'
+  pose and their contacts, then brings the springs up to the frame; `Actor.Draw` sets the chain joints' turns into the
+  pose (and each worn model's into `Garment.WorldMatrices(rest, posed, own)`) before skinning.
+  - **On and off.** `Actor.SpringPresets` turns the springs on. Null (the default) leaves the chain joints at their
+    rest: the figure comparisons with Blender run so (GM3-P6). Setting the presets, or putting on or taking off a
+    garment, finds the chains again; the chains it had keep their state.
+  - **The clock.** Each chain steps at a fixed 1/60 s, the time left over carried to the next frame. A frame takes at
+    most 6 steps; a longer gap drops the rest of its time. The step count is floored with 1e-9 of a step to spare, so a
+    clock adding 1/60 a frame steps once a frame.
+  - **The frame's own time.** `SceneView` gives the figures the frame's own seconds, not the battle pace's: a held
+    animator's springs still settle. A paused or hidden live view gets no frames, so its springs freeze with it.
+  - **Settled.** A chain whose every tail moved less than 1e-6 m in its last step asks for no redraw.
+  - **The body between frames** (GM3-P42). Each step takes the body at its own time, the slots' places, turns and sizes
+    mixed between the frame before and this one by the step's fraction of the frame. Chains that started together step
+    at the same times, and each fraction's slots are worked out once.
+  - **The drawn turns** (GM3-P41). They are the last two steps' turns blended by the time left over (a normalised lerp,
+    at most a step behind), so above 60 Hz the chains move every frame. The blend is drawn only and never fed back into
+    the state.
+  - **A large jump is carried** (GM3-P40). If the figure's node moves faster than `CarrySpeed` (15 m/s) or turns faster
+    than `CarryTurns` (2 turns a second) since the frame before, the chains' current and previous tails are moved with
+    it, and so is the body's last frame (so the frame's steps take a body that moved only by its clips), and the step
+    goes on from there. The figure's node is the placement game code gives the figure (the scene node's
+    world, `Actor.Node`), not the clips' hips: a lunge in a clip swings the hair, a figure set down 3 m away carries it.
+    Both thresholds are tuned when battles move figures (GM5). They are named constants.
+  - **A seek and a new chain are replayed** (GM3-P5, GM3-P43). After a jump of the clips' clock (`Animator.Seeks`
+    counts them: a sequence's restart, a cutscene sought in the editor) every chain is put at rest a second before the
+    clips' time and stepped through that second with the pose at each step's time (the figure where it is now). A chain
+    met for the first time (a figure built, a garment put on, the maker's hair swapped) is replayed alike, while the
+    others keep their state.
+  - **Worn chains.** They are stepped after the body's, their roots under the body's bones.
+- **What the springs leave alone** (GM3-P7):
+  - **The clips.** A clip's tracks on chain joints are not bound (`Skeleton`'s binding leaves them out), so a clip never
+    moves a bone the springs move.
+  - **The figure's ground.** `ModelData.LowestAtRest` leaves out the vertices weighted to anything a chain moves.
+    `Actor.GroundOf` leaves out a garment's vertices on its own chains and on bones named like the body's chain bones
+    (`Skeleton.SpringMovedOf`), so a tail's lowest point no longer lifts the figure.
+  - **The contacts.** `Contacts.cs` leaves the same vertices out of the contact shapes.
+- **The sandbox.** The figure mode's `--springs <data folder>` swings the figure's chains by that folder's presets
+  (`Tools/Scripts/play-figure.sh … --springs Tests/Statventure.Tests/Data/Springs`).
+- **The reference** (GM3-P2, GM3-P39):
+  - **The harness.** `Tools/SpringReference/harness.mjs` runs pixiv's `@pixiv/three-vrm-springbone` 3.6.1 on three.js
+    0.187.0 (both MIT; the versions pinned by its `package-lock.json`, installed once into the build cache's
+    `spring-reference` as Node is). It runs on the test scenes the tests write (`Reference/spring-scenes.json`), one
+    `update` per fixed step, and writes every joint's tail after each step to `Reference/spring-reference.json`.
+    `Tools/Scripts/make-spring-references.sh` makes both (a minute).
+  - **The licence** (GM3-P53, GM3-P57). The engine's step is a port of three-vrm's order of operations, so its MIT
+    notice travels with every copy. In the source now: `SpringSolver.cs` opens with three-vrm's copyright line and
+    permission notice in full (its `LICENSE` at `v3.6.1`) and which of its functions follow which of three-vrm's files;
+    `length.mjs`, which quotes one three-vrm function, carries the same notice. The licence text shipped with the
+    packages and the credits' entry come with GM3 step 23 (`Docs/Game/Arms.md`, GM3-P57), before any package leaves the
+    PC.
+  - **The length patch.** `length.mjs` replaces three-vrm's `_calcWorldSpaceBoneLength` by the specification's length
+    (GM3-P39). It checks the packages' versions and the replaced function's source text, so a changed three-vrm fails
+    loudly. The limits are three-vrm's own classes.
+  - **The scenes.** The test models are made by `make_models.py` (`springs.glb`: a figure with a rope, a tail, a skirt
+    ring and hair on chains, colliders on its head, chest, hips, thighs and shins; `springs-cape.glb`, a worn cape;
+    `springs-pendulum.glb`; `springs-limits.glb`, a post with a chain on cone limits and one on hinge limits beside a
+    ball). Under scripted motions built from + − × ÷ √ alone (`SpringTesting.cs`) they make seven scenes:
+    - a pendulum;
+    - the rope on a 3.6 m/s lunge, the thigh swung into it, then the hips dropped so it meets the ground;
+    - the tail spun a turn a second, then laid on the ground;
+    - the skirt on walking legs;
+    - the hair on a shaking head;
+    - the cape on a run;
+    - the limits on a shaken, turned post.
+  - **Held.** The engine (the pass off) is held to three-vrm within 1e-9 m at every step. The largest gap is 8.38e-14 m
+    (the rope), the others under 4e-15 m. Each scene moves, and each kind of collider and limit in it moves its tails
+    (without the cone limits the tails go 0.25 m elsewhere, without the hinge 0.23 m).
+  - **Recorded.** The engine's own trajectories are the recorded SHA-256 of their bytes, with the pass off and with it
+    on: the same on the GPU's machine and on lavapipe (and so on Windows, GM3-P3).
+  - **The licence.** three-vrm and three run only in the harness and are not shipped. The engine's step is written from
+    the specification and follows three-vrm's order of operations.
+- **The tests** (`Tests/Statventure.Tests/Animation/Spring*.cs`), each shown able to fail by the mutations:
+  - **Against three-vrm** (`SpringReferenceTests`).
+  - **The step's rules** (`SpringRuleTests`): the length kept (the largest change 5.0e-16 m on the cape's run); gravity
+    alone hangs a chain straight down; stiffness alone keeps its shape; drag loses energy (a pendulum's end travels 2.52
+    m in two seconds without drag, 0.10 m with 0.1).
+  - **The clock's rules**, on a figure driven as an actor drives it:
+    - frames of 1/30, 1/60, 1/144 s and uneven ones give the same states on a still figure, exactly;
+    - on the rope's lunge, 144 Hz and 30 Hz draw the same path within 3° (measured 2.220°, where the lunge speeds up
+      most). A chain thrown onto the ground can come to lie otherwise: a collision is all or nothing;
+    - above 60 Hz the drawn turns move every frame;
+    - a long gap takes 6 steps; frames of no time change nothing;
+    - settled chains ask for no redraw (the test figure's 67 frames after it stops);
+    - a 3 m jump is carried (6.5e-16 m on the figure), while a move just under the speed swings the rope 0.25 m;
+    - a fast turn is carried;
+    - a seek's replay equals continuous playback (8.3e-17 m);
+    - a new chain replays while the others keep their state.
+  - **The limits** (`SpringLimitTests`): never exceeded, with the pass and without (at most 1.0e-15 past an angle in
+    its cosine, a hinge 4.7e-16 out of its plane, all four limits reached); a bone straight down its parent's −Y turns
+    its limit about X; the cosine.
+  - **The pass** (`SpringPassTests`): no tail left inside in any scene but the named corner; the same bits wherever
+    nothing is inside; the straight-on rule; and the cases it can't clear.
+  - **The data** (`SpringModelTests`):
+    - the import, its refusals and the model's rules;
+    - `model.node` 3 and its fixtures, the older versions reading without springs;
+    - the presets and their rules;
+    - the ground, the contacts and the clips leaving the chains out;
+    - worn chains joined by name.
+  - **The actor** (`SpringActorTests`, drawn on the GPU and on lavapipe): a figure's chains and its cape swing only with
+    presets, and a seek gives the springs of its last second.
+  - **The cost**: `SpringCostTests` (output only).
+- **The cost** (GM3-P3, GM3-P43; `SpringCostTests`, measured alone under the shared lock on 2026-12-05 on the PC's GPU
+  and on lavapipe, in the Debug build the tests run and in a Release build as the game ships; the springs are the CPU's
+  work, so the drivers differ only in the drawing):
+  - **Each frame**, the springs' test figure (13 chains, 34 chain bones) walking:
+    - Debug: the springs 137–172 µs a frame, 4.0–5.1 µs a chain bone; three of them (102 chain bones) 416–417 µs,
+      4.1 µs a chain bone.
+    - Release: 28 µs a frame for 34 chain bones and 54–55 µs for 102, 0.53–0.83 µs a chain bone. With the runtime's
+      tiered compilation off (every method optimized from its first call) 28 µs and 83 µs, 0.81–0.83 µs a chain bone on
+      both drivers. With it on, lavapipe's first measurement (one figure, 158 µs) came before the runtime had optimized
+      the step, as tiering off shows.
+    - So the design's about 80 chain joints a figure (`Docs/Game/Arms.md`, "Colliders") cost 42–66 µs in Release,
+      0.7–1.1 ms for a stage's 16, and about 0.33 ms a figure in Debug.
+  - **A chain met mid-scene** replays its last second (60 steps) in the frame it appears:
+    - Debug: 7.7–9.8 ms of animation work for 34 chain bones and 23.0 ms for 102, against 0.1–0.5 ms in the frames
+      around. With a 480 × 600 view drawn each frame, that frame takes on the GPU 9.3 ms against 0.4–0.6 ms (34 bones)
+      and 23.7–24.1 ms against 0.4–1.0 ms (102); on lavapipe 15.5–16.4 ms against about 8 ms (34) and 34.6–35.5 ms
+      against about 12 ms (102).
+    - Release: 1.5–1.6 ms of animation work for 34 chain bones and 3.0–4.5 ms for 102, against 0.01–0.08 ms in the
+      frames around. With the view drawn, on the GPU 1.8–1.9 ms against 0.25–0.36 ms (34) and 3.5–5.0 ms against
+      0.3–0.6 ms (102); on lavapipe 9.1–10.3 ms against about 8 ms (34) and 15.1–18.4 ms against about 12 ms (102).
+    - So in the game about 100 chain bones put on at once (the maker swapping a hair style) stay within a 60 Hz frame
+      on the GPU; in Debug about 30 do, and about 100 take one frame of 24 ms on the GPU and 35 ms on lavapipe, a hitch
+      of one or two frames. The rule is kept (GM3-P43).
+- **Left to others.** Step 5 (`Docs/Game/Arms.md`, step 5) takes on:
+  - the real chains and presets (the fit woman's hair and bust, a skirt and a cape, the 72 tails) and the body builders'
+    colliders;
+  - `Tools/Models/humanoid/render.py`'s `figure_ground` leaving the chain vertices out as the engine does (else
+    Blender's and the engine's figure ground differ once a humanoid model has chains);
+  - the springs in the game's live figures (the game's program setting `Actor.SpringPresets` from `data/springs`);
+  - their figure comparisons with the springs off and the one swung skinning check against Blender (GM3-P6);
+  - the carousel's cost.
+
+  An item's own chains in its own skeleton (a tassel, a banner, hung after the socket) are item work. They are not
+  built: `FigureSprings` takes the body's and the worn models' chains only.
+
 ## Steps
 
 1. **Clips from glTF.** `GltfImport` reads the animations (channels, samplers; STEP, LINEAR,
@@ -572,3 +842,9 @@ Started 2026-10-31 (decisions asked and recorded); done 2026-10-31.
   `ContactShape`, `ContactCorrection`, `ClipBinding.Contacts`, `Skeleton(body, worn)`; Blender's side `clip_contacts.py`),
   nothing changed on the keyed body. "How it's done", "A clip keeps its contacts"; `Docs/Game/Hero.md`, "How it works",
   "Contacts kept".
+- **2026-12-05, GM3 step 1 "the springs in the engine" (GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48; the branch
+  `gm3-springs`):** spring chains swung by `VRMC_springBone` 1.0 with its cone and hinge limits and the ground's plane,
+  held to three-vrm within 1e-9 m, with the engine's last pass that turns a tail out of what it is left inside; on a
+  figure at a fixed 1/60 s step (`FigureSprings`, `Actor.SpringPresets`), `ModelNode` version 3 with the chains,
+  colliders and limits from the joints' extras, the presets as records (`spring.preset`). "Spring bones" above;
+  `Docs/Game/Arms.md`, "How it works", step 1.

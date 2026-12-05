@@ -190,11 +190,14 @@ sealed class ContactShape
         var slots = new List<(Matrix4x4 Before, int Node)>();
         var vertices = new List<(Vector3, int[], float[], byte)>();
         var rest = body.WorldMatrices();
+        // The vertices a spring chain moves are left out (GM3-P7): the body's chains', and a garment's own or those on a
+        // joint that follows a body's chain bone.
+        var bodyMoved = body.SpringMoved();
         // The body's own skins: each joint's inverse bind matrix, then its node's posed world (the renderer's skinning).
         foreach (var node in body.Nodes.Where(n => n.Mesh >= 0 && n.Skin >= 0))
         {
             var skin = body.Skins[node.Skin];
-            AddSkin(body, node, j => (skin.InverseBindMatrices[j], skin.Joints[j]), slots, vertices, groupOf);
+            AddSkin(body, node, j => (skin.InverseBindMatrices[j], skin.Joints[j]), slots, vertices, groupOf, bodyMoved);
         }
         // A garment's joint follows the body's bone of its name (Gear.cs, Garment): its rest world times that bone's
         // deformation, so its skinning is the inverse bind, its rest world and the bone's inverse rest before the bone's
@@ -202,6 +205,7 @@ sealed class ContactShape
         foreach (var garment in skeleton.Worn)
         {
             var garmentRest = garment.WorldMatrices();
+            var moved = skeleton.SpringMovedOf(garment);
             foreach (var node in garment.Nodes.Where(n => n.Mesh >= 0 && n.Skin >= 0))
             {
                 var skin = garment.Skins[node.Skin];
@@ -214,7 +218,7 @@ sealed class ContactShape
                         return (before, -1);
                     Matrix4x4.Invert(rest[wearer], out var inverse);
                     return (before * inverse, wearer);
-                }, slots, vertices, groupOf);
+                }, slots, vertices, groupOf, moved);
             }
         }
         if (vertices.Count == 0)
@@ -223,7 +227,7 @@ sealed class ContactShape
     }
 
     static void AddSkin(ModelData model, ModelNode node, Func<int, (Matrix4x4 Before, int Node)> slotOf, List<(Matrix4x4 Before, int Node)> slots,
-        List<(Vector3, int[], float[], byte)> vertices, byte[] groupOf)
+        List<(Vector3, int[], float[], byte)> vertices, byte[] groupOf, bool[] moved)
     {
         var skin = model.Skins[node.Skin];
         var first = slots.Count;
@@ -238,6 +242,8 @@ sealed class ContactShape
                 var (j, w) = (joints[v], weights[v]);
                 int[] js = [first + j.J0, first + j.J1, first + j.J2, first + j.J3];
                 float[] ws = [w.X, w.Y, w.Z, w.W];
+                if (Enumerable.Range(0, 4).Any(k => ws[k] != 0 && moved[skin.Joints[js[k] - first]]))
+                    continue;
                 // The bone it follows most (the first of equal weights, in the file's order).
                 var most = 0;
                 for (var k = 1; k < 4; k++)

@@ -1,0 +1,3 @@
+model.spring 1
+  1 preset: string (required)
+  2 colliders: list<string> = []

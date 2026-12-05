@@ -21,6 +21,9 @@ model.node "Model node"
   ink "Ink"
   camera "Camera": bulk "{0}"
   light "Light": bulk "{0}"
+  spring "Spring"
+  collider "Collider"
+  limit "Limit"
 model.mesh "Model mesh"
   name "Name"
   primitives "Primitives"
@@ -53,6 +56,20 @@ model.light "Model light"
   name "Name"
   strength "Strength": limits 0 or more
   angle "Angle": unit °; limits 0 or more and below 180
+model.spring "Model spring"
+  preset "Preset": references spring.preset in data/springs by PlainNames
+    help: The spring preset the chain swings by (its name under data/springs).
+  colliders "Colliders"
+    help: The collider groups the chain meets, in order; "ground" is the figure's ground.
+model.collider "Model collider"
+  shape "Shape"
+  radius "Radius": unit m
+  offset "Offset"
+  tail "Tail"
+  group "Group"
+model.limit "Model limit"
+  shape "Shape"
+  rotation "Rotation"
 model.primitive "Model primitive"
   positions "Positions"
   normals "Normals"

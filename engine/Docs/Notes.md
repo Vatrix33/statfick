@@ -1012,6 +1012,35 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   view); `LookDataTests` lists the folders `Assets/Data` may hold; a worktree-isolated worker can't run `source …` in a
   compound Bash command (a wrapper script in scratch does it). Recipes in `claude-work/gm3/step3/`: `env-run.sh`,
   `ftest.sh` (a filtered run in a headless cage), `full-run.sh`, `mutate.sh`, `e2e.sh`.
+- 2026-12-04 and 2026-12-05 (the PC, GM3 step 1 on the branch `gm3-springs`): **the springs in the engine**
+  (`Docs/Animation.md`, "Spring bones"; `Docs/Game/Arms.md`, "How it works", step 1; GM3-P39–GM3-P43, GM3-P47,
+  GM3-P48, GM3-P52, GM3-P53, GM3-P57; 10656 + 1414 = 12070 tests on the GPU and on lavapipe). Gotchas:
+  - three-vrm 3.6.1 takes a bone's length again at every update from where the last update left the child, so its
+    springs depend on the frame rate; the harness patches that one function (`Tools/SpringReference/length.mjs`, checked
+    by its source text and the packages' versions).
+  - Blender 5.2's exporter writes the custom properties of an armature's **data** bones as the joints' extras (with
+    `export_extras`), not those of pose bones.
+  - The C runtimes' `cos` may differ in the last bit between glibc and Windows: a number that must be the same bits
+    everywhere is computed by + − × ÷ (`SpringMath.Cos`).
+  - A record's new version with new nullable fields (`model.node` 3's `spring`, `collider`, `limit`) changes the bytes
+    of every record holding it, even with the fields absent: the type table names the new version and each absent field
+    is a presence byte (3 bytes a node here). So a committed pack's records built back from their drafts differ
+    (`RecordDraftTests` writes them back at their stored versions), and the packer's output differs from the committed
+    packs (`HumanoidPackTests`) until `make-models-pack.sh` makes them again (GM3-P52; the dumps show the contents
+    unchanged, all nine packs, about 72 MB).
+  - The editor's model page shows every field of every node, so a field added to `model.node` moves the
+    `preview-model` fixture and its Chromium goldens: run the editor's tests once, then
+    `make-editor-references.sh preview-model` inside a headless cage with a 2400 × 2400 output.
+  - `mutate.sh`-style wrappers that `cd` into the worktree need the list's absolute path, else the log lands in the
+    worktree and `mutate.py` finds no list.
+  - A licence text added to `Tools/Packaging/licenses.txt` needs a credits row (`EveryShippedTextIsNamedByTheCredits`),
+    moves the credits' and the Abouts' end captures (and the tops' scrollbar thumbs: `make-scaled-paint-references.sh`
+    with `engine-screen-fixtures.json` at 1 and 1.65, `make-editor-references.sh about about-end`,
+    `make-game-screen-references.sh about-top-dark about-top-light about-end-dark`, each after the tests have written
+    their fixture lists) and the four package listings (`check-packages.sh --listing` on a publish's archives). Tried for
+    three-vrm (GM3-P53): the row moved `game-screen-about-end-dark@1` by 1 px against Chromium (the engine's scroller
+    ending at `scrollTop` 3607, Chromium's one less), so the row went to step 23 with the scroller's end (GM3-P57; the
+    work on the branch `gm3-step23-wip`, the handover in `claude-work/gm3/springs/STEP23-HANDOVER.md`).
 
 ## Asking about design choices (user rule)
 

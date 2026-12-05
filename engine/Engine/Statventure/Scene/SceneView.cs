@@ -127,7 +127,7 @@ public sealed class SceneView : IUiFrameClient
             _waterClock += paced;
             View.Time = (float)_waterClock;
         }
-        Refresh();
+        Refresh(seconds);
     }
 
     /// <summary>
@@ -175,9 +175,15 @@ public sealed class SceneView : IUiFrameClient
 
     /// <summary>
     /// Brings the view up to date: its camera and sun from their nodes, and new draw items if
-    /// anything drawn changed; returns whether the items were given again.
+    /// anything drawn changed; returns whether the items were given again. No time passes for the figures' springs.
     /// </summary>
-    public bool Refresh()
+    public bool Refresh() => Refresh(0);
+
+    /// <summary>
+    /// <see cref="Refresh()"/> after <paramref name="seconds"/> of the frame: the figures' springs step by them (the frame's
+    /// own time, not the battle pace's: a held animator's springs still settle; Docs/Animation.md, "Spring bones").
+    /// </summary>
+    bool Refresh(double seconds)
     {
         Collect();
         Camera?.ApplyTo(View.Camera);
@@ -186,7 +192,7 @@ public sealed class SceneView : IUiFrameClient
         ShowParticles();
         var changed = _changed;
         foreach (var actor in _actors)
-            changed |= actor.Refresh();
+            changed |= actor.Refresh(seconds);
         // Terrain's level of detail follows the view's camera and the height of its last picture
         // (the finest level before the first).
         var camera = View.Camera;

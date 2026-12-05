@@ -2,10 +2,13 @@
 //   --figure <body.glb> [--clips <glb>] [--play <clip>[+<clip>][:times],...] [--look <name or file>] [--garment <glb>]...
 //   [--item <glb>@<socket>]... [--view front|three-quarter|side|back|close-up|<degrees>] [--size WxH]
 //   [--elevation degrees] [--margin fraction] [--extent metres] [--focus <bone>] [--perspective degrees]
+//   [--springs <data folder>]
 //   [--dump <folder> [--fps N] [--times t,...] [--scene-file <file>] [--label]] [--capture <file.png> [--frames N]]
 // A look by name is <looks>/<name>.json (the sandbox's Data/Looks: the files look.py writes), today's by default.
 // --play (GM2 step 4b) names the clips to play in turn, each as often as its ":times" says, a "+<clip>" laid over it
-// (FigurePlay); --label names the clip on a dump's frames.
+// (FigurePlay); --label names the clip on a dump's frames. --springs (GM3 step 1) swings the figure's spring chains by
+// the presets of a data folder (its data/springs/<name>.json; Docs/Animation.md, "Spring bones"), the clips then
+// playing on as the game's figures do rather than posed afresh each frame.
 using System.Globalization;
 
 namespace Statventure.Sandbox.Figure;
@@ -15,7 +18,7 @@ public static class FigureCommandLine
     /// <summary>The figure and how to run it; an <see cref="ArgumentException"/> names what is wrong.</summary>
     public static (FigureSpec Spec, FigureRun Run) Parse(IReadOnlyList<string> args, string looks, string? fonts)
     {
-        string? body = null, clips = null, look = null, view = null, dump = null, sceneFile = null, capture = null, focus = null;
+        string? body = null, clips = null, look = null, view = null, dump = null, sceneFile = null, capture = null, focus = null, springs = null;
         var garments = new List<string>();
         var items = new List<(string, string)>();
         int width = 600, height = 800, frame = 30;
@@ -62,6 +65,7 @@ public static class FigureCommandLine
                 case "--times": times = Next().Split(',').Select(t => double.Parse(t, CultureInfo.InvariantCulture)).ToList(); break;
                 case "--scene-file": sceneFile = Next(); break;
                 case "--capture": capture = Next(); break;
+                case "--springs": springs = Next(); break;
                 case "--frames": frame = int.Parse(Next(), CultureInfo.InvariantCulture); break;
                 default: throw new ArgumentException($"the figure mode has no option {option}");
             }
@@ -73,6 +77,7 @@ public static class FigureCommandLine
         {
             Body = body, Clips = clips, Play = play, Look = FigureLook.Load(lookFile), Garments = garments, Items = items, View = view ?? "three-quarter",
             Width = width, Height = height, Elevation = elevation, Margin = margin, Extent = extent, Focus = focus, Perspective = perspective,
+            Springs = springs,
         };
         FigureFraming.TurnOf(spec.View);
         return (spec, new FigureRun

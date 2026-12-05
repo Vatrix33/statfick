@@ -1,0 +1,9 @@
+{
+  "name": "spring-reference",
+  "private": true,
+  "description": "The springs reference harness: three-vrm springbone (MIT) on three.js (MIT), pinned. Installed into the build cache by Tools/Scripts/make-spring-references.sh.",
+  "dependencies": {
+    "@pixiv/three-vrm-springbone": "3.6.1",
+    "three": "0.187.0"
+  }
+}

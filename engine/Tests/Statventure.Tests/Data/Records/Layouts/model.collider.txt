@@ -1,0 +1,6 @@
+model.collider 1
+  1 shape: enum int32 {sphere = 0, capsule = 1} (required)
+  2 radius: float32 (required)
+  3 offset: vector3 = [0, 0, 0]
+  4 tail: vector3 = [0, 0, 0]
+  5 group: string (required)

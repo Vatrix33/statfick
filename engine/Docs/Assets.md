@@ -1208,6 +1208,21 @@ No pack is committed (Q1).
   copy (`ModelAnimation.V1`) whose upgrade gives no measure; the fixtures `model/model` and `model/stage` hold version 1,
   `model/clips` (the small model with its swing measured by Rig → Bone) version 2. `ModelData.Validate` adds: a measure
   of two joints or more, each a node of the model. The editor's model page shows the row "Measure" (`preview-model`).
+- **`model.node`, version 3, and the springs' records** (GM3 step 1, 2026-12-05; `Docs/Animation.md`, "Spring bones"):
+  `model.node` 3 adds `spring` (field 13, `model.spring`: preset, colliders: a chain's root, the collider groups it
+  meets), `collider` (14, `model.collider`: shape `sphere`/`capsule`, radius, offset, tail, group) and `limit` (15,
+  `model.limit`: shape `cone`/`hinge`, rotation), all null by default, read from the joints' extras `"spring"`,
+  `"collider"` and `"limit"` (anything not in their exact form refused at import). Version 2 is a frozen copy
+  (`ModelNode.V2`) whose upgrade carries none; the fixture `model/springs` (a small model with a chain, colliders and
+  both limits) holds version 3. `ModelData.Validate` and the model's checks add the springs' rules (`SpringRules`, each
+  its own problem at its path). The nine models packs were made again for it (GM3-P52, `make-models-pack.sh`: the
+  packer writes the current versions, so each model record holds `model.node` 3 in its type table and three presence
+  bytes a node for the absent spring, collider and limit; the contents the same, `HumanoidPackTests` holding the packs
+  to the packer). A pack made before a version reads and upgrades, and a record of a committed pack built back from its
+  draft is written at its stored versions (`RecordDraftTests`). The presets are `spring.preset` 1
+  (stiffness, gravityPower, gravityDirection, drag, hitRadius, limitAngle in degrees), the kind "Spring preset" at
+  `data/springs/<name>`, its rules its limits (`EngineKindMarksTests`: 39 limited fields); the fixture
+  `spring.preset/hair`.
 - **The importer** (`ModelImporter`, `[Importer("models", ".glb")]`; S3-3): each `.glb` of a folder being packed
   becomes one record entry at its path without the ending (`models/figure.glb` → `models/figure`) holding
   `GltfImport.Load` of the file, checked as a loaded model is (`ModelData.Validate`, below), so no pack holds a

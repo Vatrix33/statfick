@@ -75,7 +75,14 @@ public sealed class Animator(AnimationStack stack, StateMachine? machine = null)
     }
 
     /// <summary>Sets the clock (a jump: seeking, restarting) without firing the events between.</summary>
-    public void Seek(double time) => Time = time;
+    public void Seek(double time)
+    {
+        Time = time;
+        Seeks++;
+    }
+
+    /// <summary>How many times the clock has jumped (<see cref="Seek"/>): a figure's springs replay their last second after one (GM3-P5).</summary>
+    public int Seeks { get; private set; }
 
     /// <summary>A task that completes with the next dispatched event of this name.</summary>
     public Task<ClipEvent> Next(string name)

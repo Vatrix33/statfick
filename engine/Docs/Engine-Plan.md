@@ -5186,6 +5186,17 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     entry list's goldens with `data/forge` recaptured, list-marks 860 px tall). 10519 + 1414 = 11933 tests on the GPU and
     on lavapipe (41 new); mutations 72 killed of 73, one equivalent; the end-to-end flow 639 of 639 on the GPU (428 s)
     (`Docs/Game/Arms.md`, "How it works", step 3).
+  - **GM3 step 1: the springs in the engine (2026-12-05, on the branch `gm3-springs`):** spring chains swung by
+    `VRMC_springBone` 1.0 with its cone and hinge limits (GM3-P47) and the ground's plane, held to three-vrm 3.6.1 run
+    in Node within 1e-9 m (8.4e-14 m measured; its bone length the specification's, GM3-P39), then the engine's last
+    pass turning a tail left inside a collider or under the ground out of it (GM3-P48); a figure's springs at a fixed
+    1/60 s step with the carry, the blend and the body between frames, the seek's and a new chain's replay
+    (GM3-P40–GM3-P43); `ModelNode` v3 with the chains, colliders and limits from the joints' extras, the presets as
+    `spring.preset` records; the ground, the contacts and the clips leaving the chains out (GM3-P7); the sandbox's
+    `--springs`; the nine models packs made again for `model.node` v3 (GM3-P52); three-vrm's MIT notice in the source
+    (GM3-P53), its licence text in the packages and the credits row left to step 23 with the scroller's end (GM3-P57).
+    10656 + 1414 = 12070 tests on the GPU and on lavapipe (137 new); mutations 113, all killed; the end-to-end flow 639
+    of 639 on the GPU (433 s) (`Docs/Animation.md`, "Spring bones"; `Docs/Game/Arms.md`, "How it works", step 1).
 
 ## Milestones
 

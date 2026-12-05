@@ -30,7 +30,7 @@ public class EngineKindMarksTests
     {
         ["scene.sequence"] = typeof(Sequence), ["scene.curve"] = typeof(FCurve), ["particle.effect"] = typeof(ParticleEffect),
         ["model"] = typeof(ModelData), ["terrain"] = typeof(TerrainData), ["animation.state-machine"] = typeof(StateMachineDefinition),
-        ["ui.stylesheet"] = typeof(StylesheetRecord), ["render.style"] = typeof(RenderStyle),
+        ["ui.stylesheet"] = typeof(StylesheetRecord), ["render.style"] = typeof(RenderStyle), ["spring.preset"] = typeof(SpringPreset),
     };
 
     public static TheoryData<string> KindNames => [.. Kinds.Keys];
@@ -159,6 +159,7 @@ public class EngineKindMarksTests
         ["a shard"] = () => ParticleTests.Defaults() with { Shape = new ParticleShape.Shard(0.5f) },
         ["the stage sample"] = () => StageRecordSamples.Stage(),
         ["the small terrain"] = () => TerrainSamples.Small(),
+        ["a spring preset"] = () => SpringRecordSamples.Hair(),
     };
 
     public static TheoryData<string> SampleNames => [.. Samples.Keys];
@@ -262,7 +263,7 @@ public class EngineKindMarksTests
         var declared = Kinds.Values.SelectMany(Reachable).Distinct().SelectMany(s => s.Fields).Where(f => f.Limits != null).Select(f => f.ToString()).Order().ToList();
         var reached = Samples.Values.SelectMany(make => Limited(make(), RecordPath.Root)).Select(l => l.Field.ToString()).Distinct().Order().ToList();
         Assert.Equal(declared, reached);
-        Assert.Equal(34, reached.Count);
+        Assert.Equal(39, reached.Count);
     }
 
     // ---------- What loads today ----------

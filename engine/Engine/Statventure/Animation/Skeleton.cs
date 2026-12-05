@@ -32,6 +32,27 @@ public sealed class Skeleton
     }
 
     public ModelData Model { get; }
+
+    /// <summary>
+    /// Whether a spring chain moves each node (<see cref="ModelData.SpringMoved"/>): clips leave such nodes alone, the springs
+    /// turn them (GM3-P4; Docs/Animation.md, "Spring bones").
+    /// </summary>
+    public IReadOnlyList<bool> SpringMoved => _springMoved ??= Model.SpringMoved();
+
+    bool[]? _springMoved;
+
+    /// <summary>
+    /// Whether a spring chain moves each node of <paramref name="garment"/> worn on this body (GM3-P7): its own chains', and
+    /// a node named like a body bone a chain moves (a garment's joint follows the body's bone of its name, Gear.cs).
+    /// </summary>
+    public bool[] SpringMovedOf(ModelData garment)
+    {
+        var moved = garment.SpringMoved();
+        for (var n = 0; n < moved.Length; n++)
+            moved[n] |= Find(garment.Nodes[n].Name) is var w && w >= 0 && SpringMoved[w];
+        return moved;
+    }
+
     /// <summary>The garments the body wears on its bones (GM2-P37: they meet the ground with its skin).</summary>
     public IReadOnlyList<ModelData> Worn { get; }
     public int Count => Model.Nodes.Count;
@@ -227,7 +248,8 @@ public sealed class ClipBinding
     {
         Clip = clip;
         Skeleton = skeleton;
-        _tracks = clip.Tracks.Select(t => (t, skeleton.Find(t.Node), true)).Where(t => t.Item2 >= 0).ToArray();
+        // Tracks for nodes the skeleton lacks are left out, and those for nodes its spring chains move (GM3-P4).
+        _tracks = clip.Tracks.Select(t => (t, skeleton.Find(t.Node), true)).Where(t => t.Item2 >= 0 && !skeleton.SpringMoved[t.Item2]).ToArray();
         Scale = clip.Measure is { } measure && skeleton.ChainLength(measure.Chain) is { } length and > 0 ? length / measure.Length : 1;
         if (contacts && clip.Contacts is { } kept && skeleton.ShapeFor(kept) is { } shape && shape.CorrectionOf(clip, kept) is { } correction)
         {
