@@ -307,7 +307,7 @@ the user's go, its questions asked first (GP-6).
   - Since GP-11 (2026-12-02): every model in the look study's anime style; GM3 begins with the engine part that swings
     hair, cloth and soft body (spring bones, GP-11g–GP-11i), and the races' tails with it (Q85).
   - Started 2026-12-04 on the user's go: its five questions and GM3-6 answered early (2026-11-20), GM3-7 and its detail
-    round Q1–Q16 on 2026-12-04 ("Decisions for GM3"); its design doc `Docs/Game/Arms.md` (21 steps in five waves, the
+    round Q1–Q16 on 2026-12-04 ("Decisions for GM3"); its design doc `Docs/Game/Arms.md` (23 steps in five waves, the
     springs first); its three picture questions (O1–O3) answered the same day.
 - [ ] **GM4 The continent and travel:**
   - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, fog over
@@ -1172,8 +1172,8 @@ comes with its design doc when GM3 starts.
   which has no plain end.)
 - **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
   compact), **its picture round** (O1–O3, the user, 2026-12-04, the question tool, asked by the manager with the sample
-  pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46: `Docs/Game/Arms.md`,
-  "Decisions". The picture round: new-style items in the study's look everywhere, also in an old-style hero's hand
+  pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46, GM3-P49, GM3-P50 and GM3-P51:
+  `Docs/Game/Arms.md`, "Decisions". The picture round: new-style items in the study's look everywhere, also in an old-style hero's hand
   (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
   new-style figures casting shadows on themselves on every view (O2); one shape per part and maker, each rarity adding
   finish and pieces, every part shaped by the item's rarity and coloured by its own material (O3); the mannequin a warm
@@ -1184,6 +1184,13 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
+- **GM3's questions from the steps** (Q17–Q21, the user, 2026-12-05 and 06, the question tool, asked by the manager with
+  step 9's batches and, Q20, when he built the hands Q17 chose; Q17 not the recommendation): `Docs/Game/Arms.md`,
+  "Questions from the steps". The fit bodies' hands modelled closed round a grip as GM2's mitten hands, no engine work
+  (Q17; not finger joints, the recommendation); the flail's chain and ball swinging by the springs (Q18); Roundtable's
+  20 weapon types at five rarities approved as the pattern for the other seven makers' weapons (Q19); the closed fingers
+  and thumbs weighted to the hand bone, so the animations no longer turn them and the hand is the same fist in every
+  clip (Q20, "B: fingers stay put"); Dwarven's 16 weapon types at five rarities approved (Q21, 2026-12-06).
 
 ## GM4 The continent and travel
 
@@ -3113,3 +3120,18 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   Q10's checks, a masterwork's shapes by the role in each place (Q10 corrected 2026-12-04, told to the user); an order on
   every kind as the races' (GM3-P45); `data.pak` made again; the kinds in the editor. 10519 + 1414 = 11933 tests on the GPU
   and on lavapipe (41 new; `Docs/Game/Arms.md`, "How it works", step 3).
+- **2026-12-05, GM3 step 1 done (the branch `gm3-springs`):** the springs in the engine: spring chains swung by
+  `VRMC_springBone` 1.0 with its cone and hinge limits (GM3-P47) and the ground, held to three-vrm 3.6.1 run in Node
+  within 1e-9 m, then the engine's last pass turning a tail out of a collider or the ground (GM3-P48); a figure's
+  springs at a fixed 1/60 s step (GM3-P39–GM3-P43); `ModelNode` v3 with the chains, colliders and limits from the
+  joints' extras, the presets as records; the nine models packs made again for `model.node` v3 (GM3-P52); three-vrm's
+  notice in the source (GM3-P53), its licence text in the packages and its credits row left to step 23 (GM3-P57). 10656
+  + 1414 = 12070 tests on the GPU and on lavapipe (137 new); mutations 113, all killed; the end-to-end flow 639 of 639
+  (`Docs/Animation.md`, "Spring bones"; `Docs/Game/Arms.md`, "How it works", step 1).
+- **2026-12-06, GM3 step 2 done (the branch `gm3-step2`; wave 1 has landed with it):** the six fit bodies in the repo as
+  mannequins and the fit woman's long hair as a part (`Tools/Models/anime/`, `Assets/Models/anime/`, not packed), each
+  exactly the approved model; the lighten trial for GM3-P24 and the 34 clips' findings on the bodies recorded
+  (`Docs/Game/Arms.md`, "How it works", step 2); the manager's GM3-P49, GM3-P50 and GM3-P51 (the second hand brought to
+  the item, step 22), the user's Q17–Q20 (2026-12-05, with step 9's first batch) and step 23 (GM3-P57) recorded with it;
+  the docs corrected where they said the repo is private (public on purpose, the user, 2026-12-05). 10686 + 1414 = 12100
+  tests on the GPU and on lavapipe (30 new); mutations 35, all killed.

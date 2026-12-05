@@ -1,0 +1,7 @@
+{
+  "comment": "The anime family's palette slots and their tones (sRGB): `lit` is the colour each slot's material carries in the .glb (what the engine shows where a look's palette has no such slot), `shadow` only the study's renders' (study.py; the engine takes a slot's shadow from the look). `mannequin`: every surface of the six mannequins, one neutral tone, GM3-P46's warm light grey as the armour sample showed it (Docs/Game/Arms.md, \"The mannequin\"; the user confirms it with the first armour batch). `hair`: the fit woman's long hair, the approved sheets' blonde (claude-work/gm2/anime-fit/fit.py).",
+  "tones": {
+    "mannequin": {"lit": "#e7e0d4", "shadow": "#b5abae"},
+    "hair": {"lit": "#f7e6b1", "shadow": "#e0b582"}
+  }
+}

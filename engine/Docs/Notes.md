@@ -1041,6 +1041,14 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
     three-vrm (GM3-P53): the row moved `game-screen-about-end-dark@1` by 1 px against Chromium (the engine's scroller
     ending at `scrollTop` 3607, Chromium's one less), so the row went to step 23 with the scroller's end (GM3-P57; the
     work on the branch `gm3-step23-wip`, the handover in `claude-work/gm3/springs/STEP23-HANDOVER.md`).
+- 2026-12-04 to 2026-12-06 (the PC, GM3 step 2's worker on the branch `gm3-step2`, 12100 tests on the GPU and lavapipe):
+  **the fit bodies in the repo as mannequins** (`Tools/Models/anime/`, `make-anime.sh`; `Docs/Game/Arms.md`, "How it
+  works", step 2). Gotchas: the manager's builders share module tables that each build mutates (`fitbody.configure`), so
+  the port snapshots them and puts them back before every model, else a second model in one Blender differs; the
+  approved renders are 870 × 1500 (`study.py --scale 0.75`); a `.blend`'s material has backface culling off by default,
+  which exports double-sided (kept, GM3-P49); the figure mode's `--focus` frames a bone's rest place, not its posed one
+  (close-ups of a posed hand need the scene file's pose, `claude-work/gm3/step2/tools/show_pose.py`); the system's
+  Python has no numpy (Blender's has).
 
 ## Asking about design choices (user rule)
 

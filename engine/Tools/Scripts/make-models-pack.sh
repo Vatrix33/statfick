@@ -10,6 +10,8 @@
 # dark-elf-male-average.glb) is its race's, in models-<race>.pak, but the human's is in models.pak; every other file (the
 # gear, the clips, the machines) is in models.pak. A race's pack is written only when the race has models; one whose race
 # has none any more is removed. The engine's tests hold the committed packs to this rule (Humanoid/HumanoidPackTests).
+# The anime family's folder, Assets/Models/anime, is left out (GM3-P50): its mannequins are packed by GM3's step 18 with
+# the first armour batch (Docs/Game/Arms.md).
 # Each pack's files are copied into a scratch folder of this run's own (laid out under models/, removed after) and each
 # pack is made anew each time (into a new file, then put in the old one's place: no stored bytes taken over from it), so
 # the same models give the same bytes on every machine.
@@ -44,7 +46,7 @@ while IFS= read -r -d '' file; do
   pack="$(pack_of "$relative")"
   mkdir -p "$scratch/$pack/models/$(dirname "$relative")"
   cp -- "$file" "$scratch/$pack/models/$relative"
-done < <(find "$models" -type f -print0)
+done < <(find "$models" -path "$models/anime" -prune -o -type f -print0)
 
 for folder in "$scratch"/*/; do
   pack="$(basename "$folder")"

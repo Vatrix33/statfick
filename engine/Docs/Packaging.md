@@ -3,7 +3,7 @@
 The game and the editor as players get them: two downloads per platform (Linux and Windows), each a
 self-contained single-file program in an archive; the BRUTAL logo before each program starts and a credits view
 in each; per-run logs and crash files in the player's per-user folder and a crash window drawn by the engine;
-date-based versions; draft releases on the private GitHub repo that the user publishes. M12 builds and proves all
+date-based versions; draft releases on the GitHub repo that the user publishes. M12 builds and proves all
 of it with the sandbox standing in for the game (M12-12); the port replaces the stand-in. **Since GM1 step 2
 (2026-11-13) the game's download holds the game's own program** (`Game/Statventure.Game`, published as `stat-fick` and
 `Stat Fick.exe`) and its real data library (`Game/Statventure.Game.Data`, with the development-only kind `stand-in.item`
@@ -33,7 +33,7 @@ M12"); every answer the recommended option except M12-1, M12-5 and M12-6:
 - **Versions (M12-6, not the recommendation): date-based** (their form: Q1–Q3).
 - **Updates (M12-7):** an in-game update check later, at port time (once the game is public somewhere, a check
   against that place); meanwhile no check: a release script builds both platforms' archives and uploads them
-  as a draft GitHub Release with the version's tag on the private repo, which the user publishes.
+  as a draft GitHub Release with the version's tag on the repo, which the user publishes.
 - **Logs (M12-8):** `logs/` in the player's per-user folder (`~/.local/share/stat-fick/logs`,
   `%APPDATA%\Stat Fick\logs`), one file per run, `logs/<program>-<date-time>.log`, the last 10 kept; on a crash
   the exception and the log's end also go to `logs/crash-<date-time>.txt`; the editor logs the same way.
@@ -69,8 +69,9 @@ the splash (Q29) and the credits view (Q30).
 Decided earlier: Linux and Windows only (2026-10-16); no OS dialogs (2026-10-17); the per-user game folder
 (M9: `settings.json`, `saves/`, `mods/`; M11's G6: the editor's `editor/`); `packs/` and `classes/` beside the
 game's executable and mods in the per-user `mods/` (M9, Q2, Q8); the editor shipped for modding (M11-4) and
-called "Statventure Editor" (M11-19); everything on GitHub stays private (2026-10-30); "Give the shipped game a
-proper game-like folder structure" (the user's working rule, `Docs/Notes.md`).
+called "Statventure Editor" (M11-19); the repo on GitHub recorded as private on 2026-10-30, found public on 2026-12-05
+and kept so on the user's word (public on purpose); "Give the shipped game a proper game-like folder structure" (the
+user's working rule, `Docs/Notes.md`).
 
 ## What exists (checked against the code, 2026-11-08)
 
@@ -242,7 +243,7 @@ What each program loads, from the engine's `obj/project.assets.json` and the pac
 
 ### Releases
 
-- The private repo `github.com/Vatrix33/statfick` has one release: the tag `old-game-2026-10-16`, titled "Stat Fick
+- The repo `github.com/Vatrix33/statfick` has one release: the tag `old-game-2026-10-16`, titled "Stat Fick
   (JavaScript version), 2026-10-16 build", with `stat-fick-linux.zip` (127 MB: `Stat Fick.AppImage` and the game
   files it reads) and `stat-fick-windows.zip` (102 MB: `Stat Fick.exe`), a description of how to run each
   ("unsigned: choose More info, Run anyway"), target `main`.
@@ -494,7 +495,7 @@ first screen before it knows the game. It is made before the crash window and th
   four archives and `check-packages.sh` on each; then `gh release create v2026.11.8.1 --draft --target <commit>
   --title "Stat Fick 2026.11.8.1" --notes-file …` with the four archives (Q26), and prints the draft's address. The
   user reads the draft, may edit its text, and publishes it; publishing makes the tag at that commit. The repo is
-  private, so the release is too.
+  public (the user, 2026-12-05), so the release is too.
 - **The release's text (Q12, Q13, Q26)** is fixed, filled in with the version: what each archive is; how to start
   each (Linux: unpack, run `stat-fick` or `statventure-editor`; Windows: unzip, run the `.exe`, unsigned, so
   SmartScreen's "More info, Run anyway", Q14); what the system needs (a Vulkan 1.3 GPU driver; Linux x64 with
@@ -1813,7 +1814,7 @@ mouse and the keyboard, Game folder… and its restart message, About scrolled w
   commit on GitHub's `main` (`main` itself after a pull, or a worktree on a commit of it); `release.sh --self-test` runs
   its tests. It makes the four archives of that commit, checks them, and leaves them on GitHub as a draft release; the
   user then opens the address `gh` prints (or the repo's Releases page), reads the draft, edits its text there if
-  wanted, and publishes it, which makes the tag `v<version>` at the commit (the repo is private, so the release is too).
+  wanted, and publishes it, which makes the tag `v<version>` at the commit (the repo is public, so the release is too).
   `--dry-run` does all of it but the upload. Nothing here reads or writes the player's per-user folders.
 - **The refusals (Q27).** The work tree clean: `git status --porcelain` empty, so no change staged or not and no
   untracked file (one in a project's folder would be built into the programs); git-ignored files (`release/`, the

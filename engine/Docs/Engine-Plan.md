@@ -12,36 +12,44 @@ GM12 dissolved, the three new regions built by GM4 and filled in by GM6, GM9, GM
 Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weather" below; `Docs/Port-Tasks/15_Weather/`;
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
-**Current task (2026-12-04): GM3 (Arms and armour: the forge, artifacts and the inventory) started on the user's go;
-its design is decided in full, and wave 1 is running.** The user's go: "Go ahead" (2026-12-04, the question tool, after
+**Current task (2026-12-06): GM3 (Arms and armour: the forge, artifacts and the inventory), started on the user's go on
+2026-12-04; wave 1 has landed and wave 2 is running.** The user's go: "Go ahead" (2026-12-04, the question tool, after
 GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept;
 `Docs/Game-Plan.md`, "Decisions for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch `gm3-design`
 from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the screens; the
 engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's detail round
-Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact) and picture round O1–O3 (2026-12-04, asked
-by the manager with step 4's samples, all as recommended), the manager's GM3-P1–GM3-P38 and GM3-P46, what exists with
-the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the `effect` union v2,
-`ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game` v3, the screens, the
-spring bones, the item model families, the item pictures, the fit bodies as mannequins, the look for new-style models),
-the counts and 21 steps in five waves. In short: armour is fitted to the six fit bodies now and to the 54 bodies at
-their rework; until then the hero's figure keeps its plain outfit and holds its weapons and shield, scaled to its race
-(Q1, Q2); armour's large picture is worn by a plain mannequin in a warm light grey (Q8, GM3-P46); pictures in the rows,
-the details and the doll's slots, drawn once into stills, the details' turning (Q6, Q7, GM3-P19); the painter's long
-lists fixed in the engine (Q12); new-style items in the study's look everywhere, also in an old-style hero's hand
-(bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
-new-style figures casting shadows on themselves on every view (O2, so step 6b is made); one shape per part and maker,
-each rarity adding finish and pieces, every part shaped by the item's rarity and coloured by its own material (O3);
-pictures on materials and painted faces wait for the first milestone that shows a new-style face (GM3-P21). **Running
-(wave 1), each on its own branch, none merged yet:** step 1, the springs in the engine (`VRMC_springBone` 1.0 held to
-three-vrm, GM3-P2), on `gm3-springs`; step 2, the fit bodies in the repo as mannequins, on `gm3-step2`; step 3, the
-forge's tables as records, on `gm3-step3`. **Done:** step 4, the manager's samples (scratch on the PC,
-`claude-work/gm3/samples/`) and the picture round with them. **Nothing of GM3 waits on the user.** **Next:** wave 2 as
-wave 1 lands (steps 5–8), and the manager's step 9 (weapon and caster parts, shown to the user in batches for
-approval). **For the user, none blocking:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and
-GM2's eight (`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11. **Read next:** `Docs/Game/Arms.md`
-("Decisions", "Steps"), then `Docs/Game/Style.md`; the fit bodies are in the manager's scratch on the PC
-(`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm2/anime-fit/`) until step 2 brings them in, and step 4's
-samples in `claude-work/gm3/samples/` (a cloud session can't see them).
+Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact), picture round O1–O3 (2026-12-04, asked by the
+manager with step 4's samples, all as recommended) and questions from the steps Q17–Q21 (2026-12-05 and 06, with step
+9's batches; Q17 not the recommendation: the fit bodies' hands modelled closed, their fingers weighted to the hand by
+Q20), the manager's GM3-P1–GM3-P38 and GM3-P46 with the steps' GM3-P39–GM3-P57 (GM3-P54–GM3-P56 on steps 7 and 8's
+branches), what exists with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310
+entries, the `effect` union v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with
+`save.game` v3, the screens, the spring bones, the item model families, the item pictures, the fit bodies as mannequins,
+the look for new-style models), the counts and 23 steps in five waves (step 22, the second hand's grip, in wave 3,
+GM3-P51; step 23, the scroller's end and the credits, in wave 2, GM3-P57). In short: armour is fitted to the six fit
+bodies now and to the 54 bodies at their rework; until then the hero's figure keeps its plain outfit and holds its
+weapons and shield, scaled to its race (Q1, Q2); armour's large picture is worn by a plain mannequin in a warm light
+grey (Q8, GM3-P46); pictures in the rows, the details and the doll's slots, drawn once into stills, the details' turning
+(Q6, Q7, GM3-P19); the painter's long lists fixed in the engine (Q12); new-style items in the study's look everywhere,
+also in an old-style hero's hand (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines
+where materials meet; O1); new-style figures casting shadows on themselves on every view (O2, so step 6b is made); one
+shape per part and maker, each rarity adding finish and pieces, every part shaped by the item's rarity and coloured by
+its own material (O3); pictures on materials and painted faces wait for the first milestone that shows a new-style face
+(GM3-P21). **Landed (wave 1):** step 3, the forge's tables as records (`5b29c1b5`); step 1, the springs in the engine
+(`d9b2146d`); step 2, the fit bodies in the repo as mannequins (the commit after it); step 4, the manager's samples,
+done before (scratch on the PC, `claude-work/gm3/samples/`). **Running (wave 2), each on its own branch:** step 7,
+`ForgeRules`; step 8, artifacts, key items and the effect kinds; step 23, the scroller's end and the credits. **Next:**
+steps 5 (the springs on the figures, after 1 and 2) and 6 (the tones and the ink for new-style models, after 2) start
+after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
+`~/.cache/stat-fick-build/claude-work/gm3/step9/` (its `RESUME.md`; nothing of it in the repo yet): Roundtable's 20
+weapon types in five rarities approved by the user on 2026-12-05 as the pattern for the other makers (Q19); Dwarven's 16
+types approved by the user on 2026-12-06 (Q21); Elven being built, its sheets next for approval; then Boreal Bolt,
+Abyss, Hellmade, Hearthforge, Outlaw, the casters' parts, the club, the string and the arrow. **Waiting on the user,
+none blocking:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
+(`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11. **When GM3 is ticked, stop and wait for the
+user's go for GM4.** **Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps", "How it works"), then
+`Docs/Game/Style.md`; the fit bodies are in the repo (`Tools/Models/anime/`, `Assets/Models/anime/`, not packed until
+step 18), and step 4's samples and step 9's work in `claude-work/gm3/` on the PC (a cloud session can't see them).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
@@ -158,11 +166,12 @@ for the user:** whether the approved port tasks 10, 12, 13 and 14 are built whil
 (left open since 2026-11-05). Before M12: M11 (editor foundation) done 2026-11-08 (3496 tests; Progress, "M11 done";
 "What M11 leaves for the port" below), M10 (scene and sequencer) 2026-11-05 (the proof cutscene approved by the user),
 M9 (assets and data) 2026-11-03, M8's music listened to and approved 2026-11-02 (Progress). Nothing since 2026-10-30 has
-run on Windows ("Windows check"). The project is one git repo (`../`, see `../CLAUDE.md`), on the private GitHub repo
-`github.com/Vatrix33/statfick`; the user's tasks for the port are in `Docs/Port-Tasks/`, read when the port starts
-("Decision on the user's tasks for the port"; "Open questions for later milestones", "At port time"); tasks 1–9 are done
-in the old game, task 11 in the old game for its races, and tasks 10, 12 and 13 are designed and approved for the port
-to build (the paragraphs below); task 14 (Dungeons) is built during the port itself (DG1), and so is task 15 (Weather), the last (WX1).
+run on Windows ("Windows check"). The project is one git repo (`../`, see `../CLAUDE.md`), on the public GitHub repo
+`github.com/Vatrix33/statfick` (public on purpose, the user's word of 2026-12-05); the user's tasks for the port are in
+`Docs/Port-Tasks/`, read when the port starts ("Decision on the user's tasks for the port"; "Open questions for later
+milestones", "At port time"); tasks 1–9 are done in the old game, task 11 in the old game for its races, and tasks 10,
+12 and 13 are designed and approved for the port to build (the paragraphs below); task 14 (Dungeons) is built during
+the port itself (DG1), and so is task 15 (Weather), the last (WX1).
 **The game's milestone plan was written on 2026-11-12 (`Docs/Game-Plan.md`, GM1–GM18, after a survey of the whole
 repo; its GP-1 answers the open question above: the reworks are built in while porting), its open questions are being
 asked, and GM1 starts on the user's go.**
@@ -1151,7 +1160,7 @@ and in `Docs/Editor.md`, Status and "How it works" (item 8), and in `Docs/Packag
 3. Docs: this file's Progress section (and "Current task"), the area's design doc, `Docs/Notes.md`, and on the user's
    PC Claude's memory file `stat-fick-port.md`.
 4. Commit each finished step to `main` and push, with the commands in `../CLAUDE.md` (a cloud session pushes a branch
-   instead). Everything on GitHub stays private.
+   instead). The repo is public on purpose (the user, 2026-12-05), so everything pushed can be read by anyone.
 5. At the end of a milestone: tick it under Milestones, update the notes, report what was done and what wasn't checked,
    and stop until the user says to go on.
 
@@ -1533,15 +1542,21 @@ the design and the tests):
   every body, GM3-5 the hintless masterworks and Exotics designed by the port for approval (all as recommended); GM3-4,
   not the recommendation, the Transformer the round copper shield everywhere; and the user's word GM3-6: the higher an
   item's rarity, the more fantasy its look (common and uncommon realistic, rare and up fantastic). GM3-1 answers "the
-  level of detail of the item models" below. GM3's detail round comes with its design doc.
-  **GM3 started on the user's go (2026-12-04, "Go ahead") with GM3-7** (the user's own words, then the question tool:
-  "Rarity ladder stays, all anime (Recommended)": armour and items in the anime style too, common and uncommon plain and
-  grounded instead of realistic), in `Docs/Game-Plan.md`, "Decisions for GM3". **GM3's detail round (Q1–Q16, answered
-  2026-12-04; Q15 not the recommendation: the doll's slots compact)**, **its picture round (O1–O3, answered 2026-12-04
-  with the manager's samples, all as recommended: the study's look for new-style items everywhere; new-style figures'
-  own shadows on every view; one shape per part and maker with each rarity adding finish, every part shaped by the
-  item's rarity)** and **the manager's GM3-P1–GM3-P38** (2026-12-04) and GM3-P46 (the mannequin's tone, the same day),
-  in `Docs/Game/Arms.md` ("Decisions").
+  level of detail of the item models" below. GM3's detail round comes with its design doc. **GM3 started on the user's
+  go (2026-12-04, "Go ahead") with GM3-7** (the user's own words, then the question tool: "Rarity ladder stays, all
+  anime (Recommended)": armour and items in the anime style too, common and uncommon plain and grounded instead of
+  realistic), in `Docs/Game-Plan.md`, "Decisions for GM3". **GM3's detail round (Q1–Q16, answered 2026-12-04; Q15 not
+  the recommendation: the doll's slots compact)**, **its picture round (O1–O3, answered 2026-12-04 with the manager's
+  samples, all as recommended: the study's look for new-style items everywhere; new-style figures' own shadows on every
+  view; one shape per part and maker with each rarity adding finish, every part shaped by the item's rarity)** and **the
+  manager's GM3-P1–GM3-P38** (2026-12-04) and GM3-P46 (the mannequin's tone, the same day), GM3-P49 and GM3-P50 (step
+  2's questions, 2026-12-05: the fit models double-sided; the spring extras step 5's and `Assets/Models/anime/` out of
+  the models packs until step 18) and GM3-P51 (2026-12-05: the second hand brought to the item by a two-bone solve when
+  a clip is bound to a body, step 22), with the rest of GM3-P39–GM3-P57 (steps 1 and 3's questions and the manager's on
+  their work, 2026-12-04 and 05), and **GM3's questions from the steps** (Q17–Q21, the user, 2026-12-05 and 06; Q17 not
+  the recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
+  flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
+  Dwarven's weapons approved (Q21)), in `Docs/Game/Arms.md` ("Decisions").
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
   earlier milestones"), built by GM3's step 10.
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
@@ -1609,7 +1624,7 @@ the design and the tests):
   and the editor loads from the game's folder (not the editor loading the game's program file; not the kinds in the
   engine). Until the port the editor and the packer take record kinds from any assembly they are given.
   From M12 (the user, 2026-11-08; "Decisions for M12"): **an in-game update check** once the game is public somewhere
-  (M12-7: a check against that place; until then no check, and releases are drafts on the private repo that the user
+  (M12-7: a check against that place; until then no check, and releases are drafts on the GitHub repo that the user
   publishes); **new icons for both programs**, the game and the editor, with the port's art pass (M12-5: none in M12, the
   system's generic icon meanwhile; a Windows `.exe` built on Linux carries no icon or version resources, NETSDK1074, so
   the icons need a Windows build or a resource step then: `Docs/Packaging.md`, "The executables' names"); **the
@@ -1663,7 +1678,7 @@ the design and the tests):
 
 | Path | Contents |
 | --- | --- |
-| The repo (on the PC: `/run/media/system/M.2_2TB/Stat Fick Repo/`; private on GitHub) | `engine/` (this tree: engine, port, tests, tools, asset sources) and `old-game/` (the JavaScript game, the port's reference). `../CLAUDE.md` covers the machines it's worked on. |
+| The repo (on the PC: `/run/media/system/M.2_2TB/Stat Fick Repo/`; public on GitHub, the user's word of 2026-12-05) | `engine/` (this tree: engine, port, tests, tools, asset sources) and `old-game/` (the JavaScript game, the port's reference). `../CLAUDE.md` covers the machines it's worked on. |
 | `$STATVENTURE_GAME` (on the PC `/run/media/system/M.2_2TB/Stat Fick/`, set in the git-ignored `Tools/Scripts/env.local.sh`; elsewhere `runtime/` in the repo) | Only what the game needs to run (the build output): since GM1 step 2 `build.sh`/`build.ps1` publish the game's program there (`Game/Statventure.Game`, framework-dependent, its data library `Statventure.Game.Data.dll` beside it; the sandbox stood in for it from M9 step 9 until then, and its leftovers are removed by name) with `packs/` beside it, a copy of exactly `Assets/Packs/*.pak` (Docs/Assets.md, S9-A). The game reads `packs/` and `classes/` beside its executable (Q2; `classes/` comes with the port, GM8). |
 | The player's game folder (Linux `$XDG_DATA_HOME/stat-fick/`, else `~/.local/share/stat-fick/`; Windows `%APPDATA%\Stat Fick\`) | `settings.json`, `saves/` and `mods/` (every `.pak` directly in it, mounted above the game's packs and classes, below the development folder: Q8, S3-4); `logs/` (M12-8), the editor's own settings in `editor/` (M11), `stat-fick.lock` (one game per folder, GM1-P14); `Application.Storage` (S9-B), `ApplicationOptions.GameFolder` points it elsewhere. The development folder (`ApplicationOptions.DevelopmentFolder` or `$STATVENTURE_DEV_FOLDER`) is wherever it's named. |
 | `~/.cache/stat-fick-build/` (Windows: `%LOCALAPPDATA%\stat-fick-build`) | The .NET SDK (unless the system has one), the NuGet cache, Electron 44.5.0 for the harnesses (`electron-44.5.0/`), and on the PC the BRUTAL source for reference. All re-downloadable. |
@@ -1961,7 +1976,7 @@ Q30, which Q11's answer raised.
   1.0.0.)
 - Updates (M12-7): an in-game update check, later, a port-time item (once the game is public somewhere, a check against
   that place; "At port time"); meanwhile M12 does what the first option said: no update check, and a release script
-  builds both platforms' archives and uploads them as a draft GitHub Release on the private repo with the version's tag,
+  builds both platforms' archives and uploads them as a draft GitHub Release on the repo with the version's tag,
   which the user publishes. (Not "no check, packages only built locally".)
 - Logs (M12-8): `logs/` in the player's per-user folder (`~/.local/share/stat-fick/logs`, `%APPDATA%\Stat Fick\logs`),
   one file per run, `logs/<program>-<date-time>.log`, the last 10 kept; on a crash the exception and the log's end also
@@ -3833,6 +3848,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - The project notes kept in Claude's local memory move into the repo docs (cloud sessions don't see that memory). The reference source cache stays out (re-downloadable).
 - Git workflow: cloud sessions push their own branch and open a pull request that the user merges on GitHub; sessions on the PC commit to `main` and push. The repo goes into the user's existing, empty private GitHub repo `github.com/Vatrix33/statfick`; commits carry `meistervatrix@gmail.com`; this PC logs in with the GitHub CLI (`gh`).
 - Downloads (2026-10-30): everything on GitHub stays private. The old game goes up as a release in the private repo (Linux and Windows zips: the executable with the game files it reads); for others, the user shares the same zips through another site with a secret link.
+- *Note (2026-12-05):* the repo was recorded as private here on 2026-10-30; on 2026-12-05 the manager found it public
+  (GitHub's event list shows no change of visibility since 2026-11-03, the oldest event it keeps, so it was public at
+  least since then, likely since it was made on 2026-10-23), and the user, asked by the question tool, answered "Public is
+  intended": it is public on purpose (`../CLAUDE.md`, "Git"). Its one published release, `old-game-2026-10-16`
+  (published 2026-10-30, two assets), is public with it.
 
 ## Progress
 
@@ -5197,6 +5217,23 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     (GM3-P53), its licence text in the packages and the credits row left to step 23 with the scroller's end (GM3-P57).
     10656 + 1414 = 12070 tests on the GPU and on lavapipe (137 new); mutations 113, all killed; the end-to-end flow 639
     of 639 on the GPU (433 s) (`Docs/Animation.md`, "Spring bones"; `Docs/Game/Arms.md`, "How it works", step 1).
+  - **GM3 step 2, the fit bodies in the repo as mannequins (2026-12-04 to 06, a worker on the branch `gm3-step2`; paused
+    overnight on the user's word):** the Blender family `Tools/Models/anime/` (`Docs/Game/Arms.md`, "How it works", step
+    2; its README) from the manager's approved builders, with its manifest and `Tools/Scripts/make-anime.sh build |
+    check | render`: the six fit bodies as mannequins (one tone through the palette slot `mannequin`, GM3-P46's warm
+    light grey; no face or hair; the game's skeleton, the women's bust bones) and the fit woman's long hair
+    (`parts/hair/long/human-female-average`, its 26 chain bones) in `Assets/Models/anime/`, each piece exactly the
+    approved `.blend`'s and every model built twice to the same bytes; the women 102,768 triangles, the men 103,568, the
+    hair 45,368. The lighten trial for GM3-P24 (the woman with her hair about 18.7k and 24.9k triangles at two battle
+    levels, nothing shipped) and the 34 clips measured on the bodies in the engine (the women's right shoe 10.6–11.7 mm
+    under the ground in `meditate`; the right hand into the top in `bow`, `swing` and `thrust`; the locks through a
+    forearm; the "hand in the bust" and "shoes 5 cm off" not seen) recorded as findings, the clips unchanged. The
+    manager's GM3-P49 (the fit models double-sided) and GM3-P50 (the spring extras step 5's; `anime/` left out of the
+    models packs by `HumanoidPackTests` and `make-models-pack.sh`, `models.pak` unchanged). Recorded with it: the
+    manager's GM3-P51 (the second hand's grip, step 22) and step 23's entry (GM3-P57), the user's Q17–Q21, the docs'
+    "private" corrected (the repo public on purpose, 2026-12-05). 10686 + 1414 = 12100 tests on the GPU and on lavapipe
+    (30 new); mutations 35, all killed; the end-to-end flow not run (nothing it passes through changed: every models
+    pack the same bytes as `main`'s).
 
 ## Milestones
 

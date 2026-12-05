@@ -185,7 +185,52 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### The manager's decisions (GM3-P1–GM3-P38, 2026-12-04)
+### Questions from the steps (Q17–Q21, the user, 2026-12-05 and 2026-12-06)
+
+Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
+built the hands Q17 chose and Q21 on 2026-12-06 with Dwarven's set, on sheets he made for them in Blender 5.2 (scratch
+on the PC, not in the repo: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/for-user/`). Q17 not the
+recommendation; Q18–Q21 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions for GM3", too.
+- **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
+  three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
+  mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
+  thumbs are modelled closed round a grip of 14.5 mm radius at the hand socket's place (the thumb round it from the
+  wrist's side beside the forefinger); no engine work. As the option said, an empty hand is then a fist too. The option
+  kept the fingers turned by the clips' one value, so that a tight hold (the clips' 85°) closed them through the grip;
+  Q20 weights them to the hand instead, so that drawback no longer applies. The manager models the six bodies' hands
+  again (the builder's `arm_mesh`, the arm's weights in `skeleton.py`); they come into the repo with step 5, which
+  touches the fit bodies anyway; step 2's bodies land as they are, with the open hands. (Not "Finger joints
+  (Recommended)": joints that follow the one keyed value, an engine feature, with the six bodies' hands reworked; not
+  "Leave them open".) *Facts:* "How it works", step 2, "The fit hands' fingers".
+- **Q18 The flail's chain: "Swinging by the springs (Recommended)"**: the flail's chain and ball, modelled as one rigid
+  piece with its spiked ball, are a chain of spring bones in the item's model (step 1's springs), hanging and swinging in
+  the hand and in every attack; step 9 (the manager) builds the item's rig. (Not "Rigid as modelled".)
+- **Q19 Roundtable's weapons: "Approved (Recommended)"**: Roundtable's 20 weapon types at five rarities (the whole set at
+  one scale, each type's ladder, in the fit bodies' hands; the pictures in GM2 heroes' hands come with the next batch)
+  approved as the pattern for the other seven makers' weapons. Step 9 goes on with the other seven makers, the casters'
+  parts and the pictures in GM2 heroes' hands. (Not "Approved with changes"; not "Not yet".)
+- **Q20 Whether the clips still turn the closed hands' fingers: "B: fingers stay put (Recommended)"** (came up when the
+  manager built the closed hands for Q17; the sheet showed two rows over six poses: a sword held standing relaxed, a
+  two-handed hold, a one-handed swing, a two-handed swing, the empty hand in a swing, the string hand at a drawn bow;
+  `for-user/24-closed-hands-question.png`). The fit bodies' fingers and thumbs, modelled closed round the 14.5 mm grip
+  at the hand socket's place, are weighted to the hand bone, not to `fingers` and `thumb`: the animations no longer turn
+  them, every hold and swing lies round the grip, and the hand never opens (empty, at the bow string or casting it is
+  the same fist in every clip); no engine work, only the models' weights change. The rig keeps `fingers` and `thumb`
+  (the clips key them and GM2's bodies use them); on the fit bodies they move nothing. Q17's drawback, a tight hold
+  closing the fingers through the grip, no longer applies. (Not "A: animations turn them": as on the sheet Q17 was
+  chosen from; the relaxed hold right, but in a tight hold or a swing the fingers turn through the grip and vanish in
+  it.)
+  *Built (2026-12-05):* the manager has built the closed, fixed hands into the scratch fit builder and looked at them on
+  all six bodies (the fingers and thumb modelled round a 14.5 mm grip at the hand socket, weighted to the hand bone; the
+  rig keeps its `fingers` and `thumb` bones); the change's reference is the scratch diff
+  `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/closed-hands.diff`, which step 5 adapts to the repo's
+  builder (the repo's `arm_mesh` takes its counts from `detail.count`, so the diff is not applied blindly).
+- **Q21 Dwarven's weapons: "Approved (Recommended)"** (2026-12-06): Dwarven's 16 weapon types at five rarities, on
+  Roundtable's approved pattern (Q19): plain blocks and rivets; iron straps and bands; bronze, chevrons and square
+  garnets; glowing runes on dark plates and battlements; the hold's six-sided badge and glowing stones. Dwarven makes no
+  limbs, stocks or strings: a bow's and a crossbow's are another maker's. Step 9 goes on with Elven.
+
+### The manager's decisions (GM3-P1–GM3-P57, 2026-12-04 and 2026-12-05)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -384,6 +429,34 @@ The mannequin (with the picture round, 2026-12-04):
 - **GM3-P46 The mannequin's tone is a palette colour, a warm light grey as the armour sample showed it (lit `#e7e0d4`,
   shadow `#b5abae`; `5-armour-ladder.png`)**: Q8's "one neutral tone", not asked on its own; the user confirms it with
   the first armour batch's approval (step 13).
+- **GM3-P49 The fit models' materials are double-sided (the manager, 2026-12-05, step 2's question)**: as built, every
+  material of `Tools/Models/anime/` with Blender's backface culling off (glTF's `doubleSided`), unlike the humanoid
+  family's one-sided materials (`make_models.material`); the approved renders drew back faces, and once the chains swing
+  (step 5) a lock or a hem shows its inside in views no still trial covers. A one-sided trial on the average woman, man
+  and hair was stopped unfinished, not needed.
+- **GM3-P50 Step 2 lands without the spring extras, and `Assets/Models/anime/` stays out of the models packs (the
+  manager, 2026-12-05, step 2's questions)**: the fit bodies' chains' and colliders' extras are step 5's, in the form step
+  1 settles (step 1 was not on `main` when step 2 needed it); the hair's 26 chain bones and the bust's two are plain bones
+  of the skeletons meanwhile. Until step 18 packs the mannequins, `HumanoidPackTests`' share of `Assets/Models` leaves
+  `anime/` out and `make-models-pack.sh` prunes it, so `models.pak` stays as it is.
+
+The grips (2026-12-05):
+- **GM3-P51 The second hand is brought to the item (the manager, 2026-12-05, told to the user the same day)**: measured
+  for GM3-P12 (step 9's measure: the other hand's socket in the main hand's item frame, every frame of
+  `hold-two-handed`, `swing-two-handed`, `hold-crossbow`, `crossbow`, `hold-bow` and `bow`), the clips put the second
+  hand exactly on the item only on the body they were keyed on, `human-male-average`: at most 0.9 mm off, on the
+  weapon's line 140 mm below the main hand, on the crossbow at across 0, up 40, ahead 180 mm, the string hand 160 mm
+  behind the bow's grip. On every other body it is off the weapon's line: GM2's `human-female-average` 31.5–33 mm (the
+  crossbow 44–45), `hobbit-male-slender` 15–20 (64–73), `goliath-male-strong` 53–55 (97–98); on the fit mannequins (the
+  weapon's line; the crossbow; the string hand) the women average 93–103 mm (127–128; the string hand 96 mm out of the
+  bow's plane), slender 103–112 (136–137; 104), strong 69–77 (101–103; 73), the men average 34–42 (49–52; 38–66),
+  slender 53–62 (69–72; 55–59), strong 6–12 (18–25; 10). No item's shape meets that on every body, so GM3-P12's "IK
+  only if that fails" applies: when a clip is bound to a body (where GM2-P37's ground contacts are worked out), for
+  those six clips (`bow` up to the release) the second arm is solved, two bones (the upper arm and the forearm), so that
+  the hand's socket takes the place and turn it has in the main socket's item frame on the keyed body, the lengths times
+  the item's size in the hand (Q2); nothing changes on the keyed body; out of reach is clamped and counted; Blender's
+  side does the same. A new engine step in wave 3 after step 5 (it touches the clip binding beside `Contacts.cs`): step 22,
+  "The second hand's grip" ("Steps"); step 9's pictures stand in for it with the same solve in Blender.
 
 ### Earlier decisions that bind GM3
 
@@ -634,7 +707,9 @@ four links and `hair.front.L/R` of three, `skeleton.py` 43–103), the men 30; n
 weighted, no motion; no palette slots, no colliders. The woman 148,136 triangles, the man 130,936 (the head 31–32k, the
 hair 15–33k, the top 19.7k): 2.3–2.6 times GM2's geared man at full detail. Found on their first poses (Style.md point
 10): shoes up to 5 cm off the ground in some clips without contacts data, the left hand's fingers in the bust in the
-ready stance, long front locks through a raised forearm or a shield.
+ready stance, long front locks through a raised forearm or a shield. Since step 2 (2026-12-05) in the repo as the
+family `Tools/Models/anime/`, the bodies as mannequins without face or hair and the woman's hair as a part; the first
+poses' findings measured again in the engine ("How it works", step 2).
 
 ### Where the plan was wrong or has moved
 
@@ -1070,17 +1145,19 @@ How they are built and what was measured: `Docs/Animation.md`, "Spring bones".
   the screens' fixtures and each picture held to Blender on its own; the views' memory and frame cost measured on the GPU
   and on lavapipe (GM2-P16's rule).
 
-### The fit bodies in the repo (GP-11a–GP-11j; Q8; GM3-P22, GM3-P24, GM3-P25, GM3-P46)
+### The fit bodies in the repo (GP-11a–GP-11j; Q8, Q17, Q20; GM3-P22, GM3-P24, GM3-P25, GM3-P46, GM3-P49, GM3-P50)
 
 A new Blender script family, `Tools/Models/anime/`, from the manager's builders (read only): the six bodies as
 mannequins (the fit body in one neutral tone, a palette colour, the warm light grey of GM3-P46, no face or hair,
 `bust.L` and `bust.R` on the women; GM3-P8), the fit
-woman's long hair as a part of its own with its 26 bones as chains, each body's colliders by its builder; exported to
-`.glb` with palette slots and extras, built byte for byte twice (GP-4), its manifest, a `make-humanoid.sh`-style build
-and check. The game ships the mannequins for armour's large picture (packed with the first armour batch); the hair is
-the springs' demo, not a hero's choice. A lighten trial on one body gives the budgets (GM3-P24). The fit bodies' first
-poses' findings (shoes over the ground without contacts data, the hand in the bust, the locks through a forearm) are
-measured on them in the engine (GM2-P37's contacts are worked out per skeleton at bind) and reported.
+woman's long hair as a part of its own with its 26 bones for chains; exported to `.glb` with palette slots, double-sided
+(GM3-P49), built byte for byte twice (GP-4), its manifest, a `make-humanoid.sh`-style build and check. The chains' and
+each body's colliders' extras are step 5's (GM3-P50), and so are the hands modelled closed round a grip and weighted to
+the hand bone, so that the clips' finger values move nothing on them (Q17, Q20). The game ships the mannequins for
+armour's large picture (packed with the first armour batch); the hair is the springs' demo, not a hero's choice. A
+lighten trial on one body gives the budgets (GM3-P24). The fit bodies' first poses' findings (shoes over the ground
+without contacts data, the hand in the bust, the locks through a forearm) are measured on them in the engine (GM2-P37's
+contacts are worked out per skeleton at bind) and reported.
 
 ### The look for new-style models (GP-11; GM3-P14–GM3-P18; O1, O2)
 
@@ -1237,7 +1314,7 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | Step | Wave | Who | After | Waits for |
 | --- | --- | --- | --- | --- |
 | 1 The springs in the engine | 1 | a worker (engine), done 2026-12-05 | — | — |
-| 2 The fit bodies in the repo | 1 | a worker (models), running | — | — |
+| 2 The fit bodies in the repo | 1 | a worker (models), done 2026-12-06 | — | — |
 | 3 The forge's tables as records | 1 | a worker (rules), done 2026-12-05 | — | — |
 | 4 The samples for the open questions | 1 | the manager, done | — | — (it asked O1–O3, answered 2026-12-04) |
 | 5 The springs on the figures | 2 | a worker (engine and models) | 1, 2 | — |
@@ -1258,6 +1335,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | 19 Masterworks, Exotics, artifacts, key items, natural weapons, glyphs | 4 | the manager | 9 | — (O1, O3 answered) |
 | 20 The live pictures in the screens | 5 | a worker (screens) | 14–17, 18's first batch | the first models |
 | 21 End to end and the close | 5 | a worker | 20 | the first weapons in the hands |
+| 22 The second hand's grip | 3 | a worker (engine) | 5 | — |
+| 23 The scroller's end as Chromium's; three-vrm credited | 2 | a worker (engine), running | 1 | — |
 
 **Wave 1** (in parallel; the springs first, GP-11i)
 
@@ -1289,18 +1368,25 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      `data/springs`); their figure comparisons with the springs off and the one swung skinning check against Blender
      (GM3-P6); the carousel's cost. **Left to item work:** an item's own chains in its own skeleton (a tassel, a
      banner): `FigureSprings` takes only the body's and the worn models' chains.
-2. **The fit bodies in the repo** (models; S2; GM3-P22, GM3-P24, GM3-P25, GM3-P46). Running since 2026-12-04, a worker
-   on `gm3-step2`.
+2. **The fit bodies in the repo** (models; S2; GM3-P22, GM3-P24, GM3-P25, GM3-P46, GM3-P49, GM3-P50). Done 2026-12-06 by
+   the models worker on `gm3-step2` ("How it works", step 2).
    - Owns: the family `Tools/Models/anime/` (the six mannequins and the fit woman's hair part by script from the
-     manager's builders, colliders by the builders as extras, glb export with palette slots), its manifest and its build
-     and check (`make-humanoid.sh`'s form or a script beside it), the models in `Assets/Models/anime/` (not packed yet);
-     a lighten trial on one fit body (a battle level) measured and reported for GM3-P24; the bodies played through the 34
-     clips in the figure mode and the poses' findings measured (Style.md point 10).
+     manager's builders, glb export with palette slots), its manifest and its build and check (`make-humanoid.sh`'s form
+     or a script beside it), the models in `Assets/Models/anime/` (not packed yet); a lighten trial on one fit body (a
+     battle level) measured and reported for GM3-P24; the bodies played through the 34 clips in the figure mode and the
+     poses' findings measured (Style.md point 10); for GM3-P50 only, `HumanoidPackTests.Shares()`'s `anime/` filter and
+     `make-models-pack.sh`'s prune. Not the chains' and colliders' extras (GM3-P50: step 5's).
    - Must not touch: the manager's scratch (read only), `Tools/Models/humanoid/`, the engine, the packs.
    - Finished: each model built twice to the same bytes; rendered by Blender beside the manager's approved sheets, the
      same to the eye (the manager's check); the counts and the trial reported. No approval of the user (GP-11j approved
      the bodies; the mannequin's tone, shown with step 4's samples, is GM3-P46's warm light grey, lit `#e7e0d4` and
      shadow `#b5abae`, confirmed by the user with the first armour batch).
+   - **Done (2026-12-06):** the family `Tools/Models/anime/` with its manifest and `make-anime.sh`, the six mannequins
+     and the fit woman's long hair in `Assets/Models/anime/` (not packed), each built twice to the same bytes; the
+     lighten trial and the 34 clips' findings recorded ("How it works", step 2); 10686 + 1414 = 12100 tests on the GPU
+     and on lavapipe (30 new); 35 mutations, all killed. **Left to step 5:** the chains' and colliders' extras (GM3-P50)
+     and the hands modelled closed and weighted to the hand (Q17, Q20). **Left to step 18:** the mannequins packed with
+     the first armour batch.
 3. **The forge's tables as records** (rules; A1; Q9, Q10; GM3-P26, GM3-P44, GM3-P45). Running since 2026-12-04, a worker
    on `gm3-step3`; done 2026-12-05 ("How it works", step 3).
    - Owns: `Game/Statventure.Game.Data/Forge/` (the eleven forge kinds and the two helpers), `Assets/Data/data/forge/`,
@@ -1329,11 +1415,15 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 
 **Wave 2**
 
-5. **The springs on the figures** (engine and models; S3; Q3, Q16; GM3-P4, GM3-P7–GM3-P9). After 1 and 2.
+5. **The springs on the figures** (engine and models; S3; Q3, Q16; GM3-P4, GM3-P7–GM3-P9, GM3-P50). After 1 and 2.
    - Owns: what of the springs' joins step 1 leaves (listed in step 1); the chains and presets of the fit woman's hair and
      bust, a test skirt and cape; the 72 tails with chains (`Tools/Models/humanoid/parts/tail.py`; the lizardman's and
-     the Half-Beast's packs rebuilt); the colliders by the body builders (the fit bodies' and the tailed races'); the
-     approval videos (GM3-P9).
+     the Half-Beast's packs rebuilt); the colliders by the body builders (the fit bodies' and the tailed races'); the fit
+     bodies' chains' and colliders' extras (GM3-P50: `Tools/Models/anime/`'s builders, the chains from
+     `skeleton.hair_chains` and the bust's bones, written by one function in the form step 1 settles); the six fit
+     bodies' hands modelled closed round a grip and weighted to the hand bone (Q17, Q20: the manager's scratch change to
+     the builder's `arm_mesh` and the arm's weights in `skeleton.py`, brought into `Tools/Models/anime/` and the six
+     mannequins built again); the approval videos (GM3-P9).
    - Must not touch: GM2's other models, the renderer, the rules and the screens.
    - Approval stop: the videos (hair, bust, skirt, cape, tails; three variants each), a variant picked per kind, then
      corrections by word; measured before (the tails' and locks' distances into colliders and the ground, the largest
@@ -1379,6 +1469,32 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity and
      coloured by its own material (O3); in the study's look (O1). The first batch works out how many models the finish
      and pieces make and what they add to the packs ("What GM3 makes, with counts").
+   - The first batch, Roundtable's 20 weapon types at five rarities in the fit bodies' hands, approved on 2026-12-05
+     (Q19) as the pattern for the other seven makers; with it the user's Q17 (the fit hands modelled closed, the
+     manager's builder change, brought in by step 5; their fingers weighted to the hand by Q20) and Q18 (the flail's
+     chain and ball a chain of spring bones in the item's model, its rig built here). Dwarven's 16 types approved on
+     2026-12-06 (Q21). Next: the other six makers, the casters' parts and the pictures in GM2 heroes' hands.
+
+Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
+
+23. **The scroller's end as Chromium's; three-vrm credited** (engine; GM3-P53, GM3-P57). After 1. Running since
+    2026-12-05, a worker on `gm3-step23` (from `5b29c1b5`; it rebases on `main` with steps 1 and 2).
+    - Why: adding three-vrm's credits row (GM3-P53: three-vrm's MIT notice travels with the ported spring code) moved
+      the capture `game-screen-about-end-dark@1` by 1 px: scrolled to its end the engine's scroller stands at
+      `scrollTop` 3607 where Chromium stands one less (both stood at 3532 before the row). That is an engine item (the
+      scroller's scroll height and greatest scroll offset against Chromium's), not a reason to move a limit. Step 1
+      lands without the row (the notice is in the ported source file's header); step 23 makes the scroller's end as
+      Chromium's and brings the row.
+    - Owns: the engine's scroller's scroll height and greatest scroll offset as Chromium's, with its tests and reference
+      cases; the row in `Engine/Statventure/UI/Credits.cs`; `Tools/Packaging/licenses.txt` and
+      `licenses/three-vrm-LICENSE.txt`; the credits' and the Abouts' captures (made again against Chromium on the PC);
+      the packages' listings.
+    - Must not touch: the springs' code and tests, models and packs, the game's rules, any other step's files; no limit
+      or tolerance.
+    - Finished: `game-screen-about-end-dark@1` within its unchanged limit with the row in; every comparison scrolled to
+      an end listed before and after; mutations killed; the end-to-end flow run once; the full suite on the GPU and on
+      lavapipe.
+    - It lands before GM3's tick, and no package leaves the PC before it has landed (GM3-P57).
 
 **Wave 3**
 
@@ -1411,6 +1527,17 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
     - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity
       and coloured by its own material (O3); in the study's look (O1). The first batch works out the garments' count
       after the ladder, and its approval confirms the mannequin's tone (GM3-P46).
+
+Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
+
+22. **The second hand's grip** (engine; GM3-P12, GM3-P51; Q2). After 5 (the clip binding beside `Contacts.cs`).
+    - Owns: to be fixed in its brief.
+    - When a clip is bound to a body (where GM2-P37's ground contacts are worked out), for `hold-two-handed`,
+      `swing-two-handed`, `hold-crossbow`, `crossbow`, `hold-bow` and `bow` (up to the release) the second arm solved,
+      two bones (the upper arm and the forearm), so that the hand's socket takes the place and turn it has in the main
+      socket's item frame on the keyed body (`human-male-average`), the lengths times the item's size in the hand (Q2);
+      nothing changed on the keyed body; out of reach clamped and counted; Blender's side the same.
+    - Until it lands, step 9's pictures stand in for it with the same solve in Blender.
 
 **Wave 4**
 
@@ -1579,6 +1706,95 @@ The engine's spring bones (GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48
   engine difference in the scroller's end; the work kept on `gm3-step23-wip`).
 - **Left:** to step 5 and to item work, as step 1 says ("Steps").
 
+### Step 2: the fit bodies in the repo as mannequins (2026-12-04 and 05, the branch `gm3-step2`)
+
+**The family `Tools/Models/anime/`** (its README), a port of the manager's approved builders
+(`claude-work/gm2/anime-fit/`, read only) into the repo's form, beside `Tools/Models/humanoid/` (which it reads, never
+changes: the game's `rig.py`): `kit2.py` (the manager's mesh kit, unchanged but its header), `body.py`, `head.py` (the
+woman's head, ears and long hair), `man_head.py`, `fitbody.py` (the six builds; `configure` puts the shared tables back
+from a snapshot first, so models build the same in any order in one Blender), `skeleton.py` (the game's skeleton on the
+fit body's joints, the bust's bones, the hair's chains and every piece's weights), `detail.py` (every piece's rings and
+points in one table, `FULL` the approved counts), `figure.py` (the builders the manifest names), `tones.json`,
+`manifest.json`, `build.py` and `study.py` (the approved sheets' renders: toon bands, Freestyle ink, clips laid on the
+figure). `Tools/Scripts/make-anime.sh build | check | render`: `make-humanoid.sh`'s form (Blender 5.2.0 headless,
+8 threads); `check` builds into scratch and compares byte for byte (each model built twice, the same bytes, in any
+order).
+- **The models**, in `Assets/Models/anime/` (not packed, GM3-P50): `mannequins/human-<female|male>-<slender|average|
+  strong>` and `parts/hair/long/human-female-average` (the springs' demo; the builder takes any woman). Each one mesh,
+  one primitive, one material: the mannequins the palette slot `mannequin` (GM3-P46's warm light grey, lit `#e7e0d4`,
+  as its own colour), the hair `hair` (the approved blonde, `#f7e6b1`); unhatched (`hatch` 0, GM3-P16), double-sided
+  (GM3-P49), no texture coordinates (no face picture: GM3-P21). The pieces joined as the approved `.blend` builds them
+  (head, neck, ears, torso, arms, legs, shoes, top, shorts), every piece's vertices, faces, weights and the face's custom
+  normals exactly the approved `.blend`'s (all six bodies and the three women's hair, compared piece by piece); the ears'
+  hollows and the shoes' soles kept as shapes in the one tone.
+- **Skeletons:** a mannequin the game's 30 joints (the human body's of its sex, the same parents), the women with
+  `bust.L` and `bust.R` on the chest (32); the hair the average woman's 32 resting where hers do and its 26 chain bones
+  (`hair.back1`–`5` of four links, `hair.front.L`/`R` of three, each chain's first on the head), 58; plain bones until
+  step 5 writes their extras (GM3-P50). The soles rest within 2 mm of the origin's plane.
+- **Counts** (full detail): the women 102,768 triangles, 51,759 vertices; the men 103,568 and 52,159; the hair 45,368
+  and 22,821. Files: the women 2,905,324–2,905,448 bytes, the men 2,927,192–2,927,276, the hair 1,296,008.
+- **What differs from the approved sheets** (Blender's renders side by side, scratch `claude-work/gm3/step2/approval/`):
+  one tone (no skin, cloth or shoe colours), no face picture (eyes, brows, mouth, blush), no hair on the mannequins (the
+  skulls and the women's ears show, the men's short hair not in the family), no ink where materials meet (the top's,
+  the shorts' and the shoes' own edges still draw); the poses the same.
+
+**The lighten trial (GM3-P24; nothing of it ships).** The average woman with her hair and the average man at two
+lighter tables of `detail.py` (scratch `step2/trial/`), against GM2's geared man at battle (16,686 triangles; 57,546 at
+full):
+
+| | full | battle-a | battle-b |
+| --- | --- | --- | --- |
+| the woman's mannequin | 102,768 | 10,528 | 15,248 |
+| her long hair | 45,368 | 8,136 | 9,632 |
+| the woman with her hair | 148,136 | 18,664 | 24,880 |
+| the man's mannequin | 103,568 | 10,528 | 15,192 |
+
+At battle size (the figure about 200 px tall, in the study's look) the lighter models differ from the full ones in
+0.39–1.14 % of the silhouette, by 1.2–4.3 of 255 in mean colour, in 0.27–1.16 % of the pixels by more than 48; at twice
+that size battle-a shows facets at the shoulders and in the bust's shading, battle-b hardly. At full, the trunk hidden
+under the top is 22 % of a mannequin's triangles and the head 30 %: where a battle level saves most.
+
+**The 34 clips on the bodies in the engine (findings for the bodies' rework and step 5; the clips not changed).** Each
+mannequin played through every clip in the sandbox's figure mode (`play-figure.sh --dump --scene-file`, 60 fps), the
+average woman with her hair as a garment, and skinned from the scene files as the engine skins; GM2's two average
+bodies the same way for comparison. The ground (y 0, each body's soles at rest):
+- Every mannequin's lowest point at most 2.0 mm under it in every clip (as GM2's bodies), but the three women in
+  `meditate`: 10.6 mm (slender), 10.9 (average), 11.7 (strong) under, the right shoe's top on `shin.R` at 0.37 s (the
+  men 2.2 mm there, GM2's woman 2.2). Where GM2's man (the clips' keyed body) has his lowest point down, the mannequins
+  stand at most 0.4 mm over him (the average woman 4.2 mm in `death`). Style.md point 10's "shoes up to 5 cm off" isn't
+  seen: GM2-P37's contacts are worked out per skeleton.
+- The hand in the bust (point 10) isn't seen: no woman's left hand enters the top in any clip, nor any hand in a ready
+  stance (in `guard`, `guard-hold` and `idle` the nearest stays 45–70 mm off it). The right hand does enter the top:
+  `bow` at 0.6 s, the fingers 31–32 mm into the collar at the neck (the draw's anchor); `swing` at 0.05 s, the thumb
+  17–22 mm into the waist (the hand on the hip); `thrust` at 0.117 s, 9–18 mm into the hip.
+- The long locks (chains following the head, no simulation) pass through a forearm 10–20 mm deep in `bow`, `cast`,
+  `crossbow`, `death`, `drink` (the left), `punch` (both), `stand`, `swing` and `swing-two-handed`, 0.4–2.8 mm in
+  `hold-unarmed`, `strike` and `stunned`: what step 5's arm colliders are for.
+- **The fit hands' fingers** (step 9's finding, 2026-12-05; answered by the user's Q17 and Q20 the same day, "Modelled
+  closed, as GM2's" and "B: fingers stay put"): the rig has one `fingers` and one `thumb` bone per hand. GM2's mitten
+  hands are modelled closed round a grip at rest, and the clips' finger values were keyed for them (Euler Z: `stand`
+  `fingers.L` 25°, `fingers.R` −17°; the two-handed and crossbow holds ±85° with the thumbs ∓30°; `hold-bow`'s string
+  hand −60°). The fit bodies' hands (four fingers of three segments, modelled open, each weighted rigidly to `fingers`)
+  therefore hold a weapon in `stand` with open fingers, and at 85° fold at the knuckles only. By Q17 and Q20 the fingers
+  and thumbs are modelled closed round a 14.5 mm grip at the hand socket's place (the thumb from the wrist's side beside
+  the forefinger) and weighted to the hand bone, so the clips' finger values move nothing on the fit bodies (the rig
+  keeps `fingers` and `thumb`), with no engine work; an empty hand is the same fist in every clip. The manager models
+  the six hands again (the builder's `arm_mesh` and the arm's weights in `skeleton.py`) and they come in with step 5;
+  step 2's bodies land with the open hands.
+
+**Tests** (`Tests/Statventure.Tests/Anime/AnimeModelTests.cs`, 9 tests, 30 cases): the manifest makes exactly the seven
+models at the full level into their places and every file in `Assets/Models/anime/` is one of them; the tones are
+GM3-P46's and the approved blonde; each model one double-sided, unhatched, lit surface in its slot's tone with no
+texture coordinates; the mannequins carry the game's skeleton (the women the bust's bones); the hair rests on the
+woman's skeleton with its chains link by link; weights summing to one, no socket followed, the hair only the head and
+its chains; the soles on the origin's plane, the lowest point a foot's; the three builds of a sex one detail and three
+shapes. `HumanoidPackTests` leaves `anime/` out of the models packs' shares and `make-models-pack.sh` prunes it
+(GM3-P50; `models.pak` unchanged). Mutations: the manifest's, the tones' and the pack test's filter by `mutate.py`;
+each rule of the `.glb` files (a committed model rewritten with one rule broken), `make-anime.sh check` (a committed
+byte changed) and the pack's prune (without it `models.pak` changes and the pack test fails) by a runner of the step's.
+No reference picture of these models is in the tests yet, so step 6b's own shadows (O2) renew none of step 2's (the
+comparison sheets are scratch).
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -1616,3 +1832,12 @@ done.** Nothing of GM3 waits on the user.
   `model.node` v3; three-vrm's notice in the source; its licence text in the packages and the credits row split off to
   step 23 with the scroller's end), and three corrections of "The springs" ("Where the plan was wrong or has moved",
   18–20). 10656 + 1414 = 12070 tests on the GPU and on lavapipe (137 new); 113 mutations, all killed.
+- **2026-12-06, step 2 done (the branch `gm3-step2`; paused on the user's word on 2026-12-04 and resumed the next
+  day):** the fit bodies in the repo as mannequins ("How it works", step 2): the family `Tools/Models/anime/` with its
+  manifest and `make-anime.sh`, the six mannequins and the woman's long hair in `Assets/Models/anime/` (not packed),
+  each exactly the approved `.blend`'s and built twice to the same bytes; the lighten trial for GM3-P24 (about 18.7k and
+  24.9k triangles for the woman with her hair at two battle levels); the 34 clips' findings measured in the engine and
+  recorded, the clips unchanged. The manager's GM3-P49 (double-sided) and GM3-P50 (the extras step 5's; `anime/` out of
+  the models packs) settled its questions. Comparison sheets for the manager in scratch
+  (`claude-work/gm3/step2/approval/`); no approval of the user. 10686 + 1414 = 12100 tests on the GPU and on lavapipe
+  (30 new); 35 mutations, all killed. Wave 1 has landed with it.

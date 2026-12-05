@@ -29,9 +29,13 @@ public class HumanoidPackTests
         return name.Success && name.Groups[1].Value != "human" ? Application.ModelsPackPrefix + name.Groups[1].Value : "models";
     }
 
-    /// <summary>The files of Assets/Models by the pack they go in (<see cref="PackOf"/>), each by its path there.</summary>
+    /// <summary>
+    /// The files of Assets/Models by the pack they go in (<see cref="PackOf"/>), each by its path there; the anime family's
+    /// folder, anime/, left out (GM3-P50: not packed until GM3's step 18 packs the mannequins with the first armour batch).
+    /// </summary>
     static Dictionary<string, List<string>> Shares() =>
         Directory.GetFiles(HumanoidFiles.Models, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(HumanoidFiles.Models, f).Replace('\\', '/'))
+            .Where(p => !p.StartsWith("anime/", StringComparison.Ordinal))
             .GroupBy(PackOf).ToDictionary(g => g.Key, g => g.Order(StringComparer.Ordinal).ToList());
 
     /// <summary>The committed models packs by name (models, models-&lt;race&gt;): what the game mounts of Assets/Packs that holds models.</summary>

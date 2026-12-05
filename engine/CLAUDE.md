@@ -140,6 +140,11 @@ the user and wait for their go-ahead before starting the next one.
   anime look study's, described in `Docs/Game/Style.md` with its sheets in `Docs/Game/Style/` and its Blender scripts in
   `Tools/Models/anime-study/` (README there: a reference, not the humanoid family; no build or test runs them). GM2's
   models stay as approved; the old-style ones are reworked after the port.
+- The fit bodies (GM3 step 2, `Docs/Game/Arms.md`, "How it works", step 2): the Blender family `Tools/Models/anime/`
+  (its README; a port of the manager's approved builders) through `Tools/Scripts/make-anime.sh build | check | render`
+  (the manifest's seven models, built with 8 Blender threads into `Assets/Models/anime/`; `check` builds them into
+  scratch and compares byte for byte): the six fit bodies as mannequins and the fit woman's long hair as a part, left
+  out of the models packs until step 18 (GM3-P50: `HumanoidPackTests` and `make-models-pack.sh` skip `anime/`).
 - The spring bones (GM3 step 1, `Docs/Animation.md`, "Spring bones"): `Tools/Scripts/make-spring-references.sh` writes
   the test scenes (`Reference/spring-scenes.json`, from the test models `make_models.py` makes: `springs`,
   `springs-cape`, `springs-pendulum`, `springs-limits`) and runs pixiv's three-vrm on them in Node
@@ -207,13 +212,13 @@ the user and wait for their go-ahead before starting the next one.
   work ran in Blender 5.2 through `$STATVENTURE_BLENDER` (the PC's Flatpak is 5.3; GM2-P10): the pinned 5.2.0 since step
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
-  `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16 and picture round O1–O3 (answered with the manager's
-  samples), the manager's GM3-P1–GM3-P38 and GM3-P46; what exists, the boundary, the method, the design, what GM3 makes
-  with its counts, 21 steps in five waves, how each works, the user's "Checks by hand on Linux"). Its first work is the
-  spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2; `Docs/Animation.md`, "Spring
-  bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and the hero's
-  figure holds only weapons and shields until the bodies' rework (Q1); its 3D design work is the manager's, in Blender
-  5.2 as GM2's (`$STATVENTURE_BLENDER`). Where it stands: `Docs/Engine-Plan.md`, "Current task".
+  `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
+  samples) and questions from the steps Q17–Q21, the manager's GM3-P1–GM3-P57; what exists, the boundary, the method,
+  the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's "Checks by hand on
+  Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2;
+  `Docs/Animation.md`, "Spring bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and
+  the hero's figure holds only weapons and shields until the bodies' rework (Q1); its 3D design work is the manager's,
+  in Blender 5.2 as GM2's (`$STATVENTURE_BLENDER`). Where it stands: `Docs/Engine-Plan.md`, "Current task".
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

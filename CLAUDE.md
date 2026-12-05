@@ -30,12 +30,13 @@ Where this is worked on (decided 2026-10-30):
 - **A Windows PC**: build, run and test with `engine\Tools\Scripts\setup.ps1` (once), `build.ps1`,
   `test.ps1`. No reference captures there.
 
-Git (decided 2026-10-30): the repo is private on GitHub (the user's existing repo). Cloud sessions
-push their own branch and open a pull request, which the user merges on GitHub; sessions on the
-user's PC commit finished steps to `main` and push. Pull before starting work on either side.
-Commits carry the user's email and end with the attribution line your environment gives:
-`git -c user.email=meistervatrix@gmail.com commit ...`. Push with
-`GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS= git push -q origin main`. Everything on GitHub stays private.
+Git (decided 2026-10-30): the repo is public on GitHub (the user's existing repo; public on the
+user's word of 2026-12-05). Cloud sessions push their own branch and open a pull request, which
+the user merges on GitHub; sessions on the user's PC commit finished steps to `main` and push.
+Pull before starting work on either side. Commits carry the user's email and end with the
+attribution line your environment gives: `git -c user.email=meistervatrix@gmail.com commit ...`.
+Push with `GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=/bin/false SSH_ASKPASS= git push -q origin main`.
+The repo is public on purpose, so everything pushed can be read by anyone.
 
 The tests give the same results on all three: they act as Chromium on Linux with the reference PC's
 font settings, and take system fonts from the repo (`engine/Tests/Statventure.Tests/Infrastructure/`

@@ -390,7 +390,10 @@ as written.
     outfit, `Docs/Game/Hero.md`, "Contacts kept"); in the ready stance the left hand's fingers enter the woman's bust;
     long front locks pass through a raised forearm or a shield until they are simulated with collision.
     *Since 2026-12-04:* the locks collide with the arms but not with shields (Q16); the shoes and the hand measured on
-    the bodies in the engine by Arms.md's step 2 and reported.
+    the bodies in the engine by Arms.md's step 2 and reported. *Measured 2026-12-05* (Arms.md, "How it works", step 2):
+    in the engine the shoes stay within 2 mm of the ground (but the women's right shoe 10.6–11.7 mm under it in
+    `meditate`) and no left hand enters the bust; the right hand enters the top in `bow`, `swing` and `thrust`, and the
+    locks pass through a forearm 10–20 mm in nine clips.
 
 ## The study in the repo
 
