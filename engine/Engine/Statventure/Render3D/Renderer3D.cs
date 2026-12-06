@@ -55,12 +55,24 @@ public sealed class RenderTarget3D : IDisposable
     /// <summary>Whether the shadow atlas was made (the tests' look at it).</summary>
     internal bool HasShadowMap => _shadowMap is not null;
 
+    /// <summary>The own shadow map's size (Docs/Renderer-3D.md, "Own shadows"; O2, step 6b): one map of 2048², 16 MiB.</summary>
+    public const int OwnShadowSize = 2048;
+
+    /// <summary>
+    /// The new-style figures' own shadow map (Docs/Renderer-3D.md, "Own shadows"; O2, step 6b): one sharp map from the sun's
+    /// centre, fitted to the models that receive their own shadows, made at the first view showing one (2048², 16 MiB).
+    /// </summary>
+    public GpuImage OwnShadowMap => _ownShadowMap ??= GpuImage.CreateDepth(_device, OwnShadowSize, OwnShadowSize, DepthFormat, sampled: true);
+
+    /// <summary>Whether the own shadow map was made (the tests' look at it).</summary>
+    internal bool HasOwnShadowMap => _ownShadowMap is not null;
+
     /// <summary>The nearest feature edge point at each pixel (feature.frag) and its depth test.</summary>
     public GpuImage Features { get; }
     public GpuImage FeatureDepth { get; }
 
     readonly GpuDevice _device;
-    GpuImage? _shadowMap;
+    GpuImage? _shadowMap, _ownShadowMap;
     GlowImages? _glow;
     (GpuImage Layer, GpuImage Resolved)? _particles;
     GpuImage? _records;
@@ -140,6 +152,7 @@ public sealed class RenderTarget3D : IDisposable
         Sheets.Dispose();
         Edges.Dispose();
         _shadowMap?.Dispose();
+        _ownShadowMap?.Dispose();
         Features.Dispose();
         FeatureDepth.Dispose();
         foreach (var image in _glow?.All ?? [])
@@ -198,6 +211,20 @@ public readonly record struct DrawItem(Mesh Mesh, Matrix4x4 Model, Vector4 Color
     public SurfaceIslands? Islands { get; init; }
     /// <summary>A terrain chunk's cover blending (<see cref="Shading.Terrain"/>).</summary>
     public TerrainShade? Terrain { get; init; }
+    /// <summary>Its own band edge on the sun's diffuse light (a new-style material's, GM3-P15); null: the view's (<see cref="CelStyle.BandEdge"/>).</summary>
+    public float? Band { get; init; }
+    /// <summary>Its hard highlight (a new-style material's, GM3-P15; Docs/Renderer-3D.md, "New-style models"), or none.</summary>
+    public Shine? Shine { get; init; }
+    /// <summary>
+    /// A new-style model's (Docs/Renderer-3D.md, "New-style models"; O1): its lines are drawn in the view's new-style ink
+    /// (<see cref="CelStyle.NewStyleInk"/>), and also where two of its materials meet (its feature edges' material boundaries).
+    /// </summary>
+    public bool NewStyle { get; init; }
+    /// <summary>
+    /// Receives the shadows of its own model (Docs/Renderer-3D.md, "Own shadows"; O2, step 6b): the casters of its group
+    /// drawn into the view's own shadow map (<see cref="RenderTarget3D.OwnShadowMap"/>), from the sun's centre, sharp.
+    /// </summary>
+    public bool OwnShadows { get; init; }
 }
 
 /// <summary>
@@ -233,6 +260,18 @@ public sealed record CelStyle(Vector4 Ink, float ShadowMix, float BandEdge)
     public float GlowWide { get; init; } = 8;
     public float GlowCore { get; init; } = 2.5f;
     public float GlowBoost { get; init; } = 2.2f;
+    /// <summary>
+    /// New-style models' ink (sRGB; Docs/Renderer-3D.md, "New-style models"; O1): the study's warm brown, the man's
+    /// <c>#43282a</c> (Docs/Game/Style.md, "The palettes"), as GM3's samples drew it on the fit models and the items.
+    /// </summary>
+    public Vector4 NewStyleInk { get; init; } = Colors.FromHex("#43282a");
+    /// <summary>
+    /// New-style models' glow (Docs/Renderer-3D.md, "New-style glow, how it's made"; GM3-P60, the user's Q28): its spread, the wide
+    /// blur's Gaussian radius (pixels at device scale 1; the tight one's 0.3 of it), set per kind of view as the ink's
+    /// widths are, by the user's Q30 (2026-12-07): 4.7 times the view's outline, as GM3 step 9's sheets drew the glow
+    /// beside their lines. By default 4.7 times the study's 2.3 px outline.
+    /// </summary>
+    public float NewStyleGlow { get; init; } = 11;
 
     /// <summary>The shadow tone (linear) of a lit tone (linear): mixed toward the ink in sRGB, as the lizardman script mixed.</summary>
     public Vector4 ShadowOf(Vector4 lit)
@@ -267,7 +306,18 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         public ulong Extra;
         public ulong Islands;
         public uint Sheet;
+        public float Band;
+        public Vector4 Shine;
+        public float ShineRoughness;
+        public float ShineThreshold;
+        public uint Flags;
     }
+
+    /// <summary>DrawData.Flags (mesh_types.glsl): a highlight, its own shadows, a new-style model's (lines where its materials meet).</summary>
+    const uint FlagShine = 1, FlagOwnShadows = 2, FlagNewStyle = 4;
+
+    /// <summary>The surface record's bit for a new-style model's samples (mesh_surface.glsl): its lines take the new-style ink.</summary>
+    const uint SurfaceNewStyle = 1u << 31;
 
     [StructLayout(LayoutKind.Sequential)]
     struct SceneData
@@ -289,6 +339,10 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         public float HatchWidth;
         public float HatchInk;
         public float Time;
+        public Matrix4x4 OwnLightViewProjection;
+        public uint OwnShadowMap;
+        public float OwnShadowTexel;
+        public Vector2 OwnShadowRadius;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -357,6 +411,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         public float OutlineHalf;
         public float InnerHalf;
         public Vector4 Ink;
+        public Vector4 NewStyleInk;
     }
 
     /// <summary>Tests: draw only the ink lines' coverage, white on black, in place of the view.</summary>
@@ -516,6 +571,16 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         public float Fraction;
         public int Horizontal;
         public Vector2 Size;
+        /// <summary>1: the source is the new-style glow's resolved colours, taken as compose.py's 8-bit pixels over black (glow_blur.frag).</summary>
+        public int Encode;
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct ScreenPush
+    {
+        public uint Scene;
+        public uint Wide;
+        public uint Core;
     }
 
     [StructLayout(LayoutKind.Sequential)]
@@ -682,6 +747,97 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         DepthCompare = VkCompareOp.Greater,
     });
 
+    readonly Pipeline?[] _newStyleGlow = new Pipeline?[4];
+
+    /// <summary>The new-style glow's source (glow_new_style.frag): every surface again at four samples, culled as the 3D pass culls it.</summary>
+    Pipeline NewStyleGlowPipeline(bool doubleSided, bool mirrored) => _newStyleGlow[(doubleSided ? 2 : 0) + (mirrored ? 1 : 0)] ??= device.Pipelines.Get(new GraphicsPipelineDesc
+    {
+        VertexShader = "mesh.vert",
+        FragmentShader = "glow_new_style.frag",
+        Blend = BlendMode.Opaque,
+        ColorFormats = [RenderTarget3D.ColorFormat],
+        DepthFormat = RenderTarget3D.DepthFormat,
+        DepthTest = true,
+        DepthWrite = true,
+        DepthCompare = VkCompareOp.Greater,
+        Cull = doubleSided ? VkCullModeFlags.None : VkCullModeFlags.BackBit,
+        FrontFace = mirrored ? VkFrontFace.Clockwise : VkFrontFace.CounterClockwise,
+        Samples = RenderTarget3D.Samples,
+    });
+
+    /// <summary>The tight blur's radius over the wide one's in the new-style glow (step 9's compose.py: r and 0.3 r).</summary>
+    internal const float NewStyleGlowTight = 0.3f;
+
+    /// <summary>
+    /// The new-style glow's source (Docs/Renderer-3D.md, "New-style glow, how it's made"; GM3-P60, the user's Q28), as Blender's glow pass
+    /// for step 9's compose.py has it: every surface drawn again, a new-style model's glowing material in its glow colour
+    /// and everything else black, so only what lies in front of a glowing part holds it out (its own model's other parts,
+    /// another model, an old-style model or its glow). At four samples a pixel, in the 3D pass's colour and depth images
+    /// (free once it has resolved; the depth drawn again as it was, kept for the particles), resolved into the glow's
+    /// composite image in linear light, as Blender's film averages its samples. Then blurred wide (the style's
+    /// <see cref="CelStyle.NewStyleGlow"/> times the device scale) and tight (0.3 of it), Pillow's GaussianBlur as
+    /// compose.py's, from the resolved colours as its 8-bit pixels over black (sRGB-encoded, times their coverage).
+    /// </summary>
+    void NewStyleGlowSource(Frame frame, RenderTarget3D target, IReadOnlyList<DrawItem> items, ulong[] vertices, DrawData[] draws, ulong sceneAddress,
+        CelStyle style, float scale, bool keepDepth)
+    {
+        var commands = frame.Commands;
+        var glow = target.Glow;
+        commands.BeginRendering(new ColorAttachment(target.Color, LoadAction.Clear, Vector4.Zero, glow.Composite, Store: false),
+            new DepthAttachment(target.Depth, LoadAction.Clear, 0f, Store: keepDepth));
+        commands.SetViewport(0, 0, target.Width, target.Height);
+        commands.SetScissor(0, 0, target.Width, target.Height);
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            commands.BindPipeline(NewStyleGlowPipeline(item.DoubleSided, item.Model.GetDeterminant() < 0));
+            // The glow colour (linear) rides in the shadow tone's place; black for everything that doesn't glow so.
+            var draw = frame.Upload<DrawData>([draws[i] with { Shadow = new Vector4(item.NewStyle ? item.Glow : Vector3.Zero, 1) }]);
+            commands.BindIndexBuffer(item.Mesh.Indices);
+            commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
+            commands.DrawIndexed(item.Mesh.IndexCount);
+        }
+        commands.EndRendering();
+        var size = new Vector2(target.Width, target.Height);
+        var blur = FullscreenPipeline("glow_blur.frag", VkFormat.R16G16B16A16SFloat);
+        var wide = style.NewStyleGlow * scale;
+        foreach (var (sigma, result) in new[] { (wide, glow.Wide), (wide * NewStyleGlowTight, glow.Core) })
+        {
+            var (whole, fraction) = BoxOf(sigma);
+            GpuImage[] chain = [glow.Composite, glow.BlurA, glow.BlurB, glow.BlurA, glow.BlurB, glow.BlurA, result];
+            for (var k = 0; k < 6; k++)
+            {
+                var push = new BlurPush { Source = (uint)chain[k].BindlessIndex, Radius = whole, Fraction = fraction, Horizontal = k < 3 ? 1 : 0, Size = size, Encode = k == 0 ? 1 : 0 };
+                commands.Transition(chain[k], VkImageLayout.ShaderReadOnlyOptimal);
+                commands.BeginRendering(new ColorAttachment(chain[k + 1], LoadAction.DontCare));
+                commands.BindPipeline(blur);
+                commands.Push(push);
+                commands.Draw(3);
+                commands.EndRendering();
+            }
+        }
+    }
+
+    /// <summary>
+    /// The new-style glow laid on (Docs/Renderer-3D.md, "New-style glow, how it's made"; step 9's compose.py): the halo, the wide blur
+    /// times 0.88 and the tight one times 0.4 in 8-bit sRGB, screened over the view, its lines included (glow_screen.frag).
+    /// </summary>
+    void NewStyleGlowScreen(Frame frame, RenderTarget3D target)
+    {
+        var commands = frame.Commands;
+        var glow = target.Glow;
+        foreach (var image in new[] { glow.Wide, glow.Core, target.Resolved })
+            commands.Transition(image, VkImageLayout.ShaderReadOnlyOptimal);
+        commands.BeginRendering(new ColorAttachment(glow.Composite, LoadAction.DontCare));
+        commands.BindPipeline(FullscreenPipeline("glow_screen.frag", RenderTarget3D.ColorFormat));
+        commands.Push(new ScreenPush { Scene = (uint)target.Resolved.BindlessIndex, Wide = (uint)glow.Wide.BindlessIndex, Core = (uint)glow.Core.BindlessIndex });
+        commands.Draw(3);
+        commands.EndRendering();
+        commands.Transition(glow.Composite, VkImageLayout.TransferSrcOptimal);
+        commands.Transition(target.Resolved, VkImageLayout.TransferDstOptimal);
+        commands.CopyImage(glow.Composite, target.Resolved, 0, 0, target.Width, target.Height);
+    }
+
     Pipeline FullscreenPipeline(string fragment, VkFormat format) => device.Pipelines.Get(new GraphicsPipelineDesc
     {
         VertexShader = "fullscreen.vert",
@@ -720,7 +876,8 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         for (var i = 0; i < items.Count; i++)
         {
             var item = items[i];
-            if (item.Glow == Vector3.Zero)
+            // New-style models glow by their own rule (NewStyleGlowSource, NewStyleGlowScreen).
+            if (item.Glow == Vector3.Zero || item.NewStyle)
                 continue;
             // The glow colour rides in the shadow tone's place.
             var draw = frame.Upload<DrawData>([new DrawData { Model = item.Model, NormalMatrix = item.Model, Shadow = new Vector4(item.Glow, 1), Surface = models[i] }]);
@@ -869,6 +1026,85 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     }
 
     /// <summary>
+    /// The sun's view for the own shadow map (Docs/Renderer-3D.md, "Own shadows"; O2, step 6b): orthographic along the
+    /// light from the sun's centre, fitted around the items that receive their own shadows and the casters of their groups
+    /// (an item without a group is a model of its own), deep enough for all of them; reversed depth, as the camera's. The
+    /// casters' indices, and a texel's size in world units. Null when nothing receives its own shadows.
+    /// </summary>
+    static (Matrix4x4 View, Matrix4x4 ViewProjection, float Texel, List<int> Casters)? FitOwnShadow(IReadOnlyList<DrawItem> items, Vector3 toward)
+    {
+        var groups = new HashSet<object>(ReferenceEqualityComparer.Instance);
+        var receivers = false;
+        foreach (var item in items)
+            if (item.OwnShadows)
+            {
+                receivers = true;
+                groups.Add(item.Group ?? item);
+            }
+        if (!receivers)
+            return null;
+        var up = MathF.Abs(toward.Y) < 0.99f ? Vector3.UnitY : Vector3.UnitZ;
+        var view = Matrix4x4.CreateLookAt(Vector3.Zero, -toward, up);
+        Vector3 min = new(float.MaxValue), max = new(float.MinValue);
+        var casters = new List<int>();
+        for (var i = 0; i < items.Count; i++)
+        {
+            var item = items[i];
+            if (!groups.Contains(item.Group ?? item) || !item.CastsShadow && !item.OwnShadows)
+                continue;
+            if (item.CastsShadow)
+                casters.Add(i);
+            var (low, high) = item.Skin is { } skin ? (skin.BoundsMin, skin.BoundsMax) : (item.Mesh.BoundsMin, item.Mesh.BoundsMax);
+            for (var corner = 0; corner < 8; corner++)
+            {
+                var local = new Vector3((corner & 1) == 0 ? low.X : high.X, (corner & 2) == 0 ? low.Y : high.Y, (corner & 4) == 0 ? low.Z : high.Z);
+                var light = Vector3.Transform(Vector3.Transform(local, item.Model), view);
+                (min, max) = (Vector3.Min(min, light), Vector3.Max(max, light));
+            }
+        }
+        // A texel's margin round the sides, a hundredth of the depth (and a millimetre) before and behind.
+        var size = new Vector2(max.X - min.X, max.Y - min.Y);
+        var margin = MathF.Max(size.X, size.Y) / RenderTarget3D.OwnShadowSize;
+        float near = -max.Z, far = -min.Z;
+        near -= 0.01f * (far - near) + 1e-3f;
+        far += 0.01f * (far - near) + 1e-3f;
+        Vector2 low2 = new Vector2(min.X, min.Y) - new Vector2(margin), high2 = new Vector2(max.X, max.Y) + new Vector2(margin);
+        var extent = high2 - low2;
+        var projection = new Matrix4x4(
+            2 / extent.X, 0, 0, 0,
+            0, -2 / extent.Y, 0, 0,
+            0, 0, 1 / (far - near), 0,
+            -(high2.X + low2.X) / extent.X, (high2.Y + low2.Y) / extent.Y, far / (far - near), 1);
+        return (view, view * projection, MathF.Max(extent.X, extent.Y) / RenderTarget3D.OwnShadowSize, casters);
+    }
+
+    /// <summary>The finest shadow texel Blender's sun gives a new-style scene (the study's resolution limit, 0.25 mm; render_scenes.py, add_sun).</summary>
+    internal const float BlenderShadowResolution = 0.00025f;
+
+    /// <summary>
+    /// Blender's shadow texel radius for the sun, the own shadows' offset (mesh_lighting.glsl, ownVisibility): x per metre
+    /// from the camera, y the least. EEVEE (eevee_shadow_tracing.bsl.hh, shadow_texel_radius_at_position; eevee_shadow.cc,
+    /// the clip-maps and cascades) gives a texel √2 / 8192 of its tile-map's scale. Seen in perspective the scale is twice
+    /// the point's distance from the camera, at least 2^(log₂(8192 × the resolution limit) − 1) and 2^max(0, ⌊log₂ near⌋);
+    /// seen in orthographic one scale for the view, 2^⌈log₂ max(2 d / 16, the view's diagonal, ½) + ½⌉, d the stretch from
+    /// the near plane to the far one across the sun's direction.
+    /// </summary>
+    internal static Vector2 BlenderShadowRadius(Camera camera, float aspect, Vector3 toward)
+    {
+        const float texel = 1.41421356f / 8192;
+        if (camera.Projection == Projection.Perspective)
+        {
+            var least = MathF.Max(MathF.Pow(2, MathF.Log2(8192 * BlenderShadowResolution) - 1), MathF.Pow(2, MathF.Max(0, MathF.Floor(MathF.Log2(camera.Near)))));
+            return new Vector2(2 * texel, least * texel);
+        }
+        var forward = Vector3.Normalize(camera.Target - camera.Position);
+        var across = Vector3.Cross(forward, Vector3.Normalize(toward)).Length() * (camera.Far - camera.Near);
+        var diagonal = camera.OrthographicHeight * MathF.Sqrt(1 + aspect * aspect);
+        var level = MathF.Ceiling(MathF.Log2(MathF.Max(MathF.Max(2 * across / 16, diagonal), 0.5f)) + 0.5f);
+        return new Vector2(0, MathF.Pow(2, level) * texel);
+    }
+
+    /// <summary>
     /// Clears the target to <paramref name="background"/> (linear, premultiplied; alpha 0 leaves it
     /// transparent), draws the items seen by <paramref name="camera"/> under <paramref name="sun"/>,
     /// resolves, draws the ink lines of the items that have them at <paramref name="scale"/> (the
@@ -912,7 +1148,31 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             HatchWidth = style.HatchWidth * scale,
             HatchInk = style.HatchInk,
             Time = time,
+            OwnShadowMap = uint.MaxValue,
         };
+        if (direction != Vector3.Zero && sun.Strength > 0 && FitOwnShadow(items, direction) is { } own)
+        {
+            // The models that receive their own shadows (Docs/Renderer-3D.md, "Own shadows"): their groups' casters seen
+            // from the sun's centre into one sharp map.
+            commands.BeginRendering([], new DepthAttachment(target.OwnShadowMap, LoadAction.Clear, 0f));
+            commands.BindPipeline(ShadowPipeline);
+            commands.SetViewport(0, 0, RenderTarget3D.OwnShadowSize, RenderTarget3D.OwnShadowSize);
+            commands.SetScissor(0, 0, RenderTarget3D.OwnShadowSize, RenderTarget3D.OwnShadowSize);
+            var ownAddress = frame.Upload<SceneData>([scene with { ViewProjection = own.ViewProjection, View = own.View }]);
+            foreach (var i in own.Casters)
+            {
+                var draw = frame.Upload<DrawData>([new DrawData { Model = items[i].Model, NormalMatrix = items[i].Model }]);
+                commands.BindIndexBuffer(items[i].Mesh.Indices);
+                commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = ownAddress });
+                commands.DrawIndexed(items[i].Mesh.IndexCount);
+            }
+            commands.EndRendering();
+            commands.Transition(target.OwnShadowMap, VkImageLayout.ShaderReadOnlyOptimal);
+            scene.OwnLightViewProjection = own.ViewProjection;
+            scene.OwnShadowMap = (uint)target.OwnShadowMap.BindlessIndex;
+            scene.OwnShadowTexel = own.Texel;
+            scene.OwnShadowRadius = BlenderShadowRadius(camera, aspect, direction);
+        }
         if (direction != Vector3.Zero && sun.Strength > 0 && FitShadow(items, camera, aspect, direction, tanHalfAngle) is { } fit)
         {
             var lightViewProjection = fit.View * fit.Projection;
@@ -980,6 +1240,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         }
         var ink = false;
         var drawAddresses = new ulong[items.Count];
+        var drawData = new DrawData[items.Count];
         for (var index = 0; index < items.Count; index++)
         {
             var item = items[index];
@@ -987,19 +1248,24 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             ink |= item.Ink;
             commands.BindPipeline(MeshPipeline(item.Shading, item.DoubleSided, item.Model.GetDeterminant() < 0));
             var normalMatrix = Matrix4x4.Invert(item.Model, out var inverse) ? Matrix4x4.Transpose(inverse) : item.Model;
-            var draw = frame.Upload<DrawData>([new DrawData
+            var draw = frame.Upload<DrawData>([drawData[index] = new DrawData
             {
                 Model = item.Model,
                 NormalMatrix = normalMatrix,
                 Color = item.Color,
                 Shadow = item.Shadow,
-                Surface = model | ((uint)item.Part & 255) << 10 | (item.Ink ? 1u << 18 : 0),
+                Surface = model | ((uint)item.Part & 255) << 10 | (item.Ink ? 1u << 18 : 0) | (item.NewStyle ? SurfaceNewStyle : 0),
                 ReceivesShadows = item.ReceivesShadows ? 1u : 0,
                 Anchor = item.Anchor,
                 Hatch = item.Hatch ? 1u : 0,
                 Extra = item.Terrain is { } terrain ? UploadTerrain(frame, terrain) : 0,
                 Islands = item.Islands?.Buffer.Address ?? 0,
                 Sheet = sheets[index],
+                Band = item.Band ?? style.BandEdge,
+                Shine = item.Shine?.Color ?? Vector4.Zero,
+                ShineRoughness = item.Shine?.Roughness ?? 0,
+                ShineThreshold = item.Shine?.Threshold ?? 0,
+                Flags = (item.Shine is null ? 0 : FlagShine) | (item.OwnShadows ? FlagOwnShadows : 0) | (item.NewStyle ? FlagNewStyle : 0),
             }]);
             drawAddresses[index] = draw;
             commands.BindIndexBuffer(item.Mesh.Indices);
@@ -1008,8 +1274,13 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         }
         commands.EndRendering();
 
-        if (!InkCoverageOnly && (items.Any(i => i.Glow != Vector3.Zero) || glowingQuads.Length > 0))
+        if (!InkCoverageOnly && (items.Any(i => i.Glow != Vector3.Zero && !i.NewStyle) || glowingQuads.Length > 0))
             RenderGlow(frame, target, items, vertices, models, sceneAddress, style, scale, (glowingAddress, quads.Length, glowingQuads.Length));
+        // The new-style glow (GM3-P60, the user's Q28): its source now, while the 3D pass's images are free; screened over
+        // the view once the lines are drawn.
+        var newStyleGlow = !InkCoverageOnly && items.Any(i => i.Glow != Vector3.Zero && i.NewStyle);
+        if (newStyleGlow)
+            NewStyleGlowSource(frame, target, items, vertices, drawData, sceneAddress, style, scale, quads.Length > 0);
 
         var outline = style.OutlineWidth * scale;
         var inner = style.InnerWidth * scale;
@@ -1020,6 +1291,8 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         }
         if (ink && (outline > 0 || inner > 0))
             RenderInk(frame, target, camera, items, vertices, drawAddresses, sceneAddress, style, outline, inner);
+        if (newStyleGlow)
+            NewStyleGlowScreen(frame, target);
         if (quads.Length == 0)
             return owners;
         // The particles over everything, ink lines included: blended into their own layer against the
@@ -1091,6 +1364,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             OutlineHalf = outline / 2,
             InnerHalf = inner / 2,
             Ink = InkCoverageOnly ? Vector4.One : Colors.ToLinear(style.Ink),
+            NewStyleInk = InkCoverageOnly ? Vector4.One : Colors.ToLinear(style.NewStyleInk),
         });
         commands.Draw(3);
         commands.EndRendering();

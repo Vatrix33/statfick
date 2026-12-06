@@ -8,7 +8,9 @@ namespace Statventure.Tests.Humanoid;
 /// Tools/Models/humanoid/look.py from EMBER_HEARTH, holds the manager's numbers for it (the scene fields of
 /// claude-work/gm2/step4/look-ember.json: its background, sun, style and palette), the crease angle and the glow, which
 /// they don't set, as today's (CelStyle.Default); its palette names the step's slots (look.py: the buckle and the grip,
-/// the scratch files' metal.trim and leather, in their colours; no smallclothes, which no model wears).
+/// the scratch files' metal.trim and leather, in their colours; no smallclothes, which no model wears). Since GM3 step 6
+/// also its new-style ink (the user's Q25, the default's) and its new-style glow's spread, 14 px: 4.7 times its outline
+/// (the user's Q30; Docs/Renderer-3D.md, "New-style glow, how it's made").
 /// </summary>
 public class EmberHearthLookTests
 {
@@ -22,7 +24,7 @@ public class EmberHearthLookTests
         Assert.Equal(CelStyle.Default with
         {
             Ink = Colors.FromHex("#080605"), ShadowMix = 0.58f, BandEdge = 0.36f, OutlineWidth = 3.0f, InnerWidth = 1.8f,
-            HatchSpacing = 5, HatchWidth = 1.2f, HatchAngle = 72, HatchInk = 0.5f,
+            HatchSpacing = 5, HatchWidth = 1.2f, HatchAngle = 72, HatchInk = 0.5f, NewStyleGlow = 14,
         }, look.Style);
         Assert.Equal((120f, 8f, 2.5f, 2.2f), (look.Style.CreaseAngle, look.Style.GlowWide, look.Style.GlowCore, look.Style.GlowBoost));
         Assert.Equal(new Dictionary<string, string>

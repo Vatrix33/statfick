@@ -38,10 +38,10 @@ shape per part and maker, each rarity adding finish and pieces, every part shape
 its own material (O3); pictures on materials and painted faces wait for the first milestone that shows a new-style face
 (GM3-P21). **Landed:** step 3, the forge's tables as records (`5b29c1b5`); step 1, the springs in the engine
 (`d9b2146d`); step 2, the fit bodies in the repo as mannequins (`8afef84e`); step 7, `ForgeRules` (`68a51036`); step
-8, artifacts, key items and the effect kinds (`e07f188b`); step 23, the scroller's end and the credits (the commit
-after it); step 4, the manager's samples, done before (scratch on the PC, `claude-work/gm3/samples/`). **Running (wave
-2), each on its own branch:** steps 5 (the springs on the figures) and 6 (the tones and the ink for new-style models),
-started on 2026-12-06 after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
+8, artifacts, key items and the effect kinds (`e07f188b`); step 23, the scroller's end and the credits (`1d599a69`);
+step 6, the tones and the ink for new-style models (the commit after it); step 4, the manager's samples, done before
+(scratch on the PC, `claude-work/gm3/samples/`). **Running (wave 2), on its own branch:** step 5 (the springs on the
+figures), started on 2026-12-06 after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
 `~/.cache/stat-fick-build/claude-work/gm3/step9/` (its `RESUME.md`; nothing of it in the repo yet): Roundtable's 20
 weapon types in five rarities approved by the user on 2026-12-05 as the pattern for the other makers (Q19); Dwarven's 16
 types approved by the user on 2026-12-06 (Q21), Elven's 20 types (Q22) and Boreal Bolt's 20 (Q23) the same day; next
@@ -1556,12 +1556,17 @@ the design and the tests):
   the models packs until step 18) and GM3-P51 (2026-12-05: the second hand brought to the item by a two-bone solve when
   a clip is bound to a body, step 22), with the rest of GM3-P39–GM3-P57 (steps 1 and 3's questions and the manager's on
   their work, 2026-12-04 and 05) and GM3-P59 (step 8's, 2026-12-06: GM2's copies of the race files follow the data's
-  record version), and **GM3's questions from the steps** (Q17–Q24, the user, 2026-12-05 and 06; Q17 not
+  record version) and GM3-P60 (2026-12-06: the new-style glow built in step 6 as its part 6c), and **GM3's questions
+  from the steps** (Q17–Q30, the user, 2026-12-05 to 07; Q17 not
   the recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
   flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
   Dwarven's weapons approved (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06);
   Boreal Bolt's weapons approved, the hunters' maker (Q23, 2026-12-06); step 2's mannequins match the approved fit
-  models (Q24, 2026-12-06)), in `Docs/Game/Arms.md` ("Decisions").
+  models (Q24, 2026-12-06); from step 6's reports, all as recommended: the new-style ink `#43282a` for every new-style
+  model (Q25), old-style figures without shadows of their own as GM2 approved them (Q26), an item in an old-style hand
+  shadowed by its hero's whole group (Q27), a new-style glow by step 9's rule, its spread per kind of view (Q28), that
+  spread 4.7 times the view's outline, 14 px in the game's look (Q30, 2026-12-07); Abyss's weapons approved (Q29,
+  2026-12-07)), in `Docs/Game/Arms.md` ("Decisions").
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
   earlier milestones"), built by GM3's step 10.
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
@@ -1748,6 +1753,16 @@ Source tree:
 - Hatching (step 6): in every shadow-tone area (a model's shadow side and cast shadows on scenery), as the lizardman hatched: lines 6 px apart, 1 px wide, at 72°, 35% toward the ink (the old game's battle sprites in a 1080p window), at device scale 1 times the device scale. The pattern is screen-aligned and moves with its model (anchored to the model's origin on screen), so a moving character carries its hatching. A material with the custom property `hatch = 0` (glTF material extras) has none (the lizardman turned it off for its crest and blade).
 - Glow (step 6): marked by the Blender shader, through glTF's standard fields: a Principled BSDF with emission is cel-shaded and glows in its emission colour (the lizardman's blade); an Emission shader alone is drawn flat in that colour and glows (its badge and emblem); a Background shader is drawn flat without glow (its pupils; KHR_materials_unlit). The glow looks like the lizardman's halo (its compose.py): the glowing parts in their glow colours blurred by 8 px (alpha boosted 2.2×) with a 2.5 px core over it, behind the whole model (it shows around the model's outline, never over its own parts), sizes at device scale 1 times the device scale.
 - Shadows (step 5): everything casts shadows; only scenery (the battle stage, the map terrain and its features; the game marks scenery models) receives them. Characters, enemies and items keep the lizardman's shading (no shadows on them, not even their own). Shadow edges are softened by the sun's size (Blender's sun angle, 3° by default, settable) as Blender renders it: across a shadow's fringe the shadow tone and the lit tone blend by how much of the sun is visible (EEVEE thresholds each sample's hard shadow, then averages), sharp near the caster, softer further away; everything else stays two-tone. (First answered after my wrong description, "crisp edge moved inward"; asked again on 2026-10-30.) No ink outline on cast shadows. Shadow maps fitted to the visible area (orthographic views of bounded areas need no cascades): first decided as one 2048² map; after the soft-shadow correction (a single map can't tell "under" from "behind" for floating parts), 16 maps of 1024², one per direction over the sun's disc as Blender renders a sized sun (it uses 64), in one 4096² atlas (64 MB).
+  - *Changed for new-style models (the anime look) by the user's O1 and O2 (2026-12-04; `Docs/Game/Arms.md`, "The picture
+    round"), made by GM3 step 6 (`Docs/Renderer-3D.md`, "New-style models, how they're drawn", "Own shadows, how they're
+    made"):* a new-style figure or item casts shadows on itself and its group on every view, from one sharp map a view;
+    its materials have their own shadow tones, band edges, highlights and glows, no hatching, the warm brown ink
+    `#43282a` for every new-style model (the user's Q25, 2026-12-06) and lines where they meet. Old-style figures
+    (GM2's heroes, until their rework) as above, no shadows of their own (Q26); a new-style item in an old-style hero's
+    hand shadowed by every caster of the hero's group (Q27). A new-style model's glow is GM3 step 9's (Q28; GM3-P60,
+    made as step 6c; `Docs/Renderer-3D.md`, "New-style glow, how it's made"): screened over everything, its own model and
+    the lines included, held out only by what lies in front of the glowing part, its spread per kind of view as the
+    ink's widths; old-style models keep the lizardman's glow above.
 - Ink lines (step 4): screen-space. After drawing, a pass finds edges per pixel from model and object IDs, depth and face normals, then draws each line centred on its edge at the set width, with soft edges and round ends (only visible lines, as Freestyle's visible-only linesets). Outline per model: each model (a character with its gear, an item, a piece of scenery) gets the thick outline wherever it meets anything else (the lizardman's external contour, which only met empty background because it was rendered alone). Inner lines, thin: the lizardman's set: silhouettes (one part over another), open mesh edges, creases where faces meet sharper than 120° (face normals more than 60° apart); no lines at colour boundaries. Widths at device scale 1: outline 3.5 px, inner 2 px (the old game's battle sprites in a 1080p window), times the device scale. Ink colour `#130e0b`. Parts without lines: a custom property on the Blender object (`ink = 0`), exported as glTF node extras (the lizardman's "nolines" collection).
 - Model colours (step 2): palette slots. Each Blender material names a slot (e.g. `metal.base`, `metal.trim`, `cloth`, `skin`); the engine fills slots from a palette when it draws, so one sword model shows in every metal and one robe in every cloth, as the old game's palettes do. Materials that name no slot in the palette (glows, fixed details) keep their own colour.
 
@@ -5274,6 +5289,27 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     10731 + 1489 = 12220 tests on the GPU and on lavapipe (43 new); mutations 26, 21 killed, 5 standing (four that
     can't differ, one no game screen shows today); the end-to-end flow 639 of 639 on the GPU (454 s)
     (`Docs/Compositing-Port.md`, "Where a scroller ends"; `Docs/Game/Arms.md`, "How it works", step 23).
+  - **GM3 step 6, the tones and the ink for new-style models, their own shadows (6b) and their glow (6c) (2026-12-06 and
+    07, a worker on the branch `gm3-step6`):** new-style models (a palette marked new-style) draw in the study's look (GM3-P14–GM3-P17, O1):
+    each material's lit and shadow tones, its band edge in each draw, a hard highlight following the view (GGX, built in
+    the harness's shader nodes from the same formula) and its glow; no hatching by the material flag; the warm brown ink
+    `#43282a` (`render.style` v2's `newStyleInk`; the game's look written again, `data.pak` made again) and lines where
+    materials meet (`Model.FeaturesOf`'s boundary bit; the harness's Freestyle material boundaries); ink widths per view
+    as each view's style has them. Their own shadows on every view (O2, 6b): one sharp 2048² map a view (16 MiB, only
+    when something receives them) round the new-style items' groups, the lookup moved by EEVEE 5.2's rule and Blender's
+    shadow texel radius, at least 0.6 of the map's texel (thin locks). Their glow (6c, the user's Q28, GM3-P60): step
+    9's `compose.py` in the engine, the glowing parts drawn again over black (held out only by what lies in front),
+    taken as sRGB and blurred as Pillow at the view's `newStyleGlow` (`render.style` field 16; 4.7 times the view's
+    outline, the user's Q30: 14 px in the game's look) and 0.3 of it, screened in 8-bit levels over the whole view after
+    the lines; the harness lays its references on by the same rule; the lizardman's glow unchanged.
+    M6's decisions amended for new-style models ("Decisions for M6"). The test item `new-style-item.glb` in three views
+    and beside GM2's shapes, the fit woman with her hair from the front and from behind, and the test blade
+    `new-style-blade.glb` with its glowing rune (perspective, partly hidden by an old-style sword, orthographic), held to
+    Blender under M6's limits, none changed; GM2's references unchanged. The user's Q25–Q28 answered step 6's report
+    and Q30 its glow's spread, all as recommended; Q29 (Abyss's weapons approved, step 9's) recorded with it.
+    10776 + 1489 = 12265 tests on the GPU and on lavapipe (45 new); mutations 82, 76 killed, 5 standing (three that
+    can't differ, one the drivers make alike, one under every limit), 1 withdrawn with the rule it broke; the end-to-end
+    flow 639 of 639 on the GPU (447 s) (`Docs/Renderer-3D.md`; `Docs/Game/Arms.md`, "How it works", step 6).
 
 ## Milestones
 

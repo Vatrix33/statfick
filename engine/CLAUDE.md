@@ -220,7 +220,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q24, the manager's GM3-P1–GM3-P57; what exists, the boundary, the method,
+  samples) and questions from the steps Q17–Q30, the manager's GM3-P1–GM3-P60; what exists, the boundary, the method,
   the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's "Checks by hand on
   Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2;
   `Docs/Animation.md`, "Spring bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and

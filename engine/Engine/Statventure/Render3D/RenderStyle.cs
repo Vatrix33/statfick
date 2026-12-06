@@ -17,9 +17,11 @@ namespace Statventure.Render3D;
 /// <see cref="CelStyle.Default"/> (Q11). A new style starts as the engine's own look: <see cref="CelStyle.Default"/>
 /// under the sun its numbers were measured under (the lizardman test's, look.py's <c>today</c>). Its rules are the look
 /// file's (the sandbox's figure mode reads them, GM2 step 3a): the ink a colour, every number finite, the sun's direction
-/// not 0, its strength and angle 0 or more.
+/// not 0, its strength and angle 0 or more. Since version 2 (GM3 step 6; Docs/Renderer-3D.md, "New-style models") the
+/// new-style models' ink (<see cref="NewStyleInk"/>), a colour as the ink is, and their glow's spread
+/// (<see cref="NewStyleGlow"/>, GM3 step 6c; Docs/Renderer-3D.md, "New-style glow, how it's made"), a finite number as the others are.
 /// </summary>
-[Record("render.style", 1)]
+[Record("render.style", 2)]
 [Kind("Render style", "render/styles")]
 [Help("How the 3D views look: the ink, the lit and shadow tones, the lines, the hatching, the glow and the sun. The figures' colours are their palettes'.")]
 public sealed record RenderStyle
@@ -66,6 +68,13 @@ public sealed record RenderStyle
     [Field(14)] [Help("The sun: the one white light, far away.")]
     public RenderSun Sun { get; init; } = new();
 
+    [Field(15)] [Help("The ink's colour (#rrggbb) on new-style models (the anime look's): their lines, where materials meet among them.")] [Colour]
+    public string NewStyleInk { get; init; } = "#43282a";
+
+    /// <summary>4.7 times the style's outline (the user's Q30, 2026-12-07; Docs/Renderer-3D.md, "New-style glow, how it's made").</summary>
+    [Field(16)] [Help("The glow on new-style models (the anime look's): how far it spreads (its wide blur's radius; the bright one's 0.3 of it), at a device scale of 1.")] [Unit("px")]
+    public float NewStyleGlow { get; init; } = 11;
+
     /// <summary>The cel style the style gives a view (<see cref="View3D.Style"/>).</summary>
     public CelStyle Cel => new(Colors.FromHex(Ink), ShadowMix, BandEdge)
     {
@@ -79,12 +88,14 @@ public sealed record RenderStyle
         GlowWide = GlowWide,
         GlowCore = GlowCore,
         GlowBoost = GlowBoost,
+        NewStyleInk = Colors.FromHex(NewStyleInk),
+        NewStyleGlow = NewStyleGlow,
     };
 
     /// <summary>The sun the style gives a view (<see cref="View3D.Sun"/>).</summary>
     public SunLight SunLight => new(Sun.Direction, Sun.Strength) { Angle = Sun.Angle };
 
-    /// <summary>The style of a cel style and a sun (the ink as "#rrggbb", each channel rounded to its nearest level).</summary>
+    /// <summary>The style of a cel style and a sun (the inks as "#rrggbb", each channel rounded to its nearest level).</summary>
     public static RenderStyle Of(CelStyle style, SunLight sun) => new()
     {
         Ink = Hex(style.Ink),
@@ -101,6 +112,8 @@ public sealed record RenderStyle
         GlowCore = style.GlowCore,
         GlowBoost = style.GlowBoost,
         Sun = new RenderSun { Direction = sun.Direction, Strength = sun.Strength, Angle = sun.Angle },
+        NewStyleInk = Hex(style.NewStyleInk),
+        NewStyleGlow = style.NewStyleGlow,
     };
 
     static string Hex(Vector4 srgb) =>
@@ -114,18 +127,20 @@ public sealed record RenderStyle
     /// <summary>What breaks the style's rules, or null (the first of <see cref="RecordChecks.Check"/>'s problems).</summary>
     public string? Problem() => RecordChecks.Check(this).FirstOrDefault()?.Message;
 
-    /// <summary>The style's rules (the look file's): the ink a colour, every number finite; the sun's in <see cref="RenderSun"/>.</summary>
+    /// <summary>The style's rules (the look file's): the inks colours, every number finite; the sun's in <see cref="RenderSun"/>.</summary>
     [Check]
     static void Rules(RenderStyle style, CheckContext check)
     {
         if (!IsColour(style.Ink))
             check.Report(RecordPath.Root.Field("ink"), $"\"{style.Ink}\" isn't a colour (#rrggbb)");
+        if (!IsColour(style.NewStyleInk))
+            check.Report(RecordPath.Root.Field("newStyleInk"), $"\"{style.NewStyleInk}\" isn't a colour (#rrggbb)");
         foreach (var (field, value) in new (string, float)[]
                  {
                      ("shadowMix", style.ShadowMix), ("bandEdge", style.BandEdge), ("outlineWidth", style.OutlineWidth), ("innerWidth", style.InnerWidth),
                      ("creaseAngle", style.CreaseAngle), ("hatchSpacing", style.HatchSpacing), ("hatchWidth", style.HatchWidth),
                      ("hatchAngle", style.HatchAngle), ("hatchInk", style.HatchInk), ("glowWide", style.GlowWide), ("glowCore", style.GlowCore),
-                     ("glowBoost", style.GlowBoost),
+                     ("glowBoost", style.GlowBoost), ("newStyleGlow", style.NewStyleGlow),
                  })
             if (!float.IsFinite(value))
                 check.Report(RecordPath.Root.Field(field), $"it must be a finite number (it is {Number(value)})");
@@ -144,6 +159,33 @@ public sealed record RenderStyle
         if (style.Problem() is { } problem)
             throw files.Problem(path, $"not a valid render style: {problem}");
         return style;
+    }
+
+    /// <summary>Version 1 (GM2 step 5): no new-style ink or glow; it takes the defaults (the study's ink).</summary>
+    [Record("render.style", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public string Ink { get; init; } = "#130e0b";
+        [Field(2)] public float ShadowMix { get; init; } = 0.42f;
+        [Field(3)] public float BandEdge { get; init; } = 0.3f;
+        [Field(4)] public float OutlineWidth { get; init; } = 3.5f;
+        [Field(5)] public float InnerWidth { get; init; } = 2;
+        [Field(6)] public float CreaseAngle { get; init; } = 120;
+        [Field(7)] public float HatchSpacing { get; init; } = 6;
+        [Field(8)] public float HatchWidth { get; init; } = 1;
+        [Field(9)] public float HatchAngle { get; init; } = 72;
+        [Field(10)] public float HatchInk { get; init; } = 0.35f;
+        [Field(11)] public float GlowWide { get; init; } = 8;
+        [Field(12)] public float GlowCore { get; init; } = 2.5f;
+        [Field(13)] public float GlowBoost { get; init; } = 2.2f;
+        [Field(14)] public RenderSun Sun { get; init; } = new();
+
+        public RenderStyle Upgrade() => new()
+        {
+            Ink = Ink, ShadowMix = ShadowMix, BandEdge = BandEdge, OutlineWidth = OutlineWidth, InnerWidth = InnerWidth, CreaseAngle = CreaseAngle,
+            HatchSpacing = HatchSpacing, HatchWidth = HatchWidth, HatchAngle = HatchAngle, HatchInk = HatchInk, GlowWide = GlowWide,
+            GlowCore = GlowCore, GlowBoost = GlowBoost, Sun = Sun,
+        };
     }
 }
 

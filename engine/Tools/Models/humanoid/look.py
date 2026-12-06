@@ -3,7 +3,8 @@
 #   - "style": every number of the engine's CelStyle (Engine/Statventure/Render3D/Renderer3D.cs), by its property's name
 #     in camelCase, as the scene files give them to Tools/BlenderReference/render_scenes.py: the ink (sRGB), the shadow
 #     mix and band edge, the two line widths (pixels at device scale 1) and the crease angle, the hatching's spacing,
-#     width, angle and strength, the glow's three numbers;
+#     width, angle and strength, the glow's three numbers, and since GM3 step 6 the new-style models' ink (sRGB; the
+#     study's warm brown, O1);
 #   - "sun": the view's one sun (SunLight: the direction toward it in glTF's world, Y up; its strength as a Blender
 #     sun's; its angle in degrees);
 #   - "background": the view's background (sRGB);
@@ -47,8 +48,11 @@ FIXED = {"pupil": "#060404", "glint": "#efe6d0"}
 # The style's numbers, in the order of CelStyle's properties (the tests check this list against the engine's).
 STYLE_KEYS = [
     "ink", "shadowMix", "bandEdge", "outlineWidth", "innerWidth", "creaseAngle",
-    "hatchSpacing", "hatchWidth", "hatchAngle", "hatchInk", "glowWide", "glowCore", "glowBoost",
+    "hatchSpacing", "hatchWidth", "hatchAngle", "hatchInk", "glowWide", "glowCore", "glowBoost", "newStyleInk",
+    "newStyleGlow",
 ]
+# The style's colours (the rest are numbers).
+STYLE_COLOURS = ["ink", "newStyleInk"]
 SUN_KEYS = ["direction", "strength", "angle"]
 LOOK_KEYS = ["format", "version", "name", "background", "sun", "style", "palette", "shadows"]
 
@@ -64,7 +68,8 @@ TODAY = {
         "ink": "#130e0b", "shadowMix": 0.42, "bandEdge": 0.3,
         "outlineWidth": 3.5, "innerWidth": 2, "creaseAngle": 120,
         "hatchSpacing": 6, "hatchWidth": 1, "hatchAngle": 72, "hatchInk": 0.35,
-        "glowWide": 8, "glowCore": 2.5, "glowBoost": 2.2,
+        "glowWide": 8, "glowCore": 2.5, "glowBoost": 2.2, "newStyleInk": "#43282a",
+        "newStyleGlow": 11,
     },
     "palette": {},
     "shadows": {},
@@ -85,6 +90,12 @@ EMBER_HEARTH = {
         "outlineWidth": 3.0, "innerWidth": 1.8, "creaseAngle": 120,
         "hatchSpacing": 5, "hatchWidth": 1.2, "hatchAngle": 72, "hatchInk": 0.5,
         "glowWide": 8, "glowCore": 2.5, "glowBoost": 2.2,
+        # The new-style models' ink (GM3 step 6; O1, "The study's look": the warm brown everywhere, also in an old-style
+        # hero's hand), the study's.
+        "newStyleInk": "#43282a",
+        # The new-style glow's spread (GM3 step 6c, GM3-P60): 4.7 times the view's outline, the ratio of step 9's sheets'
+        # glow to their lines (the user's Q30, 2026-12-07).
+        "newStyleGlow": 14,
     },
     "palette": {
         "skin": "#aa7a5a", "lips": "#7c4238", "hair": "#3a2416", "brows": "#130c08", "eye.white": "#d2c7b2", "eyes": "#0a0706",
@@ -140,8 +151,8 @@ def validate(look):
         raise ValueError("sun: strength and angle are 0 or more")
     _keys(full["style"], STYLE_KEYS, "style")
     for key in STYLE_KEYS:
-        if key == "ink":
-            _colour(full["style"][key], "style.ink")
+        if key in STYLE_COLOURS:
+            _colour(full["style"][key], f"style.{key}")
         else:
             _number(full["style"][key], f"style.{key}")
     for part in ("palette", "shadows"):

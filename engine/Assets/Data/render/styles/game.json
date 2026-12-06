@@ -1,6 +1,6 @@
 {
   "$types": {
-    "render.style": 1,
+    "render.style": 2,
     "render.style.sun": 1
   },
   "ink": "#080605",
@@ -20,5 +20,7 @@
     "direction": [-0.8, 0.6, 0.75],
     "strength": 3,
     "angle": 3
-  }
+  },
+  "newStyleInk": "#43282a",
+  "newStyleGlow": 14
 }

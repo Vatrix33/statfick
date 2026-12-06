@@ -53,6 +53,7 @@ def eevee_engine():
 
 def reset():
     GLOWS.clear()
+    NEW_GLOWS.clear()
     for collection in (bpy.data.objects, bpy.data.meshes, bpy.data.materials, bpy.data.cameras, bpy.data.armatures, bpy.data.lights, bpy.data.linestyles):
         for block in list(collection):
             collection.remove(block)
@@ -113,10 +114,12 @@ def setup_world(scene, background):
     links.new(mix.outputs[0], output.inputs["Surface"])
 
 
-def add_sun(scene, spec, shadows):
+def add_sun(scene, spec, shadows, fine=False):
     """A sun shining from the direction given (toward the light), of the strength given. With
-    shadows (a scene with scenery), its angular size softens them, jittered over the samples: the
-    exact disc light. Without, it's a direction, as in steps 3 and 4."""
+    shadows (a scene with scenery or new-style models), its angular size softens them, jittered over
+    the samples: the exact disc light. Without, it's a direction, as in steps 3 and 4. `fine` (a scene
+    with new-style models, whose shadows fall on themselves: hair on a neck) takes the study's finest
+    shadow texel, a quarter millimetre."""
     light = bpy.data.lights.new("sun", "SUN")
     light.energy = spec["strength"]
     light.angle = math.radians(spec["angle"]) if shadows else 0
@@ -124,6 +127,8 @@ def add_sun(scene, spec, shadows):
     if shadows:
         light.use_shadow_jitter = True
         light.shadow_jitter_overblur = 0
+    if fine:
+        light.shadow_maximum_resolution = 0.00025
     sun = bpy.data.objects.new("sun", light)
     scene.collection.objects.link(sun)
     # A sun shines down its local −Z.
@@ -171,12 +176,44 @@ def hatch_amount(nodes, links, in_shadow, hatch):
     return op("MULTIPLY", op("MULTIPLY", on_line, in_shadow), hatch["ink"])
 
 
-def toon_material(name, lit, shadow, band, unshadowed=None, hatch=None):
+def shine_light(nodes, links, shine):
+    """The light a new-style material's hard highlight thresholds (Docs/Renderer-3D.md, "New-style models"; the engine's
+    shineLight, mesh_lighting.glsl), built from nodes rather than taken from a Glossy BSDF: what a white glossy surface of
+    the roughness reflects of the sun toward the viewer, GGX's distribution D (α the roughness squared) times the
+    height-correlated Smith visibility V times N·L times the sun's strength; 0 where the sun or the viewer is behind
+    the surface. The Geometry node's normal (the shading normal, toward the viewer on back faces) and Incoming (toward
+    the viewer: the camera's axis in an orthographic view)."""
+    geometry = nodes.new("ShaderNodeNewGeometry")
+    n, v = geometry.outputs["Normal"], geometry.outputs["Incoming"]
+    sun = tuple(shine["sun"])
+    a = shine["roughness"] ** 2
+    a2 = max(a * a, 1e-7)
+    nl = vector_math(nodes, links, "DOT_PRODUCT", n, sun)
+    nv = vector_math(nodes, links, "DOT_PRODUCT", n, v)
+    h = vector_math(nodes, links, "NORMALIZE", vector_math(nodes, links, "ADD", v, sun))
+    nh = node_math(nodes, links, "MAXIMUM", vector_math(nodes, links, "DOT_PRODUCT", n, h), 0)
+    # D = a2 / (π (N·H² (a2 − 1) + 1)²)
+    d = node_math(nodes, links, "MULTIPLY_ADD", node_math(nodes, links, "MULTIPLY", nh, nh), a2 - 1, 1)
+    distribution = node_math(nodes, links, "DIVIDE", a2 / math.pi, node_math(nodes, links, "MULTIPLY", d, d))
+    # V = 0.5 / (N·L √(N·V² (1 − a2) + a2) + N·V √(N·L² (1 − a2) + a2))
+    view_term = node_math(nodes, links, "SQRT", node_math(nodes, links, "MULTIPLY_ADD", node_math(nodes, links, "MULTIPLY", nv, nv), 1 - a2, a2))
+    light_term = node_math(nodes, links, "SQRT", node_math(nodes, links, "MULTIPLY_ADD", node_math(nodes, links, "MULTIPLY", nl, nl), 1 - a2, a2))
+    denominator = node_math(nodes, links, "ADD", node_math(nodes, links, "MULTIPLY", nl, view_term), node_math(nodes, links, "MULTIPLY", nv, light_term))
+    visibility = node_math(nodes, links, "DIVIDE", 0.5, denominator)
+    value = node_math(nodes, links, "MULTIPLY", node_math(nodes, links, "MULTIPLY", distribution, visibility),
+                      node_math(nodes, links, "MULTIPLY", nl, shine["strength"]))
+    facing = node_math(nodes, links, "MULTIPLY", node_math(nodes, links, "GREATER_THAN", nl, 0), node_math(nodes, links, "GREATER_THAN", nv, 0))
+    return node_math(nodes, links, "MULTIPLY", value, facing)
+
+
+def toon_material(name, lit, shadow, band, unshadowed=None, hatch=None, shine=None):
     """The lizardman test's cel material: a white Diffuse BSDF through Shader to RGB and RGB to BW
     into a constant colour ramp (shadow below the band edge, lit from it), shown as emission. With
     `unshadowed` (the sun's direction and strength), the light is Lambert's from nodes instead,
     strength / π · N·L: the same light without shadows, for models that don't receive them. With
-    `hatch`, samples in shadow on a hatch line mix toward the ink."""
+    `shine` (a new-style material's hard highlight: its colour, roughness and threshold, and the sun's
+    direction and strength), the shine colour lies over the lit tone where shine_light passes the
+    threshold. With `hatch`, samples in shadow on a hatch line mix toward the ink."""
     material = bpy.data.materials.new(name)
     nodes = material.node_tree.nodes
     nodes.clear()
@@ -216,6 +253,16 @@ def toon_material(name, lit, shadow, band, unshadowed=None, hatch=None):
     output = nodes.new("ShaderNodeOutputMaterial")
     links.new(source, ramp.inputs[0])
     colour = ramp.outputs[0]
+    if shine:
+        # The highlight where lit (the ramp's lit side: past the band, cast shadows included), as the engine mixes it.
+        over = node_math(nodes, links, "GREATER_THAN", shine_light(nodes, links, shine), shine["threshold"])
+        lit_side = node_math(nodes, links, "GREATER_THAN", source, band - 1e-7)
+        highlight = nodes.new("ShaderNodeMix")
+        highlight.data_type = "RGBA"
+        links.new(node_math(nodes, links, "MULTIPLY", over, lit_side), highlight.inputs["Factor"])
+        links.new(colour, highlight.inputs[6])
+        highlight.inputs[7].default_value = (*shine["colour"], 1)
+        colour = highlight.outputs[2]
     if hatch:
         in_shadow = nodes.new("ShaderNodeMath")
         in_shadow.operation = "LESS_THAN"
@@ -230,6 +277,36 @@ def toon_material(name, lit, shadow, band, unshadowed=None, hatch=None):
     links.new(colour, emission.inputs[0])
     links.new(emission.outputs[0], output.inputs["Surface"])
     return material
+
+
+def new_style_material(name, source, slot_name, base, emission, tones, style, hatch, index):
+    """A new-style model's lit material (Docs/Renderer-3D.md, "New-style models"; the model's "tones"): its slot's lit
+    and shadow tones, its own band edge (else the style's), its hard highlight and its glow (colour times strength,
+    linear; else the material's own emission); a slot the tones don't give, its base colour and the style's shadow of
+    it, as the engine's palette gives them. It receives shadows (the sun's, cast by the figure on itself: "Own
+    shadows"), so its light is the Diffuse BSDF's. Its Freestyle material is its own (a viewport colour from its index:
+    Freestyle tells materials apart by their line, diffuse and specular colours, so two of one look would make no
+    boundary between them)."""
+    tone = tones.get(slot_name)
+    lit = hex_to_linear(tone["lit"]) if tone else tuple(base)
+    shadow = hex_to_linear(tone["shadow"]) if tone else shadow_of(lit, style)
+    band = tone.get("band", style["bandEdge"]) if tone else style["bandEdge"]
+    shine = None
+    if tone and tone.get("shine"):
+        sun = SCENE_SUN[0]
+        shine = {"colour": hex_to_linear(tone["shine"]["colour"]), "roughness": tone["shine"]["roughness"],
+                 "threshold": tone["shine"]["threshold"], "sun": to_blender(sun["direction"]).normalized(), "strength": sun["strength"]}
+    hatched = source.get("hatch", 1) != 0
+    material = toon_material(name, lit, shadow, band, None, hatch if hatched else None, shine)
+    material.diffuse_color = ((index % 251) / 251, (index // 251 % 251) / 251, 0.5, 1)
+    glow = tuple(tone["glow"]) if tone and tone.get("glow") else emission
+    if any(glow):
+        NEW_GLOWS[material] = glow
+    return material
+
+
+# The scene's sun (its direction toward the light, glTF's, and its strength), for the highlights (set per scene).
+SCENE_SUN = [None]
 
 
 def flat_material(name, linear):
@@ -318,10 +395,12 @@ def bake_model(objects, noink):
         bm.free()
 
 
-def setup_ink(scene, style, noink):
+def setup_ink(scene, style, noink, newstyle=None):
     """The lizardman's Freestyle setup per model: the outline is each (baked) model's contour; inner
     lines are silhouettes, open edges and creases sharper than the crease angle; visible lines only,
-    round caps, widths in pixels."""
+    round caps, widths in pixels. With `newstyle` (the collection of new-style models, Docs/Renderer-3D.md,
+    "New-style models"), a third lineset draws where their materials meet (Freestyle's material
+    boundaries), as wide as the inner lines."""
     render = scene.render
     render.line_thickness_mode = "ABSOLUTE"
     settings = bpy.context.view_layer.freestyle_settings
@@ -348,15 +427,43 @@ def setup_ink(scene, style, noink):
         lineset.select_material_boundary = False
         lineset.select_contour = outline
         lineset.select_external_contour = False
+    if newstyle is not None and len(newstyle.objects) > 0:
+        lineset = settings.linesets.new("Boundary")
+        lineset.linestyle = bpy.data.linestyles.new("Boundary")
+        lineset.linestyle.color = (1, 1, 1)
+        lineset.linestyle.thickness = style["innerWidth"]
+        lineset.linestyle.caps = "ROUND"
+        lineset.select_by_visibility = True
+        lineset.visibility = "VISIBLE"
+        lineset.select_by_edge_types = True
+        lineset.select_by_collection = True
+        lineset.collection = newstyle
+        lineset.collection_negation = "INCLUSIVE"
+        lineset.select_silhouette = False
+        lineset.select_border = False
+        lineset.select_crease = False
+        lineset.select_material_boundary = True
+        lineset.select_contour = False
+        lineset.select_external_contour = False
 
 
 def render_ink(scene, path):
     """The ink lines alone: every surface held out over a transparent film, so the PNG's alpha is the
-    lines' coverage."""
+    lines' coverage. A new-style model (in the "newstyle" collection) keeps its materials apart, a holdout of its own
+    for each with the material's display colour (new_style_material's, one per material): Freestyle tells materials
+    apart by their colours (FrsMaterial), and one holdout for all would leave no boundary between them."""
     holdout = holdout_material()
+    newstyle = bpy.data.collections.get("newstyle")
+    own = {}
     for obj in scene.objects:
         for slot in getattr(obj, "material_slots", []):
-            slot.material = holdout
+            if newstyle is not None and obj.name in newstyle.objects and slot.material is not None:
+                if slot.material not in own:
+                    own[slot.material] = holdout_material()
+                    own[slot.material].diffuse_color = slot.material.diffuse_color
+                slot.material = own[slot.material]
+            else:
+                slot.material = holdout
     scene.render.use_freestyle = True
     scene.render.film_transparent = True
     scene.render.image_settings.color_mode = "RGBA"
@@ -371,7 +478,9 @@ def render_ink(scene, path):
 def add_model(scene, path, spec, palette, shadows, style, unshadowed=None, scale=1):
     """Imports a .glb, places it by the matrix (glTF coordinates) and cel-shades each material in the
     tones its palette slot gives (lit, and shadow if the palette has one), or its own base colour
-    when the palette has no such slot; shadow tones the palette doesn't give come from the style."""
+    when the palette has no such slot; shadow tones the palette doesn't give come from the style. A
+    new-style model ("tones" given: Docs/Renderer-3D.md, "New-style models") takes its materials from
+    its tones instead (new_style_material)."""
     before = set(bpy.data.objects)
     bpy.ops.import_scene.gltf(filepath=path)
     imported = [o for o in bpy.data.objects if o not in before]
@@ -417,7 +526,9 @@ def add_model(scene, path, spec, palette, shadows, style, unshadowed=None, scale
                     flat = flat_material(f"unlit-{source.name}", hex_to_linear(colour) if colour else base)
                 elif kind == "emission":
                     flat = flat_material(f"emission-{source.name}", emission)
-                    GLOWS[flat] = emission
+                    (NEW_GLOWS if spec.get("tones") is not None else GLOWS)[flat] = emission
+                elif spec.get("tones") is not None:
+                    flat = new_style_material(f"toon-{source.name}", source, slot_name, base, emission, spec["tones"], style, hatch, len(replaced))
                 else:
                     lit = hex_to_linear(colour) if colour else tuple(base)
                     shadow = hex_to_linear(shadows[slot_name]) if colour and slot_name in shadows else shadow_of(lit, style)
@@ -498,7 +609,9 @@ def add_model_objects(scene, path, spec, palette, shadows, style, unshadowed=Non
                         flat = flat_material(f"unlit-{name}", hex_to_linear(colour) if colour else base)
                     elif kind == "emission":
                         flat = flat_material(f"emission-{name}", emission)
-                        GLOWS[flat] = emission
+                        (NEW_GLOWS if spec.get("tones") is not None else GLOWS)[flat] = emission
+                    elif spec.get("tones") is not None:
+                        flat = new_style_material(f"toon-{name}", source, slot_name, base, emission, spec["tones"], style, hatch, len(replaced))
                     else:
                         lit = hex_to_linear(colour) if colour else tuple(base)
                         shade = hex_to_linear(shadows[slot_name]) if colour and slot_name in shadows else shadow_of(lit, style)
@@ -779,8 +892,10 @@ def pose_model(imported, holder, pose):
             bpy.context.view_layer.update()
 
 
-# Replaced materials that glow, and their glow colours (linear).
+# Replaced materials that glow, and their glow colours (linear): old-style models' (the lizardman's halo) and new-style
+# models' (GM3 step 9's rule, render_new_style_glow).
 GLOWS = {}
+NEW_GLOWS = {}
 
 
 def material_kind(material):
@@ -842,6 +957,40 @@ def render_glow(scene, placed, folder, name, particles=()):
     for o, quad in glowing_particles:
         o.hide_render = True
         o.material_slots[0].material = bpy.data.materials[o.name]
+    scene.render.film_transparent = False
+    scene.render.image_settings.color_mode = "RGB"
+
+
+def render_new_style_glow(scene, particles, folder, name):
+    """For compose_glow.py, the new-style glow (Docs/Renderer-3D.md, "New-style glow"; GM3-P60, the user's Q28) as GM3
+    step 9's glow pass made it (its itemkit.render_glow): every material an emission, a new-style model's glowing one in
+    its glow colour and every other black, no lines, over a transparent film, so what lies in front of a glowing part
+    holds it out, whatever it is (its own model's other parts, another model, an old-style model or its glow). The
+    particles stay out of it, as the engine leaves them out of the glow's source. compose_glow.py blurs it and screens
+    it over the view (step 9's compose.py)."""
+    if not NEW_GLOWS:
+        return
+    mine = {o for o, _ in particles}
+    saved = {o: [slot.material for slot in o.material_slots] for o in scene.objects if o.type == "MESH" and o not in mine}
+    # One for each material, culled as it is (as the engine draws each part again as its 3D pass drew it).
+    lights = {}
+    for o, materials in saved.items():
+        for slot, m in zip(o.material_slots, materials):
+            if m not in lights:
+                lights[m] = flat_material(f"new-style-glow-{m.name if m else 'none'}", NEW_GLOWS.get(m, (0, 0, 0)))
+                lights[m].use_backface_culling = bool(m and m.use_backface_culling)
+            slot.material = lights[m]
+    freestyle = scene.render.use_freestyle
+    scene.render.use_freestyle = False
+    scene.render.film_transparent = True
+    scene.render.image_settings.color_mode = "RGBA"
+    scene.render.filepath = os.path.join(folder, f"{name}-screen.png")
+    bpy.ops.render.render(write_still=True)
+    print("wrote", scene.render.filepath)
+    for o, materials in saved.items():
+        for slot, m in zip(o.material_slots, materials):
+            slot.material = m
+    scene.render.use_freestyle = freestyle
     scene.render.film_transparent = False
     scene.render.image_settings.color_mode = "RGB"
 
@@ -1175,10 +1324,13 @@ def main():
         setup_render(scene, spec)
         setup_world(scene, spec["background"])
         add_camera(scene, spec["camera"])
-        # Only scenery receives shadows; the rest is lit by Lambert's law alone (Docs/Renderer-3D.md, "Shadows").
-        shadows = any(m.get("scenery") for m in spec.get("models", [])) or bool(spec.get("terrain"))
+        # Only scenery receives shadows, and new-style models their own (Docs/Renderer-3D.md, "Own shadows"); the rest
+        # is lit by Lambert's law alone (Docs/Renderer-3D.md, "Shadows").
+        new_style = any(m.get("tones") is not None for m in spec.get("models", []))
+        shadows = any(m.get("scenery") for m in spec.get("models", [])) or bool(spec.get("terrain")) or new_style
         if spec.get("sun"):
-            add_sun(scene, spec["sun"], shadows)
+            add_sun(scene, spec["sun"], shadows, fine=new_style)
+        SCENE_SUN[0] = spec.get("sun")
         unshadowed = (to_blender(spec["sun"]["direction"]).normalized(), spec["sun"]["strength"]) if shadows else None
         for index, obj in enumerate(spec["objects"]):
             add_object(scene, index, data["shapes"][obj["shape"]], obj)
@@ -1190,6 +1342,9 @@ def main():
         # Models of one group (a character with its gear, Docs/Animation.md) are one model for the
         # glow's mask and the ink's outline; a model in objects mode is one per top-level object.
         grouped, groups, instanced = [], {}, []
+        # The new-style models' objects (by name: baking joins and renames), for the lines where their materials meet.
+        new_style_names = {o.name for model, objects in zip(spec.get("models", []), placed) if model.get("tones") is not None
+                           for o in (objects if not model.get("objects") else [o for group in objects for o in group])}
         for model, objects in zip(spec.get("models", []), placed):
             if model.get("objects"):
                 grouped.extend(objects)
@@ -1218,11 +1373,12 @@ def main():
         scene.render.filepath = os.path.join(output, f"r3d-{spec['name']}.png")
         bpy.ops.render.render(write_still=True)
         print("wrote", scene.render.filepath)
-        stale = [os.path.join(glow_folder, f"{spec['name']}-{part}.png") for part in ("glow", "mask", "particles")]
+        stale = [os.path.join(glow_folder, f"{spec['name']}-{part}.png") for part in ("glow", "mask", "particles", "screen")]
         for path in stale:
             if os.path.exists(path):
                 os.remove(path)
         render_glow(scene, placed, glow_folder, spec["name"], particles)
+        render_new_style_glow(scene, particles, glow_folder, spec["name"])
         if particles:
             render_particles(scene, particles, glow_folder, spec["name"])
         if placed:
@@ -1231,11 +1387,22 @@ def main():
             noink = bpy.data.collections.get("noink") or bpy.data.collections.new("noink")
             if noink.name not in scene.collection.children:
                 scene.collection.children.link(noink)
+            newstyle = None
+            if new_style_names:
+                newstyle = bpy.data.collections.get("newstyle") or bpy.data.collections.new("newstyle")
+                if newstyle.name not in scene.collection.children:
+                    scene.collection.children.link(newstyle)
             for objects in placed:
                 if any(objects is group for group in instanced):
                     flatten_transforms(objects)
+                names = [o.name for o in objects if o.type == "MESH"]
                 bake_model(objects, noink)
-            setup_ink(scene, spec["style"], noink)
+                if newstyle is not None and any(name in new_style_names for name in names):
+                    # Only what the view shows: not the importer's hidden bone shape (bake_model), which linked here would show.
+                    for name in names:
+                        if name in bpy.data.objects and bpy.data.objects[name].visible_get() and name not in noink.objects and name not in newstyle.objects:
+                            newstyle.objects.link(bpy.data.objects[name])
+            setup_ink(scene, spec["style"], noink, newstyle)
             render_ink(scene, os.path.join(output, f"r3d-{spec['name']}-ink.png"))
 
 

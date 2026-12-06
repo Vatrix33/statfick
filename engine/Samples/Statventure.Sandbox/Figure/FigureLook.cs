@@ -1,6 +1,6 @@
 // A look file (GM2 step 3a; Tools/Models/humanoid/look.py writes it): a look's numbers for the engine's view, read from
 // the same file Blender's renders read (render.py through render_scenes.py), so one look file drives both. Its fields
-// are the engine's own: the view's background and sun (SunLight), every number of CelStyle, and the palette's colours
+// are the engine's own: the view's background and sun (SunLight), every number and colour of CelStyle, and the palette's colours
 // and shadow tones by slot. Read strictly, as look.py writes it: every key there, nothing else, each value of its kind
 // (a key read under another name, or a number left at the engine's default, would show a look the file doesn't hold).
 using System.Numerics;
@@ -20,7 +20,8 @@ public sealed record FigureLook(string Name, string Background, SunLight Sun, Ce
     public static readonly IReadOnlyList<string> StyleKeys =
     [
         "ink", "shadowMix", "bandEdge", "outlineWidth", "innerWidth", "creaseAngle",
-        "hatchSpacing", "hatchWidth", "hatchAngle", "hatchInk", "glowWide", "glowCore", "glowBoost",
+        "hatchSpacing", "hatchWidth", "hatchAngle", "hatchInk", "glowWide", "glowCore", "glowBoost", "newStyleInk",
+        "newStyleGlow",
     ];
 
     static readonly string[] LookKeys = ["format", "version", "name", "background", "sun", "style", "palette", "shadows"];
@@ -71,6 +72,8 @@ public sealed record FigureLook(string Name, string Background, SunLight Sun, Ce
             GlowWide = S("glowWide"),
             GlowCore = S("glowCore"),
             GlowBoost = S("glowBoost"),
+            NewStyleInk = Colors.FromHex(Colour(style, "newStyleInk", $"{where}: style")),
+            NewStyleGlow = S("newStyleGlow"),
         };
         return new FigureLook(name, background, new SunLight(new Vector3(d[0], d[1], d[2]), strength) { Angle = angle }, cel,
             Slots(root, "palette", where), Slots(root, "shadows", where));

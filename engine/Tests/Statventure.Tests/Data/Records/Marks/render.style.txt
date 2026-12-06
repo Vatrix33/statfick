@@ -28,6 +28,10 @@ render.style "Render style" in render/styles by PlainNames
     help: How strongly the glow's wide halo shows.
   sun "Sun"
     help: The sun: the one white light, far away.
+  newStyleInk "New style ink": colour
+    help: The ink's colour (#rrggbb) on new-style models (the anime look's): their lines, where materials meet among them.
+  newStyleGlow "New style glow": unit px
+    help: The glow on new-style models (the anime look's): how far it spreads (its wide blur's radius; the bright one's 0.3 of it), at a device scale of 1.
 render.style.sun "Render sun"
   help: The one white light of a render style, far away.
   direction "Direction"

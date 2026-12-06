@@ -33,7 +33,10 @@ to the battle and the map, is a `surface` element in the UI.
   triangle the band can cross; one lit at its three corners is lit at every point, as each of Blender's samples on it
   is ("Cel shading, the band's ramp" below). *Changed by the user's Q90 (2026-12-04): the cel-shaded meshes are shaded
   at each MSAA sample, the band a hard step there as each of Blender's samples has it, where the device has sample-rate
-  shading; once per pixel as before where it hasn't ("Cel shading at each sample" below).*
+  shading; once per pixel as before where it hasn't ("Cel shading at each sample" below).* *For new-style models (the
+  anime look, GP-11; GM3-P14 and GM3-P15, 2026-12-04; GM3 step 6): each material its own lit and shadow tone (no mix
+  toward the ink), its own band edge in each draw, a hard highlight following the view and a glow of its own ("New-style
+  models, how they're drawn" below).*
 - **Terrain** (step 8): per region a 16-bit height image and a cover image on one grid (each point's
   cover: a palette slot), made in Blender (first versions can be generated from today's field
   functions); the engine builds the ground in chunks with level of detail; trees, rocks and ruins are
@@ -71,13 +74,17 @@ to the battle and the map, is a `surface` element in the UI.
   scenery), as the lizardman hatched: lines 6 px apart, 1 px wide, at 72°, 35% toward the ink (the
   old game's battle sprites in a 1080p window), times the device scale. Screen-aligned and moving
   with its model (anchored to the model's origin on screen). A material with `hatch = 0` (glTF
-  material extras) has none (the lizardman's crest and blade).
+  material extras) has none (the lizardman's crest and blade). *New-style models have none (GM3-P16): every new model's
+  materials carry `hatch = 0`; scenery keeps it.*
 - **Glow** (step 6), marked by the Blender shader: a Principled BSDF with emission is cel-shaded and
   glows in its emission colour (the lizardman's blade); an Emission shader alone is drawn flat in
   that colour and glows (its badge, emblem); a Background shader is drawn flat without glow (its
   pupils; KHR_materials_unlit). The look is the lizardman's halo (`compose.py`): the glowing parts in
   their colours blurred by 8 px with the alpha boosted 2.2×, a 2.5 px blur over it, all behind the
-  whole model (around its outline, never over its own parts); sizes times the device scale.
+  whole model (around its outline, never over its own parts); sizes times the device scale. *For new-style models (the
+  user's Q28, 2026-12-06; GM3-P60; GM3 step 6c): GM3 step 9's glow, screened over everything, the glowing part's own
+  model and the lines included, held out only by what lies in front of it, its spread set per kind of view as the ink's
+  widths ("New-style glow, how it's made" below); old-style models keep the lizardman's.*
 - **Shadows** (step 5): everything casts shadows; only scenery (the battle stage, the map terrain
   and its features; the game marks scenery models) receives them. Characters, enemies and items keep
   the lizardman's shading, without shadows (not even their own). Edges are softened by the sun's
@@ -89,7 +96,12 @@ to the battle and the map, is a `surface` element in the UI.
   outline on cast shadows. Shadow maps fitted to the visible area (orthographic views of bounded
   areas need no cascades): 16 maps of 1024², one per direction over the sun's disc as Blender renders
   a sized sun (it jitters 64), in one 4096² atlas, 64 MB. (First decided as one 2048² map; a single
-  map can't tell "under" from "behind" for floating parts, so its fringes came out wrong.)
+  map can't tell "under" from "behind" for floating parts, so its fringes came out wrong.) *Changed for new-style models
+  by the user's O2 (2026-12-04, "Yes, on every view"; GM3 step 6b): a new-style figure or item casts shadows on itself
+  and on its group (hair on the neck, an arm on the body, a gem's setting on the blade), on every view, from one sharp
+  map a view ("Own shadows, how they're made" below). Old-style figures (GM2's heroes, until their rework) keep receiving
+  none (the user's Q26, 2026-12-06); a new-style item in an old-style hero's hand receives the shadows of every caster
+  of the hero's group (Q27).*
 - **Ink lines** (step 4): screen-space. After drawing, a pass finds edges per pixel from model and
   object IDs, depth and face normals, then draws each line centred on its edge at the set width,
   with soft edges and round ends; only visible lines (as Freestyle's visible-only linesets).
@@ -101,6 +113,12 @@ to the battle and the map, is a `surface` element in the UI.
     colour boundaries.
   - Widths at device scale 1: outline 3.5 px, inner 2 px (the old game's battle sprites in a 1080p
     window), times the device scale. Ink `#130e0b`.
+  - *New-style models (the user's O1, 2026-12-04; GM3-P17; GM3 step 6):* their lines in the view's new-style ink (the
+    study's warm brown `#43282a` for every new-style model, the user's Q25 of 2026-12-06; the style's `newStyleInk`),
+    also where two of their materials meet (Freestyle's
+    material boundaries); an old-style model beside them keeps the view's ink and no such lines. The widths are each
+    view's own (its style's), chosen when each kind of view is shown (portraits, battle, item pictures; the study's
+    2.3 and 1.25 px in the reference scenes).
   - Parts without lines: a custom property on the Blender object, `ink = 0`, exported as glTF node
     extras (the lizardman kept them in a "nolines" collection).
   - Mesh feature edges (user decision during step 7): where a part lies on another (an armour plate
@@ -236,6 +254,104 @@ come up.
      neither its model nor nearer than its glowing parts (over a transparent view, laid on as
      alpha_composite lays one image on another, adding its alpha); then copied back into
      `Resolved`.
+- **New-style models, how they're drawn** (GM3 step 6; GM3-P14–GM3-P17, O1; `Palette`, `Model.Draw`, `DrawItem`,
+  `mesh_lighting.glsl`, `feature.vert`, `ink_edges.frag`, `ink_lines.frag`; the look's source `Docs/Game/Style.md`):
+  - A model is new-style when its palette is (`Palette.NewStyle`); a new-style palette's slot (`PaletteTone`) gives
+    the lit and shadow tones and may give a band edge, a hard highlight (`Shine`: colour, roughness, threshold) and a
+    glow (colour times strength, linear). `Model.Draw` makes its items `NewStyle` and `OwnShadows`, with the slot's
+    `Band`, `Shine` and glow (the material's emission when the slot has none); the hatching stays the material's flag.
+    An old-style palette (GM2's models) draws as before.
+  - **The band per draw:** each draw's `DrawData.Band` (the item's, else the view's band edge) is the edge the
+    fragment's ramp and the corners' lit flags (`mesh.vert`, "Cel shading, the band's ramp") use.
+  - **The hard highlight** (`shineLight`): what a white glossy surface of the slot's roughness reflects of the sun toward
+    the viewer, as Blender's Glossy BSDF under a sun of strength S does: π · S/π · D · V · N·L, GGX's distribution D
+    (α the roughness squared) and the height-correlated Smith visibility V, 0 where the sun or the viewer is behind the
+    surface; the view direction the point's own in perspective, the camera's axis in an orthographic view. Past the
+    slot's threshold (antialiased over the pixel as the band is: `fwidth`), the tone mixes toward the shine colour, by
+    the lit share (no highlight in shadow, own shadows included). The harness builds the same formula in shader nodes
+    rather than taking EEVEE's Glossy BSDF (GM3-P15: "New-style models in Blender" below).
+  - **The ink:** a new-style draw sets bit 31 of its surface record (`SurfaceNewStyle`); the edge pass marks each edge it
+    finds with the style of the nearer of its two surfaces (bit 16 of a neighbour's result, bits 21 and 22 of the pixel's
+    record for the right and lower neighbour) and a feature edge's with its draw's (bit 23, from `feature.frag`);
+    `ink_lines.frag` keeps the nearest outline and inner line apart by style and draws the line of the larger coverage in
+    its ink, the view's (`CelStyle.Ink`) or the new-style one (`CelStyle.NewStyleInk`, the style record's `newStyleInk`,
+    `render.style` v2; v1 reads with the study's `#43282a`).
+  - **Lines where materials meet** (Freestyle's material boundaries): `Model.FeaturesOf` marks an edge between two faces
+    of different materials (`Model.MaterialBoundary`, bit 31 of the edge's island); `feature.vert` draws such an edge
+    of a new-style draw wherever it is visible (not by the crease test), its sheet the island's without the bit, at the
+    inner width. An old-style draw's boundary edges are creases or nothing, as before.
+- **Own shadows, how they're made** (GM3 step 6b, O2; `Renderer3D.FitOwnShadow`, `BlenderShadowRadius`,
+  `mesh_lighting.glsl` `ownVisibility`):
+  - One sharp map a view, from the sun's centre: `RenderTarget3D.OwnShadowMap`, 2048² D32 (16 MiB), made the first
+    time something in the view receives its own shadows (an old-style view never makes it; `View3DMemoryTests`) and given
+    back with the target. Orthographic along the light, fitted round every group with an item that receives its own
+    shadows (`DrawItem.OwnShadows`; an item without a group a group of its own) with a texel's margin, deep enough for
+    all of them, reversed depth; its casters every casting item of those groups (a figure with its armour and hair, a
+    hero with the item in its hand). Drawn before the main pass. On a figure about 1.8 m across the light the texel is
+    about 0.9 mm.
+  - A receiver's lit share is multiplied by the sun's visibility from the map: the four texels about the point compared
+    and blended bilinearly, the point first moved as EEVEE 5.2 moves it before its shadow lookup
+    (`eevee_shadow_tracing.bsl.hh`, `shadow_eval`): out along the triangle's own normal (from the position's change
+    across the pixel, on the shading normal's side) by (1.1618 sin θ + 0.195 + clamp(sin θ − cos θ, 0, 1)) r
+    (`shadow_normal_offset`, and `shadow_pcf_offset`'s push with its filter radius 1), and toward the sun by the mean of
+    that filter's cone, ⅔ min(tan θ, 1) r; θ the angle between the normal and the sun. r is Blender's shadow texel
+    radius at the point, √2/8192 of its tile map's scale (`shadow_texel_radius_at_position`; `eevee_shadow.cc`'s
+    clip-maps and cascades): in perspective twice the point's distance from the camera, at least
+    2^(log₂(8192 × 0.00025) − 1) = 1.024 (the references' resolution limit, a quarter millimetre) and
+    2^max(0, ⌊log₂ near⌋); in an orthographic view one scale, 2^⌈log₂ max(2d/16, the view's diagonal, ½) + ½⌉, d the
+    stretch from the near plane to the far one across the sun's direction (`NewStyleTests`). Where the map's texel is the
+    coarser (a figure seen close), r is 0.6 of it: the least that keeps a flat surface from shadowing itself among the
+    four texels (0.48 is needed at worst, at θ 45° with the slope straight along a texel; a diagonal texel past that
+    weighs about a hundredth), and no more, so a lock of hair still shadows the lock under it as Blender's finer map lets
+    it.
+  - Measured against Blender: a first version with a fixed offset (1.5 texels along the normal, as the scenery's) left
+    every own shadow about a pixel larger near grazing light; EEVEE's rule ended that. With r at least a texel and a
+    quarter, the close views of the fit woman lost the shadows thin locks cast on the hair under them (about 60 and 92
+    pixels off on the geometry's edges, where M6 allows 15 strays); at 0.6, 8 and 2–3. The nine new-style scenes now
+    (the same on the GPU and on lavapipe, within a pixel): at most 4 pixels inside surfaces off by more than 16 (of
+    101,000–138,000), the shadows' difference left over 1.1–9.3 % (M6: 10 %; the most, 9.3 %, `new-style-beside-old`,
+    whose own shadows are small; the blade's glow scene 7.2 %), at most 8 stray edge pixels (10–15 allowed).
+    `NewStyleTests`' convex shapes, seen from afar and close (where the own map's texel is the coarser, so its 0.6 floor
+    decides), show no pixel of a lit side shadowed by its own model; each of the offsets taken away, they do.
+  - Old-style draws don't receive them (`OwnShadows` false), so GM2's look and references are unchanged (the user's Q26,
+    2026-12-06: old-style figures as GM2 approved them, until their rework); an item drawn new-style in an old-style
+    hero's hand receives the shadows of its whole group, the hero's body, garments and shield casting on it (the user's
+    Q27, the rule of the new-style figures). The map holds every such group's casters, so new-style models near each
+    other shadow each other as in Blender.
+- **New-style glow, how it's made** (GM3 step 6c; GM3-P60, the user's Q28 of 2026-12-06; `Renderer3D.NewStyleGlowSource`,
+  `NewStyleGlowScreen`, `glow_new_style.frag`, `glow_blur.frag`, `glow_screen.frag`): GM3 step 9's sheets laid their
+  glow on by `compose.py` (the manager's, in the build cache's `claude-work/gm3/step9/`): Blender's render of the
+  glowing parts alone (every material an emission of its glow, black where it has none: so a glowing part is held out
+  only by what lies in front of it, its own model's other parts included) over black, blurred by Pillow's GaussianBlur
+  at r and 0.3 r, the halo `wide × 1.1 × 0.8 + tight × 0.5 × 0.8` (each product rounded down, 8-bit), screened over the
+  whole picture (`ImageChops.screen`), lines included. The engine does the same, in a view with a new-style item that
+  glows (an old-style item's glow keeps the lizardman's rule, "Glow, how it's done" above; a view with both runs both):
+  1. After the 3D pass (its colour and depth images free once resolved), every item drawn again at four samples with
+     the 3D pass's culling, in its glow colour if it is new-style and glows, else black, with its own depth (stored
+     again when particles follow, which test against it); resolved into the glow's composite image (linear, as
+     Blender's film averages its samples).
+  2. Blurred as compose.py: `glow_blur.frag`'s first pass (`encode`) takes each resolved pixel as compose.py's sRGB
+     pixel over black (its colour sRGB-encoded, times its coverage); wide at the view's `CelStyle.NewStyleGlow` times
+     the device scale (`render.style`'s `newStyleGlow`, field 16; a radius in pixels at scale 1), tight at 0.3 of it.
+     The blur stays in floats: rounding the source and each pass to 8 bits, as the PNG and Pillow do, moved the halo by
+     a hundredth of a level on average over the glow's scenes.
+  3. After the ink lines, `glow_screen.frag` lays it on: the halo `⌊0.88 wide⌋ + ⌊0.4 tight⌋` in 8-bit levels, screened
+     over the view in 8-bit sRGB as `ImageChops.screen` rounds it (255 − ⌊(255 − view)(255 − halo)/255⌋); over a
+     transparent view the halo's strongest channel is its alpha. Then the particles, over everything.
+  - Its spread is per kind of view as the ink's widths (GM3-P17), by one rule, the user's Q30 (2026-12-07): **4.7 times
+    the view's outline** (`OutlineWidth`), the ratio of step 9's sheets' glow to their lines (their r, 0.45 % of the
+    picture's larger side, over their outline of 2.3 × 0.62 px per 1000 of the picture's pixels a metre, measured over
+    the renders at 2–7.5 times, about 4.7 in the middle). The reference scenes take the engine's default, 11 px (4.7
+    times the study's 2.3 px outline); the game's look ("Ember, hearth") 14, 4.7 times its 3 px outline. A view that
+    shows new-style items (steps 9, 13, 18) sets its `newStyleGlow` by the rule, not by eye.
+  - Held to Blender by three scenes ("Reference harness"; `new-style-glow`, `-hidden`, `-ortho`) and by `NewStyleTests`:
+    nothing farther from a glowing part than the wide blur's reach changes, an old-style glow and the particles behind
+    a model among it; a new-style item takes no halo of the old rule beside an old-style glow; the halo lightens the
+    lines; the spread is the style's times the device scale. What is left: over the halo the engine is half a level
+    under Blender on average about the blade's thin rune strokes (1.5 levels off on average; the item's large gem 0.03
+    and 0.3): Blender's film filter spreads a thin stroke's coverage wider than the four samples' box, and the sRGB
+    encoding before the blur makes spread coverage the brighter. A difference of 8 bits in the screen, the products
+    `point()` rounds down, was a level over the whole halo until the screen was done in 8-bit levels.
 - **Feature edges, how they're drawn** (`Model.FeaturesOf`, `feature.vert/.frag`): at load a mesh's
   primitives are welded by position; every edge with one face (open) or more than two is kept, every
   edge between two faces keeps the cosine of their normals' angle (the crease test is the style's, at
@@ -569,6 +685,16 @@ second time), and top-level objects without a mesh.)
   translated rig (so a skinned mesh placed by its node instead of its joints shows). Scenes place
   models (`Scene3D.Models`) and give the palette; Blender reads them with its own glTF importer and
   shows each material as its slot's palette colour or its base colour, keeping its backface culling.
+  `new-style-item.glb` (GM3 step 6): a sceptre in an item's role slots (`gem`, `wrap`, `main.trim`, `main`), every
+  material unhatched, one mesh so the edges where materials meet are shared; a cut gem pommel, a grip, a guard bar and
+  a head with four flanges that cast shadows on the grip and the head. `new-style-blade.glb` (GM3 step 6c): a sword in
+  the slots `main` (the bevels), `dark` (the flat faces, dark as step 9's fullers under their runes), `main.trim` (pommel
+  and guard), `wrap` (the grip) and `rune`, a hexagon-sectioned blade with three glyphs of 4 × 1 mm strokes on each flat
+  face, 0.7 mm off it: a glowing part inside its model's outline, in front of the model's other parts. The new-style
+  scenes (`NewStyle` in `Scenes3D.cs`: the item in three views and beside GM2's shapes, the fit woman with her long hair
+  from the front and from behind, the blade's glow in perspective, partly hidden by an old-style sword of its group
+  crossing a glyph in front, and orthographic) give their models `tones` and the study's sun and line widths; the fit
+  woman's files are read from `engine/Assets/Models/anime/` (GM3 step 2's), not copied.
 - **Posed normals** (GM2's normals task, 2026-11-22 to 12-02): `normals.glb` (`make_models.py`'s `normals`: quads in two
   materials meeting at a bend; crossing tubes, a bow of two bands meeting at one vertex and a gently curved patch in one
   material; a patch of hand-set normals turned 120°; a dome with a flat quad, a strip with a quad wound the other way and
@@ -609,13 +735,30 @@ second time), and top-level objects without a mesh.)
   halo's reach, 3 · (box + 1) + 1 pixels from `Renderer3D.BoxOf` (one axis, then the other); the mask is
   the owner model's own coverage, raised to full where another model is nearer than the owner's glowing
   part. With one glowing model and nothing nearer the mask is left as rendered, so M6's goldens are
-  unchanged byte for byte.
+  unchanged byte for byte. *New-style glows (GM3 step 6c):* a new-style model's glowing slots (a slot's `glow`, or an
+  Emission material of a toned model) are kept apart from the old glow's (`NEW_GLOWS`); after the old glow's renders,
+  `render_new_style_glow` renders the scene once more with every material a flat emission of its new-style glow or
+  black (its backface culling kept), no Freestyle, film transparent, into `<scene>-screen.png`, and
+  `compose_glow.py`'s `screened` lays it on exactly as GM3 step 9's `compose.py`: over black, Pillow's GaussianBlur at
+  the scene's `newStyleGlow` times its scale and at 0.3 of that, the halo `wide × 1.1 × 0.8 + tight × 0.5 × 0.8` in
+  8 bits, `ImageChops.screen` over the view (the lizardman's halo before it, the particles after).
 - **Shadows in Blender**: in scenes with scenery, the sun casts shadows with its angle and
   `use_shadow_jitter` (no overblur): the exact disc light, 64 shadow origins over the samples.
   Scenery's materials keep the toon chain (Shader to RGB takes the shadow); other models' light is
   Lambert's from nodes (Geometry normal · sun direction × strength / π: the Geometry normal already
   faces the viewer on back faces), without shadows. Scenes without scenery are unchanged (no
   shadows, a point sun).
+- **New-style models in Blender** (GM3 step 6): a scene's model with `tones` (lit, shadow, and maybe band, shine and
+  glow per palette slot: `Tone3D`) is new-style. Its materials (`new_style_material`) are the toon chain with the
+  slot's tones and band edge, lit by the Diffuse BSDF so they take shadows; a slot with a shine gets the highlight from
+  nodes (`shine_light`: the engine's GGX formula, the Geometry node's normal and Incoming, past the threshold on the
+  ramp's lit side), a slot with a glow that glow. A scene with a new-style model renders with shadows, its sun's
+  `shadow_maximum_resolution` the study's 0.25 mm (the finest texel EEVEE will use there), jittered over its angle as
+  the scenery's. The new-style models' visible meshes go into a collection `newstyle` that a third lineset, "Boundary"
+  (Freestyle's `select_material_boundary`, visible only, the inner width), draws; for the ink render each of their
+  materials gets a holdout of its own with the material's display colour, since Freestyle tells materials apart by
+  their colours (one holdout for all, as the old-style models have, drew no boundary at all). Not the importer's hidden
+  bone shape ("Ink lines in Blender"): linked into the collection it showed, a sphere in the ink of a skinned model.
 - **Terrain in Blender**: `make_terrain.py` (Pillow) writes the test terrain (`Data/Terrain/test.json`,
   a 16-bit height image, the cover image and a one-hot copy of it for Blender's nodes);
   `render_scenes.py` rebuilds the engine's grid mesh (the same diagonal), smooth-shaded, and blends
@@ -698,7 +841,8 @@ second time), and top-level objects without a mesh.)
   thin, lines on parts without ink and outlines only against the background each fail, and a fold
   taken for a surface running on fails `terrain-oblique`.
 - **Shadow comparison** (`CompareShadowed`, for scenes with scenery where a cast shadow falls in
-  view; without one, as `Compare`, since the measure below is then 1 by definition): the engine also
+  view, and since GM3 step 6 scenes with new-style models, whose own shadows fall on them; without one, as `Compare`,
+  since the measure below is then 1 by definition): the engine also
   renders the scene without shadows; where that render has a geometric edge (non-uniform 3×3),
   pixels are compared as in `Compare`, with one stray pixel in 10,000 allowed (a sub-pixel band edge
   or contact shadow shaded once per pixel against Blender's per sample; measured up to 7). Inside
@@ -1066,3 +1210,13 @@ Started 2026-10-30.
   pixel as before where it can't; terrain and water as they were. The line the band drew down the lizardman's legs gone;
   every shading comparison nearer Blender or the same, no line comparison moved; 20–30 % on a cel view's frame on the
   PC's GPU. Then the four limit sets past M6's tightened on the corrected pictures by the user's Q82.
+- **GM3 step 6 (2026-12-06, the branch `gm3-step6`; "New-style models, how they're drawn", "Own shadows, how they're
+  made" and "New-style glow, how it's made" above; `Docs/Game/Arms.md`, "How it works", step 6).** New-style models
+  (the anime look's): each material's tones, band edge, hard highlight and glow; the new-style ink `#43282a` and lines
+  where materials meet (Q25); their own shadows on every view from one sharp map (6b; old-style figures unchanged, Q26;
+  an item in an old-style hand shadowed by its whole group, Q27); GM3 step 9's glow screened over everything (6c, Q28,
+  GM3-P60). Nine new reference scenes held to Blender under M6's limits on both drivers, no limit changed; GM2's look,
+  the lizardman's glow and every old-style reference unchanged. The new-style scenes' measures, the same on both
+  drivers: at most 4 inside pixels off by more than 16, the shadows' difference left over 1.1–9.3 %, at most 8 stray
+  edge pixels ("Own shadows, how they're made"); the glow half a level under Blender on average over the thin rune's
+  halo ("New-style glow, how it's made").

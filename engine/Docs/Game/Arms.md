@@ -185,14 +185,16 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q24, the user, 2026-12-05 and 2026-12-06)
+### Questions from the steps (Q17–Q30, the user, 2026-12-05 to 2026-12-07)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
 for them in Blender 5.2 (scratch on the PC, not in the repo: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/
 gm3/step9/for-user/`), Q24 the same day with step 2's comparison sheets (scratch, `claude-work/gm3/step2/approval/`).
 Q17 not the recommendation; Q18–Q24 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions for GM3",
-too.
+too. Q25–Q28 on 2026-12-06 from step 6's report, on its pictures (scratch: `claude-work/gm3/step6/approval/`, the
+engine's renders beside Blender's), Q29 on 2026-12-07 with Abyss's set (step 9's sheets) and Q30 the same day from
+step 6's glow pictures; all the recommended option.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -251,8 +253,36 @@ too.
   they are. Shown on seven comparison sheets, each approved model beside its mannequin (scratch on the PC,
   `claude-work/gm3/step2/approval/compare-front.png`, `compare-three-quarter.png`, `compare-side.png`,
   `compare-back.png`, `compare-hair.png`, `compare-hair-bones.png`, `compare-poses.png`).
+- **Q25 The new-style ink: "A: `#43282a` for every new-style model (Recommended)"** (step 6's report, `01-ink.png`: the
+  test item and the fit woman in each ink, beside GM2's shapes): the study's man's and the brief's warm brown for every
+  new-style model, `render.style`'s `newStyleInk`; old-style models keep the view's ink in the same picture. (Not "B:
+  `#4a2a2c`, the study's elf's"; not "C: per race, as the study drew them", a field per look, not built.)
+- **Q26 Old-style (GM2) figures' shadows: "A: unchanged (Recommended)"** (`02-old-style-figures.png`: a GM2 hero as
+  approved and with its own shadows): they receive no shadows, as GM2 approved them, until their rework. (Not "B: their
+  own shadows as new-style figures", one flag in the engine; the picture showed the shield and arm on the chest and the
+  shirt on the skirt.)
+- **Q27 A new-style item in an old-style hand: "A: every caster in the figure's group shadows it (Recommended)"**
+  (`03-item-in-old-hand.png`, a GM2 man holding the sword drawn new-style): the hero's body, garments and shield cast on
+  the item, the new-style figures' rule, as built. (Not "B: only the item shadows itself"; not "C: no shadows on the
+  item"; under the game's sun the three differ by a few pixels, there the hand's shadow on the guard.)
+- **Q28 The glow: "A: a new-style glow by step 9's rule (Recommended)"** (`04-glow.png`, the test item's gem: the engine's
+  render beside step 9's `compose.py` on Blender's render of the same scene): a new-style glow in the engine following
+  step 9's rule (screened over everything, the glowing part held out only by what lies in front of it), its spread set
+  per kind of view as the ink's widths, so step 9's items keep their approved look; the manager put it in step 6 as 6c
+  (GM3-P60). (Not "B: the lizardman's glow for new-style models too", which gives a rune inside an outline no halo; not
+  "C: step 9's screen with the engine's fixed spread".)
+- **Q29 Abyss's weapons: "Approved (Recommended)"** (2026-12-07): Abyss's parts on its weapon types at five rarities, on
+  five sheets the manager made in Blender 5.2 (scratch on the PC, `claude-work/gm3/step9/for-user/ab-00-set.png`,
+  `ab-01-blades.png`, `ab-02-heads-1.png`, `ab-03-heads-2.png`, `ab-04-staff-bow.png`), on Roundtable's approved
+  pattern (Q19). Step 9 goes on with the other makers.
+- **Q30 The new-style glow's spread in the game's views: "14 px, as the sheets (Recommended)"** (2026-12-07; step 6's
+  `06-glow-spread.png`: the game's look, its outline 3 px, at 7, 14 and 21 px, on the test blade close and about
+  200 px long and on the test item's gem): the spread of a view that shows new-style items is 4.7 times that view's
+  outline, the ratio of step 9's sheets (their `compose.py` radius over their outline); 14 px in the game's look, and
+  the views of steps 9, 13 and 18 take 4.7 times their own outline too. Each view's `render.style` carries it as
+  `newStyleGlow` (`Docs/Renderer-3D.md`, "New-style glow, how it's made"), set by this rule, not by eye.
 
-### The manager's decisions (GM3-P1–GM3-P57, 2026-12-04 and 2026-12-05)
+### The manager's decisions (GM3-P1–GM3-P60, 2026-12-04 to 2026-12-06)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -538,6 +568,19 @@ From step 8 (asked by its worker, 2026-12-05 and 06):
   they are. Why: a record's JSON form always names its types' current versions, so the copies move with the data; what
   moves is the type table (`"effect": 2`; elf's and dark-elf's `spell-cost-percent` at v2, its three new fields written
   at their defaults), no value, and no picture (Blender's `assemble.py` reads neither the type table nor the effects).
+
+The new-style glow (2026-12-06):
+- **GM3-P60 The new-style glow is built in step 6, as its part 6c, before its finals (the manager, 2026-12-06, on the
+  user's Q28)**: one finals round for the whole step. Step 9's rule is its `compose.py` (the build cache's
+  `claude-work/gm3/step9/`, read only). The lizardman's glow and every old-style model stay exactly as they are (GM2's
+  references unchanged). The Blender reference for a new-style glow scene follows the same rule, so the comparison stays
+  the engine against Blender under M6's limits; no limit or tolerance of any test is changed (if one doesn't hold, the
+  step stops and reports with the measures and options). Reference scenes: at least a glowing part in front of its own
+  model's other parts (a rune inside a blade's outline), a glowing part partly hidden by another part, and one
+  orthographic view; each new test shown able to fail. Before the finals a comparison picture for the manager in
+  `gm3/step6/approval/` (the engine's render beside step 9's compose on Blender's render of the same scene, whole and
+  enlarged); a spread per kind of view that is a matter of look is proposed with pictures and asked of the user (the
+  user's Q30, 2026-12-07: 4.7 times the view's outline).
 
 ### Earlier decisions that bind GM3
 
@@ -1518,7 +1561,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
    - Finished: Q85's `death` without the lift; the tests on the real chains; the springs running in the game's live
      figures (the sheet, the carousel, the maker: tails swing), their comparisons with the springs off and one skinning
      check (GM3-P6); the cost of the carousel's figure measured on the GPU and lavapipe.
-6. **The tones and the ink for new-style models** (engine; S5's decided part; GM3-P14–GM3-P17).
+6. **The tones and the ink for new-style models** (engine; S5's decided part; GM3-P14–GM3-P17). A worker on `gm3-step6`
+   from 2026-12-06 (with 6b and 6c); done 2026-12-07 ("How it works", step 6).
    - Owns: per-material lit, shadow, shine and glow tones; the band per material in each draw; the hard highlight
      following the view and its Blender rule in shader nodes; hatching off by the material flag for new-style models;
      ink widths per kind of view; each with its reference scenes and tests; `Docs/Renderer-3D.md`. Since O1 ("The
@@ -1534,7 +1578,16 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      hair; Decisions for M6 changed for new-style figures; with their Blender references. Left open, the step's to
      report with options, not to decide: whether old-style figures (GM2's heroes, until their rework) keep receiving no
      shadows (the user's question was about new-style figures, and a look the user approved is not changed without their
-     word); how an item in an old-style hero's hand is shadowed.
+     word); how an item in an old-style hero's hand is shadowed. *Answered 2026-12-06 (Q26, Q27): old-style figures
+     unchanged; the item shadowed by every caster of its hero's group.*
+   - **6c, added by GM3-P60 (the user's Q28, 2026-12-06):** a new-style glow in the engine by step 9's rule (`compose.py`:
+     screened over everything, the glowing part held out only by what lies in front of it), its spread set per kind of
+     view as the ink's widths, so step 9's approved sheets keep their look in the game (the user's Q30, 2026-12-07: 4.7
+     times the view's outline); the lizardman's glow and every
+     old-style model's unchanged (GM2's references as they are); the Blender references laid on by the same rule and
+     held under M6's limits, none changed; scenes with a glowing part in front of its own model's other parts, one
+     partly hidden by another part, and an orthographic view; a comparison picture for the manager before the finals
+     (`claude-work/gm3/step6/approval/`); one finals round with 6 and 6b.
 7. **`ForgeRules`** (rules; A2; GM3-P27, GM3-P29, GM3-P54). Running since 2026-12-05, a worker on `gm3-step7`; done
    2026-12-06 ("How it works", step 7).
    - Owns: `Forge/ForgeRules*.cs`; the modules `forge-ids`, `forge-items-weapons`, `forge-items-armour`,
@@ -2182,6 +2235,72 @@ GM3-P53, GM3-P57, GM3-P58; the rule written out in `Docs/Compositing-Port.md`, "
   Compositing-Port.md: four that can't differ, and the old rule through the game's screens, whose ends it gives alike
   today.
 
+### Step 6: the tones and the ink for new-style models, their own shadows (6b) and their glow (6c) (2026-12-06 and 07, the branch `gm3-step6`)
+
+The engine's rules, its harness and its measures are written out in `Docs/Renderer-3D.md` ("New-style models, how
+they're drawn", "Own shadows, how they're made", "New-style glow, how it's made", "New-style models in Blender"), with
+M6's decisions amended there for new-style models (Cel shading, Hatching, Glow, Shadows, Ink lines).
+- **A new-style model** is one drawn with a new-style palette (`Palette.NewStyle`): each slot's lit and shadow tone (no
+  mix toward the ink; GM3-P14), its own band edge in each draw and a hard highlight following the view (`Shine`: colour,
+  roughness, threshold; GM3-P15; the harness builds the engine's formula in shader nodes, not EEVEE's Glossy BSDF), its
+  own glow (colour × strength), no hatching by the material flag (`hatch = 0`, which every new model carries: step 2's
+  mannequins and hair, the test item; GM3-P16), the new-style ink and lines where its materials meet (O1), and its own
+  shadows (O2). Old-style palettes (GM2's models) draw exactly as before. Nothing in the game draws a new-style model
+  yet: the item and armour models and their palettes come with steps 9, 13 and 18.
+- **The ink** (O1): `render.style` v2 with `newStyleInk` (a v1 style reads with the study's `#43282a`), the game's
+  look `render/styles/game` written again with it (`data.pak` made again) and `look.py`'s two looks carrying it; GM2's
+  ink and every other number of "Ember, hearth" unchanged. `#43282a` is the study's ink on the fit models and the
+  samples (`Docs/Game/Style.md`, "The palettes": the man's; the elf's is `#4a2a2c`), for every new-style model by the
+  user's Q25; old-style models keep the view's ink. The lines where materials meet are Freestyle's material boundaries,
+  at the inner width.
+- **Ink widths per kind of view** (GM3-P17): a view's style carries its own widths (`View3D.Style`), so each kind of view
+  (portraits, battle, item pictures) takes its numbers when the step that shows it chooses them; the reference scenes
+  use the study's 2.3 and 1.25 px.
+- **Own shadows** (6b, O2): one sharp 2048² map a view (16 MiB, made only when something in the view receives its own
+  shadows) round the groups of the new-style items, every caster of those groups in it; the lookup moved as EEVEE moves
+  it (out along the triangle's normal and toward the sun by Blender's shadow texel radius at the point), at least 0.6 of
+  the map's texel: thin locks shadow the hair under them as in Blender ("care for thin hair"). Old-style figures receive
+  none, as M6 decided and the user's Q26 kept; an item drawn new-style in an old-style hand receives its whole group's,
+  the hero's body, garments and shield casting on it (Q27).
+- **The glow** (6c; Q28, GM3-P60): a new-style model's glow is step 9's (`compose.py`): its glowing parts drawn again
+  with everything else black (held out only by what lies in front of them, their own model's other parts included),
+  taken as sRGB and blurred as Pillow at the view's spread and 0.3 of it, and screened in 8-bit levels over the whole
+  view after the lines (`render.style`'s `newStyleGlow`, field 16 of v2, 11 px by default; "Ember, hearth" 14). The
+  spread is 4.7 times the view's outline, the ratio of step 9's sheets (the user's Q30, 2026-12-07): a view that shows
+  new-style items sets its own by that rule (steps 9, 13 and 18's too), as it sets the ink's widths. Over a thin
+  glowing stroke the engine's halo is half a level under Blender's on average (1.5 levels off; a large gem's 0.03):
+  Blender's film filter spreads a thin stroke's coverage wider than the engine's four samples, and the sRGB encoding
+  before the blur makes the spread coverage brighter; left as it is (the manager, 2026-12-07). The harness lays its
+  references on by the same rule (`render_new_style_glow`, `compose_glow.py`'s `screened`). The lizardman's glow and every
+  old-style model's are as they were (a fix to it made earlier in the step, a glowing node's other materials holding its
+  glow out, was taken back for GM3-P60: GM2's references never moved with it).
+- **The references** (`NewStyle` in `Scenes3D.cs`, 18 Blender files): the test item `new-style-item.glb` (`make_models.py`:
+  a sceptre in the role slots `gem`, `wrap`, `main.trim`, `main`, its flanges shadowing the grip and the head, the gem
+  glowing) in three views (perspective, turned, orthographic) and beside GM2's shapes (each model its own ink), the fit
+  woman with her long hair (step 2's `Assets/Models/anime/`, read in place) from the front and from behind, in
+  `tones.json`'s tones with Style.md's bands, and the test blade `new-style-blade.glb` (a rune of three glyphs glowing on
+  each dark flat face, inside the blade's outline, in step 9's Boreal tones) in perspective, crossed in front by an
+  old-style sword of its group (the glyph's glow held out there, the halo over the sword, the sword's shadow on the
+  blade) and orthographic; all under M6's limits on both drivers, none changed (the shadows' comparison: at most 8
+  stray edge pixels where 10–15 are allowed, at most 4 inside off by more than 16, the shadows' difference left over
+  1.1–9.3 % of M6's 10 %). Two faults of the harness found by them
+  and fixed: one holdout for every material left Freestyle no material boundary to draw, and the importer's hidden bone
+  shape, linked into the new-style collection, showed as a sphere in a skinned model's ink.
+- **Tests:** `NewStyleTests` (each model's ink by its style, beside each other; the lines where materials meet only on
+  new-style models; a material's band in every place it decides; no highlight in shadow; the highlights' size Blender's
+  on both devices; Blender's texel radius in perspective and orthographic views; a convex model doesn't shadow itself;
+  the new-style glow changes nothing farther than its reach, an old-style glow and the particles behind a model among
+  it; its spread the style's times the device scale), `View3DMemoryTests` (the own map only for new-style views, 16 MiB,
+  given back), `RenderStyleTests` and `FigureModeTests` (the new fields, v1's fixture read, the look file's keys), the
+  reference scenes; `ModelPackTests` counts the two new test models.
+- **Reported to the manager with pictures** (`claude-work/gm3/step6/approval/01`–`04`) and answered by the user on
+  2026-12-06 (Q25–Q28, "Questions from the steps"), all as recommended: the ink `#43282a` for every new-style model;
+  old-style figures unchanged; an item in an old-style hand shadowed by its whole group; a new-style glow by step 9's
+  rule, built here as 6c (GM3-P60). 6c's comparison picture for the manager, `approval/05-glow-6c.png`, seen by him
+  on 2026-12-07 (the engine's glow and Blender's with step 9's rule alike to the eye in all four scenes); the spread
+  asked of the user with `approval/06-glow-spread.png` (the game's look at 7, 14 and 21 px) and answered on 2026-12-07
+  (Q30): 4.7 times the view's outline, 14 px in the game's look.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -2247,3 +2366,13 @@ day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, ea
   moved. Recorded with it: the manager's GM3-P58 (2026-12-05: three.js's MIT notice with `SpringMath.cs`'s formulas, in
   the source, the packages and the credits). 10731 + 1489 = 12220 tests on the GPU and on lavapipe (43 new); 26
   mutations, 21 killed, 5 standing (four that can't differ, one no game screen shows today).
+- **2026-12-07, step 6 done (the branch `gm3-step6`, worked on 2026-12-06):** the tones and the ink for new-style models, their own shadows
+  and their glow, 6b and 6c made in the same commit ("How it works", step 6): each material's tones, band, hard
+  highlight and glow; the new-style ink `#43282a` (`render.style` v2, `data.pak` made again) and lines where materials
+  meet; one sharp own shadow map a view, moved as EEVEE moves its lookup; step 9's glow screened over everything
+  (`newStyleGlow`, 4.7 times the view's outline: Q30); a test item, the fit woman and a test blade with a glowing rune
+  held to Blender under M6's limits; GM2's look, the lizardman's glow and every old-style reference unchanged. Recorded
+  with it: the user's Q25–Q28 (step 6's report, all as recommended), Q29 (Abyss's weapons approved, 2026-12-07, with
+  step 9's batch) and Q30 (the glow's spread, 2026-12-07, as recommended), and the manager's GM3-P60 (6c). 10776 + 1489 = 12265 tests on the GPU and on lavapipe
+  (45 new); 82 mutations, 76 killed, 5 standing (three that can't differ, one the drivers make alike, one under every
+  limit), 1 withdrawn with the rule it broke; the end-to-end flow 639 of 639 on the GPU (447 s).

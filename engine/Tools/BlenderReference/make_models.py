@@ -737,6 +737,121 @@ def sword(path):
     export(path)
 
 
+def new_style_item(path):
+    """The new-style test item (GM3 step 6; Docs/Renderer-3D.md, "New-style models"): a sceptre in the role slots an
+    item's part models use (Docs/Game/Arms.md, "The items' model families"), every material unhatched (GM3-P16's flag),
+    one mesh, so where two materials meet the edge is shared (Freestyle's material boundary, the engine's FeaturesOf).
+    Turned about Z from the bottom: a cut gem for a pommel (gem), the grip (wrap), a collar (main.trim), a smooth bulb of a
+    head (main) and its cap (main.trim), smooth with hard edges past 30°; a guard bar across it (main.trim, flat) and four
+    flanges on the head (main, flat), which cast shadows on the grip and the head."""
+    slots = [material(name, colour) for name, colour in
+             (("gem", "#48dba4"), ("wrap", "#5c3530"), ("main.trim", "#f0c75e"), ("main", "#dfe6ee"))]
+    for m in slots:
+        m["hatch"] = 0
+    gem, wrap, trim, main = range(4)
+    # (radius, height, material of the band from this ring up to the next).
+    profile = [
+        (0.0, 0.0, gem), (0.035, 0.012, gem), (0.05, 0.045, gem), (0.04, 0.08, gem), (0.028, 0.1, wrap),
+        (0.03, 0.2, wrap), (0.03, 0.32, wrap), (0.034, 0.4, trim), (0.055, 0.42, trim), (0.05, 0.46, main),
+        (0.085, 0.55, main), (0.1, 0.66, main), (0.085, 0.78, main), (0.05, 0.86, trim), (0.04, 0.9, trim), (0.0, 0.96, trim),
+    ]
+    segments = 32
+    bm = bmesh.new()
+    rings = []
+    for radius, height, _ in profile:
+        if radius == 0:
+            rings.append([bm.verts.new((0, 0, height))])
+        else:
+            rings.append([bm.verts.new((radius * math.cos(2 * math.pi * k / segments), radius * math.sin(2 * math.pi * k / segments), height))
+                          for k in range(segments)])
+    for i in range(len(profile) - 1):
+        lower, upper, index = rings[i], rings[i + 1], profile[i][2]
+        for k in range(segments):
+            k1 = (k + 1) % segments
+            if len(lower) == 1:
+                face = bm.faces.new((lower[0], upper[k], upper[k1]))
+            elif len(upper) == 1:
+                face = bm.faces.new((lower[k], lower[k1], upper[0]))
+            else:
+                face = bm.faces.new((lower[k], lower[k1], upper[k1], upper[k]))
+            face.material_index = index
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("sceptre")
+    bm.to_mesh(mesh)
+    bm.free()
+    for m in slots:
+        mesh.materials.append(m)
+    mesh.shade_smooth()
+    mesh.set_sharp_from_angle(angle=math.radians(30))
+    sceptre = mesh_object("Sceptre", mesh)
+    # The guard bar and the flanges, flat (box_mesh's faces take its one material).
+    mesh_object("Guard", box_mesh("guard", (0.3, 0.05, 0.035), [slots[trim]]), sceptre, location=(0, 0, 0.43))
+    flange = box_mesh("flange", (0.07, 0.016, 0.26), [slots[main]])
+    for turn in (0, 90, 180, 270):
+        a = math.radians(turn + 45)
+        mesh_object(f"Flange{turn}", flange, sceptre, location=(0.09 * math.cos(a), 0.09 * math.sin(a), 0.66), rotation=(0, 0, turn + 45))
+    export(path)
+
+
+def new_style_blade(path):
+    """The new-style glow's test blade (GM3 step 6c; Docs/Renderer-3D.md, "New-style glow"): a straight sword standing on
+    Z, every material unhatched: a pommel and a guard (main.trim), the grip (wrap), the blade (flat faces: a hexagon's
+    section, a flat face 32 mm wide each side, dark as GM3 step 9's fullers under their runes (dark), and bevels to the
+    edges (main), tapering to the point) and a rune of three glyphs on each flat face, raised 0.7 mm off it (rune, the
+    glowing material), so the glow lies inside the blade's outline, in front of the model's other parts."""
+    slots = [material(name, colour) for name, colour in
+             (("main", "#dfe6ee"), ("main.trim", "#f0c75e"), ("wrap", "#5c3530"), ("rune", "#bff3ff"), ("dark", "#3c3f48"))]
+    for m in slots:
+        m["hatch"] = 0
+    main, trim, wrap, rune, dark = slots
+    mesh_object("Pommel", box_mesh("pommel", (0.04, 0.032, 0.03), [trim]), location=(0, 0, 0.0))
+    mesh_object("Grip", box_mesh("grip", (0.026, 0.024, 0.14), [wrap]), location=(0, 0, 0.085))
+    mesh_object("Guard", box_mesh("guard", (0.17, 0.04, 0.028), [trim]), location=(0, 0, 0.17))
+    # The blade: a hexagon's section (edges at x ±w, flat faces at y ±0.006 from x −0.016 to 0.016), from the guard to
+    # 0.80 m, narrowing from 28 to 22 mm, then to its point at 0.88 m.
+    bm = bmesh.new()
+
+    def section(z, w):
+        f = 0.016 * w / 0.028
+        return [bm.verts.new(p) for p in ((w, 0, z), (f, 0.006, z), (-f, 0.006, z), (-w, 0, z), (-f, -0.006, z), (f, -0.006, z))]
+    base, top = section(0.184, 0.028), section(0.80, 0.022)
+    point = bm.verts.new((0, 0, 0.88))
+    bm.faces.new(list(reversed(base)))
+    for k in range(6):
+        k1 = (k + 1) % 6
+        # The flat faces (from the section's second corner to its third, and its fifth to its sixth) dark, the bevels steel.
+        flat = 1 if k in (1, 4) else 0
+        bm.faces.new((base[k], base[k1], top[k1], top[k])).material_index = flat
+        bm.faces.new((top[k], top[k1], point)).material_index = flat
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("blade")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(main)
+    mesh.materials.append(dark)
+    mesh_object("Blade", mesh)
+    # The rune: strokes 4 mm wide between points (x, z) on a flat face, in three glyphs up the blade (a stem with two
+    # ticks, a stem forking at its top, a diamond); on the front face (−Y) and mirrored on the back.
+    strokes = [((0, 0.29), (0, 0.36)), ((0, 0.35), (0.012, 0.335)), ((0, 0.325), (0.012, 0.31)),
+               ((0, 0.42), (0, 0.48)), ((0, 0.48), (-0.011, 0.5)), ((0, 0.48), (0.011, 0.5)),
+               ((0, 0.56), (0.01, 0.58)), ((0.01, 0.58), (0, 0.6)), ((0, 0.6), (-0.01, 0.58)), ((-0.01, 0.58), (0, 0.56))]
+    bm = bmesh.new()
+    for side in (-1, 1):
+        for (x0, z0), (x1, z1) in strokes:
+            length = math.hypot(x1 - x0, z1 - z0) + 0.004
+            made = bmesh.ops.create_cube(bm, size=1)["verts"]
+            bmesh.ops.scale(bm, vec=(0.004, 0.001, length), verts=made)
+            turn = Matrix.Rotation(math.atan2(x1 - x0, z1 - z0), 3, "Y")
+            bmesh.ops.rotate(bm, verts=made, cent=(0, 0, 0), matrix=turn)
+            bmesh.ops.translate(bm, verts=made, vec=((x0 + x1) / 2, side * 0.0062, (z0 + z1) / 2))
+    mesh = bpy.data.meshes.new("rune")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(rune)
+    mesh_object("Rune", mesh)
+    export(path)
+
+
 def tabard_mesh(rig, groups):
     """A tabard skinned to a rig of the figure's bones: a front and a back panel over the torso down
     to mid-thigh, each cut into a grid; weighted by height to chest, spine and hips, below the hips
@@ -2471,7 +2586,8 @@ BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage
             "figure": figure, "reach": reach, "stocky": stocky, "sword": sword, "tabard": tabard, "pennant": pennant,
             "hierarchy": hierarchy, "dolly": dolly, "jiruan": jiruan,
             "jiruan-acting": jiruan_acting, "normals": normals,
-            "springs": springs, "springs-pendulum": springs_pendulum, "springs-cape": springs_cape, "springs-limits": springs_limits}
+            "springs": springs, "springs-pendulum": springs_pendulum, "springs-cape": springs_cape, "springs-limits": springs_limits,
+            "new-style-item": new_style_item, "new-style-blade": new_style_blade}
 
 
 def main():

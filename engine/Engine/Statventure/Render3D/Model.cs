@@ -48,6 +48,7 @@ struct FeatureEdge
     public uint C;
     public uint D;
     public float Cosine;
+    /// <summary>The island it lies on, with <see cref="Model.MaterialBoundary"/> where its two faces' materials differ.</summary>
     public uint Island;
 }
 
@@ -94,6 +95,12 @@ public sealed class Model : IDisposable
     readonly bool[] _reached;
 
     static readonly Palette Empty = new();
+
+    /// <summary>
+    /// A feature edge's island bit where the edge's two faces have different materials (Freestyle's material boundary), which
+    /// a new-style model inks (Docs/Renderer-3D.md, "New-style models"; feature.vert).
+    /// </summary>
+    internal const uint MaterialBoundary = 1u << 31;
 
     public ModelData Data { get; }
 
@@ -190,7 +197,12 @@ public sealed class Model : IDisposable
             if (faces.Count >= 2)
                 d = faces[1].Primitive == first.Primitive ? faces[1].Opposite
                     : local[first.Primitive].GetValueOrDefault(weldOf[faces[1].Primitive][faces[1].Opposite], uint.MaxValue);
-            lists[first.Primitive].Add(new FeatureEdge { A = first.A, B = first.B, C = first.Opposite, D = d, Cosine = cosine, Island = islands[first.Primitive][first.A] });
+            // Where two materials meet (Freestyle's material boundary: the two faces' materials differ), for new-style models.
+            var boundary = faces.Count == 2 && mesh.Primitives[faces[0].Primitive].Material != mesh.Primitives[faces[1].Primitive].Material;
+            lists[first.Primitive].Add(new FeatureEdge
+            {
+                A = first.A, B = first.B, C = first.Opposite, D = d, Cosine = cosine, Island = islands[first.Primitive][first.A] | (boundary ? MaterialBoundary : 0),
+            });
         }
         var meshKey = new object();
         return (lists.Select(list => list.Count == 0 ? null
@@ -249,7 +261,10 @@ public sealed class Model : IDisposable
     /// Docs/Animation.md). <paramref name="owner"/> is the items' group, which a 3D view's picking
     /// gives back (a new object when none is given): gear drawn with its wearer's owner is one model
     /// with it (one outline, one glow mask). The hatching is anchored at <paramref name="anchor"/> on
-    /// screen (world space; the transform's origin when none is given): gear takes its wearer's.
+    /// screen (world space; the transform's origin when none is given): gear takes its wearer's. A
+    /// new-style palette (<see cref="Palette.NewStyle"/>; Docs/Renderer-3D.md, "New-style models") gives
+    /// its slots' band edges, highlights and glows, and makes the items new-style ones that receive their
+    /// own shadows; the hatching stays the material's flag.
     /// </summary>
     public void Draw(List<DrawItem> items, Matrix4x4 transform, Palette? palette = null, CelStyle? style = null, bool scenery = false, ModelPose? pose = null,
         object? owner = null, Matrix4x4[]? world = null, Vector3? anchor = null)
@@ -271,6 +286,7 @@ public sealed class Model : IDisposable
             {
                 var material = Data.MaterialOf(primitives[p]);
                 var (lit, shadow) = palette.Resolve(material, style);
+                var tone = palette.ToneOf(material);
                 var mesh = _meshes[meshIndex][p];
                 var item = joints != null && _skins[meshIndex][p] is { } data
                     ? new DrawItem(mesh, transform, lit, material.DoubleSided) { Skin = Job(mesh, data, joints) }
@@ -279,7 +295,8 @@ public sealed class Model : IDisposable
                 {
                     Shading = Shading.Cel, Shadow = shadow, Group = group, Part = node + 1, Ink = Data.Nodes[node].Ink,
                     CastsShadow = true, ReceivesShadows = scenery, Hatch = material.Hatch, Anchor = anchor ?? transform.Translation,
-                    Glow = material.Emission, Features = _features[meshIndex][p], Islands = _islands[meshIndex][p],
+                    Glow = tone?.Glow ?? material.Emission, Features = _features[meshIndex][p], Islands = _islands[meshIndex][p],
+                    Band = tone?.Band, Shine = tone?.Shine, NewStyle = palette.NewStyle, OwnShadows = palette.NewStyle,
                 };
                 // Unlit (a Background shader): flat in its colour. An Emission shader alone: flat in
                 // its emission, glowing. Neither is hatched (Docs/Renderer-3D.md, "Glow").

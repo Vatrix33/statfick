@@ -22,7 +22,7 @@ public class RenderStyleTests
     static readonly CelStyle Distinct = new(Colors.FromHex("#1a2b3c"), 0.11f, 0.22f)
     {
         OutlineWidth = 3.3f, InnerWidth = 4.4f, CreaseAngle = 105.5f, HatchSpacing = 6.6f, HatchWidth = 7.7f, HatchAngle = 88.8f, HatchInk = 0.99f,
-        GlowWide = 10.1f, GlowCore = 12.2f, GlowBoost = 13.3f,
+        GlowWide = 10.1f, GlowCore = 12.2f, GlowBoost = 13.3f, NewStyleInk = Colors.FromHex("#4d5e6f"), NewStyleGlow = 16.6f,
     };
 
     static readonly SunLight DistinctSun = new(new Vector3(-0.25f, 0.5f, 0.75f), 14.4f) { Angle = 15.5f };
@@ -48,21 +48,25 @@ public class RenderStyleTests
         Assert.Equal(Distinct, style.Cel);
         Assert.Equal(DistinctSun, style.SunLight);
         Assert.Equal("#1a2b3c", style.Ink);
+        Assert.Equal("#4d5e6f", style.NewStyleInk);
         // Each of CelStyle's numbers has its field (a number added to CelStyle and not here fails), read from its own property.
         var celNames = typeof(CelStyle).GetProperties(BindingFlags.Public | BindingFlags.Instance).Where(p => p.CanWrite || p.SetMethod != null).Select(p => p.Name).Order().ToList();
         Assert.Contains("Ink", celNames);
+        Assert.Contains("NewStyleInk", celNames);
         var fields = RecordShape.Of<RenderStyle>().Fields.Select(f => f.Name).Where(n => n != nameof(RenderStyle.Sun)).Order().ToList();
         Assert.Equal(celNames, fields);
-        foreach (var name in celNames.Where(n => n != "Ink"))
+        foreach (var name in celNames.Where(n => n is not ("Ink" or "NewStyleInk")))
             Assert.Equal(typeof(CelStyle).GetProperty(name)!.GetValue(Distinct), typeof(RenderStyle).GetProperty(name)!.GetValue(style));
         Assert.Equal(["Angle", "Direction", "Strength"], RecordShape.Of<RenderSun>().Fields.Select(f => f.Name).Order());
         // An ink between levels (a style made in code, not read from text) to its nearest: 254.745, 127.5 and 0.5355 levels.
         Assert.Equal("#ff8001", RenderStyle.Of(Distinct with { Ink = new Vector4(0.999f, 0.5f, 0.0021f, 1) }, DistinctSun).Ink);
-        // The ink back to its text at every level.
+        Assert.Equal("#ff8001", RenderStyle.Of(Distinct with { NewStyleInk = new Vector4(0.999f, 0.5f, 0.0021f, 1) }, DistinctSun).NewStyleInk);
+        // The inks back to their text at every level.
         for (var level = 0; level < 256; level++)
         {
             var hex = $"#{level:x2}{255 - level:x2}{level / 2:x2}";
             Assert.Equal(hex, RenderStyle.Of(new RenderStyle { Ink = hex }.Cel, DistinctSun).Ink);
+            Assert.Equal(hex, RenderStyle.Of(new RenderStyle { NewStyleInk = hex }.Cel, DistinctSun).NewStyleInk);
         }
     }
 
@@ -77,14 +81,16 @@ public class RenderStyleTests
         var path = Path.Combine(FigureFiles.Looks, "ember-hearth.json");
         using var file = JsonDocument.Parse(File.ReadAllText(path));
         var style = (Dictionary<string, object?>)JsonSerializer.Deserialize<Dictionary<string, object?>>(file.RootElement.GetProperty("style").GetRawText())!;
-        style["$types"] = new Dictionary<string, int> { ["render.style"] = 1, ["render.style.sun"] = 1 };
+        style["$types"] = new Dictionary<string, int> { ["render.style"] = 2, ["render.style.sun"] = 1 };
         style["sun"] = file.RootElement.GetProperty("sun");
         var read = RecordSerializer.FromJson<RenderStyle>(JsonSerializer.SerializeToUtf8Bytes(style));
         var look = FigureLook.Load(path);
         Assert.Equal((look.Style, look.Sun), (read.Cel, read.SunLight));
-        // And the form written has exactly those keys.
+        // And the form written has exactly those keys, in its fields' order (the new-style ink and glow, version 2's, after
+        // the sun).
         using var written = JsonDocument.Parse(RecordSerializer.ToJson(RenderStyle.Of(look.Style, look.Sun)));
-        Assert.Equal(["$types", .. FigureLook.StyleKeys, "sun"], written.RootElement.EnumerateObject().Select(p => p.Name));
+        Assert.Equal(["$types", .. FigureLook.StyleKeys.Where(k => k is not ("newStyleInk" or "newStyleGlow")), "sun", "newStyleInk", "newStyleGlow"],
+            written.RootElement.EnumerateObject().Select(p => p.Name));
         Assert.Equal(["direction", "strength", "angle"], written.RootElement.GetProperty("sun").EnumerateObject().Select(p => p.Name));
     }
 
@@ -105,6 +111,8 @@ public class RenderStyleTests
         { "glowWide", "{\"glowWide\": \"NaN\"}", "$.glowWide: it must be a finite number (it is NaN)" },
         { "glowCore", "{\"glowCore\": \"NaN\"}", "$.glowCore: it must be a finite number (it is NaN)" },
         { "glowBoost", "{\"glowBoost\": \"NaN\"}", "$.glowBoost: it must be a finite number (it is NaN)" },
+        { "newStyleInk", "{\"newStyleInk\": \"43282a\"}", "$.newStyleInk: \"43282a\" isn't a colour (#rrggbb)" },
+        { "newStyleGlow", "{\"newStyleGlow\": \"NaN\"}", "$.newStyleGlow: it must be a finite number (it is NaN)" },
         { "direction 0", "{\"sun\": {\"direction\": [0, 0, 0]}}", "$.sun.direction: the direction must not be 0" },
         { "direction NaN", "{\"sun\": {\"direction\": [0, \"NaN\", 1]}}", "$.sun.direction: the direction must be three finite numbers" },
         { "strength below 0", "{\"sun\": {\"strength\": -0.5}}", "$.sun.strength: the strength must be a finite number, 0 or more (it is -0.5)" },
@@ -197,5 +205,17 @@ public class RenderStyleTests
     {
         RecordFixtures.Ensure("defaults", new RenderStyle());
         RecordFixtures.Ensure("distinct", RenderStyle.Of(Distinct, DistinctSun));
+        // Version 2 (GM3 step 6): the new-style ink and glow.
+        RecordFixtures.Ensure("new-style", RenderStyle.Of(Distinct, DistinctSun));
+    }
+
+    /// <summary>A version 1 style (no new-style ink or glow) reads with the defaults, the study's ink; the rest as it was.</summary>
+    [Fact]
+    public void AVersion1StyleTakesTheStudysInk()
+    {
+        var (value, _) = RecordFixtures.Load("render.style", "distinct", ".json");
+        var style = Assert.IsType<RenderStyle>(value);
+        Assert.Equal(("#43282a", 11f), (style.NewStyleInk, style.NewStyleGlow));
+        Assert.Equal(RenderStyle.Of(Distinct, DistinctSun) with { NewStyleInk = "#43282a", NewStyleGlow = 11 }, style);
     }
 }

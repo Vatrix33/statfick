@@ -4,7 +4,7 @@
 // screen, so feature.frag can mark the pixels it passes with the nearest point on it. Creases no
 // sharper than the crease angle are dropped. Six vertices an edge, pulled by gl_VertexIndex. Each also
 // carries the sheet it lies on (mesh_types.glsl, sheetOf), for the test of what covers it (ink_edges.frag), and
-// whether it is drawn only as a silhouette.
+// whether it is drawn only as a silhouette. An edge's island has bit 31 set where two materials meet.
 #include "common.glsl"
 #include "mesh_types.glsl"
 
@@ -34,12 +34,14 @@ void main()
     vec4 worldA = pc.draw.model * vec4(pc.vertices.items[e.a].position, 1.0);
     vec4 worldB = pc.draw.model * vec4(pc.vertices.items[e.b].position, 1.0);
     vec3 viewA = (pc.scene.view * worldA).xyz, viewB = (pc.scene.view * worldB).xyz;
-    // Open edges (cosine −2) always; creases when their faces are further apart than the crease angle allows; else
-    // silhouettes, one face toward the viewer and the other away (Freestyle's on a mesh, its face smoothness off: the
-    // contour of a piece lying on another, which the per-pixel tests see as one surface). The second face's normal,
-    // made from the edge as the first face runs it, points against its own winding: the two face the same way when
-    // their normals don't.
-    bool contour = e.cosine >= pc.creaseCos;
+    // Open edges (cosine −2) always; creases when their faces are further apart than the crease angle allows; on a
+    // new-style model (Docs/Renderer-3D.md, "New-style models"), where two materials meet (the island's bit 31, Model's
+    // FeaturesOf: Freestyle's material boundary) always; else silhouettes, one face toward the viewer and the other away
+    // (Freestyle's on a mesh, its face smoothness off: the contour of a piece lying on another, which the per-pixel tests
+    // see as one surface). The second face's normal, made from the edge as the first face runs it, points against its
+    // own winding: the two face the same way when their normals don't.
+    bool boundary = (e.island & 0x80000000u) != 0u && (pc.draw.flags & DRAW_NEW_STYLE) != 0u;
+    bool contour = !boundary && e.cosine >= pc.creaseCos;
     if (contour)
     {
         vec3 nA = faceNormal(viewA, viewB, e.c), nB = faceNormal(viewA, viewB, e.d);
@@ -56,7 +58,7 @@ void main()
     vB = sb;
     vDepth = vec2(-viewA.z, -viewB.z);
     vContour = contour ? 1u : 0u;
-    vSheet = sheetOf(pc.draw.sheet, e.island);
+    vSheet = sheetOf(pc.draw.sheet, e.island & 0x7FFFFFFFu);
     vec2 along = sb - sa;
     float length2 = dot(along, along);
     vec2 dir = length2 > 1e-8 ? along * inversesqrt(length2) : vec2(1.0, 0.0);

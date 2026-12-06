@@ -29,8 +29,8 @@ void main()
     // The view depth along the edge: linear on screen for orthographic views, its reciprocal for perspective ones.
     float depth = pc.scene.orthographic != 0u ? mix(vDepth.x, vDepth.y, t) : 1.0 / mix(1.0 / vDepth.x, 1.0 / vDepth.y, t);
     uvec2 q = uvec2(round(clamp(offset / 0.75 * 0.5 + 0.5, 0.0, 1.0) * 31.0));
-    // x: the sheet (bits 0-15) and the ink flag (18); z: the offset (bits 0-9), a silhouette only (11), the draw's model
-    // and part (12-21, 22-29: mesh_types.glsl, MeshDraw.surface); w: 1, an edge point here.
-    outFeature = uvec4((pc.draw.surface & (1u << 18)) | vSheet, floatBitsToUint(depth),
+    // x: the sheet (bits 0-15), the ink flag (18) and a new-style model's (31); z: the offset (bits 0-9), a silhouette
+    // only (11), the draw's model and part (12-21, 22-29: mesh_types.glsl, MeshDraw.surface); w: 1, an edge point here.
+    outFeature = uvec4((pc.draw.surface & ((1u << 18) | SURFACE_NEW_STYLE)) | vSheet, floatBitsToUint(depth),
         q.x | q.y << 5 | vContour << 11 | (pc.draw.surface & 0x3FFFFu) << 12, 1u);
 }

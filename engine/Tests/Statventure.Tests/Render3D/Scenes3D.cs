@@ -120,11 +120,63 @@ public sealed record ModelObject3D(string File, Vector3 Translation, Vector3 Rot
     /// <summary>The model's own palette instead of the scene's (figures of one rig in different colours: Ji'ruan and his imps).</summary>
     public Dictionary<string, string>? Palette { get; init; }
 
+    /// <summary>
+    /// A new-style model (Docs/Renderer-3D.md, "New-style models"; GM3 step 6): its slots' tones instead of a palette (a
+    /// new-style palette: its own band edges, highlights and glows, the new-style ink, lines where its materials meet, its
+    /// own shadows).
+    /// </summary>
+    public Dictionary<string, Tone3D>? Tones { get; init; }
+
+    /// <summary>The palette the model draws with: its tones', its own, or the scene's.</summary>
+    public Palette PaletteIn(Scene3D scene) =>
+        Tones is { } tones ? Tone3D.PaletteOf(tones) : new Palette(Palette ?? scene.Palette, scene.Shadows);
+
     public Matrix4x4 Model => Placement ?? Matrix4x4.CreateScale(Scale)
         * Matrix4x4.CreateRotationX(RotationDegrees.X * MathF.PI / 180)
         * Matrix4x4.CreateRotationY(RotationDegrees.Y * MathF.PI / 180)
         * Matrix4x4.CreateRotationZ(RotationDegrees.Z * MathF.PI / 180)
         * Matrix4x4.CreateTranslation(Translation);
+}
+
+/// <summary>
+/// A new-style material's tones in a scene (sRGB "#rrggbb"; Docs/Renderer-3D.md, "New-style models"): lit and shadow, its
+/// own band edge (null: the style's), a hard highlight (its colour, roughness and threshold) and a glow (its colour times
+/// its strength, linear; null: the material's own emission).
+/// </summary>
+public sealed record Tone3D(string Lit, string Shadow)
+{
+    public float? Band { get; init; }
+    public (string Color, float Roughness, float Threshold)? Shine { get; init; }
+    public Vector3? Glow { get; init; }
+
+    public PaletteTone Tone => new(Colors.LinearFromHex(Lit), Colors.LinearFromHex(Shadow))
+    {
+        Band = Band,
+        Shine = Shine is { } s ? new Shine(Colors.LinearFromHex(s.Color), s.Roughness, s.Threshold) : null,
+        Glow = Glow,
+    };
+
+    /// <summary>The new-style palette of these tones.</summary>
+    public static Palette PaletteOf(IReadOnlyDictionary<string, Tone3D> tones)
+    {
+        var palette = new Palette { NewStyle = true };
+        foreach (var (slot, tone) in tones)
+            palette.Set(slot, tone.Tone);
+        return palette;
+    }
+
+    /// <summary>The tones as the scene file gives them to render_scenes.py (only what is set).</summary>
+    public Dictionary<string, object> Json()
+    {
+        var json = new Dictionary<string, object> { ["lit"] = Lit, ["shadow"] = Shadow };
+        if (Band is { } band)
+            json["band"] = band;
+        if (Shine is { } shine)
+            json["shine"] = new Dictionary<string, object> { ["colour"] = shine.Color, ["roughness"] = shine.Roughness, ["threshold"] = shine.Threshold };
+        if (Glow is { } glow)
+            json["glow"] = new[] { glow.X, glow.Y, glow.Z };
+        return json;
+    }
 }
 
 /// <summary>
@@ -465,6 +517,140 @@ public static class Scenes3D
             Models = [new("shapes.glb", Vector3.Zero, new(0, -15, 0))],
             Palette = new() { ["cloth"] = "#3f4f8f", ["metal.base"] = "#5f6a78", ["metal.trim"] = "#b08a3c" },
             Sun = new SunLight(new(-1, 0.35f, 0.6f), 3),
+        },
+        .. NewStyle.Scenes,
+    ];
+}
+
+/// <summary>
+/// The new-style models' scenes (GM3 step 6; Docs/Renderer-3D.md, "New-style models", "Own shadows"): the new-style test
+/// item (make_models.py's sceptre) in the study's tones (Docs/Game/Style.md, "The palettes": steel, gold, leather, the
+/// gem), each material's band, the hard highlights on the steel, the gold and the gem, the gem's glow, the lines where
+/// its materials meet and the shadows it casts on itself (the guard on the grip, the flanges on the head), under the
+/// study's sun (strength π, 0.8° across). The same item from in front, from the other side (the highlights follow the
+/// view, the sun the same), orthographic from above, and beside an old-style model (which keeps its look: no shadows of
+/// its own, no lines where its materials meet).
+/// </summary>
+public static class NewStyle
+{
+    /// <summary>The study's tones for the item's role slots (the steel and gold's highlights, the gem's band, highlight and glow).</summary>
+    public static readonly Dictionary<string, Tone3D> ItemTones = new()
+    {
+        ["main"] = new("#dfe6ee", "#8f9db3") { Band = 0.3f, Shine = ("#ffffff", 0.3f, 0.9f) },
+        ["main.trim"] = new("#f0c75e", "#b98237") { Shine = ("#fff3c2", 0.4f, 0.4f) },
+        ["wrap"] = new("#8f5b3d", "#5c3530") { Band = 0.36f },
+        ["gem"] = new("#48dba4", "#178a6a") { Band = 0.22f, Shine = ("#e9fff4", 0.3f, 0.55f), Glow = new(0.1f, 0.9f, 0.55f) },
+    };
+
+    /// <summary>The study's sun (Docs/Game/Style.md, "The light and the render"): strength π, 0.8° across, from the front left and above.</summary>
+    public static readonly SunLight Sun = new(new(-0.45f, 0.75f, 0.85f), MathF.PI) { Angle = 0.8f };
+
+    /// <summary>The view's style: the engine's, with the study's line widths (2.3 and 1.25 px).</summary>
+    public static readonly CelStyle Style = CelStyle.Default with { OutlineWidth = 2.3f, InnerWidth = 1.25f };
+
+    static ModelObject3D Item(Vector3 at, Vector3 turn, float scale = 1) => new("new-style-item.glb", at, turn, scale) { Tones = ItemTones };
+
+    /// <summary>The fit woman's mannequin and long hair (GM3 step 2's, engine/Assets/Models/anime), from the test models' folder.</summary>
+    const string Anime = "../../../../Assets/Models/anime/";
+
+    /// <summary>The anime family's tones (Tools/Models/anime/tones.json) with Style.md's bands: the hair's 0.22, the rest's 0.30.</summary>
+    public static readonly Dictionary<string, Tone3D> FitTones = new()
+    {
+        ["mannequin"] = new("#e7e0d4", "#b5abae") { Band = 0.3f },
+        ["hair"] = new("#f7e6b1", "#e0b582") { Band = 0.22f },
+    };
+
+    static Vector3 Linear(string hex) => Colors.LinearFromHex(hex) is var c ? new(c.X, c.Y, c.Z) : default;
+
+    /// <summary>
+    /// The glow's test blade's tones (GM3 step 6c): the item's steel, gold and leather, and the dark ground of the flat
+    /// faces and the rune on it in step 9's Boreal tones (forge.py's makers), the rune lit and shadow alike, glowing in its
+    /// pale blue at strength 1.
+    /// </summary>
+    public static readonly Dictionary<string, Tone3D> BladeTones = new()
+    {
+        ["main"] = ItemTones["main"],
+        ["main.trim"] = ItemTones["main.trim"],
+        ["wrap"] = ItemTones["wrap"],
+        ["dark"] = new("#3c3f48", "#24262c") { Band = 0.3f },
+        ["rune"] = new("#c4ecff", "#c4ecff") { Band = 0.3f, Glow = Linear("#86d2ff") },
+    };
+
+    static ModelObject3D Blade(Vector3 turn) => new("new-style-blade.glb", Vector3.Zero, turn) { Tones = BladeTones };
+
+    /// <summary>
+    /// The old-style test sword (sword.glb: its blade along −Z, flat across Y) at 0.6 times its size, 7 cm in front of the
+    /// blade, its length rising 25° to the right across the middle glyph, its flat toward the viewer.
+    /// </summary>
+    static ModelObject3D CrossingSword()
+    {
+        float c = MathF.Cos(25 * MathF.PI / 180), s = MathF.Sin(25 * MathF.PI / 180), k = 0.6f;
+        // Rows: where its X (across the blade), Y (its thickness) and Z (its length) go; then its origin, the guard 0.4 m
+        // up its length from the blade's middle at 0.1 m, so the blade's middle lies over the glyph.
+        var placement = new Matrix4x4(-s * k, c * k, 0, 0, 0, 0, k, 0, c * k, s * k, 0, 0, 0.06f * c, 0.455f + 0.06f * s, 0.07f, 1);
+        return new("sword.glb", Vector3.Zero, Vector3.Zero) { Placement = placement };
+    }
+
+    /// <summary>The blade's glow scenes' ground: the study's backdrop halfway down (compose.py's), where a glow shows.</summary>
+    const string Backdrop = "#637a83";
+
+    static ModelObject3D[] FitWoman(float turn) =>
+    [
+        new(Anime + "mannequins/human-female-average.glb", Vector3.Zero, new(0, turn, 0)) { Tones = FitTones, Group = "fit-woman" },
+        new(Anime + "parts/hair/long/human-female-average.glb", Vector3.Zero, new(0, turn, 0)) { Tones = FitTones, Group = "fit-woman" },
+    ];
+
+    public static Scene3D[] Scenes =>
+    [
+        new("new-style-item", 300, 420, "#b8b0a0", new Camera3D(Projection.Perspective, new(0.25f, 0.75f, 1.55f), new(0, 0.5f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = [Item(Vector3.Zero, new(0, 20, 0))], Sun = Sun, Style = Style,
+        },
+        new("new-style-item-turned", 300, 420, "#b8b0a0", new Camera3D(Projection.Perspective, new(-1.2f, 0.95f, 0.9f), new(0, 0.5f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = [Item(Vector3.Zero, new(0, 20, 0))], Sun = Sun, Style = Style,
+        },
+        new("new-style-item-ortho", 360, 300, "#b8b0a0", new Camera3D(Projection.Orthographic, new(0.8f, 1.6f, 0.9f), new(0, 0.45f, 0), OrthographicHeight: 1.1f), [])
+        {
+            Models = [Item(Vector3.Zero, new(0, -30, 0))], Sun = Sun, Style = Style,
+        },
+        // Beside the old-style shapes (their scene palette, the style's shadows and hatching), lying away from the sun's
+        // side of the item so neither shadows the other; the item at 1.6 times its size, so its own shadows are more than
+        // slivers a pixel or two wide.
+        new("new-style-beside-old", 420, 320, "#b8b0a0", new Camera3D(Projection.Perspective, new(0.6f, 1.6f, 3.6f), new(0.4f, 0.72f, 0), FieldOfViewDegrees: 40), [])
+        {
+            Models = [new("shapes.glb", new(0.9f, 0, -0.6f), new(0, -10, 0), 0.6f), Item(new(-0.55f, 0, 0.4f), new(0, 20, 0), 1.6f)],
+            Palette = new() { ["cloth"] = "#7b5a3a", ["metal.base"] = "#8a8f96", ["metal.trim"] = "#c9a46a" },
+            Sun = Sun, Style = Style,
+        },
+        new("new-style-fit-woman", 360, 420, "#b8b0a0", new Camera3D(Projection.Perspective, new(0.6f, 1.55f, 1.15f), new(0, 1.33f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = FitWoman(0), Sun = Sun, Style = Style,
+        },
+        new("new-style-fit-woman-back", 360, 420, "#b8b0a0", new Camera3D(Projection.Perspective, new(-0.55f, 1.6f, -1.15f), new(0, 1.3f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = FitWoman(0), Sun = new SunLight(new(0.5f, 0.8f, -0.45f), MathF.PI) { Angle = 0.8f }, Style = Style,
+        },
+        // The new-style glow (GM3 step 6c, GM3-P60): the rune's glow screened over the blade it lies on, inside its outline
+        // (which the old rule, the halo behind its model, couldn't show), and over the ground about it; the guard's shadow
+        // on the grip, away from the glow, holds the blade's own shadows to Blender's where the halo doesn't lie.
+        new("new-style-glow", 320, 480, Backdrop, new Camera3D(Projection.Perspective, new(0.15f, 0.38f, 0.95f), new(0, 0.37f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = [Blade(new(0, 15, 0))], Sun = Sun, Style = Style,
+        },
+        // Partly hidden: an old-style sword in the blade's group (an old-style hand's part before a new-style item, Q27)
+        // crosses the middle glyph in front: it holds that part's glow out (only what lies in front does), the halo of
+        // what shows lies over it too, and it shadows the blade as one of its group's casters.
+        new("new-style-glow-hidden", 320, 480, Backdrop, new Camera3D(Projection.Perspective, new(0.15f, 0.38f, 0.95f), new(0, 0.37f, 0), FieldOfViewDegrees: 38), [])
+        {
+            Models = [Blade(new(0, 15, 0)) with { Group = "blade" }, CrossingSword() with { Group = "blade" }],
+            Palette = new() { ["cloth"] = "#7b5a3a", ["metal.base"] = "#8a8f96", ["metal.trim"] = "#c9a46a" },
+            Sun = Sun, Style = Style,
+        },
+        // Orthographic, from in front as GM3 step 9's sheets drew the items.
+        new("new-style-glow-ortho", 300, 420, Backdrop, new Camera3D(Projection.Orthographic, new(0, 0.5f, 2), new(0, 0.5f, 0), OrthographicHeight: 0.5f), [])
+        {
+            Models = [Blade(new(0, -20, 0))], Sun = Sun, Style = Style,
         },
     ];
 }

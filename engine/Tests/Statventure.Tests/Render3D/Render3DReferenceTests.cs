@@ -75,14 +75,16 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
         var scene = Scenes3D.All.Single(s => s.Name == name);
         var reference = Golden.GoldenPath("r3d-" + name);
         Assert.True(File.Exists(reference), $"no Blender reference for {name}: run Tools/Scripts/make-blender-references.sh");
-        var shadowed = scene.Models.Any(m => m.Scenery) || scene.Terrain != null;
+        var shadowed = scene.Models.Any(m => m.Scenery || m.Tones != null) || scene.Terrain != null;
         // The shading alone: the lines are compared with Freestyle's on their own (TheEngineInksWhatFreestyleInked).
         var unlined = scene with { Style = scene.Style with { OutlineWidth = 0, InnerWidth = 0 } };
         var actual = Render(unlined, device: device);
         var expected = ImageFile.Load(reference);
-        // Scenes with scenery receive shadows: their soft fringes are compared on their own terms, where
-        // one falls in view (else the scene is one without shadows).
+        // Scenes with scenery receive shadows, and new-style models their own (Docs/Renderer-3D.md, "Own shadows"): their
+        // fringes are compared on their own terms, where one falls in view (else the scene is one without shadows).
         var unshadowed = shadowed ? Render(unlined, shadows: false, device: device) : null;
+        if (unshadowed != null && Environment.GetEnvironmentVariable("STATVENTURE_KEEP_RENDERS") == "1")
+            ImageFile.SavePng(Golden.ActualPath("r3d-" + name + "-unshadowed"), unshadowed);
         var problems = unshadowed != null && !unshadowed.Pixels.AsSpan().SequenceEqual(actual.Pixels)
             ? CompareShadowed(expected, actual, unshadowed)
             : Compare(expected, actual);
@@ -214,7 +216,7 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
                     Assert.True(Matrix4x4.Decompose(placed.Model, out var scale, out var rotation, out var translation));
                     var holder = new SceneNode().Add("placement");
                     holder.SetLocal(translation, rotation, scale);
-                    var instance = holder.Instance(model, placed.Palette is { } own ? new Palette(own) : palette, placed.Scenery);
+                    var instance = holder.Instance(model, placed.Tones is { } tones ? Tone3D.PaletteOf(tones) : placed.Palette is { } own ? new Palette(own) : palette, placed.Scenery);
                     if (placed.ClipTime is { } clipTime)
                         instance.Apply(instance.Clip(model.Data.Animations[0].Name), clipTime);
                     instance.Draw(items, new SceneDrawing(scene.Style, scene.Camera.ToCamera(), scene.Height));
@@ -223,7 +225,7 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
                 // A group (a character with its gear) is one model: one owner, the first one's origin anchoring the hatching.
                 (object Owner, Vector3 Anchor)? group = placed.Group == null ? null
                     : groups.TryGetValue(placed.Group, out var known) ? known : groups[placed.Group] = (new object(), placed.Model.Translation);
-                model.Draw(items, placed.Model, placed.Palette is { } ownPalette ? new Palette(ownPalette, scene.Shadows) : palette, scene.Style, placed.Scenery, placed.PoseOf(model.Data), group?.Owner, placed.World?.Invoke(model.Data), group?.Anchor);
+                model.Draw(items, placed.Model, placed.PaletteIn(scene), scene.Style, placed.Scenery, placed.PoseOf(model.Data), group?.Owner, placed.World?.Invoke(model.Data), group?.Anchor);
             }
             if (scene.Terrain is { } placedTerrain)
             {
@@ -233,9 +235,9 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
             }
             if (!water)
                 items.RemoveAll(i => i.Shading == Shading.Water);
-            // Without shadows: nothing receives them (the geometry's edges for CompareShadowed).
+            // Without shadows: nothing receives them, the new-style models' own neither (the geometry's edges for CompareShadowed).
             if (!shadows)
-                items = items.Select(i => i with { ReceivesShadows = false }).ToList();
+                items = items.Select(i => i with { ReceivesShadows = false, OwnShadows = false }).ToList();
             using var target = new RenderTarget3D(device, scene.Width, scene.Height);
             using var renderer = new Renderer3D(device) { InkCoverageOnly = inkOnly };
             var frame = device.BeginFrame();
@@ -315,13 +317,20 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
                 far = s.Camera.Far,
             },
             objects = s.Objects.Select(o => new { shape = o.Shape.Name, matrix = Columns(o.Model), color = o.Color }).ToArray(),
-            models = s.Models.Select(m => new
+            models = s.Models.Select(m =>
             {
-                file = m.File, matrix = Columns(m.Model), scenery = m.Scenery, pose = Deformations(m), group = m.Group,
-                anchor = m.Group == null ? null : V(s.Models.First(o => o.Group == m.Group).Model.Translation),
-                objects = m.Objects ? true : (bool?)null,
-                clipTime = m.ClipTime,
-                palette = m.Palette,
+                var model = JsonSerializer.SerializeToNode(new
+                {
+                    file = m.File, matrix = Columns(m.Model), scenery = m.Scenery, pose = Deformations(m), group = m.Group,
+                    anchor = m.Group == null ? null : V(s.Models.First(o => o.Group == m.Group).Model.Translation),
+                    objects = m.Objects ? true : (bool?)null,
+                    clipTime = m.ClipTime,
+                    palette = m.Palette,
+                })!.AsObject();
+                // A new-style model's tones (only where given: the scenes before them are written as they were).
+                if (m.Tones is { } tones)
+                    model["tones"] = JsonSerializer.SerializeToNode(tones.OrderBy(t => t.Key, StringComparer.Ordinal).ToDictionary(t => t.Key, t => t.Value.Json()));
+                return model;
             }).ToArray(),
             palette = s.Palette,
             shadows = s.Shadows,
@@ -331,7 +340,7 @@ public partial class Render3DReferenceTests(GpuFixture gpu)
                 ink = Hex(s.Style.Ink), shadowMix = s.Style.ShadowMix, bandEdge = s.Style.BandEdge,
                 outlineWidth = s.Style.OutlineWidth * s.Scale, innerWidth = s.Style.InnerWidth * s.Scale, creaseAngle = s.Style.CreaseAngle,
                 hatchSpacing = s.Style.HatchSpacing, hatchWidth = s.Style.HatchWidth, hatchAngle = s.Style.HatchAngle, hatchInk = s.Style.HatchInk,
-                glowWide = s.Style.GlowWide, glowCore = s.Style.GlowCore, glowBoost = s.Style.GlowBoost,
+                glowWide = s.Style.GlowWide, glowCore = s.Style.GlowCore, glowBoost = s.Style.GlowBoost, newStyleGlow = s.Style.NewStyleGlow,
             },
             scale = s.Scale,
             terrain = s.Terrain is { } t ? new { file = t.File, translation = V(t.Translation) } : null,

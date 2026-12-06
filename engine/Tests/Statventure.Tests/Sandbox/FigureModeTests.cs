@@ -37,7 +37,8 @@ static class FigureFiles
           "sun": { "direction": [-0.8, 1.2, 0.9], "strength": 2.6, "angle": 4 },
           "style": {
             "ink": "#2a1838", "shadowMix": 0.55, "bandEdge": 0.42, "outlineWidth": 2.5, "innerWidth": 1.5, "creaseAngle": 100,
-            "hatchSpacing": 5, "hatchWidth": 1.25, "hatchAngle": 50, "hatchInk": 0.5, "glowWide": 7, "glowCore": 2, "glowBoost": 1.8
+            "hatchSpacing": 5, "hatchWidth": 1.25, "hatchAngle": 50, "hatchInk": 0.5, "glowWide": 7, "glowCore": 2, "glowBoost": 1.8,
+            "newStyleInk": "#51302c", "newStyleGlow": 9.5
           },
           "palette": { "cloth": "#3f6f5a", "skin": "#d0a080", "trousers": "#5a4a3a" },
           "shadows": { "cloth": "#1e3a30" }
@@ -97,7 +98,7 @@ public class FigureLookTests
         foreach (var property in typeof(CelStyle).GetProperties(BindingFlags.Public | BindingFlags.Instance))
         {
             var key = char.ToLowerInvariant(property.Name[0]) + property.Name[1..];
-            object expected = key == "ink" ? Colors.FromHex(style.GetProperty(key).GetString()!) : style.GetProperty(key).GetSingle();
+            object expected = key is "ink" or "newStyleInk" ? Colors.FromHex(style.GetProperty(key).GetString()!) : style.GetProperty(key).GetSingle();
             Assert.Equal(expected, property.GetValue(look.Style));
         }
         Assert.Equal(new SunLight(new Vector3(-0.8f, 1.2f, 0.9f), 2.6f) { Angle = 4 }, look.Sun);
@@ -127,6 +128,7 @@ public class FigureLookTests
         data.Add("another version", test.Replace("\"version\": 1", "\"version\": 2"), "not a statventure.look file");
         data.Add("a number as text", test.Replace("\"bandEdge\": 0.42", "\"bandEdge\": \"0.42\""), "bandEdge must be a number");
         data.Add("a colour without its hash", test.Replace("\"#2a1838\"", "\"12a1838\""), "ink must be an sRGB colour");
+        data.Add("a new-style ink without its hash", test.Replace("\"#51302c\"", "\"51302c\""), "newStyleInk must be an sRGB colour");
         data.Add("a short colour", test.Replace("\"#2c2a33\"", "\"#2c2\""), "background must be an sRGB colour");
         data.Add("a palette colour", test.Replace("\"#d0a080\"", "\"tan\""), "skin must be an sRGB colour");
         data.Add("a shadow colour", test.Replace("\"#1e3a30\"", "\"#1e3a3g\""), "cloth must be an sRGB colour");

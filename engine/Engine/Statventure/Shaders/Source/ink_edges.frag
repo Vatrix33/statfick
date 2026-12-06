@@ -20,7 +20,10 @@
 // Out: bits 0-1, the line to the right neighbour (1 inner, 2 outline); bits 2-4, the samples of
 // the two pixels on this pixel's side, less one (the crossing at (count) / 4 from this pixel's
 // left); bits 5-9 the same toward the pixel below (crossing from its top); bit 10, a feature edge
-// point, its offset from the pixel's centre in bits 11-15 and 16-20 (−0.75..0.75 in 31 steps).
+// point, its offset from the pixel's centre in bits 11-15 and 16-20 (−0.75..0.75 in 31 steps). Bits
+// 21, 22 and 23: the line to the right, the line below and the feature edge point are a new-style
+// model's (its owner's surface record's bit 31: Docs/Renderer-3D.md, "New-style models"), drawn in
+// the new-style ink.
 #include "common.glsl"
 
 layout(set = 0, binding = 0) uniform utexture2DMS SurfaceSamples[];
@@ -40,7 +43,7 @@ layout(push_constant, scalar) uniform Push
 layout(location = 0) in vec2 vUv;
 layout(location = 0) out uint outEdges;
 
-struct Surface { uint model; uint part; bool ink; vec3 normal; float depth; };
+struct Surface { uint model; uint part; bool ink; vec3 normal; float depth; bool newStyle; };
 
 Surface load(ivec2 p, int sampleIndex)
 {
@@ -49,6 +52,7 @@ Surface load(ivec2 p, int sampleIndex)
     s.model = r.x & 1023u;
     s.part = (r.x >> 10) & 255u;
     s.ink = ((r.x >> 18) & 1u) != 0u;
+    s.newStyle = (r.x >> 31) != 0u;
     vec2 e = vec2((r.x >> 19) & 63u, (r.x >> 25) & 63u) / 63.0 * 2.0 - 1.0;
     vec3 n = vec3(e, 1.0 - abs(e.x) - abs(e.y));
     if (n.z < 0.0)
@@ -180,7 +184,8 @@ float unlike(Surface r, Surface x, float pixel)
         + min(1.0, abs(r.depth - x.depth) / (4.0 * pixel));
 }
 
-// The line between pixel p and its neighbour n, with the count of their samples on p's side.
+// The line between pixel p and its neighbour n, with the count of their samples on p's side; bit 16, the line is a
+// new-style model's (its owner, the nearer side, as classify finds it).
 uint edge(ivec2 p, Surface a, ivec2 n)
 {
     Surface b = load(n, 0);
@@ -196,7 +201,8 @@ uint edge(ivec2 p, Surface a, ivec2 n)
         r = load(n, i);
         count += unlike(r, a, pixel) <= unlike(r, b, pixel) ? 1u : 0u;
     }
-    return kind | (uint(clamp(int(count) - 1, 0, 6)) << 2);
+    bool aFront = b.model == 0u || (a.model != 0u && a.depth <= b.depth);
+    return kind | (uint(clamp(int(count) - 1, 0, 6)) << 2) | ((aFront ? a.newStyle : b.newStyle) ? 1u << 16 : 0u);
 }
 
 void main()
@@ -206,7 +212,7 @@ void main()
     Surface s = load(p, 0);
     uint right = p.x + 1 < size.x ? edge(p, s, p + ivec2(1, 0)) : 0u;
     uint down = p.y + 1 < size.y ? edge(p, s, p + ivec2(0, 1)) : 0u;
-    uint result = right | (down << 5);
+    uint result = (right & 31u) | ((down & 31u) << 5) | (((right >> 16) & 1u) << 21) | (((down >> 16) & 1u) << 22);
     uvec4 feature = texelFetch(usampler2D(UintTextures[nonuniformEXT(pc.features)], Samplers[SAMPLER_NEAREST_CLAMP]), p, 0);
     if (feature.w != 0u && ((feature.x >> 18) & 1u) != 0u)
     {
@@ -270,7 +276,7 @@ void main()
             visible = !other;
         }
         if (visible)
-            result |= 1u << 10 | (feature.z & 1023u) << 11;
+            result |= 1u << 10 | (feature.z & 1023u) << 11 | (feature.x >> 31) << 23;
     }
     outEdges = result;
 }

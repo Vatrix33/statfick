@@ -1184,9 +1184,9 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q24, the user, 2026-12-05 and 06, the question tool, asked by the manager with
-  step 9's batches, Q20 when he built the hands Q17 chose and Q24 with step 2's comparison sheets; Q17 not the
-  recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a grip
+- **GM3's questions from the steps** (Q17–Q30, the user, 2026-12-05 to 07, the question tool, asked by the manager with
+  step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets and Q25–Q28 and Q30 from
+  step 6's reports; Q17 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a grip
   as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
   seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
@@ -1195,7 +1195,14 @@ comes with its design doc when GM3 starts.
   weapons, the limbs, the stock and the strings too (Q22, 2026-12-06); Boreal Bolt's parts on the 20 weapon types at
   five rarities approved, the hunters' maker making the crossguard, the butt spike, the quarterstaff's caps and every
   part of a bow and of a crossbow (Q23, 2026-12-06); step 2's six mannequins match the six approved fit models, the
-  armour of steps 10 and 11 fitted on them as they are (Q24, "They match", 2026-12-06).
+  armour of steps 10 and 11 fitted on them as they are (Q24, "They match", 2026-12-06). From step 6 (2026-12-06): the
+  new-style ink `#43282a` for every new-style model, old-style models keeping the view's (Q25); old-style (GM2) figures
+  unchanged, no shadows of their own (Q26); a new-style item in an old-style hand shadowed by every caster of the hero's
+  group (Q27); a new-style glow in the engine by step 9's rule, screened over everything and held out only by what lies
+  in front of the glowing part, its spread set per kind of view as the ink's widths (Q28; built in step 6 as 6c, the
+  manager's GM3-P60). Abyss's parts on its weapon types at five rarities approved (Q29, "Approved", 2026-12-07); the
+  new-style glow's spread in the game's views 14 px as step 9's sheets, 4.7 times the view's outline in every view that
+  shows new-style items (Q30, "14 px, as the sheets", 2026-12-07).
 
 ## GM4 The continent and travel
 
@@ -3165,3 +3172,13 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   (the manager's GM3-P59); the user's Q23 (Boreal Bolt's weapons approved) and Q24 (step 2's mannequins match the
   approved fit models), 2026-12-06, recorded with it. 10688 + 1489 = 12177 tests on the GPU and on lavapipe (66 new);
   mutations 115, 114 killed, 1 that can't differ (`Docs/Game/Arms.md`, "How it works", step 8).
+- **2026-12-07, GM3 step 6 done (the branch `gm3-step6`, with 6b and 6c, worked on 2026-12-06):** new-style models in
+  the study's look (each material's tones, band, highlight and glow; no hatching; the warm brown ink and lines where
+  materials meet; O1, GM3-P14–GM3-P17), their own shadows on every view (O2) and step 9's glow screened over everything
+  (Q28, GM3-P60), its spread 4.7 times the view's outline (Q30); the test item, the fit woman and a test blade with a
+  glowing rune held to Blender; GM2's look and the lizardman's glow unchanged. Recorded with it: the user's Q25–Q28 (the
+  ink, the old-style figures' shadows, an item in an old-style hero's hand, the glow; all as recommended), Q29 (Abyss's
+  weapons approved, with step 9's batch) and Q30 (the glow's spread, as recommended), and GM3-P60 (`Docs/Game/Arms.md`,
+  "How it works", step 6). 10776 + 1489 = 12265 tests on the GPU and on lavapipe (45 new); mutations 82, 76 killed,
+  5 standing (three that can't differ, one the drivers make alike, one under every limit), 1 withdrawn with the rule it
+  broke; the end-to-end flow 639 of 639.

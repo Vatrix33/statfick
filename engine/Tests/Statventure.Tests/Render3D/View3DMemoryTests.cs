@@ -8,7 +8,8 @@ namespace Statventure.Tests.Render3D;
 /// What a 3D view holds on the device and gives back (GM2-P33, 2026-11-20; Docs/Renderer-3D.md, "3D views in the UI", "A
 /// view's memory"): a view disposed gives back everything it made, its renderer's skinning arenas among them (GM2 step 11
 /// found a view's renderer kept them: about 3.7 MiB a figure, a leak at every view made and let go); and the sun's 64 MiB
-/// shadow atlas is made only by a view that runs a shadow pass (something in it receives shadows), and given back with it.
+/// shadow atlas is made only by a view that runs a shadow pass (something in it receives shadows), and given back with it;
+/// the 16 MiB own shadow map (GM3 step 6b) only by a view with a new-style model.
 /// Measured as the GPU allocator's allocated bytes after the device has finished and destroyed what was released.
 /// </summary>
 [Collection("GPU")]
@@ -26,11 +27,10 @@ public class View3DMemoryTests(GpuFixture gpu)
     (View3D View, List<Model> Models) ViewOf(string name)
     {
         var scene = Scenes3D.All.Single(s => s.Name == name);
-        var palette = new Palette(scene.Palette, scene.Shadows);
         var models = scene.Models.Select(m => Model.Load(gpu.Device, Path.Combine(Render3DReferenceTests.ModelDirectory, m.File))).ToList();
         var items = new List<DrawItem>();
         for (var i = 0; i < models.Count; i++)
-            models[i].Draw(items, scene.Models[i].Model, palette, scene.Style, scene.Models[i].Scenery, scene.Models[i].PoseOf(models[i].Data));
+            models[i].Draw(items, scene.Models[i].Model, scene.Models[i].PaletteIn(scene), scene.Style, scene.Models[i].Scenery, scene.Models[i].PoseOf(models[i].Data));
         var view = new View3D(gpu.Device)
         {
             Items = items, Camera = scene.Camera.ToCamera(), Sun = scene.Sun ?? default, Style = scene.Style, Background = Colors.LinearFromHex(scene.Background),
@@ -110,6 +110,51 @@ public class View3DMemoryTests(GpuFixture gpu)
         Assert.True(Allocated() - before >= Atlas, $"a view with a shadow pass holds only {(Allocated() - before) >> 20} MiB");
         stage.Dispose();
         foreach (var model in figureModels.Concat(stageModels))
+            model.Dispose();
+        var left = Allocated() - baseline;
+        Assert.True(left == 0, $"{left / 1024.0:F0} KiB not given back");
+    }
+
+    /// <summary>
+    /// The own shadow map (Docs/Renderer-3D.md, "Own shadows"; GM3 step 6b), 2048² at 4 bytes (16 MiB), is made only by a
+    /// view with something that receives its own shadows (a new-style model), and given back with it; an old-style
+    /// figure's view never makes it, and the new-style item's makes no 64 MiB atlas besides.
+    /// </summary>
+    [Fact]
+    public void OnlyAViewWithNewStyleModelsMakesTheOwnShadowMap()
+    {
+        const long Own = (long)RenderTarget3D.OwnShadowSize * RenderTarget3D.OwnShadowSize * 4;
+        var (warm, warmModels) = ViewOf("new-style-item");
+        Render(warm);
+        warm.Dispose();
+        foreach (var model in warmModels)
+            model.Dispose();
+        var baseline = Allocated();
+
+        var (figure, figureModels) = ViewOf("pose-side");
+        Assert.DoesNotContain(figure.Items, item => item.OwnShadows);
+        Render(figure);
+        Assert.False(figure.Target!.HasOwnShadowMap);
+        figure.Dispose();
+
+        // The item's view with nothing receiving its own shadows, then as it is: the map is what the second holds more.
+        var (plain, plainModels) = ViewOf("new-style-item");
+        plain.Items = plain.Items.Select(i => i with { OwnShadows = false }).ToList();
+        var before = Allocated();
+        Render(plain);
+        Assert.False(plain.Target!.HasOwnShadowMap);
+        var plainHeld = Allocated() - before;
+        plain.Dispose();
+        var (item, itemModels) = ViewOf("new-style-item");
+        Assert.Contains(item.Items, i => i.OwnShadows);
+        before = Allocated();
+        Render(item);
+        Assert.True(item.Target!.HasOwnShadowMap);
+        Assert.False(item.Target.HasShadowMap);
+        var more = Allocated() - before - plainHeld;
+        Assert.True(more >= Own && more < Own + 1024 * 1024, $"the item's own shadows hold {more / 1024.0:F0} KiB");
+        item.Dispose();
+        foreach (var model in figureModels.Concat(plainModels).Concat(itemModels))
             model.Dispose();
         var left = Allocated() - baseline;
         Assert.True(left == 0, $"{left / 1024.0:F0} KiB not given back");

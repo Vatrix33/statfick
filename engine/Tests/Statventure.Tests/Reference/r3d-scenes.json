@@ -320,7 +320,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -493,7 +494,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -636,7 +638,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -737,7 +740,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -836,7 +840,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -939,7 +944,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -1040,7 +1046,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -1178,7 +1185,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -1281,7 +1289,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 2,
       "terrain": null,
@@ -1455,7 +1464,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -1629,7 +1639,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -1803,7 +1814,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -1900,7 +1912,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -2037,7 +2050,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -2987,7 +3001,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -3123,7 +3138,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -3259,7 +3275,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -3364,7 +3381,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": {
@@ -3476,7 +3494,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": {
@@ -3548,7 +3567,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": {
@@ -3676,7 +3696,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -4803,7 +4824,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -4906,7 +4928,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -5003,7 +5026,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -5100,7 +5124,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -7127,7 +7152,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -9154,7 +9180,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -11181,7 +11208,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -13208,7 +13236,8 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,
@@ -13309,7 +13338,1401 @@
         "hatchInk": 0.35,
         "glowWide": 8,
         "glowCore": 2.5,
-        "glowBoost": 2.2
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-item",
+      "width": 300,
+      "height": 420,
+      "background": "#b8b0a0",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.25,
+          0.75,
+          1.55
+        ],
+        "target": [
+          0,
+          0.5,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 38,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "new-style-item.glb",
+          "matrix": [
+            [
+              0.9396926,
+              0,
+              -0.34202015,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0.34202015,
+              0,
+              0.9396926,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "gem": {
+              "lit": "#48dba4",
+              "shadow": "#178a6a",
+              "band": 0.22,
+              "shine": {
+                "colour": "#e9fff4",
+                "roughness": 0.3,
+                "threshold": 0.55
+              },
+              "glow": [
+                0.1,
+                0.9,
+                0.55
+              ]
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-item-turned",
+      "width": 300,
+      "height": 420,
+      "background": "#b8b0a0",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          -1.2,
+          0.95,
+          0.9
+        ],
+        "target": [
+          0,
+          0.5,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 38,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "new-style-item.glb",
+          "matrix": [
+            [
+              0.9396926,
+              0,
+              -0.34202015,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0.34202015,
+              0,
+              0.9396926,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "gem": {
+              "lit": "#48dba4",
+              "shadow": "#178a6a",
+              "band": 0.22,
+              "shine": {
+                "colour": "#e9fff4",
+                "roughness": 0.3,
+                "threshold": 0.55
+              },
+              "glow": [
+                0.1,
+                0.9,
+                0.55
+              ]
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-item-ortho",
+      "width": 360,
+      "height": 300,
+      "background": "#b8b0a0",
+      "camera": {
+        "projection": "orthographic",
+        "position": [
+          0.8,
+          1.6,
+          0.9
+        ],
+        "target": [
+          0,
+          0.45,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 40,
+        "orthographicHeight": 1.1,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "new-style-item.glb",
+          "matrix": [
+            [
+              0.8660254,
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              -0.5,
+              0,
+              0.8660254,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "gem": {
+              "lit": "#48dba4",
+              "shadow": "#178a6a",
+              "band": 0.22,
+              "shine": {
+                "colour": "#e9fff4",
+                "roughness": 0.3,
+                "threshold": 0.55
+              },
+              "glow": [
+                0.1,
+                0.9,
+                0.55
+              ]
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-beside-old",
+      "width": 420,
+      "height": 320,
+      "background": "#b8b0a0",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.6,
+          1.6,
+          3.6
+        ],
+        "target": [
+          0.4,
+          0.72,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 40,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "shapes.glb",
+          "matrix": [
+            [
+              0.5908847,
+              0,
+              0.10418892,
+              0
+            ],
+            [
+              0,
+              0.6,
+              0,
+              0
+            ],
+            [
+              -0.10418892,
+              0,
+              0.5908847,
+              0
+            ],
+            [
+              0.9,
+              0,
+              -0.6,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null
+        },
+        {
+          "file": "new-style-item.glb",
+          "matrix": [
+            [
+              1.5035082,
+              0,
+              -0.5472323,
+              0
+            ],
+            [
+              0,
+              1.6,
+              0,
+              0
+            ],
+            [
+              0.5472323,
+              0,
+              1.5035082,
+              0
+            ],
+            [
+              -0.55,
+              0,
+              0.4,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "gem": {
+              "lit": "#48dba4",
+              "shadow": "#178a6a",
+              "band": 0.22,
+              "shine": {
+                "colour": "#e9fff4",
+                "roughness": 0.3,
+                "threshold": 0.55
+              },
+              "glow": [
+                0.1,
+                0.9,
+                0.55
+              ]
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        }
+      ],
+      "palette": {
+        "cloth": "#7b5a3a",
+        "metal.base": "#8a8f96",
+        "metal.trim": "#c9a46a"
+      },
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-fit-woman",
+      "width": 360,
+      "height": 420,
+      "background": "#b8b0a0",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.6,
+          1.55,
+          1.15
+        ],
+        "target": [
+          0,
+          1.33,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 38,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "../../../../Assets/Models/anime/mannequins/human-female-average.glb",
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "fit-woman",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "hair": {
+              "lit": "#f7e6b1",
+              "shadow": "#e0b582",
+              "band": 0.22
+            },
+            "mannequin": {
+              "lit": "#e7e0d4",
+              "shadow": "#b5abae",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "../../../../Assets/Models/anime/parts/hair/long/human-female-average.glb",
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "fit-woman",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "hair": {
+              "lit": "#f7e6b1",
+              "shadow": "#e0b582",
+              "band": 0.22
+            },
+            "mannequin": {
+              "lit": "#e7e0d4",
+              "shadow": "#b5abae",
+              "band": 0.3
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-fit-woman-back",
+      "width": 360,
+      "height": 420,
+      "background": "#b8b0a0",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          -0.55,
+          1.6,
+          -1.15
+        ],
+        "target": [
+          0,
+          1.3,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 38,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "../../../../Assets/Models/anime/mannequins/human-female-average.glb",
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "fit-woman",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "hair": {
+              "lit": "#f7e6b1",
+              "shadow": "#e0b582",
+              "band": 0.22
+            },
+            "mannequin": {
+              "lit": "#e7e0d4",
+              "shadow": "#b5abae",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "../../../../Assets/Models/anime/parts/hair/long/human-female-average.glb",
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "fit-woman",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "hair": {
+              "lit": "#f7e6b1",
+              "shadow": "#e0b582",
+              "band": 0.22
+            },
+            "mannequin": {
+              "lit": "#e7e0d4",
+              "shadow": "#b5abae",
+              "band": 0.3
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          0.5,
+          0.8,
+          -0.45
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-glow",
+      "width": 320,
+      "height": 480,
+      "background": "#637a83",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.15,
+          0.38,
+          0.95
+        ],
+        "target": [
+          0,
+          0.37,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 38,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "new-style-blade.glb",
+          "matrix": [
+            [
+              0.9659258,
+              0,
+              -0.25881904,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0.25881904,
+              0,
+              0.9659258,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "dark": {
+              "lit": "#3c3f48",
+              "shadow": "#24262c",
+              "band": 0.3
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "rune": {
+              "lit": "#c4ecff",
+              "shadow": "#c4ecff",
+              "band": 0.3,
+              "glow": [
+                0.23839766,
+                0.64447975,
+                1
+              ]
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-glow-hidden",
+      "width": 320,
+      "height": 480,
+      "background": "#637a83",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.15,
+          0.38,
+          0.95
+        ],
+        "target": [
+          0,
+          0.37,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 38,
+        "orthographicHeight": 4,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "new-style-blade.glb",
+          "matrix": [
+            [
+              0.9659258,
+              0,
+              -0.25881904,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0.25881904,
+              0,
+              0.9659258,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "blade",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "dark": {
+              "lit": "#3c3f48",
+              "shadow": "#24262c",
+              "band": 0.3
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "rune": {
+              "lit": "#c4ecff",
+              "shadow": "#c4ecff",
+              "band": 0.3,
+              "glow": [
+                0.23839766,
+                0.64447975,
+                1
+              ]
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        },
+        {
+          "file": "sword.glb",
+          "matrix": [
+            [
+              -0.25357097,
+              0.5437847,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0.6,
+              0
+            ],
+            [
+              0.5437847,
+              0.25357097,
+              0,
+              0
+            ],
+            [
+              0.054378465,
+              0.4803571,
+              0.07,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "blade",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null
+        }
+      ],
+      "palette": {
+        "cloth": "#7b5a3a",
+        "metal.base": "#8a8f96",
+        "metal.trim": "#c9a46a"
+      },
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
+      },
+      "scale": 1,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "new-style-glow-ortho",
+      "width": 300,
+      "height": 420,
+      "background": "#637a83",
+      "camera": {
+        "projection": "orthographic",
+        "position": [
+          0,
+          0.5,
+          2
+        ],
+        "target": [
+          0,
+          0.5,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 40,
+        "orthographicHeight": 0.5,
+        "near": 0.1,
+        "far": 50
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "new-style-blade.glb",
+          "matrix": [
+            [
+              0.9396926,
+              0,
+              0.34202015,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              -0.34202015,
+              0,
+              0.9396926,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": null,
+          "anchor": null,
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "dark": {
+              "lit": "#3c3f48",
+              "shadow": "#24262c",
+              "band": 0.3
+            },
+            "main": {
+              "lit": "#dfe6ee",
+              "shadow": "#8f9db3",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "main.trim": {
+              "lit": "#f0c75e",
+              "shadow": "#b98237",
+              "shine": {
+                "colour": "#fff3c2",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "rune": {
+              "lit": "#c4ecff",
+              "shadow": "#c4ecff",
+              "band": 0.3,
+              "glow": [
+                0.23839766,
+                0.64447975,
+                1
+              ]
+            },
+            "wrap": {
+              "lit": "#8f5b3d",
+              "shadow": "#5c3530",
+              "band": 0.36
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.45,
+          0.75,
+          0.85
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#130e0b",
+        "shadowMix": 0.42,
+        "bandEdge": 0.3,
+        "outlineWidth": 2.3,
+        "innerWidth": 1.25,
+        "creaseAngle": 120,
+        "hatchSpacing": 6,
+        "hatchWidth": 1,
+        "hatchAngle": 72,
+        "hatchInk": 0.35,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 11
       },
       "scale": 1,
       "terrain": null,

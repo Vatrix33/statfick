@@ -1104,6 +1104,27 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
     changes line ends.
   - Under worktree isolation a Bash command that `cd`s, loops over `git show`, or holds a heredoc with several paths is
     refused as unverifiable; put the work in a script in the scratch folder and run that.
+- 2026-12-06 and 07 (the PC, GM3 step 6's worker on the branch `gm3-step6`, 10776 + 1489 = 12265 tests on the GPU and on lavapipe): **the tones and the ink for new-style
+  models, their own shadows and their glow** (`Docs/Renderer-3D.md`, "New-style models, how they're drawn", "Own
+  shadows, how they're made", "New-style glow, how it's made"; `Docs/Game/Arms.md`, "How it works", step 6). Gotchas:
+  a new-style scene goes through the shadows' comparison, whose "left over" is the share of the shadows' difference the
+  engine misses, so a scene with hardly any shadow fails it on any other small difference (the first glow scene: 9
+  levels of signal, 100 %): give each such scene a real shadow away from what it is about (the blade's guard on its
+  grip); a compose rule in 8-bit Pillow is matched only with the roundings that move every pixel one way (`point`'s
+  products rounded down, `screen`'s quotient rounded down): without them the engine sat a level under Blender over the
+  whole halo, while rounding each blur pass to its nearest level moved nothing a test sees; a model's own shadow map holds every new-style group's casters, so new-style models shadow each other
+  (a test of one model's own shadows needs a sun under which none shadows another); a recorded layout's version never
+  changes, so adding a field to an unreleased version means deleting that version's block from
+  `Data/Records/Layouts/<kind>.txt` and recording it again, and `Data/Records/Marks/<kind>.txt` is written only when
+  missing; this worktree's tool refused Python heredocs that edit its files ("too complex to verify"): edit with the
+  editor and keep scripts to reading. Also: the reference shading comparisons draw without
+  lines and the ink comparisons compare coverage, so no reference test sees an ink's colour (`NewStyleTests` does);
+  Freestyle tells materials apart by their colours, so a harness that gives every material one holdout gets no material
+  boundary; the glTF importer's bone shape ("Icosphere", hidden) shows if it is linked into a collection a render
+  shows; EEVEE's shadow lookup moves the point out by its own texel radius (`shadow_eval`), so a shadow map of another
+  resolution must move it by EEVEE's radius, not by its own texels, to put the edges where Blender's are; a sharp map's
+  texel floor decides whether a thin lock shadows the lock under it in a close view; the cel band's per-pixel ramp runs
+  only on a device without sample-rate shading (`GpuFixture.PixelRateDevice`), so a rule in it needs a test there.
 
 ## Asking about design choices (user rule)
 
