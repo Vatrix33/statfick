@@ -29,7 +29,7 @@ public class LibraryRecordLayoutTests
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
     {
         Assert.Equal(
-            ["actor.attributes", "actor.bonuses", "actor.purse", "actor.sheet",
+            ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.purse", "actor.sheet",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
              "forge.masterwork", "forge.masterwork.attacks-as", "forge.masterwork.shop-offer", "forge.material", "forge.material.armor",
@@ -107,6 +107,8 @@ public class LibraryRecordLayoutTests
         LibraryRecords.Ensure("ser-alrik", new SaveGame { Name = "Ser Alrik" });
         LibraryRecords.Ensure("ser-alrik-new-hero", new SaveGame { Name = "Ser Alrik" });
         LibraryRecords.Ensure("ser-alrik-played", Played);
+        // And GM3 step 12's: the played hero with gear (save.game 2 holding actor.sheet 2).
+        LibraryRecords.Ensure("ser-alrik-geared", Played with { Hero = ActorSheetTests.Geared with { Race = "human" } });
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {

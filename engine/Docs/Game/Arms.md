@@ -447,7 +447,11 @@ The rules (the rules survey's M1–M12, each as recommended, and R10):
   (`Engine/Statventure/Records/RecordLayout.cs`, `MakeSignature` and `JsonText`), and the writer writes every field but
   a null whose default is null (`RecordLayout.cs` 100–101). The gear field, non-null with an empty gear for its default as the sheet's other
   parts (attributes, bonuses, purse), changes that default, so the layout guard fails on `save.game` v2: it goes to v3
-  (`SaveGame.V2` frozen, its `Upgrade()` keeping the name, the hero and the look).
+  (`SaveGame.V2` frozen, its `Upgrade()` keeping the name, the hero and the look). **Amended 2026-12-11 (the manager,
+  on step 12's report): the gear field is nullable, unset meaning empty gear, and `save.game` stays at v2.** A frozen
+  `SaveGame.V2` can't keep v2's signature either: a past version's nested record fields are the current types
+  (`RecordFamily.Of` refuses a past version as a field's type), so its hero's default would still gain the gear; a null
+  default is left out when written, so v2's layout and fixtures stay as they are ("How it works", step 12).
 - **GM3-P31 The gear on open (M6)**: a slot holding an item the hero's race can't wear is emptied silently
   (`enforceRaceEquipmentRestrictions`, `app.js` 3027); the checks refuse what the game can't make (an equipped id not
   carried in enough copies; an off hand holding a two-handed weapon the primary hand doesn't); unknown ids stay (Q11). As
@@ -1036,7 +1040,7 @@ checks: a mod's maker needs a 2-letter code no other maker has.
 - **`actor.gear` v1** (`[NotAPackKind]`), a field of `actor.sheet` v2: `Items` (the old `inventory`, ids in order,
   repeated for quantity), `Equipment` (`PrimaryHand`, `OffHand`, `Armor`, `Artifact1`, `Artifact2`, each an id or none;
   a two-handed weapon's id in both hands), `Favourites` (ids; one star marks every copy). `ActorSheet.V1.Upgrade()` gives
-  empty gear; `save.game` v3 (GM3-P30) with `SaveGame.V2` frozen; fixtures for the layout guard.
+  empty gear (the field unset); `save.game` stays at v2 (GM3-P30 as amended 2026-12-11); fixtures for the layout guard.
 - **On open** (GM3-P31): a slot the race can't wear emptied silently; the checks refuse an equipped id not carried in
   enough copies and an off hand holding a two-handed weapon the primary hand doesn't; unknown ids stay (Q11).
 - **The equip rules** are the old ones (4036–4133) with their messages in the status line: a weapon in the primary hand,
@@ -1314,7 +1318,7 @@ brings new-style heroes (the rework, or the first that shows a new-style face).
 | --- | --- | --- |
 | Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records (3 as built by step 3, with `forge.scaling`, and 7 records of the forge kinds' parts: 21 forge record types; step 8's 4 item record types, the two kinds with the ramp and the shop offer, and Turning Seasons' two parts of the union) | Q9, GM3-P26, GM3-P56 |
 | Effects | the `effect` union v2: 103 new subtypes, 126 in all, grown fields | GM3-P28, GM3-P55 |
-| The gear in the save | `actor.gear` v1, `actor.sheet` v2, `save.game` v3 | GM3-P30 |
+| The gear in the save | `actor.gear` v1, `actor.equipment` v1, `actor.sheet` v2 (`save.game` stays v2) | GM3-P30 (amended) |
 | The oracle | 11 new modules, about 10 MB | GM3-P29, GM3-P34, GM3-P56 |
 | Screens | the inventory with its details, the doll's compact slots, the Dev catalogue with Q5's 73 entries more | Q5, Q6, Q15 |
 | Sounds | 5 | Q13 |
@@ -1679,6 +1683,7 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
       Blender's evaluation; a sword and a shield on the hobbit and the Goliath scaled; a sword and armour of two metals on
       one fit body, each in its own colours; mutations killed.
 12. **The item rules and the gear in the save** (rules; A4; GM3-P30–GM3-P32, GM3-P34, GM3-P35). After 7 and 8.
+    A worker on `gm3-step12`; done 2026-12-11 ("How it works", step 12: `save.game` stays at v2, GM3-P30 amended).
     - Owns: `Items/ItemRules*.cs`; `actor.gear`, `actor.sheet` v2, `save.game` v3 and their fixtures; `SheetContext`'s
       two seams filled; the modules `item-rules` and `item-helpers`; the old checks' item and sheet halves.
     - Also owns (GM3-P54): a forged item's `effect` list, its masterwork's `effects` (step 8's field) then the item's own
@@ -2301,6 +2306,92 @@ M6's decisions amended there for new-style models (Cel shading, Hatching, Glow, 
   asked of the user with `approval/06-glow-spread.png` (the game's look at 7, 14 and 21 px) and answered on 2026-12-07
   (Q30): 4.7 times the view's outline, 14 px in the game's look.
 
+### Step 12: the item rules and the gear in the save (2026-12-11, the branch `gm3-step12`)
+
+- **The gear** (`Game/Statventure.Game.Data/Actors/ActorGear.cs`, GM3-P30): `actor.gear` v1 (`[NotAPackKind]`: `items`,
+  the old `inventory`, an id once for each copy, a worn item still in it; `equipment`, the record `actor.equipment` v1
+  with the five slots `primaryHand`, `offHand`, `armor`, `artifact1`, `artifact2`, each an id or none, a two-handed
+  weapon's id in both hands; `favourites`, each id once) as field 12 `gear` of `actor.sheet` v2. `ActorSheet.V1` is
+  version 1 frozen (fields 1–11), its `Upgrade()` leaving the gear unset.
+- **GM3-P30 as amended (the manager, 2026-12-11):** the gear field is nullable, unset meaning empty gear (`ActorSheet.GearOrEmpty`),
+  and `save.game` stays at v2. Freezing `save.game` v2 as `SaveGame.V2` doesn't keep v2's layout signature either: a
+  frozen version's nested record fields are the current types (`RecordFamily.Of` refuses a past version as a field's
+  type: "records are read and written as their current type"), so v2's signature would write the hero's default with
+  the new non-null gear and change. With the gear's default null, the writer leaves it out (`RecordLayout.cs` 100–101) and
+  `save.game` v2's signature and its committed fixtures are as they were; a GM2 save (`actor.sheet` 1 in its `$types`)
+  reads and upgrades as before and opens with no gear. A save written now names `actor.sheet` 2 in its table (and, with
+  gear, `actor.gear` 1 and `actor.equipment` 1). Fixtures: `actor.sheet/geared` and `save.game/ser-alrik-geared`, both
+  forms; the layouts `actor.gear.txt`, `actor.equipment.txt` and `actor.sheet.txt` (version 2 added).
+- **On open (GM3-P31):** `SheetCorrection.Correct` keeps the favourites each once and leaves out an empty id (the old
+  `normalizeCharacter`, `app.js` 1442–1444; the old renames of retired potions and tomes are the old saves' and not
+  ported); `SaveGame.Corrected(items, context)` then empties, silently, each slot holding an item the hero's race can't
+  wear (`ItemRules.EnforceRaceRestrictions`, the old `enforceRaceEquipmentRestrictions`, 3027), the item left in the
+  pack, an id the data doesn't know left where it is (Q11). `GameSession` reads the item rules and the races once from its
+  data (`ItemRules.Read`, `RaceCatalogue.Load`; none without data, and then only the numbers are corrected) and logs
+  `<slot or file>: items the race can't wear taken off as the old game did` when a slot was emptied, beside Q45's line.
+- **The checks (GM3-P31)** on `actor.gear`: an id worn in more slots than the pack holds copies of it is refused at
+  `equipment.<slot>` ("<id> is worn in 2 slots but carried once", "… in 1 slot but not carried"), the copies counted as
+  the old `requiredEquipmentCounts` with the data (a two-handed weapon in both hands one copy) and, checked alone, the
+  same id in both hands counted once; an off hand holding a two-handed weapon the primary hand doesn't is refused with the
+  data ("the off hand holds the two-handed <id>, which the primary hand doesn't"). Unknown ids pass. A character file
+  refused shows them after "That file is not a valid character save: ".
+- **The rules** (`Game/Statventure.Game.Data/Items/ItemRules*.cs`, one class over `ItemCatalogue` and `ForgeRules`;
+  `ItemRules.Load` strict, `ItemRules.Read` as the checks read the data): `Get(id)` is the old `getItem` (3712–3715): a
+  catalogue artifact (a masterwork artifact's plain id a Level 80 copy), a key item, a levelled masterwork artifact
+  (`<id>-lv<level>`, step 8's `MasterworkArtifacts`), a forged piece, rune item, masterwork template or placeholder
+  through `ForgeRules.Item` (an id the forge throws on is none here); `Unavailable(id)` the old `unavailableItem`
+  (3717–3733). A `GameItem` carries the old item's fields and the built `ForgeItem`, `ItemArtifact` or `ItemKeyItem`. A
+  forged item's `effect` list (GM3-P54): its masterwork's (or template's) `effects`, then its own forge effects as v2
+  `spell-cost-percent` and `spell-power-percent` (`ItemRules.ToEffect`; `ToCasterEffect` back), whose label goes through
+  `ForgeRules.SpellEffectText` (`EffectLabelNames.SpellEffectText`). The values (479–483, 1192–1325, 3605–3705): power,
+  the armour a weapon reads outside battle, accuracy, the crit rating's terms and chance, the worn equipment's defence,
+  its caps, HP percentage and Speed lock, a forged armour's value; the equip rules (3019–3036, 4036–4133, 4233–4245): the
+  slots, the race's restrictions, Limitless's level rule (off, GM3-P32), two-handed weapons, the copies counted, the
+  five refusals' and the success's messages, unequipping, the favourites and their messages, the buttons' words; the
+  texts (3686–3780, 3929–4034, 4431–4438): the kind, category, type and rarity labels, "Level N required", the purchase
+  and sale prices, `forgedAvailability`, the description with its power, the crit chance's title, the crit damage and the
+  details' rows. The classes' terms are GM8's (0 now, as the old empty class totals), the battle's GM5's. The helpers
+  (GM3-P34, `Items/ShopRules.cs`): `walletValue`, `walletFromValue`, `salePrice`, `formatPrice`, `critChanceFromRating`,
+  `criticalMultiplier`.
+- **The seams:** `ItemRules.Context(context)` fills `SheetContext.Artifacts` (step 8's `ArtifactFold.Of` over the worn
+  artifacts, with the purse's worth for Treasure Seeker; the Relic Warden's level 0 until GM8) and `.Equipment`
+  (`EquipmentSheetTotals`: Speed lock, HP percent, the defence caps and the equipment's defence, now given the context
+  too: `DefenseFor(values, context)`). The screens take it with their steps (15, 16).
+- **Left for later:** `forgedAvailability` names a shop offer's settlement through `SettlementName` (none until the
+  world's milestone, so Bloody Mary shows "5 × Blood Crystal" without " · Ravenwatch blacksmith"); the classes' names in
+  the labels through `ClassNames` (GM8's catalogue; the tests give the old ones).
+- **The oracle:** `item-rules` (in the old game's page, `shared/sheet-page.js`'s `sheetSet` now taking a case's gear),
+  609 cases, 3.08 MB: 657 ids in 11 cases (the 85 artifacts and 5 key items, the masterwork artifacts at eight
+  levels and at levels out of range, the old forge's own generators' weapons, staves, wands and armour at Levels 1,
+  37, 100, 101 and 200 and the 37 masterworks at five levels, every rune item and template, placeholders, unknown and malformed ids) with every
+  label and the details' rows on one sheet; 244 sheets wearing real gear (every race, the sheet's values, the
+  equipment's defence, caps and Speed lock, each worn item's power, accuracy, crit, description and rows); 354 equip
+  cases (each kind into each slot for a human and a hobbit, over what is worn, taking off, unknown ids, the favourites,
+  the race enforced, Limitless on, 120 drawn at random). `item-helpers` (Node over `shop-engine.js` and
+  `combat-engine.js`): 1,345 cases. Not measured again (GM3-P56): the fold, the masterwork artifacts, step 8's labels.
+- **The tests:** `ItemRulesTests` (every case of `item-rules`; the buttons' words; `ModdedItemsFollowTheOldRules`, rules
+  no shipped item shows, on masterworks replaced by an overlay folder mounted over the game's data: a two-handed weapon's
+  Evasion percent counted once, an Armor cap on the Armor a weapon's power reads, a standalone X in a description),
+  `ItemHelpersTests`, `GearSaveTests`
+  (a GM2 save opens with no gear; the race's slots emptied on open; the favourites; the checks with the data and
+  without), `GameSessionTests.ASlotTheRaceCantWearIsEmptiedOnOpen`, and `OldItemChecksTests`, the old checks' item and
+  sheet halves, one test per entry: `MasterworkRarity`, `MasterworkElementalItems`, `MasterworkElementalRunes`,
+  `Tidepiercer`, `PeaceAndBalanceOnTheSheet`, `ArtifactSheetEffects`, `MasterworkArtifacts`, `ArtifactCatalogue`,
+  `ExoticForging`, `LimitlessLooks`, `TreasureSeeker`, `NewMasterworksDefinitions` (their battle, drop, shop, look and
+  old-save halves the later milestones'). The layout guard and the record tests cover the new records; the editor's
+  `LibraryKinds` is 170.
+- **Mutations** (`claude-work/gm3/step12/mutations.json`, 101, written and checked by `tools/make_mutations.py` and
+  `check_mutations.py` there): every family of `getItem`, the unavailable item, the effect list's order, the values'
+  terms, the equip rules and messages, the texts and rows, the helpers, the gear's correction and checks, the session's
+  wiring and the sheet's upgrade. 99 killed (three of them by `ModdedItemsFollowTheOldRules`, written for them after the
+  first pass), 2 that can't differ: the Evasion debuff's rounding (every forged armour's `evasionDebuff` is 0, as the old
+  forge's) and the Armor button's own branch (the slot's label gives the same word).
+- **The step's choices, accepted by the manager on 2026-12-11:** GM3-P30 amended (above); an id the forge throws on
+  (`ForgeRulesException`) is an unavailable item, where the old page threw; the favourites deduplicated on open, as
+  `normalizeCharacter`; forge level 150 left out of the oracle's cases to keep the file near 3 MB (Levels 101 and 200 are
+  above 100 already). **The user's answers (2026-12-11):** Q72, the old `unequipItem` kept (an unknown id stays in its
+  slot, `app.js` 4116–4119); Q73, the checks' messages kept as written (`Docs/Game-Plan.md`, Status, step 12).
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -2310,7 +2401,7 @@ list); none yet.
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, each on its own branch; steps 7, 8 and
-23 done); step 4 is done.** Nothing of GM3 waits on the user.
+23 done; step 12 done); step 4 is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -2376,3 +2467,9 @@ day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, ea
   step 9's batch) and Q30 (the glow's spread, 2026-12-07, as recommended), and the manager's GM3-P60 (6c). 10776 + 1489 = 12265 tests on the GPU and on lavapipe
   (45 new); 82 mutations, 76 killed, 5 standing (three that can't differ, one the drivers make alike, one under every
   limit), 1 withdrawn with the rule it broke; the end-to-end flow 639 of 639 on the GPU (447 s).
+- **2026-12-11, step 12 done (the branch `gm3-step12`):** the item rules and the gear in the save ("How it works", step
+  12): `ItemRules` held to the new oracle modules `item-rules` (609 cases) and `item-helpers` (1,345), equal on every
+  case; `actor.gear` and `actor.equipment` as field 12 of `actor.sheet` v2, `save.game` staying at v2 with the gear
+  unset meaning none (GM3-P30 amended: a frozen v2 can't keep its layout); GM3-P31's correction and checks; the sheet's two
+  seams; the old checks' item and sheet halves as twelve tests. 10776 + 1514 = 12290 tests on the GPU and on lavapipe
+  (25 new), tested on `ccc853ba`; mutations 101, 99 killed, 2 that can't differ.

@@ -28,6 +28,26 @@ public class ActorSheetTests
         Purse = new Purse { Silver = 99, Gold = 1205, Platinum = 2 },
     };
 
+    /// <summary>
+    /// A played sheet with gear (version 2's fixture, GM3 step 12): a two-handed forged greatsword in both hands, two copies
+    /// of one artifact worn, a masterwork artifact found at Level 37, a key item, armour carried and not worn, an id the data
+    /// hasn't (Q11), two favourites.
+    /// </summary>
+    internal static ActorSheet Geared { get; } = Played with
+    {
+        Gear = new ActorGear
+        {
+            Items = ["weapon-forged-greatsword-40-rtste-rtque-rtoak-s1", "armor-forged-full-plate-20-abvul-hmsca-hmiro-s0", "artifact-hares-anklet-artifact",
+                "artifact-hares-anklet-artifact", "artifact-second-wind-artifact-lv37", "key-item-phylactery-core", "artifact-retired-in-a-mod-artifact"],
+            Equipment = new ActorEquipment
+            {
+                PrimaryHand = "weapon-forged-greatsword-40-rtste-rtque-rtoak-s1", OffHand = "weapon-forged-greatsword-40-rtste-rtque-rtoak-s1",
+                Artifact1 = "artifact-hares-anklet-artifact", Artifact2 = "artifact-hares-anklet-artifact",
+            },
+            Favourites = ["artifact-second-wind-artifact-lv37", "key-item-phylactery-core"],
+        },
+    };
+
     [Fact]
     public void ANewSheetIsTheOldGamesNewHero()
     {
@@ -41,13 +61,13 @@ public class ActorSheetTests
     [Fact]
     public void TheRecordsArePartsOfASaveNotEntries()
     {
-        foreach (var type in new[] { typeof(ActorSheet), typeof(AttributeSet), typeof(ActorBonuses), typeof(Purse) })
+        foreach (var type in new[] { typeof(ActorSheet), typeof(AttributeSet), typeof(ActorBonuses), typeof(Purse), typeof(ActorGear), typeof(ActorEquipment) })
         {
             Assert.True(type.IsDefined(typeof(NotAPackKindAttribute), false), type.Name);
             Assert.False(RecordShape.Of(type).IsPackKind, type.Name);
             Assert.Null(type.GetCustomAttribute<KindAttribute>());
         }
-        Assert.Equal(("actor.sheet", 1), (typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Name, typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Version));
+        Assert.Equal(("actor.sheet", 2), (typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Name, typeof(ActorSheet).GetCustomAttribute<RecordAttribute>()!.Version));
         // Each of the sheet's fields says which old field it is.
         foreach (var field in RecordShape.Of(typeof(ActorSheet)).Fields)
             Assert.Contains("(the old ", field.Help ?? "");
@@ -72,7 +92,10 @@ public class ActorSheetTests
     {
         LibraryRecords.Ensure("new-hero", new ActorSheet());
         LibraryRecords.Ensure("played", Played);
+        LibraryRecords.Ensure("geared", Geared);
         Assert.Equal(new ActorSheet(), LibraryRecords.Load("actor.sheet", "new-hero", ".json"));
+        Assert.Equal(Geared, LibraryRecords.Load("actor.sheet", "geared", ".json"));
+        Assert.Equal(Geared, LibraryRecords.Load("actor.sheet", "geared", ".rec"));
         Assert.Equal(Played, LibraryRecords.Load("actor.sheet", "played", ".rec"));
     }
 

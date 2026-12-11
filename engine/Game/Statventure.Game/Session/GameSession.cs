@@ -1,5 +1,8 @@
 using System.Reflection;
 using Statventure.Core;
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Mods;
 using Statventure.Game.Settings;
@@ -312,14 +315,49 @@ public sealed class GameSession
     /// <summary>
     /// <paramref name="save"/> as the game opens it (the user's Q45: out-of-range numbers corrected silently, as the old game's
     /// <c>normalizeCharacter</c>; <see cref="SaveGame.Corrected"/>): no message, nothing refused, nothing written until the
-    /// next save; a line in the log when anything changed (<paramref name="from"/> the slot or the file).
+    /// next save; a line in the log when anything changed (<paramref name="from"/> the slot or the file). With the game's
+    /// data, a slot holding an item the hero's race can't wear is emptied too (GM3-P31), with a line of its own.
     /// </summary>
-    static SaveGame Corrected(string from, SaveGame save)
+    SaveGame Corrected(string from, SaveGame save)
     {
-        var corrected = save.Corrected();
-        if (corrected != save)
+        var numbers = save.Corrected();
+        if (numbers != save)
             Log.Info("Session", $"{from}: numbers out of range corrected as the old game did");
+        if (numbers.Hero.Gear is null || GearRules() is not { } rules)
+            return numbers;
+        var corrected = numbers.Corrected(rules.Items, rules.Context);
+        if (corrected != numbers)
+            Log.Info("Session", $"{from}: items the race can't wear taken off as the old game did");
         return corrected;
+    }
+
+    (ItemRules Items, SheetContext Context)? _gearRules;
+    bool _gearRulesRead;
+
+    /// <summary>The item rules and the races the gear is corrected by (read once, from the game's data; none without it, or when its items can't make rules).</summary>
+    (ItemRules Items, SheetContext Context)? GearRules()
+    {
+        if (!_gearRulesRead && _data is { } data)
+        {
+            _gearRulesRead = true;
+            if (ItemRules.Read(data) is { } items && Races(data) is { } races)
+                _gearRules = (items, SheetContext.Plain.WithRaces(races));
+        }
+        return _gearRules;
+    }
+
+    /// <summary>The data's races, or none when an entry there isn't one (the races' own load says so where they are shown).</summary>
+    static IReadOnlyList<RaceEntry>? Races(VirtualFileSystem data)
+    {
+        try
+        {
+            return RaceCatalogue.Load(data);
+        }
+        catch (DataFileException e)
+        {
+            Log.Info("Session", $"the races can't be read for the gear: {e.Message}");
+            return null;
+        }
     }
 
     /// <summary>

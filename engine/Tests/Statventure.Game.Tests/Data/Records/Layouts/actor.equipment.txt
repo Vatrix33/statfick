@@ -1,0 +1,6 @@
+actor.equipment 1
+  1 primaryHand: string? = null
+  2 offHand: string? = null
+  3 armor: string? = null
+  4 artifact1: string? = null
+  5 artifact2: string? = null

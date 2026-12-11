@@ -107,7 +107,7 @@ public class SaveGameTests
         var json = RecordSerializer.ToJson(save);
         // Indented by two spaces, non-ASCII kept but a character outside the BMP escaped (the records' JSON form); the
         // new hero in full, no look (a null left out).
-        Assert.StartsWith("{\n  \"$types\": {\n    \"save.game\": 2,\n    \"actor.sheet\": 1,", json);
+        Assert.StartsWith("{\n  \"$types\": {\n    \"save.game\": 2,\n    \"actor.sheet\": 2,", json);
         Assert.Contains("\n  \"name\": \"Ælfrida \\\"the Ember\\\" \\uD83D\\uDF02\",\n  \"hero\": {\n    \"level\": 1,", json);
         Assert.DoesNotContain("\"look\"", json);
         Assert.Equal(save, RecordSerializer.FromJson<SaveGame>(json));

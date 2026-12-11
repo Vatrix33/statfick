@@ -1125,6 +1125,21 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   resolution must move it by EEVEE's radius, not by its own texels, to put the edges where Blender's are; a sharp map's
   texel floor decides whether a thin lock shadows the lock under it in a close view; the cel band's per-pixel ramp runs
   only on a device without sample-rate shading (`GpuFixture.PixelRateDevice`), so a rule in it needs a test there.
+- 2026-12-11 (the PC, a worker on the branch `gm3-step12`): **GM3 step 12 done**, the item rules and the gear in the
+  save (`Docs/Game/Arms.md`, "How it works", step 12; 10776 + 1514 = 12290 tests on the GPU and on lavapipe (25
+  new), tested on `ccc853ba`). Gotchas: a frozen record version's nested record fields are the current types
+  (`RecordFamily.Of` refuses a past version as a field's type), and a layout signature
+  writes each field's default at the current versions, so a new non-null field in a nested record changes every outer
+  record's past layouts: give it a null default (left out when written) or the outer record's past signatures move; an
+  oracle module that runs in the page can't `require` at its top (the page runs the module's source too): load Node
+  helpers inside `cases()`; the old `getItem("consumable-…")` finds the consumables `loadConsumables` read, so an
+  "unknown" consumable id in a case must be one no file has; `ItemRules.Read` (as the checks read the data) returns none
+  when the forge's tables can't make rules. Recipes in `claude-work/gm3/step12/tools/` (`make_mutations.py`,
+  `check_mutations.py`, `mutate.sh`, `ftest.sh`).
+
+  **Game inconsistency:** the old `unequipItem` does nothing for a slot whose id names no item (`app.js` 4116–4133:
+  `getItem` gives null and it returns), so an item of a mod since removed stays in its slot with no way to take it off;
+  the port does the same (Q11 keeps unknown ids). The user's Q72 (2026-12-11): kept as the old game.
 
 ## Asking about design choices (user rule)
 

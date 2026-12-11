@@ -129,7 +129,7 @@ public sealed record EquipmentSheetTotals
     public bool SpeedLock { get; init; }
     public double HpPercent { get; init; }
     public DefenseValues DefenseCap { get; init; } = DefenseValues.Uncapped;
-    public Func<AttributeValues, EquipmentDefense> DefenseFor { get; init; } = _ => default;
+    public Func<AttributeValues, SheetContext, EquipmentDefense> DefenseFor { get; init; } = (_, _) => default;
 }
 
 /// <summary>The worn equipment's defence (the old <c>calculateEquipmentDefense</c>'s result).</summary>

@@ -1,0 +1,4 @@
+actor.gear 1
+  1 items: list<string> = []
+  2 equipment: actor.equipment = {}
+  3 favourites: list<string> = []

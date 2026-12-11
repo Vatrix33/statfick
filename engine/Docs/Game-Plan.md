@@ -3182,3 +3182,16 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   "How it works", step 6). 10776 + 1489 = 12265 tests on the GPU and on lavapipe (45 new); mutations 82, 76 killed,
   5 standing (three that can't differ, one the drivers make alike, one under every limit), 1 withdrawn with the rule it
   broke; the end-to-end flow 639 of 639.
+- **2026-12-11, GM3 step 12 done (the branch `gm3-step12`):** the item rules (`ItemRules`: the old `getItem` for every
+  family, a forged item's effects (GM3-P54), power, accuracy, crit, the equipment's defence, the equip rules with their
+  messages, the labels, prices and details' rows) held to the old game on every case of the new oracle modules
+  `item-rules` and `item-helpers`; the gear in the save (`actor.gear` in `actor.sheet` v2; `save.game` stays at v2, the
+  gear unset meaning none: GM3-P30 amended, `Docs/Game/Arms.md`, "How it works", step 12); a GM2 save opens with no gear;
+  on open the slots the race can't wear emptied and the checks GM3-P31 names; the sheet's two seams filled; the old
+  checks' item and sheet halves as tests. Answered by the user on 2026-12-11 from the step's report: **Q72** (an item
+  whose id the data doesn't know can't be taken off, as the old `unequipItem`, `app.js` 4116–4119: kept as the old game)
+  and **Q73** (the new checks' messages after "That file is not a valid character save: ", "<id> is worn in 2 slots but
+  carried once", "… in 1 slot but not carried", "the off hand holds the two-handed <id>, which the primary hand
+  doesn't": kept as written); the manager's GM3-P30 amended the same day (`save.game` stays at v2, the gear field
+  nullable). 10776 + 1514 = 12290 tests on the GPU and on lavapipe (25 new), tested on `ccc853ba`; mutations 101, 99
+  killed, 2 that can't differ.

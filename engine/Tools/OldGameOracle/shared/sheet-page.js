@@ -86,7 +86,12 @@ function sheetSet(input) {
   editingEnabled = input.devMode === true;
   enemyCount = input.enemyCount ?? 0;
   limitless = LimitlessRules.normalize(input.limitless ? { unlocked: true, active: true } : null);
-  equipment = { ...defaultEquipment };
+  // The gear (GM3 step 12's item-rules: actor.gear's items, equipment and favourites), none when the case names none.
+  equipment = { ...defaultEquipment, ...(input.gear?.equipment || {}) };
+  if (input.gear) {
+    inventory = [...input.gear.items];
+    favoriteItems = [...input.gear.favourites];
+  }
   classLevels = {};
   createStatCards();
   document.querySelectorAll(".currency-input").forEach(field => { field.value = currencies[field.dataset.currency]; });

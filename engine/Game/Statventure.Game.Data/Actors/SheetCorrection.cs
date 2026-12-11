@@ -14,7 +14,8 @@ namespace Statventure.Game.Data.Actors;
 /// number that isn't finite 0;</item>
 /// <item>the free points, the class points, the points spent on each attribute, the coins, HP and Mana 0 or more;</item>
 /// <item>a permanent bonus that isn't finite 0;</item>
-/// <item>the attributes as they are (the old game kept any whole number, below 0 too).</item>
+/// <item>the attributes as they are (the old game kept any whole number, below 0 too);</item>
+/// <item>the favourites each once, an empty id left out (1442–1444; GM3 step 12: the gear, <see cref="ActorGear.Corrected"/>).</item>
 /// </list>
 /// What the old function did beyond the record's fields isn't here: the fields of later milestones (their versions bring
 /// theirs), the old save's other keys (<c>stats</c> at the top, <c>modifiers</c>, <c>defenseModifiers</c>, which no port
@@ -43,6 +44,7 @@ public static class SheetCorrection
             Bonuses = Finite(sheet.Bonuses),
             Hp = Math.Max(0, sheet.Hp),
             Mana = Math.Max(0, sheet.Mana),
+            Gear = sheet.Gear?.Corrected(),
             Purse = new Purse
             {
                 Silver = Math.Max(0, sheet.Purse.Silver),

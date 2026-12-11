@@ -1372,7 +1372,8 @@ sheet (`actor.sheet`) and its look (`look.hero`, below). `Upgrade()` from v1 giv
 "HP 30" here until step 2 found the old game's 31) with no race and no look, so
 a GM1 character opens on the new-hero flow (Q26). Fixtures of both versions in both forms, the layout signatures
 (`Tests/Statventure.Game.Tests/Data/Records/`). A character file is the save's JSON form, so a GM2 hero exports and
-imports with its look.
+imports with its look. (Since GM3 step 12 the hero is `actor.sheet` v2 with its gear, `actor.gear` and
+`actor.equipment`, unset meaning none; `save.game` stays at v2: `Docs/Game/Arms.md`, "How it works", step 12.)
 
 ### The look as a parameter set
 

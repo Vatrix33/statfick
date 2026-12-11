@@ -99,7 +99,8 @@ public static class ActorRules
     /// </summary>
     public static double MaxHp(ActorSheet sheet, SheetContext context) => MaxHp(sheet, context, CurrentAttributes(sheet, context));
 
-    static double MaxHp(ActorSheet sheet, SheetContext context, AttributeValues values)
+    /// <summary>Max HP for the attributes <paramref name="values"/> (the old <c>calculateMaxHpWithArtifacts(values)</c>, which a forged armour's <c>armor-from-max-hp-percent</c> reads).</summary>
+    public static double MaxHp(ActorSheet sheet, SheetContext context, AttributeValues values)
     {
         if (context.Battle.ResourceMaximum(ActorResource.Hp) is { } battleMaximum)
             return battleMaximum;
@@ -137,7 +138,7 @@ public static class ActorRules
     static ActorDefenses Defenses(ActorSheet sheet, SheetContext context, AttributeValues values)
     {
         var equipment = context.Equipment(sheet);
-        var equipmentDefense = equipment.DefenseFor(values);
+        var equipmentDefense = equipment.DefenseFor(values, context);
         var baseEvasion = Math.Floor(EvasionFormula(values));
         var modifiedArmor = BaseArmor + equipmentDefense.Armor;
         var modifiedEvasion = Math.Max(0, Math.Floor((baseEvasion - equipmentDefense.EvasionDebuff + equipmentDefense.EvasionFlat) * (1 + equipmentDefense.EvasionPercent / 100)));

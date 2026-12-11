@@ -5310,6 +5310,20 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     10776 + 1489 = 12265 tests on the GPU and on lavapipe (45 new); mutations 82, 76 killed, 5 standing (three that
     can't differ, one the drivers make alike, one under every limit), 1 withdrawn with the rule it broke; the end-to-end
     flow 639 of 639 on the GPU (447 s) (`Docs/Renderer-3D.md`; `Docs/Game/Arms.md`, "How it works", step 6).
+  - **GM3 step 12, the item rules and the gear in the save (2026-12-11, a worker on `gm3-step12`):** `ItemRules`
+    (`Game/Statventure.Game.Data/Items/ItemRules*.cs`): the old `getItem` and `unavailableItem` for every family, a
+    forged item's `effect` list (its masterwork's, then its own spell effects as v2 subtypes, GM3-P54) with the forge's
+    label branch, power, accuracy, crit, the equipment's defence, caps, HP percent and Speed lock, the equip rules with
+    their messages, the favourites, the labels, prices, availability and details' rows; the helpers of `shop-engine.js`
+    and `combat-engine.js` (GM3-P34, `ShopRules`, `CritRules`). Held to two new oracle modules, `item-rules` (in the old
+    page, 609 cases, 3.08 MB) and `item-helpers` (Node, 1,345 cases), equal on every case. The gear: `actor.gear` and
+    `actor.equipment` v1 as field 12 of `actor.sheet` v2 (v1 frozen), unset meaning none, so `save.game` stays at v2 and
+    its layout and fixtures unchanged (GM3-P30 amended: a frozen version's nested fields are the current types); fixtures
+    of both; a GM2 save opens with no gear; on open the favourites each once and the slots the race can't wear emptied
+    (GM3-P31, a log line of its own), the checks refusing worn ids not carried and a two-handed off hand. The sheet's two
+    seams (`ItemRules.Context`). The old checks' item and sheet halves as twelve tests. The editor's `LibraryKinds` 170.
+    10776 + 1514 = 12290 tests on the GPU and on lavapipe (25 new), tested on `ccc853ba`; mutations 101, 99 killed, 2
+    that can't differ (`Docs/Game/Arms.md`, "How it works", step 12).
 
 ## Milestones
 

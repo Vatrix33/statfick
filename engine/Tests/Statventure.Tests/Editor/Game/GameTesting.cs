@@ -29,9 +29,9 @@ static class GameTesting
     /// body, the part and its model, the preset (GM2 step 6), and the forge's 21: its eleven kinds, the maker's armour and
     /// casters' sides, the material's three sides, the masterwork's shop offer and attack, the bonus, the spell effect and
     /// the scaling (GM3 step 3); the union's 103 new effects with Turning Seasons' season and timed effect, the artifact with
-    /// its ramp and shop offer, and the key item (GM3 step 8).
+    /// its ramp and shop offer, and the key item (GM3 step 8); the gear and its equipment (GM3 step 12).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

@@ -110,7 +110,7 @@ static class SheetCases
                 SpeedLock = equipment.TryGetProperty("speedLock", out var lockValue) && lockValue.GetBoolean(),
                 HpPercent = 0 + N(equipment, "hpPercent"),
                 DefenseCap = Defenses(equipment, "defenseCap", double.PositiveInfinity),
-                DefenseFor = values => new EquipmentDefense(N(equipment, "armor") + Math.Floor(values.Strength * N(equipment, "armorPerStrength")),
+                DefenseFor = (values, _) => new EquipmentDefense(N(equipment, "armor") + Math.Floor(values.Strength * N(equipment, "armorPerStrength")),
                     N(equipment, "evasionDebuff"), N(equipment, "evasionFlat"), N(equipment, "evasionPercent")),
             };
             context = context with { Equipment = _ => totals };

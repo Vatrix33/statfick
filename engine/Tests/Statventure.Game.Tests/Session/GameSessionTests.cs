@@ -742,6 +742,45 @@ public class GameSessionTests
         Assert.DoesNotContain(log, l => l.Contains("corrected", StringComparison.Ordinal));
     }
 
+    /// <summary>
+    /// GM3-P31 (GM3 step 12): a slot holding an item the hero's race can't wear is emptied on open, silently (a line in the
+    /// log), the item kept in the pack, an unknown id kept (Q11); with the game's data only. A file wearing what the game
+    /// can't make is refused with the check's words.
+    /// </summary>
+    [Fact]
+    public void ASlotTheRaceCantWearIsEmptiedOnOpen()
+    {
+        const string plate = "armor-forged-full-plate-20-abvul-hmsca-hmiro-s0", unknown = "weapon-iron-sword-meele";
+        var gear = new Data.Actors.ActorGear { Items = [plate, unknown], Equipment = new() { Armor = plate, PrimaryHand = unknown } };
+        var hobbit = new SaveGame { Name = "Pip", Hero = new Data.Actors.ActorSheet { Race = "hobbit", Gear = gear } };
+        var takenOff = hobbit with { Hero = hobbit.Hero with { Gear = gear with { Equipment = new() { PrimaryHand = unknown } } } };
+        using var data = new Statventure.Packs.VirtualFileSystem([Statventure.Packs.Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
+        using var player = new Player(data);
+        player.Put("pip", ".dat", Statventure.Storage.SaveFile.Write(hobbit));
+        var log = GameTesting.CaptureLog(() => Assert.True(player.Session.Open("pip").Opened));
+        Assert.Equal(takenOff, player.Session.Current);
+        Assert.Contains("Info [Session] pip: items the race can't wear taken off as the old game did", log);
+        Assert.DoesNotContain(log, l => l.Contains("numbers out of range", StringComparison.Ordinal));
+        player.Session.Leave();
+        // A character file too; a human keeps the plate, with no line.
+        CharacterFile.Export(player["pip.json"], hobbit with { Name = "Pippin" });
+        Assert.Equal(new ImportResult("pippin", null), player.Session.Import(player["pip.json"]));
+        Assert.Equal(takenOff.Hero, player.Session.Current!.Hero);
+        var human = hobbit with { Name = "Hal", Hero = hobbit.Hero with { Race = "human" } };
+        CharacterFile.Export(player["hal.json"], human);
+        log = GameTesting.CaptureLog(() => Assert.Equal(new ImportResult("hal", null), player.Session.Import(player["hal.json"])));
+        Assert.Equal(human, player.Session.Current);
+        Assert.DoesNotContain(log, l => l.Contains("taken off", StringComparison.Ordinal));
+        // Worn and not carried: refused.
+        CharacterFile.Export(player["odo.json"], human with { Name = "Odo", Hero = human.Hero with { Gear = gear with { Items = [unknown] } } });
+        Assert.Equal($"That file is not a valid character save: {plate} is worn in 1 slot but not carried", player.Session.Import(player["odo.json"]).Problem);
+        // Without the game's data the slot stays.
+        using var plain = new Player();
+        plain.Put("pip", ".dat", Statventure.Storage.SaveFile.Write(hobbit));
+        Assert.True(plain.Session.Open("pip").Opened);
+        Assert.Equal(hobbit, plain.Session.Current);
+    }
+
     /// <summary>GM1's saves and character files (version 1) open as a new hero with no race and no look: on the new hero's flow (Q26).</summary>
     [Fact]
     public void AVersion1SaveOpensAsANewHero()

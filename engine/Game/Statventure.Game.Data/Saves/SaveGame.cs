@@ -1,5 +1,6 @@
 using System.Globalization;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
 using Statventure.Records;
 
@@ -46,9 +47,18 @@ public sealed record SaveGame
     /// <summary>
     /// The save as the game opens it (the user's Q45, 2026-11-16: out-of-range numbers corrected silently, as the old
     /// game's <c>normalizeCharacter</c>): the hero's sheet through <see cref="SheetCorrection.Correct"/>; the name and the
-    /// look as they are (the look's checks refuse what the maker couldn't make).
+    /// look as they are (the look's checks refuse what the maker couldn't make). With the game's item rules and races
+    /// (<paramref name="items"/>, <paramref name="context"/>; GM3-P31) a slot holding an item the hero's race can't wear is
+    /// emptied too, silently, as the old <c>enforceRaceEquipmentRestrictions</c> (<c>app.js</c> 3027) on the catalogue's
+    /// load; an id the data doesn't know stays (Q11).
     /// </summary>
-    public SaveGame Corrected() => this with { Hero = SheetCorrection.Correct(Hero) };
+    public SaveGame Corrected(ItemRules? items = null, SheetContext? context = null)
+    {
+        var hero = SheetCorrection.Correct(Hero);
+        if (items is not null && context is not null && hero.Gear is not null)
+            hero = items.EnforceRaceRestrictions(hero, context);
+        return this with { Hero = hero };
+    }
 
     /// <summary>
     /// What is wrong with <paramref name="name"/> as a character's name, or null: empty once trimmed, longer than
