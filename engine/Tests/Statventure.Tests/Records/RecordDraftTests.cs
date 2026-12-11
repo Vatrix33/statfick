@@ -54,12 +54,18 @@ public class RecordDraftTests
 
     /// <summary>
     /// A value of a record type newer than a pack's stored form, as that form's version: the models packs' nodes stored as
-    /// <c>model.node</c> 2 before GM3's springs made it 3 (none of them has a chain, a collider or a limit).
+    /// <c>model.node</c> 2 before GM3's springs made it 3 (none of them has a chain, a collider or a limit), and as 3 before
+    /// GM3-P62 made it 4 (a collider at most on a node).
     /// </summary>
     static object StoredForm(object value, int version) => value switch
     {
-        Statventure.Render3D.ModelNode { Spring: null, Collider: null, Limit: null } n when version == 2 =>
+        Statventure.Render3D.ModelNode { Spring: null, Colliders.Count: 0, Limit: null } n when version == 2 =>
             new Statventure.Render3D.ModelNode.V2(n.Name, n.Parent, n.Children, n.Local, n.Translation, n.Rotation, n.Scale, n.Mesh, n.Skin) { Ink = n.Ink, Camera = n.Camera, Light = n.Light },
+        Statventure.Render3D.ModelNode { Colliders.Count: <= 1 } n when version == 3 =>
+            new Statventure.Render3D.ModelNode.V3(n.Name, n.Parent, n.Children, n.Local, n.Translation, n.Rotation, n.Scale, n.Mesh, n.Skin)
+            {
+                Ink = n.Ink, Camera = n.Camera, Light = n.Light, Spring = n.Spring, Collider = n.Colliders.SingleOrDefault(), Limit = n.Limit,
+            },
         _ => value,
     };
 

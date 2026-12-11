@@ -6,13 +6,15 @@
 # exported, so the picture shows what the engine is given. Run by Tools/Scripts/make-anime.sh render:
 #   blender -b --factory-startup -t 8 --python study.py -- --out <folder> --name <stem> --model <glb> [--hair <glb>]
 #       [--views front,three-quarter,side,back] [--scale 1.0] [--ink <factor>] [--clip <name>@<seconds>]
-#       [--sway <degrees>] [--gear <item>@<socket>[+...]]
+#       [--sway <degrees>] [--gear <item>@<socket>[+...]] [--focus <bone> [--shown <metres>]]
 # --scale sizes the picture (1: 1160 x 2000 a view of 2 m) and the ink with it; --ink sizes the ink alone (a small picture,
 # at a battle's size, keeps lines a pixel wide).
 # --clip lays a clip of the game's library (Assets/Models/humanoid/clips.glb) on the figure at that time, its locations
 # scaled by the leg's measure as the engine scales them (GM2-P22; no contacts kept), and stands it on its soles; --sway
 # turns the hair's chains back link by link and the bust's bones up (only to show that they carry their vertices);
-# --gear puts the humanoid family's items (Assets/Models/humanoid/gear/<item>.glb) on sockets.
+# --gear puts the humanoid family's items (Assets/Models/humanoid/gear/<item>.glb) on sockets. --focus frames each view on a
+# bone's posed head, square, --shown metres high (0.4 by default): a hand from the front and the side, as GM3 step 5
+# looked at the closed hands (Q17, Q20).
 import math
 import os
 import sys
@@ -53,7 +55,7 @@ GEAR_TONES = {"blade": ("#dfe6ee", "#8f9db3"), "steel": ("#dfe6ee", "#8f9db3"), 
 
 def arguments(argv):
     options = {"views": "front,three-quarter,side,back", "scale": "1.0", "ink": None, "gear": "", "hair": None, "clip": None,
-               "sway": None}
+               "sway": None, "focus": None, "shown": "0.4"}
     while argv:
         key = argv.pop(0)
         if not key.startswith("--") or not argv:
@@ -316,6 +318,10 @@ def main():
     ink = float(options["ink"] or scale)
     for view in options["views"].split(","):
         yaw, target, shown, width, height = VIEWS[view]
+        if options["focus"]:
+            target = tuple((rig.matrix_world @ rig.pose.bones[options["focus"]].matrix).translation)
+            shown = float(options["shown"])
+            width = height = 1200
         setup_render(scene, width, height, scale)
         setup_ink(scene, ink)
         place(scene, yaw, target, shown)

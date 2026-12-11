@@ -273,6 +273,55 @@ public class HeroFigureTests(GpuFixture gpu)
     }
 
     /// <summary>
+    /// A game figure's chains swing by the game's own presets (GM3 step 5; Docs/Animation.md, "Spring bones"): the builder
+    /// gives its actor the data's presets (<c>data/springs</c>, <see cref="SpringPreset.LoadAll"/>), so a tailed race's tail,
+    /// a chain of the part's own hung from the body's hips by name, swings as the figure moves (here the lizardman's first
+    /// man's lizard tail, by <c>tail-lizard</c>, walked sideways at 9 m/s for a sixth of a second), its body's bones
+    /// untouched; a figure without chains (the human's) has no springs.
+    /// </summary>
+    [Fact]
+    public void AGameFiguresTailSwingsByTheGamesPresets()
+    {
+        using var folder = new ScratchFolder();
+        using var games = AssemblyTests.Data(folder, gamesOwn: true);
+        var presets = SpringPreset.LoadAll(games);
+        Assert.Equal(["tail-brush", "tail-curled", "tail-lizard", "tail-stub", "tail-whip"], presets.Keys.Order(StringComparer.Ordinal));
+        var looks = LookData.Load(games).Presets;
+        using var human = HeroFigure.Build(gpu.Device, games, looks["human-male-1"].Look);
+        Assert.Equal(presets.Keys.Order(StringComparer.Ordinal), human.Actor.SpringPresets!.Keys.Order(StringComparer.Ordinal));
+        human.Actor.Refresh(1 / 60.0);
+        Assert.Null(human.Actor.Springs);
+
+        using var lizardman = HeroFigure.Build(gpu.Device, games, looks["lizardman-male-1"].Look);
+        var actor = lizardman.Actor;
+        Assert.Equal(presets.Keys.Order(StringComparer.Ordinal), actor.SpringPresets!.Keys.Order(StringComparer.Ordinal));
+        var node = new SceneNode("hero");
+        node.Attach(actor);
+        actor.Refresh(1 / 60.0);
+        var (owner, root, joints, _) = Assert.Single(actor.Springs!.Chains);
+        var index = actor.Garments.FindIndex(g => g.Model.Data == owner);
+        Assert.Equal("models/humanoid/parts/tail/lizard/lizardman-male-average", lizardman.Plan.GarmentModels.ElementAt(index));
+        Assert.Equal("tail-lizard", owner.Nodes[root].Spring!.Preset);
+        var hips = Enumerable.Range(0, actor.Model.Data.Nodes.Count).Single(n => actor.Model.Data.Nodes[n].Name == "hips");
+        var rest = actor.Model.Data.WorldMatrices();
+        (Vector3 Tip, Vector3 Hips) Drawn()
+        {
+            var (body, garments) = actor.Drawn();
+            return (garments[index][joints[^1]].Translation, actor.Model.Data.WorldMatrices(body)[hips].Translation);
+        }
+        var hanging = Drawn();
+        for (var k = 0; k < 10; k++)
+        {
+            node.Translation += new Vector3(0.15f, 0, 0);
+            actor.Refresh(1 / 60.0);
+        }
+        var swung = Drawn();
+        Assert.True(Vector3.Distance(hanging.Tip, swung.Tip) > 0.05f, $"the tail's tip moved {Vector3.Distance(hanging.Tip, swung.Tip) * 1000:F1} mm");
+        Assert.True(swung.Tip.X < hanging.Tip.X, "the tail's tip didn't trail the walk");
+        Assert.Equal(rest[hips].Translation, swung.Hips);
+    }
+
+    /// <summary>
     /// A game figure stands by its soles (GM2-P22): its actor's ground is the lowest point at rest of its body and the
     /// garments it wears (every human preset's: the booted soles, 24.0 mm under the body's origin; the chain shirt and the
     /// sword, which reach no lower, leave it so), so it is drawn raised by it and the node it hangs on is where it stands.

@@ -46,6 +46,14 @@ public sealed record FigureSpec
     /// "Spring bones"); null: the springs off, the chains at rest.
     /// </summary>
     public string? Springs { get; init; }
+    /// <summary>A model (.glb) laid at the figure's ground, unturned with it (--floor; GM3 step 5: a chain on the ground shows), or null.</summary>
+    public string? Floor { get; init; }
+    /// <summary>
+    /// Turns of the figure on the playing clock (--turn; GM3 step 5): each from its time over its seconds by its degrees about
+    /// Y, eased in and out (smoothstep), on top of the view's turn; so a figure turns about as a battle's do and its chains
+    /// swing out.
+    /// </summary>
+    public IReadOnlyList<(double At, double Seconds, float Degrees)> Turns { get; init; } = [];
 }
 
 /// <summary>render.py's views and framing (Tools/Models/humanoid/render.py, view_spec): the same numbers on both sides.</summary>
@@ -317,6 +325,9 @@ public sealed class FigureView : IDisposable
         Scene = new SceneView(View) { Rate = 0 };
         _node = Scene.Root.Add("figure");
         _node.Attach(Actor);
+        // The floor at the figure's ground (its node's origin: the actor stands by its soles there), as scenery.
+        if (spec.Floor is { } floor)
+            Scene.Root.Add("floor").Attach(new PlacedModel(Load(device, floor)) { Scenery = true, Palette = spec.Look.Palette });
         ShowView(spec.View);
         Seek(0);
     }
@@ -351,21 +362,34 @@ public sealed class FigureView : IDisposable
         Turn = FigureFraming.TurnOf(view);
     }
 
-    /// <summary>The figure's turn about Y in degrees (the view's, then the keys'); the camera stays the view's.</summary>
+    /// <summary>The figure's turn about Y in degrees (the view's, then the keys'; the timed turns on top); the camera stays the view's.</summary>
     public float Turn
     {
         get => _turn;
         set
         {
             _turn = value;
-            _node.SetLocal(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitY, value * MathF.PI / 180), Vector3.One);
+            PlaceNode();
         }
     }
 
-    /// <summary>Poses the figure at a playing time (a jump: its springs replay their last second).</summary>
+    /// <summary>The figure's node turned by <see cref="Turn"/> and the timed turns at the playing time.</summary>
+    void PlaceNode()
+    {
+        var degrees = (double)_turn;
+        foreach (var (at, seconds, by) in Spec.Turns)
+        {
+            var t = Math.Clamp((_time - at) / seconds, 0, 1);
+            degrees += by * t * t * (3 - 2 * t);
+        }
+        _node.SetLocal(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitY, (float)(degrees * Math.PI / 180)), Vector3.One);
+    }
+
+    /// <summary>Poses the figure at a playing time (a jump: its springs replay their last 1.25 s).</summary>
     public void Seek(double time)
     {
         _time = time;
+        PlaceNode();
         Actor.Animator.Seek(Clips.Wrap(time));
         Scene.Advance(0);
     }
@@ -384,6 +408,7 @@ public sealed class FigureView : IDisposable
             return;
         }
         _time = time;
+        PlaceNode();
         var to = Clips.Wrap(time);
         var from = Actor.Animator.Time;
         if (to > from)
@@ -404,27 +429,46 @@ public sealed class FigureView : IDisposable
     /// The scene as Blender's harness reads it (render_scenes.py; Render3DReferenceTests' scene file): the camera, the
     /// look, and the figure as one group at the actor's pose (each joint's deformation in model space, the garments
     /// posed by the same joints by name, the items at their sockets), its files relative to <paramref name="modelFolder"/>.
+    /// With springs, the pose drawn (<see cref="Actor.Drawn"/>): the body's chains' turns in its pose, and a garment's own
+    /// chains' joints added to its own (GM3-P6: the swung skinning held to Blender).
     /// </summary>
     public object SceneOf(string name, string modelFolder, float scale = 1)
     {
         static float[] V(Vector3 v) => [v.X, v.Y, v.Z];
         static float[][] Columns(Matrix4x4 m) => [[m.M11, m.M12, m.M13, m.M14], [m.M21, m.M22, m.M23, m.M24], [m.M31, m.M32, m.M33, m.M34], [m.M41, m.M42, m.M43, m.M44]];
+        static float[] Deformation(Matrix4x4 rest, Matrix4x4 posed)
+        {
+            Matrix4x4.Invert(rest, out var back);
+            var m = back * posed;
+            return [m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43, m.M44];
+        }
         string File(string path) => Path.GetRelativePath(modelFolder, Path.GetFullPath(path)).Replace('\\', '/');
         var data = Body.Data;
         var placement = Actor.Placement;
-        var world = data.WorldMatrices(Actor.Animator.Pose());
+        var drawn = Actor.Springs is null ? null : (ValueTuple<ModelPose, Matrix4x4[][]>?)Actor.Drawn();
+        var world = data.WorldMatrices(drawn?.Item1 ?? Actor.Animator.Pose());
         var rest = data.WorldMatrices();
         var pose = new Dictionary<string, float[]>();
         foreach (var skin in data.Skins)
             foreach (var joint in skin.Joints)
-            {
-                Matrix4x4.Invert(rest[joint], out var back);
-                var m = back * world[joint];
-                pose[data.Nodes[joint].Name] = [m.M11, m.M12, m.M13, m.M14, m.M21, m.M22, m.M23, m.M24, m.M31, m.M32, m.M33, m.M34, m.M41, m.M42, m.M43, m.M44];
-            }
+                pose[data.Nodes[joint].Name] = Deformation(rest[joint], world[joint]);
+        // A garment's own chains (nodes the body hasn't), as drawn.
+        Dictionary<string, float[]> Worn(int index)
+        {
+            if (drawn is not { } swung)
+                return pose;
+            var garment = Actor.Garments[index];
+            var clothing = garment.Model.Data;
+            var moved = clothing.SpringMoved();
+            var own = new Dictionary<string, float[]>(pose);
+            var garmentRest = clothing.WorldMatrices();
+            foreach (var joint in clothing.Skins.SelectMany(s => s.Joints).Where(j => moved[j] && garment.Garment.WearerNodeOf(j) < 0))
+                own[clothing.Nodes[joint].Name] = Deformation(garmentRest[joint], swung.Item2[index][joint]);
+            return own;
+        }
         var anchor = V(placement.Translation);
         var models = new List<object> { Model(File(Spec.Body), placement, pose) };
-        models.AddRange(Spec.Garments.Select(g => Model(File(g), placement, pose)));
+        models.AddRange(Spec.Garments.Select((g, i) => Model(File(g), placement, Worn(i))));
         models.AddRange(Spec.Items.Select((item, i) => Model(File(item.Model), Actor.Items[i].Socket.ItemTransform(world, placement), null)));
         object Model(string file, Matrix4x4 matrix, Dictionary<string, float[]>? jointPose) => new
         {

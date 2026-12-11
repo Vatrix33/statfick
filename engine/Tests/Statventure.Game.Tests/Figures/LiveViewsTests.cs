@@ -61,8 +61,8 @@ public class LiveViewsTests(GpuFixture gpu)
 
     /// <summary>
     /// The sheet shows the open hero's figure in its portrait panel, standing: its look, the portraits' turn, the game's
-    /// style and sun, the panel's ground, framed for the view's size; it moves with the document's frames as the figures'
-    /// state machine plays `stand`; it is let go when the character is left.
+    /// style and sun, the panel's ground, framed for the view's size, the builder's spring presets (GM3 step 5); it moves
+    /// with the document's frames as the figures' state machine plays `stand`; it is let go when the character is left.
     /// </summary>
     [Fact]
     public void TheSheetShowsTheHeroStandingAndLetsItGoWhenItHides()
@@ -87,6 +87,9 @@ public class LiveViewsTests(GpuFixture gpu)
         Assert.Equal(LiveViewData.Swatch("skin", look.Colours["skin"]), Hex(actor.Palette!.Slots["skin"].Lit));
         Assert.Equal(live.Figure.Actor.Ground, actor.Ground);
         Assert.InRange(actor.Ground, -0.025f, -0.023f);
+        // Its chains swing by the builder's presets, the game's (GM3 step 5; the man has none).
+        Assert.NotNull(actor.SpringPresets);
+        Assert.Same(live.Figure.Actor.SpringPresets, actor.SpringPresets);
         // The portraits' view (the user's Q68: the front turned to the screen's left, −45°, in the game's own sun), the
         // game's style, the panel's ground (#2a1f1a, --portrait-ground), framed as render.py frames the figure.
         Assert.Equal(PortraitLight.FacingLeft, Portraits.Light);
@@ -261,7 +264,8 @@ public class LiveViewsTests(GpuFixture gpu)
     /// each race with looks shows its first preset standing in the carousel and, taken, the same look in the maker: a figure
     /// on the race's own body drawn into the panel, not an empty one, standing on the panel's lowest tenth in the carousel
     /// (at its true size: <see cref="TheCarouselShowsEveryRaceAtItsTrueSizeOnOneGround"/>) and filling the panel in the
-    /// maker, framed alone (the user's Q83). The playable races with bodies in the shipped data are those and no others.
+    /// maker, framed alone (the user's Q83), its chains swinging by the game's presets (GM3 step 5: the lizardman's and the
+    /// Half-Beast's tail, the others none). The playable races with bodies in the shipped data are those and no others.
     /// </summary>
     [Theory]
     [MemberData(nameof(ShippedRaces))]
@@ -281,6 +285,9 @@ public class LiveViewsTests(GpuFixture gpu)
         var shown = FigureIn(s.Races, s.Surface.Races);
         Assert.Equal(looks.Presets[first].Look, shown.Look);
         AssertDrawn(shown, $"the carousel's {race}", fills: false);
+        // Its chains swing by the game's presets (GM3 step 5): a tailed race's tail its one chain, the others none.
+        Assert.Same(shown.Figure!.Actor.SpringPresets, shown.Actor!.SpringPresets);
+        Assert.Equal(race is "lizardman" or "half-beast" ? 1 : 0, shown.Actor.Springs?.Chains.Count() ?? 0);
         s.S.Click(s.H.Q("#races-choose"));
         s.H.Frame();
         Assert.Equal(["maker-figure"], s.Live);

@@ -1,3 +1,8 @@
 model.spring 1
   1 preset: string (required)
   2 colliders: list<string> = []
+
+model.spring 2
+  1 preset: string (required)
+  2 colliders: list<string> = []
+  3 ties: list<string> = []

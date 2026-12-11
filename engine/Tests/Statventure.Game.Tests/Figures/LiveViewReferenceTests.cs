@@ -123,7 +123,9 @@ public class LiveViewReferenceTests(GpuFixture gpu, Xunit.Abstractions.ITestOutp
             }
             if (_figure is { } figure)
             {
-                figure.Actor!.Animator.Seek(Moment);
+                // Its springs off (GM3-P6): its chains at rest, as Blender's side draws them.
+                figure.Actor!.SpringPresets = null;
+                figure.Actor.Animator.Seek(Moment);
                 figure.Scene.Advance(0);
             }
             Emblem?.Seek(EmblemMoment);

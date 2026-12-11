@@ -65,10 +65,11 @@ public sealed record ModelMaterial([property: Field(1)] string Name, [property: 
 /// property <c>ink = 0</c>, exported as node extras). Since version 2 (Docs/Scene.md, step 3, Q9) the
 /// camera it carries and its light, the model's sun (indices into <see cref="ModelData.Cameras"/> and
 /// <see cref="ModelData.Lights"/>; −1: none). Since version 3 (GM3-P4; Docs/Animation.md, "Spring bones") the spring chain
-/// it starts (<see cref="Spring"/>, on a chain's root), the collider it carries (<see cref="Collider"/>) and its limit as a
-/// chain's joint (<see cref="Limit"/>, GM3-P47), from its extras.
+/// it starts (<see cref="Spring"/>, on a chain's root), the collider it carries and its limit as a chain's joint
+/// (<see cref="Limit"/>, GM3-P47), from its extras; since version 4 (GM3-P62) the colliders it carries, any number
+/// (<see cref="Colliders"/>).
 /// </summary>
-[Record("model.node", 3)]
+[Record("model.node", 4)]
 public sealed record ModelNode([property: Field(1)] string Name, [property: Field(2), Bulk] int Parent, [property: Field(3), Bulk("{0} children")] IReadOnlyList<int> Children,
     [property: Field(4), Bulk("a matrix, as imported")] Matrix4x4 Local, [property: Field(5), Bulk] Vector3 Translation, [property: Field(6), Bulk] Quaternion Rotation,
     [property: Field(7), Bulk] Vector3 Scale, [property: Field(8), Bulk] int Mesh, [property: Field(9), Bulk] int Skin)
@@ -83,11 +84,33 @@ public sealed record ModelNode([property: Field(1)] string Name, [property: Fiel
     /// </summary>
     [Field(13)] public ModelSpring? Spring { get; init; }
 
-    /// <summary>The collider the node carries (the bone's custom property <c>collider</c>), or null.</summary>
-    [Field(14)] public ModelCollider? Collider { get; init; }
+    /// <summary>
+    /// The colliders the node carries (GM3-P62: any number, each with its own shape and place, as VRMC_springBone's colliders
+    /// on one node; the bone's custom property <c>colliders</c>, or <c>collider</c>, one, as step 1 wrote it), none by default.
+    /// </summary>
+    [Field(16)] public IReadOnlyList<ModelCollider> Colliders { get; init; } = [];
 
     /// <summary>Its limit as a spring chain's joint (GM3-P47: the bone's custom property <c>limit</c>), or null: it swings any way.</summary>
     [Field(15)] public ModelLimit? Limit { get; init; }
+
+    /// <summary>Version 3 (GM3 step 1): one collider at most on a node.</summary>
+    [Record("model.node", 3)]
+    public sealed record V3([property: Field(1)] string Name, [property: Field(2)] int Parent, [property: Field(3)] IReadOnlyList<int> Children,
+        [property: Field(4)] Matrix4x4 Local, [property: Field(5)] Vector3 Translation, [property: Field(6)] Quaternion Rotation, [property: Field(7)] Vector3 Scale,
+        [property: Field(8)] int Mesh, [property: Field(9)] int Skin)
+    {
+        [Field(10)] public bool Ink { get; init; } = true;
+        [Field(11)] public int Camera { get; init; } = -1;
+        [Field(12)] public int Light { get; init; } = -1;
+        [Field(13)] public ModelSpring? Spring { get; init; }
+        [Field(14)] public ModelCollider? Collider { get; init; }
+        [Field(15)] public ModelLimit? Limit { get; init; }
+
+        public ModelNode Upgrade() => new(Name, Parent, Children, Local, Translation, Rotation, Scale, Mesh, Skin)
+        {
+            Ink = Ink, Camera = Camera, Light = Light, Spring = Spring, Colliders = Collider is { } collider ? [collider] : [], Limit = Limit,
+        };
+    }
 
     /// <summary>Version 2 (M10, Docs/Scene.md, step 3): no spring chain or collider.</summary>
     [Record("model.node", 2)]
@@ -99,7 +122,7 @@ public sealed record ModelNode([property: Field(1)] string Name, [property: Fiel
         [Field(11)] public int Camera { get; init; } = -1;
         [Field(12)] public int Light { get; init; } = -1;
 
-        public ModelNode Upgrade() => new(Name, Parent, Children, Local, Translation, Rotation, Scale, Mesh, Skin) { Ink = Ink, Camera = Camera, Light = Light };
+        public V3 Upgrade() => new(Name, Parent, Children, Local, Translation, Rotation, Scale, Mesh, Skin) { Ink = Ink, Camera = Camera, Light = Light };
     }
 
     /// <summary>Version 1 (M9): no camera or light.</summary>
@@ -117,9 +140,9 @@ public sealed record ModelNode([property: Field(1)] string Name, [property: Fiel
 /// <summary>
 /// A spring chain's root (GM3-P4; Docs/Animation.md, "Spring bones"): the preset it swings by (an entry's name under
 /// <c>data/springs</c>) and the collider groups it meets, in order (a body's colliders of those groups, and the figure's
-/// ground for <see cref="Ground"/>).
+/// ground for <see cref="Ground"/>); since version 2 (GM3-P66, the user's Q44) the chains it is tied to.
 /// </summary>
-[Record("model.spring", 1)]
+[Record("model.spring", 2)]
 public sealed record ModelSpring
 {
     /// <summary>The name of the figure's ground as a collider group: a plane at its feet.</summary>
@@ -130,6 +153,24 @@ public sealed record ModelSpring
 
     [Field(2)] [Help("The collider groups the chain meets, in order; \"ground\" is the figure's ground.")]
     public IReadOnlyList<string> Colliders { get; init; } = [];
+
+    /// <summary>
+    /// The roots (node names) of the chains of its model it is tied to (GM3-P66, the user's Q44: a garment's neighbouring
+    /// chains, each pair named once): each of its links kept within its rest distance and a slack of theirs at the same
+    /// place down. None by default.
+    /// </summary>
+    [Field(3)] [Help("The chains it is tied to (their roots' names): each link kept near theirs at the same place down, as cloth between them.")]
+    public IReadOnlyList<string> Ties { get; init; } = [];
+
+    /// <summary>Version 1 (GM3 step 1): no ties.</summary>
+    [Record("model.spring", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public required string Preset { get; init; }
+        [Field(2)] public IReadOnlyList<string> Colliders { get; init; } = [];
+
+        public ModelSpring Upgrade() => new() { Preset = Preset, Colliders = Colliders };
+    }
 }
 
 /// <summary>The shape of a collider: VRMC_springBone's sphere or capsule.</summary>
@@ -628,7 +669,7 @@ public sealed class ModelData
     /// The spring chains' rules (GM3-P4; Docs/Animation.md, "Spring bones"): a root names its preset and each collider group
     /// once; below it a line of single children down to a leaf, its tail (a chain has one bone at least), each bone's child
     /// away from it (a bone of no length has no direction); no node of a chain starts another or carries a collider (the
-    /// springs move them). A collider: its radius finite and 0 or more, its offset and tail finite, a sphere's tail 0, its
+    /// springs move them). Each of a node's colliders (GM3-P62): its radius finite and 0 or more, its offset and tail finite, a sphere's tail 0, its
     /// group named and not the figure's ground. A limit only on a chain's joint (its root or a bone below it with a bone
     /// below), its rotation four finite numbers of length 1 (within 0.001: the step makes it exactly 1).
     /// </summary>
@@ -654,8 +695,8 @@ public sealed class ModelData
             {
                 if (node != i && nodes[node].Spring != null)
                     check.Report(At(node).Field("spring"), $"node {node} ({nodes[node].Name}) is in {where}'s spring chain and starts another");
-                if (nodes[node].Collider != null)
-                    check.Report(At(node).Field("collider"), $"node {node} ({nodes[node].Name}) is moved by {where}'s spring chain and carries a collider");
+                if (nodes[node].Colliders.Count > 0)
+                    check.Report(At(node).Field("colliders"), $"node {node} ({nodes[node].Name}) is moved by {where}'s spring chain and carries a collider");
                 var children = nodes[node].Children;
                 if (children.Count == 0)
                 {
@@ -676,6 +717,31 @@ public sealed class ModelData
                 node = child;
             }
         }
+        // The ties (GM3-P66): each names another chain's root in the model, of as many joints, each pair once.
+        var chainsOf = model.SpringChains().ToDictionary(c => c.Root, c => c.Joints.Length);
+        var tied = new HashSet<(int, int)>();
+        for (var i = 0; i < nodes.Count; i++)
+        {
+            if (nodes[i].Spring is not { } spring)
+                continue;
+            var where = $"node {i} ({nodes[i].Name})'s spring chain";
+            for (var k = 0; k < spring.Ties.Count; k++)
+            {
+                var at = At(i).Field("spring").Field("ties").Index(k);
+                var other = -1;
+                for (var n = 0; n < nodes.Count; n++)
+                    if (nodes[n].Name == spring.Ties[k] && nodes[n].Spring != null)
+                        other = n;
+                if (other < 0)
+                    check.Report(at, $"{where} is tied to {spring.Ties[k]}, which starts no spring chain of the model");
+                else if (other == i)
+                    check.Report(at, $"{where} is tied to itself");
+                else if (!tied.Add((Math.Min(i, other), Math.Max(i, other))))
+                    check.Report(at, $"{where} is tied to {spring.Ties[k]} twice (a pair is named once)");
+                else if (chainsOf.TryGetValue(i, out var mine) && chainsOf.TryGetValue(other, out var theirs) && mine != theirs)
+                    check.Report(at, $"{where} ({mine} joints) is tied to {spring.Ties[k]} ({theirs} joints): tied chains have as many joints");
+            }
+        }
         var joints = model.SpringChains().SelectMany(c => c.Joints).ToHashSet();
         for (var i = 0; i < nodes.Count; i++)
         {
@@ -690,11 +756,11 @@ public sealed class ModelData
                 check.Report(At(i).Field("limit").Field("rotation"), $"{where}'s spring limit has a rotation that isn't four finite numbers of length 1");
         }
         for (var i = 0; i < nodes.Count; i++)
+        for (var c = 0; c < nodes[i].Colliders.Count; c++)
         {
-            if (nodes[i].Collider is not { } collider)
-                continue;
-            var at = At(i).Field("collider");
-            var where = $"node {i} ({nodes[i].Name})'s collider";
+            var collider = nodes[i].Colliders[c];
+            var at = At(i).Field("colliders").Index(c);
+            var where = $"node {i} ({nodes[i].Name})'s collider {c}";
             if (!(float.IsFinite(collider.Radius) && collider.Radius >= 0))
                 check.Report(at.Field("radius"), $"{where} has the radius {collider.Radius.ToString(CultureInfo.InvariantCulture)}: a finite number, 0 or more");
             foreach (var (field, what, value) in new[] { ("offset", "an offset", collider.Offset), ("tail", "a tail", collider.Tail) })

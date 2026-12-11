@@ -241,11 +241,36 @@ def figure_models(options, pose, lift=None):
 
 def figure_ground(options):
     """Where the figure stands (GM2-P22, "the figure's ground"; the engine's Actor.GroundOf): the lowest point at rest
-    (glTF's Y) of its body and garments, its items left out, to the micrometre (as the engine rounds it, so both sides
-    lift a figure alike)."""
-    rest = rest_pose(options["models"][0])
-    points = figure_points([{"file": os.path.abspath(m), "pose": rest} for m in options["models"][:1] + options["garments"]])
+    (glTF's Y) of its body and garments, its items left out and what a spring chain moves (GM3-P7, spring_moved: a
+    tail's lowest point would lift the figure), to the micrometre (as the engine rounds it, so both sides lift a figure
+    alike)."""
+    body = os.path.abspath(options["models"][0])
+    rest = rest_pose(body)
+    moved = spring_moved(body)
+    models = [{"file": body, "pose": rest, "leave_out": moved}]
+    models += [{"file": os.path.abspath(g), "pose": rest, "leave_out": spring_moved(os.path.abspath(g), moved)} for g in options["garments"]]
+    points = figure_points(models)
     return round(min(p.y for p in points) * 1e6) / 1e6
+
+
+def spring_moved(path, body_moved=frozenset()):
+    """The names of a model's nodes a spring chain moves (GM3-P7; the engine's ModelData.SpringMoved): each chain's root
+    (a node with a `spring` in its extras) and every node below it; a garment's also those named like a body's bone a
+    chain moves (`body_moved`, the engine's Skeleton.SpringMovedOf)."""
+    nodes = glb_json(path).get("nodes", [])
+    moved = set()
+
+    def walk(index, under):
+        under = under or "spring" in nodes[index].get("extras", {})
+        if under:
+            moved.add(nodes[index].get("name", str(index)))
+        for child in nodes[index].get("children", []):
+            walk(child, under)
+    children = {c for n in nodes for c in n.get("children", [])}
+    for index in range(len(nodes)):
+        if index not in children:
+            walk(index, False)
+    return moved | {n.get("name") for n in nodes if n.get("name") in body_moved}
 
 
 def lift_of(ground):
@@ -254,7 +279,8 @@ def lift_of(ground):
 
 
 def figure_points(models):
-    """The figure's posed surface points (glTF model space), for framing it."""
+    """The figure's posed surface points (glTF model space), for framing it; a model's `leave_out` (node names) leaves
+    out the vertices with any weight on those joints and the meshes hung on those nodes (the engine's RestPoints)."""
     render_scenes.reset()
     points = []
     for model in models:
@@ -271,12 +297,17 @@ def figure_points(models):
             render_scenes.pose_model(objects + [holder], holder, model["pose"])
         bpy.context.view_layer.update()
         depsgraph = bpy.context.evaluated_depsgraph_get()
+        leave_out = model.get("leave_out") or set()
         for o in objects:
-            if o.type != "MESH":
+            if o.type != "MESH" or o.parent_type == "BONE" and o.parent_bone in leave_out:
                 continue
+            groups = {g.index for g in o.vertex_groups if g.name in leave_out}
             evaluated = o.evaluated_get(depsgraph)
             mesh = evaluated.to_mesh()
-            points += [(TO_GLTF @ evaluated.matrix_world @ v.co) for v in mesh.vertices]
+            if groups and len(mesh.vertices) != len(o.data.vertices):
+                raise SystemExit(f"{model['file']}: {o.name}'s evaluated mesh isn't its own, its spring-moved vertices can't be told")
+            points += [(TO_GLTF @ evaluated.matrix_world @ v.co) for v, own in zip(mesh.vertices, o.data.vertices)
+                       if not any(g.group in groups and g.weight > 0 for g in own.groups)]
             evaluated.to_mesh_clear()
     if not points:
         raise SystemExit("the figure has no mesh")

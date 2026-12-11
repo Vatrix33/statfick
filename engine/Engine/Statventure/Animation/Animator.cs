@@ -81,7 +81,7 @@ public sealed class Animator(AnimationStack stack, StateMachine? machine = null)
         Seeks++;
     }
 
-    /// <summary>How many times the clock has jumped (<see cref="Seek"/>): a figure's springs replay their last second after one (GM3-P5).</summary>
+    /// <summary>How many times the clock has jumped (<see cref="Seek"/>): a figure's springs replay their last 1.25 s after one (GM3-P5).</summary>
     public int Seeks { get; private set; }
 
     /// <summary>A task that completes with the next dispatched event of this name.</summary>

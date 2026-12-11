@@ -12,6 +12,7 @@ from mathutils import Vector
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "humanoid")))
 import rig as game_rig         # noqa: E402
+import springs                 # noqa: E402
 
 import body                    # noqa: E402
 import fitbody                 # noqa: E402
@@ -23,24 +24,41 @@ def lift(p):
     return Vector((p[0], p[1], kit2.lifted(p[2])))
 
 
+def hand_measure():
+    """The hand as the game's rig asks for it: the fingers' hinge (0.42 of the length from the wrist) at the knuckles."""
+    k = body.HAND
+    return {"length": 0.162 * k, "width": 0.056 * k, "thick": 0.019 * k}
+
+
+def hand_socket():
+    """Where the game's rig puts the left hand's socket (rig.bone_table: 0.36 of the hand's length along the forearm's
+    line, 0.9 of its thickness toward the palm), from the wrist, as modelled (the figure's stretch taken out): what
+    body.arm_mesh lays the closed hand's fingers round (Q17, Q20)."""
+    j, hand = fitbody.joints(), hand_measure()
+    along = (j["wristL"] - j["elbowL"]).normalized()
+    front = (Vector((0, -1, 0)) - along * Vector((0, -1, 0)).dot(along)).normalized()
+    flat = along.cross(front).normalized()
+    p = along * (hand["length"] * 0.36) + flat * (hand["thick"] * 0.9)
+    return Vector((p.x, p.y, p.z / kit2.STRETCH))
+
+
 def parameters(figure, head):
     """What the game's rig asks of a body's parameters (rig.bone_table), for this figure."""
-    k = body.HAND
     crown = kit2.CHIN + kit2.HEAD_LIFT + head.HH * head.K
     half = head.HH * head.K / 2
     a, df, db, cy = body.TORSO(1.22)
     hips = body.TORSO(0.90)[0]
     return {"name": figure,
             "head": {"centre": (0.0, 0.004, crown - half), "size": (0.08, 0.09, half)},
-            # the fingers' hinge (0.42 of the length from the wrist) at the knuckles
-            "hand": {"length": 0.162 * k, "width": 0.056 * k, "thick": 0.019 * k},
+            "hand": hand_measure(),
             "foot": [None, None, ("toe", body.FOOT[2] + 0.026, 0.012 - 0.156 * body.FOOT[1], 0.030)],
             "build": {"hips": (hips + 0.012) / 0.165, "back": (db + cy + 0.022) / 0.125}}
 
 
 def build_rig(figure, head, chains):
     """The game's skeleton on this figure's joints, the bust's bones on a woman, and the hair's chains (hair_chains: none
-    on a mannequin). Returns the armature object."""
+    on a mannequin), each of the bust's bones and each chain ending in its leaf `<name>.end` (GM3 step 5: the springs'
+    chains, springs.py). Returns the armature object."""
     rig = game_rig.build_rig(parameters(figure, head), fitbody.joints())
     bpy.context.view_layer.objects.active = rig
     bpy.ops.object.mode_set(mode="EDIT")
@@ -54,6 +72,7 @@ def build_rig(figure, head, chains):
             bone.tail = lift((s * cx, cy - df - deep, cz))
             bone.parent = bones["chest"]
             bone.align_roll(Vector((0, 0, 1)))
+            springs.end_bone(bones, bone, bone.name)
     for name, points in chains.items():
         previous = bones["head"]
         for index in range(len(points) - 1):
@@ -63,6 +82,7 @@ def build_rig(figure, head, chains):
             bone.use_connect = index > 0
             bone.align_roll(Vector((0, 1, 0)))
             previous = bone
+        springs.end_bone(bones, previous, name)
     bpy.ops.object.mode_set(mode="OBJECT")
     return rig
 
@@ -161,12 +181,15 @@ def arm_weights(mb):
         lengths.append(lengths[-1] + (b - a).length)
     at_shoulder, at_elbow = lengths[1] / lengths[-1], lengths[3] / lengths[-1]
     tube, palm, finger = body.arm_points()
+    # a closed hand's fingers and thumb stay where they are modelled, round the grip (Q20): on the hand's bone; the rig
+    # keeps `fingers` and `thumb`, which the clips key, and on these bodies they move nothing
+    closed = body.GRIP is not None and body.HAND_SOCKET is not None
     rows = []
     for index, v in enumerate(mb.v):
         if index >= tube + palm + 4 * finger:
-            rows.append({"thumb.L": 1.0})
+            rows.append({"hand.L" if closed else "thumb.L": 1.0})
         elif index >= tube + palm:
-            rows.append({"fingers.L": 1.0})
+            rows.append({"hand.L" if closed else "fingers.L": 1.0})
         elif index >= tube:
             rows.append({"hand.L": 1.0})
         else:

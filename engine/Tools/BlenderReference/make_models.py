@@ -2581,13 +2581,38 @@ def springs_cape(path):
     export(path, export_skins=True)
 
 
+def springs_flail(path):
+    """A flail for the hand socket (GM3 step 5: an item's own chain; Docs/Animation.md, "Spring bones", "An item's own
+    chains"): its origin the grip, its haft 0.5 m along +Y (Blender's object axes, which the socket bone's axes match) on
+    the bone `haft`, a chain of four 0.08 m links held straight on from the haft's end (its root under `haft`) and a ball
+    of 0.045 m about the chain's last tail on the last link; the chain a spring chain meeting the holder's body and legs
+    and the ground (test-flail, its hit radius the ball's). Each piece a tube or a ball skinned to its bone."""
+    bones = [("haft", (0, -0.1, 0), (0, 0.4, 0), None, False)]
+    bones += chain_bones("flail", [(0, 0.4 + 0.08 * i, 0) for i in range(5)], "haft")
+    rig = armature("Flail", bones)
+    groups = DEFORMING(bones)
+
+    def build(bm, deform):
+        chain_tube(bm, deform, groups, [("haft", (0, -0.1, 0), (0, 0.4, 0))], [0.016, 0.02], 0, segments=8, step=0.1)
+        chain_tube(bm, deform, groups, chain_of(bones, "flail"), [0.007] * 5, 1, segments=6, step=0.02, blend=0.01)
+        ball = bmesh.ops.create_uvsphere(bm, u_segments=12, v_segments=8, radius=0.045, matrix=Matrix.Translation((0, 0.72, 0)))["verts"]
+        weighted(bm, deform, groups, ball, "flail.3")
+        for face in {f for v in ball for f in v.link_faces}:
+            face.material_index = 1
+
+    skinned_mesh("flail", rig, groups, [material("wood", "#7a5a3a"), material("metal", "#8a8a96")], build)
+    spring(rig, "flail.0", "test-flail", ["body", "legs", "ground"])
+    export(path, export_skins=True)
+
+
 # Builders by model name (evaluate_animations.py builds the animated ones again).
 BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage, "fringe": fringe, "glowing": glowing,
             "figure": figure, "reach": reach, "stocky": stocky, "sword": sword, "tabard": tabard, "pennant": pennant,
             "hierarchy": hierarchy, "dolly": dolly, "jiruan": jiruan,
             "jiruan-acting": jiruan_acting, "normals": normals,
             "springs": springs, "springs-pendulum": springs_pendulum, "springs-cape": springs_cape, "springs-limits": springs_limits,
-            "new-style-item": new_style_item, "new-style-blade": new_style_blade}
+            "new-style-item": new_style_item, "new-style-blade": new_style_blade,
+            "springs-flail": springs_flail}
 
 
 def main():

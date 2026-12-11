@@ -437,26 +437,34 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
 
 - **The data** (GM3-P4, GM3-P8). The chains and the colliders are geometry in the model; their numbers are presets.
   - Blender 5.2's exporter writes custom properties of the armature's data bones (not pose bones) as the joints' glTF
-    extras (`export_extras`). `GltfImport` reads three keys strictly (exactly the keys named, else the file is refused
-    with the form spelled out) into `ModelNode` version 3:
-    - `spring` on a chain's root: `{"preset": "<name>", "colliders": ["<group>", …]}` (`ModelSpring`);
-    - `collider` on a body bone: `{"shape": "sphere", "radius": r, "offset": [x, y, z], "group": "<group>"}`, a capsule
-      with `"tail": [x, y, z]` too (`ModelCollider`; the offset and the tail in the bone's space, the radius in metres
-      in the world, as VRM's);
+    extras (`export_extras`). `GltfImport` reads its keys strictly (exactly the keys named, else the file is refused
+    with the form spelled out) into `ModelNode` version 4:
+    - `spring` on a chain's root: `{"preset": "<name>", "colliders": ["<group>", …]}` (`ModelSpring`), and since
+      GM3-P66 (`model.spring` 2) `"ties": ["<root>", …]`, the chains of its model it is tied to;
+    - `colliders` on a body bone (GM3-P62, 2026-12-06): a list of colliders, each `{"shape": "sphere", "radius": r,
+      "offset": [x, y, z], "group": "<group>"}`, a capsule with `"tail": [x, y, z]` too (`ModelCollider`; the offset and
+      the tail in the bone's space, the radius in metres in the world, as VRM's). Several colliders may name one node,
+      as VRM's spring bone colliders do (GM3-P2 holds us to three-vrm), so a body's trunk is covered by many on few
+      bones, no helper bones. Step 1's form, `collider` (one, the same object), still reads as a list of one; a bone
+      with both is refused. `ModelNode` 3 had the one `Collider`; its upgrade makes it the list (`ModelNode.V3`);
     - `limit` on a chain's joint: `{"shape": "cone" | "hinge", "rotation": [x, y, z, w]}` (`ModelLimit`, GM3-P47).
-  - `make_models.py`'s `spring`, `collider` and `limit` write them. A chain is the root and its line of single children
-    down to a leaf. The leaf is the chain's tail (the last bone's end, a Blender `<name>.end` bone that deforms
-    nothing); the joints are the root and every bone below it but the leaf (`ModelData.SpringChains`). `SpringMoved`
-    marks the root and everything below it.
+  - `make_models.py`'s `spring`, `collider` and `limit` write them (the test models keep step 1's `collider`, which
+    proves it still reads); the game's models' one writer is `Tools/Models/humanoid/springs.py` (GM3 step 5:
+    `colliders`, the trunk's and the thighs' bands fitted to the body's outside; `Docs/Game/Arms.md`, "How it works",
+    step 5). A chain is the root and its line of single children down to a leaf. The leaf is the chain's tail (the
+    last bone's end, a Blender `<name>.end` bone that deforms nothing); the joints are the root and every bone below it
+    but the leaf (`ModelData.SpringChains`). `SpringMoved` marks the root and everything below it.
   - `"ground"` among a chain's groups is the figure's ground: a plane at the figure's node, normal up (its y 0 is where
     the figure stands, `Actor.Placement` having raised the model by its `Ground`).
   - The model's rules (`SpringRules`, each its own problem at its path):
     - a chain: a root naming no preset; a group without a name or named twice; a chain starting inside another; a
       chain that branches or has no tail; a bone of no length;
-    - a collider: one on a chain's bone or tail; a radius not finite or below 0; an offset or tail not three finite
-      numbers; a sphere with a tail; a collider in no group or in `ground`;
+    - a collider (each of a node's): one on a chain's bone or tail; a radius not finite or below 0; an offset or tail
+      not three finite numbers; a sphere with a tail; a collider in no group or in `ground`;
     - a limit: one not on a chain's joint; a rotation not four finite numbers of length 1 (within 0.001; the engine
-      makes it exactly unit in double).
+      makes it exactly unit in double);
+    - a tie (GM3-P66): to a name that starts no chain of the model, to its own chain, a pair named twice (each pair is
+      named once, by either chain), to a chain of another number of joints.
   - The presets: the record `spring.preset` 1, the kind "Spring preset" at `data/springs/<name>`. Its fields, with their
     defaults:
     - `stiffness` (1), `gravityPower` (0), `gravityDirection` ([0, −1, 0], any length but 0), `drag` (0.4, 0 to 1);
@@ -557,7 +565,7 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
 
   - **At rest on the ground.** A chain lying at rest on the ground lies on the surface: the tail's lowest point is
     1.0e-12 m outside its hit radius with the pass, and 1.008 cm inside it without.
-- **On a figure** (`FigureSprings`; GM3-P3, GM3-P5, GM3-P40–GM3-P43). `Actor.Refresh(seconds)` evaluates the clips'
+- **On a figure** (`FigureSprings`; GM3-P3, GM3-P5, GM3-P40–GM3-P43, GM3-P65). `Actor.Refresh(seconds)` evaluates the clips'
   pose and their contacts, then brings the springs up to the frame; `Actor.Draw` sets the chain joints' turns into the
   pose (and each worn model's into `Garment.WorldMatrices(rest, posed, own)`) before skinning.
   - **On and off.** `Actor.SpringPresets` turns the springs on. Null (the default) leaves the chain joints at their
@@ -572,6 +580,13 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
   - **The body between frames** (GM3-P42). Each step takes the body at its own time, the slots' places, turns and sizes
     mixed between the frame before and this one by the step's fraction of the frame. Chains that started together step
     at the same times, and each fraction's slots are worked out once.
+  - **Two parts a step** (GM3-P65, the user's Q43). Each 1/60 s step is two steps of the solver (`FigureSprings.Parts`),
+    so the chains move as at 120 Hz: the first with the slots halfway between the last step's and this one's (places and
+    sizes by lerp, turns by nlerp, once a step for the chains that step together), the second with this step's. A part
+    keeps (1 − drag)^(1/2) of the last part's move and pulls for s·(1 − keep)/(2·drag) (`SpringSolver.PartOf`, by square
+    roots), so a tail's drag and pull a second are a whole step's; a step of one part is the whole step to the bit (the
+    reference scenes step whole). A figure carried (GM3-P40) takes its parts as if it stayed; a seek's replay takes them
+    from the rise's slots.
   - **The drawn turns** (GM3-P41). They are the last two steps' turns blended by the time left over (a normalised lerp,
     at most a step behind), so above 60 Hz the chains move every frame. The blend is drawn only and never fed back into
     the state.
@@ -581,12 +596,38 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
     goes on from there. The figure's node is the placement game code gives the figure (the scene node's
     world, `Actor.Node`), not the clips' hips: a lunge in a clip swings the hair, a figure set down 3 m away carries it.
     Both thresholds are tuned when battles move figures (GM5). They are named constants.
-  - **A seek and a new chain are replayed** (GM3-P5, GM3-P43). After a jump of the clips' clock (`Animator.Seeks`
-    counts them: a sequence's restart, a cutscene sought in the editor) every chain is put at rest a second before the
-    clips' time and stepped through that second with the pose at each step's time (the figure where it is now). A chain
-    met for the first time (a figure built, a garment put on, the maker's hair swapped) is replayed alike, while the
-    others keep their state.
+  - **A seek and a new chain are replayed** (GM3-P5, GM3-P43, GM3-P61). After a jump of the clips' clock
+    (`Animator.Seeks` counts them: a sequence's restart, a cutscene sought in the editor) every chain is put at rest
+    `ReplaySeconds` (1.25 s, GM3-P5 as amended for the two parts) before the clips' time, with the body at its own rest
+    (where its garments were made to fit it), and stepped through that time: over its first `RiseSeconds` (0.25 s) the
+    body comes from its rest into the clips' pose (the
+    nodes the chains and colliders hang from blended from their rest worlds to the pose's, places by lerp and turns by
+    nlerp, eased by smoothstep), then each step takes the pose at its time; a time before the
+    clips' clock began (under 0) is taken at 0 (the figure where it is now). A chain met for the first time (a figure
+    built, a garment put on, the maker's hair swapped) is replayed alike, while the others keep their state. Nothing of
+    the rise shows: after a seek into a still pose far from rest the tails move under 1 mm a frame and under 2 mm over
+    the half second after (`SpringRuleTests`; 0.204 mm and 0.663 mm in two parts after 1.25 s, where 1 s left 1.722 mm
+    and 5.084 mm).
   - **Worn chains.** They are stepped after the body's, their roots under the body's bones.
+  - **Ties** (GM3-P66, the user's Q44: `SpringTies`). A garment's chains tied together, directly or through others, are
+    one unit: one clock (time left over, started, the last step's slots), stepped a joint at a time across them, each
+    part of a step as `SpringSolver.Step` takes it but split at each joint (`Begin` once, then per joint `Advance` for
+    every chain, the ties, `Settle` for every chain). The ties at a joint: **the lift**, breadth first from the tails
+    their colliders pushed out or the last pass turned out (`Pushed`), which lead: a neighbour farther from a leader than
+    its rest distance × (1 + `Slack`, 0.15) is moved to that distance along the line between them, the whole move its
+    own, and held again (`Hold`: its length, its limit, its colliders and the last pass, as the step holds a tail), and
+    leads in turn; then `Rounds` (one) over every pair still too far, a leader staying and two alike halving the move,
+    each moved tail held again. A pair within the slack is never moved, so ties that never stretch change no bit. The rest
+    distances are measured when the unit is put at rest at the body's rest in each replay (`MeasureRest`), and carried
+    with the state when the springs are found again (`CopyRestFrom`). A hinged chain is moved only within its plane, so
+    the tie brings a neighbour only as near as its hinge allows. `FigureSprings.Ties` gives the units' ties (for tests
+    and measures; `On` off steps them untied).
+  - **An item's own chains** (GM3 step 5, for the flail's chain, the user's Q18): an item held on a socket brings its
+    chains in its own model (`HeldItem`: its model, its socket and its own clips' pose at a time). They hang from the
+    item's node as the item hangs on its socket, in its clips' pose, after the body's and the worn models' chains, and
+    meet the body's colliders of the groups they name and the ground like any chain; their drawn turns go into the
+    item's pose (`FigureSprings.ApplyItem`). `Actor` passes its items; the test item is `springs-flail.glb`
+    (`make_models.py`, preset `test-flail` in `Tests/Statventure.Tests/Data/Springs`).
 - **What the springs leave alone** (GM3-P7):
   - **The clips.** A clip's tracks on chain joints are not bound (`Skeleton`'s binding leaves them out), so a clip never
     moves a bone the springs move.
@@ -638,28 +679,44 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
     m in two seconds without drag, 0.10 m with 0.1).
   - **The clock's rules**, on a figure driven as an actor drives it:
     - frames of 1/30, 1/60, 1/144 s and uneven ones give the same states on a still figure, exactly;
-    - on the rope's lunge, 144 Hz and 30 Hz draw the same path within 3° (measured 2.220°, where the lunge speeds up
-      most). A chain thrown onto the ground can come to lie otherwise: a collision is all or nothing;
+    - on the rope's lunge, 144 Hz and 30 Hz draw the same path within 3° (measured 1.490° in two parts a step, 2.220°
+      in whole steps, where the lunge speeds up most). A chain thrown onto the ground can come to lie otherwise: a
+      collision is all or nothing;
     - above 60 Hz the drawn turns move every frame;
     - a long gap takes 6 steps; frames of no time change nothing;
     - settled chains ask for no redraw (the test figure's 67 frames after it stops);
     - a 3 m jump is carried (6.5e-16 m on the figure), while a move just under the speed swings the rope 0.25 m;
     - a fast turn is carried;
-    - a seek's replay equals continuous playback (8.3e-17 m);
-    - a new chain replays while the others keep their state.
+    - a seek's replay equals continuous playback (0 m apart in two parts; 8.3e-17 m in whole steps);
+    - a new chain replays while the others keep their state; a second item of the same model brings its own chain (a
+      chain is known by its owner, its root and its item);
+    - two parts a step (`SpringPartsTests`): a part's keep and pull a second as a whole step's, every figure step two
+      parts, a carried figure's parts as if it stayed, a seek's parts from rest, a seek's replay done by hand (from
+      the rest pose, rising over 15 steps, two parts a step) bit for bit.
+  - **The ties** (`SpringTiesTests`, GM3-P66): three chains in a row, the first pushed by a ball, tied: within the
+    slack (1.1595 at most) and the slack given, the middle chain coming forward with the first (56 mm) and the last
+    with the middle (5.6 mm), every length kept (1e-16 m); untied the ball parts them to 3.33; two chains whose roots
+    are pulled apart, neither pushed: the round brings them together halfway (mirror images, within the slack), untied
+    they hang as far apart as their roots; ties that never stretch step the same bits, on or off; a tie is two of the
+    chains of as many joints; the fit woman's test skirt and cape with her thigh kicked through them, tied at most 1.95
+    and 3.23 times their rest apart, untied 6.16 and 8.46 (the hinges allow no nearer), every length kept; the skirt's
+    ties keeping their rest distances when her springs are found again, the skirt going on bit for bit.
   - **The limits** (`SpringLimitTests`): never exceeded, with the pass and without (at most 1.0e-15 past an angle in
     its cosine, a hinge 4.7e-16 out of its plane, all four limits reached); a bone straight down its parent's −Y turns
     its limit about X; the cosine.
   - **The pass** (`SpringPassTests`): no tail left inside in any scene but the named corner; the same bits wherever
     nothing is inside; the straight-on rule; and the cases it can't clear.
   - **The data** (`SpringModelTests`):
-    - the import, its refusals and the model's rules;
-    - `model.node` 3 and its fixtures, the older versions reading without springs;
+    - the import, its refusals and the model's rules (the ties too: a skirt's ring read in, ties not a list of names
+      refused, each tie rule broken);
+    - `model.node` 3 and its fixtures, the older versions reading without springs; `model.spring` 2's fixture
+      `model/ties`, version 1's reading without ties;
     - the presets and their rules;
     - the ground, the contacts and the clips leaving the chains out;
     - worn chains joined by name.
   - **The actor** (`SpringActorTests`, drawn on the GPU and on lavapipe): a figure's chains and its cape swing only with
-    presets, and a seek gives the springs of its last second.
+    presets; a held item's chain hangs from the item as it is drawn and swings, in the item's own clips' pose too,
+    every chain drawn where its springs put it; a seek gives the springs of what it replays, whatever came before.
   - **The cost**: `SpringCostTests` (output only).
 - **The cost** (GM3-P3, GM3-P43; `SpringCostTests`, measured alone under the shared lock on 2026-12-05 on the PC's GPU
   and on lavapipe, in the Debug build the tests run and in a Release build as the game ships; the springs are the CPU's
@@ -673,7 +730,8 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
       the step, as tiering off shows.
     - So the design's about 80 chain joints a figure (`Docs/Game/Arms.md`, "Colliders") cost 42–66 µs in Release,
       0.7–1.1 ms for a stage's 16, and about 0.33 ms a figure in Debug.
-  - **A chain met mid-scene** replays its last second (60 steps) in the frame it appears:
+  - **A chain met mid-scene** replays its last second (60 steps; 1.25 s in two parts since GM3-P65, below) in the
+    frame it appears:
     - Debug: 7.7–9.8 ms of animation work for 34 chain bones and 23.0 ms for 102, against 0.1–0.5 ms in the frames
       around. With a 480 × 600 view drawn each frame, that frame takes on the GPU 9.3 ms against 0.4–0.6 ms (34 bones)
       and 23.7–24.1 ms against 0.4–1.0 ms (102); on lavapipe 15.5–16.4 ms against about 8 ms (34) and 34.6–35.5 ms
@@ -684,17 +742,65 @@ a last pass of the engine's own (GM3-P48). The code is in `Animation/SpringMath.
     - So in the game about 100 chain bones put on at once (the maker swapping a hair style) stay within a 60 Hz frame
       on the GPU; in Debug about 30 do, and about 100 take one frame of 24 ms on the GPU and 35 ms on lavapipe, a hitch
       of one or two frames. The rule is kept (GM3-P43).
-- **Left to others.** Step 5 (`Docs/Game/Arms.md`, step 5) takes on:
-  - the real chains and presets (the fit woman's hair and bust, a skirt and a cape, the 72 tails) and the body builders'
-    colliders;
-  - `Tools/Models/humanoid/render.py`'s `figure_ground` leaving the chain vertices out as the engine does (else
-    Blender's and the engine's figure ground differ once a humanoid model has chains);
-  - the springs in the game's live figures (the game's program setting `Actor.SpringPresets` from `data/springs`);
-  - their figure comparisons with the springs off and the one swung skinning check against Blender (GM3-P6);
-  - the carousel's cost.
-
-  An item's own chains in its own skeleton (a tassel, a banner, hung after the socket) are item work. They are not
-  built: `FigureSprings` takes the body's and the worn models' chains only.
+  - **In two parts a step with a replay of 1.25 s** (GM3-P65, GM3-P5 as amended; measured 2026-12-11 on the PC, alone,
+    in Debug, `SpringCostTests` before and after in the same session):
+    - Each frame, 34 chain bones walking: the springs 230 µs on the GPU (127 whole) and 235 µs on lavapipe (160), 6.8
+      µs a chain bone; 102 chain bones 681 µs (370) and 692 µs (370).
+    - A chain met mid-scene: the animation work of that frame 17.4–17.5 ms for 34 chain bones (7.6–7.7 ms before) and
+      49.2–49.8 ms for 102 (20.8–21.0); with the view drawn, on the GPU 17.8–18.0 ms (8.0–8.1) and 49.9–50.7 ms
+      (21.3–21.6), on lavapipe 26.8–29.4 ms (14.7–19.3) and 62.0–63.8 ms (33.8–38.2). In Release, the fit woman in the
+      test skirt (130 chain joints) replays a seek in 108 ms (42 ms whole, 1 s), about seven 60 Hz frames where it was
+      under three. The live views' frames: "With the bodies' colliders" below.
+  - **With the bodies' colliders** (GM3 step 5: GM3-P62's colliders a bone, hundreds a body; measured 2026-12-11 on the
+    PC, alone, springs on against off in the same run, the game's own views in the Debug build the tests run, medians
+    of 300 frames at scale 1 and 1.65; the numbers are "springs on (off)"):
+    - Without a broad phase every tail joint was tested against every collider of its groups each step: in the
+      sheet, the carousel and the maker the animation work of a frame took 0.88–0.89 ms (0.09) with the lizardman's
+      tail (6 joints, 299 colliders met) and 0.76–0.77 ms (0.10) with the Half-Beast's fox tail (5 joints, 246), a whole
+      frame on the GPU 1.13–1.34 ms (0.33–0.53) and 1.08–1.27 ms (0.36–0.59), past GM2's 0.34–0.56 ms; on lavapipe the
+      animation work 0.93–0.97 ms (0.12–0.17) and 0.84–0.93 ms (0.15–0.22), the whole frame 23–84 ms either way.
+    - **With the broad phase** (GM3-P64: a bone's colliders looked at only when the tail is within reach of the sphere
+      about them all, the results the same to the bit): the animation work 0.31–0.32 ms (0.09) with the lizardman's tail
+      and 0.52 ms (0.10) with the fox tail, a whole frame on the GPU 0.55–0.76 ms (0.32–0.53) and 0.79–1.13 ms
+      (0.36–0.61); on lavapipe 0.39–0.46 ms (0.15–0.20) and 0.63–0.68 ms (0.19–0.24), the whole frame 27–84 ms, on and
+      off within its noise. So a tailed figure costs about 0.2–0.5 ms more a frame than a figure without springs in
+      the Debug build, against about 0.8 ms before.
+    - One step of the solver alone (warmed up, nine rounds each way; the fit woman's pieces are not in the game's
+      views until her family is packed, Docs/Game/Arms.md GM3-P50): the lizardman's tail 39 µs in Release (81 µs
+      without the broad phase) and 219 µs in Debug (815); the fox tail 50 (71) and 352 (714); the fit woman's long hair
+      (7 chains, 26 joints, 265 colliders met) 282 (532) and 1596 (5062); the springs' test cape (9 chains, 63 joints)
+      330 (608) and 1430 (8349); the test skirt (32 chains, 128 joints, every one near the hips and the thighs, so the
+      broad phase skips least) 1610 (2208) and 11347 (22000).
+    - **In two parts a step** (GM3-P65; 2026-12-11, the same views at scale 1 in Debug, before and after in one session,
+      "springs on (off)"): a whole frame on the GPU 0.86–0.99 ms (0.35–0.43) with the lizardman's tail, where it was
+      0.58–0.73, and 1.19–1.35 ms (0.35–0.41) with the fox tail, where it was 0.82–0.84; the frame the springs come back
+      on (a replay) 33–52 ms with the lizardman (14–17 before) and 60–61 ms with the fox (25). On lavapipe the whole
+      frame 27.5–41.9 ms (24.9–40.8) and 54.9–84.1 ms (53.5–82.8), within its noise of before; the replay's frame 56–90 ms
+      (37–57) and 114–142 ms (76–104).
+- **On the game's figures** (GM3 step 5, `Docs/Game/Arms.md`, "How it works", step 5):
+  - **The real chains.** The fit woman's long hair and bust, the test skirt and cape on her, and the 72 tails carry
+    chains, presets and the bodies' colliders, written by one writer (`Tools/Models/humanoid/springs.py`). A garment's
+    chains are hinged at every joint (`VRMC_springBone_limit`'s hinge, the identity turn, its plane straight out from
+    the body: the user's Q31), so a leg or the seat pushes a chain out and never round it; collisions move joints only,
+    and a free chain slid round a leg let the cloth between two chains cut through it.
+  - **Blender's side.** `Tools/Models/humanoid/render.py`'s `figure_ground` and `Tools/BlenderReference/
+    clip_contacts.py` leave the vertices a chain moves out as the engine does, so both sides stand a chained figure on
+    the same ground and keep the same contacts.
+  - **The game.** The game's figures swing (`HeroFigure.Build` sets `Actor.SpringPresets` from the data's
+    `data/springs`, the tails' five presets in `data.pak`; the live views' figures take the built figure's presets):
+    the sheet, the carousel and the maker.
+  - **Held to Blender.** The figure comparisons run with the springs off (`AssemblyTests`, `LiveViewReferenceTests` set
+    `SpringPresets` to null; GM3-P6). The one skinning check on a simulated pose: the sandbox's figure mode writes the
+    pose it draws into the scene (`Actor.Drawn`: the body's pose and each garment's node worlds with the chains' turns;
+    `FigureView.SceneOf` adds a garment's own chain joints to its pose), so Blender skins the same turns:
+    `HumanoidReferenceTests`' `humanoid-lizardman-tail-swung`, the lizardman with the lizard tail swung by the game's
+    preset in evade's leap, from the side, under `ReferenceLimits.DetailedFigure`.
+  - **The sandbox.** The figure mode's `--floor <glb>` (a floor drawn as scenery), `--turn at:seconds:degrees` (timed
+    turns of the figure) and `--measure <file>` (`FigureMeasure.cs`: per frame each chain's depth into the colliders and
+    under the ground, the skin's too, its angles from rest and per frame, each banded bone's cover, and the body through
+    each worn garment with chains: the skin the cloth covers at rest, each vertex's side of the part of the cloth that
+    covered it, the vertices more than 1 mm outside it counted, the farthest and the bones they follow; step 5's
+    "vertex-frames" sum the counts over a film's frames).
 
 ## Steps
 

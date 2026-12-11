@@ -215,6 +215,8 @@ public sealed class HeroFigure : IDisposable
             }
             // It stands by its soles (GM2-P22): the lowest point at rest of the body and what it wears on its bones.
             actor.Ground = Actor.GroundOf(body.Data, actor.Garments.Select(g => g.Model.Data));
+            // Its chains (a tail's) swing by the data's presets (GM3 step 5; Docs/Animation.md, "Spring bones").
+            actor.SpringPresets = SpringPreset.LoadAll(data);
             return new HeroFigure(plan, actor, skeleton, models);
         }
         catch

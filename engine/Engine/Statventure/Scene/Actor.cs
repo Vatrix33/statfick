@@ -12,8 +12,8 @@ namespace Statventure.Scene;
 /// any) and garments on its bones. The figure and its gear are one model for the renderer (one outline, one glow mask;
 /// the hatching anchored at its placement's origin); picking gives the actor back. Its bones aren't scene
 /// nodes. The scene advances its animator by the frame's time times the scene's rate. With <see cref="SpringPresets"/>
-/// its spring chains and its garments' swing after the clips' pose (<see cref="FigureSprings"/>; Docs/Animation.md,
-/// "Spring bones").
+/// its spring chains, its garments' and its items' swing after the clips' pose (<see cref="FigureSprings"/>;
+/// Docs/Animation.md, "Spring bones").
 /// </summary>
 public sealed class Actor : SceneAttachment
 {
@@ -58,8 +58,8 @@ public sealed class Actor : SceneAttachment
 
     /// <summary>
     /// The spring presets by name (<see cref="SpringPreset.LoadAll"/>) its chains swing by, or null: the springs off, its
-    /// chain joints at rest (GM3-P6: the figure comparisons with Blender run so). Set, the chains of its body and garments
-    /// are found again at the next refresh (those it had keep their state; new ones replay their last second, GM3-P43).
+    /// chain joints at rest (GM3-P6: the figure comparisons with Blender run so). Set, the chains of its body, garments and
+    /// items are found again at the next refresh (those it had keep their state; new ones replay their last 1.25 s, GM3-P43).
     /// </summary>
     public IReadOnlyDictionary<string, SpringPreset>? SpringPresets
     {
@@ -158,7 +158,10 @@ public sealed class Actor : SceneAttachment
             _springs = null;
             if (_springPresets is { } presets)
             {
-                var springs = new FigureSprings(Model.Data, [.. Garments.Select(g => (g.Model.Data, g.Garment))], presets, before);
+                // A held item's chains hang from it as it hangs on its socket, in its own clips' pose (GM3 step 5).
+                var held = Items.Select(item => new HeldItem(item.Model.Data, item.Socket,
+                    item.Animation is { } animation ? time => animation.Pose(time) : null)).ToList();
+                var springs = new FigureSprings(Model.Data, [.. Garments.Select(g => (g.Model.Data, g.Garment))], presets, before, held);
                 _springs = springs.IsEmpty ? null : springs;
             }
             changed = before != null || _springs != null;
@@ -177,6 +180,20 @@ public sealed class Actor : SceneAttachment
         return _pastPose.ToPose();
     }
 
+    /// <summary>
+    /// What the figure is drawn by (<see cref="Draw"/>'s poses), in model space: the body's pose (the clips' with its own
+    /// chains' drawn turns) and each garment's node world matrices (with its own chains' turns), in <see cref="Garments"/>'
+    /// order. For a scene written for another renderer: the swung skinning held to Blender (GM3-P6).
+    /// </summary>
+    public (ModelPose Body, Matrix4x4[][] Garments) Drawn()
+    {
+        var pose = _pose.ToPose();
+        var worn = _springs?.Apply(pose);
+        var rest = Model.Data.WorldMatrices();
+        var world = Model.Data.WorldMatrices(pose);
+        return (pose, [.. Garments.Select(g => g.Garment.WorldMatrices(rest, world, worn?.GetValueOrDefault(g.Garment)))]);
+    }
+
     /// <summary>Adds the figure's and its gear's draw items for the last evaluated poses, placed by its node.</summary>
     internal override void Draw(List<DrawItem> items, SceneDrawing drawing)
     {
@@ -193,6 +210,8 @@ public sealed class Actor : SceneAttachment
         {
             var item = Items[i];
             var itemPose = item.Animation != null ? _itemPoses[i].Now.ToPose() : null;
+            if (_springs is { } springs)
+                itemPose = springs.ApplyItem(i, itemPose);
             item.Model.Draw(items, item.Socket.ItemTransform(world, placement), _palette, style, pose: itemPose, owner: this, anchor: placement.Translation);
         }
         var rest = data.WorldMatrices();

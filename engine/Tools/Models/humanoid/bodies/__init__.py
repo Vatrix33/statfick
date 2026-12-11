@@ -16,6 +16,7 @@ import levels
 import materials
 import outfit
 import rig as r
+import springs
 from make_models import export
 
 
@@ -110,7 +111,8 @@ def proportioned(p, legs=1.0, torso=1.0, shoulders=1.0, hips=1.0, girth=1.0, arm
 
 
 def export_sized(path, p, **options):
-    """Exports the scene's model at the body's size (`size` of its parameters; 1: as built)."""
+    """Exports the scene's model at the body's size (`size` of its parameters; 1: as built), its springs' colliders
+    with it (springs.scale_colliders)."""
     size = p.get("size", 1.0)
     if size != 1.0:
         from mathutils import Matrix
@@ -118,6 +120,8 @@ def export_sized(path, p, **options):
         for obj in bpy.context.scene.objects:
             if obj.type in ("MESH", "ARMATURE"):
                 obj.data.transform(scale)
+            if obj.type == "ARMATURE":
+                springs.scale_colliders(obj, size)
     export(path, **options)
 
 
@@ -146,7 +150,14 @@ def keep_only(figure, pieces):
 
 def body_model(path, name, level):
     """The body's model (manifest.json: "bodies:body_model", args [name], its level): skeleton, surface and plain outfit,
-    joined."""
+    joined; a race whose parts swing on spring chains (its module's COLLIDERS: the lizardmen's and the Half-Beasts' tails,
+    GM3 step 5) carries the colliders they meet, fitted to its surface as dressed (springs.write; GM3-P62), clear of its
+    tails' joints at rest (its module's TAILS: parts/tail.py's clearance)."""
     figure = build(name, level)
+    race = importlib.import_module(f"bodies.{name.rsplit('-', 2)[0].replace('-', '_')}")
+    if getattr(race, "COLLIDERS", None):
+        from parts import tail
+        springs.write(figure["rig"], [figure["body"]] + figure["maker"].pieces, (), race.COLLIDERS,
+                      clear=tail.clearance(figure["p"], race.TAILS))
     k.join_by_ink([figure["body"]] + figure["maker"].pieces, name)
     export_sized(path, figure["p"], export_skins=True)

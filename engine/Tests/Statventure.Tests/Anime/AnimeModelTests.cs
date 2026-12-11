@@ -62,6 +62,12 @@ public class AnimeModelTests(ITestOutputHelper output)
 
     const string Hair = "parts/hair/long/human-female-average";
 
+    /// <summary>The springs' test garments on the fit woman (GM3 step 5, Tools/Models/anime/garments.py).</summary>
+    static readonly string[] Garments = ["parts/skirt/test/human-female-average", "parts/cape/test/human-female-average"];
+
+    /// <summary>The test skirt's chains across the front, 67.5° each way from the middle, on their own preset (the user's Q40, 2026-12-11).</summary>
+    static readonly HashSet<string> SkirtFront = [.. Enumerable.Range(27, 6).Concat(Enumerable.Range(1, 7)).Select(c => $"skirt.{c}.0")];
+
     public static TheoryData<string> Mannequins() => new(Bodies.Select(b => $"mannequins/{b}"));
 
     public static TheoryData<string> Models() => new([.. Bodies.Select(b => $"mannequins/{b}"), Hair]);
@@ -71,20 +77,23 @@ public class AnimeModelTests(ITestOutputHelper output)
         [("hair.back1", 4), ("hair.back2", 4), ("hair.back3", 4), ("hair.back4", 4), ("hair.back5", 4), ("hair.front.L", 3), ("hair.front.R", 3)];
 
     /// <summary>
-    /// The manifest makes exactly the six mannequins and the long hair, each at the full level into Assets/Models/anime at
-    /// its name (a pack's entry would be models/anime/&lt;name&gt;), and every file in Assets/Models/anime is one of them.
+    /// The manifest makes exactly the six mannequins, the long hair and the springs' test skirt and cape (GM3 step 5),
+    /// each at the full level into Assets/Models/anime at its name (a pack's entry would be models/anime/&lt;name&gt;),
+    /// and every file in Assets/Models/anime is one of them.
     /// </summary>
     [Fact]
-    public void TheManifestMakesTheMannequinsAndTheHairAndNothingElse()
+    public void TheManifestMakesTheMannequinsTheHairAndTheTestGarmentsAndNothingElse()
     {
         var manifest = AnimeFiles.Manifest();
-        Assert.Equal([.. Bodies.Select(b => $"mannequins/{b}"), Hair], manifest.Select(m => m.Name));
+        Assert.Equal([.. Bodies.Select(b => $"mannequins/{b}"), Hair, .. Garments], manifest.Select(m => m.Name));
         foreach (var (name, builder, args, level, @out) in manifest)
         {
             Assert.Equal($"Assets/Models/anime/{name}.glb", @out);
             Assert.Equal("full", level);
             if (name == Hair)
                 Assert.Equal("figure:hair_model long,human-female-average", $"{builder} {string.Join(",", args)}");
+            else if (Garments.Contains(name))
+                Assert.Equal($"figure:garment_model {name.Split('/')[1]},test,human-female-average", $"{builder} {string.Join(",", args)}");
             else
                 Assert.Equal($"figure:mannequin_model {name["mannequins/".Length..]}", $"{builder} {string.Join(",", args)}");
         }
@@ -93,14 +102,19 @@ public class AnimeModelTests(ITestOutputHelper output)
         Assert.Equal(manifest.Select(m => m.Out).Order(StringComparer.Ordinal), committed);
     }
 
-    /// <summary>The mannequin's tone is GM3-P46's warm light grey (2026-12-04), the hair's the approved sheets' blonde.</summary>
+    /// <summary>
+    /// The mannequin's tone is GM3-P46's warm light grey (2026-12-04), the hair's the approved sheets' blonde, the test
+    /// garments' cloth and hem the look study's elf's green and gold (Tools/Models/anime-study/elf.py).
+    /// </summary>
     [Fact]
     public void TheTonesAreTheDecidedOnes()
     {
         var tones = AnimeFiles.Tones();
-        Assert.Equal(["hair", "mannequin"], tones.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["cloth", "cloth.trim", "hair", "mannequin"], tones.Keys.Order(StringComparer.Ordinal));
         Assert.Equal(("#e7e0d4", "#b5abae"), tones["mannequin"]);
         Assert.Equal(("#f7e6b1", "#e0b582"), tones["hair"]);
+        Assert.Equal(("#2f7d57", "#1c5149"), tones["cloth"]);
+        Assert.Equal(("#f0c75e", "#b98237"), tones["cloth.trim"]);
     }
 
     /// <summary>
@@ -143,7 +157,7 @@ public class AnimeModelTests(ITestOutputHelper output)
     /// <summary>
     /// A mannequin carries the game's skeleton (every bone and socket of the game's human body of its sex, each on the
     /// same parent), so the game's clips, grips and gear fit it; the women also the bust's two bones on the chest (GM3-P8),
-    /// the men none.
+    /// each a chain of one with its leaf (GM3 step 5: `bust.L.end`, deforming nothing), the men none.
     /// </summary>
     [Theory]
     [MemberData(nameof(Mannequins))]
@@ -153,10 +167,11 @@ public class AnimeModelTests(ITestOutputHelper output)
         var game = Parents(HumanoidFiles.Load($"bodies/human-{(female ? "female" : "male")}-average"));
         Assert.Equal(30, game.Count);
         if (female)
-        {
-            game["bust.L"] = "chest";
-            game["bust.R"] = "chest";
-        }
+            foreach (var side in new[] { "L", "R" })
+            {
+                game[$"bust.{side}"] = "chest";
+                game[$"bust.{side}.end"] = $"bust.{side}";
+            }
         var parents = Parents(AnimeFiles.Load(name));
         Assert.Equal(game.Keys.Order(StringComparer.Ordinal), parents.Keys.Order(StringComparer.Ordinal));
         foreach (var (joint, parent) in game)
@@ -165,43 +180,218 @@ public class AnimeModelTests(ITestOutputHelper output)
 
     /// <summary>
     /// The long hair is made on the average fit woman: her skeleton (every joint resting where hers does, so the part binds
-    /// to her by bone names) and its 26 chain joints (GM3-P22), each chain hanging from the head link by link.
+    /// to her by bone names) and its 26 chain joints (GM3-P22), each chain hanging from the head link by link to its leaf
+    /// (GM3 step 5: `hair.back1.end`, deforming nothing).
     /// </summary>
     [Fact]
     public void TheHairIsMadeOnTheWomanWithItsChains()
     {
-        var hair = AnimeFiles.Load(Hair);
-        var woman = AnimeFiles.Load("mannequins/human-female-average");
-        var expected = Parents(woman);
+        var expected = Parents(AnimeFiles.Load("mannequins/human-female-average"));
         foreach (var (chain, links) in Chains)
+        {
             for (var link = 1; link <= links; link++)
                 expected[$"{chain}.{link}"] = link == 1 ? "head" : $"{chain}.{link - 1}";
-        Assert.Equal(58, expected.Count);
-        var parents = Parents(hair);
+            expected[$"{chain}.end"] = $"{chain}.{links}";
+        }
+        Assert.Equal(67, expected.Count);
+        IsMadeOnTheWoman(Hair, expected);
+    }
+
+    /// <summary>
+    /// A garment's hinges swing its chains out from the body and back (the user's Q31; Tools/Models/anime/figure.py lays
+    /// each joint's X along the garment's edge and its Z out, in the chain's own upright plane): at rest each hinged
+    /// joint's axis (its X) lies level and across the way its chain hangs out (the root to the leaf, seen from above), so
+    /// the chain swings in the upright plane it hangs in. Measured: the skirt's axes 0.0° from level and 0.0° from across,
+    /// the cape's 4.5° (the shoulders' slope) and 0.4°; held at 10° each.
+    /// </summary>
+    [Theory]
+    [InlineData("parts/skirt/test/human-female-average")]
+    [InlineData("parts/cape/test/human-female-average")]
+    public void AGarmentsHingesSwingItOutFromTheBody(string name)
+    {
+        var model = AnimeFiles.Load(name);
+        var rest = model.WorldMatrices();
+        var (level, across) = (0.0, 0.0);
+        foreach (var (root, joints, tail) in model.SpringChains())
+        {
+            var hang = rest[tail].Translation - rest[root].Translation;
+            var outward = Vector3.Normalize(hang with { Y = 0 });
+            foreach (var joint in joints)
+            {
+                var axis = Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitX, rest[joint]));
+                level = Math.Max(level, Math.Asin(Math.Min(1, Math.Abs(axis.Y))) * 180 / Math.PI);
+                across = Math.Max(across, Math.Asin(Math.Min(1, Math.Abs(Vector3.Dot(axis, outward)))) * 180 / Math.PI);
+            }
+        }
+        output.WriteLine($"{name}: the hinges' axes at most {level:F1}° from level, {across:F1}° from across the way out");
+        Assert.True(level <= 10 && across <= 10, $"{name}: a hinge's axis {level:F1}° from level, {across:F1}° from across the way its chain hangs out");
+    }
+
+    /// <summary>
+    /// The springs' test garments (GM3 step 5, garments.py) are made on the average fit woman as the hair is: her skeleton,
+    /// resting where hers does, and their chains, each from its root to its leaf: the skirt's 32 of four links round the
+    /// waist, every one on the hips, the cape's 9 of seven across the back, on the chest.
+    /// </summary>
+    [Theory]
+    [InlineData("parts/skirt/test/human-female-average", "skirt", 32, 4, "hips")]
+    [InlineData("parts/cape/test/human-female-average", "cape", 9, 7, "chest")]
+    public void TheTestGarmentsAreMadeOnTheWomanWithTheirChains(string name, string kind, int chains, int links, string root)
+    {
+        var expected = Parents(AnimeFiles.Load("mannequins/human-female-average"));
+        for (var chain = 1; chain <= chains; chain++)
+        {
+            for (var link = 0; link < links; link++)
+                expected[$"{kind}.{chain}.{link}"] = link == 0 ? root : $"{kind}.{chain}.{link - 1}";
+            expected[$"{kind}.{chain}.end"] = $"{kind}.{chain}.{links - 1}";
+        }
+        IsMadeOnTheWoman(name, expected);
+    }
+
+    /// <summary>The part `name` has exactly the joints of `expected`, each on its parent there, and the woman's rest where hers do.</summary>
+    static void IsMadeOnTheWoman(string name, Dictionary<string, string?> expected)
+    {
+        var part = AnimeFiles.Load(name);
+        var woman = AnimeFiles.Load("mannequins/human-female-average");
+        var parents = Parents(part);
         Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), parents.Keys.Order(StringComparer.Ordinal));
         foreach (var (joint, parent) in expected)
-            Assert.True(parents[joint] == parent, $"the hair's {joint} hangs from {parents[joint] ?? "nothing"}, not {parent ?? "nothing"}");
-        var (hairRest, womanRest) = (hair.WorldMatrices(), woman.WorldMatrices());
+            Assert.True(parents[joint] == parent, $"{name}: {joint} hangs from {parents[joint] ?? "nothing"}, not {parent ?? "nothing"}");
+        var (partRest, womanRest) = (part.WorldMatrices(), woman.WorldMatrices());
         foreach (var joint in woman.Skins[0].Joints)
         {
-            var at = hair.Skins[0].Joints.Single(j => hair.Nodes[j].Name == woman.Nodes[joint].Name);
+            var at = part.Skins[0].Joints.Single(j => part.Nodes[j].Name == woman.Nodes[joint].Name);
             for (var r = 0; r < 4; r++)
                 for (var c = 0; c < 4; c++)
-                    Assert.True(Math.Abs(hairRest[at][r, c] - womanRest[joint][r, c]) <= 1e-6f, $"the hair's {woman.Nodes[joint].Name} rests elsewhere than the woman's");
+                    Assert.True(Math.Abs(partRest[at][r, c] - womanRest[joint][r, c]) <= 1e-6f, $"{name}: its {woman.Nodes[joint].Name} rests elsewhere than the woman's");
         }
     }
 
     /// <summary>
-    /// Every vertex follows at most four bones with non-negative weights summing to one, never a socket; a mannequin's
-    /// never a chain (it has none), the hair's only the head and its chains (the cap the head alone).
+    /// A test garment is one skinned surface in two materials, the cloth's and its hem's (the slots <c>cloth</c> and
+    /// <c>cloth.trim</c>), each carrying its slot's lit tone, lit, unhatched, double-sided as the hair, untextured.
     /// </summary>
     [Theory]
-    [MemberData(nameof(Models))]
+    [MemberData(nameof(GarmentNames))]
+    public void ATestGarmentIsOneSurfaceInTheClothAndItsHem(string name)
+    {
+        var model = AnimeFiles.Load(name);
+        Assert.Equal(["cloth", "cloth.trim"], model.Materials.Select(m => m.Name));
+        foreach (var material in model.Materials)
+        {
+            Assert.Equal(material.Name, material.Slot);
+            var lit = Colors.LinearFromHex(AnimeFiles.Tones()[material.Slot!].Lit);
+            Assert.True(Vector4.Distance(lit, material.BaseColor) < 1e-5f, $"{name}: {material.Name}'s colour {material.BaseColor} isn't its tone's {lit}");
+            Assert.False(material.Unlit, $"{name}: {material.Name} is unlit");
+            Assert.False(material.Hatch, $"{name}: {material.Name} is hatched");
+            Assert.True(material.DoubleSided, $"{name}: {material.Name} is one-sided");
+        }
+        var node = Assert.Single(model.Nodes, n => n.Mesh >= 0);
+        Assert.Equal(0, node.Skin);
+        var primitives = Assert.Single(model.Meshes).Primitives;
+        Assert.Equal([0, 1], primitives.Select(p => p.Material).Order());
+        Assert.All(primitives, p => Assert.Null(p.TexCoords));
+    }
+
+    public static TheoryData<string> GarmentNames() => new(Garments);
+
+    public static TheoryData<string> Everything() => new([.. Bodies.Select(b => $"mannequins/{b}"), Hair, .. Garments]);
+
+    /// <summary>
+    /// The family's spring extras (GM3 step 5, Tools/Models/humanoid/springs.py, the one writer): the chains' roots name
+    /// their presets and the body's groups they meet (Tools/Models/anime/figure.py): a woman's bust each a chain of its own
+    /// on a cone, meeting nothing; the hair's seven `hair-long`, unlimited; the garments' (`skirt-pleated`, `cape`; the 13
+    /// skirt chains across the front, `skirt.27` to `skirt.32` and `skirt.1` to `skirt.7`, on `skirt-front`, the user's Q40) with
+    /// every joint on a hinge (the user's Q31: a chain swings out from the body and back, never round it; its plane
+    /// <see cref="AGarmentsHingesSwingItOutFromTheBody"/>), each tied to its neighbour (GM3-P66, the user's Q44,
+    /// garments.TIES): the skirt's round the waist, `skirt.k` to `skirt.k+1` and `skirt.32` to `skirt.1`, the cape's across,
+    /// `cape.k` to `cape.k+1`; no other chain tied. The mannequins carry the colliders, every body bone of springs.BODY_COLLIDERS one or more in its group (the trunk
+    /// and the thighs a band's several), the parts none; no chain's bone carries any.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Everything))]
+    public void TheSpringExtrasAreTheFamilysOwn(string name)
+    {
+        var model = AnimeFiles.Load(name);
+        string[] hairGroups = ["head", "neck", "shoulders", "chest", "waist", "hips", "upper-arms", "forearms", "thighs", "ground"];
+        var (roots, preset, groups) = name switch
+        {
+            Hair => (Chains.Select(c => $"{c.Name}.1").ToArray(), "hair-long", hairGroups),
+            "parts/skirt/test/human-female-average" => (Enumerable.Range(1, 32).Select(c => $"skirt.{c}.0").ToArray(), "skirt-pleated", ["hips", "thighs", "shins", "ground"]),
+            "parts/cape/test/human-female-average" => (Enumerable.Range(1, 9).Select(c => $"cape.{c}.0").ToArray(), "cape",
+                ["chest", "waist", "hips", "upper-arms", "forearms", "thighs", "shins", "ground"]),
+            _ when name.Contains("-female-", StringComparison.Ordinal) => (["bust.L", "bust.R"], "bust", Array.Empty<string>()),
+            _ => (Array.Empty<string>(), "", Array.Empty<string>()),
+        };
+        var springs = model.Nodes.Where(n => n.Spring is not null).ToList();
+        Assert.Equal(roots.Order(StringComparer.Ordinal), springs.Select(n => n.Name).Order(StringComparer.Ordinal));
+        foreach (var node in springs)
+        {
+            Assert.Equal(SkirtFront.Contains(node.Name) && name.Contains("/skirt/", StringComparison.Ordinal) ? "skirt-front" : preset, node.Spring!.Preset);
+            Assert.Equal(groups, node.Spring.Colliders);
+            // The ties: each garment chain to the next (the skirt's last to its first), none else.
+            var k = Garments.Contains(name) ? int.Parse(node.Name.Split('.')[1]) : 0;
+            string[] ties = preset switch
+            {
+                "skirt-pleated" => [$"skirt.{k % 32 + 1}.0"],
+                "cape" when k < 9 => [$"cape.{k + 1}.0"],
+                _ => [],
+            };
+            Assert.Equal(ties, node.Spring.Ties);
+        }
+        var limited = model.Nodes.Where(n => n.Limit is not null).ToList();
+        if (preset == "bust")
+        {
+            Assert.Equal(["bust.L", "bust.R"], limited.Select(n => n.Name).Order(StringComparer.Ordinal));
+            Assert.All(limited, n => Assert.Equal(new ModelLimit { Shape = LimitShape.Cone }, n.Limit));
+        }
+        else if (Garments.Contains(name))
+        {
+            var joints = model.SpringChains().SelectMany(c => c.Joints).Select(j => model.Nodes[j].Name);
+            Assert.Equal(joints.Order(StringComparer.Ordinal), limited.Select(n => n.Name).Order(StringComparer.Ordinal));
+            Assert.All(limited, n => Assert.Equal(new ModelLimit { Shape = LimitShape.Hinge }, n.Limit));
+        }
+        else
+            Assert.Empty(limited);
+        var bodyColliders = new Dictionary<string, string>
+        {
+            ["head"] = "head", ["neck"] = "neck", ["chest"] = "chest", ["spine"] = "waist", ["hips"] = "hips",
+            ["shoulder.L"] = "shoulders", ["shoulder.R"] = "shoulders", ["upper_arm.L"] = "upper-arms", ["upper_arm.R"] = "upper-arms",
+            ["forearm.L"] = "forearms", ["forearm.R"] = "forearms", ["hand.L"] = "hands", ["hand.R"] = "hands",
+            ["thigh.L"] = "thighs", ["thigh.R"] = "thighs", ["shin.L"] = "shins", ["shin.R"] = "shins",
+        };
+        var carrying = model.Nodes.Where(n => n.Colliders.Count > 0).ToList();
+        if (!name.StartsWith("mannequins/", StringComparison.Ordinal))
+        {
+            Assert.Empty(carrying);
+            return;
+        }
+        Assert.Equal(bodyColliders.Keys.Order(StringComparer.Ordinal), carrying.Select(n => n.Name).Order(StringComparer.Ordinal));
+        foreach (var node in carrying)
+        {
+            Assert.All(node.Colliders, c => Assert.Equal(bodyColliders[node.Name], c.Group));
+            Assert.All(node.Colliders, c => Assert.True(c.Radius > 0 && float.IsFinite(c.Radius), $"{name}: a collider of {node.Name} has the radius {c.Radius}"));
+            var banded = node.Name is "chest" or "spine" or "hips" or "thigh.L" or "thigh.R";
+            Assert.True(banded ? node.Colliders.Count > 1 : node.Colliders.Count == 1, $"{name}: {node.Name} carries {node.Colliders.Count} colliders");
+        }
+        output.WriteLine($"{name}: {carrying.Sum(n => n.Colliders.Count)} colliders");
+    }
+
+    /// <summary>
+    /// Every vertex follows at most four bones with non-negative weights summing to one, never a socket and never a chain's
+    /// leaf (`.end`, which deforms nothing: GM3 step 5). The chains' bones (a spring root's and those below it) are
+    /// followed where the model has chains: the hair's only with the head (the cap the head alone), a test garment's with
+    /// the body's bones its top lies on, all of them (the skirt's yoke the hips', the spine's and the thighs' as the skin
+    /// under it, GM3-P63; the cape the chest's and the shoulders'), a woman's bust with her body; a man has none.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Everything))]
     public void EveryVertexFollowsItsBonesWithWeightsSummingToOne(string name)
     {
         var model = AnimeFiles.Load(name);
         var joints = model.Skins[0].Joints.Select(j => model.Nodes[j].Name).ToList();
+        var chain = model.Skins[0].Joints.Select(j => InAChain(model, j)).ToList();
         var (vertices, chained) = (0, 0);
+        var others = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var primitive in model.Meshes.SelectMany(m => m.Primitives))
         {
             Assert.NotNull(primitive.Joints);
@@ -212,18 +402,36 @@ public class AnimeModelTests(ITestOutputHelper output)
                 var influences = new[] { (j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W) };
                 Assert.All(influences, i => Assert.True(i.Item2 >= 0, $"{name}: vertex {v} has a negative weight"));
                 Assert.True(Math.Abs(w.X + w.Y + w.Z + w.W - 1) <= 1e-5, $"{name}: vertex {v}'s weights sum to {w.X + w.Y + w.Z + w.W}");
-                foreach (var bone in influences.Where(i => i.Item2 > 0).Select(i => joints[i.Item1]))
+                foreach (var (joint, _) in influences.Where(i => i.Item2 > 0))
                 {
+                    var bone = joints[joint];
                     Assert.False(bone.StartsWith("socket.", StringComparison.Ordinal), $"{name}: vertex {v} follows the socket {bone}");
-                    if (name == Hair)
-                        Assert.True(bone == "head" || bone.StartsWith("hair.", StringComparison.Ordinal), $"the hair's vertex {v} follows {bone}");
-                    chained += bone.StartsWith("hair.", StringComparison.Ordinal) ? 1 : 0;
+                    Assert.False(bone.EndsWith(".end", StringComparison.Ordinal), $"{name}: vertex {v} follows the chain's leaf {bone}");
+                    if (chain[joint])
+                        chained++;
+                    else
+                        others.Add(bone);
                 }
                 vertices++;
             }
         }
         Assert.True(vertices > 0, $"{name} has no vertices");
-        Assert.True(name == Hair ? chained > 0 : chained == 0, $"{name}: {chained} influences of chains");
+        output.WriteLine($"{name}: {chained} influences of chains; other bones followed: {string.Join(", ", others)}");
+        Assert.True(name.Contains("-male-", StringComparison.Ordinal) ? chained == 0 : chained > 0, $"{name}: {chained} influences of chains");
+        if (name == Hair)
+            Assert.Equal(["head"], others);
+        else if (Garments.Contains(name))
+            Assert.Equal(new SortedSet<string>(name.Contains("/skirt/", StringComparison.Ordinal) ? ["hips", "spine", "thigh.L", "thigh.R"] : ["chest", "shoulder.L", "shoulder.R"],
+                StringComparer.Ordinal), others);
+    }
+
+    /// <summary>Whether the node `index` is a spring chain's: a root (it has a spring) or below one.</summary>
+    static bool InAChain(ModelData model, int index)
+    {
+        for (var node = index; node >= 0; node = model.Nodes[node].Parent)
+            if (model.Nodes[node].Spring is not null)
+                return true;
+        return false;
     }
 
     /// <summary>

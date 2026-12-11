@@ -114,6 +114,45 @@ ARM_RADII = Curve1([(0, (0.029, 0.032)), (0.07, (0.0315, 0.034)), (0.18, (0.0295
 HAND = 1.0                    # the hand's size (another figure sets its own)
 HAND_DROP = 0.35              # how far the hand hangs down from the forearm's line (0: along it, as the game's rig has it)
 FOOT = (0.88, 1.0, 0.044)     # the foot's width and length as shares, and where its ankle stands (x)
+# The hand modelled closed (the user, 2026-12-05: Q17 "Modelled closed, as GM2's", Q20 "B: fingers stay put"; the
+# manager's change to his builder, claude-work/gm3/step9/closed-hands.diff, GM3 step 5): the fingers and the thumb laid
+# round a grip of radius GRIP whose line passes through the hand's socket, where every item's grip lies. HAND_SOCKET is
+# the socket from the wrist as modelled (the figure sets it: skeleton.hand_socket); None leaves the hand open, as the
+# study's figure has it.
+GRIP = 0.0145
+HAND_SOCKET = None
+
+
+def laid_round(start, lengths, centre, radius, way):
+    """A digit laid round a grip, in the hand's (along, palm) plane: from `start`, each segment's end on the circle of
+    `radius` about `centre`, the solution further round (way +1: from the fingers' side over the front, -1: from the
+    wrist's side, the thumb's); a segment that can't reach the circle heads for its tangent. Returns the points."""
+    points = [start]
+    for length in lengths:
+        px, py = points[-1]
+        dx, dy = centre[0] - px, centre[1] - py
+        d = math.hypot(dx, dy)
+        if d > length + radius or d < 1e-6:                    # out of reach: toward the tangent on the wrap's side
+            turn = -way * math.asin(min(1.0, radius / max(d, 1e-6)))
+            ux, uy = dx / max(d, 1e-6), dy / max(d, 1e-6)
+            vx, vy = ux * math.cos(turn) - uy * math.sin(turn), ux * math.sin(turn) + uy * math.cos(turn)
+            points.append((px + vx * length, py + vy * length))
+            continue
+        if d + length < radius:                                # deep inside: straight out, round the way
+            ux, uy = -dx / d, -dy / d
+            points.append((px + (ux * 0.6 - way * uy * 0.8) * length, py + (uy * 0.6 + way * ux * 0.8) * length))
+            continue
+        near = (length * length - radius * radius + d * d) / (2 * d)
+        off = math.sqrt(max(length * length - near * near, 0.0))
+        ux, uy = dx / d, dy / d
+        mx, my = px + near * ux, py + near * uy
+        best = None
+        for qx, qy in ((mx - off * uy, my + off * ux), (mx + off * uy, my - off * ux)):
+            round_ = way * ((px - centre[0]) * (qy - centre[1]) - (py - centre[1]) * (qx - centre[0]))
+            if best is None or round_ > best[0]:
+                best = (round_, (qx, qy))
+        points.append(best[1])
+    return points
 
 
 def arm_points():
@@ -149,12 +188,16 @@ def arm_mesh():
     finger_rings, finger_around = detail.count("finger", "rings"), detail.count("finger", "around")
 
     def finger(start, direction, bend, lengths, radius, tip=0.78):
-        """A finger from the start: its joints bend toward the palm by the angles (degrees)."""
+        """A finger from the start: its joints bend toward the palm by the angles (degrees), or each segment runs its
+        own direction (a vector: a closed hand's)."""
         points = [start - direction * 0.010, start]
         angle = 0.0
         for length, turn in zip(lengths, bend):
-            angle += math.radians(turn)
-            step = direction * math.cos(angle) + palm_normal * math.sin(angle)
+            if hasattr(turn, "length"):                         # the segment's own direction (a closed hand's)
+                step = turn
+            else:
+                angle += math.radians(turn)
+                step = direction * math.cos(angle) + palm_normal * math.sin(angle)
             points.append(points[-1] + step * length)
         path, share = spline_path(points, finger_rings)
         end = finger_rings - 1
@@ -163,12 +206,29 @@ def arm_mesh():
                       cap_start=True, cap_end=False)
         mb.fan(rings[-1], path[-1] + (path[-1] - path[-2]).normalized() * radius * 0.55)
 
+    closed = GRIP is not None and HAND_SOCKET is not None
+    centre = (HAND_SOCKET.dot(along), HAND_SOCKET.dot(palm_normal)) if closed else None
+
+    def round_grip(start, lengths, radius, way, lean=None):
+        """The segments' directions of a digit laid round the grip (leaning to the thumb's side by `lean` a segment)."""
+        lean = lean or [0.0] * len(lengths)
+        flat = [math.sqrt(max(length * length - shift * shift, 1e-9)) for length, shift in zip(lengths, lean)]
+        points = laid_round(start, flat, centre, GRIP + radius, way)
+        return [(along * (bx - ax) + palm_normal * (by - ay) + side * shift).normalized()
+                for ((ax, ay), (bx, by)), shift in zip(zip(points, points[1:]), lean)]
+
     for offset, length, radius, bend in ((0.0186, 0.058, 0.0060, (12, 20, 18)), (0.0063, 0.065, 0.0062, (16, 24, 20)),
                                          (-0.0060, 0.060, 0.0059, (20, 27, 22)), (-0.0178, 0.047, 0.0053, (24, 30, 24))):
-        finger(knuckles + side * offset * k, along, bend, (length * k * 0.42, length * k * 0.32, length * k * 0.26), radius * k)
+        lengths = (length * k * 0.42, length * k * 0.32, length * k * 0.26)
+        if closed:
+            bend = round_grip((0.068 * k, 0.0), lengths, radius * k, 1.0)
+        finger(knuckles + side * offset * k, along, bend, lengths, radius * k)
     thumb_start = wrist + along * 0.026 * k + side * 0.017 * k + palm_normal * 0.004
     thumb_way = (along * 0.80 + side * 0.42 + palm_normal * 0.30).normalized()
-    finger(thumb_start, thumb_way, (0, 16), (0.028 * k, 0.023 * k), 0.0078 * k, tip=0.82)
+    thumb_lengths, thumb_bend = (0.028 * k, 0.023 * k), (0, 16)
+    if closed:                                                 # round the grip from the wrist's side, beside the forefinger
+        thumb_bend = round_grip((0.026 * k, 0.004), thumb_lengths, 0.0078 * k, -1.0, lean=(0.008 * k, 0.005 * k))
+    finger(thumb_start, thumb_way, thumb_bend, thumb_lengths, 0.0078 * k, tip=0.82)
     return mb
 
 

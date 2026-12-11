@@ -13,7 +13,8 @@ namespace Statventure.Tests.Animation;
 /// A figure's springs in a scene (Docs/Animation.md, "Spring bones"; GM3-P3, GM3-P5, GM3-P6, GM3-P8): an actor swings its
 /// chains and its garments' only with presets, after the clips' pose and before skinning (the draw items' joints); on the
 /// document's frames, a held animator's springs still step, a paused clock changes nothing, settled chains give the view
-/// no new items; a seek replays the last second, whatever came before.
+/// no new items; a seek replays the last 1.25 s, whatever came before; a held item's chains hang from it as it is drawn,
+/// in its own clips' pose.
 /// </summary>
 [Collection("GPU")]
 public class SpringActorTests(GpuFixture gpu)
@@ -130,11 +131,157 @@ public class SpringActorTests(GpuFixture gpu)
     }
 
     /// <summary>
-    /// GM3-P5: a seek replays the last second of the clips: a figure walking that seeks to a time has the springs of one
+    /// GM3 step 5, an item's own chains (Docs/Animation.md, "Spring bones", "An item's own chains"): a flail held on the
+    /// hand's socket brings its chain, hung from its haft as the actor draws the flail; only with presets. Still, its chain
+    /// hangs from the haft's end under gravity and its links are drawn where the springs put them; moved, it swings; the
+    /// sword in the other hand has no chain and is drawn at rest; taken out of the hand, its chain goes. An item with a chain
+    /// on a bone the body's springs move is refused.
+    /// </summary>
+    [Fact]
+    public void AHeldItemsChainHangsFromItAsItIsDrawnAndSwings()
+    {
+        using var body = Model.Load(gpu.Device, ModelPath("springs.glb"));
+        using var flail = Model.Load(gpu.Device, ModelPath("springs-flail.glb"));
+        using var sword = Model.Load(gpu.Device, ModelPath("sword.glb"));
+        using var view = NewView();
+        var skeleton = new Skeleton(body.Data);
+        var scene = new SceneView(view);
+        var mark = scene.Root.Add("mark");
+        var actor = mark.Attach(new Actor(body, new Animator(new AnimationStack(skeleton))));
+        var socket = new Socket(skeleton, "socket.hand.R");
+        actor.Items.Add(new ActorItem(flail, socket));
+        actor.Items.Add(new ActorItem(sword, new Socket(skeleton, "socket.back")));
+        var document = Document();
+        document.AddFrameClient(scene);
+        var frame = 0;
+        void Next()
+        {
+            frame++;
+            document.Update(frame / 60.0);
+        }
+        // The flail's joints as drawn, in the world: each joint's place (its rest world in the item times its drawn matrix,
+        // which is in the item's model space, then the draw item's transform).
+        var rest = flail.Data.WorldMatrices();
+        Vector3[] Drawn()
+        {
+            var item = view.Items.First(i => i.Group == (object)actor && i.Skin != null && i.Skin.Joints.Length == flail.Data.Skins[0].Joints.Count);
+            var joints = item.Skin!.Joints.ToArray();
+            return [.. flail.Data.Skins[0].Joints.Select((node, j) => (rest[node] * joints[j] * item.Model).Translation)];
+        }
+        int Joint(string name) => JointOf(flail.Data, name);
+        Next();
+        Next();
+        Assert.Null(actor.Springs);
+        var still = Drawn();
+        var haftEnd = still[Joint("flail.0")];
+        Assert.True(Vector3.Distance(still[Joint("flail.end")], haftEnd) > 0.3f, "the chain at rest isn't held straight out");
+        // With presets: the flail's chain (and the body's thirteen), the sword none.
+        actor.SpringPresets = SpringTesting.Presets;
+        Next();
+        var chain = Assert.Single(actor.Springs!.Chains, c => c.Owner == flail.Data);
+        Assert.Equal(14, actor.Springs.Chains.Count());
+        Assert.Equal(0, actor.Springs.SlotItems[chain.Solver.Joints[0].Slot]);
+        Assert.Null(actor.Springs.ApplyItem(1, null));
+        for (var k = 0; k < 120; k++)
+            Next();
+        var hanging = Drawn();
+        // The haft stays where the hand holds it; the chain hangs from its end, its last tail (the ball) below it, nearly
+        // its whole length down; each link drawn where the springs put its joint, the ball at the chain's last tail.
+        Assert.True(Vector3.Distance(hanging[Joint("flail.0")], haftEnd) < 1e-5f, "the haft moved");
+        var ball = hanging[Joint("flail.end")];
+        Assert.True(haftEnd.Y - ball.Y > 0.29f, $"the ball hangs only {haftEnd.Y - ball.Y:F3} m below the haft's end");
+        for (var j = 0; j < chain.Solver.Count; j++)
+        {
+            Assert.True(Vector3.Distance(hanging[Joint($"flail.{j}")], chain.Solver.Position(j).ToSingle()) < 1e-4f, $"flail.{j} isn't drawn where the springs put it");
+            var next = j + 1 < chain.Solver.Count ? $"flail.{j + 1}" : "flail.end";
+            Assert.True(Vector3.Distance(hanging[Joint(next)], chain.Solver.Tail(j).ToSingle()) < 1e-4f, $"{next} isn't drawn at flail.{j}'s tail");
+        }
+        // The figure moved sideways: the chain swings behind the haft.
+        for (var k = 0; k < 10; k++)
+        {
+            mark.Translation += new Vector3(0.15f, 0, 0);
+            Next();
+        }
+        var swung = Drawn();
+        var haft = swung[Joint("flail.0")];
+        Assert.True(MathF.Abs(swung[Joint("flail.end")].X - haft.X) > 0.05f, "the chain didn't swing");
+        // Taken out of the hand: its chain goes.
+        actor.Items.RemoveAt(0);
+        Next();
+        Assert.Equal(13, actor.Springs!.Chains.Count());
+        // On a bone the body's springs move, an item with a chain is refused.
+        var onTheRope = new HeldItem(flail.Data, new Socket(skeleton, "rope.2"));
+        var problem = Assert.Throws<ArgumentException>(() => new FigureSprings(body.Data, [], SpringTesting.Presets, null, [onTheRope])).Message;
+        Assert.Contains("rope.2", problem);
+    }
+
+    /// <summary>
+    /// GM3 step 5, an item's own chains in its own clips' pose: the flail held in the hand, its haft turned upright by its
+    /// own clip of the wearer's state (<see cref="ItemAnimation"/>), hangs its chain from the haft as the clip turns it; every
+    /// chain's joints, the flail's and the body's (its rope's have the flail's links' numbers in their own model), are drawn
+    /// where the springs put them: an item's chain turns only the item.
+    /// </summary>
+    [Fact]
+    public void AHeldItemsChainHangsFromItInItsOwnClipsPose()
+    {
+        using var body = Model.Load(gpu.Device, ModelPath("springs.glb"));
+        using var flail = Model.Load(gpu.Device, ModelPath("springs-flail.glb"));
+        using var view = NewView();
+        var skeleton = new Skeleton(body.Data);
+        var stack = new AnimationStack(skeleton);
+        // The wearer's one state, "hold", its own clip empty; the flail's "hold" turns its haft from lying along the figure's
+        // front to upright in the item.
+        var hold = AnimationClip.From(body.Data, new ModelAnimation("hold", []));
+        var machine = new StateMachine(new StateMachineBuilder("hold").Layer("base", BlendMode.Replace, "hold", l => l.State("hold", "hold")).Build(),
+            stack, _ => new ClipBinding(hold, skeleton));
+        var haft = SpringTesting.Find(flail.Data, "haft");
+        var upright = new ModelAnimationChannel(haft, AnimationPath.Rotation, AnimationInterpolation.Linear, [0, 1], [0, 0, 0, 1, 0, 0, 0, 1]);
+        var data = flail.Data;
+        var clipped = new ModelData
+        {
+            Nodes = data.Nodes, Meshes = data.Meshes, Materials = data.Materials, Skins = data.Skins, Roots = data.Roots,
+            Cameras = data.Cameras, Lights = data.Lights, Animations = [new ModelAnimation("hold", [upright])],
+        };
+        var scene = new SceneView(view);
+        var mark = scene.Root.Add("mark");
+        var actor = mark.Attach(new Actor(body, new Animator(stack, machine)) { SpringPresets = SpringTesting.Presets });
+        actor.Items.Add(new ActorItem(flail, new Socket(skeleton, "socket.hand.R"), new ItemAnimation(clipped, machine)));
+        var document = Document();
+        document.AddFrameClient(scene);
+        for (var frame = 1; frame <= 60; frame++)
+            document.Update(frame / 60.0);
+        // A model's joints as drawn, in the world, by node (each joint's rest world in its model times its drawn matrix,
+        // then the draw item's transform), and the draw item's transform.
+        (Dictionary<int, Vector3> Joints, Matrix4x4 Model) Drawn(ModelData model)
+        {
+            var item = view.Items.First(i => i.Group == (object)actor && i.Skin != null && i.Skin.Joints.Length == model.Skins[0].Joints.Count);
+            var rest = model.WorldMatrices();
+            var joints = item.Skin!.Joints.ToArray();
+            return (model.Skins[0].Joints.Select((node, j) => (node, (rest[node] * joints[j] * item.Model).Translation)).ToDictionary(), item.Model);
+        }
+        // The haft is drawn upright: turned a quarter turn from where it lies at rest.
+        var (links, transform) = Drawn(data);
+        var restWorld = data.WorldMatrices();
+        var link = SpringTesting.Find(data, "flail.0");
+        var atRest = Vector3.Normalize(Vector3.TransformNormal(restWorld[link].Translation - restWorld[haft].Translation, transform));
+        var turned = Vector3.Normalize(links[link] - links[haft]);
+        Assert.InRange(MathF.Acos(Vector3.Dot(atRest, turned)) * 180 / MathF.PI, 89, 91);
+        var chains = actor.Springs!.Chains.ToList();
+        Assert.Equal(14, chains.Count);
+        foreach (var (owner, _, joints, solver) in chains)
+        {
+            var drawn = owner == data ? links : Drawn(owner).Joints;
+            for (var j = 0; j < joints.Count; j++)
+                Assert.True(Vector3.Distance(drawn[joints[j]], solver.Position(j).ToSingle()) < 1e-4f, $"{owner.Nodes[joints[j]].Name} isn't drawn where the springs put it");
+        }
+    }
+
+    /// <summary>
+    /// GM3-P5: a seek replays the last 1.25 s of the clips: a figure walking that seeks to a time has the springs of one
     /// that only seeks there, to the byte, whatever it played before.
     /// </summary>
     [Fact]
-    public void ASeekGivesTheSpringsOfItsLastSecondWhateverCameBefore()
+    public void ASeekGivesTheSpringsOfWhatItReplaysWhateverCameBefore()
     {
         using var body = Model.Load(gpu.Device, ModelPath("springs.glb"));
         using var view = NewView();

@@ -60,8 +60,8 @@ for _sex, _name in (("woman", "human-female-average"), ("man", "human-male-avera
         REST[_sex] = json.load(_file)
 
 # The tables configure changes, as body.py and kit2.py define them (the average woman's; kit2's stretch of hers).
-PRISTINE = {"body": {name: getattr(body, name) for name in ("TORSO", "BUST", "ARM", "ARM_RADII", "HAND", "HAND_DROP", "FOOT", "LEG",
-                                                            "LEG_RADII", "CAPE_SIDE", "CAPE_FRONT", "CAPE_BACK")},
+PRISTINE = {"body": {name: getattr(body, name) for name in ("TORSO", "BUST", "ARM", "ARM_RADII", "HAND", "HAND_DROP", "HAND_SOCKET", "FOOT",
+                                                            "LEG", "LEG_RADII", "CAPE_SIDE", "CAPE_FRONT", "CAPE_BACK")},
             "kit2": {name: getattr(kit2, name) for name in ("STRETCH", "NECK", "HEAD_LIFT")}}
 
 

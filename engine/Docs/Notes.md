@@ -1180,6 +1180,33 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
       blur sigma), clipped after; the engine draws it in a layer with a blur filter (`UiPainter.DrawTextShadows`),
       clipped first, so text just outside a scroller's view casts no blur into it (the same test's case for it is on
       the page for that reason; not captured).
+- 2026-12-06 to 12 (the PC, GM3 step 5's worker on the branch `gm3-step5`, 11144 + 1515 = 12659 tests on the GPU and on
+  lavapipe (307 new), tested on `2dbe3a6d`): **the springs on the figures** (`Docs/Game/Arms.md`, "How it works", step
+  5; `Docs/Animation.md`, "Spring bones"). Gotchas:
+  - A step that adds a data folder moves the editor's screens over the repo's packs and `EntryListTests`' folder
+    lists (and may make `list-marks` overflow: give it a row more), so run the engine's suite in full before the
+    finals, not only the step's own tests.
+  - A step that rebuilds models other steps' references are made from (here step 6's fit woman, made from the
+    mannequin before this step's hands) must render those references again once it is on top of them: look for the
+    models' paths in `Scenes3D.cs` and the scene files after a rebase.
+  - `make-blender-references.sh <scene>` still runs `assemble.py` over every assembly and live-view look, writing
+    `Reference/assembly-scenes.json` and `live-view-scenes.json` from the data as it is (since GM3 step 6 with
+    `newStyleInk` and `newStyleGlow`, which the committed files don't have): put them back when they aren't the step's.
+  - `mutate.py` rewrites `Reference/editor-fixtures.json` (and a full run with a new folder does too): `git checkout` it
+    after a run that isn't meant to change it.
+  - Recipes in `claude-work/gm3/step5/tools/`: `refresh-editor.sh` and `editor-capture.sh` (the fixture list, then the
+    named fixtures captured one a run in the cage), `refresh-fit-woman.sh` and `fit-side.py` (the named Blender scenes
+    and a side-by-side), `all-breaks2.sh`, `glb_breaks.py`, `hinge_axes.py`, `failing-tests.sh`.
+
+## Found elsewhere (not fixed)
+
+Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.
+- **The `flee` clip's hips turned about 176° at its frame 0** (GM3 step 5, 2026-12-07; kept here at the manager's word of
+  2026-12-11): the clip's hips are at [−11°, 176°, 0°] at frame 0 and stay between 176° and 184° about Y for all its 32
+  frames, while `idle`, `advance`, `evade` and `return` hold them near −24°, so a cut into `flee` turns the hips about
+  160° from one frame to the next. Found while measuring the springs' replays; the clips are GM2's keying kit's.
+- **`engine/CLAUDE.md` says the anime family's manifest makes "seven models"** (GM3 step 5, 2026-12-07): since step 5 it
+  makes nine (the six mannequins, the long hair, the springs' test skirt and cape; `Tools/Models/anime/README.md`).
 
 ## Asking about design choices (user rule)
 

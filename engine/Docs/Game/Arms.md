@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q30, the user, 2026-12-05 to 2026-12-07)
+### Questions from the steps (Q17–Q31, Q40–Q44, Q70 and Q71, the user, 2026-12-05 to 2026-12-11)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -194,7 +194,12 @@ gm3/step9/for-user/`), Q24 the same day with step 2's comparison sheets (scratch
 Q17 not the recommendation; Q18–Q24 the recommended option. Recorded in `Docs/Game-Plan.md`, "Decisions for GM3",
 too. Q25–Q28 on 2026-12-06 from step 6's report, on its pictures (scratch: `claude-work/gm3/step6/approval/`, the
 engine's renders beside Blender's), Q29 on 2026-12-07 with Abyss's set (step 9's sheets) and Q30 the same day from
-step 6's glow pictures; all the recommended option.
+step 6's glow pictures; all the recommended option. Q31 on 2026-12-07 with step 5's films of the test garments
+(`claude-work/gm3/questions/Q31-garments.png`, the films in `claude-work/gm3/step5/approval/hinge/`); Q40–Q42 on
+2026-12-11 with step 5's films and measures of the faults (the films and stills in `claude-work/gm3/step5/exp/films/`),
+Q43 and Q44 the same day with the measures of Q42's split, Q70 and Q71 the same day with step 5's approval films made
+again (`claude-work/gm3/step5/approval/`, the approved ones of 2026-12-07 beside them in `approval/compare/`); Q31,
+Q40–Q44 and Q71 the recommended option, Q70 an approval.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -281,8 +286,85 @@ step 6's glow pictures; all the recommended option.
   outline, the ratio of step 9's sheets (their `compose.py` radius over their outline); 14 px in the game's look, and
   the views of steps 9, 13 and 18 take 4.7 times their own outline too. Each view's `render.style` carries it as
   `newStyleGlow` (`Docs/Renderer-3D.md`, "New-style glow, how it's made"), set by this rule, not by eye.
+- **Q31 How a garment's chains swing: "Hinged, one-piece skirt (Recommended)"** (2026-12-07; step 5's finding, with its
+  approval's question on the skirt's forms). Every garment chain is hinged: each joint carries `VRMC_springBone_limit`'s hinge in the
+  model's extras (the identity turn, its plane upright and straight out from the body: the joint's X along the garment's
+  edge, its Z out), so a chain swings out from the body and back, never round it; the engine as it is (GM3-P47's
+  hinge). The test cape and the one-piece test skirt hung from the waist (every chain on the hips) are the form; it is
+  the rule for the armour batches' garments (steps 17–19). The skirt's other forms step 5 tried (the front and back
+  chains on the thighs; every other one) are dropped. *Why:* collisions move only the joints (VRM's), so a leg or the seat pushing a
+  free chain slid it round sideways, its neighbours spread apart (gaps from about 55 to 180 mm) and the cloth between
+  them cut through the body; hinged, a chain can only be pushed out. Standing frames (of 161, idle turning, advance ×2,
+  victory, evade, strike) with cloth more than 20 mm into a collider: the cape (variant B) 39 as built, 19 with a hit
+  radius of 3.5 cm (death 27 → 53 of 60), 41 and 56 with 12 and 16 links, 30 with 17 chains, **2 hinged** (death 6);
+  the skirt (variant C) 54 as the test form, **30 hinged** (death 14), 20 with the legs form, 2 with the legs form
+  hinged (death 53 of 60). The forms free, frames with a thigh more than 10 mm through and the hem's median stretch:
+  the test form 64 and 3.3×, the legs form 24 and 4.9× (a slit at the front, crooked in the stance), every other one 84
+  and 5.1× (ragged). *What it costs in looks:* no sideways sway; the cape flares back from the seat instead of wrapping
+  round the hips, and in the strike the skirt rides up over the thigh instead of the thigh going through it. In death
+  the hinged cape's middle joints stay up to 34 mm inside, pinched between the back and the floor (hidden under the
+  body; the cloth at most 9 mm under the floor). What stayed, a patch at the hip in the skirt's evade and advance, is
+  GM3-P63's. (Not "Cape only": the skirt free at 54 frames, its form left open; not "No hinges"; not "Hinged legs form": the
+  least standing, 2 frames, but its slit and ragged hem in the stance and death 53 of 60.)
+- **Q40 How the skirt covers a lifted thigh: "Soft front, 4.5 cm (Recommended)"** (2026-12-11; step 5's finding, the
+  manager's look at its films: in the strike the skirt's front panel stood up off the lifted knee in variants B and C,
+  and in A the thigh showed through it; a patch at the hip in the advance). The 13 chains across the front, 67.5° each
+  way from the middle (`skirt.27`–`skirt.32`, `skirt.1`–`skirt.7`), hang on a preset of their own, `skirt-front`, softer
+  and heavier (stiffness 0.4, gravity 0.9, drag 0.45 in every variant), so a panel the thigh carries drapes over the knee;
+  every skirt chain's hit radius 4 cm (was 2); the cloth 4.5 cm out from the hips at rest (was 3). Measured on the
+  approval's film (variant B; vertex-frames: each body vertex through the cloth, counted once a frame, standing clips):
+  6416 → 2007; the strike at 0.433 s 214 vertices and 27 mm deep → 39 and 18.8 mm (a small patch on the thigh's top by
+  the chains' roots); the advance at 0.4 s 14 (5 mm) → 0; no panel's lowest links past level anywhere standing (they
+  reached 106–128° from straight down in the advance and the evade; the strike's worst 72–76° in A, B and C). (Not "6 cm":
+  12.7 mm at the strike, but the yoke stands out from the waist as a shelf; not "Hit 4 cm, one preset": C's panel still
+  stood up, 124°. Tried and dropped: the thighs' capsules made larger, the same as a larger hit radius to the digit and
+  failing `BodyColliderTests` by the hair; stiffer front panels, 141°; hinge limits, nothing.)
+- **Q41 The cape's seat at the evade: "Hit 3 cm, reword rule (Recommended)"** (2026-12-11; the same look: three light
+  patches at the seat in the evade). The cape's hit radius 3 cm (was 2): the evade at 0.133 s 72 vertices through (the
+  seat 23, the thigh 8) → 37, none at the seat or the thighs (the 37 left are at the upper arms by the shoulders, not seen through in stills from behind or the sides: step 5's found elsewhere). Its joint over the seat
+  (`cape.2.3`) then lies 9.5 mm into the hips' collider at rest, so the garments' rule "nothing pushed at rest" becomes
+  **"nothing pushed more than 10 mm at rest"**, each garment with its own preset's hit radius: `BodyColliderTests`
+  (`TheFitWomansChainsHangAtMostALittleIntoHerCollidersAtRest`) takes each preset's hit radius in place of a fixed 0.02
+  and lets a garment's joint lie up to 10 mm in; a test limit changed on the user's word (`garments.py`'s `CAPE_MARGIN`
+  says so too). (Not "Hit 2.5 cm": one vertex left at the seat, 4.5 mm pushed; not "As is". The cape farther out made it
+  worse: 4.5 cm left the evade's patches and doubled the strike's.)
+- **Q42 Limbs moving fast through the chains: "Split steps when fast (Recommended)"** (2026-12-11, **replaced by Q43** the
+  same day; found by step 5's
+  widened measure: in the advance at 0.233 s the swinging thigh passed through the skirt's front, 306 vertices and 55 mm
+  deep with Q40's skirt, because a knee at about 2.6 m/s moves 4 cm in a 1/60 s step and passes the joints between two
+  steps; at 1/120 s, tried, 72 and 15 mm). A spring step is split only when a collider moves fast: GM3-P3's step stays
+  1/60 s, and a step in which a chain's colliders move more than a few centimetres against its root is taken in parts
+  (GM3-P65 the manager's form and threshold), so nothing changes, bit for bit, while nothing moves fast, and the cost
+  rises only at those moments. (Not "All springs at 1/120 s": twice the cost always, the test skirt's step 1.6 ms in
+  Release; not "Leave as is".) Built, it cured the thigh's passing (the fit woman's kicked thigh passed three of the test
+  skirt's tails in whole steps and none split), but which steps split depended on the poses a frame's steps were taken
+  at, so a chain's path changed with the frame rate: GM3-P41's test drew 20.2° between 144 and 30 Hz against its 3°
+  (7.0° with the split decided on the clips' poses, 27.6° with the parts taken from them). Its forms are kept as notes
+  in step 5's scratch (`claude-work/gm3/step5/exp/`), not in the repo.
+- **Q43 How the springs step: "Every step in 2 (Recommended)"** (2026-12-11; Q42's split broke the frame-rate rule).
+  Every 1/60 s step is taken in two parts, so the chains move as at 120 Hz, with a tail's drag and its pull kept the
+  same per second (GM3-P65); the split-when-fast decision is dropped; the frame-rate rule (GM3-P41, GM3-P42, 3°) stays
+  as it is (1.49° measured in two parts, 2.22° in whole steps). It doubles the springs' work in every frame: the fit
+  woman in the test skirt 1.33 ms a frame in Release against 0.70 ms whole, at a kick 2.31 ms (most 3.47) against 1.21
+  (1.75). The approved spring films are made again for the user.
+- **Q44 How neighbouring chains keep together: "Tie neighbouring chains (Recommended)"** (2026-12-11; found by step 5's
+  measures with Q43: a knee pushing the skirt's front chains apart parts the cloth between them, a slit). A new engine
+  rule beyond VRM: each chain's links stay within their rest distance, plus a small slack, of the neighbouring chain's
+  links at the same index, so a knee lifts the cloth instead of parting it. The neighbours are declared per garment
+  (the skirt's and the cape's chains); the slack is the manager's (GM3-P66).
+- **Q70 The spring films made again: approved** (2026-12-11; step 5's approval films made again with every step in two
+  parts (Q43) and the garments tied (Q44), each kind's shown over the one approved on 2026-12-07,
+  `claude-work/gm3/step5/approval/compare/<kind>-old-vs-new.mp4`, and its moments, `<kind>-moments.png`): the hair, the
+  bust, the skirt and the tails as in the new films.
+- **Q71 The cape tied too: "Tie both garments, as now (Recommended)"** (2026-12-11; step 5's finding with the films:
+  tied, the cape's right side no longer bulges over the hip in the strike, so in variants A and B the hip and thigh show
+  past its edge from 0.4 to 0.5 s, 3 frames (the body through it at 0.433 s 20 and 2 vertices untied, 81 and 88 tied);
+  lying in death, more of it under the body). The skirt and the cape both tied, one round, the slack 0.15 (GM3-P66);
+  the cape's 3-frame strike edge accepted. (Not "Skirt tied, cape untied": the cape's slit in the idle's turn open
+  again; not a slack of the cape's own, 0.5, a new data field: its strike edge gone, 18 vertices and 39 mm, but the slit
+  open again.)
 
-### The manager's decisions (GM3-P1–GM3-P60, 2026-12-04 to 2026-12-06)
+### The manager's decisions (GM3-P1–GM3-P66, 2026-12-04 to 2026-12-11)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -305,6 +387,13 @@ The springs:
   without rebuilding a model.
 - **GM3-P5 After a seek the springs replay the last second at the fixed step (E-M4)**: they hang as continuous playback
   would leave them, with no settling the player sees; a figure built afresh starts at rest and replays its first second.
+  **Amended (the manager, 2026-12-11): the replay is 1.25 s** (`FigureSprings.ReplaySeconds`), since the steps are taken
+  in two parts (Q43, GM3-P65), which settle more slowly than whole steps: in GM3-P61's far pose the test figure's tail
+  still moved 1.722 mm a frame and 5.084 mm over the half second after a replay of 1 s, against GM3-P61's 1 mm and 2 mm
+  (0.395 and 0.513 mm in whole steps); 1.25 s leaves 0.204 and 0.663 mm. GM3-P61's limits stay as they are. The cost is a
+  quarter more steps a replay: the fit woman in the test skirt (130 chain joints) 123 ms a seek in Release against 90 ms
+  at 1 s in two parts and 41 ms in whole steps. Not chosen: 1.5 s (0.020 and 0.069 mm, a fifth more again), a shorter
+  rise (0.15 s: 3.23 mm a frame; 0.1 s: 1.73), a rise without inertia (7.5 mm), widening the test's limits.
 - **GM3-P6 The springs off in the `DetailedFigure` comparisons, with one skinning check on a simulated pose (E-M5)**:
   Blender can't run the simulation; the engine's simulated pose written into a scene and rendered by Blender still holds
   the swung skinning to Blender.
@@ -383,6 +472,130 @@ The springs:
   `text` and the `cover` line in `Tools/Packaging/licenses.txt`); a credits row after three-vrm's, "three.js 0.187.0 (its
   vector and quaternion formulas, in the engine's spring bones)", MIT License, its copyright line. The captures it moves
   are the ones three-vrm's row moves, made once with both rows.
+- **GM3-P61 A replay starts from the body's rest pose and rises into the clips' pose over its first 0.25 s (the manager,
+  2026-12-06, step 5's Q1 and its follow-up; it revises GM3-P43)**: the replayed second (GM3-P5, still one second; 1.25 s
+  since its amendment of 2026-12-11)
+  starts with the body in its rest pose, where the garments were made to fit, and blends into the clips' pose over its
+  first quarter second (`FigureSprings.RiseSeconds = 0.25`); times under 0 are taken as 0 (before, a replay at the
+  clips' start asked for times before 0, which were the bind pose, and its last step jumped into the pose). Found by
+  step 5's approval films: every dumped frame had been a seek (the dump's times written to 6 decimals), and a figure met
+  at a far pose threw its cape through the body. The replay is before the first shown frame, so nothing of the blend
+  may be seen; the first decision's half second left some, measured as the tails' motion after the frame that shows a
+  replay's end, the clips' time held: in the test figure's still pose far from rest (hips leant 60° forward, head
+  turned 45°, the test presets) a rise of 0.5 s left 1.05, 0.60, 0.50 … mm a frame and 4.4 mm over the next half
+  second, 0.25 s 0.40, 0.29, 0.18 … mm and 0.5 mm, the old rule (the replay in the pose, no rise) 0.05 mm and 0.04 mm,
+  0.8 s 11 mm a frame and 1.0 s 17 mm; on the fit woman in variant B met at 3.0 s and 5.1 s (idle and advance, the
+  strike) the three rules within 0.1 mm a frame of each other (the clips' own motion); met at death's end (6.33 s,
+  held) the fall's own motion, no rule smaller throughout (the hair 56, 24 and 36 mm a frame for 0.5 s, 0.25 s and the
+  old rule, the cape 70, 85 and 93). Hence 0.25 s; not chosen: 0.5 s with a replay of 1.5 s (half as many steps again
+  for every replay, the carousel's and the maker's swaps among them, and GM3-P5's second changed), 0.5 s with the test
+  stating about 1 mm a frame. `SpringRuleTests` holds it: after a seek into that far pose the tails move under 1 mm a
+  frame and under 2 mm over the half second after, which fails with a rise of 0.5 s or longer.
+- **GM3-P62 A bone carries a list of colliders (the manager, 2026-12-06, step 5's Q2)**: each with its own shape and
+  offset, as VRM's spring bone colliders do (several colliders may name one node there; GM3-P2 holds us to three-vrm,
+  and this follows it). No helper bones: the skeletons stay as they are, so step 2's mannequins keep their bones and the
+  tests that pin skeletons stay. A change of step 1's format with its version raised and the old form still read
+  (`model.node` 4, its `Colliders` a list; `ModelNode.V3`'s upgrade puts the one collider into it; the extra
+  `colliders`, step 1's `collider` read as a list of one), since `main` held the old form (step 1's test models and
+  fixtures). With it the trunk is covered by a rule from the mesh, not by hand per body (step 5's choices, internal,
+  accepted with the decision): the trunk's and the thighs' outside skin (a vertex whose ray along its normal leaves the
+  mesh or first meets a face from behind) in bands 4 cm high, each band's outline (its convex hull, simplified to
+  1 cm and each kept edge moved out to the farthest vertex it dropped) shrunk by 5 cm and 4 mm (a capsule of 5 cm
+  along each edge of the shrunk outline, so the cover lies 4 mm inside the skin; a band too thin for that a thinner
+  capsule, at least 5 mm); the trunk from the crotch up (the thighs' vertices above it with the hips), each band on
+  its main trunk bone; each thigh's bands across its bones over all of its vertices, those above the crotch too,
+  overlapping the hips' bands (posed, the thigh's skin above the crotch goes with the thigh: with the thighs' bands
+  from the crotch down, the fit woman's thigh skin was 4–5 % over 10 mm out, up to 28 mm, from idle's first frame; with
+  them over the whole thigh 0.1–0.3 %, at most 12 mm); the tailed bodies fitted to the body as dressed (its outfit's
+  pieces too) and kept 4 cm clear of their race's tails' joints at rest (`springs.write`, `tail.clearance`). 268
+  colliders on the fit woman, 382 on the lizardman woman (226 and 253 with the thighs' bands from the crotch down).
+  Measured at rest (`BodyColliderTests`: every vertex following the chest or spine, the hips, a thigh most, a chain's
+  left out): the six fit bodies at most 0.10 % of a part's skin more than 10 mm outside every collider, the largest
+  12.6 mm (the strong man's chest; every other part under 0.1 % and 10 mm); the twelve tailed at most 5.65 %, the
+  largest 52.0 mm (the Half-Beasts' outfit's flap between the legs, half to each thigh, and the neck's base; the
+  lizardmen's hips and thighs none over 10 mm). No resting chain is pushed (the bust, the test skirt and cape, the 72
+  tails) but the long hair's tips, which reach the seat: 8 joints within their hit radius of the hips' bands, at most
+  14.7 mm, pushed out in the replay before the first frame. The hair's first links lie 14–19 mm into the chest's band
+  behind the neck (a band's outline is convex, so at the neck's base it bridges the hollow the hair lies in): accepted
+  (the manager, 2026-12-07; unseen under the outer hair, GM3-P22 kept).
+- **GM3-P63 A hung garment's top follows the body's skin under it down to the body's widest line, where its chains
+  start (the manager, 2026-12-07, in service of Q31)**: the skirt's cloth above its chains (the yoke, from the waist to
+  the hips' widest line, about the hip joints' height) takes the weights of the body's skin under it, the thighs' share
+  with the hips' as the body's own shorts do, and the chains' roots sit on that line, so no spring link crosses the
+  bulge and a lifted thigh carries the cloth at the roots forward instead of passing through it. Measured on the hinged
+  skirt in variant C (the films' play list; standing frames of 161 with cloth more than 20 mm into a collider, the
+  frames with any cloth inside a collider, death's frames of 60 over 20 mm): the test skirt as Q31 found it (roots on the
+  line at 0.870 m modelled, the yoke on the hips and the spine alone) 30, 112 and 14; **its yoke on the skin under it 20,
+  49 and 13**, the frames whose deepest cloth follows the yoke or the roots 21 → 7, those along the chains 17 and 17,
+  the deepest 47.5 mm both (mid-skirt as the thigh lifts in the evade), death's cloth inside the same (2938 and 2980
+  vertex-frames); the roots at the waist (0.95 m) 27, 43 and 14 but death's cloth inside 4.7 times as much (13772); the
+  roots below the line (0.83 m) 49 and 142, with the yoke on the skin 31 and 135. The look: the same in stills
+  side by side (`claude-work/gm3/step5/exp/yoke/yoke-stills.png`), the waistband and the hem where they were; the
+  hem's length and the number of links kept. The cape is not changed: hinged it shows 2 of 161 standing frames, so its
+  roots at the shoulder blades were not tried. What stays is along the chains (collisions move joints, so the cloth
+  between two links still cuts a thigh lifted into its middle).
+- **GM3-P64 The springs' step looks at a bone's colliders only when the tail is within reach of the sphere about them
+  all (the manager, 2026-12-11; internal)**: GM3-P62's colliders a bone cost about 0.8 ms a frame per tailed figure in
+  the live views against GM2's measure, every tail joint tested against every collider of its groups each step and again
+  in the last pass. `SpringSolver` keeps one bound a slot (the middle of its colliders' ends in the slot's space, the
+  farthest end's distance and the largest radius), places it at each step (the distance stretched by Gershgorin's bound
+  on the slot's largest stretch, so a turned, scaled or sheared bone is held too) and skips the bone's colliders in the
+  step, the last pass's rounds and its depth when the tail, with its hit radius, is more than `BoundMargin` (a
+  micrometre) past it. A collider skipped so is outside the tail by more than that, so testing it would have pushed,
+  turned and answered nothing: the results are the same to the bit (`SpringBroadPhaseTests`: the reference scenes and
+  the lizardman's and the Half-Beast's tails on the game's colliders with it and without, 300 random sheared bones, a
+  bone coming to a still tail; the step's recorded trajectories unchanged; two approval films, the lizardman's tail and
+  the fit woman's hair, made again with it, all 221 frames and the measures byte for byte the films'). Measures: "How it
+  works", step 5.
+- **GM3-P65 Every spring step in two parts (the manager's form of the user's Q43, 2026-12-11)**: `FigureSprings.Parts`
+  is 2. Each 1/60 s step of a figure's chains is two steps of the solver, the first with the slots halfway between the
+  last step's and this one's (each node's place and size mixed linearly, its turn by nlerp; worked out once a step for the
+  chains that step together), the second with this step's. A part keeps (1 − drag)^(1/2) of the last part's move and
+  pulls for s·(1 − keep)/(2·drag), so a tail's drag and its pull a second are a whole step's (`SpringSolver.PartOf`, by
+  square roots only; a step of one part is exactly the whole step, so three-vrm's reference scenes, stepped whole, are
+  held as before to the bit, and the springs off change nothing). A seek replays in the same parts (GM3-P5, 1.25 s).
+  What the parts give: GM3-P41's frame-rate test draws 1.49° between 144 and 30 Hz (2.22° whole); the advance's swinging
+  thigh at 0.233 s goes 15 mm into the test skirt's front (74 vertices) against Q42's 55 mm (306) in whole steps. What
+  they cost (the PC; the measures in `claude-work/gm3/step5/probe/q43-cost/`): in Release the fit woman in the test skirt
+  (130 chain joints) 1.43 ms a frame calm against 0.67 ms whole, at a kick 2.13 ms (most 3.06) against 1.11 (1.56), a
+  seek's replay 108 ms against 42 ms (1 s whole); in Debug the live views on the GPU 0.90 ms a sheet frame with the
+  lizardman (0.66 whole; 0.37 springs off), 1.19 ms with the Half-Beast (0.82), a replay's frame 33–61 ms (14–25); on
+  lavapipe 27.5 ms a sheet frame (25.0; 24.9 springs off), a replay's frame 57–142 ms (37–104); `SpringCostTests` on the
+  GPU the springs' share 230 µs a frame for 34 walking bones (127 whole) and 681 µs for 102 (370), chains put on 17.5 ms
+  and 49.4 ms (7.7 and 20.8). Tests: `SpringPartsTests` (a part's keep and pull a second against a whole step's, every figure step in two,
+  a figure carried while it moves taking its parts as if it stayed, a seek taking its parts from rest).
+- **GM3-P66 The ties between a garment's chains (the manager's form of the user's Q44, 2026-12-11)**: a chain root's
+  `spring` extras name the chains it is tied to (`"ties": [root, …]`, `model.spring` 2's `Ties`; another chain of its
+  model, of as many joints, each pair once: the model's rules). `garments.TIES` declares them: the test skirt's 32 chains
+  round the waist (32 pairs), the test cape's 9 across it (8 pairs). A garment's tied chains, directly or through others,
+  step as one unit with one clock (`FigureSprings`), a joint at a time across them (`SpringTies.Step`, through
+  `SpringSolver.Begin`, `Advance`, `Hold` and `Settle`, the same operations as `Step`'s in its order, so a unit whose ties
+  never stretch steps the same bits as its chains untied). At each joint, once each chain's tail is advanced as VRM
+  steps it: **the lift**, breadth first from the tails their colliders pushed out (or the last pass turned out), which
+  lead: a neighbour farther from a leader than its rest distance and the slack is brought to that distance along the
+  line between them, the whole move its own, held again as the step holds it (its length, its limit, its colliders, the
+  last pass), and leads in turn; then **one round** (`SpringTies.Rounds`) over every pair still too far, a leader staying
+  where it is and two alike sharing the move half and half, each moved tail held again. The rest distances are taken
+  when the unit is put at rest at the body's rest (each replay, GM3-P61): the garment as it was made. **The slack is
+  0.15** (`SpringTies.Slack`, a share of each rest distance): the garments' own swing never reaches it (the cape hanging
+  1.067 times its rest, the pleats' flare in the idle's turns 1.126 at most, both untied in variant B), so the ties change
+  nothing until a body parts the cloth; and it is about the cloth the folds give across (the cape's 9 folds 1.00 at its
+  top, 1.06 halfway down, 1.28 at the hem). Tried (variant B's films, `claude-work/gm3/step5/exp/q44-slack-*`): 0.05 pulls
+  in the hanging cape; 0.3 as 0.15 but for more cape through the seat in death; 0.5 lets the cape's slit in the idle's
+  turn open again. The tie moves a tail only as its hinge lets it (Q31: a garment chain swings in its own plane, out from
+  the body), so where chains lifted far out fan apart, their planes do too, and the tie can't close the gap: the fit
+  woman's thigh kicked 80° up through the skirt leaves its links at most 1.95 times their rest apart (6.16 untied), into
+  the cape's middle 3.23 (8.46). **One round, not more:** three rounds held the kick's skirt to 1.83 and the cape to
+  3.29 at 6.3 ms and 4.9 ms a frame of springs in Release at the kick, against 2.5 and 2.3 untied; one round costs 3.4 ms
+  and 2.9 ms (calm, nothing is tied: 1.61 and 1.14 ms either way); none, the lift alone, leaves the skirt at 6.31
+  (`claude-work/gm3/step5/probe/q44-cost.txt`). Stepping in units costs nothing of itself: GM3-P65's kick probe (the skirt,
+  the thigh 57° up) 1.34 ms a frame calm against 1.31–1.37 before the ties, at its kick 3.03 ms against 2.26–2.32
+  (`probe/q44-overhead.txt`); the game's figures tie nothing yet (their tails are single chains), so the live views'
+  frames are GM3-P65's. What the ties give in the films: "How it works", step 5. Tests: `SpringTiesTests` (three chains in a row, the
+  first pushed by a ball: the slack held and given, the lift going on through the ties, every length kept; two chains
+  pulled apart by their roots, neither pushed: the round brings them together halfway, mirror images; ties that never
+  stretch step the same bits, on or off; a tie is two chains of as many joints; the fit woman's garments kicked through,
+  every length kept; the skirt's ties keeping their rest when her springs are found again), `SpringModelTests` (the import, the rules, the fixture `model/ties`), `AnimeModelTests` (the garments' ties).
 
 The items:
 - **GM3-P11 Each item and each armour garment has its own palette (E-M7)**: a figure's items and garments share the
@@ -902,6 +1115,19 @@ Found by step 1 against this doc's own design ("The springs"; 2026-12-04, decide
     skirt panel 0.012 m into a thigh, a hair lock 0.003 m into a collider). The last pass (GM3-P48) takes them out, but
     for the cases it can't clear, named in the test line.
 
+Found by step 5 on the figures (2026-12-06 and 07, decided by the manager and the user the same days):
+21. "Colliders: ... a head sphere, neck, chest and hips capsules ... About 80 chain joints a figure against about 15
+    colliders": one capsule a trunk bone left the buttocks, the lower back and the shoulder blades 2–5 cm uncovered, and
+    the seat came through the cape. A bone carries a list of colliders now (GM3-P62), the trunk and the thighs in bands
+    from the mesh: 268 colliders on the fit woman, 382 on the lizardman woman. Their cost: "How it works", step 5.
+22. "A ring of skirt panels" swinging freely: collisions move only joints (VRM's), so a leg pushing a one-piece skirt
+    spread its chains apart and the cloth between them cut through the leg. Every garment chain is hinged (the user's
+    Q31) and the skirt's top follows the body's skin (GM3-P63).
+23. "A figure built afresh starts at rest and replays its first second" (GM3-P43): a replay met at a far pose threw a cape
+    through the body; it starts from the body's rest and rises into the pose over its first 0.25 s (GM3-P61).
+24. "Tails ... on the ground ... only when the figure goes down": on the ground in `death` a tail slides under the back
+    toward the head, three-vrm's own behaviour (the design's "Tails").
+
 ## The boundary
 
 | Milestone or time | GM3 takes | The later one keeps |
@@ -1189,6 +1415,24 @@ How they are built and what was measured: `Docs/Animation.md`, "Spring bones".
   collider, only when the figure goes down. GM2's 72 tail models (12 kinds × 6 bodies, `parts/tail/*`) get chains and are
   rebuilt, the lizardman's and the Half-Beast's packs with them. Vertices weighted to chain joints leave
   `Actor.GroundOf`, `ModelData.LowestAtRest` and the contact shapes (GM3-P7), so `death` no longer lifts the figure.
+  *On the ground in death, the tail slides under the back* (step 5's finding; the manager's option (a), 2026-12-07:
+  three-vrm's own behaviour, GM3-P2, the solver stays): each joint's stiffness pulls its tail toward its rest
+  direction, which turns with the hips; leant back far enough, that direction points into the ground, the ground keeps
+  the tail from it, and the tail slides along the ground until it lies along the direction's projection on it. With
+  the hips leant 45° or more that projection points forward, so the tail's place behind the figure is an unstable
+  balance: a test tail (stiffness 2.5, gravity 0.3, drag 0.25, hit 3 cm) on hips leant 60° back and 0.5 m down held
+  behind for 15 s in an exactly symmetric scene; the hips turned 1e-6 about the up axis sent it under the body, between
+  the legs, to the front within about a second (0.81 m, at most 140 mm a step), and a replay's rounding starts the same
+  later; leant 30° it stays behind, swung 0.28 m aside. Held to three-vrm (the reference harness's pinned copy) in 14
+  held scenes of 900–1800 steps (rises of 0.25–2 s, leans of 30–60°, sideways nudges of 0–0.01): the engine without
+  its last pass (GM3-P48) within 8e-15 m of it in every one, with the pass a few millimetres apart at the end, so
+  neither the hit radius nor the constraints' order is the cause. Of the clips only `death` lays a tailed figure down
+  far (the hips to 87°, on the back; the others turn them at most 13.5°): every tail ends on the ground under the back,
+  pointing toward the head, hidden from the films' view; the tails' approval has a top view and a view from beside the
+  shoulders of each kind at death's end so the user judges it by picture. The alternative put to the user: a limp
+  preset (gravity at least the stiffness, as the hair's) while a lying clip plays, an engine change outside the solver.
+  No preset cures it (gravity adds no sideways pull and less stiffness only slows the slide); a solver change (ground
+  friction, the target held above the ground) would leave three-vrm.
 - **The old-style models meanwhile:** GM2's hair stays bound to the head and its outfits skinned as approved until the
   rework; the tails are the exception (Q85).
 - **Tests** (GM3-P2, GM3-P6, GM3-P10), each shown able to fail: test chains built by `make_models.py` (a pendulum, a
@@ -1564,6 +1808,7 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 **Wave 2**
 
 5. **The springs on the figures** (engine and models; S3; Q3, Q16; GM3-P4, GM3-P7–GM3-P9, GM3-P50). After 1 and 2.
+   Done 2026-12-12 by a worker on `gm3-step5` ("How it works", step 5; with GM3-P61–GM3-P66).
    - Owns: what of the springs' joins step 1 leaves (listed in step 1); the chains and presets of the fit woman's hair and
      bust, a test skirt and cape; the 72 tails with chains (`Tools/Models/humanoid/parts/tail.py`; the lizardman's and
      the Half-Beast's packs rebuilt); the colliders by the body builders (the fit bodies' and the tailed races'); the fit
@@ -2442,6 +2687,189 @@ Q12; the engine item "The painter paints every row of a scroll container"; the r
 - **Found beside it** (each the same on `main`; open engine items in `Docs/Notes.md`, 2026-12-11): a scroller's own
   lines painted unscrolled; a transform's overflow left out of its scroller's scrollable overflow (no scrollbar where
   Chromium gives one); a filter's contents (and a text shadow's blur) clipped before the blur.
+### Step 5: the springs on the figures (2026-12-06 to 11, the branch `gm3-step5`)
+
+The springs of step 1 on the game's figures and the fit bodies: the chains and their colliders in the models, the presets
+in the data, the live figures swinging, and what was measured on the way (GM3-P61–GM3-P66, Q31, Q40–Q44, the tail on
+the ground).
+- **One writer for the extras** (`Tools/Models/humanoid/springs.py`, used by both families): a chain's bones
+  (`chain_bones`: a line of bones with a leaf `<name>.end`, which deforms nothing, each rolled toward a given way: a
+  garment's Z out from the body), its weights along it (`chain_weights`, `along_weights`: by arc length, half and half with the parent at the root),
+  the extras (`write`: a root's `spring`, a joint's `limit`, a body bone's `colliders`), and the colliders fitted from the
+  body's own mesh (GM3-P62: the head a sphere, the neck, the shoulders, the arms, the shins and the hands one capsule
+  each fitted to their bone's vertices; the trunk and the thighs in bands 4 cm high, each band's outline shrunk to
+  capsules 4 mm inside the skin, `BAND`, `SIMPLIFY`, `SHELL`, `INSET`, `LEAST`), scaled with a race's size
+  (`scale_colliders`).
+- **The fit bodies** (`Tools/Models/anime/`, the nine models built again): the hands modelled closed round the 14.5 mm grip
+  and weighted to the hand bone (Q17, Q20: the manager's scratch diff brought into the repo's `body.py`, `skeleton.py`
+  and `fitbody.py`, its counts from `detail.count`; the hand socket measured where the grip is); the bust's two chains
+  (`bust.L`, `bust.R` with leaves, preset `bust`, a cone limit, meeting nothing); the colliders (268 on the average
+  woman); the long hair's seven chains (preset `hair-long`, 67 joints with the leaves, meeting the head, neck,
+  shoulders, chest, waist, hips, upper arms, forearms, thighs and the ground: the hips and thighs since its tips reached
+  15–43 mm into the seat). `figure.write_springs` writes them, `springs.write` for each.
+- **The test garments** (`garments.py`, the manifest's `parts/skirt/test` and `parts/cape/test` on the average woman,
+  tones `cloth` and `cloth.trim`; not the game's clothes): each one cloth surface hanging clear of the body at rest,
+  the skirt 4.5 cm out (`SKIRT_MARGIN`, Q40), the cape 3 cm (`CAPE_MARGIN`). The skirt from the waist to above the knee,
+  16 pleats and 32 chains of four links on the hips, their roots on the hips' widest line, the yoke above them on the
+  body's skin (GM3-P63); the cape over the shoulders to under the knee, 9 folds and 9 chains of seven links on the chest.
+  Every joint hinged (Q31). Presets `skirt-pleated` (the 13 chains across the front `skirt-front`, softer and heavier:
+  Q40, `garments.SKIRT_FRONT`, `figure.CHAIN_PRESETS`) and `cape`; the approval's variants give the skirt's a hit radius
+  of 4 cm and the cape's 3 cm (Q40, Q41; the hair's 2 cm).
+- **The tails** (`Tools/Models/humanoid/parts/tail.py`; Q3, Q85): GM2's 72 (12 kinds × 6 bodies) built again with a
+  chain `tail.0` … `tail.end` under the hips along the tail's own path (2 links the bear's, 3 the lynx's, 4 the short
+  lizard's, 5 the wolf's, 7 the whip's, 6 the others'), skinned along it with the root half on the hips, each kind's
+  preset (`tail-lizard`, `tail-whip`, `tail-brush`, `tail-curled`, `tail-stub`), meeting the hips, thighs, shins and the
+  ground; the tailed races' 12 bodies carry the trunk's and thighs' bands and the shins' capsules
+  (`springs.TAIL_BODY_COLLIDERS`, fitted to the body as dressed, kept 4 cm clear of their race's tails' joints at rest:
+  382 colliders on the lizardman woman), no head or arm colliders. The nine models packs made again (`model.node` 4).
+- **The presets** (`Assets/Data/data/springs/`, in `data.pak`, 691 entries): the tails' five, at variant B of the
+  approval films until the user picks a variant per kind (stiffness, gravity, drag, hit radius: `tail-lizard` 2.0,
+  0.2, 0.5, 3.5 cm; `tail-whip` 1.0, 0.15, 0.35, 1.5 cm; `tail-brush` 1.5, 0.2, 0.45, 3.5 cm; `tail-curled` and
+  `tail-stub` 3.0, 0.1, 0.5, 3 cm). The fit woman's (`hair-long`, `bust`, `skirt-pleated`, `cape`) stay scratch until
+  the bodies come into the game (GM3-P50).
+- **The engine:** a node's colliders a list (GM3-P62, `model.node` 4, step 1's form still read); the replay's rise from the
+  body's rest (GM3-P61, `FigureSprings.RiseSeconds` 0.25 s) and its times under 0 taken as 0; a held item's own chains
+  (`HeldItem`: hung from the item's nodes as `Socket.ItemTransform` draws it, in its own clips' pose; refused on a socket
+  the body's springs move; the form an item's `.glb` needs is in `Docs/Animation.md`, "An item's own chains");
+  `Actor.Drawn()`, what the figure is drawn by (the body's pose and each garment's swung node worlds).
+- **The game's figures** (`HeroFigure.Build` gives its actor the data's presets, `SpringPreset.LoadAll`; `LiveFigure.Use`
+  carries them to the live actor): the sheet's, the carousel's and the maker's figures swing their tails; the human's,
+  with no chain, has no springs.
+- **Blender's side follows the engine's rules** (GM3-P7): `render.py`'s `figure_ground` and `clip_contacts.py` leave
+  what a chain moves out of a figure's ground and its contact shapes.
+- **Q85, death without the lift:** with the tails on chains the fallen body's hips go where they go with no tail (to
+  1e-6 m on all 12 tailed bodies); the same tails rigid on the hips, as GM2's were, lift it 40.2 mm (the bear's) to
+  800.4 mm. At death's end (two turns of `death`, the game's presets) the lizardman's and the Half-Beast's tails lie on
+  the ground: every joint above it, the lowest 15–35 mm over it (its hit radius). Where they lie (under the back, the tip
+  toward the head): the design's "Tails" (step 5's finding; the views from above and beside the shoulders in the films).
+- **Held to Blender once with the springs on (GM3-P6):** `humanoid-lizardman-tail-swung`, the lizardman with his lizard
+  tail through two turns of `evade` at 11/60 s, from the side, the game's presets: the sandbox's scene file carries the
+  drawn pose (`FigureView.SceneOf` writes `Actor.Drawn()`: the body's pose and the garments' own chain joints), Blender
+  renders it, the engine is held to it under `ReferenceLimits.DetailedFigure` as every figure. Every other figure
+  comparison runs with the springs off (`AssemblyTests` and `LiveViewReferenceTests` take the presets away). The rebuilt
+  tails moved 13 tailed scenes' camera targets by about 6e-8 m: their 20 goldens rendered again by Blender (within
+  5/255 of the old on a handful of pixels).
+- **The cover, measured** (`BodyColliderTests`, at rest; every vertex following the chest or spine, the hips or a thigh
+  most, a chain's left out): the six fit bodies at most 0.10 % of a part's skin more than 10 mm outside every collider,
+  12.6 mm the farthest (held at 0.12 % and 14 mm); the twelve tailed at most 5.65 % and 52.0 mm (held at 6.2 % and
+  57 mm). Posed (the approval films' measure), the fit woman's thighs 0.1–0.3 %, at most 12 mm. At rest no chain joint
+  is within its preset's hit radius of a collider but the hair's 8 tips in the seat (14.7 mm at most, held at 15 mm)
+  and the cape's joint over the seat (`cape.2.3`, 9.5 mm with its 3 cm; a garment's held at 10 mm, the user's Q41). Shown
+  able to fail (`claude-work/gm3/step5/tools/q40-fail.sh`): the skirt as it was, every chain on `skirt-pleated`, fails
+  `TheSpringExtrasAreTheFamilysOwn`; a cape hung 2 cm out (a joint 15.4 mm into the hips), the rule's 10 mm as 9 and the
+  cape's hit radius as 3.1 cm each fail `TheFitWomansChainsHangAtMostALittleIntoHerCollidersAtRest`.
+- **Q31's hinges, measured** (`AnimeModelTests`): each hinged joint's axis within 0.0° of level and of across its chain's
+  hang on the skirt, 4.5° and 0.4° on the cape (held at 10°).
+- **The cost** (a scratch probe, `claude-work/gm3/step5/probe/`: the live views' frame with the springs on and off, in
+  alternating rounds; Docs/Animation.md, "Spring bones", "The cost", "With the bodies' colliders"): a tailed figure
+  first cost about 0.8 ms more a frame than one without springs in the Debug build (the lizardman's tail 1.13–1.34 ms
+  a frame against 0.33–0.53 on the GPU), past GM2's measure; with the broad phase (GM3-P64) 0.2–0.5 ms more (0.55–0.76
+  ms against 0.32–0.53; the fox tail 0.79–1.13 against 0.36–0.61), the same on lavapipe's animation work.
+- **The body through the cloth, measured** (2026-12-11, the manager's look at the films: light patches where the body
+  showed through the skirt and the cape): the sandbox's measure counts each frame the body's skin vertices a garment
+  covers at rest that are more than 1 mm outside the part of the cloth that covered them (`FigureMeasure`; Docs/
+  Animation.md, "The sandbox"), "vertex-frames" summing a film's frames; shown able to fail by breaking its rules in
+  turn (the side flipped, the cover 8 cm, no part, the edge kept, 30 mm: every count moved;
+  `claude-work/gm3/step5/exp/measure-breaks/`). With it Q40 (the skirt's soft front, 4.5 cm out, a hit radius of 4 cm),
+  Q41 (the cape's 3 cm, the rule of 10 mm at rest) and Q42 (replaced by Q43) were answered.
+- **Two parts a step (Q43, GM3-P65):** every 1/60 s step of a figure's chains is two steps of the solver, the body halfway
+  for the first; a whole step stays one solver step (three-vrm's scenes, the springs off: the same bits). The fit woman's
+  advance at 0.233 s: the thigh 15 mm into the skirt's front (74 vertices) against 55 mm (306) in whole steps; the cape's
+  victory at 0.233 s (the right leg stepping back through it) 553 vertices → 330. The frame-rate rule (GM3-P41) 1.49°
+  between 144 and 30 Hz (2.22° whole). Replayed 1.25 s (GM3-P5 as amended: the rise's swing settles more slowly in
+  parts; at 1 s the test tail moved 1.722 mm a frame against GM3-P61's 1 mm). The cost: GM3-P65.
+- **The ties (Q44, GM3-P66):** the test skirt's 32 chains tied round the waist, the cape's 9 across (`garments.TIES`,
+  `springs.write`'s `"ties"`). In the approval's films (untied → tied, variants A, B and C; vertex-frames standing, then
+  in death; `claude-work/gm3/step5/approval/compare/q44-abc.txt`): the skirt 1202, 1196, 1189 → 1134, 1124, 1122 and
+  16119, 16126, 16340 → 12906, 12223, 11746, its front no longer parting into a slit over the knee in the advance and the
+  idle's wide stance; the moments as they were (the advance at 0.233 s 74 vertices, 15 mm, the thigh under the front;
+  the strike 39 → 38). The cape 4778, 4581, 4375 → 4906, 4741, 4504 and 34840, 40922, 34791 → 66638, 77646, 69148 (lying
+  on its cape: the hips and the spine), its slit in the idle's turn closed; the victory at 0.233 s (the right leg
+  stepping back between its chains) 347, 330, 317 → 327, 320, 310, the slit left (the leg pushes both neighbours out,
+  each its own way); the strike at 0.433 s 20, 2, 2 → 81, 88, 2: held to its neighbours, its right side no longer
+  bulges over the hip, which shows past its edge from 0.4 to 0.5 s in A and B (3 frames, accepted: Q71; the films
+  approved, Q70). Tried and dropped (variants A and B,
+  `exp/q44-oneway/`): one-way ties, a free chain brought to a leader only the way the leader was pushed (the cape's
+  strike as two-way, 81 and 88; the kicked skirt 2.62 times its rest apart against 1.95); the cape's slack 0.5 (its
+  strike 18, its slit in the idle's turn open again).
+- **The approval films** (scratch, `claude-work/gm3/step5/approval/`: `hair.mp4`, `bust.mp4`, `skirt.mp4`, `cape.mp4`,
+  `tails.mp4`, each kind's variants A, B and C side by side on a floor, 800 px each, idle turning 180° and back, advance
+  twice, victory, evade, strike, death held a second; `measures.txt` and each dump's `measure.json`, per frame every
+  chain's depth into the colliders and under the ground and its turns; stills in `look/`; the tails' death end from
+  above and beside the shoulders, `look/tails-death-top-B.png`, `-shoulder-B.png`; the earlier sets in `old-1/` and
+  `old-2/`). Made with the sandbox's new `--floor <glb>` (a model at the figure's ground), `--turn <at>:<seconds>:<degrees>`
+  (the figure turned on the clock) and `--measure <file>` (`FigureMeasure`), passed by `play-figure.sh`.
+- **Tests** (44 new, 6 of step 1's rewritten; the suites' counts in "Status"):
+  - `SpringPartsTests` (Q43, GM3-P65): a part keeps and pulls as much a second as a whole step (drag 0 to 1; one part
+    the whole step's own numbers; 0, 3 and 16 parts refused); a figure's every step two parts, the body halfway for the
+    first (stepped by hand, bit for bit); a carried figure's parts as if it stayed (1 µm); a seek's parts from rest;
+    a seek's replay done by hand (from the rest pose, rising over 15 steps, two parts a step) the figure's, bit for bit.
+  - `SpringTiesTests` (Q44, GM3-P66): a chain pushed out lifts its tied neighbours (the slack held and given, every
+    length kept); two chains pulled apart meet halfway (mirror images); ties that never stretch change no bit; a tie is
+    two of the chains of as many joints; the fit woman's skirt and cape kicked through (tied 1.95 and 3.23, untied 6.16
+    and 8.46); the ties' rest kept when her springs are found again (bit for bit after).
+  - `SpringBroadPhaseTests` (GM3-P64): a bone out of reach never tested; a bone that comes to a still tail meets it the
+    step it arrives; random bones and a scene the same bits with the broad phase as without.
+  - `SpringRuleTests` (GM3-P5 as amended, GM3-P43, GM3-P61): a seek replays the 1.25 s before it from the body's rest;
+    the rise over before the frame that shows the replay (GM3-P61's 1 mm a frame, 2 mm in the half second); a replay
+    asks for no time before 0; a new chain replays while the others keep their state; a second flail of the same
+    model brings its own chain (a chain known by its owner, root and item).
+  - `SpringActorTests`: a held item's chain hangs from the item as it is drawn and swings, and from the item in its
+    own clips' pose (every chain drawn where its springs put it, the body's rope among them); a seek gives the
+    springs of what it replays, whatever came before.
+  - `SpringModelTests`: a bone brings a list of colliders (`model.node` 4, GM3-P62) and a chain its ties (`model.spring`
+    2, GM3-P66): the import, the refusals, the model's rules, the fixtures `model/springs`, `model/colliders` and
+    `model/ties`.
+  - `AnimeModelTests`: the manifest's models (the mannequins, the hair, the test garments and nothing else); the test
+    garments made on the woman with their chains, each one surface in its cloth and hem; the hinges swing them out from
+    the body (Q31); the spring extras the family's own (presets, the skirt's front, colliders, ties).
+  - `BodyColliderTests` (GM3-P62, Q41): each body's skin close outside its colliders; a tail clear of them at rest; the
+    fit woman's chains at most 10 mm into them at rest.
+  - `HumanoidModelTests`, `TailGroundTests` (Q3, Q85): a tail on its kind's preset, following the hips and its chain; a
+    tailed race's body carrying the colliders its tails meet; a tail on its chain not lifting the fallen body; a fallen
+    figure's tail on the ground.
+  - `HumanoidReferenceTests`: `humanoid-lizardman-tail-swung` held to Blender (GM3-P6).
+  - The game's: `HeroFigureTests` (a game figure's tail swings by the game's presets), `LiveViewsTests` (the presets
+    carried to the live views; a chain per tailed race), `FigureWalkTests` (a part's chain joints its own, each chain on
+    a preset of the game's data), `LookDataTests` and `RaceDataTests` (the tails' presets in `data.pak`),
+    `AssemblyTests` and `LiveViewReferenceTests` (their comparisons with the springs off).
+- **Checked by breaking:**
+  - **The code**: 81 mutations (`mutate.py`): the step's 27 (the rise, the swung check, the live figures, Q85, the
+    colliders' lists, the items' chains), GM3-P64's 13 (the broad phase) and Q43's and Q44's 41 (the parts, the
+    replay, the ties and their data), all killed but two that can't change anything. A tail the last pass turned out
+    not leading: the pass turns only a tail still inside after the pushes, which pushed it already. A leader sharing
+    the round's move: with one round no pair of a leader and a follower is still too far after the lift, as each
+    follower too far was lifted and leads. The first runs' seven other survivors were killed by tests written for
+    them (a seek's replay by hand: no rise, a half-second rise; an item in its own clips' pose, every chain drawn
+    where its springs put it: the item's clips not passed, its chain set into the body's pose; a second flail:
+    chains kept across items by place) or by the filter taking the test that covers it (the contacts keeping a
+    garment's chain vertices: `SpringModelTests`); four that didn't build were made to.
+  - **The models and the data**: 22 breaks (`glb_breaks.py`: Q31's hinges, GM3-P63's yoke, GM3-P62's cover, the
+    tails, Q85's rigid tail, GM3-P66's ties; the tails' preset gone from `data.pak`), all killed. The cape's root
+    turned 30° about its bone is broken on the outer chain: on the middle one, whose root hangs straight down, the
+    turn swings the whole chain with its hinge about the upright, and the hinge still lies across the way the chain
+    hangs out (0.0° as before), which is all Q31's rule asks.
+  - **Q40 and Q41**: the skirt before Q40, the cape made 2 cm off the body instead of 3 (a joint 15.4 mm into the
+    hips), the 10 mm held as 9 mm and the cape's hit radius 31 mm in the test's table each fail their test; the
+    files as they are pass.
+  - **The through-cloth measure** (`FigureMeasure`): its side flipped, covered within 8 cm, no region, the edge
+    kept and a 30 mm threshold each change its counts (the test skirt's 2880 vertex-frames as it is: 397554, 860,
+    3089, 2882, 101).
+- **The references brought up to the step** (the finals, 2026-12-12, on the manager's word; no limit or tolerance
+  changed): the new `data/springs` folder in `data.pak` shows in the editor's tree over the repo's packs, so
+  `EntryListTests`' four lists of the game's folders name it (and the 300 rooms' list counts 325 rows), and the eight
+  editor fixtures whose tree it moves down a row (`import-again`, `import-path`, `import-replace`, `list-marks`,
+  `preview-cutscene`, `preview-model`, `saving-mod-info`, `saving-save-as`) were captured again in Chromium 152 at 1
+  and 1.65 (`make-editor-references.sh`'s way, one fixture a run in the headless cage: 16 goldens;
+  `Reference/editor-fixtures.json` as the run writes it). `list-marks` is 900 px tall (880 since GM3 step 8): with the
+  new row its tree overflowed the pane, where Chromium's `focus()` scrolls the focused tree into view and the engine's
+  `Focus()` doesn't, as each step that added a folder found. Step 6's fit woman (`new-style-fit-woman` and `-back`,
+  shaded and inked) had been rendered from the mannequin and long hair before this step: her four goldens rendered
+  again by the pinned Blender 5.2.0 from this step's (the hands closed round the grip), step 6's scenes unchanged
+  (old, new and the engine's side by side: `claude-work/gm3/step5/probe/fit-woman-refresh.png`).
+- **Found elsewhere:** `flee`'s hips stand turned 176° (its frame 0, Y 176–184° through all 32 frames, where `idle`,
+  `advance`, `evade` and `return` hold about −24°), so a cut into `flee` turns the figure about 160° between two frames;
+  left out of the films, not this step's to change.
 
 ## Checks by hand on Linux
 
@@ -2451,8 +2879,8 @@ list); none yet.
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
-day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, each on its own branch; steps 7, 8 and
-23 done; steps 10 and 12 done); step 4 is done.** Nothing of GM3 waits on the user.
+day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 6, 7, 8 and 23 done;
+steps 10, 12 and 5 done); step 4 is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -2530,3 +2958,15 @@ day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, ea
   (GM3-P67): the old game's shop, which filled it, drawn whole, the only pictures that moved. Three engine differences
   found beside it, each the same on `main`, left open (`Docs/Notes.md`). 10838 + 1514 = 12352 tests on the GPU and on
   lavapipe (62 new), tested on `64923c1b`; 93 breaks, 87 caught and 6 accounted for.
+- **2026-12-12, step 5 done (the branch `gm3-step5`, worked on 2026-12-06 to 12, rebased on `88cb6ac6`):** the
+  springs on the figures ("How it works", step 5): the chains and their colliders in the models (the fit bodies built
+  again with the hands closed round the grip, the bust's and the long hair's chains; the test skirt and cape, every
+  joint hinged and the neighbouring chains tied; GM2's 72 tails on chains; the colliders fitted from each body), the
+  tails' presets in `data.pak` (`data/springs`), the game's figures swinging their tails, every step in two parts, the
+  replay rising from the body's rest, the broad phase and a held item's own chains. Recorded with it: the user's Q31,
+  Q40–Q44, Q70 and Q71 and the manager's GM3-P61–GM3-P66. At the finals the references were brought up to the step,
+  on the manager's word: the editor's tree with the new `data/springs` folder (`EntryListTests`' lists, 16 editor
+  goldens captured again, `list-marks` 900 px tall) and step 6's fit woman, whose four Blender goldens were rendered
+  again from this step's models in step 6's scenes; no limit or tolerance changed. 11144 + 1515 = 12659 tests on the GPU
+  and on lavapipe (307 new), tested on `2dbe3a6d`; breaks: the code's 81 mutations, 79 killed and 2 that can't differ;
+  the models' and the data's 22, all killed.

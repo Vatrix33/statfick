@@ -12,7 +12,7 @@ namespace Statventure.Tests.Animation;
 /// <summary>
 /// What the springs cost (GM3-P3, GM3-P43; Docs/Animation.md, "Spring bones"; a measurement, no bound): the springs'
 /// test figure (34 chain bones) walking, one of them and three (102), each frame's animation work with the springs off and
-/// on; and a chain met for the first time (the maker swapping hair: every chain bone fresh, its last second replayed), the
+/// on; and a chain met for the first time (the maker swapping hair: every chain bone fresh, its last 1.25 s replayed), the
 /// frame it happens in against the frames around it, the animation work alone and with the view drawn (on lavapipe, whether
 /// it shows as a hitch).
 /// </summary>
@@ -81,7 +81,7 @@ public class SpringCostTests(GpuFixture gpu, ITestOutputHelper output)
                 (off, on) = (Math.Min(off, PerFrame(false)), Math.Min(on, PerFrame(true)));
             output.WriteLine($"{count} walking ({count * bones} chain bones): {off:F0} µs a frame without the springs, {on:F0} µs with them " +
                              $"(the springs {on - off:F0} µs, {(on - off) / (count * bones):F2} µs a chain bone)");
-            // Every chain met for the first time: the frame that puts the presets on replays their last second (three runs).
+            // Every chain met for the first time: the frame that puts the presets on replays their last 1.25 s (three runs).
             foreach (var drawn in new[] { false, false, false, true, true, true })
             {
                 using var view = NewView();

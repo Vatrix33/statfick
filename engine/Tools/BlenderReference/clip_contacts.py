@@ -155,6 +155,7 @@ class Model:
         self.q = [tuple(float(c) for c in node.get("rotation", (0.0, 0.0, 0.0, 1.0))) for node in nodes]
         self.s = [np.array(node.get("scale", (1.0, 1.0, 1.0)), dtype=np.float64) for node in nodes]
         self.roots = g["scenes"][g.get("scene", 0)]["nodes"] if g.get("scenes") else [i for i, p in enumerate(self.parent) if p < 0]
+        self.chain_roots = {i for i, node in enumerate(nodes) if "spring" in node.get("extras", {})}
         joints = {j for skin in g.get("skins", []) for j in skin["joints"]}
         self.by_name = {}
         for first in (True, False):  # a joint before any other node of its name (the engine's Skeleton)
@@ -205,8 +206,33 @@ class Model:
             stack += [(c, world[i]) for c in self.children[i]]
         return world
 
-    def lowest_at_rest(self):
-        """ModelData.LowestAtRest: the lowest skinned vertex at rest (glTF's Y), or None."""
+    def spring_moved(self):
+        """ModelData.SpringMoved: whether a spring chain moves each node (a chain's root, every node below it)."""
+        moved = [False] * len(self.names)
+        stack = [(r, False) for r in self.roots]
+        while stack:
+            i, under = stack.pop()
+            moved[i] = under or i in self.chain_roots
+            stack += [(c, moved[i]) for c in self.children[i]]
+        return moved
+
+    def moved_of(self, garment):
+        """Skeleton.SpringMovedOf: the garment's nodes a chain moves worn on this body (its own chains', and a node named
+        like a bone of the body a chain moves)."""
+        own, mine = garment.spring_moved(), self.spring_moved()
+        return [m or (self.find(name) >= 0 and mine[self.find(name)]) for m, name in zip(own, garment.names)]
+
+    def kept(self, skin, joints, weights, moved):
+        """Which of a mesh's vertices stay in the ground's and the contacts' shapes (GM3-P7): those with no weight on a
+        joint `moved` marks."""
+        nodes = np.array(self.skins[skin][0])
+        on_moved = np.array(moved, dtype=bool)[nodes[joints]]
+        return ~np.any((weights != 0) & on_moved, axis=1)
+
+    def lowest_at_rest(self, moved=None):
+        """ModelData.LowestAtRest: the lowest skinned vertex at rest (glTF's Y) without those a chain moves (`moved`, the
+        model's own by default), or None."""
+        moved = self.spring_moved() if moved is None else moved
         lowest = None
         for skin, positions, joints, weights in self.meshes:
             nodes, ibm = self.skins[skin]
@@ -214,20 +240,25 @@ class Model:
             rows = mats[:, 1, :]
             ph = np.hstack([positions, np.ones((len(positions), 1))])
             y = sum(weights[:, k] * np.einsum("ij,ij->i", ph, rows[joints[:, k]]) for k in range(4))
+            y = y[self.kept(skin, joints, weights, moved)]
+            if not len(y):
+                continue
             low = float(y.min())
             lowest = low if lowest is None or low < lowest else lowest
         return lowest
 
 
 def ground_of(body, worn):
-    """Actor.GroundOf: the lowest point at rest of the body and its garments, to the micrometre (0 without a mesh)."""
-    lows = [y for y in [body.lowest_at_rest()] + [g.lowest_at_rest() for g in worn] if y is not None]
+    """Actor.GroundOf: the lowest point at rest of the body and its garments, what a spring chain moves left out (GM3-P7),
+    to the micrometre (0 without a mesh)."""
+    lows = [y for y in [body.lowest_at_rest()] + [g.lowest_at_rest(body.moved_of(g)) for g in worn] if y is not None]
     return round(min(lows) * 1e6) / 1e6 if lows else 0.0
 
 
 class Shape:
     """The engine's ContactShape: a body and its worn garments' vertices in groups (0 the rest; per chain c 1 + 2c its end
-    and the bones it carries, 2 + 2c its top and middle), by the bone each follows most (the first of equal weights)."""
+    and the bones it carries, 2 + 2c its top and middle), by the bone each follows most (the first of equal weights); the
+    vertices a spring chain moves left out (GM3-P7)."""
 
     def __init__(self, body, worn, root, chains):
         self.body = body
@@ -245,14 +276,17 @@ class Shape:
             group_of[top] = group_of[middle] = 2 + 2 * c
         self.groups = 1 + 2 * len(self.chains)
         befores, nodes, parts = [], [], []
+        body_moved = body.spring_moved()
         for skin, positions, joints, weights in body.meshes:
             skin_nodes, ibm = body.skins[skin]
             first = len(nodes)
             for k, n in enumerate(skin_nodes):
                 befores.append(ibm[k])
                 nodes.append(n)
-            parts.append((positions, joints + first, weights))
+            kept = body.kept(skin, joints, weights, body_moved)
+            parts.append((positions[kept], joints[kept] + first, weights[kept]))
         for garment in worn:
+            moved = body.moved_of(garment)
             for skin, positions, joints, weights in garment.meshes:
                 skin_nodes, ibm = garment.skins[skin]
                 first = len(nodes)
@@ -263,7 +297,8 @@ class Shape:
                         before = np.linalg.inv(body.rest[wearer]) @ before
                     befores.append(before)
                     nodes.append(wearer)
-                parts.append((positions, joints + first, weights))
+                kept = garment.kept(skin, joints, weights, moved)
+                parts.append((positions[kept], joints[kept] + first, weights[kept]))
         self.befores = np.stack(befores)
         self.nodes = np.array(nodes)
         self.positions = np.vstack([np.hstack([p, np.ones((len(p), 1))]) for p, _, _ in parts])

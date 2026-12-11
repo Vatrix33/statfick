@@ -1,4 +1,5 @@
 using System.Numerics;
+using Statventure.Animation;
 using Statventure.Core;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Races;
@@ -37,6 +38,7 @@ public class FigureWalkTests(ITestOutputHelper output)
         var uncoloured = new SortedSet<string>(StringComparer.Ordinal);
         var looks = LookData.Load(data);
         var races = RaceCatalogue.Load(data).ToDictionary(r => r.Id, r => r.Race, StringComparer.Ordinal);
+        var presets = SpringPreset.LoadAll(data);
         var pairs = 0;
         var combinations = 0.0;
         foreach (var (name, body) in looks.Bodies)
@@ -118,7 +120,7 @@ public class FigureWalkTests(ITestOutputHelper output)
                             problems.Add($"{at}: its model doesn't read ({problem.Message})");
                             continue;
                         }
-                        problems.AddRange(Binding(model, bodyRest, bones).Select(p => $"{at}: {p}"));
+                        problems.AddRange(Binding(model, bodyRest, bones, presets).Select(p => $"{at}: {p}"));
                         var slots = SlotsOf(model).Where(s => !Fixed.Contains(s)).ToHashSet(StringComparer.Ordinal);
                         foreach (var slot in slots.Where(s => !LookNames.Slots.Contains(s, StringComparer.Ordinal)).Order(StringComparer.Ordinal))
                             problems.Add($"{at}: a material in \"{slot}\", which is neither a look's slot nor a fixed colour");
@@ -159,15 +161,21 @@ public class FigureWalkTests(ITestOutputHelper output)
     /// <summary>
     /// How a part's model fails to bind to the body: skinned at all, each joint its vertices follow a bone of the body's, at
     /// the body's rest. (A part is made on its race and sex's average body and worn on the three builds, GM2-P25: they
-    /// share every deforming bone; a build's hip and back sockets, which no vertex follows, lie further out or in.)
+    /// share every deforming bone; a build's hip and back sockets, which no vertex follows, lie further out or in.) A
+    /// joint of the part's own spring chains (a tail's, GM3 step 5) is its own, swung by the springs, not the body's; each
+    /// chain swings by a preset the game's data has (<paramref name="presets"/>: the figure isn't built without it).
     /// </summary>
-    static IEnumerable<string> Binding(ModelData model, Matrix4x4[] bodyRest, Dictionary<string, int> bones)
+    static IEnumerable<string> Binding(ModelData model, Matrix4x4[] bodyRest, Dictionary<string, int> bones, IReadOnlyDictionary<string, SpringPreset> presets)
     {
         if (model.Skins.Count == 0)
         {
             yield return "its model isn't bound to bones";
             yield break;
         }
+        foreach (var node in model.Nodes)
+            if (node.Spring is { } spring && !presets.ContainsKey(spring.Preset))
+                yield return $"its chain {node.Name} swings by {spring.Preset}, which isn't a spring preset of the game's";
+        var chains = model.SpringMoved();
         var rest = model.WorldMatrices();
         var followed = new HashSet<int>();
         foreach (var node in model.Nodes.Where(n => n.Mesh >= 0 && n.Skin >= 0))
@@ -176,7 +184,7 @@ public class FigureWalkTests(ITestOutputHelper output)
                     foreach (var (j, w) in new[] { (joints[v].J0, weights[v].X), (joints[v].J1, weights[v].Y), (joints[v].J2, weights[v].Z), (joints[v].J3, weights[v].W) })
                         if (w > 0)
                             followed.Add(model.Skins[node.Skin].Joints[j]);
-        foreach (var joint in followed.Order())
+        foreach (var joint in followed.Where(j => !chains[j]).Order())
         {
             var bone = model.Nodes[joint].Name;
             if (!bones.TryGetValue(bone, out var index))

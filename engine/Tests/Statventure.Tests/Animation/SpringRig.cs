@@ -16,9 +16,10 @@ public sealed class SpringRig
 
     /// <summary>
     /// The body's springs under <paramref name="motion"/>; its model space raised by −<paramref name="ground"/> from the
-    /// figure's node (<c>Actor.Placement</c>), its own lowest point at rest unless given.
+    /// figure's node (<c>Actor.Placement</c>), its own lowest point at rest unless given; holding <paramref name="held"/>.
     /// </summary>
-    public SpringRig(ModelData body, IReadOnlyList<ModelData> worn, IReadOnlyDictionary<string, SpringPreset> presets, Func<double, SpringPose> motion, float? ground = null)
+    public SpringRig(ModelData body, IReadOnlyList<ModelData> worn, IReadOnlyDictionary<string, SpringPreset> presets, Func<double, SpringPose> motion,
+        float? ground = null, IReadOnlyList<HeldItem>? held = null)
     {
         Body = body;
         Worn = worn;
@@ -27,13 +28,15 @@ public sealed class SpringRig
         _ground = ground ?? body.LowestAtRest() ?? 0;
         var skeleton = new Skeleton(body, worn);
         Garments = [.. worn.Select(w => (w, new Garment(w, skeleton)))];
-        Springs = new FigureSprings(body, Garments, presets);
+        Held = held ?? [];
+        Springs = new FigureSprings(body, Garments, presets, null, Held);
     }
 
     public ModelData Body { get; }
     public IReadOnlyList<ModelData> Worn { get; }
     public IReadOnlyDictionary<string, SpringPreset> Presets { get; }
     public IReadOnlyList<(ModelData Model, Garment Garment)> Garments { get; private set; }
+    public IReadOnlyList<HeldItem> Held { get; private set; }
     public FigureSprings Springs { get; private set; }
     /// <summary>The clips' clock.</summary>
     public double Time { get; private set; }
@@ -56,12 +59,16 @@ public sealed class SpringRig
         return Update(0);
     }
 
-    /// <summary>The figure now wears <paramref name="worn"/>: its springs found again, those it had keeping their state.</summary>
-    public void Wear(IReadOnlyList<ModelData> worn)
+    /// <summary>
+    /// The figure now wears <paramref name="worn"/> and holds <paramref name="held"/> (what it held, unless given): its
+    /// springs found again, those it had keeping their state.
+    /// </summary>
+    public void Wear(IReadOnlyList<ModelData> worn, IReadOnlyList<HeldItem>? held = null)
     {
+        Held = held ?? Held;
         var skeleton = new Skeleton(Body, worn);
         Garments = [.. worn.Select(w => (w, new Garment(w, skeleton)))];
-        Springs = new FigureSprings(Body, Garments, Presets, Springs);
+        Springs = new FigureSprings(Body, Garments, Presets, Springs, Held);
     }
 
     bool Update(double seconds)

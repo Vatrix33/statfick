@@ -5345,6 +5345,23 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     found beside it left open (`Docs/Notes.md`). 10838 + 1514 = 12352 tests on the GPU and on lavapipe (62 new),
     tested on `64923c1b`; 93 breaks, 87 caught and 6 accounted for (`Docs/Compositing-Port.md`, "What the painter
     paints"; `Docs/Game/Arms.md`, "How it works", step 10).
+  - **GM3 step 5, the springs on the figures (2026-12-06 to 12, a worker on the branch `gm3-step5`):** step 1's springs
+    on the game's figures and the fit bodies. The models: one writer for the extras
+    (`Tools/Models/humanoid/springs.py`); the colliders fitted from each body's own mesh, a node's colliders a list
+    (GM3-P62, `model.node` 4); the fit bodies built again with the hands closed round the grip, the bust's two chains
+    and the long hair's seven; the test skirt and cape on the average woman, every joint hinged (Q31), the skirt's soft
+    front 4.5 cm out and the cape 3 cm (Q40, Q41), the yoke on the body's skin (GM3-P63), the neighbouring chains tied
+    (Q44, Q71, GM3-P66); GM2's 72 tails on chains with their bodies' colliders (Q3, Q85: death without the lift), the
+    nine models packs made again. The data: the tails' five presets in `data.pak` (`data/springs`). The engine: every
+    1/60 s step in two solver parts (Q43, GM3-P65), a seek's replay rising from the body's rest (GM3-P61), the broad
+    phase (GM3-P64), a held item's own chains, `Actor.Drawn()`; the sheet's, the carousel's and the maker's figures
+    swing their tails. Measured: the cover, the hinges, the cost, the body through the cloth (`FigureMeasure`); held to
+    Blender once with the springs on (`humanoid-lizardman-tail-swung`, GM3-P6). The user's Q31, Q40–Q44, Q70 and Q71. At
+    the finals the references were brought up to the step on the manager's word (the editor's tree with `data/springs`:
+    `EntryListTests`' lists, 16 editor goldens, `list-marks` 900 px tall; step 6's fit woman's four Blender goldens from
+    this step's models); no limit or tolerance changed. 11144 + 1515 = 12659 tests on the GPU and on lavapipe (307 new),
+    tested on `2dbe3a6d`; breaks: 81 mutations, 79 killed and 2 that can't differ; 22 model and data breaks, all killed
+    (`Docs/Game/Arms.md`, "How it works", step 5; `Docs/Animation.md`, "Spring bones").
 
 ## Milestones
 

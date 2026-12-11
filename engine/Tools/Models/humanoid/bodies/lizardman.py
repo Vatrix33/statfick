@@ -4,6 +4,12 @@
 # feet and the loincloth are the outfit's (outfit.lizardman).
 from bodies import as_build, proportioned
 from bodies import human
+import springs
+
+# The colliders the lizardmen's tails meet (GM3 step 5; parts/tail.py): the body's trunk's and legs'
+# (springs.TAIL_BODY_COLLIDERS), fitted to each body's surface by bodies.body_model, clear of its tails (TAILS) at rest.
+COLLIDERS = springs.TAIL_BODY_COLLIDERS
+TAILS = ("lizard", "lizard-short", "lizard-whip", "lizard-club", "lizard-spiked", "lizard-finned")
 
 
 def male_average():

@@ -27,10 +27,12 @@ sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "BlenderRefer
 import body          # noqa: E402
 import detail        # noqa: E402
 import fitbody       # noqa: E402
+import garments      # noqa: E402
 import head as woman_head  # noqa: E402
 import kit2          # noqa: E402
 import man_head      # noqa: E402
 import skeleton      # noqa: E402
+import springs       # noqa: E402  (Tools/Models/humanoid, on the path through skeleton.py)
 from make_models import export  # noqa: E402
 
 SEXES = {"female": "woman", "male": "man"}
@@ -39,6 +41,23 @@ HEADS = {"woman": woman_head, "man": man_head}
 
 with open(os.path.join(HERE, "tones.json")) as _file:
     TONES = json.load(_file)["tones"]
+
+# The springs (GM3 step 5; springs.py, the form GM3 step 1 settled): a mannequin's colliders (springs.BODY_COLLIDERS,
+# fitted to its pieces) and on a woman the bust's two chains, a cone each (its angle the preset's); the long hair's seven
+# chains and the test garments' (garments.py), each meeting the body's groups it can reach and the ground (Q16: the arms
+# among them, so a lock no longer passes through a raised forearm; the long hair reaches the seat, so the hips and the
+# thighs too: without them its tips hung 15-43 mm into the hips in the idle stance). The presets are records,
+# data/springs/<name>.
+BUST_PRESET = "bust"
+HAIR_PRESET = "hair-long"
+HAIR_GROUPS = ("head", "neck", "shoulders", "chest", "waist", "hips", "upper-arms", "forearms", "thighs", springs.GROUND)
+GARMENT_SPRINGS = {"skirt": ("skirt-pleated", ("hips", "thighs", "shins", springs.GROUND)),
+                   "cape": ("cape", ("chest", "waist", "hips", "upper-arms", "forearms", "thighs", "shins", springs.GROUND))}
+# The skirt's chains across the front (garments.SKIRT_FRONT) on a preset of their own, softer and heavier (the user's Q40,
+# 2026-12-11): the rest keep the garment's.
+FRONT_PRESET = "skirt-front"
+CHAIN_PRESETS = {f"skirt.{n}": FRONT_PRESET for n in garments.SKIRT_FRONT}
+GARMENT_SLOTS = ("cloth", "cloth.trim")
 
 
 def figure_of(name):
@@ -101,6 +120,7 @@ def body_pieces(sex):
     torso = fitbody.trunk_mesh()
     torso.w = by_point(skeleton.trunk_weights, torso)
     pieces.append(("torso", torso))
+    body.HAND_SOCKET = skeleton.hand_socket()          # the hands closed round the grip (Q17, Q20; GM3 step 5)
     arm = body.arm_mesh()
     arm.w = skeleton.arm_weights(arm)
     pieces += [("arm.L", arm), ("arm.R", arm.mirrored("arm-right"))]
@@ -126,32 +146,80 @@ def hair_pieces():
     return [("hair-cap", cap), ("hair", hair)], chains
 
 
-def build(name, level, hair=False):
-    """The figure `name` at the detail `level` in the scene: its skeleton and either its body's pieces (a mannequin) or
-    its long hair's (`hair`), each bound to it in its slot's material. Returns (the armature, the pieces' objects)."""
+def build(name, level, hair=False, garment=None):
+    """The figure `name` at the detail `level` in the scene: its skeleton and either its body's pieces (a mannequin), its
+    long hair's (`hair`) or a test garment's (`garment`: garments.GARMENTS), each bound to it in its slot's material.
+    Returns (the armature, the pieces' objects)."""
     detail.use(level)
     sex, build_name = figure_of(name)
     fitbody.configure(sex, build_name)
     head = HEADS[sex]
-    if hair:
+    worn = None
+    if hair or garment:
         if sex != "woman":
-            raise ValueError(f"{name}: the long hair is the fit woman's")
+            raise ValueError(f"{name}: the long hair and the test garments are the fit woman's")
+    if hair:
         pieces, chains = hair_pieces()
-        slot = "hair"
+        slots = ["hair"]
+    elif garment:
+        fitbody.drape_on_shoulders()
+        made_by = garments.GARMENTS[garment]
+        mb, worn, parent = made_by(body_pieces(sex))
+        pieces, chains, slots = [(garment, mb)], {}, list(GARMENT_SLOTS)
     else:
         pieces, chains = body_pieces(sex), {}
-        slot = "mannequin"
+        slots = ["mannequin"]
     rig = skeleton.build_rig(name, head, chains)
-    material = slot_material(slot)
+    if worn:
+        garment_chains(rig, worn, parent)
+    materials = [slot_material(slot) for slot in slots]
     made = []
     for piece, mb in pieces:
-        mb.m = [0] * len(mb.f)                 # one material: the ear's hollow and the foot's sole are the same tone
-        obj = mb.build([material])
+        if len(materials) == 1:
+            mb.m = [0] * len(mb.f)             # one material: the ear's hollow and the foot's sole are the same tone
+        obj = mb.build(materials)
         if piece == "head":
             soften_face(obj, head)
         made.append(obj)
     skeleton.bind(rig, made)
+    write_springs(rig, made, chains, garment and (worn, GARMENT_SPRINGS[garment], garments.TIES[garment]))
     return rig, made
+
+
+def garment_chains(rig, chains, parent):
+    """A test garment's chains on the rig ({name: modelled points}: `<name>.0` … under the bone `parent`, then
+    `<name>.end`)."""
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+    bones = rig.data.edit_bones
+    for name, points in chains.items():
+        lifted = [skeleton.lift(p) for p in points]
+        out = (lifted[0] - lifted[-1]).cross(Vector((0, 0, 1))).cross(lifted[-1] - lifted[0])
+        under = bones[parent]
+        springs.chain_bones(bones, name, lifted, under, up=out if out.length > 1e-6 else Vector((0, 1, 0)))
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+
+def write_springs(rig, made, hair_chains, garment=None):
+    """The figure's spring extras, by springs.write: the long hair's chains (`hair_chains`, their roots `<name>.1`), a
+    test garment's (`garment`: its chains, (preset, groups) and its ties, garments.TIES), or a mannequin's colliders and
+    its bust's chains."""
+    if hair_chains:
+        springs.write(rig, made, [(f"{name}.1", HAIR_PRESET, HAIR_GROUPS, None) for name in hair_chains])
+        return
+    if garment:
+        chains, (preset, groups), tied = garment
+        ties = tied(list(chains))
+        # Every joint hinged (the user's Q31, 2026-12-07): it swings only out from the body and back (about its own X,
+        # along the garment's edge: chain_bones turns its Z out), so a leg or the seat pushes a chain out, not round to
+        # one side, and the cloth between two chains stays out of the body.
+        hinges = {name: {f"{name}.{n}": ("hinge", (0, 0, 0, 1)) for n in range(len(points) - 1)} for name, points in chains.items()}
+        springs.write(rig, made, [(f"{name}.0", CHAIN_PRESETS.get(name, preset), groups, hinges[name], [f"{n}.0" for n in ties[name]])
+                                  for name in chains])
+        return
+    bust = [(f"bust.{side}", BUST_PRESET, (), {f"bust.{side}": ("cone", (0, 0, 0, 1))}) for side in ("L", "R")
+            if f"bust.{side}" in rig.data.bones]
+    springs.write(rig, made, bust, springs.BODY_COLLIDERS)
 
 
 def join(objects, name):
@@ -172,6 +240,17 @@ def mannequin_model(path, name, level):
     """The mannequin of the fit body `name` (manifest.json: "figure:mannequin_model", args [name], its level)."""
     rig, made = build(name, level)
     join(made, name)
+    export(path, export_skins=True)
+
+
+def garment_model(path, kind, style, name, level):
+    """A test garment (GM3 step 5, garments.py: `kind` "skirt" or "cape", its one `style` "test") fitted to the fit body
+    `name` (manifest.json: "figure:garment_model", args [kind, style, name], its level), with the body's skeleton and
+    the garment's chains."""
+    if kind not in garments.GARMENTS or style != "test":
+        raise ValueError(f"no test garment {kind}/{style} in the anime family (garments.py: skirt/test, cape/test)")
+    rig, made = build(name, level, garment=kind)
+    join(made, f"{name}-{kind}-{style}")
     export(path, export_skins=True)
 
 

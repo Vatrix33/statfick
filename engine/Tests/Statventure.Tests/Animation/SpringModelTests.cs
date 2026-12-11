@@ -12,7 +12,10 @@ using Statventure.Tests.Render3D;
 
 namespace Statventure.Tests.Animation;
 
-/// <summary>A model record with spring chains, colliders and limits (<c>model.node</c> version 3, GM3-P4, GM3-P47): the small model with a tassel.</summary>
+/// <summary>
+/// Model records with spring chains, colliders and limits (GM3-P4, GM3-P47; <c>model.node</c> version 3's fixture, a collider
+/// at most on a node, and version 4's, several on one: GM3-P62): the small model with a tassel.
+/// </summary>
 public static class SpringRecordSamples
 {
     /// <summary>
@@ -27,8 +30,8 @@ public static class SpringRecordSamples
         {
             Nodes =
             [
-                small.Nodes[0] with { Collider = new ModelCollider { Shape = ColliderShape.Capsule, Radius = 0.125f, Offset = new(0, 0.25f, 0), Tail = new(0, 1, 0), Group = "body" } },
-                small.Nodes[1] with { Children = [3], Collider = new ModelCollider { Shape = ColliderShape.Sphere, Radius = 0.5f, Offset = new(0.25f, 0, 0), Group = "head" } },
+                small.Nodes[0] with { Colliders = [new ModelCollider { Shape = ColliderShape.Capsule, Radius = 0.125f, Offset = new(0, 0.25f, 0), Tail = new(0, 1, 0), Group = "body" }] },
+                small.Nodes[1] with { Children = [3], Colliders = [new ModelCollider { Shape = ColliderShape.Sphere, Radius = 0.5f, Offset = new(0.25f, 0, 0), Group = "head" }] },
                 small.Nodes[2],
                 new ModelNode("Tassel", 1, [4], Matrix4x4.CreateTranslation(0, 0.25f, 0), new(0, 0.25f, 0), Quaternion.Identity, Vector3.One, -1, -1)
                 {
@@ -49,6 +52,70 @@ public static class SpringRecordSamples
         };
     }
 
+    /// <summary>
+    /// <see cref="Sprung"/> with three colliders on its bone (GM3-P62): the sphere, a capsule across it and a small sphere
+    /// below, in two groups.
+    /// </summary>
+    public static ModelData Colliders()
+    {
+        var sprung = Sprung();
+        var bone = sprung.Nodes[1];
+        return new ModelData
+        {
+            Nodes =
+            [
+                sprung.Nodes[0],
+                bone with
+                {
+                    Colliders =
+                    [
+                        bone.Colliders[0],
+                        new ModelCollider { Shape = ColliderShape.Capsule, Radius = 0.25f, Offset = new(-0.5f, 0.125f, 0), Tail = new(0.5f, 0.125f, 0), Group = "body" },
+                        new ModelCollider { Shape = ColliderShape.Sphere, Radius = 0.0625f, Offset = new(0, -0.375f, 0.125f), Group = "head" },
+                    ],
+                },
+                .. sprung.Nodes.Skip(2),
+            ],
+            Meshes = sprung.Meshes,
+            Materials = sprung.Materials,
+            Skins = sprung.Skins,
+            Animations = sprung.Animations,
+            Roots = sprung.Roots,
+        };
+    }
+
+    /// <summary>
+    /// <see cref="Sprung"/> with a second tassel beside the first (Tassel2, Tassel2.1, its tail Tassel2.end, hung from the
+    /// bone), the first tied to it (GM3-P66, <c>model.spring</c> 2).
+    /// </summary>
+    public static ModelData Tied()
+    {
+        var sprung = Sprung();
+        return new ModelData
+        {
+            Nodes =
+            [
+                sprung.Nodes[0],
+                sprung.Nodes[1] with { Children = [3, 6] },
+                sprung.Nodes[2],
+                sprung.Nodes[3] with { Spring = sprung.Nodes[3].Spring! with { Ties = ["Tassel2"] } },
+                sprung.Nodes[4],
+                sprung.Nodes[5],
+                new ModelNode("Tassel2", 1, [7], Matrix4x4.CreateTranslation(0.125f, 0.25f, 0), new(0.125f, 0.25f, 0), Quaternion.Identity, Vector3.One, -1, -1)
+                {
+                    Spring = new ModelSpring { Preset = "tassel", Colliders = ["body"] },
+                },
+                new ModelNode("Tassel2.1", 6, [8], Matrix4x4.CreateTranslation(0, -0.5f, 0), new(0, -0.5f, 0), Quaternion.Identity, Vector3.One, -1, -1),
+                new ModelNode("Tassel2.end", 7, [], Matrix4x4.CreateTranslation(0, -0.25f, 0), new(0, -0.25f, 0), Quaternion.Identity, Vector3.One, -1, -1),
+            ],
+            Meshes = sprung.Meshes,
+            Materials = sprung.Materials,
+            Skins = sprung.Skins,
+            Animations = sprung.Animations,
+            Roots = sprung.Roots,
+        };
+    }
+
     /// <summary>A preset with a value in every field.</summary>
     public static SpringPreset Hair() => new() { Stiffness = 0.75, GravityPower = 0.5, GravityDirection = new(0, -1, 0.25f), Drag = 0.375, HitRadius = 0.0125, LimitAngle = 30 };
 }
@@ -56,7 +123,7 @@ public static class SpringRecordSamples
 /// <summary>
 /// The springs in the models and the data (GM3-P4–GM3-P8; Docs/Animation.md, "Spring bones"): the chains and colliders a
 /// model brings from its bones' custom properties, what the importer refuses there, the model's rules for them, the
-/// records (<c>model.node</c> 3, <c>model.spring</c>, <c>model.collider</c>, <c>spring.preset</c>) and the presets' rules;
+/// records (<c>model.node</c> 3 and 4, <c>model.spring</c>, <c>model.collider</c>, <c>spring.preset</c>) and the presets' rules;
 /// what a chain moves is the springs' alone (clips leave it, the figure's ground and the contacts leave it out); a worn
 /// model's chains join the body's by bone names.
 /// </summary>
@@ -95,16 +162,17 @@ public class SpringModelTests
             Assert.Contains(($"skirt.{k}.0", $"skirt.{k}.0 skirt.{k}.1", $"skirt.{k}.end", "test-skirt", "hips legs"), chains);
         for (var k = 0; k < 3; k++)
             Assert.Contains(($"hair.{k}.0", $"hair.{k}.0 hair.{k}.1 hair.{k}.2", $"hair.{k}.end", "test-hair", "head body"), chains);
-        var colliders = body.Nodes.Where(n => n.Collider != null).Select(n => (n.Name, n.Collider!.Shape, n.Collider.Group, MathF.Round(n.Collider.Radius, 3))).ToList();
+        // Its bones' colliders in step 1's form (GM3-P4: "collider", one a bone) still read (GM3-P62), each a list of one.
+        var colliders = body.Nodes.SelectMany(n => n.Colliders.Select(c => (n.Name, c.Shape, c.Group, MathF.Round(c.Radius, 3)))).ToList();
         Assert.Equal(
             [("chest", ColliderShape.Capsule, "body", 0.13f), ("head", ColliderShape.Sphere, "head", 0.13f), ("hips", ColliderShape.Capsule, "hips", 0.15f),
              ("shin.L", ColliderShape.Capsule, "legs", 0.06f), ("shin.R", ColliderShape.Capsule, "legs", 0.06f),
              ("thigh.L", ColliderShape.Capsule, "legs", 0.075f), ("thigh.R", ColliderShape.Capsule, "legs", 0.075f)],
             colliders.OrderBy(c => c.Name, StringComparer.Ordinal).ToList());
-        var head = body.Nodes.Single(n => n.Name == "head").Collider!;
+        var head = Assert.Single(body.Nodes.Single(n => n.Name == "head").Colliders);
         Assert.True(Vector3.Distance(head.Offset, new(0, 0.12f, 0)) < 1e-6f && head.Tail == Vector3.Zero);
-        var chest = body.Nodes.Single(n => n.Name == "chest");
-        Assert.True(chest.Collider!.Offset == Vector3.Zero && MathF.Abs(chest.Collider.Tail.Y - 0.2f) < 1e-5f, $"{chest.Collider}");
+        var chest = Assert.Single(body.Nodes.Single(n => n.Name == "chest").Colliders);
+        Assert.True(chest.Offset == Vector3.Zero && MathF.Abs(chest.Tail.Y - 0.2f) < 1e-5f, $"{chest}");
         var moved = body.SpringMoved();
         for (var n = 0; n < body.Nodes.Count; n++)
         {
@@ -177,6 +245,16 @@ public class SpringModelTests
         ["an offset of two numbers"] = ("head", "collider", new JsonObject { ["shape"] = "sphere", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0), ["group"] = "head" }),
         ["a capsule's tail of names"] = ("chest", "collider", new JsonObject { ["shape"] = "capsule", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0), ["tail"] = new JsonArray("0", "1", "0"), ["group"] = "body" }),
         ["a collider without a group"] = ("head", "collider", new JsonObject { ["shape"] = "sphere", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0) }),
+        ["colliders that are one collider"] = ("chest", "colliders", new JsonObject { ["shape"] = "sphere", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0), ["group"] = "body" }),
+        ["colliders with a box among them"] = ("chest", "colliders", new JsonArray(
+            new JsonObject { ["shape"] = "sphere", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0), ["group"] = "body" },
+            new JsonObject { ["shape"] = "box", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0), ["group"] = "body" })),
+        ["colliders with a name among them"] = ("chest", "colliders", new JsonArray(
+            new JsonObject { ["shape"] = "sphere", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0), ["group"] = "body" }, "body")),
+        ["a collider and colliders"] = ("head", "colliders", new JsonArray(
+            new JsonObject { ["shape"] = "sphere", ["radius"] = 0.13, ["offset"] = new JsonArray(0, 0, 0), ["group"] = "head" })),
+        ["ties that are a name"] = ("skirt.0.0", "spring", new JsonObject { ["preset"] = "test-skirt", ["colliders"] = new JsonArray("hips"), ["ties"] = "skirt.1.0" }),
+        ["a tie that is a number"] = ("skirt.0.0", "spring", new JsonObject { ["preset"] = "test-skirt", ["colliders"] = new JsonArray("hips"), ["ties"] = new JsonArray("skirt.1.0", 2) }),
         ["a limit that is a name"] = ("rope.0", "limit", JsonValue.Create("cone")),
         ["a limit without its rotation"] = ("rope.0", "limit", new JsonObject { ["shape"] = "cone" }),
         ["a limit with a key too many"] = ("rope.0", "limit", new JsonObject { ["shape"] = "cone", ["rotation"] = new JsonArray(0, 0, 0, 1), ["angle"] = 20 }),
@@ -187,21 +265,62 @@ public class SpringModelTests
 
     public static TheoryData<string> RefusedExtrasNames => [.. RefusedExtras.Keys];
 
-    /// <summary>A node's <c>spring</c>, <c>collider</c> or <c>limit</c> extras that aren't their form are refused, naming the file and the node.</summary>
+    /// <summary>
+    /// A node's <c>spring</c>, <c>collider</c>, <c>colliders</c> or <c>limit</c> extras that aren't their form are refused,
+    /// naming the file and the node, and so is a node with both forms of its colliders (GM3-P62).
+    /// </summary>
     [Theory]
     [MemberData(nameof(RefusedExtrasNames))]
     public void TheImportRefusesSpringExtrasNotInTheirForm(string name)
     {
         var (node, key, value) = RefusedExtras[name];
+        var both = name == "a collider and colliders";
         using var folder = new TempFolder();
         var index = -1;
         var path = ModelCameraLightTests.Patched(folder, "springs.glb", g =>
         {
             index = GltfIndex(g, node);
-            GltfNode(g, node)["extras"]![key] = value;
+            var extras = GltfNode(g, node)["extras"]!.AsObject();
+            // The test figure's colliders are in step 1's form: a list in their place is the new form.
+            if (key == "colliders" && !both)
+                Assert.True(extras.Remove("collider"));
+            extras[key] = value;
         }, Glb("springs"));
         var problem = Assert.Throws<InvalidDataException>(() => GltfImport.Load(path)).Message;
-        Assert.StartsWith($"{path}: node {index}'s {key} isn't {{", problem);
+        Assert.StartsWith(both ? $"{path}: node {index} has a collider and colliders: one or the other"
+            : key == "colliders" ? $"{path}: node {index}'s colliders aren't a list of colliders, each {{" : $"{path}: node {index}'s {key} isn't {{", problem);
+    }
+
+    /// <summary>
+    /// GM3-P62: a bone's <c>colliders</c>, a list, bring each of its colliders, of their own shapes and places, in order (the
+    /// test figure's chest given its capsule and two spheres), and the figure's springs meet each of them.
+    /// </summary>
+    [Fact]
+    public void ABoneBringsAListOfColliders()
+    {
+        using var folder = new TempFolder();
+        var path = ModelCameraLightTests.Patched(folder, "springs.glb", g =>
+        {
+            var extras = GltfNode(g, "chest")["extras"]!.AsObject();
+            var capsule = extras["collider"]!.DeepClone();
+            Assert.True(extras.Remove("collider"));
+            extras["colliders"] = new JsonArray(
+                new JsonObject { ["shape"] = "sphere", ["radius"] = 0.0625, ["offset"] = new JsonArray(0.125, 0.0625, -0.125), ["group"] = "body" },
+                capsule,
+                new JsonObject { ["shape"] = "sphere", ["radius"] = 0.25, ["offset"] = new JsonArray(0, 0.375, 0), ["group"] = "hips" });
+        }, Glb("springs"));
+        var model = GltfImport.Load(path);
+        var chest = model.Nodes.Single(n => n.Name == "chest");
+        var before = Assert.Single(SpringTesting.Body.Nodes.Single(n => n.Name == "chest").Colliders);
+        RecordAssert.Equal(new[]
+        {
+            new ModelCollider { Shape = ColliderShape.Sphere, Radius = 0.0625f, Offset = new(0.125f, 0.0625f, -0.125f), Group = "body" },
+            before,
+            new ModelCollider { Shape = ColliderShape.Sphere, Radius = 0.25f, Offset = new(0, 0.375f, 0), Group = "hips" },
+        }, chest.Colliders.ToArray());
+        model.Validate();
+        // The springs make a collider of each: two more than the figure's, the ground's plane apart.
+        Assert.Equal(new FigureSprings(SpringTesting.Body, [], SpringTesting.Presets).Colliders.Count + 2, new FigureSprings(model, [], SpringTesting.Presets).Colliders.Count);
     }
 
     /// <summary>The springs' test figure written back as it is imports as it was (the patching itself changes nothing).</summary>
@@ -218,7 +337,13 @@ public class SpringModelTests
 
     static ModelData Spring(Func<ModelSpring, ModelSpring> change) => At(3, n => n with { Spring = change(n.Spring!) });
 
-    static ModelData Collider(int index, Func<ModelCollider, ModelCollider> change) => At(index, n => n with { Collider = change(n.Collider!) });
+    static ModelData Collider(int index, Func<ModelCollider, ModelCollider> change) => At(index, n => n with { Colliders = [change(n.Colliders[0])] });
+
+    static readonly ModelData Several = SpringRecordSamples.Colliders();
+
+    // The bone's colliders in the sample with three, the one at which changed.
+    static ModelData OnBone(int which, Func<ModelCollider, ModelCollider> change) =>
+        WithNodes(Several, [.. Several.Nodes.Select((n, i) => i == 1 ? n with { Colliders = [.. n.Colliders.Select((c, k) => k == which ? change(c) : c)] } : n)]);
 
     static readonly Dictionary<string, (Func<ModelData> Model, string Problem, string Path)> Broken = new()
     {
@@ -229,10 +354,10 @@ public class SpringModelTests
             "node 3 (Tassel)'s spring chain names the collider group body twice", "$.nodes[3].spring.colliders[2]"),
         ["a chain starting in a chain"] = (() => At(4, n => n with { Spring = new ModelSpring { Preset = "tassel" } }),
             "node 4 (Tassel.1) is in node 3 (Tassel)'s spring chain and starts another", "$.nodes[4].spring"),
-        ["a collider on a chain"] = (() => At(4, n => n with { Collider = Sprung.Nodes[1].Collider }),
-            "node 4 (Tassel.1) is moved by node 3 (Tassel)'s spring chain and carries a collider", "$.nodes[4].collider"),
-        ["a collider on a chain's tail"] = (() => At(5, n => n with { Collider = Sprung.Nodes[1].Collider }),
-            "node 5 (Tassel.end) is moved by node 3 (Tassel)'s spring chain and carries a collider", "$.nodes[5].collider"),
+        ["a collider on a chain"] = (() => At(4, n => n with { Colliders = Sprung.Nodes[1].Colliders }),
+            "node 4 (Tassel.1) is moved by node 3 (Tassel)'s spring chain and carries a collider", "$.nodes[4].colliders"),
+        ["a collider on a chain's tail"] = (() => At(5, n => n with { Colliders = Sprung.Nodes[1].Colliders }),
+            "node 5 (Tassel.end) is moved by node 3 (Tassel)'s spring chain and carries a collider", "$.nodes[5].colliders"),
         ["a chain without a tail"] = (() => At(2, n => n with { Spring = new ModelSpring { Preset = "tassel" } }),
             "node 2 (Body) starts a spring chain with no tail (a chain needs a bone below its root)", "$.nodes[2].children"),
         ["a chain that branches"] = (() => WithNodes(Sprung, [.. Sprung.Nodes.Select((n, i) => i switch
@@ -245,18 +370,26 @@ public class SpringModelTests
         ["a bone of no length"] = (() => At(5, n => n with { Translation = Vector3.Zero, Local = Matrix4x4.Identity }),
             "node 3 (Tassel)'s spring chain has a bone of no length (node 5 (Tassel.end) where its parent is)", "$.nodes[5].translation"),
         ["a collider's radius below 0"] = (() => Collider(0, c => c with { Radius = -0.125f }),
-            "node 0 (Rig)'s collider has the radius -0.125: a finite number, 0 or more", "$.nodes[0].collider.radius"),
+            "node 0 (Rig)'s collider 0 has the radius -0.125: a finite number, 0 or more", "$.nodes[0].colliders[0].radius"),
         ["a collider's radius not a number"] = (() => Collider(0, c => c with { Radius = float.NaN }),
-            "node 0 (Rig)'s collider has the radius NaN: a finite number, 0 or more", "$.nodes[0].collider.radius"),
+            "node 0 (Rig)'s collider 0 has the radius NaN: a finite number, 0 or more", "$.nodes[0].colliders[0].radius"),
         ["a collider's offset not a number"] = (() => Collider(1, c => c with { Offset = new(0, float.NaN, 0) }),
-            "node 1 (Bone)'s collider has an offset that isn't three finite numbers", "$.nodes[1].collider.offset"),
+            "node 1 (Bone)'s collider 0 has an offset that isn't three finite numbers", "$.nodes[1].colliders[0].offset"),
         ["a capsule's tail at infinity"] = (() => Collider(0, c => c with { Tail = new(0, float.PositiveInfinity, 0) }),
-            "node 0 (Rig)'s collider has a tail that isn't three finite numbers", "$.nodes[0].collider.tail"),
+            "node 0 (Rig)'s collider 0 has a tail that isn't three finite numbers", "$.nodes[0].colliders[0].tail"),
         ["a sphere with a tail"] = (() => Collider(1, c => c with { Tail = new(0, 1, 0) }),
-            "node 1 (Bone)'s collider is a sphere with a tail (only a capsule has one)", "$.nodes[1].collider.tail"),
-        ["a collider in no group"] = (() => Collider(1, c => c with { Group = "" }), "node 1 (Bone)'s collider is in no group", "$.nodes[1].collider.group"),
+            "node 1 (Bone)'s collider 0 is a sphere with a tail (only a capsule has one)", "$.nodes[1].colliders[0].tail"),
+        ["a collider in no group"] = (() => Collider(1, c => c with { Group = "" }), "node 1 (Bone)'s collider 0 is in no group", "$.nodes[1].colliders[0].group"),
         ["a collider in the ground's group"] = (() => Collider(0, c => c with { Group = "ground" }),
-            "node 0 (Rig)'s collider is in the group ground, which is the figure's ground", "$.nodes[0].collider.group"),
+            "node 0 (Rig)'s collider 0 is in the group ground, which is the figure's ground", "$.nodes[0].colliders[0].group"),
+        ["a third collider's radius below 0"] = (() => OnBone(2, c => c with { Radius = -0.0625f }),
+            "node 1 (Bone)'s collider 2 has the radius -0.0625: a finite number, 0 or more", "$.nodes[1].colliders[2].radius"),
+        ["a second collider in the ground's group"] = (() => OnBone(1, c => c with { Group = "ground" }),
+            "node 1 (Bone)'s collider 1 is in the group ground, which is the figure's ground", "$.nodes[1].colliders[1].group"),
+        ["a third sphere with a tail"] = (() => OnBone(2, c => c with { Tail = new(0, 0.5f, 0) }),
+            "node 1 (Bone)'s collider 2 is a sphere with a tail (only a capsule has one)", "$.nodes[1].colliders[2].tail"),
+        ["colliders on a chain"] = (() => WithNodes(Several, [.. Several.Nodes.Select((n, i) => i == 4 ? n with { Colliders = Several.Nodes[1].Colliders } : n)]),
+            "node 4 (Tassel.1) is moved by node 3 (Tassel)'s spring chain and carries a collider", "$.nodes[4].colliders"),
         ["a limit on a chain's tail"] = (() => At(5, n => n with { Limit = new ModelLimit { Shape = LimitShape.Cone } }),
             "node 5 (Tassel.end) has a spring limit but isn't a spring chain's joint (a chain's root, or a bone below it with a bone below)", "$.nodes[5].limit"),
         ["a limit off any chain"] = (() => At(1, n => n with { Limit = new ModelLimit { Shape = LimitShape.Hinge } }),
@@ -265,7 +398,25 @@ public class SpringModelTests
             "node 4 (Tassel.1)'s spring limit has a rotation that isn't four finite numbers of length 1", "$.nodes[4].limit.rotation"),
         ["a limit's rotation not a number"] = (() => At(3, n => n with { Limit = n.Limit! with { Rotation = new(float.NaN, 0, 0, 1) } }),
             "node 3 (Tassel)'s spring limit has a rotation that isn't four finite numbers of length 1", "$.nodes[3].limit.rotation"),
+        ["a tie to no chain"] = (() => Tie(3, ["Bone"]),
+            "node 3 (Tassel)'s spring chain is tied to Bone, which starts no spring chain of the model", "$.nodes[3].spring.ties[0]"),
+        ["a tie to a chain's bone"] = (() => Tie(3, ["Tassel2.1"]),
+            "node 3 (Tassel)'s spring chain is tied to Tassel2.1, which starts no spring chain of the model", "$.nodes[3].spring.ties[0]"),
+        ["a chain tied to itself"] = (() => Tie(3, ["Tassel2", "Tassel"]),
+            "node 3 (Tassel)'s spring chain is tied to itself", "$.nodes[3].spring.ties[1]"),
+        ["a pair tied twice"] = (() => Tie(6, ["Tassel"]),
+            "node 6 (Tassel2)'s spring chain is tied to Tassel twice (a pair is named once)", "$.nodes[6].spring.ties[0]"),
+        ["a pair named twice by one chain"] = (() => Tie(3, ["Tassel2", "Tassel2"]),
+            "node 3 (Tassel)'s spring chain is tied to Tassel2 twice (a pair is named once)", "$.nodes[3].spring.ties[1]"),
+        ["tied chains of other lengths"] = (() => WithNodes(Tied, [.. Tied.Nodes.Take(6), Tied.Nodes[6] with { Children = [7] }, Tied.Nodes[8] with { Parent = 6 }]),
+            "node 3 (Tassel)'s spring chain (2 joints) is tied to Tassel2 (1 joints): tied chains have as many joints", "$.nodes[3].spring.ties[0]"),
     };
+
+    static readonly ModelData Tied = SpringRecordSamples.Tied();
+
+    // The tied sample with node index's ties these.
+    static ModelData Tie(int index, IReadOnlyList<string> ties) =>
+        WithNodes(Tied, [.. Tied.Nodes.Select((n, i) => i == index ? n with { Spring = n.Spring! with { Ties = ties } } : n)]);
 
     public static TheoryData<string> BrokenNames => [.. Broken.Keys];
 
@@ -274,7 +425,12 @@ public class SpringModelTests
     {
         Sprung.Validate();
         Assert.Empty(RecordChecks.Check(Sprung));
-        foreach (var model in new[] { SpringTesting.Body, SpringTesting.Cape, SpringTesting.Pendulum, SpringTesting.Limits })
+        Several.Validate();
+        Assert.Empty(RecordChecks.Check(Several));
+        Tied.Validate();
+        Assert.Empty(RecordChecks.Check(Tied));
+        Assert.Equal([(3, "Tassel Tassel.1"), (6, "Tassel2 Tassel2.1")], Tied.SpringChains().Select(c => (c.Root, string.Join(" ", c.Joints.Select(j => Tied.Nodes[j].Name)))));
+        foreach (var model in new[] { SpringTesting.Body, SpringTesting.Cape, SpringTesting.Pendulum, SpringTesting.Limits, SpringTesting.Flail })
             model.Validate();
         Assert.Equal([(3, "Tassel Tassel.1", "Tassel.end")], Sprung.SpringChains().Select(c => (c.Root, string.Join(" ", c.Joints.Select(j => Sprung.Nodes[j].Name)), Sprung.Nodes[c.Tail].Name)));
         // A chain of one bone: the root and its tail.
@@ -303,16 +459,77 @@ public class SpringModelTests
         using var files = new VirtualFileSystem([Mount.Folder(folder.Root)]);
         var problem = Assert.Throws<DataFileException>(() => ModelData.Load(files, "models/tassel"));
         Assert.Contains("tassel.json", problem.Message);
-        Assert.Contains("node 0 (Rig)'s collider is in the group ground", problem.Message);
+        Assert.Contains("node 0 (Rig)'s collider 0 is in the group ground", problem.Message);
     }
 
+    /// <summary><c>model.node</c> 3's form of a node with a collider at most (the springs fixture's, frozen at that version).</summary>
+    static object Version3(object value, int version) => value is ModelNode n && version == 3
+        ? new ModelNode.V3(n.Name, n.Parent, n.Children, n.Local, n.Translation, n.Rotation, n.Scale, n.Mesh, n.Skin)
+        {
+            Ink = n.Ink, Camera = n.Camera, Light = n.Light, Spring = n.Spring, Collider = n.Colliders.SingleOrDefault(), Limit = n.Limit,
+        }
+        : value;
+
     [Fact]
-    public void TheSpringsFixtureIsRecorded() => RecordFixtures.Ensure("springs", SpringRecordSamples.Sprung());
+    public void TheSpringsFixtureIsRecorded() =>
+        RecordFixtures.Ensure("springs", SpringRecordSamples.Sprung(), new Dictionary<string, int> { ["model.node"] = 3 }, Version3);
+
+    [Fact]
+    public void TheCollidersFixtureIsRecorded() => RecordFixtures.Ensure("colliders", SpringRecordSamples.Colliders());
 
     [Fact]
     public void TheSpringPresetFixtureIsRecorded() => RecordFixtures.Ensure("hair", SpringRecordSamples.Hair());
 
-    /// <summary>The springs fixture holds <c>model.node</c> version 3 with a chain, both colliders and both limits; read back, the sample.</summary>
+    /// <summary><c>model.spring</c> 2's fixture (GM3-P66): the tied sample.</summary>
+    [Fact]
+    public void TheTiesFixtureIsRecorded() => RecordFixtures.Ensure("ties", SpringRecordSamples.Tied());
+
+    /// <summary>
+    /// GM3-P66: the ties fixture holds <c>model.spring</c> version 2 with the first tassel's tie; read back, the sample. The
+    /// springs and colliders fixtures, of version 1, read with no ties.
+    /// </summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void TheTiesFixtureHoldsATieAtVersion2(string form)
+    {
+        var (value, table) = RecordFixtures.Load("model", "ties", form);
+        RecordAssert.Equal(SpringRecordSamples.Tied(), value);
+        Assert.Equal(["Tassel2"], Assert.IsType<ModelData>(value).Nodes[3].Spring!.Ties);
+        Assert.Equal(2, table.Single(e => e.Name == "model.spring").Version);
+        foreach (var older in new[] { "springs", "colliders" })
+        {
+            var (model, olderTable) = RecordFixtures.Load("model", older, form);
+            Assert.Equal(1, olderTable.Single(e => e.Name == "model.spring").Version);
+            Assert.Empty(Assert.IsType<ModelData>(model).Nodes[3].Spring!.Ties);
+        }
+    }
+
+    /// <summary>
+    /// A chain root's <c>"ties"</c> extras (GM3-P66) come in as its spring's ties, in order: the test figure's eight skirt
+    /// panels tied round in a ring, each to the next; the test figure without them has none.
+    /// </summary>
+    [Fact]
+    public void TheImportReadsAChainsTies()
+    {
+        using var folder = new TempFolder();
+        var path = ModelCameraLightTests.Patched(folder, "springs.glb", g =>
+        {
+            for (var k = 0; k < 8; k++)
+                GltfNode(g, $"skirt.{k}.0")["extras"]!["spring"]!["ties"] = new JsonArray($"skirt.{(k + 1) % 8}.0");
+        }, Glb("springs"));
+        var model = GltfImport.Load(path);
+        model.Validate();
+        var roots = model.Nodes.Where(n => n.Spring != null && n.Name.StartsWith("skirt.", StringComparison.Ordinal)).ToArray();
+        Assert.Equal(8, roots.Length);
+        Assert.All(roots, n => Assert.Equal([$"skirt.{(int.Parse(n.Name.Split('.')[1]) + 1) % 8}.0"], n.Spring!.Ties));
+        Assert.All(SpringTesting.Body.Nodes.Where(n => n.Spring != null), n => Assert.Empty(n.Spring!.Ties));
+    }
+
+    /// <summary>
+    /// The springs fixture holds <c>model.node</c> version 3 with a chain, both colliders and both limits; read back, the sample
+    /// (each collider its node's list of one: GM3-P62's upgrade).
+    /// </summary>
     [Theory]
     [InlineData(".rec")]
     [InlineData(".json")]
@@ -327,6 +544,19 @@ public class SpringModelTests
         Assert.Equal(1, presetTable.Single(e => e.Name == "spring.preset").Version);
     }
 
+    /// <summary>GM3-P62: the colliders fixture holds <c>model.node</c> version 4 with three colliders on a node; read back, the sample.</summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void TheCollidersFixtureHoldsSeveralCollidersOnANodeAtVersion4(string form)
+    {
+        var (value, table) = RecordFixtures.Load("model", "colliders", form);
+        RecordAssert.Equal(SpringRecordSamples.Colliders(), value);
+        Assert.Equal(3, Assert.IsType<ModelData>(value).Nodes[1].Colliders.Count);
+        var versions = table.ToDictionary(e => e.Name, e => e.Version);
+        Assert.Equal((4, 1), (versions["model.node"], versions["model.collider"]));
+    }
+
     /// <summary>The fixtures written before version 3 (M9's model, M10's stage) read as nodes without springs, colliders or limits.</summary>
     [Theory]
     [InlineData("model", ".rec")]
@@ -338,7 +568,7 @@ public class SpringModelTests
         var (value, table) = RecordFixtures.Load("model", label, form);
         Assert.True(table.Single(e => e.Name == "model.node").Version < 3);
         var model = Assert.IsType<ModelData>(value);
-        Assert.All(model.Nodes, n => Assert.Equal((null, null, null), (n.Spring, n.Collider, n.Limit)));
+        Assert.All(model.Nodes, n => Assert.Equal((null, 0, null), (n.Spring, n.Colliders.Count, n.Limit)));
         Assert.Empty(model.SpringChains());
     }
 
@@ -382,7 +612,7 @@ public class SpringModelTests
     [Fact]
     public void ThePresetsLoadByNameAndABrokenOneNamesItsFile()
     {
-        Assert.Equal(["test-cape", "test-cone", "test-hair", "test-hinge", "test-pendulum", "test-rope", "test-skirt", "test-tail"], SpringTesting.Presets.Keys);
+        Assert.Equal(["test-cape", "test-cone", "test-flail", "test-hair", "test-hinge", "test-pendulum", "test-rope", "test-skirt", "test-tail"], SpringTesting.Presets.Keys);
         Assert.Equal((20, 15, 180), (SpringTesting.Presets["test-cone"].LimitAngle, SpringTesting.Presets["test-hinge"].LimitAngle, SpringTesting.Presets["test-hair"].LimitAngle));
         Assert.Equal((0.8, 0.6, 0.4, 0.02), (SpringTesting.Presets["test-hair"].Stiffness, SpringTesting.Presets["test-hair"].GravityPower,
             SpringTesting.Presets["test-hair"].Drag, SpringTesting.Presets["test-hair"].HitRadius));

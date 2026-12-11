@@ -1,5 +1,5 @@
 {
-  "comment": "Every model of the anime family that build.py makes (GM3 step 2; Docs/Game/Arms.md, \"The fit bodies in the repo\"): its name (its path under Assets/Models/anime without .glb, so a pack's entry would be models/anime/<name>), its builder (module:function in this folder, called with the .glb's path, then the args, then its detail level, detail.py, as `level`), its level and where its .glb goes (relative to engine/). The six fit bodies as mannequins are mannequins/<body>, the body named as the game's are (human-<sex>-<build>); a part made on a body is parts/<category>/<part>/<body>: the fit woman's long hair, parts/hair/long/human-female-average (the springs' demo, GM3-P22). Not packed: the mannequins go into a pack with the first armour batch (Arms.md, step 18).",
+  "comment": "Every model of the anime family that build.py makes (GM3 step 2; Docs/Game/Arms.md, \"The fit bodies in the repo\"): its name (its path under Assets/Models/anime without .glb, so a pack's entry would be models/anime/<name>), its builder (module:function in this folder, called with the .glb's path, then the args, then its detail level, detail.py, as `level`), its level and where its .glb goes (relative to engine/). The six fit bodies as mannequins are mannequins/<body>, the body named as the game's are (human-<sex>-<build>); a part made on a body is parts/<category>/<part>/<body>: the fit woman's long hair, parts/hair/long/human-female-average (the springs' demo, GM3-P22), and the springs' test skirt and cape on her (GM3 step 5, garments.py), parts/skirt/test/human-female-average and parts/cape/test/human-female-average. Not packed: the mannequins go into a pack with the first armour batch (Arms.md, step 18).",
   "models": [
     {"name": "mannequins/human-female-slender", "builder": "figure:mannequin_model", "args": ["human-female-slender"], "level": "full",
      "out": "Assets/Models/anime/mannequins/human-female-slender.glb"},
@@ -14,6 +14,10 @@
     {"name": "mannequins/human-male-strong", "builder": "figure:mannequin_model", "args": ["human-male-strong"], "level": "full",
      "out": "Assets/Models/anime/mannequins/human-male-strong.glb"},
     {"name": "parts/hair/long/human-female-average", "builder": "figure:hair_model", "args": ["long", "human-female-average"], "level": "full",
-     "out": "Assets/Models/anime/parts/hair/long/human-female-average.glb"}
+     "out": "Assets/Models/anime/parts/hair/long/human-female-average.glb"},
+    {"name": "parts/skirt/test/human-female-average", "builder": "figure:garment_model", "args": ["skirt", "test", "human-female-average"], "level": "full",
+     "out": "Assets/Models/anime/parts/skirt/test/human-female-average.glb"},
+    {"name": "parts/cape/test/human-female-average", "builder": "figure:garment_model", "args": ["cape", "test", "human-female-average"], "level": "full",
+     "out": "Assets/Models/anime/parts/cape/test/human-female-average.glb"}
   ]
 }

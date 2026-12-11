@@ -153,11 +153,13 @@ public class RaceDataTests
         Assert.Empty(pack.Verify());
         Assert.Equal(OldOrder.Select(RaceCatalogue.PathOf).Order(StringComparer.Ordinal), pack.Entries.Select(e => e.Path).Where(p => p.StartsWith(RaceCatalogue.Folder + "/", StringComparison.Ordinal)));
         // Besides the races only the maker's records (LookDataTests), the game's style (GameStyleTests, GM2 step 5), the
-        // forge's tables (ForgeDataTests, GM3 step 3) and the artifacts and key items (ItemDataTests, GM3 step 8).
+        // forge's tables (ForgeDataTests, GM3 step 3), the artifacts and key items (ItemDataTests, GM3 step 8) and the tails'
+        // spring presets (GM3 step 5).
         Assert.All(pack.Entries, e => Assert.True(e.Path.StartsWith(RaceCatalogue.Folder + "/", StringComparison.Ordinal) || e.Path.StartsWith("data/looks/", StringComparison.Ordinal)
             || e.Path == "render/styles/game" || e.Path.StartsWith(Statventure.Game.Data.Forge.ForgeNames.Folder + "/", StringComparison.Ordinal)
             || e.Path.StartsWith(Statventure.Game.Data.Items.ItemNames.ArtifactsFolder + "/", StringComparison.Ordinal)
-            || e.Path.StartsWith(Statventure.Game.Data.Items.ItemNames.KeyItemsFolder + "/", StringComparison.Ordinal), e.Path));
+            || e.Path.StartsWith(Statventure.Game.Data.Items.ItemNames.KeyItemsFolder + "/", StringComparison.Ordinal)
+            || e.Path.StartsWith("data/springs/", StringComparison.Ordinal), e.Path));
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
     }
 

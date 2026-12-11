@@ -33,6 +33,8 @@ public sealed record FigureRun
     public string? Fonts { get; init; }
     /// <summary>--label: a dump's frames name the clip, its time and the view in a caption (the window's caption without the keys' line).</summary>
     public bool Label { get; init; }
+    /// <summary>--measure: where a dump writes its frames' spring measures (FigureMeasure), or null.</summary>
+    public string? Measure { get; init; }
     public bool Visible { get; init; } = true;
     public string? GameFolder { get; init; }
     public string? LogName { get; init; }
@@ -72,6 +74,7 @@ public sealed class FigureSandbox(FigureSpec spec, FigureRun run) : Application(
     readonly Queue<(double Time, string File)> _dumps = new();
     readonly List<string> _index = [];
     readonly List<object> _scenes = [];
+    readonly FigureMeasure? _measure = run.Measure is null ? null : new FigureMeasure();
     Task<string>? _dumping;
 
     /// <summary>The figure's scene (for the tests: the same view the window shows).</summary>
@@ -163,6 +166,7 @@ public sealed class FigureSandbox(FigureSpec spec, FigureRun run) : Application(
         var (clip, clipTime) = _figure.Clips.At(at);
         _index.Add(string.Create(CultureInfo.InvariantCulture,
             $"{file} {at:0.######} {(clip < 0 ? "-" : _figure.Clips.NameOf(clip))} {clipTime:0.######}"));
+        _measure?.Add(_figure, at, clip < 0 ? "-" : _figure.Clips.NameOf(clip), clipTime);
         if (_caption is not null)
             _caption.TextContent = Label(_figure);
         if (run.SceneFile is { } path)
@@ -174,6 +178,8 @@ public sealed class FigureSandbox(FigureSpec spec, FigureRun run) : Application(
         if (_dumps.Count > 0)
             return;
         File.WriteAllLines(Path.Combine(run.Dump!, "frames.txt"), _index);
+        if (_measure is not null)
+            File.WriteAllText(run.Measure!, _measure.ToJson());
         if (run.SceneFile is { } sceneFile)
         {
             var folder = Path.GetDirectoryName(Path.GetFullPath(sceneFile))!;

@@ -109,7 +109,8 @@ public sealed record SpringColliderSetup(SpringShape Shape, int Slot, DVector3 O
 /// update from the child's place before that child moved, so its length follows the frame's movement: Docs/Animation.md).
 /// Then, unless <see cref="LastPass"/> is off, the last pass (GM3-P48): a tail the step left inside one of its colliders
 /// or under the ground is turned out by the smallest turn of its bone about its head. Double precision, only + − × ÷ and
-/// √: the same inputs give the same bytes on every machine.
+/// √: the same inputs give the same bytes on every machine. A bone's colliders are looked at only when the tail is within
+/// reach of the sphere about them all (<see cref="BroadPhase"/>, GM3-P64), which changes no bit.
 /// </summary>
 public sealed class SpringSolver
 {
@@ -119,6 +120,33 @@ public sealed class SpringSolver
     readonly DVector3[] _axis, _current, _previous, _position;
     readonly double[] _length;
     readonly DQuaternion[] _rotation, _lastRotation, _limitAxis;
+
+    /// <summary>
+    /// Each joint's frame in the step under way (<see cref="Advance"/> to <see cref="Settle"/>): its parent's world, its rest
+    /// transform under it, the way its bone points at rest, its limit's space and that space's inverse; and whether its
+    /// tail was pushed out of a collider (or turned out) the last time it was placed.
+    /// </summary>
+    readonly DAffine[] _stepParent, _stepInitial;
+    readonly DVector3[] _stepAxis;
+    readonly DQuaternion[] _stepSpace, _stepBack;
+    readonly bool[] _pushed;
+
+    /// <summary>
+    /// A bone's colliders as the broad phase sees them (GM3-P64): the slot that carries them, the middle of their ends in the
+    /// slot's space (a sphere's centre, a capsule's two), the farthest end from it there, and the largest radius.
+    /// </summary>
+    readonly record struct Bound(int Slot, DVector3 Middle, double Extent, double Radius);
+
+    readonly Bound[] _bounds;
+    /// <summary>Each collider's bound, or −1 (a plane, the ground: no sphere holds it, so always looked at).</summary>
+    readonly int[] _boundOf;
+    /// <summary>The bounds at the step's slots: the middle in the world and the radius of the sphere about every collider.</summary>
+    readonly DVector3[] _boundCentre;
+    readonly double[] _boundReach;
+    /// <summary>The last tail (and hit radius) each bound was asked about since the slots were placed, and the answer.</summary>
+    readonly DVector3[] _askedTail;
+    readonly double[] _askedHit;
+    readonly bool[] _asked, _outOfReach;
 
     /// <summary>
     /// The last pass's rounds over a joint's colliders (and its limit after each): what one turn out of a collider puts
@@ -141,6 +169,29 @@ public sealed class SpringSolver
     /// three-vrm, which has no such pass.
     /// </summary>
     public bool LastPass { get; set; } = true;
+
+    /// <summary>
+    /// Whether a bone's colliders are skipped when the tail (with its hit radius) is out of reach of the sphere about them all
+    /// (GM3-P64, the broad phase): on for every use; off only to show that it changes no bit. A collider out of the
+    /// sphere's reach is outside the tail by more than <see cref="BoundMargin"/>, so testing it would push nothing, turn
+    /// nothing and leave the depth's answer as it is.
+    /// </summary>
+    public bool BroadPhase { get; set; } = true;
+
+    /// <summary>
+    /// How far past a bound's sphere a tail must be for its colliders to be skipped (metres): a micrometre, far past the
+    /// rounding of a figure's distances (about 1e−15 m), so a skipped collider could never have tested inside.
+    /// </summary>
+    public const double BoundMargin = 1e-6;
+
+    /// <summary>How many times the steps tested a tail against each collider (the skipped ones not counted).</summary>
+    readonly long[] _tests;
+
+    /// <summary>How many times the steps tested a tail against any collider (the broad phase's skips not counted).</summary>
+    public long CollisionTests => _tests.Sum();
+
+    /// <summary>How many times the steps tested a tail against collider <paramref name="collider"/>.</summary>
+    public long TestsOf(int collider) => _tests[collider];
 
     public SpringSolver(IReadOnlyList<SpringJointSetup> joints, IReadOnlyList<SpringColliderSetup> colliders)
     {
@@ -167,6 +218,12 @@ public sealed class SpringSolver
         _rotation = new DQuaternion[n];
         _lastRotation = new DQuaternion[n];
         _limitAxis = new DQuaternion[n];
+        _stepParent = new DAffine[n];
+        _stepInitial = new DAffine[n];
+        _stepAxis = new DVector3[n];
+        _stepSpace = new DQuaternion[n];
+        _stepBack = new DQuaternion[n];
+        _pushed = new bool[n];
         for (var j = 0; j < n; j++)
         {
             var joint = _joints[j];
@@ -176,6 +233,74 @@ public sealed class SpringSolver
             // of π/2 as JavaScript gives them), else the shortest.
             _limitAxis[j] = _axis[j] == new DVector3(0, -1, 0) ? new DQuaternion(1, 0, 0, 6.123233995736766e-17) : DQuaternion.FromTo(new(0, 1, 0), _axis[j]);
         }
+        // The broad phase's bounds: one per slot that carries a sphere or a capsule, about all of them (GM3-P64).
+        _boundOf = new int[_colliders.Length];
+        var bounds = new List<Bound>();
+        foreach (var slot in _colliders.Where(c => c.Shape != SpringShape.Plane).Select(c => c.Slot).Distinct())
+        {
+            var held = _colliders.Where(c => c.Shape != SpringShape.Plane && c.Slot == slot).ToArray();
+            var ends = held.SelectMany(c => c.Shape == SpringShape.Capsule ? new[] { c.Offset, c.Tail } : [c.Offset]).ToArray();
+            var least = new DVector3(ends.Min(e => e.X), ends.Min(e => e.Y), ends.Min(e => e.Z));
+            var most = new DVector3(ends.Max(e => e.X), ends.Max(e => e.Y), ends.Max(e => e.Z));
+            var middle = (least + most) * 0.5;
+            bounds.Add(new Bound(slot, middle, ends.Max(e => (e - middle).Length), held.Max(c => c.Radius)));
+        }
+        _bounds = [.. bounds];
+        for (var c = 0; c < _colliders.Length; c++)
+            _boundOf[c] = _colliders[c].Shape == SpringShape.Plane ? -1 : Array.FindIndex(_bounds, b => b.Slot == _colliders[c].Slot);
+        _boundCentre = new DVector3[_bounds.Length];
+        _boundReach = new double[_bounds.Length];
+        _askedTail = new DVector3[_bounds.Length];
+        _askedHit = new double[_bounds.Length];
+        _asked = new bool[_bounds.Length];
+        _outOfReach = new bool[_bounds.Length];
+        _tests = new long[_colliders.Length];
+    }
+
+    /// <summary>
+    /// The bounds at <paramref name="slots"/> (GM3-P64): each one's middle in the world, and the radius of a sphere about it
+    /// that holds every one of its colliders: the farthest end's distance stretched by the most the slot's turn and scale
+    /// can stretch a length (the root of the largest row sum of AᵀA, Gershgorin's bound on its largest eigenvalue: 1 for a
+    /// turn), then the largest radius (a radius isn't scaled). A capsule lies between its ends, inside the sphere too.
+    /// </summary>
+    void PlaceBounds(ReadOnlySpan<DAffine> slots)
+    {
+        for (var b = 0; b < _bounds.Length; b++)
+        {
+            var bound = _bounds[b];
+            var slot = slots[bound.Slot];
+            double xx = slot.X.Dot(slot.X), yy = slot.Y.Dot(slot.Y), zz = slot.Z.Dot(slot.Z);
+            double xy = Math.Abs(slot.X.Dot(slot.Y)), xz = Math.Abs(slot.X.Dot(slot.Z)), yz = Math.Abs(slot.Y.Dot(slot.Z));
+            var stretch = Math.Sqrt(Math.Max(xx + xy + xz, Math.Max(xy + yy + yz, xz + yz + zz)));
+            _boundCentre[b] = slot.Point(bound.Middle);
+            _boundReach[b] = stretch * bound.Extent + bound.Radius;
+            _asked[b] = false;
+        }
+    }
+
+    /// <summary>
+    /// Whether collider <paramref name="c"/> is out of reach of <paramref name="tail"/> with <paramref name="hitRadius"/>:
+    /// its bone's sphere lies farther than <see cref="BoundMargin"/> from it (GM3-P64; never with the broad phase off, never a
+    /// plane). Each bound's answer is kept for the tail last asked about.
+    /// </summary>
+    bool OutOfReach(int c, DVector3 tail, double hitRadius)
+    {
+        var b = _boundOf[c];
+        if (!BroadPhase || b < 0)
+            return false;
+        if (!_asked[b] || _askedTail[b] != tail || _askedHit[b] != hitRadius)
+        {
+            (_asked[b], _askedTail[b], _askedHit[b]) = (true, tail, hitRadius);
+            _outOfReach[b] = (tail - _boundCentre[b]).Length - hitRadius > _boundReach[b] + BoundMargin;
+        }
+        return _outOfReach[b];
+    }
+
+    /// <summary>A collider tested (<see cref="Collide"/>), counted.</summary>
+    (double Distance, DVector3 Direction) Test(int c, ReadOnlySpan<DAffine> slots, DVector3 tail, double hitRadius)
+    {
+        _tests[c]++;
+        return Collide(_colliders[c], slots, tail, hitRadius);
     }
 
     public int Count => _joints.Length;
@@ -216,49 +341,139 @@ public sealed class SpringSolver
     }
 
     /// <summary>One step of <paramref name="seconds"/> with the slots' worlds at its end.</summary>
-    public void Step(ReadOnlySpan<DAffine> slots, double seconds)
+    public void Step(ReadOnlySpan<DAffine> slots, double seconds) => Step(slots, seconds, 1);
+
+    /// <summary>
+    /// One of <paramref name="parts"/> equal parts (1, 2, 4 or 8) of a step of <paramref name="seconds"/>, the slots' worlds at
+    /// the part's end (GM3-P65, the user's Q43: the figures' steps in two parts). In whole steps a tail keeps 1 − drag of its last move a step
+    /// and stiffness and gravity add their pull times the step, so its speed falls off by 1 − drag each 1/60 s and, under a
+    /// steady pull, tends to the pull over the drag a second. A part keeps (1 − drag)^(1/parts) of the last part's move (one,
+    /// two or three square roots) and adds the pull times seconds × (1 − that) / (parts × drag) (seconds / parts² without
+    /// drag), so both come out the same per second. One part is the whole step, bit for bit.
+    /// </summary>
+    public void Step(ReadOnlySpan<DAffine> slots, double seconds, int parts)
     {
+        Begin(slots, parts);
         for (var j = 0; j < _joints.Length; j++)
+            Settle(j, Advance(j, slots, seconds, parts));
+    }
+
+    /// <summary>
+    /// The start of a step (or a part of one, <see cref="Step(ReadOnlySpan{DAffine}, double, int)"/>) taken a joint at a time
+    /// (GM3-P66: a garment's tied chains step together, joint by joint across them, <see cref="SpringTies"/>): the slots'
+    /// bounds placed. Then each joint in order, its parent settled before it: <see cref="Advance"/>, its tail moved and held
+    /// again as other chains need (<see cref="Hold"/>), <see cref="Settle"/>. Taken so, a step is the same bits as
+    /// <see cref="Step(ReadOnlySpan{DAffine}, double, int)"/>'s.
+    /// </summary>
+    public void Begin(ReadOnlySpan<DAffine> slots, int parts)
+    {
+        if (parts is not (1 or 2 or 4 or 8))
+            throw new ArgumentOutOfRangeException(nameof(parts), parts, "a step is taken whole or in 2, 4 or 8 parts");
+        if (BroadPhase)
+            PlaceBounds(slots);
+    }
+
+    /// <summary>
+    /// Where joint <paramref name="j"/>'s tail goes in the step begun (<see cref="Begin"/>), its parent settled: VRM's
+    /// inertia, stiffness and gravity, held to its length and limit, pushed out of its colliders and turned out (the last
+    /// pass, GM3-P48). Not yet its state: <see cref="Settle"/> makes it so.
+    /// </summary>
+    public DVector3 Advance(int j, ReadOnlySpan<DAffine> slots, double seconds, int parts)
+    {
+        var joint = _joints[j];
+        var parent = joint.Parent >= 0 ? _world[joint.Parent] : slots[joint.Slot];
+        // The joint's rest transform under its parent now: where the joint is, and the way its bone points at rest.
+        var initial = parent * _initialLocal[j];
+        var position = initial.T;
+        var axis = initial.Linear(_axis[j]).Normalized();
+        // The limit's space now (three-vrm's internalPrecalcRotation): the parent's world turn, the joint's rest turn,
+        // the bone's axis, the limit's own turn.
+        var limit = joint.Limit;
+        DQuaternion space = DQuaternion.Identity, back = DQuaternion.Identity;
+        if (limit != null)
         {
-            var joint = _joints[j];
-            var parent = joint.Parent >= 0 ? _world[joint.Parent] : slots[joint.Slot];
-            // The joint's rest transform under its parent now: where the joint is, and the way its bone points at rest.
-            var initial = parent * _initialLocal[j];
-            var position = initial.T;
-            var axis = initial.Linear(_axis[j]).Normalized();
-            // The limit's space now (three-vrm's internalPrecalcRotation): the parent's world turn, the joint's rest turn,
-            // the bone's axis, the limit's own turn.
-            var limit = joint.Limit;
-            DQuaternion space = DQuaternion.Identity, back = DQuaternion.Identity;
-            if (limit != null)
-            {
-                space = (parent.Decompose().Rotation * joint.Rotation).Normalized() * _limitAxis[j] * limit.Rotation;
-                back = space.Conjugate;
-            }
-            var inertia = (_current[j] - _previous[j]) * (1 - joint.Drag);
-            var next = _current[j] + inertia;
-            next += axis * (joint.Stiffness * seconds);
-            next += joint.Gravity * (joint.GravityPower * seconds);
-            next = position + Held(limit, space, back, (next - position).Normalized()) * _length[j];
-            foreach (var c in joint.Colliders)
-            {
-                var (distance, direction) = Collide(_colliders[c], slots, next, joint.HitRadius);
-                if (distance < 0)
-                {
-                    next += direction * -distance;
-                    next = position + Held(limit, space, back, (next - position).Normalized()) * _length[j];
-                }
-            }
-            if (LastPass)
-                next = TurnOut(joint, slots, position, axis, next, _length[j], limit, space, back);
-            _previous[j] = _current[j];
-            _current[j] = next;
-            var to = initial.Inverse().Point(next).Normalized();
-            _lastRotation[j] = _rotation[j];
-            _rotation[j] = joint.Rotation * DQuaternion.FromTo(_axis[j], to);
-            _world[j] = parent * DAffine.Compose(joint.Translation, _rotation[j], joint.Scale);
-            _position[j] = position;
+            space = (parent.Decompose().Rotation * joint.Rotation).Normalized() * _limitAxis[j] * limit.Rotation;
+            back = space.Conjugate;
         }
+        (_stepParent[j], _stepInitial[j], _stepAxis[j], _stepSpace[j], _stepBack[j]) = (parent, initial, axis, space, back);
+        var (keep, push) = PartOf(joint.Drag, seconds, parts);
+        var inertia = (_current[j] - _previous[j]) * keep;
+        var next = _current[j] + inertia;
+        next += axis * (joint.Stiffness * push);
+        next += joint.Gravity * (joint.GravityPower * push);
+        next = position + Held(limit, space, back, (next - position).Normalized()) * _length[j];
+        return PushedOut(j, slots, next);
+    }
+
+    /// <summary>
+    /// Joint <paramref name="j"/>'s tail, advanced (<see cref="Advance"/>) and then moved to <paramref name="tail"/> (by a
+    /// tie, GM3-P66), placed as the step places it: held to its length and limit about its head, pushed out of its
+    /// colliders, turned out.
+    /// </summary>
+    public DVector3 Hold(int j, ReadOnlySpan<DAffine> slots, DVector3 tail)
+    {
+        var position = _stepInitial[j].T;
+        return PushedOut(j, slots, position + Held(_joints[j].Limit, _stepSpace[j], _stepBack[j], (tail - position).Normalized()) * _length[j]);
+    }
+
+    /// <summary>Whether joint <paramref name="j"/>'s tail was pushed out of a collider or turned out the last time it was placed (<see cref="Advance"/>, <see cref="Hold"/>).</summary>
+    public bool Pushed(int j) => _pushed[j];
+
+    /// <summary>Joint <paramref name="j"/>'s tail at <paramref name="next"/> (held) pushed out of each of its colliders in order and turned out (GM3-P48).</summary>
+    DVector3 PushedOut(int j, ReadOnlySpan<DAffine> slots, DVector3 next)
+    {
+        var joint = _joints[j];
+        var position = _stepInitial[j].T;
+        var (limit, space, back) = (joint.Limit, _stepSpace[j], _stepBack[j]);
+        var pushed = false;
+        foreach (var c in joint.Colliders)
+        {
+            if (OutOfReach(c, next, joint.HitRadius))
+                continue;
+            var (distance, direction) = Test(c, slots, next, joint.HitRadius);
+            if (distance < 0)
+            {
+                next += direction * -distance;
+                next = position + Held(limit, space, back, (next - position).Normalized()) * _length[j];
+                pushed = true;
+            }
+        }
+        if (LastPass)
+        {
+            var turned = TurnOut(joint, slots, position, _stepAxis[j], next, _length[j], limit, space, back);
+            pushed |= turned != next;
+            next = turned;
+        }
+        _pushed[j] = pushed;
+        return next;
+    }
+
+    /// <summary>Joint <paramref name="j"/>'s step ends with its tail at <paramref name="next"/>: its last place kept for the inertia, its turn and world set from it.</summary>
+    public void Settle(int j, DVector3 next)
+    {
+        var joint = _joints[j];
+        _previous[j] = _current[j];
+        _current[j] = next;
+        var to = _stepInitial[j].Inverse().Point(next).Normalized();
+        _lastRotation[j] = _rotation[j];
+        _rotation[j] = joint.Rotation * DQuaternion.FromTo(_axis[j], to);
+        _world[j] = _stepParent[j] * DAffine.Compose(joint.Translation, _rotation[j], joint.Scale);
+        _position[j] = _stepInitial[j].T;
+    }
+
+    /// <summary>
+    /// What a part of a step keeps of the last part's move and how long it pulls for (<see cref="Step(ReadOnlySpan{DAffine}, double, int)"/>):
+    /// (1 − <paramref name="drag"/>)^(1/<paramref name="parts"/>) by square roots, and <paramref name="seconds"/> × (1 − that) /
+    /// (parts × drag), or seconds / parts² without drag; a whole step (one part) keeps 1 − drag and pulls for seconds.
+    /// </summary>
+    public static (double Keep, double Push) PartOf(double drag, double seconds, int parts)
+    {
+        var keep = 1 - drag;
+        if (parts == 1)
+            return (keep, seconds);
+        for (var n = parts; n > 1; n /= 2)
+            keep = Math.Sqrt(keep);
+        return (keep, drag > 0 ? seconds * (1 - keep) / (parts * drag) : seconds / (parts * parts));
     }
 
     /// <summary>
@@ -324,7 +539,7 @@ public sealed class SpringSolver
             foreach (var c in joint.Colliders)
             {
                 var collider = _colliders[c];
-                if (Collide(collider, slots, tail, joint.HitRadius).Distance >= 0)
+                if (OutOfReach(c, tail, joint.HitRadius) || Test(c, slots, tail, joint.HitRadius).Distance >= 0)
                     continue;
                 var slot = slots[collider.Slot];
                 var centre = slot.Point(collider.Offset);
@@ -366,12 +581,16 @@ public sealed class SpringSolver
         return best;
     }
 
-    /// <summary>How deep <paramref name="tail"/> is in the deepest of the joint's colliders (with its hit radius); 0 or less: inside none.</summary>
+    /// <summary>
+    /// How deep <paramref name="tail"/> is in the deepest of the joint's colliders (with its hit radius); 0 or less: inside
+    /// none (a skipped collider, out of reach, is outside: only how far outside, which no caller reads, can differ).
+    /// </summary>
     double Depth(SpringJointSetup joint, ReadOnlySpan<DAffine> slots, DVector3 tail)
     {
         var deepest = double.NegativeInfinity;
         foreach (var c in joint.Colliders)
-            deepest = Math.Max(deepest, -Collide(_colliders[c], slots, tail, joint.HitRadius).Distance);
+            if (!OutOfReach(c, tail, joint.HitRadius))
+                deepest = Math.Max(deepest, -Test(c, slots, tail, joint.HitRadius).Distance);
         return deepest;
     }
 

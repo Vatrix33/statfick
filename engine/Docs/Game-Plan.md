@@ -1184,9 +1184,10 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q30, the user, 2026-12-05 to 07, the question tool, asked by the manager with
-  step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets and Q25–Q28 and Q30 from
-  step 6's reports; Q17 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a grip
+- **GM3's questions from the steps** (Q17–Q31, Q40–Q44, Q70 and Q71, the user, 2026-12-05 to 11, the question tool,
+  asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison
+  sheets, Q25–Q28 and Q30 from step 6's reports, and Q31, Q40–Q44, Q70 and Q71 with step 5's films; Q17 not the
+  recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a grip
   as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
   seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
@@ -1203,6 +1204,22 @@ comes with its design doc when GM3 starts.
   manager's GM3-P60). Abyss's parts on its weapon types at five rarities approved (Q29, "Approved", 2026-12-07); the
   new-style glow's spread in the game's views 14 px as step 9's sheets, 4.7 times the view's outline in every view that
   shows new-style items (Q30, "14 px, as the sheets", 2026-12-07).
+  From step 5: every garment chain hinged, swinging out from the body and back, never round it, the test cape and the
+  one-piece skirt hung from the waist the form and the rule for the armour batches' garments, the skirt's other forms
+  dropped (Q31, 2026-12-07, "Hinged, one-piece skirt"; it costs the sideways sway and the wrapping round the hips); the
+  test skirt's 13 front chains on a softer, heavier preset of their own, every skirt chain's hit radius 4 cm and the
+  cloth 4.5 cm out, so a lifted thigh is covered and no panel stands up off the knee (Q40, 2026-12-11, "Soft front, 4.5
+  cm"); the cape's hit radius 3 cm, and the garments' rule "nothing pushed more than 10 mm at rest" with each garment's
+  own hit radius, a test limit changed on the user's word (Q41, "Hit 3 cm, reword rule"); a spring step split into parts
+  only when a chain's colliders move fast, so a swinging limb no longer passes through the chains between two steps, the
+  same bit for bit otherwise (Q42, "Split steps when fast"; replaced by Q43 the same day: the split changed the chains'
+  path with the frame rate); every 1/60 s step taken in two parts, the chains moving as at 120 Hz with their drag and
+  pull the same per second, the frame-rate rule kept (Q43, 2026-12-11, "Every step in 2"); each chain's links kept
+  within their rest distance and a small slack of the neighbouring chain's at the same index, neighbours declared per
+  garment, so a knee lifts the cloth instead of parting it (Q44, "Tie neighbouring chains"); the hair, bust, skirt and
+  tail films made again with both approved (Q70, 2026-12-11); the skirt and the cape both tied, one round, the slack
+  0.15, the cape's hip showing past its edge for 3 frames of the strike accepted (Q71, 2026-12-11, "Tie both garments,
+  as now").
 
 ## GM4 The continent and travel
 

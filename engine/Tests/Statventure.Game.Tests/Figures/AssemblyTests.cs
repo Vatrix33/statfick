@@ -362,6 +362,8 @@ public class AssemblyTests(GpuFixture gpu)
         public Shown(GpuDevice device, VirtualFileSystem data, Sample sample)
         {
             Figure = HeroFigure.Build(device, data, sample.Look, sample.Gear);
+            // Its springs off (GM3-P6): its chains at rest, as Blender's assembly draws them.
+            Figure.Actor.SpringPresets = null;
             if (sample.Clip is { } clip)
             {
                 var library = AnimationClip.AllOf(Path.GetFullPath(Path.Combine(Reference, sample.Library))).Single(c => c.Name == clip);

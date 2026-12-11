@@ -194,6 +194,10 @@ public class HumanoidModelTests
         }
     }
 
+    /// <summary>
+    /// Every skinned model carries the family's skeleton, each joint on its parent; a tail also its chain (GM3 step 5:
+    /// `tail.0` on the hips, link by link to its leaf `tail.end`, which deforms nothing), as many links as its kind has.
+    /// </summary>
     [Theory]
     [MemberData(nameof(Skinned))]
     public void EverySkinnedModelCarriesTheFamilysSkeleton(string name)
@@ -201,17 +205,97 @@ public class HumanoidModelTests
         var model = HumanoidFiles.Load(name);
         var skin = Assert.Single(model.Skins);
         var joints = skin.Joints.Select(j => model.Nodes[j].Name).ToList();
-        Assert.Equal(Skeleton.Keys.Order(StringComparer.Ordinal), joints.Order(StringComparer.Ordinal));
+        var expected = new Dictionary<string, string?>(Skeleton);
+        if (IsTail(name))
+        {
+            var links = TailChains[Unlevelled(name).Split('/')[2]].Links;
+            for (var link = 0; link < links; link++)
+                expected[$"tail.{link}"] = link == 0 ? "hips" : $"tail.{link - 1}";
+            expected["tail.end"] = $"tail.{links - 1}";
+        }
+        Assert.Equal(expected.Keys.Order(StringComparer.Ordinal), joints.Order(StringComparer.Ordinal));
         foreach (var joint in skin.Joints)
         {
             var node = model.Nodes[joint];
             var parent = node.Parent >= 0 && skin.Joints.Contains(node.Parent) ? model.Nodes[node.Parent].Name : null;
-            Assert.True(Skeleton[node.Name] == parent, $"{name}: {node.Name}'s parent is {parent ?? "none"}, not {Skeleton[node.Name] ?? "none"}");
+            Assert.True(expected[node.Name] == parent, $"{name}: {node.Name}'s parent is {parent ?? "none"}, not {expected[node.Name] ?? "none"}");
         }
         Assert.Equal((23, 7), (Skeleton.Keys.Count(b => !IsSocket(b)), Skeleton.Keys.Count(IsSocket)));
     }
 
-    /// <summary>A part (or garment) binds by bone names to the body it was made on, so its skeleton's rest is that body's.</summary>
+    /// <summary>
+    /// Each tail kind's chain (GM3 step 5, Tools/Models/humanoid/parts/tail.py): its links and the preset it swings by
+    /// (data/springs/&lt;preset&gt;): the lizardman's tails one preset but the whip's, the Half-Beast's by their shape.
+    /// </summary>
+    static readonly Dictionary<string, (int Links, string Preset)> TailChains = new()
+    {
+        ["lizard"] = (6, "tail-lizard"), ["lizard-club"] = (6, "tail-lizard"), ["lizard-finned"] = (6, "tail-lizard"),
+        ["lizard-spiked"] = (6, "tail-lizard"), ["lizard-short"] = (4, "tail-lizard"), ["lizard-whip"] = (7, "tail-whip"),
+        ["fox"] = (6, "tail-brush"), ["tuft"] = (6, "tail-brush"), ["wolf"] = (5, "tail-brush"),
+        ["curled"] = (6, "tail-curled"), ["bear"] = (2, "tail-stub"), ["lynx"] = (3, "tail-stub"),
+    };
+
+    /// <summary>The groups of a tailed race's body (Tools/Models/humanoid/springs.py, TAIL_BODY_COLLIDERS) that a tail meets.</summary>
+    static readonly string[] TailGroups = ["hips", "thighs", "shins", "ground"];
+
+    /// <summary>
+    /// A tail's chain (GM3 step 5) roots at `tail.0` with its kind's preset, meeting its body's hips, thighs and shins and
+    /// the ground, with no limit; nothing else of it carries spring extras or colliders.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Tails))]
+    public void ATailSwingsByItsKindsPreset(string name)
+    {
+        var model = HumanoidFiles.Load(name);
+        var root = Assert.Single(model.Nodes, n => n.Spring is not null);
+        Assert.Equal("tail.0", root.Name);
+        Assert.Equal(TailChains[Unlevelled(name).Split('/')[2]].Preset, root.Spring!.Preset);
+        Assert.Equal(TailGroups, root.Spring.Colliders);
+        Assert.DoesNotContain(model.Nodes, n => n.Limit is not null || n.Colliders.Count > 0);
+    }
+
+    /// <summary>The tailed races (GM3 step 5): their bodies carry the colliders their tails meet.</summary>
+    static readonly string[] TailedRaces = ["lizardman", "half-beast"];
+
+    /// <summary>
+    /// A tailed race's body (GM3 step 5, springs.py's one writer through bodies.body_model) carries the colliders of
+    /// springs.TAIL_BODY_COLLIDERS: the trunk's bands on the chest, the spine and the hips (GM3-P62: several each), each
+    /// thigh's bands, a capsule along each shin, each in its group; no other body, and no other bone, carries any, and no
+    /// body has a chain.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Bodies))]
+    public void ATailedRacesBodyCarriesTheCollidersItsTailsMeet(string name)
+    {
+        var model = HumanoidFiles.Load(name);
+        Assert.DoesNotContain(model.Nodes, n => n.Spring is not null || n.Limit is not null);
+        var carrying = model.Nodes.Where(n => n.Colliders.Count > 0).ToList();
+        if (!TailedRaces.Any(r => Unlevelled(name).StartsWith($"bodies/{r}-", StringComparison.Ordinal)))
+        {
+            Assert.Empty(carrying);
+            return;
+        }
+        var groups = new Dictionary<string, string>
+        {
+            ["chest"] = "chest", ["spine"] = "waist", ["hips"] = "hips", ["thigh.L"] = "thighs", ["thigh.R"] = "thighs", ["shin.L"] = "shins", ["shin.R"] = "shins",
+        };
+        Assert.Equal(groups.Keys.Order(StringComparer.Ordinal), carrying.Select(n => n.Name).Order(StringComparer.Ordinal));
+        foreach (var node in carrying)
+        {
+            Assert.All(node.Colliders, c => Assert.Equal(groups[node.Name], c.Group));
+            Assert.All(node.Colliders, c => Assert.True(c.Radius > 0 && float.IsFinite(c.Radius), $"{name}: a collider of {node.Name} has the radius {c.Radius}"));
+            Assert.True(node.Name.StartsWith("shin.", StringComparison.Ordinal) ? node.Colliders.Count == 1 : node.Colliders.Count > 1,
+                $"{name}: {node.Name} carries {node.Colliders.Count} colliders");
+        }
+    }
+
+    /// <summary>The bodies, at both levels.</summary>
+    public static TheoryData<string> Bodies() => new(HumanoidFiles.Figures().Where(n => Unlevelled(n).StartsWith("bodies/", StringComparison.Ordinal)));
+
+    /// <summary>
+    /// A part (or garment) binds by bone names to the body it was made on, so its skeleton's rest is that body's; a tail's
+    /// chain is its own (the body has no such bones: they join the body's skeleton when it is worn, GM3 step 1).
+    /// </summary>
     [Theory]
     [MemberData(nameof(Skinned))]
     public void APartIsMadeOnItsBodysRest(string name)
@@ -222,7 +306,8 @@ public class HumanoidModelTests
         var partRest = part.WorldMatrices();
         var bodyRest = wearer.WorldMatrices();
         var skeleton = new Skeleton(wearer);
-        foreach (var joint in part.Skins[0].Joints)
+        var chained = part.SpringMoved();
+        foreach (var joint in part.Skins[0].Joints.Where(j => !chained[j]))
         {
             var bone = part.Nodes[joint].Name;
             var at = skeleton.Find(bone);
@@ -275,10 +360,36 @@ public class HumanoidModelTests
     [MemberData(nameof(Parts))]
     public void APartOfTheHeadFollowsTheHeadAlone(string name) => FollowsAlone(name, "head");
 
-    /// <summary>A tail moves with the hips as a whole: rigid in GM2 (GM2-P41: chains come with the battle's animations).</summary>
+    /// <summary>
+    /// A tail follows the hips and its chain (GM3 step 5; rigid in GM2, GM2-P41): every vertex only the hips and the chain's
+    /// links (never its leaf), its root at least half the hips (springs.along_weights: half and half at the chain's root,
+    /// the hips alone before it), so its base stays on the body however the chain swings; each link followed somewhere.
+    /// </summary>
     [Theory]
     [MemberData(nameof(Tails))]
-    public void ATailFollowsTheHipsAlone(string name) => FollowsAlone(name, "hips");
+    public void ATailFollowsTheHipsAndItsChain(string name)
+    {
+        var model = HumanoidFiles.Load(name);
+        var joints = model.Skins[0].Joints.Select(j => model.Nodes[j].Name).ToList();
+        var links = TailChains[Unlevelled(name).Split('/')[2]].Links;
+        var followed = new HashSet<string>();
+        var hips = 0f;
+        foreach (var primitive in model.Meshes.SelectMany(m => m.Primitives))
+            for (var v = 0; v < primitive.Positions.Length; v++)
+            {
+                var (j, w) = (primitive.Joints![v], primitive.Weights![v]);
+                var influences = new[] { (j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W) }.Where(i => i.Item2 > 0).Select(i => (Bone: joints[i.Item1], Weight: i.Item2)).ToList();
+                foreach (var (bone, weight) in influences)
+                {
+                    Assert.True(bone == "hips" || bone.StartsWith("tail.", StringComparison.Ordinal) && bone != "tail.end",
+                        $"{name}: vertex {v} follows {bone}, not the hips or its chain's links");
+                    followed.Add(bone);
+                    hips = bone == "hips" ? Math.Max(hips, weight) : hips;
+                }
+            }
+        Assert.True(hips >= 0.5f - 1e-5f, $"{name}: its root follows the hips {hips:F3} at most, not half");
+        Assert.Equal(["hips", .. Enumerable.Range(0, links).Select(k => $"tail.{k}")], followed.Order(StringComparer.Ordinal));
+    }
 
     static void FollowsAlone(string name, string bone)
     {

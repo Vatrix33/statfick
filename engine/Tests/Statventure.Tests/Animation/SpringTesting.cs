@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Runtime.CompilerServices;
 using System.Text;
 using Statventure.Animation;
 using Statventure.Packs;
@@ -10,8 +11,9 @@ namespace Statventure.Tests.Animation;
 /// <summary>
 /// The springs' test models and presets (GM3-P10; Docs/Animation.md, "Spring bones"): the test figure with a rope, a tail,
 /// a skirt and hair on chains (<c>springs.glb</c>), its cape (<c>springs-cape.glb</c>), a pendulum
-/// (<c>springs-pendulum.glb</c>) and a post with chains on cone and hinge limits (<c>springs-limits.glb</c>), all made by
-/// make_models.py, and the presets of <c>Data/Springs</c>.
+/// (<c>springs-pendulum.glb</c>), a post with chains on cone and hinge limits (<c>springs-limits.glb</c>) and a flail
+/// whose chain is its own (<c>springs-flail.glb</c>, GM3 step 5), all made by make_models.py, and the presets of
+/// <c>Data/Springs</c>.
 /// </summary>
 public static class SpringTesting
 {
@@ -19,6 +21,7 @@ public static class SpringTesting
     static readonly Lazy<ModelData> CapeModel = new(() => GltfImport.Load(Path.Combine(Render3DReferenceTests.ModelDirectory, "springs-cape.glb")));
     static readonly Lazy<ModelData> PendulumModel = new(() => GltfImport.Load(Path.Combine(Render3DReferenceTests.ModelDirectory, "springs-pendulum.glb")));
     static readonly Lazy<ModelData> LimitsModel = new(() => GltfImport.Load(Path.Combine(Render3DReferenceTests.ModelDirectory, "springs-limits.glb")));
+    static readonly Lazy<ModelData> FlailModel = new(() => GltfImport.Load(Path.Combine(Render3DReferenceTests.ModelDirectory, "springs-flail.glb")));
     static readonly Lazy<IReadOnlyDictionary<string, SpringPreset>> TestPresets = new(() =>
     {
         using var data = new VirtualFileSystem([Mount.Folder(PresetFolder)]);
@@ -30,6 +33,8 @@ public static class SpringTesting
     public static ModelData Cape => CapeModel.Value;
     public static ModelData Pendulum => PendulumModel.Value;
     public static ModelData Limits => LimitsModel.Value;
+    /// <summary>A flail for the hand socket with a chain of its own (GM3 step 5: an item's own chains).</summary>
+    public static ModelData Flail => FlailModel.Value;
     public static IReadOnlyDictionary<string, SpringPreset> Presets => TestPresets.Value;
 
     /// <summary>The presets with <paramref name="name"/>'s changed.</summary>
@@ -68,11 +73,20 @@ public sealed record SpringScene(string Name, IReadOnlyList<SpringJointSetup[]> 
 
     /// <summary>
     /// The engine's solver on the scene: every joint's tail (chains in order) after each step; without the last pass
-    /// (GM3-P48) unless <paramref name="lastPass"/> (three-vrm has none).
+    /// (GM3-P48) unless <paramref name="lastPass"/> (three-vrm has none); with the broad phase (GM3-P64) unless
+    /// <paramref name="broadPhase"/> is off; how many collider tests the solvers made into <paramref name="tests"/>.
     /// </summary>
-    public List<DVector3[]> Run(bool lastPass = false)
+    public List<DVector3[]> Run(bool lastPass = false, bool broadPhase = true, StrongBox<long>? tests = null)
     {
-        var solvers = Chains.Select(c => new SpringSolver(c, Colliders) { LastPass = lastPass }).ToList();
+        var solvers = Chains.Select(c => new SpringSolver(c, Colliders) { LastPass = lastPass, BroadPhase = broadPhase }).ToList();
+        var steps = Steps(solvers);
+        if (tests != null)
+            tests.Value = solvers.Sum(s => s.CollisionTests);
+        return steps;
+    }
+
+    List<DVector3[]> Steps(List<SpringSolver> solvers)
+    {
         foreach (var solver in solvers)
             solver.Reset(Frames[0]);
         var steps = new List<DVector3[]>();
@@ -218,13 +232,14 @@ public static class SpringScenes
 
     /// <summary>
     /// A scene of the chains whose roots' names start with <paramref name="chains"/> (the body's and those the worn models
-    /// bring, <see cref="FigureSprings"/>'s setups with the test presets), only the slots and colliders they use, under the
-    /// motion for <paramref name="steps"/> steps.
+    /// bring, <see cref="FigureSprings"/>'s setups with the test presets, or <paramref name="presets"/>), only the slots and
+    /// colliders they use, under the motion for <paramref name="steps"/> steps.
     /// </summary>
-    static SpringScene Make(string name, ModelData body, IReadOnlyList<ModelData> worn, string chains, int steps, Func<double, SpringPose> motion)
+    internal static SpringScene Make(string name, ModelData body, IReadOnlyList<ModelData> worn, string chains, int steps, Func<double, SpringPose> motion,
+        IReadOnlyDictionary<string, SpringPreset>? presets = null)
     {
         var skeleton = new Skeleton(body, worn);
-        var springs = new FigureSprings(body, [.. worn.Select(w => (w, new Garment(w, skeleton)))], SpringTesting.Presets);
+        var springs = new FigureSprings(body, [.. worn.Select(w => (w, new Garment(w, skeleton)))], presets ?? SpringTesting.Presets);
         var chosen = springs.Chains.Where(c => c.Owner.Nodes[c.Root].Name.StartsWith(chains, StringComparison.Ordinal)).ToList();
         var colliders = chosen.SelectMany(c => c.Solver.Joints.SelectMany(j => j.Colliders)).Distinct().Order().ToList();
         var slots = new SortedSet<int> { 0 };

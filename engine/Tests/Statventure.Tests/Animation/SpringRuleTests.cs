@@ -8,7 +8,8 @@ namespace Statventure.Tests.Animation;
 /// The springs' rules beyond three-vrm (GM3-P2, GM3-P3, GM3-P5, GM3-P39–GM3-P43; Docs/Animation.md, "Spring bones"): the
 /// step's (the length kept, gravity, stiffness, drag, the colliders and the ground) on the solver, and the clock's (the
 /// fixed step however frames split the time, the cap, a pause, a jump carried, the blend between steps, the replays,
-/// settled chains asking for no redraw) on a figure's springs driven as an actor drives them.
+/// settled chains asking for no redraw, a chain kept by its owner, root and item) on a figure's springs driven as an
+/// actor drives them.
 /// </summary>
 public class SpringRuleTests(ITestOutputHelper output)
 {
@@ -362,44 +363,123 @@ public class SpringRuleTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// GM3-P5: after a seek the chains replay the last second: a figure that seeks to a time is where continuous playback
-    /// left one (still before that second, its chains at rest: gravity off), and seeking there again gives the same bytes.
+    /// GM3-P5 and GM3-P61: after a seek the chains replay the last <see cref="FigureSprings.ReplaySeconds"/> (1.25 s), the body
+    /// rising from its rest pose into the clips' over the replay's first quarter second (<see cref="FigureSprings.RiseSeconds"/>):
+    /// a figure that seeks to a time is where continuous playback left one whose clips held the rest pose until the rise
+    /// was over (its chains at rest: gravity off), and seeking there again gives the same bytes; when the clips are away
+    /// from their rest pose during the rise, the replay rises into their pose instead, and the two differ.
     /// </summary>
     [Fact]
-    public void ASeekReplaysTheLastSecond()
+    public void ASeekReplaysTheTimeBeforeIt()
     {
         var presets = SpringTesting.Presets.ToDictionary(p => p.Key, p => p.Value with { GravityPower = 0 });
-        // The rope's motion 1.3 s later (still until 1.6 s, past the start of the second the seek replays), the lunge the
-        // hips' (the clips'), not the figure's node's: a replay knows the clips' past, not where the game had the node.
-        static SpringPose Late(double time)
+        // The rope's motion some time later (the rope still in the rest pose until 0.3 s), the lunge the hips' (the clips'),
+        // not the figure's node's: a replay knows the clips' past, not where the game had the node.
+        static Func<double, SpringPose> Late(double later) => time =>
         {
-            var pose = SpringScenes.MotionAt("rope", time - 1.3);
+            var pose = SpringScenes.MotionAt("rope", time - later);
             return pose with { Figure = DAffine.Identity, Moves = new Dictionary<string, DVector3> { ["hips"] = pose.Moves["hips"] + pose.Figure.T } };
+        };
+        SpringRig Playing(double later)
+        {
+            var playing = new SpringRig(SpringTesting.Body, [], presets, Late(later));
+            playing.Frame(0);
+            for (var k = 0; k < 150; k++)
+                playing.Frame(1.0 / 60);
+            return playing;
         }
-        var playing = new SpringRig(SpringTesting.Body, [], presets, Late);
-        playing.Frame(0);
-        for (var k = 0; k < 150; k++)
-            playing.Frame(1.0 / 60);
-        var seeking = new SpringRig(SpringTesting.Body, [], presets, Late);
-        seeking.Seek(150.0 / 60);
-        var apart = SpringRig.Apart(playing.Tails(), seeking.Tails());
+        SpringRig Seeking(double later)
+        {
+            var seeking = new SpringRig(SpringTesting.Body, [], presets, Late(later));
+            seeking.Seek(150.0 / 60);
+            return seeking;
+        }
+        // The seek to 2.5 s replays from 2.5 s less the replay (1.25 s), rising for a quarter second. 1.8 s later: the rope
+        // still until 2.1 s, past the rise.
+        const double seekTo = 150.0 / 60, still = 0.3;
+        var replayFrom = seekTo - FigureSprings.ReplaySeconds;
+        Assert.True(still + 1.8 > replayFrom + FigureSprings.RiseSeconds, "the rope moves inside the rise");
+        var seeking = Seeking(1.8);
+        var apart = SpringRig.Apart(Playing(1.8).Tails(), seeking.Tails());
         output.WriteLine($"continuous playback against the seek's replay: {apart:E2} m apart");
         Assert.True(apart < 1e-9, $"the seek's replay is {apart} m from continuous playback");
-        // The chains moved in that second (a replay of a still second would hold nothing).
-        Assert.True(SpringRig.Apart(seeking.Tails(), new SpringRig(SpringTesting.Body, [], presets, Late).Tails()) > 0.01);
+        // The chains moved in the replayed time (a replay of a still time would hold nothing).
+        Assert.True(SpringRig.Apart(seeking.Tails(), new SpringRig(SpringTesting.Body, [], presets, Late(1.8)).Tails()) > 0.01);
         var tails = seeking.Tails();
         seeking.Frame(0.4);
         seeking.Seek(150.0 / 60);
         Assert.True(SpringRig.Apart(tails, seeking.Tails()) == 0, "seeking to the same time again gave other states");
+        // The replay starting with the rope's lunge and swing at their full (0.6 s into its scene), so the rise blends the
+        // rest pose into them where playback had them all along.
+        var rising = SpringRig.Apart(Playing(replayFrom - 0.6).Tails(), Seeking(replayFrom - 0.6).Tails());
+        output.WriteLine($"with the lunge at its full in the rise: {rising:F4} m apart");
+        Assert.True(rising > 0.01, "the seek's replay didn't rise from the rest pose");
     }
 
     /// <summary>
-    /// GM3-P43: a chain met for the first time (a cape put on) replays its last second, as a seek replays it (the same
+    /// GM3-P61: nothing of the rise is seen: it is over inside the replay, before the frame that shows the replay's end. A
+    /// figure that seeks to a time in a pose far from its rest (the hips bent 60° forward, the head turned 45°, held:
+    /// its chains and the cape it wears swing far from where they were made) moves its chains less than a millimetre a
+    /// frame in the half second after the seek and less than two in all: no more than what is left of their settling.
+    /// </summary>
+    [Fact]
+    public void TheRiseIsOverBeforeTheFrameThatShowsTheReplay()
+    {
+        var pose = SpringScenes.MotionAt("tail", 3) with
+        {
+            Turns = new Dictionary<string, DQuaternion> { ["hips"] = SpringScenes.Turn(new(1, 0, 0), 0.57735), ["head"] = SpringScenes.Turn(new(0, 1, 0), 0.414) },
+            Moves = new Dictionary<string, DVector3>(),
+        };
+        var seeking = Rig(_ => pose, [SpringTesting.Cape]);
+        seeking.Frame(0);
+        seeking.Seek(10);
+        var start = seeking.Tails();
+        var last = start;
+        var worst = 0.0;
+        for (var k = 0; k < 30; k++)
+        {
+            seeking.Frame(1.0 / 60);
+            worst = Math.Max(worst, SpringRig.Apart(last, seeking.Tails()));
+            last = seeking.Tails();
+        }
+        var moved = SpringRig.Apart(start, last);
+        output.WriteLine($"after the seek's replay: at most {worst * 1000:F3} mm a frame, {moved * 1000:F3} mm in the half second");
+        Assert.True(worst < 1e-3, $"after the seek's replay a chain moves {worst} m in a frame");
+        Assert.True(moved < 2e-3, $"after the seek's replay a chain moves {moved} m in half a second");
+        // The rise was a long way: the chains of a figure only now met in that pose hang far from their rest.
+        Assert.True(SpringRig.Apart(seeking.Tails(), Rig(_ => pose, [SpringTesting.Cape]).Tails()) > 0.1);
+    }
+
+    /// <summary>
+    /// GM3-P61: a replay asks the clips for no time before 0 (a time under 0 is taken as 0: the pose the clips start in), the
+    /// first meeting at the clock's 0 and at 0.4 s, and a seek to 0.7 s.
+    /// </summary>
+    [Fact]
+    public void AReplayAsksForNoTimeBefore0()
+    {
+        var asked = new List<double>();
+        SpringPose Motion(double time)
+        {
+            asked.Add(time);
+            return Lunge(time);
+        }
+        var rig = new SpringRig(SpringTesting.Body, [], SpringTesting.Presets, Motion);
+        rig.Frame(0);
+        Assert.True(asked.Count >= 60, $"the first meeting asked {asked.Count} poses");
+        var late = new SpringRig(SpringTesting.Body, [], SpringTesting.Presets, Motion);
+        late.Frame(0.4);
+        rig.Seek(0.7);
+        Assert.True(asked.Count >= 180, $"the replays asked {asked.Count} poses");
+        Assert.Equal(0, asked.Min());
+    }
+
+    /// <summary>
+    /// GM3-P43: a chain met for the first time (a cape put on) replays its last 1.25 s, as a seek replays it (the same
     /// bytes as a figure that wore the cape and seeked to that time); the chains the figure had keep their state (the same
     /// bytes as a figure that didn't change).
     /// </summary>
     [Fact]
-    public void ANewChainReplaysItsLastSecondAndTheOthersKeepTheirState()
+    public void ANewChainReplaysAndTheOthersKeepTheirState()
     {
         var changing = Rig(Lunge);
         var same = Rig(Lunge);
@@ -427,5 +507,41 @@ public class SpringRuleTests(ITestOutputHelper output)
         var apart = SpringRig.Apart(cape, Tails(held, SpringTesting.Cape));
         output.WriteLine($"the cape put on, against one held still for its second: {apart:F4} m apart");
         Assert.True(apart > 0.01, "the cape put on hangs as if the figure had been still");
+    }
+
+    /// <summary>
+    /// GM3 step 5, an item's own chains: a chain is the one the figure had when its owner, its root and its item's place
+    /// among the held items are the same. A figure holding the flail in its right hand that takes a second flail on its
+    /// back (the same model: the same chain) has the new one's chain replay its last 1.25 s (the same bytes as a figure that
+    /// held both and seeked to that time), the first's keep its state (the same bytes as a figure that didn't change).
+    /// </summary>
+    [Fact]
+    public void ASecondItemOfTheSameModelBringsItsOwnChain()
+    {
+        var skeleton = new Skeleton(SpringTesting.Body);
+        HeldItem Flail(string socket) => new(SpringTesting.Flail, new Socket(skeleton, socket));
+        SpringRig Holding(params HeldItem[] held) => new(SpringTesting.Body, [], SpringTesting.Presets, Lunge, held: held);
+        var changing = Holding(Flail("socket.hand.R"));
+        var same = Holding(Flail("socket.hand.R"));
+        changing.Frame(0);
+        same.Frame(0);
+        for (var k = 0; k < 50; k++)
+        {
+            changing.Frame(1.0 / 60);
+            same.Frame(1.0 / 60);
+        }
+        changing.Wear([], [Flail("socket.hand.R"), Flail("socket.back")]);
+        changing.Frame(1.0 / 60);
+        same.Frame(1.0 / 60);
+        DVector3[] Tails(SpringRig rig, int item) =>
+            [.. rig.Springs.Chains.Where(c => c.Owner == SpringTesting.Flail && rig.Springs.SlotItems[c.Solver.Joints[0].Slot] == item).SelectMany(c => Enumerable.Range(0, c.Solver.Count).Select(c.Solver.Tail))];
+        var hand = Tails(changing, 0);
+        Assert.Equal(4, hand.Length);
+        Assert.True(SpringRig.Apart(hand, Tails(same, 0)) == 0, "taking the second flail changed the first's chain");
+        var seeking = Holding(Flail("socket.hand.R"), Flail("socket.back"));
+        seeking.Seek(51.0 / 60);
+        var back = Tails(changing, 1);
+        Assert.Equal(4, back.Length);
+        Assert.True(SpringRig.Apart(back, Tails(seeking, 1)) == 0, "the flail taken on the back isn't the one a seek replays");
     }
 }

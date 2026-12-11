@@ -220,8 +220,9 @@ public class LookDataTests
 
     /// <summary>
     /// Assets/Data holds the races and the maker's records only, each kind in its folder, the game's style (GM2 step 5,
-    /// GameStyleTests), since GM3 step 3 the forge's eleven tables, each kind directly in its folder (ForgeDataTests), and since
-    /// GM3 step 8 the artifacts and key items, likewise (ItemDataTests).
+    /// GameStyleTests), since GM3 step 3 the forge's eleven tables, each kind directly in its folder (ForgeDataTests), since
+    /// GM3 step 8 the artifacts and key items, likewise (ItemDataTests), and since GM3 step 5 the tails' spring presets
+    /// (data/springs, Docs/Game/Arms.md, "How it works", step 5).
     /// </summary>
     [Fact]
     public void AssetsDataHoldsTheRacesAndTheMakersRecords()
@@ -232,7 +233,8 @@ public class LookDataTests
         foreach (var file in Directory.GetFiles(DataFolder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(DataFolder, f).Replace('\\', '/')))
             Assert.True(file.StartsWith("data/races/", StringComparison.Ordinal) || file.StartsWith("data/looks/bodies/", StringComparison.Ordinal)
                 || file.StartsWith("data/looks/parts/", StringComparison.Ordinal) || file.StartsWith("data/looks/presets/", StringComparison.Ordinal)
-                || file == "render/styles/game.json" || forge.Contains(Path.GetDirectoryName(file)!.Replace('\\', '/')), file);
+                || file == "render/styles/game.json" || forge.Contains(Path.GetDirectoryName(file)!.Replace('\\', '/'))
+                || Path.GetDirectoryName(file)!.Replace('\\', '/') == "data/springs", file);
     }
 
     /// <summary>

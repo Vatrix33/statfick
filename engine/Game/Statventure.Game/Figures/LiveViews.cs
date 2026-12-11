@@ -579,8 +579,9 @@ sealed class LiveFigure : LiveView
         var machine = animation.Machine is { } definition
             ? new StateMachine(definition, stack, clip => new ClipBinding(animation.Clips.First(c => c.Name == clip), figure.Skeleton))
             : null;
-        // Standing by its soles on the node as the builder set it (GM2-P22, "the figure's ground").
-        var actor = new Actor(built.Model, new Animator(stack, machine)) { Palette = built.Palette, Ground = built.Ground };
+        // Standing by its soles on the node as the builder set it (GM2-P22, "the figure's ground"), its chains swinging by the
+        // builder's presets (GM3 step 5: from where its clock stands, the last 1.25 s replayed, GM3-P43).
+        var actor = new Actor(built.Model, new Animator(stack, machine)) { Palette = built.Palette, Ground = built.Ground, SpringPresets = built.SpringPresets };
         actor.Garments.AddRange(built.Garments);
         actor.Items.AddRange(built.Items);
         actor.Animator.Seek(time);

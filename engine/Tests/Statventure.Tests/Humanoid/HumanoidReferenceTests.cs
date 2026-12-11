@@ -49,8 +49,28 @@ public class HumanoidReferenceTests(GpuFixture gpu)
             scenes.Add(new($"humanoid-{sex}-gear-side", Spec(sex, "side", gear: true, 360, 480), 1.25));
         }
         scenes.AddRange(Posed());
+        scenes.Add(Swung);
         return scenes;
     }
+
+    /// <summary>
+    /// The one skinning check on a simulated pose (GM3-P6, GM3 step 5): the lizardman with his first face and the lizard's
+    /// tail, its chain swung by the game's preset (Assets/Data's data/springs) in evade's leap, from the side. The engine's
+    /// swung chain is written into the scene (<see cref="FigureView.SceneOf"/>), so Blender skins the same turns: the tail's
+    /// weights along its chain held to Blender's armature deformation.
+    /// </summary>
+    static FigureReferenceTests.FigureScene Swung => new("humanoid-lizardman-tail-swung", new FigureSpec
+    {
+        Body = HumanoidFiles.Glb("bodies/lizardman-male-average"),
+        Garments = [HumanoidFiles.Glb("parts/face/lizardman-male-1/lizardman-male-average"), HumanoidFiles.Glb("parts/tail/lizard/lizardman-male-average")],
+        Clips = HumanoidClipList.Library,
+        Play = [new FigurePlay("evade"), new FigurePlay("evade")],
+        Springs = Path.Combine(HumanoidFiles.Engine, "Assets", "Data"),
+        Look = HumanoidFiles.Ember,
+        View = "side",
+        Width = 480,
+        Height = 480,
+    }, 11 / 60.0);
 
     /// <summary>
     /// The figures posed by the family's clips (GM2 step 4b; the library models.pak holds, the clip played twice in turn so

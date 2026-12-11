@@ -1223,7 +1223,14 @@ No pack is committed (Q1).
   draft is written at its stored versions (`RecordDraftTests`). The presets are `spring.preset` 1
   (stiffness, gravityPower, gravityDirection, drag, hitRadius, limitAngle in degrees), the kind "Spring preset" at
   `data/springs/<name>`, its rules its limits (`EngineKindMarksTests`: 39 limited fields); the fixture
-  `spring.preset/hair`.
+  `spring.preset/hair`. `model.node` 4 (GM3 step 5, GM3-P62) makes a node's collider a list, `colliders` (field 16;
+  `ModelNode.V3` the frozen copy whose upgrade makes the one collider a list of one; the fixture `model/colliders`).
+  `model.spring` 2 (GM3-P66, the user's Q44) adds `ties` (field 3, the roots' names of the chains it is tied to, none by
+  default), read from a chain root's `"ties"` extras; version 1 is a frozen copy (`ModelSpring.V1`) whose upgrade gives
+  no ties; the fixture `model/ties` (the sample with a second tassel tied to the first) holds version 2, `model/springs`
+  and `model/colliders` version 1. `ModelData.Validate` adds the ties' rules. The race packs with chains
+  (`models-half-beast.pak`, `models-lizardman.pak`) were made again for it: the same models, `model.spring` 2 in their
+  type tables.
 - **The importer** (`ModelImporter`, `[Importer("models", ".glb")]`; S3-3): each `.glb` of a folder being packed
   becomes one record entry at its path without the ending (`models/figure.glb` → `models/figure`) holding
   `GltfImport.Load` of the file, checked as a loaded model is (`ModelData.Validate`, below), so no pack holds a

@@ -3,6 +3,12 @@
 # slots `fur` and `fur.tip`.
 from bodies import as_build
 from bodies import human
+import springs
+
+# The colliders the Half-Beasts' tails meet (GM3 step 5; parts/tail.py): the body's trunk's and legs'
+# (springs.TAIL_BODY_COLLIDERS), fitted to each body's surface by bodies.body_model, clear of its tails (TAILS) at rest.
+COLLIDERS = springs.TAIL_BODY_COLLIDERS
+TAILS = ("wolf", "fox", "lynx", "bear", "tuft", "curled")
 
 
 def male_average():
