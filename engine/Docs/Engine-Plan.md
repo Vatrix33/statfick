@@ -495,6 +495,9 @@ what needs the user's machines):**
   port's shops, inventories) would. **The user's go: GM3's Q12 (2026-12-04, "Fix it in the engine"), built by GM3's step
   10 (`Docs/Game/Arms.md`).** Where to start: `UI/Paint/UiPainter` with a scroll container of many rows, against
   Blink's cull rect (`CullRect`, `PaintLayerPainter`'s interest rect); `claude-work/m11/step8/ListBenchmark` times it.
+  **Done 2026-12-12** (GM3 step 10, the branch `gm3-step10`; `Docs/Compositing-Port.md`, "What the painter paints";
+  Progress, "GM3 step 10"): Blink 152's cull rects with their expansion; 2,021 rows 4.14 ms a frame on the GPU
+  (`main` before it: 15.91).
 - A status line's text grayscale at 1.65 beside a tall scroller (found 2026-11-07 by M11 step 10, Progress, "M11 step
   10"; open, no go yet: the user decides when): the editor's status line (`footer.status` in `Tools/Editor/Shell/Shell.css`:
   25 px, `overflow: hidden`, a border on top, no background of its own; Lato 13 px in `--muted`) is drawn with grayscale
@@ -1556,7 +1559,8 @@ the design and the tests):
   the models packs until step 18) and GM3-P51 (2026-12-05: the second hand brought to the item by a two-bone solve when
   a clip is bound to a body, step 22), with the rest of GM3-P39–GM3-P57 (steps 1 and 3's questions and the manager's on
   their work, 2026-12-04 and 05) and GM3-P59 (step 8's, 2026-12-06: GM2's copies of the race files follow the data's
-  record version) and GM3-P60 (2026-12-06: the new-style glow built in step 6 as its part 6c), and **GM3's questions
+  record version) and GM3-P60 (2026-12-06: the new-style glow built in step 6 as its part 6c) and GM3-P67 (2026-12-11:
+  the canvas's coverage atlas never cleared in the middle of a frame, fixed by step 10), and **GM3's questions
   from the steps** (Q17–Q30, the user, 2026-12-05 to 07; Q17 not
   the recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
   flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
@@ -1568,7 +1572,7 @@ the design and the tests):
   spread 4.7 times the view's outline, 14 px in the game's look (Q30, 2026-12-07); Abyss's weapons approved (Q29,
   2026-12-07)), in `Docs/Game/Arms.md` ("Decisions").
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
-  earlier milestones"), built by GM3's step 10.
+  earlier milestones"), built by GM3's step 10 (done 2026-12-12).
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
   regions designed and built by GM4 as far as the map goes and filled in by GM6, GM9, GM10 and GM11 with their systems;
   GM4-4 answered by it, GM12's questions moved (GM4-9, GM4-10, GM9-6); 17 milestones, the numbers kept.
@@ -4904,7 +4908,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     of a dark settings screen, over the theme's light checkboxes: `color-scheme` is ignored, a known difference now
     listed); no limit or golden changed. Found beside it and listed ("Small tasks left"): Skia's curve fills, a translucent
     border over a fill, a hairline under a scale, SVG strokes under a pixel, the theme's `color-scheme`; and the shared
-    coverage atlas spoils a frame's earlier draws when it fills (the hairlines have their own). 4465 + 796 = 5261 tests on
+    coverage atlas spoils a frame's earlier draws when it fills (the hairlines have their own; fixed 2026-12-12 by GM3
+    step 10, GM3-P67). 4465 + 796 = 5261 tests on
     the GPU and on lavapipe (`main`: 4425 + 796 = 5221; 40 new); breaks 46, 38 killed, 7 that can't show (a 1/64 px at
     most, or not on a rounded rect), one gap left (an elliptical border drawn as a ring stays within its guard's limit).
   - **GM2's engine task on the ink, "The ink's depth allowance" (2026-11-17/18, a worker on the branch `gm2-ink-cover`,
@@ -5324,6 +5329,22 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     seams (`ItemRules.Context`). The old checks' item and sheet halves as twelve tests. The editor's `LibraryKinds` 170.
     10776 + 1514 = 12290 tests on the GPU and on lavapipe (25 new), tested on `ccc853ba`; mutations 101, 99 killed, 2
     that can't differ (`Docs/Game/Arms.md`, "How it works", step 12).
+  - **GM3 step 10, the painter's long lists (2026-12-11 and 12, a worker on the branch `gm3-step10`):** the engine
+    item "The painter paints every row of a scroll container" (Q12). The painter culls as Blink 152 (`UI/Paint/CullRect.cs`,
+    `UI/Paint/UiPainter.Culling.cs`): a scroller's contents within its view grown by 4000 device px × the expansion
+    ratio along the axes it scrolls (the user's scroller whose contents overflow; a small one by 1024; the page
+    itself), a clip cutting it, a fast layer (will-change, sticky) growing it, a transform mapping it, none under a
+    pixel-moving filter or a running transform animation; a layer, a box in flow, a line and an item whose ink misses
+    it left out, the ink bounded by the painter itself. Blink's expansion kept (without it Chromium's layer bounds
+    aren't the engine's). 2,021 rows 4.14 ms a frame on the GPU (`main`: 15.91), 10,000 19.39 (154.32).
+    With it the manager's GM3-P67: the canvas's coverage atlas, cleared in the middle of a frame when full (spoiling
+    the frame's earlier draws: the old game's shop lost glyphs, 889 pixels past 24 levels at 1), now takes pages past
+    its budget and is cleared at the next `Canvas.Begin` (`Canvas/TextureAtlas.cs`); the shop has none past 24 levels.
+    Every picture both test projects read back hashed on `main` and with the change: 685 of 687 the same bytes on each
+    driver, the shop at 1 and 1.65 the two that moved; no golden, limit or tolerance changed. Three engine differences
+    found beside it left open (`Docs/Notes.md`). 10838 + 1514 = 12352 tests on the GPU and on lavapipe (62 new),
+    tested on `64923c1b`; 93 breaks, 87 caught and 6 accounted for (`Docs/Compositing-Port.md`, "What the painter
+    paints"; `Docs/Game/Arms.md`, "How it works", step 10).
 
 ## Milestones
 

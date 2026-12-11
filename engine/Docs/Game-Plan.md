@@ -2460,7 +2460,8 @@ Each is recorded in `Docs/Engine-Plan.md`, "Small tasks left from earlier milest
 and waits for the user's go, asked when its milestone reaches it:
 - "The painter paints every row of a scroll container" (2,021 rows took 109 ms a frame): the inventory (GM3), the shops
   (GM6), the spell book (GM7), the classes (GM8). The user's go: GM3's Q12 (2026-12-04, "Fix it in the engine"), built by
-  GM3's step 10 (`Docs/Game/Arms.md`).
+  GM3's step 10 (`Docs/Game/Arms.md`). **Done by GM3 step 10** (2026-12-12; `Docs/Compositing-Port.md`, "What the
+  painter paints"): a scroller's contents painted within Blink's cull rect; 2,021 rows 4.14 ms a frame on the GPU.
 - "Music switch during a fade-in": the region crossfade (GM4).
 - "A stop for sound effects": GM1-6's sounds (GM1's own don't need it: each ends by itself, `Docs/Game/Foundation.md`).
 - The CSS today's old stylesheet uses and the engine lacks (`@property`, `-webkit-text-fill-color`, `background-clip:

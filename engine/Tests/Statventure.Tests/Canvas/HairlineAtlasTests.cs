@@ -7,9 +7,9 @@ namespace Statventure.Tests.Canvas;
 
 /// <summary>
 /// Where the hairlines' masks go (Canvas.StrokeRoundRect; Docs/Compositing-Port.md, "Thin rounded borders"): never into the
-/// shared coverage atlas, which is cleared when it fills and so spoils the draws already made from it in that frame (the
-/// old game's shop, its page behind the dialog drawn with stray blocks once the hairlines filled it), but into an atlas
-/// of their own that is cleared between frames only; and a long straight side takes no room in it.
+/// shared coverage atlas (which, until GM3-P67, was cleared when it filled and so spoiled the draws already made from it in
+/// that frame: the old game's shop, its page behind the dialog drawn with stray blocks once the hairlines filled it), but
+/// into an atlas of their own that is cleared between frames only; and a long straight side takes no room in it.
 /// </summary>
 [Collection("GPU")]
 public class HairlineAtlasTests(GpuFixture gpu)

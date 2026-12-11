@@ -586,6 +586,20 @@ The new-style glow (2026-12-06):
   enlarged); a spread per kind of view that is a matter of look is proposed with pictures and asked of the user (the
   user's Q30, 2026-12-07: 4.7 times the view's outline).
 
+The coverage atlas (2026-12-11):
+- **GM3-P67 The canvas's coverage atlas is never cleared in the middle of a frame (the manager, 2026-12-11, on step 10's
+  report)**: when its pages are full it takes another, past its budget if it must, the pages past the budget kept until
+  the frame ends, and the clear is at the next `Canvas.Begin`, as the hairlines' atlas is cleared
+  (`TextureAtlas.TrimAfterFrame`); fixed in step 10, `Canvas/` in its scope for this. Why: `TextureAtlas.Add` cleared
+  the atlas when its four pages of 2048² were full, and every draw the frame had recorded from it read cleared or reused
+  pages (known since 2026-11-18, `Docs/Compositing-Port.md`, "Thin rounded borders", and left). The old game's shop
+  fills it in one frame (its inline SVG scenery drawn as paths): the rail behind its dialog lost glyphs, 889 and 1,527
+  pixels past 24 levels against Chromium at 1 and 1.65 on the GPU (lavapipe 889 and 1,530), within its test's 3 %; step
+  10's culling changed which glyphs were lost (lavapipe 884 and 1,616), the only pictures its probe saw move. With the
+  fix the shop has no pixel past 24 levels at either scale on either driver and is the same culled or not; no golden,
+  limit or tolerance changed. The pictures (`main`, the branch before the fix, the fix, Chromium; the rail's contrast
+  stretched): `claude-work/gm3/step10/findings/rail-contrast@1.png` and `rail-contrast@1.65.png`.
+
 ### Earlier decisions that bind GM3
 
 - **The plan's:** GP-3 (a milestone closes with its final art), GP-4 (every model regenerable from its Blender script),
@@ -1457,7 +1471,7 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | 7 `ForgeRules` | 2 | a worker (rules) | 3 | — |
 | 8 Artifacts, key items, the effect kinds | 2 | a worker (rules) | 3 | — |
 | 9 Weapon and caster parts | 2 | the manager | 4 | — (O1, O3 answered) |
-| 10 The painter's long lists | 3 | a worker (engine) | — | — |
+| 10 The painter's long lists | 3 | a worker (engine), done 2026-12-12 | — | — |
 | 11 Composite items | 3 | a worker (engine) | 5, 6 | — (O3 answered) |
 | 12 The item rules and the gear in the save | 3 | a worker (rules) | 7, 8 | — |
 | 13 Armour, helmets, shields | 3 | the manager | 2, 9's first batch | — (O1, O3 answered) |
@@ -1667,6 +1681,7 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
 **Wave 3**
 
 10. **The painter's long lists** (engine; Q12: the engine item "The painter paints every row of a scroll container").
+    Done 2026-12-12 by the engine worker on `gm3-step10` ("How it works", step 10; with GM3-P67).
     - Owns: `UI/Paint/` (a scroller's content painted within its cull rect as Blink's `CullRect` and
       `PaintLayerPainter`'s interest rect), its tests against Chromium, `claude-work/m11/step8/ListBenchmark`'s measure,
       `Docs/Compositing-Port.md`.
@@ -2392,6 +2407,42 @@ M6's decisions amended there for new-style models (Cel shading, Hatching, Glow, 
   above 100 already). **The user's answers (2026-12-11):** Q72, the old `unequipItem` kept (an unknown id stays in its
   slot, `app.js` 4116–4119); Q73, the checks' messages kept as written (`Docs/Game-Plan.md`, Status, step 12).
 
+### Step 10: the painter's long lists (2026-12-11 and 12, the branch `gm3-step10`)
+
+Q12; the engine item "The painter paints every row of a scroll container"; the rule written out in
+`Docs/Compositing-Port.md`, "What the painter paints".
+- **The rule:** the painter culls as Blink 152 does (`CullRect`, `CullRectUpdater`, `PaintLayerPainter`,
+  `BoxFragmentPainter`; `UI/Paint/CullRect.cs`, `UI/Paint/UiPainter.Culling.cs`): a scroller's contents are painted
+  within its view grown by 4000 device px × the expansion ratio along the axes it scrolls, when the user scrolls it and
+  its contents overflow (a small scroller by 1024; the page itself as any scroller); a clip that doesn't scroll cuts the
+  cull rect, a layer that may move fast grows it, a transform maps it, a pixel-moving filter or a running transform
+  animation turns it off; a layer, a box in flow, a line and an item whose ink misses it are left out. The painter
+  bounds the ink itself, never smaller than what it draws, so no pixel changes. Blink's expansion is kept (culled to the
+  view alone, Chromium's layer bounds weren't the engine's: `CompositingReferenceTests` failed), so a list paints the
+  rows within 4000 px of its view, however long it is.
+- **Measured** (M11 step 8's list measure, the PC's GPU, Release): 2,021 rows 4.14 ms a frame (`main`: 15.91),
+  10,000 rows 19.39 (154.32), 29 rows 1.36 (1.21); what is left grows with the list, slowly (the property trees,
+  built anew every paint).
+- **Pictures:** every picture both test projects read back after a paint, hashed on `main` and with the change on the
+  GPU and on lavapipe: of 687 on each driver 685 the same bytes; the old game's shop at 1 and 1.65 moved, by the
+  coverage atlas's fix (GM3-P67): cleared in the middle of a frame, it had lost glyphs of the rail behind the shop's dialog
+  (889 and 1,527 pixels past 24 levels against Chromium on the GPU), and culling changed which; now it takes pages past
+  its budget within a frame and is cleared at the next (`Canvas/TextureAtlas.cs`), and the shop has no pixel past 24
+  levels, culled or not. No fixture list, golden, limit or tolerance changed.
+- **Tests:** `Ui/CullRectTests.cs` (18; Blink's own cases and two of the rule's edges) and
+  `Ui/LongListReferenceTests.cs` (41: three main-frame pages captured in Chromium at 1 and 1.65, painted as Chromium
+  paints them and the same to the byte culled, culled without expansion and not culled; the rows painted under each kind
+  of cull rect; what is culled left out whole; each kind of ink on a row just outside the view);
+  `Canvas/CanvasUnitTests.cs`, `AtlasTests` (3 new: the atlas's rule).
+  10838 + 1514 = 12352 tests on the GPU and on lavapipe (62 new), tested on `64923c1b`.
+- **Checked by breaking:** 93 breaks (`mutate.py`): the atlas's 12 all caught; of the culling's 81, 75 caught and 6 that
+  can't move a pixel left with their reasons (`Docs/Compositing-Port.md`, "What the painter paints", "Breaks": a select's
+  cull rect, a text mask, a solid outline's offset on an inline box, the glyphs' slack, the shift under a transform, the
+  decorations' room).
+- **Found beside it** (each the same on `main`; open engine items in `Docs/Notes.md`, 2026-12-11): a scroller's own
+  lines painted unscrolled; a transform's overflow left out of its scroller's scrollable overflow (no scrollbar where
+  Chromium gives one); a filter's contents (and a text shadow's blur) clipped before the blur.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -2401,7 +2452,7 @@ list); none yet.
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, each on its own branch; steps 7, 8 and
-23 done; step 12 done); step 4 is done.** Nothing of GM3 waits on the user.
+23 done; steps 10 and 12 done); step 4 is done.** Nothing of GM3 waits on the user.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -2473,3 +2524,9 @@ day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 5 and 6, ea
   unset meaning none (GM3-P30 amended: a frozen v2 can't keep its layout); GM3-P31's correction and checks; the sheet's two
   seams; the old checks' item and sheet halves as twelve tests. 10776 + 1514 = 12290 tests on the GPU and on lavapipe
   (25 new), tested on `ccc853ba`; mutations 101, 99 killed, 2 that can't differ.
+- **2026-12-12, step 10 done (the branch `gm3-step10`, worked on 2026-12-11):** the painter's long lists ("How it
+  works", step 10): a scroller's contents painted within Blink 152's cull rect, its 4000 px expansion kept; 2,021 rows
+  4.14 ms a frame on the GPU (`main`: 15.91). The canvas's coverage atlas no longer cleared in the middle of a frame
+  (GM3-P67): the old game's shop, which filled it, drawn whole, the only pictures that moved. Three engine differences
+  found beside it, each the same on `main`, left open (`Docs/Notes.md`). 10838 + 1514 = 12352 tests on the GPU and on
+  lavapipe (62 new), tested on `64923c1b`; 93 breaks, 87 caught and 6 accounted for.

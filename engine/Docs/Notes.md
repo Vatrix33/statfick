@@ -659,7 +659,8 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   of a Skia scan routine (`claude-work/gm2/round-borders/scripts/hairsim.py`) checked against Chromium's pixels before the
   port found the geometry questions fast (the pill's radius from the snapped box); the shared coverage atlas is cleared
   when it fills, which spoils the draws made from it earlier in the same frame (anything that adds many masks needs an
-  atlas of its own, cleared between frames); a translucent border over a fill is Blink's clip layer, not a ring; the
+  atlas of its own, cleared between frames; fixed 2026-12-12 by GM3-P67: it grows within a frame and is cleared at the
+  next); a translucent border over a fill is Blink's clip layer, not a ring; the
   game's dark screens draw themed checkboxes light (`color-scheme` ignored), a known difference now listed.
 - 2026-11-18 (the PC, GM2's ink task's worker on the branch `gm2-ink-cover`, 4472 + 796 = 5268 tests on the GPU and lavapipe):
   **the ink's cover** (`Docs/Game/Hero.md`, "How it works", "The ink's cover"; `Docs/Renderer-3D.md`, "Feature edges, how
@@ -1140,6 +1141,45 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   **Game inconsistency:** the old `unequipItem` does nothing for a slot whose id names no item (`app.js` 4116–4133:
   `getItem` gives null and it returns), so an item of a mod since removed stays in its slot with no way to take it off;
   the port does the same (Q11 keeps unknown ids). The user's Q72 (2026-12-11): kept as the old game.
+- 2026-12-11 and 12 (the PC, GM3 step 10's worker on the branch `gm3-step10`, 10838 + 1514 = 12352 tests on the GPU
+  and on lavapipe, tested on `64923c1b`): **the painter's long lists** and GM3-P67, the coverage atlas
+  (`Docs/Compositing-Port.md`, "What the painter paints"; `Docs/Game/Arms.md`, "How it works", step 10). Gotchas:
+  - Layout's coordinates are already zoomed (the device scale and the page zoom applied in style, as Blink's zoom for
+    the device scale): a rule in device pixels takes the painter's units times the canvas's scale (1), not times the
+    document's zoom; the document's zoom is the device pixel ratio where Blink asks for one (the cull rect's
+    expansion). The first try multiplied by the zoom and painted 129 rows at 1.65 where Blink paints 200.
+  - Culling to the view alone (Blink's `disable_expansion`, printing's) looked like Q12's answer, but Chromium's layer
+    bounds follow what its expanded cull rect paints: `CompositingReferenceTests` caught it. Read what a Blink rule
+    feeds before leaving part of it out.
+  - "No pixel changed" was shown by a scratch probe (`claude-work/gm3/step10/probe.py`): a thread-static flag set by
+    `UiPainter.Paint` and a hash of every picture `GpuImage.ReadPixels` reads back after it, logged per test method;
+    both test projects run in full on a copy of `main` and on one of the branch, compared as multisets per method
+    (`compare-probe.py`). Stricter than the tests' limits, and it needs no change in the repo. It found the only move:
+    the old game's shop, whose picture changed with the order of draws because the shared atlas was cleared in the
+    middle of the frame (GM3-P67). A picture that moves with the order of draws points at state shared within a frame.
+  - A test that culling changes nothing must also cull without the expansion: with 4000 px to spare, an ink bound that
+    is too small never shows. And a page whose scroller is absolutely placed has an empty body, culled like any empty
+    box (count it, or put the scroller in flow, when a test counts what is culled).
+  - A capture into the repo's references needs the headless cage, not the full-run lock.
+  - Open engine items found beside it (not this step's; each the same on `main`; the manager's word to list them here):
+    - *A scroller's own lines are painted unscrolled.* Text directly inside a scroll container (the scroller its own
+      inline formatting context, no block around the lines) stays where it is at scroll 0 while its atomic inlines
+      scroll: `UiPainter.PaintLines` places the lines from the root's place (`ViewportPosition`) without the root's own
+      scroll. Seen while building `long-list-page` (`Tests/Statventure.Tests/Ui/LongListReferenceTests.cs`) and on
+      `main` with a scratch page (`claude-work/gm3/step10/probe3-base.png`); the fixture wraps such lines in a `<p>`.
+    - *A transform's overflow is left out of its scroller's scrollable overflow.* Rows moved 14 px right by
+      `translateX` past a scroller's edge give it a horizontal scrollbar in Chromium and none in the engine. Seen in
+      `long-list-page`'s first capture (0.89 % of its pixels: the `.rel` rows); the fixture keeps them short of the
+      edge (`margin-right: 20px`).
+    - *A filter's contents are clipped by the clips around it before the filter.* Blink gives a pixel-moving filter a
+      clip expander (`paint_property_tree_builder.cc`, `UpdatePixelMovingFilterClipExpander`), so a blurred box just
+      outside a scroller's view blurs into it; the engine's `Canvas.PushLayer` keeps the clip, so it doesn't. Seen in
+      the source and in `LongListReferenceTests.EachKindOfInkShowsAsWithoutCulling`, whose filter cases had to draw
+      the page on a target larger than its viewport (in a scroller the blur showed nothing past its edge). The same
+      for a text shadow's blur: Blink blurs it in the draw (`text_painter.cc`, a `cc::DrawLooper` with each shadow's
+      blur sigma), clipped after; the engine draws it in a layer with a blur filter (`UiPainter.DrawTextShadows`),
+      clipped first, so text just outside a scroller's view casts no blur into it (the same test's case for it is on
+      the page for that reason; not captured).
 
 ## Asking about design choices (user rule)
 

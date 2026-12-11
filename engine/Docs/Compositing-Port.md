@@ -653,8 +653,9 @@ Chromium's rings to 2 levels before the port.
   (a translation folds into the rect; anything else maps the path's points, `SkPathData::MakeTransform`); the mask cut into
   16 px tiles, the curved ones in an atlas of the hairlines' own and the straight ones (one value along each row, or down
   each column) as plain pixel boxes merged along their line; a wider stroke, or a rect the inset leaves square, is the band
-  as before. The hairlines' atlas is cleared between frames only, once half of it is used (`TrimHairlineAtlas`): the shared
-  coverage atlas is cleared when it fills, which spoils the draws made from it earlier in the frame; with the hairlines in
+  as before. The hairlines' atlas is cleared between frames only, once half of it is used (`TrimHairlineAtlas`; since
+  GM3-P67 `TrimAtlases`): the shared coverage atlas was cleared when it filled, which spoiled the draws made from it
+  earlier in the frame (until GM3-P67, 2026-12-11: "What the painter paints"); with the hairlines in
   it, the old game's shop (`game-shop`, its page behind the dialog) filled it and drew stray blocks (44,479 pixels past 12
   levels, within its 3 % at 24 levels). `PaintTarget.StrokeRoundRect` records one op, not a plain fill. The painter:
   `UiPainter.BorderRing` and `IsSimpleRing` decide Blink's ring (`PaintStyledFill`; a clip layer keeps the band),
@@ -961,6 +962,153 @@ Chromium, every line of it a pixel apart (`game-screen-about-end-dark@1`: 29,741
   held by the pages above). The credits' rows (`rows.json`): 8, all killed (each row left out, its copyright line
   wrong, its text's name wrong, its text not listed, for three-vrm and three.js). Nothing written to the player's real
   folders.
+
+## What the painter paints (GM3 step 10, 2026-12-11 and 12, the branch `gm3-step10`)
+
+**A scroller's contents are painted within Blink's cull rect, not whole.** The engine item "The painter paints every row
+of a scroll container" (found 2026-11-07 by M11 step 8, when an editor entry list of 2,021 rows took 109 ms a frame),
+given its go by the user's Q12 (`Docs/Game/Arms.md`): every box, line and item was painted each frame however far it lay
+outside every view. On `main` (`1606ebec`), measured again before the change: 15.91 ms a frame for 2,021 rows on the
+PC's GPU, 154.32 ms for 10,000, 1.21 ms for 29.
+
+- **The rule (Chromium 152; the files saved in `reference-src/chromium-152-cull/`).**
+  - *The cull rect* (`cull_rect.cc`, `cull_rect.h`): whole device pixels, or infinite. A rect meets it when the rect
+    enclosed in device pixels isn't empty and overlaps it (`Intersects`); a line's ink by its vertical range alone
+    (`IntersectsVerticalRange`); a transform maps it into its local space by the inverse, enclosed (`ApplyTransform`; a
+    transform that can't be inverted leaves it infinite).
+  - *A scroller* (`ApplyScrollTranslation`, `CanExpandForScroll`, `LocalPixelDistanceToExpand`): its contents' cull rect
+    is the cull rect around it cut to its view; or, when the user scrolls it (`overflow` auto or scroll on an axis; not a
+    `select`, which prefers not to be composited) and its contents overflow, its **whole view** (if the cull rect meets it
+    at all: the clips around it are ignored) grown by 4000 device px × the expansion ratio (`kCullRectPixelDistanceToExpand`;
+    the ratio is 1 + (device pixel ratio − 1) × 1, `kCullRectExpansionDPRCoef`) in the scroller's own space
+    (`GeometryMapper::SourceToDestinationApproximateMinimumScale`), at least twice 512 × the ratio; half to each axis
+    when both scroll, what one axis can't use given to the other, each at most its scroll range; then cut to the
+    contents. A small scroller (a view of at most 100,000 × ratio² device px², never the page) grows by that minimum
+    only. The page itself is a scroller like any other: its view the viewport, not the user's to scroll with `overflow:
+    hidden` on the root.
+  - *A layer that may move fast* (`RequiresCullRectExpansion` of its transform node, through `CullRectUpdater`:
+    `will-change` of a transform property, a sticky box whose scroller can scroll; anchor positioning and 3D transforms,
+    which the engine hasn't): its cull rect grown by the same distance along each axis shorter than it.
+  - *Nothing culled* (`CullRectUpdater`, `ShouldUseInfiniteCullRect`) under a filter that moves pixels (blur,
+    drop-shadow: what lies outside can be drawn inside) or a running transform animation; only a clip makes an infinite
+    cull rect finite again.
+  - *What is left out:* a stacked or positioned box whose visual rect (its ink and its layers', through its transform
+    and filters) misses it (`PaintLayerPainter::Paint`); a box in flow whose ink overflow misses it
+    (`BoxFragmentPainter::ShouldPaint`, in each phase); a line whose ink's vertical range misses it
+    (`PaintLineBoxChildItems`); an item on a painted line (text, an inline box, an atomic inline) whose ink misses it.
+  - *Not ported:* the hysteresis (`ChangedEnough`: Blink keeps a cull rect across frames until a scroll has moved it
+    512 px; the engine paints every frame anew and keeps nothing), printing's `disable_expansion`, a composited
+    scroller's separate contents cull rect (the engine paints in one pass: the expanded rect serves both).
+- **Why with the expansion.** Q12 asks that rows outside the view aren't painted; Blink's expansion paints 4000 px past
+  it. Culled without it, as printing culls, 2,021 rows took about 2.4 ms, but Chromium's layers take their bounds from
+  what is painted in the expanded rect, so `CompositingReferenceTests` failed (`shop@1`: a scroller's button layer 405 px
+  high in the engine, 793 in Chromium). With it no test changed, and a list paints at most the rows within 4000 px of its
+  view (383 rows of 22 px in a view 400 px high) however long it is.
+- **The engine** (`UI/Paint/CullRect.cs`, `UI/Paint/UiPainter.Culling.cs`): `CullRect` is the rect and its rules; the
+  painter keeps a stack of them: the page's at the start of each traversal (`BeginCulling`), a scroller's or a clip's
+  with each overflow clip it pushes (`PushCull`, beside `PushOwnClip`; scroller or clip as
+  `PropertyTreeBuilder.NeedsScrollTranslation` decides), a fast layer's growth (`PushLayerExpansion`), a transform's
+  mapping (`PushCullTransform`), an infinite one under a pixel-moving filter. `ShouldPaint` and `ShouldPaintLayer` guard
+  the phases' child loops and `PaintLayer`; `PaintLines` culls lines and items. The analysis pass and the draw pass cull
+  alike (their chunks must match); hit regions are recorded only where something is painted, as Blink's hit test data,
+  so a box wholly outside every clip around it takes none (no point of the viewport could reach it). Units: layout's
+  coordinates are already zoomed (the device scale and the page zoom applied in style, as Blink's zoom for the device
+  scale), so the painter's units are device pixels times the canvas's scale (1 in practice); the expansion ratio takes
+  the document's zoom.
+- **Ink, bounded rather than measured.** The engine's layout keeps no ink overflow, so the painter finds it each paint
+  (kept from the analysis pass to the draw pass): a box's own (`InkOverflowRect`: shadows, outline, a focus ring around
+  what it shows), its marker, a range input's thumb, its lines or its children in flow, cut to its overflow clip (a box
+  that clips both ways: its padding box, what it holds not looked at); on a line, text from the line's top to its bottom
+  and a font size past its end, its glyphs within their face's bounding box (FreeType's, the head table's; an icon face's
+  icons' extents) with room for synthetic oblique and hinting, its decorations (the geometry the painter draws them by),
+  all of it again at each text shadow grown by its blur; an inline box's fragment and outline; an atomic inline's ink; a
+  layer adds its layers', its filters' reach and its transform. It is larger than Blink's measured ink by a few pixels at
+  most (a row's text bounded by its line, not its glyphs), so a row at the cull rect's edge may be painted where Blink
+  leaves it out, and never smaller: what is culled lies wholly outside every clip around it, so no pixel changes (tested
+  to the byte with the expansion off, the cull rect then the view alone).
+- **Measured** (`claude-work/gm3/step10/ListBenchmark`, M11 step 8's list measure: the editor's entry list as it was
+  before P37, every row an element, in a pane 320 × 640 px; a frame is the painter's two passes, the canvas's render
+  and the wait for the device; Release, headless, the mean of 40 frames after 40 to warm up; the PC's GPU, lavapipe):
+
+  | Rows | `main` (`1606ebec`), GPU | With the cull rect, GPU | `main`, lavapipe | With the cull rect, lavapipe |
+  | --- | --- | --- | --- | --- |
+  | 29 | 1.21 ms | 1.36 ms | 4.07 ms | 4.03 ms |
+  | 2,021 | 15.91 ms | 4.14 ms | 23.79 ms | 6.66 ms |
+  | 10,000 | 154.32 ms | 19.39 ms | 179.07 ms | 22.93 ms |
+
+  (A frame at the list's top; scrolled to the middle a little more, with the 4000 px on both sides.) What is left grows
+  with the list, slowly: the property trees, built anew every paint for every box (`PropertyTreeBuilder.Build`, about
+  0.15 µs a box), and the phases' walks over the rows to cull them.
+- **What moved:** the old game's shop, by the atlas's fix alone (next). Both test projects run on `main` and with the
+  change, every picture read back after a paint hashed (a scratch probe in `GpuImage.ReadPixels`,
+  `claude-work/gm3/step10/probe.py`): of the 687 pictures on each driver 685 are the same bytes; the shop at 1 and 1.65
+  (`GamePaintTests`, `ScaledGameTests`) is now drawn whole, the same bytes culled or not. No fixture list, golden, limit or
+  tolerance changed.
+- **The coverage atlas, never cleared in a frame (GM3-P67, the manager's, 2026-12-11; `Docs/Game/Arms.md`).** The probe's
+  first run moved the shop's two pictures and nothing else. The cause was older: `TextureAtlas.Add` cleared the canvas's
+  shared coverage atlas when its four pages of 2048² were full, in the middle of the frame, and every draw the frame had
+  recorded from it then read cleared or reused pages (known since the thin rounded borders, "Thin rounded borders", and
+  left). The shop fills it in one frame (its inline SVG scenery drawn as paths), so the rail behind its dialog lost
+  glyphs: 889 and 1,527 pixels past 24 levels against Chromium at 1 and 1.65 on the GPU (lavapipe 889 and 1,530), within
+  the test's 3 %; culling changed which glyphs were lost (lavapipe 884 and 1,616). Now a full atlas takes another page,
+  past its budget (`MaxPages`) if it must, and keeps every entry until the frame ends; `Canvas.Begin` trims each atlas
+  that went past its budget (`TextureAtlas.TrimAfterFrame`: cleared, its pages past the budget let go; the hairlines'
+  atlas is also cleared once half used, as before). The shop: no pixel past 24 levels at 1 or 1.65 on either driver. A
+  frame that needs more than the budget makes its masks again each frame, as it did, now without the damage. Tests:
+  `Canvas/CanvasUnitTests.cs`, `AtlasTests` (3 new: the rule on a small atlas; each of the canvas's three atlases trimmed
+  when the next frame begins; a star drawn before twenty masks of a megapixel keeps its pixels; the packing test keeps
+  its packing and leaves the old clear).
+- **Tests.** `Tests/Statventure.Tests/Ui/CullRectTests.cs` (18): Blink's own `cull_rect_test.cc` cases (intersection,
+  enclosing, vertical ranges, transforms, a scroller's contents cull rect with and without expansion, small, partial,
+  whole, a ratio of 3, a tiny one, no intersection), which scrollers expand, a fast layer's growth and the distance,
+  a small scroller's area by the ratio squared, and what one axis's scroll range can't use given to the other.
+  `Tests/Statventure.Tests/Ui/LongListReferenceTests.cs` (41): three main-frame pages captured in Chromium
+  (`make-scaled-paint-references.sh <scale> 1 long-list-fixtures.json` at 1 and 1.65): `long-list-entries` (300 rows of
+  the old entry list, half a row cut at each edge), `long-list-ink` (rows whose shadows, outlines, decorations and tall
+  glyphs cross the view's edges from outside, two whose shadows land in it from more than 4000 px away) and
+  `long-list-page` (the page scrolled 5003 px under a fixed panel of scrollers: one that only clips, a horizontal one,
+  lines of text, positioned and transformed rows), each painted as Chromium paints it and the same to the byte culled,
+  culled without expansion and not culled; the rows a traversal paints (its hit regions) for 29 and 2,021 rows at 1 and
+  1.65 and under each kind of cull rect (the page, small, at half its size, `overflow: hidden`, a clip, layers, a fast
+  layer, a sticky box in a clip, an animation); what is culled left out whole (counted); each kind of ink on a row just
+  outside the view.
+- **Breaks** (`mutate.py` under the lock in a headless cage; `claude-work/gm3/step10/mutations/culling.json` and
+  `atlas.json`, made by `make-mutations.py` and `make-atlas-mutations.py`): 93 breaks.
+  The atlas's 12 (the old clear in the middle of a frame, with and without its spill; the trim never, within the budget,
+  without a clear, keeping the pages past the budget, reporting no clear; each of the canvas's three atlases left
+  untrimmed, the hairlines' half rule gone, no trim at the frame's start) all caught; the old clear also fails 3 of the 4
+  `AtlasTests` by hand (the star, its generation check left out, 33,235 pixels off). Of the culling's 81, 75 caught: the
+  first run caught 60, and the 21 it missed brought two `CullRectTests` (a small scroller's area by the ratio squared,
+  what one axis can't use given to the other) and ten ink cases (a text shadow's blur, a glyph above its font's ascent,
+  focus rings around a block's and an inline box's content, an anchor's around a positioned descendant, an inline box's
+  shadow, a child's shadow, a slider's thumb, a list marker, a disclosure marker; the focus ring and drop shadow cases
+  without the text and background that hid what they test), which catch 15. Nothing written to the
+  player's real folders. The 6 left can't move a pixel:
+  - *A select's cull rect expanding*: the engine draws a select as a replaced box with no boxes inside, so nothing in it
+    is culled.
+  - *Culling inside a `background-clip: text` mask*: what it would leave out of the mask lies outside every clip around it.
+  - *A solid outline's offset in an inline box's reach on its lines*: such an outline goes around the box's own fragments,
+    which `InkOverflowRect` takes in with the offset (the reach is for focus rings around content, tested).
+  - *The glyphs' slack* (a sixteenth of the size and 2 px past the face's bounding box): the box bounds every glyph; the
+    slack is room for rounding at its edge.
+  - *The shift under a transform*: a transformed box's offset rounded to whole pixels, under half a pixel; backgrounds and
+    borders are snapped, so a box whose unshifted ink misses the view paints nothing in it.
+  - *The decorations' room around their geometry*: they draw within it (snapped lines, the wave's stroke inside its
+    whole-pixel box); the room is the clip they are drawn in.
+- **Found beside it, not changed** (open engine items in `Docs/Notes.md`, 2026-12-11; each the same on `main`):
+  - *A scroller's own lines are painted unscrolled.* Text directly inside a scroll container (the scroller its own
+    inline formatting context, no block around the lines) stays where it is at scroll 0 while its atomic inlines scroll:
+    `PaintLines` places the lines from the root's place without the root's own scroll. `long-list-page` puts such lines in
+    a paragraph.
+  - *A transform's overflow isn't in its scroller's scrollable overflow.* Rows moved 14 px right (`translateX`) past a
+    scroller's edge give it a horizontal scrollbar in Chromium and none in the engine (0.9 % of `long-list-page`'s
+    pixels). `long-list-page` keeps them short of the edge.
+  - *A filter's contents are clipped by the clips around it before the filter.* Blink gives a pixel-moving filter a clip
+    expander (`PaintPropertyTreeBuilder`, `UpdatePixelMovingFilterClipExpander`), so a blurred box just outside a
+    scroller's view blurs into it; in the engine (`Canvas.PushLayer` keeps the clip) it doesn't. Read in the source, not
+    captured. The same for a text shadow's blur (Blink's is the draw's, `cc::DrawLooper`, clipped after; the engine's a
+    layer's filter, `UiPainter.DrawTextShadows`, clipped first).
+
 
 ## Status (2026-10-25)
 

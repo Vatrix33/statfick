@@ -9,8 +9,11 @@ public readonly record struct AtlasEntry(int Page, int TextureIndex, int X, int 
 /// <summary>
 /// Single-channel (coverage) atlas pages for glyphs and rasterized paths. Rectangles are packed in
 /// shelves; the CPU keeps a copy of each page and changed regions are copied to the GPU at the start
-/// of the next canvas render. When every page is full the atlas is cleared (callers drop their
-/// cached entries through <see cref="Generation"/>).
+/// of the next canvas render. When every page is full the atlas takes another, past <see cref="MaxPages"/>
+/// if it must: it is never cleared while a frame's draws may still use its entries (GM3-P67: cleared in the
+/// middle of a frame, it spoiled every draw made from it earlier in that frame). Between frames
+/// <see cref="TrimAfterFrame"/> clears an atlas that went past its budget (callers drop their cached
+/// entries through <see cref="Generation"/>).
 /// </summary>
 public sealed class TextureAtlas : IDisposable
 {
@@ -29,6 +32,7 @@ public sealed class TextureAtlas : IDisposable
     readonly List<Page> _pages = [];
 
     public int PageSize { get; }
+    /// <summary>The pages the atlas keeps from one frame to the next (a frame takes more if it must).</summary>
     public int MaxPages { get; }
     /// <summary>Bytes per pixel: 1 (coverage) or 4 (RGBA, e.g. LCD glyph masks).</summary>
     public int BytesPerPixel { get; }
@@ -53,8 +57,6 @@ public sealed class TextureAtlas : IDisposable
             throw new ArgumentException($"{width}x{height} does not fit an atlas page of {PageSize}");
         if (!TryPlace(width, height, out var page, out var x, out var y))
         {
-            if (_pages.Count >= MaxPages)
-                Clear();
             AddPage();
             if (!TryPlace(width, height, out page, out x, out y))
                 throw new InvalidOperationException("atlas placement failed");
@@ -133,6 +135,24 @@ public sealed class TextureAtlas : IDisposable
             page.DirtyY1 = PageSize;
         }
         Generation++;
+    }
+
+    /// <summary>
+    /// Between frames (<see cref="Canvas.Begin"/>): an atlas that took pages past <see cref="MaxPages"/> in the frame
+    /// before is cleared and lets those pages go, so each frame starts within the budget and keeps the entries it
+    /// adds until it ends. Returns whether it cleared.
+    /// </summary>
+    public bool TrimAfterFrame()
+    {
+        if (_pages.Count <= MaxPages)
+            return false;
+        Clear();
+        for (var i = _pages.Count - 1; i >= MaxPages; i--)
+        {
+            _pages[i].Image.Dispose();
+            _pages.RemoveAt(i);
+        }
+        return true;
     }
 
     /// <summary>Copies changed regions to the GPU (outside any rendering pass).</summary>

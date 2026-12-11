@@ -139,13 +139,6 @@ public sealed partial class Canvas
         return true;
     }
 
-    /// <summary>Clears the hairlines' atlas between frames once half of it is used (a frame never fills the other half).</summary>
-    void TrimHairlineAtlas()
-    {
-        if (_hairlineAtlas is { } atlas && atlas.UsedPages * 2 >= atlas.MaxPages)
-            atlas.Clear();
-    }
-
     /// <summary>
     /// The hairline's mask (cached) cut into tiles of <see cref="HairlineTile"/> pixels: a tile with nothing is dropped, a
     /// tile whose every row holds one value (a piece of a horizontal line) or whose every column does (a vertical one)

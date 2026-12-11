@@ -227,30 +227,13 @@ public sealed partial class UiPainter
         var geometries = new List<(DecorationGeometry Geometry, Color Color)>();
         var cuts = new List<RectF>();
         var skipInk = fragment.Style.TextDecorationSkipInk;
-        foreach (var (decoration, box, thickness) in fragment.Decorations)
+        foreach (var (geometry, decoration) in DecorationLineGeometries(fragment, lineThrough))
         {
             // In a text mask, black (TextDecorationPainter::LineColorForPhase with BackgroundClipTextDecoration, stable in 152).
             var color = colorOverride ?? (_textClip ? Color.Black : decoration.Color);
-            if (lineThrough)
-            {
-                if (decoration.LineThrough)
-                    geometries.Add((LineData(decoration.Style, DecorationLines.LineThrough, fragment.Text, 2 * box.Font.Ascent / 3 - thickness / 2, thickness), color));
-                continue;
-            }
-            if (decoration.Underline)
-            {
-                // The offset is from the decorating box; the line is placed on this fragment.
-                var offset = UnderlineOffset(box.Style, box.Font, decoration.UnderlineOffset, thickness) + (box.ContentTop - fragment.Text.Y);
-                var geometry = LineData(decoration.Style, DecorationLines.Underline, fragment.Text, offset, thickness);
+            if (!lineThrough)
                 cuts.AddRange(InkCuts(fragment, geometry, skipInk));
-                geometries.Add((geometry, color));
-            }
-            if (decoration.Overline)
-            {
-                var geometry = LineData(decoration.Style, DecorationLines.Overline, fragment.Text, -MathF.Floor(thickness), thickness);
-                cuts.AddRange(InkCuts(fragment, geometry, skipInk));
-                geometries.Add((geometry, color));
-            }
+            geometries.Add((geometry, color));
         }
         if (geometries.Count == 0)
             return;
@@ -269,6 +252,44 @@ public sealed partial class UiPainter
                 _canvas.PopLayer();
         }
         DrawDecorationGeometries(geometries, cuts, Vector2.Zero, null);
+    }
+
+    /// <summary>
+    /// The lines a fragment's decorations draw, in order: each decoration's underline, then its overline; or (with
+    /// <paramref name="lineThrough"/>) the line-throughs.
+    /// </summary>
+    static IEnumerable<(DecorationGeometry Geometry, AppliedDecoration Decoration)> DecorationLineGeometries(FragmentDecorations fragment, bool lineThrough)
+    {
+        foreach (var (decoration, box, thickness) in fragment.Decorations)
+        {
+            if (lineThrough)
+            {
+                if (decoration.LineThrough)
+                    yield return (LineData(decoration.Style, DecorationLines.LineThrough, fragment.Text, 2 * box.Font.Ascent / 3 - thickness / 2, thickness), decoration);
+                continue;
+            }
+            if (decoration.Underline)
+            {
+                // The offset is from the decorating box; the line is placed on this fragment.
+                var offset = UnderlineOffset(box.Style, box.Font, decoration.UnderlineOffset, thickness) + (box.ContentTop - fragment.Text.Y);
+                yield return (LineData(decoration.Style, DecorationLines.Underline, fragment.Text, offset, thickness), decoration);
+            }
+            if (decoration.Overline)
+                yield return (LineData(decoration.Style, DecorationLines.Overline, fragment.Text, -MathF.Floor(thickness), thickness), decoration);
+        }
+    }
+
+    /// <summary>
+    /// Where a fragment's decorations can paint (for its ink, <see cref="TextItemInk"/>, which adds the text's shadows):
+    /// each line's bounds grown as <see cref="DrawDecorationGeometries"/> grows them for the area its pieces draw in.
+    /// </summary>
+    static RectF DecorationInk(FragmentDecorations fragment)
+    {
+        var ink = RectF.Empty;
+        foreach (var lineThrough in (ReadOnlySpan<bool>)[false, true])
+            foreach (var (geometry, _) in DecorationLineGeometries(fragment, lineThrough))
+                ink = ink.Union(DecorationBounds(geometry).Inflate(geometry.Thickness + 2));
+        return ink;
     }
 
     /// <summary>

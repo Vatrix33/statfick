@@ -69,9 +69,10 @@ public class PaintReferenceTests(GpuFixture gpu)
         Golden.Match("ui-" + name, Render(gpu.Device, document, fixture.Width, fixture.Height), tolerance: fixture.Tolerance, maxDifferentRatio: 0.002);
     }
 
-    public static RgbaImage Render(GpuDevice device, UiDocument document, int width, int height)
+    public static RgbaImage Render(GpuDevice device, UiDocument document, int width, int height, Action<UiPainter>? setUp = null)
     {
         using var painter = new UiPainter(document);
+        setUp?.Invoke(painter);
         using var canvas = new CanvasRenderer(device);
         using var target = GpuImage.CreateRenderTarget(device, width, height);
         var frame = device.BeginFrame();

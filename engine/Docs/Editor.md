@@ -1958,6 +1958,8 @@ screen); the dialog's box is pixel for pixel the committed capture's. Pixels pas
   captures are otherwise the same (the dialog's box at 1.65 now pixel for pixel step 4's capture on the desktop).
 - *The painter paints every row of a scroll container, seen or not* (no cull rect as Blink's): 0.05 ms a row on the GPU,
   which is what made P37's list slow. The engine wasn't changed; the editor's list makes only the rows in view.
+  *Done by GM3 step 10 (2026-12-12; `Docs/Compositing-Port.md`, "What the painter paints"): the painter culls as
+  Blink; the editor's list keeps P37's rows.*
 
 **Choices the design left to the step** (made here): the names above; the marks' glyphs for a copy (↑) and an unreadable
 entry (×) (in Lato, which has no ▸ or ⚠); folders first, then entries; the top folders open when a pack opens; an active
@@ -3232,7 +3234,7 @@ on the GPU and on lavapipe. **The full suite: 3496 tests, passing on the GPU and
   milestones"): control labels a device pixel low at 1.65 (step 4 and on); a composited box's text grayscale at 1.65 where
   Chromium's is LCD (and an editor dialog over a composited scroller, step 12; a status line beside a tall scroller, step
   10); a select with its own padding 6–7 px wider than Chromium's (step 9); the painter paints every row of a scroll
-  container (step 8); a textarea's `line-height` (step 11); a positioned box with a z-index inside a scroller, composited
+  container (step 8; done by GM3 step 10, 2026-12-12); a textarea's `line-height` (step 11); a positioned box with a z-index inside a scroller, composited
   apart in Chromium, and a stacking context on the form's rows (step 10); `ValueShape.TextOf` made public (step 10); a stop
   for sound effects (step 13).
 
@@ -3418,7 +3420,7 @@ rows painted; 1.4 ms now); the `editor/` settings (`shell.json`: the zoom level 
 0 and 0.002 %, `list-unreadable` 0 and 0.001 %, `browser` 0.004 % and 0.008 % (the limit 0.2 %); the shell's, the dialog's
 and step 9's screens captured again with the list in their entry pane, as before. Found and fixed: the capture harness's
 window sat out of X11's range at 1.65 (no focus rings in captures made under cage); found, not changed: the painter
-paints every row of a scroll container, seen or not. 94 new tests (`Tests/Statventure.Tests/Editor/Opening/`); step 4's
+paints every row of a scroll container, seen or not (done by GM3 step 10, 2026-12-12). 94 new tests (`Tests/Statventure.Tests/Editor/Opening/`); step 4's
 and step 9's tests that assumed no Open handler, no file browser or the dialog first in the fixture list now see this
 step's parts. The full suite passes on the GPU and on lavapipe, inside a headless Wayland compositor: 3250 tests (`main`'s 3156 at `22ee667` and 94 new), none skipped (the GPU 1 min 15 s, lavapipe 1 min 41 s; the screens on lavapipe within a few pixels of the GPU's).
 Mutations: 251 in the first run (`~/.cache/stat-fick-build/claude-work/m11/step8-mutations.json`, its chunks `-1` to `-4` and `-window`, the editor application's wiring run inside a headless cage; made by `step8/make-mutations.py`): 229 killed, 18 survived, 4 didn't build; 3 survivors were redundant code, removed (the tree's press handler: a press focuses the tree anyway; Right's check that an open folder's next item is inside it, which it always is; a `[hidden]` rule the browser's own stylesheet has), 12 were gaps closed by tests (a game pack's problem named without its folder, a compressed file's size, a settings file that isn't an object, the "Hidden" box kept when going to a folder, the selection kept when listing again, a size between 1,000 and 1,024 of a unit, a dialog's task read only once done (one survivor was a test waiting on a question a broken rule left open), a refused drop's own task, a relative name dropped, the status line's capital, the overscan's number, and the window's options in the settings tests' filter), and the 4 that didn't build were rewritten to build; the rerun (`step8-mutations-rerun.json`, 16) killed all 16. The list as it stands, 248, has 245 killed and 3 accounted for: looks under the screens' limits (the marks not ember, the active row's 1 px outline, an open folder's triangle closed: a few hundred pixels of 640,000). Nothing written to the player's real folders. Renders for the user:

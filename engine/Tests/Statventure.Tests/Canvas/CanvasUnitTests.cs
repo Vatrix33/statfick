@@ -2,6 +2,7 @@ using System.Numerics;
 using Statventure.Canvas;
 using Statventure.Core;
 using Statventure.Tests.Infrastructure;
+using CanvasRenderer = Statventure.Canvas.Canvas;
 using Path = Statventure.Canvas.Path;
 
 namespace Statventure.Tests.Canvas;
@@ -135,7 +136,7 @@ public class PathTests
 public class AtlasTests(GpuFixture gpu)
 {
     [Fact]
-    public void EntriesArePackedWithoutOverlapAndClearingStartsAGeneration()
+    public void EntriesArePackedWithoutOverlap()
     {
         using var atlas = new TextureAtlas(gpu.Device, pageSize: 128, maxPages: 1);
         var entries = Enumerable.Range(0, 20).Select(i => atlas.Add(20, 10 + i % 5, new byte[20 * (10 + i % 5)])).ToList();
@@ -144,12 +145,108 @@ public class AtlasTests(GpuFixture gpu)
             {
                 var a = entries[i];
                 var b = entries[j];
-                var overlap = a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
+                var overlap = a.Page == b.Page && a.X < b.X + b.Width && b.X < a.X + a.Width && a.Y < b.Y + b.Height && b.Y < a.Y + a.Height;
                 Assert.False(overlap, $"entries {i} and {j} overlap");
             }
+    }
+
+    /// <summary>
+    /// A full atlas takes pages past its budget rather than clear while a frame's draws still use its entries (GM3-P67:
+    /// cleared in the middle of a frame, it spoiled what the frame had drawn from it), and is cleared between frames, back
+    /// within its budget; an atlas within its budget keeps its entries from one frame to the next.
+    /// </summary>
+    [Fact]
+    public void AFullAtlasGrowsInTheFrameAndIsClearedAfterIt()
+    {
+        using var atlas = new TextureAtlas(gpu.Device, pageSize: 128, maxPages: 1);
         var generation = atlas.Generation;
-        for (var i = 0; i < 40; i++)
+        // Four 60 px squares to a page of 128 (two shelves of two).
+        var entries = Enumerable.Range(0, 40).Select(_ => atlas.Add(60, 60, new byte[3600])).ToList();
+        Assert.Equal(generation, atlas.Generation);
+        Assert.Equal(10, atlas.PageCount);
+        Assert.Equal(40, entries.Select(e => (e.Page, e.X, e.Y)).Distinct().Count());
+        Assert.True(atlas.TrimAfterFrame());
+        Assert.Equal(generation + 1, atlas.Generation);
+        Assert.Equal(1, atlas.PageCount);
+        Assert.Equal(0, atlas.UsedPages);
+        for (var i = 0; i < 4; i++)
             atlas.Add(60, 60, new byte[3600]);
-        Assert.True(atlas.Generation > generation);
+        Assert.False(atlas.TrimAfterFrame());
+        Assert.Equal(generation + 1, atlas.Generation);
+        Assert.Equal(1, atlas.UsedPages);
+    }
+
+    /// <summary>
+    /// The canvas's atlases are trimmed when its next frame begins: the shared coverage atlas, the LCD glyphs' and the
+    /// hairlines', each filled past its budget in one frame (an entry over half a page wide takes a page of its own).
+    /// </summary>
+    [Fact]
+    public void EachOfTheCanvasAtlasesIsTrimmedWhenTheNextFrameBegins()
+    {
+        using var canvas = new CanvasRenderer(gpu.Device);
+        canvas.Begin(100, 100);
+        TextureAtlas[] atlases = [canvas.Atlas, canvas.LcdAtlas, canvas.HairlineAtlas];
+        var generations = atlases.Select(a => a.Generation).ToArray();
+        foreach (var atlas in atlases)
+        {
+            var side = atlas.PageSize / 2 + 1;
+            var pixels = new byte[side * side * atlas.BytesPerPixel];
+            for (var i = 0; i <= atlas.MaxPages; i++)
+                atlas.Add(side, side, pixels);
+            Assert.Equal(atlas.MaxPages + 1, atlas.PageCount);
+        }
+        Assert.Equal(generations, atlases.Select(a => a.Generation));
+        canvas.Begin(100, 100);
+        Assert.Equal(generations.Select(g => g + 1), atlases.Select(a => a.Generation));
+        Assert.All(atlases, a => Assert.Equal(a.MaxPages, a.PageCount));
+        Assert.All(atlases, a => Assert.Equal(0, a.UsedPages));
+    }
+
+    /// <summary>
+    /// A frame whose masks fill the canvas's coverage atlas (GM3-P67; the old game's shop, whose scenery's paths filled it
+    /// and lost glyphs drawn before them): a star drawn first, then twenty squares' masks of about a megapixel each, more
+    /// than the atlas's four pages of 2048² hold; the star's pixels are those it has drawn alone, and the atlas is cleared
+    /// when the next frame begins.
+    /// </summary>
+    [Fact]
+    public void AFrameThatFillsTheAtlasKeepsItsEarlierDraws()
+    {
+        const int width = 1250, height = 1000, star = 240;
+        var device = gpu.Device;
+        using var canvas = new CanvasRenderer(device);
+        using var target = Statventure.Graphics.GpuImage.CreateRenderTarget(device, width, height);
+        byte[] Draw(int squares)
+        {
+            var frame = device.BeginFrame();
+            canvas.Begin(width, height);
+            canvas.FillRect(new RectF(0, 0, width, height), Color.White);
+            canvas.FillPath(Path.ParseSvg("M120 10 L190 230 L10 90 L230 90 L50 230 Z"), Brush.Solid(Color.FromHex("#2a4d8f")));
+            for (var i = 0; i < squares; i++)
+                canvas.FillPath(Path.Rectangle(new RectF(250 + i * 0.25f, 0.5f, 1000 - i, 999)), Brush.Solid(Color.FromHex("#c9533a")));
+            if (squares > 0)
+            {
+                Assert.True(canvas.Atlas.PageCount > canvas.Atlas.MaxPages, $"{canvas.Atlas.PageCount} pages");
+                Assert.Equal(0, canvas.Atlas.Generation);
+            }
+            canvas.Render(frame, target);
+            device.EndFrame(frame);
+            device.WaitIdle();
+            return target.ReadPixels();
+        }
+        var alone = Draw(0);
+        var filled = Draw(20);
+        var differing = 0;
+        for (var y = 0; y < star; y++)
+            for (var x = 0; x < star; x++)
+                for (var c = 0; c < 4; c++)
+                    if (alone[(y * width + x) * 4 + c] != filled[(y * width + x) * 4 + c])
+                    {
+                        differing++;
+                        break;
+                    }
+        Assert.Equal(0, differing);
+        canvas.Begin(width, height);
+        Assert.Equal(1, canvas.Atlas.Generation);
+        Assert.Equal(canvas.Atlas.MaxPages, canvas.Atlas.PageCount);
     }
 }

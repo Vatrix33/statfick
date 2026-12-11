@@ -13,6 +13,19 @@ public sealed partial class Canvas
     /// <summary>The coverage atlas shared by rasterized paths and (later) glyphs.</summary>
     public TextureAtlas Atlas => _atlas ??= new TextureAtlas(_device);
 
+    /// <summary>
+    /// Between frames: each atlas that went past its budget in the frame before is cleared (<see
+    /// cref="TextureAtlas.TrimAfterFrame"/>; GM3-P67: never in a frame), and the hairlines' once half of it is used (a
+    /// frame never fills the other half).
+    /// </summary>
+    void TrimAtlases()
+    {
+        _atlas?.TrimAfterFrame();
+        _lcdAtlas?.TrimAfterFrame();
+        if (_hairlineAtlas is { } atlas && !atlas.TrimAfterFrame() && atlas.UsedPages * 2 >= atlas.MaxPages)
+            atlas.Clear();
+    }
+
     public void FillPath(Path path, Brush brush, FillRule rule = FillRule.NonZero) => DrawPath(path, brush, rule, null);
 
     public void StrokePath(Path path, Brush brush, StrokeStyle stroke) => DrawPath(path, brush, FillRule.NonZero, stroke);

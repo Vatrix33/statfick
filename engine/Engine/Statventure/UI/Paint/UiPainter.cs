@@ -112,7 +112,7 @@ public sealed partial class UiPainter : IDisposable
         // LCD antialiasing; then the drawing, in the same chunks.
         _contentful = false;
         Traverse(canvas, analyze: true);
-        Traverse(canvas, analyze: false);
+        Traverse(canvas, analyze: false, keepInk: true);
         // PaintTiming's first contentful paint: a frame with text, an image, SVG or a surface.
         if (_contentful)
             _document.PaintedContent();
@@ -133,7 +133,7 @@ public sealed partial class UiPainter : IDisposable
         return Layers!;
     }
 
-    void Traverse(CanvasRenderer? canvas, bool analyze)
+    void Traverse(CanvasRenderer? canvas, bool analyze, bool keepInk = false)
     {
         var version = _document.VisualVersion;
         var viewport = _document.Layout.Viewport;
@@ -147,6 +147,7 @@ public sealed partial class UiPainter : IDisposable
         }
         else if (canvas is not null && _analysis is not null)
             _canvas.BeginChunks(_analysis);
+        BeginCulling(viewport, keepInk);
         if (viewport.Children.FirstOrDefault() is { } root)
         {
             PaintCanvasBackground(viewport, root);
@@ -261,6 +262,14 @@ public sealed partial class UiPainter : IDisposable
     void PaintLayer(LayoutBox box, LayoutBox contextRoot)
     {
         var clips = PushClipChain(box, contextRoot);
+        var expanded = PushLayerExpansion(box);
+        if (!ShouldPaintLayer(box))
+        {
+            if (expanded)
+                PopCull();
+            PopClips(clips);
+            return;
+        }
         // Blink paints a stacked layer as a subsequence, which may start and end its own chunks.
         var subsequence = _canvas.BeginLayer(PropertiesOf(box)?.BorderBox, InkOverflowRect(box.Style, Placed(box)),
             box.Style.UsedPointerEvents == PointerEvents.None || box.Style.Visibility != Visibility.Visible, HasTwoDescendantLayers(box));
@@ -269,6 +278,8 @@ public sealed partial class UiPainter : IDisposable
         else
             PaintPseudoContext(box);
         _canvas.EndLayer(subsequence);
+        if (expanded)
+            PopCull();
         PopClips(clips);
     }
 
@@ -309,6 +320,10 @@ public sealed partial class UiPainter : IDisposable
             _canvas.Mute();
         var shift = _shift;
         var transformed = s.HasTransform && PushTransformOf(box);
+        // Nothing is culled under a filter that moves pixels (ShouldUseInfiniteCullRect).
+        var unculled = !muted && MovesPixels(s);
+        if (unculled)
+            PushInfiniteCull();
         var rect = Placed(box);
         var clipped = 0;
         if (s.ClipPath is { } clipPath)
@@ -354,8 +369,13 @@ public sealed partial class UiPainter : IDisposable
             _canvas.PopLayer();
         for (var i = 0; i < clipped; i++)
             _canvas.PopClip();
+        if (unculled)
+            PopCull();
         if (transformed)
+        {
             _canvas.PopTransform();
+            PopCull();
+        }
         _shift = shift;
         if (muted)
             _canvas.Unmute();
@@ -375,6 +395,7 @@ public sealed partial class UiPainter : IDisposable
         var (transform, move) = RoundedTransform(box);
         _shift += move;
         _canvas.PushTransform(transform);
+        PushCullTransform(box, transform);
         return true;
     }
 
@@ -503,6 +524,7 @@ public sealed partial class UiPainter : IDisposable
             exactPadding = new RectF(-1e6f, exactPadding.Y, 2e6f, exactPadding.Height);
         }
         _canvas.PushClip(padding, radii, exactPadding);
+        PushCull(box, padding);
         return 1;
     }
 
@@ -528,7 +550,10 @@ public sealed partial class UiPainter : IDisposable
     void PopClips(int count)
     {
         for (var i = 0; i < count; i++)
+        {
             _canvas.PopClip();
+            PopCull();
+        }
     }
 
     // ---------- Phases ----------
@@ -542,7 +567,7 @@ public sealed partial class UiPainter : IDisposable
             return;
         foreach (var child in PaintOrderChildren(box))
         {
-            if (!InNormalFlow(child) || child.Type is BoxType.Text or BoxType.Inline or BoxType.LineBreak || PaintsAtomically(child))
+            if (!InNormalFlow(child) || child.Type is BoxType.Text or BoxType.Inline or BoxType.LineBreak || PaintsAtomically(child) || !ShouldPaint(child))
                 continue;
             PaintDecorations(child);
             var clips = PushOwnClip(child);
@@ -567,7 +592,7 @@ public sealed partial class UiPainter : IDisposable
         }
         foreach (var child in PaintOrderChildren(box))
         {
-            if (!InNormalFlow(child) || child.Type is BoxType.Text or BoxType.Inline or BoxType.LineBreak)
+            if (!InNormalFlow(child) || child.Type is BoxType.Text or BoxType.Inline or BoxType.LineBreak || !ShouldPaint(child))
                 continue;
             if (PaintsAtomically(child))
             {
@@ -595,7 +620,7 @@ public sealed partial class UiPainter : IDisposable
         }
         foreach (var child in PaintOrderChildren(box))
         {
-            if (!InNormalFlow(child) || child.Type is BoxType.Text or BoxType.Inline or BoxType.LineBreak || PaintsAtomically(child))
+            if (!InNormalFlow(child) || child.Type is BoxType.Text or BoxType.Inline or BoxType.LineBreak || PaintsAtomically(child) || !ShouldPaint(child))
                 continue;
             // A box's own outline isn't clipped by its own overflow; its descendants' are.
             PaintOutline(child);

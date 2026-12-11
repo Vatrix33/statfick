@@ -136,7 +136,7 @@ public sealed partial class Canvas : IDisposable
     public void Begin(int pixelWidth, int pixelHeight, float scale = 1f)
     {
         ReturnUnrendered();
-        TrimHairlineAtlas();
+        TrimAtlases();
         _primitives.Clear();
         _gradients.Clear();
         _matrices.Clear();

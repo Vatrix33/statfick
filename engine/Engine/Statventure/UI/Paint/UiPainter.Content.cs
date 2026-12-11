@@ -29,15 +29,41 @@ public sealed partial class UiPainter
     {
         var origin = PlacedAt(root);
         var breaks = _document.PageSelectionRange is not null ? LineBreaksOf(root) : null;
+        var culling = Culling;
+        var layoutOrigin = root.ViewportPosition;
+        // Each item's ink where it is painted (an atomic inline's lines are painted inside this loop: a list of its own).
+        var inks = culling ? new List<RectF>() : null;
         for (var lineIndex = 0; lineIndex < inline.Lines.Count; lineIndex++)
         {
             var line = inline.Lines[lineIndex];
             if (line.Hidden)
                 continue;
+            var lineInk = RectF.Empty;
+            if (inks is not null)
+            {
+                // A line whose ink's vertical range misses the cull rect is left out; on a line, an item whose ink does
+                // (BoxFragmentPainter::PaintLineBoxChildItems, PaintTextItem, PaintBoxItem).
+                inks.Clear();
+                lineInk = Shifted(LineRect(root, layoutOrigin, line));
+                foreach (var item in line.Items)
+                {
+                    var itemInk = Shifted(ItemInk(root, layoutOrigin, item, line, lineIndex));
+                    inks.Add(itemInk);
+                    lineInk = lineInk.Union(itemInk);
+                }
+                if (!_cull.IntersectsVerticalRange(lineInk.Top, lineInk.Bottom, CullZoom))
+                {
+                    CulledCount++;
+                    continue;
+                }
+            }
             if (breaks?.TryGetValue(lineIndex, out var lineBreak) == true)
                 PaintBreakSelection(root, origin, lineBreak, line);
-            foreach (var item in line.Items)
+            for (var itemIndex = 0; itemIndex < line.Items.Count; itemIndex++)
             {
+                var item = line.Items[itemIndex];
+                if (inks is not null && !InCull(inks[itemIndex]))
+                    continue;
                 switch (item.Kind)
                 {
                     case LineItemKind.InlineBox:

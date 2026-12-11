@@ -16,7 +16,7 @@ public sealed partial class Canvas
     /// <summary>How glyphs are antialiased and hinted; the desktop's settings by default.</summary>
     public FontRenderSettings FontSettings { get; set; } = FontRenderSettings.System;
 
-    TextureAtlas LcdAtlas => _lcdAtlas ??= new TextureAtlas(_device, bytesPerPixel: 4);
+    internal TextureAtlas LcdAtlas => _lcdAtlas ??= new TextureAtlas(_device, bytesPerPixel: 4);
 
     /// <summary>
     /// LCD text needs to know what is behind it, so as in Chromium it is only used straight on the

@@ -277,7 +277,7 @@ internal sealed class PropertyTreeBuilder
     /// scroll axis (PaintLayerScrollableArea::ScrollsOverflow), or that is scrolled, or that doesn't
     /// propagate scrolling (overscroll-behavior).
     /// </summary>
-    static bool NeedsScrollTranslation(LayoutBox box)
+    internal static bool NeedsScrollTranslation(LayoutBox box)
     {
         if (!box.IsScrollContainer)
             return false;
@@ -303,7 +303,7 @@ internal sealed class PropertyTreeBuilder
         transform.Owner == box && transform.Kind == "transform" && box.Style.HasTransform ? rect.Transform(UiPainter.TransformFor(box, box.ViewportRect)) : rect;
 
     /// <summary>Whether a sticky box can move with scrolling (its scroll container has overflow).</summary>
-    static bool StickyScrolls(LayoutBox box)
+    internal static bool StickyScrolls(LayoutBox box)
     {
         for (var container = box.Container; container is not null; container = container.Container)
             if (container.IsScrollContainer || container.IsViewport)
