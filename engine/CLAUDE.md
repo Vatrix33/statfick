@@ -68,8 +68,9 @@ the user and wait for their go-ahead before starting the next one.
   `shared/forge-cases.cjs`: `forge-ids`, `forge-items-weapons`, `forge-items-armour`, `forge-items-casters`,
   `forge-items-masterworks`, `forge-curves`, `forge-generate`; `Docs/Game/Arms.md`, "How it works", step 7), and the
   artifacts' and key items' rules (`artifact-rules`, in the test client: the loaders, the effects' labels, the masterwork
-  artifacts' levels, the fold; its crafted inputs in `Tools/OldGameOracle/cases/artifact-cases.json`; GM3 step 8). A
-  later milestone adds a module (a case list and a small `run`) and its test.
+  artifacts' levels, the fold; its crafted inputs in `Tools/OldGameOracle/cases/artifact-cases.json`; GM3 step 8), and
+  the inventory's texts (`inventory`, in the test client: the list, the details and the favourites as canonical texts of
+  their markup; GM3 step 15). A later milestone adds a module (a case list and a small `run`) and its test.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's
@@ -222,9 +223,10 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q84, the manager's GM3-P1–GM3-P71; what exists, the boundary, the method,
-  the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's "Checks by hand on
-  Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2;
+  samples) and questions from the steps Q17–Q84, Q89–Q95, Q105 and Q106, the manager's GM3-P1–GM3-P71; what exists,
+  the boundary, the method, the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the
+  user's "Checks by hand on Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to
+  three-vrm run in Node, GM3-P2;
   `Docs/Animation.md`, "Spring bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and
   the hero's figure holds only weapons and shields until the bodies' rework (Q1); its 3D design work is the manager's,
   in Blender 5.2 as GM2's (`$STATVENTURE_BLENDER`), in his scratch on the PC, out of a cloud session's reach (where,

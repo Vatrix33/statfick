@@ -605,7 +605,9 @@ public class SheetScreenTests
         var tools = s.Document.QuerySelectorAll(".main-tools-actions .spellbook-button").ToList();
         Assert.Equal(["map-open-button", "combat-open-button", "spellbook-open-button", "inventory-open-button", "companions-open-button", "classes-open-button", "skills-open-button", "passives-open-button"], tools.Select(t => t.Id));
         Assert.Equal(["Map", "Combat", "Spell book", "Inventory", "Companions", "Classes", "Skills", "Passives"], tools.Select(t => t.Descendants().First(e => e.Tag == "strong").TextContent));
-        Assert.All(tools, t => Assert.True(t.IsDisabled));
+        // The Inventory's milestone came with GM3 step 15 (Q34's rule): it opens the inventory (InventoryScreenTests).
+        Assert.All(tools.Where(t => t.Id != "inventory-open-button"), t => Assert.True(t.IsDisabled));
+        Assert.False(s.Q("#inventory-open-button").IsDisabled);
         Assert.True(s.Q("#combat-open-button").HasAttribute("data-dev-only"));
         Assert.Equal(("0 / 3", "No companions recruited yet."), (s.Q("#companion-count").TextContent, s.Q(".companion-empty").TextContent));
         Assert.Equal(["Silver", "Gold", "Platinum"], s.Document.QuerySelectorAll(".currency-name").Select(e => e.TextContent));
@@ -690,20 +692,22 @@ public class SheetScreenTests
     }
 
     [Fact]
-    public void OutsideDevModeTheDrawersOnlyStopIsItsToggle()
+    public void OutsideDevModeTheDrawersStopsAreTheInventoryAndItsToggle()
     {
         using var s = new ScreensHarness(820, 700);
         SheetHeroes.OpenPlayed(s);
         var toggle = s.Q("#field-tools-toggle");
-        // Every control in the rail is disabled (the purse outside Dev Mode, the tools): none is the drawer's to focus
-        // (the old `button:not(:disabled), input:not(:disabled)`), so the toggle keeps the focus and Tab can't leave it.
+        var inventory = s.Q("#inventory-open-button");
+        // Every other control in the rail is disabled (the purse outside Dev Mode, the tools but the Inventory, enabled by
+        // GM3 step 15): the drawer's controls are the Inventory and the toggle (the old `button:not(:disabled),
+        // input:not(:disabled)`); the first takes the focus and Tab goes round the two.
         s.H.Click(toggle);
         Assert.True(s.Sheet.Tools.IsOpen);
-        Assert.Same(toggle, s.Document.FocusedElement);
+        Assert.Same(inventory, s.Document.FocusedElement);
         s.H.Key("Tab", "Tab", KeyModifiers.Shift);
         Assert.Same(toggle, s.Document.FocusedElement);
         s.H.Key("Tab", "Tab");
-        Assert.Same(toggle, s.Document.FocusedElement);
+        Assert.Same(inventory, s.Document.FocusedElement);
     }
 
     // ---------- The old page's words and numbers ----------

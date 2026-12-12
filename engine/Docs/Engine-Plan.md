@@ -652,7 +652,8 @@ what needs the user's machines):**
   - *Where it showed:* game.css's `.spell-list-empty p { max-width: 32ch }` (the old empty lists): in the slot list's empty
     line the engine wrapped at 240 px (Lato 15 px), Chromium wider (4 lines against 3). `slots.css` gives that line 16em,
     the approved look, in a unit both resolve alike; the old game's other empty lists (spells, items, companions) still
-    meet it when their milestones build them.
+    meet it when their milestones build them. The items' list (GM3 step 15, the user's Q92, 2026-12-12): `inventory.css`
+    gives it the old width, 18.56em (32 of Lato's "0", 0.58 em each), the item left open.
   - *Where to start:* a layout fixture with `ch` and `ex` widths in Lato and STIX at a few sizes, Blink's source for how
     it reads the two from the font, then `UnitContext`.
 - The backdrop filter over a layer with LCD text (found 2026-11-14 by GM1 step 9, `Docs/Game/Foundation.md`, "How it
@@ -1571,7 +1572,7 @@ the design and the tests):
   5's, 2026-12-06 to 11: a seek's replay rising from the body's rest, a bone's colliders a list, a hung garment's top on
   the body's skin, the springs' broad phase, every step in two parts, the ties between a garment's chains) and GM3-P67
   (2026-12-11: the canvas's coverage atlas never cleared in the middle of a frame, fixed by step 10): GM3-P1–GM3-P67 in
-  all, and **GM3's questions from the steps** (Q17–Q81, the user, 2026-12-05 to 12; Q17 not
+  all, and **GM3's questions from the steps** (Q17–Q81, Q89–Q95, Q105 and Q106, the user, 2026-12-05 to 12; Q17 not
   the recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
   flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
   Dwarven's weapons approved (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06);
@@ -1596,7 +1597,13 @@ the design and the tests):
   armours and shields approved (Q68, Q69, confirming GM3-P46's tone), Dwarven's rejected, made bulkier with the mail
   skirt kept (Q75, not the recommendation) and angular shields, and approved (Q74–Q77), the Church of Talos's design
   (Q78–Q81: a storm templar with a cape, its cloth the Apostles' blood red, Q79, not the recommendation; a gold bolt
-  crest; jagged storm shields)), in `Docs/Game/Arms.md` ("Decisions"; Q72 and Q73 in "How it works", step 12).
+  crest; jagged storm shields); from step 15, 2026-12-12, all as recommended: the inventory's look approved (Q89), a key
+  item's picture box like an artifact's (Q90), the status line empty at first (Q91), the empty list's old width in the
+  stylesheet with the engine's `ch` left open (Q92), the SVG painter's stylesheet fill and stroke and its
+  `stroke-dasharray` (Q93), the scrollbar's arrows in an unused gutter (Q94) and the empty rune slot's text in an
+  opacity group and its dashes per side (Q105) for an engine step of their own (step 24), step 12's two texts left for
+  later (Q95), the empty rune slot masked in the inventory's fixtures until step 24 removes the mask (Q106)), in
+  `Docs/Game/Arms.md` ("Decisions"; Q72 and Q73 in "How it works", step 12).
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
   earlier milestones"), built by GM3's step 10 (done 2026-12-12).
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
@@ -5419,6 +5426,23 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     12703 tests on the GPU and on lavapipe (44 new), tested on `29cbdef1`; the end-to-end flow 639 of 639 on the GPU
     (521 s) (`Docs/Animation.md`,
     "Composite items"; `Docs/Game/Arms.md`, "How it works", step 11).
+  - **GM3 step 15, the inventory and the details (2026-12-12, a worker on the branch `gm3-step15`; done):** the old
+    inventory window (`Game/Statventure.Game/Screens/Inventory/`, `Assets/UI/styles/inventory.css`) as a game window:
+    the rows in pack order with their copies, the seven filters, a slot's items when opened for one (`open-inventory
+    [slot]`), ★/☆ through `ItemRules`, the equip buttons running step 16's `equip-item`, Dev Mode's "+" step 17's
+    `open-item-catalogue`, and the details of every family, each written as the old functions write it with step 12's
+    texts; the pictures' boxes (a row's 64 px still, the details' in the old art's sizes, a key item's too: Q6, Q90)
+    through `IItemViews` (`ShowStill`, `ShowLarge`, `Hide`; `NoItemViews` until steps 14 and 20); the status line
+    `#inventory-status` for step 16's messages (`InventoryScreen.SetStatus`); the rail's Inventory enabled. Held to the
+    old game by the new oracle module `inventory` (52 cases: 35 lists, 383 items' details, 6 favourites, as canonical
+    texts) and to Chromium by 33 fixtures at 1 and 1.65 (the sheet's ten the enabled Inventory changes captured again;
+    the empty rune slot masked until step 24, the user's Q106; a fixture's mask now cut to what its scrollers show);
+    only the rows in view painted (step 10's culling, 2,021 rows). The user's Q89–Q95, Q105 and Q106; the engine's gaps
+    it met (the SVG painter's stylesheet fill and stroke and `stroke-dasharray`, the scrollbar's arrows in an unused
+    gutter, text in an opacity group, a dashed border's per-side dashes) left to step 24, the `ch` unit open (Q92).
+    `Tools/GameReference` places its hidden window at -10000 (`Docs/Notes.md`). Mutations 80: 77 killed (5 of them by
+    cases added for them), 3 that can't differ. 11174 + 1647 = 12821 tests on the GPU and on lavapipe (118 new), tested
+    on `f57016dc`; the end-to-end flow 639 of 639 on the GPU (449 s) (`Docs/Game/Arms.md`, "How it works", step 15).
 
 ## Milestones
 

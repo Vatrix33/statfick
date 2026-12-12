@@ -1185,11 +1185,12 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q84, the user, 2026-12-05 to 12, the question tool, asked by the manager with
-  step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets, Q25–Q28 and Q30 from
-  step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step 12's report (its Status entry
-  below), Q64–Q69 and Q74–Q81 with step 13's armour, and Q82–Q84 from step 11's report; Q17, Q34, Q35, Q47, Q58, Q60, Q61,
-  Q66, Q67, Q75, Q79 and Q84 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a
+- **GM3's questions from the steps** (Q17–Q84, Q89–Q95, Q105 and Q106, the user, 2026-12-05 to 12, the question tool,
+  asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison
+  sheets, Q25–Q28 and Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step
+  12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's report, and
+  Q89–Q95, Q105 and Q106 with step 15's captures and report; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and
+  Q84 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
   seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
@@ -1255,6 +1256,12 @@ comes with its design doc when GM3 starts.
   at grip"); the rune glyphs glowing at 0.6 of step 9's runes' strength, so a glyph never outshines a legendary part's
   own glow (Q84, "Softer"; not the recommendation, 1.0). With them the manager's GM3-P68: the tones as optional fields on
   `forge.material`, `forge.maker` and `forge.rune` v2.
+  Step 15's (2026-12-12): the inventory's look approved as captured (Q89); a key item's details with a picture box like
+  an artifact's, dark until the models come (Q90); the status line empty at first (Q91); the empty list's words as wide
+  as the old's through the stylesheet, the engine's `ch` left open (Q92); the SVG painter's stylesheet fill and stroke
+  and its `stroke-dasharray` (Q93), the scrollbar's arrows in an unused gutter (Q94), and the empty rune slot's text in
+  an opacity group and its dashes per side (Q105) for an engine step of their own, step 24; step 12's two texts left for
+  later (Q95); the inventory's fixtures masking the empty rune slot until step 24, which removes the mask (Q106).
 
 ## GM4 The continent and travel
 
@@ -3261,3 +3268,11 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   (`Docs/Game/Arms.md`, "How it works", step 11); the user's Q82–Q84 and the manager's GM3-P68 and GM3-P71 with it.
   11174 + 1529 = 12703 tests on the GPU and on lavapipe (44 new), tested on `29cbdef1`; mutations 90, all killed; the
   end-to-end flow 639 of 639.
+- **2026-12-12, GM3 step 15 done (the branch `gm3-step15`):** the inventory and its details as the old window, every
+  text equal to the old game's (the new oracle module `inventory`), the pictures' boxes dark until the item pictures,
+  the rail's Inventory enabled, 33 fixtures against Chromium (`Docs/Game/Arms.md`, "How it works", step 15). Answered by
+  the user on 2026-12-12: Q89–Q95 with the step's captures (the look approved; a key item's picture box; the status line
+  empty at first; the empty list's old width; three engine gaps for step 24; step 12's two texts left for later) and
+  Q105 and Q106 with its report (two more gaps for step 24; the empty rune slot masked in the fixtures until then).
+  11174 + 1647 = 12821 tests on the GPU and on lavapipe (118 new), tested on `f57016dc`; mutations 80, 77 killed, 3 that
+  can't differ; the end-to-end flow 639 of 639.

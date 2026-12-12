@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, the user, 2026-12-05 to 2026-12-12)
+### Questions from the steps (Q17–Q84, Q89–Q95, Q105 and Q106, the user, 2026-12-05 to 2026-12-12)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -200,7 +200,10 @@ step 6's glow pictures; all the recommended option. Q31 on 2026-12-07 with step 
 Q43 and Q44 the same day with the measures of Q42's split, Q70 and Q71 the same day with step 5's approval films made
 again (`claude-work/gm3/step5/approval/`, the approved ones of 2026-12-07 beside them in `approval/compare/`); Q31,
 Q40–Q44 and Q71 the recommended option, Q70 an approval. Q72 and Q73 on 2026-12-11 from step 12's report, recorded with
-it ("How it works", step 12). The art steps' questions are grouped below the rest, by where they came from: Q32–Q39 and
+it ("How it works", step 12). Q89–Q95 on 2026-12-12 with step 15's approval captures (scratch on the PC:
+`claude-work/gm3/step15/approval/`, the port beside the old game in `pairs/`, the differences and their reasons in
+`differences.txt`), Q105 and Q106 the same day from its report on the fixtures; all the recommended option, Q89 an
+approval. The art steps' questions are grouped below the rest, by where they came from: Q32–Q39 and
 Q45–Q63 on 2026-12-11 with step 9's last makers' weapon parts, the casters' parts, the club, the arrows and the weapons
 in GM2 heroes' hands, and Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step 13's armour, each on sheets the manager
 made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
@@ -372,6 +375,50 @@ option, Q84 not.
   again; not a slack of the cape's own, 0.5, a new data field: its strike edge gone, 18 vertices and 39 mm, but the slit
   open again.)
 - **Q72 and Q73** (2026-12-11, step 12's report): recorded with step 12 ("How it works", step 12).
+
+From step 15, the inventory and the details (2026-12-12), on its approval captures (36 scenes in both themes at 1 and
+1.65, the port beside the old game captured through `Tools/GameReference`) and its report on the fixtures:
+- **Q89 The inventory's look: "Approved (Recommended)"** (2026-12-12; `claude-work/gm3/step15/approval/pairs/`): the
+  window, the rows with their 64 px picture boxes (Q6), the details with the dark picture boxes in the old art's sizes,
+  as captured. The differences listed with the captures are the design's (Q6, Q11, GM3-P38), step 12's left for later
+  (Q95) and the engine's (Q92–Q94).
+- **Q90 A key item's picture box: "Yes, like artifacts (Recommended)"** (2026-12-12): the old game draws no art for a
+  key item, and GM3 gives each its own model (step 19): its details have a picture box, 220 × 128 after the badges as
+  an artifact's, dark until the models come (shown by step 20). (Not: no box until step 19.)
+- **Q91 The status line: "Empty at first (Recommended)"** (2026-12-12): the line under the list starts empty, and is
+  emptied when another character opens; the old said "Item catalogue ready" when its item files had loaded, which the
+  port doesn't do (GM3-P38). (Not: "Item catalogue ready" shown.)
+- **Q92 The empty list's width: "Old width in the stylesheet (Recommended)"** (2026-12-12): the old `max-width: 32ch`
+  is 32 of Lato's "0" (0.58 em), 18.56 em; `inventory.css` gives the empty list's words that width, so they wrap as the
+  old's. The engine item "The `ch` and `ex` units as half an em" (`Docs/Engine-Plan.md`, small tasks) stays open. (Not:
+  the engine task first; not: the engine's narrower width kept.)
+- **Q93 The SVG painter's two gaps: "Engine task for both (Recommended)"** (2026-12-12; step 15's finding): the painter
+  takes fill and stroke only from attributes and style attributes, not from stylesheet rules (an epic rune's icon blue
+  where the old's is purple: `styles.css` 3847 colours its path), and draws no `stroke-dasharray` (the empty rune slot's
+  diamond solid where the old's is dashed). Both go to step 24, an engine step of their own (GM3-P69); step 15 leaves
+  the painter alone. (Not: the markup writing the colours as attributes and the dashes as segments; not: left as
+  recorded engine items.)
+- **Q94 The scrollbar's arrows in an unused gutter: "Engine task (Recommended)"** (2026-12-12; step 15's finding): a
+  list or details pane with `scrollbar-gutter: stable` whose contents don't overflow shows the scrollbar's two arrows in
+  the engine, where Chromium leaves the gutter empty (a few pixels, within the fixtures' limits). Step 24's too; step 15
+  leaves the scrollbars alone. (Not: left as a recorded engine item.)
+- **Q95 Step 12's two texts: "Leave for later (Recommended)"** (2026-12-12): Bloody Mary's price without
+  " · Ravenwatch blacksmith" (the settlements' names come with the world's milestone) and "Against monster or Undead
+  enemies" where the old says "Monster" (the classes' names come with GM8's catalogue), as step 12 left them ("How it
+  works", step 12, "Left for later"). (Not: the inventory giving the old names now.)
+- **Q105 Two more engine gaps in the empty rune slot: "Add both to step 24 (Recommended)"** (2026-12-12; step 15's
+  report on its fixtures): the slot (`.forged-rune.is-empty`, `styles.css` 3849: dashed, rounded, its left side 4 px and
+  the others 1 px, opacity .78) shows two gaps besides Q93's dashes: Chromium draws the text in the .78 opacity group
+  grayscale, the engine with LCD fringes; and the engine dashes every side with the 4 px side's pattern (8 on, 4 off),
+  where Chromium dashes each side by its own width. Step 24 now has four gaps (Q93's two and these two) and Q94's
+  gutter.
+- **Q106 Step 15's fixtures until step 24 lands: "Mask the empty slot (Recommended)"** (2026-12-12): with the slot
+  compared, `inventory-exotic-end-light` at 1 differed by 6,951 pixels (0.50 %; its three empty slots 6,807 of them:
+  the borders 2,135, the icons 265, the text 4,407) and `inventory-matching-end-dark` at 1 by 2,855 (0.21 %; its one
+  empty slot 2,326), over the 0.2 % limit. The inventory's fixtures leave out the empty rune slot's box
+  (`InventoryScreenFixtures.EmptyRuneSlotMask`, `.forged-rune.is-empty`) and nothing else, everything else compared; no
+  limit changed. Step 24 removes the mask and must pass without it. (Not: holding the two comparisons; not: step 15's
+  finals after the engine step; not: other states without an empty slot.)
 
 From step 9, the last makers' weapon parts (2026-12-11), on Roundtable's approved pattern (Q19), each maker's six
 sheets in `claude-work/gm3/step9/for-user/` (Hellmade's `hm-00-set.png` to `hm-05-bows.png`, Hearthforge's `hf-` and
@@ -1453,14 +1500,16 @@ markup (GM1-P17) with every picture's box masked (GM2-P12).
   Mode (`data-dev-only`), the seven filters (All, Weapons, Armor, Artifacts, Consumables, Ingredients, Runes; Consumables
   and Ingredients empty until GM6). The rows (4268–4276) in pack order: a square still picture (about 64 px, Q6), the
   name, ×quantity, the rarity tag, the category, the kind, "· Lv N" on forged pieces, "Level N required" (GM3-P32);
-  ★/☆; the equip buttons, disabled when the rule says no. The status line and the empty states (4262–4265: "No items
-  owned yet. Use + to add one from the catalogue." in Dev Mode; "…Visit a Blacksmith or General Store…" otherwise).
+  ★/☆; the equip buttons, disabled when the rule says no. The status line, empty at first (Q91), and the empty states
+  (4262–4265: "No items owned yet. Use + to add one from the catalogue." in Dev Mode; "…Visit a Blacksmith or General
+  Store…" otherwise), as wide as the old's (Q92).
 - **The details pane**, following hover and focus (4280–4281): forged pieces (4440–4454: the eyebrow with type and
   level, the maker with logo and motto, the large live picture, badges, availability or price and sell price, the stat
   list, the parts with their logos, the runes, empty or fixed); artifacts with a masterwork's level (4520–4536); key
   items (4509–4516), rune items (4540–4550), unavailable items (4517–4519, Q11's text). The picture in the old box (a
-  weapon lying 420 × 112, upright 150 tall, armour 156 tall, artifacts and runes 220 × 128) on the dark ground with the
-  rarity's radial glow; an armour piece on the plain mannequin of the hero's sex and build (Q8); turning slowly (Q7).
+  weapon lying 420 × 112, upright 150 tall, armour 156 tall, artifacts, runes and key items 220 × 128, a key item's
+  after its badges, Q90) on the dark ground with the rarity's radial glow; an armour piece on the plain mannequin of
+  the hero's sex and build (Q8); turning slowly (Q7).
 - **The Exotic wave** (the tag's moving colour, the row's glow; `styles.css` 3726–3749): drawn by the engine; the
   fixtures freeze it, as the capture script's `animation: none` does.
 - **The Dev catalogue** (`index.html` 438–462): "ITEM CATALOGUE", "Add an *item*", the intro "Choose from every item in
@@ -1471,6 +1520,7 @@ markup (GM1-P17) with every picture's box masked (GM2-P12).
   details and says so in the status line.
 - **The sheet:** the slots as above and the rail's Inventory tool enabled (Q34's rule).
 - **The pictures through `IItemViews`** (GM3-P36): `NoItemViews` (the dark box) until the real views (step 20).
+- **As built** by step 15 (the inventory and the details; "How it works", step 15).
 - **Fixtures (a first list):** the inventory empty with Dev Mode off and on; one of each family (a forged weapon, a
   caster, armour, a shield, a masterwork, an Exotic, an artifact, a masterwork artifact, a key item, a rune, an
   unavailable item); each filter; slot-filtered; each family's details; a long name; the catalogue plain, searched and
@@ -1867,7 +1917,7 @@ A1–A4, B1–B4 and C the rules and screens survey's).
 | 12 The item rules and the gear in the save | 3 | a worker (rules) | 7, 8 | — |
 | 13 Armour, helmets, shields | 3 | the manager, running since 2026-12-11 | 2, 9's first batch | — (O1, O3 answered) |
 | 14 The item pictures | 4 | a worker (engine) | 6, 10, 11 | — |
-| 15 The inventory and the details | 4 | a worker (screens) | 10, 12 | — |
+| 15 The inventory and the details | 4 | a worker (screens), done 2026-12-12 | 10, 12 | — |
 | 16 The paper doll and equipping | 4 | a worker (screens) | 12 | — |
 | 17 The Dev catalogue and the sounds | 4 | a worker (screens) | 15, 16 | — |
 | 18 The families in the repo | 3–5, per batch | a worker (models) | 11 and each approved batch | the batches |
@@ -2159,6 +2209,8 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
     - Must not touch: the sheet's slots, the catalogue, models.
     - Approval stop: captures in both themes (the families, the details, the empty states).
     - Finished: the fixtures pass at 1 and 1.65; the texts equal the old functions'; rows in view only (step 10).
+    - A worker on `gm3-step15`; done 2026-12-12 ("How it works", step 15). The user's Q89–Q95, Q105 and Q106 settled
+      its questions.
 16. **The paper doll and equipping** (screens; B2; Q1, Q2, Q15). After 12; beside 15.
     - Owns: the sheet's slot markup (compact, Q15) and tooltip, the slots' small pictures through `IItemViews`, the
       equip actions and the status line, the figure's `FigureGear` from the gear (weapons and shields only, Q1; stand-in
@@ -3047,6 +3099,97 @@ the ground).
   `advance`, `evade` and `return` hold about −24°), so a cut into `flee` turns the figure about 160° between two frames;
   left out of the films, not this step's to change.
 
+### Step 15: the inventory and the details (2026-12-12, the branch `gm3-step15`)
+
+Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Questions from the steps").
+- **The screen** (`Game/Statventure.Game/Screens/Inventory/`, attached last by `StatFickGame.NewScreens`): the old
+  window `#inventory-modal` (`index.html` 394–436 without the source line, GM3-P38) as a `GameWindows` layer (its two
+  close buttons and Escape close it; the focus on its × when it opens). `InventoryMarkup` writes the rows and the
+  details as the old `renderOwnedItems`, `ownedItemActions`, `itemDetailMarkup`, `forgedDetailMarkup`,
+  `runeDetailMarkup` and their helpers write them (`app.js` 4220–4550), every text from step 12's `ItemRules`;
+  `InventoryMarkup.List` the list (the pack's items in the order they first come, each with its copies; the filter, all
+  or a category; the slot the window was opened for, only the items that go in it, each row only that slot's button;
+  none: the empty state's words). The makers' eleven marks (Q14) are the old `ForgeArt.logo`'s drawings
+  (`MakerMarks.cs`).
+- **The port's boxes:** a row's square still (`<surface class="item-row-view">`, 64 px, first in the row, Q6) and the
+  details' picture in the old art's box (`.forged-art`, its dark ground and the rarity's glow) at the old drawings'
+  sizes: a weapon lying 420 × 112, a bow upright 150 tall (not a masterwork with a layout of its own), armour 156 tall,
+  artifacts, runes and (Q90) key items 220 × 128, a key item's after its badges. `assets/UI/styles/inventory.css` holds
+  only these and Q92's width; game.css draws the rest as the old window.
+- **The pictures (GM3-P36):** `IItemViews` (`ItemViews.cs`) has three calls: `ShowStill(surface, item)` for each row's
+  box when the list is written, `ShowLarge(surface, item, wearer)` for the details' box (the open character's look, for
+  armour on its mannequin, Q8) and `Hide(surface)` for every box the screen lets go (the list written again, other
+  details). `NoItemViews` (the screen's default) draws nothing: the boxes show their ground until steps 14 and 20.
+- **The commands:** `open-inventory [slot]` (enabled while a character is open; the rail's Inventory runs it, enabled
+  now by Q34's rule, `SheetScreen.InventoryCommand`; with a slot key, the old `openInventory(slotKey)`: the filter back
+  to All, only that slot's items, as step 16's slots will ask); `equip-item <slot> <id>` run by an equip button (step 16
+  registers it; the old `equipItem`); `open-item-catalogue [slot]` run by Dev Mode's "+" (step 17's catalogue). Logged:
+  `Inventory: the inventory opened[ for the <slot label> slot]: N items, M rows (filter F)` or `N items, empty (filter
+  F): <its words>`, and each favourite's message.
+- **The status line and step 16 (the contract):** `#inventory-status` (`<p class="spellbook-status" aria-live="polite">`
+  under the list) is empty at first and when another character opens (Q91; the old said "Item catalogue ready", its
+  files' load). `InventoryScreen.SetStatus(message, state)` is the old `setInventoryStatus`: the text, and the class
+  `spellbook-status` with ` is-<state>` when a state is given (`success`, `error`, as the old). The favourites write
+  `success`; step 16's equip actions write their messages there the same way (the old `equipItem`'s and
+  `unequipItem`'s), and the list follows the save (`Session.Saved` writes it again while the window is open).
+- **The favourites:** ★/☆ through `ItemRules.ToggleFavourite`: the save changed, the message in the status line, the
+  focus back on the item's new button (the page laid out first: a browser's `focus()` does, and an element not laid out
+  can't take it).
+- **Following the game:** the details follow the pointer's entering a row and its button's focus (the old 4280–4281);
+  Dev Mode's change writes the list again (the "+" and the empty state's words); a character closing closes the window,
+  and one opening finds the details' first words and an empty status line.
+- **Differences from the old (each approved or decided):** the boxes (Q6, Q90); no source line (GM3-P38); Q11's words
+  for an item nothing loads ("This item's data isn't loaded: a mod that adds it may be switched off."); the status line
+  empty at first (Q91); no potion "Use" button (GM6: no consumable can be owned yet); another character's opening resets
+  the details; Q95's two texts left for later (step 12's seams `SettlementName` and `ClassNames` unset in the game:
+  Bloody Mary's "5 × Blood Crystal" without " · Ravenwatch blacksmith", "Against monster or Undead" for "Monster").
+- **Waiting on step 24 (GM3-P69; Q93, Q94, Q105):** an epic rune's icon blue where the old's is purple (a stylesheet's
+  fill and stroke on SVG, `styles.css` 3847); the empty rune slot's diamond solid where the old's is dashed
+  (`stroke-dasharray`); a list or details pane that doesn't overflow shows the scrollbar's arrows in its stable gutter
+  where Chromium leaves it empty; the empty rune slot's text (Chromium draws it grayscale in the slot's .78 opacity
+  group, the engine LCD) and its dashed border (the engine dashes the 1 px sides with the 4 px left side's 8 on, 4 off;
+  Chromium each side by its own width). Until then the fixtures mask the empty rune slot's box (Q106,
+  `InventoryScreenFixtures.EmptyRuneSlotMask`, `.forged-rune.is-empty`): step 24 removes the mask and must pass without
+  it. Without the mask `inventory-exotic-end-light` at 1 differs by 6,951 pixels (0.50 %, its three empty slots 6,807 of
+  them) and `inventory-matching-end-dark` by 2,855 (0.21 %).
+- **Q92:** the empty list's words as wide as the old's 32ch (32 of Lato's "0", 0.58 em: 18.56 em, `inventory.css`); the
+  engine item "The `ch` and `ex` units as half an em" stays open.
+- **The fixtures** (`Tests/Statventure.Game.Tests/Screens/InventoryScreenFixtures.cs`, 33 at 1440 × 960, the themes
+  taking turns): the empty states (Dev Mode off and on); each family's details at their top (a forged weapon, a caster,
+  armour, a shield, a masterwork, one with fixed runes, the Exotic, a matching longbow, the longest name, an artifact, a
+  masterwork artifact, a key item, a rune in Dev Mode, an unavailable item) and the forged ones' at their end (the
+  longest name's with the list's end); the six filters; the Primary hand and the second artifact slot. Ser Alrik (the
+  sheet's played human) carries the approval captures' 16 items, given by their ids (`InventoryItems`). Masked: the
+  surfaces (GM2-P12), the sheet's seal (GM2's Q50) and the empty rune slot (Q106). A mask is now cut to what the
+  scrollers around its box show (`GameScreenFixtures.MaskBoxes`; a row's still below the list's fold masked nothing
+  beside it). The sheet's ten fixtures the enabled Inventory changes were captured again (only those).
+- **The texts (GM3-P35):** the oracle module `inventory` (`Tools/OldGameOracle/modules/inventory.cjs`, in the old game's
+  page; its approval sheet and gear are the fixtures' Ser Alrik's, which a test checks), 52 cases, writes each part's
+  markup as a canonical text (every element with its attributes in order, every text with its white space made one
+  space, the old drawn art inside `.forged-art` left out; the port's side leaves out its own boxes): 35 lists
+  (`renderOwnedItems` on the approval set with every filter, every slot, Dev Mode, the empty pack (also under a filter),
+  owned-but-none states, and 16 packs drawn from every family on random sheets of the playable races, worn and favoured
+  at random), the details of 383 ids (the old forge's own generators' weapons at Levels 5, 30 and 101, armour at 30 and
+  101, the 37 masterworks and Exotics, the 85 artifacts, masterwork artifacts at Levels 1, 40 and 120, the key items,
+  the 24 rune items, the 37 masterworks' templates and the old saves' 67 placeholders (no forged spec: the details'
+  plain weapon and armour), ids nothing loads) on sheets wearing gear, and 6 favourites toggled (the status line's text
+  and class, the favourites, the focus, the list after). `InventoryTextsTests` compares the lists through the screen
+  itself and the details with the two names given (the old ones), checks the screen's own details differ only in Q95's
+  two lines, and that texts are escaped as the old `escapeHtml`.
+- **Rows in view only (step 10):** 2,021 rows at 1 and 1.65, scrolled to the top, the middle and the end: every row in
+  the list's view painted, none past the view grown by 4000 px, only those in view without the growth.
+- **Tests:** `Screens/InventoryScreenTests.cs` (12), `Screens/InventoryTextsTests.cs` (6), the 33 fixtures at 1 and 1.65
+  (66), `GameScreenTests.AMaskIsCutToWhatItsScrollersShow`; `SheetScreenTests`' rail test and drawer test (renamed
+  `OutsideDevModeTheDrawersStopsAreTheInventoryAndItsToggle`) for the enabled Inventory; the engine's
+  `UiResourcesTests.Stylesheets` lists `inventory` (`ui.pak` 111 entries, made again by `make-ui-pack.sh`).
+- **Mutations** (`claude-work/gm3/step15/mutations/`, `make.py` writes the list): 80, 72 killed at the first run; five
+  more killed by cases added for them (the oracle's empty pack under a filter, the masterworks' templates and the old
+  saves' placeholders, whose details are the plain weapon's and armour's; a name's quotes escaped; the × focused when
+  the window is opened again for a slot); three that can't differ with the game's data: an unavailable item's equip
+  buttons left out (`ItemRules.EquipSlots` gives it no slot, as the old code), a masterwork's own layout before the
+  bows' upright box (none of the seven masterworks with a layout of their own is a bow), a part's "No effect" (every
+  part has an effect: none in 30,000 pieces the old forge generated of every type at five levels).
+
 ### The manager's art in scratch (steps 4, 9 and 13)
 
 Recorded 2026-12-12 (docs only, the branch `gm3-docs-answers`). The manager's 3D design work (steps 4, 9, 13 and later
@@ -3190,8 +3333,8 @@ list); none yet.
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
-by step 18); wave 3 is running (steps 10, 11 and 12 done; the manager's step 13 running since 2026-12-11).** The
-Church of Talos's armour (step 13) is built and checked, its approval next.
+by step 18); wave 3 is running (steps 10, 11 and 12 done; the manager's step 13 running since 2026-12-11); in wave 4
+step 15 is done.** The Church of Talos's armour (step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -3298,3 +3441,12 @@ Church of Talos's armour (step 13) is built and checked, its approval next.
   and the manager's GM3-P68 and GM3-P71 (2026-12-12). 11174 + 1529 = 12703 tests on the GPU and on lavapipe (44 new),
   tested on `29cbdef1`; mutations 90, all killed (4 by tests added for them); the end-to-end flow 639 of 639 on the GPU
   (521 s).
+- **2026-12-12, step 15 done (the branch `gm3-step15`):** the inventory and the details ("How it works", step 15): the
+  old window as a game window, its rows, filters, favourites and details written as the old functions write them, every
+  text from step 12's rules, equal to the old ones on the new oracle module `inventory` (35 lists, 383 items' details, 6
+  favourites); the pictures' boxes (Q6, Q90) through `IItemViews`, dark until steps 14 and 20; the rail's Inventory
+  enabled; 33 fixtures at 1 and 1.65 against Chromium (66 goldens; the sheet's ten the enabled Inventory changes
+  captured again), the empty rune slot masked until step 24 (Q106); only the rows in view painted (step 10). Recorded
+  with it: the user's Q89–Q95 (the captures; Q93 and Q94 for step 24), Q105 and Q106 (its report on the fixtures).
+  11174 + 1647 = 12821 tests on the GPU and on lavapipe (118 new), tested on `f57016dc`; mutations 80, 77 killed (5 by
+  cases added for them), 3 that can't differ; the end-to-end flow 639 of 639 on the GPU (449 s).

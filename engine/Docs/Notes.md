@@ -1212,6 +1212,30 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   - Recipes in `claude-work/gm3/step11/`: `t.sh` (a filtered run, built first, headless; `LVP=1` lavapipe),
     `blender-eval.sh <scene ...>` and `blender-render.sh <scene ...>` (the named gear evaluations or renders under the
     Blender lock), `mutate.sh`, `headless.sh`.
+- 2026-12-12 (the PC, GM3 step 15's worker on the branch `gm3-step15`, 11174 + 1647 = 12821 tests on the GPU and on
+  lavapipe (118 new), tested on `f57016dc`): **the inventory and the details** (`Docs/Game/Arms.md`, "How it works",
+  step 15). Gotchas:
+  - `Tools/GameReference/main.cjs` now places its hidden window at -10000, as `PaintReference` since M11 step 8: -20000
+    DIPs is -33000 device px at 1.65, past X11's 16-bit positions, and under the headless cage such a window isn't
+    managed, its `setContentSize` is ignored and the page stays 1441 × 952. `Tools/InputReference` and
+    `Tools/ScriptReference` still place theirs at -20000 (left alone on the manager's word).
+  - The old game's captures at 1.65 need the cage's output at least the window in device px (2376 × 1584 for 1440 ×
+    960); the game's own screen references run in a 2400 × 2400 output.
+  - An element `SetInnerHtml` just wrote has no box until the page is laid out, and `Focus()` refuses an element
+    without one (`IsFocusable`): lay the document out first (`Document.UpdateLayout()`), as a browser's `focus()` does.
+  - `GameTesting.CaptureLog` holds every line the test process logs, parallel classes' too: assert that a line is in
+    it, not that it is the last.
+  - A harness click lands where the element is drawn: a row below the list's fold isn't hit. The oracle clicks with
+    the element's own `click()`; the port's test does the same (`UiElement.Click()`).
+  - A fixture's mask is cut to what the scrollers around its box show (`GameScreenFixtures.MaskBoxes`, since this
+    step): before it, a picture box below a list's fold masked the pixels drawn where it would have been.
+  - `mutate.py` interrupted with SIGINT restores the file it changed (its `finally`); stop it that way, not with a kill.
+  - A new stylesheet in `ui.pak` goes into the engine's `UiResourcesTests.Stylesheets` too: the game's filtered tests
+    don't meet it, the engine's suite does (step 15's first GPU final failed on it).
+  - Recipes in `claude-work/gm3/step15/tools/`: `headless.sh`, `gtest.sh`, `golden-diff.py` (a kept render's numbers
+    as `Golden.Match` counts them), `diff-regions.py`, `old-capture.sh` and `compose.py` (the approval pairs),
+    `make-ui-pack.sh` (the repo's script with its scratch folder in the step's, so workers packing at once don't
+    share `ui-data`), `real-folders.sh`, `mutate.sh`.
 
 ## Found elsewhere (not fixed)
 
@@ -1241,6 +1265,13 @@ Faults a step met outside its own work, written down for whoever owns them; noth
 - **A step's clips on the hobbit's and the Goliath's bodies are off Blender's** (GM3 step 11, 2026-12-12): see the step's
   note above (the contacts Blender keeps on those bodies; `strike` 39.3 mm and 52.3 mm). Met by step 22
   (the second hand's grip, solved where a clip is bound to a body beside its contacts, Blender's side the same).
+- **`engine/CLAUDE.md`'s list of the oracle's modules leaves out step 12's** (GM3 step 15, 2026-12-12): `item-rules` and
+  `item-helpers` (`Docs/Game/Arms.md`, "How it works", step 12) aren't named in its "The old game's oracle" paragraph;
+  step 15 added only its own `inventory` there.
+- **`OutputTests.WithoutADeviceTheGraphKeepsTheRealTimePace` failed once in a GPU full run** (GM3 step 15,
+  2026-12-13, on `f57016dc`, `claude-work/gm3/step15/full-finals2-gpu.log`): the audio output's pace without a device,
+  timed against the wall clock, while other workers' runs kept the PC's load near 8; the same commit passed it on
+  lavapipe and in the next GPU run. Nothing of step 15's is in the audio code.
 
 ## Asking about design choices (user rule)
 

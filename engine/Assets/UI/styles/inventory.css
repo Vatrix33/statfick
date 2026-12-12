@@ -1,0 +1,26 @@
+/* The inventory and the item details (GM3 step 15; Docs/Game/Arms.md, "The screens" and "How it works", step 15): the old
+   window's markup and classes, so game.css draws it as the old one (index.html 394–436, styles.css); these rules only add
+   what the port changes, the pictures' boxes (Q6, GM3-P36). Each box is a surface the item's view draws in; until the
+   views (step 20) it shows its ground. Loaded after the sheets before it. */
+
+/* A row's picture (Q6): a square still about 64 px at the row's start, on the details' dark ground with the rarity's
+   glow (the old .forged-art's, styles.css 3827). The row's name and meta keep the old 13 px from it. */
+.inventory-entry > .item-row-view {
+  display: block; flex: 0 0 64px; width: 64px; height: 64px; margin-left: 8px;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--rarity, #8a7a5a) 22%, transparent), transparent 70%), #17110d;
+  box-shadow: inset 0 0 14px #000c;
+}
+.inventory-entry > .item-row-view + .spell-select-button { padding-left: 3px; }
+
+/* The details' picture in the old art's box (.forged-art: its dark ground and the rarity's glow) at the old drawings'
+   sizes (forge-art.js's svgs, styles.css 3828–3832 and 3943): a weapon lying 420 × 112, a bow upright 150 tall, armour
+   156 tall, artifacts, key items and runes 220 × 128. */
+.item-art-view { display: block; width: 100%; max-width: 420px; height: 112px; }
+.item-art-view.is-upright { height: 150px; }
+.item-art-view.is-armour { height: 156px; }
+.item-art-view.is-goods { max-width: 220px; height: 128px; margin: 0 auto; }
+
+/* The empty list's words as wide as the old game's (game.css's 32ch: 32 of Lato's "0", 0.58 em each), in a unit the engine
+   and Chromium resolve alike (the user's Q92, 2026-12-12; the engine's ch is half an em: Engine-Plan.md, small tasks). */
+#owned-items-list .spell-list-empty p { max-width: 18.56em; }

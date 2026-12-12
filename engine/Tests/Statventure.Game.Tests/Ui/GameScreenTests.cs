@@ -159,6 +159,42 @@ public class GameScreenTests(GpuFixture gpu)
         }
     }
 
+    /// <summary>
+    /// A mask is cut to what the scrollers around its box show (GM3 step 15): a picture half under a list's fold masks only
+    /// its shown half, one wholly scrolled away nothing; a scroller's border and scrollbar aren't masked.
+    /// </summary>
+    [Fact]
+    public void AMaskIsCutToWhatItsScrollersShow()
+    {
+        foreach (var scale in GameScreenFixtures.Scales)
+        {
+            using var harness = new GameUiHarness(800, 600, scale);
+            var list = harness.Document.Body.Append("div");
+            list.SetAttribute("style", "position: absolute; left: 100px; top: 60px; width: 300px; height: 200px; overflow-y: scroll; border: 20px solid black; box-sizing: content-box");
+            list.Append("div").SetAttribute("style", "height: 150px");
+            list.Append("surface").SetAttribute("style", "display: block; width: 100px; height: 100px");
+            list.Append("div").SetAttribute("style", "height: 410px");
+            var away = list.Append("surface");
+            away.SetAttribute("style", "display: block; width: 100px; height: 100px");
+            harness.Frame();
+            var boxes = GameScreenFixtures.MaskBoxes(harness.Document, GameScreenFixtures.Views);
+            // Its padding box is 80 to 280 (a border whole at both scales: it snaps to device pixels, the boxes don't). The first
+            // shows from its top (230) to there; the second is below the fold.
+            var single = Assert.Single(boxes);
+            Assert.Equal(RectF.FromEdges(120 * scale - 1, 230 * scale - 1, 220 * scale + 1, 280 * scale + 1), single, new RectComparer());
+            // Scrolled by 200: the first's upper 50 px above the list's top (it shows from 80 to 130), the second still away.
+            list.ScrollTop = 200;
+            harness.Frame();
+            single = Assert.Single(GameScreenFixtures.MaskBoxes(harness.Document, GameScreenFixtures.Views));
+            Assert.Equal(RectF.FromEdges(120 * scale - 1, 80 * scale - 1, 220 * scale + 1, 130 * scale + 1), single, new RectComparer());
+            // Scrolled to the end (560, whole device pixels at both scales): the second shows whole, the first is away.
+            list.ScrollTop = 10000;
+            harness.Frame();
+            single = Assert.Single(GameScreenFixtures.MaskBoxes(harness.Document, GameScreenFixtures.Views));
+            Assert.Equal(RectF.FromEdges(120 * scale - 1, 180 * scale - 1, 220 * scale + 1, 280 * scale + 1), single, new RectComparer());
+        }
+    }
+
     /// <summary>The masks' rule: an icon's characters are found on the laid-out lines and their boxes taken from the golden.</summary>
     [Fact]
     public void AnIconsBoxIsTakenFromTheGolden()

@@ -1,0 +1,253 @@
+using Statventure.Core;
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Races;
+using Statventure.Game.Settings;
+using Statventure.Packs;
+using Statventure.UI.Dom;
+
+namespace Statventure.Game.Screens.Inventory;
+
+/// <summary>
+/// The inventory (GM3 step 15; Docs/Game/Arms.md, "The screens" and "How it works", step 15): the old window
+/// <c>#inventory-modal</c> (<c>old-game/index.html</c> 394–436, without its source line, GM3-P38) as one of the game's
+/// windows over the sheet, opened by the rail's Inventory tool and by <c>open-inventory [slot]</c> (a slot's key: only
+/// the items for that slot, each with that slot's button, the filter back to All, as the old <c>openInventory</c>,
+/// 5726–5749). The rows in pack order, copies counted (<c>renderOwnedItems</c>, 4247–4292), each with its picture box
+/// (Q6), ★/☆ and the equip buttons; the filters; the empty states; the details following the pointer and the focus
+/// (4279–4281); the favourites toggled here, said in the status line (4237–4245). The texts are the old functions'
+/// (<see cref="InventoryMarkup"/>, the item rules', GM3 step 12). What the window hands to other steps' screens, by
+/// command: an equip button runs <c>equip-item &lt;slot&gt; &lt;id&gt;</c> (step 16's), the "+" in Dev Mode
+/// <c>open-item-catalogue [slot]</c> (step 17's). The pictures are <see cref="Views"/>' (GM3-P36).
+/// </summary>
+public sealed class InventoryScreen : IGameScreen
+{
+    /// <summary>The command that opens the window (its argument, if any, a slot's key: <c>primaryHand</c> … <c>artifact2</c>).</summary>
+    public const string OpenCommand = "open-inventory";
+
+    /// <summary>What an equip button runs, with <c>&lt;slot key&gt; &lt;item id&gt;</c> (step 16 registers it).</summary>
+    public const string EquipCommand = "equip-item";
+
+    /// <summary>What the "+" runs in Dev Mode, with the slot the window was opened for, if any (step 17 registers it).</summary>
+    public const string CatalogueCommand = "open-item-catalogue";
+
+    /// <summary>The screen's sheet in <c>ui.pak</c>.</summary>
+    public const string Stylesheet = "ui/styles/inventory";
+
+    GameParts? _parts;
+    UiElement? _layer, _list, _details, _count, _status, _add;
+    (VirtualFileSystem Data, ItemRules Items, SheetContext Context)? _rules;
+    string _filter = "all";
+    EquipmentSlot? _slot;
+
+    /// <summary>The item pictures (GM3-P36): none until the live views (step 20); a test's own.</summary>
+    internal IItemViews Views { get; set; } = NoItemViews.Instance;
+
+    /// <summary>The window (made at <see cref="Attach"/>), for the tests.</summary>
+    internal UiElement Layer => _layer ?? throw new InvalidOperationException("the screen isn't attached");
+
+    /// <summary>The category the list shows (<c>all</c> or a category, the old <c>itemFilter</c>).</summary>
+    internal string Filter => _filter;
+
+    /// <summary>The slot the window was opened for (the old <c>inventoryEquipSlot</c>), or none.</summary>
+    internal EquipmentSlot? Slot => _slot;
+
+    public void Attach(GameParts parts)
+    {
+        _parts = parts;
+        var ui = parts.Ui;
+        ui.UseStylesheet(Stylesheet);
+        var layer = _layer = Markup.Element(InventoryMarkup.Frame);
+        _list = Find("owned-items-list");
+        _details = Find("item-detail-panel");
+        _count = Find("inventory-count");
+        _status = Find("inventory-status");
+        _add = Find("item-add-button");
+        foreach (var close in layer.Descendants().Where(e => e.HasAttribute("data-close-modal")))
+            close.AddEventListener("click", _ => ui.Windows.Close(layer));
+        foreach (var button in layer.Descendants().Where(e => e.HasAttribute("data-item-filter")))
+            button.AddEventListener("click", _ =>
+            {
+                _filter = button.GetAttribute("data-item-filter") ?? "all";
+                ShowFilter();
+                Render();
+            });
+        _add.AddEventListener("click", _ => ui.Commands.Run(CatalogueCommand, _slot is { } slot ? EquipmentSlots.Key(slot) : null));
+        ui.Commands.Register(OpenCommand, argument => Open(EquipmentSlots.OfKey(argument)), () => parts.Session.Current is not null);
+        parts.Session.Opened += () =>
+        {
+            // A character's window closes with it (Closed, below): the next opens on its own list.
+            ShowDetails(null);
+            SetStatus("");
+        };
+        parts.Session.Saved += () =>
+        {
+            if (IsOpen)
+                Render();
+        };
+        parts.Session.Closed += () => ui.Windows.Close(layer);
+        parts.Settings.Changed += key =>
+        {
+            if (key == SettingKey.DevMode && IsOpen)
+                Render();
+        };
+    }
+
+    UiElement Find(string id) => Layer.Descendants().First(e => e.Id == id);
+
+    /// <summary>Whether the window is open.</summary>
+    public bool IsOpen => _layer is not null && _parts is not null && _parts.Ui.Windows.IsOpen(_layer);
+
+    /// <summary>
+    /// The old <c>openInventory(slotKey)</c>: the slot remembered (none without one), the filter back to All when a slot is
+    /// given, the list written, the window opened with the focus on its ×. Logged with what it shows.
+    /// </summary>
+    public void Open(EquipmentSlot? slot = null)
+    {
+        var parts = _parts ?? throw new InvalidOperationException("the screen isn't attached");
+        if (parts.Session.Current is null)
+            return;
+        _slot = slot;
+        if (slot is not null)
+        {
+            _filter = "all";
+            ShowFilter();
+        }
+        Render();
+        if (!IsOpen)
+            parts.Ui.Windows.Open(Layer);
+        else
+            Layer.Descendants().FirstOrDefault(e => e.HasClass("modal-close"))?.Focus();
+        Log.Info("Inventory", $"the inventory opened{(slot is { } s ? $" for the {EquipmentSlots.Label(s)} slot" : "")}: {Shown()}");
+    }
+
+    /// <summary>What the list shows, as the log says it: "N items, M rows (filter F)" or "N items, empty (filter F): &lt;its words&gt;".</summary>
+    internal string Shown()
+    {
+        var rows = _list!.ElementChildren.Count(e => e.HasClass("inventory-entry"));
+        var items = _count!.TextContent;
+        var empty = _list.ElementChildren.FirstOrDefault(e => e.HasClass("spell-list-empty"));
+        return empty is not null ? $"{items} items, empty (filter {_filter}): {empty.TextContent.Trim('◫')}" : $"{items} items, {rows} rows (filter {_filter})";
+    }
+
+    void ShowFilter()
+    {
+        foreach (var button in Layer.Descendants().Where(e => e.HasAttribute("data-item-filter")))
+        {
+            var active = button.GetAttribute("data-item-filter") == _filter;
+            button.ToggleClass("is-active", active);
+            button.SetAttribute("aria-pressed", active ? "true" : "false");
+        }
+    }
+
+    /// <summary>The rules the window's texts and buttons follow, read once from the game's data (none without it).</summary>
+    (ItemRules Items, SheetContext Context)? Rules()
+    {
+        var data = _parts!.Ui.Document.Files;
+        if (data is null)
+            return null;
+        if (_rules is not { } rules || !ReferenceEquals(rules.Data, data))
+        {
+            var items = ItemRules.Read(data);
+            if (items is null)
+            {
+                Log.Info("Inventory", "the game's items can't be read: the inventory shows nothing");
+                return null;
+            }
+            _rules = rules = (data, items, items.Context(SheetContext.Plain.WithRaces(RaceCatalogue.Load(data))));
+        }
+        return (rules.Items, rules.Context);
+    }
+
+    InventoryState? State()
+    {
+        if (_parts!.Session.Current is not { } save || Rules() is not { } rules)
+            return null;
+        return new InventoryState(rules.Items, save.Hero, rules.Context, _parts.Settings.DevMode);
+    }
+
+    /// <summary>
+    /// The old <c>renderOwnedItems</c>: the count of every copy, the list (<see cref="InventoryMarkup.List"/>) and each row's
+    /// handlers; the "+" shown in Dev Mode.
+    /// </summary>
+    internal void Render()
+    {
+        if (_parts is null || _list is null)
+            return;
+        _add!.Hidden = !_parts.Settings.DevMode;
+        if (State() is not { } state)
+            return;
+        _count!.TextContent = state.Hero.GearOrEmpty.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var (html, shown) = InventoryMarkup.List(state, _filter, _slot);
+        foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
+            Views.Hide(surface);
+        Markup.SetInnerHtml(_list, html);
+        var rows = _list.ElementChildren.Where(e => e.HasClass("inventory-entry")).ToList();
+        for (var i = 0; i < rows.Count; i++)
+            Wire(rows[i], shown[i]);
+    }
+
+    /// <summary>A row's handlers (4278–4292): its details on the pointer's entering it and its button's focus, ★/☆, the equip buttons.</summary>
+    void Wire(UiElement row, GameItem item)
+    {
+        var parts = _parts!;
+        row.AddEventListener("mouseenter", _ => ShowDetails(item));
+        foreach (var element in row.Descendants())
+        {
+            if (element.HasClass("item-select-button"))
+                element.AddEventListener("focus", _ => ShowDetails(item));
+            else if (element.HasClass("item-favorite-button"))
+                element.AddEventListener("click", _ => ToggleFavourite(item.Id));
+            else if (element.HasClass("item-equip-button"))
+                element.AddEventListener("click", _ => parts.Ui.Commands.Run(EquipCommand, $"{element.GetAttribute("data-equip-slot")} {item.Id}"));
+            else if (element.Tag == "surface")
+                Views.ShowStill(element, item);
+        }
+    }
+
+    /// <summary>
+    /// The old <c>toggleItemFavorite</c> through the item rules: the save changed (and so the list written again), the
+    /// message in the status line, the focus back on the item's ★/☆.
+    /// </summary>
+    void ToggleFavourite(string id)
+    {
+        var parts = _parts!;
+        if (parts.Session.Current is not { } save || Rules() is not { } rules)
+            return;
+        var action = rules.Items.ToggleFavourite(id, save.Hero);
+        if (!action.Success)
+            return;
+        parts.Session.Change(current => current with { Hero = action.Sheet });
+        SetStatus(action.Message ?? "", "success");
+        Log.Info("Inventory", action.Message ?? "");
+        // The new row's button laid out first (a browser's focus() brings layout up to date; an element not laid out can't take it).
+        parts.Ui.Document.UpdateLayout();
+        _list!.Descendants().FirstOrDefault(e => e.GetAttribute("data-favorite-item") == id)?.Focus();
+    }
+
+    /// <summary>The old <c>setInventoryStatus</c> (4169–4172): the message, the line's class with its state.</summary>
+    internal void SetStatus(string message, string state = "")
+    {
+        _status!.TextContent = message;
+        _status.ClassName = "spellbook-status" + (state.Length > 0 ? " is-" + state : "");
+    }
+
+    /// <summary>The old <c>showItemDetails</c> (4456–4459): the item's details in the pane (none: the pane's first words), its picture shown.</summary>
+    internal void ShowDetails(GameItem? item)
+    {
+        if (_details is null)
+            return;
+        foreach (var surface in _details.Descendants().Where(e => e.Tag == "surface").ToList())
+            Views.Hide(surface);
+        if (item is null)
+        {
+            Markup.SetInnerHtml(_details, InventoryMarkup.DetailsEmpty);
+            return;
+        }
+        if (State() is not { } state)
+            return;
+        Markup.SetInnerHtml(_details, InventoryMarkup.Details(item, state));
+        if (_details.Descendants().FirstOrDefault(e => e.Tag == "surface") is { } view)
+            Views.ShowLarge(view, item, _parts!.Session.Current?.Look);
+    }
+}

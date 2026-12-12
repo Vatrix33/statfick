@@ -48,8 +48,11 @@ app.whenReady().then(async () => {
   protocol.handle("statfick", request => serve(request));
   session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false));
   session.defaultSession.webRequest.onBeforeRequest((details, callback) => callback({ cancel: !localUrl(details.url) && !/^(data:|blob:)/.test(details.url) }));
+  // Off the screens, but within X11's 16-bit window positions at any scale used (-10000 DIPs is -16500 px at 1.65; -20000
+  // was -33000, out of range: under a headless cage's Xwayland such a window wasn't managed, so at 1.65 it kept the size
+  // it was made with and setContentSize did nothing; GM3 step 15, as PaintReference's in M11 step 8).
   const window = new BrowserWindow({
-    width: 1440, height: 950, useContentSize: true, show: false, frame: false, x: -20000, y: -20000, opacity: 0, skipTaskbar: true,
+    width: 1440, height: 950, useContentSize: true, show: false, frame: false, x: -10000, y: -10000, opacity: 0, skipTaskbar: true,
     webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, sandbox: true, backgroundThrottling: false, spellcheck: false },
   });
   window.showInactive();

@@ -39,6 +39,9 @@ public sealed class SheetScreen : IGameScreen
     /// <summary>The new-hero flow's first screen, the race carousel (GM2 step 8's), asked for a hero without a race or a look, and by the seal button in Dev Mode.</summary>
     public const string RacesCommand = HeroFlow.RacesCommand;
 
+    /// <summary>The command the rail's Inventory tool runs (the inventory's, GM3 step 15).</summary>
+    public const string InventoryCommand = "open-inventory";
+
     /// <summary>How long the autosave dot stays lit after a save (the old <c>saveCharacter</c>'s 350 ms).</summary>
     public const double SavingMilliseconds = 350;
 
@@ -87,6 +90,8 @@ public sealed class SheetScreen : IGameScreen
         _context = Context(document.Files);
         _settingsButton.AddEventListener("click", _ => ui.Commands.Run("open-settings"));
         Q("#menu-button").AddEventListener("click", _ => ui.Commands.Run(GameUi.MenuCommand));
+        // The rail's tools enabled so far (Q34): the Inventory (GM3 step 15).
+        Q("#inventory-open-button").AddEventListener("click", _ => ui.Commands.Run(InventoryCommand));
         Wire();
         ui.Commands.Register(OpenCommand, _ => OpenSheet(), () => parts.Session.Current is not null);
         parts.Session.Opened += Opened;

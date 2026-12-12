@@ -9,8 +9,8 @@ namespace Statventure.Game.Screens.Sheet;
 /// under it (Q30), the seal button shows the race's emblem picture and is the race's only control (Q27, Q36); the
 /// equipment is a paper doll round a framed portrait panel with a dark backdrop holding the hero's 3D view (Q29, Q32;
 /// empty until GM2 step 11), its five slots inert until GM3 (Q33, the old page's "future" slot); the Field tools rail is
-/// whole, each tool disabled until its milestone (Q34). The Limitless toggle (GM15) and the dialogs (later steps) aren't
-/// here.
+/// whole, each tool disabled until its milestone (Q34; the Inventory enabled since GM3 step 15). The Limitless toggle
+/// (GM15) and the dialogs (later steps) aren't here.
 /// </summary>
 static class SheetMarkup
 {
@@ -192,7 +192,7 @@ static class SheetMarkup
               <button class="spellbook-button" id="map-open-button" type="button" disabled><span class="tool-icon" aria-hidden="true">⌖</span><span class="tool-copy"><strong>Map</strong><small>Travel, trade &amp; explore</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
               <button class="spellbook-button" id="combat-open-button" type="button" data-dev-only disabled><span class="tool-icon" aria-hidden="true">⚔</span><span class="tool-copy"><strong>Combat</strong><small>Test a custom encounter</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
               <button class="spellbook-button" id="spellbook-open-button" type="button" title="Open Spell book" disabled><span class="tool-icon" aria-hidden="true">✧</span><span class="tool-copy"><strong>Spell book</strong><small>Known spells &amp; casting</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
-              <button class="spellbook-button" id="inventory-open-button" type="button" title="Open Inventory" disabled><span class="tool-icon" aria-hidden="true">◫</span><span class="tool-copy"><strong>Inventory</strong><small>Equipment &amp; supplies</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
+              <button class="spellbook-button" id="inventory-open-button" type="button" title="Open Inventory"><span class="tool-icon" aria-hidden="true">◫</span><span class="tool-copy"><strong>Inventory</strong><small>Equipment &amp; supplies</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
               <button class="spellbook-button" id="companions-open-button" type="button" title="Manage Companions" disabled><span class="tool-icon" aria-hidden="true">♟</span><span class="tool-copy"><strong>Companions</strong><small>Party sheets &amp; equipment</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
               <button class="spellbook-button" id="classes-open-button" type="button" title="Open Classes" disabled><span class="tool-icon" aria-hidden="true">♜</span><span class="tool-copy"><strong>Classes</strong><small>Training &amp; class features</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>
               <button class="spellbook-button" id="skills-open-button" type="button" title="Open Skills" disabled><span class="tool-icon" aria-hidden="true">✦</span><span class="tool-copy"><strong>Skills</strong><small>Activated abilities</small></span><span class="tool-arrow" aria-hidden="true">›</span></button>

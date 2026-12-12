@@ -224,7 +224,9 @@ static class GameScreenFixtures
     /// The boxes (device pixels, a pixel's margin around) of every element <paramref name="selectors"/> match: each its border
     /// box as laid out, before its own transform (so a box turned in place about its centre, as the round race seal is, keeps
     /// its footprint), with the reach of its outer box shadows (spread and blur, past their offsets). What the element holds
-    /// stays inside its box (the seal's emblem, a 3D view's picture). Elements with no box mask nothing.
+    /// stays inside its box (the seal's emblem, a 3D view's picture). Elements with no box mask nothing. Only what shows of a
+    /// box is masked: the part a scroller around it hides (a row's picture below a list's fold, the details' picture
+    /// scrolled away) is cut off, so nothing beside it is left out (GM3 step 15).
     /// </summary>
     public static List<RectF> MaskBoxes(UiDocument document, IEnumerable<string> selectors)
     {
@@ -247,7 +249,17 @@ static class GameScreenFixtures
                     top = MathF.Max(top, reach - shadow.OffsetY);
                     bottom = MathF.Max(bottom, reach + shadow.OffsetY);
                 }
-                boxes.Add(RectF.FromEdges(at.Left - left - 1, at.Top - top - 1, at.Right + right + 1, at.Bottom + bottom + 1));
+                var mask = RectF.FromEdges(at.Left - left - 1, at.Top - top - 1, at.Right + right + 1, at.Bottom + bottom + 1);
+                for (var scroller = box.Container; scroller is not null && !mask.IsEmpty; scroller = scroller.Container)
+                    if (scroller.IsScrollContainer)
+                    {
+                        // Its padding box less its scrollbars (a pixel's margin, as the mask's), where its overflow is clipped.
+                        var padding = scroller.PaddingRect;
+                        var origin = scroller.ViewportPosition;
+                        mask = mask.Intersect(RectF.FromEdges(origin.X + padding.Left - 1, origin.Y + padding.Top - 1, origin.X + padding.Right + 1, origin.Y + padding.Bottom + 1));
+                    }
+                if (!mask.IsEmpty)
+                    boxes.Add(mask);
             }
         return boxes;
     }
