@@ -600,6 +600,73 @@ public static class NewStyle
         new(Anime + "parts/hair/long/human-female-average.glb", Vector3.Zero, new(0, turn, 0)) { Tones = FitTones, Group = "fit-woman" },
     ];
 
+    /// <summary>
+    /// GM3 step 11's two metals on one fit body (GM3-P11: each item and each armour garment in its own palette): the fit
+    /// woman at rest in the stand-in breastplate of steel (composite-breastplate, made on her chest) with a water rune's
+    /// glyph on its slot, the stand-in forged sword in her right hand (composite-blade of the gold alloy by the Elven, its
+    /// guard of iron by the Dwarven, its handle of oak by Roundtable, a fire and a scaling rune's glyphs on its slots),
+    /// each part in its own material's tones by step 9's rule (the game's <c>ItemPalettes</c>: these are its values for
+    /// step 9's tones), the glyphs glowing at 0.6 of a rune's glow (Q84). The parts placed as the engine joins them
+    /// (<see cref="ItemAssembly"/>; held to Blender's joining by the gear scenes, GearReferenceTests).
+    /// </summary>
+    static class TwoMetals
+    {
+        static ModelData Load(string file) => ModelData.Load(Path.Combine(Render3DReferenceTests.ModelDirectory, file));
+
+        static Tone3D Metal(string lit, string shadow, string shine) => new(lit, shadow) { Band = 0.3f, Shine = (shine, 0.3f, 0.9f) };
+
+        static Tone3D Trim(string lit, string shadow, string shine) => new(lit, shadow) { Band = 0.3f, Shine = (shine, 0.4f, 0.4f) };
+
+        static Dictionary<string, Tone3D> Glyph(string colour) => new() { ["rune"] = new(colour, colour) { Band = 0.3f, Glow = Linear(colour) * 0.6f } };
+
+        /// <summary>Steel (step 9's): its body and its ground edge.</summary>
+        static readonly Dictionary<string, Tone3D> Steel = new()
+        {
+            ["body"] = Metal("#d5dce5", "#96a2b9", "#ffffff"), ["edge"] = Metal("#eaeff4", "#b0bacd", "#ffffff"),
+        };
+
+        /// <summary>The gold alloy's blade: its body, its ground edge, its fuller its shadow darkened (0.86, 0.70).</summary>
+        static readonly Dictionary<string, Tone3D> GoldBlade = new()
+        {
+            ["body"] = Metal("#f2cd6c", "#bb873c", "#fff5cc"), ["edge"] = Metal("#fbe29a", "#d2a04e", "#fff5cc"), ["deep"] = new("#a17434", "#835e2a") { Band = 0.3f },
+        };
+
+        /// <summary>The iron guard with the Dwarven's bronze trim.</summary>
+        static readonly Dictionary<string, Tone3D> IronGuard = new() { ["body"] = Metal("#c3cad3", "#8690a6", "#eef3f8"), ["trim"] = Trim("#dc9a52", "#96602e", "#ffe4b4") };
+
+        /// <summary>The oak handle (a wooden grip is its own wood) with Roundtable's gold trim.</summary>
+        static readonly Dictionary<string, Tone3D> OakHandle = new() { ["hold"] = new("#a8774a", "#6e4a30") { Band = 0.3f }, ["trim"] = Trim("#f0cb68", "#b8843a", "#fff4c6") };
+
+        static readonly Lazy<(Matrix4x4[] Sword, Matrix4x4 PlateGlyph)> Placed = new(() =>
+        {
+            var woman = Load(Anime + "mannequins/human-female-average.glb");
+            var skeleton = new Skeleton(woman);
+            var rest = woman.WorldMatrices();
+            var blade = Load("composite-blade.glb");
+            var sword = new ItemAssembly(blade,
+            [
+                new ItemJoin(Load("composite-guard.glb"), "join.guard"), new ItemJoin(Load("composite-handle.glb"), "join.handle"),
+                new ItemJoin(Load("composite-glyph.glb"), "rune.1"), new ItemJoin(Load("composite-glyph.glb"), "rune.2"),
+            ]).Place(new Socket(skeleton, "socket.hand.R").ItemTransform(rest, Matrix4x4.Identity), null, rest, Matrix4x4.Identity);
+            var plate = Load("composite-breastplate.glb");
+            var onPlate = new ItemAssembly(plate, [new ItemJoin(Load("composite-glyph.glb"), "rune.1")])
+                .Place(Matrix4x4.Identity, null, rest, Matrix4x4.Identity, rootWorld: new Garment(plate, skeleton).WorldMatrices(rest, rest));
+            return (sword.Transforms, onPlate.Transforms[1]);
+        });
+
+        static ModelObject3D Part(string file, int k, Dictionary<string, Tone3D> tones) =>
+            new(file, Vector3.Zero, Vector3.Zero) { Placement = Placed.Value.Sword[k], Tones = tones, Group = "fit-woman" };
+
+        public static ModelObject3D[] Models =>
+        [
+            .. FitWoman(0),
+            new("composite-breastplate.glb", Vector3.Zero, Vector3.Zero) { Tones = Steel, Group = "fit-woman" },
+            new("composite-glyph.glb", Vector3.Zero, Vector3.Zero) { Placement = Placed.Value.PlateGlyph, Tones = Glyph("#5ab4ff"), Group = "fit-woman" },
+            Part("composite-blade.glb", 0, GoldBlade), Part("composite-guard.glb", 1, IronGuard), Part("composite-handle.glb", 2, OakHandle),
+            Part("composite-glyph.glb", 3, Glyph("#9fd8ff")), Part("composite-glyph.glb", 4, Glyph("#ff8a4a")),
+        ];
+    }
+
     public static Scene3D[] Scenes =>
     [
         new("new-style-item", 300, 420, "#b8b0a0", new Camera3D(Projection.Perspective, new(0.25f, 0.75f, 1.55f), new(0, 0.5f, 0), FieldOfViewDegrees: 38), [])
@@ -651,6 +718,11 @@ public static class NewStyle
         new("new-style-glow-ortho", 300, 420, Backdrop, new Camera3D(Projection.Orthographic, new(0, 0.5f, 2), new(0, 0.5f, 0), OrthographicHeight: 0.5f), [])
         {
             Models = [Blade(new(0, -20, 0))], Sun = Sun, Style = Style,
+        },
+        // GM3 step 11: a sword and armour of two metals on one fit body, each in its own colours.
+        new("new-style-two-metals", 420, 480, Backdrop, new Camera3D(Projection.Perspective, new(-0.75f, 1.3f, 1.45f), new(-0.2f, 1.0f, 0), FieldOfViewDegrees: 40), [])
+        {
+            Models = TwoMetals.Models, Sun = Sun, Style = Style,
         },
     ];
 }

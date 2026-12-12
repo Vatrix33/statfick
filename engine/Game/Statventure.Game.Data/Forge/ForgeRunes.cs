@@ -53,11 +53,12 @@ public sealed record ForgeInk
 /// from <c>ARMOR_RUNE_EFFECTS</c>, 897). On a weapon its effect adds to the totals, a scaling rune's sets the secondary
 /// scaling and an element rune's deals half the damage as its element; on armour a scaling rune sets the armour's scaling,
 /// an element rune adds 25 % resistance to its element (<c>ARMOR_RUNE_RESIST</c>, a constant, Q9) and any other adds its
-/// armour bonus. One rune of a group to an item, but for the element runes.
+/// armour bonus. One rune of a group to an item, but for the element runes. Version 2 (GM3-P68, GM3 step 11) adds the colour
+/// its glyph glows in on an item (not set: the old game's <c>runeColor</c>, forge-art.js 807–813).
 /// </summary>
 [Kind("Forge rune", ForgeNames.RunesFolder)]
 [Help("A rune slotted into a forged weapon or piece of armour: its code in the forged ids, rarity, group and what it does on a weapon and on armour.")]
-[Record("forge.rune", 1)]
+[Record("forge.rune", 2)]
 public sealed record ForgeRune
 {
     [Field(1)] [Help("code: the rune's three letters in the forged ids (each rune's its own).")] public string Code { get; init; } = "";
@@ -70,6 +71,56 @@ public sealed record ForgeRune
     [Field(6)] [Help("ARMOR_RUNE_EFFECTS: what it adds to armour besides (not set: nothing).")] public ForgeBonus? ArmorEffect { get; init; }
     [Field(7)] [Help("Where the rune comes in the runes' list (RUNES' order): lower first, the same number by id. A forged id lists its runes in this order.")]
     public int Order { get; init; }
+
+    /// <summary>The colour its glyph glows in on an item (GM3-P68; Q4), or null: <see cref="GlyphColour"/>'s rule.</summary>
+    [Field(8)] [Help("The colour its glyph glows in on an item's rune slot (#rrggbb; not set: an element rune's element's colour, a scaling rune's pale blue, any other's pale gold, as the old game drew them).")]
+    [Colour]
+    public string? Glow { get; init; }
+
+    /// <summary>The element runes' glyphs' colours by element (the old game's <c>ELEMENT_GLOW</c>, forge-art.js 807).</summary>
+    public static readonly IReadOnlyDictionary<string, string> ElementGlow = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["basic"] = "#ecebf6", ["fire"] = "#ff8a4a", ["water"] = "#5ab4ff", ["earth"] = "#d8a860", ["wind"] = "#9ae8c8", ["lightning"] = "#ffe45a",
+        ["ice"] = "#b4ecff", ["holy"] = "#fff0a8", ["dark"] = "#bc98ff", ["nature"] = "#8ae06a", ["death"] = "#d4dcbc", ["blood"] = "#ff4a52",
+    };
+
+    /// <summary>A scaling rune's glyph's colour, and an element rune's of an element <see cref="ElementGlow"/> hasn't (and an unknown rune's).</summary>
+    public const string ScalingGlow = "#9fd8ff";
+
+    /// <summary>Any other rune's glyph's colour.</summary>
+    public const string OtherGlow = "#ffd47a";
+
+    /// <summary>
+    /// The colour the rune's glyph glows in (Q4): its own <see cref="Glow"/>, else the old game's <c>runeColor</c>
+    /// (forge-art.js 808–813): an element rune's element's (<see cref="ElementGlow"/>), a scaling rune's
+    /// <see cref="ScalingGlow"/>, any other's <see cref="OtherGlow"/>.
+    /// </summary>
+    public string GlyphColour => Glow ?? (Group == "element" ? (Effect.Element is { } element && ElementGlow.TryGetValue(element, out var colour) ? colour : ScalingGlow)
+        : Group == "scaling" ? ScalingGlow : OtherGlow);
+
+    /// <summary>Version 1 (GM3 step 3): no glyph's colour.</summary>
+    [Record("forge.rune", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public string Code { get; init; } = "";
+        [Field(2)] public string Name { get; init; } = "";
+        [Field(3)] public string Rarity { get; init; } = "rare";
+        [Field(4)] public string Group { get; init; } = "";
+        [Field(5)] public ForgeBonus Effect { get; init; } = new();
+        [Field(6)] public ForgeBonus? ArmorEffect { get; init; }
+        [Field(7)] public int Order { get; init; }
+
+        /// <summary>Every field kept; the glyph's colour the old rule's.</summary>
+        public ForgeRune Upgrade() => new() { Code = Code, Name = Name, Rarity = Rarity, Group = Group, Effect = Effect, ArmorEffect = ArmorEffect, Order = Order };
+    }
+
+    /// <summary>The glyph's colour "#rrggbb".</summary>
+    [Check]
+    static void GlowIsAColour(ForgeRune rune, CheckContext check)
+    {
+        if (rune.Glow is { } glow && !Races.Race.IsColour(glow))
+            check.Report(RecordPath.Root.Field(nameof(Glow)), $"\"{glow}\" isn't a colour (#rrggbb)");
+    }
 
     /// <summary>Q10: the code three small letters, no two runes' the same (a forged id names its runes by them).</summary>
     [Check]

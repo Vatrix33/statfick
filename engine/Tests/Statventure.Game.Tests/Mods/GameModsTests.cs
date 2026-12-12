@@ -118,7 +118,7 @@ public class GameModsTests
         { "index", "the index doesn't match its hash (damaged)", 0 },
         { "entry", "notes/lamp.txt: the content doesn't match its hash (damaged)", 0 },
         { "unknown-kind", "parts/arm: a record of type test.part, which isn't a record type known here", 0 },
-        { "newer-version", "data/races/lamp: not a readable race record: race version 3 is newer than this engine reads (version 2)", 1 },
+        { "newer-version", "data/races/lamp: not a readable race record: race version 4 is newer than this engine reads (version 3)", 1 },
         { "not-a-record", "data/races/lamp: not a readable record: the type table is empty", 0 },
         { "refused-value", "data/races/lamp: the strength modifier must be a number (it is NaN) (at $.statModifiers.strength)", 1 },
         { "reference-to-nothing", "audio/theme-order: it names the theme 'nowhere', which has no entry 'audio/themes/nowhere' (at $.themes[55])", 0 },
@@ -151,9 +151,9 @@ public class GameModsTests
             {
                 var binary = RecordSerializer.ToBinary(race);
                 var version = 2 + "race".Length;
-                // One version past the race record's current, version 2 since GM2-P49.
-                Assert.Equal(2, binary[version]);
-                binary[version] = 3;
+                // One version past the race record's current, version 3 since GM3 step 11 (Q82).
+                Assert.Equal(3, binary[version]);
+                binary[version] = 4;
                 scratch.Mod(file, w =>
                 {
                     w.AddRecordBinary("data/races/lamp", binary);

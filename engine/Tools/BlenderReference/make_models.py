@@ -2605,6 +2605,352 @@ def springs_flail(path):
     export(path, export_skins=True)
 
 
+# Composite items' stand-ins (GM3 step 11; Docs/Animation.md, "Composite items"): plain part models in the item frame
+# (Blender's object axes: the origin the grip, Y along the weapon, Z its edge's way, X across the flat), joined by the
+# engine at named points (empties: join.guard, join.handle, join.string, the rune slots rune.<n>; the string's bone
+# nock), each material a role slot of GM3 step 9's (body, edge, deep, trim, wrap, hold, metal, feather, rune), new-style
+# (unhatched). Not the game's models (GM3 step 18 brings those): shapes enough to see each part where it joins.
+
+
+def role(name, colour):
+    """A new-style material of a role slot (unhatched, GM3-P16's flag)."""
+    m = material(name, colour)
+    m["hatch"] = 0
+    return m
+
+
+def point(name, parent, location, rotation=(0, 0, 0)):
+    """A join point: an empty under the part's mesh (exported as a node), turned by degrees about X, Y, Z."""
+    obj = bpy.data.objects.new(name, None)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.parent = parent
+    obj.location = location
+    obj.rotation_euler = [math.radians(a) for a in rotation]
+    return obj
+
+
+def revolved(name, rings, segments, materials, centre=(0, 0)):
+    """A surface turned about the Y axis through (x, z) = centre: rings of (radius, y, material index of the band from it
+    up to the next), smooth with edges past 30° sharp; a ring of radius 0 a point."""
+    bm = bmesh.new()
+    made = []
+    for radius, y, _ in rings:
+        if radius == 0:
+            made.append([bm.verts.new((centre[0], y, centre[1]))])
+        else:
+            made.append([bm.verts.new((centre[0] + radius * math.cos(2 * math.pi * k / segments), y, centre[1] + radius * math.sin(2 * math.pi * k / segments)))
+                         for k in range(segments)])
+    for i in range(len(rings) - 1):
+        lower, upper, index = made[i], made[i + 1], rings[i][2]
+        for k in range(segments):
+            k1 = (k + 1) % segments
+            if len(lower) == 1:
+                face = bm.faces.new((lower[0], upper[k1], upper[k]))
+            elif len(upper) == 1:
+                face = bm.faces.new((lower[k], lower[k1], upper[0]))
+            else:
+                face = bm.faces.new((lower[k], lower[k1], upper[k1], upper[k]))
+            face.material_index = index
+    for ring in (made[0], made[-1]):
+        if len(ring) > 1:
+            bm.faces.new(ring)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+    for m in materials:
+        mesh.materials.append(m)
+    mesh.shade_smooth()
+    mesh.set_sharp_from_angle(angle=math.radians(30))
+    return mesh
+
+
+def composite_blade(path):
+    """The stand-in main part of a forged sword (Round Table's straight blade): the root, its origin the grip. A blade of a
+    hexagon's section (the flats across X, the edges along Z) from the guard at 0.11 m to 0.86 m, then its point at
+    0.95 m: the flats `deep` (a fuller's dark), the bevels from them to the edges `body` on one side and `edge` on the
+    other (so all three roles show). The guard's point
+    `join.guard` at 0.105 m turned a quarter about Y (the guard is made across X), the handle's `join.handle` at 0.09 m,
+    the rune slots `rune.1` and `rune.2` on the two flats (a glyph's face, its +Z, turned out of the flat)."""
+    body, deep, edge = role("body", "#c3cad3"), role("deep", "#737b8e"), role("edge", "#d9dfe6")
+    bm = bmesh.new()
+
+    def section(y, w):
+        f = 0.016 * w / 0.028
+        return [bm.verts.new(p) for p in ((0, y, w), (0.006, y, f), (0.006, y, -f), (0, y, -w), (-0.006, y, -f), (-0.006, y, f))]
+    base, top = section(0.11, 0.028), section(0.86, 0.020)
+    tip = bm.verts.new((0, 0.95, 0))
+    bm.faces.new(list(reversed(base)))
+    for k in range(6):
+        k1 = (k + 1) % 6
+        index = 1 if k in (1, 4) else 0 if k in (0, 3) else 2
+        bm.faces.new((base[k], base[k1], top[k1], top[k])).material_index = index
+        bm.faces.new((top[k], top[k1], tip)).material_index = index
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("blade")
+    bm.to_mesh(mesh)
+    bm.free()
+    for m in (body, deep, edge):
+        mesh.materials.append(m)
+    blade = mesh_object("Blade", mesh)
+    point("join.guard", blade, (0, 0.105, 0), (0, 90, 0))
+    point("join.handle", blade, (0, 0.09, 0))
+    point("rune.1", blade, (0.0062, 0.40, 0), (0, 90, 0))
+    point("rune.2", blade, (-0.0062, 0.55, 0), (0, -90, 0))
+    export(path)
+
+
+def composite_guard(path):
+    """The stand-in guard of another maker (Dwarven's heavy bar), made across X about its origin: a bar of `body`
+    0.19 m long, its ends blocks of `trim`, a collar round the blade's root of `trim`."""
+    body, trim = role("body", "#d6cfbd"), role("trim", "#dc9a52")
+    bar = mesh_object("Guard", box_mesh("bar", (0.19, 0.03, 0.036), [body]))
+    for side in (-1, 1):
+        mesh_object(f"End{'L' if side < 0 else 'R'}", box_mesh("end", (0.03, 0.045, 0.05), [trim]), bar, location=(side * 0.105, 0, 0))
+    mesh_object("Collar", box_mesh("collar", (0.03, 0.02, 0.07), [trim]), bar, location=(0, 0.022, 0))
+    export(path)
+
+
+def composite_handle(path):
+    """The stand-in handle of a third maker (Elven's wrapped grip), its origin its top: the grip of `hold` from 0 down
+    to −0.17 m, a ring and a leaf-shaped pommel of `trim` below it."""
+    hold, trim = role("hold", "#7a8c48"), role("trim", "#f3e08c")
+    grip = mesh_object("Handle", revolved("grip", [(0.0, 0.0, 0), (0.016, 0.0, 0), (0.0135, -0.03, 0), (0.0145, -0.09, 0), (0.0135, -0.15, 0),
+                                                    (0.016, -0.17, 0), (0.0, -0.17, 0)], 16, [hold]))
+    mesh_object("Pommel", revolved("pommel", [(0.0, -0.17, 0), (0.019, -0.175, 0), (0.024, -0.2, 0), (0.012, -0.235, 0), (0.0, -0.25, 0)], 12, [trim]),
+                grip)
+    export(path)
+
+
+def composite_glyph(path):
+    """A rune's stand-in glyph (GM3 Q4: modelled, glowing on its slot): three strokes 3 mm wide raised 0.7 mm in its XY
+    plane, its face +Z, up +Y from its origin: a stem, a fork at its top and a tick; `rune`, the glowing slot."""
+    rune = role("rune", "#ecebf6")
+    strokes = [((0, -0.03), (0, 0.03)), ((0, 0.03), (-0.012, 0.045)), ((0, 0.03), (0.012, 0.045)), ((0, 0.0), (0.011, -0.012))]
+    bm = bmesh.new()
+    for (x0, y0), (x1, y1) in strokes:
+        length = math.hypot(x1 - x0, y1 - y0) + 0.003
+        made = bmesh.ops.create_cube(bm, size=1)["verts"]
+        bmesh.ops.scale(bm, vec=(0.003, length, 0.0007), verts=made)
+        bmesh.ops.rotate(bm, verts=made, cent=(0, 0, 0), matrix=Matrix.Rotation(-math.atan2(x1 - x0, y1 - y0), 3, "Z"))
+        bmesh.ops.translate(bm, verts=made, vec=((x0 + x1) / 2, (y0 + y1) / 2, 0.00035))
+    mesh = bpy.data.meshes.new("glyph")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(rune)
+    mesh_object("Glyph", mesh)
+    export(path)
+
+
+# The stand-in bow (clips/kit/props.py's, the shapes the clips were approved with): held in the left fist, the stave
+# along Y bending back to its tips at Z −0.16, the arrow's way +Z (the knuckles'), the string behind the stave.
+BOW_TIPS = 0.62
+BOW_STRING_Z = -0.16
+# The arrow's rest on the grip, on the archer's left of the stave (GM3 Q83: the arrow's shaft aims at it from the nock),
+# just above the bow hand: across X by the stave's half thickness and the shaft's, the archer's left +X (a left hand's
+# socket in hold-bow and bow: its +X to the archer's left, measured in Blender's evaluation of the gear scenes).
+BOW_REST = (0.0205, 0.05, 0.045)
+
+
+def composite_limbs(path):
+    """The stand-in bow's limbs, the main part (the root, its origin the grip): the stave of `body` from tip to tip, tips
+    of `trim`; the grip's point `join.guard` at the origin, the string's `join.string` on the string's line between the
+    tips."""
+    body, trim = role("body", "#a8774a"), role("trim", "#dc9a52")
+    line = [(-BOW_TIPS, BOW_STRING_Z), (-0.42, -0.03), (-0.20, 0.035), (0.0, 0.045), (0.20, 0.035), (0.42, -0.03), (BOW_TIPS, BOW_STRING_Z)]
+    radii = [0.006, 0.010, 0.012, 0.014, 0.012, 0.010, 0.006]
+    bm = bmesh.new()
+    rings = []
+    samples = 48
+    for i in range(samples + 1):
+        u = i / samples * (len(line) - 1)
+        j = min(int(u), len(line) - 2)
+        t = u - j
+        y = line[j][0] * (1 - t) + line[j + 1][0] * t
+        z = line[j][1] * (1 - t) + line[j + 1][1] * t
+        r = radii[j] * (1 - t) + radii[j + 1] * t
+        rings.append([bm.verts.new((r * math.cos(2 * math.pi * k / 8), y, z + r * 1.15 * math.sin(2 * math.pi * k / 8))) for k in range(8)])
+    for i in range(samples):
+        tipward = i < samples * 0.06 or i >= samples * 0.94
+        for k in range(8):
+            k1 = (k + 1) % 8
+            bm.faces.new((rings[i][k], rings[i][k1], rings[i + 1][k1], rings[i + 1][k])).material_index = 1 if tipward else 0
+    bm.faces.new(list(reversed(rings[0]))).material_index = 1
+    bm.faces.new(rings[-1]).material_index = 1
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    mesh = bpy.data.meshes.new("stave")
+    bm.to_mesh(mesh)
+    bm.free()
+    mesh.materials.append(body)
+    mesh.materials.append(trim)
+    mesh.shade_smooth()
+    stave = mesh_object("Stave", mesh)
+    point("join.guard", stave, (0, 0, 0))
+    point("join.string", stave, (0, 0, BOW_STRING_Z))
+    export(path)
+
+
+def composite_grip(path):
+    """The stand-in bow's grip (its reinforcement, joined at the limbs' `join.guard`): a wrap of `wrap` round the stave
+    from −0.065 to 0.065 m, and the arrow's `rest` (BOW_REST) above it on the archer's left."""
+    wrap = role("wrap", "#7d5338")
+    grip = mesh_object("Grip", revolved("grip", [(0.0172, -0.065, 0), (0.0182, -0.05, 0), (0.0182, 0.05, 0), (0.0172, 0.065, 0)], 12, [wrap],
+                                        centre=(0, 0.045)))
+    point("rest", grip, BOW_REST)
+    export(path)
+
+
+def composite_string(path):
+    """The stand-in bow's string (joined at the limbs' `join.string`): a thin tube of `body` (the string's material, a
+    thread), no ink, skinned to three bones: `string.bottom` and `string.top` at the tips (fixed to the limbs), `nock`
+    between them, its Y toward the stave (+Z: the arrow's way, so an arrow on it points ahead). Each ring of the tube
+    between a tip and the nock blended by where it lies, so a pulled nock draws the string in two straight runs."""
+    rig = armature("Bowstring", [
+        ("string.bottom", (0, -BOW_TIPS, 0), (0, -BOW_TIPS, 0.02), None, False),
+        ("nock", (0, 0, 0), (0, 0, 0.03), None, False),
+        ("string.top", (0, BOW_TIPS, 0), (0, BOW_TIPS, 0.02), None, False),
+    ])
+    groups = ["string.bottom", "nock", "string.top"]
+
+    def build(bm, deform):
+        count, sides, radius = 25, 6, 0.0018
+        rings = []
+        for i in range(count):
+            y = -BOW_TIPS + 2 * BOW_TIPS * i / (count - 1)
+            u = abs(y) / BOW_TIPS
+            tip = "string.top" if y > 0 else "string.bottom"
+            ring = []
+            for k in range(sides):
+                a = 2 * math.pi * k / sides
+                vert = bm.verts.new((radius * math.cos(a), y, radius * math.sin(a)))
+                if u < 1:
+                    vert[deform][groups.index("nock")] = 1 - u
+                if u > 0:
+                    vert[deform][groups.index(tip)] = u
+                ring.append(vert)
+            rings.append(ring)
+        for i in range(count - 1):
+            for k in range(sides):
+                k1 = (k + 1) % sides
+                bm.faces.new((rings[i][k], rings[i][k1], rings[i + 1][k1], rings[i + 1][k]))
+        bm.faces.new(list(reversed(rings[0])))
+        bm.faces.new(rings[-1])
+
+    obj = skinned_mesh("string", rig, groups, [role("body", "#e6dcc0")], build)
+    obj["ink"] = 0
+    export(path, export_skins=True)
+
+
+def composite_arrow(path):
+    """The stand-in arrow (GM3-P13: on the nock while the string is drawn), its origin the nock end, its shaft along +Y:
+    a shaft of `body` 0.72 m, a head of `metal`, three vanes of `feather` near the nock."""
+    body, metal, feather = role("body", "#a8774a"), role("metal", "#c3cad3"), role("feather", "#4d4038")
+    shaft = mesh_object("Arrow", revolved("shaft", [(0.0, 0.0, 0), (0.0036, 0.004, 0), (0.0036, 0.72, 0), (0.0, 0.72, 0)], 8, [body]))
+    mesh_object("Head", revolved("head", [(0.0, 0.705, 0), (0.0075, 0.72, 0), (0.0, 0.775, 0)], 8, [metal]), shaft)
+    for turn in (0, 120, 240):
+        mesh_object(f"Vane{turn}", box_mesh("vane", (0.0008, 0.09, 0.014), [feather]), shaft, location=(0, 0.07, 0), rotation=(0, turn, 0))
+        bpy.data.objects[f"Vane{turn}"].location = (0.0105 * math.sin(math.radians(turn)), 0.07, 0.0105 * math.cos(math.radians(turn)))
+    export(path)
+
+
+def composite_shield(path):
+    """A stand-in shield for the shield socket (rigid, its origin the grip): a round board of `body` 0.27 m across its
+    face (its face toward +X), a rim and a boss of `trim`, a rune slot `rune.1` on the face above the boss."""
+    body, trim = role("body", "#96693f"), role("trim", "#c3cad3")
+    board = mesh_object("Board", cone_mesh("board", 32, 0.27, 0.27, 0.02, False, body), location=(-0.03, 0, 0), rotation=(0, 90, 0))
+    mesh_object("Rim", torus_mesh("rim", 0.27, 0.012, trim), board)
+    mesh_object("Boss", uv_sphere_mesh("boss", 0.055, trim), board, location=(0, 0, 0.012), scale=(1, 1, 0.6))
+    point("rune.1", board, (0, 0.16, 0.0105))
+    export(path)
+
+
+def fit_woman_torso():
+    """The fit woman's torso (engine/Assets/Models/anime/mannequins/human-female-average.glb, at rest): her mesh's vertices in
+    glTF's model space (Y up, she faces +Z), read from the file, and her chest bone's world (column vectors)."""
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "Assets", "Models", "anime", "mannequins", "human-female-average.glb")
+    data = open(path, "rb").read()
+    length = struct.unpack_from("<I", data, 12)[0]
+    gltf = json.loads(data[20:20 + length])
+    binary = 20 + length + 8
+    points = []
+    for mesh in gltf["meshes"]:
+        for primitive in mesh["primitives"]:
+            accessor = gltf["accessors"][primitive["attributes"]["POSITION"]]
+            view = gltf["bufferViews"][accessor["bufferView"]]
+            at = binary + view.get("byteOffset", 0) + accessor.get("byteOffset", 0)
+            stride = view.get("byteStride", 12)
+            points.extend(Vector(struct.unpack_from("<fff", data, at + i * stride)) for i in range(accessor["count"]))
+    nodes = gltf["nodes"]
+    parents = {c: i for i, n in enumerate(nodes) for c in n.get("children", [])}
+
+    def local(n):
+        t = Matrix.Translation(n.get("translation", (0, 0, 0)))
+        x, y, z, w = n.get("rotation", (0, 0, 0, 1))
+        r = Quaternion((w, x, y, z)).to_matrix().to_4x4()
+        s = Matrix.Diagonal((*n.get("scale", (1, 1, 1)), 1))
+        return t @ r @ s
+    chest = next(i for i, n in enumerate(nodes) if n.get("name") == "chest")
+    world, i = Matrix.Identity(4), chest
+    while i is not None:
+        world = local(nodes[i]) @ world
+        i = parents.get(i)
+    return points, world
+
+
+def composite_breastplate(path):
+    """A stand-in breastplate made on the fit woman (a garment, skinned to her `chest` by name; Docs/Animation.md, "Gear
+    in detail"): a shell of `body` round her torso from her waist (1.03 m) to under her arms (1.28 m), each of its six
+    rings 24 points round her torso at that height (the farthest her body's vertices reach each way within 4 mm of the
+    height, her arms left out where a gap in her slab parts them from it) pushed out by 12 mm; a rim of `edge` at its top
+    and bottom; a rune slot `rune.1` on the front of its middle, under the chest bone."""
+    points, world = fit_woman_torso()
+    to_blender = Matrix(((1, 0, 0, 0), (0, 0, -1, 0), (0, 1, 0, 0), (0, 0, 0, 1)))
+    rings = []
+    for height in (1.03, 1.08, 1.13, 1.18, 1.23, 1.28):
+        slab = [p for p in points if abs(p.y - height) < 0.004]
+        across = sorted(abs(p.x) for p in slab)
+        # Her arms: past the first gap of 20 mm or more across her slab.
+        cut = next((across[i] for i in range(len(across) - 1) if across[i + 1] - across[i] > 0.02), across[-1]) + 0.001
+        torso = [p for p in slab if abs(p.x) <= cut]
+        middle = [p.z for p in torso if abs(p.x) < 0.05]
+        centre = Vector((0, height, (max(middle) + min(middle)) / 2))
+        ring = []
+        for k in range(24):
+            a = 2 * math.pi * k / 24
+            way = Vector((math.cos(a), 0, math.sin(a)))
+            near = [p for p in torso if (Vector((p.x, 0, p.z)) - Vector((0, 0, centre.z))).normalized().dot(way) > math.cos(math.pi / 24)]
+            reach = max((Vector((p.x, 0, p.z)) - Vector((0, 0, centre.z))).dot(way) for p in near)
+            ring.append(centre + way * (reach + 0.012))
+        rings.append(ring)
+    rig = armature("Plate", [("chest", (0, 0, 1.2), (0, 0, 1.35), None, False)])
+    groups = ["chest"]
+    body, edge = role("body", "#d5dce5"), role("edge", "#eaeff4")
+
+    def build(bm, deform):
+        made = []
+        for r, ring in enumerate(rings):
+            made.append([])
+            for p in ring:
+                vert = bm.verts.new(to_blender @ p)
+                vert[deform][0] = 1.0
+                made[-1].append(vert)
+        for r in range(len(made) - 1):
+            for k in range(24):
+                k1 = (k + 1) % 24
+                face = bm.faces.new((made[r][k], made[r][k1], made[r + 1][k1], made[r + 1][k]))
+                face.material_index = 1 if r in (0, len(made) - 2) else 0
+
+    skinned_mesh("breastplate", rig, groups, [body, edge], build)
+    # On the plate's front (glTF's +Z, the way she faces) at the middle ring, its face out (Blender's −Y).
+    breastbone = rings[3][6] + Vector((0, 0, 0.0005))
+    slot = point("rune.1", rig, to_blender @ breastbone, (90, 0, 0))
+    slot.parent_type = "BONE"
+    slot.parent_bone = "chest"
+    bpy.context.view_layer.update()
+    slot.matrix_parent_inverse = (rig.matrix_world @ rig.pose.bones["chest"].matrix @ Matrix.Translation((0, rig.data.bones["chest"].length, 0))).inverted()
+    export(path, export_skins=True)
+
+
 # Builders by model name (evaluate_animations.py builds the animated ones again).
 BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage, "fringe": fringe, "glowing": glowing,
             "figure": figure, "reach": reach, "stocky": stocky, "sword": sword, "tabard": tabard, "pennant": pennant,
@@ -2612,7 +2958,11 @@ BUILDERS = {"blocks": blocks, "rigged": rigged, "shapes": shapes, "stage": stage
             "jiruan-acting": jiruan_acting, "normals": normals,
             "springs": springs, "springs-pendulum": springs_pendulum, "springs-cape": springs_cape, "springs-limits": springs_limits,
             "new-style-item": new_style_item, "new-style-blade": new_style_blade,
-            "springs-flail": springs_flail}
+            "springs-flail": springs_flail,
+            "composite-blade": composite_blade, "composite-guard": composite_guard, "composite-handle": composite_handle,
+            "composite-glyph": composite_glyph, "composite-limbs": composite_limbs, "composite-grip": composite_grip,
+            "composite-string": composite_string, "composite-arrow": composite_arrow, "composite-shield": composite_shield,
+            "composite-breastplate": composite_breastplate}
 
 
 def main():

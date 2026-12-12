@@ -553,6 +553,8 @@ public sealed class FigureSprings
                 body ??= _body.WorldMatrices(pose);
                 var held = _held[item];
                 var on = place * DAffine.From(body[held.Socket.Node]) * AxesToBone;
+                if (held.Scale != 1)
+                    on *= DAffine.From(Matrix4x4.CreateScale(held.Scale));
                 if (node < 0)
                 {
                     slots[s] = on;
@@ -622,6 +624,7 @@ public sealed class FigureSprings
 /// <summary>
 /// An item a figure holds on one of its sockets, for its own spring chains (GM3 step 5; Docs/Animation.md, "Spring bones",
 /// "An item's own chains"): its model, its socket, and its pose at a time of the clips' clock (its own clips, played with
-/// the wearer's states, <see cref="ItemAnimation"/>; null, or a null pose: at rest).
+/// the wearer's states, <see cref="ItemAnimation"/>; null, or a null pose: at rest), and its size (GM3 step 11, Q2: scaled
+/// about its grip, <see cref="Socket.ItemTransform(Matrix4x4[], Matrix4x4, float)"/>; its chains hang from it so).
 /// </summary>
-public sealed record HeldItem(ModelData Model, Socket Socket, Func<double, ModelPose?>? PoseAt = null);
+public sealed record HeldItem(ModelData Model, Socket Socket, Func<double, ModelPose?>? PoseAt = null, float Scale = 1);

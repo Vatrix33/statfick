@@ -77,6 +77,39 @@ public class RaceRecordTests
         // Version 2 (GM2-P49): a race naming two colour rows its own way.
         LibraryRecords.Ensure("colour-titles", EveryEffect() with { ColourTitles = new Dictionary<string, string> { ["cloth"] = "Waistcoat", ["buckle"] = "Buttons" } });
         Assert.Equal(("race", 2), LibraryRecords.Table("race", "colour-titles", ".json")[0]);
+        // Version 3 (Q82 of GM3): a race with its own size in the hand.
+        LibraryRecords.Ensure("item-size", ItemSized);
+        Assert.Equal(("race", 3), LibraryRecords.Table("race", "item-size", ".json")[0]);
+    }
+
+    /// <summary>The version-3 fixture: version 2's, holding its items at 0.773 times a human's.</summary>
+    static Race ItemSized => EveryEffect() with { ColourTitles = new Dictionary<string, string> { ["cloth"] = "Waistcoat", ["buckle"] = "Buttons" }, ItemSize = 0.773 };
+
+    /// <summary>
+    /// The size in the hand (Q82 of GM3): a race written before it (versions 1 and 2, in either form) holds its items at a
+    /// human's size, 1, with every other field kept, and so does a version-3 file without the key; a size from 0.1 to 10, or
+    /// the check says so.
+    /// </summary>
+    [Fact]
+    public void ARaceWrittenBeforeItsSizeInTheHandHoldsItsItemsAtAHumans()
+    {
+        foreach (var label in new[] { "goliath", "every-effect", "colour-titles" })
+            foreach (var form in new[] { ".json", ".rec" })
+                Assert.Equal(1, ((Race)LibraryRecords.Load("race", label, form)).ItemSize);
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Equal(LibraryRecords.Json(typeof(Race), ItemSized with { ItemSize = 1 }), LibraryRecords.Json(typeof(Race), LibraryRecords.Load("race", "colour-titles", form)));
+            Assert.Equal(LibraryRecords.Json(typeof(Race), ItemSized), LibraryRecords.Json(typeof(Race), LibraryRecords.Load("race", "item-size", form)));
+        }
+        var plain = TestRaces.Good("x");
+        var written = RecordSerializer.ToJson(plain with { ItemSize = 1.162 });
+        Assert.Contains(",\n  \"itemSize\": 1.162\n}", written);
+        Assert.Equal(1, RecordSerializer.FromJson<Race>(written.Replace(",\n  \"itemSize\": 1.162", "")).ItemSize);
+        string[] Problems(Race race) => [.. RecordChecks.Check(race).Select(p => p.ToString())];
+        Assert.Empty(Problems(plain with { ItemSize = 0.1 }));
+        Assert.Empty(Problems(plain with { ItemSize = 10 }));
+        foreach (var wrong in new[] { 0, 0.09, -1, 10.5, double.NaN })
+            Assert.Single(Problems(plain with { ItemSize = wrong }));
     }
 
     /// <summary>
@@ -152,7 +185,7 @@ public class RaceRecordTests
     {
         var shape = RecordShape.Of(typeof(Race));
         Assert.Equal(("race", "Race", "data/races", true), (shape.Name, shape.DisplayName, shape.Folder, shape.IsPackKind));
-        Assert.Equal(["name", "playable", "statModifiers", "passive", "accent", "emblem", "order", "swatches", "colourTitles"], shape.Fields.Select(f => f.JsonName));
+        Assert.Equal(["name", "playable", "statModifiers", "passive", "accent", "emblem", "order", "swatches", "colourTitles", "itemSize"], shape.Fields.Select(f => f.JsonName));
         Assert.True(shape.Field("accent")!.IsColour);
         Assert.True(RecordShape.Of(typeof(RaceSwatch)).Field("colour")!.IsColour);
         Assert.Equal("data/races/dark-elf", RaceCatalogue.PathOf("dark-elf"));

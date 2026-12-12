@@ -20,18 +20,29 @@ static class OldForgeTables
 
     static readonly Lazy<IReadOnlyList<(string Path, object Record)>> All = new(() =>
     [
-        .. Makers().Select(e => (ForgeNames.MakersFolder + "/" + e.Id, (object)e.Record)),
-        .. Materials().Select(e => (ForgeNames.MaterialsFolder + "/" + e.Id, (object)e.Record)),
+        .. Makers().Select(e => (ForgeNames.MakersFolder + "/" + e.Id, (object)Kept(ForgeNames.MakersFolder + "/" + e.Id, e.Record, (c, f) => c with { Tones = f.Tones }))),
+        .. Materials().Select(e => (ForgeNames.MaterialsFolder + "/" + e.Id, (object)Kept(ForgeNames.MaterialsFolder + "/" + e.Id, e.Record, (c, f) => c with { Tones = f.Tones }))),
         .. Shapes().Select(e => (ForgeNames.ShapesFolder + "/" + e.Id, (object)e.Record)),
         .. ArmorParts().Select(e => (ForgeNames.ArmorPartsFolder + "/" + e.Id, (object)e.Record)),
         .. Weapons().Select(e => (ForgeNames.WeaponsFolder + "/" + e.Id, (object)e.Record)),
         .. Armors().Select(e => (ForgeNames.ArmorsFolder + "/" + e.Id, (object)e.Record)),
         .. Stones().Select(e => (ForgeNames.StonesFolder + "/" + e.Id, (object)e.Record)),
         .. Inks().Select(e => (ForgeNames.InksFolder + "/" + e.Id, (object)e.Record)),
-        .. Runes().Select(e => (ForgeNames.RunesFolder + "/" + e.Id, (object)e.Record)),
+        .. Runes().Select(e => (ForgeNames.RunesFolder + "/" + e.Id, (object)Kept(ForgeNames.RunesFolder + "/" + e.Id, e.Record, (c, f) => c with { Glow = f.Glow }))),
         .. Masterworks().Select(e => (ForgeNames.MasterworksFolder + "/" + e.Id, (object)e.Record)),
         .. NaturalWeapons().Select(e => (ForgeNames.NaturalWeaponsFolder + "/" + e.Id, (object)e.Record)),
     ]);
+
+    /// <summary>
+    /// A converted record with what the old tables haven't kept from its committed file (GM3-P68, GM2-P7's pattern): a
+    /// material's and a maker's tones and a rune's glyph colour, which step 18 gives in the files themselves, so writing the
+    /// tables again keeps them.
+    /// </summary>
+    static T Kept<T>(string path, T converted, Func<T, T, T> keep) where T : class
+    {
+        var file = Path.Combine(RaceOracle.Engine, "Assets", "Data", path + ".json");
+        return File.Exists(file) ? keep(converted, RecordSerializer.FromJson<T>(File.ReadAllBytes(file))) : converted;
+    }
 
     /// <summary>Every record the converter makes, at its entry path.</summary>
     public static IReadOnlyList<(string Path, object Record)> Records => All.Value;

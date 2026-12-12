@@ -1173,7 +1173,7 @@ comes with its design doc when GM3 starts.
 - **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
   compact), **its picture round** (O1–O3, the user, 2026-12-04, the question tool, asked by the manager with the sample
   pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46, GM3-P49, GM3-P50 and GM3-P51
-  (his decisions now run to GM3-P67, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
+  (his decisions now run to GM3-P71, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
   round: new-style items in the study's look everywhere, also in an old-style hero's hand
   (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
   new-style figures casting shadows on themselves on every view (O2); one shape per part and maker, each rarity adding
@@ -1185,11 +1185,11 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q81, the user, 2026-12-05 to 12, the question tool, asked by the manager with
+- **GM3's questions from the steps** (Q17–Q84, the user, 2026-12-05 to 12, the question tool, asked by the manager with
   step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets, Q25–Q28 and Q30 from
   step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step 12's report (its Status entry
-  below), and Q64–Q69 and Q74–Q81 with step 13's armour; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75 and Q79 not
-  the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a
+  below), Q64–Q69 and Q74–Q81 with step 13's armour, and Q82–Q84 from step 11's report; Q17, Q34, Q35, Q47, Q58, Q60, Q61,
+  Q66, Q67, Q75, Q79 and Q84 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
   seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
@@ -1249,6 +1249,12 @@ comes with its design doc when GM3 starts.
   storm templar with a cape (Q78), its cloth the Apostles' blood red with gold hems (Q79, "Blood red, as the Apostles",
   not the recommendation), a gold metal bolt for its helmet's crest (Q80) and jagged storm shapes for its shields (Q81),
   2026-12-12.
+  From step 11 (2026-12-12): the item's size in the hand an optional `itemSize` on `race` (v3), the builders' numbers in
+  the nine playable races, women and men alike (Q82, "A field on the race"); the arrow on a drawn bow with its nock on the
+  string's nock, aimed at a rest on the bow's grip, drawn while the string follows the hand (Q83, "Nock on string, aimed
+  at grip"); the rune glyphs glowing at 0.6 of step 9's runes' strength, so a glyph never outshines a legendary part's
+  own glow (Q84, "Softer"; not the recommendation, 1.0). With them the manager's GM3-P68: the tones as optional fields on
+  `forge.material`, `forge.maker` and `forge.rune` v2.
 
 ## GM4 The continent and travel
 
@@ -3247,3 +3253,11 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   in "Decisions for GM3"; step 9 done in the manager's scratch, step 13 running (the Church of Talos's approval next);
   the manager's art in scratch, its tools and what step 18 takes from it described (`Docs/Game/Arms.md`, "How it works",
   "The manager's art in scratch").
+- **2026-12-12, GM3 step 11 done (the branch `gm3-step11`):** composite items: parts joined at points in the engine's
+  items, a palette per item, part and garment, the race's size in the hand (`race.itemSize` v3, Q82; `data.pak` made
+  again), the bow string's nock following the drawing hand by state with its arrow aimed at the grip (Q83), the rune
+  glyphs on their slots glowing at 0.6 (Q84), the tones as optional fields on the forge's records (GM3-P68) and the
+  palettes by step 9's rule; held to Blender's evaluation in six new gear scenes and to its render in one new scene
+  (`Docs/Game/Arms.md`, "How it works", step 11); the user's Q82–Q84 and the manager's GM3-P68 and GM3-P71 with it.
+  11174 + 1529 = 12703 tests on the GPU and on lavapipe (44 new), tested on `29cbdef1`; mutations 90, all killed; the
+  end-to-end flow 639 of 639.

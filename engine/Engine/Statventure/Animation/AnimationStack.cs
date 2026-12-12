@@ -116,6 +116,9 @@ public abstract class StackLayer
     /// <summary>The events its strips pass in (from, to] (see <see cref="AnimationStack.CollectEvents"/>).</summary>
     internal abstract void CollectEvents(int index, double from, double to, List<(ClipEvent Event, int Pass, int Marker)> found);
 
+    /// <summary>A number the layer's acting strips give, mixed over <paramref name="below"/> (see <see cref="AnimationStack.MixAt"/>).</summary>
+    internal abstract double Mix(double time, double below, Func<AnimationStrip, double, double> value);
+
     /// <summary>
     /// Each marker of a strip's clip part, once per pass through the part (its cycles; reversed
     /// strips pass it backwards), at Start + pass · period + offset, inside the strip's range and in
@@ -191,6 +194,16 @@ public sealed class AnimationLayer : StackLayer
         stack.Return(upper);
     }
 
+    internal override double Mix(double time, double below, Func<AnimationStrip, double, double> value)
+    {
+        if (StripAt(time) is not var (strip, at))
+            return below;
+        var influence = strip.InfluenceAt(at);
+        if (influence <= 0 || strip.Mode != BlendMode.Replace)
+            return below;
+        return below * (1 - influence) + value(strip, strip.ClipTimeAt(at)) * influence;
+    }
+
     internal override void CollectEvents(int index, double from, double to, List<(ClipEvent, int, int)> found)
     {
         foreach (var strip in Strips)
@@ -261,6 +274,26 @@ public sealed class FadeLayer : StackLayer
             accumulated.CopyFrom(mix);
             stack.Return(mix);
         }
+    }
+
+    internal override double Mix(double time, double below, Func<AnimationStrip, double, double> value)
+    {
+        double? mix = null;
+        foreach (var entry in Entries)
+        {
+            var weight = entry.WeightAt(time);
+            if (weight <= 0)
+                continue;
+            var side = below;
+            if (entry.Strip is { } strip && strip.Mode == BlendMode.Replace)
+            {
+                var influence = strip.Influence ?? 1;
+                side = below * (1 - influence) + value(strip, strip.ClipTimeAt(Math.Clamp(time, strip.Start, strip.End))) * influence;
+            }
+            var mixed = mix ?? below;
+            mix = mixed * (1 - weight) + side * weight;
+        }
+        return mix ?? below;
     }
 
     /// <summary>An entry's share of the layer's result: its own fade times what each later entry has not yet covered.</summary>
@@ -355,6 +388,23 @@ public sealed class AnimationStack(Skeleton skeleton)
                 into.Add(e);
             run = end;
         }
+    }
+
+    /// <summary>
+    /// A number of the stack's state at <paramref name="time"/> (GM3 step 11: how far an item's bone follows a socket of its
+    /// wearer, <see cref="ItemFollow"/>): 0 below the bottom layer; each layer's acting strip (as <see cref="Evaluate"/>
+    /// finds it: an NLA layer's strip with its influence, a fade layer's entries by their fades and influences) gives
+    /// <paramref name="value"/> of itself at its clip's time there, mixed over what the layers below give as Replace mixes a
+    /// channel; a Combine strip (added over the layers below, a state's additions) leaves it as they give it. Muted layers
+    /// are skipped.
+    /// </summary>
+    public double MixAt(double time, Func<AnimationStrip, double, double> value)
+    {
+        var mixed = 0.0;
+        foreach (var layer in Layers)
+            if (!layer.Muted)
+                mixed = layer.Mix(time, mixed, value);
+        return mixed;
     }
 
     public Render3D.ModelPose Pose(double time)

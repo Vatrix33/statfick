@@ -11,15 +11,17 @@ namespace Statventure.Game.Data.Races;
 // passive (id, name, condition, description, effects), and the seal as the emblem's name (Q44); the accent colour that
 // was code (raceAccent, 2956–2958) is data now; the order the races come in is a number of each (Q43); the swatches'
 // field is the maker's (GM2-P7), empty until the approved look gives its values; version 2 (GM2-P49, the manager,
-// 2026-11-23) adds the titles a race gives some of the maker's colour rows (the hobbit's "Waistcoat"). The checks refuse what the old loader
+// 2026-11-23) adds the titles a race gives some of the maker's colour rows (the hobbit's "Waistcoat"); version 3 (the user's Q82
+// of GM3, 2026-12-12; Docs/Game/Arms.md, "How it works", step 11) its size in the hand, the scale its figure's items are
+// drawn at (one model for every race, scaled at the socket: Q2). The checks refuse what the old loader
 // refused, in the editor's words; what it refused that a record can't hold at all (not an object, a name or passive that
 // isn't there) the record's own form refuses, and what it refused across the file (not an array, a repeated id) can't
 // happen with one entry per path.
 
-/// <summary>A race (record <c>race</c>, the kind at <c>data/races</c>): its name, modifiers, passive, colour, emblem, place in the list, swatches and colour rows' titles.</summary>
+/// <summary>A race (record <c>race</c>, the kind at <c>data/races</c>): its name, modifiers, passive, colour, emblem, place in the list, swatches, colour rows' titles and size in the hand.</summary>
 [Kind("Race", "data/races")]
 [Help("A race a character can be: its attribute modifiers and its passive. The playable ones are offered to a new hero; the others are enemies' (and Dev Mode's).")]
-[Record("race", 2)]
+[Record("race", 3)]
 public sealed record Race
 {
     /// <summary>The accent colour of a race the old game named none for (<c>raceAccent</c>'s default).</summary>
@@ -57,6 +59,37 @@ public sealed record Race
     [Field(9)] [Help("The titles of the character maker's colour rows where this race names a slot's row differently (the hobbit's cloth is \"Waistcoat\"): palette slot to title. Not set: every row keeps the game's title.")]
     public IReadOnlyDictionary<string, string>? ColourTitles { get; init; }
 
+    /// <summary>
+    /// The race's size in the hand (the user's Q82 of GM3, 2026-12-12; Q2): the scale its figure's weapons and shields are
+    /// drawn at on their sockets, about the grip, 1 a human's (the game's races: the builders' sizes, the hobbit's 0.773,
+    /// the Goliath's 1.162). Women and men of a race alike.
+    /// </summary>
+    [Field(10)] [Help("Size in the hand: how large the race's weapons and shields are drawn in its hands, against a human's (1). One model of an item for every race, scaled at the hand.")]
+    [Limits(0.1, 10)]
+    public double ItemSize { get; init; } = 1;
+
+    /// <summary>Version 2 (GM2-P49, GM2 step 9c): no size in the hand (a human's).</summary>
+    [Record("race", 2)]
+    public sealed record V2
+    {
+        [Field(1)] public required string Name { get; init; }
+        [Field(2)] public bool Playable { get; init; } = true;
+        [Field(3)] public RaceModifiers StatModifiers { get; init; } = new();
+        [Field(4)] public required RacePassive Passive { get; init; }
+        [Field(5)] public string Accent { get; init; } = DefaultAccent;
+        [Field(6)] public string? Emblem { get; init; }
+        [Field(7)] public int Order { get; init; }
+        [Field(8)] public IReadOnlyList<RaceSwatch> Swatches { get; init; } = [];
+        [Field(9)] public IReadOnlyDictionary<string, string>? ColourTitles { get; init; }
+
+        /// <summary>Every field kept; the size in the hand a human's (1).</summary>
+        public Race Upgrade() => new()
+        {
+            Name = Name, Playable = Playable, StatModifiers = StatModifiers, Passive = Passive, Accent = Accent, Emblem = Emblem,
+            Order = Order, Swatches = Swatches, ColourTitles = ColourTitles,
+        };
+    }
+
     /// <summary>Version 1 (GM2 step 1): no colour rows' titles.</summary>
     [Record("race", 1)]
     public sealed record V1
@@ -71,7 +104,7 @@ public sealed record Race
         [Field(8)] public IReadOnlyList<RaceSwatch> Swatches { get; init; } = [];
 
         /// <summary>Every field kept; no titles (every row the game's).</summary>
-        public Race Upgrade() => new()
+        public V2 Upgrade() => new()
         {
             Name = Name, Playable = Playable, StatModifiers = StatModifiers, Passive = Passive, Accent = Accent, Emblem = Emblem,
             Order = Order, Swatches = Swatches,

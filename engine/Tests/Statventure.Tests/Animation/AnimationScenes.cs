@@ -23,10 +23,12 @@ public sealed record StripScene(string Clip, double Start, double ClipStart = 0,
 /// in Blender, a fade layer in the engine (each strip fading in over the gap before it, strips held
 /// outside their ranges). <see cref="Items"/> are item models on socket bones of the wearer (the
 /// target, else the model) and <see cref="Clothing"/> garments made on the figure, skinned to the
-/// wearer by bone names (Docs/Animation.md, "Gear in detail").
+/// wearer by bone names (Docs/Animation.md, "Gear in detail"). <see cref="Composites"/> are composite items (GM3 step 11:
+/// parts joined at points, at a size, a bone following a socket by state, a part aimed; Docs/Animation.md, "Composite
+/// items").
 /// </summary>
 public sealed record AnimationScene(string Name, string Model, string Clip, double[] Times, string? Target = null, StripScene[][]? Layers = null,
-    int[]? Transitions = null, (string Model, string Socket)[]? Items = null, string[]? Clothing = null)
+    int[]? Transitions = null, (string Model, string Socket)[]? Items = null, string[]? Clothing = null, CompositeScene[]? Composites = null)
 {
     /// <summary>
     /// A time that falls on one of the clip's 60 fps frames, where Blender's evaluation and the
@@ -35,6 +37,26 @@ public sealed record AnimationScene(string Name, string Model, string Clip, doub
     /// </summary>
     public static bool OnFrame(double time) => Math.Abs(time * AnimationScenes.Fps - Math.Round(time * AnimationScenes.Fps)) < 1e-4;
 }
+
+/// <summary>
+/// A composite item of a scene (GM3 step 11): its parts (the first the root, on <see cref="Socket"/> at
+/// <see cref="Scale"/>; each other joined at its join of an earlier part, <see cref="ItemJoin"/>), and its follows
+/// (<see cref="ItemFollow"/>: a bone of a part following a socket of the wearer in the clips named, each until its marker).
+/// </summary>
+public sealed record CompositeScene(string Socket, CompositePartScene[] Parts, float Scale = 1)
+{
+    public CompositeFollowScene[] Follows { get; init; } = [];
+}
+
+/// <summary>A part of a composite item: a test model joined at the node <see cref="Join"/> of the part <see cref="On"/> (none for the root), aimed at a node of an earlier part along its <see cref="ItemAim.Along"/>.</summary>
+public sealed record CompositePartScene(string Model, string? Join = null, int On = 0)
+{
+    public (int Part, string Node)? Aim { get; init; }
+    public bool WhileFollowed { get; init; }
+}
+
+/// <summary>A followed bone: the node of the part following the wearer's socket <see cref="Target"/> in <see cref="Clips"/> (each until its marker, or null: the whole clip).</summary>
+public sealed record CompositeFollowScene(int Part, string Node, string Target, Dictionary<string, string?> Clips);
 
 public static class AnimationScenes
 {
@@ -62,6 +84,35 @@ public static class AnimationScenes
 
     /// <summary>Every frame from 0 to <paramref name="seconds"/>.</summary>
     static double[] Frames(double seconds) => Enumerable.Range(0, (int)Math.Round(seconds * Fps) + 1).Select(k => (double)k / Fps).ToArray();
+
+    /// <summary>
+    /// The stand-in forged sword (GM3 step 11): a blade of one maker (the root), a guard of another at its <c>join.guard</c>
+    /// (a point turned a quarter about the blade), a handle of a third at its <c>join.handle</c>, and two rune glyphs on
+    /// their slots on the two flats; in the right hand.
+    /// </summary>
+    static CompositeScene Sword(float scale = 1) => new("socket.hand.R",
+    [
+        new("composite-blade"), new("composite-guard", "join.guard"), new("composite-handle", "join.handle"),
+        new("composite-glyph", "rune.1"), new("composite-glyph", "rune.2"),
+    ], scale);
+
+    /// <summary>
+    /// The stand-in bow (GM3-P13; Q83): its limbs (the root) in the left hand, the grip at their <c>join.guard</c>, the
+    /// string at their <c>join.string</c>, its bone <c>nock</c> following the right hand's socket in <c>hold-bow</c> and
+    /// in <c>bow</c> until its marker <c>shoot</c>; the arrow on the nock, aimed at the grip's <c>rest</c>, drawn while the
+    /// nock follows.
+    /// </summary>
+    static readonly CompositeScene Bow = new("socket.hand.L",
+    [
+        new("composite-limbs"), new("composite-grip", "join.guard"), new("composite-string", "join.string"),
+        new("composite-arrow", "nock", 2) { Aim = (1, "rest"), WhileFollowed = true },
+    ])
+    {
+        Follows = [new(2, "nock", "socket.hand.R", new() { ["hold-bow"] = null, ["bow"] = "shoot" })],
+    };
+
+    /// <summary>The stand-in shield with a glyph on its slot, on the shield socket.</summary>
+    static CompositeScene Shield(float scale = 1) => new("socket.shield.L", [new("composite-shield"), new("composite-glyph", "rune.1")], scale);
 
     /// <summary>
     /// An idle loop under a swing that blends in and out over it (Replace): the swing replaces only
@@ -133,6 +184,27 @@ public static class AnimationScenes
         // Blender's Armature modifier deforms it by the stocky bones relative to their rest).
         new("gear-figure", "figure", "swing", EveryOtherFrame(36), Items: [("sword", "socket.hand.R"), ("pennant", "socket.back")], Clothing: ["tabard"]),
         new("gear-stocky", "figure", "idle", EveryOtherFrame(120), Target: "stocky", Items: [("sword", "socket.hand.R")], Clothing: ["tabard"]),
+        // Composite items (GM3 step 11): the forged sword of three makers' parts and two glyphs in the figure's swing; the
+        // bow drawn on the human man in hold-bow (the nock on the right hand throughout), in bow (until shoot: then the
+        // string straight, the arrow gone) and in a stack of both and the idle (hold-bow, bow cut before its shot, idle,
+        // one after another with fades: the nock lets go as the fade into idle goes; above them, for a moment, an idle at
+        // half influence over the bow: the nock halfway); and a sword and shield in the hobbit's and the Goliath's hands
+        // at their races' sizes in the hand (Q2, Q82: race.itemSize, the builders' race sizes).
+        new("gear-composite", "figure", "swing", EveryOtherFrame(36), Composites: [Sword()]),
+        new("gear-bow-hold", "humanoid/clips", "hold-bow", EveryOtherFrame(120), Target: "humanoid/bodies/human-male-average", Composites: [Bow]),
+        new("gear-bow-shoot", "humanoid/clips", "bow", [.. EveryOtherFrame(70).Append(35.0 / Fps).Order()], Target: "humanoid/bodies/human-male-average",
+            Composites: [Bow]),
+        new("gear-bow-fades", "humanoid/clips", "", Frames(2.1).Where((_, k) => k % 3 == 0).ToArray(), Target: "humanoid/bodies/human-male-average", Layers:
+        [
+            [new("hold-bow", 0, ClipEnd: 0.5), new("bow", 0.7, ClipEnd: 0.5), new("idle", 1.45, ClipEnd: 0.5)],
+            [new("idle", 0.85, ClipEnd: 0.2, Influence: 0.5, Extrapolation: Extrapolation.Nothing)],
+        ], Transitions: [0], Composites: [Bow]),
+        // (In a hold: a clip that keeps no contacts, GM2-P37, as only the holds do; on these bodies the contacts Blender's
+        // side keeps aren't the engine's: a step's clip is tens of millimetres off on them, outside this step.)
+        new("gear-hobbit", "humanoid/clips", "hold-two-handed", EveryOtherFrame(120), Target: "humanoid/bodies/hobbit-male-slender",
+            Composites: [Sword(0.773f), Shield(0.773f)]),
+        new("gear-goliath", "humanoid/clips", "hold-two-handed", EveryOtherFrame(120), Target: "humanoid/bodies/goliath-male-strong",
+            Composites: [Sword(1.162f), Shield(1.162f)]),
         // The Replace stack on the stocky figure: clips found by bone names, then layered.
         new("stocky-nla", "figure", "", Frames(2), Target: "stocky", Layers: ReplaceLayers),
         // Ji'ruan's acting clips (Docs/Scene.md, step 7, phase 1b): a clip library (jiruan-acting.glb, the

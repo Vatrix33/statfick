@@ -332,5 +332,79 @@ public class ForgeRecordTests
         LibraryRecords.Ensure("plasma-blade", Masterwork("plasma-blade"));
         LibraryRecords.Ensure("cherubim", Masterwork("cherubim"));
         LibraryRecords.Ensure("stardragon-claws", Game<ForgeNaturalWeapon>(ForgeNames.NaturalWeaponsFolder, "stardragon-claws"));
+        // Version 2 of the material, the maker and the rune (GM3-P68): the tones of a part made of it or by it, and the
+        // colour of a rune's glyph; with them forge.tone and forge.material.tones at version 1.
+        LibraryRecords.Ensure("vulcan-alloy-toned", Material("vulcan-alloy") with { Tones = StandInTones.Materials["vulcan-alloy"] });
+        LibraryRecords.Ensure("elven-toned", Maker("elven") with { Tones = StandInTones.Makers["elven"] });
+        LibraryRecords.Ensure("empower-glow", Game<ForgeRune>(ForgeNames.RunesFolder, "empower") with { Glow = "#ffd47a" });
+        Assert.Equal(("forge.material", 2), LibraryRecords.Table("forge.material", "vulcan-alloy-toned", ".json")[0]);
+        Assert.Contains(("forge.material.tones", 1), LibraryRecords.Table("forge.material", "vulcan-alloy-toned", ".rec"));
+        Assert.Contains(("forge.tone", 1), LibraryRecords.Table("forge.maker", "elven-toned", ".rec"));
+        Assert.Equal(("forge.rune", 2), LibraryRecords.Table("forge.rune", "empower-glow", ".json")[0]);
+    }
+
+    /// <summary>
+    /// The tones (GM3-P68): a material, a maker or a rune written before them (version 1, either form) reads with none,
+    /// every other field kept, as the game's own records are until step 18 gives theirs; the stand-in tones read back as
+    /// written; each colour "#rrggbb", a glow's strength from 0 to 10 and a maker's tones only its roles, or the checks say so.
+    /// </summary>
+    [Fact]
+    public void TheTonesAreAbsentBeforeVersion2AndChecked()
+    {
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Equal(("forge.material", 1), LibraryRecords.Table("forge.material", "mythilium", form)[0]);
+            var mythilium = (ForgeMaterial)LibraryRecords.Load("forge.material", "mythilium", form);
+            Assert.Null(mythilium.Tones);
+            Assert.Equal(LibraryRecords.Json(typeof(ForgeMaterial), Material("mythilium")), LibraryRecords.Json(typeof(ForgeMaterial), mythilium));
+            var vampiric = (ForgeMaker)LibraryRecords.Load("forge.maker", "vampiric", form);
+            Assert.Null(vampiric.Tones);
+            Assert.Equal(LibraryRecords.Json(typeof(ForgeMaker), Maker("vampiric")), LibraryRecords.Json(typeof(ForgeMaker), vampiric));
+            var empower = (ForgeRune)LibraryRecords.Load("forge.rune", "empower", form);
+            Assert.Null(empower.Glow);
+            Assert.Equal(StandInTones.Materials["vulcan-alloy"], ((ForgeMaterial)LibraryRecords.Load("forge.material", "vulcan-alloy-toned", form)).Tones);
+            Assert.Equal(StandInTones.Makers["elven"], ((ForgeMaker)LibraryRecords.Load("forge.maker", "elven-toned", form)).Tones);
+            Assert.Equal("#ffd47a", ((ForgeRune)LibraryRecords.Load("forge.rune", "empower-glow", form)).Glow);
+        }
+        // The game's own: none yet (step 18's).
+        Assert.All(OldForgeTables.Records.Select(r => r.Record), r => Assert.Null(r switch { ForgeMaterial m => m.Tones, ForgeMaker m => (object?)m.Tones, ForgeRune r2 => r2.Glow, _ => null }));
+        using var forge = new TestForge();
+        var iron = Material("iron") with { Tones = StandInTones.Materials["iron"] };
+        Assert.Empty(forge.Problems(iron));
+        Assert.Equal(["\"#c3cad\" isn't a colour (#rrggbb) (at $.tones.body.lit)"],
+            forge.Problems(iron with { Tones = iron.Tones! with { Body = iron.Tones.Body with { Lit = "#c3cad" } } }));
+        Assert.Equal(["\"white\" isn't a colour (#rrggbb) (at $.tones.glow.glow)"],
+            forge.Problems(iron with { Tones = iron.Tones! with { Glow = new() { Glow = "white" } } }));
+        Assert.Single(forge.Problems(iron with { Tones = iron.Tones! with { Glow = new() { Glow = "#ffffff", Strength = 11 } } }));
+        var elven = Maker("elven") with { Tones = StandInTones.Makers["elven"] };
+        Assert.Empty(forge.Problems(elven));
+        Assert.Equal([$"\"blade\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)}) (at $.tones[\"blade\"])"],
+            forge.Problems(elven with { Tones = new Dictionary<string, ForgeTone>(elven.Tones!) { ["blade"] = new() } }));
+        Assert.Equal(["\"#12\" isn't a colour (#rrggbb) (at $.glow)"], forge.Problems(Game<ForgeRune>(ForgeNames.RunesFolder, "empower") with { Glow = "#12" }));
+    }
+
+    /// <summary>
+    /// A rune's glyph's colour (Q4; the old game's <c>runeColor</c>, forge-art.js 807–813, the manager's choice for GM3 step
+    /// 11): its own when it gives one; else an element rune's its element's glow, a scaling rune's pale blue, any other's
+    /// pale gold, over the game's 24 runes.
+    /// </summary>
+    [Fact]
+    public void ARunesGlyphGlowsInItsElementsColour()
+    {
+        var runes = OldForgeTables.Records.Where(r => r.Record is ForgeRune).ToDictionary(r => r.Path.Split('/')[^1], r => (ForgeRune)r.Record);
+        Assert.Equal(24, runes.Count);
+        foreach (var (id, rune) in runes)
+            Assert.Equal(rune.Group switch
+            {
+                "element" => ForgeRune.ElementGlow[rune.Effect.Element!],
+                "scaling" => "#9fd8ff",
+                _ => "#ffd47a",
+            }, rune.GlyphColour);
+        Assert.Equal(("#ff8a4a", "#5ab4ff", "#9fd8ff", "#ffd47a"),
+            (runes["cinder"].GlyphColour, runes["humidity"].GlyphColour, runes["accel"].GlyphColour, runes["empower"].GlyphColour));
+        Assert.Equal("#123456", (runes["cinder"] with { Glow = "#123456" }).GlyphColour);
+        // An element rune of an element the old table hasn't, or of none: the pale blue.
+        Assert.Equal("#9fd8ff", (runes["cinder"] with { Effect = runes["cinder"].Effect with { Element = "steam" } }).GlyphColour);
+        Assert.Equal("#9fd8ff", (runes["cinder"] with { Effect = runes["cinder"].Effect with { Element = null } }).GlyphColour);
     }
 }

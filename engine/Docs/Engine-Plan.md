@@ -5403,6 +5403,22 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     questions' ranges brought to GM3-P67 and Q81 (this file's "Current task", brought up to date on the manager's order,
     and its decisions index, `engine/CLAUDE.md`, `Docs/Game-Plan.md`, "Decisions for GM3"). No code changed, nothing
     run.
+  - **GM3 step 11, composite items (2026-12-12, a worker on the branch `gm3-step11`; done):** the engine's items made of
+    parts (`ItemPart`, `ItemAssembly`: each part joined at a named node of the item or an earlier part, as an object
+    parented to it in Blender), a palette per item, part and garment, an item's size about its grip
+    (`Socket.ItemTransform(..., scale)`, its parts and chains with it), a node following a socket of the wearer by
+    state (`ItemFollow`: Blender's Copy Location by a weight the stack mixes as a channel, `AnimationStack.MixAt`) and a
+    part aimed at another's node (`ItemAim`, Blender's Damped Track) drawn while followed. The game: `race.itemSize`
+    (v3; the user's Q82; the nine playable races' numbers; `data.pak` made again), the tones on `forge.material`,
+    `forge.maker` and `forge.rune` v2 (GM3-P68), the palettes by step 9's rule (`ItemPalettes`; the glyphs at 0.6,
+    Q84), a forged weapon's figure from the records through a seam for step 18's part models (`ItemFigures`; a bow's
+    nock and arrow, Q83), the hero's figure taking such items at its race's size. Held to Blender: six new gear scenes
+    (a sword of three makers' parts, a bow in `hold-bow`, `bow` and fades, a sword and shield on the hobbit and the
+    Goliath) and one rendered scene (two metals on the fit woman). The editor's `LibraryKinds` 172. Mutations 90, all
+    killed (4 by tests added for them). The user's Q82–Q84 and the manager's GM3-P68 and GM3-P71. 11174 + 1529 =
+    12703 tests on the GPU and on lavapipe (44 new), tested on `29cbdef1`; the end-to-end flow 639 of 639 on the GPU
+    (521 s) (`Docs/Animation.md`,
+    "Composite items"; `Docs/Game/Arms.md`, "How it works", step 11).
 
 ## Milestones
 

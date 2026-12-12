@@ -1,6 +1,6 @@
 {
   "$types": {
-    "race": 2,
+    "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
     "effect": 2,
@@ -426,5 +426,6 @@
     "cloth.trim": "Sash",
     "crest": "Fins",
     "marking": "Marks and scales"
-  }
+  },
+  "itemSize": 1
 }

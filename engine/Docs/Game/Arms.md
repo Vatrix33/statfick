@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q81, the user, 2026-12-05 to 2026-12-12)
+### Questions from the steps (Q17–Q84, the user, 2026-12-05 to 2026-12-12)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -206,7 +206,8 @@ in GM2 heroes' hands, and Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step
 made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
 `claude-work/gm3/step13/for-user/`; "How it works", "The manager's art in scratch"). Not the recommendation among them:
 Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75 and Q79; Q33 and Q74 are rejections and Q36 an approval on a condition, each
-in the user's words.
+in the user's words. Q82–Q84 on 2026-12-12 from step 11's first report, last; Q82 and Q83 the recommended
+option, Q84 not.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -472,7 +473,28 @@ From step 13, the armour (2026-12-11 and 12), each maker's six sheets in `claude
   bolt, the tower's top like a storm cloud, the storm logo big on every face, the buckler a rayed sun. The Church's
   armour is built to Q78–Q81 and checked; its approval is next (step 13's entry in "Steps").
 
-### The manager's decisions (GM3-P1–GM3-P67, 2026-12-04 to 2026-12-11)
+From step 11, its report (2026-12-12):
+- **Q82 The item's size in the hand: "A field on the race (Recommended)"** (2026-12-12; step 11's question on Q2: GM2-P38
+  baked each race's size into its body models, and nothing at run time knew it). An optional `itemSize` ("Size in the
+  hand", default 1) on `race`, which goes from v2 to v3 (v2 frozen with its upgrade, the fixtures, `data.pak` made
+  again), holding the builders' numbers in the nine playable races: human, Half-Beast, lizardman and merfolk 1; elf and
+  dark elf 1.04; dwarf 0.871; hobbit 0.773; Goliath 1.162. The hero's figure scales each weapon and shield by it about
+  the grip; women and men of a race alike, as the Q59 and Q63 sheets scaled them; GM9's enemy races take the same field.
+  (Not a field on `look.body`, one value per body, letting sex or build differ, which nothing asks for; not measured
+  from the skeleton, the hand's length against the man's, which gives the Goliath man 1.325, the dwarf man 0.941 and
+  every woman about 0.91 of her race's man, not what the sheets showed; not the size in each body model's skeleton
+  extras, read from the model, the nine models packs made again and a modder's body setting it in Blender.)
+- **Q83 The arrow on a drawn bow: "Nock on string, aimed at grip (Recommended)"** (2026-12-12; the design said only "on
+  the nock until `shoot`", GM3-P13). The manager's `hands.py` rule: the arrow's nock end on the string's `nock`, aimed at
+  a rest on the bow's grip (the stave's side, on the archer's left), so it lies over the bow hand as the string moves;
+  Blender's reference turns it by a Damped Track. The arrow is drawn only while the string follows the drawing hand.
+  (Not fixed in the bow's frame and carried by the nock: it can drift off the grip when the hand isn't straight behind
+  it; not held in the drawing hand, on its socket, turning with the hand.)
+- **Q84 How strongly the rune glyphs glow: "Softer"** (2026-12-12; not the recommendation): 0.6 of the strength of step
+  9's glowing runes, in the rune's colour, so a glyph never outshines a legendary part's own glow. (Not 1.0, as step 9's
+  maker runes and step 6's test blade, the recommendation; not stronger with the item's rarity.)
+
+### The manager's decisions (GM3-P1–GM3-P71, 2026-12-04 to 2026-12-12)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -920,6 +942,22 @@ The coverage atlas (2026-12-11):
   fix the shop has no pixel past 24 levels at either scale on either driver and is the same culled or not; no golden,
   limit or tolerance changed. The pictures (`main`, the branch before the fix, the fix, Chromium; the rail's contrast
   stretched): `claude-work/gm3/step10/findings/rail-contrast@1.png` and `rail-contrast@1.65.png`.
+
+The composite items (2026-12-12):
+- **GM3-P68 Where an item's tones are stored (the manager, 2026-12-12, on step 11's question)**: optional fields on the
+  records they describe, `forge.material` v2 (`tones`: its kind, body, edge and glow), `forge.maker` v2 (`tones`, a tone
+  for each of its roles: trim, gem, wrap, accent, bloom, dark, rune and Outlaw's bone, feather, silk and finery) and
+  `forge.rune` v2 (`glow`, its glyph's colour), kept from the files by the forge converter as `race` keeps its swatches
+  (GM2-P7's pattern). Step 18 fills the real values (the 50 materials and 11 makers from step 9's tables); step 11's
+  tests use stand-in tones in a test data folder. Kept with it, step 11's two choices: step 9's role slots and its
+  `forge.py`'s `Part.m` rule as the game's palette rule, and a rune's colour, when it gives none, the old game's
+  `runeColor` (`forge-art.js` 807–813). (Not records of their own under `data/forge/tones/`, a material's two files and
+  a check refusing a material without tones; not tones stored with the item models in the models pack.)
+- **GM3-P71 The race's new row in the editor keeps the label "Item size" (the manager, 2026-12-12, on step 11's
+  report)**: built from the field's name, `itemSize`, as every other field's label is (the editor's own design is the
+  manager's); its help text opens with "Size in the hand", the name the user's Q82 gave it. No editor
+  change. (Not the field renamed `sizeInTheHand`, against Q82's `itemSize`; not a label mark of the editor's own, editor
+  work outside the step.)
 
 ### Earlier decisions that bind GM3
 
@@ -2060,6 +2098,8 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
     - Finished: a stand-in forged sword of three parts by three makers and a bow through `hold-bow` and `bow` held to
       Blender's evaluation; a sword and a shield on the hobbit and the Goliath scaled; a sword and armour of two metals on
       one fit body, each in its own colours; mutations killed.
+    - A worker on `gm3-step11`; done 2026-12-12 ("How it works", step 11). The user's Q82–Q84 and the manager's GM3-P68
+      and GM3-P71 settled its questions.
 12. **The item rules and the gear in the save** (rules; A4; GM3-P30–GM3-P32, GM3-P34, GM3-P35). After 7 and 8.
     A worker on `gm3-step12`; done 2026-12-11 ("How it works", step 12: `save.game` stays at v2, GM3-P30 amended).
     - Owns: `Items/ItemRules*.cs`; `actor.gear`, `actor.sheet` v2, `save.game` v3 and their fixtures; `SheetContext`'s
@@ -3064,6 +3104,83 @@ step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`
   - The Church of Talos's cape (Q78) and Roundtable's tabard (Q67) swing on step 5's cloth springs in the engine; in
     the scratch renders they follow the hips by a weight rule.
 
+### Step 11: composite items (2026-12-12, the branch `gm3-step11`)
+
+An item made of parts, each in its own palette, at the race's size in the hand, a bow's string drawn by the other hand
+with its arrow, and the runes' glyphs on their slots (S6; Q2, Q4, O3; GM3-P11, GM3-P13; the user's Q82–Q84, the
+manager's GM3-P68). The engine's side is general; the game's side builds a forged weapon's figure from the records
+through a seam for step 18's part models (no real part model exists yet: the tests use stand-ins).
+- **Parts joined at points** (`Engine/Statventure/Animation/Gear.cs`, `Docs/Animation.md`, "Composite items"): an
+  `ActorItem` has `Parts` (`ItemPart`: a model joined at the node `Join` of the part `On`, 0 the item's own model, the
+  root, or an earlier part), as an object parented to that node in Blender: at an empty as it is, at a bone (a skin's
+  joint, a bow string's `nock`) with glTF's object axes undone first, as on a socket (C⁻¹). `ItemAssembly` places them in
+  Blender's order (a part's place, its follows, then the parts joined to it) and refuses what it can't place (a join or
+  an aim at a later part, a node a part hasn't, an aim with no axis, a part drawn while followed that no follow moves).
+- **A palette per item, part and garment** (GM3-P11): `ActorItem.Palette`, `ItemPart.Palette` and `ActorGarment.Palette`,
+  each falling back to the one above it and then the actor's; a garment's parts (a breastplate's glyph) are placed on
+  the garment's own deformed node worlds.
+- **The size in the hand** (Q2, Q82): `race.itemSize` (`Race.cs`, v3; `Race.V2` frozen with its upgrade to v3, the
+  colour titles kept; the fixture `race/item-size`; the nine playable races' numbers in `Assets/Data/data/races`, the
+  converter keeping each file's value; the other races 1). `ActorItem.Scale` scales the item about its grip under its
+  socket (`Socket.ItemTransform(..., scale)`: S · C⁻¹ · socket · placement, Blender's root under the socket scaled so);
+  its parts and its own spring chains (`HeldItem.Scale`) go with it. `FigurePlan.ItemSize` takes the race's, and the
+  portraits' framing (`Portraits.RestPoints`) takes the scaled item and its parts.
+- **The string's nock by state** (GM3-P13): an `ItemFollow` names a part's node, a socket of the wearer and the clips it
+  follows in, each until a marker (`hold-bow` throughout, `bow` until `shoot`): Blender's Copy Location in world space,
+  the node's place only, toward the socket's head by a weight. The weight is 1 where the wearer's acting strip plays a
+  listed clip before its marker and 0 elsewhere, mixed over the layers as a channel mixes (`AnimationStack.MixAt`: a
+  Replace strip by its influence, a Combine strip leaving it, a fade layer's entries by their fades, muted layers
+  skipped), so a fade from `bow` into `idle` lets go as the fade goes. The bow's drawing hand is the other hand
+  (`ItemFigures.OtherHand`).
+- **The arrow** (Q83): a part on the string's `nock` with an `ItemAim` (Blender's Damped Track, `ItemAssembly.DampedTrack`:
+  the least turn pointing the part's axis, along the item, `ItemAim.Along`, at a node of an earlier part) at the grip's
+  `rest`, drawn only while a follow moves its join (`WhileFollowed`): from `hold-bow` to `shoot`.
+- **The palettes** (`Game/Statventure.Game/Figures/ItemPalettes.cs`; GM3-P68, O3): the records' optional tones
+  (`Game/Statventure.Game.Data/Forge/ForgeTones.cs`: `forge.tone` with lit, shadow, shine, glow and strength;
+  `forge.material.tones` with the material's kind, metal, wood or thread, its body, edge and glow; `forge.material` v2's
+  `tones`, `forge.maker` v2's `tones` by role, `forge.rune` v2's `glow`; each v1 frozen with its upgrade; the converter
+  keeps them from the files; the fixtures `forge.material/vulcan-alloy-toned`, `forge.maker/elven-toned`,
+  `forge.rune/empower-glow`). A part's palette is step 9's `Part.m` rule on its own material and its maker at the item's
+  rarity: the body in a 0.30 band (a metal's with its highlight), a metal's edge its own or derived toward white, its
+  channels (`deep`) its shadow darkened or a glowing material's light, a wood's own edge and darker channels, inlays a
+  glowing metal's light or the trim, the maker's trim, stones (a 0.22 band, glowing by the rarity's step: epic 0.7,
+  legendary and above 1), wrap, grip (`hold`: the material if a wood, else the wrap), plain fittings in iron's tones,
+  marks, accent, bloom and dark; a slot the records give no tones for keeps the model's own material. A rune's glyph
+  glows in its rune's colour, its own `glow` or the old `runeColor` (an element's glow, `#9fd8ff` for a scaling rune,
+  `#ffd47a` for the others), at 0.6 (`ItemPalettes.GlyphGlow`, Q84).
+- **A forged weapon's figure** (`ItemFigures.Weapon`): its main part's model on the socket, each other part's at the main
+  part's `join.<role>` (`join.guard`, `join.handle`, `join.string`), each the model of its shape and maker at the item's
+  rarity (the seam `PartModels`, step 18's table) in a palette of its own material and maker; each rune's glyph
+  (`ItemModels.Glyph`, step 18's) on the main part's `rune.<n>`; a bow's follow and arrow (`ItemModels.Arrow`). A part
+  or table entry it can't find is named in one `ArgumentException`. The hero's figure (`HeroFigure.cs`) takes such an
+  item (`FigureItem.Parts`, `Palette`, `Follows`), checks its parts' models and builds it; nothing in the game makes one
+  yet (the hero holds no forged item until the screens and step 18).
+- **Blender's side** (`Tools/BlenderReference/make_models.py`: the stand-ins `composite-blade`, `-guard`, `-handle`,
+  `-glyph`, `-limbs`, `-grip`, `-string`, `-arrow`, `-shield` and `-breastplate`, the last made on the fit woman's torso;
+  `evaluate_animations.py`'s `attach_composites`): each part parented to its join, a follow a Copy Location whose
+  influence a driver takes from a rig property keyed constant per clip (1 before the marker, 0 after), so Blender's NLA
+  mixes the weight as the engine does; the arrow a Damped Track (TRACK_Y) at the grip's `rest`. The gear scenes
+  `gear-composite` (the sword in the figure's swing), `gear-bow-hold`, `gear-bow-shoot`, `gear-bow-fades` (hold-bow,
+  bow cut before its shot and idle with fades, and an idle at half influence over the bow) and `gear-hobbit` and
+  `gear-goliath` (a sword and a shield at 0.773 and 1.162, in `hold-two-handed`); `GearReferenceTests` holds every part's
+  root and every followed bone to Blender's within the gear scenes' tolerance and each weight to 10⁻⁶, and that the arrow
+  is drawn exactly while its weight is above 0 (measured: within 0.0047 mm, the bow's fades the most, and the weights
+  within 6·10⁻⁸). The hobbit's and the Goliath's scenes use a hold: in `strike` the engine's
+  bones were 39.3 mm (the hobbit's right shin) and 52.3 mm (the Goliath's right thigh) off Blender's, the contacts
+  Blender's side keeps on those bodies not being the engine's (outside this step; reported).
+- **Two metals on one body** (`Scenes3D`'s `new-style-two-metals`, `NewStyle.TwoMetals`): the fit woman at rest in the
+  stand-in breastplate in steel's tones with a water glyph, and the forged sword (a blade of a gold alloy by Elven, a
+  guard of iron by Dwarven, an oak handle by Roundtable, two glyphs) in her right hand, each part in its own colours;
+  held to Blender's render and Freestyle's ink under M6's limits (no limit changed), on the GPU and on lavapipe.
+- **Tests:** `CompositeItemTests` (the weights over the layers and the fades, the follows' markers, the refusals, the
+  Damped Track, the size about the grip) and `CompositeActorTests` (each part drawn where it joins in its own palette at
+  the item's size; a garment's part; the arrow while the nock follows; a held item's chain at its size) in the engine's
+  tests; `ItemPaletteTests` (step 9's tones for the stand-in materials and makers, exact), `ItemFigureTests` (a sword of
+  three makers and a bow from the records) and `CompositeFigureTests` (the heroes' items at their races' sizes; a forged
+  item's figure built) in the game's (`StandInTones.cs`: step 9's tones for iron, steel, a gold alloy, Vulcan alloy, oak
+  and a string, and three makers, in a scratch data folder); the record tests for the new fields and their fixtures. The
+  editor shows the two new kinds (`GameTesting.LibraryKinds` 172) and the race's new row ("Item size", GM3-P71).
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -3073,7 +3190,7 @@ list); none yet.
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
-by step 18); wave 3 is running (steps 10 and 12 done; the manager's step 13 running since 2026-12-11).** The
+by step 18); wave 3 is running (steps 10, 11 and 12 done; the manager's step 13 running since 2026-12-11).** The
 Church of Talos's armour (step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
@@ -3172,3 +3289,12 @@ Church of Talos's armour (step 13) is built and checked, its approval next.
   running ("Steps"); the manager's scratch, its pinned Blender and lock, its tools and what step 18 must take from it
   ("How it works", "The manager's art in scratch"; step 18's entry); the decisions' and questions' ranges brought to
   GM3-P67 and Q81 in the docs. No code changed, nothing run.
+- **2026-12-12, step 11 done (the branch `gm3-step11`):** composite items ("How it works", step 11): parts joined at
+  points in the engine's items, a palette per item, part and garment, the race's size in the hand (`race.itemSize`, v3,
+  the user's Q82; `data.pak` made again), the bow string's nock following the drawing hand by state with its arrow aimed
+  at the grip (Q83), the rune glyphs on their slots glowing at 0.6 (Q84), the tones as optional fields on
+  `forge.material`, `forge.maker` and `forge.rune` v2 (the manager's GM3-P68), the palettes by step 9's rule; held to
+  Blender's evaluation in six new gear scenes and to its render in one new scene. Recorded with it: the user's Q82–Q84
+  and the manager's GM3-P68 and GM3-P71 (2026-12-12). 11174 + 1529 = 12703 tests on the GPU and on lavapipe (44 new),
+  tested on `29cbdef1`; mutations 90, all killed (4 by tests added for them); the end-to-end flow 639 of 639 on the GPU
+  (521 s).

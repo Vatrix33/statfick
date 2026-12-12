@@ -1,0 +1,6 @@
+forge.tone 1
+  1 lit: string = "#808080"
+  2 shadow: string = "#404040"
+  3 shine: string? = null
+  4 glow: string? = null
+  5 strength: float64 = 1

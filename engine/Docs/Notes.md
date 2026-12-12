@@ -1197,6 +1197,21 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   - Recipes in `claude-work/gm3/step5/tools/`: `refresh-editor.sh` and `editor-capture.sh` (the fixture list, then the
     named fixtures captured one a run in the cage), `refresh-fit-woman.sh` and `fit-side.py` (the named Blender scenes
     and a side-by-side), `all-breaks2.sh`, `glb_breaks.py`, `hinge_axes.py`, `failing-tests.sh`.
+- 2026-12-12 (the PC, GM3 step 11's worker on the branch `gm3-step11`): **composite items** (`Docs/Game/Arms.md`, "How
+  it works", step 11; `Docs/Animation.md`, "Composite items"; 11174 + 1529 = 12703 tests on the GPU and on lavapipe (44
+  new), tested on `29cbdef1`). Gotchas:
+  - Building one test model twice in one Blender scene renames the second copy's objects (`rune.1` becomes `rune.003`
+    beside the first copy's): `attach_composites` renames each part's objects as built (`c<item>.p<part>|<name>`) and
+    finds them by the names it built, never by the model's names in `bpy.data.objects`.
+  - A record serialiser writes a field's non-null default, so `"itemSize": 1` is in every race file once `race` is v3;
+    test that a file without the key reads as the default rather than that the key is left out.
+  - A step's clip held to Blender on a non-human body (the hobbit's, the Goliath's) is tens of millimetres off: the
+    contacts Blender's side keeps aren't the engine's on those bodies (`strike`: 39.3 mm at the hobbit's right shin,
+    52.3 mm at the Goliath's right thigh, frame 22). Gear scenes on them use a hold (no contacts, GM2-P37).
+  - Python's `round` rounds half to even: a port of `forge.py`'s tones uses `MidpointRounding.ToEven`.
+  - Recipes in `claude-work/gm3/step11/`: `t.sh` (a filtered run, built first, headless; `LVP=1` lavapipe),
+    `blender-eval.sh <scene ...>` and `blender-render.sh <scene ...>` (the named gear evaluations or renders under the
+    Blender lock), `mutate.sh`, `headless.sh`.
 
 ## Found elsewhere (not fixed)
 
@@ -1217,6 +1232,15 @@ Faults a step met outside its own work, written down for whoever owns them; noth
     step 13's (the manager's) and step 18's (in the repo).
   - `Docs/Game/Arms.md`'s Q31 makes the hinges "the rule for the armour batches' garments (steps 17–19)": step 17 is the
     Dev catalogue and the sounds; the armour's garments are steps 13, 18 and 19's.
+- **The Blender side of a hero's figure doesn't scale its items by race** (GM3 step 11, 2026-12-12):
+  `Tools/Models/humanoid/assemble.py` places a held item at its socket at size 1, while the engine's hero figure now
+  scales it by `race.itemSize` (Q82). Every geared sample the tests assemble is human (size 1), so nothing differs today;
+  a geared sample of another race would. Met first by step 16 (the paper doll's figure holds weapons and shields
+  for every race) if its figures are held to Blender's assembly, and by step 21 (end to end, the first weapons and
+  shields in the hands) at the latest.
+- **A step's clips on the hobbit's and the Goliath's bodies are off Blender's** (GM3 step 11, 2026-12-12): see the step's
+  note above (the contacts Blender keeps on those bodies; `strike` 39.3 mm and 52.3 mm). Met by step 22
+  (the second hand's grip, solved where a clip is bound to a body beside its contacts, Blender's side the same).
 
 ## Asking about design choices (user rule)
 

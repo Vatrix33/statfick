@@ -1,6 +1,6 @@
 {
   "$types": {
-    "forge.material": 1,
+    "forge.material": 2,
     "forge.material.weapon": 1,
     "forge.bonus": 1,
     "forge.material.armor": 1,

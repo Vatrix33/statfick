@@ -35,17 +35,39 @@ public class RaceDataTests
     ];
 
     /// <summary>
-    /// The races as the game holds them: races.json converted, each with the swatches and the colour rows' titles its
-    /// committed file has (the old game has neither: the maker's colours and their rows' titles, GM2-P49, are given by the
-    /// steps that make each race's parts, GM2 step 9, in the race's file itself; GM2 step 6), so writing the races again
-    /// keeps them.
+    /// The races as the game holds them: races.json converted, each with the swatches, the colour rows' titles and the size
+    /// in the hand its committed file has (the old game has none of them: the maker's colours and their rows' titles,
+    /// GM2-P49, are given by the steps that make each race's parts, GM2 step 9, in the race's file itself, GM2 step 6; the
+    /// size in the hand by GM3 step 11, Q82), so writing the races again keeps them.
     /// </summary>
     internal static IReadOnlyList<RaceEntry> Converted =>
         [.. RaceOracle.FileRaces.Select(r => File.Exists(Path.Combine(RacesFolder, r.Id + ".json"))
             ? r with { Race = Kept(r.Race, RecordSerializer.FromJson<Race>(File.ReadAllBytes(Path.Combine(RacesFolder, r.Id + ".json")))) }
             : r)];
 
-    static Race Kept(Race converted, Race file) => converted with { Swatches = file.Swatches, ColourTitles = file.ColourTitles };
+    static Race Kept(Race converted, Race file) => converted with { Swatches = file.Swatches, ColourTitles = file.ColourTitles, ItemSize = file.ItemSize };
+
+    /// <summary>
+    /// The playable races' sizes in the hand (the user's Q82 of GM3, 2026-12-12): the builders' race sizes (GM2-P38, the
+    /// bodies' <c>size</c>, which Q59's and Q63's sheets scaled the items by): the human, the Half-Beast, the lizardman and
+    /// the Merfolk 1, the elves 1.04, the dwarf 0.871, the hobbit 0.773, the Goliath 1.162; every other race's a human's.
+    /// </summary>
+    [Fact]
+    public void ThePlayableRacesSizesInTheHandAreTheBuilders()
+    {
+        var sizes = new Dictionary<string, double>
+        {
+            ["human"] = 1, ["half-beast"] = 1, ["lizardman"] = 1, ["merfolk"] = 1, ["elf"] = 1.04, ["dark-elf"] = 1.04,
+            ["dwarf"] = 0.871, ["hobbit"] = 0.773, ["goliath"] = 1.162,
+        };
+        foreach (var file in Directory.EnumerateFiles(RacesFolder, "*.json"))
+        {
+            var id = Path.GetFileNameWithoutExtension(file);
+            var race = RecordSerializer.FromJson<Race>(File.ReadAllBytes(file));
+            Assert.True(race.ItemSize == (sizes.TryGetValue(id, out var size) ? size : 1), $"{id}: size in the hand {race.ItemSize}");
+            Assert.Equal(race.Playable, sizes.ContainsKey(id));
+        }
+    }
 
     /// <summary>
     /// The colour rows' titles of the game's races (GM2-P49; the titles approved with each race's colour sheet,

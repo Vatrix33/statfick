@@ -1,4 +1,5 @@
 using System.Numerics;
+using Statventure.Animation;
 using Statventure.Game.Data.Looks;
 using Statventure.Packs;
 using Statventure.Render3D;
@@ -66,7 +67,8 @@ public static class Portraits
     /// The figure's surface points at rest as it stands on its node (GM2-P22, "the figure's ground": its model space raised
     /// by <see cref="Actor.Ground"/>'s negation, so its soles are on the node's origin): the body's and each garment's meshes
     /// as their skins place them at rest (<see cref="ModelData.RestPoints"/>), and each item's at its socket on the body at
-    /// rest.
+    /// rest, at its size (the race's size in the hand, Q82), a composite item's parts where they join (GM3 step 11; a part
+    /// drawn only while followed, the bow's arrow, left out: at rest nothing follows).
     /// </summary>
     public static List<Vector3> RestPoints(Actor actor)
     {
@@ -76,7 +78,17 @@ public static class Portraits
             points.AddRange(garment.Model.Data.RestPoints(lift));
         var rest = actor.Model.Data.WorldMatrices();
         foreach (var item in actor.Items)
-            points.AddRange(item.Model.Data.RestPoints(item.Socket.ItemTransform(rest, lift)));
+        {
+            var transform = item.Socket.ItemTransform(rest, lift, item.Scale);
+            points.AddRange(item.Model.Data.RestPoints(transform));
+            if (item.Parts.Count == 0)
+                continue;
+            var placed = new ItemAssembly(item.Model.Data, [.. item.Parts.Select(p => p.ToJoin())], item.Follows)
+                .Place(transform, null, rest, lift, [.. item.Follows.Select(_ => 0.0)]);
+            for (var k = 0; k < item.Parts.Count; k++)
+                if (placed.Shown[k + 1])
+                    points.AddRange(item.Parts[k].Model.Data.RestPoints(placed.Transforms[k + 1]));
+        }
         return points;
     }
 

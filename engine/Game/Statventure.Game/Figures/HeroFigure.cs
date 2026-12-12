@@ -23,15 +23,47 @@ public sealed record FigureGear
     /// <summary>Garments: models in the game's data (<c>models/…</c>), made on the look's body.</summary>
     public IReadOnlyList<string> Garments { get; init; } = [];
 
-    /// <summary>Rigid items, each a model in the game's data on a socket bone of the body (<c>socket.hand.R</c> …).</summary>
+    /// <summary>
+    /// Rigid items, each a model in the game's data on a socket bone of the body (<c>socket.hand.R</c> …), a composite one
+    /// with its parts joined to it (a forged item's, <see cref="ItemFigures"/>), drawn at the race's size in the hand.
+    /// </summary>
     public IReadOnlyList<FigureItem> Items { get; init; } = [];
 
     /// <summary>The gear's palette slots' colours ("#rrggbb"), by slot.</summary>
     public IReadOnlyDictionary<string, string> Colours { get; init; } = new Dictionary<string, string>();
 }
 
-/// <summary>A rigid item: its model in the game's data and the socket bone it sits on.</summary>
-public sealed record FigureItem(string Model, string Socket);
+/// <summary>
+/// A rigid item: its model in the game's data and the socket bone it sits on; a composite item's (GM3 step 11; GM3-P11,
+/// GM3-P13) parts joined at its named points, its own palette (none: the figure's) and its parts' nodes that follow the
+/// wearer's sockets by state (a bow's nock). Built by <see cref="ItemFigures"/> from a forged item.
+/// </summary>
+public sealed record FigureItem(string Model, string Socket)
+{
+    /// <summary>The item's own palette (GM3-P11: each item in its own colours), or null: the figure's.</summary>
+    public Palette? Palette { get; init; }
+
+    /// <summary>Its parts, each a model in the game's data joined at a node of the item's model or an earlier part's.</summary>
+    public IReadOnlyList<FigureItemPart> Parts { get; init; } = [];
+
+    /// <summary>Nodes of its parts that follow a socket of the wearer by state (<see cref="ItemFollow"/>).</summary>
+    public IReadOnlyList<FigureItemFollow> Follows { get; init; } = [];
+}
+
+/// <summary>
+/// A composite item's part (<see cref="ItemPart"/>): its model in the game's data, the node it joins at on part
+/// <paramref name="On"/> (0 the item's own model), its own palette (none: the item's), its aim (the bow's arrow at its rest)
+/// and whether it is drawn only while the node it joins follows (the arrow).
+/// </summary>
+public sealed record FigureItemPart(string Model, string Join, int On = 0)
+{
+    public Palette? Palette { get; init; }
+    public ItemAim? Aim { get; init; }
+    public bool WhileFollowed { get; init; }
+}
+
+/// <summary>A node of a composite item's part that follows a socket of the wearer by state (<see cref="ItemFollow"/>): the clips it follows in, each until its marker (null: throughout).</summary>
+public sealed record FigureItemFollow(int Part, string Node, string Socket, IReadOnlyDictionary<string, string?> Clips);
 
 /// <summary>A part of a look as the figure draws it: its category, its name, and its model for the look's body (none: a part drawn as nothing, "None", "Bald").</summary>
 public sealed record FigurePart(string Category, string Part, string? Model);
@@ -44,6 +76,9 @@ public sealed record FigurePart(string Category, string Part, string? Model);
 public sealed record FigurePlan(string Body, IReadOnlyList<FigurePart> Parts, IReadOnlyList<string> Garments, IReadOnlyList<FigureItem> Items,
     IReadOnlyDictionary<string, string> Colours)
 {
+    /// <summary>The size its items are drawn at on their sockets (the race's size in the hand, Q82; 1 when the data hasn't the race).</summary>
+    public double ItemSize { get; init; } = 1;
+
     /// <summary>Every model the figure draws bound to the body's bones: the parts' (in the maker's order of categories), then the gear's garments.</summary>
     public IEnumerable<string> GarmentModels => Parts.Where(p => p.Model is not null).Select(p => p.Model!).Concat(Garments);
 }
@@ -143,9 +178,10 @@ public sealed class HeroFigure : IDisposable
             parts.Add(new FigurePart(category, name, model.Model));
         }
         var colours = new Dictionary<string, string>(StringComparer.Ordinal);
+        var race = LookData.RaceOf(data, look.Race);
         if (look.Colours.Count > 0)
         {
-            if (LookData.RaceOf(data, look.Race) is not { } race)
+            if (race is null)
                 problems.Add($"no race \"{look.Race}\" ({RaceCatalogue.Folder}/{look.Race}) for the colours");
             else
                 foreach (var (slot, name) in look.Colours.OrderBy(c => c.Key, StringComparer.Ordinal))
@@ -159,7 +195,11 @@ public sealed class HeroFigure : IDisposable
         foreach (var garment in gear.Garments)
             Model(garment, "a garment");
         foreach (var item in gear.Items)
+        {
             Model(item.Model, $"an item on {item.Socket}");
+            foreach (var part in item.Parts)
+                Model(part.Model, $"a part of the item on {item.Socket}");
+        }
         foreach (var (slot, colour) in gear.Colours.OrderBy(c => c.Key, StringComparer.Ordinal))
         {
             if (LookNames.Slots.Contains(slot, StringComparer.Ordinal))
@@ -170,7 +210,7 @@ public sealed class HeroFigure : IDisposable
         }
         if (problems.Count > 0)
             throw new LookRefusedException(problems);
-        return new FigurePlan(body!.Model, parts, gear.Garments, gear.Items, colours);
+        return new FigurePlan(body!.Model, parts, gear.Garments, gear.Items, colours) { ItemSize = race?.ItemSize ?? 1 };
     }
 
     /// <summary>A category's place in the maker's order (one that isn't a category after them all).</summary>
@@ -185,8 +225,8 @@ public sealed class HeroFigure : IDisposable
     /// <summary>
     /// The figure of <paramref name="look"/> (with <paramref name="gear"/>) from <paramref name="data"/>, its models made
     /// on <paramref name="device"/>: <see cref="Resolve"/>'s refusal, a model that doesn't read (the data's
-    /// <see cref="DataFileException"/>) or an item on a socket the body hasn't (an <see cref="ArgumentException"/>) leave
-    /// nothing made.
+    /// <see cref="DataFileException"/>), an item on a socket the body hasn't or a part joined at a point its model hasn't
+    /// (an <see cref="ArgumentException"/>) leave nothing made.
     /// </summary>
     public static HeroFigure Build(GpuDevice device, VirtualFileSystem data, LookHero look, FigureGear? gear = null)
     {
@@ -208,10 +248,20 @@ public sealed class HeroFigure : IDisposable
             var actor = new Actor(body, new Animator(new AnimationStack(skeleton))) { Palette = new Palette(plan.Colours) };
             foreach (var garment in garments)
                 actor.Garments.Add(new ActorGarment(garment, new Garment(garment.Data, skeleton)));
+            // Each item on its socket at the race's size in the hand (Q82), a composite one with its parts, its palette and its
+            // follows (GM3 step 11).
             foreach (var item in plan.Items)
             {
                 var model = Load(item.Model);
-                actor.Items.Add(new ActorItem(model, new Socket(skeleton, item.Socket)));
+                var built = new ActorItem(model, new Socket(skeleton, item.Socket))
+                {
+                    Palette = item.Palette, Scale = (float)plan.ItemSize,
+                    Parts = [.. item.Parts.Select(p => new ItemPart(Load(p.Model), p.Join, p.On) { Palette = p.Palette, Aim = p.Aim, WhileFollowed = p.WhileFollowed })],
+                    Follows = [.. item.Follows.Select(f => new ItemFollow(f.Part, f.Node, new Socket(skeleton, f.Socket), f.Clips))],
+                };
+                // Its parts joined now: a point a model hasn't refuses the figure here, not on its first frame.
+                _ = new ItemAssembly(model.Data, [.. built.Parts.Select(p => p.ToJoin())], built.Follows);
+                actor.Items.Add(built);
             }
             // It stands by its soles (GM2-P22): the lowest point at rest of the body and what it wears on its bones.
             actor.Ground = Actor.GroundOf(body.Data, actor.Garments.Select(g => g.Model.Data));

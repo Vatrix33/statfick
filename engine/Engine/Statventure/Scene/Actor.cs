@@ -9,7 +9,8 @@ namespace Statventure.Scene;
 /// A figure in a scene (Docs/Animation.md, "Animated views"; Docs/Scene.md, Q1): a model posed by its
 /// animator, placed by the node it hangs on (its model space is the node's, raised by its
 /// <see cref="Ground"/>), coloured by <see cref="Palette"/>, with gear: items on its sockets (with their own clips, if
-/// any) and garments on its bones. The figure and its gear are one model for the renderer (one outline, one glow mask;
+/// any; composite items of parts joined at points, each item in its own palette, at its size: <see cref="ActorItem"/>) and
+/// garments on its bones (each in its own palette). The figure and its gear are one model for the renderer (one outline, one glow mask;
 /// the hatching anchored at its placement's origin); picking gives the actor back. Its bones aren't scene
 /// nodes. The scene advances its animator by the frame's time times the scene's rate. With <see cref="SpringPresets"/>
 /// its spring chains, its garments' and its items' swing after the clips' pose (<see cref="FigureSprings"/>;
@@ -19,6 +20,8 @@ public sealed class Actor : SceneAttachment
 {
     readonly PoseBuffer _pose, _lastPose;
     readonly List<(PoseBuffer Now, PoseBuffer Last)> _itemPoses = [];
+    readonly List<ItemAssembly> _assemblies = [];
+    readonly List<ItemAssembly?> _garmentAssemblies = [];
     ActorItem[] _shownItems = [];
     ActorGarment[] _shownGarments = [];
     Palette? _palette;
@@ -124,6 +127,8 @@ public sealed class Actor : SceneAttachment
             _shownItems = [.. Items];
             _shownGarments = [.. Garments];
             _itemPoses.Clear();
+            _assemblies.Clear();
+            _garmentAssemblies.Clear();
             _springsStale = true;
         }
         while (_itemPoses.Count < Items.Count)
@@ -131,6 +136,12 @@ public sealed class Actor : SceneAttachment
             var item = Items[_itemPoses.Count];
             var skeleton = item.Animation?.Skeleton ?? new Skeleton(item.Model.Data);
             _itemPoses.Add((new PoseBuffer(skeleton), new PoseBuffer(skeleton)));
+            _assemblies.Add(new ItemAssembly(item.Model.Data, [.. item.Parts.Select(p => p.ToJoin())], item.Follows));
+        }
+        while (_garmentAssemblies.Count < Garments.Count)
+        {
+            var garment = Garments[_garmentAssemblies.Count];
+            _garmentAssemblies.Add(garment.Parts.Count == 0 ? null : new ItemAssembly(garment.Model.Data, [.. garment.Parts.Select(p => p.ToJoin())]));
         }
         for (var i = 0; i < Items.Count; i++)
         {
@@ -160,7 +171,7 @@ public sealed class Actor : SceneAttachment
             {
                 // A held item's chains hang from it as it hangs on its socket, in its own clips' pose (GM3 step 5).
                 var held = Items.Select(item => new HeldItem(item.Model.Data, item.Socket,
-                    item.Animation is { } animation ? time => animation.Pose(time) : null)).ToList();
+                    item.Animation is { } animation ? time => animation.Pose(time) : null, item.Scale)).ToList();
                 var springs = new FigureSprings(Model.Data, [.. Garments.Select(g => (g.Model.Data, g.Garment))], presets, before, held);
                 _springs = springs.IsEmpty ? null : springs;
             }
@@ -206,18 +217,71 @@ public sealed class Actor : SceneAttachment
         if (Items.Count == 0 && Garments.Count == 0)
             return;
         var world = data.WorldMatrices(pose);
+        var anchor = placement.Translation;
         for (var i = 0; i < Items.Count; i++)
         {
             var item = Items[i];
             var itemPose = item.Animation != null ? _itemPoses[i].Now.ToPose() : null;
             if (_springs is { } springs)
                 itemPose = springs.ApplyItem(i, itemPose);
-            item.Model.Draw(items, item.Socket.ItemTransform(world, placement), _palette, style, pose: itemPose, owner: this, anchor: placement.Translation);
+            var transform = item.Socket.ItemTransform(world, placement, item.Scale);
+            var palette = item.Palette ?? _palette;
+            if (item.Parts.Count == 0 && item.Follows.Count == 0)
+            {
+                item.Model.Draw(items, transform, palette, style, pose: itemPose, owner: this, anchor: anchor);
+                continue;
+            }
+            var placed = _assemblies[i].Place(transform, itemPose, world, placement, FollowWeights(item));
+            item.Model.Draw(items, transform, palette, style, pose: placed.Poses[0], owner: this, anchor: anchor);
+            for (var k = 1; k < placed.Transforms.Length; k++)
+                if (placed.Shown[k])
+                {
+                    var part = item.Parts[k - 1];
+                    part.Model.Draw(items, placed.Transforms[k], part.Palette ?? palette, style, pose: placed.Poses[k], owner: this, anchor: anchor);
+                }
         }
         var rest = data.WorldMatrices();
-        foreach (var garment in Garments)
-            garment.Model.Draw(items, placement, _palette, style, owner: this,
-                world: garment.Garment.WorldMatrices(rest, world, worn?.GetValueOrDefault(garment.Garment)), anchor: placement.Translation);
+        for (var g = 0; g < Garments.Count; g++)
+        {
+            var garment = Garments[g];
+            var palette = garment.Palette ?? _palette;
+            var garmentWorld = garment.Garment.WorldMatrices(rest, world, worn?.GetValueOrDefault(garment.Garment));
+            garment.Model.Draw(items, placement, palette, style, owner: this, world: garmentWorld, anchor: anchor);
+            if (_garmentAssemblies[g] is not { } assembly)
+                continue;
+            var placed = assembly.Place(placement, null, world, placement, rootWorld: garmentWorld);
+            for (var k = 1; k < placed.Transforms.Length; k++)
+            {
+                var part = garment.Parts[k - 1];
+                part.Model.Draw(items, placed.Transforms[k], part.Palette ?? palette, style, pose: placed.Poses[k], owner: this, anchor: anchor);
+            }
+        }
+    }
+
+    /// <summary>Each follow's weight (<see cref="ItemFollow.WeightAt"/>) at the animator's time, in the item's follows' order.</summary>
+    double[] FollowWeights(ActorItem item)
+    {
+        var weights = new double[item.Follows.Count];
+        for (var f = 0; f < weights.Length; f++)
+            weights[f] = item.Follows[f].WeightAt(Animator.Stack, Animator.Time);
+        return weights;
+    }
+
+    /// <summary>
+    /// Where the item <paramref name="index"/>'s parts are drawn for the last evaluated poses (<see cref="Draw"/>'s places,
+    /// in the world): each part's model-to-world transform, pose and whether it is drawn (<see cref="ItemAssembly.Place"/>).
+    /// </summary>
+    public ItemPlacement PlaceItem(int index)
+    {
+        var item = Items[index];
+        var pose = _pose.ToPose();
+        _springs?.Apply(pose);
+        var world = Model.Data.WorldMatrices(pose);
+        var itemPose = item.Animation != null ? _itemPoses[index].Now.ToPose() : null;
+        if (_springs is { } springs)
+            itemPose = springs.ApplyItem(index, itemPose);
+        var placement = Placement;
+        return _assemblies[index].Place(item.Socket.ItemTransform(world, placement, item.Scale), itemPose, world, placement, FollowWeights(item));
     }
 
     static bool Same(PoseBuffer a, PoseBuffer b) =>
@@ -225,8 +289,43 @@ public sealed class Actor : SceneAttachment
         && a.Rotation.AsSpan().SequenceEqual(b.Rotation) && a.Scale.AsSpan().SequenceEqual(b.Scale);
 }
 
-/// <summary>An item on a socket of its wearer, with its own clips played with the wearer's states if <see cref="Animation"/> is given.</summary>
-public sealed record ActorItem(Model Model, Socket Socket, ItemAnimation? Animation = null);
+/// <summary>
+/// An item on a socket of its wearer, with its own clips played with the wearer's states if <see cref="Animation"/> is
+/// given. A composite item (GM3 step 11; Docs/Animation.md, "Composite items"): its model the root, whose model space is the
+/// item's frame (its origin the grip), and its <see cref="Parts"/> joined at named points (<see cref="ItemPart"/>); its own
+/// <see cref="Palette"/> (GM3-P11: each item draws with its own; null: the actor's); its size <see cref="Scale"/> (Q2,
+/// Q82: the race's size in the hand, about the grip; its parts and its chains with it); <see cref="Follows"/>, its nodes
+/// following sockets of the wearer by state (GM3-P13: the bow string's nock and the drawing hand).
+/// </summary>
+public sealed record ActorItem(Model Model, Socket Socket, ItemAnimation? Animation = null)
+{
+    public IReadOnlyList<ItemPart> Parts { get; init; } = [];
+    public Palette? Palette { get; init; }
+    public float Scale { get; init; } = 1;
+    public IReadOnlyList<ItemFollow> Follows { get; init; } = [];
+}
 
-/// <summary>A garment on its wearer's bones.</summary>
-public sealed record ActorGarment(Model Model, Garment Garment);
+/// <summary>
+/// A part of a composite item or of a garment (GM3 step 11): its model joined at the node <see cref="Join"/> of the part
+/// <see cref="On"/> (0 the item's or garment's own model; <see cref="ItemJoin"/>), in its own <see cref="Palette"/> (O3:
+/// its colours from its own material; null: the item's or garment's), aimed by <see cref="Aim"/>, drawn only while its join
+/// is followed with <see cref="WhileFollowed"/> (the arrow).
+/// </summary>
+public sealed record ItemPart(Model Model, string Join, int On = 0)
+{
+    public Palette? Palette { get; init; }
+    public ItemAim? Aim { get; init; }
+    public bool WhileFollowed { get; init; }
+
+    public ItemJoin ToJoin() => new(Model.Data, Join, On) { Aim = Aim, WhileFollowed = WhileFollowed };
+}
+
+/// <summary>
+/// A garment on its wearer's bones, in its own <see cref="Palette"/> (GM3-P11: each armour garment draws with its own;
+/// null: the actor's), with <see cref="Parts"/> joined at its nodes (a rune's glyph on its slot <c>rune.&lt;n&gt;</c>).
+/// </summary>
+public sealed record ActorGarment(Model Model, Garment Garment)
+{
+    public Palette? Palette { get; init; }
+    public IReadOnlyList<ItemPart> Parts { get; init; } = [];
+}

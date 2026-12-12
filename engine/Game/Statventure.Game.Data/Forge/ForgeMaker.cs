@@ -6,11 +6,12 @@ namespace Statventure.Game.Data.Forge;
 /// A maker of forged parts (record <c>forge.maker</c>, the kind at <c>data/forge/makers</c>; GM3-P26): FE's <c>MAKERS</c>
 /// (19–52: its code, names, motto, flavour, the weapon parts it makes and their bonus), <c>MATCHING_BONUS</c> (69–72),
 /// <c>ARMOR_MAKERS</c> (823–837) as its armour side and <c>CASTER_MAKERS</c> (53–63) as its staffs' and wands' side, by
-/// the old id.
+/// the old id. Version 2 (GM3-P68, GM3 step 11) adds its tones, the colours its parts' trim, stones, wraps and marks take
+/// (not set: they keep their models' own).
 /// </summary>
 [Kind("Forge maker", ForgeNames.MakersFolder)]
 [Help("A maker of forged weapon, armour, staff and wand parts: its code in the forged ids, its names and words, what it makes and what its parts add.")]
-[Record("forge.maker", 1)]
+[Record("forge.maker", 2)]
 public sealed record ForgeMaker
 {
     [Field(1)] [Help("code: the maker's two letters in the forged ids (each maker's its own).")] public string Code { get; init; } = "";
@@ -31,6 +32,47 @@ public sealed record ForgeMaker
 
     [Field(11)] [Help("The maker's armour (ARMOR_MAKERS): the categories it makes, their bonus and flavour (not set: no armour).")] public ForgeMakerArmor? Armor { get; init; }
     [Field(12)] [Help("The maker's staffs and wands (CASTER_MAKERS): the parts it makes and their spell effects (not set: none).")] public ForgeMakerCaster? Caster { get; init; }
+
+    /// <summary>
+    /// The colours of what its parts have of the maker rather than of their material (GM3-P68; step 9's roles,
+    /// <see cref="ForgeToneRoles.Maker"/>: its trim, stones, wraps, marks …), by role; null (absent) when none are given yet.
+    /// </summary>
+    [Field(13)] [Help("The colours its parts' trim, stones (their glow's colour), grip wraps, second colour, petals, dark ground, runes' marks, trophies and finery take, by role (not set: they keep their models' own colours).")]
+    public IReadOnlyDictionary<string, ForgeTone>? Tones { get; init; }
+
+    /// <summary>Version 1 (GM3 step 3): no tones.</summary>
+    [Record("forge.maker", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public string Code { get; init; } = "";
+        [Field(2)] public string Name { get; init; } = "";
+        [Field(3)] public string? ByName { get; init; }
+        [Field(4)] public string Motto { get; init; } = "";
+        [Field(5)] public string Flavor { get; init; } = "";
+        [Field(6)] public IReadOnlyList<string> Roles { get; init; } = [];
+        [Field(7)] public ForgeBonus? Bonus { get; init; }
+        [Field(8)] public ForgeBonus? Matching { get; init; }
+        [Field(9)] public bool LootOnly { get; init; }
+        [Field(10)] public int Order { get; init; }
+        [Field(11)] public ForgeMakerArmor? Armor { get; init; }
+        [Field(12)] public ForgeMakerCaster? Caster { get; init; }
+
+        /// <summary>Every field kept; no tones.</summary>
+        public ForgeMaker Upgrade() => new()
+        {
+            Code = Code, Name = Name, ByName = ByName, Motto = Motto, Flavor = Flavor, Roles = Roles, Bonus = Bonus, Matching = Matching,
+            LootOnly = LootOnly, Order = Order, Armor = Armor, Caster = Caster,
+        };
+    }
+
+    /// <summary>Each tone's role one of the maker's (<see cref="ForgeToneRoles.Maker"/>).</summary>
+    [Check]
+    static void TonesAreTheMakersRoles(ForgeMaker maker, CheckContext check)
+    {
+        foreach (var role in (maker.Tones ?? new Dictionary<string, ForgeTone>()).Keys)
+            if (!ForgeToneRoles.Maker.Contains(role, StringComparer.Ordinal))
+                check.Report(RecordPath.Root.Field(nameof(Tones)).Key(role), $"\"{role}\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)})");
+    }
 
     /// <summary>Q10: the code two small letters, no two makers' the same (the forged ids name a maker by it).</summary>
     [Check]

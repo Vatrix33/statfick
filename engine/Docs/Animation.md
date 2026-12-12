@@ -302,6 +302,23 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   the same fade, playing the item's clip named like the state (start, scale and repeat copied from
   the wearer's strip each time, so speed changes follow) or nothing. Gear is drawn with the wearer's
   owner (one model: one outline, one glow mask) and its hatch anchor (`Model.Draw(..., anchor: ...)`).
+- **Composite items** (GM3 step 11; `Docs/Game/Arms.md`, "How it works", step 11; `Animation/Gear.cs`, `Scene/Actor.cs`):
+  an item's model is its root, whose model space is the item's frame (origin the grip, Blender's +Y along the weapon,
+  glTF's −Z: `ItemAim.Along`), and its `Parts` (`ItemPart`) are models joined at a named node of the root or of an
+  earlier part, each an object parented to that node in Blender: at a plain node (an empty) as it is, at a skin's joint
+  with C⁻¹ first, as on a socket. Each has a palette of its own (`ItemPart.Palette`, else the item's `ActorItem.Palette`,
+  else the actor's; a garment's `ActorGarment.Palette` and its parts placed on its deformed node worlds). The item's
+  `Scale` (the race's size in the hand, `race.itemSize`) scales it about its grip under the socket
+  (`Socket.ItemTransform(world, transform, scale)` = S · C⁻¹ · socket · placement: Blender's root under the socket
+  scaled), its parts and its spring chains with it. An `ItemFollow` moves a part's node toward a socket of the wearer
+  (Blender's Copy Location, world space, the place only) by a weight from the wearer's stack (`AnimationStack.MixAt`:
+  each acting strip gives 1 while it plays a listed clip before the clip's marker, else 0, mixed over the layers as a
+  channel is: a Replace strip by its influence, a Combine strip leaving it, a fade layer's entries by their fades, muted
+  layers skipped). An `ItemAim` turns a part as Blender's Damped Track does (`ItemAssembly.DampedTrack`: the least turn,
+  after the part's own, pointing its axis at a node of an earlier part; pointing straight away, half a turn about the
+  next axis, as `damptrack_do_transform`). A part `WhileFollowed` is drawn only while a follow with a weight above 0
+  moves its join (the arrow on the string's nock). `ItemAssembly` places the parts in Blender's order (a part, its
+  follows, then the parts joined to it) into an `ItemPlacement`; `Actor.PlaceItem` gives the drawn places.
 - **Animated views** (M7 step 7: `Animation/AnimatedView.cs`; since M10 step 1 a scene, `Docs/Scene.md`,
   Q1: `Scene/Actor.cs`, `Scene/SceneView.cs`): an `Actor` is a model with its animator, palette,
   items (`ActorItem`: a model on a socket, optionally an `ItemAnimation`) and garments
@@ -373,6 +390,15 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   stocky armature: Blender's rule). Written per time: each item root's world as a glTF object
   (C · M · C⁻¹) and the tabard's evaluated vertices; `GearReferenceTests` compares item origins and
   axes and every tabard vertex (CPU skinning with the garment's matrices, matched by rest position).
+- **Composite gear scenes** (GM3 step 11; `AnimationScenes`' `Composites`: `gear-composite`, `gear-bow-hold`,
+  `gear-bow-shoot`, `gear-bow-fades`, `gear-hobbit`, `gear-goliath`): `attach_composites` builds each part (its objects
+  renamed `c<item>.p<part>|<name>`, so two copies of a model don't collide), parents the root to its socket as above,
+  scaled by the item's size, and each part to its join (a bone parent for a joint); a follow is a Copy Location (world
+  space) whose influence a driver reads from a rig property `follow.<item>.<follow>` keyed constant in each clip's action
+  (1, then 0 at the marker), so the NLA mixes the weight as it mixes a channel; an aim is a Damped Track (`TRACK_Y`).
+  Written per time: each part's root world, each followed bone's world and each weight; `GearReferenceTests` holds the
+  parts and bones within the items' tolerance and the weights within 10⁻⁶ (the float32 property), and checks the arrow
+  is drawn exactly while its weight is above 0 (measured: within 0.0047 mm, the weights within 6·10⁻⁸).
 - **Rendered gear** (`Scenes3D` "gear-swing", `GearedFigure`): placed models now take a placement
   matrix, node world matrices instead of a pose (written to the scene file as each joint's
   deformation) and a group; `render_scenes.py` joins a group's models for the glow mask and the

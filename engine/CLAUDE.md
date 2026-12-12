@@ -42,7 +42,8 @@ the user and wait for their go-ahead before starting the next one.
   by `Tools/Scripts/make-emblem-pictures.sh`: `Docs/Game/Hero.md`, "How it works", step 10).
   `Tools/Scripts/make-data-pack.sh` makes `Assets/Packs/data.pak` afresh from `Assets/Data/` (the game's records as JSON
   forms at their paths: the 28 races, `data/races/<id>.json`, written from the old `races.json` by the game's tests'
-  converter with `STATVENTURE_RACE_DATA=write`, each race's swatches kept from its file; GM2 step 1, `Docs/Game/Hero.md`,
+  converter with `STATVENTURE_RACE_DATA=write`, each race's swatches, colour titles and size in the hand (`itemSize`, GM3 step
+  11) kept from its file; GM2 step 1, `Docs/Game/Hero.md`,
   "How it works", step 1). The maker's records (`data/looks/bodies|parts|presets`, GM2 step 6) enter it only with their
   models (GM2-P18): `STATVENTURE_LOOK_DATA=write` (the game's tests, `LookDataTests`) writes a body for each
   `models/humanoid/bodies/<race>-<sex>-<build>` in `models.pak` and the old game's preset of each race and sex with its
@@ -50,7 +51,8 @@ the user and wait for their go-ahead before starting the next one.
   holds the first humanoid's bodies, parts and human presets and the game's look, `render/styles/game` (the engine's
   `render.style`, written from `Tools/Models/humanoid/looks/ember-hearth.json` with `STATVENTURE_STYLE_DATA=write`,
   `GameStyleTests`). Since GM3 step 3 also the forge's eleven tables (`data/forge/<kind>/<id>.json`, 220 entries,
-  written from the old `forge-engine.js` tables by the game's tests' converter with `STATVENTURE_FORGE_DATA=write`,
+  written from the old `forge-engine.js` tables by the game's tests' converter with `STATVENTURE_FORGE_DATA=write`, the
+  materials' and makers' tones and the runes' glyph colours kept from the files (GM3-P68),
   `ForgeDataTests`; `Docs/Game/Arms.md`, "How it works", step 3), and since GM3 step 8 the 85 artifacts and 5 key items
   (`data/items/artifacts|key-items/<id>.json`, written from the old `objects/artifacts.json` and `key-items.json` with
   `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8).
@@ -220,7 +222,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q81, the manager's GM3-P1–GM3-P67; what exists, the boundary, the method,
+  samples) and questions from the steps Q17–Q84, the manager's GM3-P1–GM3-P71; what exists, the boundary, the method,
   the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's "Checks by hand on
   Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in Node, GM3-P2;
   `Docs/Animation.md`, "Spring bones"); armour is fitted to the six fit bodies (step 2 brings them in as mannequins) and

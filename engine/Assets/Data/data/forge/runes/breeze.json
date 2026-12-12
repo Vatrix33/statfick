@@ -1,6 +1,6 @@
 {
   "$types": {
-    "forge.rune": 1,
+    "forge.rune": 2,
     "forge.bonus": 1
   },
   "code": "bre",

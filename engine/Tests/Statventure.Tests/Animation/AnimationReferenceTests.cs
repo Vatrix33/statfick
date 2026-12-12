@@ -46,6 +46,16 @@ public class AnimationReferenceTests(ITestOutputHelper output)
                 transitions = s.Transitions,
                 items = s.Items?.Select(i => new { model = i.Model, socket = i.Socket }),
                 clothing = s.Clothing,
+                composites = s.Composites?.Select(c => new
+                {
+                    socket = c.Socket, scale = c.Scale,
+                    parts = c.Parts.Select(p => new
+                    {
+                        model = p.Model, join = p.Join, on = p.Join == null ? (int?)null : p.On,
+                        aim = p.Aim is { } aim ? new { part = aim.Part, node = aim.Node, axis = new[] { ItemAim.Along.X, ItemAim.Along.Y, ItemAim.Along.Z } } : null,
+                    }),
+                    follows = c.Follows.Select(f => new { part = f.Part, node = f.Node, target = f.Target, clips = f.Clips }),
+                }),
                 layers = s.Layers?.Select(layer => layer.Select(strip => new
                 {
                     clip = strip.Clip, start = strip.Start, clipStart = strip.ClipStart, clipEnd = strip.ClipEnd, scale = strip.Scale,

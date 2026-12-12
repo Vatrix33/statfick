@@ -318,6 +318,12 @@ come up.
     hero's hand receives the shadows of its whole group, the hero's body, garments and shield casting on it (the user's
     Q27, the rule of the new-style figures). The map holds every such group's casters, so new-style models near each
     other shadow each other as in Blender.
+  - **Several palettes on one figure** (GM3 step 11; `Docs/Animation.md`, "Composite items"): an item, each of its
+    parts and each garment draws in a palette of its own (each part's own material's and maker's tones,
+    `Game/Statventure.Game/Figures/ItemPalettes.cs`), all with the actor as their owner, so one outline, one glow mask
+    and one own-shadow group. `Scenes3D`' `new-style-two-metals` holds it to Blender: the fit woman in a stand-in steel
+    breastplate with a glyph and a sword of a gold-alloy blade, an iron guard and an oak handle with two glyphs, each in
+    its own colours, the glyphs glowing at 0.6 (the user's Q84), under M6's limits on the GPU and on lavapipe.
 - **New-style glow, how it's made** (GM3 step 6c; GM3-P60, the user's Q28 of 2026-12-06; `Renderer3D.NewStyleGlowSource`,
   `NewStyleGlowScreen`, `glow_new_style.frag`, `glow_blur.frag`, `glow_screen.frag`): GM3 step 9's sheets laid their
   glow on by `compose.py` (the manager's, in the build cache's `claude-work/gm3/step9/`): Blender's render of the

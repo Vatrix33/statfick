@@ -2786,7 +2786,10 @@ The seven of Q38 as effect patches of the engine's existing nodes and rules (not
   the maker's records (step 6), and the slot names' list is step 6's (GM2-P7); the shape only is here. JSON names are the
   old file's (`statModifiers`, `passive`, `effects` …). (Step 9c, 2026-11-23, GM2-P49: `race` version 2 adds field 9,
   `colourTitles`, a map of palette slot to the title of the maker's colour row, null and absent from the file when the
-  race names none; version 1 frozen as `Race.V1`, upgraded with no titles.)
+  race names none; version 1 frozen as `Race.V1`, upgraded with no titles. GM3 step 11, 2026-12-12, the user's Q82:
+  version 3 adds field 10, `itemSize`, "Size in the hand", how large the race's weapons and shields are drawn in its
+  hands against a human's, default 1, 0.1 to 10, the builders' race sizes in the nine playable races; version 2 frozen
+  as `Race.V2`, upgraded at 1: `Docs/Game/Arms.md`, "How it works", step 11.)
 - **The checks** (`[Check]`, run by the editor and by the game's mod check alike, G4, G5), what the old loader refused
   in the editor's words: a name empty once JavaScript's `trim` takes its white space ("the name is empty", at `$.name`;
   the old "name must be a nonempty string"; JavaScript's set: U+FEFF, U+2028/9 and every space separator, not U+0085, which

@@ -14,6 +14,13 @@
 # by row, for column vectors. With it each bone's rest head and tail (glTF coordinates), so the tests
 # can measure how far a bone's ends are off.
 #
+# Composite items (GM3 step 11; Docs/Animation.md, "Composite items"): a scene's "composites" are items of part models,
+# each part's root object parented where the engine joins it (the root under the socket bone, scaled by the item's size;
+# a part under its join empty, or under its join bone at the bone's head), an aimed part with a Damped Track, a followed
+# bone with a Copy Location toward the wearer's socket whose influence is the follow's weight: a property of the wearer
+# keyed in each clip the scene plays (1 in a followed clip until its marker, then 0; 0 in any other), mixed by Blender's
+# NLA as any channel, read by a driver. Written: each part's root world, each followed bone's world and each weight.
+#
 # Node scenes (Docs/Scene.md, step 1: Reference/node-scenes.json beside the animation scenes, written
 # by SceneReferenceTests) play a model's object and armature actions together and write every
 # object's and bone's world matrix at the times: Golden/nodes-<scene>.json (evaluate_nodes).
@@ -106,16 +113,19 @@ def evaluate(scene, folder):
     # action over nothing else, or builds NLA tracks of its own.
     for track in list(rig.animation_data.nla_tracks):
         rig.animation_data.nla_tracks.remove(track)
+    composites = scene.get("composites") or []
     if scene.get("layers"):
         rig.animation_data.action = None
         for name in sorted({strip["clip"] for layer in scene["layers"] for strip in layer}):
             bake_rotations(bpy.data.actions[name])
             follow_the_body(bpy.data.actions[name])
+            key_follows(rig, bpy.data.actions[name], composites)
         build_layers(rig, scene["layers"], fps, scene.get("transitions") or ())
         start = 0
     else:
         action = bpy.data.actions[scene["clip"]]
         follow_the_body(action)
+        key_follows(rig, action, composites)
         rig.animation_data.action = action
         rig.animation_data.action_slot = action.slots[0]
         start = action.frame_range[0]
@@ -129,6 +139,10 @@ def evaluate(scene, folder):
     if scene.get("layers"):
         markers = None
     items = attach_items(rig, scene.get("items") or [])
+    joined, followed = attach_composites(rig, composites)
+    joined_poses = [[[] for _ in parts] for parts in joined]
+    followed_poses = [[] for _ in followed]
+    weights = [[] for _ in followed]
     clothing = dress(rig, scene.get("clothing") or [])
     item_poses = {name: [] for name in items}
     clothing_poses = {name: [] for name in clothing}
@@ -149,6 +163,16 @@ def evaluate(scene, folder):
             m = TO_GLTF @ obj.matrix_world @ TO_GLTF.inverted()
             item_poses[name].append(numbers([m[r][c] for r in range(3) for c in range(4)]))
         depsgraph = bpy.context.evaluated_depsgraph_get()
+        for c, parts in enumerate(joined):
+            for k, obj in enumerate(parts):
+                m = TO_GLTF @ obj.evaluated_get(depsgraph).matrix_world @ TO_GLTF.inverted()
+                joined_poses[c][k].append(numbers([m[r][c2] for r in range(3) for c2 in range(4)]))
+        for f, (owner, bone, prop) in enumerate(followed):
+            # A bone's world in glTF's coordinates keeps the bone's axes (the exporter's joints): C · M.
+            evaluated = owner.evaluated_get(depsgraph)
+            m = TO_GLTF @ evaluated.matrix_world @ evaluated.pose.bones[bone].matrix
+            followed_poses[f].append(numbers([m[r][c] for r in range(3) for c in range(4)]))
+            weights[f].append(float("%.9g" % evaluated.pose.bones[bone].constraints["follow"].influence))
         for name, obj in clothing.items():
             evaluated = obj.evaluated_get(depsgraph)
             mesh = evaluated.to_mesh()
@@ -159,6 +183,10 @@ def evaluate(scene, folder):
         out = {"bones": bones, "times": scene["times"], "poses": poses}
         if items:
             out["items"] = item_poses
+        if joined:
+            out["composites"] = joined_poses
+            out["followed"] = followed_poses
+            out["weights"] = weights
         if clothing:
             out["clothing"] = {name: {"rest": [numbers(TO_GLTF @ obj.matrix_world @ v.co) for v in obj.data.vertices], "posed": clothing_poses[name]}
                                for name, obj in clothing.items()}
@@ -195,6 +223,122 @@ def attach_items(rig, specs):
             obj.matrix_basis = local
             roots[spec["model"] + "/" + obj.name] = obj
     return roots
+
+
+def key_follows(rig, action, composites):
+    """The follows' weights as properties of the wearer ("follow.<c>.<f>": composite c's follow f), keyed in `action`
+    (a clip the scene plays) with constant steps: 1 from the clip's first frame where the follow lists it, then 0 at
+    its marker (if it names one); 0 where it doesn't list the clip. Blender's NLA mixes them as it mixes the bones."""
+    channelbag = action.layers[0].strips[0].channelbag(action.slots[0])
+    first = action.frame_range[0]
+    for c, composite in enumerate(composites):
+        for f, follow in enumerate(composite.get("follows") or []):
+            name = "follow.%d.%d" % (c, f)
+            rig[name] = 0.0
+            path = '["%s"]' % name
+            curve = channelbag.fcurves.find(path) or channelbag.fcurves.new(path)
+            curve.keyframe_points.clear()
+            listed = action.name in follow["clips"]
+            keys = [(first, 1.0 if listed else 0.0)]
+            marker = follow["clips"].get(action.name) if listed else None
+            if marker is not None:
+                frames = [m.frame for m in action.pose_markers if m.name == marker]
+                if frames:
+                    keys.append((min(frames), 0.0))
+            curve.keyframe_points.add(len(keys))
+            for point, (frame, value) in zip(curve.keyframe_points, keys):
+                point.co = (frame, value)
+                point.interpolation = "CONSTANT"
+
+
+def object_named(objects, name):
+    """The object of a part (its objects by the names they were built with) named `name`."""
+    if name not in objects:
+        raise SystemExit("no object %s among %s" % (name, sorted(objects)))
+    return objects[name]
+
+
+# The engine's aim axes (a part's model space, glTF's axes) as Blender's track axes (C⁻¹: (x, y, z) -> (x, -z, y)).
+TRACK_AXES = {(1, 0, 0): "TRACK_X", (0, 0, -1): "TRACK_Y", (0, 1, 0): "TRACK_Z",
+              (-1, 0, 0): "TRACK_NEGATIVE_X", (0, 0, 1): "TRACK_NEGATIVE_Y", (0, -1, 0): "TRACK_NEGATIVE_Z"}
+
+
+def attach_composites(rig, specs):
+    """Composite items as an artist would join them: each part built, its one root object parented to the socket bone
+    (the item's root, at its head, under a scale of the item's size), to the empty its join names in an earlier part, or
+    to the bone it names there (at its head, as on a socket), its own transform kept; an aim a Damped Track at the node
+    it names (an empty, or a bone at its head); a follow a Copy Location (world to world) of the bone toward the wearer's
+    socket, its influence driven by the follow's property. Returns each composite's parts' root objects, and each
+    follow's (armature, bone, property)."""
+    joined, followed = [], []
+    for c, spec in enumerate(specs):
+        bone = rig.data.bones[spec["socket"]]
+        parts, made_by = [], []
+        for k, part in enumerate(spec["parts"]):
+            before = set(bpy.data.objects)
+            build(part["model"])
+            # Its objects by the names it built them with, then renamed apart (the next part's own "rune.1" or "Glyph"
+            # would take another name from Blender).
+            made = {obj.name: obj for obj in set(bpy.data.objects) - before}
+            for name, obj in made.items():
+                obj.name = "c%d.p%d|%s" % (c, k, name)
+            for obj in made.values():
+                if obj.animation_data:
+                    for track in obj.animation_data.nla_tracks:
+                        track.mute = True
+                    obj.animation_data.action = None
+            roots = [o for o in made.values() if o.parent is None]
+            assert len(roots) == 1, (part["model"], [o.name for o in roots])
+            root = roots[0]
+            local = root.matrix_basis.copy()
+            if k == 0:
+                root.parent = rig
+                root.parent_type = "BONE"
+                root.parent_bone = bone.name
+                root.matrix_parent_inverse = Matrix.Translation((0, -bone.length, 0))
+                root.matrix_basis = Matrix.Scale(spec.get("scale", 1.0), 4) @ local
+            else:
+                on = made_by[part["on"]]
+                armature = next((o for o in on.values() if o.type == "ARMATURE" and part["join"] in o.data.bones), None)
+                if armature is not None:
+                    root.parent = armature
+                    root.parent_type = "BONE"
+                    root.parent_bone = part["join"]
+                    root.matrix_parent_inverse = Matrix.Translation((0, -armature.data.bones[part["join"]].length, 0))
+                else:
+                    root.parent = object_named(on, part["join"])
+                    root.matrix_parent_inverse = Matrix.Identity(4)
+                root.matrix_basis = local
+            if part.get("aim"):
+                aim = part["aim"]
+                track = root.constraints.new("DAMPED_TRACK")
+                target_objects = made_by[aim["part"]]
+                armature = next((o for o in target_objects.values() if o.type == "ARMATURE" and aim["node"] in o.data.bones), None)
+                if armature is not None:
+                    track.target, track.subtarget = armature, aim["node"]
+                else:
+                    track.target = object_named(target_objects, aim["node"])
+                track.track_axis = TRACK_AXES[tuple(int(round(v)) for v in aim["axis"])]
+            parts.append(root)
+            made_by.append(made)
+        for f, follow in enumerate(spec.get("follows") or []):
+            owner = next(o for o in made_by[follow["part"]].values() if o.type == "ARMATURE" and follow["node"] in o.data.bones)
+            constraint = owner.pose.bones[follow["node"]].constraints.new("COPY_LOCATION")
+            constraint.name = "follow"
+            constraint.target, constraint.subtarget = rig, follow["target"]
+            constraint.owner_space = constraint.target_space = "WORLD"
+            prop = "follow.%d.%d" % (c, f)
+            if prop not in rig:
+                rig[prop] = 0.0
+            driver = constraint.driver_add("influence").driver
+            driver.type = "AVERAGE"
+            variable = driver.variables.new()
+            variable.type = "SINGLE_PROP"
+            variable.targets[0].id = rig
+            variable.targets[0].data_path = '["%s"]' % prop
+            followed.append((owner, follow["node"], prop))
+        joined.append(parts)
+    return joined, followed
 
 
 def dress(rig, names):

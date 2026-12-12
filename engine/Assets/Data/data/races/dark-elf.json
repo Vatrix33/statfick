@@ -1,6 +1,6 @@
 {
   "$types": {
-    "race": 2,
+    "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
     "effect": 2,
@@ -371,5 +371,6 @@
       "name": "Ivory",
       "colour": "#d2c7b2"
     }
-  ]
+  ],
+  "itemSize": 1.04
 }

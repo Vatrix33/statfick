@@ -1,6 +1,6 @@
 {
   "$types": {
-    "race": 2,
+    "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
     "effect": 2,
@@ -34,5 +34,6 @@
   },
   "accent": "#c7683f",
   "order": 200,
-  "swatches": []
+  "swatches": [],
+  "itemSize": 1
 }
