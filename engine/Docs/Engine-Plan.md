@@ -12,46 +12,54 @@ GM12 dissolved, the three new regions built by GM4 and filled in by GM6, GM9, GM
 Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weather" below; `Docs/Port-Tasks/15_Weather/`;
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
-**Current task (2026-12-06): GM3 (Arms and armour: the forge, artifacts and the inventory), started on the user's go on
-2026-12-04; wave 1 has landed and wave 2 is running.** The user's go: "Go ahead" (2026-12-04, the question tool, after
-GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept;
+**Current task (2026-12-12): GM3 (Arms and armour: the forge, artifacts and the inventory), started on the user's go on
+2026-12-04; waves 1 and 2 are done and wave 3 is running.** The user's go: "Go ahead" (2026-12-04, the question tool,
+after GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept;
 `Docs/Game-Plan.md`, "Decisions for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch `gm3-design`
 from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the screens; the
 engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's detail round
 Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact), picture round O1–O3 (2026-12-04, asked by the
-manager with step 4's samples, all as recommended) and questions from the steps Q17–Q24 (2026-12-05 and 06, with step
-9's batches and step 2's comparison sheets; Q17 not the recommendation: the fit bodies' hands modelled closed, their
-fingers weighted to the hand by
-Q20), the manager's GM3-P1–GM3-P38 and GM3-P46 with the steps' GM3-P39–GM3-P57 (GM3-P54–GM3-P56 on steps 7 and 8's
-branches), what exists with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310
-entries, the `effect` union v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with
-`save.game` v3, the screens, the spring bones, the item model families, the item pictures, the fit bodies as mannequins,
-the look for new-style models), the counts and 23 steps in five waves (step 22, the second hand's grip, in wave 3,
-GM3-P51; step 23, the scroller's end and the credits, in wave 2, GM3-P57). In short: armour is fitted to the six fit
-bodies now and to the 54 bodies at their rework; until then the hero's figure keeps its plain outfit and holds its
+manager with step 4's samples, all as recommended) and questions from the steps Q17–Q81 (2026-12-05 to 12, with step 9's
+and step 13's batches, step 2's comparison sheets and steps 5's, 6's and 12's reports; Q17 not the recommendation: the
+fit bodies' hands modelled closed, their fingers weighted to the hand by Q20; on the art Q34, Q35, Q47, Q58, Q60, Q61,
+Q66, Q67, Q75 and Q79 not the recommendation either), the manager's GM3-P1–GM3-P67 (GM3-P1–GM3-P38 with the design,
+GM3-P46 with the picture round, the rest on the steps' work; GM3-P54–GM3-P56 on steps 7 and 8's branches), what exists
+with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the `effect` union
+v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game` staying at v2
+(GM3-P30 amended), the screens, the spring bones, the item model families, the item pictures, the fit bodies as
+mannequins, the look for new-style models), the counts and 23 steps in five waves (step 22, the second hand's grip, in
+wave 3, GM3-P51; step 23, the scroller's end and the credits, in wave 2, GM3-P57). In short: armour is fitted to the six
+fit bodies now and to the 54 bodies at their rework; until then the hero's figure keeps its plain outfit and holds its
 weapons and shield, scaled to its race (Q1, Q2); armour's large picture is worn by a plain mannequin in a warm light
-grey (Q8, GM3-P46); pictures in the rows, the details and the doll's slots, drawn once into stills, the details' turning
-(Q6, Q7, GM3-P19); the painter's long lists fixed in the engine (Q12); new-style items in the study's look everywhere,
-also in an old-style hero's hand (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines
-where materials meet; O1); new-style figures casting shadows on themselves on every view (O2, so step 6b is made); one
-shape per part and maker, each rarity adding finish and pieces, every part shaped by the item's rarity and coloured by
-its own material (O3); pictures on materials and painted faces wait for the first milestone that shows a new-style face
-(GM3-P21). **Landed:** step 3, the forge's tables as records (`5b29c1b5`); step 1, the springs in the engine
-(`d9b2146d`); step 2, the fit bodies in the repo as mannequins (`8afef84e`); step 7, `ForgeRules` (`68a51036`); step
-8, artifacts, key items and the effect kinds (`e07f188b`); step 23, the scroller's end and the credits (`1d599a69`);
-step 6, the tones and the ink for new-style models (the commit after it); step 4, the manager's samples, done before
-(scratch on the PC, `claude-work/gm3/samples/`). **Running (wave 2), on its own branch:** step 5 (the springs on the
-figures), started on 2026-12-06 after step 2's merge. **The manager's step 9** (weapon and caster parts, Blender) is in scratch on the PC,
-`~/.cache/stat-fick-build/claude-work/gm3/step9/` (its `RESUME.md`; nothing of it in the repo yet): Roundtable's 20
-weapon types in five rarities approved by the user on 2026-12-05 as the pattern for the other makers (Q19); Dwarven's 16
-types approved by the user on 2026-12-06 (Q21), Elven's 20 types (Q22) and Boreal Bolt's 20 (Q23) the same day; next
-Abyss, then Hellmade, Hearthforge, Outlaw, the casters' parts, the club, the string and the arrow, and the pictures in
-GM2 heroes' hands. **Waiting on the user,
-none blocking:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
-(`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11. **When GM3 is ticked, stop and wait for the
-user's go for GM4.** **Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps", "How it works"), then
-`Docs/Game/Style.md`; the fit bodies are in the repo (`Tools/Models/anime/`, `Assets/Models/anime/`, not packed until
-step 18), and step 4's samples and step 9's work in `claude-work/gm3/` on the PC (a cloud session can't see them).
+grey (Q8, GM3-P46, confirmed by Q68); pictures in the rows, the details and the doll's slots, drawn once into stills,
+the details' turning (Q6, Q7, GM3-P19); the painter's long lists fixed in the engine (Q12); new-style items in the
+study's look everywhere, also in an old-style hero's hand (bright tones with each material's own shadow tone, no
+hatching, warm brown ink, lines where materials meet; O1); new-style figures casting shadows on themselves on every view
+(O2, so step 6b is made); one shape per part and maker, each rarity adding finish and pieces, every part shaped by the
+item's rarity and coloured by its own material (O3); pictures on materials and painted faces wait for the first
+milestone that shows a new-style face (GM3-P21). **Landed:** step 3, the forge's tables as records (`5b29c1b5`); step 1,
+the springs in the engine (`d9b2146d`); step 2, the fit bodies in the repo as mannequins (`8afef84e`); step 7,
+`ForgeRules` (`68a51036`); step 8, artifacts, key items and the effect kinds (`e07f188b`); step 23, the scroller's end
+and the credits (`1d599a69`); step 6, the tones and the ink for new-style models (`1606ebec`); step 12, the item rules
+and the gear in the save (`f0340f80`); step 10, the painter's long lists (`88cb6ac6`); step 5, the springs on the
+figures (`6e186471`); step 4, the manager's samples, done before (scratch on the PC, `claude-work/gm3/samples/`).
+**Running, each on its own branch from `6e186471` (2026-12-12):** step 11 (composite items) and step 22 (the second
+hand's grip), wave 3, and step 15 (the inventory and the details), wave 4. **The manager's step 9** (weapon and caster
+parts, Blender) is done in his scratch on the PC (2026-12-11; `~/.cache/stat-fick-build/claude-work/gm3/step9/`, its
+`RESUME.md`; nothing of it in the repo yet, step 18 brings it in): all eight makers' weapon parts approved (Roundtable
+as the pattern, Q19; Dwarven Q21, Elven Q22, Boreal Bolt Q23, Abyss Q29, Hellmade Q32, Hearthforge after a rework
+Q33–Q36, Outlaw Q37–Q39), the casters' parts (Q45–Q55), the club and the arrows (Q56–Q62), the flail's spring chain
+(Q18) and the weapons in GM2 heroes' hands (Q63). **The manager's step 13** (armour, helmets and shields, Blender) is
+running in his scratch since 2026-12-11 (`claude-work/gm3/step13/`): Roundtable's three armours and three shields made
+to Q64–Q67 and approved (Q68, Q69, 2026-12-11), Dwarven's after a rework (Q74–Q77, 2026-12-11 and 12); the Church of
+Talos's (Q78–Q81) built and checked, its approval next; then Abyss, Hearthforge, Hellmade and the makers with no heavy
+armour. Where the manager's art lives, its pinned Blender and lock, its tools and what step 18 must take from it:
+`Docs/Game/Arms.md`, "How it works", "The manager's art in scratch". **Waiting on the user, none blocking:** the checks
+by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight (`Docs/Game/Hero.md`), none run yet; "Windows
+check" below, items 1–11. **When GM3 is ticked, stop and wait for the user's go for GM4.** **Read next:**
+`Docs/Game/Arms.md` ("Decisions", "Steps", "How it works"), then `Docs/Game/Style.md`; the fit bodies are in the repo
+(`Tools/Models/anime/`, `Assets/Models/anime/`, not packed until step 18), and step 4's samples and steps 9's and 13's
+work in `claude-work/gm3/` on the PC (a cloud session can't see them).
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
@@ -1557,11 +1565,13 @@ the design and the tests):
   manager's GM3-P1–GM3-P38** (2026-12-04) and GM3-P46 (the mannequin's tone, the same day), GM3-P49 and GM3-P50 (step
   2's questions, 2026-12-05: the fit models double-sided; the spring extras step 5's and `Assets/Models/anime/` out of
   the models packs until step 18) and GM3-P51 (2026-12-05: the second hand brought to the item by a two-bone solve when
-  a clip is bound to a body, step 22), with the rest of GM3-P39–GM3-P57 (steps 1 and 3's questions and the manager's on
+  a clip is bound to a body, step 22), with the rest of GM3-P39–GM3-P58 (steps 1 and 3's questions and the manager's on
   their work, 2026-12-04 and 05) and GM3-P59 (step 8's, 2026-12-06: GM2's copies of the race files follow the data's
-  record version) and GM3-P60 (2026-12-06: the new-style glow built in step 6 as its part 6c) and GM3-P67 (2026-12-11:
-  the canvas's coverage atlas never cleared in the middle of a frame, fixed by step 10), and **GM3's questions
-  from the steps** (Q17–Q30, the user, 2026-12-05 to 07; Q17 not
+  record version) and GM3-P60 (2026-12-06: the new-style glow built in step 6 as its part 6c) and GM3-P61–GM3-P66 (step
+  5's, 2026-12-06 to 11: a seek's replay rising from the body's rest, a bone's colliders a list, a hung garment's top on
+  the body's skin, the springs' broad phase, every step in two parts, the ties between a garment's chains) and GM3-P67
+  (2026-12-11: the canvas's coverage atlas never cleared in the middle of a frame, fixed by step 10): GM3-P1–GM3-P67 in
+  all, and **GM3's questions from the steps** (Q17–Q81, the user, 2026-12-05 to 12; Q17 not
   the recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
   flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
   Dwarven's weapons approved (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06);
@@ -1570,7 +1580,23 @@ the design and the tests):
   model (Q25), old-style figures without shadows of their own as GM2 approved them (Q26), an item in an old-style hand
   shadowed by its hero's whole group (Q27), a new-style glow by step 9's rule, its spread per kind of view (Q28), that
   spread 4.7 times the view's outline, 14 px in the game's look (Q30, 2026-12-07); Abyss's weapons approved (Q29,
-  2026-12-07)), in `Docs/Game/Arms.md` ("Decisions").
+  2026-12-07); from step 5's films and measures, all as recommended: every garment chain hinged, the one-piece skirt the
+  form (Q31, 2026-12-07), the skirt's soft front 4.5 cm out (Q40), the cape's hit radius 3 cm and the garments' rule
+  "nothing pushed more than 10 mm at rest" (Q41), the split steps (Q42) replaced by every step in two parts (Q43), the
+  neighbouring chains tied (Q44), the films made again approved (Q70) and the cape tied too (Q71), 2026-12-11; from step
+  12's report, 2026-12-11: an unknown worn id kept in its slot as the old `unequipItem` (Q72) and the checks' messages
+  kept as written (Q73); from step 9, 2026-12-11: Hellmade's (Q32), Hearthforge's after a rework (Q33–Q36: heavier and
+  tempered, Q34, with straight double-edged blades, Q35, neither the recommendation; the temper colours then taken out
+  on the user's word, Q36) and Outlaw's (Q37–Q39) weapon parts approved, so all eight makers'; the casters' looks,
+  ladders, stones and inscriptions approved (Q45–Q55; the Vampiric's thorns and roses, Q47, not the recommendation); the
+  club, a knotted cudgel of about 60 cm, and the arrows, in the bow maker's style, the limbs' maker's, one per maker,
+  the crossbow's plain bolt kept (Q56–Q62; Q58, Q60 and Q61 not the recommendation); the weapons in GM2 heroes' hands
+  approved (Q63); from step 13, 2026-12-11 and 12: Roundtable first, the whole outfit, a helmet with every heavy armour
+  as the old game's and Roundtable's blue tabard from rare (Q64–Q67; Q66 and Q67 not the recommendation), Roundtable's
+  armours and shields approved (Q68, Q69, confirming GM3-P46's tone), Dwarven's rejected, made bulkier with the mail
+  skirt kept (Q75, not the recommendation) and angular shields, and approved (Q74–Q77), the Church of Talos's design
+  (Q78–Q81: a storm templar with a cape, its cloth the Apostles' blood red, Q79, not the recommendation; a gold bolt
+  crest; jagged storm shields)), in `Docs/Game/Arms.md` ("Decisions"; Q72 and Q73 in "How it works", step 12).
   Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
   earlier milestones"), built by GM3's step 10 (done 2026-12-12).
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
@@ -5362,6 +5388,21 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     this step's models); no limit or tolerance changed. 11144 + 1515 = 12659 tests on the GPU and on lavapipe (307 new),
     tested on `2dbe3a6d`; breaks: 81 mutations, 79 killed and 2 that can't differ; 22 model and data breaks, all killed
     (`Docs/Game/Arms.md`, "How it works", step 5; `Docs/Animation.md`, "Spring bones").
+  - **GM3: the answers from the art steps and the manager's scratch tools (2026-12-12, docs only, on the branch
+    `gm3-docs-answers` from `6e186471`):** the user's answers to the manager's art steps recorded in `Docs/Game/Arms.md`
+    ("Questions from the steps"), grouped by where they came from: step 9's (2026-12-11) Q32–Q39 (Hellmade's weapon
+    parts approved; Hearthforge's rejected as first drawn, made heavier with straight double-edged blades and approved
+    without the temper colours; Outlaw's look, ladder and approval), Q45–Q55 (the casters' parts) and Q56–Q63 (the club,
+    the arrows, the weapons in GM2 heroes' hands), and step 13's (2026-12-11 and 12) Q64–Q69 (Roundtable first, the
+    whole outfit, helmets as the old game's, Roundtable's blue tabard from rare; its armours and shields approved) and
+    Q74–Q81 (Dwarven's rejected, reworked and approved; the Church of Talos's design). Step 9 marked done in the
+    manager's scratch (2026-12-11; into the repo by step 18) and step 13 running (the Church's approval next); a new
+    section, "How it works", "The manager's art in scratch": where it lives (only on the PC, out of a cloud session's
+    reach), the pinned Blender 5.2.0 under `claude-work/blender.lock`, the manager's tools one a line, the approved
+    sheets in the `for-user/` folders and what step 18 must take from them (also in step 18's entry). The decisions' and
+    questions' ranges brought to GM3-P67 and Q81 (this file's "Current task", brought up to date on the manager's order,
+    and its decisions index, `engine/CLAUDE.md`, `Docs/Game-Plan.md`, "Decisions for GM3"). No code changed, nothing
+    run.
 
 ## Milestones
 

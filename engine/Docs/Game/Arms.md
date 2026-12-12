@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q31, Q40–Q44, Q70 and Q71, the user, 2026-12-05 to 2026-12-11)
+### Questions from the steps (Q17–Q81, the user, 2026-12-05 to 2026-12-12)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -199,7 +199,14 @@ step 6's glow pictures; all the recommended option. Q31 on 2026-12-07 with step 
 2026-12-11 with step 5's films and measures of the faults (the films and stills in `claude-work/gm3/step5/exp/films/`),
 Q43 and Q44 the same day with the measures of Q42's split, Q70 and Q71 the same day with step 5's approval films made
 again (`claude-work/gm3/step5/approval/`, the approved ones of 2026-12-07 beside them in `approval/compare/`); Q31,
-Q40–Q44 and Q71 the recommended option, Q70 an approval.
+Q40–Q44 and Q71 the recommended option, Q70 an approval. Q72 and Q73 on 2026-12-11 from step 12's report, recorded with
+it ("How it works", step 12). The art steps' questions are grouped below the rest, by where they came from: Q32–Q39 and
+Q45–Q63 on 2026-12-11 with step 9's last makers' weapon parts, the casters' parts, the club, the arrows and the weapons
+in GM2 heroes' hands, and Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step 13's armour, each on sheets the manager
+made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
+`claude-work/gm3/step13/for-user/`; "How it works", "The manager's art in scratch"). Not the recommendation among them:
+Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75 and Q79; Q33 and Q74 are rejections and Q36 an approval on a condition, each
+in the user's words.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -363,8 +370,109 @@ Q40–Q44 and Q71 the recommended option, Q70 an approval.
   the cape's 3-frame strike edge accepted. (Not "Skirt tied, cape untied": the cape's slit in the idle's turn open
   again; not a slack of the cape's own, 0.5, a new data field: its strike edge gone, 18 vertices and 39 mm, but the slit
   open again.)
+- **Q72 and Q73** (2026-12-11, step 12's report): recorded with step 12 ("How it works", step 12).
 
-### The manager's decisions (GM3-P1–GM3-P66, 2026-12-04 to 2026-12-11)
+From step 9, the last makers' weapon parts (2026-12-11), on Roundtable's approved pattern (Q19), each maker's six
+sheets in `claude-work/gm3/step9/for-user/` (Hellmade's `hm-00-set.png` to `hm-05-bows.png`, Hearthforge's `hf-` and
+Outlaw's `ol-` the same):
+- **Q32 Hellmade's weapons: "Approved (Recommended)"** (2026-12-11): Hellmade's parts on its weapon types at five
+  rarities. Step 9 goes on with Hearthforge.
+- **Q33 Hearthforge's weapons as first drawn: rejected** (2026-12-11), in the user's words: "Hearthforge is supposed to
+  be a master weaponsmith and these weapons dont look the part". Asked next what shows a master's hand (Q34) and its
+  blades (Q35).
+- **Q34 What shows Hearthforge's master's hand (two picked): "Heavier, perfect proportions" and "Temper colours"**, not
+  the recommendation (2026-12-11): bigger, more confident shapes in flawless balance, wider blades, stronger guards and
+  heads, fewer small trinkets; and bands of heat colour along the blades and heads (taken out again by Q36). (Not
+  chosen: folded steel shown; ornate masterwork forms.)
+- **Q35 Hearthforge's blades: "Straight double-edged blades"**, not the recommendation (2026-12-11): its swords' blades
+  straight, two-edged and heavy, where the old game's were single-edged and gently bent; the rest of its forms kept
+  where they fit.
+- **Q36 Hearthforge reworked: approved on a condition** (2026-12-11), in the user's words: "Remove the colors at the
+  base of the swords blade (or whereever they are in other weapons), then its perfect"; and to the question on the
+  temper colours: "See previous anwser". The temper colours are removed from every weapon, and Hearthforge's parts are
+  approved on that condition (its sheets made again without them).
+- **Q37 Outlaw's look: "Scrap, lashed (Recommended)"** (2026-12-11): uneven scrap steel with notches and hammer marks,
+  jagged edges, rope lashings and nails, rag-wrapped grips; crude but readable and menacing.
+- **Q38 Outlaw's ladder: "Nails, trophies, finery, charm (Recommended)"** (2026-12-11): uncommon more nails and
+  lashings; rare trophies (fangs, feathers on a cord); epic stolen finery (a noble's gold ring, a gilded pommel, a silk
+  ribbon); legendary a looted charm that glows.
+- **Q39 Outlaw's weapons: "Approved (Recommended)"** (2026-12-11). With it all eight makers' weapon parts are approved:
+  Roundtable (Q19), Dwarven (Q21), Elven (Q22), Boreal Bolt (Q23), Abyss (Q29), Hellmade (Q32), Hearthforge (Q36) and
+  Outlaw.
+
+From step 9, the casters' parts (2026-12-11), on six sheets (`claude-work/gm3/step9/for-user/cs-00-stones.png` to
+`cs-05-whole.png`):
+- **Q45 The Institute of Magic's casters: "Plain scholar's silver (Recommended)"** (2026-12-11).
+- **Q46 The Church of Talos's: "Storm gold, lightning prongs (Recommended)"** (2026-12-11).
+- **Q47 The Vampiric's: "Thorns and roses"**, not the recommendation (2026-12-11): black-iron thorns and roses round the
+  stone, red glass.
+- **Q48 The inscription: "Glowing script cut in (Recommended)"** (2026-12-11).
+- **Q49 The Institute's ladder: "Rings, star, orbit, motes (Recommended)"** (2026-12-11).
+- **Q50 The Church's ladder: "Bands, rays, storm stone, lightning (Recommended)"** (2026-12-11).
+- **Q51 The Vampiric's ladder: "Thorns, bloom, gold, glowing rose (Recommended)"** (2026-12-11).
+- **Q52 The stones: "A cut per stone (Recommended)"** (2026-12-11): each stone its own cut, its size by its tier, the
+  Greater stones the brightest.
+- **Q53 The inscription's ladder: "Longer, framed, two sides (Recommended)"** (2026-12-11).
+- **Q54 How the stone is held: "Face to the viewer (Recommended)"** (2026-12-11).
+- **Q55 The casters' parts: "Approved (Recommended)"** (2026-12-11): the settings, the handles, the stones and the
+  inscriptions on staffs and wands as on the six sheets, the heads life-sized.
+
+From step 9, the club, the arrows and the weapons in GM2 heroes' hands (2026-12-11; the sheets
+`claude-work/gm3/step9/for-user/ol-06-club.png`, `ar-00-arrows.png`, `hero-01-hobbit.png` and `hero-02-goliath.png`):
+- **Q56 The club: "Knotted cudgel (Recommended)"** (2026-12-11): one knotty length of wood swelling to a heavy lumpy
+  end, nails, a rag-wound grip, a crude butt cap; in scrap metal a bent bar with more nails; on Outlaw's ladder (Q38).
+- **Q57 The club's length: "About 60 cm (Recommended)"** (2026-12-11).
+- **Q58 The arrow: "In the bow maker's style"**, not the recommendation (2026-12-11).
+- **Q59 Whose arrow a bow shoots: "The limbs' maker (Recommended)"** (2026-12-11): six arrow makers, Roundtable, Elven,
+  Hellmade, Hearthforge, Boreal Bolt and Outlaw.
+- **Q60 The crossbow's: "Keep the plain bolt"**, not the recommendation (2026-12-11).
+- **Q61 An arrow per rarity: "No, one arrow per maker"**, not the recommendation (2026-12-11): a maker's arrow the same
+  at every rarity.
+- **Q62 The club and the arrows: "Approved (Recommended)"** (2026-12-11).
+- **Q63 The weapons in GM2 heroes' hands: "Approved (Recommended)"** (2026-12-11): eight one-handed weapons on the
+  hobbit and the Goliath at their sizes, standing, walking, at the wind-up and at the hit; two-handed weapons, bows and
+  staffs in heroes' hands come after step 22 (the second hand's grip).
+
+From step 13, the armour (2026-12-11 and 12), each maker's six sheets in `claude-work/gm3/step13/for-user/`
+(Roundtable's `13-01-full-plate.png` to `13-06-shields.png`, Dwarven's `13-dw-01` to `13-dw-06`, the Church of Talos's
+`13-ct-01` to `13-ct-06`):
+- **Q64 Where the armour starts: "Roundtable first (Recommended)"** (2026-12-11): Roundtable's full plate, splint mail
+  and chainmail and its three shields, then one maker a batch.
+- **Q65 What an armour covers: "The whole outfit (Recommended)"** (2026-12-11): plate with gorget, pauldrons, gauntlets,
+  greaves and sabatons; chain with a coif; light armour with bracers and boots; clothing with sleeves, robe skirts or
+  coat tails; the fit body's plain clothes don't show.
+- **Q66 Helmets: "As the old game"**, not the recommendation (2026-12-11): a helmet with every heavy armour, by its
+  maker, the hair hidden; Roundtable's great helm closes over the face; Dwarven's is horned, Abyss's and Hellmade's
+  spiked, the Church's crested, the others' a bascinet, open-faced.
+- **Q67 A tabard over Roundtable's armour: "Blue tabard from rare"**, not the recommendation (2026-12-11): a short blue
+  surcoat with the gold lily over Roundtable's heavy armour from rare up, swinging on step 5's cloth springs; common and
+  uncommon plate alone.
+- **Q68 Roundtable's three armours: "Approved (Recommended)"** (2026-12-11; `13-01` to `13-05`): the other makers'
+  armour made the same way, one batch each; it confirms GM3-P46's mannequin tone.
+- **Q69 Roundtable's three shields: "Approved (Recommended)"** (2026-12-11; `13-06-shields.png`): the buckler, the kite
+  and the tower shield; the other makers' the same way with their own marks.
+- **Q74 Dwarven's first batch: rejected** (2026-12-11), in the user's words: "Dwarven armor needs to look heavier and
+  bulkier. Also, there is little difference to Roundtable Shields. They need to be more unique and different".
+- **Q75 How Dwarven's armour grows heavier: "Bulkier, keep the mail skirt"**, not the recommendation (2026-12-11): the
+  plates further off the body with thick rolled riveted edges, big layered pauldrons, massive bracers, gauntlets and
+  boots, a deep squared breastplate; the chainmail over a thick padded coat with riveted leather shoulder guards.
+- **Q76 Dwarven's shields: "Angular, like a hold's gate (Recommended)"** (2026-12-11): a six-sided buckler, a kite with
+  straight faceted sides and a blunt point, a tower with a battlemented top; riveted iron over timber in thick frames; a
+  big hammered boss with the hexagon mark.
+- **Q77 Dwarven reworked: "Approved (Recommended)"** (2026-12-12; `13-dw-01` to `13-dw-06`): the armour, the helmets and
+  the shields.
+- **Q78 The Church of Talos's armour: "Storm templar, cape (Recommended)"** (2026-12-12): a cape from the shoulders on
+  step 5's cloth springs, fastened by the storm logo; pauldrons, tassets and greaves with jagged lightning-cut edges;
+  the gold bolt on the chest, gold zigzag trim.
+- **Q79 Its cloth: "Blood red, as the Apostles"**, not the recommendation (2026-12-12): the old game's Apostle red, with
+  gold hems at every rarity.
+- **Q80 Its helmet's crest: "A gold metal bolt (Recommended)"** (2026-12-12): a raised metal crest cut as a jagged bolt,
+  from the brow to the back, in storm gold; glowing blue from legendary.
+- **Q81 Its shields: "Jagged storm shapes (Recommended)"** (2026-12-12): rims with lightning notches, the kite's point a
+  bolt, the tower's top like a storm cloud, the storm logo big on every face, the buckler a rayed sun. The Church's
+  armour is built to Q78–Q81 and checked; its approval is next (step 13's entry in "Steps").
+
+### The manager's decisions (GM3-P1–GM3-P67, 2026-12-04 to 2026-12-11)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -1699,9 +1807,10 @@ is written on it.
 
 **The 3D design work is the manager's own** (steps 4, 9, 13 and 19), in Blender 5.2 on the user's PC (GM2-P10), with
 priority over workers (GP-8): most of GM3's weight; workers bring the approved models into the repo's families, build,
-pack and test them (steps 2, 5, 18). **The rules (3, 7, 8, 12) and the screens (15, 16, 17) run beside them** on
-stand-ins (`NoItemViews`, stand-in item models), never shipped (GP-3). Each step names its kind of work and the surveys'
-name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rules and screens survey's).
+pack and test them (steps 2, 5, 18). Where it lives and its tools: "How it works", "The manager's art in scratch". **The
+rules (3, 7, 8, 12) and the screens (15, 16, 17) run beside them** on stand-ins (`NoItemViews`, stand-in item models),
+never shipped (GP-3). Each step names its kind of work and the surveys' name for it (S1–S8 the engine and art survey's;
+A1–A4, B1–B4 and C the rules and screens survey's).
 
 | Step | Wave | Who | After | Waits for |
 | --- | --- | --- | --- | --- |
@@ -1714,11 +1823,11 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
 | 6b The figures' own shadows | 2 | a worker (engine) | 6 | — (O2 answered: made) |
 | 7 `ForgeRules` | 2 | a worker (rules) | 3 | — |
 | 8 Artifacts, key items, the effect kinds | 2 | a worker (rules) | 3 | — |
-| 9 Weapon and caster parts | 2 | the manager | 4 | — (O1, O3 answered) |
+| 9 Weapon and caster parts | 2 | the manager, done 2026-12-11 (scratch) | 4 | — (O1, O3 answered) |
 | 10 The painter's long lists | 3 | a worker (engine), done 2026-12-12 | — | — |
 | 11 Composite items | 3 | a worker (engine) | 5, 6 | — (O3 answered) |
 | 12 The item rules and the gear in the save | 3 | a worker (rules) | 7, 8 | — |
-| 13 Armour, helmets, shields | 3 | the manager | 2, 9's first batch | — (O1, O3 answered) |
+| 13 Armour, helmets, shields | 3 | the manager, running since 2026-12-11 | 2, 9's first batch | — (O1, O3 answered) |
 | 14 The item pictures | 4 | a worker (engine) | 6, 10, 11 | — |
 | 15 The inventory and the details | 4 | a worker (screens) | 10, 12 | — |
 | 16 The paper doll and equipping | 4 | a worker (screens) | 12 | — |
@@ -1879,7 +1988,8 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      `data.pak` made again (686 entries); GM2's copies of the race files written again (GM3-P59); 10688 + 1489 = 12177
      tests on the GPU and on lavapipe (66 new); 115 mutations, 114 killed, 1 that can't differ; the end-to-end flow
      639 of 639.
-9. **Weapon and caster parts** (the manager, Blender). After 4 (O1 and O3 answered).
+9. **Weapon and caster parts** (the manager, Blender). After 4 (O1 and O3 answered). Done 2026-12-11 in the manager's
+   scratch on the PC ("How it works", "The manager's art in scratch"); it goes into the repo by step 18.
    - The first maker's full set of weapon parts for approval, then the other seven; the casters' parts; the string and
      the arrow; made to the clips' grips and measured (GM3-P12); shown on the fit bodies and in GM2 heroes' hands (the
      hobbit's and the Goliath's at their sizes), standing, walking and swinging; batches approved.
@@ -1890,9 +2000,17 @@ name for it (S1–S8 the engine and art survey's; A1–A4, B1–B4 and C the rul
      (Q19) as the pattern for the other seven makers; with it the user's Q17 (the fit hands modelled closed, the
      manager's builder change, brought in by step 5; their fingers weighted to the hand by Q20) and Q18 (the flail's
      chain and ball a chain of spring bones in the item's model, its rig built here). Dwarven's 16 types approved on
-     2026-12-06 (Q21), Elven's 20 (Q22) and Boreal Bolt's 20 (Q23) the same day. Next: Abyss, then Hellmade,
-     Hearthforge, Outlaw, the casters' parts, the club, the string and the arrow, and the pictures in GM2 heroes'
-     hands.
+     2026-12-06 (Q21), Elven's 20 (Q22) and Boreal Bolt's 20 (Q23) the same day, Abyss's on 2026-12-07 (Q29).
+   - **Done (2026-12-11), in the manager's scratch:** Hellmade's weapon parts approved (Q32); Hearthforge's rejected as
+     first drawn (Q33), made again heavier with straight double-edged blades (Q34, Q35) and approved without the temper
+     colours, taken out of every weapon (Q36); Outlaw's of lashed scrap, with its own ladder (Q37–Q39): all eight
+     makers' weapon parts approved, the strings among the parts of the makers that make them. The casters' parts
+     (Q45–Q55: the Institute of Magic's, the Church of Talos's and the Vampiric's looks and ladders, the inscription and
+     its ladder, a cut per stone, the stone face to the viewer). The club, a knotted cudgel of about 60 cm on Outlaw's
+     ladder, and the arrows, one per maker of a bow's limbs (six), the crossbow's plain bolt kept (Q56–Q62). The flail's
+     chain rigged as a chain of spring bones (Q18; `flail_rig.py`). The weapons in GM2 heroes' hands (Q63: eight
+     one-handed weapons on the hobbit and the Goliath at their sizes; two-handed weapons, bows and staffs after step
+     22). Nothing of it is in the repo yet: step 18 brings it in.
 
 Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
 
@@ -1956,13 +2074,24 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
     - Must not touch: the screens, models.
     - Finished: equal on every case; a GM2 save opens with empty gear; GM3-P31's corrections; mutations killed. No
       approval.
-13. **Armour, helmets and shields** (the manager, Blender). After 2 and 9's first batch (O1 and O3 answered).
+13. **Armour, helmets and shields** (the manager, Blender). After 2 and 9's first batch (O1 and O3 answered). Running
+    since 2026-12-11 in the manager's scratch on the PC ("How it works", "The manager's art in scratch").
     - Per maker: the body armour designs fitted to the six fit bodies (Q1), the helmets, the shields; measured
       (penetration per clip) and shown on the fit bodies standing, walking and swinging, and on the mannequin as the
       details will show it (Q8); batches approved.
     - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity
       and coloured by its own material (O3); in the study's look (O1). The first batch works out the garments' count
       after the ladder, and its approval confirms the mannequin's tone (GM3-P46).
+    - **Running (2026-12-12):** Roundtable first, one maker a batch (Q64), each armour the whole outfit (Q65), a helmet
+      with every heavy armour as the old game's (Q66), Roundtable's blue tabard from rare (Q67). Roundtable's full
+      plate, chainmail and splint mail approved on 2026-12-11 (Q68, confirming GM3-P46's mannequin tone) and its three
+      shields (Q69). Dwarven's first batch rejected the same day (Q74), made again bulkier with the mail skirt kept and
+      angular shields (Q75, Q76), and approved after the rework on 2026-12-12 (Q77). The Church of Talos's (Q78–Q81: a
+      storm templar with a cape, in the Apostles' blood red, a gold bolt for the helmet's crest, jagged storm shields)
+      built and checked; its approval is next. Then Abyss, Hearthforge and Hellmade, the other makers of heavy armour,
+      and the makers with no heavy armour (Elven, Boreal Bolt, Outlaw, the Institute of Magic and Vampiric: light armour
+      and clothing, and Outlaw's shields) as the old game's `ARMOR_MAKERS` give them (FE 823–836). What step 18 must
+      take from the approved batches: "How it works", "The manager's art in scratch".
 
 Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
 
@@ -2014,6 +2143,13 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
     - Must not touch: the manager's scratch, GM2's models, the engine.
     - Finished per batch: built byte for byte, each part and design held to Blender alone and worn, the pack sizes
       measured (GM2-P46's record measured again at the first armour batch, GM3-P23).
+    - Takes from the manager's art (recorded 2026-12-12; "How it works", "The manager's art in scratch"): Roundtable's
+      chainmail with its mail skirt built with `seat=True` and the chausses standing out over the shorts
+      (`CHAUSSES_OVER`), as Dwarven's, and its gloves starting under the sleeve's end (the wrists showed when bent);
+      Roundtable's splint mail with the upper arms lined under its coat (the armpit showed with the arm raised). These
+      came from the manager's checks after Roundtable's approval; the look is unchanged. The Church of Talos's cape and
+      Roundtable's tabard swing on step 5's cloth springs in the engine; in the scratch renders they follow the hips by
+      a weight rule.
 19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9
     (O1 and O3 answered).
     - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
@@ -2871,6 +3007,63 @@ the ground).
   `advance`, `evade` and `return` hold about −24°), so a cut into `flee` turns the figure about 160° between two frames;
   left out of the films, not this step's to change.
 
+### The manager's art in scratch (steps 4, 9 and 13)
+
+Recorded 2026-12-12 (docs only, the branch `gm3-docs-answers`). The manager's 3D design work (steps 4, 9, 13 and later
+19) is made in Blender in his scratch, not in the repo, and lives only on the user's PC:
+`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/samples/` (step 4's samples; its scripts are named in "The
+picture round"), `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/` (step 9, weapon and caster parts,
+done 2026-12-11) and `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step13/` (step 13, armour, helmets and
+shields, running). **A cloud session can't reach it:** there the approved looks are known only from this doc's records
+("Questions from the steps"), so step 18 runs on the PC. Each step's folder holds its `RESUME.md` (the manager's dated
+log: each answer as the user gave it, what was built and changed, what is next), its scripts, `out/` (renders, exports
+and earlier forms kept as backups) and `for-user/`, the sheets shown to the user: **the approved sheets are there** and
+are each approval's picture (step 9's for all eight makers, the casters, the club, the arrows and the heroes' hands;
+step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`; the Church of Talos's `13-ct-01` to
+`13-ct-06` are built and checked, their approval next).
+- **Blender:** only the pinned official 5.2.0 (GM2-P10), never the Flatpak's 5.3:
+  `/var/home/Vatrix33/.cache/stat-fick-build/blender-5.2/blender-5.2.0-linux-x64/blender`, the build
+  `$STATVENTURE_BLENDER` names. Each folder's `run.sh <script> [args]` runs one of its scripts
+  headless (`env -u DISPLAY -u WAYLAND_DISPLAY`, `-b --factory-startup -t 8 --python-exit-code 1`, the folder's `out/`
+  the script's first argument) under `flock /var/home/Vatrix33/.cache/stat-fick-build/claude-work/blender.lock`: one
+  Blender at a time on the machine, the lock the workers take too.
+- **Step 9's tools** (`gm3/step9/`), each in a line:
+  - `itemkit.py`: the meshes, the materials and the ink.
+  - `forge.py`: the forge's materials and parts by maker and rarity.
+  - `specs.py` and `weapons.py`: the 20 weapon types, a weapon built from its parts.
+  - `rt.py`, `dw.py`, `el.py`, `bb.py`, `ab.py`, `hm.py`, `hf.py`, `ol.py`: one module per maker (Roundtable, Dwarven,
+    Elven, Boreal Bolt, Abyss, Hellmade, Hearthforge, Outlaw), its parts' builders (Roundtable's crossbow in
+    `rt_xbow.py`).
+  - `cs.py`: the casters' settings, handles, stones and inscriptions.
+  - `arrows.py`: the arrows, one per maker of a bow's limbs (Q59).
+  - `flail_rig.py`: the flail's spring chain (Q18).
+  - `hands.py` and `measure_grips.py`: the grips against the clips.
+  - `export_weapon.py`: an item's `.glb` and its slots at a race's size.
+  - `hero_hands.py` with `hero-batch.sh` and `hero_sheets.py`: the weapons in GM2 heroes' hands (Q63).
+  - The batch scripts (`batch2.sh`–`batch4.sh`, `maker-batch.sh`, `maker-sets.sh`, `cs-batch.sh`, `hands-batch.sh`) and
+    the sheet composers (`sheet.py`, `sheets9.py`, `cs_sheet.py`, `cs_sheets.py`, `arrows_sheet.py`,
+    `club_arrow_sheets.py`; `compose.py` lays the glow on, the rule step 6c took, GM3-P60).
+- **Step 13's tools** (`gm3/step13/`), each in a line:
+  - `fitkit.py`: rings on the six fit bodies, and the bulk for heavier makers.
+  - `arm13.py`: the lining, the gloves, the shoes, the mail rows, the upper arms' lining under a coat.
+  - `wear.py`: builds a maker's outfit on a fit body, binds it by weight rules, poses it in GM2's clips and renders it;
+    `WEAR_MEASURE` measures how far the body comes through each piece per pose, `WEAR_LOUD` draws the body magenta to
+    find gaps, `WEAR_SKIP` hides pieces.
+  - `rt13.py`, `dw13.py`, `ct13.py`: one module per maker (Roundtable, Dwarven, the Church of Talos).
+  - `sh13.py`, `dwsh13.py`, `ctsh13.py`: their shields.
+  - `marks13.py`: the makers' marks (the hexagon, the storm logo and bolt, rune glyphs).
+  - `shield_sheet.py`: a shield type's ladder, face on.
+  - `batch_maker.sh` and `loud.sh`: a maker's renders, and the magenta check.
+  - `sheets13.py`: the six sheets per maker.
+  - `look13.py` and `crop13.py`: pictures side by side.
+- **What step 18 must take from it** (also in step 18's entry, "Steps"):
+  - Roundtable's chainmail: its mail skirt with `seat=True` and the chausses standing out over the shorts
+    (`CHAUSSES_OVER`), as Dwarven's; its gloves start under the sleeve's end (the wrists showed when bent). Roundtable's
+    splint mail lines the upper arms under its coat (the armpit showed with the arm raised). These came from the
+    manager's checks after Roundtable's approval (Q68); the look is unchanged.
+  - The Church of Talos's cape (Q78) and Roundtable's tabard (Q67) swing on step 5's cloth springs in the engine; in
+    the scratch renders they follow the hips by a weight rule.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -2879,8 +3072,9 @@ list); none yet.
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
-day); wave 1 has landed (steps 1, 2 and 3); wave 2 is running (steps 6, 7, 8 and 23 done;
-steps 10, 12 and 5 done); step 4 is done.** Nothing of GM3 waits on the user.
+day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
+by step 18); wave 3 is running (steps 10 and 12 done; the manager's step 13 running since 2026-12-11).** The
+Church of Talos's armour (step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -2970,3 +3164,11 @@ steps 10, 12 and 5 done); step 4 is done.** Nothing of GM3 waits on the user.
   again from this step's models in step 6's scenes; no limit or tolerance changed. 11144 + 1515 = 12659 tests on the GPU
   and on lavapipe (307 new), tested on `2dbe3a6d`; breaks: the code's 81 mutations, 79 killed and 2 that can't differ;
   the models' and the data's 22, all killed.
+- **2026-12-12, the answers from the art steps (docs only, the branch `gm3-docs-answers` from `6e186471`):** the user's
+  Q32–Q39 and Q45–Q63 (2026-12-11, step 9: Hellmade's, Hearthforge's after a rework and Outlaw's weapon parts approved,
+  so all eight makers'; the casters' parts; the club, the arrows and the weapons in GM2 heroes' hands) and Q64–Q69 and
+  Q74–Q81 (2026-12-11 and 12, step 13: Roundtable's armour and shields approved, Dwarven's after a rework, the Church of
+  Talos's design) recorded ("Questions from the steps"); step 9 done in the manager's scratch on 2026-12-11 and step 13
+  running ("Steps"); the manager's scratch, its pinned Blender and lock, its tools and what step 18 must take from it
+  ("How it works", "The manager's art in scratch"; step 18's entry); the decisions' and questions' ranges brought to
+  GM3-P67 and Q81 in the docs. No code changed, nothing run.

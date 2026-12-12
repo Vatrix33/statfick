@@ -1207,6 +1207,16 @@ Faults a step met outside its own work, written down for whoever owns them; noth
   160° from one frame to the next. Found while measuring the springs' replays; the clips are GM2's keying kit's.
 - **`engine/CLAUDE.md` says the anime family's manifest makes "seven models"** (GM3 step 5, 2026-12-07): since step 5 it
   makes nine (the six mannequins, the long hair, the springs' test skirt and cape; `Tools/Models/anime/README.md`).
+- **GM3's docs, found by the docs round of 2026-12-12 (the branch `gm3-docs-answers`), each left as it is:**
+  - `Docs/Game-Plan.md`'s Status has no entries for GM3 steps 10 and 5 (both done 2026-12-12; their entries are in
+    `Docs/Game/Arms.md`'s Status and `Docs/Engine-Plan.md`'s Progress).
+  - `Docs/Game/Arms.md`'s "Steps" table marks steps 5, 6, 6b, 7, 8 and 12 without "done" in its "Who" column, where
+    their entries below say done.
+  - `Docs/Game/Arms.md`'s Q24 (and its summary in `Docs/Game-Plan.md`, "Decisions for GM3") says "the armour of steps 10
+    and 11" is fitted on the mannequins: step 10 is the painter's long lists and step 11 composite items; the armour is
+    step 13's (the manager's) and step 18's (in the repo).
+  - `Docs/Game/Arms.md`'s Q31 makes the hinges "the rule for the armour batches' garments (steps 17–19)": step 17 is the
+    Dev catalogue and the sounds; the armour's garments are steps 13, 18 and 19's.
 
 ## Asking about design choices (user rule)
 

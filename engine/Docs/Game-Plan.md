@@ -1172,8 +1172,9 @@ comes with its design doc when GM3 starts.
   which has no plain end.)
 - **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
   compact), **its picture round** (O1–O3, the user, 2026-12-04, the question tool, asked by the manager with the sample
-  pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46, GM3-P49, GM3-P50 and GM3-P51:
-  `Docs/Game/Arms.md`, "Decisions". The picture round: new-style items in the study's look everywhere, also in an old-style hero's hand
+  pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46, GM3-P49, GM3-P50 and GM3-P51
+  (his decisions now run to GM3-P67, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
+  round: new-style items in the study's look everywhere, also in an old-style hero's hand
   (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
   new-style figures casting shadows on themselves on every view (O2); one shape per part and maker, each rarity adding
   finish and pieces, every part shaped by the item's rarity and coloured by its own material (O3); the mannequin a warm
@@ -1184,11 +1185,12 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q31, Q40–Q44, Q70 and Q71, the user, 2026-12-05 to 11, the question tool,
-  asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison
-  sheets, Q25–Q28 and Q30 from step 6's reports, and Q31, Q40–Q44, Q70 and Q71 with step 5's films; Q17 not the
-  recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a grip
-  as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
+- **GM3's questions from the steps** (Q17–Q81, the user, 2026-12-05 to 12, the question tool, asked by the manager with
+  step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets, Q25–Q28 and Q30 from
+  step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step 12's report (its Status entry
+  below), and Q64–Q69 and Q74–Q81 with step 13's armour; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75 and Q79 not
+  the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a
+  grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
   seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
   them and the hand is the same fist in every clip (Q20, "B: fingers stay put"); Dwarven's 16 weapon types at five
@@ -1220,6 +1222,33 @@ comes with its design doc when GM3 starts.
   tail films made again with both approved (Q70, 2026-12-11); the skirt and the cape both tied, one round, the slack
   0.15, the cape's hip showing past its edge for 3 frames of the strike accepted (Q71, 2026-12-11, "Tie both garments,
   as now").
+  From step 9 (2026-12-11): Hellmade's weapon parts approved (Q32); Hearthforge's rejected as first drawn, in the user's
+  words "Hearthforge is supposed to be a master weaponsmith and these weapons dont look the part" (Q33), made heavier in
+  perfect proportions with temper colours (Q34, "Heavier, perfect proportions" and "Temper colours", not the
+  recommendation) and straight double-edged blades in place of the old single-edged, gently bent ones (Q35, "Straight
+  double-edged blades", not the recommendation), then approved once the temper colours were taken out of every weapon,
+  in the user's words "Remove the colors at the base of the swords blade (or whereever they are in other weapons), then
+  its perfect" (Q36); Outlaw's weapons in lashed scrap with nails, trophies, finery and a charm up its ladder, approved
+  (Q37–Q39): all eight makers' weapon parts approved. The casters: the Institute of Magic's plain scholar's silver, the
+  Church of Talos's storm gold with lightning prongs, the Vampiric's thorns and roses (Q47, not the recommendation:
+  black-iron thorns and roses round the stone, red glass), a glowing script cut in, each maker's ladder, a cut per
+  stone, the inscription's ladder longer, framed and on two sides, the stone held face to the viewer, and the parts
+  approved (Q45–Q55). The club a knotted cudgel of about 60 cm on Outlaw's ladder (Q56, Q57); the arrow in the bow
+  maker's style (Q58, not the recommendation), the maker of the bow's limbs, six arrow makers (Q59), the crossbow's
+  plain bolt kept (Q60, not the recommendation), one arrow per maker at every rarity (Q61, not the recommendation); the
+  club and the arrows approved (Q62); eight one-handed weapons in GM2 heroes' hands approved on the hobbit and the
+  Goliath (Q63).
+  From step 13 (2026-12-11 and 12): Roundtable first, then one maker a batch (Q64); the whole outfit with each armour
+  (Q65); a helmet with every heavy armour by its maker as the old game, the hair hidden (Q66, "As the old game", not the
+  recommendation); a short blue surcoat with the gold lily over Roundtable's heavy armour from rare up (Q67, "Blue
+  tabard from rare", not the recommendation); Roundtable's three armours approved, confirming GM3-P46's mannequin tone
+  (Q68), and its three shields (Q69); Dwarven's first batch rejected, in the user's words "Dwarven armor needs to look
+  heavier and bulkier. Also, there is little difference to Roundtable Shields. They need to be more unique and
+  different" (Q74), made bulkier with the mail skirt kept (Q75, "Bulkier, keep the mail skirt", not the recommendation)
+  and its shields angular like a hold's gate (Q76), then approved (Q77, 2026-12-12); the Church of Talos's armour a
+  storm templar with a cape (Q78), its cloth the Apostles' blood red with gold hems (Q79, "Blood red, as the Apostles",
+  not the recommendation), a gold metal bolt for its helmet's crest (Q80) and jagged storm shapes for its shields (Q81),
+  2026-12-12.
 
 ## GM4 The continent and travel
 
@@ -3213,3 +3242,8 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   doesn't": kept as written); the manager's GM3-P30 amended the same day (`save.game` stays at v2, the gear field
   nullable). 10776 + 1514 = 12290 tests on the GPU and on lavapipe (25 new), tested on `ccc853ba`; mutations 101, 99
   killed, 2 that can't differ.
+- **2026-12-12, GM3: the answers from the art steps (docs only, the branch `gm3-docs-answers`):** the user's Q32–Q39 and
+  Q45–Q63 (step 9, 2026-12-11) and Q64–Q69 and Q74–Q81 (step 13, 2026-12-11 and 12) recorded in `Docs/Game/Arms.md` and
+  in "Decisions for GM3"; step 9 done in the manager's scratch, step 13 running (the Church of Talos's approval next);
+  the manager's art in scratch, its tools and what step 18 takes from it described (`Docs/Game/Arms.md`, "How it works",
+  "The manager's art in scratch").
