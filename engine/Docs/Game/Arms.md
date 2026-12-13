@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, Q89–Q95, Q105 and Q106, the user, 2026-12-05 to 2026-12-12)
+### Questions from the steps (Q17–Q84, Q89–Q95 and Q102–Q106, the user, 2026-12-05 to 2026-12-12)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -203,7 +203,9 @@ Q40–Q44 and Q71 the recommended option, Q70 an approval. Q72 and Q73 on 2026-1
 it ("How it works", step 12). Q89–Q95 on 2026-12-12 with step 15's approval captures (scratch on the PC:
 `claude-work/gm3/step15/approval/`, the port beside the old game in `pairs/`, the differences and their reasons in
 `differences.txt`), Q105 and Q106 the same day from its report on the fixtures; all the recommended option, Q89 an
-approval. The art steps' questions are grouped below the rest, by where they came from: Q32–Q39 and
+approval. Q102–Q104 on 2026-12-12 from step 22's report, on its measures and its sheets of the six clips on five bodies
+before and after (scratch: `claude-work/gm3/step22/approval/`), all three the recommended option, after Q72 and Q73. The
+art steps' questions are grouped below the rest, by where they came from: Q32–Q39 and
 Q45–Q63 on 2026-12-11 with step 9's last makers' weapon parts, the casters' parts, the club, the arrows and the weapons
 in GM2 heroes' hands, and Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step 13's armour, each on sheets the manager
 made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
@@ -375,6 +377,38 @@ option, Q84 not.
   again; not a slack of the cape's own, 0.5, a new data field: its strike edge gone, 18 vertices and 39 mm, but the slit
   open again.)
 - **Q72 and Q73** (2026-12-11, step 12's report): recorded with step 12 ("How it works", step 12).
+- **Q102 The bow's draw on another body: "Own anchor while drawing (Recommended)"** (2026-12-12; step 22's finding: the
+  keyed full draw puts the string hand 732–738 mm behind the bow's grip, the man's own anchor at his cheek; with the
+  second hand's grip taking that place on every body, the fit women's string hand was pulled 209–244 mm past their own
+  anchor, behind the head, the wrist bent 81–90° (the keying kit's bound 74°), the hobbit's 324 mm, 95–144°, his arm
+  flung straight at the shot). While the string is at rest (the held stance, `hold-bow`, and `bow` until its draw
+  starts) the string hand takes the whole place, as every grip does; while drawing it keeps the place across and along
+  the bow as keyed (times the item's size, Q2) and takes the body's own distance behind the grip (where the clip's turns
+  put the hand on that body: its own anchor at the cheek), reached as the man's draw goes (the share of his way from
+  the string at rest to the full draw). The draw's start and its full draw are frames of the clip library's table
+  (`library.py`'s GRIPS, the bow's 0 and 25, its keys at rest and fully drawn); the clips' keyed data stays untouched.
+  (Not the draw's distance scaled by the body's reach; not the string hand held only until the draw starts; not the
+  rule as first written, the man's place throughout.)
+- **Q103 The string hand at the shot: "Fade over 0.1 s (Recommended)"** (2026-12-12; step 22's finding: held until the
+  shot and let go at once, from frame 36 to 37 the string hand jumped 53–245 mm on the fit bodies and 320 mm on the
+  hobbit, the forearm turning up to 81° in one frame, 150° on the hobbit). After the bow's `shoot` the grip lets go over
+  0.1 s, six frames: each of the arm's three turns goes from the grip's to the clip's own by the share of the time gone
+  (`GripRule.Fade`). (Not the grip cut at the shot.)
+- **Q104 The second arm against the body: "Leave it for now (Recommended)"** (2026-12-12; step 22's finding: with the
+  grip the Goliath's left forearm lies across his belly in `hold-crossbow`, its skin up to about 45 mm in by the
+  measure, against 5 mm before; the hobbit's left forearm sits closer to his belly in the two-handed clips; elsewhere
+  the elbow points within 23° of where the clip points it, the bow aside). Nothing is added to the solve, no pole target
+  and no limits: step 11's race size in the hand (Q2, Q82: the Goliath 1.162, the hobbit 0.773) moves the weapon, and
+  so the grip, outward on big bodies; the arm against the body is measured again once step 11 has landed. (Not a pole
+  target for the elbow; not limits on the arm's turns.)
+  What the race's size changed (measured after step 11 landed, 2026-12-13; the manager's look at the measures and the
+  sheets, `claude-work/gm3/step22/approval-race/`): the arm's skin into the body at most, before the grip → the grip at
+  size 1 → at the race's size: the Goliath's `hold-crossbow` −5 → −45 → −23 mm (the forearm by the spine), the
+  hobbit's `hold-two-handed` −4 → −88 → −17 mm (the upper arm by the chest), the hobbit's `swing-two-handed` −21 → −106
+  → −96 mm (the forearm by the spine); the hands still on their places. The hobbit's deep swing waits for the clips'
+  later rework. The Goliath's `hold-two-handed` measures −159 mm at frame 29 at his size: that is his left wrist against
+  his right forearm where both hands meet on the haft (the measure counts the other arm as the body), not the body.
+  "Leave it for now" stands.
 
 From step 15, the inventory and the details (2026-12-12), on its approval captures (36 scenes in both themes at 1 and
 1.65, the port beside the old game captured through `Tools/GameReference`) and its report on the fixtures:
@@ -541,7 +575,7 @@ From step 11, its report (2026-12-12):
   9's glowing runes, in the rune's colour, so a glyph never outshines a legendary part's own glow. (Not 1.0, as step 9's
   maker runes and step 6's test blade, the recommendation; not stronger with the item's rarity.)
 
-### The manager's decisions (GM3-P1–GM3-P71, 2026-12-04 to 2026-12-12)
+### The manager's decisions (GM3-P1–GM3-P72, 2026-12-04 to 2026-12-13)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -1005,6 +1039,17 @@ The composite items (2026-12-12):
   manager's); its help text opens with "Size in the hand", the name the user's Q82 gave it. No editor
   change. (Not the field renamed `sizeInTheHand`, against Q82's `itemSize`; not a label mark of the editor's own, editor
   work outside the step.)
+
+From step 22 (asked by its worker, 2026-12-13):
+- **GM3-P72 Step 11's `gear-hobbit` and `gear-goliath` animation references made again with the second hand's grip at
+  the races' sizes (the manager, 2026-12-13, on step 22's report)**: the two scenes play `hold-two-handed` on the hobbit
+  and the Goliath with a sword and a shield at their races' sizes in the hand (0.773 and 1.162, Q82); made by step 11
+  without the grip, the engine with it was 68.2 and 56.5 mm off them on the left arm. Each scene now binds its clip at
+  its race's size too (`AnimationScene.ItemSize`, the scenes file's `itemSize`, read by `evaluate_animations.py`), and
+  the two references were made again with the pinned 5.2.0: only the left arm and the shield moved, the engine within
+  0.0006 and 0.0012 mm of them on frames. Why: they then test the grip as the game plays it (a hero's figure binds its
+  clips at its race's size, `LiveViews`). Step 11's references are kept in scratch (`claude-work/gm3/step22/refs-race/
+  step11/`). (Not made again at size 1, with no scene change.)
 
 ### Earlier decisions that bind GM3
 
@@ -1924,7 +1969,7 @@ A1–A4, B1–B4 and C the rules and screens survey's).
 | 19 Masterworks, Exotics, artifacts, key items, natural weapons, glyphs | 4 | the manager | 9 | — (O1, O3 answered) |
 | 20 The live pictures in the screens | 5 | a worker (screens) | 14–17, 18's first batch | the first models |
 | 21 End to end and the close | 5 | a worker | 20 | the first weapons in the hands |
-| 22 The second hand's grip | 3 | a worker (engine) | 5 | — |
+| 22 The second hand's grip | 3 | a worker (engine), done 2026-12-12 | 5 | — |
 | 23 The scroller's end as Chromium's; three-vrm credited | 2 | a worker (engine), done 2026-12-06 | 1 | — |
 
 **Wave 1** (in parallel; the springs first, GP-11i)
@@ -3324,6 +3369,100 @@ through a seam for step 18's part models (no real part model exists yet: the tes
   and a string, and three makers, in a scratch data folder); the record tests for the new fields and their fixtures. The
   editor shows the two new kinds (`GameTesting.LibraryKinds` 172) and the race's new row ("Item size", GM3-P71).
 
+### Step 22: the second hand's grip (2026-12-12, the branch `gm3-step22`)
+
+GM3-P12, GM3-P51; Q2; the user's Q102–Q104 ("Questions from the steps"); the rule written out in `Docs/Animation.md`,
+"How it's done", "The second hand's grip".
+- **What it fixes:** the six clips that hold an item in both hands (`hold-two-handed`, `swing-two-handed`,
+  `hold-crossbow`, `crossbow`, `hold-bow`, `bow`) are keyed on the man (`humanoid/bodies/human-male-average`); on every
+  other body, its contacts kept (GM2-P37), the second hand missed the item: the most a clip, the bow aside, GM2's woman
+  32–45 mm, the hobbit 51–73, the Goliath 57–98, the fit women 68–137, the fit men 14–72.
+- **The data:** the clip library's table `GRIPS` (`Tools/Models/humanoid/clips/library.py`) writes each clip's `grip`
+  into its animation's extras: the keyed body, the main hand's socket (the right's for the two-handed weapon and the
+  crossbow, the left's for the bow), the second hand's socket and its arm (upper arm, forearm, hand), the event up to
+  which it holds (the bow's `shoot`) and a draw's two frames (the bow's 0 and 25, its keys with the string at rest and
+  fully drawn), written in seconds. `clips.glb` made again with the pinned 5.2.0: only those six animations' extras
+  changed, its binary chunk the same; `models.pak` made again by its script, the race packs the same bytes. In the engine
+  the `model.grip` record (v1) in `model.animation` v4 (v3 upgraded: no grip); the model's check refuses a grip without a
+  body, sockets or joints the model lacks, an arm not three joints each the child of the one before or with a turn the
+  clip doesn't key, a second socket off the hand or a main socket on the arm it moves, an event the clip lacks, a draw
+  that isn't two of the clip's key times, the first before the second; the clip's loading refuses the same draw and
+  event again (`ClipGrip`), and a gripped clip bound to a body with a mesh without its keyed body.
+- **The solve** (`Animation/Grips.cs`): the second socket's place and turn in the main socket's frame are measured on the
+  keyed body at every key time; when the clip is bound to a body, after the contacts, once per skeleton, clip and item
+  size, the second arm is solved at every key time so the socket takes them, the place times the item's size in the hand
+  (Q2; `ClipBinding(clip, skeleton, itemSize)`, 1 by default; the game's figures bound at their race's, Q82,
+  `LiveViews`); the arm's turns become linear
+  curves the binding plays instead of the clip's. On the keyed man nothing moves and the binding has no grip (his poses
+  the clip's to the bit); GM2's other male builds share his skeleton, so the same; a body without a mesh isn't solved.
+- **Out of reach (the rule, kept on the manager's word of 2026-12-12):** a place the arm can't reach leaves it straight
+  toward the place and the key is counted (`GripCorrection.Clamped`, the most left over `LeftOver`). Measured: the
+  Goliath's `swing-two-handed`, 13 keys about the hit (frames 17–29), up to 32.9 mm short, the elbow straightening 38° in
+  a frame at frame 17 (the clip's own most 15.6°); the Goliath's `bow`, 3 keys early in the draw (frames 9–11), up to
+  5.3 mm; nothing else on any body.
+- **The bow (Q102, Q103):** while the string is at rest the string hand takes the whole place; from the draw's start it
+  keeps the keyed place across and along the bow (times the size) and goes from the keyed distance behind the grip to the
+  body's own by the share of the man's draw done (his socket's way behind the grip from frame 0 to 25, 0 to 1, 1 beyond):
+  at full draw (frames 25–36) the string hand sits 467–555 mm behind the grip on the hobbit, 521–674 on the fit women,
+  652–787 on GM2's woman, 644–829 on the fit men, 985–1170 on the Goliath, at each one's cheek (the man's 732–878), the
+  wrist bent at most 27–35° (the Goliath 61.6°; the kit's bound 74°; the rule as first written up to 144°). After `shoot`
+  the grip lets go over 0.1 s (`GripRule.Fade`): each arm turn slerped from the grip's to the clip's own by the time's
+  share, nothing held from frame 42; the most in a frame over frames 36–43 the wrist 2.3–9.4 mm and the forearm 1.2–4.0°
+  (cut at the shot it was 53–320 mm and 20–150°; the clip's own 2.4–5.0 mm and 1.2°).
+- **Measured** (every frame at 60 a second, GM2's woman, hobbit and Goliath and the six fit mannequins; the table in
+  scratch, `claude-work/gm3/step22/approval/measures-q102.txt`): the socket on its place within 0.05 mm and its turn within
+  0.01° (the tests' bounds) at every key but the clamped ones; the wrist bent at most 41.5° (the fit slender woman's swing; the bow's above),
+  under the kit's 74°; the jumps in a frame of the elbow and the wrist within a few degrees of the clip's own but the
+  Goliath's clamped swing; the elbow pointing within 23° of where the clip points it (the bow 5–18°). Q104 left as it is:
+  the Goliath's left forearm across his belly in `hold-crossbow`, up to about 45 mm into the skin by the measure (5 mm
+  before); at his race's size 23 mm, and the hobbit's two-handed clips at hers 17 and 96 mm (88 and 106 at size 1; Q104
+  in "Questions from the steps"; the Goliath's clamped swing keys 11, 22.7 mm, from 13, 32.9; his bow none clamped,
+  from 3). A body's 34 clips are bound in 0.7–0.9 s on
+  one thread, the grip's curves 27 KiB on the woman (`HumanoidCostTests`); a frame costs what it did.
+- **Blender's side** (`Tools/BlenderReference/clip_grips.py`): the same measure on the keyed body's `.glb`, the same
+  solve on the action's F-curves at every frame after `clip_contacts.py`, the arm's turns keyed back (linear), in
+  `evaluate_animations.py` and `render.py`'s `pose_at` (so `assemble.py`'s). The woman's six gripped scenes made again
+  with the pinned 5.2.0 (`Golden/anim-humanoid-<clip>-female.json`): the engine on frames within 0.0039 mm of them (the
+  limit 0.02), between frames at most 0.62 of the allowance; the man's six came out the same bytes; `render.py`'s pose
+  within 0.0005 mm of the evaluation's at frames 24 and 38. A scene's size in the hand (`AnimationScene.ItemSize`, the
+  scenes file's `itemSize`, 1 when not given) is the size `evaluate_animations.py` holds at; step 11's `gear-hobbit` and
+  `gear-goliath` at their races' 0.773 and 1.162, made again (GM3-P72): only the left arm and the shield moved, the
+  engine within 0.0006 and 0.0012 mm of them on frames.
+- **Pictures** (scratch, `claude-work/gm3/step22/approval/sheets/` and `approval-q102/sheets/`): each body and clip
+  before above after, from two sides on a floor, with plain stand-in items; the bow for five bodies after Q102 and Q103;
+  the Goliath's and the hobbit's at their races' sizes (`approval-race/sheets/`).
+- **In the game:** a hero's figure binds its clips at its race's size in the hand (`FigurePlan.ItemSize`, Q82;
+  `LiveViews`), so the hand meets the item as it is drawn there.
+- **Beside it:** `ContactsKeptTests` binds without the grip (the contacts alone, which the grip follows); the editor's
+  `preview-model` fixture shows the new Grip row, its two Chromium goldens captured again at the finals (the manager's
+  choice, `make-editor-references.sh preview-model`): the form a row taller, its scrollbar thumb's end moved (19 pixels
+  at 1 and 31 at 1.65 past 12 levels), the engine 29 and 306 pixels from them (44 and 323 from the old ones; the limit
+  0.2 %).
+- **The step's own choices:** the full draw a second frame of the table (25), so the hand comes to its own distance as
+  the man's draw goes, with no snap at the draw's start; across and along the bow kept as keyed (the man's string hand
+  76–86 mm across it while drawing), which keeps him unchanged; the fade a slerp of each turn by a weight linear in time;
+  times in seconds in the extras and the record, frames in the table; a straight arm's plane square to the upper arm
+  through the forearm's X; a wrist already in place turning the hand alone; a socket within 1 µm and 1e-6 rad left as it
+  is (`GripRule`).
+- **Tests:** `Humanoid/SecondHandGripTests.cs` (20: the six clips' grips; on the keyed man the hand on the item and
+  nothing changed; on every other body the hand on its place or the key clamped and counted, the fade's held turn
+  recovered; the item's size; the bow's own anchor; the release over 0.1 s; once per body, clip and size; the keyed body
+  missing; the hand turned alone; a place inside the arm's fold clamped; the loading's refusals),
+  `Render3D/ModelPackTests.cs` (the record's round trip, the extras read and the broken ones refused),
+  `Render3D/ModelValidationTests.cs` (16 new: the grip's checks), the records' layouts, fixtures and marks; the two gear
+  scenes at their races' sizes in `AnimationReferenceTests` and `GearReferenceTests` (both bind a scene's clips at its
+  size); the game's `LiveViewsTests` (each race's figure in the carousel with its clips bound at its race's size).
+- **Checked by breaking:** 61 mutations (`mutate.py`): 60 killed (the weight and the fade, the draw's share and blend, the
+  solve's steps, the counts, the cache by size, the binding, the records' checks, the import); one that can't differ on
+  the data: the grip solved on the clip without its contacts, since the contacts turn no arm joint of the six clips on
+  any of the nine bodies (the largest difference 0) and their lift of the hips moves the main socket and the second arm
+  alike. The fold's clamp, first a survivor, is held by its own test. Then 5 on the race's size (2026-12-13): a hero's
+  figure bound at 1 (5 races' figures fail) and a scene bound at 1 in either reference test (the two gear scenes fail)
+  killed; the scenes file written without the size not, since its test writes the file and fails on none of its
+  fields: the change shows as the file's diff, and the references made from it would be held at 1, which the gear
+  scenes then fail; nor `GearReferenceTests`' stack bound at 1, which can't differ: a scene of one clip is posed by its
+  binding, the stack giving only the follows' weights, by time.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -3333,7 +3472,7 @@ list); none yet.
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
-by step 18); wave 3 is running (steps 10, 11 and 12 done; the manager's step 13 running since 2026-12-11); in wave 4
+by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11); in wave 4
 step 15 is done.** The Church of Talos's armour (step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
@@ -3450,3 +3589,13 @@ step 15 is done.** The Church of Talos's armour (step 13) is built and checked, 
   with it: the user's Q89–Q95 (the captures; Q93 and Q94 for step 24), Q105 and Q106 (its report on the fixtures).
   11174 + 1647 = 12821 tests on the GPU and on lavapipe (118 new), tested on `f57016dc`; mutations 80, 77 killed (5 by
   cases added for them), 3 that can't differ; the end-to-end flow 639 of 639 on the GPU (449 s).
+- **2026-12-12, step 22 done (the branch `gm3-step22`):** the second hand's grip ("How it works", step 22): the six
+  clips holding an item in both hands carry their grip, and where such a clip is bound to a body the second arm is
+  solved so the second hand's socket takes its place and turn in the main socket's frame on the keyed man, the place
+  times the item's size in the hand (Q2); out of reach the arm straight, counted (the rule); nothing changed on the keyed
+  body; Blender's side the same, the woman's six gripped animation references made again from it. Recorded with it: the
+  user's Q102 (the bow drawn to the body's own anchor), Q103 (the string let go over 0.1 s) and Q104 (the arm against
+  the body left for now), 2026-12-12, all as recommended. After step 11 (2026-12-13): a hero's figure binds its clips at
+  its race's size in the hand (Q82), step 11's two gear scenes' references made again at their races' sizes (the
+  manager's GM3-P72), Q104 measured again at those sizes and left. 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`; mutations 66: 63 killed,
+  2 that can't differ, 1 the scenes file's writer can't see; the end-to-end flow 639 of 639 on the GPU (443 s).

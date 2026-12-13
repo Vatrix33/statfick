@@ -12,6 +12,7 @@ public sealed class Skeleton
 {
     readonly Dictionary<string, int> _byName = [];
     readonly ConcurrentDictionary<string, Lazy<ContactShape?>> _shapes = new();
+    readonly ConcurrentDictionary<(AnimationClip Clip, double Size), Lazy<GripCorrection?>> _grips = new();
 
     /// <summary>
     /// The skeleton of <paramref name="model"/>, the body, wearing <paramref name="worn"/>: the garments bound to its bones
@@ -60,6 +61,13 @@ public sealed class Skeleton
     /// <summary>The body and its worn set as a clip's contacts meet the ground (once per set of chains), or null when it can't (no mesh, a joint missing).</summary>
     internal ContactShape? ShapeFor(ClipContacts contacts) =>
         _shapes.GetOrAdd(contacts.Signature, _ => new Lazy<ContactShape?>(() => ContactShape.Of(this, contacts), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
+
+    /// <summary>
+    /// What a clip's grip (GM3-P51) changes on this body with the item <paramref name="size"/> times its keyed size in the hand
+    /// (once per clip and size, after the clip's contacts), or null when it changes nothing.
+    /// </summary>
+    internal GripCorrection? GripFor(AnimationClip clip, ClipGrip grip, double size) =>
+        _grips.GetOrAdd((clip, size), key => new Lazy<GripCorrection?>(() => GripCorrection.Compute(this, key.Clip, grip, key.Size), LazyThreadSafetyMode.ExecutionAndPublication)).Value;
 
     /// <summary>The node of this name (a joint before any other node), or −1.</summary>
     public int Find(string name) => _byName.TryGetValue(name, out var node) ? node : -1;
@@ -233,21 +241,37 @@ public enum ChannelSet : byte { None = 0, Translation = 1, Rotation = 2, Scale =
 /// that move by that body's too. A clip that keeps its contacts (GM2-P37, <see cref="AnimationClip.Contacts"/>) plays on a
 /// body other than the one it was keyed on with its root's place and its chains' turns made again so that what touches the
 /// ground on the keyed body touches it on this one (<see cref="Contacts"/>), worked out once per skeleton (its body and
-/// worn set) and clip.
+/// worn set) and clip. A clip with a grip (GM3-P51, <see cref="AnimationClip.Grip"/>) plays on such a body with its second
+/// arm's turns made again so that the second hand holds the item where it does on the keyed body (<see cref="Grip"/>),
+/// after the contacts, once per skeleton, clip and the item's size in the hand.
 /// </summary>
 public sealed class ClipBinding
 {
     readonly (AnimationTrack Track, int Node, bool Measured)[] _tracks;
 
-    public ClipBinding(AnimationClip clip, Skeleton skeleton) : this(clip, skeleton, contacts: true)
+    public ClipBinding(AnimationClip clip, Skeleton skeleton) : this(clip, skeleton, contacts: true, grip: true, itemSize: 1)
     {
     }
 
-    /// <summary>A binding; with <paramref name="contacts"/> false the clip's own channels, as GM2-P22 scales them (what the contacts are worked out from).</summary>
-    internal ClipBinding(AnimationClip clip, Skeleton skeleton, bool contacts)
+    /// <summary>
+    /// A binding whose grip (GM3-P51) holds an item <paramref name="itemSize"/> times its size in the keyed body's hand (Q2: the
+    /// race's size in the hand; 1, the keyed size, until the figures give theirs: Docs/Game/Arms.md, "How it works", step 22).
+    /// </summary>
+    public ClipBinding(AnimationClip clip, Skeleton skeleton, double itemSize) : this(clip, skeleton, contacts: true, grip: true, itemSize)
     {
+    }
+
+    /// <summary>
+    /// A binding; with <paramref name="contacts"/> false the clip's own channels, as GM2-P22 scales them (what the contacts are
+    /// worked out from), and with <paramref name="grip"/> false without the grip (what the grip is worked out from).
+    /// </summary>
+    internal ClipBinding(AnimationClip clip, Skeleton skeleton, bool contacts, bool grip = false, double itemSize = 1)
+    {
+        if (!(itemSize > 0) || double.IsInfinity(itemSize))
+            throw new ArgumentOutOfRangeException(nameof(itemSize), itemSize, "an item's size in the hand is a finite number above 0");
         Clip = clip;
         Skeleton = skeleton;
+        ItemSize = itemSize;
         // Tracks for nodes the skeleton lacks are left out, and those for nodes its spring chains move (GM3-P4).
         _tracks = clip.Tracks.Select(t => (t, skeleton.Find(t.Node), true)).Where(t => t.Item2 >= 0 && !skeleton.SpringMoved[t.Item2]).ToArray();
         Scale = clip.Measure is { } measure && skeleton.ChainLength(measure.Chain) is { } length and > 0 ? length / measure.Length : 1;
@@ -260,7 +284,25 @@ public sealed class ClipBinding
                     _tracks[i] = (track, _tracks[i].Node, track.Translation == _tracks[i].Track.Translation);
             _tracks = [.. _tracks, .. correction.Tracks.Where(t => _tracks.All(x => x.Node != t.Key)).Select(t => (t.Value, t.Key, false))];
         }
+        if (contacts && grip && clip.Grip is { } held && skeleton.GripFor(clip, held, itemSize) is { } solved)
+        {
+            Grip = solved;
+            // The arm's joints play the grip's turns, their places and scales as before (the clip keys each joint's turn:
+            // the model's check, ModelData.Validate).
+            for (var i = 0; i < _tracks.Length; i++)
+                if (solved.Rotations.TryGetValue(_tracks[i].Node, out var turns))
+                    _tracks[i] = (_tracks[i].Track with { Rotation = turns }, _tracks[i].Node, _tracks[i].Measured);
+        }
     }
+
+    /// <summary>The item's size in the hand the grip holds (GM3-P51, Q2), times its size in the keyed body's hand.</summary>
+    public double ItemSize { get; }
+
+    /// <summary>
+    /// What the clip's grip changes on this body (GM3-P51), or null when it changes nothing: a clip without a grip, a body
+    /// without its sockets or joints, or the body the clip was keyed on with the keyed size (its poses the clip's to the bit).
+    /// </summary>
+    public GripCorrection? Grip { get; }
 
     public AnimationClip Clip { get; }
     public Skeleton Skeleton { get; }

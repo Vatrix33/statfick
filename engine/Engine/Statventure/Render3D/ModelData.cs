@@ -333,9 +333,10 @@ public sealed record ModelAnimationEvent([property: Field(1)] string Name, [prop
 /// list (the action's pose markers, which the export script copies there), in time order. Since
 /// version 2 (GM2-P22, "the figure's ground"; Docs/Animation.md, "A clip's translations follow the
 /// body's size") its <see cref="Measure"/>, also from its extras: the joints whose rest lengths
-/// measure a body for its translations.
+/// measure a body for its translations. Since version 3 (GM2-P37) its <see cref="Contacts"/>, since version 4 (GM3-P51) its
+/// <see cref="Grip"/>.
 /// </summary>
-[Record("model.animation", 3)]
+[Record("model.animation", 4)]
 public sealed record ModelAnimation([property: Field(1)] string Name, [property: Field(2), Bulk("{0} channels")] IReadOnlyList<ModelAnimationChannel> Channels)
 {
     [Field(3)] public IReadOnlyList<ModelAnimationEvent> Events { get; init; } = [];
@@ -356,6 +357,25 @@ public sealed record ModelAnimation([property: Field(1)] string Name, [property:
     /// </summary>
     [Field(5)] public ModelContacts? Contacts { get; init; }
 
+    /// <summary>
+    /// Where the second hand holds the item the main hand holds, on a body other than the one the clip was keyed on (GM3-P51,
+    /// "the second hand's grip"; Docs/Animation.md, "The second hand's grip"): the body it was keyed on, the main socket, the
+    /// second hand's socket and its arm (upper arm, forearm, hand), and the event up to which it holds (none: the whole
+    /// clip); since version 4, from the animation's extras. Null: the clip plays its arms as keyed on every body.
+    /// </summary>
+    [Field(6)] public ModelGrip? Grip { get; init; }
+
+    /// <summary>Version 3 (GM2-P37): no grip.</summary>
+    [Record("model.animation", 3)]
+    public sealed record V3([property: Field(1)] string Name, [property: Field(2)] IReadOnlyList<ModelAnimationChannel> Channels)
+    {
+        [Field(3)] public IReadOnlyList<ModelAnimationEvent> Events { get; init; } = [];
+        [Field(4)] public IReadOnlyList<string> Measure { get; init; } = [];
+        [Field(5)] public ModelContacts? Contacts { get; init; }
+
+        public ModelAnimation Upgrade() => new(Name, Channels) { Events = Events, Measure = Measure, Contacts = Contacts };
+    }
+
     /// <summary>Version 2 (GM2-P22): no contacts.</summary>
     [Record("model.animation", 2)]
     public sealed record V2([property: Field(1)] string Name, [property: Field(2)] IReadOnlyList<ModelAnimationChannel> Channels)
@@ -363,7 +383,7 @@ public sealed record ModelAnimation([property: Field(1)] string Name, [property:
         [Field(3)] public IReadOnlyList<ModelAnimationEvent> Events { get; init; } = [];
         [Field(4)] public IReadOnlyList<string> Measure { get; init; } = [];
 
-        public ModelAnimation Upgrade() => new(Name, Channels) { Events = Events, Measure = Measure };
+        public V3 Upgrade() => new(Name, Channels) { Events = Events, Measure = Measure };
     }
 
     /// <summary>Version 1 (M9): no measure.</summary>
@@ -390,6 +410,27 @@ public sealed record ModelContacts([property: Field(1)] string KeyedOn, [propert
 /// <summary>A limb of a clip's contacts: its joints by name, top, middle, end (a leg's thigh, shin and foot).</summary>
 [Record("model.chain", 1)]
 public sealed record ModelContactChain([property: Field(1)] IReadOnlyList<string> Joints);
+
+/// <summary>
+/// A clip's second hand on the item the main hand holds (GM3-P51; Docs/Animation.md, "The second hand's grip"):
+/// <see cref="KeyedOn"/> the model of the body the clip was keyed on (a data path, <c>models/humanoid/bodies/human-male-average</c>),
+/// where the second hand's socket <see cref="Socket"/> lies in the main socket <see cref="Main"/>'s frame (the item's: its
+/// grip and axes) at each key time; <see cref="Chain"/> the second arm, three joints: the upper arm (turned about its
+/// head), the forearm (bent about its own X) and the hand (turned as the socket's place asks), the socket under the hand;
+/// <see cref="Until"/> an event of the clip up to which the hand holds, then lets go over
+/// <see cref="Statventure.Animation.GripRule.Fade"/> (a bow's string hand once the arrow is loosed), or null for the whole
+/// clip; <see cref="DrawFrom"/> and <see cref="DrawTo"/> a draw's times (seconds; both or neither, the user's Q102 of GM3):
+/// from the first the hand keeps the socket's across and along offsets as keyed and takes its own distance behind the
+/// main socket (a bow's string hand at the body's own anchor), reached as the keyed draw reaches the second.
+/// </summary>
+[Record("model.grip", 1)]
+public sealed record ModelGrip([property: Field(1)] string KeyedOn, [property: Field(2)] string Main, [property: Field(3)] string Socket,
+    [property: Field(4)] IReadOnlyList<string> Chain)
+{
+    [Field(5)] public string? Until { get; init; }
+    [Field(6)] public double? DrawFrom { get; init; }
+    [Field(7)] public double? DrawTo { get; init; }
+}
 
 /// <summary>
 /// A model as read from a .glb (<see cref="GltfImport"/>): in glTF's coordinates, right-handed, Y up,
@@ -661,6 +702,69 @@ public sealed class ModelData
                         check.Report(chainAt.Index(k), $"{where}'s contact chain {c} names the joint {joints[k]}, which isn't a node of the model");
                     else if (!Keys(joints[k], AnimationPath.Rotation))
                         check.Report(chainAt.Index(k), $"{where}'s contact chain {c} names {joints[k]}, whose turn it doesn't key");
+            }
+        }
+        // A clip's grip (GM3-P51): the body it was keyed on named; the main socket and the second hand's socket nodes of the
+        // model; the arm three joints, each the parent of the next, whose turns the clip keys (the solve never adds a channel
+        // the clip doesn't drive), the second socket under its hand and the main socket not on that arm; the event it holds
+        // until one of the clip's; a draw both its times, key times of the clip, the first before the second.
+        for (var a = 0; a < model.Animations.Count; a++)
+        {
+            if (model.Animations[a].Grip is not { } grip)
+                continue;
+            var animation = model.Animations[a];
+            var at = F("animations").Index(a).Field("grip");
+            var where = $"animation {a} ({animation.Name})";
+            int Node(string name) => nodes.Select((n, i) => (n, i)).Where(x => x.n.Name == name).Select(x => x.i).DefaultIfEmpty(-1).First();
+            bool Under(int node, int above)
+            {
+                for (var n = node; n >= 0 && n < count; n = nodes[n].Parent)
+                    if (n == above)
+                        return true;
+                return false;
+            }
+            bool Keys(string joint) => animation.Channels.Any(c => c.Path == AnimationPath.Rotation && c.Node >= 0 && c.Node < count && nodes[c.Node].Name == joint);
+            static string Time(double? time) => time?.ToString("0.#####", CultureInfo.InvariantCulture) ?? "nothing";
+            if (string.IsNullOrWhiteSpace(grip.KeyedOn))
+                check.Report(at.Field("keyedOn"), $"{where} has a grip but names no body it was keyed on");
+            var (main, socket) = (Node(grip.Main), Node(grip.Socket));
+            if (main < 0)
+                check.Report(at.Field("main"), $"{where} has a grip in the socket {grip.Main}, which isn't a node of the model");
+            if (socket < 0)
+                check.Report(at.Field("socket"), $"{where} has a grip for the socket {grip.Socket}, which isn't a node of the model");
+            if (grip.Chain.Count != 3)
+            {
+                check.Report(at.Field("chain"), $"{where}'s grip has an arm of {grip.Chain.Count} joints: an arm is three, upper arm, forearm and hand");
+            }
+            else
+            {
+                var arm = grip.Chain.Select(Node).ToArray();
+                for (var k = 0; k < 3; k++)
+                    if (arm[k] < 0)
+                        check.Report(at.Field("chain").Index(k), $"{where}'s grip names the joint {grip.Chain[k]}, which isn't a node of the model");
+                    else if (!Keys(grip.Chain[k]))
+                        check.Report(at.Field("chain").Index(k), $"{where}'s grip names {grip.Chain[k]}, whose turn it doesn't key");
+                    else if (k > 0 && arm[k - 1] >= 0 && nodes[arm[k]].Parent != arm[k - 1])
+                        check.Report(at.Field("chain").Index(k), $"{where}'s grip names {grip.Chain[k]}, which isn't a child of {grip.Chain[k - 1]}");
+                if (arm.All(n => n >= 0))
+                {
+                    if (socket >= 0 && !Under(socket, arm[2]))
+                        check.Report(at.Field("socket"), $"{where}'s grip socket {grip.Socket} isn't under the hand {grip.Chain[2]}");
+                    if (main >= 0 && Under(main, arm[0]))
+                        check.Report(at.Field("main"), $"{where}'s grip main socket {grip.Main} is on the arm it moves");
+                }
+            }
+            if (grip.Until is { } until && animation.Events.All(e => e.Name != until))
+                check.Report(at.Field("until"), $"{where}'s grip holds until {until}, which isn't an event of the clip");
+            if (grip.DrawFrom is not null || grip.DrawTo is not null)
+            {
+                if (grip.DrawFrom is not { } from || grip.DrawTo is not { } to || !(to > from))
+                    check.Report(at.Field(grip.DrawFrom is null ? "drawFrom" : "drawTo"),
+                        $"{where}'s grip draws from {Time(grip.DrawFrom)} to {Time(grip.DrawTo)}: a draw is two of the clip's key times, the first before the second");
+                else
+                    foreach (var (field, time) in new[] { ("drawFrom", from), ("drawTo", to) })
+                        if (!animation.Channels.Any(c => c.Times.Any(t => Math.Abs(t - time) <= Statventure.Animation.GripRule.AtEvent)))
+                            check.Report(at.Field(field), $"{where}'s grip draws at {Time(time)} s, which isn't one of the clip's key times");
             }
         }
     }

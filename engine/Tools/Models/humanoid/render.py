@@ -18,8 +18,9 @@
 # view; the camera looks --elevation degrees down (5 by default: a face exactly edge-on is where Freestyle and the
 # engine part, Docs/Renderer-3D.md, "Freestyle's limits seen"). A clip poses the figure at --time (its own or the clip
 # library's, played by bone names), evaluated by Blender, its locations scaled by the body's measure (GM2-P22: the
-# engine's ClipBinding.Scale, clip_measure.py) and its contacts kept on the body and its garments (GM2-P37: the engine's
-# ClipBinding.Contacts, clip_contacts.py). The figure stands by its soles (GM2-P22: raised by its lowest point at
+# engine's ClipBinding.Scale, clip_measure.py), its contacts kept on the body and its garments (GM2-P37: the engine's
+# ClipBinding.Contacts, clip_contacts.py) and its second hand on the item (GM3-P51: the engine's ClipBinding.Grip,
+# clip_grips.py, at the item's keyed size). The figure stands by its soles (GM2-P22: raised by its lowest point at
 # rest, its body's and garments', to the micrometre, the hatching anchored at its raised origin: the engine's
 # Actor.Ground), framed as it stands. With --scene, every scene of the file is rendered, the look (if given)
 # replacing its background, sun, style and palette. Writes <work>/<stem>-scenes.json (the scenes as render_scenes.py
@@ -41,6 +42,7 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.normpath(os.path.join(HERE, "..", "..", "BlenderReference")))
 
 import clip_contacts  # noqa: E402
+import clip_grips  # noqa: E402
 import clip_measure  # noqa: E402
 import look as looks  # noqa: E402
 import render_scenes  # noqa: E402
@@ -166,6 +168,12 @@ def clip_contacts_of(library, clip):
     return (animation or {}).get("extras", {}).get("contacts")
 
 
+def clip_grip_of(library, clip):
+    """A clip's grip (GM3-P51) from the animation's extras in the .glb it was keyed in, its event's time with it, or None."""
+    animation = next((a for a in glb_json(library).get("animations", []) if a.get("name") == clip), None)
+    return clip_grips.grip_of_extras((animation or {}).get("extras", {}))
+
+
 def pose_at(body, options):
     """The joints' deformations (glTF model space; the scene file's "pose") at the clip's time, as Blender evaluates
     the clip on the body's armature (a clip library's played by bone names), or every joint at rest."""
@@ -190,14 +198,20 @@ def pose_at(body, options):
         raise SystemExit(f"no clip {options['clip']} (clips: {', '.join(sorted(a.name for a in actions))})")
     # A clip's locations follow the body's size (GM2-P22): scaled by its measure on this body over the keyed one's. A clip
     # that keeps its contacts (GM2-P37, clip_contacts.py; its .glb's extras) keeps them on this body and its garments, from
-    # the keyed body's clearances taken before the scaling.
+    # the keyed body's clearances taken before the scaling. A clip that holds an item in both hands (GM3-P51,
+    # clip_grips.py; its .glb's extras) brings its second hand onto it on this body after them, from the keyed body's
+    # places taken first.
     library = options.get("clips") or body
     factor = clip_scale(library, body, options["clip"])
     kept = clip_contacts_of(library, options["clip"])
     clearances = clip_contacts.keyed_clearances(action, clip_contacts.model_file(MODELS, kept["keyedOn"]), kept) if kept else None
+    grip = clip_grip_of(library, options["clip"])
+    places = clip_grips.keyed_places(action, clip_contacts.model_file(MODELS, grip["keyedOn"]), grip) if grip else None
     clip_measure.scale_locations(action, factor)
     if kept:
         clip_contacts.keep(action, clearances, body, [os.path.abspath(g) for g in options["garments"]], factor, kept)
+    if grip:
+        clip_grips.hold(action, places, body, grip)
     if rig.animation_data is None:
         rig.animation_data_create()
     for track in list(rig.animation_data.nla_tracks):

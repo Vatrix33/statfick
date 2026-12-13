@@ -497,7 +497,8 @@ public class ContactsKeptTests(ITestOutputHelper output)
             var clip = HumanoidClipList.Clip(entry.Name);
             var contacts = clip.Contacts!;
             var shape = ContactShape.Of(skeleton, contacts)!;
-            var kept = new ClipBinding(clip, skeleton);
+            // The contacts alone: a clip's second hand's grip (GM3-P51) turns its second arm after them (SecondHandGripTests).
+            var kept = new ClipBinding(clip, skeleton, contacts: true, grip: false);
             var measured = new ClipBinding(HumanoidClipList.Measured(entry.Name), skeleton);
             var ratio = kept.Scale;
             report.Changed += kept.Contacts?.Changed ?? 0;

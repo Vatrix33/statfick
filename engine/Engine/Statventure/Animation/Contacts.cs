@@ -91,7 +91,7 @@ public sealed class ClipContacts
     /// <summary>The keyed body's clearances (metres over its ground) per key time, per group (<see cref="ContactShape"/>'s order).</summary>
     internal double[][] Keyed => _keyed.Value;
 
-    static float[] KeyTimes(AnimationClip clip) =>
+    internal static float[] KeyTimes(AnimationClip clip) =>
         [.. clip.Tracks.SelectMany(t => new[] { t.Translation, t.Rotation, t.Scale }).OfType<AnimationCurve>().SelectMany(c => c.Times).Distinct().Order()];
 
     double[][] Measure(AnimationClip clip)
@@ -592,30 +592,30 @@ sealed class KeySolve(ContactShape shape, PoseBuffer buffer, double[] keyed, dou
     }
 
     // Double precision vectors and quaternions (x, y, z, w; Hamilton products, as System.Numerics' operator *).
-    static (double X, double Y, double Z) Of(Vector3 v) => (v.X, v.Y, v.Z);
-    static (double X, double Y, double Z) Add((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X + b.X, a.Y + b.Y, a.Z + b.Z);
-    static (double X, double Y, double Z) Sub((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X - b.X, a.Y - b.Y, a.Z - b.Z);
-    static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
-    static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b) =>
+    internal static (double X, double Y, double Z) Of(Vector3 v) => (v.X, v.Y, v.Z);
+    internal static (double X, double Y, double Z) Add((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X + b.X, a.Y + b.Y, a.Z + b.Z);
+    internal static (double X, double Y, double Z) Sub((double X, double Y, double Z) a, (double X, double Y, double Z) b) => (a.X - b.X, a.Y - b.Y, a.Z - b.Z);
+    internal static double Dot((double X, double Y, double Z) a, (double X, double Y, double Z) b) => a.X * b.X + a.Y * b.Y + a.Z * b.Z;
+    internal static (double X, double Y, double Z) Cross((double X, double Y, double Z) a, (double X, double Y, double Z) b) =>
         (a.Y * b.Z - a.Z * b.Y, a.Z * b.X - a.X * b.Z, a.X * b.Y - a.Y * b.X);
-    static (double X, double Y, double Z) Normalize((double X, double Y, double Z) a)
+    internal static (double X, double Y, double Z) Normalize((double X, double Y, double Z) a)
     {
         var length = Math.Sqrt(Dot(a, a));
         return (a.X / length, a.Y / length, a.Z / length);
     }
 
-    static (double X, double Y, double Z, double W) Conjugate((double X, double Y, double Z, double W) q) => (-q.X, -q.Y, -q.Z, q.W);
-    static (double X, double Y, double Z, double W) Conjugate(Quaternion q) => (-q.X, -q.Y, -q.Z, q.W);
+    internal static (double X, double Y, double Z, double W) Conjugate((double X, double Y, double Z, double W) q) => (-q.X, -q.Y, -q.Z, q.W);
+    internal static (double X, double Y, double Z, double W) Conjugate(Quaternion q) => (-q.X, -q.Y, -q.Z, q.W);
 
-    static (double X, double Y, double Z, double W) Multiply((double X, double Y, double Z, double W) a, (double X, double Y, double Z, double W) b) =>
+    internal static (double X, double Y, double Z, double W) Multiply((double X, double Y, double Z, double W) a, (double X, double Y, double Z, double W) b) =>
         (a.W * b.X + a.X * b.W + a.Y * b.Z - a.Z * b.Y,
          a.W * b.Y - a.X * b.Z + a.Y * b.W + a.Z * b.X,
          a.W * b.Z + a.X * b.Y - a.Y * b.X + a.Z * b.W,
          a.W * b.W - a.X * b.X - a.Y * b.Y - a.Z * b.Z);
 
-    static (double X, double Y, double Z, double W) Multiply((double X, double Y, double Z, double W) a, Quaternion b) => Multiply(a, (b.X, b.Y, b.Z, b.W));
+    internal static (double X, double Y, double Z, double W) Multiply((double X, double Y, double Z, double W) a, Quaternion b) => Multiply(a, (b.X, b.Y, b.Z, b.W));
 
-    static (double X, double Y, double Z) Rotate((double X, double Y, double Z, double W) q, (double X, double Y, double Z) v)
+    internal static (double X, double Y, double Z) Rotate((double X, double Y, double Z, double W) q, (double X, double Y, double Z) v)
     {
         // v + 2w (u × v) + 2 u × (u × v), u the vector part.
         var u = (q.X, q.Y, q.Z);
@@ -625,14 +625,14 @@ sealed class KeySolve(ContactShape shape, PoseBuffer buffer, double[] keyed, dou
         return (v.X + q.W * t.Item1 + c.X, v.Y + q.W * t.Item2 + c.Y, v.Z + q.W * t.Item3 + c.Z);
     }
 
-    static (double X, double Y, double Z, double W) AxisAngle((double X, double Y, double Z) axis, double angle)
+    internal static (double X, double Y, double Z, double W) AxisAngle((double X, double Y, double Z) axis, double angle)
     {
         var (s, c) = (Math.Sin(angle / 2), Math.Cos(angle / 2));
         return (axis.X * s, axis.Y * s, axis.Z * s, c);
     }
 
     /// <summary>The smallest turn taking direction <paramref name="from"/> to <paramref name="to"/>.</summary>
-    static (double X, double Y, double Z, double W) Between((double X, double Y, double Z) from, (double X, double Y, double Z) to)
+    internal static (double X, double Y, double Z, double W) Between((double X, double Y, double Z) from, (double X, double Y, double Z) to)
     {
         var (f, t) = (Normalize(from), Normalize(to));
         var c = Cross(f, t);
@@ -642,7 +642,7 @@ sealed class KeySolve(ContactShape shape, PoseBuffer buffer, double[] keyed, dou
     }
 
     /// <summary>A world matrix's turn (its scale taken out), in double.</summary>
-    static (double X, double Y, double Z, double W) TurnOf(Matrix4x4 m)
+    internal static (double X, double Y, double Z, double W) TurnOf(Matrix4x4 m)
     {
         Matrix4x4.Decompose(m, out _, out var q, out _);
         q = Quaternion.Normalize(q);

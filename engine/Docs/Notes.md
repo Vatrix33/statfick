@@ -1236,6 +1236,29 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
     as `Golden.Match` counts them), `diff-regions.py`, `old-capture.sh` and `compose.py` (the approval pairs),
     `make-ui-pack.sh` (the repo's script with its scratch folder in the step's, so workers packing at once don't
     share `ui-data`), `real-folders.sh`, `mutate.sh`.
+- 2026-12-12 to 13 (the PC, GM3 step 22's worker on the branch `gm3-step22`, 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`):
+  **the second hand's grip** (`Docs/Game/Arms.md`, "How it works", step 22; `Docs/Animation.md`, "The second hand's
+  grip"). Gotchas:
+  - The grip turns the arms after the contacts, whose chains include the arms (library.py's `CHAINS`): a test of the
+    contacts alone binds with `grip: false` (`ContactsKeptTests`), and Blender's side keys the grip after
+    `clip_contacts.py`, its keyed places taken from the action before `clip_measure` scales it.
+  - A clip keyed on the man is measured on him by its own binding without contacts or grip (`ClipGrip.Keyed`); measuring
+    it through a full binding would make the grip depend on itself.
+  - A "time between keys" in a test must miss every channel's keys, not only the arm's (the sample's scale channel keys
+    0.25 too).
+  - `dotnet test --filter` matches a theory's method name, not its arguments: `FullyQualifiedName~female` finds none of
+    `AnimationReferenceTests`' female scenes; filter by the method.
+  - The records' layout test fails in the run that writes a new layout and passes in the next (as before).
+  - An animation scene that holds an item at a size other than 1 (step 11's gear scenes at a race's size) needs its
+    `ItemSize` set, or the engine grips at 1 and Blender's reference at 1 too, and the hand misses the item as the game
+    draws it: the scene's `ItemSize` binds the engine's clips (in `AnimationReferenceTests` and `GearReferenceTests`
+    both) and is written to the scenes file as `itemSize`, which `evaluate_animations.py` holds the grip at.
+  - `make-humanoid.sh render --scenes-only` stops in `compose.py` after writing the scenes: `--scenes-only` is
+    `render.py`'s own flag; run `render.py` directly for the scenes alone.
+  - Recipes in `claude-work/gm3/step22/tools/`: `anim-refs.sh` (the named animation scenes from the pinned Blender
+    under the lock, into scratch), `stills.py` and `still.sh` (before-and-after sheets on a floor), `table.py` (the
+    measures table), `probe.sh`, `dn.sh`; `race_table.py` and `stills_race.py` (the same at a race's size, with a
+    scratch sandbox that reads `STATVENTURE_SCRATCH_ITEM_SIZE`).
 
 ## Found elsewhere (not fixed)
 

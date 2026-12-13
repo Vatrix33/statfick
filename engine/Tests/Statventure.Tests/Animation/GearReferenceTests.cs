@@ -38,16 +38,17 @@ public class GearReferenceTests(ITestOutputHelper output)
         var skeleton = new Skeleton(wearer);
         // A clip's keyed body (its contacts', GM2-P37) found beside the library, as AnimationReferenceTests reads them.
         var clips = AnimationClip.AllOf(AnimationScenes.ModelPath(scene.Model));
-        // The scene's stack: its layers, or its clip alone (held before and after, as an action plays).
+        // The scene's stack: its layers, or its clip alone (held before and after, as an action plays); its clips bound at
+        // the scene's size in the hand, which the second hand's grip takes (GM3 step 22, as AnimationReferenceTests binds).
         AnimationStack stack;
         if (scene.Layers != null)
             stack = AnimationReferenceTests.Stack(scene, clips, skeleton);
         else
         {
             stack = new AnimationStack(skeleton);
-            stack.Add(new ClipBinding(clips.Single(c => c.Name == scene.Clip), skeleton), 0, s => s.Extrapolation = Extrapolation.Hold);
+            stack.Add(new ClipBinding(clips.Single(c => c.Name == scene.Clip), skeleton, scene.ItemSize), 0, s => s.Extrapolation = Extrapolation.Hold);
         }
-        var binding = scene.Layers == null ? new ClipBinding(clips.Single(c => c.Name == scene.Clip), skeleton) : null;
+        var binding = scene.Layers == null ? new ClipBinding(clips.Single(c => c.Name == scene.Clip), skeleton, scene.ItemSize) : null;
         var rest = wearer.WorldMatrices();
         double worstItem = 0, worstCloth = 0, worstWeight = 0;
         var items = (scene.Items ?? []).Select(i => (Model: Model(i.Model), i.Model, Socket: new Socket(skeleton, i.Socket))).ToArray();

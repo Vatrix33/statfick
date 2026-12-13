@@ -192,8 +192,16 @@ public sealed class AnimationClip
     public ClipContacts? Contacts { get; private set; }
 
     /// <summary>
+    /// Where the second hand holds the item on another body (GM3-P51, <see cref="ModelAnimation.Grip"/>), with the body it was
+    /// keyed on when the clip was loaded with it; null for a clip whose animation names none (its arms play as keyed on
+    /// every body). A binding on a body with the grip's joints and sockets needs the keyed body (else it is refused).
+    /// </summary>
+    public ClipGrip? Grip { get; private set; }
+
+    /// <summary>
     /// Every animation of a model as a clip; <paramref name="models"/> gives a model by its data path (models/…), for the
-    /// body a clip's contacts were keyed on (GM2-P37): without it such a clip can only be bound to a body without a mesh.
+    /// body a clip's contacts were keyed on (GM2-P37) and its grip's (GM3-P51): without it such a clip can only be bound to a
+    /// body without a mesh, and without the grip's joints.
     /// </summary>
     public static AnimationClip[] AllOf(ModelData model, Func<string, ModelData?>? models = null)
     {
@@ -265,6 +273,8 @@ public sealed class AnimationClip
         var clip = new AnimationClip(animation.Name, tracks, animation.Events, measure);
         if (animation.Contacts is { } contacts)
             clip.Contacts = new ClipContacts(clip, contacts, models?.Invoke(contacts.KeyedOn));
+        if (animation.Grip is { } grip)
+            clip.Grip = new ClipGrip(clip, grip, models?.Invoke(grip.KeyedOn));
         return clip;
     }
 

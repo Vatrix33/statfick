@@ -15,3 +15,11 @@ model.animation 3
   3 events: list<model.event> = []
   4 measure: list<string> = []
   5 contacts: model.contacts? = null
+
+model.animation 4
+  1 name: string (required)
+  2 channels: list<model.channel> (required)
+  3 events: list<model.event> = []
+  4 measure: list<string> = []
+  5 contacts: model.contacts? = null
+  6 grip: model.grip? = null

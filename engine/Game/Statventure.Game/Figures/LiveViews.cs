@@ -576,8 +576,9 @@ sealed class LiveFigure : LiveView
         _figure = figure;
         var built = figure.Actor;
         var stack = built.Animator.Stack;
+        // Its clips bound at the race's size in the hand (Q82), which a clip's second hand's grip takes (GM3 step 22).
         var machine = animation.Machine is { } definition
-            ? new StateMachine(definition, stack, clip => new ClipBinding(animation.Clips.First(c => c.Name == clip), figure.Skeleton))
+            ? new StateMachine(definition, stack, clip => new ClipBinding(animation.Clips.First(c => c.Name == clip), figure.Skeleton, figure.Plan.ItemSize))
             : null;
         // Standing by its soles on the node as the builder set it (GM2-P22, "the figure's ground"), its chains swinging by the
         // builder's presets (GM3 step 5: from where its clock stands, the last 1.25 s replayed, GM3-P43).

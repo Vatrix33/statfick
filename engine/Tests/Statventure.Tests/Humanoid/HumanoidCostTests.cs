@@ -26,8 +26,8 @@ public class HumanoidCostTests(GpuFixture gpu, ITestOutputHelper output)
     /// <summary>
     /// What keeping the clips' contacts costs (GM2-P37; a measurement, no bound): the keyed body's clearances for the whole
     /// library (once per clip, shared by every body), then binding all 34 clips to one body (its 29 whole-body clips' contacts
-    /// worked out once per body, worn set and clip) and what the bindings keep; a frame then costs what it did (the
-    /// corrected channels are curves the binding plays instead of the clip's).
+    /// worked out once per body, worn set and clip, and the second hand's grip of its six clips holding an item in both hands, GM3-P51) and what the
+    /// bindings keep; a frame then costs what it did (the corrected channels are curves the binding plays instead of the clip's).
     /// </summary>
     [Fact]
     public void TheCostOfKeepingTheContactsIsMeasured()
@@ -45,7 +45,8 @@ public class HumanoidCostTests(GpuFixture gpu, ITestOutputHelper output)
             var elapsed = watch.Elapsed;
             var shape = ContactShape.Of(skeleton, fresh.First(c => c.Contacts != null).Contacts!)!;
             output.WriteLine($"human-{body}: {bindings.Count} clips bound in {elapsed.TotalMilliseconds:F0} ms on one thread, {bindings.Count(b => b.Contacts != null)} corrected, " +
-                $"keeping {bindings.Sum(b => b.Contacts?.Bytes ?? 0) / 1024} KiB of curves and a shape of {shape.Count} vertices, {shape.Bytes / 1024} KiB");
+                $"keeping {bindings.Sum(b => b.Contacts?.Bytes ?? 0) / 1024} KiB of curves and a shape of {shape.Count} vertices, {shape.Bytes / 1024} KiB; " +
+                $"{bindings.Count(b => b.Grip != null)} holding a second hand's grip (GM3-P51), {bindings.Sum(b => b.Grip?.Bytes ?? 0) / 1024} KiB");
             Assert.Equal(34, bindings.Count);
         }
     }

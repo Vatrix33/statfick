@@ -2324,6 +2324,7 @@
         1.9666666666666666,
         2
       ],
+      "itemSize": 0.773,
       "composites": [
         {
           "socket": "socket.hand.R",
@@ -2440,6 +2441,7 @@
         1.9666666666666666,
         2
       ],
+      "itemSize": 1.162,
       "composites": [
         {
           "socket": "socket.hand.R",

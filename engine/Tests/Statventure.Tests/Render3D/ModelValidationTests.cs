@@ -108,11 +108,42 @@ public class ModelValidationTests
         ["a contact chain of two joints"] = (() => Contacts(new("models/body", "Bone", [new(["Bone", "Bone", "Bone"]), new(["Bone", "Bone"])])), "animation 0 (swing)'s contact chain 1 has 2 joints: a chain is three, top, middle and end", "$.animations[0].contacts.chains[1].joints"),
         ["a contact chain naming a joint the model hasn't"] = (() => Contacts(new("models/body", "Bone", [new(["Bone", "Bone", "Hand"])])), "animation 0 (swing)'s contact chain 0 names the joint Hand, which isn't a node of the model", "$.animations[0].contacts.chains[0].joints[2]"),
         ["a contact chain naming a joint whose turn isn't keyed"] = (() => Contacts(new("models/body", "Bone", [new(["Rig", "Bone", "Bone"])])), "animation 0 (swing)'s contact chain 0 names Rig, whose turn it doesn't key", "$.animations[0].contacts.chains[0].joints[0]"),
+        // A clip's grip (GM3-P51): the body it was keyed on named; both sockets nodes; the arm three joints whose turns the clip
+        // keys, each the child of the one before; the second socket under the hand, the main one off the arm; the event it
+        // holds until one of the clip's; a draw two of its key times, the first before the second (the gripped sample's arm:
+        // Upper, Fore, Hand, its socket Socket; the main socket Bone; its key times 0, 0.25 and 0.5 s).
+        ["a grip keyed on no body"] = (() => Grip(new("", "Bone", "Socket", ["Upper", "Fore", "Hand"])), "animation 0 (swing) has a grip but names no body it was keyed on", "$.animations[0].grip.keyedOn"),
+        ["a grip in a socket the model hasn't"] = (() => Grip(new("models/body", "Grip", "Socket", ["Upper", "Fore", "Hand"])), "animation 0 (swing) has a grip in the socket Grip, which isn't a node of the model", "$.animations[0].grip.main"),
+        ["a grip for a socket the model hasn't"] = (() => Grip(new("models/body", "Bone", "Palm", ["Upper", "Fore", "Hand"])), "animation 0 (swing) has a grip for the socket Palm, which isn't a node of the model", "$.animations[0].grip.socket"),
+        ["a grip's arm of two joints"] = (() => Grip(new("models/body", "Bone", "Socket", ["Fore", "Hand"])), "animation 0 (swing)'s grip has an arm of 2 joints: an arm is three, upper arm, forearm and hand", "$.animations[0].grip.chain"),
+        ["a grip's arm naming a joint the model hasn't"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Elbow", "Hand"])), "animation 0 (swing)'s grip names the joint Elbow, which isn't a node of the model", "$.animations[0].grip.chain[1]"),
+        ["a grip's arm naming a joint whose turn isn't keyed"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Socket"])), "animation 0 (swing)'s grip names Socket, whose turn it doesn't key", "$.animations[0].grip.chain[2]"),
+        ["a grip's arm out of order"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Hand", "Fore"])), "animation 0 (swing)'s grip names Hand, which isn't a child of Upper", "$.animations[0].grip.chain[1]"),
+        ["a grip's socket not in the hand"] = (() => Grip(new("models/body", "Rig", "Bone", ["Upper", "Fore", "Hand"])), "animation 0 (swing)'s grip socket Bone isn't under the hand Hand", "$.animations[0].grip.socket"),
+        ["a grip's main socket on the arm"] = (() => Grip(new("models/body", "Fore", "Socket", ["Upper", "Fore", "Hand"])), "animation 0 (swing)'s grip main socket Fore is on the arm it moves", "$.animations[0].grip.main"),
+        ["a grip held until an event the clip hasn't"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { Until = "shoot" }), "animation 0 (swing)'s grip holds until shoot, which isn't an event of the clip", "$.animations[0].grip.until"),
+        ["a grip's draw with no end"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { DrawFrom = 0 }), "animation 0 (swing)'s grip draws from 0 to nothing: a draw is two of the clip's key times, the first before the second", "$.animations[0].grip.drawTo"),
+        ["a grip's draw with no start"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { DrawTo = 0.5 }), "animation 0 (swing)'s grip draws from nothing to 0.5: a draw is two of the clip's key times, the first before the second", "$.animations[0].grip.drawFrom"),
+        ["a grip's draw backwards"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { DrawFrom = 0.5, DrawTo = 0 }), "animation 0 (swing)'s grip draws from 0.5 to 0: a draw is two of the clip's key times, the first before the second", "$.animations[0].grip.drawTo"),
+        ["a grip's draw at no time"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { DrawFrom = 0.5, DrawTo = 0.5 }), "animation 0 (swing)'s grip draws from 0.5 to 0.5: a draw is two of the clip's key times, the first before the second", "$.animations[0].grip.drawTo"),
+        ["a grip's draw starting between keys"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { DrawFrom = 0.3, DrawTo = 0.5 }), "animation 0 (swing)'s grip draws at 0.3 s, which isn't one of the clip's key times", "$.animations[0].grip.drawFrom"),
+        ["a grip's draw full after the clip"] = (() => Grip(new("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { DrawFrom = 0, DrawTo = 0.75 }), "animation 0 (swing)'s grip draws at 0.75 s, which isn't one of the clip's key times", "$.animations[0].grip.drawTo"),
     };
 
     static ModelData Measure(IReadOnlyList<string> chain) => With(animations: [Small.Animations[0] with { Measure = chain }, Small.Animations[1]]);
 
     static ModelData Contacts(ModelContacts contacts) => With(animations: [Small.Animations[0] with { Contacts = contacts }, Small.Animations[1]]);
+
+    /// <summary>The gripped sample (<see cref="ModelRecordSamples.Gripped"/>) with its swing's grip <paramref name="grip"/>.</summary>
+    static ModelData Grip(ModelGrip grip)
+    {
+        var gripped = ModelRecordSamples.Gripped();
+        return new()
+        {
+            Nodes = gripped.Nodes, Meshes = gripped.Meshes, Materials = gripped.Materials, Skins = gripped.Skins, Roots = gripped.Roots,
+            Animations = [gripped.Animations[0] with { Grip = grip }, gripped.Animations[1]],
+        };
+    }
 
     public static TheoryData<string> BrokenNames => [.. Broken.Keys];
 
@@ -122,6 +153,7 @@ public class ModelValidationTests
         Small.Validate();
         ModelRecordSamples.Measured().Validate();
         ModelRecordSamples.Kept().Validate();
+        ModelRecordSamples.Gripped().Validate();
         foreach (var name in TestModelPack.Names)
             GltfImport.Load(TestModelPack.SourceOf(name)).Validate();
     }

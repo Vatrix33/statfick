@@ -65,6 +65,24 @@ public class ModelPackTests(TestModelPack pack) : IClassFixture<TestModelPack>
     [Fact]
     public void TheKeptClipsFixtureIsRecorded() => RecordFixtures.Ensure("contacts", ModelRecordSamples.Kept());
 
+    /// <summary>The fixture of <c>model.animation</c> version 4 (GM3-P51): a clip holding a second hand's grip (<c>model.grip</c>).</summary>
+    [Fact]
+    public void TheGrippedClipsFixtureIsRecorded() => RecordFixtures.Ensure("grip", ModelRecordSamples.Gripped());
+
+    /// <summary>The contacts fixture, written at <c>model.animation</c> version 3 (GM2-P37), reads upgraded to version 4 as the kept clips, their contacts kept and no grip.</summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void TheVersion3ClipsFixtureReadsAsTheKeptClipsWithoutAGrip(string form)
+    {
+        var (value, table) = RecordFixtures.Load("model", "contacts", form);
+        Assert.Equal(3, table.First(e => e.Name == "model.animation").Version);
+        var model = Assert.IsType<ModelData>(value);
+        RecordAssert.Equal(ModelRecordSamples.Kept(), model);
+        Assert.NotNull(model.Animations[0].Contacts);
+        Assert.All(model.Animations, a => Assert.Null(a.Grip));
+    }
+
     /// <summary>The clips fixture, written at <c>model.animation</c> version 2 (GM2-P22), reads upgraded to version 3 as the measured clips, their measures kept and no contacts.</summary>
     [Theory]
     [InlineData(".rec")]
@@ -158,7 +176,7 @@ public class ModelPackTests(TestModelPack pack) : IClassFixture<TestModelPack>
     [Fact]
     public void TheSmallModelComesBackFromBothForms()
     {
-        foreach (var model in new[] { ModelRecordSamples.Small(), ModelRecordSamples.Measured(), ModelRecordSamples.Kept() })
+        foreach (var model in new[] { ModelRecordSamples.Small(), ModelRecordSamples.Measured(), ModelRecordSamples.Kept(), ModelRecordSamples.Gripped() })
         {
             RecordAssert.Equal(model, Statventure.Records.RecordSerializer.FromBinary<ModelData>(Statventure.Records.RecordSerializer.ToBinary(model)));
             RecordAssert.Equal(model, Statventure.Records.RecordSerializer.FromJson<ModelData>(Statventure.Records.RecordSerializer.ToJson(model)));
@@ -166,6 +184,60 @@ public class ModelPackTests(TestModelPack pack) : IClassFixture<TestModelPack>
         Assert.Equal(["Rig", "Bone"], Statventure.Records.RecordSerializer.FromJson<ModelData>(Statventure.Records.RecordSerializer.ToJson(ModelRecordSamples.Measured())).Animations[0].Measure);
         var kept = Statventure.Records.RecordSerializer.FromBinary<ModelData>(Statventure.Records.RecordSerializer.ToBinary(ModelRecordSamples.Kept())).Animations[0].Contacts!;
         Assert.Equal(("models/body", "Bone", "Rig Bone Body"), (kept.KeyedOn, kept.Root, string.Join(" ", kept.Chains[0].Joints)));
+        var grip = Statventure.Records.RecordSerializer.FromJson<ModelData>(Statventure.Records.RecordSerializer.ToJson(ModelRecordSamples.Gripped())).Animations[0].Grip!;
+        Assert.Equal(("models/body", "Bone", "Socket", "Upper Fore Hand", "end", 0.0, 0.5), (grip.KeyedOn, grip.Main, grip.Socket, string.Join(" ", grip.Chain), grip.Until, grip.DrawFrom, grip.DrawTo));
+    }
+
+    /// <summary>
+    /// A clip's grip (GM3-P51) comes from its animation's extras ("grip": the body it was keyed on, the main socket, the
+    /// second hand's socket, its arm, the event it holds until and the draw's two times, as the family's clip library writes
+    /// it): the library's six clips that hold an item in both hands have one, the bow's drawn from 0 to 25 frames, the others,
+    /// the test library's and a test model's clips don't; anything but that object there is refused, naming the file.
+    /// </summary>
+    [Fact]
+    public void AClipsGripIsReadFromItsExtras()
+    {
+        string[] gripped = ["hold-two-handed", "swing-two-handed", "hold-crossbow", "crossbow", "hold-bow", "bow"];
+        var library = GltfImport.Load(Humanoid.HumanoidFiles.Glb("clips"));
+        foreach (var animation in library.Animations)
+        {
+            Assert.True(gripped.Contains(animation.Name) == (animation.Grip != null), $"{animation.Name}: grip {animation.Grip}");
+            if (animation.Grip is { } grip)
+                Assert.Equal(("models/humanoid/bodies/human-male-average", animation.Name == "bow" ? "shoot" : null, animation.Name == "bow" ? (0.0, 0.416667) : null),
+                    (grip.KeyedOn, grip.Until, grip.DrawFrom is { } from ? (Math.Round(from, 6), Math.Round(grip.DrawTo!.Value, 6)) : ((double, double)?)null));
+        }
+        Assert.All(GltfImport.Load(Humanoid.HumanoidFiles.TestClips).Animations, a => Assert.Null(a.Grip));
+        Assert.All(GltfImport.Load(TestModelPack.SourceOf("figure")).Animations, a => Assert.Null(a.Grip));
+        using var folder = new TempFolder();
+        var source = File.ReadAllBytes(Humanoid.HumanoidFiles.TestClips);
+        const string Arm = "[\"upper_arm.L\", \"forearm.L\", \"hand.L\"]";
+        foreach (var (what, grip) in new[]
+        {
+            ("a list", "[\"socket.hand.L\"]"),
+            ("a key too many", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"hands\": 2}}"),
+            ("no main socket", $"{{\"keyedOn\": \"models/a\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}}}"),
+            ("no body", $"{{\"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}}}"),
+            ("a socket that isn't a name", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": 3, \"chain\": {Arm}}}"),
+            ("a chain that isn't a list", "{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": \"hand.L\"}"),
+            ("a number among the arm's names", "{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": [\"upper_arm.L\", 2, \"hand.L\"]}"),
+            ("an event that isn't a name", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"until\": 0.6}}"),
+            ("a draw that isn't a list", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"draw\": 0.4}}"),
+            ("a draw of one time", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"draw\": [0]}}"),
+            ("a draw of three times", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"draw\": [0, 0.2, 0.4]}}"),
+            ("a name in the draw", $"{{\"keyedOn\": \"models/a\", \"main\": \"socket.hand.R\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"draw\": [0, \"full\"]}}"),
+        })
+        {
+            var path = folder.Write($"broken-{what.Replace(' ', '-').Replace("'", "")}.glb", WithExtra(source, "grip", grip));
+            var problem = Assert.Throws<InvalidDataException>(() => GltfImport.Load(path));
+            Assert.Equal($"{path}: animation 0's grip isn't {{\"keyedOn\": a model, \"main\": a socket, \"socket\": a socket, \"chain\": joints' names, \"until\": an event or nothing, \"draw\": two times or nothing}}", problem.Message);
+        }
+        var fine = folder.Write("held.glb", WithExtra(source, "grip", $"{{\"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"main\": \"socket.hand.R\", \"keyedOn\": \"models/b\"}}"));
+        var read = GltfImport.Load(fine).Animations[0].Grip!;
+        Assert.Equal(("models/b", "socket.hand.R", "socket.hand.L", "upper_arm.L forearm.L hand.L", (string?)null, (double?)null, (double?)null),
+            (read.KeyedOn, read.Main, read.Socket, string.Join(" ", read.Chain), read.Until, read.DrawFrom, read.DrawTo));
+        var drawn = folder.Write("drawn.glb", WithExtra(source, "grip", $"{{\"draw\": [0.1, 0.25], \"until\": \"end\", \"socket\": \"socket.hand.L\", \"chain\": {Arm}, \"main\": \"socket.hand.R\", \"keyedOn\": \"models/b\"}}"));
+        read = GltfImport.Load(drawn).Animations[0].Grip!;
+        Assert.Equal(("end", 0.1, 0.25), (read.Until, read.DrawFrom, read.DrawTo));
     }
 
     /// <summary>
@@ -414,6 +486,42 @@ public static class ModelRecordSamples
                     Contacts = new ModelContacts("models/body", "Bone", [new(["Rig", "Bone", "Body"])]),
                 },
                 measured.Animations[1],
+            ],
+        };
+    }
+
+    /// <summary>
+    /// The kept model with an arm on the rig (upper arm, forearm, hand, the hand's socket) and its swing holding a second
+    /// hand's grip (<c>model.animation</c> version 4, GM3-P51): keyed on a body by its path, the bone the main socket, the
+    /// arm's three turns keyed, held until the swing's end, drawn over its two key times.
+    /// </summary>
+    public static ModelData Gripped()
+    {
+        var kept = Kept();
+        var swing = kept.Animations[0];
+        var rig = kept.Nodes[0];
+        ModelNode Joint(string name, int parent, int[] children, Vector3 place) =>
+            new(name, parent, children, Matrix4x4.CreateTranslation(place), place, Quaternion.Identity, Vector3.One, -1, -1);
+        return new ModelData
+        {
+            Nodes =
+            [
+                rig with { Children = [.. rig.Children, 3] }, kept.Nodes[1], kept.Nodes[2],
+                Joint("Upper", 0, [4], new(0.25f, 0.5f, 0)), Joint("Fore", 3, [5], new(0, 0.3f, 0)), Joint("Hand", 4, [6], new(0, 0.25f, 0)),
+                Joint("Socket", 5, [], new(0, 0.05f, 0.01f)),
+            ],
+            Meshes = kept.Meshes, Materials = kept.Materials, Skins = kept.Skins, Roots = kept.Roots,
+            Animations =
+            [
+                swing with
+                {
+                    Channels = [.. swing.Channels,
+                        new ModelAnimationChannel(3, AnimationPath.Rotation, AnimationInterpolation.Linear, [0, 0.5f], [0, 0, 0, 1, 0.1f, 0, 0, 0.995f]),
+                        new ModelAnimationChannel(4, AnimationPath.Rotation, AnimationInterpolation.Linear, [0, 0.5f], [0, 0, 0, 1, 0, 0, 0.2f, 0.98f]),
+                        new ModelAnimationChannel(5, AnimationPath.Rotation, AnimationInterpolation.Step, [0], [0, 0, 0, 1])],
+                    Grip = new ModelGrip("models/body", "Bone", "Socket", ["Upper", "Fore", "Hand"]) { Until = "end", DrawFrom = 0, DrawTo = 0.5 },
+                },
+                kept.Animations[1],
             ],
         };
     }

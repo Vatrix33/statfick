@@ -25,10 +25,12 @@ public sealed record StripScene(string Clip, double Start, double ClipStart = 0,
 /// target, else the model) and <see cref="Clothing"/> garments made on the figure, skinned to the
 /// wearer by bone names (Docs/Animation.md, "Gear in detail"). <see cref="Composites"/> are composite items (GM3 step 11:
 /// parts joined at points, at a size, a bone following a socket by state, a part aimed; Docs/Animation.md, "Composite
-/// items").
+/// items"). <see cref="ItemSize"/> is the size in the hand its clips are bound at, which a clip's second hand's grip takes
+/// (GM3 step 22: the place times the size; Q2).
 /// </summary>
 public sealed record AnimationScene(string Name, string Model, string Clip, double[] Times, string? Target = null, StripScene[][]? Layers = null,
-    int[]? Transitions = null, (string Model, string Socket)[]? Items = null, string[]? Clothing = null, CompositeScene[]? Composites = null)
+    int[]? Transitions = null, (string Model, string Socket)[]? Items = null, string[]? Clothing = null, CompositeScene[]? Composites = null,
+    double ItemSize = 1)
 {
     /// <summary>
     /// A time that falls on one of the clip's 60 fps frames, where Blender's evaluation and the
@@ -189,7 +191,8 @@ public static class AnimationScenes
         // string straight, the arrow gone) and in a stack of both and the idle (hold-bow, bow cut before its shot, idle,
         // one after another with fades: the nock lets go as the fade into idle goes; above them, for a moment, an idle at
         // half influence over the bow: the nock halfway); and a sword and shield in the hobbit's and the Goliath's hands
-        // at their races' sizes in the hand (Q2, Q82: race.itemSize, the builders' race sizes).
+        // at their races' sizes in the hand (Q2, Q82: race.itemSize, the builders' race sizes), the clips bound at those sizes
+        // too, so the second hand's grip takes them (GM3 step 22).
         new("gear-composite", "figure", "swing", EveryOtherFrame(36), Composites: [Sword()]),
         new("gear-bow-hold", "humanoid/clips", "hold-bow", EveryOtherFrame(120), Target: "humanoid/bodies/human-male-average", Composites: [Bow]),
         new("gear-bow-shoot", "humanoid/clips", "bow", [.. EveryOtherFrame(70).Append(35.0 / Fps).Order()], Target: "humanoid/bodies/human-male-average",
@@ -202,9 +205,9 @@ public static class AnimationScenes
         // (In a hold: a clip that keeps no contacts, GM2-P37, as only the holds do; on these bodies the contacts Blender's
         // side keeps aren't the engine's: a step's clip is tens of millimetres off on them, outside this step.)
         new("gear-hobbit", "humanoid/clips", "hold-two-handed", EveryOtherFrame(120), Target: "humanoid/bodies/hobbit-male-slender",
-            Composites: [Sword(0.773f), Shield(0.773f)]),
+            Composites: [Sword(0.773f), Shield(0.773f)], ItemSize: 0.773),
         new("gear-goliath", "humanoid/clips", "hold-two-handed", EveryOtherFrame(120), Target: "humanoid/bodies/goliath-male-strong",
-            Composites: [Sword(1.162f), Shield(1.162f)]),
+            Composites: [Sword(1.162f), Shield(1.162f)], ItemSize: 1.162),
         // The Replace stack on the stocky figure: clips found by bone names, then layered.
         new("stocky-nla", "figure", "", Frames(2), Target: "stocky", Layers: ReplaceLayers),
         // Ji'ruan's acting clips (Docs/Scene.md, step 7, phase 1b): a clip library (jiruan-acting.glb, the

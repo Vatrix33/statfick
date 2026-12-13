@@ -226,6 +226,35 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   wherever Blender evaluates or renders a clip on another body (`evaluate_animations.py`, `render.py`'s `pose_at`, so
   `assemble.py`'s).
 
+- **The second hand's grip** (GM3-P51, GM3 step 22; 2026-12-12, the branch `gm3-step22`; `Docs/Game/Arms.md`, "How it
+  works", step 22, with its numbers and the user's Q102–Q104). A clip keyed on the man holds a two-handed weapon, a
+  crossbow or a bow with both hands where the man's hands are; on a body with other proportions the second hand missed the
+  item by up to 14–137 mm a clip (the bow aside), on the body itself, its contacts kept. A clip may carry its **grip** (`ModelAnimation.Grip`, version 4 of `model.animation`: the
+  `model.grip` record from the animation's extras `"grip"`: the body it was keyed on, the main hand's socket (which holds
+  the item), the second hand's socket, its arm (upper arm, forearm, hand), the event up to which it holds or none, and a
+  draw's two key times or none; written by the clip library's `GRIPS`, `Tools/Models/humanoid/clips/library.py`; the
+  model's check wants a body named, the sockets and joints nodes of the model, the arm three joints each the child of the
+  one before and each turn keyed, the second socket under the hand and the main one off that arm, the event one of the
+  clip's and the draw two of its key times, the first before the second). The keyed body is given when the clips are loaded, as for the contacts
+  (`ClipGrip.KeyedBody`); the second socket's place and turn in the main socket's frame (X across the item, Y along it,
+  Z its edge) are measured on it once, at every key time (`ClipGrip.Keyed`). When a clip is bound (`ClipBinding`, after
+  the contacts, once per skeleton, clip and item size: `Skeleton.GripFor`, `GripCorrection.Compute`), at each key time
+  the second arm is solved (`GripSolve`): the place's offsets times the item's size in the hand (Q2 of GM3;
+  `ClipBinding(clip, skeleton, itemSize)`, 1 by default; the game's figures at the race's, Q82), the hand's world turn
+  the one that gives the socket its keyed
+  turn, the wrist's place from it, the forearm bent about the normal of the arm's plane (for a straight arm the forearm's
+  X made square to the upper arm) and the arm swung about the shoulder; a wrist already in place turns the hand alone,
+  a socket within 1 µm and 1e-6 rad of its place moves nothing (`GripRule`). A place out of reach leaves the arm straight
+  toward it, counted (`GripCorrection.Clamped`, `LeftOver`). While a bow is drawn (the record's draw, Q102) the string
+  hand keeps the keyed place across and along the bow and goes from the keyed distance behind the grip to the body's own
+  (where the clip and its contacts put the hand on that body) by the share of the man's draw done; after the event the
+  arm's three turns go back to the clip's own over 0.1 s, a slerp by the time's share (`ClipGrip.Weight`, Q103). The
+  arm's turns become curves at the key times (straight between) that the binding plays instead of the clip's
+  (`ClipBinding.Grip`). On the keyed body nothing moves (no grip at all: its poses the clip's to the bit); a body
+  without a mesh is not solved. Blender's side is `Tools/BlenderReference/clip_grips.py`: the same measure on the keyed
+  body's `.glb`, the same solve on the action's F-curves at every frame after `clip_contacts.py`, the arm's turns keyed
+  back into the action (linear), in `evaluate_animations.py` and `render.py`'s `pose_at`.
+
 - **Layers** (`Animation/AnimationStack.cs`): an `AnimationStack` holds `AnimationLayer`s (NLA
   tracks, bottom first), each a time-ordered list of `AnimationStrip`s (Blender's strip settings in
   seconds: start, the clip's part, scale, repeat, reversed, blend in and out, a fixed influence or
@@ -425,7 +454,13 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   above): the evaluation (`evaluate_animations.py`) scales the action's locations on a target whose chain differs from
   the model's own armature's, as the engine does, and since GM2-P37 keeps a clip's contacts on the target's body (its
   `.glb`, the manifest's `out`; `clip_contacts.py`): the woman's scenes and four on the strong man (`humanoid-death|meditate|
-  advance|flee-male-strong`) hold the engine's correction to Blender's within the limits below.
+  advance|flee-male-strong`) hold the engine's correction to Blender's within the limits below. Since GM3 step 22 the
+  second hand's grip too (`clip_grips.py`, after the contacts): the woman's six gripped scenes (`humanoid-hold-two-handed|
+  swing-two-handed|hold-crossbow|crossbow|hold-bow|bow-female`) were made again with it, on frames within 0.004 mm of the
+  engine's; the man's, the keyed body, came out the same bytes. A scene binds its clips at its size in the hand
+  (`AnimationScene.ItemSize`, the scenes file's `itemSize`, 1 when not given), the size `evaluate_animations.py` holds
+  the grip at: step 11's `gear-hobbit` and `gear-goliath` at their races' 0.773 and 1.162, made again so (the manager's
+  GM3-P72, 2026-12-13; `Docs/Game/Arms.md`), within 0.0012 mm of the engine's.
 - **The family's clips** (GM2 step 4b; `Docs/Game/Hero.md`, "How it works", step 4b): the 34 approved clips
   (`Tools/Models/humanoid/clips/`, their library `Assets/Models/humanoid/clips.glb`, models.pak's `models/humanoid/clips`)
   each played on the man's and the woman's bodies, 68 scenes (`humanoid-<clip>-male|female`) at lighter times than
@@ -976,6 +1011,13 @@ Started 2026-10-31 (decisions asked and recorded); done 2026-10-31.
   `ContactShape`, `ContactCorrection`, `ClipBinding.Contacts`, `Skeleton(body, worn)`; Blender's side `clip_contacts.py`),
   nothing changed on the keyed body. "How it's done", "A clip keeps its contacts"; `Docs/Game/Hero.md`, "How it works",
   "Contacts kept".
+- **2026-12-12, GM3 step 22 "the second hand's grip" (GM3-P51, the user's Q102–Q104; the branch `gm3-step22`):** for the
+  six clips that hold an item in both hands the second arm solved at every key time after the contacts, so its socket
+  takes the place and turn it has in the main socket's frame on the keyed man, the place times the item's size in the hand
+  (`model.animation` version 4's `grip`, `ClipGrip`, `GripSolve`, `GripCorrection`, `ClipBinding.Grip`,
+  `ClipBinding(clip, skeleton, itemSize)`, a hero's figure at its race's, Q82; the bow's draw at the body's own distance,
+  the string let go over 0.1 s; Blender's side `clip_grips.py`, a scene's `itemSize`), nothing changed on the keyed body.
+  "How it's done", "The second hand's grip"; `Docs/Game/Arms.md`, "How it works", step 22.
 - **2026-12-05, GM3 step 1 "the springs in the engine" (GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48; the branch
   `gm3-springs`):** spring chains swung by `VRMC_springBone` 1.0 with its cone and hinge limits and the ground's plane,
   held to three-vrm within 1e-9 m, with the engine's last pass that turns a tail out of what it is left inside; on a

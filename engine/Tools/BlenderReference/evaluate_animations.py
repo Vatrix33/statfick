@@ -2,8 +2,9 @@
 # pose (Docs/Animation.md, "Method"): Tests/Statventure.Tests/Golden/anim-<scene>.json. A scene with
 # a "target" plays the model's action on the target model's armature instead (clips shared by bone
 # names) and writes the target's bones; an action with a measure (GM2-P22, clip_measure.py) has its
-# locations scaled there by the target's measure over the model's own, as the engine's ClipBinding, and an action that
-# keeps its contacts (GM2-P37, clip_contacts.py) keeps them on the target's body.
+# locations scaled there by the target's measure over the model's own, as the engine's ClipBinding, an action that
+# keeps its contacts (GM2-P37, clip_contacts.py) keeps them on the target's body, and an action that holds an item in both
+# hands (GM3-P51, clip_grips.py) brings its second hand onto the item there.
 # Run by Tools/Scripts/make-blender-references.sh:
 #   blender -b --factory-startup --python evaluate_animations.py -- <anim-scenes.json> <golden folder> [scene ...]
 #
@@ -40,6 +41,7 @@ from mathutils import Matrix, Quaternion, Vector
 sys.dont_write_bytecode = True  # no __pycache__ in the repo
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import clip_contacts  # noqa: E402
+import clip_grips  # noqa: E402
 import clip_measure  # noqa: E402
 import make_models  # noqa: E402
 
@@ -95,16 +97,23 @@ def evaluate(scene, folder):
         # A clip's locations follow the body's size (GM2-P22; clip_measure.py): scaled on a body whose measure differs
         # from the one the clip was keyed on (the model's own armature), as the engine's ClipBinding scales them. A clip
         # that keeps its contacts (GM2-P37; clip_contacts.py) keeps them on the target's body (its .glb, as the engine
-        # reads it), from the keyed body's clearances taken before the scaling.
+        # reads it), from the keyed body's clearances taken before the scaling; one that holds an item in both hands
+        # (GM3-P51; clip_grips.py) brings its second hand onto it after them, from the keyed body's places taken first, the
+        # places times the scene's size in the hand ("itemSize", 1 when not given; Q2).
         chain = clip_measure.measure_of(action)
         factor = clip_measure.ratio(clip_measure.armature_chain(keyed, chain), clip_measure.armature_chain(rig, chain))
         kept = clip_contacts.contacts_of(action) if scene.get("target") else None
         target_glb = model_glb(scene["target"]) if kept else None
         clearances = clip_contacts.keyed_clearances(action, clip_contacts.model_file(MODELS, kept["keyedOn"]), kept) if target_glb else None
+        grip = clip_grips.grip_of(action, fps) if scene.get("target") else None
+        grip_glb = model_glb(scene["target"]) if grip else None
+        places = clip_grips.keyed_places(action, clip_contacts.model_file(MODELS, grip["keyedOn"]), grip) if grip_glb else None
         clip_measure.scale_locations(action, factor)
         if target_glb:
             stats = clip_contacts.keep(action, clearances, target_glb, [], factor, kept)
             print("contacts", scene["name"], stats)
+        if grip_glb:
+            print("grip", scene["name"], clip_grips.hold(action, places, grip_glb, grip, size=scene.get("itemSize", 1.0), fps=fps))
     if rig.animation_data is None:
         rig.animation_data_create()
     blender_scene = bpy.context.scene

@@ -11,7 +11,10 @@
 # rendered (BlenderReference/evaluate_animations.py, render.py's pose_at, so assemble.py's). A whole-body clip also keeps
 # its contacts with the ground (GM2-P37, "contacts kept"; Docs/Animation.md, "A clip keeps its contacts"): the action's
 # custom property "contacts" (KEYED_ON, ROOT, CHAINS below), by which the engine (Animation/Contacts.cs) and Blender's side
-# (BlenderReference/clip_contacts.py) put what touches the ground on the man where it touches on every other body. The
+# (BlenderReference/clip_contacts.py) put what touches the ground on the man where it touches on every other body. A clip
+# that holds an item in both hands carries its grip (GM3-P51, "the second hand's grip"; Docs/Animation.md, "The second
+# hand's grip"): the action's custom property "grip" (GRIPS below), by which the engine (Animation/Grips.cs) and Blender's
+# side (BlenderReference/clip_grips.py) bring the second hand where it holds the item on the man on every other body. The
 # family's clips go in this folder (clips/; the first come with the manager's hand-over) and their library into
 # Assets/Models/humanoid/clips.glb, so into models.pak.
 #
@@ -65,7 +68,24 @@ KEYED_ON = "models/humanoid/bodies/" + SKELETON
 ROOT = "hips"
 CHAINS = [["thigh.L", "shin.L", "foot.L"], ["thigh.R", "shin.R", "foot.R"],
           ["upper_arm.L", "forearm.L", "hand.L"], ["upper_arm.R", "forearm.R", "hand.R"]]
+# Where a clip holds an item in both hands (GM3-P51, "the second hand's grip"; Docs/Animation.md, "The second hand's
+# grip"): the action's custom property "grip", the exporter's animation extras: the body it was keyed on (KEYED_ON), the
+# socket of the main hand (which holds the item), the second hand's socket and its arm (upper arm, forearm, hand), and the
+# event up to which it holds (the bow's string hand until the arrow is loosed; then it lets go over 0.1 s, the user's Q103
+# of GM3), and a draw's frames (the bow's: from the string at rest to the full draw; while drawing the string hand keeps
+# the keyed place across and along the bow and its body's own distance behind the grip, its own anchor at the cheek, the
+# user's Q102 of GM3), written in seconds. A two-handed weapon and a crossbow are held in the right hand, the left on the
+# haft or the stock; a bow in the left, the right on the string.
+GRIPS = {
+    "hold-two-handed": {"main": "socket.hand.R", "side": "L"},
+    "swing-two-handed": {"main": "socket.hand.R", "side": "L"},
+    "hold-crossbow": {"main": "socket.hand.R", "side": "L"},
+    "crossbow": {"main": "socket.hand.R", "side": "L"},
+    "hold-bow": {"main": "socket.hand.L", "side": "R"},
+    "bow": {"main": "socket.hand.L", "side": "R", "until": "shoot", "draw": [0, 25]},
+}
 KEYS = {"name", "frames", "loop", "markers", "keys", "ease"}
+FPS = 60  # the clips' rate (M7)
 
 
 def _vector(value, where):
@@ -159,6 +179,9 @@ def key(rig, clip):
     contacts = contacts_of(clip)
     if contacts is not None:
         action["contacts"] = contacts
+    grip = grip_of(clip)
+    if grip is not None:
+        action["grip"] = grip
     return action
 
 
@@ -173,6 +196,26 @@ def contacts_of(clip):
     return {"keyedOn": KEYED_ON, "root": ROOT, "chains": chains}
 
 
+def grip_of(clip):
+    """The clip's grip (GM3-P51), or None for a clip GRIPS doesn't name."""
+    spec = GRIPS.get(clip["name"])
+    if spec is None:
+        return None
+    side = spec["side"]
+    grip = {"keyedOn": KEYED_ON, "main": spec["main"], "socket": f"socket.hand.{side}",
+            "chain": [f"upper_arm.{side}", f"forearm.{side}", f"hand.{side}"]}
+    if "until" in spec:
+        if spec["until"] not in clip["markers"]:
+            raise ValueError(f"{clip['name']}: its grip holds until {spec['until']}, which isn't one of its markers")
+        grip["until"] = spec["until"]
+    if "draw" in spec:
+        start, full = spec["draw"]
+        if not 0 <= start < full <= clip["frames"]:
+            raise ValueError(f"{clip['name']}: its grip's draw {spec['draw']} isn't two frames of the clip, the first before the second")
+        grip["draw"] = [start / FPS, full / FPS]
+    return grip
+
+
 def files(folder):
     return sorted(glob.glob(os.path.join(folder, "*.json")))
 
@@ -182,7 +225,7 @@ def library(path, folder=None):
     this folder by default) on the skeleton, exported."""
     folder = HERE if folder is None else os.path.join(ENGINE, folder)
     scene = bpy.context.scene
-    scene.render.fps, scene.render.fps_base = 60, 1
+    scene.render.fps, scene.render.fps_base = FPS, 1
     p = bodies.params(SKELETON)
     rig = r.build_rig(p, forms.joints_of(p))
     rig.animation_data_create()

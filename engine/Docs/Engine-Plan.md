@@ -5443,6 +5443,23 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     `Tools/GameReference` places its hidden window at -10000 (`Docs/Notes.md`). Mutations 80: 77 killed (5 of them by
     cases added for them), 3 that can't differ. 11174 + 1647 = 12821 tests on the GPU and on lavapipe (118 new), tested
     on `f57016dc`; the end-to-end flow 639 of 639 on the GPU (449 s) (`Docs/Game/Arms.md`, "How it works", step 15).
+  - **GM3 step 22, the second hand's grip (2026-12-12, a worker on the branch `gm3-step22`):** GM3-P51's solve. The six
+    clips holding an item in both hands carry their grip (the clip library's `GRIPS`, `clips.glb` and `models.pak` made
+    again; `model.grip` v1 in `model.animation` v4, with the model's checks); when such a clip is bound to a body, after
+    the contacts, once per skeleton, clip and item size, the second arm (upper arm, forearm) is solved at every key time
+    so the second hand's socket takes the place and turn it has in the main socket's frame on the keyed man, the place
+    times the item's size in the hand (Q2; `ClipBinding(clip, skeleton, itemSize)`; the game's figures at their race's,
+    Q82, `LiveViews`); out of reach the arm straight toward it, counted (at size 1 the Goliath's swing 13 keys up to
+    32.9 mm short, his draw 3 up to 5.3; at his race's 11 up to 22.7, none). The user's Q102 (the bow drawn to the body's
+    own anchor) and Q103 (the string let go over 0.1 s after the shot), and Q104 (the arm against the body left for now;
+    measured again at the races' sizes on 2026-12-13: 23 mm into the Goliath, 17 and 96 into the hobbit, left). On the
+    keyed man nothing changes, to the bit; elsewhere the hand lands (it missed by up to 137 mm before). Blender's side
+    `clip_grips.py`; the woman's six gripped animation references made again with the pinned 5.2.0, the engine within
+    0.004 mm of them on frames, and step 11's `gear-hobbit` and `gear-goliath` at their races' sizes (the scenes'
+    `ItemSize`; the manager's GM3-P72), within 0.0012 mm. Mutations 66: 63 killed, 2 that can't differ, 1 the scenes
+    file's writer can't see. 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`; the end-to-end flow 639
+    of 639 on the GPU (443 s) (`Docs/Game/Arms.md`, "How it works", step 22; `Docs/Animation.md`, "The second hand's
+    grip").
 
 ## Milestones
 

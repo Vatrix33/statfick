@@ -285,6 +285,12 @@ public class LiveViewsTests(GpuFixture gpu)
         var shown = FigureIn(s.Races, s.Surface.Races);
         Assert.Equal(looks.Presets[first].Look, shown.Look);
         AssertDrawn(shown, $"the carousel's {race}", fills: false);
+        // Its clips bound at the race's size in the hand (Q82), which a clip's second hand's grip takes (GM3 step 22).
+        var size = Statventure.Game.Data.Races.RaceCatalogue.Load(data.Data).Single(r => r.Id == race).Race.ItemSize;
+        Assert.Equal(size, shown.Figure!.Plan.ItemSize);
+        var bound = shown.Actor!.Animator.Stack.Layers.OfType<FadeLayer>().SelectMany(l => l.Entries).Select(e => e.Strip).OfType<AnimationStrip>().ToList();
+        Assert.NotEmpty(bound);
+        Assert.All(bound, strip => Assert.Equal(size, strip.Clip.ItemSize));
         // Its chains swing by the game's presets (GM3 step 5): a tailed race's tail its one chain, the others none.
         Assert.Same(shown.Figure!.Actor.SpringPresets, shown.Actor!.SpringPresets);
         Assert.Equal(race is "lizardman" or "half-beast" ? 1 : 0, shown.Actor.Springs?.Chains.Count() ?? 0);

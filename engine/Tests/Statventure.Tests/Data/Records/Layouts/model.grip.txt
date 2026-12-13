@@ -1,0 +1,8 @@
+model.grip 1
+  1 keyedOn: string (required)
+  2 main: string (required)
+  3 socket: string (required)
+  4 chain: list<string> (required)
+  5 until: string? = null
+  6 drawFrom: float64? = null
+  7 drawTo: float64? = null

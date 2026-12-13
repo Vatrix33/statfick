@@ -43,6 +43,7 @@ public class AnimationReferenceTests(ITestOutputHelper output)
             scenes = AnimationScenes.All.Select(s => new
             {
                 name = s.Name, model = s.Model, clip = s.Layers == null ? s.Clip : null, target = s.Target, times = s.Times,
+                itemSize = s.ItemSize == 1 ? (double?)null : s.ItemSize,
                 transitions = s.Transitions,
                 items = s.Items?.Select(i => new { model = i.Model, socket = i.Socket }),
                 clothing = s.Clothing,
@@ -106,7 +107,7 @@ public class AnimationReferenceTests(ITestOutputHelper output)
         if (scene.Layers != null)
             return CompareLayers(scene, reference, clips, model, skeleton);
         var clip = clips.Single(c => c.Name == scene.Clip);
-        var binding = new ClipBinding(clip, skeleton);
+        var binding = new ClipBinding(clip, skeleton, scene.ItemSize);
         var rest = model.WorldMatrices();
         var inverseRest = rest.Select(Inverse).ToArray();
         var lastFrame = (int)Math.Round(clip.Duration * AnimationScenes.Fps);
@@ -246,7 +247,7 @@ public class AnimationReferenceTests(ITestOutputHelper output)
             var strips = scene.Layers[l].Select(s =>
             {
                 var clip = clips.Single(c => c.Name == s.Clip);
-                return new AnimationStrip(new ClipBinding(clip, skeleton))
+                return new AnimationStrip(new ClipBinding(clip, skeleton, scene.ItemSize))
                 {
                     Start = s.Start, ClipStart = s.ClipStart, ClipEnd = s.ClipEnd ?? clip.Duration, Scale = s.Scale, Repeat = s.Repeat,
                     BlendIn = s.BlendIn, BlendOut = s.BlendOut, Influence = s.Influence, Mode = s.Mode, Extrapolation = s.Extrapolation,

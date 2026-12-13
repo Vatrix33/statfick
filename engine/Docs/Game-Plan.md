@@ -1173,7 +1173,7 @@ comes with its design doc when GM3 starts.
 - **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
   compact), **its picture round** (O1–O3, the user, 2026-12-04, the question tool, asked by the manager with the sample
   pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46, GM3-P49, GM3-P50 and GM3-P51
-  (his decisions now run to GM3-P71, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
+  (his decisions now run to GM3-P72, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
   round: new-style items in the study's look everywhere, also in an old-style hero's hand
   (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
   new-style figures casting shadows on themselves on every view (O2); one shape per part and maker, each rarity adding
@@ -1185,12 +1185,13 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q84, Q89–Q95, Q105 and Q106, the user, 2026-12-05 to 12, the question tool,
+- **GM3's questions from the steps** (Q17–Q84, Q89–Q95 and Q102–Q106, the user, 2026-12-05 to 12, the question tool,
   asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison
   sheets, Q25–Q28 and Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step
-  12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's report, and
-  Q89–Q95, Q105 and Q106 with step 15's captures and report; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and
-  Q84 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps". The fit bodies' hands modelled closed round a
+  12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's report,
+  Q89–Q95, Q105 and Q106 with step 15's captures and report, and Q102–Q104 from step 22's report; Q17, Q34, Q35, Q47,
+  Q58, Q60, Q61, Q66, Q67, Q75, Q79 and Q84 not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps".
+  The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
   seven makers' weapons (Q19); the closed fingers and thumbs weighted to the hand bone, so the animations no longer turn
@@ -1262,6 +1263,12 @@ comes with its design doc when GM3 starts.
   and its `stroke-dasharray` (Q93), the scrollbar's arrows in an unused gutter (Q94), and the empty rune slot's text in
   an opacity group and its dashes per side (Q105) for an engine step of their own, step 24; step 12's two texts left for
   later (Q95); the inventory's fixtures masking the empty rune slot until step 24, which removes the mask (Q106).
+  From step 22 (2026-12-12): on a body other than the man the bow was keyed on, the string hand takes the keyed place
+  while the string is at rest and, while drawing, keeps the place across and along the bow as keyed and the body's own
+  distance behind the grip, its own anchor at the cheek (Q102, "Own anchor while drawing"); after the shot the second
+  hand's grip lets go over 0.1 s (Q103, "Fade over 0.1 s"); the second arm lying against the body (the Goliath's forearm
+  across his belly holding a crossbow) left for now, no pole target and no limits, measured again at the races' sizes on
+  2026-12-13 and left (Q104, "Leave it for now"); all three the recommendation.
 
 ## GM4 The continent and travel
 
@@ -3276,3 +3283,14 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   Q105 and Q106 with its report (two more gaps for step 24; the empty rune slot masked in the fixtures until then).
   11174 + 1647 = 12821 tests on the GPU and on lavapipe (118 new), tested on `f57016dc`; mutations 80, 77 killed, 3 that
   can't differ; the end-to-end flow 639 of 639.
+- **2026-12-12, GM3 step 22 done (the branch `gm3-step22`):** the second hand's grip (GM3-P51): for the six clips
+  holding an item in both hands (two-handed weapons, the crossbow, the bow) the second arm solved where a clip is bound
+  to a body, so the second hand sits on the item as on the keyed man, the place times the item's size in the hand (Q2);
+  out of reach the arm straight, counted; nothing changed on the keyed body; Blender's side the same. Answered by the
+  user on 2026-12-12 from the step's report: **Q102** (the bow drawn to each body's own anchor at the cheek, across and
+  along the bow as keyed), **Q103** (the string hand let go over 0.1 s after the shot) and **Q104** (the second arm
+  against the body left for now; measured again at the races' sizes on 2026-12-13 and left), all as recommended
+  (`Docs/Game/Arms.md`, "Questions from the steps"; "How it works", step 22; "Decisions for GM3" above). A hero's
+  figure binds its clips at its race's size in the hand (Q82); step 11's two gear scenes' references made again at
+  those sizes (the manager's GM3-P72, 2026-12-13). 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`;
+  mutations 66, 63 killed, 2 that can't differ, 1 the scenes file's writer can't see; the end-to-end flow 639 of 639.

@@ -33,7 +33,7 @@ public static class GltfImport
             if (!SupportedRequired.Contains(extension))
                 throw new NotSupportedException($"{path} requires the glTF extension {extension}");
         var reader = new AccessorReader(loader, path);
-        var (inkless, unhatched, events, angles, measures, contacts, springs, colliders, limits) = ExtrasOf(path);
+        var (inkless, unhatched, events, angles, measures, contacts, grips, springs, colliders, limits) = ExtrasOf(path);
         var cameras = (gltf.Cameras ?? []).Select((c, i) => ReadCamera(c, i, path)).ToArray();
         var lights = ReadLights(gltf, angles, path);
         var nodes = ReadNodes(gltf, path, cameras.Length, lights.Length);
@@ -59,6 +59,7 @@ public static class GltfImport
                 Events = events.TryGetValue(i, out var list) ? list : [],
                 Measure = measures.TryGetValue(i, out var measure) ? measure : [],
                 Contacts = contacts.GetValueOrDefault(i),
+                Grip = grips.GetValueOrDefault(i),
             }).ToArray(),
             Roots = gltf.Scenes is { Length: > 0 } scenes
                 ? scenes[gltf.Scene ?? 0].Nodes ?? []
@@ -142,6 +143,10 @@ public static class GltfImport
     /// property, which a family's clip library sets: GM2-P22, <see cref="ModelAnimation.Measure"/>), anything else there
     /// refused; and each animation's <c>"contacts"</c> (GM2-P37, <see cref="ModelAnimation.Contacts"/>), an object
     /// <c>{"keyedOn": "&lt;model&gt;", "root": "&lt;joint&gt;", "chains": [["top", "middle", "end"], ...]}</c>, the action's
+    /// custom property the clip library sets, anything else there refused; and each animation's <c>"grip"</c> (GM3-P51,
+    /// <see cref="ModelAnimation.Grip"/>), an object <c>{"keyedOn": "&lt;model&gt;", "main": "&lt;socket&gt;", "socket":
+    /// "&lt;socket&gt;", "chain": ["upper arm", "forearm", "hand"]}</c> with <c>"until": "&lt;event&gt;"</c> or not and
+    /// <c>"draw": [from, to]</c> (seconds) or not, the action's
     /// custom property the clip library sets, anything else there refused; and each node's <c>"spring"</c> (GM3-P4, a spring
     /// chain's root: <c>{"preset": "&lt;name&gt;", "colliders": ["&lt;group&gt;", ...]}</c>, the bone's custom property, with
     /// <c>"ties": ["&lt;root&gt;", ...]</c> too for a garment's tied chains, GM3-P66) and
@@ -151,7 +156,7 @@ public static class GltfImport
     /// w]}</c>), anything else there refused.
     /// </summary>
     static (HashSet<int> Inkless, HashSet<int> Unhatched, Dictionary<int, ModelAnimationEvent[]> Events, Dictionary<int, double> Angles,
-        Dictionary<int, string[]> Measures, Dictionary<int, ModelContacts> Contacts, Dictionary<int, ModelSpring> Springs,
+        Dictionary<int, string[]> Measures, Dictionary<int, ModelContacts> Contacts, Dictionary<int, ModelGrip> Grips, Dictionary<int, ModelSpring> Springs,
         Dictionary<int, ModelCollider[]> Colliders, Dictionary<int, ModelLimit> Limits) ExtrasOf(string path)
     {
         var bytes = File.ReadAllBytes(path);
@@ -164,6 +169,7 @@ public static class GltfImport
         var events = new Dictionary<int, ModelAnimationEvent[]>();
         var measures = new Dictionary<int, string[]>();
         var contacts = new Dictionary<int, ModelContacts>();
+        var grips = new Dictionary<int, ModelGrip>();
         if (root.TryGetProperty("animations"u8, out var animations))
         {
             var index = 0;
@@ -186,6 +192,9 @@ public static class GltfImport
                     if (extras.TryGetProperty("contacts"u8, out var kept))
                         contacts[index] = ContactsOf(kept) ?? throw new InvalidDataException(
                             $"{path}: animation {index}'s contacts aren't {{\"keyedOn\": a model, \"root\": a joint, \"chains\": lists of joints' names}}");
+                    if (extras.TryGetProperty("grip"u8, out var grip))
+                        grips[index] = GripOf(grip) ?? throw new InvalidDataException(
+                            $"{path}: animation {index}'s grip isn't {{\"keyedOn\": a model, \"main\": a socket, \"socket\": a socket, \"chain\": joints' names, \"until\": an event or nothing, \"draw\": two times or nothing}}");
                 }
                 index++;
             }
@@ -234,7 +243,7 @@ public static class GltfImport
                 index++;
             }
         }
-        return (Off(root, "nodes"u8, "ink"u8), Off(root, "materials"u8, "hatch"u8), events, angles, measures, contacts, springs, colliders, limits);
+        return (Off(root, "nodes"u8, "ink"u8), Off(root, "materials"u8, "hatch"u8), events, angles, measures, contacts, grips, springs, colliders, limits);
 
         // A spring chain's root: exactly its two keys of their kinds (and its ties, a list of names, GM3-P66), or null.
         static ModelSpring? SpringOf(JsonElement spring)
@@ -305,6 +314,40 @@ public static class GltfImport
                 return null;
             return new ModelContacts(keyedOn.GetString()!, joint.GetString()!,
                 [.. chains.EnumerateArray().Select(c => new ModelContactChain([.. c.EnumerateArray().Select(j => j.GetString()!)]))]);
+        }
+
+        // The grip's object, exactly its four keys of their kinds, "until" a name or not there and "draw" two numbers or not
+        // there, or null.
+        static ModelGrip? GripOf(JsonElement grip)
+        {
+            if (grip.ValueKind != JsonValueKind.Object)
+                return null;
+            var keys = grip.EnumerateObject().Select(p => p.Name).Where(n => n is not ("until" or "draw")).Order(StringComparer.Ordinal).ToArray();
+            if (keys is not ["chain", "keyedOn", "main", "socket"]
+                || grip.GetProperty("keyedOn"u8) is not { ValueKind: JsonValueKind.String } keyedOn
+                || grip.GetProperty("main"u8) is not { ValueKind: JsonValueKind.String } main
+                || grip.GetProperty("socket"u8) is not { ValueKind: JsonValueKind.String } socket
+                || grip.GetProperty("chain"u8) is not { ValueKind: JsonValueKind.Array } chain
+                || chain.EnumerateArray().Any(j => j.ValueKind != JsonValueKind.String))
+                return null;
+            string? until = null;
+            if (grip.TryGetProperty("until"u8, out var holds))
+            {
+                if (holds.ValueKind != JsonValueKind.String)
+                    return null;
+                until = holds.GetString();
+            }
+            (double, double)? draw = null;
+            if (grip.TryGetProperty("draw"u8, out var drawn))
+            {
+                if (drawn.ValueKind != JsonValueKind.Array || drawn.GetArrayLength() != 2 || drawn.EnumerateArray().Any(t => t.ValueKind != JsonValueKind.Number))
+                    return null;
+                draw = (drawn[0].GetDouble(), drawn[1].GetDouble());
+            }
+            return new ModelGrip(keyedOn.GetString()!, main.GetString()!, socket.GetString()!, [.. chain.EnumerateArray().Select(j => j.GetString()!)])
+            {
+                Until = until, DrawFrom = draw?.Item1, DrawTo = draw?.Item2,
+            };
         }
 
         static HashSet<int> Off(JsonElement root, ReadOnlySpan<byte> list, ReadOnlySpan<byte> property)
