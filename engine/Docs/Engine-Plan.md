@@ -840,6 +840,50 @@ what needs the user's machines):**
     Blender and in the engine alike, but not the same specks.
   - *Where to start:* weld vertices closer than about a micrometre before export in the hair builders (or not make
     them); it changes those models' bytes and their references.
+- A grid item spanning rows shares its space out past a row's growth limit (found 2026-12-12 by GM3 step 16,
+  `Docs/Game/Arms.md`, "How it works", step 16; the user's Q108; open, no go yet).
+  - *What happens:* `GridLayout.SizeTracks` gives the spanning items' minimum contributions to the base sizes of the
+    tracks they span with every track's growth potential +∞ (`DistributeEqually(needed, intrinsic, _ =>
+    float.PositiveInfinity, …)`), where Blink (`DistributeExtraSpaceToSets`) and css-grid §11.5.1 share the space up to
+    each track's growth limit first, then beyond it over the tracks with an intrinsic maximum (or all). Seen where a
+    single-span item's minimum is less than its height: the paper doll's compact slot, its name (the old rule's
+    `overflow: hidden`, a scroll container's minimum 0) in row 1 and the meta line in row 2 beside a 64 px picture
+    spanning both: the engine gave row 2 19.2 px that Chromium leaves to row 1 (Chromium's rows 44.8 and 21.6 px).
+  - *Where to start:* the two `DistributeEqually` calls of the spanning items' loop (the base sizes, then the growth
+    limits), with Blink's `grid_track_sizing_algorithm.cc`; a layout fixture against Chromium with the case.
+  - *To remove when it's fixed:* `Assets/UI/styles/sheet.css`'s `overflow: visible` on `.is-compact >
+    .equipment-slot-item-name` (the workaround of Q108), then `make-ui-pack.sh` and the doll's fixtures.
+  - Beside it: the engine counts `overflow: clip` as a scroll container (`ComputedStyle.IsScrollContainer`), which css-
+    overflow-3 doesn't (a box that clips is no scroll container; its automatic minimum stays its content's).
+- Rounded dashed borders dashed side by side (found 2026-12-12 by GM3 step 16; the user's Q111: the engine's step 24).
+  - *What happens:* Blink strokes a dashed border with rounded corners as one closed path along the border's middle
+    (`BoxBorderPainter::DrawCurvedDashedDottedBoxSide`: dash and gap from `StyledStrokeData`, 3 and 2 × the width under
+    3 px, the gap chosen by `SelectBestDashGap` over the whole path's length, stroked 2.2 × the width and clipped to each
+    side's polygon); the canvas dashes each side apart (`canvas_fragment.glsl`'s `dashMask`). The paper doll's empty
+    slots (1 px dashed, 2 px radius) differ in nearly every dash: GM2's `sheet-doll-dark`, `sheet-doll-light` and
+    `sheet-narrow-doll-dark` at 0.12–0.38 % against the screens' 0.2 % (four of the six over it; only Blink's dash and
+    gap lengths tried: no better). Blink's `box_border_painter.cc` is in the reference sources' cache.
+  - *Until then:* those three fixtures mask the empty slots' borders (`DollScreenFixtures.EmptySlotBorders`), nothing
+    else (0.002–0.022 % with it); step 24 removes the mask.
+- The page's contents paint under its scrollbars (found 2026-12-12 by GM3 step 16; the user's Q120, 2026-12-13: the
+  engine's step 24, its seventh gap).
+  - *What happens:* Blink clips the root scroller's contents to its scrollport (the view's overflow clip, the viewport
+    less its scrollbars), so a transparent track (the game's `scrollbar-color: … transparent`) shows the document's
+    background; `UiPainter.Traverse` paints the root element's flow with no clip of the viewport's (the property trees'
+    `viewport` clip has the right rect, `PaddingBoxWidth` × `PaddingBoxHeight`, but the painter's clip stack never
+    pushes it; hit testing already leaves the bars out, `UiDocument.HitTest`). Seen where content lies under the page's
+    horizontal bar: the narrow doll at 820 × 1000 (the slots' edges and shadows through the track, 0.43–0.49 % in the
+    light theme; the hidden tooltips make the bar, as in Chromium).
+  - *Tried and taken out:* a canvas clip of the scrollport around `PaintNormalFlow(root)` fixes the bars (a test of its
+    own passed and failed without it) but cuts a filter's input at the view's edge, where Blink's clip expander clips
+    only the filter's output: four page cases of `LongListReferenceTests.EachKindOfInkShowsAsWithoutCulling` (a text
+    shadow's blur, a blur, a drop shadow, in a blur) failed with it, 2087 of 2091 of the engine's UI, editor and sandbox
+    tests passing.
+  - *Where to start:* the clip as Blink's view overflow clip with the effects' clip expansion
+    (`PaintPropertyTreeBuilder`'s view clip, `ClipExpander` for filters), or the bars' area painted with the document
+    background after the flow; a fixture against Chromium with a transparent track over content.
+  - *Until then:* the narrow doll's two fixtures (`doll-narrow-dark`, `doll-narrow-light`) mask the bar's strip
+    (`DollScreenFixtures.PageBarStrip`), nothing else; step 24 removes the mask.
 - The "Known differences" lists (`Docs/Compositing-Port.md`, "Known differences left (SVG)"; `Docs/Scripting.md`, "Known
   differences left"; `Docs/Animation.md`, "Known differences from Blender's NLA"; M5's Progress, "Known differences left (not
   yet ported)") are accepted differences, not tasks, unless the port finds the game needs one.
@@ -5460,6 +5504,30 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     file's writer can't see. 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`; the end-to-end flow 639
     of 639 on the GPU (443 s) (`Docs/Game/Arms.md`, "How it works", step 22; `Docs/Animation.md`, "The second hand's
     grip").
+  - **GM3 step 16, the paper doll and equipping (2026-12-12 and 13, a worker on the branch `gm3-step16`):** the sheet's
+    slots as the user's compact slots (Q96) in the old markup (`Screens/Sheet/DollSlots.cs` on step 15's
+    `InventoryMarkup` and `MakerMarks`, held to the new oracle module `equipment-slots`; the slots' pictures through
+    step 15's `IItemViews`), the old forged tooltip placed as the old `placeForgedTooltip`, `equip-item=<slot> <id>`
+    (run by the inventory's buttons) and `unequip-item=<slot>` by `ItemRules` with the messages on the inventory's
+    status line through its one writer, `InventoryMarkup.SetStatus` (Q101), the sheet's numbers with the gear, the figure holding its weapons and shield
+    (`Figures/WornGear.cs`, GM2's stand-ins) and built again in its view on a change (a median of 257 ms on the GPU; the
+    swap without a rebuild is step 18's, GM3-P70), the narrow doll by the slot's width as media widths (Q99, Q110: 1012
+    px, 1272 px with the Field tools rail; the engine has no container queries; one column where the rail leaves too
+    little room for two, Q119; the picture above the name where it leaves too little beside it, Q121; the slot's
+    padding 4 px where the slot is narrower than a rarity tag, Q129). An engine fix: a forced layout
+    (`UiDocument.UpdateLayout`) leaves the hover under a still pointer to the next frame, as Blink
+    (`MayUpdateHoverWhenContentUnderMouseChanged`); a `pointerenter` handler that measured its element had recursed
+    until the stack overflowed
+    (`UiInputTests.AForcedLayoutLeavesTheHoverToTheFrame`; the engine's UI, editor, sandbox and input tests 2095 of 2095
+    with it). Three engine items found and written in the small tasks: a grid item spanning rows (Q108, worked round in
+    `sheet.css`), rounded dashed borders (Q111, step 24; GM2's three empty-doll fixtures masked at those borders until
+    then, `GameScreenFixtures.BorderOnly`), the page painted under its scrollbars (Q120, step 24; the narrow doll's two
+    fixtures masked at the bar until then, `GameScreenFixtures.PageHorizontalBar`). Rebased onto steps 11, 15 and 22
+    and merged with step 15's code (one set of old item helpers, one `open-inventory`, one status writer; the sheet's
+    ten goldens captured again). Breaks: 121 mutations (90 of the code, 13 of them the merge's; 31 of `sheet.css` with
+    `ui.pak` made again for each), 117 caught and 4 that can't differ. 11217 + 1706 = 12923 tests on the GPU and on lavapipe
+    (60 new), tested on `e90b37b6`; the end-to-end flow 639 of 639 on the GPU (445 s) (`Docs/Game/Arms.md`, "How it
+    works", step 16).
 
 ## Milestones
 

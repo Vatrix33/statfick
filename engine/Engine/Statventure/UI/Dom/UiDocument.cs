@@ -815,7 +815,13 @@ public sealed partial class UiDocument
     /// <summary>Called by whoever paints the document once it has painted the current state.</summary>
     public void Painted() => _needsPaint = false;
 
-    /// <summary>Brings styles and layout up to date (as browsers do before answering geometry and scroll questions).</summary>
+    /// <summary>
+    /// Brings styles and layout up to date (as browsers do before answering geometry and scroll questions). What follows
+    /// layout under a still pointer waits for the frame: Blink's forced layout only marks the hover state dirty
+    /// (LocalFrameView::PerformPostLayoutTasks, EventHandler::MayUpdateHoverWhenContentUnderMouseChanged) and the boundary
+    /// events of the new hover are dispatched at the next frame (UpdateHoverActiveState at BeginMainFrame), never inside the
+    /// script that asked for the layout (a mouseenter handler measuring its element would enter itself again, and again).
+    /// </summary>
     public void UpdateLayout()
     {
         if (NeedsStyleOrLayout)
@@ -823,6 +829,7 @@ public sealed partial class UiDocument
             // Style and layout only (as a browser's forced layout): tasks and timers wait for the frame.
             var wasInFrameSteps = _inFrameSteps;
             _inFrameSteps = true;
+            _forcedLayouts++;
             try
             {
                 Update();
@@ -830,6 +837,7 @@ public sealed partial class UiDocument
             finally
             {
                 _inFrameSteps = wasInFrameSteps;
+                _forcedLayouts--;
             }
         }
         else if (_stickyDirty)
@@ -976,7 +984,7 @@ public sealed partial class UiDocument
             PlaceTooltip(tooltip, Input.TooltipAnchor);
             UpdateLayout();
         }
-        if (_refreshedVersion != VisualVersion || _hoverDirty)
+        if ((_refreshedVersion != VisualVersion || _hoverDirty) && _forcedLayouts == 0)
         {
             _refreshedVersion = VisualVersion;
             // Focus fixup (Document::ClearFocusedElementIfNeeded): a focused element that can no
@@ -1005,6 +1013,8 @@ public sealed partial class UiDocument
 
     int _refreshedVersion = -1;
     bool _focusFixupScheduled;
+    /// <summary>Forced layouts (<see cref="UpdateLayout"/>) in progress: what follows layout under the pointer waits for the frame.</summary>
+    int _forcedLayouts;
     /// <summary>Layout or a scroll changed what's under the pointer (Blink's MarkHoverStateDirty).</summary>
     bool _hoverDirty;
     bool _inFrameSteps;

@@ -270,6 +270,55 @@ public class UiInputTests
         Assert.Equal("default", document.Input.Cursor);
     }
 
+    /// <summary>
+    /// A forced layout (a script asking for geometry) that changes what is under a still pointer dispatches nothing: the
+    /// new hover waits for the frame, as Blink's does (the hover state marked dirty after layout, updated at the next
+    /// frame). So a mouseenter handler that hides and shows part of its element to measure it isn't left and entered
+    /// again while it runs (it was, and entered itself without end: GM3 step 16's tooltip under the pointer).
+    /// </summary>
+    [Fact]
+    public void AForcedLayoutLeavesTheHoverToTheFrame()
+    {
+        var document = Make("""<div id="under" class="box"></div><div id="parent" style="position: absolute; left: 0; top: 0; width: 200px"><div id="tip" class="box"></div></div>""");
+        var under = document.GetElementById("under")!;
+        var parent = document.GetElementById("parent")!;
+        var tip = document.GetElementById("tip")!;
+        var log = new List<string>();
+        var (depth, reentered) = (0, false);
+        foreach (var element in new[] { under, parent })
+        {
+            element.AddEventListener("mouseenter", _ => log.Add("enter " + element.Id));
+            element.AddEventListener("mouseleave", _ => log.Add("leave " + element.Id));
+        }
+        parent.AddEventListener("mouseenter", _ =>
+        {
+            if (depth > 0)
+            {
+                reentered = true;
+                return;
+            }
+            depth++;
+            tip.SetStyle("display", "none");
+            log.Add($"hidden: {parent.GetBoundingClientRect().Height}");
+            tip.SetStyle("display", null);
+            log.Add($"shown: {parent.GetBoundingClientRect().Height}");
+            depth--;
+        });
+        document.Input.PointerMove(new Vector2(20, 20));
+        document.Update();
+        Assert.False(reentered);
+        Assert.Equal(["enter parent", "hidden: 0", "shown: 100"], log);
+        Assert.True(tip.IsHovered);
+        // A forced layout that leaves the pointer over another element: the hover moves at the frame.
+        log.Clear();
+        tip.SetStyle("display", "none");
+        Assert.Equal(0, parent.GetBoundingClientRect().Height);
+        Assert.Empty(log);
+        document.Update();
+        Assert.Equal(["leave parent", "enter under"], log);
+        Assert.True(under.IsHovered);
+    }
+
     [Fact]
     public void HoverFollowsContentThatChangesUnderAStillPointer()
     {

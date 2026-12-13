@@ -3,6 +3,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
+using Statventure.UI.Dom;
 
 namespace Statventure.Game.Screens.Inventory;
 
@@ -24,6 +25,19 @@ static class InventoryMarkup
 {
     /// <summary>The window's id (the old one's).</summary>
     public const string LayerId = "inventory-modal";
+
+    /// <summary>The window's status line's id (the old one's).</summary>
+    public const string StatusId = "inventory-status";
+
+    /// <summary>
+    /// The old <c>setInventoryStatus</c> (4169–4172), the line's one writer (the window's own messages and the sheet's equip
+    /// messages, GM3 step 16): the message, the line's class with its state (<c>success</c>, <c>error</c> or none).
+    /// </summary>
+    public static void SetStatus(UiElement status, string message, string state = "")
+    {
+        status.TextContent = message;
+        status.ClassName = "spellbook-status" + (state.Length > 0 ? " is-" + state : "");
+    }
 
     /// <summary>The category filters in the old order: each one's <c>data-item-filter</c>.</summary>
     public static readonly IReadOnlyList<string> Filters = ["all", "weapon", "armor", "artifact", "consumable", "ingredient", "rune"];
@@ -224,7 +238,8 @@ static class InventoryMarkup
     static readonly HashSet<string> MasterworkLayouts = new(StringComparer.Ordinal)
         { "stunted-sword", "bloody-mary", "anvil-hammer", "quasar-jet", "plasma-blade", "tidepiercer", "winged-hussar" };
 
-    static string Logo(ForgeRules forge, string makerId, string className) =>
+    /// <summary>The old <c>forgedLogo</c> (4355–4357): the maker's mark (<see cref="MakerMarks.Logo"/>) named by the maker's name.</summary>
+    public static string Logo(ForgeRules forge, string makerId, string className) =>
         MakerMarks.Logo(makerId, forge.Tables.Makers.TryGetValue(makerId, out var maker) ? maker.Name : null, className);
 
     /// <summary>The old <c>forgedDetailMarkup</c> (4440–4454).</summary>
@@ -260,7 +275,7 @@ static class InventoryMarkup
             .Append(E(state.Items.ForgedAvailability(item))).Append("</strong></div>");
         builder.Append("<div class=\"spell-detail-cost\"><span>Sell price</span><strong>").Append(E(ItemRules.SalePriceLabel(item))).Append("</strong></div>");
         builder.Append(StatList(rows));
-        builder.Append("<h4 class=\"forged-section-title\">Parts</h4>").Append(Parts(item, spec, makerId, forge));
+        builder.Append("<h4 class=\"forged-section-title\">Parts</h4>").Append(Parts(spec, makerId, forge));
         if (!caster)
             builder.Append("<h4 class=\"forged-section-title\">Runes</h4>").Append(Runes(spec, armour, forge));
         builder.Append("<div class=\"spell-description\"><p>").Append(E(item.Description)).Append("</p></div>");
@@ -274,11 +289,11 @@ static class InventoryMarkup
         "</dl>";
 
     /// <summary>The old <c>forgedPartClass</c> (4366–4368): a rarity's, or a jewel's, gem's or ink's element.</summary>
-    static string PartClass(ForgePartText part) =>
+    public static string PartClass(ForgePartText part) =>
         part.Rarity is { Length: > 0 } rarity ? "rarity-" + rarity : "spell-element-" + (part.Element is { Length: > 0 } element ? element : "basic") + " forged-part-elemental";
 
     /// <summary>The old <c>forgedPartsMarkup</c> (4370–4380) and <c>forgedMatchingMarkup</c> (4382–4389).</summary>
-    static string Parts(GameItem item, ForgeSpec spec, string makerId, ForgeRules forge)
+    public static string Parts(ForgeSpec spec, string makerId, ForgeRules forge)
     {
         var builder = new StringBuilder("<span class=\"forged-parts\">");
         for (var index = 0; index < spec.Parts.Count; index++)
@@ -308,7 +323,7 @@ static class InventoryMarkup
         : "<svg class=\"rune-icon\" viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path d=\"M8 1.6 L14.4 8 L8 14.4 L1.6 8Z\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.2\" stroke-dasharray=\"2 1.4\"/></svg>";
 
     /// <summary>The old <c>forgedRunesMarkup</c> (4391–4403): a masterwork's fixed runes, then each slot, filled or empty.</summary>
-    static string Runes(ForgeSpec spec, bool armour, ForgeRules forge)
+    public static string Runes(ForgeSpec spec, bool armour, ForgeRules forge)
     {
         string Text(string rune) => armour ? forge.ArmorRuneText(rune) : forge.RuneText(rune);
         var fixedRunes = !string.IsNullOrEmpty(spec.Masterwork) && forge.Tables.Masterworks.TryGetValue(spec.Masterwork, out var masterwork) ? masterwork.FixedRunes : [];

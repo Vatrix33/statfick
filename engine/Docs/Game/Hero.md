@@ -1395,7 +1395,8 @@ and the port's own sheet for what changes:
   with a dark backdrop (Q32) holding the hero's figure, the Primary hand and Off-hand slots at its sides, the Armor and the
   two Artifact slots below it. The figure "wearing the equipped gear" (GM2-2): a `surface` element with a `SceneView` and
   the hero's `Actor` (the look's body, parts and palette; GM3's gear as `ActorItem`s and `ActorGarment`s); before GM3 in
-  its own outfit, the five slots inert (Q33). It **idles in a fixed three-quarter view and does nothing else** (Q31): no
+  its own outfit, the five slots inert (Q33; since GM3 step 16 the slots are the compact ones with equipping and the
+  figure holds its weapons and shield: `Docs/Game/Arms.md`, "How it works", step 16). It **idles in a fixed three-quarter view and does nothing else** (Q31): no
   turning, no reactions to the sheet; that view's front turned to the screen's left in the game's own sun (the user's
   Q68, 2026-11-20; it stands relaxed, Q57). Its view's background is the panel's dark colour; nothing in the panel is scenery,
   and characters receive no shadows (M6), so no shadow is seen there and no ground is modelled. What that saves beyond the

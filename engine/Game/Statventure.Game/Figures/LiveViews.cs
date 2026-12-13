@@ -172,8 +172,15 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
     /// </summary>
     public void ShowFigure(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero> lineup) => Show(surface, race, look, lineup);
 
-    void Show(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero>? lineup)
+    /// <summary>
+    /// The figure wearing <paramref name="gear"/> (GM3 step 16): with other gear on the same look the figure is built again
+    /// into the same view, its clock carried on (as a change of parts is).
+    /// </summary>
+    public void ShowFigure(UiElement surface, string race, LookHero? look, FigureGear gear) => Show(surface, race, look, null, gear);
+
+    void Show(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero>? lineup, FigureGear? gear = null)
     {
+        gear ??= WornGear.None;
         if (_disposed)
             return;
         if (look is null || _data() is not { } data)
@@ -199,41 +206,64 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
         _refused.Remove(surface);
         var among = lineup is null ? null : TallestOf(data, look, lineup);
         var shown = _views.GetValueOrDefault(surface) as LiveFigure;
-        if (shown?.Look == look)
+        var sameGear = WornGear.Same(shown?.Gear, gear);
+        if (shown?.Look == look && sameGear)
         {
             shown.Among(among);
             return;
         }
         try
         {
-            if (shown?.Look is { } before && before.Body == look.Body && SameParts(before, look))
+            if (shown?.Look is { } before && sameGear && before.Body == look.Body && SameParts(before, look))
             {
                 // The same models in other colours: the palette in place.
-                shown.Recolour(HeroFigure.Resolve(data, look).Colours, look);
+                shown.Recolour(HeroFigure.Resolve(data, look, gear).Colours, look);
                 shown.Among(among);
-                Shown(surface, race, look);
+                Shown(surface, race, look, gear);
                 return;
             }
-            var figure = HeroFigure.Build(Device, data, look);
+            var figure = Build(surface, race, data, look, ref gear);
             if (shown is not null)
             {
                 shown.Among(among);
-                shown.Use(figure, look, AnimationOf(data));
-                Shown(surface, race, look);
+                shown.Use(figure, look, AnimationOf(data), gear);
+                Shown(surface, race, look, gear);
                 return;
             }
             Release(surface);
             shown = new LiveFigure(this, surface);
             shown.Among(among);
-            shown.Use(figure, look, AnimationOf(data));
+            shown.Use(figure, look, AnimationOf(data), gear);
             Add(surface, shown);
-            Shown(surface, race, look);
+            Shown(surface, race, look, gear);
         }
         catch (Exception problem) when (problem is LookRefusedException or DataFileException)
         {
             Log.Warning("Figures", $"#{surface.Id}: the {race}'s look can't be shown ({problem.Message}): the view stays empty");
             Release(surface);
             _refused[surface] = look;
+        }
+    }
+
+    /// <summary>
+    /// The look's figure wearing <paramref name="gear"/>; when the gear can't be worn (a model the data hasn't, a socket the
+    /// body hasn't: a mod's body or gear) it is logged and the figure built without it (<paramref name="gear"/> set to none).
+    /// </summary>
+    HeroFigure Build(UiElement surface, string race, VirtualFileSystem data, LookHero look, ref FigureGear gear)
+    {
+        if (gear.Items.Count + gear.Garments.Count == 0)
+            return HeroFigure.Build(Device, data, look);
+        try
+        {
+            return HeroFigure.Build(Device, data, look, gear);
+        }
+        catch (Exception problem) when (problem is LookRefusedException or DataFileException or ArgumentException)
+        {
+            // The look alone refused as before (its own problems named), else the figure without the gear.
+            var alone = HeroFigure.Build(Device, data, look);
+            Log.Warning("Figures", $"#{surface.Id}: the {race}'s gear can't be worn ({problem.Message}): the figure shown without it");
+            gear = WornGear.None;
+            return alone;
         }
     }
 
@@ -285,8 +315,8 @@ public sealed class LiveHeroViews : IHeroViews, IDisposable
     }
 
     /// <summary>A figure shown for a look (built, built again or recoloured), logged (GM2 step 13: the log says what each panel shows).</summary>
-    static void Shown(UiElement surface, string race, LookHero look) =>
-        Log.Info("Figures", $"#{surface.Id}: the {race}'s figure, {HeroLines.Look(look)}");
+    static void Shown(UiElement surface, string race, LookHero look, FigureGear gear) =>
+        Log.Info("Figures", $"#{surface.Id}: the {race}'s figure, {HeroLines.Look(look)}{WornGear.Said(gear)}");
 
     public bool ShowEmblem(UiElement surface, string race, string? emblem)
     {
@@ -566,8 +596,11 @@ sealed class LiveFigure : LiveView
 
     protected override SunLight SunOf(RenderStyle style) => Portraits.SunOf(style.SunLight, Owner.Light);
 
-    /// <summary>Shows <paramref name="figure"/> (the look <paramref name="look"/>) in place of the figure shown, on its clock.</summary>
-    public void Use(HeroFigure figure, LookHero look, FigureAnimation animation)
+    /// <summary>The gear the figure wears (GM3 step 16; none: nothing).</summary>
+    public FigureGear Gear { get; private set; } = WornGear.None;
+
+    /// <summary>Shows <paramref name="figure"/> (the look <paramref name="look"/>, wearing <paramref name="gear"/>) in place of the figure shown, on its clock.</summary>
+    public void Use(HeroFigure figure, LookHero look, FigureAnimation animation, FigureGear? gear = null)
     {
         var time = Actor?.Animator.Time ?? 0;
         if (Actor is not null)
@@ -588,8 +621,9 @@ sealed class LiveFigure : LiveView
         actor.Animator.Seek(time);
         Actor = actor;
         Look = look;
+        Gear = gear ?? WornGear.None;
         Node.Attach(actor);
-        _points = Portraits.RestPoints(actor);
+        _points = Portraits.RestPoints(actor, items: false);
         if (Size.Width > 0)
             Frame();
         Scene.Advance(0);

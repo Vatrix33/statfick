@@ -2,9 +2,11 @@ using System.Globalization;
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Figures;
+using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Races;
 using Statventure.Game.Settings;
 using Statventure.Game.Sounds;
@@ -26,7 +28,12 @@ namespace Statventure.Game.Screens.Sheet;
 /// <c>open-races</c>, the new-hero flow's (GM2 step 8), and the page stays hidden; a hero of an enemy-only race chosen in
 /// Dev Mode has no look and opens on the sheet (Q27). <c>open-sheet</c> shows it
 /// (the flow's end runs it). It shows while a character is open (<c>game-opened</c> on every open), the dot lights for
-/// 350 ms on every save, and the status line says what <see cref="GameUi.Status"/> says.
+/// 350 ms on every save, and the status line says what <see cref="GameUi.Status"/> says. <b>The gear</b> (GM3 step 16,
+/// Docs/Game/Arms.md, "The gear, the equip rules and the paper doll"): the doll's five slots (<see cref="DollSlots"/>, Q15's
+/// compact ones), a filled slot's click taking the item off (<c>unequip-item=&lt;slot&gt;</c>), <c>equip-item=&lt;slot&gt; &lt;id&gt;</c>
+/// putting one on by the old rules (<see cref="ItemRules.Equip"/>; the inventory's buttons run it), their messages on the
+/// inventory's status line as the old <c>setInventoryStatus</c> writes them; the sheet's numbers counting the gear
+/// (<see cref="ItemRules.Context"/>), the figure wearing its weapons and shield (<see cref="WornGear"/>).
 /// </summary>
 public sealed class SheetScreen : IGameScreen
 {
@@ -39,8 +46,17 @@ public sealed class SheetScreen : IGameScreen
     /// <summary>The new-hero flow's first screen, the race carousel (GM2 step 8's), asked for a hero without a race or a look, and by the seal button in Dev Mode.</summary>
     public const string RacesCommand = HeroFlow.RacesCommand;
 
-    /// <summary>The command the rail's Inventory tool runs (the inventory's, GM3 step 15).</summary>
+    /// <summary>The command the rail's Inventory tool runs (the inventory's, GM3 step 15); an empty slot runs it with its old key.</summary>
     public const string InventoryCommand = "open-inventory";
+
+    /// <summary>
+    /// The command that puts an item on (<c>equip-item=&lt;slot&gt; &lt;id&gt;</c>: the slot by its old key, <c>primaryHand</c> …,
+    /// a space, the item's id; step 15's inventory runs it with the same argument; GM3 step 16).
+    /// </summary>
+    public const string EquipCommand = "equip-item";
+
+    /// <summary>The command that takes a slot's item off (<c>unequip-item=&lt;slot&gt;</c>; a filled slot's click runs it).</summary>
+    public const string UnequipCommand = "unequip-item";
 
     /// <summary>How long the autosave dot stays lit after a save (the old <c>saveCharacter</c>'s 350 ms).</summary>
     public const double SavingMilliseconds = 350;
@@ -55,7 +71,11 @@ public sealed class SheetScreen : IGameScreen
     internal static string Markup => SheetMarkup.Markup;
 
     GameParts? _parts;
-    SheetContext _context = SheetContext.Plain;
+    SheetContext _races = SheetContext.Plain;
+    SheetContext? _gearContext;
+    ItemRules? _items;
+    bool _itemsRead;
+    readonly Dictionary<EquipmentSlot, string> _slotMarkup = [];
     UiDocument? _document;
     UiElement? _page, _settingsButton, _toggle, _dot, _status, _figure;
     FieldTools? _tools;
@@ -68,6 +88,9 @@ public sealed class SheetScreen : IGameScreen
     /// the hero's figure standing in <c>surface#hero-view</c>), none on a document without one; a test's own.
     /// </summary>
     internal IHeroViews Views { get; set; } = NoHeroViews.Instance;
+
+    /// <summary>The slots' item pictures (step 15's views, GM3-P36): none until the live views (step 20); a test's own.</summary>
+    internal IItemViews ItemViews { get; set; } = NoItemViews.Instance;
 
     public void Attach(GameParts parts)
     {
@@ -87,13 +110,15 @@ public sealed class SheetScreen : IGameScreen
         _status = Q("#backup-status");
         _tools = new FieldTools(document, ui.Windows);
         _pictures = new EmblemPictures(document);
-        _context = Context(document.Files);
+        _races = Context(document.Files);
         _settingsButton.AddEventListener("click", _ => ui.Commands.Run("open-settings"));
         Q("#menu-button").AddEventListener("click", _ => ui.Commands.Run(GameUi.MenuCommand));
         // The rail's tools enabled so far (Q34): the Inventory (GM3 step 15).
         Q("#inventory-open-button").AddEventListener("click", _ => ui.Commands.Run(InventoryCommand));
         Wire();
         ui.Commands.Register(OpenCommand, _ => OpenSheet(), () => parts.Session.Current is not null);
+        ui.Commands.Register(EquipCommand, Equip, () => parts.Session.Current is not null);
+        ui.Commands.Register(UnequipCommand, Unequip, () => parts.Session.Current is not null);
         parts.Session.Opened += Opened;
         parts.Session.Closed += Closed;
         parts.Session.Saved += Saved;
@@ -104,6 +129,26 @@ public sealed class SheetScreen : IGameScreen
     /// <summary>The sheet's rules' context: the game's races (<see cref="RaceCatalogue.Load"/>; Hero.md, "How it works", step 2).</summary>
     static SheetContext Context(Statventure.Packs.VirtualFileSystem? data) =>
         data is null ? SheetContext.Plain : SheetContext.Plain.WithRaces(RaceCatalogue.Load(data));
+
+    /// <summary>
+    /// The game's item rules (<see cref="ItemRules.Read"/>, read when the sheet first needs them); none without data, or when
+    /// the data's forge tables can't make rules (the mods' checks say why).
+    /// </summary>
+    internal ItemRules? Items
+    {
+        get
+        {
+            if (!_itemsRead)
+            {
+                _itemsRead = true;
+                _items = _document?.Files is { } data ? ItemRules.Read(data) : null;
+            }
+            return _items;
+        }
+    }
+
+    /// <summary>The rules' context: the races, and the gear's seams (<see cref="ItemRules.Context"/>: the artifacts' and the worn equipment's totals).</summary>
+    SheetContext _context => _gearContext ??= Items is { } items ? items.Context(_races) : _races;
 
     UiElement Q(string selector) => _document!.QuerySelector(selector) ?? throw new InvalidOperationException($"the sheet has no {selector}");
 
@@ -162,8 +207,12 @@ public sealed class SheetScreen : IGameScreen
     void Hide()
     {
         _tools!.Close(restoreFocus: false);
-        // The portrait's view let go (GM2-P16: a screen keeps only the views it shows).
+        // The portrait's view and the slots' pictures let go (GM2-P16: a screen keeps only the views it shows); shown again
+        // with the slots written again.
         Views.Hide(_figure!);
+        foreach (var slot in Data.Actors.EquipmentSlots.All)
+            HideSlotPicture(slot);
+        _slotMarkup.Clear();
         _showing = false;
         _page!.Hidden = true;
         _settingsButton!.Hidden = true;
@@ -237,9 +286,13 @@ public sealed class SheetScreen : IGameScreen
         Q(".hero-sigil-fallback").Hidden = _pictures!.Show(Q("#race-icon"), race?.Emblem);
         Text("#hero-race-name", SheetTexts.RaceName(race));
 
-        // The hero's figure standing in the portrait panel (GM2-2, Q31; GM2 step 11): built again only when the look
-        // changes (a Dev Mode hero of an enemy-only race has none: the panel's ground alone).
-        Views.ShowFigure(_figure!, hero.Race ?? "", save.Look);
+        // The hero's figure standing in the portrait panel (GM2-2, Q31; GM2 step 11), holding its weapons and shield (GM3
+        // step 16): built again only when the look or what it holds changes (a Dev Mode hero of an enemy-only race has none:
+        // the panel's ground alone).
+        Views.ShowFigure(_figure!, hero.Race ?? "", save.Look, Items is { } items ? WornGear.Of(items, hero.Gear) : WornGear.None);
+
+        // The paper doll's slots (GM3 step 16).
+        RenderSlots(hero);
 
         // The EXP card.
         Text("#exp-current", SheetTexts.Value(hero.Experience));
@@ -307,6 +360,112 @@ public sealed class SheetScreen : IGameScreen
         // Dev Mode's own controls.
         foreach (var control in All("[data-dev-only]"))
             control.Hidden = !dev;
+    }
+
+    /// <summary>
+    /// The doll's five slots as the old <c>renderEquipmentSlots</c> makes them (<see cref="DollSlots"/>): each slot's content
+    /// written again only when it changed (a slot under the pointer keeps its tooltip), the off hand's card blocked under a
+    /// two-handed weapon, a filled slot's picture shown by <see cref="ItemViews"/> (the one it replaces let go). Without item
+    /// rules every slot is empty.
+    /// </summary>
+    void RenderSlots(ActorSheet hero)
+    {
+        foreach (var slot in Data.Actors.EquipmentSlots.All)
+        {
+            var content = Q($"#{DollSlots.ContentId(slot)}");
+            var (markup, blocked, item) = Items is { } items ? DollSlots.Content(slot, hero, items, _context) : (DollSlots.Empty, false, null);
+            content.Ancestors().First(e => e.HasClass("equipment-slot")).ToggleClass("is-blocked", blocked);
+            if (_slotMarkup.GetValueOrDefault(slot) == markup)
+                continue;
+            HideSlotPicture(slot);
+            _slotMarkup[slot] = markup;
+            Statventure.UI.Dom.Markup.SetInnerHtml(content, markup);
+            if (item is not null && content.Descendants().FirstOrDefault(e => e.HasClass("equipment-slot-picture")) is { } picture)
+                ItemViews.ShowStill(picture, item);
+            // A forged piece's tooltip placed beside the slot when the pointer enters it or it takes the focus (4161).
+            if (content.Descendants().FirstOrDefault(e => e.Matches(".equipment-slot-control.is-forged")) is { } control)
+                foreach (var type in new[] { "pointerenter", "focus" })
+                    control.AddEventListener(type, _ => DollSlots.PlaceTooltip(control));
+        }
+    }
+
+    /// <summary>The picture a slot shows, if any, let go (its content about to be written again, or the sheet hidden).</summary>
+    void HideSlotPicture(EquipmentSlot slot)
+    {
+        if (_slotMarkup.ContainsKey(slot) && Q($"#{DollSlots.ContentId(slot)}").Descendants().FirstOrDefault(e => e.HasClass("equipment-slot-picture")) is { } picture)
+            ItemViews.Hide(picture);
+    }
+
+    /// <summary>A click in a slot: a filled slot's control takes its item off, an empty slot's button opens the inventory filtered to it (step 15's).</summary>
+    void SlotClicked(EquipmentSlot slot, UiEvent e)
+    {
+        for (var element = e.Target; element is not null && !element.Matches(".equipment-slot-content"); element = element.Parent)
+        {
+            if (element.HasAttribute("data-unequip-slot"))
+            {
+                _parts!.Ui.Commands.Run(UnequipCommand, Data.Actors.EquipmentSlots.Key(slot));
+                return;
+            }
+            if (element.HasAttribute("data-open-inventory"))
+            {
+                _parts!.Ui.Commands.Run(InventoryCommand, Data.Actors.EquipmentSlots.Key(slot));
+                return;
+            }
+        }
+    }
+
+    /// <summary>
+    /// <c>equip-item=&lt;slot&gt; &lt;id&gt;</c>: the old <c>equipItem</c> (4092–4114): the item in the slot by the rules, saved, or
+    /// the rules' refusal; either message on the inventory's status line.
+    /// </summary>
+    void Equip(string? argument)
+    {
+        var parts = argument?.Split(' ', 2, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries) ?? [];
+        if (parts.Length != 2 || Data.Actors.EquipmentSlots.OfKey(parts[0]) is not { } slot)
+        {
+            Log.Warning("Sheet", $"{EquipCommand}: \"{argument}\" names no slot and item (<slot> <id>)");
+            return;
+        }
+        if (Items is not { } items || _parts!.Session.Current is not { } save)
+            return;
+        Gear(items.Equip(items.GetOrUnavailable(parts[1]), slot, save.Hero, _context));
+    }
+
+    /// <summary><c>unequip-item=&lt;slot&gt;</c>: the old <c>unequipItem</c> (4116–4133): the slot's item off, saved; nothing for a slot it can't empty (Q72).</summary>
+    void Unequip(string? argument)
+    {
+        if (Data.Actors.EquipmentSlots.OfKey(argument) is not { } slot)
+        {
+            Log.Warning("Sheet", $"{UnequipCommand}: \"{argument}\" names no slot");
+            return;
+        }
+        if (Items is not { } items || _parts!.Session.Current is not { } save)
+            return;
+        Gear(items.Unequip(slot, save.Hero));
+    }
+
+    /// <summary>
+    /// A gear action's result: its message on the inventory's status line (Q101), and, done, the hero saved and logged
+    /// (<c>[Sheet] &lt;message&gt;: &lt;numbers&gt;</c>); a refusal saves and logs nothing, as every refused sheet action (GM2 step 13).
+    /// </summary>
+    void Gear(GearAction action)
+    {
+        if (action.Message is not { } message)
+            return;
+        InventoryStatus(message, action.Success);
+        if (action.Success)
+            Act(message, _ => action.Sheet);
+    }
+
+    /// <summary>
+    /// The old <c>setInventoryStatus</c> (4169–4172): the message on the inventory's status line (step 15's window, its one
+    /// writer <see cref="InventoryMarkup.SetStatus"/>; as in the old game, a slot's "Remove" on the sheet writes there too,
+    /// out of sight).
+    /// </summary>
+    void InventoryStatus(string message, bool success)
+    {
+        if (_document!.QuerySelector($"#{InventoryMarkup.StatusId}") is { } status)
+            InventoryMarkup.SetStatus(status, message, success ? "success" : "error");
     }
 
     void Text(string selector, string text)
@@ -440,6 +599,10 @@ public sealed class SheetScreen : IGameScreen
                 var spends = _parts!.Session.Current?.Hero.FreePoints > 0;
                 Act(spends ? $"a point spent on {key}" : $"{key} raised", hero => ActorRules.Raise(hero, _context, key, DevMode), spends ? SoundNames.PointSpent : null);
             });
+
+        // The doll's slots (GM3 step 16): one listener on each slot's content, whatever it holds now.
+        foreach (var slot in Data.Actors.EquipmentSlots.All)
+            Q($"#{DollSlots.ContentId(slot)}").AddEventListener("click", e => SlotClicked(slot, e));
 
         Q("#respec-button").AddEventListener("click", _ => Act("respec", hero => ActorRules.Respec(hero, _context), SoundNames.Respec));
         Q("#level-up-button").AddEventListener("click", _ => Act("level up", hero => ActorRules.LevelUp(hero, _context, DevMode), SoundNames.LevelUp));

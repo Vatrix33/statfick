@@ -68,9 +68,11 @@ public static class Portraits
     /// by <see cref="Actor.Ground"/>'s negation, so its soles are on the node's origin): the body's and each garment's meshes
     /// as their skins place them at rest (<see cref="ModelData.RestPoints"/>), and each item's at its socket on the body at
     /// rest, at its size (the race's size in the hand, Q82), a composite item's parts where they join (GM3 step 11; a part
-    /// drawn only while followed, the bow's arrow, left out: at rest nothing follows).
+    /// drawn only while followed, the bow's arrow, left out: at rest nothing follows); the items only with
+    /// <paramref name="items"/> (the portraits frame a figure without what it holds, GM3 step 16, so taking up a weapon or
+    /// a shield doesn't move the figure in its panel).
     /// </summary>
-    public static List<Vector3> RestPoints(Actor actor)
+    public static List<Vector3> RestPoints(Actor actor, bool items = true)
     {
         var lift = Matrix4x4.CreateTranslation(0, -actor.Ground, 0);
         var points = actor.Model.Data.RestPoints(lift);
@@ -79,6 +81,8 @@ public static class Portraits
         var rest = actor.Model.Data.WorldMatrices();
         foreach (var item in actor.Items)
         {
+            if (!items)
+                continue;
             var transform = item.Socket.ItemTransform(rest, lift, item.Scale);
             points.AddRange(item.Model.Data.RestPoints(transform));
             if (item.Parts.Count == 0)

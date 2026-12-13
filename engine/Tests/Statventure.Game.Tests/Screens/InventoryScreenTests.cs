@@ -13,7 +13,7 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// The inventory's window (GM3 step 15; Docs/Game/Arms.md, "How it works", step 15): opened by the rail's Inventory and
 /// the <c>open-inventory</c> command (for a slot with its key), logged with what it shows; the filters and the slot; the
-/// details following hover and focus; ★/☆; the equip buttons asking for <c>equip-item</c> (step 16's); Dev Mode's "+"
+/// details following hover and focus; ★/☆; the equip buttons running <c>equip-item</c> (the sheet's, step 16); Dev Mode's "+"
 /// asking for the catalogue (step 17's); the window following the session and Dev Mode; the status line (Q91; step 16
 /// writes into it); the pictures through <see cref="IItemViews"/>; only the rows in view painted (step 10). The texts are
 /// the old functions' (<see cref="InventoryTextsTests"/>).
@@ -52,7 +52,8 @@ public class InventoryScreenTests
         {
             S = new ScreensHarness(width, height, scale);
             S.H.Settings.DevMode = dev;
-            S.H.Commands(S.Ran, InventoryScreen.EquipCommand, InventoryScreen.CatalogueCommand);
+            // The sheet (step 16) registers equip-item for real; the catalogue is step 17's, a stand-in.
+            S.H.Commands(S.Ran, InventoryScreen.CatalogueCommand);
             Screen.Views = Views;
             Screen.Attach(S.Parts);
             S.H.Frame();
@@ -220,10 +221,14 @@ public class InventoryScreenTests
         t.Open();
         var buttons = t.Row(InventoryItems.Weapon).Descendants().Where(e => e.HasClass("item-equip-button")).ToList();
         Assert.Equal([("primaryHand", false), ("offHand", true)], buttons.Select(b => (b.GetAttribute("data-equip-slot")!, b.IsDisabled)));
-        t.H.Click(buttons[0]);
+        var name = t.Row(InventoryItems.Weapon).Descendants().First(e => e.HasClass("spell-entry-name")).ElementChildren.First().TextContent;
+        // The disabled one first: the equip writes the list again (the save changed), its buttons with it.
         t.H.Click(buttons[1]);
-        Assert.Equal([$"{InventoryScreen.EquipCommand} primaryHand {InventoryItems.Weapon}"], t.S.Ran);
-        // The window stays open; what the equip does is step 16's (it writes the status line, below).
+        t.H.Click(buttons[0]);
+        // The sheet's equip-item (step 16) ran once, for the primary hand: the weapon there, its message on the line.
+        Assert.Equal(InventoryItems.Weapon, t.S.Session.Current!.Hero.GearOrEmpty.Equipment[EquipmentSlot.PrimaryHand]);
+        Assert.Equal(($"{name} equipped in Primary hand", "spellbook-status is-success"), (t.Status.TextContent, t.Status.GetAttribute("class")));
+        Assert.Empty(t.S.Ran);
         Assert.True(t.Screen.IsOpen);
     }
 
@@ -297,7 +302,7 @@ public class InventoryScreenTests
     [Fact]
     public void TheStatusLineIsEmptyAtFirstAndTakesAMessageWithItsState()
     {
-        // Q91 (the user, 2026-12-12): empty until something is said. Step 16's equip writes into it (SetStatus).
+        // Q91 (the user, 2026-12-12): empty until something is said. Step 16's equip writes into it (InventoryMarkup.SetStatus).
         using var t = new Inventory();
         t.Open();
         var status = t.Status;

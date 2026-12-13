@@ -30,6 +30,13 @@ public interface IHeroViews
     /// </summary>
     void ShowFigure(UiElement surface, string race, LookHero? look, IReadOnlyList<LookHero> lineup) => ShowFigure(surface, race, look);
 
+    /// <summary>
+    /// The figure of <paramref name="look"/> in <paramref name="surface"/> as <see cref="ShowFigure(UiElement, string, LookHero?)"/>
+    /// shows it, wearing <paramref name="gear"/> (the sheet's hero's weapons and shield, GM3 step 16: <see cref="Figures.WornGear"/>);
+    /// built again when the gear changes. Views that draw nothing take it as the figure alone.
+    /// </summary>
+    void ShowFigure(UiElement surface, string race, LookHero? look, Figures.FigureGear gear) => ShowFigure(surface, race, look);
+
     /// <summary>The race's emblem (<paramref name="emblem"/>, its name; null: none) live in <paramref name="surface"/>; whether a view shows there now (else the medallion keeps its picture or its ✦).</summary>
     bool ShowEmblem(UiElement surface, string race, string? emblem);
 

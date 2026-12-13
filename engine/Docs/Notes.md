@@ -1259,6 +1259,51 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
     under the lock, into scratch), `stills.py` and `still.sh` (before-and-after sheets on a floor), `table.py` (the
     measures table), `probe.sh`, `dn.sh`; `race_table.py` and `stills_race.py` (the same at a race's size, with a
     scratch sandbox that reads `STATVENTURE_SCRATCH_ITEM_SIZE`).
+- 2026-12-12 to 13 (the PC, GM3 step 16's worker on the branch `gm3-step16`, 11217 + 1706 = 12923 tests on the GPU
+  and on lavapipe (60 new), tested on `e90b37b6`): **the paper doll and equipping**
+  (`Docs/Game/Arms.md`, "How it works", step 16). **How it met step 15** (the inventory, run beside it; the manager,
+  2026-12-12: whichever of the two is merged second takes the other's code, so the game has one of each; step 16 was
+  rebased onto steps 11, 15 and 22 on 2026-12-13):
+  - The old item markup: step 15's stays (`Screens/Inventory/InventoryMarkup.cs`, `MakerMarks.cs`); step 16's
+    `Screens/Items/ItemMarkup.cs` is gone. The doll keeps only what the inventory has no use for, in
+    `Screens/Sheet/DollSlots.cs`: the tooltip with the slot's stats block between the description and "Parts"
+    (`Tooltip`), the stat spans with their titles (`Stats`) and `ForgedOf`; `InventoryMarkup`'s `Logo`, `PartClass`,
+    `Parts` and `Runes` are public for it. The marks stay held to the `equipment-slots` oracle's `logos` part too.
+  - `Tools/GameReference/main.cjs`: both moved the hidden window from −20000 to −10000; step 15's change and comment kept.
+  - `Assets/Packs/ui.pak`: made again by `Tools/Scripts/make-ui-pack.sh` after the rebase, never merged.
+  - The commands: the inventory registers `open-inventory` (an empty slot runs it with its old key); the sheet registers
+    `equip-item` (`<slot> <id>`) and `unequip-item`, and the inventory's buttons run `equip-item`
+    (`GameCommands.Register` throws on a name registered twice: a test that attaches the sheet can't register a
+    stand-in for either).
+  - `#inventory-status`: one writer, `InventoryMarkup.SetStatus`, which the window's `SetStatus` and the sheet's equip
+    messages both call.
+  - The slots' pictures: the sheet's `ItemViews` (step 15's `IItemViews`) show each written slot's item in its
+    `surface` and let it go when the slot is written again or the sheet hides.
+  - **Gotchas found on the way:**
+    - Chromium's references are captured with the headless compositor's pointer resting 1200 device px down and right
+      of the page's corner (at 1.65 the page's 727 CSS px), and Chromium hovers what lies there (the doll's controls
+      lift 1 px): a fixture is framed so that nothing under that point lights (`DollScreenFixturesTests`; GM2's
+      `sheet-doll-*` moved from scroll 1000 to 800 when the compact empty slots put Artifact I's button there). A shown
+      tooltip that reaches that point is given `pointer-events: none` in its fixture (`DollScreenFixtures.ShowTip`).
+    - Under a hover's 1 px lift at 1.65 (`translateY(-1px)`, 1.65 device px) the engine draws a box's 1 px lines
+      softened over two device rows where Chromium draws them crisp (the hovered doll tooltip's lines, 0.21 % of the light
+      page; the layout the same to 0.3 px). Seen once, not chased; a fixture that hovers nothing doesn't meet it.
+    - `DollActionsTests` read the log (`GameTesting.CaptureLog` swaps the process's sink), so they are in the "Game log"
+      collection: run beside another test, a line of the other's (the sheet shown) fell into their capture.
+    - A script that measures on `pointerenter` (the doll's tooltip) used to recurse: the engine moved the hover inside
+      the forced layout. Fixed (`UiDocument`'s `_forcedLayouts`: the hover follows at the frame, as Blink).
+    - A game-screen fixture's mask selector ending ` |border` (`GameScreenFixtures.BorderOnly`) masks the border's ring
+      only (the four sides and the corners' radii), for a difference in the border alone (Q111's dashed corners).
+    - The mask entry `GameScreenFixtures.PageHorizontalBar` masks the page's horizontal scrollbar's strip (its thickness
+      read from the layout's viewport: 10 px at 1, 17 device px at 1.65), for the engine painting under the track (Q120).
+    - The engine's grid (Q108) and its rounded dashed borders (Q111) are engine items in `Docs/Engine-Plan.md`'s small
+      tasks, each naming what to undo when fixed.
+    - The doll's widths for Q110 were measured with a throwaway probe: each item's slot markup (`DollSlots.Content`)
+      put in a box with the numbers' grid at `width: max-content`, at 1440 and at 900 px; then every even width from
+      820 to 1920 px with the rail's class on and off. Q121's the same way: the names', meta lines' and rarity tags'
+      widths at `width: min-content` over the same ids (the widest a masterwork's tag, 119.8 px), then the column
+      beside the picture at every width with the rail.
+      `DollSlotsTests.ASlotTooNarrowForThreeColumnsOfNumbersHasTwoAndForTwoOne` keeps the result.
 
 ## Found elsewhere (not fixed)
 

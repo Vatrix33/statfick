@@ -22,7 +22,7 @@ public sealed partial class ForgeRules
     static double PriceOf(Dictionary<string, double> prices, string? key) => key is not null && prices.TryGetValue(key, out var price) ? price : double.NaN;
 
     /// <summary>FE's <c>fixedRunes</c> and <c>allRunes</c> (480–481): a masterwork's fixed runes, then the spec's.</summary>
-    IReadOnlyList<string> FixedRunes(ForgeSpec spec) =>
+    public IReadOnlyList<string> FixedRunes(ForgeSpec spec) =>
         !string.IsNullOrEmpty(spec.Masterwork) && Masterworks.TryGetValue(spec.Masterwork, out var def) ? def.FixedRunes : [];
 
     IEnumerable<string> AllRunes(ForgeSpec spec) => FixedRunes(spec).Concat(spec.Runes);

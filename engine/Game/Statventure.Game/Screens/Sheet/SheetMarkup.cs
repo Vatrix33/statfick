@@ -8,9 +8,10 @@ namespace Statventure.Game.Screens.Sheet;
 /// sheet with the live figure"). What changed from the old page: the hero's name is the heading with its race and level
 /// under it (Q30), the seal button shows the race's emblem picture and is the race's only control (Q27, Q36); the
 /// equipment is a paper doll round a framed portrait panel with a dark backdrop holding the hero's 3D view (Q29, Q32;
-/// empty until GM2 step 11), its five slots inert until GM3 (Q33, the old page's "future" slot); the Field tools rail is
-/// whole, each tool disabled until its milestone (Q34; the Inventory enabled since GM3 step 15). The Limitless toggle
-/// (GM15) and the dialogs (later steps) aren't here.
+/// empty until GM2 step 11), its five slots inert until GM3 (Q33, the old page's "future" slot; since GM3 step 16 the old
+/// slots, their content written by the sheet: <see cref="DollSlots"/>); the Field tools rail is whole, each tool disabled
+/// until its milestone (Q34; the Inventory enabled since GM3 step 15). The Limitless toggle (GM15) and the dialogs (later
+/// steps) aren't here.
 /// </summary>
 static class SheetMarkup
 {
@@ -209,26 +210,26 @@ static class SheetMarkup
               <p class="equipment-helper">Place weapons, armor, and<br>artifacts here.</p>
             </div>
             <div class="paper-doll">
-              <article class="equipment-slot equipment-slot-future paper-doll-hand" data-equipment-slot="primaryHand">
+              <article class="equipment-slot paper-doll-hand" data-equipment-slot="primaryHand">
                 <span class="equipment-slot-label">Primary hand</span>
                 <div class="equipment-slot-content" id="equipment-primary-hand"></div>
               </article>
               <figure class="portrait-panel" id="portrait-panel">
                 <surface class="portrait-view" id="hero-view"></surface>
               </figure>
-              <article class="equipment-slot equipment-slot-future paper-doll-hand" data-equipment-slot="offHand">
+              <article class="equipment-slot paper-doll-hand" data-equipment-slot="offHand">
                 <span class="equipment-slot-label">Off-hand</span>
                 <div class="equipment-slot-content" id="equipment-off-hand"></div>
               </article>
-              <article class="equipment-slot equipment-slot-future" data-equipment-slot="armor">
+              <article class="equipment-slot" data-equipment-slot="armor">
                 <span class="equipment-slot-label">Armor</span>
                 <div class="equipment-slot-content" id="equipment-armor"></div>
               </article>
-              <article class="equipment-slot equipment-slot-future" data-equipment-slot="artifact1">
+              <article class="equipment-slot" data-equipment-slot="artifact1">
                 <span class="equipment-slot-label">Artifact I</span>
                 <div class="equipment-slot-content" id="equipment-artifact-1"></div>
               </article>
-              <article class="equipment-slot equipment-slot-future" data-equipment-slot="artifact2">
+              <article class="equipment-slot" data-equipment-slot="artifact2">
                 <span class="equipment-slot-label">Artifact II</span>
                 <div class="equipment-slot-content" id="equipment-artifact-2"></div>
               </article>

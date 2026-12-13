@@ -61,7 +61,7 @@ public sealed class InventoryScreen : IGameScreen
         _list = Find("owned-items-list");
         _details = Find("item-detail-panel");
         _count = Find("inventory-count");
-        _status = Find("inventory-status");
+        _status = Find(InventoryMarkup.StatusId);
         _add = Find("item-add-button");
         foreach (var close in layer.Descendants().Where(e => e.HasAttribute("data-close-modal")))
             close.AddEventListener("click", _ => ui.Windows.Close(layer));
@@ -225,12 +225,8 @@ public sealed class InventoryScreen : IGameScreen
         _list!.Descendants().FirstOrDefault(e => e.GetAttribute("data-favorite-item") == id)?.Focus();
     }
 
-    /// <summary>The old <c>setInventoryStatus</c> (4169–4172): the message, the line's class with its state.</summary>
-    internal void SetStatus(string message, string state = "")
-    {
-        _status!.TextContent = message;
-        _status.ClassName = "spellbook-status" + (state.Length > 0 ? " is-" + state : "");
-    }
+    /// <summary>The old <c>setInventoryStatus</c> (4169–4172) on the window's line (<see cref="InventoryMarkup.SetStatus"/>).</summary>
+    internal void SetStatus(string message, string state = "") => InventoryMarkup.SetStatus(_status!, message, state);
 
     /// <summary>The old <c>showItemDetails</c> (4456–4459): the item's details in the pane (none: the pane's first words), its picture shown.</summary>
     internal void ShowDetails(GameItem? item)

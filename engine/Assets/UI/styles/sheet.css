@@ -44,6 +44,68 @@ main.game-page { padding-bottom: 72px; }
 .portrait-view { position: absolute; top: 20px; left: 20px; display: block; width: calc(100% - 40px); height: calc(100% - 40px); background: var(--portrait-ground); }
 .portrait-panel::after { content: ""; position: absolute; top: 19px; right: 19px; bottom: 19px; left: 19px; border: 1px solid #a8834b80; box-shadow: inset 0 0 0 1px #000000a0, inset 0 0 48px #000000b0; pointer-events: none; }
 
+/* The doll's filled slots, compact (GM3 step 16; the user's Q15): the item's small picture (Q6) beside its name and the
+   old meta line (the rarity tag, "Remove"), three key numbers in a row under them in the old stat markup (an artifact's
+   description alone, clamped to three lines as the old slot clamps it); the rest in the old tooltip beside the slot. */
+.equipment-slot-control.is-compact { display: grid; grid-template-columns: 64px minmax(0, 1fr); grid-template-rows: auto auto 1fr; align-content: start; gap: 4px 12px; }
+.equipment-slot-picture { display: block; grid-row: 1 / 3; width: 64px; height: 64px; border-radius: 5px; background: radial-gradient(circle at 50% 58%, color-mix(in srgb, var(--rarity, #9a9a92) 30%, transparent), transparent 70%), #17130f; box-shadow: inset 0 0 0 1px #00000080; }
+/* The name not clipped (the user's Q108): it wraps whole here (white-space: normal), and Chromium lays it out the same
+   clipped or not; clipped it is a scroll container, its minimum in the grid's row 0, and the engine's grid then gives the
+   picture's two rows space past their content (Docs/Engine-Plan.md, small tasks, "A grid item spanning rows shares its
+   space out past a row's growth limit"). Goes when the engine's grid is fixed. */
+.is-compact > .equipment-slot-item-name { grid-column: 2; align-self: end; overflow: visible; }
+.is-compact > .equipment-slot-item-meta { grid-column: 2; align-self: start; }
+.is-compact > .equipment-slot-stats { grid-column: 1 / -1; grid-template-columns: repeat(3, auto); margin-top: 6px; }
+.is-compact[data-item-category="artifact"] > .equipment-slot-stats { grid-template-columns: minmax(0, 1fr); }
+/* An item whose data isn't loaded (Q11): its name, "Unavailable" and why; nothing to click (Q72). */
+.equipment-slot-unavailable { grid-column: 1 / -1; margin-top: 6px; color: var(--muted); font: .8125rem/1.45 var(--font-ui); }
+/* An unavailable slot has nothing to click (Q97): it takes no pointer, so the old controls' hover (a lift and its colours)
+   leaves it still (the user's Q109); the slot under it shows nothing for the pointer either. */
+.equipment-slot-control.is-unavailable { pointer-events: none; }
+/* A slot too narrow for three columns of numbers (the user's Q99 and Q110): a smaller picture and the numbers in two
+   columns, each as wide as its longest label or value. Three need 250.4 px of the slot (a staff's MELEE POWER, ACCURACY
+   and CRIT CHANCE, the widest labels; no value is wider than its label, at any level), which the doll's slots have from
+   1012 px of window without the Field tools rail taking room (none, or the drawer at 840 px and under) and from 1272 px
+   with it (the engine has no container queries: these widths are the slot's own, measured, DollSlotsTests). */
+@media (max-width: 1011.5px) {
+  .equipment-slot-control.is-compact { grid-template-columns: 48px minmax(0, 1fr); }
+  .equipment-slot-picture { width: 48px; height: 48px; }
+  .is-compact > .equipment-slot-stats { grid-template-columns: repeat(2, auto); }
+}
+@media (max-width: 1271.5px) {
+  body.has-field-tools .equipment-slot-control.is-compact { grid-template-columns: 48px minmax(0, 1fr); }
+  body.has-field-tools .equipment-slot-picture { width: 48px; height: 48px; }
+  body.has-field-tools .is-compact:not([data-item-category="artifact"]) > .equipment-slot-stats { grid-template-columns: repeat(2, auto); }
+}
+/* Too narrow for two columns (the user's Q119): one. Two need 160.3 px of the slot, which it lacks only with the rail
+   taking room, from 841 px of window (the rail beside the page, not the drawer: 840 px and under below) to 1001 px
+   (160.66 px at 1002 px); one needs 91.1 px, and the slot has 107 px at the narrowest. */
+@media (max-width: 1001.5px) {
+  body.has-field-tools .is-compact:not([data-item-category="artifact"]) > .equipment-slot-stats { grid-template-columns: minmax(0, 1fr); }
+}
+/* The text beside the picture too narrow (the user's Q121): the picture above the name and the meta line, which take the
+   slot's whole width. The widest word they hold is 119.8 px (a masterwork's rarity tag; the longest word of a name 99.8,
+   "Thunderstone"), which the column beside the 48 px picture has without the rail everywhere (129 px at 820 px) and with
+   it from 1060 px (the slot 180 px; from 841 px to 1059 px it is 107 to 179.7). */
+@media (max-width: 1059.5px) {
+  body.has-field-tools .equipment-slot-control.is-compact { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto 1fr; }
+  body.has-field-tools .equipment-slot-picture { grid-row: auto; }
+  body.has-field-tools .is-compact > :is(.equipment-slot-item-name, .equipment-slot-item-meta) { grid-column: 1; }
+}
+/* The rail a drawer (840 px and under): the slot's whole width again, so two columns and the picture beside. */
+@media (max-width: 840px) {
+  body.has-field-tools .is-compact:not([data-item-category="artifact"]) > .equipment-slot-stats { grid-template-columns: repeat(2, auto); }
+  body.has-field-tools .equipment-slot-control.is-compact { grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: auto auto 1fr; }
+  body.has-field-tools .equipment-slot-picture { grid-row: 1 / 3; }
+  body.has-field-tools .is-compact > :is(.equipment-slot-item-name, .equipment-slot-item-meta) { grid-column: 2; }
+}
+/* The slot itself narrower than a rarity tag (the user's Q129): its padding 4 px instead of 12. With the rail beside the
+   page from 841 to 879 px a slot has 107 to 119.66 px inside its padding, less than a masterwork's tag (119.8 px) and to
+   849 px an uncommon's (109.6 px); 16 px more gives 123 px at the narrowest. From 880 px it has 120. */
+@media (min-width: 840.5px) and (max-width: 879.5px) {
+  body.has-field-tools .equipment-slot-control.is-compact { padding: 4px; }
+}
+
 @media (max-width: 760px) {
   .paper-doll { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .portrait-panel { grid-column: 1 / -1; order: -1; }

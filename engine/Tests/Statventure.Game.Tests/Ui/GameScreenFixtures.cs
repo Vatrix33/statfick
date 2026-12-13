@@ -226,17 +226,30 @@ static class GameScreenFixtures
     /// its footprint), with the reach of its outer box shadows (spread and blur, past their offsets). What the element holds
     /// stays inside its box (the seal's emblem, a 3D view's picture). Elements with no box mask nothing. Only what shows of a
     /// box is masked: the part a scroller around it hides (a row's picture below a list's fold, the details' picture
-    /// scrolled away) is cut off, so nothing beside it is left out (GM3 step 15).
+    /// scrolled away) is cut off, so nothing beside it is left out (GM3 step 15). A selector ending in
+    /// <see cref="BorderOnly"/> masks only the border of what it matches (<see cref="Ring"/>); <see cref="PageHorizontalBar"/>
+    /// masks the page's horizontal scrollbar's strip (GM3 step 16).
     /// </summary>
     public static List<RectF> MaskBoxes(UiDocument document, IEnumerable<string> selectors)
     {
         document.UpdateLayout();
         var boxes = new List<RectF>();
-        foreach (var selector in selectors)
-            foreach (var element in document.QuerySelectorAll(selector))
+        foreach (var entry in selectors)
+        {
+            if (entry == PageHorizontalBar)
+            {
+                boxes.Add(PageBar(document));
+                continue;
+            }
+            foreach (var element in document.QuerySelectorAll(entry.EndsWith(BorderOnly, StringComparison.Ordinal) ? entry[..^BorderOnly.Length] : entry))
             {
                 if (element.Box is not { } box)
                     continue;
+                if (entry.EndsWith(BorderOnly, StringComparison.Ordinal))
+                {
+                    boxes.AddRange(Ring(box));
+                    continue;
+                }
                 var at = box.ViewportRect;
                 float left = 0, top = 0, right = 0, bottom = 0;
                 foreach (var shadow in box.Style.BoxShadows)
@@ -261,7 +274,51 @@ static class GameScreenFixtures
                 if (!mask.IsEmpty)
                     boxes.Add(mask);
             }
+        }
         return boxes;
+    }
+
+    /// <summary>
+    /// The mask entry (<see cref="MaskBoxes"/>) for the page's horizontal scrollbar: its strip along the window's bottom,
+    /// the window's width, as thick as the bar (<see cref="PageBar"/>).
+    /// </summary>
+    public const string PageHorizontalBar = "|page-horizontal-bar";
+
+    /// <summary>
+    /// The page's horizontal scrollbar's strip (device pixels): the window's width, from a pixel above the bar to the
+    /// window's bottom (the engine painting the page under the bar's transparent track, the user's Q120, until the engine's
+    /// step 24); nothing when the page has no such bar.
+    /// </summary>
+    static RectF PageBar(UiDocument document)
+    {
+        var viewport = document.Layout.Viewport;
+        return viewport.HorizontalScrollbar <= 0 ? default
+            : RectF.FromEdges(0, viewport.Height - viewport.HorizontalScrollbar - 1, viewport.Width, viewport.Height);
+    }
+
+    /// <summary>The mark of a mask selector whose elements' borders alone are masked (<see cref="MaskBoxes"/>).</summary>
+    public const string BorderOnly = " |border";
+
+    /// <summary>
+    /// A box's border alone (device pixels): its four sides, each the border's width with a pixel's margin either way, and
+    /// its corners as far as the largest radius reaches, with the same margin; what the box holds stays compared (a border
+    /// the engine draws apart from Chromium, the rounded dashes of the user's Q111, until the engine's step 24).
+    /// </summary>
+    static IEnumerable<RectF> Ring(LayoutBox box)
+    {
+        var at = box.ViewportRect;
+        var s = box.Style;
+        float Reach(Statventure.UI.Style.Corner c) => MathF.Max(c.X.ResolveOr(at.Width, 0), c.Y.ResolveOr(at.Height, 0));
+        var radius = new[] { s.RadiusTopLeft, s.RadiusTopRight, s.RadiusBottomRight, s.RadiusBottomLeft }.Max(Reach);
+        var (left, top, right, bottom) = (at.Left - 1, at.Top - 1, at.Right + 1, at.Bottom + 1);
+        yield return RectF.FromEdges(left, top, right, at.Top + box.Border.Top + 1);
+        yield return RectF.FromEdges(left, at.Bottom - box.Border.Bottom - 1, right, bottom);
+        yield return RectF.FromEdges(left, top, at.Left + box.Border.Left + 1, bottom);
+        yield return RectF.FromEdges(at.Right - box.Border.Right - 1, top, right, bottom);
+        yield return RectF.FromEdges(left, top, at.Left + radius + 1, at.Top + radius + 1);
+        yield return RectF.FromEdges(at.Right - radius - 1, top, right, at.Top + radius + 1);
+        yield return RectF.FromEdges(at.Right - radius - 1, at.Bottom - radius - 1, right, bottom);
+        yield return RectF.FromEdges(left, at.Bottom - radius - 1, at.Left + radius + 1, bottom);
     }
 
     /// <summary>

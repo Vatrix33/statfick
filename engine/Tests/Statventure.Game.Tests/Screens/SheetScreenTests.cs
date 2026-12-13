@@ -466,18 +466,21 @@ public class SheetScreenTests
         var doll = GameScreenFixtures.All.Single(f => f.Name == "sheet-doll-dark");
         using var list = System.Text.Json.JsonDocument.Parse(GameScreenFixtures.ListJson([doll]));
         var written = list.RootElement[0];
-        Assert.Equal((0.0, 1000.0), (written.GetProperty("scrollX").GetDouble(), written.GetProperty("scrollY").GetDouble()));
+        Assert.Equal((0.0, 800.0), (written.GetProperty("scrollX").GetDouble(), written.GetProperty("scrollY").GetDouble()));
         using var h = GameScreenFixtures.Build(doll, 1);
-        Assert.Equal(1000f, h.Document.Root.ScrollTop);
+        Assert.Equal(800f, h.Document.Root.ScrollTop);
         Assert.True(h.Q(".paper-doll").GetBoundingClientRect().Top is > 0 and < 960);
     }
 
     [Fact]
     public void TheSealsMaskCoversTheSealAndNothingElseOfThePage()
     {
-        // The user's Q50: the seal is left out of the sheet's picture comparisons, in every fixture showing the sheet.
+        // The user's Q50: the seal is left out of the sheet's picture comparisons, in every fixture showing the sheet; and,
+        // the user's Q111 (GM3 step 16), the empty slots' borders in the three of the empty doll until the engine's step 24.
         Assert.All(GameScreenFixtures.All.Where(f => f.Name.StartsWith("sheet-", StringComparison.Ordinal) || f.Name.StartsWith("page-", StringComparison.Ordinal)
-            || f.Name.StartsWith("menu-page-", StringComparison.Ordinal)), f => Assert.Equal([SheetScreenFixtures.SealMask], f.Masks));
+            || f.Name.StartsWith("menu-page-", StringComparison.Ordinal)), f => Assert.Equal(
+                f.Name is "sheet-doll-dark" or "sheet-doll-light" or "sheet-narrow-doll-dark" ? [SheetScreenFixtures.SealMask, DollScreenFixtures.EmptySlotBorders] : [SheetScreenFixtures.SealMask],
+                f.Masks));
         Assert.All(GameScreenFixtures.All.Where(f => f.Name.StartsWith("start-", StringComparison.Ordinal) || f.Name.StartsWith("dialog-", StringComparison.Ordinal)), f => Assert.Null(f.Masks));
         foreach (var scale in GameScreenFixtures.Scales)
             foreach (var name in new[] { "sheet-played-light", "sheet-drawer-closed-light" })
@@ -544,18 +547,20 @@ public class SheetScreenTests
     }
 
     [Fact]
-    public void ThePaperDollHoldsThePortraitPanelBetweenTheHandsAndTheInertSlotsBelow()
+    public void ThePaperDollHoldsThePortraitPanelBetweenTheHandsAndTheSlotsBelow()
     {
         using var s = new ScreensHarness(1440, 960);
         SheetHeroes.OpenPlayed(s);
         var doll = s.Q(".paper-doll");
         Assert.Equal(["primaryHand", null, "offHand", "armor", "artifact1", "artifact2"], doll.ElementChildren.Select(e => e.GetAttribute("data-equipment-slot")));
         Assert.Equal(["Primary hand", "Off-hand", "Armor", "Artifact I", "Artifact II"], doll.Descendants().Where(e => e.HasClass("equipment-slot-label")).Select(e => e.TextContent));
-        // Q33: inert until GM3, the old "future" slot (nothing to press).
+        // GM3 step 16 (the user's Q96, in place of GM2's inert slots, Q33): the hero carries nothing, so each slot is the
+        // old empty one, its button choosing an item.
         Assert.All(doll.ElementChildren.Where(e => e.HasClass("equipment-slot")), slot =>
         {
-            Assert.True(slot.HasClass("equipment-slot-future"));
-            Assert.DoesNotContain(slot.Descendants(), e => e.IsButtonControl);
+            Assert.False(slot.HasClass("equipment-slot-future"));
+            var button = Assert.Single(slot.Descendants(), e => e.IsButtonControl);
+            Assert.Equal(("equipment-slot-empty-button", "Empty · Choose item", true), (button.ClassName, button.TextContent, button.HasAttribute("data-open-inventory")));
         });
         var panel = s.Q(".paper-doll > .portrait-panel");
         var view = s.Q($"#{SheetMarkup.ViewId}");

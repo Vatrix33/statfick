@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, Q89–Q95 and Q102–Q106, the user, 2026-12-05 to 2026-12-12)
+### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121 and Q129, the user, 2026-12-05 to 2026-12-13)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -211,8 +211,12 @@ in GM2 heroes' hands, and Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step
 made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
 `claude-work/gm3/step13/for-user/`; "How it works", "The manager's art in scratch"). Not the recommendation among them:
 Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75 and Q79; Q33 and Q74 are rejections and Q36 an approval on a condition, each
-in the user's words. Q82–Q84 on 2026-12-12 from step 11's first report, last; Q82 and Q83 the recommended
-option, Q84 not.
+in the user's words. Q82–Q84 on 2026-12-12 from step 11's first report (Q82 and Q83 the recommended option, Q84 not),
+and Q96–Q101 the same day from step 16's report at its approval stop, on its pairs (the port beside the old game, both
+themes, at 1 and 1.65; scratch: `claude-work/gm3/step16/approval/`), Q108–Q111 the same day from its report at its
+pause (what the comparisons with Chromium found after the word), Q119 and Q120 on 2026-12-13 from its report "ready
+for finals", Q121 the same day from the next one and Q129 from the one after, all the recommended option; step 11's and
+step 16's are listed last, in that order.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -574,6 +578,63 @@ From step 11, its report (2026-12-12):
 - **Q84 How strongly the rune glyphs glow: "Softer"** (2026-12-12; not the recommendation): 0.6 of the strength of step
   9's glowing runes, in the rune's colour, so a glyph never outshines a legendary part's own glow. (Not 1.0, as step 9's
   maker runes and step 6's test blade, the recommendation; not stronger with the item's rarity.)
+
+From step 16, the paper doll (2026-12-12), on its approval pairs (`claude-work/gm3/step16/approval/pair-*.png`, with its
+list of the differences from the old screen, `differences.txt`):
+- **Q96 The compact slots: "Approved (Recommended)"** (2026-12-12): a filled slot is a 64 px picture box with the item's
+  name and the old meta line ("rarity · Remove") beside it and three numbers below it in the old stat markup (a weapon's
+  Power, Accuracy and Crit chance, a staff's or wand's Melee power for Power; an armour's or shield's Armor, Evasion and
+  Level; an artifact's description); every number, the parts and the runes in the old forged tooltip; the maker's mark in
+  the tooltip's head only; an empty slot the old "Empty · Choose item" button, the off hand under a two-handed weapon the
+  old "Occupied by two-handed weapon". The sheet's own fixtures change with it (the slots, and the attributes 6 px lower).
+- **Q97 An id the data doesn't know in a slot: "Unavailable, kept (Recommended)"** (2026-12-12): the slot shows the name
+  its id gives, "Unavailable" and Q11's text ("This item's data isn't loaded: a mod that adds it may be switched off."),
+  with nothing to click; the id stays in the save (Q72). The old game showed such a slot as empty.
+- **Q98 The tooltip taller than the old one: "Keep it scrolling (Recommended)"** (2026-12-12): with every number in it the
+  forged tooltip passes the old stylesheet's height (70 % of the window) and scrolls inside, the runes below the fold
+  until scrolled; the old stylesheet's rule kept.
+- **Q99 The narrow doll: "Smaller picture, 2 columns (Recommended)"** (2026-12-12): below about 1000 px a slot's picture is
+  48 px and its numbers stand in two columns, so no label or value is cut; GM2's three-column layout of the doll kept.
+- **Q100 The figure holding its gear: "Keep 'stand' for now (Recommended)"** (2026-12-12): the figure keeps its `stand`
+  clip with the stand-ins in its hands (a two-handed weapon in the right hand only); looked at again when step 18's
+  weapon models and step 22's second hand's grip arrive (waiting on those steps).
+- **Q101 Where the equip messages show: "As the old game (Recommended)"** (2026-12-12): only on the inventory's status
+  line (`#inventory-status`, step 15's window); the sheet has no status line of its own for them.
+- **Q108 The 19 px the engine's grid added: "CSS fix now (Recommended)"** (2026-12-12): Q96's pairs were the engine's
+  renders, and its grid gave each filled slot's meta row about 19 px that Chromium doesn't (a picture spanning two rows
+  shared out past a row's growth limit); the slots are laid out as Chromium lays out the stylesheet (the old spacing),
+  by one rule in `sheet.css` (the compact name not clipped) until the engine's grid is fixed, an engine item in
+  `Docs/Engine-Plan.md`'s small tasks that removes the rule.
+- **Q109 An unavailable slot under the pointer: "No hover (Recommended)"** (2026-12-12): "It stays still under the
+  pointer, and its tooltip still shows": Q97's slot has no lift and no hover colours (nothing to click; `sheet.css`, the
+  control `pointer-events: none`), its words in the slot as before (it has no tooltip of its own), every other slot's
+  tooltip as it was.
+- **Q110 When Q99's narrow layout applies: "The slot's own width (Recommended)"** (2026-12-12): the 48 px picture and two
+  columns of numbers whenever a slot is too narrow for three columns, with the Field tools rail or without it, so no
+  number is ever cut (Q99's "below about 1000 px" left three columns cut from 1001 to 1271 px with the rail, to 1011 px
+  without). The engine has no container queries: media widths with and without the rail giving the same (step 16's
+  entry in "How it works", with the widths measured).
+- **Q111 The rounded dashed borders: "Step 24 + mask until then (Recommended)"** (2026-12-12): Blink dashes a rounded
+  border as one path around the box, the engine each side apart; the port goes to the engine's step 24. Until it lands
+  the empty slots' borders are masked in the three GM2 empty-doll fixtures (`sheet-doll-dark`, `sheet-doll-light`,
+  `sheet-narrow-doll-dark`) and in no other place; step 24 removes the mask. No limit changes.
+- **Q119 Two columns cut with the Field tools rail: "One column there (Recommended)"** (2026-12-13): with the rail
+  beside the page, from 842 to 1000 px of window, where a slot has 107–160 px and two columns of numbers need 160.3, each
+  slot shows its numbers in one column (91.1 px at the widest), the slots taller; nothing cut at any width from 820 to
+  1920 px, with the rail or without it.
+- **Q120 The narrow pages' bar: "Mask + fix in step 24 (Recommended)"** (2026-12-13): the engine paints the page under
+  the page's transparent horizontal scrollbar track, where Chromium shows the document's background; the bar's strip is
+  masked in the `doll-narrow-*` fixtures until the engine's step 24, which takes the scrollbar track's clip as a seventh
+  gap and removes the mask. No limit changes.
+- **Q121 The names beside the picture with the rail: "Picture above (Recommended)"** (2026-12-13): with the rail beside
+  the page, wherever the text column beside the 48 px picture is narrower than the widest word of a name or a meta line
+  (119.8 px, a masterwork's rarity tag; from 842 to 1059 px of window, the column 47–119.7 px), the picture sits above
+  the name and the meta line, which take the slot's whole width; from 1060 px, with the rail as a drawer (840 px and
+  under) and without the rail, beside them.
+- **Q129 A slot narrower than its rarity tag: "Narrower padding (Recommended)"** (2026-12-13): with the rail beside the
+  page from 841 to 879 px a slot has 107–119.66 px inside its padding, less than a masterwork's tag (119.8 px; to 849
+  px an uncommon's, 109.6), so the tag reached into the slot's padding; there the slot's padding is 4 px instead of 12
+  (123 px at the narrowest) and every tag fits. From 880 px and with the rail as a drawer, 12 px as before.
 
 ### The manager's decisions (GM3-P1–GM3-P72, 2026-12-04 to 2026-12-13)
 
@@ -1050,6 +1111,16 @@ From step 22 (asked by its worker, 2026-12-13):
   0.0006 and 0.0012 mm of them on frames. Why: they then test the grip as the game plays it (a hero's figure binds its
   clips at its race's size, `LiveViews`). Step 11's references are kept in scratch (`claude-work/gm3/step22/refs-race/
   step11/`). (Not made again at size 1, with no scene change.)
+
+The paper doll (2026-12-12):
+- **GM3-P70 A change of gear swaps the figure's items, not the figure (the manager, 2026-12-12, on step 16's report)**:
+  step 16 builds the hero's figure again on every change of what it holds, about 190 ms on the GPU (a save without a
+  rebuild 33 ms, with one 215–263 ms). The swap of the held items only is done in step 16 after a rebase on step 11 if
+  step 11 is on `main` by step 16's finals; otherwise it is a follow-up for step 18 and the rebuild stays. Measured either
+  way (step 16's entry in "How it works"). On 2026-12-13 the manager kept the rebuild in step 16 though step 11 came to
+  `main` first: the swap is step 18's follow-up. Step 16's own choices stand: `DollSlots` (its old item helpers step
+  15's since the rebase onto it; step 16's own `Screens/Items/ItemMarkup.cs` left), the picture box, the commands'
+  arguments, the figure's log line's "; wearing …" and "Melee power" for a staff or wand.
 
 ### Earlier decisions that bind GM3
 
@@ -3174,9 +3245,9 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
 - **The status line and step 16 (the contract):** `#inventory-status` (`<p class="spellbook-status" aria-live="polite">`
   under the list) is empty at first and when another character opens (Q91; the old said "Item catalogue ready", its
   files' load). `InventoryScreen.SetStatus(message, state)` is the old `setInventoryStatus`: the text, and the class
-  `spellbook-status` with ` is-<state>` when a state is given (`success`, `error`, as the old). The favourites write
-  `success`; step 16's equip actions write their messages there the same way (the old `equipItem`'s and
-  `unequipItem`'s), and the list follows the save (`Session.Saved` writes it again while the window is open).
+  `spellbook-status` with ` is-<state>` when a state is given (`success`, `error`, as the old); since step 16 it calls
+  the line's one writer, `InventoryMarkup.SetStatus`. The favourites write `success`; step 16's equip actions write
+  their messages there through the same writer (the old `equipItem`'s and `unequipItem`'s), and the list follows the save (`Session.Saved` writes it again while the window is open).
 - **The favourites:** ★/☆ through `ItemRules.ToggleFavourite`: the save changed, the message in the status line, the
   focus back on the item's new button (the page laid out first: a browser's `focus()` does, and an element not laid out
   can't take it).
@@ -3234,6 +3305,117 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
   buttons left out (`ItemRules.EquipSlots` gives it no slot, as the old code), a masterwork's own layout before the
   bows' upright box (none of the seven masterworks with a layout of their own is a bow), a part's "No effect" (every
   part has an effect: none in 30,000 pieces the old forge generated of every type at five levels).
+
+### Step 16: the paper doll and equipping (2026-12-12, the branch `gm3-step16`)
+
+- **The slots** (`Game/Statventure.Game/Screens/Sheet/DollSlots.cs`, the old `renderEquipmentSlots`, `app.js`
+  4135–4167, with the user's compact slots, Q15 and Q96): a filled slot is the old control (its classes,
+  `data-unequip-slot`, `data-item-category`) with a `surface` picture box (`#equipment-picture-<slot>`, Q6: the sheet's
+  `ItemViews`, step 15's `IItemViews`, show the item's still there when the slot is written and let it go when it is
+  written again or the sheet hides; until step 20's views, `NoItemViews`, its dark box with the rarity's glow), the
+  name, the old meta line and three key
+  numbers in the old stat markup (`DollSlots.KeyRows`: a weapon's Power, Accuracy and Crit chance, a staff's or wand's
+  Melee power for Power; armour's and a shield's Armor, Evasion and Level; an artifact's description, clamped); anything
+  else in a slot keeps its first three rows. Every number, the parts and the runes are in the old forged tooltip
+  (`DollSlots.Tooltip` and `Stats` on step 15's old helpers, `InventoryMarkup` and `MakerMarks`: the makers' 11 marks,
+  the parts, the runes; the slot's stats block between the description and "Parts"); the maker's mark in the tooltip's
+  head only. An empty slot is
+  the old "Empty · Choose item" button (`data-open-inventory`, which runs step 15's `open-inventory=<slot>`), the off
+  hand under a two-handed weapon the old "Occupied by two-handed weapon" (`is-blocked`). An id the data doesn't know
+  (Q97) shows its name as the id gives it, "Unavailable" and Q11's words, nothing to click, and stays still under the
+  pointer (Q109: `pointer-events: none`). The old markup is held to the new oracle module `equipment-slots`
+  (`Tools/OldGameOracle/modules/equipment-slots.cjs`, the old `renderEquipmentSlots`, `placeForgedTooltip` and the
+  makers' logos, in the test client), slot for slot, for every forged kind and rarity, the artifacts, the masterworks
+  and the unknown ids (`DollSlotsTests`).
+- **The tooltip** (`DollSlots.PlaceTooltip`, the old `placeForgedTooltip`, 4407–4421, on `pointerenter` and `focus` of
+  a forged item's control): beside the slot, to the right when it fits in the window (12 px from its edge, 10 px from
+  the slot), else to the left, else where the stylesheet puts it; its top the slot's, shifted up to stay in the window;
+  taller than the old one with every number in it, it scrolls inside past 70 % of the window (Q98).
+- **Equipping** (`SheetScreen`): `unequip-item=<slot>` (a filled slot's click) and `equip-item=<slot> <id>` (step 15's
+  form; the inventory's buttons run it) are the old `unequipItem` and `equipItem` through `ItemRules.Equip` and
+  `Unequip` with the sheet's context: done, the hero saved and logged (`[Sheet] <message>: <numbers>`), the slots
+  written again (only a slot whose content changed: the one under the pointer keeps its tooltip); refused, nothing saved
+  or logged. Either message goes to the inventory's status line, `#inventory-status`, through its one writer
+  `InventoryMarkup.SetStatus`, the old `setInventoryStatus` (Q101; out of sight while the inventory is shut, as in the
+  old game). The sheet's numbers count the gear
+  (`ItemRules.Context`: the artifacts' and the worn equipment's totals; `ForgeRules.FixedRunes` made public for it).
+- **The figure** (`Figures/WornGear.cs`; `LiveViews.ShowFigure(surface, race, look, gear)`): the primary hand's weapon
+  on `socket.hand.R`, a one-handed weapon in the off hand on `socket.hand.L`, a shield on `socket.shield.L`, a
+  two-handed weapon in the right hand only (its second hand's grip is step 22's), as GM2's stand-in sword and shield
+  until the art (steps 11 and 18); armour and artifacts not worn (Q1, Q2); the `stand` clip kept (Q100, waiting on
+  steps 18 and 22). Other gear on the same look builds the figure again into the same view, its clock carried on; a
+  colour alone recolours it. Gear that can't be worn (a mod's model or socket missing) is logged and the figure shown
+  without it. The figure's log line ends `; wearing <model> on <socket>, …`. The portraits frame the figure without what
+  it holds (`Portraits.RestPoints(actor, items: false)`), so taking up a shield doesn't move it in its panel.
+- **The rebuild, measured (GM3-P70)** (the GPU, the sheet's view, `ShowFigure` and a frame, twelve gear changes after
+  the view was ready): 1108, 638, 595 and 560 ms for the first four (the models read and the pipelines made), then
+  225–289 ms, a median of 257 ms; a change of colour alone 0.3–1.6 ms. Step 11 came to `main` before step 16's finals
+  and the manager kept the rebuild (2026-12-13): swapping the held items without rebuilding the figure is a follow-up
+  for step 18 (GM3-P70).
+- **Merged with steps 11, 15 and 22** (2026-12-13, the rebase onto them): step 16's own old item helpers
+  (`Screens/Items/ItemMarkup.cs`) left for step 15's: the doll writes with `InventoryMarkup`'s `E`, `RarityTag`,
+  `RarityClass`, `Logo`, `Parts` and `Runes` (the last three made public; `Parts` no longer takes the item) and
+  `MakerMarks`, and keeps only its tooltip, its stats and `ForgedOf`. One `open-inventory` (the inventory registers it;
+  an empty slot runs it, `SheetScreen.InventoryCommand`); `equip-item` registered by the sheet, run by the inventory's
+  buttons (`InventoryScreenTests.TheEquipButtonsAskForTheSlotAndTheItem` now sees the real equip: the weapon in the hand,
+  the message on the line); the status line's one writer `InventoryMarkup.SetStatus` (`InventoryScreen.SetStatus` and
+  the sheet both call it); the slots' pictures through `IItemViews`. Step 11's composite items in the portraits' rest
+  points (`Portraits.RestPoints`: the items' parts, skipped as the items are with `items: false`). The sheet's ten
+  goldens captured again (step 15's enabled Inventory with step 16's slots).
+- **The narrow doll (Q99, Q110, Q119, Q121, Q129)**: a slot too narrow for three columns of numbers has a 48 px
+  picture and two columns, and one too narrow for two has one. The engine has no container queries, so `sheet.css`
+  gives the slot's own width as window widths: three columns need 250.4 px of the slot (a staff's MELEE POWER,
+  ACCURACY and CRIT CHANCE, the widest labels; no value is wider than its label at any level up to 999: measured with
+  a probe over the 556 ids of the slots' oracle and those ids at levels 99–999), which the slots have from 1012 px
+  without the Field tools rail taking room and from 1272 px with it. Two need 160.3 px, which the slots lack only with
+  the rail from 842 to 1000 px (107–160 px; 160.66 at 1002): there one column (91.1 px at the widest; Q119), from 841
+  px (the rail beside the page; at 840 px and under it is a drawer) to 1001 px. The names and the meta lines beside
+  the picture need 119.8 px (their widest word, a masterwork's rarity tag; a name's longest word, "Thunderstone", 99.8
+  px; the same probe), which the column beside the 48 px picture has without the rail at every width (129 px at 820
+  px) and with it from 1060 px (180 px of slot less 60): from 841 to 1059 px the picture stands above them and they
+  take the slot's whole width (Q121). From 841 to 879 px the slot itself is narrower than that inside its 12 px
+  padding (107–119.66 px), so its padding is 4 px there (123 px at the narrowest; Q129).
+  `DollSlotsTests.ASlotTooNarrowForThreeColumnsOfNumbersHasTwoAndForTwoOne` holds it at every even width from 820 to
+  1920 px and at 841 and 879 px (Q129's edges), with the rail and without: the picture's size and place, the numbers
+  10 px under the text, the slot's padding, the columns, nothing cut, no name, meta line or tag sticking out of its
+  box, an artifact's description one column the numbers' whole width.
+- **The engine's grid (Q108)**: `sheet.css`'s `overflow: visible` on the compact name (`.is-compact >
+  .equipment-slot-item-name`) lays the slot out as Chromium does until the engine's grid shares a spanning item's space
+  as Blink does (`Docs/Engine-Plan.md`'s small tasks, "A grid item spanning rows …", which removes the rule).
+- **An engine fix (the hover after a forced layout)**: a script's forced layout (`UiDocument.UpdateLayout`: an
+  element's size asked for) no longer moves the hover; as Blink, the hover under a still pointer follows the content at
+  the next frame (`UiDocument`'s `_forcedLayouts`; Blink's `MayUpdateHoverWhenContentUnderMouseChanged`, the hover
+  updated at `BeginMainFrame`). Before, the doll's tooltip placing itself on `pointerenter` under the pointer recursed
+  without end (the stack overflowed: the tooltip's layout moved the hover, which entered the control again).
+  `UiInputTests.AForcedLayoutLeavesTheHoverToTheFrame`.
+- **The fixtures** (`Tests/Statventure.Game.Tests/Screens/DollScreenFixtures.cs`, both themes): `doll-filled`,
+  `doll-two-handed`, `doll-tooltip`, `doll-unknown` (1440 × 960 scrolled 870) and `doll-narrow` (820 × 1000 scrolled
+  1198). Chromium's references are captured in a headless compositor whose pointer rests 1200 device px down and right
+  of the page's corner (at 1.65 the page's 727 px): each page is scrolled so that nothing under it lights
+  (`DollScreenFixturesTests`, GM2's three fixtures of the empty doll held to it too, `sheet-doll-*` scrolled to 800 for
+  it). `doll-tooltip` shows the primary hand's tooltip as the pointer's entering places it, the tooltip itself not
+  under the pointer (`pointer-events: none` in the fixture): hovered, its slot rises 1 px, and the engine draws the
+  tooltip's lines softened under that fractional lift at 1.65 where Chromium draws them crisp (0.21 % of the light
+  page; `Docs/Notes.md`, step 16's gotchas). The narrow pages have
+  the gap below the doll under the page's horizontal bar (the hidden tooltips overflow the page, in Chromium too), where
+  the engine paints the slots' shadows through the bar's transparent track and Chromium the document's background
+  (`Docs/Engine-Plan.md`'s small tasks, "The page's contents paint under its scrollbars"): the bar's strip is masked in
+  the two until the engine's step 24 (Q120, `DollScreenFixtures.PageBarStrip`, the mask entry
+  `GameScreenFixtures.PageHorizontalBar`: the window's width, from a pixel above the bar, 10 px thick at 1 and 17 device
+  px at 1.65, to the window's bottom). With it `doll-narrow-light` differs in 0.022 % at 1 and 0.027 % at 1.65 (0.427 %
+  and 0.488 % without), `doll-narrow-dark` in 0.030 % and 0.011 % (it passed without it too). GM2's
+  three fixtures of the empty doll mask the empty slots' borders alone (Q111,
+  `DollScreenFixtures.EmptySlotBorders`: a mask selector ending ` |border` masks the border's ring and the corners'
+  radii, `GameScreenFixtures.BorderOnly`) until the engine's step 24. With the mask (without it), the share of pixels
+  past the tolerance, the limit 0.2 %: `sheet-doll-dark` 0.020 % (0.205 %) at 1 and 0.012 % (0.124 %) at 1.65,
+  `sheet-doll-light` 0.019 % (0.204 %) and 0.022 % (0.134 %), `sheet-narrow-doll-dark` 0.015 % (0.375 %) and 0.002 %
+  (0.220 %). The step's own fixtures need no mask (every slot filled, or blocked).
+- **Tests**: `DollSlotsTests` (the markup against the oracle, the marks, the key rows, the tooltip's place, the narrow
+  widths, the old helpers' branches no item reaches), `DollActionsTests` (the click, the commands, refusals, an
+  unavailable item, the numbers and the figure, the slots' pictures through the item views), `WornGearTests` (the sockets, the rebuild in place, gear that can't be worn), `DollScreenFixturesTests` (the resting
+  pointer, Q111's mask the borders alone), `SheetScreenTests` (Q33's test on the approved slots; GM2's fixture tests
+  given the new framing and masks) and `UiInputTests.AForcedLayoutLeavesTheHoverToTheFrame`. `DollActionsTests` read the
+  log, so they run in the "Game log" collection, apart from the tests beside them.
 
 ### The manager's art in scratch (steps 4, 9 and 13)
 
@@ -3599,3 +3781,24 @@ step 15 is done.** The Church of Talos's armour (step 13) is built and checked, 
   its race's size in the hand (Q82), step 11's two gear scenes' references made again at their races' sizes (the
   manager's GM3-P72), Q104 measured again at those sizes and left. 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`; mutations 66: 63 killed,
   2 that can't differ, 1 the scenes file's writer can't see; the end-to-end flow 639 of 639 on the GPU (443 s).
+- **2026-12-12 and 13, step 16 (the paper doll and equipping), on `gm3-step16`, done:** built ("How it
+  works", step 16): the compact slots and the old forged tooltip, equipping and taking off with the messages on the
+  inventory's status line, the sheet's numbers counting the gear, the figure holding its weapons and shield (the
+  stand-ins) and built again on a change (257 ms, GM3-P70: the swap is step 18's), the narrow doll by the slot's own
+  width (Q110), one column of numbers where the Field tools rail leaves too little room for two (Q119), the picture
+  above the name where it leaves too little beside it (Q121) and a narrower padding where the slot is narrower than a
+  rarity tag (Q129), the engine's grid worked round (Q108), an engine fix (the hover after a forced layout; the doll's
+  tooltip had overflowed the stack), GM2's three empty-doll fixtures masked at the empty slots' borders (Q111) and the
+  narrow doll's two at the page's horizontal scrollbar (Q120), both until the engine's step 24. Recorded with it: the
+  user's Q96–Q101 (its approval stop), Q108–Q111 (its report), Q119 and Q120 (its report "ready for finals"), Q121 and
+  Q129 (the next two), and the manager's GM3-P70. Rebased on 2026-12-13 onto steps 11, 15 and 22 and merged with step
+  15's code ("How it works", step 16, "Merged with steps 11, 15 and 22"); the new test of the slots' pictures through
+  the item views found a picture let go twice (the slot's new markup stored before its old picture was let go), fixed.
+  Breaks: 121, the code's 90 mutations (13 of the merge) and the stylesheet's 31 (`sheet.css`, `ui.pak` made again for
+  each): 117 caught (the three that first stood as branches no item reaches
+  caught by a test of the old helpers, the drawer's picture over two rows once the width test held the picture over
+  the name's and the meta line's rows), 4 that can't differ: a caster's rune line, which no old caller shows either;
+  the gear's colours, which no gear has until step 18; a refusal's guard, which the sheet's `Act` already makes; the
+  compact artifact's one column, which the old stylesheet gives too unless a word is wider than the slot. 11217 + 1706 =
+  12923 tests on the GPU and on lavapipe (60 new), tested on `e90b37b6`; the end-to-end flow 639 of 639 on the GPU
+  (445 s).
