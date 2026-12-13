@@ -2691,6 +2691,20 @@ and waits for the user's go, asked when its milestone reaches it:
   scroller's end; for the manager): an `overflow: auto` box overflowing by under a pixel, whose rounded sizes are equal,
   gets a scrollbar in the engine where Chromium gives it none (`PaintLayerScrollableArea::HasVerticalOverflow`), and a
   hidden scroller whose range is a pixel or none draws its text LCD in the engine where Chromium's is grayscale.
+- **The inventory's and the paper doll's gaps against Chromium** (found by GM3 steps 15 and 16, 2026-12-12 and 13: the
+  user's Q93, Q94, Q105, Q111 and Q120; the manager's GM3-P69, an engine step of their own). **Met and fixed by GM3 step
+  24** (2026-12-13; `Docs/Compositing-Port.md`, "SVG colours and dashes, faded text, dashed sides, the empty gutter, the
+  view's clip"; `Docs/Game/Arms.md`, "How it works", step 24): the SVG painter's fill, stroke and their kin from the
+  cascade (an epic rune's icon purple by the game's rule) and its dashes as Skia's (the empty rune slot's diamond); the
+  faded rune slot's text grayscale as Chromium's (the rounded clip of the bleed avoidance ends the opaque analysis); a
+  dashed border painted side by side as Blink's, each side by its own width, rounded sides round the centreline; an
+  unused stable gutter left empty (no arrows); the page's content clipped to the view less its scrollbars, a filter's
+  input not (the clip expander), so a transparent scrollbar track shows the page's background. Found beside it and left
+  (for the manager): the svg root not snapped to whole device pixels; CSS `opacity` and `color` on SVG children; the
+  SVG painting properties' transitions discrete; dotted borders, dashed outlines and borders mixing dashed with other
+  styles on the canvas's shader; a square-capped zero-length dash not drawn; the horizontal thumb a device pixel long at
+  1.65 for some sizes; a page 0.15 px over the view overflowing at 1.65 (the known "overflowing by under a pixel");
+  Chromium's dark row under an own-layer box ending a fraction into a device pixel at 1.65.
 
 ### The three decision-id collisions
 
@@ -3309,3 +3323,12 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   figure binds its clips at its race's size in the hand (Q82); step 11's two gear scenes' references made again at
   those sizes (the manager's GM3-P72, 2026-12-13). 11216 + 1647 = 12863 tests on the GPU and on lavapipe (42 new), tested on `73f18136`;
   mutations 66, 63 killed, 2 that can't differ, 1 the scenes file's writer can't see; the end-to-end flow 639 of 639.
+- **2026-12-13, GM3 step 24 done (the branch `gm3-step24`):** the engine gaps steps 15 and 16 found against Chromium,
+  closed as Blink 152 paints them (`Docs/Game/Arms.md`, "How it works", step 24; "Engine items the port will meet"): the
+  SVG painter's fill, stroke and their kin from the cascade and its dashes (Q93), the faded rune slot's grayscale text
+  and dashed borders side by side (Q105, Q111), an unused stable gutter left empty (Q94), the page clipped to the view
+  less its scrollbars with the filters' clip expander (Q120); step 15's mask removed (Q106) and step 16's two (Q111,
+  Q120), the fixtures passing without them (GM2's three empty-doll fixtures at 0.004–0.025 %, the narrow doll's two at
+  0.011–0.030 %); 27 fixtures nearer Chromium, none further but where a mask came off. 11274 + 1704 = 12978 tests on the
+  GPU and on lavapipe (57 new), tested on `98332e58`; mutations 57, 51 caught, 6 that can't differ or differ in
+  anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s).

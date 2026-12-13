@@ -3267,7 +3267,9 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
   Chromium each side by its own width). Until then the fixtures mask the empty rune slot's box (Q106,
   `InventoryScreenFixtures.EmptyRuneSlotMask`, `.forged-rune.is-empty`): step 24 removes the mask and must pass without
   it. Without the mask `inventory-exotic-end-light` at 1 differs by 6,951 pixels (0.50 %, its three empty slots 6,807 of
-  them) and `inventory-matching-end-dark` by 2,855 (0.21 %).
+  them) and `inventory-matching-end-dark` by 2,855 (0.21 %). **Done by step 24** (2026-12-13; "How it works", step
+  24): the five gaps closed and the mask removed; with the slots compared `inventory-exotic-end-light` differs by 182
+  pixels at 1 (0.013 %) and `inventory-matching-end-dark` by 536 (0.039 %).
 - **Q92:** the empty list's words as wide as the old's 32ch (32 of Lato's "0", 0.58 em: 18.56 em, `inventory.css`); the
   engine item "The `ch` and `ex` units as half an em" stays open.
 - **The fixtures** (`Tests/Statventure.Game.Tests/Screens/InventoryScreenFixtures.cs`, 33 at 1440 × 960, the themes
@@ -3409,7 +3411,10 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
   radii, `GameScreenFixtures.BorderOnly`) until the engine's step 24. With the mask (without it), the share of pixels
   past the tolerance, the limit 0.2 %: `sheet-doll-dark` 0.020 % (0.205 %) at 1 and 0.012 % (0.124 %) at 1.65,
   `sheet-doll-light` 0.019 % (0.204 %) and 0.022 % (0.134 %), `sheet-narrow-doll-dark` 0.015 % (0.375 %) and 0.002 %
-  (0.220 %). The step's own fixtures need no mask (every slot filled, or blocked).
+  (0.220 %). The step's own fixtures need no mask (every slot filled, or blocked). **Both masks removed by step 24**
+  (2026-12-13; "How it works", step 24; `Docs/Compositing-Port.md`, "What moved"): without them `sheet-doll-dark` 0.020 %
+  and 0.014 %, `sheet-doll-light` 0.022 % and 0.025 %, `sheet-narrow-doll-dark` 0.016 % and 0.004 %, `doll-narrow-dark`
+  0.030 % and 0.011 %, `doll-narrow-light` 0.022 % and 0.027 %.
 - **Tests**: `DollSlotsTests` (the markup against the oracle, the marks, the key rows, the tooltip's place, the narrow
   widths, the old helpers' branches no item reaches), `DollActionsTests` (the click, the commands, refusals, an
   unavailable item, the numbers and the figure, the slots' pictures through the item views), `WornGearTests` (the sockets, the rebuild in place, gear that can't be worn), `DollScreenFixturesTests` (the resting
@@ -3644,6 +3649,54 @@ GM3-P12, GM3-P51; Q2; the user's Q102–Q104 ("Questions from the steps"); the r
   fields: the change shows as the file's diff, and the references made from it would be held at 1, which the gear
   scenes then fail; nor `GearReferenceTests`' stack bound at 1, which can't differ: a scene of one clip is posed by its
   binding, the stack giving only the follows' weights, by time.
+### Step 24: SVG colours and dashes, faded text, per-side dashes, the empty gutter, the view's clip (2026-12-12 and 13, the branch `gm3-step24`)
+
+Seven engine gaps against Chromium 152 that steps 15 and 16 found (the user's Q93, Q94, Q105, Q111 and Q120; GM3-P69):
+Blink's rule ported for each, and held to Chromium's main frame at 1 and 1.65. The rules, the engine's files and the
+numbers are in `Docs/Compositing-Port.md`, "SVG colours and dashes, faded text, dashed sides, the empty gutter, the
+view's clip".
+- **SVG paint from the cascade (Q93).** `fill`, `stroke`, their opacities, `stroke-width`, the dashes, `fill-rule`, the
+  caps and the joins are taken from author rules and the style attribute above the presentation attributes, inherited
+  from the HTML around an svg too (`UI/Style/Properties.Svg.cs`, `UiPainter.Svg.cs`). An epic rune's icon is purple
+  by the game's rule, as the old game's. `ui.pak` was made again: its compiled stylesheets keep these properties now.
+- **SVG dashes (Q93).** `stroke-dasharray` and `stroke-dashoffset` are drawn as Skia's dash path effect
+  (`Canvas/StrokeDash.cs`), so the empty rune slot's diamond is dashed.
+- **The faded slot's text (Q105).** Under the clip-layer bleed avoidance (a rounded box whose border doesn't hide its
+  background's edge) the painter records Blink's rounded clip. That clip ends the opaque analysis, so the empty rune
+  slot's text in its .78 group is grayscale as Chromium's.
+- **Dashed borders (Q105, Q111).** A border whose visible sides are all dashed is painted side by side as Blink's
+  `BoxBorderPainter` paints it (`UI/Paint/DashedBorderPainter.cs`). Each side is dashed by its own width; a rounded side
+  is dashed round the centreline and clipped to its quad. Under the clip layer a rounded box with a background is
+  clipped to its outer edge once, not side by side.
+- **The empty gutter (Q94).** `scrollbar-gutter: stable` with nothing to scroll keeps its room and paints no bar or
+  arrows. Content may paint into the empty gutter, and the horizontal thumb is as long as Chromium's
+  (`LayoutBox.VerticalGutterOnly`, `OverflowClipWidth`).
+- **The view's clip (Q120).** The page is clipped to the view less its scrollbars, so a transparent track shows the
+  page's background. A blur or a drop shadow reads its input from past the clip, as Blink's clip expander does
+  (`UiPainter.Traverse`, `Canvas.PushLayer`).
+- **Tests:** `Ui/SvgPaintReferenceTests` (6), `Ui/DashedBorderReferenceTests` (25), `Ui/ScrollbarGutterReferenceTests`
+  (5) and `Ui/ViewClipReferenceTests` (21): main-frame pages captured in Chromium in a headless cage, compared page by
+  page and drawing by drawing, box by box or strip by strip, and each faded slot's text checked LCD or grayscale as
+  Chromium's. `LcdTextRuleReferenceTests`' fringe count is shared (internal).
+- **What moved:** of every screen comparison of both test projects, nothing got worse. 25 existing comparisons moved:
+  the old game's screens (an SVG a rule leaves unfilled), `ui-bg-layers@1.65` and step 15's inventory came nearer
+  Chromium, and six pages' scrollbar columns changed by 1 to 9 levels.
+- **Step 15's mask removed (Q106):** the inventory's fixtures compare the empty rune slot again and pass:
+  `inventory-exotic-end-light` 182 pixels past 12 levels at 1 (0.013 %; 6,951 on `main` without the mask) and
+  `inventory-matching-end-dark` 536 (0.039 %; 2,855).
+- **Left for the manager** (found beside it, not this step's; `Docs/Game-Plan.md`, "Engine items the port will meet"):
+  - the svg root not snapped to whole device pixels;
+  - CSS `opacity` and `color` on SVG children;
+  - the SVG painting properties' transitions are discrete;
+  - dotted borders, dashed outlines and borders mixing dashed with other styles still on the canvas's shader;
+  - a square-capped zero-length dash;
+  - the horizontal thumb a device pixel long at 1.65 for some sizes;
+  - a page 0.15 px over the view overflowing at 1.65;
+  - Chromium's dark row under a box that is a layer of its own, where it ends a fraction into a device pixel at 1.65.
+- **Checked by breaking:** 57 breaks (`mutate.py`, `claude-work/gm3/step24/mutations/`), 51 caught after the pages had
+  cases added for the first run's survivors (black and white boxes 16 to 24 px thick, nested HTML ancestors, a keyframe's
+  `inherit`, a dashed triangle's apex). Six stand: four can't differ, and two move only antialiased pixels under the
+  60-level limit (`Docs/Compositing-Port.md`, "Breaks" in this step's section).
 
 ## Checks by hand on Linux
 
@@ -3655,7 +3708,8 @@ list); none yet.
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
 by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11); in wave 4
-step 15 is done.** The Church of Talos's armour (step 13) is built and checked, its approval next.
+steps 15 and 16 are done; step 24, the engine gaps steps 15 and 16 found, is done.** The Church of Talos's armour
+(step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -3802,3 +3856,12 @@ step 15 is done.** The Church of Talos's armour (step 13) is built and checked, 
   compact artifact's one column, which the old stylesheet gives too unless a word is wider than the slot. 11217 + 1706 =
   12923 tests on the GPU and on lavapipe (60 new), tested on `e90b37b6`; the end-to-end flow 639 of 639 on the GPU
   (445 s).
+- **2026-12-13, step 24 done (the branch `gm3-step24`, worked on 2026-12-12 and 13):** SVG colours and dashes, faded
+  text, per-side dashes, the empty gutter and the view's clip ("How it works", step 24): the seven engine gaps steps 15
+  and 16 found (the user's Q93, Q94, Q105, Q111 and Q120; GM3-P69) closed as Blink 152 paints them, each held to
+  Chromium on new pages (57 new tests); step 15's empty rune slot mask removed (Q106) and its fixtures passing without
+  it; step 16's two masks removed (Q111's empty slots' borders in GM2's three empty-doll fixtures, now 0.004–0.025 %,
+  0.124–0.375 % on `main` without the mask; Q120's strip in the narrow doll's two, now 0.011–0.030 %, 0.427–0.488 % for
+  `doll-narrow-light` without it). Against `main` at step 16, 27 fixtures nearer Chromium and none further but where a
+  mask came off. 11274 + 1704 = 12978 tests on the GPU and on lavapipe (57 new), tested on `98332e58`; mutations 57, 51
+  caught, 6 that can't differ or differ in anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s).

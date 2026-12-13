@@ -51,6 +51,8 @@ public static class StyleDifference
         nameof(ComputedStyle.Filters), nameof(ComputedStyle.BackdropFilters), nameof(ComputedStyle.MixBlendMode), nameof(ComputedStyle.Isolate), nameof(ComputedStyle.WillChange),
         nameof(ComputedStyle.ClipPath), nameof(ComputedStyle.OutlineWidth), nameof(ComputedStyle.OutlineStyle), nameof(ComputedStyle.OutlineColor),
         nameof(ComputedStyle.OutlineOffset), nameof(ComputedStyle.ObjectFit), nameof(ComputedStyle.ClipRect),
+        // The SVG painting properties (only the SVG painter reads them; an svg's geometry doesn't depend on them).
+        nameof(ComputedStyle.SvgDeclared),
     ];
 
     /// <summary>

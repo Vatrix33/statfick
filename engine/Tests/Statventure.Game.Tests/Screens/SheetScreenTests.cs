@@ -475,12 +475,10 @@ public class SheetScreenTests
     [Fact]
     public void TheSealsMaskCoversTheSealAndNothingElseOfThePage()
     {
-        // The user's Q50: the seal is left out of the sheet's picture comparisons, in every fixture showing the sheet; and,
-        // the user's Q111 (GM3 step 16), the empty slots' borders in the three of the empty doll until the engine's step 24.
+        // The user's Q50: the seal is left out of the sheet's picture comparisons, in every fixture showing the sheet, and
+        // nothing else (the empty doll's slots' borders compared since the engine's step 24, the user's Q111).
         Assert.All(GameScreenFixtures.All.Where(f => f.Name.StartsWith("sheet-", StringComparison.Ordinal) || f.Name.StartsWith("page-", StringComparison.Ordinal)
-            || f.Name.StartsWith("menu-page-", StringComparison.Ordinal)), f => Assert.Equal(
-                f.Name is "sheet-doll-dark" or "sheet-doll-light" or "sheet-narrow-doll-dark" ? [SheetScreenFixtures.SealMask, DollScreenFixtures.EmptySlotBorders] : [SheetScreenFixtures.SealMask],
-                f.Masks));
+            || f.Name.StartsWith("menu-page-", StringComparison.Ordinal)), f => Assert.Equal([SheetScreenFixtures.SealMask], f.Masks));
         Assert.All(GameScreenFixtures.All.Where(f => f.Name.StartsWith("start-", StringComparison.Ordinal) || f.Name.StartsWith("dialog-", StringComparison.Ordinal)), f => Assert.Null(f.Masks));
         foreach (var scale in GameScreenFixtures.Scales)
             foreach (var name in new[] { "sheet-played-light", "sheet-drawer-closed-light" })

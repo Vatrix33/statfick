@@ -402,8 +402,8 @@ public class LongListReferenceTests(GpuFixture gpu)
     /// the view (its pixels there differ from the row hidden), and the view is painted the same with the cull rect not
     /// expanded (the view alone, so the row is left out unless its ink is bounded right) as without culling. In a
     /// scroller (200 × 100 at 10, 10), or for a filter or a blurred text shadow on the page itself (its view 200 × 100
-    /// drawn at the top of a target 400 × 400, so nothing clips a row below the view before its blur spreads it, as
-    /// Blink's clip expander doesn't; the engine clips a blur's contents by the clips around it); the row 20 px tall (or
+    /// drawn at the top of a target 400 × 400: the view's clip cuts the page there, and a row below the view still blurs
+    /// into it, the clip kept from the filter's input as Blink's clip expander keeps it, GM3 step 24); the row 20 px tall (or
     /// as tall as its style sets), above the view by the gap or, when the gap is negative, below it; in a wrapper (a
     /// blur, a transform) the rows around it are in it too.
     /// </summary>

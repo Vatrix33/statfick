@@ -23,20 +23,6 @@ sealed class DollScreenFixtures : IGameScreenFixtures
 {
     const int Width = 1440, Height = 960, Narrow = 820, NarrowHeight = 1000;
 
-    /// <summary>
-    /// The empty slots' rounded dashed borders, which Blink dashes as one path around the box and the engine side by side:
-    /// masked, their borders alone, in GM2's three fixtures of the empty doll until the engine's step 24 (the user's Q111;
-    /// <c>Docs/Engine-Plan.md</c>, "Rounded dashed borders dashed side by side").
-    /// </summary>
-    public const string EmptySlotBorders = ".equipment-slot-empty-button" + GameScreenFixtures.BorderOnly;
-
-    /// <summary>
-    /// The page's horizontal scrollbar, under whose transparent track the engine paints the page where Chromium shows the
-    /// document's background: masked, its strip alone, in the narrow doll's fixtures until the engine's step 24 (the user's
-    /// Q120; <c>Docs/Engine-Plan.md</c>, "The page's contents paint under its scrollbars").
-    /// </summary>
-    public const string PageBarStrip = GameScreenFixtures.PageHorizontalBar;
-
     /// <summary>A rare longsword with a rune and an empty slot (Hearthforge's main part).</summary>
     public const string Longsword = "weapon-forged-longsword-30-hfmoo-elbir-hmpin-s2pre";
 
@@ -86,9 +72,9 @@ sealed class DollScreenFixtures : IGameScreenFixtures
                 yield return Doll($"doll-two-handed-{t}", Width, Height, theme, TwoHanded, 870);
                 yield return Doll($"doll-tooltip-{t}", Width, Height, theme, Full, 870, then: s => ShowTip(s, EquipmentSlot.PrimaryHand));
                 // The doll whole, the gap below it under the page's horizontal bar (the hidden tooltips overflow the page,
-                // in Chromium too), where the engine paints the slots' shadows that Chromium clips: the bar's strip masked
-                // until the engine's step 24 (Q120, PageBarStrip).
-                yield return Doll($"doll-narrow-{t}", Narrow, NarrowHeight, theme, Full, 1198, pageBar: true);
+                // in Chromium too): the page clipped to the view less its bars, its background under the transparent track
+                // (the user's Q120; masked until the engine's step 24).
+                yield return Doll($"doll-narrow-{t}", Narrow, NarrowHeight, theme, Full, 1198);
                 yield return Doll($"doll-unknown-{t}", Width, Height, theme, Unknown, 870);
             }
         }
@@ -108,8 +94,8 @@ sealed class DollScreenFixtures : IGameScreenFixtures
         control.Descendants().Single(e => e.HasClass("forged-tooltip")).SetStyle("pointer-events", "none");
     }
 
-    static GameScreenFixture Doll(string name, int width, int height, GameTheme theme, ActorGear gear, float scroll, Action<ScreensHarness>? then = null, bool pageBar = false) =>
-        new(name, width, height, theme, Masks: pageBar ? [SheetScreenFixtures.SealMask, PageBarStrip] : [SheetScreenFixtures.SealMask], Setup: h =>
+    static GameScreenFixture Doll(string name, int width, int height, GameTheme theme, ActorGear gear, float scroll, Action<ScreensHarness>? then = null) =>
+        new(name, width, height, theme, Masks: [SheetScreenFixtures.SealMask], Setup: h =>
         {
             var s = new ScreensHarness(h);
             h.Frame();

@@ -151,8 +151,14 @@ public sealed partial class UiPainter : IDisposable
         if (viewport.Children.FirstOrDefault() is { } root)
         {
             PaintCanvasBackground(viewport, root);
+            // The view's overflow clip (LayoutView's OverflowClipRect, the property trees' viewport clip): the view less
+            // its scrollbars, around everything but the document's background and the page's scrollbars, so a
+            // scrollbar's transparent track shows the background, as Chromium's does (GM3 step 24). A filter's input
+            // isn't clipped by it (the canvas's clip expander), its output is.
+            _canvas.PushClip(new RectF(0, 0, viewport.PaddingBoxWidth, viewport.PaddingBoxHeight));
             // The root element makes the root stacking context.
             PaintNormalFlow(root);
+            _canvas.PopClip();
             PaintViewportScrollbars(viewport, root);
         }
         if (analyze)
@@ -507,7 +513,7 @@ public sealed partial class UiPainter : IDisposable
             return 0;
         var exact = Placed(box);
         var rect = Snap(exact);
-        var exactPadding = new RectF(exact.X + box.Border.Left, exact.Y + box.Border.Top, box.PaddingBoxWidth, box.PaddingBoxHeight);
+        var exactPadding = new RectF(exact.X + box.Border.Left, exact.Y + box.Border.Top, box.OverflowClipWidth, box.PaddingBoxHeight);
         // Blink clips to the overflow clip rect pixel-snapped (its edges rounded).
         static float Round(float v) => MathF.Round(v, MidpointRounding.AwayFromZero);
         var padding = RectF.FromEdges(Round(exactPadding.Left), Round(exactPadding.Top), Round(exactPadding.Right), Round(exactPadding.Bottom));
@@ -760,7 +766,7 @@ public sealed partial class UiPainter : IDisposable
         if (scrollTranslation is not null)
             _canvas.RecordScrollHitTest(properties.BorderBox, scrollTranslation, box, scrollTranslation.Scroll!.ContainerRect);
         // Classic (non-overlay) scrollbars paint in the background phase, before the scrolling background.
-        if (box.Element is { } element && (box.VerticalScrollbar > 0 || box.HorizontalScrollbar > 0))
+        if (box.Element is { } element && (box.HasVerticalScrollbar || box.HorizontalScrollbar > 0))
         {
             var (vertical, horizontal) = ScrollbarGeometry.For(box, Snap(Placed(box)), element.LayoutScroll.X, element.LayoutScroll.Y, _document.DeviceScale);
             if (vertical is { } v)
@@ -854,11 +860,13 @@ public sealed partial class UiPainter : IDisposable
         var bleed = background.A > 0 || layers.Length > 0 ? BleedAvoidanceOf(s, radii, sides, background, layers) : BleedAvoidance.None;
         var ring = bleed == BleedAvoidance.ClipLayer ? null : BorderRing(s, rect, radii, sides);
         var shrinks = bleed == BleedAvoidance.ShrinkBackground && background.A > 0;
+        if (bleed == BleedAvoidance.ClipLayer)
+            _canvas.RecordClipLayer();
         if (layers.Length == 0 && !hasInset && !colorThroughText && ring is null && !shrinks)
         {
             // The common case: one primitive for background and border.
             if (background.A > 0 || sides.IsVisible)
-                _canvas.DrawBox(rect, background.A > 0 ? Brush.Solid(background) : null, radii, sides);
+                DrawBoxAndBorder(s, rect, background.A > 0 ? Brush.Solid(background) : null, radii, sides, bleed == BleedAvoidance.ClipLayer);
             return;
         }
         if (layers.Length > 0 || colorThroughText || shrinks)
@@ -870,7 +878,38 @@ public sealed partial class UiPainter : IDisposable
         if (ring is { } stroke)
             _canvas.StrokeRoundRect(rect, radii, stroke.Width, stroke.Color);
         else if (sides.IsVisible)
-            _canvas.DrawBox(rect, null, radii, sides);
+            DrawBoxAndBorder(s, rect, null, radii, sides, bleed == BleedAvoidance.ClipLayer);
+    }
+
+    /// <summary>
+    /// A box's background and border in one draw: a border whose visible sides are all dashed as Blink's BoxBorderPainter
+    /// draws it, side by side (GM3 step 24, <see cref="DashedBorderPainter"/>; <paramref name="clipLayer"/>: under Blink's
+    /// clip layer, the box's outer edge clipping its sides once), any other in the box's primitive.
+    /// </summary>
+    void DrawBoxAndBorder(ComputedStyle s, RectF rect, Brush? background, CornerRadii radii, BorderSides sides, bool clipLayer)
+    {
+        if (DashedBorder(s, rect, radii, sides, clipLayer) is { } border)
+            _canvas.DrawBox(rect, background, radii, sides, border, Matrix3x2.CreateScale(1 / _canvas.Scale) * Matrix3x2.CreateTranslation(rect.X, rect.Y));
+        else
+            _canvas.DrawBox(rect, background, radii, sides);
+    }
+
+    /// <summary>The draws of a border whose visible sides are all dashed (in device pixels from the box's corner), else null.</summary>
+    IReadOnlyList<MaskedDraw>? DashedBorder(ComputedStyle s, RectF rect, CornerRadii radii, BorderSides sides, bool clipLayer)
+    {
+        if (!sides.IsVisible)
+            return null;
+        BorderLineStyle[] styles = [s.BorderTopStyle, s.BorderRightStyle, s.BorderBottomStyle, s.BorderLeftStyle];
+        BorderSide[] all = [sides.Top, sides.Right, sides.Bottom, sides.Left];
+        for (var i = 0; i < 4; i++)
+            if (all[i].IsVisible && styles[i] != BorderLineStyle.Dashed)
+                return null;
+        var k = _canvas.Scale;
+        DashedBorderPainter.Edge Edge(BorderSide side) =>
+            new(side.Style == CanvasBorderStyle.None ? 0 : MathF.Round(side.Width * k), side.Color, side.IsVisible);
+        var size = new Vector2(MathF.Round(rect.Width * k), MathF.Round(rect.Height * k));
+        var fitted = radii.Fit(rect.Size).Scale(k);
+        return DashedBorderPainter.Draws(new DashedBorderPainter.Input(size, fitted, Edge(sides.Top), Edge(sides.Right), Edge(sides.Bottom), Edge(sides.Left), clipLayer));
     }
 
     /// <summary>

@@ -1179,7 +1179,9 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
       for a text shadow's blur: Blink blurs it in the draw (`text_painter.cc`, a `cc::DrawLooper` with each shadow's
       blur sigma), clipped after; the engine draws it in a layer with a blur filter (`UiPainter.DrawTextShadows`),
       clipped first, so text just outside a scroller's view casts no blur into it (the same test's case for it is on
-      the page for that reason; not captured).
+      the page for that reason; not captured). **Fixed by GM3 step 24** (2026-12-13, with the view's clip:
+      `Canvas.PushLayer`'s clip expander, `Docs/Compositing-Port.md`, "The view's clip"); the text shadow's layer takes
+      it too (not captured).
 - 2026-12-06 to 12 (the PC, GM3 step 5's worker on the branch `gm3-step5`, 11144 + 1515 = 12659 tests on the GPU and on
   lavapipe (307 new), tested on `2dbe3a6d`): **the springs on the figures** (`Docs/Game/Arms.md`, "How it works", step
   5; `Docs/Animation.md`, "Spring bones"). Gotchas:
@@ -1304,6 +1306,34 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
       widths at `width: min-content` over the same ids (the widest a masterwork's tag, 119.8 px), then the column
       beside the picture at every width with the rail.
       `DollSlotsTests.ASlotTooNarrowForThreeColumnsOfNumbersHasTwoAndForTwoOne` keeps the result.
+
+- 2026-12-12 and 13 (the PC, GM3 step 24's worker on the branch `gm3-step24`, 11274 + 1704 = 12978 tests on the GPU and
+  on lavapipe (57 new), tested on `98332e58`): **SVG colours and dashes, faded text, per-side dashes, the empty gutter,
+  the view's clip** (`Docs/Compositing-Port.md`, the section of that name; `Docs/Game/Arms.md`, "How it works", step
+  24). Gotchas:
+  - Pillow's `Image.getbbox()` on an RGBA image looks at the alpha channel alone, so the difference of two opaque renders
+    always looks empty. Compare `convert("RGB")` images (the step's first "nothing moved" was that).
+  - Chromium layers slots of different kinds differently when they share a page: five rune slots of different kinds in
+    one dialog all drew LCD text; each alone, three of them are grayscale. A fixture that tests an LCD verdict holds one
+    case.
+  - `LcdTextRuleReferenceTests.Fringes` counts the colour spread from the ground to one ink: measure each line of one
+    colour on its own (a two-colour slot counted 586 fringe pixels in grayscale text).
+  - At 1.65 Chromium draws a dark row under a box that is a layer of its own (LCD text inside a faded dialog) when the
+    box ends a fraction into a device pixel; the engine doesn't. Keep such boxes on whole device pixels, or count it.
+  - A test page whose content overflows the view by under a pixel at 1.65 gets a scrollbar in the engine and none in
+    Chromium (the known "overflowing by under a pixel"): check `scrollHeight` at 1.65 before capturing.
+  - A clip around content that holds a blur or a drop shadow needs the canvas's clip expander, or the blur stops at the
+    clip (step 16's view clip broke four `LongListReferenceTests` filter cases for that).
+  - The game's tests keep their renders (`STATVENTURE_KEEP_RENDERS=1`) in the engine's tests' `Actual/` (the golden
+    helper is linked), as the engine's do.
+  - A rule that only moves antialiased pixels hides under a box's 60-level limit at the game's colours. Mutations that
+    survived the first fixtures were caught by boxes of black and white, 16 to 20 px thick (a seam at a corner is a
+    quarter of the colours' difference). Such a box also showed the clip-layer rule the game's boxes couldn't (a darker
+    rounded edge where two straight sides overlap).
+  - Recipes in `claude-work/gm3/step24/tools/`: `refs.sh <list>` (a fixture list captured at 1 and 1.65 in the cage),
+    `renders.sh` and `renders-game.sh` (both projects' screen comparisons with their renders kept, into a folder),
+    `compare-renders.py <before> <after> <golden>` (each changed render's pixels past 12 and 60 levels before and
+    after), `probe.sh`, `filtered.sh`, `make-ui-pack.sh` (step 15's), `mutate.sh`, `real-folders.sh`.
 
 ## Found elsewhere (not fixed)
 

@@ -143,6 +143,8 @@ public sealed partial class LayoutEngine
     {
         readonly Overflow _x, _y;
         readonly float _thickness;
+        /// <summary>A stable gutter's overflow-y (auto or hidden; else <see cref="Overflow.Visible"/>): its room is kept, its bar comes with overflow.</summary>
+        readonly Overflow _gutter;
         bool _addedVertical, _addedHorizontal;
 
         public Scrollbars(LayoutBox box, Overflow x, Overflow y, float thickness, LayoutContext context, bool stableGutter = false)
@@ -153,6 +155,8 @@ public sealed partial class LayoutEngine
             var previous = box.HasLayout ? new Vector2(box.VerticalScrollbar, box.HorizontalScrollbar) : context.ScrollbarHint?.Invoke(box) ?? Vector2.Zero;
             box.VerticalScrollbar = y == Overflow.Scroll || (stableGutter && y is Overflow.Auto or Overflow.Hidden) || (y == Overflow.Auto && previous.X > 0) ? thickness : 0;
             box.HorizontalScrollbar = x == Overflow.Scroll || (x == Overflow.Auto && previous.Y > 0) ? thickness : 0;
+            _gutter = stableGutter && y is Overflow.Auto or Overflow.Hidden ? y : Overflow.Visible;
+            box.VerticalGutterOnly = _gutter != Overflow.Visible;
             if (stableGutter)
                 _y = Overflow.Scroll;
         }
@@ -165,6 +169,8 @@ public sealed partial class LayoutEngine
             // Both checks against the layout just done (a scrollbar changes the room for the other).
             var overflowsY = overflow.Y > box.PaddingBoxHeight + 0.01f;
             var overflowsX = overflow.X > box.PaddingBoxWidth + 0.01f;
+            // A stable gutter holds an auto scroller's bar only while its content overflows (the room stays either way).
+            box.VerticalGutterOnly = _gutter == Overflow.Hidden || (_gutter == Overflow.Auto && !overflowsY);
             var changed = false;
             if (_y == Overflow.Auto)
             {
@@ -488,7 +494,10 @@ public sealed partial class LayoutEngine
             ? new Scrollbars(box, s.OverflowX, s.OverflowY, Context.ScrollbarThickness(s), Context, s.ScrollbarGutterStable)
             : default;
         if (!scrolls)
+        {
             box.VerticalScrollbar = box.HorizontalScrollbar = 0;
+            box.VerticalGutterOnly = false;
+        }
 
         ComputeBlockWidth(box, space);
         for (var pass = 0; pass < 4; pass++)

@@ -25,7 +25,11 @@ public enum LineCap
     Square,
 }
 
-public sealed record StrokeStyle(float Width, LineJoin Join = LineJoin.Miter, LineCap Cap = LineCap.Butt, float MiterLimit = 4f);
+public sealed record StrokeStyle(float Width, LineJoin Join = LineJoin.Miter, LineCap Cap = LineCap.Butt, float MiterLimit = 4f)
+{
+    /// <summary>The dash pattern the path is cut by before it is stroked (null: solid).</summary>
+    public StrokeDash? Dash { get; init; }
+}
 
 /// <summary>
 /// A vector path (lines, quadratic and cubic curves) in local units, built in code or parsed from SVG

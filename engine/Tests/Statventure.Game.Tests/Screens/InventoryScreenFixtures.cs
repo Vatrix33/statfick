@@ -72,27 +72,19 @@ sealed record InventoryScene(string Name, bool Dev = false, bool Empty = false, 
 /// The inventory's fixtures (GM3 step 15; Docs/Game/Arms.md, "The screens", the first list of fixtures): the window over Ser
 /// Alrik's sheet (the played human) in the game's first window (1440 × 960), the themes taking turns: the empty states (Dev
 /// Mode off and on), each family's details at their top (the list's top beside them), the forged pieces' details at their
-/// end, each filter, two slots, the list at its end. The pictures' surfaces are masked (GM2-P12), the sheet's seal under
-/// the window (Q50, as every fixture showing the sheet) and, until step 24, the empty rune slot (<see cref="EmptyRuneSlotMask"/>).
+/// end, each filter, two slots, the list at its end. The pictures' surfaces are masked (GM2-P12) and the sheet's seal under
+/// the window (Q50, as every fixture showing the sheet); the empty rune slot is compared since step 24, which removed its
+/// mask (the user's Q106).
 /// </summary>
 sealed class InventoryScreenFixtures : IGameScreenFixtures
 {
     public const int Width = 1440, Height = 960;
 
-    /// <summary>
-    /// The empty rune slot's box (<c>.forged-rune.is-empty</c>: dashed, at opacity .78), masked in every inventory fixture
-    /// until step 24 (the user's Q106, 2026-12-12), which must remove this mask and pass without it. Three engine gaps
-    /// meet there (Q93, Q105): its icon's <c>stroke-dasharray</c>; its text, which Chromium draws grayscale in the .78
-    /// group where the engine draws it LCD; its 1 px sides, which the engine dashes with the 4 px side's pattern where
-    /// Chromium dashes each side by its own width (Docs/Game/Arms.md, "How it works", step 15).
-    /// </summary>
-    public const string EmptyRuneSlotMask = ".forged-rune.is-empty";
-
     /// <summary>The states, each in its theme.</summary>
     public static IReadOnlyList<(InventoryScene Scene, GameTheme Theme)> Scenes { get; } = MakeScenes();
 
     public IEnumerable<GameScreenFixture> Fixtures => Scenes.Select(s => new GameScreenFixture(
-        $"inventory-{s.Scene.Name}-{s.Theme.ToString().ToLowerInvariant()}", Width, Height, s.Theme, Masks: [SheetScreenFixtures.SealMask, EmptyRuneSlotMask],
+        $"inventory-{s.Scene.Name}-{s.Theme.ToString().ToLowerInvariant()}", Width, Height, s.Theme, Masks: [SheetScreenFixtures.SealMask],
         Setup: h => Open(h, s.Scene)));
 
     static List<(InventoryScene, GameTheme)> MakeScenes()

@@ -865,6 +865,8 @@ what needs the user's machines):**
     gap lengths tried: no better). Blink's `box_border_painter.cc` is in the reference sources' cache.
   - *Until then:* those three fixtures mask the empty slots' borders (`DollScreenFixtures.EmptySlotBorders`), nothing
     else (0.002–0.022 % with it); step 24 removes the mask.
+  - **Done 2026-12-13** (GM3 step 24, the branch `gm3-step24`; `Docs/Compositing-Port.md`, "Dashed borders"; Progress,
+    "GM3 step 24"): the mask removed, the three at 0.004–0.025 %.
 - The page's contents paint under its scrollbars (found 2026-12-12 by GM3 step 16; the user's Q120, 2026-12-13: the
   engine's step 24, its seventh gap).
   - *What happens:* Blink clips the root scroller's contents to its scrollport (the view's overflow clip, the viewport
@@ -884,6 +886,8 @@ what needs the user's machines):**
     background after the flow; a fixture against Chromium with a transparent track over content.
   - *Until then:* the narrow doll's two fixtures (`doll-narrow-dark`, `doll-narrow-light`) mask the bar's strip
     (`DollScreenFixtures.PageBarStrip`), nothing else; step 24 removes the mask.
+  - **Done 2026-12-13** (GM3 step 24, the branch `gm3-step24`: the view's clip with the filters' clip expander;
+    `Docs/Compositing-Port.md`, "The view's clip"; Progress, "GM3 step 24"): the mask removed, the two at 0.011–0.030 %.
 - The "Known differences" lists (`Docs/Compositing-Port.md`, "Known differences left (SVG)"; `Docs/Scripting.md`, "Known
   differences left"; `Docs/Animation.md`, "Known differences from Blender's NLA"; M5's Progress, "Known differences left (not
   yet ported)") are accepted differences, not tasks, unless the port finds the game needs one.
@@ -1810,7 +1814,7 @@ Source tree:
 - Form validation (2026-10-18): the engine checks fields as Chromium does (required, min/max/step, maxlength), blocks the submit, focuses the field, and shows Chromium's message in a game-styled bubble (a styleable element, like the tooltips).
 - No spellchecking in text fields (2026-10-18).
 - The `grabbing` cursor (map panning) is a game-styled cursor image (2026-10-18); the engine supports image cursors with hotspots.
-- Inline SVG (2026-10-25): port CSS transforms for SVG children: the `transform` attribute as a presentation attribute of CSS `transform`, `transform-origin`/`transform-box` and transform animations on SVG elements, and Blink's SVG visual rects (layer bounds). Fill, stroke, opacity and filters stay attribute-only (the art becomes Blender renders); full Blink SVG styling was not chosen.
+- Inline SVG (2026-10-25): port CSS transforms for SVG children: the `transform` attribute as a presentation attribute of CSS `transform`, `transform-origin`/`transform-box` and transform animations on SVG elements, and Blink's SVG visual rects (layer bounds). Fill, stroke, opacity and filters stay attribute-only (the art becomes Blender renders); full Blink SVG styling was not chosen. (Since GM3 step 24, the user's Q93 of 2026-12-12: fill, stroke and their kin from the cascade as Blink's; `Docs/Compositing-Port.md`, "SVG paint from the cascade".)
 - Game code scheduling (2026-10-25): the engine gets Chromium's event loop — SetTimeout/SetInterval, QueueMicrotask, RequestAnimationFrame, events, ResizeObserver and matchMedia listeners in Chromium's task, microtask and frame order — and C# async/await runs on it (continuations as microtasks, as JS promises; an element animation's Finished is a Task), so the port can mirror the old JavaScript closely. (Chosen over only the four frame APIs, or frame-counted awaits.)
 - Web Animations (2026-10-30): port the core of `element.animate`: keyframes with offsets and per-keyframe easing; duration, delay, endDelay, iterations, direction, fill, easing; the animation object with Finished/Ready tasks, Cancel/Finish/Pause/Play, PlayState, CurrentTime, StartTime, finish and cancel events; composited after CSS animations as in Blink; each part tested against Chromium. (Not the game's subset only, not the full API: no KeyframeEffect objects, playbackRate, commitStyles, replace, composite modes or getAnimations.)
 - Keyframes in C# (2026-10-30): dictionaries of CSS text with typed options, e.g. `el.Animate([new Keyframe { ["transform"] = "translateY(0)", ["opacity"] = "1" }, new Keyframe { Offset = 0.3, ["transform"] = "translateY(-6%)" }], new AnimateOptions { Duration = 620, Easing = "ease-in", Fill = FillMode.None })`; times in ms as SetTimeout. (Not @keyframes text, not anonymous objects.)
@@ -5528,6 +5532,36 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     `ui.pak` made again for each), 117 caught and 4 that can't differ. 11217 + 1706 = 12923 tests on the GPU and on lavapipe
     (60 new), tested on `e90b37b6`; the end-to-end flow 639 of 639 on the GPU (445 s) (`Docs/Game/Arms.md`, "How it
     works", step 16).
+  - **GM3 step 24, SVG colours and dashes, faded text, per-side dashes, the empty gutter, the view's clip (2026-12-12 and
+    13, a worker on the branch `gm3-step24`; done):** the seven engine gaps against Chromium 152 that GM3 steps 15 and
+    16 found (the user's Q93, Q94, Q105, Q111 and Q120; GM3-P69), each ported from Blink's source:
+    - the SVG painting properties from the cascade, author rules and the style attribute above the presentation
+      attributes (`UI/Style/Properties.Svg.cs`, `ComputedStyle.SvgDeclared`, `UiPainter.Svg.cs`; `ui.pak` made again);
+    - SVG dashes as Skia's dash path effect (`Canvas/StrokeDash.cs`, `StrokeStyle.Dash`);
+    - the clip-layer bleed avoidance's rounded clip recorded, so text in a faded rounded slot is grayscale as
+      Chromium's (`PaintTarget.RecordClipLayer`);
+    - borders whose visible sides are all dashed painted side by side as `BoxBorderPainter`, each side by its own width,
+      rounded sides round the centreline and clipped to their quads (`UI/Paint/DashedBorderPainter.cs`,
+      `Canvas/MeasuredContour.cs`, `Canvas.FillMasked`);
+    - an unused `scrollbar-gutter: stable` left empty, the overflow clip and the horizontal thumb taking it in
+      (`LayoutBox.VerticalGutterOnly`, `OverflowClipWidth`);
+    - the page clipped to the view less its scrollbars, a blur's or a drop shadow's input not (the clip expander,
+      `Canvas.PushLayer`), which also closes step 10's filter item.
+    Held to Chromium by four new suites, 57 tests (`SvgPaintReferenceTests`, `DashedBorderReferenceTests`,
+    `ScrollbarGutterReferenceTests`, `ViewClipReferenceTests`). Every screen comparison of both projects compared with
+    `main`'s (step 16's, `45c1996c`): 27 fixtures nearer Chromium, five changed within the tolerance at the same counts,
+    none further but where a mask came off. Step 15's empty-slot mask removed (Q106: `inventory-exotic-end-light` 182
+    pixels past 12 levels at 1, 6,951 on `main` without the mask); step 16's two removed with the mask entries they
+    alone used (`GameScreenFixtures.BorderOnly`, `PageHorizontalBar`): Q111's, GM2's three empty-doll fixtures,
+    `sheet-doll-dark` 0.020 % at 1 and 0.014 % at 1.65 (0.205 % and 0.124 % on `main` without the mask),
+    `sheet-doll-light` 0.022 % and 0.025 % (0.204 %, 0.134 %), `sheet-narrow-doll-dark` 0.016 % and 0.004 % (0.375 %,
+    0.220 %); Q120's, `doll-narrow-light` 0.022 % and 0.027 % (0.427 %, 0.488 %), `doll-narrow-dark` 0.030 % and 0.011 %
+    (the share past 12 levels, the limit 0.2 %). Found beside it and left for the manager: eight items
+    (`Docs/Game-Plan.md`, "Engine items the port will meet"). 11274 + 1704 = 12978 tests on the GPU and on lavapipe (57
+    new; step 16's two tests of its masks gone with them), tested on `98332e58`; mutations 57, 51 caught, 4 that can't
+    differ and 2 that differ in anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s)
+    (`Docs/Compositing-Port.md`, "SVG colours and dashes, faded text, dashed sides, the empty gutter, the view's clip";
+    `Docs/Game/Arms.md`, "How it works", step 24).
 
 ## Milestones
 

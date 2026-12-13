@@ -21,7 +21,14 @@ namespace Statventure.UI.Paint;
 /// </summary>
 public sealed partial class UiPainter
 {
-    sealed record SvgPaint(Brush? Fill, float FillOpacity, Brush? Stroke, float StrokeOpacity, float StrokeWidth, float Opacity, FillRule Rule, LineCap Cap, LineJoin Join, Color CurrentColor, string? FillUrl, string? StrokeUrl);
+    /// <param name="Dashes">stroke-dasharray in user units (null: none; an odd count is repeated when the stroke is made).</param>
+    /// <param name="DashOffset">stroke-dashoffset in user units.</param>
+    sealed record SvgPaint(Brush? Fill, float FillOpacity, Brush? Stroke, float StrokeOpacity, float StrokeWidth, float Opacity, FillRule Rule, LineCap Cap, LineJoin Join, Color CurrentColor, string? FillUrl, string? StrokeUrl,
+        float[]? Dashes = null, float DashOffset = 0)
+    {
+        /// <summary>Every property at its initial value (SVG's: black fill, no stroke, width 1), currentColor <paramref name="current"/>.</summary>
+        public static SvgPaint Initial(Color current) => new(Brush.Solid(Color.Black), 1, null, 1, 1, 1, FillRule.NonZero, LineCap.Butt, LineJoin.Miter, current, null, null);
+    }
 
     /// <summary>What walking an svg needs: its ids (for use and paint servers) and its viewport in user units (the view-box reference box).</summary>
     readonly record struct SvgScope(Dictionary<string, UiElement> Ids, Vector2 Viewport);
@@ -78,9 +85,10 @@ public sealed partial class UiPainter
         {
             _outline = null;
         }
-        // The paint inherited from PaintParent (within the SVG whose ids are PaintIds).
+        // The paint inherited from PaintParent (within the SVG whose ids are PaintIds), with the element's style PaintStyle (its rules' declarations).
         public SvgPaint? Paint, PaintParent;
         public Dictionary<string, UiElement>? PaintIds;
+        public ComputedStyle? PaintStyle;
     }
 
     readonly System.Runtime.CompilerServices.ConditionalWeakTable<UiElement, SvgShape> _svgShapes = new();
@@ -105,16 +113,17 @@ public sealed partial class UiPainter
     SvgPaint InheritKept(SvgPaint parent, UiElement element, Dictionary<string, UiElement> ids)
     {
         var shape = ShapeOf(element);
-        if (shape.Paint is { } kept && ReferenceEquals(shape.PaintParent, parent) && ReferenceEquals(shape.PaintIds, ids))
+        if (shape.Paint is { } kept && ReferenceEquals(shape.PaintParent, parent) && ReferenceEquals(shape.PaintIds, ids) && ReferenceEquals(shape.PaintStyle, element.Style))
             return kept;
         var paint = Inherit(parent, element, ids);
         shape.Paint = paint;
         shape.PaintParent = parent;
         shape.PaintIds = ids;
+        shape.PaintStyle = element.Style;
         return paint;
     }
 
-    readonly System.Runtime.CompilerServices.ConditionalWeakTable<UiElement, SvgPaint> _svgRootPaints = new();
+    readonly System.Runtime.CompilerServices.ConditionalWeakTable<UiElement, Tuple<SvgPaint, SvgDeclarations?>> _svgRootPaints = new();
 
     /// <summary>The elements with ids in an SVG (for use, gradients), gathered again when anything in it changes.</summary>
     Dictionary<string, UiElement> SvgIds(UiElement svg)
@@ -296,15 +305,45 @@ public sealed partial class UiPainter
         return Matrix3x2.CreateScale(sx, sy) * Matrix3x2.CreateTranslation(content.X + tx, content.Y + ty);
     }
 
-    /// <summary>The paint the root starts with (the same instance from frame to frame, so the paints inherited from it are kept).</summary>
+    /// <summary>
+    /// The paint the root starts with (the same instance from frame to frame, so the paints inherited from it are kept): the
+    /// initial values with what the HTML elements around the svg declare for the painting properties (CSS inherits them:
+    /// a rule giving a div a fill reaches the svg in it).
+    /// </summary>
     SvgPaint SvgRootPaint(UiElement svg, Color currentColor, Dictionary<string, UiElement> ids)
     {
-        if (!_svgRootPaints.TryGetValue(svg, out var paint) || paint.CurrentColor != currentColor)
+        var inherited = InheritedDeclarations(svg);
+        if (!_svgRootPaints.TryGetValue(svg, out var kept) || kept.Item1.CurrentColor != currentColor || kept.Item2 != inherited)
         {
-            paint = new SvgPaint(Brush.Solid(Color.Black), 1, null, 1, 1, 1, FillRule.NonZero, LineCap.Butt, LineJoin.Miter, currentColor, null, null);
-            _svgRootPaints.AddOrUpdate(svg, paint);
+            var paint = SvgPaint.Initial(currentColor);
+            if (inherited is not null)
+                foreach (var name in SvgDeclarations.Names)
+                    if (inherited.Get(name) is { } value)
+                        paint = Apply(paint, name, value, currentColor, svg.Style?.DarkColorScheme ?? false);
+            kept = Tuple.Create(paint, inherited);
+            _svgRootPaints.AddOrUpdate(svg, kept);
         }
-        return InheritKept(paint, svg, ids);
+        return InheritKept(kept.Item1, svg, ids);
+    }
+
+    /// <summary>
+    /// The painting properties the svg's HTML ancestors pass down to it (each the nearest one's declaration; a keyword
+    /// inherit or unset passes the one above on, initial none); null when none does.
+    /// </summary>
+    static SvgDeclarations? InheritedDeclarations(UiElement svg)
+    {
+        List<SvgDeclarations>? chain = null;
+        for (var e = svg.Parent; e is not null; e = e.Parent)
+            if (e.Style?.SvgDeclared is { } declared)
+                (chain ??= []).Add(declared);
+        if (chain is null)
+            return null;
+        SvgDeclarations? result = null;
+        for (var i = chain.Count - 1; i >= 0; i--)
+            foreach (var name in SvgDeclarations.Names)
+                if (chain[i].Get(name) is { } value && value is not ("inherit" or "unset"))
+                    result = SvgDeclarations.With(result, name, value == "initial" ? null : value);
+        return result;
     }
 
     /// <summary>An inline SVG's content box at layout's place (for DOM geometry and hit testing; painting takes it where the box is painted).</summary>
@@ -693,7 +732,8 @@ public sealed partial class UiPainter
         if (!openShape && paint.Fill is not null && paint.FillOpacity * paint.Opacity > 0)
             _canvas.FillPath(path, Fade(ResolvePaint(paint.Fill, paint.FillUrl, box, ids), paint.FillOpacity * paint.Opacity), paint.Rule);
         if (paint.Stroke is not null && paint.StrokeWidth > 0 && paint.StrokeOpacity * paint.Opacity > 0)
-            _canvas.StrokePath(path, Fade(ResolvePaint(paint.Stroke, paint.StrokeUrl, box, ids), paint.StrokeOpacity * paint.Opacity), new StrokeStyle(paint.StrokeWidth, paint.Join, paint.Cap));
+            _canvas.StrokePath(path, Fade(ResolvePaint(paint.Stroke, paint.StrokeUrl, box, ids), paint.StrokeOpacity * paint.Opacity),
+                new StrokeStyle(paint.StrokeWidth, paint.Join, paint.Cap) { Dash = StrokeDash.Of(paint.Dashes, paint.DashOffset) });
     }
 
     static Brush Fade(Brush brush, float alpha)
@@ -794,6 +834,15 @@ public sealed partial class UiPainter
 
     static string? Attribute(UiElement element, string name) => element.GetStyle(name) ?? element.GetAttribute(name);
 
+    /// <summary>
+    /// A painting property's value on an element, as Blink cascades it (GM3 step 24): its own rules' and style attribute's
+    /// declaration (<see cref="SvgDeclarations"/>, the cascade's winner) over its presentation attribute (a presentational
+    /// hint, below every author rule). An element without a computed style (in an SVG image) has no rules here: its style
+    /// attribute, then its attribute.
+    /// </summary>
+    static string? Presentation(UiElement element, string name) =>
+        element.Style is { } style ? style.SvgDeclared?.Get(name) ?? element.GetAttribute(name) : Attribute(element, name);
+
     SvgPaint Inherit(SvgPaint parent, UiElement e, Dictionary<string, UiElement> ids)
     {
         var paint = parent;
@@ -801,26 +850,64 @@ public sealed partial class UiPainter
         var dark = e.Style?.DarkColorScheme ?? false;
         var current = Attribute(e, "color") is { } colorText && SvgColor(colorText, parent.CurrentColor, dark) is { } colorValue ? colorValue : parent.CurrentColor;
         paint = paint with { CurrentColor = current };
-        if (Attribute(e, "fill") is { } fill)
-            paint = ParseSvgPaint(fill, current, dark, out var fillUrl) is var brush ? paint with { Fill = brush, FillUrl = fillUrl } : paint;
-        if (Attribute(e, "stroke") is { } stroke)
-            paint = ParseSvgPaint(stroke, current, dark, out var strokeUrl) is var brush ? paint with { Stroke = brush, StrokeUrl = strokeUrl } : paint;
-        if (Attribute(e, "fill-opacity") is { } fo)
-            paint = paint with { FillOpacity = Math.Clamp(Parse(fo), 0, 1) };
-        if (Attribute(e, "stroke-opacity") is { } so)
-            paint = paint with { StrokeOpacity = Math.Clamp(Parse(so), 0, 1) };
-        if (Attribute(e, "stroke-width") is { } sw)
-            paint = paint with { StrokeWidth = MathF.Max(0, Parse(sw.Replace("px", ""))) };
+        foreach (var name in SvgDeclarations.Names)
+            if (Presentation(e, name) is { } value)
+                paint = Apply(paint, name, value, current, dark);
         // Group opacity is applied to each shape (not composited as a group).
         if (Attribute(e, "opacity") is { } op)
             paint = paint with { Opacity = parent.Opacity * Math.Clamp(Parse(op), 0, 1) };
-        if (Attribute(e, "fill-rule") is { } rule)
-            paint = paint with { Rule = rule == "evenodd" ? FillRule.EvenOdd : FillRule.NonZero };
-        if (Attribute(e, "stroke-linecap") is { } cap)
-            paint = paint with { Cap = cap switch { "round" => LineCap.Round, "square" => LineCap.Square, _ => LineCap.Butt } };
-        if (Attribute(e, "stroke-linejoin") is { } join)
-            paint = paint with { Join = join switch { "round" => LineJoin.Round, "bevel" => LineJoin.Bevel, _ => LineJoin.Miter } };
         return paint;
+    }
+
+    /// <summary>
+    /// One painting property's value on a paint: a CSS-wide keyword inherits (inherit, unset: the paint as it is) or
+    /// starts again (initial); else the value as the presentation attribute is read.
+    /// </summary>
+    static SvgPaint Apply(SvgPaint paint, string name, string value, Color current, bool dark)
+    {
+        var text = value.Trim();
+        if (text is "inherit" or "unset")
+            return paint;
+        if (text == "initial")
+        {
+            var initial = SvgPaint.Initial(current);
+            return name switch
+            {
+                "fill" => paint with { Fill = initial.Fill, FillUrl = null },
+                "stroke" => paint with { Stroke = null, StrokeUrl = null },
+                "fill-opacity" => paint with { FillOpacity = 1 },
+                "stroke-opacity" => paint with { StrokeOpacity = 1 },
+                "stroke-width" => paint with { StrokeWidth = 1 },
+                "stroke-dasharray" => paint with { Dashes = null },
+                "stroke-dashoffset" => paint with { DashOffset = 0 },
+                "fill-rule" => paint with { Rule = FillRule.NonZero },
+                "stroke-linecap" => paint with { Cap = LineCap.Butt },
+                _ => paint with { Join = LineJoin.Miter },
+            };
+        }
+        switch (name)
+        {
+            case "fill":
+                return ParseSvgPaint(text, current, dark, out var fillUrl) is var fill ? paint with { Fill = fill, FillUrl = fillUrl } : paint;
+            case "stroke":
+                return ParseSvgPaint(text, current, dark, out var strokeUrl) is var stroke ? paint with { Stroke = stroke, StrokeUrl = strokeUrl } : paint;
+            case "fill-opacity":
+                return paint with { FillOpacity = Math.Clamp(Parse(text), 0, 1) };
+            case "stroke-opacity":
+                return paint with { StrokeOpacity = Math.Clamp(Parse(text), 0, 1) };
+            case "stroke-width":
+                return paint with { StrokeWidth = MathF.Max(0, Parse(text.Replace("px", ""))) };
+            case "stroke-dasharray":
+                return paint with { Dashes = text == "none" ? null : ParseNumbers(text.Replace("px", "")) is { Length: > 0 } dashes ? dashes : null };
+            case "stroke-dashoffset":
+                return paint with { DashOffset = Parse(text.Replace("px", "")) };
+            case "fill-rule":
+                return paint with { Rule = text == "evenodd" ? FillRule.EvenOdd : FillRule.NonZero };
+            case "stroke-linecap":
+                return paint with { Cap = text switch { "round" => LineCap.Round, "square" => LineCap.Square, _ => LineCap.Butt } };
+            default:
+                return paint with { Join = text switch { "round" => LineJoin.Round, "bevel" => LineJoin.Bevel, _ => LineJoin.Miter } };
+        }
     }
 
     static Brush? ParseSvgPaint(string value, Color current, bool dark, out string? url)

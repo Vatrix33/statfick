@@ -226,6 +226,47 @@ public sealed partial class Canvas : IDisposable
         _allLayers.Add(layer);
         _transforms.Push(_transform);
         _clips.Push((_clip, _clipRadii));
+        ExpandClipForFilters(options.Filters);
+    }
+
+    /// <summary>
+    /// Blink's pixel-moving filter clip expander (PaintPropertyTreeBuilder::UpdateFilter: the clips around a filter clip
+    /// its output, and what paints into its input ignores them): Skia draws a layer with an image filter on a device of
+    /// its own whose bounds are the clip mapped back through the filter (SkCanvas::internalSaveLayer, the filter's input
+    /// bounds in reverse), a rectangle with nothing else clipping it. So inside a blur or a drop shadow the clip is the
+    /// clip's bounds grown by what the filters read from beyond it (a blur three sigmas each way, a drop shadow that and
+    /// against its offset), the target's edges still bounding it; the layer's composite keeps the clip as it was
+    /// (<see cref="PopLayer"/> restores it). GM3 step 24.
+    /// </summary>
+    void ExpandClipForFilters(Filter[] filters)
+    {
+        float left = 0, top = 0, right = 0, bottom = 0;
+        var moves = false;
+        // From the last filter back to the first (each reads its input from where the next one's output needs).
+        for (var i = filters.Length - 1; i >= 0; i--)
+        {
+            var filter = filters[i];
+            if (filter.Kind is not (FilterKind.Blur or FilterKind.DropShadow))
+                continue;
+            moves = true;
+            var reach = filter.Amount * 3f * Scale;
+            if (filter.Kind == FilterKind.Blur)
+            {
+                left += reach; top += reach; right += reach; bottom += reach;
+                continue;
+            }
+            // A drop shadow's output is its input and the input moved by the offset, blurred: the input it reads for a
+            // pixel lies at that pixel or against the offset from it.
+            left += reach + MathF.Max(0, filter.Offset.X * Scale);
+            right += reach + MathF.Max(0, -filter.Offset.X * Scale);
+            top += reach + MathF.Max(0, filter.Offset.Y * Scale);
+            bottom += reach + MathF.Max(0, -filter.Offset.Y * Scale);
+        }
+        if (!moves)
+            return;
+        var grown = RectF.FromEdges(_clip.X - left, _clip.Y - top, _clip.Z + right, _clip.W + bottom).Intersect(new RectF(0, 0, PixelWidth, PixelHeight));
+        _clip = new Vector4(grown.Left, grown.Top, grown.Right, Math.Max(grown.Bottom, grown.Top));
+        _clipRadii = Vector4.Zero;
     }
 
     readonly Stack<(ColorMatrix? Filter, BlendMode Blend)> _tileStates = new();

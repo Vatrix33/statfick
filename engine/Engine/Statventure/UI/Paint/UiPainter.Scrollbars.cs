@@ -19,7 +19,7 @@ public sealed partial class UiPainter
     void PaintScrollbars(LayoutBox box)
     {
         var resizes = ScrollbarGeometry.CanResize(box);
-        if (!box.IsScrollContainer || box.Style.Visibility != Visibility.Visible || (box.VerticalScrollbar <= 0 && box.HorizontalScrollbar <= 0 && !resizes)
+        if (!box.IsScrollContainer || box.Style.Visibility != Visibility.Visible || (!box.HasVerticalScrollbar && box.HorizontalScrollbar <= 0 && !resizes)
             || box.Element is not { } element)
             return;
         var border = Snap(Placed(box));
@@ -36,7 +36,7 @@ public sealed partial class UiPainter
         PaintScrollbar(horizontal, box.Style, element);
         PaintScrollCorner(ScrollbarGeometry.CornerOf(box, border), box.Style);
         if (resizes)
-            PaintResizer(ScrollbarGeometry.ResizerOf(box, border, _document.Layout.Context.Scrollbar), box.VerticalScrollbar > 0 || box.HorizontalScrollbar > 0);
+            PaintResizer(ScrollbarGeometry.ResizerOf(box, border, _document.Layout.Context.Scrollbar), box.HasVerticalScrollbar || box.HorizontalScrollbar > 0);
     }
 
     /// <summary>

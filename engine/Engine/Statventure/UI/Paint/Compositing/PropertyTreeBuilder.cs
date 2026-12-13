@@ -164,7 +164,7 @@ internal sealed class PropertyTreeBuilder
         // node matters to which clips limit a layer's bounds). Fixed, sticky and transformed boxes
         // have their own nodes below anyway.
         if (!fixedToView && !sticky && !s.HasTransform && !willChangeTransform && !animatesTransform
-            && (needsScroll || box.VerticalScrollbar > 0 || box.HorizontalScrollbar > 0 || ScrollbarGeometry.CanResize(box) || svgRoot
+            && (needsScroll || box.HasVerticalScrollbar || box.HorizontalScrollbar > 0 || ScrollbarGeometry.CanResize(box) || svgRoot
                 || s.BackdropFilters.Length > 0 || s.WillChangeProperty("opacity") || s.WillChangeProperty("filter") || s.WillChangeProperty("backdrop-filter")
                 || Animates(box, "opacity") || Animates(box, "filter")))
             transform = new TransformNode(transform, "paint-offset", box);
@@ -222,7 +222,7 @@ internal sealed class PropertyTreeBuilder
         var properties = new BoxProperties { BorderBox = borderBox, Contents = borderBox };
         if (box.IsScrollContainer)
         {
-            var padding = new RectF(rect.X + box.Border.Left, rect.Y + box.Border.Top, box.PaddingBoxWidth, box.PaddingBoxHeight);
+            var padding = new RectF(rect.X + box.Border.Left, rect.Y + box.Border.Top, box.OverflowClipWidth, box.PaddingBoxHeight);
             static float Round(float v) => MathF.Round(v, MidpointRounding.AwayFromZero);
             var snapped = RectF.FromEdges(Round(padding.Left), Round(padding.Top), Round(padding.Right), Round(padding.Bottom));
             var rounded = UiPainter.HasInnerRadius(box);
@@ -358,7 +358,7 @@ internal sealed class PropertyTreeBuilder
     static bool BorderBoxIsLikePaddingBox(LayoutBox box)
     {
         var s = box.Style;
-        if ((box.VerticalScrollbar > 0 || box.HorizontalScrollbar > 0) && s.ScrollbarTrack is { A: < 1 })
+        if ((box.HasVerticalScrollbar || box.HorizontalScrollbar > 0) && s.ScrollbarTrack is { A: < 1 })
             return false;
         bool Opaque(float width, Color? color, BorderLineStyle style) => width <= 0 || (style == BorderLineStyle.Solid && (color ?? s.Color).A >= 1);
         return Opaque(s.BorderTop, s.BorderTopColor, s.BorderTopStyle) && Opaque(s.BorderRight, s.BorderRightColor, s.BorderRightStyle)

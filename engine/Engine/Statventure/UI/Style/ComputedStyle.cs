@@ -526,6 +526,8 @@ public sealed class ComputedStyle
     public Length ScrollPaddingTop, ScrollPaddingRight, ScrollPaddingBottom, ScrollPaddingLeft;
     public OverscrollBehavior OverscrollBehaviorX, OverscrollBehaviorY;
     public bool ScrollbarGutterStable;
+    /// <summary>The SVG painting properties the element's own rules and style attribute declare (the SVG painter's; null: none).</summary>
+    public SvgDeclarations? SvgDeclared;
 
     // Animation: the longhand lists, combined by Finish.
     public string[] TransitionProperty = ["all"];

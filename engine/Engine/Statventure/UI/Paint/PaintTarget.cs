@@ -402,6 +402,19 @@ internal sealed class PaintTarget
         };
 
     /// <summary>
+    /// The save and the rounded clip Blink puts around a box's background and border under the clip-layer bleed avoidance
+    /// (<c>BoxFragmentPainter::PaintBoxDecorationBackgroundWithRectImpl</c>: a rounded box whose border doesn't hide the
+    /// background's edge, a dashed or a translucent one), ops of the current item before its drawings: the rounded clip
+    /// ends the item's opaqueness analysis, so nothing it paints is known to be opaque and text over it isn't known to be
+    /// on an opaque background (GM3 step 24). The engine draws the box as before (its clip is the box's own edge).
+    /// </summary>
+    public void RecordClipLayer()
+    {
+        RecordOp(false);
+        RecordOp(true);
+    }
+
+    /// <summary>
     /// One op of the current item that isn't a drawing (DrawingDisplayItem::CalculateRectKnownToBeOpaqueForRecord
     /// counts it toward its 8 ops; a restore or a rounded clip ends the analysis).
     /// </summary>
@@ -701,12 +714,34 @@ internal sealed class PaintTarget
     public void DrawBox(RectF rect, Brush? background, CornerRadii radii, BorderSides sides)
     {
         radii = radii.Fit(rect.Size);
+        RecordBox(rect, background, radii, sides);
+        if (Draws)
+            _canvas!.DrawBox(rect, background, radii, sides);
+    }
+
+    /// <summary>
+    /// A box whose border Blink draws side by side with dashes (GM3 step 24, <see cref="DashedBorderPainter"/>): recorded
+    /// as any box with that border, drawn as its background, then each of the border's draws as one mask (in device
+    /// pixels from the box's corner, <paramref name="toLocal"/> taking them to the box's units).
+    /// </summary>
+    public void DrawBox(RectF rect, Brush? background, CornerRadii radii, BorderSides sides, IReadOnlyList<MaskedDraw> border, Matrix3x2 toLocal)
+    {
+        radii = radii.Fit(rect.Size);
+        RecordBox(rect, background, radii, sides);
+        if (!Draws)
+            return;
+        if (background is not null)
+            _canvas!.DrawBox(rect, background, radii, Border.None);
+        foreach (var draw in border)
+            _canvas!.FillMasked(draw.Shapes, Brush.Solid(draw.Color), toLocal, draw.Clips);
+    }
+
+    void RecordBox(RectF rect, Brush? background, CornerRadii radii, BorderSides sides)
+    {
         var (borderOps, borderFill) = BorderOps(rect, radii, sides);
         var ops = (background is not null ? 1 : 0) + borderOps;
         RectF? plainFill = ops != 1 ? null : background is not null ? (background.IsGradient ? null : rect) : borderFill;
         Record(rect, background, radii, ops: ops, plainFill: plainFill);
-        if (Draws)
-            _canvas!.DrawBox(rect, background, radii, sides);
     }
 
     /// <summary>

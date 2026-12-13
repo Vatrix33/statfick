@@ -210,7 +210,7 @@ public class StylesheetCompileTests
     {
         "@charset \"utf-8\"; .a { color: red }",
         // Properties the engine deliberately ignores are dropped as parsing drops them.
-        ".a { fill: red; stroke-width: 4px; touch-action: none; -webkit-scrollbar-width: 1px; color-scheme: dark }",
+        ".a { stop-color: red; shape-rendering: crispEdges; touch-action: none; -webkit-scrollbar-width: 1px; color-scheme: dark }",
         // !important in a keyframe is ignored (CSS Animations §4), its value unchecked.
         "@keyframes k { 0% { stroke-dashoffset: 5; opacity: 1; color: 12px !important } }",
         // A pseudo-element of Chromium's own kind it doesn't know is kept (and matches nothing), as in Blink.
@@ -312,7 +312,7 @@ public class StylesheetCompileTests
         { "shorthand", "rule 1 (.a): 'margin: 1px' isn't a property the cascade takes" },
         { "alias", "rule 1 (.a): 'inline-size: 1px' isn't a property the cascade takes" },
         { "unknown", "rule 1 (.a): 'colr: red' isn't a property the cascade takes" },
-        { "ignored", "rule 1 (.a): 'fill: red' isn't a property the cascade takes" },
+        { "ignored", "rule 1 (.a): 'stop-color: red' isn't a property the cascade takes" },
         { "value", "rule 1 (.a): 'color: 12px' isn't a value the engine can parse" },
         { "not a shorthand", "rule 1 (.a): 'margin-top: var(--m)' names 'margin-x', which isn't a shorthand setting it" },
         { "other shorthand", "rule 1 (.a): 'margin-top: var(--m)' names 'padding', which isn't a shorthand setting it" },
@@ -342,7 +342,7 @@ public class StylesheetCompileTests
             "shorthand" => WithDeclaration(new DeclarationRecord("margin", Tokens("1px"))),
             "alias" => WithDeclaration(new DeclarationRecord("inline-size", Tokens("1px"))),
             "unknown" => WithDeclaration(new DeclarationRecord("colr", Tokens("red"))),
-            "ignored" => WithDeclaration(new DeclarationRecord("fill", Tokens("red"))),
+            "ignored" => WithDeclaration(new DeclarationRecord("stop-color", Tokens("red"))),
             "value" => WithDeclaration(new DeclarationRecord("color", Tokens("12px"))),
             "not a shorthand" => WithDeclaration(new DeclarationRecord("margin-top", Tokens("var(--m)"), Shorthand: "margin-x")),
             "other shorthand" => WithDeclaration(new DeclarationRecord("margin-top", Tokens("var(--m)"), Shorthand: "padding")),

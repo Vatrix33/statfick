@@ -45,7 +45,17 @@ public sealed partial class Canvas
         if (!_pathCache.TryGetValue(key, out var cached) || cached.Generation != Atlas.Generation)
         {
             var local = new Matrix3x2(linear.X, linear.Y, linear.Z, linear.W, fraction.X, fraction.Y);
-            var contours = path.Flatten(local);
+            List<(List<Vector2> Points, bool Closed)> contours;
+            if (stroke?.Dash is { } dash)
+            {
+                // A dashed stroke: Skia dashes the path in its own units, before the transform (the path flattened as
+                // finely as the transform would, the dashes then taken to pixels).
+                var scale = MathF.Max(new Vector2(linear.X, linear.Y).Length(), new Vector2(linear.Z, linear.W).Length());
+                contours = [.. dash.Apply(path.Flatten(Matrix3x2.Identity, 0.1f / MathF.Max(scale, 1e-6f)))
+                    .Select(c => (c.Points.Select(point => Vector2.Transform(point, local)).ToList(), c.Closed))];
+            }
+            else
+                contours = path.Flatten(local);
             // Strokes are built in pixels, so their width follows the transform's scale.
             var pixelStroke = stroke is null ? null : stroke with { Width = stroke.Width * MathF.Sqrt(MathF.Abs(linear.X * linear.W - linear.Y * linear.Z)) };
             IEnumerable<IReadOnlyList<Vector2>> polygons = pixelStroke is null

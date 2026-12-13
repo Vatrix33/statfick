@@ -234,7 +234,26 @@ public sealed class LayoutBox
 
     /// <summary>Scroll containers: the size of the scrollable overflow area (from the padding box's top left).</summary>
     public float ScrollWidth, ScrollHeight;
+    /// <summary>The room the scrollbars take (a stable gutter's included: <see cref="VerticalGutterOnly"/>).</summary>
     public float VerticalScrollbar, HorizontalScrollbar;
+
+    /// <summary>
+    /// The vertical room is only <c>scrollbar-gutter: stable</c>'s gutter, no scrollbar (LayoutBox::HasScrollbarGutters with
+    /// no scrollbar: overflow hidden, or auto without vertical overflow): the gutter is left empty, as Chromium leaves it
+    /// (GM3 step 24).
+    /// </summary>
+    public bool VerticalGutterOnly;
+
+    /// <summary>A vertical scrollbar is there (its room, not a stable gutter's alone).</summary>
+    public bool HasVerticalScrollbar => VerticalScrollbar > 0 && !VerticalGutterOnly;
+
+    /// <summary>
+    /// The width of the overflow clip (LayoutBox::OverflowClipRect): the padding box less the scrollbars, a gutter with no
+    /// scrollbar in it left in ("the additional gutters created by scrollbar-gutter don't occlude the content
+    /// underneath", kExcludeScrollbarGutter), so what overflows paints over an empty gutter; also the scroll node's
+    /// container width, the length cc's horizontal thumb is a share of (GM3 step 24).
+    /// </summary>
+    public float OverflowClipWidth => VerticalGutterOnly ? PaddingBoxWidth + VerticalScrollbar : PaddingBoxWidth;
 
     /// <summary>The ink overflow of the box and its descendants, relative to its border box (for culling).</summary>
     public RectF InkOverflow;

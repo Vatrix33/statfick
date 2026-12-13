@@ -23,7 +23,11 @@ public static partial class Properties
 {
     public delegate bool Parser(ValueReader reader, StyleContext context);
 
-    public sealed record Property(string Name, bool Inherited, Parser Parse, Action<ComputedStyle, ComputedStyle> Copy);
+    public sealed record Property(string Name, bool Inherited, Parser Parse, Action<ComputedStyle, ComputedStyle> Copy)
+    {
+        /// <summary>A CSS-wide keyword is the property's value (<see cref="Declare"/>), not applied by the cascade (the SVG painting properties).</summary>
+        public bool KeepsKeywords { get; init; }
+    }
 
     static readonly Dictionary<string, Property> Longhands = new(StringComparer.Ordinal);
     static readonly Dictionary<string, Func<List<CssToken>, List<(string, List<CssToken>)>?>> Shorthands = new(StringComparer.Ordinal);
@@ -38,9 +42,8 @@ public static partial class Properties
         "unicode-range", "background-origin",
         "table-layout", "border-collapse", "border-spacing", "quotes", "direction",
         "break-inside", "break-before", "break-after", "page-break-inside", "paint-order", "text-anchor", "dominant-baseline",
-        // SVG presentation properties: the engine draws vector art itself instead of an SVG DOM.
-        "fill", "fill-opacity", "fill-rule", "stroke", "stroke-width", "stroke-opacity", "stroke-dasharray", "stroke-dashoffset",
-        "stroke-linecap", "stroke-linejoin", "stroke-miterlimit", "stop-color", "stop-opacity", "vector-effect", "shape-rendering",
+        // SVG presentation properties the SVG painter doesn't read from rules (it reads fill, stroke and their kin: SvgDeclarations).
+        "stroke-miterlimit", "stop-color", "stop-opacity", "vector-effect", "shape-rendering",
     ];
 
     public static readonly ComputedStyle Initial = new();
@@ -1662,6 +1665,7 @@ public static partial class Properties
         Add("animation-fill-mode", false, (r, c) => ListOfValues(r, p => ParseFillMode(p.TryAnyIdent()), out var v) && Set(() => c.Style.AnimationFillModeList = v.ToArray()), (t, s) => t.AnimationFillModeList = s.AnimationFillModeList);
         Add("animation-play-state", false, (r, c) => ListOfValues(r, p => p.TryAnyIdent() switch { "running" => false, "paused" => true, _ => (bool?)null }, out var v) && Set(() => c.Style.AnimationPaused = v.ToArray()), (t, s) => t.AnimationPaused = s.AnimationPaused);
 
+        AddSvgPaint();
         RegisterShorthands();
     }
 

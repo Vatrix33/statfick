@@ -130,7 +130,7 @@ public sealed partial class UiPainter
         var s = box.Style;
         var scroll = box.Element?.LayoutScroll ?? Vector2.Zero;
         var contents = new RectF(clip.X - scroll.X, clip.Y - scroll.Y,
-            Round(MathF.Max(box.ScrollWidth, box.PaddingBoxWidth)), Round(MathF.Max(box.ScrollHeight, box.PaddingBoxHeight)));
+            Round(MathF.Max(box.ScrollWidth, box.OverflowClipWidth)), Round(MathF.Max(box.ScrollHeight, box.PaddingBoxHeight)));
         var userScrollable = s.OverflowX is Overflow.Auto or Overflow.Scroll || s.OverflowY is Overflow.Auto or Overflow.Scroll;
         _cull = ScrollCull(clip, contents, userScrollable, prefersNonComposited: box.Element?.Tag == "select", root: false);
     }
@@ -239,7 +239,7 @@ public sealed partial class UiPainter
         // The overflow clip, along the axes it clips: PushOwnClip's, its edges rounded (painted with a shift under a
         // transform, rounded there; ShouldPaint allows for that).
         var padding = RectF.FromEdges(Round(rect.X + box.Border.Left), Round(rect.Y + box.Border.Top),
-            Round(rect.X + box.Border.Left + box.PaddingBoxWidth), Round(rect.Y + box.Border.Top + box.PaddingBoxHeight));
+            Round(rect.X + box.Border.Left + box.OverflowClipWidth), Round(rect.Y + box.Border.Top + box.PaddingBoxHeight));
         var oneAxis = s.OverflowX == Overflow.Clip && s.OverflowY == Overflow.Visible || s.OverflowY == Overflow.Clip && s.OverflowX == Overflow.Visible;
         var contents = RectF.Empty;
         if (clips && !oneAxis)

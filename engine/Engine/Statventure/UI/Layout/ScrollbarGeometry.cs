@@ -172,14 +172,14 @@ public readonly record struct ScrollbarGeometry(
         // its right and bottom edges, borders in whole pixels.
         var snapped = RectF.FromEdges(Round(borderBox.Left), Round(borderBox.Top), Round(borderBox.Right), Round(borderBox.Bottom));
         int borderLeft = (int)box.Border.Left, borderTop = (int)box.Border.Top, borderRight = (int)box.Border.Right, borderBottom = (int)box.Border.Bottom;
-        if (box.VerticalScrollbar > 0)
+        if (box.HasVerticalScrollbar)
             vertical = Of(new RectF(snapped.Right - borderRight - box.VerticalScrollbar, snapped.Y + borderTop, box.VerticalScrollbar,
                     snapped.Height - (borderTop + borderBottom) - corner.Height),
                 true, thin, box.PaddingBoxHeight, MathF.Max(box.ScrollHeight, box.PaddingBoxHeight), scrollTop, scale);
         if (box.HorizontalScrollbar > 0)
             horizontal = Of(new RectF(snapped.X + borderLeft, snapped.Bottom - borderBottom - box.HorizontalScrollbar,
                     snapped.Width - (borderLeft + borderRight) - corner.Width, box.HorizontalScrollbar),
-                false, thin, box.PaddingBoxWidth, MathF.Max(box.ScrollWidth, box.PaddingBoxWidth), scrollLeft, scale);
+                false, thin, box.OverflowClipWidth, MathF.Max(box.ScrollWidth, box.OverflowClipWidth), scrollLeft, scale);
         return (vertical, horizontal);
     }
 
@@ -192,7 +192,7 @@ public readonly record struct ScrollbarGeometry(
     /// </summary>
     public static RectF CornerOf(LayoutBox box, RectF borderBox)
     {
-        var bars = (box.VerticalScrollbar > 0 ? 1 : 0) + (box.HorizontalScrollbar > 0 ? 1 : 0);
+        var bars = (box.HasVerticalScrollbar ? 1 : 0) + (box.HorizontalScrollbar > 0 ? 1 : 0);
         return bars == 2 || (bars == 1 && CanResize(box)) ? CornerRect(box, borderBox, 0) : default;
     }
 
@@ -203,7 +203,7 @@ public readonly record struct ScrollbarGeometry(
     /// <summary>PaintLayerScrollableArea::CornerRect: the bottom-right square inside the border, as wide as the vertical bar and as tall as the horizontal one (a missing one takes the other's size).</summary>
     static RectF CornerRect(LayoutBox box, RectF borderBox, float pageScrollbar)
     {
-        var (width, height) = (box.VerticalScrollbar, box.HorizontalScrollbar) switch
+        var (width, height) = (box.HasVerticalScrollbar ? box.VerticalScrollbar : 0, box.HorizontalScrollbar) switch
         {
             (0, 0) => (pageScrollbar, pageScrollbar),
             (var v, 0) => (v, v),

@@ -1062,6 +1062,11 @@ public sealed class StyleEngine
                 // Invalid at computed-value time: the property is unset.
                 keyword = "unset";
             }
+            if (property.KeepsKeywords)
+            {
+                Properties.Declare(style, property.Name, keyword == "revert" ? "unset" : keyword);
+                return;
+            }
             switch (keyword)
             {
                 case "inherit":
@@ -1235,6 +1240,11 @@ public sealed class StyleEngine
             if (substituted is null)
                 return false;
             tokens = CssParser.Trim(substituted);
+        }
+        if (property.KeepsKeywords && WideKeyword(tokens) is { } kept)
+        {
+            Properties.Declare(style, property.Name, kept == "revert" ? "unset" : kept);
+            return true;
         }
         switch (WideKeyword(tokens))
         {

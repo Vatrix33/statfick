@@ -1107,8 +1107,261 @@ PC's GPU, 154.32 ms for 10,000, 1.21 ms for 29.
     expander (`PaintPropertyTreeBuilder`, `UpdatePixelMovingFilterClipExpander`), so a blurred box just outside a
     scroller's view blurs into it; in the engine (`Canvas.PushLayer` keeps the clip) it doesn't. Read in the source, not
     captured. The same for a text shadow's blur (Blink's is the draw's, `cc::DrawLooper`, clipped after; the engine's a
-    layer's filter, `UiPainter.DrawTextShadows`, clipped first).
+    layer's filter, `UiPainter.DrawTextShadows`, clipped first). Fixed by GM3 step 24 (the canvas's clip expander,
+    "The view's clip").
 
+
+## SVG colours and dashes, faded text, dashed sides, the empty gutter, the view's clip (GM3 step 24, 2026-12-12 and 13, the branch `gm3-step24`)
+
+Seven differences from Chromium 152 that GM3 steps 15 and 16 found in the inventory and the paper doll (the user's Q93,
+Q94, Q105, Q111 and Q120; the manager's GM3-P69: an engine step of its own). For each: Blink's rule, the engine's change,
+and a test of the engine against Chromium's main frame at 1 and 1.65 (`Tools/PaintReference` through
+`make-scaled-paint-references.sh <scale> 1 <list>`, in a headless cage). The sources are in
+`reference-src/chromium-152-source/dash/` (and `box_border_painter.cc` beside it) and `reference-src/skia/dash/`.
+
+### SVG paint from the cascade
+
+- **The rule.** An SVG element's presentation attributes (`fill="…"`) are presentational hints
+  (`SVGElement::CollectStyleForPresentationAttribute`): they cascade below every author rule. The `style` attribute is
+  above the rules, and `!important` is above both. The painting properties are inherited in CSS, so an inline svg also
+  takes them from the HTML elements around it. Lengths are kept unzoomed (`ConvertUnzoomedLength`). The old game colours
+  an epic rune's icon purple with a rule on its path (`styles.css` 3847). The engine read attributes and style attributes
+  only (the decision of 2026-10-25, "full Blink SVG styling was not chosen", which the user's Q93 replaced for these
+  properties).
+- **The engine.** Ten painting properties are longhands now (`UI/Style/Properties.Svg.cs`): `fill`, `stroke`,
+  `fill-opacity`, `stroke-opacity`, `stroke-width`, `stroke-dasharray`, `stroke-dashoffset`, `fill-rule`,
+  `stroke-linecap` and `stroke-linejoin`. Each records what the element's own rules and style attribute declare, the
+  cascade's winner, in `ComputedStyle.SvgDeclared`. A CSS-wide keyword is kept as the value
+  (`Property.KeepsKeywords`); `var()` is substituted; `currentcolor` is kept as text. A change to them repaints (a paint
+  field in `StyleDifference`).
+  - The SVG painter (`UiPainter.Svg.cs`, `Presentation`) takes an element's declaration before its attribute. It
+    inherits along the SVG tree as before (use instances, paint servers) and starts the root from what the svg's HTML
+    ancestors declare (`InheritedDeclarations`).
+  - The stylesheet compiler keeps the ten now, so `ui.pak` was made again. It still drops five as the painter doesn't
+    read them: `stroke-miterlimit`, `stop-color`, `stop-opacity`, `vector-effect`, `shape-rendering`.
+- **Left as it was** (found here, not this step's):
+  - CSS `opacity` and `color` on SVG children: the painter reads their attributes only.
+  - The painting properties' transitions are discrete. Blink interpolates their colours, opacities and lengths.
+  - The svg root's content isn't snapped to whole device pixels (Blink's
+    `SVGRootPainter::TransformToPixelSnappedBorderBox`). An svg at a fractional device pixel differs at 1.65 by about
+    0.4 % of its pixels past 60 levels, so the fixture keeps its svgs on whole device pixels.
+
+### SVG dashes
+
+- **The rule.** Blink gives a stroke's dash array to Skia (`StrokeData::SetLineDash`: no values means solid, and an odd
+  count is repeated to an even one). Skia's dash path effect cuts the path before it is stroked
+  (`SkDashPath::InternalFilter`, walking `SkContourMeasure`):
+  - the pattern runs along each contour in the path's own units and starts again at the phase (the dash offset; a
+    negative one counts back from the pattern's end) on each contour;
+  - a closed contour leaves out its first dash and draws it after its last one, joined to it when the last one runs to
+    the contour's end;
+  - zero-length dashes are kept (a round cap draws them as dots);
+  - an invalid pattern (a negative interval, a sum that isn't positive) makes no effect, so the stroke is solid; a path
+    that would make over a million dashes isn't dashed.
+- **The engine.** `Canvas/StrokeDash.cs` (the port) and `StrokeStyle.Dash`. `CanvasPaths` dashes a path in its own
+  units, flattened as finely as its transform would flatten it, and then takes the dashes to pixels.
+- **Left:** a zero-length dash with a square cap isn't drawn (the canvas's stroker draws only round caps' dots).
+
+### Dashed borders
+
+- **Text in a faded slot (Q105).** The rule isn't about opacity: Chromium's verdict comes from its layers.
+  - A rounded box whose border doesn't hide its background's edge (a dashed or a translucent border) is painted under
+    the clip-layer bleed avoidance (`BoxFragmentPainter::PaintBoxDecorationBackgroundWithRectImpl`): a save, the
+    rounded clip, a layer.
+  - The rounded clip ends the item's opaqueness analysis (`DrawingDisplayItem::CalculateRectKnownToBeOpaqueForRecord`),
+    so the slot's background isn't known to be opaque. The slot's `opacity: .78` group then merges into the dialog's
+    layer, which isn't opaque, and its text is grayscale.
+  - The engine recorded that background as an opaque fill, so the slot stayed a layer of its own with LCD text.
+    `PaintTarget.RecordClipLayer` now records the save and the rounded clip before such a box's drawings
+    (`UiPainter.PaintStyledFill`). The box is drawn as before.
+  - Chromium's verdicts by case: a dashed, a translucent and an unfaded slot are grayscale; a solid one and a square one
+    keep LCD (no rounded clip). The engine's are the same at 1 and 1.65.
+- **The dashes (Q105, Q111).** The rule is in `box_border_painter.cc` and `graphics_context.cc`.
+  - A border with a dashed side is painted side by side (`BoxBorderPainter::PaintBorder` past its fast paths). Sides go
+    by opacity, then in the order top, bottom, right, left (`ComplexBorderInfo`).
+  - Each side is dashed by its own width (`StyledStrokeData`): under 3 px, three times the width on and twice off; from
+    3 px, two on and one off. If two dashes don't fit, the side is solid. If two and their gaps only just fit, they are
+    proportioned to the length. Otherwise the gap is fitted to the length (`SelectBestDashGap`).
+  - A straight side (no arcing inner corner at either end) is a row of butt-ended rects down its middle
+    (`DrawDashedOrDottedBoxSide`, `DrawLineWithStyle`, Skia's special case for a dashed line). Where a neighbour's colour
+    differs, it is clipped to its quad.
+  - A side whose inner corners arc is drawn by `DrawCurvedDashedDottedBoxSide`:
+    - the centreline is the border box's rrect inset by half of each side's width (truncated to whole pixels);
+    - it is dashed as one closed path by the side's own width and stroked 2.2 times the widest of the side and its
+      neighbours;
+    - the stroke is clipped to the outer rrect less the inner one, and to the side's quad (`ClipBorderSidePolygon`).
+      Round corners are hyperellipses there, so the quad goes from the outer corners to the inner ones, each arcing inner
+      corner moved out to where the miter meets its arc's chord. The quad is antialiased at a soft miter and hard where
+      the colours match.
+  - Under the clip-layer bleed avoidance (a rounded box with a background) the outer rrect is the layer's clip
+    (`BoxFragmentPainter` clips and begins a layer; `BoxBorderPainter::Paint` then leaves its own outer clip out), so it
+    clips all the sides and the background once. It shows where straight sides of one colour overlap at a rounded corner
+    (a radius no larger than the width): each side's own clip covered the corner's edge twice, a darker edge than
+    Chromium's (69 pixels past 60 levels at 1.65 on a 20 px black border with a 20 px radius, before the engine did the
+    same).
+  - The engine before: one pattern for the whole border, the widest side's (8 on and 4 off on the inventory slot's 1 px
+    sides beside its 4 px left side), and its own dashing round the corners.
+- **The engine.**
+  - `UI/Paint/DashedBorderPainter.cs` ports the side-by-side path for a border whose visible sides are all dashed. Its
+    paths are in device pixels, kept per border.
+  - `Canvas/MeasuredContour.cs` is `SkContourMeasure` over the rrect's conics (tolerance 0.5).
+  - `Canvas/CanvasMasks.cs` (`Canvas.FillMasked`) draws each colour's shapes times their clips as one coverage mask,
+    times the draw's own clips once (`MaskedDraw.Clips`: the clip layer's outer rrect).
+  - `PaintTarget.DrawBox` has an overload for it, called by `UiPainter.DrawBoxAndBorder`.
+- **Left:** these keep the canvas's border shader and its known dash ends: a border mixing dashed with other styles,
+  dotted borders, and dashed outlines.
+
+### The empty gutter
+
+- **The rule.** `scrollbar-gutter: stable` keeps a vertical scrollbar's room whether or not the bar exists
+  (`PaintLayerScrollableArea`): `overflow: auto` gets its bar only when the content overflows, and `hidden` never gets
+  one. Only a bar that exists is painted (its track, buttons and thumb), so an empty gutter shows the box's background.
+  - The overflow clip leaves an empty gutter in (`LayoutBox::OverflowClipRect` excludes scrollbars, not the gutter), so
+    wide content paints into it.
+  - cc takes the clip's width as the horizontal bar's visible length (the scroll node's container bounds), so the
+    horizontal thumb is the same with or without the gutter.
+- **The engine.** `LayoutBox.VerticalGutterOnly`, `HasVerticalScrollbar` and `OverflowClipWidth`, set by
+  `LayoutEngine` as it decides the scrollbars. The painter's scrollbars, its overflow clip and culling, the compositor's
+  scroll and clip nodes and `ScrollbarGeometry`'s horizontal bar use them. The engine drew both arrow buttons in an empty
+  gutter.
+- **Left:** at 1.65 the engine's horizontal thumb is a device pixel longer than Chromium's for some sizes (300 px of
+  content in a box 130 px wide), with or without a gutter. The fixture's wide content is 400 px.
+
+### The view's clip
+
+- **The rule.** The page's content is clipped to the view less its scrollbars (`LayoutView`'s overflow clip; the
+  property trees' viewport clip, `UpdateOverflowClip`). Fixed boxes are clipped too (`UpdateOutOfFlowContext` comes
+  after it). The document's background (the view's) and the page's scrollbars are outside the clip, so a transparent
+  scrollbar track shows the background and not the content under it. The engine showed the content there: step 16's
+  paper-doll slot shadows in its narrow fixtures (Q120).
+- **The filter clip expander.** A pixel-moving filter (blur, drop shadow) gets a clip expander
+  (`UpdatePixelMovingFilterClipExpander`): its output is clipped by the clips around it, its input isn't (Skia's
+  saveLayer bounds: the clip mapped back through the filter, a rect).
+- **The engine.**
+  - `UiPainter.Traverse` clips everything but the background and the page's scrollbars to the viewport's padding box.
+  - `Canvas.PushLayer` grows a filtered layer's content clip by how far its filters reach back (`ExpandClipForFilters`:
+    a blur by 3σ, a drop shadow by 3σ and by its offset in the other direction; the radii dropped). The layer is still
+    composited within the clip as it was.
+  - Step 16 tried the view's clip without the expander. That broke four `LongListReferenceTests` filter cases: a blurred
+    row below the view no longer blurred into it. With the expander they pass.
+  - It closes the step 10 item "A filter's contents are clipped by the clips around it before the filter"
+    (`Docs/Notes.md`). A text shadow's blur is drawn from a layer (`UiPainter.DrawTextShadows`), so it now blurs into a
+    scroller's view from outside too, as Blink's blur in the draw does (read in the source, not captured).
+- **Left:** at 1.65 a page whose content is 0.15 px over the view overflows in the engine where Chromium's doesn't. This
+  is the known class "an `overflow: auto` box overflowing by under a pixel" ("Where a scroller ends"); the fixtures keep
+  clear of it.
+
+### Tests
+
+Four new suites, 57 tests. The numbers are the pages' pixels past 12 levels (past 60 for the SVG page), at 1 and 1.65 on
+the GPU:
+
+| Suite | Pages | What it holds | At 1 | At 1.65 |
+| --- | --- | --- | --- | --- |
+| `Ui/SvgPaintReferenceTests` (6) | `svg-paint` (21 drawings) | rules over attributes, the style attribute over rules, `!important`, inherited from the nearest HTML ancestor, `fill: inherit` (from a rule and from a paused animation's keyframe), opacities, `var()` and `currentcolor`, the dashes (odd counts, offsets negative and past the pattern, closed and open paths, rects, a triangle whose last dash joins its first at a miter), the epic rune icon with the game's rule; each drawing within 1 % of its box past 60 levels; a class on an ancestor repaints a drawing | 24 (0.006 %) | 92 (0.009 %) |
+| `Ui/DashedBorderReferenceTests` (25) | `dashed-borders` (22 boxes) and `dashed-faded-*` (5 slots) | the rune slot (with the same colours too), the doll's slot, square 1–4 px and mixed widths, rounded 2 and 3 px, a circle, translucent, a large radius, four colours, a radius the width swallows, a pill, sides that just fit two dashes, two colours meeting at two corners (16 px), a translucent side painted first, three thick rounded boxes with a background (a 20 px radius the width swallows, arcing inner corners, sides of 24 and 12 px); each box within 10 pixels past 60 levels; each slot's text LCD or grayscale as Chromium's | 935 (0.15 %) | 1,545 (0.09 %) |
+| `Ui/ScrollbarGutterReferenceTests` (5) | `scrollbar-gutter` (10 boxes) | `auto` and `hidden` that fit, overflow, `scroll`, thin, dark, wide content in the gutter, colours; each box within 30 pixels | 4 | 29 |
+| `Ui/ViewClipReferenceTests` (21) | `view-strip`, `-under`, `-body`, `-fixed`, `-thin` | the strip under the horizontal bar showing the background (at most 20 pixels each; up to 12), content under the bar and past the view, the body's background on the canvas, a fixed box, thin bars | 6–8 | 28–36 |
+
+The faded slots' pages are 0–18 pixels at 1 and 10–57 at 1.65. Each slot is 60 px tall, on whole device pixels at 1.65:
+Chromium draws a dark row under a slot that is a layer of its own (LCD text) when its box ends a fraction into a device
+pixel, and the engine doesn't (found here, not this rule's).
+
+### What moved
+
+Every picture comparison of both test projects' screens, kept with `STATVENTURE_KEEP_RENDERS=1` and compared before and
+after the change on the GPU. First the engine's suites `Ui`, `Editor`, `Canvas`, `Core`, `Graphics` and `Scene` and the
+game's `GameScreenTests` on `main` at `8815a5b9` (495 renders); then the game's screens on `main` at `8fc17151`, step
+15's inventory among them (248). Nothing got worse; no golden, limit or tolerance changed. The scripts are in
+`claude-work/gm3/step24/tools/` (`renders.sh`, `renders-game.sh`, `compare-renders.py`).
+
+- **Better.** In pixels past 12 levels, then past 60, before and after:
+  - The old game's screens (`GamePaintTests`): an SVG that a rule leaves unfilled (`fill: none`) was filled solid brown
+    at four corners of each window. `game-skills` 50 / 48 to 2 / 0 at 1 and 154 / 144 to 10 / 0 at 1.65;
+    `game-passives` 87 / 48 to 39 / 0 and 157 / 144 to 13 / 0; `game-classes` 191 / 128 to 143 / 80 and 1,550 / 296 to
+    1,406 / 152; `game-companions` 379 / 24 to 355 / 0 and 1,374 / 345 to 1,302 / 273; `game-inventory` 205 / 77 to
+    157 / 29 and 410 / 274 to 266 / 130; `game-spellbook` 155 / 79 to 107 / 31 and 352 / 274 to 208 / 130.
+  - `ui-bg-layers@1.65`: the `.d3` box's 3 px dashed border, 847 / 17 to 719 / 17 (at 1 the same bytes).
+  - The inventory (step 15's fixtures, its empty-slot mask still in): 30 of its 66 comparisons. The same corners, the
+    epic rune's icon purple by the game's rule, and its dashed empty-slot icon. For example `inventory-empty-dev-light`
+    38 / 36 to 2 / 0 at 1 and 118 / 108 to 10 / 0 at 1.65; `inventory-armour-end-light` 431 / 10 to 216 / 2 and
+    1,392 / 82 to 1,029 / 25; `inventory-long-name-end-light` 523 / 10 to 308 / 2 and 1,403 / 102 to 1,024 / 53.
+- **The same counts, other pixels.** The page's vertical scrollbar over a transparent track no longer has the content
+  painted under it (the view's clip): `game-screen-page-dark` and `-light`, `page-status-light`,
+  `sheet-drawer-closed-light`, `sheet-narrow-doll-dark` and the old game's `game-combat`. The changes are 1 to 9 levels,
+  all in the bar's column.
+- **Step 15's mask removed** (the user's Q106; `InventoryScreenFixtures.EmptyRuneSlotMask`, `.forged-rune.is-empty`):
+  the inventory's 66 comparisons pass with the empty rune slots compared. The four fixtures that show one moved:
+
+  | Comparison | With the mask (this step) | Without it | Without it on `main` (step 15's report) |
+  | --- | --- | --- | --- |
+  | `inventory-exotic-end-light` (three empty slots) | 144 at 1, 666 at 1.65 | 182 (0.013 %), 1,047 (0.028 %) | 6,951 (0.50 %) at 1 |
+  | `inventory-matching-end-dark` (one) | 529, 1,058 | 536 (0.039 %), 1,226 (0.033 %) | 2,855 (0.21 %) at 1 |
+  | `inventory-long-name-end-light` (one) | 308, 1,024 | 323, 1,156 | — |
+  | `inventory-weapon-end-light` (one) | 290, 1,100 | 305, 1,232 | — |
+
+  The limit is 0.2 % of the picture (2,764 pixels at 1, 7,527 at 1.65).
+- **On step 16** (`main` at `45c1996c`, steps 22 and 16 on step 15; this step rebased onto it): every comparison
+  again, `main`'s 581 renders against this step's 607 (its own 26 new). The same as above, and step 16's fixtures
+  nearer where they show the paper doll's empty slots, whose 1 px dashed borders with a 2 px radius are now dashed round
+  the box as Blink's: `doll-two-handed-dark` 2,754 to 1,678 at 1 and 5,302 to 3,528 at 1.65 (`-light` 2,678 to 1,612,
+  5,575 to 3,812); `sheet-attributes-dark` 1,913 to 344 and 3,131 to 590 (`-light` 1,903 to 355, 3,616 to 1,100;
+  `sheet-dev-attributes-dark` 1,925 to 356, 3,982 to 1,441). In all, 27 fixtures nearer, five at the same counts (the
+  bar's column, above), none further but where a mask came off.
+- **Step 16's masks removed** (the user's Q111 and Q120; `DollScreenFixtures.EmptySlotBorders` and `PageBarStrip`, with
+  `GameScreenFixtures.BorderOnly` and `PageHorizontalBar`, which only they used): the five fixtures pass with what they
+  masked compared. The share of pixels past 12 levels, at 1 and at 1.65:
+
+  | Comparison | With the mask (this step) | Without it | Without it on `main` (step 16's report) |
+  | --- | --- | --- | --- |
+  | `sheet-doll-dark` (empty slots' borders, Q111) | 0.020 %, 0.012 % | 0.020 %, 0.014 % | 0.205 %, 0.124 % |
+  | `sheet-doll-light` (Q111) | 0.019 %, 0.023 % | 0.022 %, 0.025 % | 0.204 %, 0.134 % |
+  | `sheet-narrow-doll-dark` (Q111) | 0.015 %, 0.002 % | 0.016 %, 0.004 % | 0.375 %, 0.220 % |
+  | `doll-narrow-dark` (the bar's strip, Q120) | 0.030 %, 0.011 % | 0.030 %, 0.011 % | passed without it |
+  | `doll-narrow-light` (Q120) | 0.022 %, 0.027 % | 0.022 %, 0.027 % | 0.427 %, 0.488 % |
+
+  In pixels without the masks: 279, 512; 298, 954; 92, 68; 243, 242; 179, 606 (the limits 2,764 and 7,527 pixels for
+  the wide pages, 1,148 and 3,125 for `sheet-narrow-doll-dark`, 1,640 and 4,464 for the narrow doll).
+
+### Breaks
+
+`mutate.py` under the lock in a headless cage (`claude-work/gm3/step24/mutations/step24.json`, made by `make.py`; the
+survivors run again as `step24-rerun.json` to `step24-rerun3.json` after the pages had cases added): 57. Killed 51:
+- SVG paint (12): rules not read, the attribute above the rules, nothing or the outermost HTML ancestor's inherited,
+  `inherit` read as a value, a keyword applied by the cascade (in a keyframe too) or `KeepsKeywords` off, a shape's paint
+  kept across a style change, a rule's `stroke-width`, `fill-opacity` or `stroke-opacity` not read, a length's zoom
+  kept.
+- SVG dashes (7 of 8): none drawn, an odd count not repeated, the offset's sign, a negative offset, zero-length dashes
+  left out, measured in pixels, and a closed contour's first dash never joined to a last one that runs to the end (the
+  page's dashed triangle, its miter at the apex).
+- Faded text (2): the clip layer's rounded clip not recorded, or not rounded.
+- Dashed borders (19 of 22): the old shader path, 2 on 1 off under 3 px, every side by the widest width, a curved side by
+  the widest, the gap not fitted or always the fewer dashes, two short dashes not proportioned, a curved side's path
+  open, the centreline unrounded, the curved stroke as thick as the side, no side curved, the left's and the bottom's
+  miters not swapped, the inner corner not moved, no clip on a straight side, the inner rrect not cut away, and the clip
+  layer's three (its outer clip per side, a draw's own clips not applied, the clip layer not passed on).
+- The empty gutter (6 of 8): a bar painted in it, the overflow clip or the painter's clip cut at it, the horizontal
+  thumb's share, an auto gutter's bar shown, a hidden one's given its bar.
+- The view's clip (5): no clip, the clip round the scrollbars too, no clip expander, the drop shadow's bounds mapped
+  forward, the blur's bounds not grown.
+
+**6 standing:**
+- Four that can't differ:
+  - a closed contour's first dash not held back to the end: it is drawn at the start too, and still joined to the last
+    dash at the end, so the shapes' union (one coverage mask, non-zero) is the same;
+  - a straight side's middle by `thickness / 2f`: the width is whole, so it is the same half pixel;
+  - an empty gutter counted as a translucent scrollbar in `BorderBoxIsLikePaddingBox`: a box has an empty gutter only
+    with `scrollbar-gutter: stable`, which sends the background to the border box before that test (as Blink's
+    `ComputeBackgroundPaintLocation`);
+  - the scrollbars painted for an empty gutter: `ScrollbarGeometry` leaves the gutter's bar and corner out itself, so
+    nothing is painted.
+- Two that move only antialiased pixels, under the boxes' 60-level limit:
+  - a curved side's quad antialiased where the colours match: the soft and the hard quad differ only on the pixels its
+    edge crosses. Where both sides' dashes cover them, by at most a quarter of the colours' difference. Three thick black
+    rounded boxes on white (16 to 24 px, one with sides of two widths) showed fewer than 10 such pixels a box;
+  - the sides by priority alone, not by opacity first: it changes the order only when a side is translucent, and then
+    only where two quads meet on the same pixel, by at most a quarter of the colours' difference times the alpha
+    (`cols3`, a 60 % black side beside white ones: under 40 levels).
 
 ## Status (2026-10-25)
 
@@ -1237,8 +1490,9 @@ The old heuristics (ScanLayerEffects, grayscale scopes) and the `SV_OLD_HINT` sw
 - SVG children with running transform animations get composited transform nodes in Chromium
   (directly composited, own layers); the engine paints them inside their svg's layer. Transform,
   opacity and filter property nodes for SVG children aren't built (group opacity is applied per shape,
-  filtered shapes aren't drawn). Fill, stroke and opacity come from attributes and style attributes
-  only (user decision: no full Blink SVG styling).
+  filtered shapes aren't drawn). Opacity and colour come from attributes only (user decision: no full
+  Blink SVG styling); since GM3 step 24 fill, stroke, their opacities, the stroke's width, dashes, caps and joins and
+  the fill rule come from the cascade as Blink's (the user's Q93; "SVG paint from the cascade").
 - A stroke-box reference box uses the approximate stroke box (Blink strokes the path for it); SVG
   text has no bounding box (it isn't drawn).
 - Path antialiasing differs from Skia at edges (user decision 2026-10-25: keep the canvas's

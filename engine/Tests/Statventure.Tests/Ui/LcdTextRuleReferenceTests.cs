@@ -253,7 +253,7 @@ public class LcdTextRuleReferenceTests(GpuFixture gpu)
     }
 
     /// <summary>More fringe pixels than this, LCD (Chromium's grayscale lines here have none, its LCD lines 330 and more).</summary>
-    const int FringesOfLcd = 32;
+    internal const int FringesOfLcd = 32;
 
     /// <summary>
     /// Pixels of a box (CSS px) off the line from its ground (its top-left pixel inside) to its ink (its darkest pixel)
@@ -261,7 +261,7 @@ public class LcdTextRuleReferenceTests(GpuFixture gpu)
     /// ground and the ink mixed, on that line, whatever opacity, filter or blend mode the line is in; LCD text covers
     /// each channel apart, and its fringes leave it. The icons' boxes are left out.
     /// </summary>
-    static int Fringes(RgbaImage image, RectF box, float scale, List<RectF> icons)
+    internal static int Fringes(RgbaImage image, RectF box, float scale, List<RectF> icons)
     {
         var (left, top) = ((int)MathF.Floor(box.Left * scale), (int)MathF.Floor(box.Top * scale));
         var (right, bottom) = ((int)MathF.Ceiling(box.Right * scale), (int)MathF.Ceiling(box.Bottom * scale));
