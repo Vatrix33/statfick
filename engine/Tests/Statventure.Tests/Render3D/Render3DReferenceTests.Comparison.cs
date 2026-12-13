@@ -72,7 +72,7 @@ partial class Render3DReferenceTests
         var text = new StringBuilder(Compare(expected, actual, edgeMean: limits.EdgeMean, only: (x, y) => onGeometry[y * w + x], strays: w * h / limits.StrayEvery));
         if (far > limits.FarInside * inside)
             text.Append($" {far} of {inside} pixels inside surfaces differ by more than 16");
-        if (signal > 0 && left / signal > limits.LeftOver)
+        if (signal > 0 && signal >= limits.ShadowFloor * inside && left / signal > limits.LeftOver)
             text.Append($" {left / signal:P1} of the shadows' difference left over");
         return text.ToString().Trim();
     }

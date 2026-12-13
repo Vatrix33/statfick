@@ -5562,6 +5562,30 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     differ and 2 that differ in anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s)
     (`Docs/Compositing-Port.md`, "SVG colours and dashes, faded text, dashed sides, the empty gutter, the view's clip";
     `Docs/Game/Arms.md`, "How it works", step 24).
+- **GM3 step 14, the item pictures, done** (2026-12-13, the branch `gm3-step14`; `Docs/Game/Arms.md`, "How it works",
+  step 14; `Docs/Renderer-3D.md`, "Still pictures" and "The item pictures against Blender"): the engine's still pictures
+  and the game's item pictures, shown to the user at the approval stop (GM3-P20) and set by the user's Q140–Q147, all
+  the recommended option:
+    - a `surface` shows any `ISurfacePicture`, told whether its box is in view (`SurfaceViews.InView`: the viewport and
+      every scroller's clip, the page's scroll, the CSS transforms);
+    - `StillPictures`: one renderer, a target per size, one own shadow map they share (`RenderTarget3D`'s new
+      constructor), drawn only in view, six a frame, each once, cached to 8 MiB by the least recently seen, everything
+      given back with the last still; a still is drawn by its view's own render and picture pass (`View3D.RenderInto`),
+      so it is its view's picture pixel for pixel;
+    - the game's `ItemPictures` (each kind's pose at each size, the study's lens and light, margins, ink and glow; the
+      scenes from the models' shelf; the mannequin of the hero's sex and build) and `ItemPictureViews` (stills and the
+      details' rocking live view, drawn only in view, paused while hidden), not wired yet: step 20 writes `IItemViews`
+      for `GameItem` (the manager's Q2);
+    - held to Blender: the five stand-ins' stills (at four times their size) and details' pictures, ten scenes rendered
+      by `make-blender-references.sh` (8b), under `ReferenceLimits.ItemPicture` (M6's with the edges' mean, the stray
+      pixels and the shadows' left over widened where measured; the left over judged above a floor, `ShadowFloor`, new,
+      0 for every other set); `CompareShadowed` takes the floor.
+  Measured on the GPU and on lavapipe: a still 0.16–0.56 ms (2.5–10.5 on lavapipe), six in a frame at most 2.7 ms; the
+  first still 18.6 MiB with the renderer, its target and the own shadow map, each more 64 KiB; a details' view 27.6–54.8
+  MiB and 0.16–0.74 ms a frame. The report's open questions settled by the user's Q158–Q160 (2026-12-13): the limits
+  against Blender accepted as measured, the bow's string in the stills accepted, the bow's details box 420 × 112 for
+  step 20. 11282 + 1734 = 13016 tests on the GPU and on lavapipe (38 new), tested on `1ebbd537`; mutations 75, all
+  caught (six after tests closed their gaps); the end-to-end flow 639 of 639 on the GPU (460 s).
 
 ## Milestones
 

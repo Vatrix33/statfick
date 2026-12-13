@@ -1,0 +1,3830 @@
+{
+  "modelFolder": "../../..",
+  "terrainFolder": ".",
+  "shapes": {},
+  "scenes": [
+    {
+      "name": "item-sword-still",
+      "width": 424,
+      "height": 424,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.27930722,
+          0.27930722,
+          4.496758
+        ],
+        "target": [
+          0.27930722,
+          0.27930722,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 3.9635963,
+        "far": 5.04625
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-blade.glb",
+          "matrix": [
+            [
+              -0.35355338,
+              0.35355338,
+              0.8660254,
+              0
+            ],
+            [
+              0.6123725,
+              -0.61237246,
+              0.5,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#93d46c",
+              "shadow": "#4d8a42",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#fdfff2",
+              "shadow": "#cfe3b4",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#f2cd6c",
+              "shadow": "#bb873c",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#f2cd6c",
+              "shadow": "#bb873c",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#a17434",
+              "shadow": "#835e2a",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#fbe29a",
+              "shadow": "#d2a04e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#7fd894",
+              "shadow": "#3e9458",
+              "band": 0.22,
+              "shine": {
+                "colour": "#f0fff2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#f2cd6c",
+              "shadow": "#bb873c",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#fbe29a",
+              "shadow": "#d2a04e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#e4ff9c",
+              "shadow": "#e4ff9c",
+              "band": 0.3,
+              "glow": [
+                0.17464739,
+                1,
+                0.084376216
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-guard.glb",
+          "matrix": [
+            [
+              -0.6123726,
+              0.6123725,
+              -0.5000002,
+              0
+            ],
+            [
+              -0.35355347,
+              0.35355347,
+              0.86602545,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0.07424621,
+              0.07424621,
+              -1.3142103E-09,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3a2e2e",
+              "shadow": "#231a1c",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#737c8f",
+              "shadow": "#5e6574",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#ea563c",
+              "shadow": "#98281c",
+              "band": 0.22,
+              "shine": {
+                "colour": "#ffe9e2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#ffc08c",
+              "shadow": "#ffc08c",
+              "band": 0.3,
+              "glow": [
+                1,
+                0.14412849,
+                0.04231141
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-handle.glb",
+          "matrix": [
+            [
+              -0.35355338,
+              0.35355338,
+              0.8660254,
+              0
+            ],
+            [
+              0.6123725,
+              -0.61237246,
+              0.5,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0.06363962,
+              0.06363962,
+              -1.126466E-09,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#65442c",
+              "shadow": "#4f3523",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#bb9572",
+              "shadow": "#825a39",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#5d94f0",
+              "shadow": "#2c4f9e",
+              "band": 0.22,
+              "shine": {
+                "colour": "#eaf3ff",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#eaf3ff",
+              "shadow": "#eaf3ff",
+              "band": 0.3,
+              "glow": [
+                0.21223073,
+                0.4341537,
+                1
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7d5338",
+              "shadow": "#4f3226",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-glyph.glb",
+          "matrix": [
+            [
+              -0.6123726,
+              0.6123725,
+              -0.5000002,
+              0
+            ],
+            [
+              -0.35355347,
+              0.35355347,
+              0.86602545,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0.2806507,
+              0.28503478,
+              0.0053693526,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "rune": {
+              "lit": "#9fd8ff",
+              "shadow": "#9fd8ff",
+              "band": 0.3,
+              "glow": [
+                0.20802246,
+                0.4120113,
+                0.6
+              ]
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-glyph.glb",
+          "matrix": [
+            [
+              0.61237264,
+              -0.6123726,
+              0.49999997,
+              0
+            ],
+            [
+              0.35355335,
+              -0.35355335,
+              -0.86602557,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0.3911008,
+              0.38671672,
+              -0.0053693647,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "rune": {
+              "lit": "#ff8a4a",
+              "shadow": "#ff8a4a",
+              "band": 0.3,
+              "glow": [
+                0.6,
+                0.15249132,
+                0.041086912
+              ]
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 6.6,
+        "innerWidth": 3.96,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 4.7
+      },
+      "scale": 6.6,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-bow-still",
+      "width": 424,
+      "height": 424,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          -0.097979605,
+          0.097979605,
+          4.9960623
+        ],
+        "target": [
+          -0.097979605,
+          0.097979605,
+          -0.02270688
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 4.449826,
+        "far": 5.6003942
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-limbs.glb",
+          "matrix": [
+            [
+              -0.35355338,
+              0.35355338,
+              0.8660254,
+              0
+            ],
+            [
+              0.6123725,
+              -0.61237246,
+              0.5,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#65442c",
+              "shadow": "#4f3523",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#bb9572",
+              "shadow": "#825a39",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#5d94f0",
+              "shadow": "#2c4f9e",
+              "band": 0.22,
+              "shine": {
+                "colour": "#eaf3ff",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#eaf3ff",
+              "shadow": "#eaf3ff",
+              "band": 0.3,
+              "glow": [
+                0.21223073,
+                0.4341537,
+                1
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7d5338",
+              "shadow": "#4f3226",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-grip.glb",
+          "matrix": [
+            [
+              -0.35355338,
+              0.35355338,
+              0.8660254,
+              0
+            ],
+            [
+              0.6123725,
+              -0.61237246,
+              0.5,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3a2e2e",
+              "shadow": "#231a1c",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#737c8f",
+              "shadow": "#5e6574",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#ea563c",
+              "shadow": "#98281c",
+              "band": 0.22,
+              "shine": {
+                "colour": "#ffe9e2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#ffc08c",
+              "shadow": "#ffc08c",
+              "band": 0.3,
+              "glow": [
+                1,
+                0.14412849,
+                0.04231141
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-string.glb",
+          "matrix": [
+            [
+              -0.35355338,
+              0.35355338,
+              0.8660254,
+              0
+            ],
+            [
+              0.6123725,
+              -0.61237246,
+              0.5,
+              0
+            ],
+            [
+              -0.7071068,
+              -0.7071068,
+              1.25162885E-08,
+              0
+            ],
+            [
+              -0.0979796,
+              0.09797959,
+              -0.08,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#93d46c",
+              "shadow": "#4d8a42",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#fdfff2",
+              "shadow": "#cfe3b4",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#e6dcc0",
+              "shadow": "#b0a488",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#e6dcc0",
+              "shadow": "#b0a488",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#a2977d",
+              "shadow": "#7f7662",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#ece4ce",
+              "shadow": "#c3b89c",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#7fd894",
+              "shadow": "#3e9458",
+              "band": 0.22,
+              "shine": {
+                "colour": "#f0fff2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#e4ff9c",
+              "shadow": "#e4ff9c",
+              "band": 0.3,
+              "glow": [
+                0.17464739,
+                1,
+                0.084376216
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 6.6,
+        "innerWidth": 3.96,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 4.7
+      },
+      "scale": 6.6,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-shield-still",
+      "width": 424,
+      "height": 424,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.015000001,
+          0,
+          3.2052693
+        ],
+        "target": [
+          0.015000001,
+          0,
+          -0.02598076
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 2.7658248,
+        "far": 3.7260752
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-shield.glb",
+          "matrix": [
+            [
+              -0.5,
+              0,
+              0.8660254,
+              0
+            ],
+            [
+              0.8660254,
+              0,
+              0.5,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#65442c",
+              "shadow": "#4f3523",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#bb9572",
+              "shadow": "#825a39",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#5d94f0",
+              "shadow": "#2c4f9e",
+              "band": 0.22,
+              "shine": {
+                "colour": "#eaf3ff",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#eaf3ff",
+              "shadow": "#eaf3ff",
+              "band": 0.3,
+              "glow": [
+                0.21223073,
+                0.4341537,
+                1
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7d5338",
+              "shadow": "#4f3226",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-glyph.glb",
+          "matrix": [
+            [
+              -0.86602545,
+              0,
+              -0.5000002,
+              0
+            ],
+            [
+              -0.5000002,
+              0,
+              0.86602545,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0.009749998,
+              0.16,
+              -0.016887493,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "rune": {
+              "lit": "#ff8a4a",
+              "shadow": "#ff8a4a",
+              "band": 0.3,
+              "glow": [
+                0.6,
+                0.15249132,
+                0.041086912
+              ]
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 6.6,
+        "innerWidth": 3.96,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 4.7
+      },
+      "scale": 6.6,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-sceptre-still",
+      "width": 424,
+      "height": 424,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          -2.6077032E-08,
+          0.48,
+          5.5
+        ],
+        "target": [
+          -2.6077032E-08,
+          0.48,
+          -1.4901161E-08
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 4.8118362,
+        "far": 6.2166443
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/new-style-item.glb",
+          "matrix": [
+            [
+              -0.5,
+              0,
+              0.8660254,
+              0
+            ],
+            [
+              -3.7855173E-08,
+              1,
+              -2.1855694E-08,
+              0
+            ],
+            [
+              0.8660254,
+              4.371139E-08,
+              0.5,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {}
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 6.6,
+        "innerWidth": 3.96,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 4.7
+      },
+      "scale": 6.6,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-breastplate-still",
+      "width": 424,
+      "height": 424,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0,
+          1.155,
+          1.5692146
+        ],
+        "target": [
+          0,
+          1.155,
+          0.02737698
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 1.2602221,
+        "far": 1.8495492
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-breastplate.glb",
+          "matrix": [
+            [
+              1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              1,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#d5dce5",
+              "shadow": "#96a2b9",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#d5dce5",
+              "shadow": "#96a2b9",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3a2e2e",
+              "shadow": "#231a1c",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#818b9f",
+              "shadow": "#697182",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#eaeff4",
+              "shadow": "#b0bacd",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#ea563c",
+              "shadow": "#98281c",
+              "band": 0.22,
+              "shine": {
+                "colour": "#ffe9e2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              },
+              "glow": [
+                0.7,
+                0.100889936,
+                0.045362294
+              ]
+            },
+            "hold": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#d5dce5",
+              "shadow": "#96a2b9",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#eaeff4",
+              "shadow": "#b0bacd",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#ffc08c",
+              "shadow": "#ffc08c",
+              "band": 0.3,
+              "glow": [
+                1,
+                0.14412849,
+                0.04231141
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 6.6,
+        "innerWidth": 3.96,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 4.7
+      },
+      "scale": 6.6,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-sword-details",
+      "width": 693,
+      "height": 185,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0.39499998,
+          0,
+          1.6168272
+        ],
+        "target": [
+          0.39499998,
+          0,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 1.352867,
+        "far": 1.9012935
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-blade.glb",
+          "matrix": [
+            [
+              0,
+              -0.1082284,
+              0.994126,
+              0
+            ],
+            [
+              0,
+              -0.994126,
+              -0.10822841,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#93d46c",
+              "shadow": "#4d8a42",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#fdfff2",
+              "shadow": "#cfe3b4",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#f2cd6c",
+              "shadow": "#bb873c",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#f2cd6c",
+              "shadow": "#bb873c",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#a17434",
+              "shadow": "#835e2a",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#fbe29a",
+              "shadow": "#d2a04e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#7fd894",
+              "shadow": "#3e9458",
+              "band": 0.22,
+              "shine": {
+                "colour": "#f0fff2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#f2cd6c",
+              "shadow": "#bb873c",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#fbe29a",
+              "shadow": "#d2a04e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff5cc",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#e4ff9c",
+              "shadow": "#e4ff9c",
+              "band": 0.3,
+              "glow": [
+                0.17464739,
+                1,
+                0.084376216
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-guard.glb",
+          "matrix": [
+            [
+              0,
+              0.99412614,
+              0.1082283,
+              0
+            ],
+            [
+              0,
+              -0.108228296,
+              0.99412614,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0.105,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3a2e2e",
+              "shadow": "#231a1c",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#737c8f",
+              "shadow": "#5e6574",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#ea563c",
+              "shadow": "#98281c",
+              "band": 0.22,
+              "shine": {
+                "colour": "#ffe9e2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#ffc08c",
+              "shadow": "#ffc08c",
+              "band": 0.3,
+              "glow": [
+                1,
+                0.14412849,
+                0.04231141
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-handle.glb",
+          "matrix": [
+            [
+              0,
+              -0.1082284,
+              0.994126,
+              0
+            ],
+            [
+              0,
+              -0.994126,
+              -0.10822841,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0.09,
+              0,
+              0,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#65442c",
+              "shadow": "#4f3523",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#bb9572",
+              "shadow": "#825a39",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#5d94f0",
+              "shadow": "#2c4f9e",
+              "band": 0.22,
+              "shine": {
+                "colour": "#eaf3ff",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#eaf3ff",
+              "shadow": "#eaf3ff",
+              "band": 0.3,
+              "glow": [
+                0.21223073,
+                0.4341537,
+                1
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7d5338",
+              "shadow": "#4f3226",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-glyph.glb",
+          "matrix": [
+            [
+              0,
+              0.99412614,
+              0.1082283,
+              0
+            ],
+            [
+              0,
+              -0.108228296,
+              0.99412614,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0.4,
+              -0.0006710161,
+              0.0061635817,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "rune": {
+              "lit": "#9fd8ff",
+              "shadow": "#9fd8ff",
+              "band": 0.3,
+              "glow": [
+                0.20802246,
+                0.4120113,
+                0.6
+              ]
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-glyph.glb",
+          "matrix": [
+            [
+              0,
+              -0.99412614,
+              -0.10822854,
+              0
+            ],
+            [
+              0,
+              0.108228534,
+              -0.99412614,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0.55,
+              0.0006710161,
+              -0.0061635817,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0,
+            0
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "rune": {
+              "lit": "#ff8a4a",
+              "shadow": "#ff8a4a",
+              "band": 0.3,
+              "glow": [
+                0.6,
+                0.15249132,
+                0.041086912
+              ]
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 3.7949998,
+        "innerWidth": 2.0625,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 10.809999
+      },
+      "scale": 1.65,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-bow-details",
+      "width": 693,
+      "height": 248,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0,
+          0.05122976,
+          2.4422252
+        ],
+        "target": [
+          0,
+          0.05122976,
+          -0.011256516
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 2.1220894,
+        "far": 2.8017726
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-limbs.glb",
+          "matrix": [
+            [
+              0,
+              -0.1082284,
+              0.994126,
+              0
+            ],
+            [
+              0,
+              -0.994126,
+              -0.10822841,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0.00014070421,
+              -0.018731248,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0.00014070421,
+            -0.018731248
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#65442c",
+              "shadow": "#4f3523",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#bb9572",
+              "shadow": "#825a39",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#5d94f0",
+              "shadow": "#2c4f9e",
+              "band": 0.22,
+              "shine": {
+                "colour": "#eaf3ff",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#eaf3ff",
+              "shadow": "#eaf3ff",
+              "band": 0.3,
+              "glow": [
+                0.21223073,
+                0.4341537,
+                1
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7d5338",
+              "shadow": "#4f3226",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-grip.glb",
+          "matrix": [
+            [
+              0,
+              -0.1082284,
+              0.994126,
+              0
+            ],
+            [
+              0,
+              -0.994126,
+              -0.10822841,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0.00014070421,
+              -0.018731248,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0.00014070421,
+            -0.018731248
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3a2e2e",
+              "shadow": "#231a1c",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#737c8f",
+              "shadow": "#5e6574",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#ea563c",
+              "shadow": "#98281c",
+              "band": 0.22,
+              "shine": {
+                "colour": "#ffe9e2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#ffc08c",
+              "shadow": "#ffc08c",
+              "band": 0.3,
+              "glow": [
+                1,
+                0.14412849,
+                0.04231141
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-string.glb",
+          "matrix": [
+            [
+              0,
+              -0.1082284,
+              0.994126,
+              0
+            ],
+            [
+              0,
+              -0.994126,
+              -0.10822841,
+              0
+            ],
+            [
+              -1,
+              0,
+              0,
+              0
+            ],
+            [
+              0,
+              0.15920088,
+              -0.0014147032,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0,
+            0.00014070421,
+            -0.018731248
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#93d46c",
+              "shadow": "#4d8a42",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#fdfff2",
+              "shadow": "#cfe3b4",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#e6dcc0",
+              "shadow": "#b0a488",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#e6dcc0",
+              "shadow": "#b0a488",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#a2977d",
+              "shadow": "#7f7662",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#ece4ce",
+              "shadow": "#c3b89c",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#7fd894",
+              "shadow": "#3e9458",
+              "band": 0.22,
+              "shine": {
+                "colour": "#f0fff2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#e4ff9c",
+              "shadow": "#e4ff9c",
+              "band": 0.3,
+              "glow": [
+                0.17464739,
+                1,
+                0.084376216
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f3e08c",
+              "shadow": "#bfa652",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fffbe0",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7a8c48",
+              "shadow": "#4c5a2c",
+              "band": 0.3
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 3.7949998,
+        "innerWidth": 2.0625,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 10.809999
+      },
+      "scale": 1.65,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-shield-details",
+      "width": 693,
+      "height": 257,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0,
+          0,
+          3.0489886
+        ],
+        "target": [
+          0,
+          0,
+          -0.028392304
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 2.6273427,
+        "far": 3.5568192
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-shield.glb",
+          "matrix": [
+            [
+              0.36183938,
+              0,
+              0.9322404,
+              0
+            ],
+            [
+              0.9322404,
+              0,
+              -0.36183938,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              0.006513107,
+              0,
+              -0.0012196712,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0.006513107,
+            0,
+            -0.0012196712
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "body.plain": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3d302c",
+              "shadow": "#261c1a",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#65442c",
+              "shadow": "#4f3523",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#bb9572",
+              "shadow": "#825a39",
+              "band": 0.3
+            },
+            "gem": {
+              "lit": "#5d94f0",
+              "shadow": "#2c4f9e",
+              "band": 0.22,
+              "shine": {
+                "colour": "#eaf3ff",
+                "roughness": 0.3,
+                "threshold": 0.55
+              }
+            },
+            "hold": {
+              "lit": "#a8774a",
+              "shadow": "#6e4a30",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#eaf3ff",
+              "shadow": "#eaf3ff",
+              "band": 0.3,
+              "glow": [
+                0.21223073,
+                0.4341537,
+                1
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#f0cb68",
+              "shadow": "#b8843a",
+              "band": 0.3,
+              "shine": {
+                "colour": "#fff4c6",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#7d5338",
+              "shadow": "#4f3226",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-glyph.glb",
+          "matrix": [
+            [
+              -0.9322406,
+              0,
+              0.36183932,
+              0
+            ],
+            [
+              0.3618393,
+              0,
+              0.9322406,
+              0
+            ],
+            [
+              0,
+              -1,
+              0,
+              0
+            ],
+            [
+              -0.00054276176,
+              0.16,
+              -0.019398358,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            0.006513107,
+            0,
+            -0.0012196712
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "rune": {
+              "lit": "#ff8a4a",
+              "shadow": "#ff8a4a",
+              "band": 0.3,
+              "glow": [
+                0.6,
+                0.15249132,
+                0.041086912
+              ]
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 3.7949998,
+        "innerWidth": 2.0625,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 10.809999
+      },
+      "scale": 1.65,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-sceptre-details",
+      "width": 363,
+      "height": 211,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          -3.3527613E-08,
+          0.48,
+          5.238095
+        ],
+        "target": [
+          -3.3527613E-08,
+          0.48,
+          0
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 4.5674286,
+        "far": 5.939173
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/new-style-item.glb",
+          "matrix": [
+            [
+              0.36183938,
+              0,
+              0.9322404,
+              0
+            ],
+            [
+              -4.0749523E-08,
+              1,
+              1.5816502E-08,
+              0
+            ],
+            [
+              0.9322404,
+              4.371139E-08,
+              -0.36183938,
+              0
+            ],
+            [
+              -2.0193927E-09,
+              0,
+              -1.0783654E-08,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            -2.0193927E-09,
+            0,
+            -1.0783654E-08
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {}
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 3.7949998,
+        "innerWidth": 2.0625,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 10.809999
+      },
+      "scale": 1.65,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    },
+    {
+      "name": "item-breastplate-details",
+      "width": 693,
+      "height": 257,
+      "background": "#17110d",
+      "camera": {
+        "projection": "perspective",
+        "position": [
+          0,
+          1.155,
+          1.5136598
+        ],
+        "target": [
+          0,
+          1.155,
+          0.024015281
+        ],
+        "up": [
+          0,
+          1,
+          0
+        ],
+        "fieldOfViewDegrees": 12.451658,
+        "orthographicHeight": 10,
+        "near": 1.1322458,
+        "far": 1.9020442
+      },
+      "objects": [],
+      "models": [
+        {
+          "file": "Assets/Models/anime/mannequins/human-female-average.glb",
+          "matrix": [
+            [
+              0.9322404,
+              0,
+              -0.36183938,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0.36183938,
+              0,
+              0.9322404,
+              0
+            ],
+            [
+              -0.0058967974,
+              0,
+              0.0011042645,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            -0.0058967974,
+            0,
+            0.0011042645
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "mannequin": {
+              "lit": "#e7e0d4",
+              "shadow": "#b5abae",
+              "band": 0.3
+            }
+          }
+        },
+        {
+          "file": "Tests/Statventure.Tests/Data/Models/composite-breastplate.glb",
+          "matrix": [
+            [
+              0.9322404,
+              0,
+              -0.36183938,
+              0
+            ],
+            [
+              0,
+              1,
+              0,
+              0
+            ],
+            [
+              0.36183938,
+              0,
+              0.9322404,
+              0
+            ],
+            [
+              -0.0058967974,
+              0,
+              0.0011042645,
+              1
+            ]
+          ],
+          "scenery": false,
+          "pose": null,
+          "group": "item",
+          "anchor": [
+            -0.0058967974,
+            0,
+            0.0011042645
+          ],
+          "objects": null,
+          "clipTime": null,
+          "palette": null,
+          "tones": {
+            "accent": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3
+            },
+            "bloom": {
+              "lit": "#ffffff",
+              "shadow": "#d8d8d8",
+              "band": 0.3
+            },
+            "body": {
+              "lit": "#d5dce5",
+              "shadow": "#96a2b9",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "body.plain": {
+              "lit": "#d5dce5",
+              "shadow": "#96a2b9",
+              "band": 0.3
+            },
+            "dark": {
+              "lit": "#3a2e2e",
+              "shadow": "#231a1c",
+              "band": 0.3
+            },
+            "deep": {
+              "lit": "#818b9f",
+              "shadow": "#697182",
+              "band": 0.3
+            },
+            "edge": {
+              "lit": "#eaeff4",
+              "shadow": "#b0bacd",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "gem": {
+              "lit": "#ea563c",
+              "shadow": "#98281c",
+              "band": 0.22,
+              "shine": {
+                "colour": "#ffe9e2",
+                "roughness": 0.3,
+                "threshold": 0.55
+              },
+              "glow": [
+                0.7,
+                0.100889936,
+                0.045362294
+              ]
+            },
+            "hold": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            },
+            "inlay": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "metal": {
+              "lit": "#d5dce5",
+              "shadow": "#96a2b9",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "metal.edge": {
+              "lit": "#eaeff4",
+              "shadow": "#b0bacd",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffffff",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "rune": {
+              "lit": "#ffc08c",
+              "shadow": "#ffc08c",
+              "band": 0.3,
+              "glow": [
+                1,
+                0.14412849,
+                0.04231141
+              ]
+            },
+            "steel": {
+              "lit": "#c3cad3",
+              "shadow": "#8690a6",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "steel.edge": {
+              "lit": "#d9dfe6",
+              "shadow": "#9ea8bb",
+              "band": 0.3,
+              "shine": {
+                "colour": "#eef3f8",
+                "roughness": 0.3,
+                "threshold": 0.9
+              }
+            },
+            "trim": {
+              "lit": "#dc9a52",
+              "shadow": "#96602e",
+              "band": 0.3,
+              "shine": {
+                "colour": "#ffe4b4",
+                "roughness": 0.4,
+                "threshold": 0.4
+              }
+            },
+            "wrap": {
+              "lit": "#6e4c36",
+              "shadow": "#402b1f",
+              "band": 0.3
+            }
+          }
+        }
+      ],
+      "palette": {},
+      "shadows": {},
+      "sun": {
+        "direction": [
+          -0.19995002,
+          0.46988255,
+          0.8597851
+        ],
+        "strength": 3.1415927,
+        "angle": 0.8
+      },
+      "style": {
+        "ink": "#080605",
+        "shadowMix": 0.58,
+        "bandEdge": 0.36,
+        "outlineWidth": 3.7949998,
+        "innerWidth": 2.0625,
+        "creaseAngle": 120,
+        "hatchSpacing": 5,
+        "hatchWidth": 1.2,
+        "hatchAngle": 72,
+        "hatchInk": 0.5,
+        "glowWide": 8,
+        "glowCore": 2.5,
+        "glowBoost": 2.2,
+        "newStyleGlow": 10.809999
+      },
+      "scale": 1.65,
+      "terrain": null,
+      "time": 0,
+      "particles": []
+    }
+  ]
+}

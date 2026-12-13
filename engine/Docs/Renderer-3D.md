@@ -577,6 +577,31 @@ come up.
   `Renderer3D` is disposable and gives back its skinning arenas (device memory for the posed vertices of the frames in
   flight), and `View3D.Dispose` disposes it with the target, the picture and the records' copies (before, every view let go
   kept its arenas: about 3.7 MiB for a humanoid figure). Every user of a `Renderer3D` of its own disposes it.
+- **Still pictures** (GM3 step 14; GM3-P19; `Render3D/StillPictures.cs`, `ISurfacePicture`, `View3D.RenderInto`,
+  `UI.SurfaceViews.InView`; `Docs/Game/Arms.md`, "How it works", step 14): a `surface` shows any `ISurfacePicture` (a
+  bindless texture, updated each frame with its content box's device size, the zoom and whether it is in view); a
+  `View3D` is one and is updated as before, in view or not. `SurfaceViews.InView` is the content box (its relative and
+  sticky offsets) carried up its containers, clipped at each scroll container's padding box in its scrolled frame, less
+  the page's scroll, through the element's CSS transforms, against the viewport; an invisible or empty box is out.
+  `StillPictures` draws many small pictures with one `Renderer3D`: a scene is asked for (a `View3D`, made only when it
+  is to be drawn) and drawn by `View3D.RenderInto`, the same render and picture pass a view's own update makes, into a
+  picture of its own, so a still is its view's picture pixel for pixel (`AStillIsItsViewsPicture`), then the scene is
+  disposed. Rules: a still is drawn only when its surface is in view, at most `PerFrame` a frame (6: the budget,
+  measured below), once per key, size and scale (a surface at another size or zoom is another picture); a scene that
+  can't be made is asked once and its box stays empty; the pictures are kept up to `Bound` bytes (8 MiB, 4 bytes a
+  pixel), the least recently seen in view going first and never one seen this frame; the targets are one per size, at
+  most `MaxTargets` (4), the least recently used going, and share one own shadow map (`RenderTarget3D(device, width,
+  height, sharedOwnShadowMap)`: made by the first that draws own shadows, not disposed with a target); when the last
+  `StillPicture` is let go every picture, target, the map and the renderer's arenas are given back. A `StillPicture` let
+  go shows nothing from then, so a reused surface never shows the item it showed before. Measured on the PC's GPU (RX
+  9070 XT) and on lavapipe, the game's stand-ins in the item pictures' look at a row's 106 device pixels (64 px at 1.65;
+  `ItemPictureCost`, `STATVENTURE_ITEM_PICTURE_COST`): a still 0.16–0.56 ms on the GPU (the sword's 0.42–0.56, the
+  breastplate's 0.16–0.51), 2.5–10.5 ms on lavapipe (the shield's the most); six in a frame at most 2.7 ms on the GPU (a
+  sixth of a frame at 60 Hz, room for a device four times slower), 15–53 ms on lavapipe; a frame of drawn stills 0.04 ms
+  (nothing drawn again). Memory: the first still 18.6 MiB on the GPU, 18.0 on lavapipe (the renderer, its target and the
+  16 MiB own shadow map), each still more 64 KiB on the GPU (43.9 KiB of picture at 106²), 47 KiB on lavapipe; so the 8
+  MiB bound holds about 180 stills at 1.65 and 500 at 1. The game's first window shows about 5 rows (all in the first
+  frame), 2560 × 1440 about 10 (two frames), 3840 × 2160 about 20 (four).
 - Cameras keep the vertical extent fixed and widen with the aspect ratio (a Blender camera with
   sensor fit vertical): perspective by a vertical field of view, orthographic by the height of the
   world in view (Blender's orthographic scale). `Camera.View` is `Matrix4x4.CreateLookAt`.
@@ -975,6 +1000,36 @@ second time), and top-level objects without a mesh.)
   9.10 % of 10 %; the stage: the strays 245 of 255, the shadows' left over 6.82 % of 10 %; the lines unchanged). Each
   widened value set just under its worst fails that sample on both drivers (the bite tests; the emblems' inside pixel on
   lavapipe alone, where it is), and each value is under a mutation.
+- **The item pictures against Blender** (GM3 step 14; `ItemPictureReferenceTests`, `ReferenceLimits.ItemPicture`;
+  `Docs/Game/Arms.md`, "How it works", step 14): the five stand-in samples' stills and details' pictures are written as
+  their scenes hold them (`Reference/item-picture-scenes.json`, `STATVENTURE_ITEM_PICTURE_SCENES=write`: every model by
+  its file, its place and its tones, one group, the pictures' camera, light and style, on the rows' ground `#17110d`)
+  and rendered by `make-blender-references.sh` (8b) into `Golden/r3d-item-*.png`. The details at their box at 1.65, 1 s
+  into the sway; the stills' scenes at four times the still's 106 px (424², scale 6.6: the same camera, light, pose and
+  style, every length four times as many pixels), as the emblems are held at a size of their own (GM2-P47): at 106 px
+  the lines are 1–1.65 px and a bow's 3.6 mm string 0.3 px, below what the engine's four samples and Blender's filter
+  draw alike. At 106 px, measured once (2026-12-13, the GPU): the edges' mean 3.3–13.4 levels, the unlike ink 0–20 % and
+  the total ink 2–17 % under Freestyle's; and the bow's string, at exactly 45° through the pixels' middles, falls
+  between the four samples of every pixel and is not drawn at all where Blender draws a line (`claude-work/gm3/step14/
+  blender-own-size/`). Measured on the GPU and on lavapipe, alike to a tenth; past M6's (each limit the worst plus about
+  a tenth):
+
+  | Value | M6 | Measured (sample) | `ItemPicture` |
+  | --- | --- | --- | --- |
+  | Edges' mean | 4 | 3.5–6.0 levels (the bow's details: its thin limbs on the dark ground) | 6.6 |
+  | Stray pixels, with own shadows | 1 in 10,000 | 0–12 (the sceptre's details, 12 of 76,593) | 1 in 5,800 (13) |
+  | Edge pixels, without own shadows in view | none | 0–1 (the breastplate's still, 1 of 179,776) | 1 in 160,000 (1) |
+  | The shadows' left over | 10 % | 3.9–12.8 % where judged (the sceptre's still) | 14 % |
+  | Judged from (new, `ShadowFloor`) | always | 0.0008–0.034 levels a pixel in five; 0.30 and 0.46 in two | 0.1 |
+
+  `ShadowFloor` (`CompareShadowed`; 0 for every other set, so nothing else changes): the left over is a share of the
+  shadows' own difference, which in five of the ten pictures is next to nothing (the sword's still: 134 levels in all
+  over 170,997 pixels inside surfaces, its left over 100 % of that); it is judged where the shadows' difference
+  averages 0.1 levels a pixel or more. The bows' two pictures and the breastplate's still have no own shadow in view
+  and are compared as scenes without shadows. The lines are M6's (at most 2.43 % unlike, 0.67 % missed, 0.95 % extra,
+  2.2 % off the total ink, 0.064 coverage), and the inside pixels off by more than 16 too (at most 102 of 175,626).
+  Each widened value set just under its worst fails that sample (`EachOfTheItemPicturesWidenedLimitsBites`); set by
+  the step as a new test's limits and accepted by the user as measured (Q158, 2026-12-13).
 - **Terrain chunks** (`TheTerrainsLevelsMeetWithoutCracks`): the reference scenes draw every chunk
   at stride 1 (cells 4-6 pixels on screen), so the levels are checked on their own: both terrain
   views drawn with the four chunks at strides 1, 2, 4 and 8 over a magenta background and without

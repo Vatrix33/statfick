@@ -40,6 +40,12 @@ internal sealed record ReferenceLimits
     public double FarInside { get; init; } = 0.002;
     /// <summary>Inside surfaces, the summed difference from Blender as a share of the summed difference between Blender and the render without shadows.</summary>
     public double LeftOver { get; init; } = 0.1;
+    /// <summary>
+    /// <see cref="LeftOver"/> is judged only where the shadows' own difference (Blender's from the render without shadows)
+    /// averages at least this many levels over the pixels inside surfaces (M6: wherever there is any; the item pictures,
+    /// where an item's own shadows may be nearly none in view: <see cref="ItemPicture"/>).
+    /// </summary>
+    public double ShadowFloor { get; init; }
 
     /// <summary>M6's limits (Render3DReferenceTests' comments give what each was measured at).</summary>
     public static readonly ReferenceLimits M6 = new();
@@ -157,6 +163,38 @@ internal sealed record ReferenceLimits
         Coverage = 0.137,
         // Measured 1.73–6.80 % (the dark elf's, both drivers).
         Unlike = 0.075,
+    };
+
+    /// <summary>
+    /// The item pictures (GM3 step 14; Docs/Game/Arms.md, "How it works", step 14; ItemPictureReferenceTests' ten scenes:
+    /// each of five stand-ins' still, its scene at four times its 106 px, and its details' picture at its box at 1.65, on
+    /// the boxes' dark ground, in the pictures' own light): M6's limits with four widened and one added, each the worst
+    /// measured on the PC's GPU and on lavapipe (2026-12-13; the same on both to a tenth) plus about a tenth. What parts
+    /// the engine from Blender: on the thin limbs, blades and rims seen against the dark ground the pixels along the
+    /// edges weigh more in the edges' average, where the engine's MSAA and Blender's filter smooth an edge differently (as
+    /// <see cref="CarouselFigure"/>'s); and an item's own shadows in its picture are a few small patches (the sceptre's
+    /// head, the breastplate's rims), where the fringes' sampling weighs more against the shadows' whole. Set by the step
+    /// (worker-rules: a new test's limits), shown to the user with the step's report. M6's: the lines (measured at most
+    /// 2.43 % unlike, 0.67 % missed, 0.95 % extra, 2.2 % off the total ink, 0.064 coverage) and the inside pixels off by
+    /// more than 16 (at most 102 of 175,626).
+    /// </summary>
+    public static readonly ReferenceLimits ItemPicture = M6 with
+    {
+        // Measured 3.5–6.0 levels (the bow's details, its limbs against the ground; both drivers).
+        EdgeMean = 6.6,
+        // Measured 0–12 edge pixels beyond of 76,593–179,776 (the sceptre's details, 12 of 76,593, one in 6,383): one in
+        // 5,800 allows 13 there.
+        StrayEvery = 5800,
+        // The pictures without own shadows in view (compared as scenes without shadows): measured 0–1 edge pixels beyond
+        // (the breastplate's still, 1 of 179,776): one in 160,000 allows 1 there.
+        EdgeEvery = 160000,
+        // Measured 3.9–12.8 % where judged (the sceptre's still on lavapipe, 12.1 % on the GPU).
+        LeftOver = 0.14,
+        // The shadows' own difference averages 0.0008–0.034 levels a pixel inside surfaces in five of the ten (their
+        // left over 5.6–100 % of next to nothing: the sword's still has 134 levels in all over 170,997 pixels), 0.30
+        // and 0.46 in the sceptre's still and the breastplate's details: judged from 0.1. (The bows' two and the
+        // breastplate's still have no own shadow in view and are compared as scenes without shadows.)
+        ShadowFloor = 0.1,
     };
 
     /// <summary>

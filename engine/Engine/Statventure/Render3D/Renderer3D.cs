@@ -62,10 +62,16 @@ public sealed class RenderTarget3D : IDisposable
     /// The new-style figures' own shadow map (Docs/Renderer-3D.md, "Own shadows"; O2, step 6b): one sharp map from the sun's
     /// centre, fitted to the models that receive their own shadows, made at the first view showing one (2048², 16 MiB).
     /// </summary>
-    public GpuImage OwnShadowMap => _ownShadowMap ??= GpuImage.CreateDepth(_device, OwnShadowSize, OwnShadowSize, DepthFormat, sampled: true);
+    public GpuImage OwnShadowMap => _ownShadowMap ??= _sharedOwnShadowMap?.Invoke() ?? GpuImage.CreateDepth(_device, OwnShadowSize, OwnShadowSize, DepthFormat, sampled: true);
 
     /// <summary>Whether the own shadow map was made (the tests' look at it).</summary>
     internal bool HasOwnShadowMap => _ownShadowMap is not null;
+
+    /// <summary>
+    /// Where the own shadow map comes from when it is shared (the still pictures' targets, one map for all of them: GM3 step
+    /// 14, Docs/Renderer-3D.md, "Still pictures"); null: the target makes its own and gives it back.
+    /// </summary>
+    readonly Func<GpuImage>? _sharedOwnShadowMap;
 
     /// <summary>The nearest feature edge point at each pixel (feature.frag) and its depth test.</summary>
     public GpuImage Features { get; }
@@ -114,9 +120,18 @@ public sealed class RenderTarget3D : IDisposable
         GpuImage.CreateRenderTarget(_device, Width, Height, SurfaceFormat),
         GpuImage.CreateRenderTarget(_device, Width, Height, ColorFormat));
 
-    public RenderTarget3D(GpuDevice device, int width, int height)
+    public RenderTarget3D(GpuDevice device, int width, int height) : this(device, width, height, null)
+    {
+    }
+
+    /// <summary>
+    /// A target whose own shadow map is <paramref name="sharedOwnShadowMap"/>'s (made by it at its first use, kept and given
+    /// back by its maker, never by the target: targets drawn one after another share one; GM3 step 14's still pictures).
+    /// </summary>
+    public RenderTarget3D(GpuDevice device, int width, int height, Func<GpuImage>? sharedOwnShadowMap)
     {
         _device = device;
+        _sharedOwnShadowMap = sharedOwnShadowMap;
         Width = width;
         Height = height;
         Color = GpuImage.CreateRenderTarget(device, width, height, ColorFormat, Samples);
@@ -152,7 +167,8 @@ public sealed class RenderTarget3D : IDisposable
         Sheets.Dispose();
         Edges.Dispose();
         _shadowMap?.Dispose();
-        _ownShadowMap?.Dispose();
+        if (_sharedOwnShadowMap is null)
+            _ownShadowMap?.Dispose();
         Features.Dispose();
         FeatureDepth.Dispose();
         foreach (var image in _glow?.All ?? [])

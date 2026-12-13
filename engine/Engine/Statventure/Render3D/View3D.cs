@@ -21,7 +21,7 @@ public readonly record struct Pick3D(object Owner, int Part, float Depth);
 /// over whatever the UI has behind it. It can say what's at a point of its last picture
 /// (<see cref="Pick"/>).
 /// </summary>
-public sealed class View3D(GpuDevice device) : IDisposable
+public sealed class View3D(GpuDevice device) : ISurfacePicture, IDisposable
 {
     readonly Renderer3D _renderer = new(device);
     RenderTarget3D? _target;
@@ -104,14 +104,7 @@ public sealed class View3D(GpuDevice device) : IDisposable
             _picture = GpuImage.CreateRenderTarget(device, width, height);
         }
         var commands = frame.Commands;
-        var owners = _renderer.Render(frame, _target, _view, _items, _background ?? Vector4.Zero, _sun, _style, scale, _time, _particles);
-        commands.Transition(_target.Resolved, VkImageLayout.ShaderReadOnlyOptimal);
-        commands.BeginRendering(new ColorAttachment(_picture!, LoadAction.DontCare));
-        commands.BindPipeline(PicturePipeline);
-        commands.Push((uint)_target.Resolved.BindlessIndex);
-        commands.Draw(3);
-        commands.EndRendering();
-        commands.Transition(_picture!, VkImageLayout.ShaderReadOnlyOptimal);
+        var owners = RenderInto(frame, _renderer, _target, _picture!, scale);
         // The records for picking, copied out alternately so the last finished copy stays readable.
         var size = (ulong)width * (ulong)height * 8;
         var slot = _nextRecords;
@@ -132,9 +125,30 @@ public sealed class View3D(GpuDevice device) : IDisposable
         return true;
     }
 
-    Pipeline? _picturePipeline;
+    void ISurfacePicture.Update(Frame frame, int width, int height, float scale, bool inView) => Update(frame, width, height, scale);
 
-    Pipeline PicturePipeline => _picturePipeline ??= device.Pipelines.Get(new GraphicsPipelineDesc
+    /// <summary>
+    /// Its scene as it stands (items, particles, camera, background, sun, style, time) rendered by <paramref name="renderer"/>
+    /// into <paramref name="target"/> at <paramref name="scale"/>, then turned into <paramref name="picture"/> (of the
+    /// target's size) as the canvas takes images: what its own pictures are made by, and the still pictures from a scene
+    /// held in a view (<see cref="StillPictures"/>: the same steps, so a still is the view's picture, pixel for pixel).
+    /// Returns what each model id in the records stands for.
+    /// </summary>
+    internal object?[] RenderInto(Frame frame, Renderer3D renderer, RenderTarget3D target, GpuImage picture, float scale)
+    {
+        var commands = frame.Commands;
+        var owners = renderer.Render(frame, target, _view, _items, _background ?? Vector4.Zero, _sun, _style, scale, _time, _particles);
+        commands.Transition(target.Resolved, VkImageLayout.ShaderReadOnlyOptimal);
+        commands.BeginRendering(new ColorAttachment(picture, LoadAction.DontCare));
+        commands.BindPipeline(PicturePipeline(device));
+        commands.Push((uint)target.Resolved.BindlessIndex);
+        commands.Draw(3);
+        commands.EndRendering();
+        commands.Transition(picture, VkImageLayout.ShaderReadOnlyOptimal);
+        return owners;
+    }
+
+    static Pipeline PicturePipeline(GpuDevice device) => device.Pipelines.Get(new GraphicsPipelineDesc
     {
         VertexShader = "fullscreen.vert",
         FragmentShader = "view_picture.frag",

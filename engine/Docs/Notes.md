@@ -1335,6 +1335,31 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
     `compare-renders.py <before> <after> <golden>` (each changed render's pixels past 12 and 60 levels before and
     after), `probe.sh`, `filtered.sh`, `make-ui-pack.sh` (step 15's), `mutate.sh`, `real-folders.sh`.
 
+- 2026-12-13 (the PC, GM3 step 14's worker on the branch `gm3-step14`, 11282 + 1734 = 13016 tests on the GPU and on
+lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
+  (`Docs/Game/Arms.md`, "How it works", step 14; `Docs/Renderer-3D.md`, "Still pictures" and "The item pictures against
+  Blender"). Gotchas:
+  - `source Tools/Scripts/env.sh` before any `dotnet` in a worker's shell: without it the build prints "dotnet: not
+    found", which a `grep` for errors hides.
+  - A `<style>` element written by `Markup.SetInnerHtml` isn't applied (the document's sheets come from
+    `UiDocument.AddStylesheet(css, name)`): a test's surfaces kept the replaced element's 300 × 150 and the body its 8
+    px margin.
+  - `sheet.css`'s narrow media queries make `.equipment-slot-picture` 48 px at small viewports: a test page meant to
+    show the slots' 64 px needs a wide viewport or its own class.
+  - `ItemAssembly` refuses a part drawn only while followed (`WhileFollowed`, the bow's arrow) when no follows are
+    given: a picture with no follows leaves such parts out, and the parts joined to them, counting the rest without
+    them.
+  - A thin part (a bow's string, 0.3 px) at exactly 45° through the pixels' middles falls between MSAA's four samples in
+    every pixel: nothing drawn, where Blender's filter draws a faint line. Compare small pictures at a larger size.
+  - `CompareShadowed`'s left over is a share of the shadows' own difference: with next to no shadow in view it reads 100
+    % of nothing. `ReferenceLimits.ShadowFloor` judges it only above a floor (0 everywhere before this step).
+  - `make-blender-references.sh --out <folder> <scene ...>` makes the test models and assembles the looks into the
+    folder before it renders only the named scenes (about 1.5 minutes for the ten item pictures).
+  - The PC's system Python has Pillow but not NumPy.
+  - Recipes and measures in `claude-work/gm3/step14/`: `cost-gpu.txt` and `cost-lavapipe.txt` (`ItemPictureCost`),
+    `measures-gpu.txt` and `measures-lavapipe.txt` (the Blender comparisons with no limits), `blender-own-size/` (the
+    stills' scenes rendered by Blender at their own 106 px), `approval/` (the approval's pictures), `mutations/`.
+
 ## Found elsewhere (not fixed)
 
 Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.

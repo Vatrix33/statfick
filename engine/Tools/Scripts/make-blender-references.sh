@@ -25,12 +25,15 @@
 #    ground, scale, sun and its stand's moment) assembled as in 6 (Reference/live-view-scenes.json) and rendered into
 #    Golden/r3d-live-*.png; and the carousel's rocking emblems as their views hold them (Reference/live-emblem-scenes.json,
 #    written by the same tests) rendered into Golden/r3d-live-emblem-*.png.
+# 8b. The item pictures (GM3 step 14): each sample's still and details' picture as its scene holds it (Reference/
+#    item-picture-scenes.json, written by the game's tests, ItemPictureReferenceTests: the stand-ins and the fit bodies by
+#    their files, their tones, the pictures' camera, light and style) rendered into Golden/r3d-item-*.png.
 # 9. The posed models' normals (Reference/normal-scenes.json, the GM2 normals task: the test model normals.glb in poses,
 #    written by the tests, CornerNormalsTests): Tools/BlenderReference/evaluate_normals.py writes Blender's evaluated
 #    corner normals into Golden/normals-*.json.
 # Run the tests once first: they write Tests/Statventure.Tests/Reference/r3d-scenes.json,
 # anim-scenes.json, figure-scenes.json, humanoid-scenes.json and normal-scenes.json (and the game's tests
-# assembly-looks.json, emblem-scenes.json, live-view-looks.json and live-emblem-scenes.json). Extra arguments name the
+# assembly-looks.json, emblem-scenes.json, live-view-looks.json, live-emblem-scenes.json and item-picture-scenes.json). Extra arguments name the
 # scenes to render or evaluate (all by default).
 #
 # --out <folder> (GM2 step 3a): everything is made into <folder> instead, laid out as the test project
@@ -50,7 +53,7 @@ if [ "${1:-}" = "--out" ]; then
   OUT="$(cd "$2" && pwd)"
   shift 2
   mkdir -p "$OUT/Reference" "$OUT/Data/Models/humanoid" "$OUT/Data/Terrain" "$OUT/Golden"
-  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes normal-scenes; do
+  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes item-picture-scenes normal-scenes; do
     [ -f "$TESTS/Reference/$scenes.json" ] && cp "$TESTS/Reference/$scenes.json" "$OUT/Reference/"
   done
   # The figure scenes' model is the humanoid frame's sample (Tools/Models/humanoid, make-humanoid.sh), not made here.
@@ -84,16 +87,18 @@ for scene in data["scenes"]:
 json.dump(data, open(path, "w"), indent=2)
 PY
   done
-  # The live emblem's scenes name their models from the engine's folder (the tests' stand-in, the emblems' own).
-  if [ -f "$OUT/Reference/live-emblem-scenes.json" ]; then
-    python3 - "$OUT/Reference/live-emblem-scenes.json" "$TESTS/Reference" <<'PY'
+  # The live emblem's and the item pictures' scenes name their models from the engine's folder (the tests' stand-ins, the
+  # emblems' and the fit bodies' own).
+  for scenes in live-emblem-scenes item-picture-scenes; do
+    [ -f "$OUT/Reference/$scenes.json" ] || continue
+    python3 - "$OUT/Reference/$scenes.json" "$TESTS/Reference" <<'PY'
 import json, os, sys
 path, reference = sys.argv[1], sys.argv[2]
 data = json.load(open(path))
 data["modelFolder"] = os.path.normpath(os.path.join(reference, data["modelFolder"]))
 json.dump(data, open(path, "w"), indent=2)
 PY
-  fi
+  done
 fi
 source "$STATVENTURE_SCRIPTS/blender.sh"
 python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/make_terrain.py" "$OUT/Data/Terrain" >/dev/null
@@ -125,6 +130,10 @@ fi
 if [ -f "$OUT/Reference/live-emblem-scenes.json" ]; then
   blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$OUT/Reference/live-emblem-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
   python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$OUT/Reference/live-emblem-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
+fi
+if [ -f "$OUT/Reference/item-picture-scenes.json" ]; then
+  blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$OUT/Reference/item-picture-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
+  python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$OUT/Reference/item-picture-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
 fi
 blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_animations.py" -- "$OUT/Reference/anim-scenes.json" "$OUT/Golden" "$@"
 if [ -f "$OUT/Reference/normal-scenes.json" ]; then

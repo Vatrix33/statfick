@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121 and Q129, the user, 2026-12-05 to 2026-12-13)
+### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129, Q140–Q147 and Q158–Q160, the user, 2026-12-05 to 2026-12-13)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -216,7 +216,11 @@ and Q96–Q101 the same day from step 16's report at its approval stop, on its p
 themes, at 1 and 1.65; scratch: `claude-work/gm3/step16/approval/`), Q108–Q111 the same day from its report at its
 pause (what the comparisons with Chromium found after the word), Q119 and Q120 on 2026-12-13 from its report "ready
 for finals", Q121 the same day from the next one and Q129 from the one after, all the recommended option; step 11's and
-step 16's are listed last, in that order.
+step 16's are listed last, in that order. Q140–Q147 on 2026-12-13 at step 14's approval stop (GM3-P20), on its two
+rounds of pictures (the stills in the rows', the slots' and the catalogue's boxes and the details' views in both
+themes at 1 and 1.65, a bow lying, the motions, the emblems' light, the stills enlarged at two inks; scratch on the PC:
+`claude-work/gm3/step14/approval/`), all the recommended option; listed after step 16's. Q158–Q160 the same day from
+step 14's report at its end, on its open questions, all the recommended option; listed last.
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -635,6 +639,39 @@ list of the differences from the old screen, `differences.txt`):
   page from 841 to 879 px a slot has 107–119.66 px inside its padding, less than a masterwork's tag (119.8 px; to 849
   px an uncommon's, 109.6), so the tag reached into the slot's padding; there the slot's padding is 4 px instead of 12
   (123 px at the narrowest) and every tag fits. From 880 px and with the rail as a drawer, 12 px as before.
+- **Q140 The details' motion: "Rock about the front (Recommended)"** (2026-12-13): the details' picture rocks 30° each
+  way, a whole sway every 8 s, a sine slowest at each side, as the carousel's emblem sways (Q67, Q78). A weapon lies
+  point to the right, its flat tilted 15° up toward the light, rocking about its length; the other kinds stand upright
+  from the front, rocking about the upright. (Not a whole turn, not a three-quarter rest: shown for the approval and
+  taken out.)
+- **Q141 The bow in the details: "Lying across (Recommended)"** (2026-12-13): the bow lies across the box as the swords
+  do, its string up, rocking about its length (the old drawings stood it upright: `forge-art.js` 547–549). The stills
+  keep it rising at 45° (Q144).
+- **Q142 The armour's still: "From the front (Recommended)"** (2026-12-13): an armour piece's still is the piece alone
+  as fitted to its mannequin, seen from the front (not turned three-quarter).
+- **Q143 Armour in the details: "On the piece (Recommended)"** (2026-12-13): the details frame the piece itself, the
+  mannequin wearing it cut by the box's edges (not the whole mannequin in the box).
+- **Q144 The stills' poses and margins: "As shown (Recommended)"** (2026-12-13): blades and bows rise at 45° to the
+  right, their flat turned 30° toward the viewer; shields and goods stand upright, turned 30° to the left; a tenth of
+  each side kept clear in the stills, 8 % in the details.
+- **Q145 The ink: "Thin small, study large (Recommended)"** (2026-12-13): the stills' outline and inner lines 1.0 and
+  0.6 px at device scale 1, the details' the study's 2.3 and 1.25 px; the new-style glow's spread 4.7 times the outline
+  in both (Q30).
+- **Q146 The light: "The art study's (Recommended)"** (2026-12-13): the study's sun, fixed to the camera, strength π,
+  0.8° across, from the front left about 28° up, the same in every picture (not the emblems' light from the front).
+- **Q147 The ground: "The boxes' own ground (Recommended)"** (2026-12-13): the views are transparent over the boxes' CSS
+  ground and the rarity's radial glow (inventory.css, the old `.forged-art`'s); nothing of the ground is drawn in 3D.
+- **Q158 The item pictures' limits against Blender: "Accept as measured (Recommended)"** (2026-12-13):
+  `ReferenceLimits.ItemPicture` stays as step 14 set it, M6's with the edges' mean 6.6, the stray pixels one in 5,800,
+  the edge pixels beyond one in 160,000 and the shadows' left over 14 %, judged above `ShadowFloor` 0.1 (0 in every
+  other set); each the worst measured on the GPU and on lavapipe plus about a tenth (`Docs/Renderer-3D.md`, "The item
+  pictures against Blender"). (Not: tightened, and the edges' and shadows' differences looked into.)
+- **Q159 The bow's string in the stills: "Accept it (Recommended)"** (2026-12-13): the string (3.6 mm, 0.3 px at a
+  row's size) isn't drawn in the bow's stills, falling at exactly 45° between MSAA's four samples in every pixel, as
+  the approved stills showed it. (Not: the stills drawn at twice their size and scaled down; not a thicker string in
+  the models.)
+- **Q160 The bow's details box: "420×112 like weapons (Recommended)"** (2026-12-13): the bow lying (Q141), its details
+  box is 420 × 112 px as the weapons' (not step 15's upright 420 × 150, `is-upright`). Step 20's to do (the screens).
 
 ### The manager's decisions (GM3-P1–GM3-P72, 2026-12-04 to 2026-12-13)
 
@@ -1830,8 +1867,9 @@ How they are built and what was measured: `Docs/Animation.md`, "Spring bones".
 
 - **How:** one shared `Renderer3D` and target draws each item once into a still picture, kept while its list shows (a
   cache keyed by item and look, bounded); the rows (about 64 px), the catalogue's rows (about 44 px) and the doll's slots
-  take stills; the details' picture is one live view turning slowly. A still is the live view's picture at the same pose,
-  pixel for pixel (a test holds them equal). About 45–100 KB a still at 1.65; 40 rows 2–4 MB.
+  take stills; the details' picture is one live view turning slowly (rocking about the front: the user's Q140). A still
+  is the live view's picture at the same pose, pixel for pixel (a test holds them equal). About 45–100 KB a still at
+  1.65; 40 rows 2–4 MB.
 - **When:** pictures only for rows in view (Q12): the first frame shows the visible rows' pictures, or their dark boxes
   for a frame or two; a row scrolled into view shows its picture within two frames, under a per-frame budget; a reused
   row never shows another item's picture; a still costs nothing a frame once drawn; a row out of view holds no live
@@ -1988,7 +2026,8 @@ stops and asks.
   (`#4a2a2c`, `#43282a`) need a choice (O1); step 6b's old-style figures' shadows and the shadows on an item in an
   old-style hero's hand (O2).
 - The pictures' camera per kind and the light's direction (shown at the screens' approval, GM3-P20); the cache's bound
-  and the frame budget (measured); whether the rarity's glow is the CSS ground under the view or drawn in 3D.
+  and the frame budget (measured); whether the rarity's glow is the CSS ground under the view or drawn in 3D. Settled
+  by step 14: the user's Q140–Q147, the budget and the bound measured ("How it works", step 14).
 - The scenes of the Blender comparisons; the bodies the springs' videos use beyond the fit woman and the lizardman.
 - A step whose screen meets an engine item ("Engine items the port will meet" in `Docs/Game-Plan.md`) stops and reports.
 
@@ -2032,7 +2071,7 @@ A1–A4, B1–B4 and C the rules and screens survey's).
 | 11 Composite items | 3 | a worker (engine) | 5, 6 | — (O3 answered) |
 | 12 The item rules and the gear in the save | 3 | a worker (rules) | 7, 8 | — |
 | 13 Armour, helmets, shields | 3 | the manager, running since 2026-12-11 | 2, 9's first batch | — (O1, O3 answered) |
-| 14 The item pictures | 4 | a worker (engine) | 6, 10, 11 | — |
+| 14 The item pictures | 4 | a worker (engine), done 2026-12-13 | 6, 10, 11 | — |
 | 15 The inventory and the details | 4 | a worker (screens), done 2026-12-12 | 10, 12 | — |
 | 16 The paper doll and equipping | 4 | a worker (screens) | 12 | — |
 | 17 The Dev catalogue and the sounds | 4 | a worker (screens) | 15, 16 | — |
@@ -2319,6 +2358,9 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
     - Must not touch: the screens' markup, models beyond stand-ins.
     - Finished: the tests; the memory and frame cost measured on the GPU and lavapipe; the light and pose shown to the
       user on stand-ins or the first models (GM3-P20).
+    - A worker on `gm3-step14`; done 2026-12-13 ("How it works", step 14). The user's Q140–Q147 settled the poses, the
+      motion, the ink, the light and the ground at its approval stop; Q158–Q160 its report's open questions (the limits
+      against Blender accepted as measured, the bow's string in the stills accepted, the bow's details box for step 20).
 15. **The inventory and the details** (screens; B1; Q6, Q7, Q11; GM3-P35, GM3-P36, GM3-P38). After 10 and 12.
     - Owns: `Screens/Inventory/`, its stylesheet, `IItemViews` and `NoItemViews`, the rail's Inventory enabled, the
       fixtures.
@@ -2375,6 +2417,8 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
     - Must not touch: models.
     - Finished: "The item pictures"' timings met (the first frame, two frames for a scrolled row, no stale picture) and
       measured; masks in place; the screens' fixtures unchanged.
+    - To do (the user's Q160, 2026-12-13): the bow's details box 420 × 112 like the weapons' (step 15's
+      `InventoryMarkup.ForgedViewClass` gives it the upright 420 × 150, `is-upright`), the bow lying in it (Q141).
 21. **End to end and the close** (C). After 20 and the first weapons and shields in the hands.
     - Owns: `end_to_end.py`'s last steps (an armour piece forged and its slot and picture; the sword in the hero's hand
       on the sheet); the old checks' remaining GM3 halves; `check-packages.sh`'s new entries; the user's "Checks by hand
@@ -3698,6 +3742,74 @@ view's clip".
   `inherit`, a dashed triangle's apex). Six stand: four can't differ, and two move only antialiased pixels under the
   60-level limit (`Docs/Compositing-Port.md`, "Breaks" in this step's section).
 
+### Step 14: the item pictures (2026-12-13, the branch `gm3-step14`)
+
+GM3-P19, GM3-P20; Q6–Q8; the user's Q140–Q147 at the approval stop and Q158–Q160 on the report's open questions
+("Questions from the steps"). The engine's half is in `Docs/Renderer-3D.md`, "Still pictures" and "The item pictures
+against Blender".
+- **The engine** (`Render3D/StillPictures.cs`, `View3D`, `UI/SurfaceViews.cs`, `RenderTarget3D`): a `surface` shows any
+  `ISurfacePicture`, told each frame whether its content box is in view (the viewport and every scroller's clip,
+  `SurfaceViews.InView`); `StillPictures` draws the stills with one renderer, a target per size and one own shadow map,
+  only in view, at most six a frame, each once, kept up to 8 MiB (the least recently seen in view going first) and all
+  given back with the last still; a still is drawn by the same render and picture pass as its view
+  (`View3D.RenderInto`), so it is its view's picture pixel for pixel.
+- **The pictures** (`Figures/ItemPictures.cs`): an `ItemPicture` is a kind (weapon, bow, shield, armour, goods) with a
+  `FigureItem` (its model and parts, step 11's) or an armour piece's garments and its mannequin, and the item's frame;
+  `ItemPictureRules` holds the choices: each kind's pose at each size, the study's 110 mm lens and its light, the
+  margins, the ink and the glow. `ItemScene` rents the models from a shelf (`ModelShelf`: each model read once and
+  shared, up to 48 kept unrented, another data starting afresh), joins a rigid item's parts by `ItemAssembly` with no
+  follows (the bow's string straight; its arrow, drawn only on the string, left out), fits armour's garments to the
+  mannequin's body at rest, frames what it draws (every moment of the sway for the details) and gives the draw items at
+  any moment, one group (one outline, one glow, one own shadow map). `ItemPictures.Still` gives a `StillPicture` of the
+  small pose; `ItemPictureViews` shows stills and the details' live view (`LiveItemView`, a `View3D` of its own, drawn
+  only in view, reframed on a new size, rocking by the document's frames and paused while the window is hidden) in
+  surfaces and lets them go; a picture that can't be made (a model missing, a part joined where its model has no point,
+  an armour piece without its mannequin) logs a warning under "Items" and leaves its box empty.
+- **The user's choices** (Q140–Q147): stills: a blade or a bow rising at 45° to the right, the flat turned 30° toward
+  the viewer; a shield or goods upright, turned 30° to the left; armour from the front, the piece alone as fitted to the
+  mannequin; a tenth of each side clear; ink 1.0 and 0.6 px. Details: a weapon and a bow lying point to the right, the
+  flat 15° up, rocking about the length; the rest upright from the front rocking about the upright; ±30° over 8 s, a
+  sine; armour on the mannequin (GM3-P46's tone, its rest pose: the manager's Q1 at the first stop) framed on the piece,
+  the mannequin cut by the box; 8 % clear; the study's ink, 2.3 and 1.25 px. Both: the study's sun fixed to the camera;
+  the glow's spread 4.7 times the outline (Q30); the view transparent over the box's CSS ground and rarity glow.
+- **The mannequin** (Q8, `ItemPictures.MannequinOf`): the fit body of the hero's sex and build
+  (`models/anime/mannequins/human-<sex>-<build>`, the look's body's build; average when the data hasn't the body; the
+  average man's without a hero).
+- **Not wired yet** (the manager's Q2 at the first stop): step 20 writes `IItemViews` for `GameItem` (which picture an
+  item has: its kind, its `FigureItem` from `ItemFigures`, an armour piece's garments, the hero's mannequin) and wires
+  `ItemPictureViews` into the inventory's, the doll's and the catalogue's surfaces. The fit bodies are read from the
+  data at `models/anime/mannequins/`, where step 18 puts them (GM3-P50); the tests mount them from
+  `Assets/Models/anime/`. The item pictures' Blender references were rendered from those committed bodies: rebuilding
+  the mannequins (step 18) means rendering the item-picture references again (`make-blender-references.sh`, 8b; the
+  manager tells step 18, 2026-12-13).
+- **The budget and the bound (the step's, measured; `Docs/Renderer-3D.md`, "Still pictures"):** six stills a frame, at
+  most 2.7 ms on the PC's GPU, so the game's first window (about 5 rows) shows every picture in the first frame, 2560 ×
+  1440 (about 10) in two, 3840 × 2160 (about 20) in four; a row scrolled into view by the wheel is drawn the next frame.
+  The cache 8 MiB, about 180 stills at 1.65. A live view of the details holds 27.6–54.8 MiB on the GPU (25.5–49.9 on
+  lavapipe: its target, its own shadow map, the picture) and a frame of it costs 0.16–0.74 ms on the GPU (5.5–62 ms on
+  lavapipe, the breastplate on its mannequin the most). The live view keeps its own shadow map (the manager's ruling,
+  2026-12-13); it could share the stills' map instead, saving about 16 MiB, if memory ever matters.
+- **Against Blender:** each sample's still (at four times its 106 px) and details' picture held to Blender's render of
+  its scene under `ReferenceLimits.ItemPicture` (M6's, the edges' mean, the stray pixels and the shadows' left over
+  widened where measured, the left over judged only where an item's own shadows are more than next to nothing;
+  accepted as measured by the user's Q158; `Docs/Renderer-3D.md`, "The item pictures against Blender").
+- **Found:** the bow's string (3.6 mm, 0.3 px at a row's size) isn't drawn in its stills: at exactly 45° through the
+  pixels' middles it falls between the four samples of every pixel (Blender draws a faint line); the approved stills
+  showed it so, and the user accepted it (Q159). The bow's details box is still the old upright one (`is-upright`, 150
+  px tall: step 15's `InventoryMarkup.ForgedViewClass`); lying (Q141) it is framed in it as it is, with room above and
+  below, until step 20 makes it 420 × 112 like the weapons' (Q160).
+- **Tests:** `StillPicturesTests` (8: a still its view's picture at 1 and 1.65, the budget and the drawing in view, a
+  surface showing only its own still, the bound and its order, one target a size and one map and everything given back,
+  `InView`, a list scrolled), `ItemPicturesTests` (4: the poses, the framing in every box at 1 and 1.65, a still its
+  scene in a view, the details rocking and pausing), `ItemPictureMemoryTests` (5: the mannequin, armour alone and worn,
+  the shelf, what can't be made, everything given back), `ItemPictureReferenceTests` (Blender: the scenes up to date,
+  the list the scene's draw, the ten pictures, the limits and each one's bite); `ItemPictureCost` (the measures, with
+  `STATVENTURE_ITEM_PICTURE_COST`) and the approval's pictures (`STATVENTURE_ITEM_PICTURES`) run only when asked.
+- **Checked by breaking:** 75 breaks (`mutate.py`, `claude-work/gm3/step14/mutations/`), 69 caught at first; the six
+  that stood were gaps, each closed by a test and then caught: a target made again for a size held, the shared own
+  shadow map disposed with a target, a still let go keeping its texture, a model given back once too often, the same
+  item shown again drawn again, the live view not framed again at a new size.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -3708,7 +3820,7 @@ list); none yet.
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
 by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11); in wave 4
-steps 15 and 16 are done; step 24, the engine gaps steps 15 and 16 found, is done.** The Church of Talos's armour
+steps 14, 15 and 16 are done; step 24, the engine gaps steps 15 and 16 found, is done.** The Church of Talos's armour
 (step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
@@ -3865,3 +3977,16 @@ steps 15 and 16 are done; step 24, the engine gaps steps 15 and 16 found, is don
   `doll-narrow-light` without it). Against `main` at step 16, 27 fixtures nearer Chromium and none further but where a
   mask came off. 11274 + 1704 = 12978 tests on the GPU and on lavapipe (57 new), tested on `98332e58`; mutations 57, 51
   caught, 6 that can't differ or differ in anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s).
+- **2026-12-13, step 14 (the item pictures) done (the branch `gm3-step14`):** built ("How it works", step 14): the
+  engine's still pictures (one renderer, a target per size, one own shadow map, drawn only in view, six a frame, cached
+  to 8 MiB, all given back with the last still; a still is its view's picture pixel for pixel), the game's item pictures
+  (each kind's pose at each size, the study's lens and light, the mannequin of the hero's sex and build, the models'
+  shelf) and their views (stills and the details' rocking live view), not wired until step 20 (the manager's Q2). Shown
+  at its approval stop in two rounds; recorded with it the user's Q140–Q147, all the recommended option. Held to
+  Blender: the five stand-ins' stills and details' pictures, under the item pictures' limits (M6's, four widened where
+  measured and the shadows' left over judged above a floor; set by the step, accepted by the user, Q158). Measured on
+  the GPU and on lavapipe: a still 0.16–0.56 ms (2.5–10.5), a details' view 27.6–54.8 MiB. Found: the bow's string isn't
+  drawn in its stills (0.3 px at 45°, between MSAA's samples; accepted, Q159); the bow's details box is still the
+  upright one (420 × 112 by step 20, Q160). Breaks: 75, all caught (6 after tests closed their gaps). 11282 + 1734 =
+  13016 tests on the GPU and on lavapipe (38 new), tested on `1ebbd537`; the end-to-end flow 639 of 639 on the GPU
+  (460 s).
