@@ -1185,12 +1185,13 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121 and Q129, the user, 2026-12-05 to 13,
+- **GM3's questions from the steps** (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129, Q133–Q137 and Q149–Q155, the user, 2026-12-05 to 13,
   the question tool, asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step
   2's comparison sheets, Q25–Q28 and Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and
   Q73 from step 12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's
   report, Q89–Q95, Q105 and Q106 with step 15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101,
-  Q108–Q111, Q119–Q121 and Q129 from step 16's reports; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and Q84
+  Q108–Q111, Q119–Q121 and Q129 from step 16's reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155
+  by ear with its sound candidates; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and Q84
   not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps".
   The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
@@ -1282,8 +1283,17 @@ comes with its design doc when GM3 starts.
   scrollbar, under whose track the engine paints the page, until the engine's step 24 takes that clip (Q120); with the
   rail beside the page, the picture above the name and the meta line wherever the column beside it is too narrow for
   them, from 842 to 1059 px, the two lines then the slot's whole width (Q121); there, from 841 to 879 px, where the
-  slot itself is narrower than a rarity tag, its padding 4 px instead of 12 (Q129). Their words: `Docs/Game/Arms.md`,
-  "Questions from the steps".
+  slot itself is narrower than a rarity tag, its padding 4 px instead of 12 (Q129).
+  From step 17 (2026-12-13, all as recommended): Dev Mode's item catalogue lists each armour type as a forge row as the
+  weapon types', its category (Heavy, Light, Clothing, Shield) in the place of Melee or Ranged (Q133); the masterworks
+  and Exotics as items, with their rarity's accent and tag, "Weapon · Spear · Level 30" and Forge (Q134), under the
+  masterwork's own name as the old templates name it (Q150); the runes in the inventory's words, "Rune · Empowering rune
+  · Not sold by shops" (Q135), under a sixth filter, Runes, and under All and in the search (Q136); each forge row's
+  picture a fixed sample of the type, every draw 0.5 at the row's level, a masterwork's row showing itself made so
+  (Q137); the catalogue's captures approved (Q149). The five sounds picked by ear (Q151–Q155): `weapon-equipped` b (a
+  blade drawn slowly from leather), `armor-equipped` b (a buckle snapped shut), `artifact-equipped` c (a ring slipped
+  on), `item-unequipped` a (a buckle undone, the piece set down), `item-forged` a (one hammer strike). Their words:
+  `Docs/Game/Arms.md`, "Questions from the steps".
 
 ## GM4 The continent and travel
 

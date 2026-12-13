@@ -5,6 +5,7 @@ using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Sheet;
+using Statventure.Game.Sounds;
 using Statventure.UI.Dom;
 using Statventure.UI.Paint;
 
@@ -212,6 +213,24 @@ public class InventoryScreenTests
         t.H.Click(again);
         Assert.Equal($"{name} removed from favorites.", t.Status.TextContent);
         Assert.Equal([InventoryItems.Masterwork, InventoryItems.Rune], t.S.Session.Current!.Hero.GearOrEmpty.Favourites);
+    }
+
+    /// <summary>The star sounds <c>ui-toggle</c> (GM3 step 17), either way; an equip button the equip's sound (the sheet's, step 17's), over the press.</summary>
+    [Fact]
+    public void TheStarTogglesAndAnEquipSoundsItsCategory()
+    {
+        using var t = new Inventory();
+        t.Open();
+        t.H.Sounds.Clear();
+        t.H.Click(t.Row(InventoryItems.Caster).Descendants().Single(e => e.HasClass("item-favorite-button")));
+        t.H.Frame();
+        t.H.Click(t.Row(InventoryItems.Caster).Descendants().Single(e => e.HasClass("item-favorite-button")));
+        t.H.Frame();
+        Assert.Equal([SoundNames.Toggle, SoundNames.Toggle], t.H.Sounds);
+        t.H.Sounds.Clear();
+        t.H.Click(t.Row(InventoryItems.Weapon).Descendants().First(e => e.HasClass("item-equip-button")));
+        t.H.Frame();
+        Assert.Equal([SoundNames.WeaponEquipped], t.H.Sounds);
     }
 
     [Fact]

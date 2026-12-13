@@ -5,6 +5,7 @@ using Statventure.Game.Figures;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Races;
 using Statventure.Game.Screens.Sheet;
+using Statventure.Game.Sounds;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Tests;
@@ -183,6 +184,43 @@ public class DollActionsTests
         Assert.Equal((null, null), (quiet.Equipment.PrimaryHand, quiet.Equipment.OffHand));
         Assert.False(quiet.S.Q("[data-equipment-slot=\"offHand\"]").HasClass("is-blocked"));
         Assert.Equal(Empty, quiet.Shows("offHand"));
+    }
+
+    /// <summary>
+    /// Each gear action's one sound (GM3 step 17; Q151–Q155): an equip by the item's category, a shield's as armour's; an
+    /// unequip <c>item-unequipped</c>, by command or by a click on the slot (over the press); a refusal <c>ui-refused</c>;
+    /// a silent no (the blocked off hand) nothing.
+    /// </summary>
+    [Fact]
+    public void EachGearActionSoundsItsOwn()
+    {
+        using var d = new Doll(DollScreenFixtures.Full);
+        var worn = d.Equipment;
+        var keys = new[] { "primaryHand", "offHand", "armor", "artifact1", "artifact2" };
+        d.S.H.Sounds.Clear();
+        foreach (var key in keys)
+            d.Run(SheetScreen.UnequipCommand, key);
+        Assert.Equal(Enumerable.Repeat(SoundNames.ItemUnequipped, 5), d.S.H.Sounds);
+        d.S.H.Sounds.Clear();
+        foreach (var key in keys)
+            d.Run(SheetScreen.EquipCommand, $"{key} {worn[EquipmentSlots.OfKey(key)!.Value]}");
+        Assert.Equal(worn, d.Equipment);
+        Assert.Equal([SoundNames.WeaponEquipped, SoundNames.ArmorEquipped, SoundNames.ArmorEquipped, SoundNames.ArtifactEquipped, SoundNames.ArtifactEquipped], d.S.H.Sounds);
+        // A click on a filled slot: the unequip's sound, not the press GM1's listener asks for first.
+        d.S.H.Sounds.Clear();
+        d.Click(d.S.Q("[data-unequip-slot=\"primaryHand\"] .equipment-slot-item-name"));
+        Assert.Equal([SoundNames.ItemUnequipped], d.S.H.Sounds);
+        // Refused: the rules' message and ui-refused; the silent no of the blocked off hand sounds nothing of its own.
+        using var two = new Doll(DollScreenFixtures.Gear(DollScreenFixtures.TwoHanded.Equipment) with
+        {
+            Items = [.. DollScreenFixtures.TwoHanded.Items, DollScreenFixtures.KiteShield],
+        });
+        two.S.H.Sounds.Clear();
+        two.Run(SheetScreen.EquipCommand, $"offHand {DollScreenFixtures.KiteShield}");
+        Assert.Equal([SoundNames.Refused], two.S.H.Sounds);
+        two.Run(SheetScreen.UnequipCommand, "offHand");
+        two.Run(SheetScreen.EquipCommand, "nowhere " + DollScreenFixtures.KiteShield);
+        Assert.Equal([SoundNames.Refused], two.S.H.Sounds);
     }
 
     /// <summary>

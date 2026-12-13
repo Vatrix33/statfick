@@ -5586,6 +5586,25 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   against Blender accepted as measured, the bow's string in the stills accepted, the bow's details box 420 × 112 for
   step 20. 11282 + 1734 = 13016 tests on the GPU and on lavapipe (38 new), tested on `1ebbd537`; mutations 75, all
   caught (six after tests closed their gaps); the end-to-end flow 639 of 639 on the GPU (460 s).
+  - **GM3 step 17, the Dev catalogue and the sounds (2026-12-13, a worker on the branch `gm3-step17`):** Dev Mode's item
+    catalogue (`Screens/Catalogue/`; `catalogue.css`), the old `#item-picker` and `renderAvailableItems` with Q5's
+    additions as the user answered them: the armour types' forge rows (Q133), the masterworks and Exotics as items under
+    their own names (Q134, Q150), the runes in the inventory's words (Q135) under a sixth filter, Runes (Q136), each
+    row's picture a fixed sample through `IItemViews` (Q137); Forge with the run's randomness and the old forge rows'
+    options (a masterwork at the hero's level, at most 100 while Limitless is off), Add, the piece in the pack, its
+    details through the inventory's new `show-item-details <id>`, the old messages on the inventory's status line and in
+    the log. Held to the new oracle module `item-catalogue` (157 cases: the list and Q5's form of it, the forges with
+    the same draws, the Adds); fifteen fixtures approved (Q149) and held to Chromium (their goldens captured with the
+    cage's output at 3200 × 3200, where its resting pointer lies outside the page). The five sounds picked by ear
+    (Q151–Q155: `weapon-equipped`, `armor-equipped`, `artifact-equipped`, `item-unequipped`, `item-forged`), each
+    fixture against Chromium, `SoundNames.Gear` weighing 5, wired: an equip by the item's category (a shield's as
+    armour's), an unequip, a refusal `ui-refused`, the star `ui-toggle`, Forge `item-forged`; `audio.pak` 138 entries;
+    with the manager's leave `MusicLibraryTests` 15 → 20 effects, `AudioMarksTests` 133 → 138 entries and the editor's
+    `preview-effect` markup and goldens again. The end-to-end flow's forge and equip (`end_to_end.py`'s `gear_runs`: a
+    longsword forged and put in the hand, its slot judged by the approved rarity colours, still worn when opened again,
+    a full plate forged and put on). 11292 + 1804 = 13096 tests on the GPU and on lavapipe (80 new), tested on
+    `7e7b9ef0`; breaks 62, 61 caught, 1 that can't differ; the end-to-end flow 669 of 669 on the GPU (491 s)
+    (`Docs/Game/Arms.md`, "How it works", step 17).
 
 ## Milestones
 

@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129, Q140–Q147 and Q158–Q160, the user, 2026-12-05 to 2026-12-13)
+### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129, Q133–Q137, Q140–Q147, Q149–Q155 and Q158–Q160, the user, 2026-12-05 to 2026-12-13)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -220,7 +220,12 @@ step 16's are listed last, in that order. Q140–Q147 on 2026-12-13 at step 14's
 rounds of pictures (the stills in the rows', the slots' and the catalogue's boxes and the details' views in both
 themes at 1 and 1.65, a bow lying, the motions, the emblems' light, the stills enlarged at two inks; scratch on the PC:
 `claude-work/gm3/step14/approval/`), all the recommended option; listed after step 16's. Q158–Q160 the same day from
-step 14's report at its end, on its open questions, all the recommended option; listed last.
+step 14's report at its end, on its open questions, all the recommended option; listed after them.
+Step 17's are listed last: Q133–Q137 on 2026-12-13 from its report on what Q5's
+additions show (all the recommended option), Q149 and Q150 the same day at its approval stop, on its pairs (the port
+beside the old game, both themes, at 1 and 1.65; scratch: `claude-work/gm3/step17/approval/pairs/`; both the
+recommended option, Q149 an approval), and Q151–Q155 the same day, the five sounds picked by ear from three candidates
+each (scratch: `claude-work/gm3/step17/sounds/`).
 - **Q17 How the fit bodies' hands close on a weapon: "Modelled closed, as GM2's"** (step 9's finding; the sheet showed
   three ways side by side: as the bodies are now, the fingers one stiff piece modelled open; modelled closed as GM2's
   mitten hands; finger joints, a trial in which a holding hand is laid round its grip). The fit bodies' fingers and
@@ -672,6 +677,28 @@ list of the differences from the old screen, `differences.txt`):
   the models.)
 - **Q160 The bow's details box: "420×112 like weapons (Recommended)"** (2026-12-13): the bow lying (Q141), its details
   box is 420 × 112 px as the weapons' (not step 15's upright 420 × 150, `is-upright`). Step 20's to do (the screens).
+- **Q133 The armour types in the catalogue: "As the weapons (Recommended)"** (2026-12-13): each armour type a forge row
+  as the weapon types' ("Forge: Full Plate", "Random parts and materials · Level 30 · Heavy", Forge), the old label of
+  its category (Heavy, Light, Clothing, Shield; the old `itemTypeLabel`) in the place of the weapons' Melee or Ranged.
+- **Q134 The masterworks and Exotics in the catalogue: "Like an item (Recommended)"** (2026-12-13): each as an item's
+  row, its name with its rarity's accent and tag (the Exotic's moving wave still in the fixtures, as everywhere), "Weapon
+  · Spear · Level 30", and Forge.
+- **Q135 The runes in the catalogue: "Inventory's wording (Recommended)"** (2026-12-13): a rune's row as the inventory
+  words it, its name, its rarity tag and "Rune · Empowering rune · Not sold by shops", with Add.
+- **Q136 Where the runes are: "A Runes filter (Recommended)"** (2026-12-13): a sixth filter, Runes, as the inventory
+  has; the runes also under All and in the search.
+- **Q137 A forge row's picture: "A fixed sample (Recommended)"** (2026-12-13): one sample of the type, made as the old
+  masterwork templates are made (every draw 0.5) at the level the row forges at, the same every time; a masterwork's row
+  shows itself, made the same way. Step 20 draws it; step 17 gives the row its sample item through `IItemViews`.
+- **Q149 The catalogue's captures: "Approve (Recommended)"** (2026-12-13): step 17's fifteen fixtures (each in one
+  theme, the two themes taken in turn; 30 pairs at 1 and 1.65) approved, their Chromium goldens captured headless.
+- **Q150 A masterwork's row named: "Its own name (Recommended)"** (2026-12-13): the masterwork's own name, as the old
+  templates name it ("Stunted Sword"), not its sample's (a forged masterwork's name adds a word its runes give,
+  "Exalted Stunted Sword", which the next forging may not); the search matches that name.
+- **Q151–Q155 The five sounds, by ear** (2026-12-13; three candidates each, played with `play-sounds.sh --candidates`):
+  `weapon-equipped` b, drawn slowly from leather (Q151); `armor-equipped` b, a buckle snapped shut (Q152);
+  `artifact-equipped` c, a ring slipped on (Q153); `item-unequipped` a, a buckle undone and the piece set down (Q154);
+  `item-forged` a, one hammer strike (Q155). No changes; the levels as heard.
 
 ### The manager's decisions (GM3-P1–GM3-P72, 2026-12-04 to 2026-12-13)
 
@@ -1691,7 +1718,8 @@ stays empty in GM3, the old text sending the player to the shops GM6 brings.
 Five new patches, approved by ear, named in `SoundNames` (names the step's): a weapon equipped, armour put on (one for
 every category), an artifact worn, an item taken off, a piece forged in Dev Mode; one per action through
 `parts.Ui.Sound` (GM2-P17's form). The star plays GM1's `ui-toggle`, a refusal `ui-refused`, the windows `ui-open` and
-`ui-close`.
+`ui-close`. Made by step 17 (the user's picks Q151–Q155): `weapon-equipped`, `armor-equipped`, `artifact-equipped`,
+`item-unequipped`, `item-forged` ("How it works", step 17).
 
 ### The editor
 
@@ -2385,6 +2413,12 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
     - Approval stops: the catalogue's captures; the sounds by ear.
     - Finished: the fixtures; each sound's fixture against Chromium (GM2 step 12's form); the end-to-end flow with the
       forge and the equip passing on the GPU and lavapipe.
+    - **Done (2026-12-13, the branch `gm3-step17`; "How it works", step 17):** the catalogue with Q5's additions as the
+      user answered them (Q133–Q137, Q150), held to the new oracle module `item-catalogue` (157 cases), its fifteen
+      fixtures approved (Q149) and held to Chromium; the five sounds picked by ear (Q151–Q155), each fixture against
+      Chromium, wired in the inventory's, the doll's and the catalogue's actions; `end_to_end.py`'s forge and equip
+      (`gear_runs`). Breaks 62, 61 caught (one can't differ). 11292 + 1804 = 13096 tests on the GPU and on lavapipe (80
+      new), tested on `7e7b9ef0`; the end-to-end flow 669 of 669 on the GPU (491 s).
 18. **The families in the repo** (models; S8; GM3-P23). After 11; once per approved batch of steps 9, 13 and 19.
     - Owns: the Blender families `weapon-parts`, `caster-parts`, `garments` (fitted by script to the six fit bodies),
       `shields`, `masterworks`, `artifacts`, `key-items` from the manager's approved scripts; their models, references
@@ -3810,17 +3844,152 @@ against Blender".
   shadow map disposed with a target, a still let go keeping its texture, a model given back once too often, the same
   item shown again drawn again, the live view not framed again at a new size.
 
+### Step 17: the Dev catalogue and the sounds (2026-12-13, the branch `gm3-step17`)
+
+- **The window** (`Game/Statventure.Game/Screens/Catalogue/CatalogueScreen.cs` and `CatalogueMarkup.cs`;
+  `Assets/UI/styles/catalogue.css`): the old `#item-picker` (`index.html` 438–462: "Item catalogue", "Add an item", the
+  intro "Choose from every item in the game.", the search, the filters with Q136's sixth, Runes) and the old
+  `renderAvailableItems` (`app.js` 4295–4346) with Q5's additions, in this order: the weapon types' forge rows (the
+  old, 4305–4316: "Forge: <type>", "Random parts and materials · Level N · Melee|Ranged"), the armour types' in their
+  form (Q133, the old label of the type's category: Heavy, Light, Clothing, Shield), the masterworks and the Exotics in
+  their order as items (Q134: the masterwork's own name, Q150; its rarity's accent and tag; "<category> · <kind> · Level
+  N"), the catalogue's artifacts and key items as the old list has them (its consumables and ingredients are GM5's and
+  GM6's: the Consumables filter shows the old empty state), then the runes as the inventory words them (Q135: "Rune ·
+  <kind> · Not sold by shops"). A row shows when its category is the filter's (All: every one), it fits the slot the
+  inventory's "+" was opened for, and its name holds the search (trimmed, lower case; the old 4297). A forge row and a
+  masterwork fit a slot by their kind alone (a one-handed weapon either hand, a two-handed one the primary hand, a
+  shield the off hand, other armour the armour slot; no race's or strength's check, the manager's ruling of
+  2026-12-13); the catalogue's items by `ItemRules.EquipSlots`, as the old list. No row: the old three messages.
+- **Opening and closing**: the inventory's "+" runs `open-item-catalogue[=<slot>]` (step 15's command, enabled only in
+  Dev Mode with a character open): the slot remembered, the search emptied and focused, the list written, the window
+  opened over the inventory, and the log says what it shows (`[Catalogue] the item catalogue opened for the Off-hand
+  slot: 29 rows (filter all)`, or `empty (filter F): <its words>`). The filter stays as chosen until the inventory opens
+  again (the old `openInventory` sets it back to All, 5726–5749). Escape, the close buttons and the backdrop close it
+  before the inventory (the old order, 5921–5941); it closes with the session.
+- **Forge and Add** (4323–4345): Forge makes a weapon or armour type with the run's randomness and the old forge rows'
+  options (`Source = "loot"`, `RuneFillChance = 0.3`) at the hero's level, a masterwork or an Exotic by
+  `GenerateMasterwork` at the hero's level, at most 100 while Limitless is off (Q5; decision 8); Add takes the item (a
+  rune its item). The piece goes into the pack, saved; its details show in the inventory (a new command of the
+  inventory's, `show-item-details <id>`); "<name> forged and added to your inventory" (or "<name> added to your
+  inventory") goes on the inventory's status line through its one writer (`InventoryMarkup.SetStatus`, Q101's line) and
+  into the log with the id (`[Catalogue] <message> (<id>)`); an Add writes the list again, a Forge leaves it and its
+  focus as the old one does.
+- **The pictures** (Q137): each row's `surface` (`.item-catalogue-view`, 44 px: the rarity's glow on a dark ground in
+  `catalogue.css` until step 20 draws it) is given to `IItemViews.ShowStill` with the row's item: a forge row's fixed
+  sample (the type forged at the row's level with every draw 0.5, as the old masterwork templates are made;
+  `CatalogueSamples`, kept by kind, key and level), a masterwork's sample, a catalogue item itself.
+- **Held to the old game**: the new oracle module `item-catalogue` (`Tools/OldGameOracle/modules/item-catalogue.cjs`,
+  in the old page through the test client): `list`, 69 cases (each of the six filters, the five slots and none, 17
+  searches from the empty one to markup and quotes, Ser Alrik at Level 30, heroes of seven races and none at Levels 1 to
+  100), each the canonical form of the old function's list and of Q5's form of it, written by the module
+  from the old page's own helpers (its rarity tag, kind and labels); `forge`, 80 cases (the 23 weapon types, 12 armour
+  types and 37 masterworks, and 8 at a new hero and at level 100), each with 120 draws of mulberry32 given to the old code
+  as its randomness (the old Forge button clicked for a weapon type; `generateArmor` with the forge rows' options; the
+  masterworks at the capped level), its status, its class and the pack; `add`, 8 cases. 157 cases, 1.87 MB.
+  `CatalogueTextsTests`: the list equal to Q5's form case for case and Q5's form keeping the old rows as they are (over
+  a thousand rows); each forge, with the same draws, the old one's status, class and piece; each Add the old one's.
+- **The five sounds** (Q13; the user's picks by ear, Q151–Q155, 2026-12-13, each source a byte-identical copy of its
+  candidate): three candidates a sound, 15 in all, each its own image (steel drawn, buckles, a ring or a chime, a
+  piece set down, the anvil), every voice over within 0.3 s with its 50 ms release (GM1's rule), levelled as GM1's and
+  GM2's (the mean of the K- and A-weighted loudness over the loudest 100 ms at −31.5 dB at the first start's effects 60
+  %), told apart from each other and from the game's fifteen offline by octave bands and envelope (scratch:
+  `claude-work/gm3/step17/sounds/`, with the measurements and the scratch tools). The user listened with `play-sounds.sh
+  --candidates` and the renders' WAV files.
+
+  | Sound | Pick | What it is | Patch level | Layers | To −40 dB | At 60 %: peak, RMS-100, loudness |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | `weapon-equipped` | b | a blade drawn slowly from a leather scabbard | 0.3003 | 3 | 245 ms | −23.6, −36.1, −31.5 dB |
+  | `armor-equipped` | b | a buckle snapped shut | 0.5821 | 5 | 100 ms | −15.8, −35.1, −31.5 dB |
+  | `artifact-equipped` | c | a ring slipped on | 0.2138 | 4 | 210 ms | −24.9, −36.3, −31.5 dB |
+  | `item-unequipped` | a | a buckle undone, the piece set down | 0.7852 | 4 | 165 ms | −15.2, −30.4, −31.5 dB |
+  | `item-forged` | a | one hammer strike on the anvil | 0.1679 | 6 | 230 ms | −18.3, −34.8, −31.5 dB |
+
+- **Where they are**: `Assets/Audio/effects/<name>.json`; `audio.pak` made again by `make-music-data.sh` inside the
+  headless compositor (138 entries; reusing the old pack, reusing again and fresh: the same bytes);
+  `Game/Statventure.Game/Sounds/SoundNames` (`WeaponEquipped`, `ArmorEquipped`, `ArtifactEquipped`, `ItemUnequipped`,
+  `ItemForged`; `Gear`, the five in Q151–Q155's order; `All`, the twenty). They weigh 5 in `GameSounds.Weight`, as the
+  hero's seven, so each is its action's one sound over the press, a refusal, a save or a window.
+- **The wiring:**
+
+  | Action | Sound |
+  | --- | --- |
+  | An item put on (`equip-item`: the inventory's equip buttons), a weapon | `weapon-equipped` |
+  | Armour or a shield put on | `armor-equipped` |
+  | An artifact put on | `artifact-equipped` |
+  | A slot's item taken off (a filled slot's click, `unequip-item`) | `item-unequipped` |
+  | An equip refused (the rules' message on the status line) | `ui-refused` |
+  | The inventory's star, either way | `ui-toggle` |
+  | Forge in the catalogue (a weapon or armour type, a masterwork) | `item-forged` |
+  | Add in the catalogue | GM1's `ui-press` |
+
+  The blocked off hand's click and a malformed command do nothing and sound nothing of their own.
+- **The leave for the pack's new content** (the manager's, 2026-12-13): `MusicLibraryTests.TheCommittedPackHoldsTheGamesMusic`
+  (15 → 20 effects), `AudioMarksTests.TheCommittedPackPasses` (133 → 138 entries), the editor's fixture `preview-effect`
+  (its markup and its two goldens captured again headless: five rows more). `SoundNamesTests.AllIsTheFifteen` is
+  `AllIsTheTwenty` (the list holds the five too). No tolerance changed.
+- **Checks**: a fixture per sound against Chromium (`AudioFixtures.GameSound`, M8's rule; the goldens are the renders
+  the user heard: `weapon-equipped` and `item-unequipped` sample for sample, `armor-equipped`, `artifact-equipped` and
+  `item-forged` within Chromium's summing order, 2.2e-8, 1.5e-8 and 3.0e-8); the engine's `GameSoundsTests` (the twenty
+  sources, the pack holding exactly them, each registered and over within 0.3 s); the game's `SoundNamesTests` (the
+  five names, `Gear`, `All`), `GameSoundsTests` (the five weigh 5; a click asking for one sounds it alone; they play
+  from the committed pack), `DollActionsTests.EachGearActionSoundsItsOwn`,
+  `InventoryScreenTests.TheStarTogglesAndAnEquipSoundsItsCategory`, `CatalogueScreenTests.AForgeSoundsTheHammerAndAnAddThePress`.
+- **The fixtures** (`Tests/Statventure.Game.Tests/Screens/CatalogueScreenFixtures.cs`, 1440 × 960, the two themes in
+  turn): `catalogue-plain`, `-end` (the list scrolled to its end), `-searched` ("sword"), `-no-match`, `-filter-weapon`,
+  `-filter-armor`, `-filter-artifact`, `-filter-consumable` (the old empty state), `-filter-rune`, `-filter-weapon-end`,
+  `-slot-primary-hand`, `-slot-off-hand`, `-slot-armor`, `-slot-artifact` and `-forged` (a masterwork forged with the
+  run's randomness seeded 1717: its details in the inventory under the catalogue). Ser Alrik with the approval stop's
+  gear; the Exotics' wave stopped; the pointer moved to the page's corner. Chromium's goldens are captured with the
+  headless output at 3200 × 3200 (`MODE=3200x3200 make-game-screen-references.sh catalogue-…`): at 2400 × 2400 the
+  cage's resting pointer (1200 device px from the corner, the page's 727 px at 1.65) lit a row under it in eight of the
+  1.65 captures (0.23–3.12 % of the pixels past the limit); at 3200 it rests outside the page at both scales (1584
+  device px tall at 1.65). All 30 within the screens' limits (12 levels, 0.2 %).
+- **The end-to-end flow** (`Tools/Packaging/end_to_end.py`, `gear_runs`, after the new hero's flow, on a per-user folder
+  of its own): a human hero made; in Dev Mode the inventory opened from the sheet's rail, its "+", the first row (a
+  longsword) forged, the catalogue closed by Escape and the sword put in the primary hand by its row's button, the
+  inventory closed: every step read from the log (the forge's line with the id, "<name> equipped in Primary hand", the
+  figure's line ending `wearing models/humanoid/gear/sword on socket.hand.R`), and the sheet's capture judged by the
+  approved look's colours (a filled slot's 5 px rarity bar, 60 px tall at least, in one of the colours the approved
+  captures of the doll and the inventory show, `#9a9a92`, `#4fae63`, `#3d8fe0`, `#a65ad6`, `#e8b53a`: one bar; none on
+  the new hero's sheet); opened again outside Dev Mode, the sword still held and its slot still filled; in Dev Mode
+  again, the Armor filter's first row (full plate) forged and put on by its row's Armor button: two bars, the armour's
+  below the sword's. The armour slot's picture and the sword in the hand on the sheet are step 21's.
+- **Choices of the step's own** (internal): the inventory's `show-item-details <id>` command, so the catalogue shows the
+  forged or added item's details without reaching into the inventory; the catalogue writes the inventory's status line
+  through `InventoryMarkup.SetStatus`; the buttons `data-forge-type` (weapon and armour types: their ids differ) and
+  `data-forge-masterwork`; the picture box `.item-catalogue-view` in `catalogue.css` (a sheet of the step's own in
+  `ui.pak`); the command enabled only in Dev Mode with a character, the window closed with the session; the samples
+  kept by kind, key and level; the masterworks forged at the capped level; the Consumables filter showing the old empty
+  state; the oracle module's name `item-catalogue`; `make-music-data.sh` run from a scratch copy writing its folder in the
+  step's scratch (the cache's `music-data` folder is shared by every worktree).
+- **Tests**: `CatalogueTextsTests` (4, the oracle), `CatalogueScreenTests` (11: opening, the filter's life, Escape and
+  the backdrop, Dev Mode only, Forge, a masterwork and an armour type at the hero's level, the cap of 100 and Limitless,
+  Add, the pictures, the search, the sounds), the sound tests above, and the fixtures through `GameScreenTests`. The new
+  tests' own limits: the oracle's comparisons exact; the screens' at the existing limits.
+- **Breaks**: 62 breaks (`mutate.py`, `claude-work/gm3/step17/mutations/`: the markup, the screen, the sounds' names,
+  weights and wiring, three patches, their fixtures and the engine's list), 61 caught. 58 of the first 61 at once;
+  W3 (the five weighing 4) stood only because the run's filter missed the game's `GameSoundsTests` (in
+  `Statventure.Game.Tests`) and was caught with it right; C21 (a row's sample kept by its key alone, not its level) was a
+  gap, closed by a case at the hero's level 60 and then caught; C20b (the samples' rune fill 0.6, added in the second
+  run) stood at level 31, which has no rune slots, and is caught by the case at 60 (two slots). One stands: C20 (the
+  rune fill 0.5 for 0.3) can't differ, since every draw is 0.5 and 0.5 passes both.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
-list); none yet.
+list).
+- **The five sounds in the game** (step 17): in Dev Mode with a character, the inventory's "+", Forge on a weapon type:
+  one hammer strike (`item-forged`), heard once over the press; its row's equip button: the blade drawn
+  (`weapon-equipped`); a filled slot clicked on the sheet: the buckle undone (`item-unequipped`); an armour piece or a
+  shield put on: the buckle snapped shut (`armor-equipped`); an artifact: the ring (`artifact-equipped`); the star: GM1's
+  toggle; Add: GM1's press. Each at a level with the other interface sounds, no click or gap at its start or end.
 
 ## Status
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
 by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11); in wave 4
-steps 14, 15 and 16 are done; step 24, the engine gaps steps 15 and 16 found, is done.** The Church of Talos's armour
+steps 14, 15, 16 and 17 are done; step 24, the engine gaps steps 15 and 16 found, is done.** The Church of Talos's armour
 (step 13) is built and checked, its approval next.
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
@@ -3990,3 +4159,12 @@ steps 14, 15 and 16 are done; step 24, the engine gaps steps 15 and 16 found, is
   upright one (420 × 112 by step 20, Q160). Breaks: 75, all caught (6 after tests closed their gaps). 11282 + 1734 =
   13016 tests on the GPU and on lavapipe (38 new), tested on `1ebbd537`; the end-to-end flow 639 of 639 on the GPU
   (460 s).
+- **2026-12-13, step 17 done (the branch `gm3-step17`):** the Dev catalogue and the sounds ("How it works", step 17):
+  the old item catalogue with Q5's additions as the user answered them (the armour types' forge rows, Q133; the
+  masterworks and Exotics as items under their own names, Q134 and Q150; the runes in the inventory's words under a
+  Runes filter, Q135 and Q136; each forge row's picture a fixed sample, Q137), held to the new oracle module
+  `item-catalogue` (157 cases), its fifteen fixtures approved (Q149) and held to Chromium; the five sounds picked by ear
+  (Q151–Q155), each fixture against Chromium, wired in the inventory's, the doll's and the catalogue's actions with the
+  manager's leave for the pack's counts and the editor's `preview-effect`; the end-to-end flow's forge and equip
+  (`gear_runs`). Breaks 62, 61 caught (one can't differ). 11292 + 1804 = 13096 tests on the GPU and on lavapipe (80
+  new), tested on `7e7b9ef0`; the end-to-end flow 669 of 669 on the GPU (491 s).

@@ -70,7 +70,9 @@ the user and wait for their go-ahead before starting the next one.
   artifacts' and key items' rules (`artifact-rules`, in the test client: the loaders, the effects' labels, the masterwork
   artifacts' levels, the fold; its crafted inputs in `Tools/OldGameOracle/cases/artifact-cases.json`; GM3 step 8), and
   the inventory's texts (`inventory`, in the test client: the list, the details and the favourites as canonical texts of
-  their markup; GM3 step 15). A later milestone adds a module (a case list and a small `run`) and its test.
+  their markup; GM3 step 15), the paper doll's slots (`equipment-slots`, GM3 step 16) and Dev Mode's item catalogue
+  (`item-catalogue`, in the test client: the list and Q5's form of it, the forges with the same draws, the Adds; GM3 step
+  17). A later milestone adds a module (a case list and a small `run`) and its test.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's
@@ -182,7 +184,8 @@ the user and wait for their go-ahead before starting the next one.
   character made in-process by the game's `PlayerFolderTests` continued and loaded with `--run`, a mod switched off;
   the start screen and the windows judged by the approved look's colours read from their Chromium goldens; since GM2
   step 13 also the new hero's flow, driven by the game's `--do` and read from its log, for each playable race with looks
-  the shipped data has: about 425 s on the GPU and 780–840 s on lavapipe with the nine races (2026-12-04); not in
+  the shipped data has, and since GM3 step 17 the forge and equip in Dev Mode's catalogue (a longsword and a full plate
+  forged and put on, the slots judged by the approved rarity colours): about 425 s on the GPU and 780–840 s on lavapipe with the nine races (2026-12-04); not in
   `test.sh`, so a step that changes a screen, a command, a log line or a pack the flow passes through runs it once and
   keeps it passing: `Docs/Engine-Plan.md`, "How each step is finished", item 2); the listings, licence texts and the
   Visual C++ runtime's pin are in `Tools/Packaging/`;

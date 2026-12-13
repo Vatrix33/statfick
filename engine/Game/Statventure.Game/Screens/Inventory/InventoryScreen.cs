@@ -3,6 +3,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Settings;
+using Statventure.Game.Sounds;
 using Statventure.Packs;
 using Statventure.UI.Dom;
 
@@ -18,7 +19,8 @@ namespace Statventure.Game.Screens.Inventory;
 /// (4279–4281); the favourites toggled here, said in the status line (4237–4245). The texts are the old functions'
 /// (<see cref="InventoryMarkup"/>, the item rules', GM3 step 12). What the window hands to other steps' screens, by
 /// command: an equip button runs <c>equip-item &lt;slot&gt; &lt;id&gt;</c> (step 16's), the "+" in Dev Mode
-/// <c>open-item-catalogue [slot]</c> (step 17's). The pictures are <see cref="Views"/>' (GM3-P36).
+/// <c>open-item-catalogue [slot]</c> (step 17's); the catalogue runs <c>show-item-details &lt;id&gt;</c>. The pictures are
+/// <see cref="Views"/>' (GM3-P36).
 /// </summary>
 public sealed class InventoryScreen : IGameScreen
 {
@@ -30,6 +32,12 @@ public sealed class InventoryScreen : IGameScreen
 
     /// <summary>What the "+" runs in Dev Mode, with the slot the window was opened for, if any (step 17 registers it).</summary>
     public const string CatalogueCommand = "open-item-catalogue";
+
+    /// <summary>
+    /// What the catalogue runs (step 17) with an item's id once it put the item in the pack: its details in the pane, as the
+    /// old catalogue's <c>showItemDetails</c> (4329, 4341).
+    /// </summary>
+    public const string DetailsCommand = "show-item-details";
 
     /// <summary>The screen's sheet in <c>ui.pak</c>.</summary>
     public const string Stylesheet = "ui/styles/inventory";
@@ -74,6 +82,11 @@ public sealed class InventoryScreen : IGameScreen
             });
         _add.AddEventListener("click", _ => ui.Commands.Run(CatalogueCommand, _slot is { } slot ? EquipmentSlots.Key(slot) : null));
         ui.Commands.Register(OpenCommand, argument => Open(EquipmentSlots.OfKey(argument)), () => parts.Session.Current is not null);
+        ui.Commands.Register(DetailsCommand, argument =>
+        {
+            if (argument is { Length: > 0 } id && Rules() is { } rules)
+                ShowDetails(rules.Items.GetOrUnavailable(id));
+        }, () => parts.Session.Current is not null);
         parts.Session.Opened += () =>
         {
             // A character's window closes with it (Closed, below): the next opens on its own list.
@@ -206,8 +219,8 @@ public sealed class InventoryScreen : IGameScreen
     }
 
     /// <summary>
-    /// The old <c>toggleItemFavorite</c> through the item rules: the save changed (and so the list written again), the
-    /// message in the status line, the focus back on the item's ★/☆.
+    /// The old <c>toggleItemFavorite</c> through the item rules: the save changed (and so the list written again),
+    /// <c>ui-toggle</c> (GM3 step 17), the message in the status line, the focus back on the item's ★/☆.
     /// </summary>
     void ToggleFavourite(string id)
     {
@@ -218,6 +231,7 @@ public sealed class InventoryScreen : IGameScreen
         if (!action.Success)
             return;
         parts.Session.Change(current => current with { Hero = action.Sheet });
+        parts.Ui.Sound(SoundNames.Toggle);
         SetStatus(action.Message ?? "", "success");
         Log.Info("Inventory", action.Message ?? "");
         // The new row's button laid out first (a browser's focus() brings layout up to date; an element not laid out can't take it).

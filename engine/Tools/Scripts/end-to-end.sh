@@ -22,7 +22,10 @@
 # character, the empty name refused, the race chosen in the carousel, a roll, the preset, another build and colour in the
 # maker, Begin, the sheet; Continued in Dev Mode for a level up and a point (nothing gives EXP in GM2), Continued again
 # outside it (the same hero, look and points); Dev Mode's carousel of every race with an enemy-only race's empty panel; the
-# maker refusing an enemy-only race in Dev Mode and outside it. Every stage read from the game's log.
+# maker refusing an enemy-only race in Dev Mode and outside it. Then GM3's forge and equip (GM3 step 17) on a per-user
+# folder of its own: a human hero made, in Dev Mode a longsword forged in the item catalogue and put in the hand from
+# the inventory, the sheet's slot judged by the approved rarity colours, the sword still worn when opened again, a full
+# plate forged and put on. Every stage read from the game's log.
 # The two in-process tests are built from this tree with the packages' version. One line per expectation, "ok" or
 # "FAIL"; it fails if any fails. Its pictures and logs stay in <work>/run/ (by default $STATVENTURE_CACHE/end-to-end/;
 # <work>/build and <work>/other-build keep its two builds for the next run). Linux only, never the player's real

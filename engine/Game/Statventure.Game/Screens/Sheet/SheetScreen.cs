@@ -428,7 +428,8 @@ public sealed class SheetScreen : IGameScreen
         }
         if (Items is not { } items || _parts!.Session.Current is not { } save)
             return;
-        Gear(items.Equip(items.GetOrUnavailable(parts[1]), slot, save.Hero, _context));
+        var item = items.GetOrUnavailable(parts[1]);
+        Gear(items.Equip(item, slot, save.Hero, _context), EquippedSound(item));
     }
 
     /// <summary><c>unequip-item=&lt;slot&gt;</c>: the old <c>unequipItem</c> (4116–4133): the slot's item off, saved; nothing for a slot it can't empty (Q72).</summary>
@@ -441,21 +442,32 @@ public sealed class SheetScreen : IGameScreen
         }
         if (Items is not { } items || _parts!.Session.Current is not { } save)
             return;
-        Gear(items.Unequip(slot, save.Hero));
+        Gear(items.Unequip(slot, save.Hero), SoundNames.ItemUnequipped);
     }
 
     /// <summary>
     /// A gear action's result: its message on the inventory's status line (Q101), and, done, the hero saved and logged
-    /// (<c>[Sheet] &lt;message&gt;: &lt;numbers&gt;</c>); a refusal saves and logs nothing, as every refused sheet action (GM2 step 13).
+    /// (<c>[Sheet] &lt;message&gt;: &lt;numbers&gt;</c>) with <paramref name="sound"/>; a refusal saves and logs nothing, as
+    /// every refused sheet action (GM2 step 13), and sounds <c>ui-refused</c> (GM3 step 17).
     /// </summary>
-    void Gear(GearAction action)
+    void Gear(GearAction action, string sound)
     {
         if (action.Message is not { } message)
             return;
         InventoryStatus(message, action.Success);
         if (action.Success)
-            Act(message, _ => action.Sheet);
+            Act(message, _ => action.Sheet, sound);
+        else
+            _parts!.Ui.Sound(SoundNames.Refused);
     }
+
+    /// <summary>An equip's sound by the item's category (GM3 step 17): a weapon's, an artifact's, else armour's (a shield's too).</summary>
+    static string EquippedSound(GameItem item) => item.Category switch
+    {
+        "weapon" => SoundNames.WeaponEquipped,
+        "artifact" => SoundNames.ArtifactEquipped,
+        _ => SoundNames.ArmorEquipped,
+    };
 
     /// <summary>
     /// The old <c>setInventoryStatus</c> (4169–4172): the message on the inventory's status line (step 15's window, its one

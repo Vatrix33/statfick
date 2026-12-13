@@ -1334,6 +1334,33 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
     `renders.sh` and `renders-game.sh` (both projects' screen comparisons with their renders kept, into a folder),
     `compare-renders.py <before> <after> <golden>` (each changed render's pixels past 12 and 60 levels before and
     after), `probe.sh`, `filtered.sh`, `make-ui-pack.sh` (step 15's), `mutate.sh`, `real-folders.sh`.
+- 2026-12-13 (the PC, GM3 step 17's worker on the branch `gm3-step17`, 11292 + 1804 = 13096 tests on the GPU and on
+  lavapipe (80 new), tested on `7e7b9ef0`): **the Dev catalogue and the sounds** (`Docs/Game/Arms.md`, "How it works",
+  step 17). Gotchas:
+  - The headless cage's resting pointer sits 1200 device px down and right of the output's corner at 2400 × 2400: at
+    1.65 that is the page's 727 px, inside a 1440 × 960 page, and Chromium's captures there showed a row's hover in eight
+    of fifteen 1.65 goldens (the engine's renders have no pointer). `MODE=3200x3200` before
+    `make-game-screen-references.sh` puts it at 1600, outside the page at both scales; or scroll the page so nothing
+    under it lights (step 16's way).
+  - `make-music-data.sh` empties and fills the build cache's `music-data` folder, which every worktree shares: two
+    workers making `audio.pak` at once spoil each other's. Run it under the shared lock, or from a copy whose `out=` is
+    the worker's scratch (the pack is the same: made again, reused and fresh, byte for byte).
+  - The game's `--do click=` waits for its element to be laid out, visible and its middle in the window: a catalogue row
+    below the fold is never clicked. The end-to-end flow takes a filter first (the Armor filter's first row) rather than
+    scrolling.
+  - `--do` selectors take attribute prefixes (`[data-item-id^="weapon-forged-longsword-"]`), so a forged piece whose id
+    the run's randomness makes can be clicked by its type.
+  - A forged piece's rarity is the run's randomness (the game logs `the run's random seed`): judge a slot by any
+    approved rarity colour, not one (the flow takes the five from the approved goldens' 5 px bars).
+  - A test that clicks through `GameUiHarness.Click` hits what is under the point: after the list was scrolled for an
+    earlier click, scroll the next target into view first (a filter's new rows keep the old scroll offset).
+  - The game's `figure` line comes before the sheet's equip line in the log (the figure is built again on the save,
+    before the sheet logs): an order check reads the equip line, then the figure's last line on its own.
+  - Recipes in `claude-work/gm3/step17/tools/`: `gtest.sh` and `etest.sh` (filtered tests of each project),
+    `headless.sh` (a command in the headless cage, `MODE=` for the output), `make-music-data.sh` (the scratch copy),
+    `make-ui-pack.sh`, `real-folders.sh`, `diff-regions.py` and `golden-diff.py` (step 15's), `full-run.sh`,
+    `mutate.sh`, `e2e.sh`; `dry/run.sh` and `dry/gear_dry.py` run the game built from the tree (a copy with the repo's
+    packs linked) on a scratch player's folder, and the end-to-end flow's gear part on it, in the cage.
 
 - 2026-12-13 (the PC, GM3 step 14's worker on the branch `gm3-step14`, 11282 + 1734 = 13016 tests on the GPU and on
 lavapipe (38 new), tested on `1ebbd537`): **the item pictures**

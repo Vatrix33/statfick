@@ -1,0 +1,13 @@
+/* Dev Mode's item catalogue (GM3 step 17; Docs/Game/Arms.md, "The screens" and "How it works", step 17): the old window's
+   markup and classes, so game.css draws it as the old one (index.html 438–462, styles.css); this rule only adds what the
+   port changes, each row's picture box (Q6, GM3-P36): a surface the row's item's view draws in; until the views (step 20)
+   it shows its ground. Loaded after the sheets before it. */
+
+/* A row's picture (Q6): a square still about 44 px at the row's start, on the inventory rows' dark ground with the
+   rarity's glow (inventory.css, its inner shadow as much smaller as the box); the old 13 px before it, 10 px after it. */
+.available-item > .item-catalogue-view {
+  display: block; flex: 0 0 44px; width: 44px; height: 44px;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--rarity, #8a7a5a) 22%, transparent), transparent 70%), #17110d;
+  box-shadow: inset 0 0 10px #000c;
+}

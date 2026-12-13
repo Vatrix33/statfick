@@ -184,6 +184,40 @@ public class GameSoundsTests
         Assert.Equal([SoundNames.RaceChosen], h.Sounds);
     }
 
+    public static TheoryData<string> GearsSounds => new(SoundNames.Gear);
+
+    /// <summary>
+    /// GM3's five (Q151–Q155; Docs/Game/Arms.md, "How it works", step 17) weigh 5, as the hero's seven: an equip, an
+    /// unequip or a forge is its action's one sound over the press, a refusal, a window or a save; among GM2's and GM3's
+    /// the first asked.
+    /// </summary>
+    [Fact]
+    public void TheGearsFiveWeighAsTheHerosSeven()
+    {
+        Assert.Equal([5, 5, 5, 5, 5], SoundNames.Gear.Select(GameSounds.Weight));
+        using var h = new GameUiHarness();
+        // A forge in the catalogue: the press, the save, the item-forged; the window under it unchanged.
+        h.Ui.Sound(SoundNames.Press);
+        h.Ui.Sound(SoundNames.Saved);
+        h.Ui.Sound(SoundNames.ItemForged);
+        h.Ui.Sound(SoundNames.Refused);
+        h.Ui.Sound(SoundNames.Close);
+        h.Frame();
+        Assert.Equal([SoundNames.ItemForged], h.Sounds);
+        h.Ui.Sound(SoundNames.WeaponEquipped);
+        h.Ui.Sound(SoundNames.LevelUp);
+        h.Frame();
+        h.Ui.Sound(SoundNames.LevelUp);
+        h.Ui.Sound(SoundNames.ItemUnequipped);
+        h.Frame();
+        Assert.Equal([SoundNames.ItemForged, SoundNames.WeaponEquipped, SoundNames.LevelUp], h.Sounds);
+    }
+
+    /// <summary>A click on a button whose action asks for one of GM3's five (an equip, an unequip, a forge) sounds that one, as the seven.</summary>
+    [Theory]
+    [MemberData(nameof(GearsSounds))]
+    public void AClickWhoseActionAsksForOneOfTheGearsFiveSoundsItAlone(string name) => ClickSoundsItAlone(name);
+
     /// <summary>
     /// A click on a button whose action asks for one of the seven (the sheet's "+", Level up, Respec; the carousel's
     /// choice; the maker's choices, random and "Begin as …") sounds that one, not the press GM1's listener asks for first;
@@ -191,7 +225,9 @@ public class GameSoundsTests
     /// </summary>
     [Theory]
     [MemberData(nameof(HerosSounds))]
-    public void AClickWhoseActionAsksForOneOfTheSevenSoundsItAlone(string name)
+    public void AClickWhoseActionAsksForOneOfTheSevenSoundsItAlone(string name) => ClickSoundsItAlone(name);
+
+    static void ClickSoundsItAlone(string name)
     {
         using var h = new GameUiHarness();
         var button = Button(h, "act");
@@ -234,6 +270,25 @@ public class GameSoundsTests
         Assert.Equal(SoundNames.Hero, h.Sounds);
         Assert.Empty(log.Where(l => l.Contains("[Ui] sound")));
         foreach (var name in SoundNames.Hero)
+            Assert.NotNull(h.Audio!.Effects.Find(name));
+    }
+
+    /// <summary>GM3's five play from the committed audio.pak through the effects (GM3 step 17's patches): none is missing.</summary>
+    [Fact]
+    public void TheGearsFivePlayFromTheCommittedPatches()
+    {
+        using var h = new GameUiHarness(sound: true);
+        var log = GameTesting.CaptureLog(() =>
+        {
+            foreach (var name in SoundNames.Gear)
+            {
+                h.Ui.Sound(name);
+                h.Frame();
+            }
+        });
+        Assert.Equal(SoundNames.Gear, h.Sounds);
+        Assert.Empty(log.Where(l => l.Contains("[Ui] sound")));
+        foreach (var name in SoundNames.Gear)
             Assert.NotNull(h.Audio!.Effects.Find(name));
     }
 

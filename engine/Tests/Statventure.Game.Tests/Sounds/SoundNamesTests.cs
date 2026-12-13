@@ -6,7 +6,8 @@ namespace Statventure.Game.Tests.Sounds;
 
 /// <summary>
 /// The game's sounds' names: GM1's eight interface sounds (GM1-11, Q13; Docs/Game/Foundation.md, "The sounds"), final
-/// since GM1 step 2, and GM2's seven for the hero (Q38, GM2 step 12; Docs/Game/Hero.md, "How it works", step 12).
+/// since GM1 step 2, GM2's seven for the hero (Q38, GM2 step 12; Docs/Game/Hero.md, "How it works", step 12) and GM3's
+/// five for the gear (Q13, Q151–Q155, GM3 step 17; Docs/Game/Arms.md, "How it works", step 17).
 /// </summary>
 public class SoundNamesTests
 {
@@ -30,18 +31,30 @@ public class SoundNamesTests
         Assert.Equal("audio/effects/hero-confirmed", SoundNames.PatchPath(SoundNames.HeroConfirmed));
     }
 
-    /// <summary>All of them: GM1's eight in its design's order, then GM2's seven; no name twice.</summary>
+    /// <summary>GM3's five, in the order they were asked (Q151–Q155: a weapon, armour, an artifact equipped; an item unequipped; a piece forged).</summary>
     [Fact]
-    public void AllIsTheFifteen()
+    public void TheGearsFiveNames()
+    {
+        Assert.Equal(
+            ["weapon-equipped", "armor-equipped", "artifact-equipped", "item-unequipped", "item-forged"],
+            [SoundNames.WeaponEquipped, SoundNames.ArmorEquipped, SoundNames.ArtifactEquipped, SoundNames.ItemUnequipped, SoundNames.ItemForged]);
+        Assert.Equal(["weapon-equipped", "armor-equipped", "artifact-equipped", "item-unequipped", "item-forged"], SoundNames.Gear);
+        Assert.Equal("audio/effects/item-forged", SoundNames.PatchPath(SoundNames.ItemForged));
+    }
+
+    /// <summary>All of them: GM1's eight in its design's order, then GM2's seven, then GM3's five; no name twice.</summary>
+    [Fact]
+    public void AllIsTheTwenty()
     {
         Assert.Equal(
             ["ui-press", "ui-toggle", "ui-open", "ui-close", "game-saved", "game-opened", "ui-refused", "game-deleted",
-             "race-chosen", "maker-choice", "maker-random", "point-spent", "level-up", "respec", "hero-confirmed"],
+             "race-chosen", "maker-choice", "maker-random", "point-spent", "level-up", "respec", "hero-confirmed",
+             "weapon-equipped", "armor-equipped", "artifact-equipped", "item-unequipped", "item-forged"],
             SoundNames.All);
         Assert.Equal(SoundNames.All.Count, SoundNames.All.Distinct(StringComparer.Ordinal).Count());
     }
 
-    /// <summary>The committed <c>audio.pak</c> (GM1 step 4's and GM2 step 12's patches) holds a record at each name's patch path, and no other effect.</summary>
+    /// <summary>The committed <c>audio.pak</c> (GM1 step 4's, GM2 step 12's and GM3 step 17's patches) holds a record at each name's patch path, and no other effect.</summary>
     [Fact]
     public void TheCommittedSoundPackHasAPatchForEachName()
     {

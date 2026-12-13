@@ -33,6 +33,10 @@ here (it would open a file manager on the user's screen), and its character file
 GM2's new hero's flow (GM2 step 13, `hero_runs`): on a per-user folder of its own, the packaged game driven by --do
 (GM2-P48) through a new hero of every playable race with looks the shipped data has, every stage read from its log and
 held to the plan the game's HeroFlowPlanTests makes of the unpacked packs (`hero_runs` says what it holds).
+GM3's forge and equip (GM3 step 17, `gear_runs`): on a per-user folder of its own, a human hero made, then in Dev Mode a
+longsword forged in the item catalogue and put in the hero's hand, the sheet's slot judged by the approved look's rarity
+colours, the sword still worn when the hero is opened again, and an armour piece forged and put on (`gear_runs` says
+what it holds).
 """
 import datetime
 import json
@@ -845,13 +849,14 @@ PLAN_TEST = "Statventure.Game.Tests.HeroFlowPlanTests.TheShippedDataPlansTheNewH
 
 
 class Heroes:
-    """The new hero's runs (GM2 step 13): the packaged game on a per-user folder of their own (the player's runs' mods and
-    characters aside), started as `Programs.start` starts it, each run's one new log read."""
+    """The new hero's runs (GM2 step 13; GM3 step 17's gear runs on `folder` "gear-player"): the packaged game on a
+    per-user folder of their own (the player's runs' mods and characters aside), started as `Programs.start` starts it,
+    each run's one new log read."""
 
-    def __init__(self, flow, p):
+    def __init__(self, flow, p, folder="hero-player"):
         self.flow = flow
         self.p = p
-        self.data_home = os.path.join(p.run_folder, "hero-player")
+        self.data_home = os.path.join(p.run_folder, folder)
         self.player = os.path.join(self.data_home, "stat-fick")
         self.logs = os.path.join(self.player, "logs")
         os.makedirs(self.data_home)
@@ -865,7 +870,7 @@ class Heroes:
         to look at, not judged; it ends the run); its exit, one new log, the log's first line; gives the log's text (""
         without one). The log is kept in the run's folder as `game.log` too (the game keeps its last ten only)."""
         flow, before = self.flow, self.logs_now()
-        capture = self.p.capture(name.replace(" ", "-").replace(":", ""))
+        capture = self.capture_of(name)
         folder = self.p.folder(name)
         code, output, seconds = headless([self.p.game] + arguments + ["--capture", capture, "--frames", "2"], self.env, folder)
         flow.check(f"{name}: ended with 0", code == 0, f"{code}: {output[-600:]}" if code != 0 else f"{seconds:.1f} s")
@@ -881,6 +886,10 @@ class Heroes:
         if header:
             self.p.commits.add(header.group(2))
         return text
+
+    def capture_of(self, name):
+        """Where the run `name` leaves its capture."""
+        return self.p.capture(name.replace(" ", "-").replace(":", ""))
 
     def settings(self, **values):
         """settings.json with `values` set (what the settings screen's switches write: Dev Mode's `devMode`)."""
@@ -1110,6 +1119,140 @@ def hero_runs(flow, p, build, logs):
     no_warnings(flow, "the maker for an enemy-only race", log, allowed=[("Maker", refused)])
 
 
+BAR_WIDTH, BAR_RUN = 5, 60   # a filled slot's rarity bar (its 5 px left border, Q101's look) and its least height at scale 1
+_approved_bars = set()
+
+
+def rarity_bars(path, colours=None):
+    """The rarity bars a picture shows (colour, x, top, height): runs of one colour exactly BAR_WIDTH px wide (the pixels
+    either side another colour) and at least BAR_RUN px tall; only those of `colours` when given."""
+    image = Image.open(path).convert("RGB")
+    width, height = image.size
+    pixels = image.load()
+    found = []
+    for x in range(1, width - BAR_WIDTH):
+        run, colour = 0, None
+        for y in range(height + 1):
+            c = pixels[x, y] if y < height else None
+            inside = c is not None and pixels[x - 1, y] != c and pixels[x + BAR_WIDTH, y] != c \
+                and all(pixels[x + i, y] == c for i in range(1, BAR_WIDTH))
+            if inside and c == colour:
+                run += 1
+                continue
+            if colour is not None and run >= BAR_RUN and (colours is None or colour in colours):
+                found.append((colour, x, y - run, run))
+            run, colour = (1, c) if inside else (0, None)
+    return found
+
+
+def approved_bars():
+    """The rarities' bar colours as the approved captures show them (Chromium's, the dark theme at 1): the paper doll's
+    filled slots (`doll-filled`: rare, epic, legendary; `doll-unknown`: common) and the inventory's rows, which wear the same
+    bar (`inventory-armour`: uncommon); the dark runs among them (a tooltip's edge) left out."""
+    if not _approved_bars:
+        for name in ("doll-filled", "doll-unknown", "inventory-armour"):
+            _approved_bars.update(colour for colour, *_ in rarity_bars(os.path.join(GOLDEN, f"game-screen-{name}-dark@1.png")) if max(colour) > 60)
+    return _approved_bars
+
+
+def slots_filled(flow, name, path, count):
+    """The sheet's filled slots counted by their rarity bars in the approved colours: `count`, one above the other in the
+    doll's left column (the primary hand, then the armour)."""
+    if not os.path.isfile(path):
+        return flow.check(f"{name}: {count} filled slot(s) by their rarity bars", False, f"no picture at {path}")
+    colours = approved_bars()
+    found = rarity_bars(path, colours)
+    flow.check(f"{name}: the sheet shows {count} filled slot{'s' if count != 1 else ''}, each by its rarity bar in an approved colour "
+               f"({', '.join('#%02x%02x%02x' % c for c in sorted(colours))}; the doll's and the inventory's captures)",
+               len(found) == count and len({x for _, x, _, _ in found}) <= 1 and [y for _, _, y, _ in found] == sorted(y for _, _, y, _ in found),
+               "; ".join(f"#{c[0]:02x}{c[1]:02x}{c[2]:02x} at {x},{y} ({n} px)" for c, x, y, n in found) or "none")
+
+
+SWORD_HELD = "wearing models/humanoid/gear/sword on socket.hand.R"
+
+
+def gear_runs(flow, p):
+    """GM3 step 17's forge and equip (Docs/Game/Arms.md, "End to end" and "How it works", step 17), on a per-user folder
+    of its own: a human hero made (its sheet's five slots empty: no rarity bar); in Dev Mode the inventory opened from
+    the sheet's rail and its "+", the catalogue's first row (a longsword) forged ("<name> forged and added to your
+    inventory (<id>)"), the catalogue closed (Escape) and the sword put in the primary hand by its row's button ("<name>
+    equipped in Primary hand"), the inventory closed: the hero's figure holds the sword, the sheet shows one filled slot
+    by its rarity bar in an approved colour; opened again outside Dev Mode: the sword still held, the slot still filled;
+    in Dev Mode again the catalogue's Armor filter and its first row (full plate) forged and put on by its row's Armor
+    button: two filled slots, the armour's below the sword's (its picture is step 21's)."""
+    h = Heroes(flow, p, "gear-player")
+    steps = name_steps("Gear Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
+    log = h.run("the gear's hero: made", ["--run", "new-character"] + do(*steps))
+    given(flow, "the gear's hero: made", log, steps)
+    session = messages(log, "Session")
+    slot = session[0][len("a new character in "):] if session and session[0].startswith("a new character in ") else None
+    flow.check("the gear's hero: made: a human hero in a new slot, its sheet shown (the log)",
+               slot is not None and len(messages(log, "Hero")) == 1 and messages(log, "Hero")[0].startswith(f"{slot}: the hero is a human, ")
+               and len(messages(log, "Sheet")) == 1 and messages(log, "Sheet")[0].startswith(f"{slot} shown: Gear Hero, human; "),
+               " | ".join(session + messages(log, "Hero") + [m[:80] for m in messages(log, "Sheet")]))
+    slots_filled(flow, "the gear's hero: made", h.capture_of("the gear's hero: made"), 0)
+    no_warnings(flow, "the gear's hero: made", log)
+    if slot is None:
+        return
+
+    # The longsword: forged in the catalogue, put in the hand from the inventory's row.
+    name = "a longsword forged and equipped"
+    steps = ["click=#inventory-open-button", "click=#item-add-button", 'click=[data-forge-type="longsword"]', "key=Escape",
+             'click=.item-equip-button[data-item-id^="weapon-forged-longsword-"][data-equip-slot="primaryHand"]', "key=Escape"]
+    h.settings(devMode=True)
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    forged = [re.match(r"^(.+) forged and added to your inventory \((weapon-forged-longsword-\S+)\)$", m) for m in messages(log, "Catalogue")]
+    forged = [m for m in forged if m]
+    sword = forged[0].group(1) if len(forged) == 1 else None
+    flow.check(f"{name}: the inventory empty, the catalogue opened from its \"+\", one longsword forged into the pack (the log)",
+               messages(log, "Inventory")[:1] == ["the inventory opened: 0 items, empty (filter all): No items owned yet.Use + to add one from the catalogue."]
+               and len(messages(log, "Catalogue")) == 2 and messages(log, "Catalogue")[0].startswith("the item catalogue opened: ")
+               and messages(log, "Catalogue")[0].endswith(" rows (filter all)") and sword is not None,
+               " | ".join(messages(log, "Inventory")[:1] + messages(log, "Catalogue")))
+    sheet = messages(log, "Sheet")
+    flow.check(f"{name}: the sword put in the primary hand by its row's button (the log: \"{sword} equipped in Primary hand\")",
+               sword is not None and len(sheet) == 2 and sheet[1].startswith(f"{sword} equipped in Primary hand: "), " | ".join(m[:90] for m in sheet))
+    figures = [m for m in messages(log, "Figures") if m.startswith("#hero-view: ")]
+    flow.check(f"{name}: the hero's figure holds the sword (the log: {SWORD_HELD})",
+               bool(figures) and figures[-1].endswith(SWORD_HELD), " | ".join(m[-60:] for m in figures[-1:]))
+    in_order(flow, name, log, "each step before what it set off", [
+        "--do click #inventory-open-button", "the inventory opened", "--do click #item-add-button", "the item catalogue opened",
+        '--do click [data-forge-type="longsword"]', "forged and added to your inventory", "--do key Escape",
+        "--do click .item-equip-button", "equipped in Primary hand"])
+    slots_filled(flow, name, h.capture_of(name), 1)
+    no_warnings(flow, name, log)
+
+    # Opened again outside Dev Mode: the sword still worn.
+    name = "the gear's hero continued"
+    h.settings(devMode=False)
+    log = h.run(name, ["--run", "continue"])
+    flow.check(f"{name}: the same hero opened, the sword still in its hand (the log: {SWORD_HELD})",
+               messages(log, "Session") == [f"opened {slot}"]
+               and any(m.startswith("#hero-view: ") and m.endswith(SWORD_HELD) for m in messages(log, "Figures")),
+               " | ".join(messages(log, "Session") + [m[-60:] for m in messages(log, "Figures")[-1:]]))
+    slots_filled(flow, name, h.capture_of(name), 1)
+    no_warnings(flow, name, log)
+
+    # An armour piece: the catalogue's Armor filter, its first row forged and put on.
+    name = "an armour piece forged and equipped"
+    steps = ["click=#inventory-open-button", "click=#item-add-button", 'click=[data-item-picker-filter="armor"]', 'click=[data-forge-type="full-plate"]',
+             "key=Escape", 'click=.item-equip-button[data-item-id^="armor-forged-full-plate-"][data-equip-slot="armor"]', "key=Escape"]
+    h.settings(devMode=True)
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    forged = [re.match(r"^(.+) forged and added to your inventory \((armor-forged-full-plate-\S+)\)$", m) for m in messages(log, "Catalogue")]
+    forged = [m for m in forged if m]
+    plate = forged[0].group(1) if len(forged) == 1 else None
+    sheet = messages(log, "Sheet")
+    flow.check(f"{name}: the inventory with the sword, one full plate forged and put on (the log: \"{plate} equipped in Armor\")",
+               messages(log, "Inventory")[:1] == ["the inventory opened: 1 items, 1 rows (filter all)"] and plate is not None
+               and len(sheet) == 2 and sheet[1].startswith(f"{plate} equipped in Armor: "),
+               " | ".join(messages(log, "Inventory")[:1] + messages(log, "Catalogue")[1:] + [m[:90] for m in sheet[1:]]))
+    slots_filled(flow, name, h.capture_of(name), 2)
+    no_warnings(flow, name, log)
+
+
 def rotation(flow, p):
     """Each program started until it has run RUNS times (the game has by now): at its 10th and 11th run `start` checks
     the logs kept."""
@@ -1185,7 +1328,8 @@ def main(argv):
                        ("the editor's mod", lambda: editor_mod(flow, p, build, logs)),
                        ("the player's runs", lambda: player_runs(flow, p, build, logs)),
                        ("the logs kept", lambda: rotation(flow, p)),
-                       ("the new hero's flow", lambda: hero_runs(flow, p, build, logs))):
+                       ("the new hero's flow", lambda: hero_runs(flow, p, build, logs)),
+                       ("the forge and the equip", lambda: gear_runs(flow, p))):
         try:
             call()
         except Exception as error:  # noqa: BLE001 (any of the flow's own problems is reported, not raised)

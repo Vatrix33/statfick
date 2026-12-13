@@ -28,11 +28,12 @@ internal static class TestMusic
 internal static class GameSounds
 {
     /// <summary>
-    /// GM1's Q13 eight in its order, then GM2's Q38 seven in its (the game names them in
-    /// Game/Statventure.Game/Sounds/SoundNames).
+    /// GM1's Q13 eight in its order, then GM2's Q38 seven in its, then GM3's five (Q151–Q155) in theirs (the game names them
+    /// in Game/Statventure.Game/Sounds/SoundNames).
     /// </summary>
     public static readonly string[] Names = ["ui-press", "ui-toggle", "ui-open", "ui-close", "game-saved", "game-opened", "ui-refused", "game-deleted",
-        "race-chosen", "maker-choice", "maker-random", "point-spent", "level-up", "respec", "hero-confirmed"];
+        "race-chosen", "maker-choice", "maker-random", "point-spent", "level-up", "respec", "hero-confirmed",
+        "weapon-equipped", "armor-equipped", "artifact-equipped", "item-unequipped", "item-forged"];
 
     /// <summary>engine/Assets/Audio/effects/.</summary>
     public static string Folder => Path.GetFullPath(Path.Combine(TestPaths.Packs, "..", "Audio", "effects"));
