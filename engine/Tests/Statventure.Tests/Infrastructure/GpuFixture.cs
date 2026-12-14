@@ -15,7 +15,11 @@ public sealed class GpuFixture : IDisposable
 
     public GpuFixture()
     {
+#if !STATVENTURE_GAME_TESTS
+        // Warnings and errors only, from the first GPU test on. Not in the game's tests: their log captures run beside the
+        // GPU tests and need Info, set once for the process (Statventure.Game.Tests' GameTesting.cs, LogCapture).
         Log.Level = LogLevel.Warning;
+#endif
         Device = GpuDevice.Create(new GpuDeviceOptions { Headless = true, ApplicationName = "Statventure Tests" });
     }
 

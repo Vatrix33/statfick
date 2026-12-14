@@ -1226,7 +1226,7 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   - An element `SetInnerHtml` just wrote has no box until the page is laid out, and `Focus()` refuses an element
     without one (`IsFocusable`): lay the document out first (`Document.UpdateLayout()`), as a browser's `focus()` does.
   - `GameTesting.CaptureLog` holds every line the test process logs, parallel classes' too: assert that a line is in
-    it, not that it is the last.
+    it, not that it is the last. (No longer since 2026-12-14: a capture holds its own flow's lines only, below.)
   - A harness click lands where the element is drawn: a row below the list's fold isn't hit. The oracle clicks with
     the element's own `click()`; the port's test does the same (`UiElement.Click()`).
   - A fixture's mask is cut to what the scrollers around its box show (`GameScreenFixtures.MaskBoxes`, since this
@@ -1291,7 +1291,8 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
       softened over two device rows where Chromium draws them crisp (the hovered doll tooltip's lines, 0.21 % of the light
       page; the layout the same to 0.3 px). Seen once, not chased; a fixture that hovers nothing doesn't meet it.
     - `DollActionsTests` read the log (`GameTesting.CaptureLog` swaps the process's sink), so they are in the "Game log"
-      collection: run beside another test, a line of the other's (the sheet shown) fell into their capture.
+      collection: run beside another test, a line of the other's (the sheet shown) fell into their capture. (The
+      capture swaps nothing since 2026-12-14, below; the tests stayed in the collection.)
     - A script that measures on `pointerenter` (the doll's tooltip) used to recurse: the engine moved the hover inside
       the forced layout. Fixed (`UiDocument`'s `_forcedLayouts`: the hover follows at the frame, as Blink).
     - A game-screen fixture's mask selector ending ` |border` (`GameScreenFixtures.BorderOnly`) masks the border's ring
@@ -1429,6 +1430,37 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     captured again headless, `tools/refresh-editor.sh`, step 5's recipe; `list-marks` grows with the tree). A filtered
     run of the game's tests sees none of it: run the engine's editor tests too before the finals.
 
+- 2026-12-14 (the PC, a worker on the branch `gm3-lograce`, 11293 + 2313 = 13606 tests on the GPU and on lavapipe (4
+  new)): **the game's tests' log capture under parallel tests.** `CatalogueScreenTests.ForgePutsThePieceInThePack…`
+  failed once in a full lavapipe run, its "forged" line missing: `GameTesting.CaptureLog` swapped the process's
+  `Log.Sink` and `Log.Level` and put them back, and the screens' tests and `WornGearTests` capture in parallel (A saves
+  S0 and puts in its sink, B saves A's and puts in its own, A puts S0 back: B's lines are lost from then on, and while
+  both run each gets the other's); the linked `GpuFixture` also set the level to Warning when the GPU collection
+  started, so a capture running then lost its Info lines (the level drops them before any sink). Now (`Tests/Statventure.Game.Tests/GameTesting.cs`, `LogCapture`): one sink
+  for the process, put there by a module initializer (chained to the one before), each capture an `AsyncLocal` value of
+  the flow running it, a line going to the flow's capture and the captures it was made inside; the level set to Info
+  once; and the linked `GpuFixture`'s lowering to Warning is guarded by `#if !STATVENTURE_GAME_TESTS`, the constant
+  defined only in the game's tests' csproj, because there it dropped the captures' Info lines (the manager's ruling,
+  2026-12-14; the engine's tests still go to Warning at the first GPU test, as before). `LogCaptureTests` hold it: two captures side by side (a
+  barrier; the first ends while the second writes), eight threads of one capture, a line of another flow, an inner
+  capture, a thread writing after its capture ended, the level beside the GPU fixture. Breaks 15, 11 caught (the old
+  swap-and-restore, `ThreadLocal`, a plain static, no outer walk, no lock on the adds, the list itself returned, the
+  line's form, the level at Warning or Debug, the GPU fixture's guard and the constant); 4 survive: the flow's capture
+  not put back at the end (a dead capture's list is never read again, and its lines walk on to the outer ones), the
+  sink before not called (none is set before the module initializer), the level not set at the install (`Log.Level`
+  starts at Info and nothing lowers it here now), the final copy without the lock (races only a late line of a thread
+  the capture started; not forced). Gotchas:
+  - A line written on a thread that doesn't carry the capture's flow is in no capture: a thread started before it, or
+    one the engine keeps that an earlier capture started (the storage writer while it has work, the audio thread). The
+    game's such threads log only errors, and no game test reads them.
+  - `ThreadLocal`, `[ThreadStatic]` or a plain static don't do: `Task.Run` and a started thread take the caller's
+    `ExecutionContext` (its `AsyncLocal`s) along, not its thread's statics.
+  - The engine's tests' captures (`StorageTestData.CaptureLog`, `TestApplication.CaptureLog` and the classes that set
+    the sink or the level themselves) still swap them: all of them are in non-parallel collections, which xunit runs
+    one at a time after the parallel ones, so no other capture and no GPU fixture's level runs under theirs.
+  - Recipes in `claude-work/gm3/lograce/tools/`: `full-run.sh`, `mutate.sh`, `headless.sh`, `gtest.sh`,
+    `real-folders.sh`; the breaks in `mutations/`.
+
 ## Found elsewhere (not fixed)
 
 Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.
@@ -1437,7 +1469,8 @@ Faults a step met outside its own work, written down for whoever owns them; noth
   of the game's tests use it while xUnit runs test classes side by side, so two captures that overlap can lose each
   other's lines. Step 17's `CatalogueScreenTests.ForgePutsThePieceInThePackShowsItAndKeepsTheList` failed so once, 22 s
   into a full lavapipe run (its 11 catalogue tests passed alone three times out of three, and the full run passed
-  again).
+  again). **Fixed 2026-12-14** on the branch `gm3-lograce` (the dated entry of that day above: one sink, a capture per
+  flow, the level once).
 - **The `flee` clip's hips turned about 176° at its frame 0** (GM3 step 5, 2026-12-07; kept here at the manager's word of
   2026-12-11): the clip's hips are at [−11°, 176°, 0°] at frame 0 and stay between 176° and 184° about Y for all its 32
   frames, while `idle`, `advance`, `evade` and `return` hold them near −24°, so a cut into `flee` turns the hips about

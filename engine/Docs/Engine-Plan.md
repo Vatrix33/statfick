@@ -5655,6 +5655,18 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     - step 19's glyphs and their slots.
 
     (`Docs/Game/Arms.md`, "How it works", step 18.)
+- **GM3 fix: the game's tests' log capture under parallel tests** (2026-12-14, a worker on the branch `gm3-lograce`;
+  the manager's ruling, an internal testing choice):
+  `CatalogueScreenTests.ForgePutsThePieceInThePackShowsItAndKeepsTheList` failed once in a full lavapipe run, its log
+  line missing. `GameTesting.CaptureLog` swapped the process's `Log.Sink` and `Log.Level` and put them back, so two
+  captures in parallel took each other's sink (lines lost or crossed), and the linked `GpuFixture` lowered the level
+  to Warning when the GPU collection started, dropping a capture's Info lines then. Now one sink for the game's test
+  process (a module initializer), each capture an `AsyncLocal` value of its flow (the tasks and threads it starts take
+  it along), the level Info once; `GpuFixture`'s lowering guarded by `#if !STATVENTURE_GAME_TESTS`, the constant
+  defined only in the game's tests' csproj, so the engine's tests behave as before (approved by the manager); the ~75
+  callers unchanged. `LogCaptureTests` (4) hold it. 11293 + 2313 = 13606 tests on the GPU and on lavapipe (4 new);
+  breaks 15, 11 caught (the old swap-and-restore among them), 3 that can't differ and 1 race not forced
+  (`Docs/Notes.md`, 2026-12-14).
 
 ## Milestones
 

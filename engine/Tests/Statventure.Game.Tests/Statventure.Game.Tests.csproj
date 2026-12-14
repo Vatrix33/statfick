@@ -9,6 +9,9 @@
   <PropertyGroup>
     <IsPackable>false</IsPackable>
     <IsTestProject>true</IsTestProject>
+    <!-- The linked GpuFixture leaves the log's level alone here: the game's log captures run beside the GPU tests and
+         need Info, set once for the process (GameTesting.cs, LogCapture). -->
+    <DefineConstants>$(DefineConstants);STATVENTURE_GAME_TESTS</DefineConstants>
   </PropertyGroup>
 
   <ItemGroup>

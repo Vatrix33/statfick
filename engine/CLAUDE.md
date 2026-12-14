@@ -23,6 +23,12 @@ the user and wait for their go-ahead before starting the next one.
   `Tests/Statventure.Game.Tests` (the game's: its program `Game/Statventure.Game` and its data library
   `Game/Statventure.Game.Data` referenced; the shared infrastructure linked from the engine's tests); `test.sh` runs
   both, and the suite's count is their sum. `mutate.py` takes a mutation's `"project"` (the engine's tests without one).
+  The game's tests read the log with `GameTesting.CaptureLog` side by side (2026-12-14): one sink for the process, put
+  there before any test, each capture's lines kept for its own flow (an `AsyncLocal`, which the tasks and threads it
+  starts take along), the level Info for the whole run (the linked `GpuFixture` lowers it to Warning, which drops captured
+  Info lines, only where `STATVENTURE_GAME_TESTS` isn't defined: the constant is the game's tests' csproj's alone); a
+  capture that swapped the process's sink and put it back lost a parallel test's lines. The engine's tests' captures
+  still swap it, so their tests stay in non-parallel collections.
   `build.sh` lays out the game (`stat-fick` once published; `Statventure.Game` in `$STATVENTURE_GAME`), not the sandbox.
   Every build of the engine compiles its shaders before it embeds them (GM2-P51, 2026-12-03; `Docs/Renderer-3D.md`, "The
   shaders' build"): `Engine/Statventure/Shaders/Source/` into the git-ignored `Shaders/Bin/` with a manifest, each stage

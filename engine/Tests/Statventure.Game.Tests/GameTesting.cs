@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Statventure.Core;
 using Statventure.Game.Mods;
 using Statventure.Game.Settings;
@@ -26,7 +27,10 @@ sealed class ScratchFolder : IDisposable
     }
 }
 
-/// <summary>Tests that read the log or open a window run alone: <see cref="Log.Sink"/> is one for the process, and so is GLFW.</summary>
+/// <summary>
+/// Tests that open a window run alone: GLFW is one for the process. (Those that read the log came here while a capture
+/// swapped the process's <see cref="Log.Sink"/>; <see cref="LogCapture"/> no longer needs it.)
+/// </summary>
 [CollectionDefinition("Game log", DisableParallelization = true)]
 public sealed class GameLogCollection;
 
@@ -49,28 +53,63 @@ static class GameTesting
         };
     }
 
-    /// <summary>The log lines written while <paramref name="action"/> runs, as "Level [Category] message".</summary>
-    public static List<string> CaptureLog(Action action)
+    /// <summary>
+    /// The log lines written while <paramref name="action"/> runs, as "Level [Category] message": those written on its
+    /// own flow (its thread, and the tasks and threads it starts), never another test's, so captures run side by side
+    /// (<see cref="LogCapture"/>).
+    /// </summary>
+    public static List<string> CaptureLog(Action action) => LogCapture.Run(action);
+}
+
+/// <summary>
+/// The game's tests' log captures (<see cref="GameTesting.CaptureLog"/>), safe side by side. <see cref="Log.Sink"/> and
+/// <see cref="Log.Level"/> are one for the process: a capture that swapped them and put them back could take the sink of a
+/// capture beside it, whose lines were lost (the catalogue's "forged" line, once in a full run, 2026-12-14). So one sink is
+/// put there once, before any test (chained to the one before), and each capture is the <see cref="AsyncLocal{T}"/> value
+/// of the flow running it, which the tasks and threads it starts take along: a line goes to the flow's capture and those
+/// it was made inside. The level is set once, to the Info the captures need (the linked GPU fixture leaves it here:
+/// <c>STATVENTURE_GAME_TESTS</c>).
+/// </summary>
+static class LogCapture
+{
+    /// <summary>A capture's lines, and the capture it was made inside.</summary>
+    sealed class Capture(Capture? outer)
     {
-        var lines = new List<string>();
-        var (sink, level) = (Log.Sink, Log.Level);
-        Log.Sink = (lineLevel, category, message) =>
+        public Capture? Outer { get; } = outer;
+        public List<string> Lines { get; } = [];
+    }
+
+    static readonly AsyncLocal<Capture?> Current = new();
+
+    [ModuleInitializer]
+    internal static void Install()
+    {
+        var before = Log.Sink;
+        Log.Sink = (level, category, message) =>
         {
-            sink?.Invoke(lineLevel, category, message);
-            lock (lines)
-                lines.Add($"{lineLevel} [{category}] {message}");
+            before?.Invoke(level, category, message);
+            for (var capture = Current.Value; capture is not null; capture = capture.Outer)
+                lock (capture.Lines)
+                    capture.Lines.Add($"{level} [{category}] {message}");
         };
         Log.Level = LogLevel.Info;
+    }
+
+    public static List<string> Run(Action action)
+    {
+        var outer = Current.Value;
+        var capture = new Capture(outer);
+        Current.Value = capture;
         try
         {
             action();
         }
         finally
         {
-            (Log.Sink, Log.Level) = (sink, level);
+            Current.Value = outer;
         }
-        lock (lines)
-            return [.. lines];
+        lock (capture.Lines)
+            return [.. capture.Lines];
     }
 }
 
