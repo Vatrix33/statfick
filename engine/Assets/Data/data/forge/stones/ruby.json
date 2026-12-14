@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "rub",
   "name": "Ruby",
@@ -10,5 +12,15 @@
     "church-of-talos",
     "hellmade"
   ],
-  "order": 20
+  "order": 20,
+  "tones": {
+    "cut": "oval",
+    "colour": {
+      "lit": "#d42c40",
+      "shadow": "#7a1020",
+      "shine": "#ff8a96",
+      "glow": "#ff5a6a",
+      "strength": 1
+    }
+  }
 }

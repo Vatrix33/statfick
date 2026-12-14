@@ -3,7 +3,9 @@
     "forge.material": 2,
     "forge.material.weapon": 1,
     "forge.bonus": 1,
-    "forge.material.armor": 1
+    "forge.material.armor": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "bor",
   "name": "Boreum",
@@ -36,5 +38,19 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 60
+  },
+  "tones": {
+    "kind": "metal",
+    "body": {
+      "lit": "#c2d5e5",
+      "shadow": "#859cb9",
+      "shine": "#f1f9fe",
+      "strength": 1
+    },
+    "edge": {
+      "lit": "#d7e8f4",
+      "shadow": "#9fb4cd",
+      "strength": 1
+    }
   }
 }

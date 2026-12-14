@@ -38,9 +38,11 @@ public class HumanoidPackTests
             .Where(p => !p.StartsWith("anime/", StringComparison.Ordinal))
             .GroupBy(PackOf).ToDictionary(g => g.Key, g => g.Order(StringComparer.Ordinal).ToList());
 
-    /// <summary>The committed models packs by name (models, models-&lt;race&gt;): what the game mounts of Assets/Packs that holds models.</summary>
-    static List<string> CommittedModelsPacks() =>
-        [.. Application.GamePackFiles(TestPaths.Packs).Select(Path.GetFileNameWithoutExtension).Where(n => n == "models" || Application.IsModelsPackName(n + ".pak")).Select(n => n!)];
+    /// <summary>
+    /// The committed models packs by name (models, models-&lt;race&gt;): what the game mounts of Assets/Packs that holds the
+    /// humanoid family's models (the forged items' family packs, GM3 step 18's, aren't Assets/Models' shares).
+    /// </summary>
+    static List<string> CommittedModelsPacks() => [.. TestPaths.HumanoidPacks.Select(f => Path.GetFileNameWithoutExtension(f))];
 
     /// <summary>
     /// Each models pack is what the packer makes of its share of Assets/Models, packed over a copy of the committed pack so
@@ -112,7 +114,8 @@ public class HumanoidPackTests
 
     /// <summary>
     /// A model two races would share bit for bit is stored once (the manager's GM2-P45, steps 9b–9e): no two entries of the
-    /// models packs hold the same record, and no two races' models of one part (<c>parts/&lt;kind&gt;/&lt;key&gt;/&lt;race&gt;-&lt;sex&gt;-average</c>,
+    /// humanoid family's models packs hold the same record (the forged items' family packs keep theirs: a part the same at
+    /// two rarities is found by its path, GM3 step 18), and no two races' models of one part (<c>parts/&lt;kind&gt;/&lt;key&gt;/&lt;race&gt;-&lt;sex&gt;-average</c>,
     /// a mark's by its face's number) have the same meshes and binds under other names (the dark elf wears the elf's hair
     /// and head pieces, named by its data, instead of copies of them).
     /// </summary>
@@ -120,13 +123,13 @@ public class HumanoidPackTests
     public void NoTwoRacesStoreTheSameModel()
     {
         var entries = new List<(string Path, string Hash, string Pack)>();
-        foreach (var pak in TestPaths.ModelsPacks)
+        foreach (var pak in TestPaths.HumanoidPacks)
         {
             using var pack = PackFile.Open(pak);
             entries.AddRange(pack.Entries.Select(e => (e.Path, e.HashHex, pak)));
         }
         Assert.Empty(entries.GroupBy(e => e.Hash).Where(g => g.Count() > 1).Select(g => string.Join(" = ", g.Select(e => e.Path))));
-        using var data = new VirtualFileSystem([.. TestPaths.ModelsPacks.Select(Mount.Pack)]);
+        using var data = new VirtualFileSystem([.. TestPaths.HumanoidPacks.Select(Mount.Pack)]);
         var part = new Regex(@"^models/humanoid/parts/([a-z-]+)/([a-z0-9-]+)/(?:[a-z-]+?-(?:male|female)-(\d)/)?([a-z-]+?)-(male|female)-average$");
         var groups = entries.Select(e => (e.Path, Match: part.Match(e.Path))).Where(e => e.Match.Success)
             .GroupBy(e => (Kind: e.Match.Groups[1].Value, Key: e.Match.Groups[2].Value, Face: e.Match.Groups[3].Value, Sex: e.Match.Groups[5].Value))

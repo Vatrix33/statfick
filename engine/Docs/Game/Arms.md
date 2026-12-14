@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129, Q133–Q137, Q140–Q147, Q149–Q155 and Q158–Q160, the user, 2026-12-05 to 2026-12-13)
+### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129 and Q133–Q160, the user, 2026-12-05 to 2026-12-13)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -644,6 +644,28 @@ list of the differences from the old screen, `differences.txt`):
   page from 841 to 879 px a slot has 107–119.66 px inside its padding, less than a masterwork's tag (119.8 px; to 849
   px an uncommon's, 109.6), so the tag reached into the slot's padding; there the slot's padding is 4 px instead of 12
   (123 px at the narrowest) and every tag fits. From 880 px and with the rail as a drawer, 12 px as before.
+- **Q133 The armour types in the catalogue: "As the weapons (Recommended)"** (2026-12-13): each armour type a forge row
+  as the weapon types' ("Forge: Full Plate", "Random parts and materials · Level 30 · Heavy", Forge), the old label of
+  its category (Heavy, Light, Clothing, Shield; the old `itemTypeLabel`) in the place of the weapons' Melee or Ranged.
+- **Q134 The masterworks and Exotics in the catalogue: "Like an item (Recommended)"** (2026-12-13): each as an item's
+  row, its name with its rarity's accent and tag (the Exotic's moving wave still in the fixtures, as everywhere), "Weapon
+  · Spear · Level 30", and Forge.
+- **Q135 The runes in the catalogue: "Inventory's wording (Recommended)"** (2026-12-13): a rune's row as the inventory
+  words it, its name, its rarity tag and "Rune · Empowering rune · Not sold by shops", with Add.
+- **Q136 Where the runes are: "A Runes filter (Recommended)"** (2026-12-13): a sixth filter, Runes, as the inventory
+  has; the runes also under All and in the search.
+- **Q137 A forge row's picture: "A fixed sample (Recommended)"** (2026-12-13): one sample of the type, made as the old
+  masterwork templates are made (every draw 0.5) at the level the row forges at, the same every time; a masterwork's row
+  shows itself, made the same way. Step 20 draws it; step 17 gives the row its sample item through `IItemViews`.
+- **Q138 Where the families' models are packed: "A pack per family (Recommended)"** (2026-12-13, from step 18's
+  report): `models-weapons.pak` (the weapon parts and the arrows) and `models-casters.pak` (the staffs' and wands'
+  settings, stones, handles and inscriptions), beside `models.pak` as the race packs are (the game mounts every
+  `models-*.pak`); `models.pak` doesn't change; armour and shields get packs of their own with step 18's second batch,
+  split near 100 MB.
+- **Q139 What of the families is committed: "Packs only (Recommended)"** (2026-12-13, from step 18's report): the
+  Blender sources (the scripts and their tables) and the two packs; no `.glb` (`make-parts.sh build` writes them into
+  scratch, `check` builds afresh and proves each committed pack the same bytes); the tests read the packs; nothing large
+  in the repo outside the packs.
 - **Q140 The details' motion: "Rock about the front (Recommended)"** (2026-12-13): the details' picture rocks 30° each
   way, a whole sway every 8 s, a sine slowest at each side, as the carousel's emblem sways (Q67, Q78). A weapon lies
   point to the right, its flat tilted 15° up toward the light, rocking about its length; the other kinds stand upright
@@ -666,6 +688,39 @@ list of the differences from the old screen, `differences.txt`):
   0.8° across, from the front left about 28° up, the same in every picture (not the emblems' light from the front).
 - **Q147 The ground: "The boxes' own ground (Recommended)"** (2026-12-13): the views are transparent over the boxes' CSS
   ground and the rarity's radial glow (inventory.css, the old `.forged-art`'s); nothing of the ground is drawn in 3D.
+- **Q148 The magic strings: "They glow (Recommended)"** (2026-12-13, from step 18's swatch sheet): the six magic strings
+  (magithread, woven mana, voidthread, woven starlight, gold-vulcan thread, dragonvein) glow in their old glow colour,
+  as in the old game; the palette rule gains the line "a thread's body glows when its material has a glow", at the
+  strength the sheet's "+ glow" column showed, the old colour at 0.8 ("How it works", step 18).
+- **Q149 The catalogue's captures: "Approve (Recommended)"** (2026-12-13): step 17's fifteen fixtures (each in one
+  theme, the two themes taken in turn; 30 pairs at 1 and 1.65) approved, their Chromium goldens captured headless.
+- **Q150 A masterwork's row named: "Its own name (Recommended)"** (2026-12-13): the masterwork's own name, as the old
+  templates name it ("Stunted Sword"), not its sample's (a forged masterwork's name adds a word its runes give,
+  "Exalted Stunted Sword", which the next forging may not); the search matches that name.
+- **Q151–Q155 The five sounds, by ear** (2026-12-13; three candidates each, played with `play-sounds.sh --candidates`):
+  `weapon-equipped` b, drawn slowly from leather (Q151); `armor-equipped` b, a buckle snapped shut (Q152);
+  `artifact-equipped` c, a ring slipped on (Q153); `item-unequipped` a, a buckle undone and the piece set down (Q154);
+  `item-forged` a, one hammer strike (Q155). No changes; the levels as heard.
+- **Q156 The flail's chain as filmed: "Approve (Recommended)"** (2026-12-13, from step 18's film, GM3-P9): the presets
+  stay as they are, one per maker (`data/springs/flail-chain-<maker>.json`): stiffness 0.1, gravity 1 down, drag 0.2,
+  the hit radius the maker's ball's. The film: three heroes playing idle, advance, three swings and idle at 30 a second,
+  `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step18/flail-film/<hero>/playing.mp4` and its frames
+  (`hobbit-hearthforge`, `goliath-roundtable`, `goliath-elven`) with a strip of each swing beside them
+  (`<hero>-strip.png`), on the PC only.
+- **Q157 The parts' sheets against Blender: "One parts set (Recommended)"** (2026-12-13, from step 18's measures): the
+  parts alone are held to a limit set of their own, `ReferenceLimits.Part`: M6's with the limits the sheets measured past
+  widened to the worst plus about a tenth, the rule of GM2's Q55, Q70 and Q81, measured on the GPU and on lavapipe after
+  the faces that lay in one plane were stood 0.2 mm apart (the manager's call of the same day); the missed lines stay at
+  M6's 2 % and no other set changes. The worst per limit and its sheet:
+  - inside pixels: 26 of 323,840, one in 12,455 (the Church of Talos's wand handles, both drivers): one in 11,000;
+  - edge pixels: 555 of 300,800, one in 542 (the Vampiric hand on round staffs, lavapipe; 552 on the GPU): one in 490;
+  - the edges' mean: 4.24 levels (the Abyss flail, both drivers): 4.7;
+  - extra lines: 11.90 % (Outlaw's metal club, lavapipe; 11.15 % on the GPU): 13.1 %;
+  - total ink: 11.94 % (Dwarven's wand handles, the GPU; 11.86 % on lavapipe): 13.1 %;
+  - coverage: 0.166 (Outlaw's metal club, both drivers): 0.183;
+  - unlike ink: 15.07 % (the Elven hand on Dwarven wand handles, the GPU; 15.04 % on lavapipe): 16.6 %;
+  - missed lines (kept): 1.64 % (Outlaw's metal club, lavapipe), under M6's 2 %.
+  Before the faces were stood apart the inside worst was the Hearthforge dagger's, 72 of 249,600 (its sheath ends).
 - **Q158 The item pictures' limits against Blender: "Accept as measured (Recommended)"** (2026-12-13):
   `ReferenceLimits.ItemPicture` stays as step 14 set it, M6's with the edges' mean 6.6, the stray pixels one in 5,800,
   the edge pixels beyond one in 160,000 and the shadows' left over 14 %, judged above `ShadowFloor` 0.1 (0 in every
@@ -677,30 +732,8 @@ list of the differences from the old screen, `differences.txt`):
   the models.)
 - **Q160 The bow's details box: "420×112 like weapons (Recommended)"** (2026-12-13): the bow lying (Q141), its details
   box is 420 × 112 px as the weapons' (not step 15's upright 420 × 150, `is-upright`). Step 20's to do (the screens).
-- **Q133 The armour types in the catalogue: "As the weapons (Recommended)"** (2026-12-13): each armour type a forge row
-  as the weapon types' ("Forge: Full Plate", "Random parts and materials · Level 30 · Heavy", Forge), the old label of
-  its category (Heavy, Light, Clothing, Shield; the old `itemTypeLabel`) in the place of the weapons' Melee or Ranged.
-- **Q134 The masterworks and Exotics in the catalogue: "Like an item (Recommended)"** (2026-12-13): each as an item's
-  row, its name with its rarity's accent and tag (the Exotic's moving wave still in the fixtures, as everywhere), "Weapon
-  · Spear · Level 30", and Forge.
-- **Q135 The runes in the catalogue: "Inventory's wording (Recommended)"** (2026-12-13): a rune's row as the inventory
-  words it, its name, its rarity tag and "Rune · Empowering rune · Not sold by shops", with Add.
-- **Q136 Where the runes are: "A Runes filter (Recommended)"** (2026-12-13): a sixth filter, Runes, as the inventory
-  has; the runes also under All and in the search.
-- **Q137 A forge row's picture: "A fixed sample (Recommended)"** (2026-12-13): one sample of the type, made as the old
-  masterwork templates are made (every draw 0.5) at the level the row forges at, the same every time; a masterwork's row
-  shows itself, made the same way. Step 20 draws it; step 17 gives the row its sample item through `IItemViews`.
-- **Q149 The catalogue's captures: "Approve (Recommended)"** (2026-12-13): step 17's fifteen fixtures (each in one
-  theme, the two themes taken in turn; 30 pairs at 1 and 1.65) approved, their Chromium goldens captured headless.
-- **Q150 A masterwork's row named: "Its own name (Recommended)"** (2026-12-13): the masterwork's own name, as the old
-  templates name it ("Stunted Sword"), not its sample's (a forged masterwork's name adds a word its runes give,
-  "Exalted Stunted Sword", which the next forging may not); the search matches that name.
-- **Q151–Q155 The five sounds, by ear** (2026-12-13; three candidates each, played with `play-sounds.sh --candidates`):
-  `weapon-equipped` b, drawn slowly from leather (Q151); `armor-equipped` b, a buckle snapped shut (Q152);
-  `artifact-equipped` c, a ring slipped on (Q153); `item-unequipped` a, a buckle undone and the piece set down (Q154);
-  `item-forged` a, one hammer strike (Q155). No changes; the levels as heard.
 
-### The manager's decisions (GM3-P1–GM3-P72, 2026-12-04 to 2026-12-13)
+### The manager's decisions (GM3-P1–GM3-P73, 2026-12-04 to 2026-12-13)
 
 Taken on the surveys' proposals the same day, each with its reason (the survey's id in brackets: E-M and M the two
 surveys' questions for the manager; E a question of the engine and art survey the manager settled as the look study the
@@ -1175,6 +1208,13 @@ From step 22 (asked by its worker, 2026-12-13):
   0.0006 and 0.0012 mm of them on frames. Why: they then test the grip as the game plays it (a hero's figure binds its
   clips at its race's size, `LiveViews`). Step 11's references are kept in scratch (`claude-work/gm3/step22/refs-race/
   step11/`). (Not made again at size 1, with no scene change.)
+- **GM3-P73 The hero holds the forged weapons from step 20, not step 18's first batch (the manager, 2026-12-13, on step
+  18's scope question)**: batch 1 is the families, the packs and the references. Putting the forged weapons in the
+  hero's hands (`WornGear` building each equipped forged weapon through `ItemFigures.Weapon`, GM2's stand-in shield
+  until step 18's armour batch) goes to step 20, which owns the live pictures and comes after steps 14 and 17 and this
+  batch merge; so does GM3-P70's swap of the held items without rebuilding the figure. Why: both change what the
+  sheet's and the inventory's figures show, in step 14's, 16's and 20's areas. (Not in batch 1, `WornGear` alone or
+  with the swap.)
 
 The paper doll (2026-12-12):
 - **GM3-P70 A change of gear swaps the figure's items, not the figure (the manager, 2026-12-12, on step 16's report)**:
@@ -1182,7 +1222,7 @@ The paper doll (2026-12-12):
   rebuild 33 ms, with one 215–263 ms). The swap of the held items only is done in step 16 after a rebase on step 11 if
   step 11 is on `main` by step 16's finals; otherwise it is a follow-up for step 18 and the rebuild stays. Measured either
   way (step 16's entry in "How it works"). On 2026-12-13 the manager kept the rebuild in step 16 though step 11 came to
-  `main` first: the swap is step 18's follow-up. Step 16's own choices stand: `DollSlots` (its old item helpers step
+  `main` first: the swap is step 18's follow-up (moved to step 20 by GM3-P73, 2026-12-13). Step 16's own choices stand: `DollSlots` (its old item helpers step
   15's since the rebase onto it; step 16's own `Screens/Items/ItemMarkup.cs` left), the picture box, the commands'
   arguments, the figure's log line's "; wearing …" and "Melee power" for a staff or wand.
 
@@ -2434,6 +2474,16 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       came from the manager's checks after Roundtable's approval; the look is unchanged. The Church of Talos's cape and
       Roundtable's tabard swing on step 5's cloth springs in the engine; in the scratch renders they follow the hips by
       a weight rule.
+    - **Batch 1, done** (step 9's weapons and casters; a worker on `gm3-step18`, 2026-12-13; "How it works", step 18):
+      - the families `weapon-parts` and `caster-parts` and `make-parts.sh`, with faces that lay in one plane stood
+        0.2 mm apart (the manager's call);
+      - a pack per family (Q138), with only the packs committed (Q139);
+      - the tones for every material, maker, stone and ink, with the magic strings glowing (Q148);
+      - the flail's presets, approved as filmed (Q156);
+      - each part held to Blender alone under its own limits (Q157), and ten items worn.
+      Left to later batches: batch 2 (step 13's armour and shields, the mannequins packed, GM2-P46's record measured
+      again) and step 19's (masterworks, glyphs and their slots). The hero's figure holding the forged weapons
+      (`WornGear`) and GM3-P70's swap went to step 20 (GM3-P73).
 19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9
     (O1 and O3 answered).
     - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
@@ -2447,7 +2497,9 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
 
 20. **The live pictures in the screens** (screens; B4). After 14–17 and 18's first batch.
     - Owns: the real `IItemViews` on step 14's renderer in the inventory, the details, the catalogue and the doll's
-      slots; the views' counts and cost measured on the GPU and lavapipe (GM2-P16's rule); the masks.
+      slots; the views' counts and cost measured on the GPU and lavapipe (GM2-P16's rule); the masks; since GM3-P73 the
+      hero's figure holding the forged weapons (`WornGear` through `ItemFigures.Weapon`, the stand-in shield until step
+      18's armour batch) and GM3-P70's swap of the held items without rebuilding the figure.
     - Must not touch: models.
     - Finished: "The item pictures"' timings met (the first frame, two frames for a scrolled row, no stale picture) and
       measured; masks in place; the screens' fixtures unchanged.
@@ -3973,6 +4025,229 @@ against Blender".
   gap, closed by a case at the hero's level 60 and then caught; C20b (the samples' rune fill 0.6, added in the second
   run) stood at level 31, which has no rune slots, and is caught by the case at 60 (two slots). One stands: C20 (the
   rune fill 0.5 for 0.3) can't differ, since every draw is 0.5 and 0.5 passes both.
+
+### Step 18: the families in the repo, batch 1: step 9's weapons and casters (2026-12-13, the branch `gm3-step18`)
+
+S8; GM3-P23; the user's Q138, Q139, Q148, Q156 and Q157 ("Questions from the steps"); the manager's rulings of
+2026-12-13 (below).
+Batch 1 is step 9's approved art (Q17–Q63): the eight makers' weapon parts, the caster parts (settings, stones, handles,
+inscriptions), the arrows, and the flail's spring chain. Batch 2 (step 13's armour and shields, with the mannequins)
+comes after this batch merges. Step 14's item-picture references are rendered on the committed mannequins
+(`models/anime/mannequins/…`): if batch 2 rebuilds the mannequins or moves them into a pack, it renders those again
+(step 14's block of `make-blender-references.sh`).
+- **The manager's rulings (2026-12-13, on the step's reports; the user answered Q138, Q139 and Q148):**
+  1. The materials step 9 never drew get tones. The manager approved the 15 proposals as his art decision ("The tones"
+     below).
+  2. `forge.stone` v2 and `forge.ink` v2 carry tones, and step 9's rule for the casters' palettes is approved.
+  3. A rune without a glyph or a slot is left out of the figure. This is an internal choice; the slots come with
+     step 19.
+  4. Step 11's hook changes as follows:
+     - the weapon type is in the model's name, and the club's body is chosen by its material's kind (Q56);
+     - the arrow is chosen by the limbs' maker (Q59);
+     - the crossbow holds a fixed plain bolt (Q60);
+     - each caster stone is its own model at the setting's `join.stone`.
+     Step 14 (`gm3-step14`) builds the item pictures through the figures, so whichever branch merges second may need a
+     fix.
+  5. The flail swings on the springs. Its film goes to the user for approval (GM3-P9) without holding the batch.
+  6. The arrow is 0.82 m long, an internal choice.
+
+  Finding the models by path, with the duplicate entries kept in the packs, was accepted too. On the step's scope
+  question the manager ruled GM3-P73: the hero's figure holding the forged weapons (`WornGear` through
+  `ItemFigures.Weapon`) and GM3-P70's swap go to step 20; batch 1 leaves `WornGear` and the live views as they are.
+- **The families** (`Tools/Models/weapon-parts/`, `Tools/Models/caster-parts/`): the manager's step 9 builders copied from
+  his scratch (`claude-work/gm3/step9/`), byte for byte but three lines and the faces that lay in one plane (below):
+  - `itemkit.py`'s `FIT`: the anime family's kit, `Tools/Models/anime`, in place of the manager's scratch.
+  - `rt.py`'s `MACE_TURN`: fixed at its default 22.5, no longer read from the environment.
+  - `cs.py`'s path line: it finds the weapons' kit in `../weapon-parts`.
+  Copied unchanged but for those faces: `itemkit.py`, `forge.py`, `specs.py`, `weapons.py`, the makers' `rt.py`,
+  `dw.py`, `el.py`, `bb.py`, `ab.py`, `hm.py`, `hf.py`, `ol.py`, `rt_xbow.py`, and `arrows.py`. New files:
+  - `flail.py`: `flail_rig.py`'s helpers, without its render or its arguments.
+  - `slots.py`: the export with role slots, shared by both families.
+  - `table.py`: the weapons' table from the forge's data.
+  - Each family's `build.py`.
+  Each file's header says what it does.
+- **The models and their names** (`Game/Statventure.Game/Figures/PartModelPaths.cs`; the families' tables and these
+  names are one rule):
+  - `weapon-parts/<type>/<shape>/<maker>/<rarity>`: a shape by each maker that can make it, by the forge's
+    `partOptions`: a natural material of the shape's role that the maker works, or the type's only maker. The rarity is
+    one of the five steps (O3). The club's body is `…/<rarity>-metal` or `-wood`, by its material's kind (Q56).
+  - `weapon-parts/crossbow/bolt`: the plain bolt (Q60), at the heft's `join.bolt`.
+  - `weapon-parts/arrow/<maker>`: the arrow, by the bow limbs' maker (Q59). Six makers have an arrow; any other maker's
+    bow draws Roundtable's.
+  - `caster-parts/<staff|wand>/setting/<maker>/<cut>/<grade>/<rarity>`: a setting for each cut of the stones its maker
+    sets, at the stone's grade (lesser, regular, greater: its tier and size). The stone is left out, and its place is
+    `join.stone` (the manager's ruling 4).
+  - `caster-parts/<staff|wand>/stone/<stone>/<grade>`.
+  - `caster-parts/<staff|wand>/handle/<maker>/<rarity>`.
+  - `caster-parts/<staff|wand>/inscription/<hand>/<dwarven|round>/<rarity>`: the script in its maker's hand on
+    Dwarven's eight-sided handle or on a round one.
+  Each part is built as step 9's `weapons.py` builds it for its type, by its maker's builder at its rarity's step. The
+  main part sits in the item's frame. Every other part sits in its own frame, joined at the main part's `join.<role>`.
+  Two rules are unchanged from step 11: a bow's grip carries `rest` (Q83), and a bow's string is skinned to
+  `string.bottom`, `nock` and `string.top` (GM3-P13).
+
+  The models: 2102 weapon parts and 1112 caster parts, 473 MB of `.glb`. The packs keep 308 entries whose bytes another
+  entry also has: 248 weapon parts and 60 caster parts, such as an axe's and a mace's butt caps, the strings, and
+  Outlaw's parts across rarities. Finding models by path and keeping these duplicates was accepted on 2026-12-13 (the
+  report counted 255 at the time).
+- **Faces in one plane** (the manager's art call of 2026-12-13, with Q157's stop: a fault, not a change of the approved
+  look): where a face laid over another lay in the other's plane, which of the two shows was the renderer's choice, and
+  Blender's and the engine's differed (the Hearthforge dagger's copper sheath ends showed steel in the engine: 19 pixels
+  of each dagger on its sheet). Such a face now stands `PROUD` (0.2 mm, `forge.py`) out of the other, along its normal.
+  The models were searched for faces of two materials facing the same way in one plane (to 0.05 mm) and overlapping, and
+  each such overlap tested for being seen (not inside another piece); the scripts are in the step's scratch
+  (`claude-work/gm3/step18/coplanar/`). Fixed, 205 models:
+  - Hearthforge's crossguards (dagger, longsword, greatsword, zweihander, rapier; uncommon to legendary): each horn's
+    copper sheath ends `PROUD` beyond the horn's end face (`hf.py`, overlaps of 10–18 mm);
+  - Boreal Bolt's bow limbs (all five bows, uncommon to legendary): the cord bound over a knee plate stands `PROUD` out
+    of the plate's face where it lay closer than that (`bb.py`; the longbow's in its plane, 1.8 mm);
+  - the inscriptions (every hand, surface and rarity) and the Abyss settings' fissures (legendary): the ink's or the
+    light's stroke ends `PROUD` beyond its groove's ends (`forge.proud_ends`; overlaps up to 0.4 mm);
+  - Boreal Bolt's arrowhead: the ground edges' rim `PROUD` out of the head's (0.4 mm);
+  - Outlaw's trophy (legendary, every part that hangs one): the charm's light `PROUD` out of the feather's back face
+    where it lay closer than that (0.2 mm);
+  - Dwarven's crossguards (epic and legendary dagger and rapier): the niello's bevels `PROUD` out of the block's where
+    they lay closer than that (0.2 mm).
+  Left as they are: faces in one plane inside another piece, never seen (Hearthforge's sword grips' ends in their
+  collars and pommels; the crossbows' hefts and mechanisms; Hellmade's staff settings; an arrowhead's gem seat), and
+  two slivers of a stroke's side in its groove's (0.03 mm in the Elven hand on round staffs, epic and legendary;
+  0.12 mm in the Institute of Magic's hand on round wands), which aren't laid faces but strokes whose sides meet by
+  chance.
+- **The slots** (`slots.py`): each material a builder asks for becomes the slot its name stands for. The slots:
+  - step 9's roles, `ItemPalettes.Roles`;
+  - `metal`, `metal.edge` and `hold`: the roles step 9 resolved by the part's material when it built the part. The
+    palette resolves them by the game's material;
+  - `body.plain`: a blade's flats;
+  - a caster's slots: `stone.table`, `stone.a`, `stone.b`, `stone.c`, `stone.dome`, `stone.fleck`, `ink`, `groove`,
+    `rune.faint`, `rose.glow`, `living-wood`.
+  Each slot's own colour is the sample material's lit tone. Slots are unhatched (GM3-P16) and double-sided. A part's
+  pieces are joined into one mesh, with its join points and nodes as empties under it. The flail's head carries its
+  chain's spring bones (Q18, `flail.py`): joints where the links meet, each piece skinned whole to its nearest bone,
+  and the ball on the last bone. The arrow is 0.82 m long for every bow (the manager's ruling 6): the keyed man's full
+  draw (his string hand 732–738 mm behind the grip, step 22's measure) plus the 85 mm step 9's `hands.py` gave it past
+  the rest.
+- **The tool** (`Tools/Scripts/make-parts.sh build | check | glb <folder> [family [path prefix ...]]`): builds the
+  families in the pinned Blender 5.2.0, headless, with 8 threads, and packs a pack per family (the user's Q138):
+  `Assets/Packs/models-weapons.pak` (69,958,179 bytes, 2102 entries) and `models-casters.pak` (51,557,972 bytes, 1112
+  entries). Only the packs are committed (Q139). The `.glb` files are made in a scratch folder of the run's own and
+  removed after.
+  - `check` builds both families afresh and proves each pack the same bytes. Two builds made the same `.glb` files.
+  - A full build takes 34–37 s and 20–22 s of Blender, then about 80 s of packing: 2 min 9 s to 2 min 46 s in all.
+  - `glb` keeps the files, for the references' Blender side.
+  - `make-models-pack.sh` leaves the two packs alone, and `models.pak` is unchanged.
+  - `HumanoidPackTests` covers only the humanoid packs (`TestPaths.HumanoidPacks`): the family packs keep their
+    duplicates.
+  - The game's packages list both packs (`Tools/Packaging/listings/stat-fick-*.txt`).
+- **The game's side** (`ItemFigures.cs`, `ItemPalettes.cs`; step 11's hook changed as the manager approved, ruling 4):
+  - `ItemModels(Parts, Glyph)` finds a part's model by its name in the families. `ItemModels.Game` is the families'
+    models at `models/<name>`, with no glyphs yet.
+  - The weapon type is in the model's name, with the club's material's kind (Q56).
+  - The arrow is chosen by the limbs' maker (Q59). The crossbow has its fixed plain bolt, Roundtable's oak and iron
+    (Q60).
+  - A staff or wand is `ItemFigures.Caster`: the setting on the socket in its maker's palette over iron, and each part
+    at the setting's joins (the manager's ruling 4):
+    - the stone at `join.stone`, in its own colours and glowing by its tier;
+    - the handle at `join.caster-handle`;
+    - the inscription at `join.inscription`, its ink glowing and cut into the handle's material.
+  - The palettes (`ItemPalettes.CasterSlots`, `Setting`, `Stone`, `Handle`, `Inscription`) follow step 9's caster rule,
+    which the manager approved (ruling 2).
+  - A rune without a glyph or a slot is left out of the figure. This is an internal choice, recorded on the manager's
+    ruling 3. The glyphs and their slots come with step 19.
+- **The tones** (the data; the manager's rulings 1 and 2): every material, maker, stone and ink the families draw has
+  its tones (`tools/inject_tones.py` in the step's scratch wrote them, and the converter keeps them, GM3-P68).
+  - Step 9's own tones are kept as he made them.
+  - The 15 materials step 9 never drew were approved on 2026-12-13 as the manager's art decision. Each one comes from
+    an old-game colour (`forge-art.js`): wool (line 20), linen (25), steel thread (26), golden thread (32), magithread
+    (40), elvenleaf string (54), woven mana (33), voidthread (48), woven starlight (47), gold-vulcan thread (53),
+    dragonvein (41), scrap metal (29), abyssal iron (51), gold-manyullin alloy (50), exium (57).
+  - The method for those 15:
+    - a thread is fitted from step 9's woods onto the old woods;
+    - a metal is the nearest step 9 metal moved by the old game's difference between the two;
+    - exium is the same as mythilium, as line 55 of the old game has it.
+  - `forge.stone` v2 and `forge.ink` v2 carry tones, as `forge.material` v2 does (the manager's ruling 2). The ink's
+    glow is the old ink colour.
+  - **The user's Q148 (2026-12-13), "They glow":** the six magic strings glow in their old glow colour at 0.8, as their
+    old colours did: magithread `#8fd0ff`, woven mana `#7fc0ff`, voidthread `#a07aff`, woven starlight `#fff4c8`,
+    gold-vulcan thread `#ffb050`, dragonvein `#ff6a4a`. This adds a line to the palette rule: a thread's body glows
+    when its material has a glow (`ItemPalettes.Part`). The strength is 0.8, the "+ glow" column of the swatch sheet;
+    it broke no rule.
+- **The flail's chain** (Q18; the manager's ruling 5): a spring preset per maker,
+  `Assets/Data/data/springs/flail-chain-<maker>.json` for the seven makers that make the head. Each preset has
+  stiffness 0.1, gravity 1 downward and drag 0.2, with the hit radius the maker's ball's (0.038–0.050 m). The chain's
+  colliders are the chest, waist, hips, thighs, shins and the ground. The film of it swinging (GM3-P9) is three heroes
+  playing idle, advance, three swings and idle, in scratch (`claude-work/gm3/step18/flail-film/`). The user approved it
+  as filmed on 2026-12-13 (Q156).
+- **Held to Blender alone** (`Tests/Statventure.Game.Tests/Figures/PartReferenceTests.cs`): every model of both packs is
+  on one of 235 sheets of `Reference/part-scenes.json`, 65 MP and 4488 models in all.
+  - The scene file is written on demand (`STATVENTURE_PART_SCENES=write`). It is 7.8 MB, so it is git-ignored, and its
+    hash `part-scenes.sha256` is committed and checked.
+  - The sheets:
+    - each weapon type's parts by each maker at its five rarities, assembled as the figures assemble them, in each
+      part's first material for its maker at that rarity (the club by kind);
+    - the arrows;
+    - for each caster type: the settings with their stones (a sheet per maker and grade: rows the cuts, columns the
+      rarities); the stones (4 rows of 3 stones × 3 grades); the inscriptions on their handles (a sheet per hand and
+      surface); the handles alone (a sheet per maker).
+  - Each item lies 3° off the sheet's axes, so no edge runs along a pixel row. Orthographic, the long side 640 px.
+  - `make-blender-references.sh` builds the `.glb` files into its own scratch (`make-parts.sh glb`) and renders the
+    sheets into `Golden/r3d-part-*.png` and `-ink.png` (470 files, 35 MB, as small for their pixels as the earlier
+    sheets'; covered by Q139, whose question named 35 MB of reference pictures: the manager, 2026-12-13).
+  - The engine draws each sheet with `Model.Draw`. The shading is compared by `Render3DReferenceTests.Compare`, not
+    `CompareShadowed`, an internal choice: on lying parts the own shadows are almost nothing (4 pixels of the longsword
+    sheet change with them), and `CompareShadowed`'s left-over ratio then divides by almost nothing (67–140 %). The ink
+    is compared by `CompareInk`.
+  - The limits: `ReferenceLimits.Part`, the user's Q157 ("Questions from the steps"): M6's with seven widened to the
+    worst of the GPU and lavapipe plus about a tenth. What parts the engine from Blender on the sheets: glyphs and
+    filigree finer than a pixel, smoothed differently by the engine's MSAA and Blender's filter (the edges, the unlike
+    ink), and the engine's lines where a part's pieces pass through each other, where Freestyle draws none (the extra
+    lines, the total ink, the coverage).
+- **Held to Blender worn** (`Tests/Statventure.Game.Tests/Figures/ForgedAssemblyTests.cs`): ten forged items as the
+  forge builds them (`ForgeRules.BuildItem`, level 60) and the game's figures assemble and colour them, in the hands of
+  GM2's slender hobbit (0.773) and strong Goliath (1.162). They are posed by the family's clips, as step 9's hero
+  renders were:
+  - a Roundtable longsword at idle;
+  - an Elven longsword in a swing;
+  - a Dwarven greataxe held two-handed;
+  - a Hellmade mace in a swing;
+  - an Abyss dagger in a stab;
+  - a Hearthforge flail at idle;
+  - a staff and a wand held;
+  - a Boreal Bolt crossbow held;
+  - an Elven longbow at idle in the left hand, with the glowing magithread string.
+
+  How the list is made and checked:
+  - The list `Reference/forged-looks.json` (`STATVENTURE_FORGED_LOOKS=write`) is AssemblyTests' form with composite
+    items: each model with its tones, each part with its join, the part it joins, its aim, and whether it is drawn only
+    while followed.
+  - `assemble.py` and `render.py`'s `figure_models` place the parts on Blender's side, from the race's record (its
+    size in the hand) and each join at rest. A part drawn only while followed (the arrow) is left out at rest.
+  - A scene may give its framing's margin. The forged scenes use 0.25, which keeps a raised axe in the picture (the
+    mace's swing 0.35, the staff's jewel 0.5); the figure mode's default is 0.06.
+  - The swings and the stab are taken on a clip's key (10/60 s, 17/60 s, 5/60 s), an internal choice: between keys the
+    engine turns a joint by a spherical blend and Blender's import blends the quaternion's numbers, 0.04 mm apart at the
+    Goliath's grip, past the place check's micrometre.
+  - `make-blender-references.sh` lays the families' build beside `Assets/Models`' humanoid models. It writes
+    `Reference/forged-scenes.json` with its model folder named `parts` (the build is the run's own) and renders
+    `Golden/r3d-forged-*.png`.
+  - The test checks each figure against that assembly: the same files, the camera, and each model's place within a
+    micrometre. It then compares the shading and the ink under the detailed figures' limits
+    (`ReferenceLimits.DetailedFigure`), which all ten pass on both drivers: no new limits.
+- **The editor over the two packs** (by step 5's precedent, the manager's leave of 2026-12-14): the editor's file
+  browser lists them (`BrowserTests`), its tree has two more folders, `models/caster-parts` and `models/weapon-parts`
+  (`EntryListTests`; the fixture `list-marks` 960 px tall so the whole tree shows), its library one more kind
+  (`forge.stone.tones`, `GameTesting.LibraryKinds`), and the eight fixtures that show the tree (`import-again`,
+  `import-path`, `import-replace`, `list-marks`, `preview-cutscene`, `preview-model`, `saving-mod-info`,
+  `saving-save-as`) were captured again in Chromium at 1 and 1.65 (16 goldens; `Reference/editor-fixtures.json` as the
+  tests write it). No limit changed. A cutscene role's selects leave the part models out (the manager's ruling,
+  2026-12-14: part models are not offered as a cutscene role's model; `Docs/Editor.md`, P34).
+- **Checked by breaking:** 76 breaks (`mutate.py` and the Blender-side runners in `claude-work/gm3/step18/mut/`: the
+  game's names, palettes, tones and records, the builders' faces and slots, the limits, the worn figures, the editor's
+  filter), 64 caught at first. Seven stood for want of a test and were caught once tests closed them (the bow's arrow
+  by its limbs' maker, the arrow's wood, a setting's and a handle's palette by rarity, the ink's glow strength, the
+  stone's tones' field number, the editor's filter matching a family's name anywhere in a path); three glow strengths
+  the worn figures are too small to show are caught by the palette tests; one can't differ (a record's cut by default:
+  every record writes its cut); one was code that couldn't differ (the clips select's part filter: no part has clips),
+  taken out.
 
 ## Checks by hand on Linux
 

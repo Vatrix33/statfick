@@ -109,19 +109,51 @@ public class ItemPaletteTests
     }
 
     /// <summary>
-    /// What the records don't tone (the game's own records until step 18) keeps its model's colours: a material and a maker
-    /// with no tones give no slots, but the iron fittings' when iron has tones; nothing at all with none.
+    /// A magic string glows (the user's Q148 of 2026-12-13, "They glow"): a thread's body, when its material has a glow, in
+    /// the glow's colour at its strength (the game's six magic strings: their old glow colour at 0.8); its edge and
+    /// channels don't; a plain string has no glow.
+    /// </summary>
+    [Fact]
+    public void AMagicStringsBodyGlows()
+    {
+        var game = PartFamilyTests.Game;
+        var magithread = ItemPalettes.Part(game.Materials["magithread"], game.Makers["elven"], game.Materials[ItemPalettes.Iron], "rare");
+        var body = Tone("#a1cdf9", "#478ace", glow: Linear("#8fd0ff") * 0.8f);
+        Assert.Equal(body, magithread.Slots["body"]);
+        Assert.Equal(body, magithread.Slots["body.plain"]);
+        Assert.Null(magithread.Slots["edge"].Glow);
+        Assert.Null(magithread.Slots["deep"].Glow);
+        Assert.Null(ItemPalettes.Part(game.Materials["linen"], game.Makers["elven"], null, "rare").Slots["body"].Glow);
+        // A metal's glow stays its channels' and inlays'.
+        Assert.Null(ItemPalettes.Part(game.Materials["exium"], game.Makers["elven"], null, "rare").Slots["body"].Glow);
+        // The game's strings that glow, and how.
+        var glowing = game.Materials.Where(m => m.Value.Tones is { Kind: "thread", Glow: not null }).ToDictionary(m => m.Key, m => (m.Value.Tones!.Glow!.Glow, m.Value.Tones.Glow.Strength));
+        Assert.Equal(new Dictionary<string, (string?, double)>
+        {
+            ["dragonvein"] = ("#ff6a4a", 0.8), ["gold-vulcan-thread"] = ("#ffb050", 0.8), ["magithread"] = ("#8fd0ff", 0.8),
+            ["voidthread"] = ("#a07aff", 0.8), ["woven-mana"] = ("#7fc0ff", 0.8), ["woven-starlight"] = ("#fff4c8", 0.8),
+        }.OrderBy(g => g.Key, StringComparer.Ordinal), glowing.OrderBy(g => g.Key, StringComparer.Ordinal));
+        // A glow without a colour lights nothing.
+        var colourless = game.Materials["magithread"] with { Tones = game.Materials["magithread"].Tones! with { Glow = new ForgeTone { Lit = "#8fd0ff", Shadow = "#8fd0ff" } } };
+        Assert.Null(ItemPalettes.Part(colourless, null, null, "rare").Slots["body"].Glow);
+    }
+
+    /// <summary>
+    /// What the records don't tone (a mod's material or maker without tones) keeps its model's colours: a material and a
+    /// maker with no tones give no slots, but the iron fittings' when iron has tones; nothing at all with none. The game's
+    /// own records tone them since step 18 (step 9's values: the stand-ins' own).
     /// </summary>
     [Fact]
     public void WhatTheRecordsDontToneIsLeftToTheModel()
     {
-        var untoned = ItemPalettes.Part(Tables.Materials["mythilium"], Tables.Makers["hellmade"], Tables.Materials[ItemPalettes.Iron], "masterwork");
+        var untoned = ItemPalettes.Part(Tables.Materials["mythilium"] with { Tones = null }, Tables.Makers["hellmade"] with { Tones = null }, Tables.Materials[ItemPalettes.Iron], "masterwork");
         Assert.Equal(["metal", "metal.edge", "steel", "steel.edge"], untoned.Slots.Keys.Order(StringComparer.Ordinal));
-        Assert.Empty(ItemPalettes.Part(Tables.Materials["mythilium"], Tables.Makers["hellmade"], null, "rare").Slots);
+        Assert.Empty(ItemPalettes.Part(Tables.Materials["mythilium"] with { Tones = null }, Tables.Makers["hellmade"] with { Tones = null }, null, "rare").Slots);
         Assert.Empty(ItemPalettes.Part(null, null, null, "rare").Slots);
         using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
         var game = ForgeTables.Load(data);
-        Assert.Empty(ItemPalettes.Part(game.Materials["steel"], game.Makers["roundtable"], game.Materials[ItemPalettes.Iron], "legendary").Slots);
+        Assert.Equal(ItemPalettes.Part(Tables.Materials["steel"], Tables.Makers["roundtable"], Tables.Materials[ItemPalettes.Iron], "legendary").Slots.OrderBy(s => s.Key, StringComparer.Ordinal),
+            ItemPalettes.Part(game.Materials["steel"], game.Makers["roundtable"], game.Materials[ItemPalettes.Iron], "legendary").Slots.OrderBy(s => s.Key, StringComparer.Ordinal));
         // A maker's tones without a material's: its own slots only.
         var maker = ItemPalettes.Part(null, Tables.Makers["elven"], null, "rare");
         Assert.DoesNotContain("body", maker.Slots.Keys);
@@ -144,10 +176,11 @@ public class ItemPaletteTests
 }
 
 /// <summary>
-/// A forged weapon's figure (GM3 step 11; <see cref="ItemFigures"/>): its main part on the socket, each other part's model the
-/// table's for its shape and maker at the item's rarity (O3), joined at the main part's point of its role, each in its own
-/// material's palette; its runes' glyphs on <c>rune.1</c>, <c>rune.2</c>; a bow's nock following the other hand in
-/// <c>hold-bow</c> and in <c>bow</c> until <c>shoot</c>, its arrow on the nock aimed at the grip's rest (Q83); what the
+/// A forged weapon's figure (GM3 steps 11 and 18; <see cref="ItemFigures"/>): its main part on the socket, each other part's
+/// model the families' for its shape and maker on the weapon type at the item's rarity (O3, <see cref="PartModelPaths"/>),
+/// joined at the main part's point of its role, each in its own material's palette; its runes' glyphs on <c>rune.1</c>,
+/// <c>rune.2</c>, a rune without a glyph left out; a bow's nock following the other hand in <c>hold-bow</c> and in
+/// <c>bow</c> until <c>shoot</c>, its arrow (its limbs' maker's, Q59) on the nock aimed at the grip's rest (Q83); what the
 /// table or the data hasn't, named.
 /// </summary>
 public class ItemFigureTests
@@ -169,8 +202,8 @@ public class ItemFigureTests
         Parts = [new ForgePart("long-limb", "roundtable", "oakwood"), new ForgePart("reinforcement", "dwarven", "iron"), new ForgePart("light-string", "elven", "wool")],
     };
 
-    /// <summary>The stand-in table: every part's model at <c>models/test/&lt;shape&gt;/&lt;maker&gt;/&lt;rarity&gt;</c>, each glyph's at <c>models/test/glyph/&lt;rune&gt;</c>, the arrow.</summary>
-    static readonly ItemModels Table = new((shape, maker, rarity) => $"models/test/{shape}/{maker}/{rarity}", rune => $"models/test/glyph/{rune}") { Arrow = "models/test/arrow" };
+    /// <summary>The stand-in table: every part's model at <c>models/test/&lt;its name&gt;</c>, each glyph's at <c>models/test/glyph/&lt;rune&gt;</c>.</summary>
+    internal static readonly ItemModels Table = new(name => $"models/test/{name}", rune => $"models/test/glyph/{rune}");
 
     static ForgeWeaponItem Item(ForgeSpec spec) => Assert.IsType<ForgeWeaponItem>(Rules.BuildItem(spec));
 
@@ -182,10 +215,10 @@ public class ItemFigureTests
         var figure = ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.R", Table);
         // The blade on the socket; the guard and the handle at the blade's points of their roles, at the item's rarity (a
         // rare item's common iron guard is the rare guard, in iron: O3).
-        Assert.Equal(("models/test/long-blade/elven/rare", "socket.hand.R"), (figure.Model, figure.Socket));
+        Assert.Equal(("models/test/weapon-parts/longsword/long-blade/elven/rare", "socket.hand.R"), (figure.Model, figure.Socket));
         Assert.Equal(
         [
-            ("models/test/crossguard/dwarven/rare", "join.guard", 0), ("models/test/short-handle/roundtable/rare", "join.handle", 0),
+            ("models/test/weapon-parts/longsword/crossguard/dwarven/rare", "join.guard", 0), ("models/test/weapon-parts/longsword/short-handle/roundtable/rare", "join.handle", 0),
             ("models/test/glyph/accel", "rune.1", 0), ("models/test/glyph/cinder", "rune.2", 0),
         ], figure.Parts.Select(p => (p.Model, p.Join, p.On)));
         // Each part in its own material's palette by its own maker.
@@ -209,29 +242,42 @@ public class ItemFigureTests
         var item = Item(Bow);
         Assert.True(item.IsBow);
         var figure = ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.L", Table);
-        Assert.Equal("models/test/long-limb/roundtable/common", figure.Model);
-        Assert.Equal([("models/test/reinforcement/dwarven/common", "join.guard", 0), ("models/test/light-string/elven/common", "join.string", 0), ("models/test/arrow", "nock", 2)],
-            figure.Parts.Select(p => (p.Model, p.Join, p.On)));
+        Assert.Equal("models/test/weapon-parts/longbow/long-limb/roundtable/common", figure.Model);
+        Assert.Equal(
+        [
+            ("models/test/weapon-parts/longbow/reinforcement/dwarven/common", "join.guard", 0), ("models/test/weapon-parts/longbow/light-string/elven/common", "join.string", 0),
+            ("models/test/weapon-parts/arrow/roundtable", "nock", 2),
+        ], figure.Parts.Select(p => (p.Model, p.Join, p.On)));
         var follow = Assert.Single(figure.Follows);
         Assert.Equal((2, "nock", "socket.hand.R"), (follow.Part, follow.Node, follow.Socket));
         Assert.Equal(new Dictionary<string, string?> { ["hold-bow"] = null, ["bow"] = "shoot" }, follow.Clips);
         var arrow = figure.Parts[2];
         Assert.True(arrow.WhileFollowed);
         Assert.Equal(new ItemAim(1, "rest", ItemAim.Along), arrow.Aim);
-        Assert.Null(arrow.Palette);
+        // The arrow in its own colours: its maker's shaft wood (Roundtable's oak, Q59) by its maker, at common.
+        var tables = StandInTones.Tables;
+        Assert.Equal(ItemPalettes.Part(tables.Materials["oakwood"], tables.Makers["roundtable"], tables.Materials["iron"], "common").Slots.OrderBy(s => s.Key, StringComparer.Ordinal),
+            arrow.Palette!.Slots.OrderBy(s => s.Key, StringComparer.Ordinal));
         // In the right hand it draws with the left; without an arrow model, no arrow.
         Assert.Equal("socket.hand.L", ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.R", Table).Follows.Single().Socket);
-        Assert.Equal(2, ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.L", Table with { Arrow = null }).Parts.Count);
+        var noArrow = Table with { Parts = name => name.StartsWith("weapon-parts/arrow/", StringComparison.Ordinal) ? null : Table.Parts(name) };
+        Assert.Equal(2, ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.L", noArrow).Parts.Count);
     }
 
     [Fact]
     public void WhatTheTableOrTheDataHasntIsNamed()
     {
         var item = Item(Sword);
-        var noGuard = Table with { Parts = (shape, maker, rarity) => shape == "crossguard" ? null : Table.Parts(shape, maker, rarity) };
-        var refused = Assert.Throws<ArgumentException>(() => ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.R", noGuard with { Glyph = r => r == "cinder" ? null : "models/test/glyph" }));
-        Assert.Contains("no model of the crossguard by dwarven at rare", refused.Message);
-        Assert.Contains("no glyph of the rune \"cinder\"", refused.Message);
+        var noGuard = Table with { Parts = name => name.Contains("/crossguard/", StringComparison.Ordinal) ? null : Table.Parts(name) };
+        var refused = Assert.Throws<ArgumentException>(() => ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.R", noGuard));
+        Assert.Contains("no model of the crossguard by dwarven at rare (weapon-parts/longsword/crossguard/dwarven/rare)", refused.Message);
+        // A rune without a glyph is left out (the glyphs and their slots are step 19's), its slot's number kept for the next.
+        var oneGlyph = ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.R", Table with { Glyph = r => r == "accel" ? null : $"models/test/glyph/{r}" });
+        Assert.Equal([("models/test/glyph/cinder", "rune.2")], oneGlyph.Parts.Where(p => p.Join.StartsWith("rune.", StringComparison.Ordinal)).Select(p => (p.Model, p.Join)));
+        Assert.Equal(2, ItemFigures.Weapon(StandInTones.Tables, item, "socket.hand.R", ItemModels.Game).Parts.Count);
+        // A rune the tables haven't is named.
+        Assert.Contains("no rune \"nothing\"", Assert.Throws<ArgumentException>(() =>
+            ItemFigures.Weapon(StandInTones.Tables, item with { Forged = item.Forged! with { Spec = item.Forged.Spec with { Runes = ["nothing"] } } }, "socket.hand.R", Table)).Message);
         // A template has no parts.
         var template = Assert.IsType<ForgeWeaponItem>(Rules.BuildMasterworkTemplate("plasma-blade"));
         Assert.Throws<ArgumentException>(() => ItemFigures.Weapon(StandInTones.Tables, template, "socket.hand.R", Table));
@@ -287,13 +333,18 @@ public class CompositeFigureTests(GpuFixture gpu)
         return new VirtualFileSystem(Application.DataMounts(new ApplicationOptions { DevelopmentFolder = folder["dev"] }, folder["game"], _ => null));
     }
 
-    /// <summary>The stand-in table: the sword's and the bow's parts by their roles' stand-ins.</summary>
-    static readonly ItemModels StandIns = new((shape, maker, rarity) => shape switch
+    /// <summary>The stand-in table: the sword's and the bow's parts by their roles' stand-ins (a part's name's shape), the arrow's.</summary>
+    static readonly ItemModels StandIns = new(name => name.Split('/') switch
     {
-        "long-blade" => "models/test/composite-blade", "crossguard" => "models/test/composite-guard", "short-handle" => "models/test/composite-handle",
-        "long-limb" => "models/test/composite-limbs", "reinforcement" => "models/test/composite-grip", "light-string" => "models/test/composite-string",
+        [_, "arrow", _] => "models/test/composite-arrow",
+        [_, _, var shape, ..] => shape switch
+        {
+            "long-blade" => "models/test/composite-blade", "crossguard" => "models/test/composite-guard", "short-handle" => "models/test/composite-handle",
+            "long-limb" => "models/test/composite-limbs", "reinforcement" => "models/test/composite-grip", "light-string" => "models/test/composite-string",
+            _ => null,
+        },
         _ => null,
-    }, _ => "models/test/composite-glyph") { Arrow = "models/test/composite-arrow" };
+    }, _ => "models/test/composite-glyph");
 
     [Fact]
     public void AForgedItemsFigureIsBuiltWithItsPartsPalettesAndFollows()

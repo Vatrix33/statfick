@@ -4,7 +4,8 @@
     "forge.bonus": 1,
     "forge.maker.armor": 1,
     "forge.maker.caster": 1,
-    "forge.caster-effect": 1
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "hf",
   "name": "Hearthforge",
@@ -57,5 +58,41 @@
     "fromMainPart": false,
     "restricted": false,
     "order": 80
+  },
+  "tones": {
+    "trim": {
+      "lit": "#cf8450",
+      "shadow": "#8f5230",
+      "shine": "#ffd6ae",
+      "strength": 1
+    },
+    "gem": {
+      "lit": "#ff8a3a",
+      "shadow": "#b9501a",
+      "shine": "#fff0d8",
+      "glow": "#ff9a4a",
+      "strength": 1
+    },
+    "wrap": {
+      "lit": "#3a2418",
+      "shadow": "#21140d",
+      "strength": 1
+    },
+    "dark": {
+      "lit": "#33190f",
+      "shadow": "#1c0d08",
+      "strength": 1
+    },
+    "rune": {
+      "lit": "#ffe2a8",
+      "shadow": "#ffe2a8",
+      "glow": "#ff7a22",
+      "strength": 1
+    },
+    "accent": {
+      "lit": "#ece2c8",
+      "shadow": "#b9ab8c",
+      "strength": 1
+    }
   }
 }

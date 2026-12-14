@@ -1386,10 +1386,58 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - Recipes and measures in `claude-work/gm3/step14/`: `cost-gpu.txt` and `cost-lavapipe.txt` (`ItemPictureCost`),
     `measures-gpu.txt` and `measures-lavapipe.txt` (the Blender comparisons with no limits), `blender-own-size/` (the
     stills' scenes rendered by Blender at their own 106 px), `approval/` (the approval's pictures), `mutations/`.
+- 2026-12-13 and 14 (the PC, GM3 step 18's worker on the branch `gm3-step18`, 11293 + 2309 = 13602 tests on the GPU
+  and on lavapipe, tested on `7667b645`): **the families in the repo, batch 1** (`Docs/Game/Arms.md`, "How it works",
+  step 18). Gotchas:
+  - A sheet of parts lying still has almost no own shadows. On the longsword sheet only 4 pixels change with them.
+    `CompareShadowed`'s left-over ratio then divides by almost nothing and swings from 67 % to 140 %, so compare such
+    scenes with the plain `Compare`.
+  - An edge that runs along a pixel row in an orthographic render (a staff's handle lying square to the sheet) sends a
+    whole row of edge pixels over the limit at a sub-pixel shift. Lay each item 3° off the axes.
+  - `compose_glow.py` needs the scene style's `newStyleGlow` (a KeyError without it). `render_scenes.py` reads a model's
+    `tones` only on a new-style scene.
+  - `render.py`'s `view_spec` writes `tones` only for a model that has them, so the scene files written before step 18
+    stay the same bytes. Keep that when adding a field there.
+  - The family `.glb` build is 473 MB. `make-blender-references.sh` builds it into `$TMPDIR` and removes it, so point
+    `TMPDIR` at the build cache if `/tmp` is small.
+  - The system `python3` on the PC has Pillow but no numpy. The scratch analysis scripts use Pillow alone; the pinned
+    Blender's own Python (`blender-5.2.0-linux-x64/5.2/python/bin/python3.13`, run with `-I`) has numpy, without Blender.
+  - Two faces of different materials in one plane render as either: Blender and the engine chose differently on the
+    Hearthforge dagger's sheath ends (19 pixels of steel where Blender drew copper, past every inside limit). A builder
+    must stand a laid face out of the one under it (`forge.PROUD`, 0.2 mm). `coplanar/scan.py <glb folder>` finds such
+    faces in a build and `coplanar/visible.py` (Blender's Python) tells the seen ones from those inside another piece.
+  - A command run under the shared Blender lock that starts `dotnet` without `MSBUILDDISABLENODEREUSE=1` leaves an
+    MSBuild node and the compiler server holding the lock's descriptor after it ends, for their idle time (about ten
+    minutes or more): every Blender run waits. `/proc/locks` and the processes' `fd` links show who holds it. Never run
+    `dotnet` under the lock; `make-parts.sh build | check`, which packs with the packer, sets both variables and builds
+    without the shared compiler itself.
+  - A family pack has entries with the same bytes as others (the same model under two paths). `HumanoidPackTests`'
+    `NoTwoRacesStoreTheSameModel` holds only the humanoid packs (`TestPaths.HumanoidPacks`) for that.
+  - A part sheet takes 4–15 s in Blender, 235 of them about an hour. They render in batches under the shared Blender
+    lock, which is released between batches so the other workers' Blender runs can go between.
+  - Recipes in `claude-work/gm3/step18/tools/`:
+    - `render-parts.sh <out> <names>`: renders sheets from a scene copy, under the lock;
+    - `render-all.sh`: renders every sheet in batches;
+    - `worn.sh`: assembles and renders the forged looks, and writes the committed scenes;
+    - `bounds.py`: a `.glb`'s bounds and joins;
+    - `inside.py`: where two renders differ inside the figure;
+    - `inject_tones.py`: the tones written into the forge's data;
+    - `render-redo.sh`: renders again only the sheets whose scenes or models changed (`redo.txt`).
+  - A new pack in `Assets/Packs` (or a new top folder in one) moves the editor's tests, which open the repo's packs:
+    `BrowserTests`' pack list, `EntryListTests`' folder lists and row count, `GameTesting.LibraryKinds` for a new record
+    kind, the role selects in `CutscenePreviewTests`, and the eight editor fixtures that show the tree (their goldens
+    captured again headless, `tools/refresh-editor.sh`, step 5's recipe; `list-marks` grows with the tree). A filtered
+    run of the game's tests sees none of it: run the engine's editor tests too before the finals.
 
 ## Found elsewhere (not fixed)
 
 Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.
+- **`GameTesting.CaptureLog` races across tests** (GM3 step 18, 2026-12-14; the manager gave it to a worker of its
+  own): it swaps the process-wide `Log.Sink` for one that also keeps the lines, and puts the old one back after, and 75
+  of the game's tests use it while xUnit runs test classes side by side, so two captures that overlap can lose each
+  other's lines. Step 17's `CatalogueScreenTests.ForgePutsThePieceInThePackShowsItAndKeepsTheList` failed so once, 22 s
+  into a full lavapipe run (its 11 catalogue tests passed alone three times out of three, and the full run passed
+  again).
 - **The `flee` clip's hips turned about 176° at its frame 0** (GM3 step 5, 2026-12-07; kept here at the manager's word of
   2026-12-11): the clip's hips are at [−11°, 176°, 0°] at frame 0 and stay between 176° and 184° about Y for all its 32
   frames, while `idle`, `advance`, `evade` and `return` hold them near −24°, so a cut into `flee` turns the hips about

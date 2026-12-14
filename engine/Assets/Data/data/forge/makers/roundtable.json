@@ -2,7 +2,8 @@
   "$types": {
     "forge.maker": 2,
     "forge.bonus": 1,
-    "forge.maker.armor": 1
+    "forge.maker.armor": 1,
+    "forge.tone": 1
   },
   "code": "rt",
   "name": "Roundtable",
@@ -33,5 +34,25 @@
     },
     "flavor": "Its knightly cut follows the Roundtable's oldest patterns.",
     "restricted": false
+  },
+  "tones": {
+    "trim": {
+      "lit": "#f0cb68",
+      "shadow": "#b8843a",
+      "shine": "#fff4c6",
+      "strength": 1
+    },
+    "gem": {
+      "lit": "#5d94f0",
+      "shadow": "#2c4f9e",
+      "shine": "#eaf3ff",
+      "glow": "#7fb0ff",
+      "strength": 1
+    },
+    "wrap": {
+      "lit": "#7d5338",
+      "shadow": "#4f3226",
+      "strength": 1
+    }
   }
 }

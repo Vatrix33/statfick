@@ -5,7 +5,9 @@
     "forge.bonus": 1,
     "forge.material.armor": 1,
     "forge.material.handle": 1,
-    "forge.caster-effect": 1
+    "forge.caster-effect": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "myt",
   "name": "Mythilium",
@@ -70,5 +72,25 @@
       }
     ],
     "order": 120
+  },
+  "tones": {
+    "kind": "metal",
+    "body": {
+      "lit": "#b6ece4",
+      "shadow": "#5f9f97",
+      "shine": "#f0fffb",
+      "strength": 1
+    },
+    "edge": {
+      "lit": "#d6f8f2",
+      "shadow": "#7cb8b0",
+      "strength": 1
+    },
+    "glow": {
+      "lit": "#e8fffa",
+      "shadow": "#e8fffa",
+      "glow": "#bffff0",
+      "strength": 0.9
+    }
   }
 }

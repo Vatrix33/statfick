@@ -1,7 +1,8 @@
 {
   "$types": {
-    "forge.ink": 1,
-    "forge.caster-effect": 1
+    "forge.ink": 2,
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "blk",
   "name": "Black Ink",
@@ -13,5 +14,11 @@
       "element": "dark"
     }
   ],
-  "order": 90
+  "order": 90,
+  "tones": {
+    "lit": "#d5c7ef",
+    "shadow": "#d5c7ef",
+    "glow": "#9a7ad8",
+    "strength": 1
+  }
 }

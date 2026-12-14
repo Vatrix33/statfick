@@ -236,7 +236,8 @@ What each program loads, from the engine's `obj/project.assets.json` and the pac
   (2026-11-22, a pack per race; `Docs/Assets.md`, S3-4):* the game's packs are the area packs with every
   `models-<race>.pak` right after `models.pak` (`Application.GamePackFiles`); the build and the publish copy every
   committed `.pak` already, `licenses.txt` covers `packs/models-*.pak`, and each listing names a race's pack once it is
-  committed.
+  committed. *Since GM3 step 18 (the user's Q138, 2026-12-13):* also the forged items' part families' packs,
+  `models-casters.pak` and `models-weapons.pak`, mounted by the same rule; the game's two listings name them.
 - Record kinds: `RecordTypes.Of(assemblies)` and `Importers.Find(assemblies)` take any assemblies; the editor uses
   the engine's today. Nothing loads an assembly from a path yet.
 - Its file browser (M11 step 8) and dialogs exist; a screen asking for the game's folder would reuse them.

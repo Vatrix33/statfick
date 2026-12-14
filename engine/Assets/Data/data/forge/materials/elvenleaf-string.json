@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.weapon": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "elv",
   "name": "Elvenleaf String",
@@ -21,5 +23,13 @@
       "element": "basic"
     },
     "order": 90
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#a0c677",
+      "shadow": "#5f8544",
+      "strength": 1
+    }
   }
 }

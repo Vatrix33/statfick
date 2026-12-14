@@ -22,3 +22,5 @@ node_modules/
 .idea/
 *.user
 __pycache__/
+# The forged parts' scenes (GM3 step 18, PartReferenceTests): written on demand, ten megabytes; their hash is committed
+/engine/Tests/Statventure.Tests/Reference/part-scenes.json

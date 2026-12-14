@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "cin",
   "name": "Cinnabar",
@@ -10,5 +12,15 @@
     "abyss",
     "vampiric"
   ],
-  "order": 110
+  "order": 110,
+  "tones": {
+    "cut": "cabochon",
+    "colour": {
+      "lit": "#d4442c",
+      "shadow": "#6e1c10",
+      "shine": "#ff9070",
+      "glow": "#ff6a4a",
+      "strength": 1
+    }
+  }
 }

@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "jad",
   "name": "Jade",
@@ -10,5 +12,15 @@
     "elven",
     "vampiric"
   ],
-  "order": 100
+  "order": 100,
+  "tones": {
+    "cut": "cabochon-oval",
+    "colour": {
+      "lit": "#52ae72",
+      "shadow": "#205e36",
+      "shine": "#b0e4c0",
+      "glow": "#8adf6a",
+      "strength": 1
+    }
+  }
 }

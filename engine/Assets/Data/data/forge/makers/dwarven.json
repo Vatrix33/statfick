@@ -4,7 +4,8 @@
     "forge.bonus": 1,
     "forge.maker.armor": 1,
     "forge.maker.caster": 1,
-    "forge.caster-effect": 1
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "dw",
   "name": "Dwarven",
@@ -50,5 +51,36 @@
     "fromMainPart": false,
     "restricted": false,
     "order": 30
+  },
+  "tones": {
+    "trim": {
+      "lit": "#dc9a52",
+      "shadow": "#96602e",
+      "shine": "#ffe4b4",
+      "strength": 1
+    },
+    "gem": {
+      "lit": "#ea563c",
+      "shadow": "#98281c",
+      "shine": "#ffe9e2",
+      "glow": "#ff6a48",
+      "strength": 1
+    },
+    "wrap": {
+      "lit": "#6e4c36",
+      "shadow": "#402b1f",
+      "strength": 1
+    },
+    "dark": {
+      "lit": "#3a2e2e",
+      "shadow": "#231a1c",
+      "strength": 1
+    },
+    "rune": {
+      "lit": "#ffc08c",
+      "shadow": "#ffc08c",
+      "glow": "#ff6a3a",
+      "strength": 1
+    }
   }
 }

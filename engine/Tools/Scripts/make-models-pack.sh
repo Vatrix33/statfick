@@ -9,7 +9,8 @@
 # <race>-<sex>-<build>.glb (sex male or female, build average, slender or strong; the race's id, which may hold a dash,
 # dark-elf-male-average.glb) is its race's, in models-<race>.pak, but the human's is in models.pak; every other file (the
 # gear, the clips, the machines) is in models.pak. A race's pack is written only when the race has models; one whose race
-# has none any more is removed. The engine's tests hold the committed packs to this rule (Humanoid/HumanoidPackTests).
+# has none any more is removed (but the forged items' family packs, make-parts.sh's). The engine's tests hold the
+# committed packs to this rule (Humanoid/HumanoidPackTests).
 # The anime family's folder, Assets/Models/anime, is left out (GM3-P50): its mannequins are packed by GM3's step 18 with
 # the first armour batch (Docs/Game/Arms.md).
 # Each pack's files are copied into a scratch folder of this run's own (laid out under models/, removed after) and each
@@ -55,8 +56,10 @@ for folder in "$scratch"/*/; do
   dotnet "$STATVENTURE_SOURCE/Tools/Packer/bin/Release/net10.0/Packer.dll" pack "$scratch/$pack" "$fresh"
   mv -f -- "$fresh" "$packs/$pack.pak"
 done
-# A race's pack whose race has no models any more.
+# A race's pack whose race has no models any more (the forged items' family packs, models-weapons.pak and
+# models-casters.pak, are Tools/Scripts/make-parts.sh's: GM3 step 18, the user's Q138).
 for old in "$packs"/models-*.pak; do
   [ -f "$old" ] || continue
+  case "$(basename "$old")" in models-weapons.pak|models-casters.pak) continue ;; esac
   [ -d "$scratch/$(basename "$old" .pak)" ] || { rm -f -- "$old"; echo "removed $old (no models of its race)"; }
 done

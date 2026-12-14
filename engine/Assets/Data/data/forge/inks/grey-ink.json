@@ -1,7 +1,8 @@
 {
   "$types": {
-    "forge.ink": 1,
-    "forge.caster-effect": 1
+    "forge.ink": 2,
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "gry",
   "name": "Grey Ink",
@@ -13,5 +14,11 @@
       "element": "death"
     }
   ],
-  "order": 110
+  "order": 110,
+  "tones": {
+    "lit": "#e0e0e5",
+    "shadow": "#e0e0e5",
+    "glow": "#b4b4c0",
+    "strength": 1
+  }
 }

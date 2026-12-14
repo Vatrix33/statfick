@@ -347,7 +347,10 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   after the part's own, pointing its axis at a node of an earlier part; pointing straight away, half a turn about the
   next axis, as `damptrack_do_transform`). A part `WhileFollowed` is drawn only while a follow with a weight above 0
   moves its join (the arrow on the string's nock). `ItemAssembly` places the parts in Blender's order (a part, its
-  follows, then the parts joined to it) into an `ItemPlacement`; `Actor.PlaceItem` gives the drawn places.
+  follows, then the parts joined to it) into an `ItemPlacement`; `Actor.PlaceItem` gives the drawn places. Since GM3
+  step 18 Blender's assembly places them the same way on its own (`assemble.py` reads a gear item's `parts` and `tones`
+  from an assembly list, `render.py`'s `figure_models` puts the root on its socket at the race's size and each part at
+  its join at rest, a part drawn only while followed left out); `ForgedAssemblyTests` holds the engine's places to it.
 - **Animated views** (M7 step 7: `Animation/AnimatedView.cs`; since M10 step 1 a scene, `Docs/Scene.md`,
   Q1: `Scene/Actor.cs`, `Scene/SceneView.cs`): an `Actor` is a model with its animator, palette,
   items (`ActorItem`: a model on a socket, optionally an `ItemAnimation`) and garments

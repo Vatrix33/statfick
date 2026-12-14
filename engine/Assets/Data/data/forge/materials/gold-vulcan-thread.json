@@ -3,7 +3,9 @@
     "forge.material": 2,
     "forge.material.weapon": 1,
     "forge.bonus": 1,
-    "forge.material.armor": 1
+    "forge.material.armor": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "gvt",
   "name": "Gold-Vulcan Thread",
@@ -37,5 +39,19 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 390
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#f3bf71",
+      "shadow": "#bf7929",
+      "strength": 1
+    },
+    "glow": {
+      "lit": "#ffb050",
+      "shadow": "#ffb050",
+      "glow": "#ffb050",
+      "strength": 0.8
+    }
   }
 }

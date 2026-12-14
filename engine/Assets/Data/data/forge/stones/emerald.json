@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "eme",
   "name": "Emerald",
@@ -10,5 +12,15 @@
     "church-of-talos",
     "elven"
   ],
-  "order": 50
+  "order": 50,
+  "tones": {
+    "cut": "step",
+    "colour": {
+      "lit": "#28b066",
+      "shadow": "#0e5e32",
+      "shine": "#94f2b8",
+      "glow": "#6aff9a",
+      "strength": 1
+    }
+  }
 }

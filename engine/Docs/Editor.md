@@ -756,6 +756,12 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   record names roles, not what plays them, and `Play` refuses what isn't bound (S4-6). (b) Only stages, cameras,
   light, particles and sound previewed. (c) Default stand-ins named in the sequence record (a change to the
   game's format: would be a question for the user).
+  The manager's ruling, 2026-12-14 (GM3 step 18): part models are not offered as a cutscene role's model. The game's
+  part families (`models/weapon-parts/` and `models/caster-parts/`, 3,214 models in `models-weapons.pak` and
+  `models-casters.pak`) are pieces the game puts together into items, not models a role can stand as, and so many
+  would make the selects unusable; no role's model select offers them (`CutscenePreview.PartFolders`: their data marks
+  nothing as a part, so the folders name them; `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`). A clips
+  select offers models with clips, which no part has. (Not: every model of the data offered, as before.)
 - **P35. Updating.** (a, decided by the manager, 2026-11-06) A valid change replaces the preview's entry at once
   (a cutscene from the same time, a theme through its fades); an invalid one keeps the last valid state, saying
   so. Why: M11-12. (b) From the start on every change. (c) A Refresh button.

@@ -7,8 +7,12 @@
 # HeroFigure.cs) is held to Blender's picture of it, and to what this assembly holds (its models and its palette).
 # The figure: the look's body model (its skeleton and plain outfit); each part the look chooses, its model for the look's
 # body and face (a model naming faces fits only those, Q65), bound to the body's armature by bone names as a garment
-# ("Rendered gear", Docs/Animation.md); the gear's garments likewise and its rigid items on their sockets; the palette: each colour the look chooses (by slot, a swatch's name) the
-# race's swatch of that name, then the gear's own colours. The style and the sun: the data's render.style entry
+# ("Rendered gear", Docs/Animation.md); the gear's garments likewise and its rigid items on their sockets, and its
+# composite items (GM3 step 18: an item with "parts" or "tones", the forged items the game's ItemFigures makes): the root
+# on its socket at the race's size in the hand (its record's itemSize, Q2), each part at its join (render.py's
+# figure_models), each model in the tones the list gives it (the game's palettes, ItemPalettes: what Blender holds the
+# engine to here is where the parts go, their colours are held alone, PartReferenceTests); the palette: each colour the
+# look chooses (by slot, a swatch's name) the race's swatch of that name, then the gear's own colours. The style and the sun: the data's render.style entry
 # render/styles/game (the game's look); the background the caller's (the view's own). A look naming what the data
 # hasn't is refused, every missing thing named (as the game refuses it, GM2-P18).
 # Run inside Blender 5.2, headless:
@@ -71,8 +75,9 @@ def model_file(models, path):
 
 
 def resolve(look, records, models, gear=None):
-    """What the look comes to: {"body", "garments" (the parts' then the gear's), "items" [(glb, socket)], "palette",
-    "parts" [(category, part, model path or None)]}, or Refused with everything it names that isn't there."""
+    """What the look comes to: {"body", "garments" (the parts' then the gear's), "items" [(glb, socket)], "composites"
+    [render.py's composite items], "palette", "parts" [(category, part, model path or None)]}, or Refused with everything
+    it names that isn't there."""
     gear = gear or {}
     problems = []
 
@@ -129,12 +134,24 @@ def resolve(look, records, models, gear=None):
     garments = [model_file(models, p) for _, _, p in parts if p is not None]
     for path in gear.get("garments", []):
         garments.append(model(path, "a garment"))
-    items = [(model(item["model"], f"an item on {item['socket']}"), item["socket"]) for item in gear.get("items", [])]
+    items, composites = [], []
+    for item in gear.get("items", []):
+        glb = model(item["model"], f"an item on {item['socket']}")
+        if "parts" not in item and "tones" not in item:
+            items.append((glb, item["socket"]))
+            continue
+        race = record(records, f"data/races/{look['race']}")
+        if race is None:
+            problems.append(f"no race \"{look['race']}\" (data/races/{look['race']}) for the size in the hand")
+        composites.append({"file": glb, "socket": item["socket"], "size": (race or {}).get("itemSize", 1.0), "tones": item.get("tones"),
+                           "parts": [{"file": model(part["model"], f"a part of {item['model']}"), "join": part["join"], "on": part.get("on", 0),
+                                      "tones": part.get("tones"), "aim": part.get("aim"), "whileFollowed": part.get("whileFollowed", False)}
+                                     for part in item.get("parts", [])]})
     for slot, colour in sorted(gear.get("colours", {}).items()):
         palette[slot] = colour
     if problems:
         raise Refused(problems)
-    return {"body": body_glb, "garments": garments, "items": items, "palette": palette, "parts": parts}
+    return {"body": body_glb, "garments": garments, "items": items, "composites": composites, "palette": palette, "parts": parts}
 
 
 def style_of(records):
@@ -152,7 +169,7 @@ def rest_points(assembled, options):
     raised by its ground), with `options` but its own models, garments and items."""
     import render
     figure = dict(options, models=[assembled["body"]], garments=assembled["garments"],
-                  items=[f"{glb}@{socket}" for glb, socket in assembled["items"]])
+                  items=[f"{glb}@{socket}" for glb, socket in assembled["items"]], composites=assembled["composites"])
     lift = render.lift_of(render.figure_ground(figure))
     return render.figure_points(render.figure_models(figure, render.rest_pose(assembled["body"]), lift))
 
@@ -195,7 +212,7 @@ def scene_of(name, look, gear, records, models, background, view, size, pose_opt
     if sun_override is not None:
         sun = sun_override
     options = {"models": [assembled["body"]], "garments": assembled["garments"],
-               "items": [f"{glb}@{socket}" for glb, socket in assembled["items"]],
+               "items": [f"{glb}@{socket}" for glb, socket in assembled["items"]], "composites": assembled["composites"],
                "size": size, "scale": 1.0, "elevation": 5.0, "margin": 0.06}
     options.update({k: v for k, v in pose_options.items() if v is not None})
     pose = render.pose_at(assembled["body"], options)
@@ -220,8 +237,10 @@ def from_list(list_path, out_path):
     GM2 step 11) into a scene file at out_path, its models by their paths from the models folder, named relative to the
     file's folder. A scene read against other data folders than the list's names its own ("data": the game's alone, say,
     where the list's add the tests' race); a scene may give its own "background" (else the list's), "scale" (the device
-    scale: the line widths, the hatching and the glow; else 1), "sun" (else the data's style's) and "among" (the look of
-    the tallest figure it stands among at one scale, the race carousel's: Q83; else it fills its picture)."""
+    scale: the line widths, the hatching and the glow; else 1), "margin" (the framing's margin, a share of the figure at
+    rest on each side; else 0.06: GM3 step 18's forged looks, their items swung out past the figure), "sun" (else the data's
+    style's) and "among" (the look of the tallest figure it stands among at one scale, the race carousel's: Q83; else it
+    fills its picture)."""
     base =os.path.dirname(os.path.abspath(list_path))
     with open(list_path) as f:
         listed = json.load(f)
@@ -240,7 +259,7 @@ def from_list(list_path, out_path):
     for item in listed["scenes"]:
         pose = {"clip": item.get("clip"), "time": item.get("time"),
                 "clips": os.path.normpath(os.path.join(base, item["clips"])) if item.get("clips") else None,
-                "scale": item.get("scale")}
+                "scale": item.get("scale"), "margin": item.get("margin")}
         records = records_of(item.get("data") or listed["data"])
         scenes.append(scene_of(item["name"], item["look"], item.get("gear"), records, models, item.get("background", listed["background"]),
                                item["view"], f"{item['width']}x{item['height']}", pose, item.get("sun"), item.get("among")))

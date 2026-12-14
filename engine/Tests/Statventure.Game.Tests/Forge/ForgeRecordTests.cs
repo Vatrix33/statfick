@@ -341,12 +341,21 @@ public class ForgeRecordTests
         Assert.Contains(("forge.material.tones", 1), LibraryRecords.Table("forge.material", "vulcan-alloy-toned", ".rec"));
         Assert.Contains(("forge.tone", 1), LibraryRecords.Table("forge.maker", "elven-toned", ".rec"));
         Assert.Equal(("forge.rune", 2), LibraryRecords.Table("forge.rune", "empower-glow", ".json")[0]);
+        // Version 2 of the stone and the ink (GM3 step 18): a jewel's cut and colours, an inscription's; with them
+        // forge.stone.tones at version 1.
+        LibraryRecords.Ensure("diamond-toned", Game<ForgeStone>(ForgeNames.StonesFolder, "diamond"));
+        LibraryRecords.Ensure("white-ink-toned", Game<ForgeInk>(ForgeNames.InksFolder, "white-ink"));
+        Assert.Equal(("forge.stone", 2), LibraryRecords.Table("forge.stone", "diamond-toned", ".json")[0]);
+        Assert.Contains(("forge.stone.tones", 1), LibraryRecords.Table("forge.stone", "diamond-toned", ".rec"));
+        Assert.Equal(("forge.ink", 2), LibraryRecords.Table("forge.ink", "white-ink-toned", ".json")[0]);
+        Assert.Contains(("forge.tone", 1), LibraryRecords.Table("forge.ink", "white-ink-toned", ".rec"));
     }
 
     /// <summary>
-    /// The tones (GM3-P68): a material, a maker or a rune written before them (version 1, either form) reads with none,
-    /// every other field kept, as the game's own records are until step 18 gives theirs; the stand-in tones read back as
-    /// written; each colour "#rrggbb", a glow's strength from 0 to 10 and a maker's tones only its roles, or the checks say so.
+    /// The tones (GM3-P68; the stone's and the ink's GM3 step 18's): a material, a maker, a rune, a stone or an ink written
+    /// before them (version 1, either form) reads with none, every other field kept; the stand-in tones and the game's
+    /// stone's and ink's read back as written; each colour "#rrggbb", a glow's strength from 0 to 10, a maker's tones only
+    /// its roles and a stone's cut one of the cuts, or the checks say so.
     /// </summary>
     [Fact]
     public void TheTonesAreAbsentBeforeVersion2AndChecked()
@@ -356,18 +365,29 @@ public class ForgeRecordTests
             Assert.Equal(("forge.material", 1), LibraryRecords.Table("forge.material", "mythilium", form)[0]);
             var mythilium = (ForgeMaterial)LibraryRecords.Load("forge.material", "mythilium", form);
             Assert.Null(mythilium.Tones);
-            Assert.Equal(LibraryRecords.Json(typeof(ForgeMaterial), Material("mythilium")), LibraryRecords.Json(typeof(ForgeMaterial), mythilium));
+            Assert.Equal(LibraryRecords.Json(typeof(ForgeMaterial), Material("mythilium") with { Tones = null }), LibraryRecords.Json(typeof(ForgeMaterial), mythilium));
             var vampiric = (ForgeMaker)LibraryRecords.Load("forge.maker", "vampiric", form);
             Assert.Null(vampiric.Tones);
-            Assert.Equal(LibraryRecords.Json(typeof(ForgeMaker), Maker("vampiric")), LibraryRecords.Json(typeof(ForgeMaker), vampiric));
+            Assert.Equal(LibraryRecords.Json(typeof(ForgeMaker), Maker("vampiric") with { Tones = null }), LibraryRecords.Json(typeof(ForgeMaker), vampiric));
+            Assert.Equal(("forge.stone", 1), LibraryRecords.Table("forge.stone", "diamond", form)[0]);
+            var diamond = (ForgeStone)LibraryRecords.Load("forge.stone", "diamond", form);
+            Assert.Null(diamond.Tones);
+            Assert.Equal(LibraryRecords.Json(typeof(ForgeStone), Game<ForgeStone>(ForgeNames.StonesFolder, "diamond") with { Tones = null }), LibraryRecords.Json(typeof(ForgeStone), diamond));
+            Assert.Equal(("forge.ink", 1), LibraryRecords.Table("forge.ink", "white-ink", form)[0]);
+            var whiteInk = (ForgeInk)LibraryRecords.Load("forge.ink", "white-ink", form);
+            Assert.Null(whiteInk.Tones);
+            Assert.Equal(LibraryRecords.Json(typeof(ForgeInk), Game<ForgeInk>(ForgeNames.InksFolder, "white-ink") with { Tones = null }), LibraryRecords.Json(typeof(ForgeInk), whiteInk));
+            Assert.Equal(new ForgeStoneTones { Cut = "brilliant", Colour = new() { Lit = "#dfe9f6", Shadow = "#8299b8", Shine = "#ffffff", Glow = "#eef6ff", Strength = 0.55 } },
+                ((ForgeStone)LibraryRecords.Load("forge.stone", "diamond-toned", form)).Tones);
+            Assert.Equal(Game<ForgeInk>(ForgeNames.InksFolder, "white-ink").Tones, ((ForgeInk)LibraryRecords.Load("forge.ink", "white-ink-toned", form)).Tones);
             var empower = (ForgeRune)LibraryRecords.Load("forge.rune", "empower", form);
             Assert.Null(empower.Glow);
             Assert.Equal(StandInTones.Materials["vulcan-alloy"], ((ForgeMaterial)LibraryRecords.Load("forge.material", "vulcan-alloy-toned", form)).Tones);
             Assert.Equal(StandInTones.Makers["elven"], ((ForgeMaker)LibraryRecords.Load("forge.maker", "elven-toned", form)).Tones);
             Assert.Equal("#ffd47a", ((ForgeRune)LibraryRecords.Load("forge.rune", "empower-glow", form)).Glow);
         }
-        // The game's own: none yet (step 18's).
-        Assert.All(OldForgeTables.Records.Select(r => r.Record), r => Assert.Null(r switch { ForgeMaterial m => m.Tones, ForgeMaker m => (object?)m.Tones, ForgeRune r2 => r2.Glow, _ => null }));
+        // The game's runes: none yet (step 19's, with their glyphs).
+        Assert.All(OldForgeTables.Records.Select(r => r.Record).OfType<ForgeRune>(), r => Assert.Null(r.Glow));
         using var forge = new TestForge();
         var iron = Material("iron") with { Tones = StandInTones.Materials["iron"] };
         Assert.Empty(forge.Problems(iron));
@@ -381,6 +401,14 @@ public class ForgeRecordTests
         Assert.Equal([$"\"blade\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)}) (at $.tones[\"blade\"])"],
             forge.Problems(elven with { Tones = new Dictionary<string, ForgeTone>(elven.Tones!) { ["blade"] = new() } }));
         Assert.Equal(["\"#12\" isn't a colour (#rrggbb) (at $.glow)"], forge.Problems(Game<ForgeRune>(ForgeNames.RunesFolder, "empower") with { Glow = "#12" }));
+        var diamondToned = Game<ForgeStone>(ForgeNames.StonesFolder, "diamond");
+        Assert.Empty(forge.Problems(diamondToned));
+        Assert.Equal(["\"#dfe9f\" isn't a colour (#rrggbb) (at $.tones.colour.lit)"],
+            forge.Problems(diamondToned with { Tones = diamondToned.Tones! with { Colour = diamondToned.Tones.Colour with { Lit = "#dfe9f" } } }));
+        Assert.Single(forge.Problems(diamondToned with { Tones = diamondToned.Tones! with { Cut = "rose" } }));
+        var whiteInkToned = Game<ForgeInk>(ForgeNames.InksFolder, "white-ink");
+        Assert.Empty(forge.Problems(whiteInkToned));
+        Assert.Equal(["\"red\" isn't a colour (#rrggbb) (at $.tones.glow)"], forge.Problems(whiteInkToned with { Tones = whiteInkToned.Tones! with { Glow = "red" } }));
     }
 
     /// <summary>

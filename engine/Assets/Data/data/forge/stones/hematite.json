@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "hem",
   "name": "Hematite",
@@ -10,5 +12,15 @@
     "abyss",
     "vampiric"
   ],
-  "order": 120
+  "order": 120,
+  "tones": {
+    "cut": "cabochon",
+    "colour": {
+      "lit": "#5c5c66",
+      "shadow": "#26262c",
+      "shine": "#b4b4c0",
+      "glow": "#c8c8d8",
+      "strength": 0.4
+    }
+  }
 }

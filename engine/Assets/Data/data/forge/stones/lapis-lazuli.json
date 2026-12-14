@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "lap",
   "name": "Lapis Lazuli",
@@ -10,5 +12,15 @@
     "abyss",
     "vampiric"
   ],
-  "order": 70
+  "order": 70,
+  "tones": {
+    "cut": "cabochon",
+    "colour": {
+      "lit": "#2f40a4",
+      "shadow": "#151d54",
+      "shine": "#7484dc",
+      "glow": "#9aaaff",
+      "strength": 0.55
+    }
+  }
 }

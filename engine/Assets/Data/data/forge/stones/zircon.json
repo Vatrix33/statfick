@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "zir",
   "name": "Zircon",
@@ -10,5 +12,15 @@
     "elven",
     "hellmade"
   ],
-  "order": 40
+  "order": 40,
+  "tones": {
+    "cut": "cushion",
+    "colour": {
+      "lit": "#d0924e",
+      "shadow": "#744a22",
+      "shine": "#f6d29c",
+      "glow": "#ffc070",
+      "strength": 1
+    }
+  }
 }

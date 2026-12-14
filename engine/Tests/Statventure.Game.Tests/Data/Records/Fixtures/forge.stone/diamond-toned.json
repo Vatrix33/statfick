@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
+  },
+  "code": "dia",
+  "name": "Diamond",
+  "element": "basic",
+  "makers": [
+    "institute-of-magic",
+    "hellmade",
+    "vampiric"
+  ],
+  "order": 10,
+  "tones": {
+    "cut": "brilliant",
+    "colour": {
+      "lit": "#dfe9f6",
+      "shadow": "#8299b8",
+      "shine": "#ffffff",
+      "glow": "#eef6ff",
+      "strength": 0.55
+    }
+  }
+}

@@ -34,4 +34,13 @@ public static class TestPaths
     /// </summary>
     public static IReadOnlyList<string> ModelsPacks =>
         [.. Statventure.Core.Application.GamePackFiles(Packs).Where(f => Path.GetFileName(f) == "models.pak" || Statventure.Core.Application.IsModelsPackName(Path.GetFileName(f)))];
+
+    /// <summary>
+    /// The forged items' family packs among the models packs (GM3 step 18, the user's Q138: a pack per family, made by
+    /// Tools/Scripts/make-parts.sh from the families' Blender scripts, not from Assets/Models).
+    /// </summary>
+    public static readonly IReadOnlyList<string> FamilyPackNames = ["models-casters.pak", "models-weapons.pak"];
+
+    /// <summary>The humanoid family's models packs (<c>models.pak</c> and the races', Assets/Models' shares): <see cref="ModelsPacks"/> but the families'.</summary>
+    public static IReadOnlyList<string> HumanoidPacks => [.. ModelsPacks.Where(f => !FamilyPackNames.Contains(Path.GetFileName(f)))];
 }

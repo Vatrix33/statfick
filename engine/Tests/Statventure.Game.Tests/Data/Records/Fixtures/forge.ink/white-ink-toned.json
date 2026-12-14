@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "forge.ink": 2,
+    "forge.caster-effect": 1,
+    "forge.tone": 1
+  },
+  "code": "wht",
+  "name": "White Ink",
+  "element": "basic",
+  "effects": [
+    {
+      "stat": "cost",
+      "amount": 15,
+      "element": "basic"
+    }
+  ],
+  "order": 10,
+  "tones": {
+    "lit": "#f9f7f2",
+    "shadow": "#f9f7f2",
+    "glow": "#f0ece0",
+    "strength": 1
+  }
+}

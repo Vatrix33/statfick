@@ -285,7 +285,7 @@ public class HeroFigureTests(GpuFixture gpu)
         using var folder = new ScratchFolder();
         using var games = AssemblyTests.Data(folder, gamesOwn: true);
         var presets = SpringPreset.LoadAll(games);
-        Assert.Equal(["tail-brush", "tail-curled", "tail-lizard", "tail-stub", "tail-whip"], presets.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["flail-chain-abyss", "flail-chain-dwarven", "flail-chain-elven", "flail-chain-hearthforge", "flail-chain-hellmade", "flail-chain-outlaw", "flail-chain-roundtable", "tail-brush", "tail-curled", "tail-lizard", "tail-stub", "tail-whip"], presets.Keys.Order(StringComparer.Ordinal));
         var looks = LookData.Load(games).Presets;
         using var human = HeroFigure.Build(gpu.Device, games, looks["human-male-1"].Look);
         Assert.Equal(presets.Keys.Order(StringComparer.Ordinal), human.Actor.SpringPresets!.Keys.Order(StringComparer.Ordinal));

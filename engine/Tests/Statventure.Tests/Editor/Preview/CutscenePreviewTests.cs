@@ -29,6 +29,13 @@ public class CutscenePreviewTests(GpuFixture gpu)
     public const string CutscenePath = "world/cutscenes/jiruan", FigurePath = "models/figure", ActingPath = "models/jiruan-acting";
     /// <summary>The game's own models of the humanoid family (models.pak, GM2 step 4a), which every model role offers too, by path.</summary>
     static readonly string[] GameHumanoids = [.. Humanoid.HumanoidFiles.Names().Select(n => "models/humanoid/" + n).Order(StringComparer.Ordinal)];
+    /// <summary>The forged items' part models (GM3 step 18: every entry of the two families' packs is one, by path), which no
+    /// role offers (the manager's ruling, 2026-12-14).</summary>
+    static readonly string[] GameParts = [.. TestPaths.FamilyPackNames.SelectMany(name =>
+    {
+        using var pack = PackFile.Open(System.IO.Path.Combine(TestPaths.Packs, name));
+        return pack.Entries.Select(e => e.Path).ToList();
+    }).Order(StringComparer.Ordinal)];
     /// <summary>The game's clip libraries (models with animations in models.pak: the humanoid family's, GM2 step 4b), which every clips role offers too.</summary>
     static readonly string[] GameLibraries = ["models/humanoid/clips"];
 
@@ -382,6 +389,34 @@ public class CutscenePreviewTests(GpuFixture gpu)
         Assert.Null(viewport.Content);
         Assert.Null(viewport.Scene.Camera);
         Assert.DoesNotContain(viewport.Scene.Root.Descendants(), n => n.Name is "jiruan" or "cutscene");
+    }
+
+    /// <summary>
+    /// The part families' models (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>, pieces the game
+    /// puts together into items) are models of the data, but no role's select offers them, an actor's figure or clips nor a
+    /// model role's model (the manager's ruling, 2026-12-14: part models are not offered as a cutscene role's model).
+    /// </summary>
+    [Fact]
+    public void NoRoleOffersThePartFamiliesModels()
+    {
+        // A mod's model named like a family but outside its folder is no part.
+        const string NotAPart = "models/props/weapon-parts-rack";
+        using var p = new PreviewEditor(w =>
+        {
+            PreviewScreens.DemoMod(w);
+            w.AddRecord(NotAPart, Glb("figure"));
+        }, sound: false, gpu: gpu.Device);
+        p.Select("world/cutscenes/demo");
+        Assert.Equal(3214, GameParts.Length);
+        Assert.All(GameParts, path => Assert.IsType<ModelData>(p.Session.Entry(path)?.LastBuilt));
+        Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
+        foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })
+        {
+            var offered = RoleSelect(p, role, select).Options.Select(o => o.TextContent).ToList();
+            Assert.Contains(offers, offered);
+            Assert.Contains(NotAPart, offered);
+            Assert.DoesNotContain(offered, o => o.StartsWith("models/weapon-parts/", StringComparison.Ordinal) || o.StartsWith("models/caster-parts/", StringComparison.Ordinal));
+        }
     }
 
     [Fact]

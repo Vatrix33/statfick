@@ -2,10 +2,14 @@ using Statventure.Records;
 
 namespace Statventure.Game.Data.Forge;
 
-/// <summary>A stone a staff's jewel or a wand's gem is cut from (record <c>forge.stone</c>, the kind at <c>data/forge/stones</c>; FE's <c>STONE_ROWS</c>, 140–154). Its tiers' values are code (Q9).</summary>
+/// <summary>
+/// A stone a staff's jewel or a wand's gem is cut from (record <c>forge.stone</c>, the kind at <c>data/forge/stones</c>; FE's
+/// <c>STONE_ROWS</c>, 140–154). Its tiers' values are code (Q9). Version 2 (GM3 step 18, GM3-P68's pattern) adds its cut and
+/// tones (the manager's ruling of 2026-12-13).
+/// </summary>
 [Kind("Forge stone", ForgeNames.StonesFolder)]
-[Help("A stone a staff's jewel or a wand's gem is cut from: its code in the forged ids, its element and the makers who cut it.")]
-[Record("forge.stone", 1)]
+[Help("A stone a staff's jewel or a wand's gem is cut from: its code in the forged ids, its element, the makers who cut it and how it looks.")]
+[Record("forge.stone", 2)]
 public sealed record ForgeStone
 {
     [Field(1)] [Help("code: the stone's three letters in the forged ids (each stone's its own).")] public string Code { get; init; } = "";
@@ -18,6 +22,24 @@ public sealed record ForgeStone
     [Field(5)] [Help("Where the stone comes in the stones' list (STONE_ROWS' order): lower first, the same number by id. The forge reads them in this order when it picks one.")]
     public int Order { get; init; }
 
+    /// <summary>Its cut and colours (GM3 step 18), or none: a jewel's or gem's figure needs them.</summary>
+    [Field(6)] [Help("How a jewel or gem of it looks: its cut and its colours (not set: no figure shows it).")]
+    public ForgeStoneTones? Tones { get; init; }
+
+    /// <summary>Version 1 (GM3 step 3): no tones.</summary>
+    [Record("forge.stone", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public string Code { get; init; } = "";
+        [Field(2)] public string Name { get; init; } = "";
+        [Field(3)] public string Element { get; init; } = "basic";
+        [Field(4)] public IReadOnlyList<string> Makers { get; init; } = [];
+        [Field(5)] public int Order { get; init; }
+
+        /// <summary>Every field kept; no tones.</summary>
+        public ForgeStone Upgrade() => new() { Code = Code, Name = Name, Element = Element, Makers = Makers, Order = Order };
+    }
+
     /// <summary>Q10: the code three small letters, no two stones' the same (a staff's or wand's id names its stone by it).</summary>
     [Check]
     static void CodeIsItsOwn(ForgeStone stone, CheckContext check) =>
@@ -26,11 +48,12 @@ public sealed record ForgeStone
 
 /// <summary>
 /// An ink a staff's or wand's inscription is written in (record <c>forge.ink</c>, the kind at <c>data/forge/inks</c>; FE's
-/// <c>INK_ROWS</c>, 159–164): any inscription maker uses any ink (the old table names no makers).
+/// <c>INK_ROWS</c>, 159–164): any inscription maker uses any ink (the old table names no makers). Version 2 (GM3 step 18,
+/// GM3-P68's pattern) adds the colour its script glows in (the manager's ruling of 2026-12-13).
 /// </summary>
 [Kind("Forge ink", ForgeNames.InksFolder)]
-[Help("An ink a staff's or wand's inscription is written in: its code in the forged ids, its element and its spell effects. Any inscription maker uses any ink.")]
-[Record("forge.ink", 1)]
+[Help("An ink a staff's or wand's inscription is written in: its code in the forged ids, its element, its spell effects and the colour it glows in. Any inscription maker uses any ink.")]
+[Record("forge.ink", 2)]
 public sealed record ForgeInk
 {
     [Field(1)] [Help("code: the ink's three letters in the forged ids (each ink's its own).")] public string Code { get; init; } = "";
@@ -41,6 +64,27 @@ public sealed record ForgeInk
     [Field(4)] [Help("effects: the inscription's spell effects.")] public IReadOnlyList<ForgeCasterEffect> Effects { get; init; } = [];
     [Field(5)] [Help("Where the ink comes in the inks' list (INK_ROWS' order): lower first, the same number by id. The forge reads them in this order when it picks one.")]
     public int Order { get; init; }
+
+    /// <summary>
+    /// The script's colour (GM3 step 18), or none: lit and in shadow its lighter core, glowing in the ink's colour at a
+    /// strength the item's rarity scales (<c>ItemPalettes.InkGlow</c>).
+    /// </summary>
+    [Field(6)] [Help("The script's colour: its lighter core (lit and shadow) and the ink's glowing colour (not set: no figure shows it).")]
+    public ForgeTone? Tones { get; init; }
+
+    /// <summary>Version 1 (GM3 step 3): no tones.</summary>
+    [Record("forge.ink", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public string Code { get; init; } = "";
+        [Field(2)] public string Name { get; init; } = "";
+        [Field(3)] public string Element { get; init; } = "basic";
+        [Field(4)] public IReadOnlyList<ForgeCasterEffect> Effects { get; init; } = [];
+        [Field(5)] public int Order { get; init; }
+
+        /// <summary>Every field kept; no tones.</summary>
+        public ForgeInk Upgrade() => new() { Code = Code, Name = Name, Element = Element, Effects = Effects, Order = Order };
+    }
 
     /// <summary>Q10: the code three small letters, no two inks' the same (a staff's or wand's id names its ink by it).</summary>
     [Check]

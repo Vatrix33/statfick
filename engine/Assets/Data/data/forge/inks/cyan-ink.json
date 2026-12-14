@@ -1,7 +1,8 @@
 {
   "$types": {
-    "forge.ink": 1,
-    "forge.caster-effect": 1
+    "forge.ink": 2,
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "cyn",
   "name": "Cyan Ink",
@@ -13,5 +14,11 @@
       "element": "ice"
     }
   ],
-  "order": 70
+  "order": 70,
+  "tones": {
+    "lit": "#c7f9fc",
+    "shadow": "#c7f9fc",
+    "glow": "#7af0f8",
+    "strength": 1
+  }
 }

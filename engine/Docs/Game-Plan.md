@@ -1173,7 +1173,7 @@ comes with its design doc when GM3 starts.
 - **GM3's detail round** (Q1–Q16, the user, 2026-12-04, the question tool; Q15 not the recommendation, the doll's slots
   compact), **its picture round** (O1–O3, the user, 2026-12-04, the question tool, asked by the manager with the sample
   pictures he made; all as recommended) and **the manager's GM3-P1–GM3-P38** with GM3-P46, GM3-P49, GM3-P50 and GM3-P51
-  (his decisions now run to GM3-P72, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
+  (his decisions now run to GM3-P73, the rest on the steps' work): `Docs/Game/Arms.md`, "Decisions". The picture
   round: new-style items in the study's look everywhere, also in an old-style hero's hand
   (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1);
   new-style figures casting shadows on themselves on every view (O2); one shape per part and maker, each rarity adding
@@ -1185,13 +1185,15 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129, Q133–Q137 and Q149–Q155, the user, 2026-12-05 to 13,
+- **GM3's questions from the steps** (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129 and Q133–Q160, the user,
+  2026-12-05 to 13,
   the question tool, asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step
   2's comparison sheets, Q25–Q28 and Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and
   Q73 from step 12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's
   report, Q89–Q95, Q105 and Q106 with step 15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101,
   Q108–Q111, Q119–Q121 and Q129 from step 16's reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155
-  by ear with its sound candidates; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and Q84
+  by ear with its sound candidates, Q140–Q147 at step 14's approval stop and Q158–Q160
+  from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and Q84
   not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps".
   The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
@@ -1292,8 +1294,17 @@ comes with its design doc when GM3 starts.
   picture a fixed sample of the type, every draw 0.5 at the row's level, a masterwork's row showing itself made so
   (Q137); the catalogue's captures approved (Q149). The five sounds picked by ear (Q151–Q155): `weapon-equipped` b (a
   blade drawn slowly from leather), `armor-equipped` b (a buckle snapped shut), `artifact-equipped` c (a ring slipped
-  on), `item-unequipped` a (a buckle undone, the piece set down), `item-forged` a (one hammer strike). Their words:
-  `Docs/Game/Arms.md`, "Questions from the steps".
+  on), `item-unequipped` a (a buckle undone, the piece set down), `item-forged` a (one hammer strike). The forged items' part models in a
+  pack per family beside `models.pak`, `models-weapons.pak` and `models-casters.pak` (Q138), the repo holding their
+  Blender sources and the packs only, no `.glb` (Q139); the six magic strings glowing in their old glow colour, at 0.8
+  (Q148); the flail's chain approved as filmed, a preset per maker (Q156); the parts alone held to Blender under a
+  limit set of their own, M6's widened to the worst measured plus about a tenth (Q157). The item pictures (step 14, all
+  as recommended): the details' picture rocking 30° each way about the front every 8 s (Q140), the bow lying across
+  there (Q141), an armour piece's still from the front (Q142) and its details framing the piece (Q143), the stills'
+  poses and margins as shown (Q144), thin ink in the stills and the study's in the details (Q145), the study's light
+  (Q146), the boxes' own CSS ground (Q147); their limits against Blender as measured (Q158), the bow's string left
+  undrawn in the stills (Q159), the bow's details box 420 × 112 for step 20 (Q160). Their words: `Docs/Game/Arms.md`,
+  "Questions from the steps".
 
 ## GM4 The continent and travel
 

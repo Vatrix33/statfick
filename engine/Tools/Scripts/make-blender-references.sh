@@ -31,10 +31,20 @@
 # 9. The posed models' normals (Reference/normal-scenes.json, the GM2 normals task: the test model normals.glb in poses,
 #    written by the tests, CornerNormalsTests): Tools/BlenderReference/evaluate_normals.py writes Blender's evaluated
 #    corner normals into Golden/normals-*.json.
+# 10. The forged items' parts alone (Reference/part-scenes.json, GM3 step 18: the two part families' models on sheets as
+#    the game assembles and colours them, written by the game's tests, PartReferenceTests, with
+#    STATVENTURE_PART_SCENES=write; git-ignored, its hash committed): the families' models built afresh by
+#    make-parts.sh glb into a scratch folder of the run's own (about 470 MB under $TMPDIR, removed after; the packs alone
+#    are committed, the user's Q139), rendered into Golden/r3d-part-*.png; and the forged items worn (Reference/
+#    forged-looks.json, written by ForgedAssemblyTests: an assembly list whose gear holds composite items) assembled by
+#    assemble.py with the families' build beside Assets/Models' humanoid models (Reference/forged-scenes.json, its model
+#    folder named "parts") and rendered into Golden/r3d-forged-*.png. Only when no names are given or one starts with
+#    "part-" or "forged-".
 # Run the tests once first: they write Tests/Statventure.Tests/Reference/r3d-scenes.json,
 # anim-scenes.json, figure-scenes.json, humanoid-scenes.json and normal-scenes.json (and the game's tests
-# assembly-looks.json, emblem-scenes.json, live-view-looks.json, live-emblem-scenes.json and item-picture-scenes.json). Extra arguments name the
-# scenes to render or evaluate (all by default).
+# assembly-looks.json, emblem-scenes.json, live-view-looks.json, live-emblem-scenes.json, item-picture-scenes.json,
+# forged-looks.json and, when asked to, part-scenes.json). Extra arguments name the scenes to render or evaluate (all by
+# default).
 #
 # --out <folder> (GM2 step 3a): everything is made into <folder> instead, laid out as the test project
 # (<folder>/Data/Models, Data/Terrain, Golden, Actual/blender-glow, with the scene files copied into
@@ -53,7 +63,7 @@ if [ "${1:-}" = "--out" ]; then
   OUT="$(cd "$2" && pwd)"
   shift 2
   mkdir -p "$OUT/Reference" "$OUT/Data/Models/humanoid" "$OUT/Data/Terrain" "$OUT/Golden"
-  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes item-picture-scenes normal-scenes; do
+  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes item-picture-scenes normal-scenes part-scenes forged-looks; do
     [ -f "$TESTS/Reference/$scenes.json" ] && cp "$TESTS/Reference/$scenes.json" "$OUT/Reference/"
   done
   # The figure scenes' model is the humanoid frame's sample (Tools/Models/humanoid, make-humanoid.sh), not made here.
@@ -134,6 +144,52 @@ fi
 if [ -f "$OUT/Reference/item-picture-scenes.json" ]; then
   blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$OUT/Reference/item-picture-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
   python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$OUT/Reference/item-picture-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
+fi
+# The part scenes and the forged looks (10) when no names are given or one names one of them.
+wants_parts=$([ $# -eq 0 ] && echo yes || { for name in "$@"; do case "$name" in part-*|forged-*) echo yes; break;; esac; done; })
+if { [ -f "$OUT/Reference/part-scenes.json" ] || [ -f "$OUT/Reference/forged-looks.json" ]; } && [ -n "$wants_parts" ]; then
+  PARTS="$(mktemp -d "${TMPDIR:-/tmp}/part-models.XXXXXX")"
+  trap 'rm -rf "$PARTS"' EXIT
+  "$STATVENTURE_SCRIPTS/make-parts.sh" glb "$PARTS/models" >/dev/null
+  if [ -f "$OUT/Reference/part-scenes.json" ]; then
+    python3 - "$OUT/Reference/part-scenes.json" "$PARTS/models" "$PARTS/part-scenes.json" <<'PY'
+import json, sys
+source, models, copy = sys.argv[1:4]
+data = json.load(open(source))
+data["modelFolder"] = models
+json.dump(data, open(copy, "w"))
+PY
+    blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$PARTS/part-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
+    python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$PARTS/part-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
+  fi
+  if [ -f "$OUT/Reference/forged-looks.json" ]; then
+    # The humanoid models beside the families' build: one models folder, each model by its path as the game names it.
+    ln -s "$STATVENTURE_SOURCE/Assets/Models/humanoid" "$PARTS/models/humanoid"
+    python3 - "$OUT/Reference/forged-looks.json" "$TESTS/Reference" "$PARTS/models" "$PARTS/forged-looks.json" <<'PY'
+import json, os, sys
+path, reference, models, copy = sys.argv[1:5]
+data = json.load(open(path))
+data["data"] = [os.path.normpath(os.path.join(reference, folder)) for folder in data["data"]]
+data["models"] = models
+for scene in data["scenes"]:
+    if scene.get("clips"):
+        scene["clips"] = os.path.normpath(os.path.join(reference, scene["clips"]))
+json.dump(data, open(copy, "w"), indent=2)
+PY
+    blender_run "$STATVENTURE_SOURCE/Tools/Models/humanoid/assemble.py" -- --list "$PARTS/forged-looks.json" --scenes "$PARTS/forged-scenes.json"
+    # The scenes as committed name their model folder "parts" (the build is a run's own); they are rendered from the build.
+    python3 - "$PARTS/forged-scenes.json" "$OUT/Reference/forged-scenes.json" <<'PY'
+import json, sys
+source, committed = sys.argv[1:3]
+data = json.load(open(source))
+data["modelFolder"] = "parts"
+with open(committed, "w") as f:
+    json.dump(data, f, indent=2)
+    f.write("\n")
+PY
+    blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$PARTS/forged-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
+    python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$PARTS/forged-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
+  fi
 fi
 blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_animations.py" -- "$OUT/Reference/anim-scenes.json" "$OUT/Golden" "$@"
 if [ -f "$OUT/Reference/normal-scenes.json" ]; then

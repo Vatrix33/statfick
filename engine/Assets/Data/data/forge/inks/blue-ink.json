@@ -1,7 +1,8 @@
 {
   "$types": {
-    "forge.ink": 1,
-    "forge.caster-effect": 1
+    "forge.ink": 2,
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "blu",
   "name": "Blue Ink",
@@ -13,5 +14,11 @@
       "element": "water"
     }
   ],
-  "order": 30
+  "order": 30,
+  "tones": {
+    "lit": "#b3ceff",
+    "shadow": "#b3ceff",
+    "glow": "#4a8aff",
+    "strength": 1
+  }
 }

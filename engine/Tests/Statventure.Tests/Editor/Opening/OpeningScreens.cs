@@ -20,15 +20,16 @@ namespace Statventure.Tests.Editor.Opening;
 /// </summary>
 public sealed class OpeningScreens : IEditorFixtures
 {
-    // list-marks is 900 px tall since GM3 step 5 (640 until GM2 step 1, then 700, then 760 from step 4a, then 840 from
-    // step 5, 860 from GM3 step 3, 880 from GM3 step 8): the repo's data.pak added the data/races folder, its models.pak
-    // the models/humanoid folder, then data.pak the data/looks and render/styles folders and (GM3 steps 3, 8 and 5)
-    // data/forge, data/items and data/springs, and where the tree overflows its pane Chromium scrolls the focused tree
-    // into view and the engine's Focus() doesn't (Docs/Game/Hero.md, "How it works", step 1). At 900 the whole tree
+    // list-marks is 960 px tall since GM3 step 18 (640 until GM2 step 1, then 700, then 760 from step 4a, then 840 from
+    // step 5, 860 from GM3 step 3, 880 from GM3 step 8, 900 from GM3 step 5): the repo's data.pak added the data/races
+    // folder, its models.pak the models/humanoid folder, then data.pak the data/looks and render/styles folders and (GM3
+    // steps 3, 8 and 5) data/forge, data/items and data/springs, and the part families' packs (GM3 step 18)
+    // models/caster-parts and models/weapon-parts; where the tree overflows its pane Chromium scrolls the focused tree
+    // into view and the engine's Focus() doesn't (Docs/Game/Hero.md, "How it works", step 1). At 960 the whole tree
     // shows, as it did.
     public IEnumerable<EditorFixture> Fixtures =>
     [
-        new("list-marks", 1000, 900, Marks),
+        new("list-marks", 1000, 960, Marks),
         new("list-unreadable", 1000, 800, Unreadable),
         new("browser", 1000, 640, Browser),
     ];

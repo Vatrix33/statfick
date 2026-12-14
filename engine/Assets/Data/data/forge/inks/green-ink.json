@@ -1,7 +1,8 @@
 {
   "$types": {
-    "forge.ink": 1,
-    "forge.caster-effect": 1
+    "forge.ink": 2,
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "grn",
   "name": "Green Ink",
@@ -13,5 +14,11 @@
       "element": "wind"
     }
   ],
-  "order": 50
+  "order": 50,
+  "tones": {
+    "lit": "#c0efc0",
+    "shadow": "#c0efc0",
+    "glow": "#6ad86a",
+    "strength": 1
+  }
 }

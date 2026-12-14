@@ -3,7 +3,9 @@
     "forge.material": 2,
     "forge.material.weapon": 1,
     "forge.bonus": 1,
-    "forge.material.armor": 1
+    "forge.material.armor": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "gma",
   "name": "Gold-Manyullin Alloy",
@@ -37,5 +39,19 @@
     "onlyOutlaw": false,
     "noOutlaw": true,
     "order": 90
+  },
+  "tones": {
+    "kind": "metal",
+    "body": {
+      "lit": "#f2cd6c",
+      "shadow": "#bb873c",
+      "shine": "#fff5cc",
+      "strength": 1
+    },
+    "edge": {
+      "lit": "#fbe29a",
+      "shadow": "#d2a04e",
+      "strength": 1
+    }
   }
 }

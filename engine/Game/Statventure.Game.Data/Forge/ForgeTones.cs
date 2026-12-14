@@ -2,11 +2,12 @@ using Statventure.Records;
 
 namespace Statventure.Game.Data.Forge;
 
-// The forged parts' tones (GM3-P68, the manager, 2026-12-12; Docs/Game/Arms.md, "How it works", step 11): what a part's
-// model is coloured with, kept on the forge's records as optional fields (forge.material 2, forge.maker 2, forge.rune 2)
-// and kept by the forge's converter from the committed files (the old tables have none: GM2-P7's pattern). Step 18 gives
-// the game's values; until then no record has any and a part keeps its model's own colours. A part's palette is made of
-// its own material's tones and its maker's (Game/Statventure.Game/Figures/ItemPalettes.cs: step 9's role slots and rule).
+// The forged parts' tones (GM3-P68, the manager, 2026-12-12; Docs/Game/Arms.md, "How it works", steps 11 and 18): what a
+// part's model is coloured with, kept on the forge's records as optional fields (forge.material 2, forge.maker 2, forge.rune
+// 2, and since step 18 forge.stone 2 and forge.ink 2) and kept by the forge's converter from the committed files (the old
+// tables have none: GM2-P7's pattern). Step 18 gives the game's values (step 9's tables, the manager's art); a record
+// without them leaves a part its model's own colours. A part's palette is made of its own material's tones and its maker's
+// (Game/Statventure.Game/Figures/ItemPalettes.cs: step 9's role slots and rule), a caster's stone's and ink's of theirs.
 
 /// <summary>
 /// A tone of a forged part's look (record <c>forge.tone</c>; GM3-P68): its colour lit and in shadow, a hard highlight's
@@ -35,7 +36,7 @@ public sealed record ForgeTone
 /// <summary>
 /// A material's tones (record <c>forge.material.tones</c>; GM3-P68): its kind, which picks step 9's rule for its part's
 /// slots (a metal's highlight, ground edge and dark channels; a wood's grip), its body's tone, a metal's ground edge and a
-/// glowing material's channels.
+/// glowing material's light (a metal's channels and inlays; a thread's body, the user's Q148 of 2026-12-13).
 /// </summary>
 [Record("forge.material.tones", 1)]
 [Help("How a part of this material is coloured: its kind, its body's tone, a metal's ground edge and a glowing material's channels.")]
@@ -46,8 +47,29 @@ public sealed record ForgeMaterialTones
     public string Kind { get; init; } = "metal";
     [Field(2)] [Help("The part's body: lit, in shadow and (a metal's) its highlight.")] public ForgeTone Body { get; init; } = new();
     [Field(3)] [Help("A metal's ground edge, lit and in shadow (not set: the body's lit toward white).")] public ForgeTone? Edge { get; init; }
-    [Field(4)] [Help("A glowing material's channels and inlays: their colour (lit) and the glow's colour and strength (not set: it doesn't glow).")]
+    [Field(4)] [Help("A glowing metal's channels and inlays: their colour (lit) and the glow's colour and strength; a glowing thread's body: the glow's colour and strength (not set: it doesn't glow).")]
     public ForgeTone? Glow { get; init; }
+}
+
+/// <summary>
+/// A stone's look (record <c>forge.stone.tones</c>; GM3 step 18): its cut (the user's Q52: a cut per stone; a setting holds
+/// its cut's girdle) and its colours (the old game's <c>STONE_PALETTES</c> as step 9's <c>cs.py</c> took them): lit its
+/// base, shadow its dark, the highlight its light, glowing in its glow's colour, the strength its share of a grade's glow
+/// (a dark or pale stone glows less, so its own colour still reads).
+/// </summary>
+[Record("forge.stone.tones", 1)]
+[Help("How a jewel or gem of the stone looks: its cut and its colours.")]
+public sealed record ForgeStoneTones
+{
+    /// <summary>The cuts (step 9's <c>CUT_BOX</c>, Q52).</summary>
+    public static readonly IReadOnlyList<string> Cuts = ["brilliant", "oval", "cushion", "step", "pear", "crystal", "cabochon", "cabochon-oval"];
+
+    [Field(1)] [Help("The stone's cut (Q52): its facets' or dome's shape and its girdle's, which its setting holds.")]
+    [Choices("brilliant", "oval", "cushion", "step", "pear", "crystal", "cabochon", "cabochon-oval")]
+    public string Cut { get; init; } = "brilliant";
+
+    [Field(2)] [Help("Its colours: lit its base colour, shadow its dark one, the highlight its light one; the glow's colour, the strength its share of the grade's glow (1 a full share).")]
+    public ForgeTone Colour { get; init; } = new();
 }
 
 /// <summary>The names of a maker's tones (<see cref="ForgeMaker.Tones"/>; step 9's roles that are the maker's, not the material's).</summary>

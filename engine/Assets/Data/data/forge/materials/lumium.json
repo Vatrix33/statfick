@@ -5,7 +5,9 @@
     "forge.bonus": 1,
     "forge.material.armor": 1,
     "forge.material.handle": 1,
-    "forge.caster-effect": 1
+    "forge.caster-effect": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "lum",
   "name": "Lumium",
@@ -59,5 +61,25 @@
       }
     ],
     "order": 40
+  },
+  "tones": {
+    "kind": "metal",
+    "body": {
+      "lit": "#f3f5f4",
+      "shadow": "#b9c2cf",
+      "shine": "#ffffff",
+      "strength": 1
+    },
+    "edge": {
+      "lit": "#ffffff",
+      "shadow": "#d0d8e2",
+      "strength": 1
+    },
+    "glow": {
+      "lit": "#fff6cf",
+      "shadow": "#fff6cf",
+      "glow": "#fff0b8",
+      "strength": 0.8
+    }
   }
 }

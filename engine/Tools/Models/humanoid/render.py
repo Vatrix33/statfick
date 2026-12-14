@@ -229,27 +229,58 @@ def pose_at(body, options):
     return pose
 
 
+def skin_joints(path):
+    """The names of a .glb's skins' joints (its bones)."""
+    gltf = glb_json(path)
+    nodes = gltf.get("nodes", [])
+    return {nodes[j].get("name", str(j)) for skin in gltf.get("skins", []) for j in skin["joints"]}
+
+
 def figure_models(options, pose, lift=None):
     """The figure as the scene file's models (one group: one outline, the hatching anchored at its origin), placed
     unturned and raised by `lift` (standing by its soles: figure_ground): the body, its garments (posed by the same
     joints), its items on their sockets (their grip the socket's posed world after the object axes' conversion is
-    undone, as Animation/Gear.cs's Socket places them)."""
+    undone, as Animation/Gear.cs's Socket places them), then its composite items (GM3 step 18; options["composites"],
+    Docs/Animation.md, "Composite items"): the root on its socket under a scale of the item's size (the race's size in
+    the hand, Q2), each part at the node its join names in an earlier part at rest (an empty's world as it is, a bone's
+    with glTF's object axes undone first, as on a socket), each with its own tones; a part drawn only while a follow
+    moves its join (the bow's arrow) left out, as nothing here follows."""
     lift = lift if lift is not None else Matrix.Identity(4)
     body = os.path.abspath(options["models"][0])
     models = [{"file": body, "pose": pose, "local": lift}]
     models += [{"file": os.path.abspath(g), "pose": pose, "local": lift} for g in options["garments"]]
-    if options["items"]:
+    composites = options.get("composites") or []
+    if options["items"] or composites:
         rest = glb_rest_worlds(body)
         object_axes_to_bone = TO_BLENDER  # C⁻¹: glTF object axes back to Blender's, as a bone's are
-        for spec in options["items"]:
-            path, _, socket = spec.partition("@")
+
+        def on_socket(socket):
             if socket not in rest:
                 raise SystemExit(f"{body}: no socket {socket}")
             deformation = Matrix.Identity(4)
             if pose and socket in pose:
                 p = pose[socket]
                 deformation = Matrix([[p[c * 4 + r] for c in range(4)] for r in range(4)])
-            models.append({"file": os.path.abspath(path), "pose": None, "local": lift @ deformation @ rest[socket] @ object_axes_to_bone})
+            return lift @ deformation @ rest[socket] @ object_axes_to_bone
+        for spec in options["items"]:
+            path, _, socket = spec.partition("@")
+            models.append({"file": os.path.abspath(path), "pose": None, "local": on_socket(socket)})
+        for item in composites:
+            root = on_socket(item["socket"]) @ Matrix.Scale(item.get("size", 1.0), 4)
+            placed, worlds, bones = [root], [glb_rest_worlds(item["file"])], [skin_joints(item["file"])]
+            models.append({"file": os.path.abspath(item["file"]), "pose": None, "local": root, "tones": item.get("tones")})
+            for k, part in enumerate(item.get("parts", []), start=1):
+                on = part.get("on", 0)
+                if not 0 <= on < k or part["join"] not in worlds[on]:
+                    raise SystemExit(f"{item['file']}: the part {k} joins \"{part['join']}\" of the part {on}, which hasn't it")
+                if part.get("aim") and not part.get("whileFollowed"):
+                    raise SystemExit(f"{item['file']}: the part {k} is aimed, which only a followed part is here")
+                local = placed[on] @ worlds[on][part["join"]] @ (object_axes_to_bone if part["join"] in bones[on] else Matrix.Identity(4))
+                placed.append(local)
+                worlds.append(glb_rest_worlds(part["file"]))
+                bones.append(skin_joints(part["file"]))
+                if not part.get("whileFollowed"):
+                    models.append({"file": os.path.abspath(part["file"]), "pose": None, "local": local, "tones": part.get("tones")})
     return models
 
 
@@ -377,7 +408,7 @@ def view_spec(options, name, view, look, models, points, focus, ground=0.0):
         "objects": [],
         "models": [{"file": m["file"], "matrix": columns(rotation @ m.get("local", Matrix.Identity(4))), "scenery": False,
                     "pose": m["pose"], "group": "figure", "anchor": [0, -ground if ground != 0 else 0, 0], "objects": None,
-                    "clipTime": None, "palette": None}
+                    "clipTime": None, "palette": None, **({"tones": m["tones"]} if m.get("tones") is not None else {})}
                    for m in models],
         "palette": look["palette"], "shadows": look["shadows"], "sun": look["sun"], "style": style, "scale": scale,
         "terrain": None, "time": 0, "particles": [],

@@ -3,7 +3,9 @@
     "forge.material": 2,
     "forge.material.weapon": 1,
     "forge.bonus": 1,
-    "forge.material.armor": 1
+    "forge.material.armor": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "vul",
   "name": "Vulcan Alloy",
@@ -39,5 +41,25 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 110
+  },
+  "tones": {
+    "kind": "metal",
+    "body": {
+      "lit": "#e9824c",
+      "shadow": "#a8462c",
+      "shine": "#ffe0b4",
+      "strength": 1
+    },
+    "edge": {
+      "lit": "#ffae78",
+      "shadow": "#c8603a",
+      "strength": 1
+    },
+    "glow": {
+      "lit": "#ffe08a",
+      "shadow": "#ffe08a",
+      "glow": "#ff8a3d",
+      "strength": 1
+    }
   }
 }

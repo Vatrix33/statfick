@@ -1,0 +1,3 @@
+forge.stone.tones 1
+  1 cut: string = "brilliant"
+  2 colour: forge.tone = {"lit":"#808080","shadow":"#404040","strength":1}

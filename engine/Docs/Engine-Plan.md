@@ -5562,30 +5562,30 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     differ and 2 that differ in anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s)
     (`Docs/Compositing-Port.md`, "SVG colours and dashes, faded text, dashed sides, the empty gutter, the view's clip";
     `Docs/Game/Arms.md`, "How it works", step 24).
-- **GM3 step 14, the item pictures, done** (2026-12-13, the branch `gm3-step14`; `Docs/Game/Arms.md`, "How it works",
-  step 14; `Docs/Renderer-3D.md`, "Still pictures" and "The item pictures against Blender"): the engine's still pictures
-  and the game's item pictures, shown to the user at the approval stop (GM3-P20) and set by the user's Q140–Q147, all
-  the recommended option:
-    - a `surface` shows any `ISurfacePicture`, told whether its box is in view (`SurfaceViews.InView`: the viewport and
-      every scroller's clip, the page's scroll, the CSS transforms);
-    - `StillPictures`: one renderer, a target per size, one own shadow map they share (`RenderTarget3D`'s new
-      constructor), drawn only in view, six a frame, each once, cached to 8 MiB by the least recently seen, everything
-      given back with the last still; a still is drawn by its view's own render and picture pass (`View3D.RenderInto`),
-      so it is its view's picture pixel for pixel;
-    - the game's `ItemPictures` (each kind's pose at each size, the study's lens and light, margins, ink and glow; the
-      scenes from the models' shelf; the mannequin of the hero's sex and build) and `ItemPictureViews` (stills and the
-      details' rocking live view, drawn only in view, paused while hidden), not wired yet: step 20 writes `IItemViews`
-      for `GameItem` (the manager's Q2);
-    - held to Blender: the five stand-ins' stills (at four times their size) and details' pictures, ten scenes rendered
-      by `make-blender-references.sh` (8b), under `ReferenceLimits.ItemPicture` (M6's with the edges' mean, the stray
-      pixels and the shadows' left over widened where measured; the left over judged above a floor, `ShadowFloor`, new,
-      0 for every other set); `CompareShadowed` takes the floor.
-  Measured on the GPU and on lavapipe: a still 0.16–0.56 ms (2.5–10.5 on lavapipe), six in a frame at most 2.7 ms; the
-  first still 18.6 MiB with the renderer, its target and the own shadow map, each more 64 KiB; a details' view 27.6–54.8
-  MiB and 0.16–0.74 ms a frame. The report's open questions settled by the user's Q158–Q160 (2026-12-13): the limits
-  against Blender accepted as measured, the bow's string in the stills accepted, the bow's details box 420 × 112 for
-  step 20. 11282 + 1734 = 13016 tests on the GPU and on lavapipe (38 new), tested on `1ebbd537`; mutations 75, all
-  caught (six after tests closed their gaps); the end-to-end flow 639 of 639 on the GPU (460 s).
+  - **GM3 step 14, the item pictures, done** (2026-12-13, the branch `gm3-step14`; `Docs/Game/Arms.md`, "How it works",
+    step 14; `Docs/Renderer-3D.md`, "Still pictures" and "The item pictures against Blender"): the engine's still pictures
+    and the game's item pictures, shown to the user at the approval stop (GM3-P20) and set by the user's Q140–Q147, all
+    the recommended option:
+      - a `surface` shows any `ISurfacePicture`, told whether its box is in view (`SurfaceViews.InView`: the viewport and
+        every scroller's clip, the page's scroll, the CSS transforms);
+      - `StillPictures`: one renderer, a target per size, one own shadow map they share (`RenderTarget3D`'s new
+        constructor), drawn only in view, six a frame, each once, cached to 8 MiB by the least recently seen, everything
+        given back with the last still; a still is drawn by its view's own render and picture pass (`View3D.RenderInto`),
+        so it is its view's picture pixel for pixel;
+      - the game's `ItemPictures` (each kind's pose at each size, the study's lens and light, margins, ink and glow; the
+        scenes from the models' shelf; the mannequin of the hero's sex and build) and `ItemPictureViews` (stills and the
+        details' rocking live view, drawn only in view, paused while hidden), not wired yet: step 20 writes `IItemViews`
+        for `GameItem` (the manager's Q2);
+      - held to Blender: the five stand-ins' stills (at four times their size) and details' pictures, ten scenes rendered
+        by `make-blender-references.sh` (8b), under `ReferenceLimits.ItemPicture` (M6's with the edges' mean, the stray
+        pixels and the shadows' left over widened where measured; the left over judged above a floor, `ShadowFloor`, new,
+        0 for every other set); `CompareShadowed` takes the floor.
+    Measured on the GPU and on lavapipe: a still 0.16–0.56 ms (2.5–10.5 on lavapipe), six in a frame at most 2.7 ms; the
+    first still 18.6 MiB with the renderer, its target and the own shadow map, each more 64 KiB; a details' view 27.6–54.8
+    MiB and 0.16–0.74 ms a frame. The report's open questions settled by the user's Q158–Q160 (2026-12-13): the limits
+    against Blender accepted as measured, the bow's string in the stills accepted, the bow's details box 420 × 112 for
+    step 20. 11282 + 1734 = 13016 tests on the GPU and on lavapipe (38 new), tested on `1ebbd537`; mutations 75, all
+    caught (six after tests closed their gaps); the end-to-end flow 639 of 639 on the GPU (460 s).
   - **GM3 step 17, the Dev catalogue and the sounds (2026-12-13, a worker on the branch `gm3-step17`):** Dev Mode's item
     catalogue (`Screens/Catalogue/`; `catalogue.css`), the old `#item-picker` and `renderAvailableItems` with Q5's
     additions as the user answered them: the armour types' forge rows (Q133), the masterworks and Exotics as items under
@@ -5605,6 +5605,56 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
     a full plate forged and put on). 11292 + 1804 = 13096 tests on the GPU and on lavapipe (80 new), tested on
     `7e7b9ef0`; breaks 62, 61 caught, 1 that can't differ; the end-to-end flow 669 of 669 on the GPU (491 s)
     (`Docs/Game/Arms.md`, "How it works", step 17).
+  - **GM3 step 18, the families in the repo, batch 1: step 9's weapons and casters (2026-12-13 and 14, a worker on the
+    branch `gm3-step18`):** the manager's approved step 9 builders brought in as two Blender families:
+    - `Tools/Models/weapon-parts/` and `Tools/Models/caster-parts/`, the builders copied as they were but three lines and
+      the faces that lay in one plane: such a face now stands 0.2 mm out of the other (the manager's art call; 205
+      models, among them Hearthforge's crossguard sheaths, which showed steel in the engine).
+    - `Tools/Scripts/make-parts.sh build | check | glb` builds them in the pinned 5.2.0.
+    - A pack per family (the user's Q138): `models-weapons.pak`, 2102 models, 70.0 MB; `models-casters.pak`, 1112
+      models, 51.6 MB. Only the packs are committed (Q139). `check` proves each pack the same bytes.
+    - The game names each model by its path (`PartModelPaths`).
+    - Step 11's hook is changed as the manager ruled: the type in the name, the club by kind, the arrow by the limbs'
+      maker, the crossbow's plain bolt, the casters' stone at `join.stone`.
+    - Staffs and wands are figures of their own (`ItemFigures.Caster`), with step 9's caster palettes.
+    - `forge.stone` v2 and `forge.ink` v2 carry tones.
+    - Every material, maker, stone and ink the families draw has its tones. That includes the 15 materials step 9 never
+      drew, approved by the manager from the old game's colours.
+    - The six magic strings glow in their old colour at 0.8 (the user's Q148).
+    - The flail's chain swings by a preset per maker, approved as filmed (the user's Q156, GM3-P9).
+
+    Held to Blender:
+    - Alone, on 235 sheets (`PartReferenceTests`; every model of both packs on one). The scene file is git-ignored, its
+      hash committed. Under `ReferenceLimits.Part` (the user's Q157): M6's with seven limits widened to the worst of
+      the GPU and lavapipe plus about a tenth (inside pixels one in 11,000, edges one in 490, the edges' mean 4.7, extra
+      lines 13.1 %, total ink 13.1 %, coverage 0.183, unlike ink 16.6 %; the missed lines M6's 2 %).
+    - Worn by GM2's hobbit and Goliath, ten forged items (`ForgedAssemblyTests`). `assemble.py` and `render.py` place
+      composite items, with a scene's framing margin. Under the detailed figures' limits, with no new ones; the swings
+      and the stab taken on clip keys (internal).
+
+    The editor over the two packs (by step 5's precedent, the manager's leave of 2026-12-14): its tests name them and
+    the tree's two new folders, its library's new kind; the eight fixtures that show the tree captured again in
+    Chromium (16 goldens; `list-marks` 960 px tall). A cutscene role's selects leave the 3,214 part models out (the
+    manager's ruling, 2026-12-14: `Docs/Editor.md`, P34).
+
+    Results:
+    - Mutations: 76, 64 caught at first. Seven stood for want of a test and were caught once tests closed them (the
+      bow's arrow by its limbs' maker, the arrow's wood, a setting's and a handle's palette by rarity, the ink's glow
+      strength, the stone's tones' field number; the editor's part filter matching a family's name anywhere in a path);
+      three glow strengths the worn sheets are too small to show were caught by the palette tests; one can't change
+      anything (a record's cut by default: every record writes its cut); one was code that couldn't differ (the clips
+      select's part filter: no part has clips), taken out.
+    - 11293 + 2309 = 13602 tests on the GPU and on lavapipe (506 new), tested on `7667b645`; a first lavapipe run lost
+      one of step 17's tests to `GameTesting.CaptureLog`'s race (`Docs/Notes.md`, "Found elsewhere"); run again, it
+      passed.
+    - The end-to-end flow: 669 of 669 on the GPU (542 s).
+
+    Left out:
+    - the hero's figure holding the forged weapons (`WornGear`) and GM3-P70's swap, moved to step 20 (the manager's GM3-P73);
+    - batch 2 (step 13's armour and shields, the mannequins packed);
+    - step 19's glyphs and their slots.
+
+    (`Docs/Game/Arms.md`, "How it works", step 18.)
 
 ## Milestones
 

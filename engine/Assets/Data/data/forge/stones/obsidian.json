@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "obs",
   "name": "Obsidian",
@@ -10,5 +12,15 @@
     "hellmade",
     "vampiric"
   ],
-  "order": 90
+  "order": 90,
+  "tones": {
+    "cut": "cabochon-oval",
+    "colour": {
+      "lit": "#2e2238",
+      "shadow": "#0e0a14",
+      "shine": "#71608a",
+      "glow": "#a07aff",
+      "strength": 0.45
+    }
+  }
 }

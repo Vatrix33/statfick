@@ -1280,6 +1280,11 @@ No pack is committed (Q1).
   entry's path is the same whichever pack holds it (`models/humanoid/parts/hair/long/elf-male-average`), so a mod
   replaces a race's model as any other, by its path (Q8: the mods mount above every pack). A race's pack is written only
   when the race has models; one whose race has none any more is removed by the script.
+  **Since GM3 step 18** (the user's Q138 of 2026-12-13, a pack per family; `Docs/Game/Arms.md`, "How it works", step
+  18): the forged items' part models are packs of their own beside these, `models-weapons.pak` (`models/weapon-parts/…`)
+  and `models-casters.pak` (`models/caster-parts/…`), mounted by the same rule (a name after the dash, here a family's).
+  `Tools/Scripts/make-parts.sh` makes them from the Blender families' scripts (their `.glb` files only in scratch, Q139);
+  `make-models-pack.sh` leaves them, and `HumanoidPackTests` holds only the humanoid packs.
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of

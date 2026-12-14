@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "top",
   "name": "Topaz",
@@ -10,5 +12,15 @@
     "elven",
     "vampiric"
   ],
-  "order": 80
+  "order": 80,
+  "tones": {
+    "cut": "pear",
+    "colour": {
+      "lit": "#eeb432",
+      "shadow": "#8e5c10",
+      "shine": "#ffe492",
+      "glow": "#ffd060",
+      "strength": 1
+    }
+  }
 }

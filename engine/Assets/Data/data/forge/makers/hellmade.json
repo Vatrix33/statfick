@@ -4,7 +4,8 @@
     "forge.bonus": 1,
     "forge.maker.armor": 1,
     "forge.maker.caster": 1,
-    "forge.caster-effect": 1
+    "forge.caster-effect": 1,
+    "forge.tone": 1
   },
   "code": "hm",
   "name": "Hellmade",
@@ -67,5 +68,41 @@
     "fromMainPart": false,
     "restricted": false,
     "order": 50
+  },
+  "tones": {
+    "trim": {
+      "lit": "#f6cc62",
+      "shadow": "#bd8a34",
+      "shine": "#fff3c0",
+      "strength": 1
+    },
+    "gem": {
+      "lit": "#e2445a",
+      "shadow": "#96202e",
+      "shine": "#ffe6ea",
+      "glow": "#ff5a6a",
+      "strength": 1
+    },
+    "wrap": {
+      "lit": "#4a2a2c",
+      "shadow": "#2a1416",
+      "strength": 1
+    },
+    "dark": {
+      "lit": "#5a1c22",
+      "shadow": "#33101a",
+      "strength": 1
+    },
+    "rune": {
+      "lit": "#fff0b4",
+      "shadow": "#fff0b4",
+      "glow": "#ff9a3c",
+      "strength": 1
+    },
+    "accent": {
+      "lit": "#3a2f38",
+      "shadow": "#1c161e",
+      "strength": 1
+    }
   }
 }

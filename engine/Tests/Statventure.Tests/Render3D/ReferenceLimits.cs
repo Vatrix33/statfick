@@ -214,4 +214,37 @@ internal sealed record ReferenceLimits
         // filled the panel): 4.4 allows it.
         EdgeMean = 4.4,
     };
+
+    /// <summary>
+    /// The forged items' parts alone (GM3 step 18; Docs/Game/Arms.md, "How it works", step 18; PartReferenceTests' 235
+    /// sheets, every model of the two part families' packs, orthographic, the long side 640 px, each item lying 3° off the
+    /// sheet's axes): M6's limits with seven widened, each the worst measured on the PC's GPU and on lavapipe plus about a
+    /// tenth, by the rule of GM2's Q55, Q70 and Q81: the user's Q157 ("One parts set", 2026-12-13). Measured after the
+    /// faces that lay in one plane were stood 0.2 mm apart (the manager's call of the same day; before, the Hearthforge
+    /// dagger's sheath ends gave 72 inside pixels of 249,600). What parts the engine from Blender on the sheets: the
+    /// inscriptions' glyphs and the settings' filigree are finer than a pixel there, and the engine's MSAA and Blender's
+    /// filter smooth them differently (the edges, the unlike ink); the engine outlines each piece where a part's pieces pass
+    /// through each other and Freestyle draws no line there (Outlaw's nails and plates, Dwarven's bands, a panel in its
+    /// handle: the extra lines, the total ink, the coverage; the engine item of the stages and the emblems). M6's: the
+    /// missed lines (measured 0–1.64 %, Outlaw's metal club on lavapipe).
+    /// </summary>
+    public static readonly ReferenceLimits Part = M6 with
+    {
+        // Measured 0–26 inside pixels off by more than 2 levels; the worst share 26 of 323,840 (the Church of Talos's wand
+        // handles, both drivers; one in 12,455): one in 11,000 allows 29 there.
+        InsideEvery = 11000,
+        // Measured 0–555 edge pixels beyond; the worst share 555 of 300,800 (the Vampiric hand on round staffs, on
+        // lavapipe; 552 on the GPU; one in 542): one in 490 allows 613 there.
+        EdgeEvery = 490,
+        // Measured 0.4–4.24 levels (the Abyss flail's chain, both drivers).
+        EdgeMean = 4.7,
+        // Measured 0–11.90 % (Outlaw's metal club, on lavapipe; 11.15 % on the GPU).
+        Extra = 0.131,
+        // Measured 0.01–11.94 % more ink than Freestyle's (Dwarven's wand handles, on the GPU; 11.86 % on lavapipe).
+        TotalInk = 0.131,
+        // Measured 0.058–0.166 (Outlaw's metal club, both drivers).
+        Coverage = 0.183,
+        // Measured 0–15.07 % (the Elven hand on Dwarven wand handles, on the GPU; 15.04 % on lavapipe).
+        Unlike = 0.166,
+    };
 }

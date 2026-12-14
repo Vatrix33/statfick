@@ -11,8 +11,12 @@ namespace Statventure.Game.Figures;
 /// made of its own material's tones and its maker's (the records' optional tones, GM3-P68) by the rule step 9's parts were
 /// drawn with (the manager's <c>forge.py</c>, <c>Part.m</c>): the part models' materials are role slots (<see cref="Roles"/>),
 /// the body, edge and dark channels from the material, the trim, stones, wraps and marks from the maker; a stone's glow by
-/// the item's rarity. A slot whose tones the records don't give is left out: the model's material keeps its own colours
-/// (until step 18 gives the game's tones). A rune's glyph glows in its rune's colour at <see cref="GlyphGlow"/> (Q84).
+/// the item's rarity; a thread's body its glow when its material has one (the user's Q148, GM3 step 18). A slot whose tones the records don't give is left out: the model's material keeps its own colours
+/// (step 18 gives the game's tones). A rune's glyph glows in its rune's colour at <see cref="GlyphGlow"/> (Q84). A staff's
+/// or wand's parts (GM3 step 18; the manager's ruling of 2026-12-13) by the rule step 9's casters were drawn with (the
+/// manager's <c>cs.py</c>): the setting a part of iron by its maker, the stone in its own colours glowing by its tier, the
+/// handle its material's and maker's, the script its ink's glow in the handle's material cut darker
+/// (<see cref="CasterSlots"/>).
 /// </summary>
 public static class ItemPalettes
 {
@@ -30,6 +34,45 @@ public static class ItemPalettes
         "body", "body.plain", "edge", "deep", "inlay", "trim", "gem", "wrap", "steel", "steel.edge", "metal", "metal.edge", "hold", "rune",
         "accent", "bloom", "dark", "bone", "feather", "silk", "finery",
     ];
+
+    /// <summary>
+    /// The caster parts' own slots (step 9's <c>cs.py</c>): a stone's tones <c>stone.table</c> (its table's light),
+    /// <c>stone.a</c>, <c>stone.b</c> and <c>stone.c</c> (its facets in three tones, as a gem is painted) and
+    /// <c>stone.dome</c> (a cabochon's), the lapis's pyrite flecks <c>stone.fleck</c>; the script's <c>ink</c> and the cut
+    /// it lies in, <c>groove</c>; a maker's marks glowing faintly, <c>rune.faint</c>; the Vampiric rose's glow,
+    /// <c>rose.glow</c>; the Elven setting's pale living wood, <c>living-wood</c>.
+    /// </summary>
+    public static readonly IReadOnlyList<string> CasterSlots =
+    [
+        "stone.table", "stone.a", "stone.b", "stone.c", "stone.dome", "stone.fleck", "ink", "groove", "rune.faint", "rose.glow", "living-wood",
+    ];
+
+    /// <summary>A jewel's or gem's band edge (step 9's 0.24).</summary>
+    public const float StoneBand = 0.24f;
+
+    /// <summary>How strongly a stone glows at each tier, Lesser, Regular, Greater (step 9's <c>STONE_GLOW</c>), times its own share (<see cref="ForgeStoneTones.Colour"/>'s strength).</summary>
+    public static readonly IReadOnlyList<float> StoneGlow = [0.24f, 0.36f, 0.50f];
+
+    /// <summary>How strongly the script's ink glows at each rarity step (step 9's): common 0.85 … legendary 1.25.</summary>
+    public static readonly IReadOnlyList<float> InkGlow = [0.85f, 0.90f, 0.95f, 1.05f, 1.25f];
+
+    /// <summary>The faint glow of a setting's marks (the Church's lightning core, step 9's 0.45).</summary>
+    public const float SettingFaint = 0.45f;
+
+    /// <summary>The faint glow of a handle's marks (the Church's zigzag at epic, step 9's 0.40).</summary>
+    public const float HandleFaint = 0.40f;
+
+    /// <summary>The Vampiric legendary roses' glow (step 9's 0.9 of <see cref="RoseGlowColour"/>).</summary>
+    public const float RoseGlow = 0.9f;
+
+    /// <summary>The colour the Vampiric legendary roses glow in (step 9's).</summary>
+    public const string RoseGlowColour = "#ff2a3a";
+
+    /// <summary>The Elven setting's living wood, lit and in shadow (step 9's, the maker's own: no material's).</summary>
+    public static readonly (string Lit, string Shadow) LivingWood = ("#ece4cf", "#b3a68a");
+
+    /// <summary>The lapis's pyrite flecks, lit and in shadow (step 9's).</summary>
+    public static readonly (string Lit, string Shadow) Pyrite = ("#f2cf73", "#b38a3a");
 
     /// <summary>The band edge of every slot but the stones' (step 9's 0.30).</summary>
     public const float Band = 0.30f;
@@ -85,6 +128,10 @@ public static class ItemPalettes
             else
             {
                 body = Tone(b.Lit, b.Shadow, Band, null);
+                // A thread's body glows when its material has a glow (the user's Q148 of 2026-12-13, "They glow": the six
+                // magic strings in their old glow colour, at the glow's strength).
+                if (own is { Kind: "thread", Glow: { } thread } && thread.Glow is { } colour)
+                    body = body.Value with { Glow = Linear(colour) * (float)thread.Strength };
                 palette.Set("body.plain", body.Value);
                 edge = Tone(Toward(b.Lit, "#ffffff", 0.22), Toward(b.Shadow, b.Lit, 0.35), Band, null);
                 palette.Set("deep", Tone(Scaled(b.Shadow, 0.92), Scaled(b.Shadow, 0.72), Band, null));
@@ -147,6 +194,84 @@ public static class ItemPalettes
             if (style.TryGetValue(role, out var c))
                 palette.Set(role, Tone(c.Lit, c.Shadow, Band, c.Shine is { } s ? new(s, 0.40f, 0.40f) : null));
         return palette;
+    }
+
+    /// <summary>
+    /// The palette of a staff's jewel's or a wand's gem's setting by <paramref name="maker"/> on an item of
+    /// <paramref name="rarity"/> (step 9's: a part of iron by its maker, <see cref="Part"/>), with its maker's marks glowing
+    /// faintly (<see cref="SettingFaint"/>), the Vampiric roses' glow from its accent (<see cref="RoseGlow"/>) and the Elven
+    /// living wood.
+    /// </summary>
+    public static Palette Setting(ForgeMaker? maker, ForgeMaterial? iron, string rarity)
+    {
+        var palette = Part(iron, maker, iron, rarity);
+        Faint(palette, maker, SettingFaint);
+        if (maker?.Tones is { } style && style.TryGetValue("accent", out var accent))
+            palette.Set("rose.glow", Tone(Toward(accent.Lit, "#ff8090", 0.35), accent.Lit, Band, null) with { Glow = Linear(RoseGlowColour) * RoseGlow });
+        palette.Set("living-wood", Tone(LivingWood.Lit, LivingWood.Shadow, Band, null));
+        return palette;
+    }
+
+    /// <summary>The palette of a staff's or wand's handle of <paramref name="material"/> by <paramref name="maker"/> (<see cref="Part"/>), its marks glowing faintly (<see cref="HandleFaint"/>).</summary>
+    public static Palette Handle(ForgeMaterial? material, ForgeMaker? maker, ForgeMaterial? iron, string rarity)
+    {
+        var palette = Part(material, maker, iron, rarity);
+        Faint(palette, maker, HandleFaint);
+        return palette;
+    }
+
+    /// <summary>
+    /// The palette of a jewel or gem of <paramref name="stone"/> at <paramref name="tier"/> (1 Lesser … 3 Greater; step 9's
+    /// <c>stone_material</c>): its table its base toward its light (0.55) over its base, its facets its base over its dark,
+    /// its base toward its dark (0.38) over its dark and its base toward its light (0.25) over its base toward its dark (0.5),
+    /// a cabochon's dome its base over its dark; the table, the third facets and the dome with its light's highlight; every
+    /// tone glowing in its glow at <see cref="StoneGlow"/> by the tier times the stone's share; the pyrite flecks. A stone
+    /// without tones leaves its model's colours.
+    /// </summary>
+    public static Palette Stone(ForgeStone? stone, int tier)
+    {
+        var palette = new Palette { NewStyle = true };
+        if (stone?.Tones?.Colour is not { } c)
+            return palette;
+        var (stoneBase, dark, light) = (c.Lit, c.Shadow, c.Shine ?? c.Lit);
+        var glow = c.Glow is { } g ? Linear(g) * StoneGlow[Math.Clamp(tier, 1, 3) - 1] * (float)c.Strength : (Vector3?)null;
+        var shine = new ShineTone(light, 0.25f, 0.50f);
+        PaletteTone Facet(string lit, string shadow, bool shines) => Tone(lit, shadow, StoneBand, shines ? shine : null) with { Glow = glow };
+        palette.Set("stone.table", Facet(Toward(stoneBase, light, 0.55), stoneBase, true));
+        palette.Set("stone.a", Facet(stoneBase, dark, false));
+        palette.Set("stone.b", Facet(Toward(stoneBase, dark, 0.38), dark, false));
+        palette.Set("stone.c", Facet(Toward(stoneBase, light, 0.25), Toward(stoneBase, dark, 0.5), true));
+        palette.Set("stone.dome", Facet(stoneBase, dark, true));
+        palette.Set("stone.fleck", Tone(Pyrite.Lit, Pyrite.Shadow, Band, null));
+        return palette;
+    }
+
+    /// <summary>
+    /// The palette of an inscription in <paramref name="ink"/> on a handle of <paramref name="handle"/> on an item of
+    /// <paramref name="rarity"/> (step 9's <c>ink_material</c> and <c>groove_material</c>): the script its ink's core, glowing
+    /// in the ink's colour at <see cref="InkGlow"/> by the rarity; the cut it lies in the handle's material's shadow
+    /// darkened (0.62 lit, 0.46 in shadow). What the records don't tone is left to the model.
+    /// </summary>
+    public static Palette Inscription(ForgeInk? ink, ForgeMaterial? handle, string rarity)
+    {
+        var palette = new Palette { NewStyle = true };
+        if (ink?.Tones is { } t)
+            palette.Set("ink", Tone(t.Lit, t.Shadow, Band, null) with
+            {
+                Glow = t.Glow is { } g ? Linear(g) * InkGlow[RarityStep(rarity)] * (float)t.Strength : null,
+            });
+        if (handle?.Tones is { } h)
+            palette.Set("groove", Tone(Scaled(h.Body.Shadow, 0.62), Scaled(h.Body.Shadow, 0.46), Band, null));
+        return palette;
+    }
+
+    /// <summary>A maker's marks glowing faintly (step 9's <c>_faint</c>): lit and in shadow its rune tone's colour, glowing in its glow at <paramref name="strength"/>; white for a maker without one.</summary>
+    static void Faint(Palette palette, ForgeMaker? maker, float strength)
+    {
+        if (maker?.Tones is not { } style)
+            return;
+        var (lit, glow) = style.TryGetValue("rune", out var rune) ? (rune.Lit, rune.Glow ?? rune.Lit) : ("#ffffff", "#ffffff");
+        palette.Set("rune.faint", Tone(lit, lit, Band, null) with { Glow = Linear(glow) * strength });
     }
 
     /// <summary>

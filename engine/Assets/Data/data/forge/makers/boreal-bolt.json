@@ -2,7 +2,8 @@
   "$types": {
     "forge.maker": 2,
     "forge.bonus": 1,
-    "forge.maker.armor": 1
+    "forge.maker.armor": 1,
+    "forge.tone": 1
   },
   "code": "bb",
   "name": "Boreal Bolt",
@@ -34,5 +35,29 @@
     },
     "flavor": "Boreal Bolt cut it bare and quiet, made for hunting the undead.",
     "restricted": false
+  },
+  "tones": {
+    "trim": {
+      "lit": "#f0f3f6",
+      "shadow": "#a5aebb",
+      "shine": "#ffffff",
+      "strength": 1
+    },
+    "wrap": {
+      "lit": "#4d5059",
+      "shadow": "#2c2e35",
+      "strength": 1
+    },
+    "dark": {
+      "lit": "#3c3f48",
+      "shadow": "#24262c",
+      "strength": 1
+    },
+    "rune": {
+      "lit": "#c4ecff",
+      "shadow": "#c4ecff",
+      "glow": "#86d2ff",
+      "strength": 1
+    }
   }
 }

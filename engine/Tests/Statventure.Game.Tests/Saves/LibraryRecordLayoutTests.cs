@@ -23,7 +23,8 @@ public class LibraryRecordLayoutTests
     /// subtypes, since step 2 the actor record and its parts, since step 6 the maker's records (the look, the body, the
     /// part and its model, the preset); since GM3 step 3 the forge's eleven kinds with their parts and helpers (21 types);
     /// since GM3 step 8 the union's 103 new subtypes (126) with Turning Seasons' two helpers, the artifact with its ramp and
-    /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones).
+    /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
+    /// GM3 step 18 a stone's tones (its cut and colours).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -34,7 +35,7 @@ public class LibraryRecordLayoutTests
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
              "forge.masterwork", "forge.masterwork.attacks-as", "forge.masterwork.shop-offer", "forge.material", "forge.material.armor",
              "forge.material.handle", "forge.material.tones", "forge.material.weapon", "forge.natural-weapon", "forge.rune", "forge.scaling", "forge.shape",
-             "forge.stone", "forge.tone", "forge.weapon",
+             "forge.stone", "forge.stone.tones", "forge.tone", "forge.weapon",
              "item.artifact", "item.artifact.ramp", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game"],

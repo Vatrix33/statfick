@@ -30,6 +30,19 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
     SequencePlayer? _player;
     Played? _played;
     readonly Dictionary<string, (ModelData Data, Model Model)> _models = new(StringComparer.Ordinal);
+
+    /// <summary>
+    /// The folders of the game's part families (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>),
+    /// which no role's model select offers (the manager's ruling, 2026-12-14: part models are not offered as a cutscene
+    /// role's model). Their models are pieces the game puts together into items, not a model a role can stand as, and they
+    /// are over three thousand, which would make the selects unusable. Nothing in a part model's data marks it as a part,
+    /// so its folder names it. (A clips select offers models with clips, which no part has.)
+    /// </summary>
+    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/weapon-parts/"];
+
+    /// <summary>Whether a model at <paramref name="path"/> is one of the part families' (<see cref="PartFolders"/>).</summary>
+    internal static bool IsPart(string path) => PartFolders.Any(f => path.StartsWith(f, StringComparison.Ordinal));
+
     UiElement _surface = null!, _hosts = null!, _play = null!, _slider = null!, _time = null!, _heading = null!, _standIns = null!, _leftOut = null!;
     bool _framed, _seeking;
 
@@ -517,7 +530,7 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
         _standIns.ClearChildren();
         _heading.ToggleAttribute("hidden", sequence.Roles.Count == 0);
         var standIns = Part.StandInsOf(Entry.Path);
-        var models = Part.Session.Entries.Where(e => e.LastBuilt is ModelData).Select(e => e.Path).ToList();
+        var models = Part.Session.Entries.Where(e => e.LastBuilt is ModelData && !IsPart(e.Path)).Select(e => e.Path).ToList();
         var libraries = Part.Session.Entries.Where(e => e.LastBuilt is ModelData { Animations.Count: > 0 }).Select(e => e.Path).ToList();
         foreach (var role in sequence.Roles)
         {

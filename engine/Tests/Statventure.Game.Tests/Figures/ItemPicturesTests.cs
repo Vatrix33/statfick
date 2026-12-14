@@ -64,13 +64,19 @@ static class ItemPictureSamples
 {
     static ForgeTables Tables => StandInTones.Tables;
 
-    /// <summary>The stand-in table: the sword's and the bow's parts by their roles' stand-ins.</summary>
-    static readonly ItemModels StandIns = new((shape, maker, rarity) => shape switch
+    /// <summary>The stand-in table: the sword's and the bow's parts by their roles' stand-ins (a part's name's shape, since
+    /// GM3 step 18 the families' names), the arrow's.</summary>
+    static readonly ItemModels StandIns = new(name => name.Split('/') switch
     {
-        "long-blade" => "models/test/composite-blade", "crossguard" => "models/test/composite-guard", "short-handle" => "models/test/composite-handle",
-        "long-limb" => "models/test/composite-limbs", "reinforcement" => "models/test/composite-grip", "light-string" => "models/test/composite-string",
+        [_, "arrow", _] => "models/test/composite-arrow",
+        [_, _, var shape, ..] => shape switch
+        {
+            "long-blade" => "models/test/composite-blade", "crossguard" => "models/test/composite-guard", "short-handle" => "models/test/composite-handle",
+            "long-limb" => "models/test/composite-limbs", "reinforcement" => "models/test/composite-grip", "light-string" => "models/test/composite-string",
+            _ => null,
+        },
         _ => null,
-    }, _ => "models/test/composite-glyph") { Arrow = "models/test/composite-arrow" };
+    }, _ => "models/test/composite-glyph");
 
     static FigureItem Weapon(ForgeSpec spec, string socket) =>
         ItemFigures.Weapon(Tables, Assert.IsType<ForgeWeaponItem>(ItemFigureTests.Rules.BuildItem(spec)), socket, StandIns);

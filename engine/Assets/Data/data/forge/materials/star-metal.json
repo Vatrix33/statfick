@@ -5,7 +5,9 @@
     "forge.bonus": 1,
     "forge.material.armor": 1,
     "forge.material.handle": 1,
-    "forge.caster-effect": 1
+    "forge.caster-effect": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "sta",
   "name": "Star Metal",
@@ -59,5 +61,25 @@
       }
     ],
     "order": 100
+  },
+  "tones": {
+    "kind": "metal",
+    "body": {
+      "lit": "#e9f0ff",
+      "shadow": "#a6b6de",
+      "shine": "#ffffff",
+      "strength": 1
+    },
+    "edge": {
+      "lit": "#ffffff",
+      "shadow": "#c3d0ee",
+      "strength": 1
+    },
+    "glow": {
+      "lit": "#ffffff",
+      "shadow": "#ffffff",
+      "glow": "#bcd4ff",
+      "strength": 1
+    }
   }
 }

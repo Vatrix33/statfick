@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "sap",
   "name": "Sapphire",
@@ -10,5 +12,15 @@
     "church-of-talos",
     "abyss"
   ],
-  "order": 60
+  "order": 60,
+  "tones": {
+    "cut": "oval",
+    "colour": {
+      "lit": "#2e5fd6",
+      "shadow": "#122e70",
+      "shine": "#94b8ff",
+      "glow": "#7aa8ff",
+      "strength": 1
+    }
+  }
 }

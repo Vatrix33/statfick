@@ -1,6 +1,8 @@
 {
   "$types": {
-    "forge.stone": 1
+    "forge.stone": 2,
+    "forge.stone.tones": 1,
+    "forge.tone": 1
   },
   "code": "aqu",
   "name": "Aquamarine",
@@ -11,5 +13,15 @@
     "elven",
     "vampiric"
   ],
-  "order": 30
+  "order": 30,
+  "tones": {
+    "cut": "crystal",
+    "colour": {
+      "lit": "#62cfde",
+      "shadow": "#2a7f8c",
+      "shine": "#d0f7fb",
+      "glow": "#8ff0ff",
+      "strength": 0.8
+    }
+  }
 }

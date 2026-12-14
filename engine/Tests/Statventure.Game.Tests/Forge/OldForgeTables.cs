@@ -26,8 +26,8 @@ static class OldForgeTables
         .. ArmorParts().Select(e => (ForgeNames.ArmorPartsFolder + "/" + e.Id, (object)e.Record)),
         .. Weapons().Select(e => (ForgeNames.WeaponsFolder + "/" + e.Id, (object)e.Record)),
         .. Armors().Select(e => (ForgeNames.ArmorsFolder + "/" + e.Id, (object)e.Record)),
-        .. Stones().Select(e => (ForgeNames.StonesFolder + "/" + e.Id, (object)e.Record)),
-        .. Inks().Select(e => (ForgeNames.InksFolder + "/" + e.Id, (object)e.Record)),
+        .. Stones().Select(e => (ForgeNames.StonesFolder + "/" + e.Id, (object)Kept(ForgeNames.StonesFolder + "/" + e.Id, e.Record, (c, f) => c with { Tones = f.Tones }))),
+        .. Inks().Select(e => (ForgeNames.InksFolder + "/" + e.Id, (object)Kept(ForgeNames.InksFolder + "/" + e.Id, e.Record, (c, f) => c with { Tones = f.Tones }))),
         .. Runes().Select(e => (ForgeNames.RunesFolder + "/" + e.Id, (object)Kept(ForgeNames.RunesFolder + "/" + e.Id, e.Record, (c, f) => c with { Glow = f.Glow }))),
         .. Masterworks().Select(e => (ForgeNames.MasterworksFolder + "/" + e.Id, (object)e.Record)),
         .. NaturalWeapons().Select(e => (ForgeNames.NaturalWeaponsFolder + "/" + e.Id, (object)e.Record)),
@@ -35,8 +35,8 @@ static class OldForgeTables
 
     /// <summary>
     /// A converted record with what the old tables haven't kept from its committed file (GM3-P68, GM2-P7's pattern): a
-    /// material's and a maker's tones and a rune's glyph colour, which step 18 gives in the files themselves, so writing the
-    /// tables again keeps them.
+    /// material's, a maker's, a stone's and an ink's tones (GM3 step 18's, in the files themselves) and a rune's glyph colour,
+    /// so writing the tables again keeps them.
     /// </summary>
     static T Kept<T>(string path, T converted, Func<T, T, T> keep) where T : class
     {
