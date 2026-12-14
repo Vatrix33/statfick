@@ -305,7 +305,7 @@ the user's go, its questions asked first (GP-6).
     artifacts and their level ramp; the 5 key items; the inventory and equipment screens.
   - The item models (parts per maker and material, garments on the bodies, unique designs) and the item pictures.
   - Since GP-11 (2026-12-02): every model in the look study's anime style; GM3 begins with the engine part that swings
-    hair, cloth and soft body (spring bones, GP-11g–GP-11i), and the races' tails with it (Q85).
+    hair, cloth and soft body (spring bones, GP-11g–GP-11i), and the races' tails with it (GM2's Q85).
   - Started 2026-12-04 on the user's go: its five questions and GM3-6 answered early (2026-11-20), GM3-7 and its detail
     round Q1–Q16 on 2026-12-04 ("Decisions for GM3"); its design doc `Docs/Game/Arms.md` (23 steps in five waves, the
     springs first); its three picture questions (O1–O3) answered the same day.
@@ -1087,7 +1087,7 @@ crossbow, a flask in the left hand, a dagger as an off-hand weapon) are GM3's to
 study (`Docs/Game/Style.md`), not in GM2's. GM3 begins with the swinging bones' engine part (spring bones swinging hair,
 cloth and a little soft body from the figure's own movement, with simple collision with the body; GP-11g, GP-11h),
 planned and asked about in its detail round and built first (GP-11i), with what `Docs/Game/Style.md` leaves open ("Open
-questions for GM3's detail round"). The races' tails join it (the user's Q85, 2026-12-03, `Docs/Game/Hero.md`,
+questions for GM3's detail round"). The races' tails join it (GM2's Q85, the user, 2026-12-03, `Docs/Game/Hero.md`,
 "Questions from the steps"): GM2 ships them rigid as approved, and each gets a chain of bones the same simulation swings
 and bends, resting on the ground, before any battle (in GM2's `death` clip the lizardman's rigid tail passed up to 58 cm
 through the ground). The six fit models (a man and a woman in each of three builds, on the game's
@@ -1185,24 +1185,25 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q161, Q190–Q196 and Q210, the user,
-  2026-12-05 to 14,
-  the question tool, asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step
-  2's comparison sheets, Q25–Q28 and Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and
-  Q73 from step 12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's
-  report, Q89–Q95, Q105 and Q106 with step 15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101,
-  Q108–Q111, Q119–Q121 and Q129 from step 16's reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155
-  by ear with its sound candidates, Q140–Q147 at step 14's approval stop and Q158–Q160
-  from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's, Q85–Q88, Q107, Q112–Q118, Q122–Q128, Q130–Q132 and
-  Q161 with step 13's last heavy makers (recorded with step 18's batch 2a) and Q190–Q196 and Q210 from its reports; Q17, Q34, Q35,
-  Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q127 and Q128 not the recommendation): `Docs/Game/Arms.md`,
-  "Questions from the steps". Batch 2a's (2026-12-14): the armour's pieces shared per maker and body in git, each pack
-  file under 50 MB (Q190); step 13's tones for the ten cloths, the leathers, silk and velvet (Q191); a magic thread worn
-  unlit (Q192); the fit woman's `bust` preset in the game's data at step 5's variant B for the packed mannequins, until
-  the user picks a variant per kind (Q193); the editor listing the game's own packs' files unread at an open (Q194, its
-  premise wrong: the models are records), then every game record listed by its kind and read only when used (Q195);
-  the mod check's game side made by the build and shipped in `data.pak`, a start reading only the game records a mod
-  touches (Q196); the garments' and the shields' sheets each held to a limit set of their own, measured (Q210).
+- **GM3's questions from the steps** (Q17–Q210, the user, 2026-12-05 to 14, the question tool, asked by the manager with
+  step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step 2's comparison sheets, Q25–Q28 and Q30 from
+  step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and Q73 from step 12's report (its Status entry
+  below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's report, Q89–Q95, Q105 and Q106 with step
+  15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101, Q108–Q111, Q119–Q121 and Q129 from step 16's
+  reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155 by ear with its sound candidates, Q140–Q147 at
+  step 14's approval stop and Q158–Q160 from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's, Q85–Q88, Q107,
+  Q112–Q118, Q122–Q128, Q130–Q132 and Q161 with step 13's last heavy makers (recorded with step 18's batch 2a) and
+  Q190–Q196 and Q210 from its reports, and Q162–Q189 and Q197–Q209 with step 13's light armour and clothing; Q17, Q34,
+  Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q107, Q112, Q115, Q117, Q123, Q127, Q128, Q175, Q179,
+  Q183, Q205 and Q206 not the recommendation, Q113 the recommendation with two more picked, Q130 a rejection in the
+  user's words, Q201, Q202 and Q204 the user's own answers): `Docs/Game/Arms.md`, "Questions from the steps". Batch 2a's
+  (2026-12-14): the armour's pieces shared per maker and body in git, each pack file under 50 MB (Q190); step 13's tones
+  for the ten cloths, the leathers, silk and velvet (Q191); a magic thread worn unlit (Q192); the fit woman's `bust`
+  preset in the game's data at step 5's variant B for the packed mannequins, until the user picks a variant per kind
+  (Q193); the editor listing the game's own packs' files unread at an open (Q194, its premise wrong: the models are
+  records), then every game record listed by its kind and read only when used (Q195); the mod check's game side made by
+  the build and shipped in `data.pak`, a start reading only the game records a mod touches (Q196); the garments' and the
+  shields' sheets each held to a limit set of their own, measured (Q210).
   The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other
@@ -1252,7 +1253,7 @@ comes with its design doc when GM3 starts.
   plain bolt kept (Q60, not the recommendation), one arrow per maker at every rarity (Q61, not the recommendation); the
   club and the arrows approved (Q62); eight one-handed weapons in GM2 heroes' hands approved on the hobbit and the
   Goliath (Q63).
-  From step 13 (2026-12-11 and 12): Roundtable first, then one maker a batch (Q64); the whole outfit with each armour
+  From step 13 (2026-12-11 to 14): Roundtable first, then one maker a batch (Q64); the whole outfit with each armour
   (Q65); a helmet with every heavy armour by its maker as the old game, the hair hidden (Q66, "As the old game", not the
   recommendation); a short blue surcoat with the gold lily over Roundtable's heavy armour from rare up (Q67, "Blue
   tabard from rare", not the recommendation); Roundtable's three armours approved, confirming GM3-P46's mannequin tone
@@ -1262,7 +1263,37 @@ comes with its design doc when GM3 starts.
   and its shields angular like a hold's gate (Q76), then approved (Q77, 2026-12-12); the Church of Talos's armour a
   storm templar with a cape (Q78), its cloth the Apostles' blood red with gold hems (Q79, "Blood red, as the Apostles",
   not the recommendation), a gold metal bolt for its helmet's crest (Q80) and jagged storm shapes for its shields (Q81),
-  2026-12-12.
+  2026-12-12, then approved (Q85). Abyss's a creature's carapace (Q86, "Creature carapace", not the recommendation),
+  bare metal with no cloth (Q87), its helmet one ridge of spikes (Q88, not the recommendation); made more monstrous
+  twice (Q107 and Q112, neither the recommendation), with mandibles, bigger shoulders and horns (Q113, the
+  recommendation with two more picked), then approved (Q114); it makes no shields. On 2026-12-13: Hearthforge's plain
+  perfect plate (Q115, not the recommendation) on its weapons' ladder (Q116), a hearth-red surcoat from rare (Q117, not
+  the recommendation) and arched, fluted metal shields (Q118), approved (Q122); Hellmade's infernal ornate (Q123, not
+  the recommendation) on its weapons' ladder (Q124), a pleated crimson skirt from rare (Q125), a crown of spikes on its
+  helmet (Q126), its shields' rims cut as flames (Q127, not the recommendation) and crimson at every rarity (Q128, not
+  the recommendation); rejected in the user's words "The armors do not look "royal" enough to be hellmade" (Q130), to be
+  made royal with a crown helm, gilded plate and a royal cape (Q131), the shapes at every rarity and the gold, the
+  crimson and the gems by the ladder (Q132). On 2026-12-14: Hellmade's heavy armour, reworked royal (a crowned helm,
+  broad gold borders and scrollwork, a royal cape at every rarity), approved with its shields (Q161): the heavy armour
+  approved for all six makers that make it. The light armour, a scale armour, a brigandine and a leather armour by each
+  of seven makers: Hearthforge first, setting the shared frame (Q162); each a fitted vest over a quilted tunic as the
+  old game cuts them (Q163), the head bare (Q164), trousers and tall boots (Q165), on the sheets the leather armour's
+  shell in leathers, the others' in the heavy metals and the linings cloth (Q166), the brigandine a cover in the maker's
+  cloth over its plates (Q167); Hearthforge's approved with the frame (Q168); Abyss's a beast's hide with a black-violet
+  leather cover (Q169, Q170), approved (Q171); Hellmade's royal as its heavy armour, with its cape and a cover as the
+  cape (Q172–Q174), approved (Q185); Elven's smooth and flowing (Q175, not the recommendation) on its weapons' ladder
+  (Q176), in white and silver (Q179, not the recommendation), approved (Q189); Boreal Bolt's a hunter's with a grey
+  wolf-fur collar and a blue-grey cover on its weapons' ladder (Q177, Q178, Q180), approved with the side lacing the
+  manager moved forward and widened (Q198); Outlaw's lashed scrap on its weapons' ladder (Q181, Q182), approved (Q197);
+  the Vampiric's thorns and roses with a cape (Q183, not the recommendation) on its casters' ladder (Q184), black iron
+  to uncommon and crimson-black leather to rare, the cape gold-edged from epic (Q186–Q188), approved (Q209): all seven
+  makers' light armour approved. The clothing frame (the robe, the coat and the garb): the Institute of Magic first
+  (Q199), the shapes as the old game's (Q200), a hood in the user's words "Hood down, but can be toggled to up" (Q201),
+  switched per hero beside the worn clothing on the equipment screen and saved with the hero, step 20's to do (Q203);
+  below the coat and the garb "Trousers and boots for males and skirt with long boots for females" (Q202), the women's
+  "Short skirt, with boots up to knees" (Q204), both in the user's words; soft shoes under the robe (Q205, not the
+  recommendation); the Institute's clothing a scholar's gown with a stole (Q206, not the recommendation) on its casters'
+  ladder (Q207), a metal trim drawn as metal-thread braid (Q208).
   From step 11 (2026-12-12): the item's size in the hand an optional `itemSize` on `race` (v3), the builders' numbers in
   the nine playable races, women and men alike (Q82, "A field on the race"); the arrow on a drawn bow with its nock on the
   string's nock, aimed at a rest on the bow's grip, drawn while the string follows the hand (Q83, "Nock on string, aimed
@@ -3239,8 +3270,8 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   nothing of GM2 open. Recorded at the close: the user's Q75 (2026-11-21, the lizardman's front, "Paler plates, own
   colour"; built by step 9d, its answer recorded nowhere until now; "GM2's detail round"). Ticked under "Milestones".
   **What waits:** GM3 starts only on the user's go (GP-6), from GP-11 (its first work the engine part that swings hair,
-  cloth, a little soft body and the races' tails, Q85) and its early answers ("Decisions for GM3"); GM3 is not started.
-  **Left for the user:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
+  cloth, a little soft body and the races' tails, GM2's Q85) and its early answers ("Decisions for GM3"); GM3 is not
+  started. **Left for the user:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
   (`Docs/Game/Hero.md`), none run yet; "Windows check" items 1–11 (`Docs/Engine-Plan.md`; item 11 GM2's own); the older
   lists `Docs/Engine-Plan.md`'s "How to continue" names.
 - **2026-12-04, GM3 started on the user's go (docs only, the branch `gm3-design`):** the user's "Go ahead" (the question
@@ -3361,3 +3392,10 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   0.011–0.030 %); 27 fixtures nearer Chromium, none further but where a mask came off. 11274 + 1704 = 12978 tests on the
   GPU and on lavapipe (57 new), tested on `98332e58`; mutations 57, 51 caught, 6 that can't differ or differ in
   anti-aliasing alone; the end-to-end flow 639 of 639 on the GPU (446 s).
+- **2026-12-15, GM3: step 13's answers (docs only, the branch `gm3-docs13`):** the user's Q162–Q189 and Q197–Q209
+  (2026-12-14) recorded in `Docs/Game/Arms.md` and in "Decisions for GM3", and Q85–Q88, Q107, Q112–Q118, Q122–Q128,
+  Q130–Q132 and Q161 (2026-12-12 to 14, recorded with step 18's batch 2a) completed there and summarised here: step 13's
+  heavy armour approved for all six makers that make it, in the repo with batch 2a, and its light armour for all seven;
+  the clothing frame in progress on the Institute of Magic (Q199–Q208); step 20's "Hood up" switch (Q203) in its to-do;
+  the manager's art in scratch and what step 18 takes from it brought up to date (`Docs/Game/Arms.md`, "How it works",
+  "The manager's art in scratch"); GM2's Q85 named so where GM3's passages cite it.

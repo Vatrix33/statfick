@@ -5,13 +5,13 @@ masterworks and Exotics, the natural weapons, the 85 artifacts with the masterwo
 items, as records and rules held to the old game; the inventory, the item details, the paper doll's slots and Dev Mode's
 catalogue; the item models in the anime style (GP-11, GM3-7), their pictures in the screens, the weapons and shields in
 the hero's hands; and first, the engine part that swings hair, cloth, a little soft body and the races' tails (spring
-bones: GP-11g–GP-11i, Q85). Written on 2026-12-04 (docs only, the branch `gm3-design` from `2c652631`) from two surveys
-made that day for the manager, one of the rules, the data and the screens and one of the engine and the art, each
-checked against the code of the old game and the port at `2c652631`; the user's detail round (Q1–Q16) and the manager's
-decisions (GM3-P1–GM3-P38) were recorded the same day and the design and the steps made final, but for three questions
-the manager asked with sample pictures he made, answered the same day ("Decisions", "The picture round"). The surveys
-stay in the manager's scratch (`claude-work/gm3/design/rules-ui.md`, `engine-art.md`); what the design takes of them is
-here.
+bones: GP-11g–GP-11i, GM2's Q85). Written on 2026-12-04 (docs only, the branch `gm3-design` from `2c652631`) from two
+surveys made that day for the manager, one of the rules, the data and the screens and one of the engine and the art,
+each checked against the code of the old game and the port at `2c652631`; the user's detail round (Q1–Q16) and the
+manager's decisions (GM3-P1–GM3-P38) were recorded the same day and the design and the steps made final, but for three
+questions the manager asked with sample pictures he made, answered the same day ("Decisions", "The picture round"). The
+surveys stay in the manager's scratch (`claude-work/gm3/design/rules-ui.md`, `engine-art.md`); what the design takes of
+them is here.
 
 Paths are relative to `engine/` unless they start with `old-game/`. "The old game" is `old-game/` on `main`, unchanged
 since its last commit `63aeeeda` (2026-11-12), so the plan's line numbers in it still hold. Short names: FE
@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q161, Q190–Q196 and Q210, the user, 2026-12-05 to 2026-12-14)
+### Questions from the steps (Q17–Q210, the user, 2026-12-05 to 2026-12-14)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -207,11 +207,14 @@ approval. Q102–Q104 on 2026-12-12 from step 22's report, on its measures and i
 before and after (scratch: `claude-work/gm3/step22/approval/`), all three the recommended option, after Q72 and Q73. The
 art steps' questions are grouped below the rest, by where they came from: Q32–Q39 and
 Q45–Q63 on 2026-12-11 with step 9's last makers' weapon parts, the casters' parts, the club, the arrows and the weapons
-in GM2 heroes' hands, and Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step 13's armour, each on sheets the manager
-made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
-`claude-work/gm3/step13/for-user/`; "How it works", "The manager's art in scratch"). Not the recommendation among them:
-Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75 and Q79; Q33 and Q74 are rejections and Q36 an approval on a condition, each
-in the user's words. Q82–Q84 on 2026-12-12 from step 11's first report (Q82 and Q83 the recommended option, Q84 not),
+in GM2 heroes' hands, Q64–Q69 and Q74–Q81 on 2026-12-11 and 12 with step 13's armour, and Q162–Q189 and Q197–Q209 on
+2026-12-14 with step 13's again (the light armour of seven makers, the clothing frame's first questions), each on sheets
+the manager made in Blender 5.2 (scratch on the PC, not in the repo: `claude-work/gm3/step9/for-user/` and
+`claude-work/gm3/step13/for-user/`; "How it works", "The manager's art in scratch"). Not the recommendation among them
+and step 13's last heavy makers' (below): Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q86, Q88, Q107, Q112, Q115,
+Q117, Q123, Q127, Q128, Q175, Q179, Q183, Q205 and Q206, and Q113 the recommendation with two more picked; Q33, Q74 and
+Q130 are rejections and Q36 an approval on a condition, each in the user's words, and Q201, Q202 and Q204 the user's own
+answers, quoted. Q82–Q84 on 2026-12-12 from step 11's first report (Q82 and Q83 the recommended option, Q84 not),
 and Q96–Q101 the same day from step 16's report at its approval stop, on its pairs (the port beside the old game, both
 themes, at 1 and 1.65; scratch: `claude-work/gm3/step16/approval/`), Q108–Q111 the same day from its report at its
 pause (what the comparisons with Chromium found after the word), Q119 and Q120 on 2026-12-13 from its report "ready
@@ -224,7 +227,7 @@ step 14's report at its end, on its open questions, all the recommended option; 
 Q112–Q118, Q122–Q128, Q130–Q132 and Q161 on 2026-12-12 to 14 with step 13's last heavy makers (the Church of Talos's
 approval, Abyss's, Hearthforge's and Hellmade's armour), on the manager's sheets, recorded from his log with step 18's
 second batch and listed after step 13's first; Q190–Q196 and Q210 on 2026-12-14 from step 18's second batch's reports,
-listed after step 14's (Q162–Q188, the light armour's, still being made, are recorded with its batch).
+listed after step 14's, all the recommended option.
 Step 17's are listed last: Q133–Q137 on 2026-12-13 from its report on what Q5's
 additions show (all the recommended option), Q149 and Q150 the same day at its approval stop, on its pairs (the port
 beside the old game, both themes, at 1 and 1.65; scratch: `claude-work/gm3/step17/approval/pairs/`; both the
@@ -569,7 +572,7 @@ From step 13, the armour (2026-12-11 and 12), each maker's six sheets in `claude
   from the brow to the back, in storm gold; glowing blue from legendary.
 - **Q81 Its shields: "Jagged storm shapes (Recommended)"** (2026-12-12): rims with lightning notches, the kite's point a
   bolt, the tower's top like a storm cloud, the storm logo big on every face, the buckler a rayed sun. The Church's
-  armour is built to Q78–Q81 and checked; its approval is next (step 13's entry in "Steps").
+  armour is built to Q78–Q81 and checked; approved by Q85.
 
 From step 13, the armour (2026-12-12 to 14), continued (the manager's log, `claude-work/gm3/step13/RESUME.md`; the sheets in
 `claude-work/gm3/step13/for-user/`: the Church of Talos's `13-ct-01` to `13-ct-06`, Abyss's `13-ab-01` to `13-ab-05`
@@ -577,45 +580,298 @@ From step 13, the armour (2026-12-12 to 14), continued (the manager's log, `clau
 GM2's of the same numbers:
 - **Q85 The Church of Talos's armour, helmets and shields: "Approved (Recommended)"** (2026-12-12; `13-ct-01` to
   `13-ct-06`). Asked with the manager's fit fixes to Roundtable's pieces the Church's reuse (the chainmail's gloves from
-  under the sleeve's end, the splint mail's upper arms lined).
+  under the sleeve's end, the splint mail's upper arms lined). Built to Q78–Q81; the body at most 9 mm through while
+  moving, as in Roundtable's approved set.
 - **Q86 Abyss's armour: "Creature carapace"**, not the recommendation (2026-12-12): curved overlapping shell plates like
-  an abyssal beast's hide, ridged, with spines down the back and the arms.
-- **Q87 Abyss's cloth: "None, bare metal (Recommended)"** (2026-12-12).
+  an abyssal beast's hide, ridged, with spines down the back and the arms. Less armour, more monster. Its ladder its
+  weapons' (the manager's): thorns and riveted straps, then violet teeth and the slit-pupil eye stone, then bone spines,
+  fangs and the jagged star, violet fissures alight at legendary. (Not "Bristling, jagged plate (Recommended)": plate
+  edges cut in saw teeth, spikes on the pauldrons, elbows, knees and knuckles, the Abyss eye on the chest, blackened
+  steel with violet trim; not spiked and otherwise plain, as the old game draws it.)
+- **Q87 Abyss's cloth: "None, bare metal (Recommended)"** (2026-12-12). The spiked outline reads clearly from every
+  side. (Not a tattered dark cloak with a violet lining; not chains and strips of dark cloth hanging from the belt and
+  the pauldrons.)
 - **Q88 Abyss's helmet: "One ridge of spikes"**, not the recommendation (2026-12-12): open-faced, one row of spikes from
-  the brow to the nape. Abyss makes no shields (the old game's; its Impshield masterwork is step 19's).
+  the brow to the nape. Abyss makes no shields (the old game's; its Impshield masterwork is step 19's). (Not "Crown of
+  spikes, open face (Recommended)": an open-faced helmet ringed by jagged spikes sweeping up and back, saw-toothed cheek
+  plates, the eye on the brow; not a closed visor cut like a fanged maw.)
 - **Q107 Abyss's first sheets: "More monstrous"** (2026-12-12): bigger, darker spines that show from the front, clawed
-  gauntlets, ridged greaves.
+  gauntlets, ridged greaves. Not the recommendation. The manager's note with the question: at full-figure size the plate
+  read partly as segmented armour, the beast showing most in the spines from behind, the shoulders and the helmet's
+  ridge. (Not "Approved (Recommended)"; not changes named by the user.)
 - **Q112 Abyss again: "Even more"** (2026-12-12), and **Q113** how: mandibles, the shoulders bigger (about 1.5 times,
-  with pincer hooks), horns; no tail.
+  with pincer hooks), horns; no tail. Q112 not the recommendation, on sheets with every spine about 40 % longer and dark
+  (bone from epic), thorns on the breast shells' edges, a taller ridge down the front, four claws on each steel fist
+  (the plate's and the splint mail's; the chainmail keeps its leather gloves), a spike on each knee, a tall ridge down
+  each greave with two spurs and a fang at each cheek plate's point. (Not "Approved (Recommended)"; not changes named by
+  the user.) Q113 three picked, "Mandibles (Recommended)", "Bigger shoulders" and "Horns", the recommendation and two
+  more: the cheek plates big curved mandibles framing the face like a beast's jaw, their points reaching forward past
+  the chin, the face open (Q66); the horns two, curved, sweeping back from the helmet's temples beside the ridge of
+  spikes (Q88). (Not "Segmented tail": a beast's tail of overlapping plates from the back of the waist to the knees.)
 - **Q114 Abyss's heavy armour and helmets: approved** (2026-12-12; `13-ab-01` to `13-ab-05`). Its light armour is the
-  light round's.
+  light round's. "Approved (Recommended)": the spines, claws, thorns, knee spikes and keeled greaves of Q107 and Q112
+  with Q113's additions; the big shells moved back in once to close a gap. (Its light armour: Q169–Q171.)
 - **Q115 Hearthforge's armour: "Plain perfect plate"** (2026-12-13): smooth broad plates, no fluting, in perfect
-  proportion; the old game's two copper bands across the chest and the ember dot (`forge-art.js` 619).
+  proportion; the old game's two copper bands across the chest and the ember dot (`forge-art.js` 619). Not the
+  recommendation; the master's hand only in the shape and the proportion, as on its weapons. (Not "Fluted master plate
+  (Recommended)": close-fitting plate with many narrow lames at the shoulders, elbows, hips and knees for the evasion
+  and crisp fluted ridges fanning across it; not furnace plate, a breastplate like a furnace mouth with flame-cut
+  edges.)
 - **Q116 Its ladder: "As its weapons"** (2026-12-13): uncommon copper rims, bands and rivets; rare the forge-arch mark
   (FA 561) on the breast and the brow and the ember stone in a round copper seat; epic copper flame tongues on the edges;
-  legendary the legs' copper lines burning, with embers.
+  legendary the legs' copper lines burning, with embers. The recommendation; common plain heavy steel. (Not "No flames":
+  a second copper band and engraved scrollwork at epic, only the ember stones glowing at legendary.)
 - **Q117 Its cloth: a hearth-red surcoat from rare** (2026-12-13): short, with the forge's mark, as Roundtable's tabard.
+  "Hearth-red surcoat from rare", not the recommendation. (Not "Nothing (Recommended)", the plate alone; not a smith's
+  leather apron with a hammer loop.)
 - **Q118 Its shields: arched, fluted metal** (2026-12-13): the kite's and the tower's tops arched like the forge's mouth,
-  flutes running out from a big copper boss with the ember; the buckler a deep fluted dish.
+  flutes running out from a big copper boss with the ember; the buckler a deep fluted dish. The recommendation;
+  all-metal faces, a copper rim from uncommon, the mark from rare, flame tongues at epic, burning lines at legendary.
+  (Not the hearth mark large on classic faces of wood or metal, as the Church's storm logo.)
 - **Q122 Hearthforge's armour, helmets and shields: approved** (2026-12-13; `13-hf-01` to `13-hf-06`). Its helmet the
-  open bascinet over the mail coif (Q66).
+  open bascinet over the mail coif (Q66). "Approved (Recommended)"; the body at most 9.0 mm through in the hardest pose,
+  as in the Church's; the copper boss with the ember on every rarity's shield, as Q118 reads. Two small points told with
+  the question: a slight kink in the helmet's rim at its lower front corner, and a small mark on the buckler.
 - **Q123 Hellmade's armour: "Infernal ornate"** (2026-12-13), **Q124** its ladder as its weapons', **Q125** crimson
-  bases from rare (the knife-pleated skirt), **Q126** a crown of spikes for its helmet.
+  bases from rare (the knife-pleated skirt), **Q126** a crown of spikes for its helmet. Q123 not the recommendation:
+  darker, devilish shapes, swept-back horned pauldrons, curling points, flame-shaped edges, still gold-trimmed. (Not
+  "Jeweller's plate (Recommended)": smooth flawless plate in elegant scalloped curves, its ornament gold filigree and
+  rubies in gold lozenges, as its weapons; not gothic fluted; not embossed parade armour.) Q124–Q126 the recommendation.
+  Q124: common flawless bare plate; uncommon gold bands and wire edging; rare gold scrolls and a ruby in its lozenge on
+  the breast and brow; epic horns of black horn and rows of gold lozenges with more rubies; legendary gold flames with
+  glowing hearts. (Not gold from common; not without the black horns at epic.) Q125: from the waist to above the knee,
+  gold-edged. (Not no cloth; not a crimson half-cape over one shoulder; not a crimson tabard with the mark.) Q126: a
+  smooth rounded helm whose brow band carries a ring of slender gold-tipped spikes like a coronet. (Not one tall fluted
+  spike; not an open face framed by a gold band of short spikes.) Made royal after Q130 (Q131, Q132).
 - **Q127 Hellmade's shields: "Flame-cut rims"**, not the recommendation (2026-12-13): ordinary kite, tower and round
-  outlines, each rim cut as a ring of gold flame tongues, a ruby boss.
+  outlines, each rim cut as a ring of gold flame tongues, a ruby boss. (Not "Horned tops (Recommended)": the kite's and
+  the tower's top corners sweeping up into two curling horns like the mark, the buckler's rim into two small ones; not
+  the mark's horned outline on every shield; not plain and gold-trimmed.)
 - **Q128 Their field: "Crimson always"**, not the recommendation (2026-12-13): a crimson enamel field at every rarity;
-  the ladder adds only gold and gems.
+  the ladder adds only gold and gems. (Not "Crimson from rare (Recommended)", a bare polished face below rare as its
+  cloth; not crimson from uncommon.)
 - **Q130 Hellmade's first sheets: not approved** (2026-12-13), in the user's words: "The armors do not look "royal"
-  enough to be hellmade".
+  enough to be hellmade". Built to Q123–Q128 (the sheets since made again under the same names): round pauldrons, each
+  with a steel horn sweeping back (black horn from epic) and three lames cut as flame tongues; flame wings at the elbows
+  and knees; a coronet of 12 spikes on the helm; from rare the skirt, belted in oxblood with a ruby buckle, in place of
+  the flame-cut tassets and the mail skirt (the manager's choice, told with the question); the shields' rims steel at
+  common and gold from uncommon, their steel boss gaining the ruby from rare and black horns from epic.
 - **Q131 What makes it royal** (2026-12-13, more than one chosen): "Crown helm (Recommended), Gilded plate, Royal cape"
   (not "Jewels throughout"): a real crown on a higher, rounder skull (a broad circlet with tall flame-shaped points and
   jewels); broad gold borders on every plate and gold filigree over the breastplate, pauldrons, elbows, knees and
   greaves, spreading at each rarity; a long cape from the pauldrons to the calves, gold-edged, held at the shoulders by
-  jewelled clasps.
+  jewelled clasps. The three the manager recommended together; the option had the cape swing on step 5's cloth springs
+  in the engine.
 - **Q132 How it climbs the rarities: "Shapes always (Recommended)"** (2026-12-13): the crown's form and the cape at every
   rarity, common in plain steel with a black cape; the gold, the crimson (from rare, Q125) and the gems by the ladder;
-  common the flawless bare plate (Q124), the borders and the filigree from uncommon, spreading.
-- **Q161 Hellmade's armour, helmets and shields: approved** (2026-12-14; `13-hm-01` to `13-hm-06`).
+  common the flawless bare plate (Q124), the borders and the filigree from uncommon, spreading. (Not royal from rare,
+  common and uncommon as first built; not gold from common, changing Q124 for its armour.)
+- **Q161 Hellmade's armour, helmets and shields: approved** (2026-12-14; `13-hm-01` to `13-hm-06`). "Approve
+  (Recommended)": reworked as Q130–Q132 asked, the cape crimson from rare with gold flames rising from its hem; the
+  shields unchanged. The body at most 9 mm through, as in the approved makers'.
+
+From step 13 again (2026-12-14), the light armour of the seven makers that make it and the clothing frame's first
+questions, the sheets in the same folder (each light armour maker's five, `-01-scale-armor.png`, `-02-brigandine.png`,
+`-03-leather-armor.png`, `-04-bodies.png` and `-05-moving.png`: Hearthforge's `13-hfl-`, Abyss's `13-abt-`, Hellmade's
+`13-hmt-`, Elven's `13-elt-`, Outlaw's `13-olt-`, Boreal Bolt's `13-bbt-`, the Vampiric's `13-vpt-`):
+- **Q162 Which maker's light armour first: "Hearthforge (Recommended)"** (2026-12-14): seven makers make light armour
+  (Abyss, Hearthforge, Hellmade, Elven, Boreal Bolt, Outlaw and the Vampiric), each a scale armour, a brigandine and a
+  leather armour, one maker a batch as in the heavy round. Hearthforge first, its heavy armour approved (Q122) and its
+  cut plain and finely fitted, so it sets the shared light frame the others build on; then Abyss, Hellmade, Elven,
+  Boreal Bolt, Outlaw and the Vampiric. (Not Elven first, the maker most at home in light armour; not Abyss first.)
+- **Q163 The light armours' cut: "As the old game (Recommended)"** (2026-12-14; the old drawings, `forge-art.js` 669–683
+  and `sprite-equipment.js` 384–423): each a fitted vest over a quilted tunic, sleeves to the elbow, with bracers and
+  boots (Q65); the scale armour and the brigandine to mid-thigh with a short skirt below, the leather armour shorter
+  with a strap across the chest and a buckle; the scale armour covered in overlapping scales, the brigandine cloth with
+  rows of rivet heads, the leather armour hardened leather with stitched seams. (Not small shoulder guards added on all
+  three; not long and layered, all three to the knee with a split skirt for riding.)
+- **Q164 The head with light armour: "Bare head (Recommended)"** (2026-12-14): no helmet, the hair showing, as the old
+  game draws light armour (heavy armour has its maker's helmet, Q66). (Not a cloth or leather hood by maker lying on the
+  shoulders; not a light leather or metal cap.)
+- **Q165 The legs under light armour: "Trousers, tall boots (Recommended)"** (2026-12-14): trousers in the lining's
+  material and boots to just below the knee, as the old game draws them. (Not trousers tucked into ankle boots; not a
+  light shin guard in the shell's material over the boots.)
+- **Q166 The light armours' shells on the sheets: "By the armour (Recommended)"** (2026-12-14): a light armour's main
+  part, its shell, can be leather or metal in the forge, and the sheets show one material a rarity: the leather armour's
+  in leathers, boiled leather, wolfhide, wyvern hide, drakehide and dragonhide; the scale armour's and the brigandine's
+  in the heavy sheets' metals, iron, Damascus steel, Blacksteel, Vulcan Alloy (orange at epic, for every maker) and Star
+  Metal; the linings cloth, wool, silk, velvet, woven mana and woven starlight, so they stand apart from a leather
+  shell. (Not leathers for all three, the scale armour as scaled leather and the brigandine as leather over its plates;
+  not the heavy ladder's metals for all three.)
+- **Q167 The brigandine's outside: "The maker's cloth (Recommended)"** (2026-12-14): a brigandine is metal plates
+  riveted inside a cloth cover; with a metal shell (Q166) its cover is cloth in the maker's own colour (Hearthforge's
+  hearth red, as its surcoat), the plates' bands showing as shapes under it and the rivet heads in rows in the shell's
+  metal. (Not the metal showing as the old game paints it, riveted horizontal plates with no cloth over them,
+  `forge-art.js` 675; not the cover in the lining's cloth.)
+- **Q168 Hearthforge's light armour and the light frame: "Approve (Recommended)"** (2026-12-14; `13-hfl-01` to
+  `13-hfl-05`): the shared frame the other six makers build on (Q162–Q167): a quilted tunic, the vest, trousers, tall
+  boots and bracers, the head bare. The body at most 8 mm through, as in the approved heavy armour; the leather armour's
+  open shoulder caps are left out of that measure, which misreads a lifted flap (the magenta check shows no body under
+  them).
+- **Q169 Abyss's light armour: "Beast hide (Recommended)"** (2026-12-14): its heavy armour a creature's carapace of bare
+  metal (Q86, Q87, Q114), each light vest reads as a beast's hide: pointed, thorned scales like a reptile's; the leather
+  dark and hide-like with a spined ridge down the back; spikes on the shoulders (as the old game's on its mail and
+  leather, `forge-art.js` 617) and spined bracers. Its ladder its heavy armour's: thorns at uncommon, violet teeth and
+  the slit-pupil eye stone at rare, bone spines and the jagged star at epic, violet fissures alight at legendary. (Not
+  small carapace shells laid over the plain frame at the chest and shoulders; not the frame with only its ladder's marks
+  and the shoulder spikes.)
+- **Q170 Abyss's brigandine cover: "Black-violet leather (Recommended)"** (2026-12-14): its heavy armour has no cloth
+  (Q87), so the cover is the forge's Abyss leather (black with a violet cast, as its grips) over the plates, the rivet
+  heads in the shell's metal. (Not a deep violet cloth; not a plain black cloth.)
+- **Q171 Abyss's light armour: "Approve (Recommended)"** (2026-12-14; `13-abt-01` to `13-abt-05`): bigger keeled scales
+  drawn to a point, each with a lit and a shaded face; a back ridge of small pointed shells, a spine on each; the
+  spikes, the cover and the ladder as Q169 and Q170 gave them (the violet teeth and the eye on the upper chest). The
+  body at most 8 mm through, the leather's shoulder caps left out as before. One small change reached Hearthforge's
+  approved brigandine, told with the question: a backing under its rows, where a slit under the bust let the tunic show
+  through; its look otherwise unchanged.
+- **Q172 Hellmade's light armour: "Royal, as its heavy (Recommended)"** (2026-12-14): as royal as its reworked heavy
+  armour (Q131, Q161): perfectly regular round scales ("drawn with a ruler and a compass") and its heavy armour's ladder
+  (Q124): common the flawless bare vest; uncommon broad gold borders at the neckline, armholes and hem, the old game's
+  wavy gold line across the chest (`forge-art.js` 618) and gold rivets; rare gold filigree on the breast and the ruby
+  lozenge; epic the filigree spreading to the back and bracers, rows of gold lozenges and more rubies; legendary gold
+  flames with glowing hearts along the hem. (Not only the old game's marks, the wavy gold line, the gold hem line and
+  the ruby, richer by rarity, with no filigree or broad borders.)
+- **Q173 A cape with Hellmade's light armour: "The same cape (Recommended)"** (2026-12-14): the heavy armour's royal
+  cape (Q131, Q132), from the shoulders to the calves, with its ladder (black, then crimson from rare; gold borders,
+  rubies, flames), clasped at the shoulders as light armour has no pauldrons; it swings on step 5's cloth springs in the
+  engine. (Not a short shoulder cape to about the waist; not no cape.)
+- **Q174 Hellmade's brigandine cover: "As its cape (Recommended)"** (2026-12-14): black at common and uncommon, crimson
+  from rare, matching the cape (Q125, Q132); the rivet heads in the shell's metal at common, gold from uncommon. (Not
+  crimson at every rarity; not Hellmade's dark oxblood leather, as its grips.)
+- **Q175 Elven's light armour: "Smooth and flowing"**, not the recommendation (2026-12-14): ordinary round scales and
+  plain plates, the elegance from long curved seams and a sash across the chest rather than from leaf shapes. (Not "Leaf
+  scales (Recommended)": scales cut as pointed leaves with a raised midrib, the brigandine in deep green leather with
+  leaf-shaped rivet heads, the leather vest tooled with vine lines, leaf points at the collar and hem; not bark and
+  leaf, hardened leather shaped like bark plates.)
+- **Q176 Elven's light ladder: "As its weapons (Recommended)"** (2026-12-14): common plain leaves; uncommon a living
+  vine climbing from the hem, veins on the leaves; rare gilding, gold leaves at the shoulders and an oval green stone at
+  the breast; epic leaves and tendrils spreading to the bracers and back; legendary gold leaf wings sweeping up from the
+  shoulders and glowing blossoms on the vine. (Not the same without the wings, glowing blossoms along the hem and collar
+  at legendary to keep the outline slim.)
+- **Q177 Boreal Bolt's light armour: "Hunter, fur collar (Recommended)"** (2026-12-14): the hunters' maker's practical
+  ranger's armour against the cold: a fur collar and fur tops on the boots, dark cord lacing up the sides, cord-bound
+  bracers, a pouch on the belt; plain scales and brigandine in flat steel. (Not plain, with no fur anywhere; not a short
+  fur mantle over the shoulders with a hood hanging at the back.)
+- **Q178 Boreal Bolt's light ladder: "As its weapons (Recommended)"** (2026-12-14): common flat steel, dark cord and
+  fur; uncommon riveted plates bound with cord; rare silver trim and the hunts tallied as rows of notch marks on the
+  breast and bracers; epic silver bands at the shoulders and bracers and the arrow mark on the chest; legendary lines of
+  cold light along the seams, the arrow mark alight. (Not fewer marks, without the tallies.)
+- **Q179 Elven's light colours: "Pale, white and silver"**, not the recommendation (2026-12-14): a white silk sash, a
+  pale grey-green brigandine cover and silver seams (gold from rare, by Q176). (Not "Deep green, silver (Recommended)":
+  a green silk sash and the cover in deep green leather; not earthy, a brown leather sash, a forest green cover and
+  bronze seams.)
+- **Q180 Boreal Bolt's fur and cover: "Grey wolf, blue-grey (Recommended)"** (2026-12-14): grey-white wolf fur at the
+  collar and boot tops, the brigandine's cover a cold dark blue-grey cloth. (Not snow-white fur with a deep dark blue
+  cover; not brown fur with a brown leather cover.)
+- **Q181 Outlaw's light armour: "Scrap, lashed (Recommended)"** (2026-12-14): as its weapons (Q37): scales of mismatched
+  scrap steel with notches and hammer marks, the brigandine patched with odd leather and cloth with nails for rivets,
+  the leather vest of crudely stitched patched hides, rope lashings at the shoulders, rag-wrapped bracers, a rag scarf
+  at the neck. (Not rough but whole, matching pieces of dull, worn metal and leather.)
+- **Q182 Outlaw's light ladder: "As its weapons (Recommended)"** (2026-12-14): common the scrap vest; uncommon more
+  nails and lashings; rare trophies, fangs and feathers on a cord at the shoulder; epic stolen finery, a noble's gold
+  chain or brooch and a silk sash; legendary a looted charm on the chest that glows. (Not more trophies at epic, a skull
+  at the shoulder and a fur strip, in place of the finery.)
+- **Q183 The Vampiric's light armour: "Thorns and roses, cape"**, not the recommendation (2026-12-14): as its casters
+  (Q47): black-iron scales, a high stiff collar, black-iron thorn vines across the breast and shoulders, roses in red
+  glass, the leather and the brigandine's cover a deep crimson-black; and a black cape with a crimson lining and a
+  standing collar, from the shoulders to the calves, as Hellmade's light armour has (Q173). (Not "Thorns and roses
+  (Recommended)", the same with no cape; not bat and blood, bat-wing shoulder plates and blood-red gems.)
+- **Q184 The Vampiric's light ladder: "As its casters (Recommended)"** (2026-12-14): common the black-iron vest and high
+  collar; uncommon black-iron thorn vines over the breast and shoulders; rare the roses bloom in red glass; epic gold
+  edges the thorns and the collar; legendary a great rose at the breast that glows. (Not the roses from uncommon, with
+  more thorn vines on the back and bracers at rare.)
+- **Q185 Hellmade's light armour: "Approve (Recommended)"** (2026-12-14; `13-hmt-01` to `13-hmt-05`): royal regular
+  scales, gold borders from uncommon, the wavy gold chest line and the ruby, the heavy armour's cape, gold flames at
+  legendary; as the cape covers the back, the epic filigree went to the bracers and the skirt's front panel. The body at
+  most 8.0 mm through (on the tunic's sleeve), no worse than in the approved frame.
+- **Q186 The Vampiric's light metal: "Black, then ladder (Recommended)"** (2026-12-14): its scales and bracers black
+  iron at common and uncommon, in place of the frame's pale iron and Damascus steel; Blacksteel at rare, Vulcan Alloy at
+  epic and Star Metal at legendary, as every maker's. (Not the frame's ladder at every tier, the black iron only in the
+  thorn vines and the collar; not black iron at every tier, the ladder's metal only on the collar's rims, the rivets and
+  the edges.)
+- **Q187 The Vampiric's light leather: "Crimson-black, then reds (Recommended)"** (2026-12-14): the leather vest and its
+  bracers crimson-black in place of the brown, grey and green leathers from common to rare (boiled leather, wolfhide and
+  wyvern hide, Q166); drakehide at epic and dragonhide at legendary, as every maker's. (Not crimson-black at common and
+  uncommon only, as the metal (Q186); not crimson-black at every tier, the ladder only in the fittings and the lining.)
+- **Q188 The Vampiric's cape: "Gold edge from epic (Recommended)"** (2026-12-14): the same black cape with its crimson
+  lining at every tier; from epic its standing collar and front edges get a gold border, as the thorns and the vest's
+  collar do. (Not the same at every tier; not black-iron thorn vines climbing the cape's hem, red-glass roses on them
+  from rare and gold from epic.)
+- **Q189 Elven's light armour: "Approve (Recommended)"** (2026-12-14; `13-elt-01` to `13-elt-05`): the white silk sash
+  knotted at the hip, silver seams (gold from rare), the vine from uncommon, gold shoulder leaves and the green stone at
+  rare, tendrils on the bracers and back at epic, gold leaf wings and glowing blossoms at legendary. The body at most
+  8.0 mm through, no failures, as in the approved frame.
+- **Q197 Outlaw's light armour: "Approve (Recommended)"** (2026-12-14; `13-olt-01` to `13-olt-05`): mismatched scrap
+  scales, some notched and hammer-marked; a patched brigandine and leather vest; rope at the shoulders, rag bracers and
+  a red rag scarf; uncommon nails and more lashings; rare fangs and feathers on a cord at the left arm; epic a gold
+  chain and a blue silk sash; legendary a looted charm with a glowing green stone. 96 renders, no failures, the body at
+  most 8.0 mm through, as in the approved makers'.
+- **Q198 Boreal Bolt's light armour: "Approve (Recommended)"** (2026-12-14; `13-bbt-01` to `13-bbt-05`): a grey wolf-fur
+  collar and boot tops, dark cord lacing up both sides, cord-bound bracers, a belt pouch and a blue-grey brigandine
+  cover; uncommon plates bound with cord; rare silver fittings and tally notches; epic silver bands and the arrow mark;
+  legendary cold light in the lacing and hem. The manager's own art call, told with the question: the side lacing sits a
+  little forward of the side seam and is wider than first built (at the side the arms hid it, and at a sheet's size it
+  read as a crack). 96 renders, no failures, the body at most 8.0 mm through.
+- **Q199 Which maker's clothing first: "Institute (Recommended)"** (2026-12-14): clothing, step 13's last armour
+  category, is the robe, the coat and the garb, each of three parts (the weave, the main cloth; the lining; the trim, a
+  fabric or a metal), made by seven makers (the Institute of Magic, the Church of Talos, Elven, Boreal Bolt, Hellmade,
+  Outlaw and the Vampiric). The Institute of Magic first, making only clothing and the plainest ("cut plainly, wards
+  stitched along its seams like lecture notes"), sets the shared clothing frame; then the Church of Talos, Elven, Boreal
+  Bolt, Hellmade, Outlaw and the Vampiric, one maker a batch. (Not the Church of Talos first; not Elven first.)
+- **Q200 The clothing's shapes: "As the old game (Recommended)"** (2026-12-14), on all six bodies: the robe ankle-length
+  and flared, the front wrapped over (a trim line from the shoulder to the hip), a sash at the waist, wide sleeves with
+  trimmed cuffs, a trimmed hem; the coat fitted and belted, with fitted sleeves and tails to the knee open at the front
+  below the belt, a trimmed hem; the garb a tunic to the hips with a wide sash and wide sleeves, over the legwear. (Not
+  longer and looser, the robe trailing to the floor with bell sleeves, the coat to mid-calf, the garb to mid-thigh; not
+  shorter and practical.)
+- **Q201 The head with clothing: "Hood down, but can be toggled to up"**, the user's own answer (2026-12-14): a hood in
+  the weave resting down on the back and shoulders on all three, and a hood-up state modelled too, hiding most of the
+  hair; where it is switched, Q203. (Not "Bare head (Recommended)", the hair showing as with light armour (Q164) and the
+  old game's forged clothing; the answer joins the other two options, "Hood down" and "Hood up".)
+- **Q202 What is worn below the clothing: "Trousers and boots for males and skirt with long boots for females"**, the
+  user's own answer (2026-12-14): under the coat and the garb, men wear trousers and boots, women a skirt and long
+  boots; their length Q204, under the robe Q205. (Not "Trousers, boots (Recommended)": trousers in the lining's cloth
+  and the light armour's tall boots for all, soft low shoes under the robe; not the tall boots under the robe too; not
+  trousers and soft low shoes under all three.)
+- **Q203 Where the hood is switched: "Per hero, on equipment (Recommended)"** (2026-12-14): a "Hood up" switch beside
+  the worn clothing on the hero's equipment screen, saved with that hero; the hero's figure in battle and in menus
+  follows it; the inventory's item pictures show the hood down. Step 20's to do (the screens). (Not one game setting,
+  "Hoods up", for every hero at once; not per item, each clothing item keeping its own hood state, carried over to
+  another hero.)
+- **Q204 The women's skirt and boots under clothing: "Short skirt, with boots up to knees"**, the user's own answer
+  (2026-12-14): as the manager builds it, a pleated skirt to mid-thigh in the lining's cloth, as the trousers, with
+  boots up to the knees; for now the skirt follows the thighs as the armour's skirts do, and gets cloth springs later
+  with the other cloth (step 18). (Not "Knee skirt, tall boots (Recommended)": a skirt to just above the knee with the
+  light armour's boots to just below it; not "Short skirt, thigh boots", boots over the knee to the thigh; not a long
+  skirt to mid-calf over the tall boots.)
+- **Q205 What is worn under the robe: "Soft shoes"**, not the recommendation (2026-12-14): soft low shoes for everyone
+  under the robe, nothing else showing, unlike the coat and the garb. (Not "The same as the others (Recommended)": men
+  trousers and boots, women a skirt and long boots, the boots showing at the robe's hem and when it moves.)
+- **Q206 The Institute of Magic's clothing: "Scholar's gown"**, not the recommendation (2026-12-14): an academic look in
+  the Institute's slate blue and silver (its casters' plain scholar's silver, Q45): a stiff standing collar with two
+  tabs, a slate-blue stole with silver ends over the shoulders, a row of small buttons; wards only at the stole's ends.
+  (Not "Plain, ward-stitched seams (Recommended)": as the old game's line for it, every seam running with tiny ward
+  glyphs stitched in silver thread like notes in a margin, a small silver badge at the breast; not bare at common, the
+  ward stitching from uncommon up.)
+- **Q207 The Institute's clothing ladder: "As its casters (Recommended)"** (2026-12-14), as its casters' rings, star,
+  orbit and motes (Q49): common the plain cut (the option's ward-stitched seams read by the manager as the stole's
+  wards, after Q206); uncommon silver bands at the cuffs and hem; rare a silver star badge at the breast and on the
+  hood; epic a ring of embroidered orbits round the star and along the hem; legendary the stole's wards and the motes on
+  the orbits glow. (Not the wards spreading over more seams at each rarity; not scholar's honours, a cord, a stole, a
+  chain and a medal.)
+- **Q208 A metal trim on clothing: "Metal-thread braid (Recommended)"** (2026-12-14): the trim (the bands at the hem,
+  cuffs, front edges and sash) is a fabric or a metal, the player's pick when forging; a metal trim (iron, silver,
+  Vulcan Alloy and so on) is woven braid in the metal's tone with a metallic sheen, still cloth that bends with the
+  garment. (Not plain cloth bands in the metal's colour, with no sheen; not thin riveted metal plates at the hem and
+  cuffs with a metal buckle on the sash.)
+- **Q209 The Vampiric's light armour: "Approve (Recommended)"** (2026-12-14; `13-vpt-01` to `13-vpt-05`): built to Q183,
+  Q184 and Q186–Q188: a high black-iron collar open at the throat; the black cape lined in crimson with a standing
+  collar, clasped on the chest; uncommon black-iron thorn vines over the shoulders and breast; rare red-glass roses on
+  the vines and, the manager's addition told with the question, red stones in the cape's clasps; epic gold on the
+  collar, the thorn tips, the clasps and the cape's edges and collar; legendary a great rose alight at the breast (pale
+  on the still sheets, red light in the game). 96 renders, no failures, the body at most 8.0 mm through. With it all
+  seven makers' light armour is approved: Hearthforge's (Q168), Abyss's (Q171), Hellmade's (Q185), Elven's (Q189),
+  Outlaw's (Q197), Boreal Bolt's (Q198) and the Vampiric's (Q209).
 
 From step 11, its report (2026-12-12):
 - **Q82 The item's size in the hand: "A field on the race (Recommended)"** (2026-12-12; step 11's question on Q2: GM2-P38
@@ -786,21 +1042,22 @@ list of the differences from the old screen, `differences.txt`):
 From step 18's second batch (2026-12-14), its report at GM3-P23's re-measure point: the approved heavy armour built on
 the average man and packed came to about 1,014 MB for the 540 garments on the six bodies, sixteen times the plan's
 estimate (scratch: `claude-work/gm3/step18/b2/proto/`):
-- **Q190 The armour's size: "Shared pieces, materials unchanged (Recommended)"** (2026-12-14): an armour on a body is a
-  list of piece models, each stored once per maker and body where its geometry and materials repeat; the packs stay in
-  git, each file under 50 MB (the manager's rule of the same day: GitHub's recommended largest file). The manager's
-  condition: the real totals measured when built, and a stop above about 450 MB ("How it works", step 18, batch 2a: they
-  came to 410.2 MB: the garments 391.1 MB, the shields 14.3 MB, the mannequins 4.8 MB). (Not: slots whose tones climb
-  the rarity ladder, step 13's materials written again as roles, about 250 MB; GM2-P46's smaller model record, engine
-  work outside the step; a lighter build of the dense pieces, a change to the approved look; or the garments as they
-  are, about 1 GB.)
-- **Q191 The cloths' tones: step 13's, for all ten fabrics, everywhere** (2026-12-14): the ten fabrics that are also
-  strings (wool, linen, steel thread, golden thread, magithread, woven mana, voidthread, woven starlight, gold-Vulcan
-  thread, dragonvein), which had batch 1's tones in their records and other tones on the approved armour sheets, take
-  step 13's (`arm13.py`'s `CLOTHS`), and the bowstrings with them; the leathers, silk and velvet, which had none, take
-  step 13's too. (Not batch 1's for all ten; not a tone of their own for a cloth in the record.)
-- **Q192 A magic thread worn: unlit** (2026-12-14): only a string glows (Q148); a magic cloth lining an armour stays
-  unlit, as the legendary sheets show the woven starlight lining (`ItemPalettes.Part`'s `threadGlows`).
+- **Q190 The armour's size: "Share pieces, in git (Recommended)"** (2026-12-14): an armour on a body is a list of piece
+  models, each stored once per maker and body where its geometry and materials repeat; the packs stay in git, each file
+  under 50 MB (the manager's rule of the same day: GitHub's recommended largest file). The manager's condition: the real
+  totals measured when built, and a stop above about 450 MB ("How it works", step 18, batch 2a: they came to 410.2 MB:
+  the garments 391.1 MB, the shields 14.3 MB, the mannequins 4.8 MB). (Not: slots whose tones climb the rarity ladder,
+  step 13's materials written again as roles, about 250 MB; GM2-P46's smaller model record, engine work outside the
+  step; a lighter build of the dense pieces, a change to the approved look; or the garments as they are, about 1 GB.)
+- **Q191 The cloths' tones: "Armour's tones (Recommended)", step 13's, for all ten fabrics, everywhere** (2026-12-14):
+  the ten fabrics that are also strings (wool, linen, steel thread, golden thread, magithread, woven mana, voidthread,
+  woven starlight, gold-Vulcan thread, dragonvein), which had batch 1's tones in their records and other tones on the
+  approved armour sheets, take step 13's (`arm13.py`'s `CLOTHS`), and the bowstrings with them; the leathers, silk and
+  velvet, which had none, take step 13's too. (Not batch 1's for all ten; not a tone of their own for a cloth in the
+  record.)
+- **Q192 A magic thread worn: unlit, "Unlit as a lining (Recommended)"** (2026-12-14): only a string glows (Q148); a
+  magic cloth lining an armour stays unlit, as the legendary sheets show the woven starlight lining
+  (`ItemPalettes.Part`'s `threadGlows`).
 - **Q193 The fit woman's bust preset: "Variant B for now (Recommended)"** (2026-12-14): the female mannequins, packed
   since batch 2a (`models-mannequins.pak`), carry step 5's bust chains, whose preset the game's data hadn't (the editor
   reported each as a missing reference); `bust` comes into `Assets/Data/data/springs/` at step 5's variant B
@@ -897,8 +1154,8 @@ The springs:
   Blender can't run the simulation; the engine's simulated pose written into a scene and rendered by Blender still holds
   the swung skinning to Blender.
 - **GM3-P7 Vertices weighted to chain joints leave the ground's and the contacts' shapes (`Actor.GroundOf`,
-  `ModelData.LowestAtRest`, `Contacts.cs`) (E-M6)**: otherwise a tail's lowest point lifts the figure (Q85's 80 cm in
-  `death`).
+  `ModelData.LowestAtRest`, `Contacts.cs`) (E-M6)**: otherwise a tail's lowest point lifts the figure (GM2's Q85's 80 cm
+  in `death`).
 - **GM3-P8 Each hanging piece brings its own chain, joined to the body by bone names; the body keeps only the bust's two
   bones (E1 a)**: any hair style or garment gets the chains it needs and a modder adds one with the piece; the fit women's
   26 hair bones become the hair part's.
@@ -1571,7 +1828,7 @@ Nothing of GM3 yet: the sheet's five slots are inert (`equipment-slot-future`,
 - **Ground and contacts:** `Actor.GroundOf` (60–67) takes the lowest point at rest of the body and the garments (a tail
   counts: tails are garments, `Tools/Models/humanoid/parts/tail.py`); GM2-P37's contacts are worked out at bind per
   skeleton, worn set and clip (`Animation/Contacts.cs`). The lizardman's rigid tail passes up to 58 cm through the ground
-  in `death`, and the contact pass lifts the body up to 80 cm (Q85).
+  in `death`, and the contact pass lifts the body up to 80 cm (GM2's Q85).
 - **The model data:** `ModelNode` (`Render3D/ModelData.cs` 69–88, record v2) has no extras; `GltfImport.ExtrasOf`
   (143–196) reads extras for ink, hatching, animation events, measures, contacts and the light's angle only.
   `ModelMaterial` (46–59, v1): a slot name, a base colour, double-sidedness, emission, unlit, hatching; no picture.
@@ -1909,7 +2166,7 @@ After GM2's hero flow (`Tools/Packaging/end_to_end.py`): Dev Mode on, the Invent
 sheet captured and the slot judged by the approved look's colours; the character continued and the sword still worn;
 an armour piece forged and its slot filled. `check-packages.sh` gains the new `data.pak` entries and the models' packs.
 
-### The springs (GP-11g–GP-11i, Q85; Q3, Q16; GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48)
+### The springs (GP-11g–GP-11i, GM2's Q85; Q3, Q16; GM3-P2–GM3-P10, GM3-P39–GM3-P43, GM3-P47, GM3-P48)
 
 How they are built and what was measured: `Docs/Animation.md`, "Spring bones".
 - **The algorithm** (GM3-P2): `VRMC_springBone` 1.0 with `VRMC_springBone_limit` and `VRMC_springBone_extended_collider`
@@ -1958,7 +2215,7 @@ How they are built and what was measured: `Docs/Animation.md`, "Spring bones".
   tests run.
 - **The bust** (GP-11h): one joint a side, high stiffness, low drag, a cone limit of about 6–8°, no colliders; female
   bodies only.
-- **Tails** (Q3, Q85): stiff enough to keep their approved shape and swing around it; on the ground, by the plane
+- **Tails** (Q3, GM2's Q85): stiff enough to keep their approved shape and swing around it; on the ground, by the plane
   collider, only when the figure goes down. GM2's 72 tail models (12 kinds × 6 bodies, `parts/tail/*`) get chains and are
   rebuilt, the lizardman's and the Half-Beast's packs with them. Vertices weighted to chain joints leave
   `Actor.GroundOf`, `ModelData.LowestAtRest` and the contact shapes (GM3-P7), so `death` no longer lifts the figure.
@@ -1981,7 +2238,7 @@ How they are built and what was measured: `Docs/Animation.md`, "Spring bones".
   No preset cures it (gravity adds no sideways pull and less stiffness only slows the slide); a solver change (ground
   friction, the target held above the ground) would leave three-vrm.
 - **The old-style models meanwhile:** GM2's hair stays bound to the head and its outfits skinned as approved until the
-  rework; the tails are the exception (Q85).
+  rework; the tails are the exception (GM2's Q85).
 - **Tests** (GM3-P2, GM3-P6, GM3-P10), each shown able to fail: test chains built by `make_models.py` (a pendulum, a
   ring of skirt panels, a tail over a ground, a hair chain around a head sphere); the length kept exactly every step;
   gravity alone hangs a chain straight down; stiffness 1 and gravity 0 keep it at rest; no tail inside a collider or
@@ -2130,7 +2387,7 @@ brings new-style heroes (the rework, or the first that shows a new-style face).
 | Sounds | 5 | Q13 |
 | Spring presets | about 6 (long hair, bust, pleated skirt, cape, the tails' kinds) | GM3-P4 |
 | Fit bodies | 6 mannequins and the fit woman's hair part | GM3-P22 |
-| Tails rebuilt with chains | 72 (12 kinds × 6 bodies) | Q3, Q85 |
+| Tails rebuilt with chains | 72 (12 kinds × 6 bodies) | Q3, GM2's Q85 |
 | Spring test models | 4 test chains and a skirted, caped test outfit | GM3-P10 |
 | Weapon parts | about 175 part designs (blades 4 × 7, axe heads 2 × 7, blunt heads 4 × 7, spearheads 2 × 7, handles 3 × 7 and the staff's 7, the club 1, guards 4 × 8, bow limbs 3 × 6, crossbow stocks 6), one shape each with the rarities' finish and pieces (O3); the models that makes worked out by step 9's first batch | GM3-1, O3 |
 | Caster parts | about 35 (handles about 6 makers × 2 sizes, settings 6 × 2, 3 stone cuts, 6 hands) | |
@@ -2180,8 +2437,8 @@ Each resolved without a choice the user didn't make.
    come with the rework.
 4. **Q16 and Style.md point 10:** the arms collide, so locks no longer pass through a raised forearm; shields don't, so
    locks may pass through one.
-5. **Q3 and Q85 ("resting on the ground"):** a standing figure's tail holds its shape; it lies on the ground when the
-   figure goes down.
+5. **Q3 and GM2's Q85 ("resting on the ground"):** a standing figure's tail holds its shape; it lies on the ground when
+   the figure goes down.
 6. **Q4 (glyphs on items) and GM3-P21 (no pictures on materials):** the glyphs are modelled, 24 meshes from the old SVG
    paths.
 7. **Q15 (compact) and GM1-8 (the old panels):** a deviation from the old slots by the user's choice, shown as captures
@@ -2371,9 +2628,9 @@ A1–A4, B1–B4 and C the rules and screens survey's).
    - Approval stop: the videos (hair, bust, skirt, cape, tails; three variants each), a variant picked per kind, then
      corrections by word; measured before (the tails' and locks' distances into colliders and the ground, the largest
      angles, no jump past a bound).
-   - Finished: Q85's `death` without the lift; the tests on the real chains; the springs running in the game's live
-     figures (the sheet, the carousel, the maker: tails swing), their comparisons with the springs off and one skinning
-     check (GM3-P6); the cost of the carousel's figure measured on the GPU and lavapipe.
+   - Finished: GM2's Q85's `death` without the lift; the tests on the real chains; the springs running in the game's
+     live figures (the sheet, the carousel, the maker: tails swing), their comparisons with the springs off and one
+     skinning check (GM3-P6); the cost of the carousel's figure measured on the GPU and lavapipe.
 6. **The tones and the ink for new-style models** (engine; S5's decided part; GM3-P14–GM3-P17). A worker on `gm3-step6`
    from 2026-12-06 (with 6b and 6c); done 2026-12-07 ("How it works", step 6).
    - Owns: per-material lit, shadow, shine and glow tones; the band per material in each draw; the hard highlight
@@ -2525,7 +2782,7 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
     - One shape per part and maker with each rarity's added finish and pieces, every part shaped by the item's rarity
       and coloured by its own material (O3); in the study's look (O1). The first batch works out the garments' count
       after the ladder, and its approval confirms the mannequin's tone (GM3-P46).
-    - **Running (2026-12-12):** Roundtable first, one maker a batch (Q64), each armour the whole outfit (Q65), a helmet
+    - **Running (2026-12-15):** Roundtable first, one maker a batch (Q64), each armour the whole outfit (Q65), a helmet
       with every heavy armour as the old game's (Q66), Roundtable's blue tabard from rare (Q67). Roundtable's full
       plate, chainmail and splint mail approved on 2026-12-11 (Q68, confirming GM3-P46's mannequin tone) and its three
       shields (Q69). Dwarven's first batch rejected the same day (Q74), made again bulkier with the mail skirt kept and
@@ -2533,10 +2790,13 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
       storm templar with a cape, in the Apostles' blood red, a gold bolt for the helmet's crest, jagged storm shields)
       built and checked, approved on 2026-12-12 (Q85); then Abyss's (Q86–Q88, Q107, Q112–Q114, approved 2026-12-12),
       Hearthforge's (Q115–Q118, Q122, 2026-12-13) and Hellmade's (Q123–Q128, Q130–Q132, Q161, approved 2026-12-14): the
-      heavy armour of all six makers approved, in the repo with step 18's batch 2a. Then the light armour and clothing
-      (the makers with no heavy armour, Elven, Boreal Bolt, Outlaw, the Institute of Magic and Vampiric, and the heavy
-      makers' light armour; Q162–Q188) and Outlaw's shields, as the old game's `ARMOR_MAKERS` give them (FE 823–836).
-      What step 18 must take from the approved batches: "How it works", "The manager's art in scratch".
+      heavy armour of all six makers approved, in the repo with step 18's batch 2a. The light armour is approved for all
+      seven makers that make it (Abyss, Hearthforge, Hellmade, Elven, Boreal Bolt, Outlaw and the Vampiric), on the
+      shared frame Hearthforge's set, on 2026-12-14 (Q162–Q189, Q197, Q198, Q209), for step 18's batch 2b. The clothing
+      frame is in progress on the Institute of Magic (Q199–Q208), its sheets not made yet. Still to come: the clothing
+      of the six other makers that make it, one a batch after the Institute (Q199), and Outlaw's shields, as the old
+      game's `ARMOR_MAKERS` give them (FE 823–836). What step 18 must take from the approved batches: "How it works",
+      "The manager's art in scratch".
 
 Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
 
@@ -2607,6 +2867,12 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       Roundtable's tabard were to swing on step 5's cloth springs in the engine; in the scratch renders they follow the
       hips by a weight rule, and in the repo too since batch 2a (the manager's choice of 2026-12-14: the chains come when
       armour is first worn on a moving figure).
+    - Takes from step 13's light armour and clothing, for batch 2b and the clothing's batch (the user's answers of
+      2026-12-14 in "Questions from the steps"): the seven makers' light armour as approved (Q168, Q171, Q185, Q189,
+      Q197, Q198, Q209), its shells by the armour on the sheets (Q166) and the brigandine's cover in the maker's cloth
+      (Q167); Hellmade's and the Vampiric's light capes on step 5's cloth springs (Q173, Q183), as the other capes when
+      armour is first worn on a moving figure; the clothing as its makers are approved, its hood both down and up (Q201,
+      Q203) and the women's skirt following the thighs until the cloth springs (Q204).
     - **Batch 1, done** (step 9's weapons and casters; a worker on `gm3-step18`, 2026-12-13; "How it works", step 18):
       - the families `weapon-parts` and `caster-parts` and `make-parts.sh`, with faces that lay in one plane stood
         0.2 mm apart (the manager's call);
@@ -2633,8 +2899,8 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       - the editor's open listing the game's own packs' entries unread, each record read when used (Q194, Q195), and the
         mod check's game side shipped in `data.pak`, a start and the editor's checks reading only what a mod touches
         (Q196).
-      Left: batch 2b (the light armour and clothing, Q162–Q188, being made), Outlaw's shields, step 19's, and the hero
-      wearing the armour (step 20).
+      Left: batch 2b (the light armour, approved for all seven makers: Q168, Q171, Q185, Q189, Q197, Q198, Q209), the
+      clothing's batch (being made, Q199–Q208), Outlaw's shields, step 19's, and the hero wearing the armour (step 20).
 19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9
     (O1 and O3 answered).
     - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
@@ -2656,6 +2922,9 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       measured; masks in place; the screens' fixtures unchanged.
     - To do (the user's Q160, 2026-12-13): the bow's details box 420 × 112 like the weapons' (step 15's
       `InventoryMarkup.ForgedViewClass` gives it the upright 420 × 150, `is-upright`), the bow lying in it (Q141).
+    - To do (the user's Q203, 2026-12-14): a "Hood up" switch beside the worn clothing on the hero's equipment screen,
+      saved with that hero; the hero's figure in battle and in menus follows it; the inventory's item pictures show the
+      hood down (step 13 models the clothing's hood both ways, Q201).
 21. **End to end and the close** (C). After 20 and the first weapons and shields in the hands.
     - Owns: `end_to_end.py`'s last steps (an armour piece forged and its slot and picture; the sword in the hero's hand
       on the sheet); the old checks' remaining GM3 halves; `check-packages.sh`'s new entries; the user's "Checks by hand
@@ -3340,8 +3609,8 @@ the ground).
   Every joint hinged (Q31). Presets `skirt-pleated` (the 13 chains across the front `skirt-front`, softer and heavier:
   Q40, `garments.SKIRT_FRONT`, `figure.CHAIN_PRESETS`) and `cape`; the approval's variants give the skirt's a hit radius
   of 4 cm and the cape's 3 cm (Q40, Q41; the hair's 2 cm).
-- **The tails** (`Tools/Models/humanoid/parts/tail.py`; Q3, Q85): GM2's 72 (12 kinds × 6 bodies) built again with a
-  chain `tail.0` … `tail.end` under the hips along the tail's own path (2 links the bear's, 3 the lynx's, 4 the short
+- **The tails** (`Tools/Models/humanoid/parts/tail.py`; Q3, GM2's Q85): GM2's 72 (12 kinds × 6 bodies) built again with
+  a chain `tail.0` … `tail.end` under the hips along the tail's own path (2 links the bear's, 3 the lynx's, 4 the short
   lizard's, 5 the wolf's, 7 the whip's, 6 the others'), skinned along it with the root half on the hips, each kind's
   preset (`tail-lizard`, `tail-whip`, `tail-brush`, `tail-curled`, `tail-stub`), meeting the hips, thighs, shins and the
   ground; the tailed races' 12 bodies carry the trunk's and thighs' bands and the shins' capsules
@@ -3363,8 +3632,8 @@ the ground).
   with no chain, has no springs.
 - **Blender's side follows the engine's rules** (GM3-P7): `render.py`'s `figure_ground` and `clip_contacts.py` leave
   what a chain moves out of a figure's ground and its contact shapes.
-- **Q85, death without the lift:** with the tails on chains the fallen body's hips go where they go with no tail (to
-  1e-6 m on all 12 tailed bodies); the same tails rigid on the hips, as GM2's were, lift it 40.2 mm (the bear's) to
+- **GM2's Q85, death without the lift:** with the tails on chains the fallen body's hips go where they go with no tail
+  (to 1e-6 m on all 12 tailed bodies); the same tails rigid on the hips, as GM2's were, lift it 40.2 mm (the bear's) to
   800.4 mm. At death's end (two turns of `death`, the game's presets) the lizardman's and the Half-Beast's tails lie on
   the ground: every joint above it, the lowest 15–35 mm over it (its hit radius). Where they lie (under the back, the tip
   toward the head): the design's "Tails" (step 5's finding; the views from above and beside the shoulders in the films).
@@ -3451,16 +3720,16 @@ the ground).
     the body (Q31); the spring extras the family's own (presets, the skirt's front, colliders, ties).
   - `BodyColliderTests` (GM3-P62, Q41): each body's skin close outside its colliders; a tail clear of them at rest; the
     fit woman's chains at most 10 mm into them at rest.
-  - `HumanoidModelTests`, `TailGroundTests` (Q3, Q85): a tail on its kind's preset, following the hips and its chain; a
-    tailed race's body carrying the colliders its tails meet; a tail on its chain not lifting the fallen body; a fallen
-    figure's tail on the ground.
+  - `HumanoidModelTests`, `TailGroundTests` (Q3, GM2's Q85): a tail on its kind's preset, following the hips and its
+    chain; a tailed race's body carrying the colliders its tails meet; a tail on its chain not lifting the fallen body;
+    a fallen figure's tail on the ground.
   - `HumanoidReferenceTests`: `humanoid-lizardman-tail-swung` held to Blender (GM3-P6).
   - The game's: `HeroFigureTests` (a game figure's tail swings by the game's presets), `LiveViewsTests` (the presets
     carried to the live views; a chain per tailed race), `FigureWalkTests` (a part's chain joints its own, each chain on
     a preset of the game's data), `LookDataTests` and `RaceDataTests` (the tails' presets in `data.pak`),
     `AssemblyTests` and `LiveViewReferenceTests` (their comparisons with the springs off).
 - **Checked by breaking:**
-  - **The code**: 81 mutations (`mutate.py`): the step's 27 (the rise, the swung check, the live figures, Q85, the
+  - **The code**: 81 mutations (`mutate.py`): the step's 27 (the rise, the swung check, the live figures, GM2's Q85, the
     colliders' lists, the items' chains), GM3-P64's 13 (the broad phase) and Q43's and Q44's 41 (the parts, the
     replay, the ties and their data), all killed but two that can't change anything. A tail the last pass turned out
     not leading: the pass turns only a tail still inside after the pushes, which pushed it already. A leader sharing
@@ -3471,7 +3740,7 @@ the ground).
     chains kept across items by place) or by the filter taking the test that covers it (the contacts keeping a
     garment's chain vertices: `SpringModelTests`); four that didn't build were made to.
   - **The models and the data**: 22 breaks (`glb_breaks.py`: Q31's hinges, GM3-P63's yoke, GM3-P62's cover, the
-    tails, Q85's rigid tail, GM3-P66's ties; the tails' preset gone from `data.pak`), all killed. The cape's root
+    tails, GM2's Q85's rigid tail, GM3-P66's ties; the tails' preset gone from `data.pak`), all killed. The cape's root
     turned 30° about its bone is broken on the outer chain: on the middle one, whose root hangs straight down, the
     turn swings the whole chain with its hinge about the upright, and the hinge still lies across the way the chain
     hangs out (0.0° as before), which is all Q31's rule asks.
@@ -3706,18 +3975,22 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
 
 ### The manager's art in scratch (steps 4, 9 and 13)
 
-Recorded 2026-12-12 (docs only, the branch `gm3-docs-answers`). The manager's 3D design work (steps 4, 9, 13 and later
-19) is made in Blender in his scratch, not in the repo, and lives only on the user's PC:
-`/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/samples/` (step 4's samples; its scripts are named in "The
-picture round"), `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/` (step 9, weapon and caster parts,
-done 2026-12-11) and `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step13/` (step 13, armour, helmets and
-shields, running). **A cloud session can't reach it:** there the approved looks are known only from this doc's records
-("Questions from the steps"), so step 18 runs on the PC. Each step's folder holds its `RESUME.md` (the manager's dated
-log: each answer as the user gave it, what was built and changed, what is next), its scripts, `out/` (renders, exports
-and earlier forms kept as backups) and `for-user/`, the sheets shown to the user: **the approved sheets are there** and
-are each approval's picture (step 9's for all eight makers, the casters, the club, the arrows and the heroes' hands;
-step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`; the Church of Talos's `13-ct-01` to
-`13-ct-06` are built and checked, their approval next).
+Recorded 2026-12-12 (docs only, the branch `gm3-docs-answers`), brought up to date 2026-12-15 (the branch `gm3-docs13`).
+The manager's 3D design work (steps 4, 9, 13 and later 19) is made in Blender in his scratch, not in the repo, and lives
+only on the user's PC: `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/samples/` (step 4's samples; its
+scripts are named in "The picture round"), `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step9/` (step 9,
+weapon and caster parts, done 2026-12-11) and `/var/home/Vatrix33/.cache/stat-fick-build/claude-work/gm3/step13/` (step
+13, armour, helmets, shields and clothing, running). **A cloud session can't reach it:** there the approved looks are
+known only from this doc's records ("Questions from the steps"), so step 18 runs on the PC. Each step's folder holds its
+`RESUME.md` (the manager's dated log: each answer as the user gave it, what was built and changed, what is next), its
+scripts, `out/` (renders, exports and earlier forms kept as backups) and `for-user/`, the sheets shown to the user:
+**the approved sheets are there** and are each approval's picture (step 9's for all eight makers, the casters, the club,
+the arrows and the heroes' hands; step 13's heavy armour of all six makers that make it, Roundtable's `13-01` to
+`13-06`, Dwarven's `13-dw-01` to `13-dw-06`, the Church of Talos's `13-ct-01` to `13-ct-06`, Abyss's `13-ab-01` to
+`13-ab-05`, Hearthforge's `13-hf-01` to `13-hf-06` and Hellmade's `13-hm-01` to `13-hm-06` as reworked, and the light
+armour of all seven, `-01` to `-05` of Hearthforge's `13-hfl-`, Abyss's `13-abt-`, Hellmade's `13-hmt-`, Elven's
+`13-elt-`, Outlaw's `13-olt-`, Boreal Bolt's `13-bbt-` and the Vampiric's `13-vpt-`; the clothing frame is in progress
+on the Institute of Magic, its sheets not made yet).
 - **Blender:** only the pinned official 5.2.0 (GM2-P10), never the Flatpak's 5.3:
   `/var/home/Vatrix33/.cache/stat-fick-build/blender-5.2/blender-5.2.0-linux-x64/blender`, the build
   `$STATVENTURE_BLENDER` names. Each folder's `run.sh <script> [args]` runs one of its scripts
@@ -3749,10 +4022,16 @@ step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`
   - `rt13.py`, `dw13.py`, `ct13.py`: one module per maker (Roundtable, Dwarven, the Church of Talos); since then
     `ab13.py`, `hf13.py`, `hm13.py` with `hmroyal13.py` (Abyss, Hearthforge, Hellmade).
   - `sh13.py`, `dwsh13.py`, `ctsh13.py`: their shields; since then `hfsh13.py`, `hmsh13.py`.
+  - `light13.py`: the light armour's shared frame (Q162–Q168); `hflt13.py`, `ablt13.py`, `hmlt13.py`, `elt13.py`,
+    `bblt13.py`, `oult13.py`, `vlt13.py`: one module per maker's light armour (Hearthforge, Abyss, Hellmade, Elven,
+    Boreal Bolt, Outlaw, the Vampiric).
   - `marks13.py`: the makers' marks (the hexagon, the storm logo and bolt, rune glyphs).
   - `shield_sheet.py`: a shield type's ladder, face on.
-  - `batch_maker.sh` and `loud.sh`: a maker's renders, and the magenta check.
-  - `sheets13.py`: the six sheets per maker.
+  - `batch_maker.sh` and `loud.sh`: a maker's renders, and the magenta check (`NO_SHIELDS=1` for a maker with no
+    shields, `TYPES` to choose the armour types); `light_batch.sh`: a light armour maker's batch.
+  - `cloth13.py`, `imcl13.py` and `cloth_batch.sh`: the clothing frame and the Institute of Magic's clothing, in
+    progress.
+  - `sheets13.py`: the sheets per maker (six for a heavy armour with shields, five otherwise).
   - `look13.py` and `crop13.py`: pictures side by side.
 - **What step 18 must take from it** (also in step 18's entry, "Steps"):
   - Roundtable's chainmail: its mail skirt with `seat=True` and the chausses standing out over the shorts
@@ -3765,7 +4044,8 @@ step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`
     worn on a moving figure.
   - Since 2026-12-14 (the manager's, on step 18's batch 2a): the chainmail's seat fix is in `rt13.chainmail`, which every
     other maker's chainmail is built on, so it goes to all five; Hellmade's crown settings' and cape clasps' rubies are
-    built as gems (`hm13.py`, `hmroyal13.py`; the old files kept as `*.pre-gemfix`).
+    built as gems (`hm13.py`, `hmroyal13.py`; the old files kept as `*.pre-gemfix`). On its approved heavy and light
+    sheets they lay at the world's origin, a red speck on the floor between the feet from rare.
 
 ### Step 11: composite items (2026-12-12, the branch `gm3-step11`)
 
@@ -4413,8 +4693,9 @@ S8; GM3-P23; the user's Q190–Q196 and Q210 ("Questions from the steps"); step 
 Q122 and Q161; the manager's decisions of 2026-12-14 (below). Batch 2a is step 13's approved heavy armour (full plate,
 splint mail, chainmail, each the whole outfit with its helmet: Q65, Q66) by the six makers of heavy armour (Roundtable,
 Dwarven, the Church of Talos, Abyss, Hearthforge, Hellmade), the shields of the five makers step 13 made them for
-(Outlaw's are later art), and the six mannequins packed. The light armour and the clothing (Q162–Q188, still being made)
-are a later batch; nothing of step 13's light frame (`light13.py`, `*lt13.py`) is here.
+(Outlaw's are later art), and the six mannequins packed. The light armour (approved for all seven makers: Q168, Q171,
+Q185, Q189, Q197, Q198, Q209) goes into the repo with batch 2b and the clothing (Q199–Q208, being made) with a later
+one; nothing of step 13's light frame (`light13.py`, `*lt13.py`) is here.
 - **The decisions (2026-12-14)**, on the batch's stop report (the armour as built, about 1 GB of packs):
   1. **Q190, the user: shared pieces in git, the materials unchanged.** An armour on a body is a list of piece models,
      each stored once per maker and body where its geometry and materials repeat; the packs stay in git, each file under
@@ -4632,9 +4913,11 @@ list).
 
 **GM3 started on 2026-12-04 on the user's go; the design is decided in full (the picture round O1–O3 answered the same
 day); waves 1 and 2 are done (steps 1–9 and 23; steps 4 and 9, the manager's, in his scratch, step 9 going into the repo
-by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11); in wave 4
-steps 14, 15, 16 and 17 are done; step 24, the engine gaps steps 15 and 16 found, is done.** The Church of Talos's armour
-(step 13) is built and checked, its approval next.
+by step 18); wave 3 is running (steps 10, 11, 12 and 22 done; the manager's step 13 running since 2026-12-11: its heavy
+armour approved for all six makers that make it and its light armour for all seven, its clothing frame in progress on
+the Institute of Magic, Q199–Q208); in wave 4 steps 14, 15, 16 and 17 are done and step 18 is running (batch 1, step 9's
+weapons and casters, and batch 2a, step 13's heavy armour and shields, merged; batch 2b, the light armour, and the
+clothing's batch to come); step 24, the engine gaps steps 15 and 16 found, is done.**
 
 - **2026-12-04:** written on the user's go for GM3 ("Go ahead") and GM3-7 (docs only, the branch `gm3-design` from
   `2c652631`), from the two surveys the manager had made that day (the rules, the data and the screens; the engine and
@@ -4821,3 +5104,9 @@ steps 14, 15, 16 and 17 are done; step 24, the engine gaps steps 15 and 16 found
   112 caught at first, the ten others caught once tests closed them (one taken as the better rule, one made valid).
   11317 + 2394 = 13711 tests on the GPU and on lavapipe (105 new), tested on `e0e75e26` with the batch's changes (the
   commit's files but the docs); the end-to-end flow 669 of 669 on the GPU (721 s).
+- **2026-12-15, step 13's answers (docs only, the branch `gm3-docs13`, on `dc7707df`):** the user's Q162–Q189 and
+  Q197–Q209 (2026-12-14: the light armour of all seven makers approved; the clothing frame's first questions) recorded,
+  and Q85–Q88, Q107, Q112–Q118, Q122–Q128, Q130–Q132 and Q161, recorded with batch 2a, completed from the questions as
+  asked (the options not taken, what was shown) ("Questions from the steps", now Q17–Q210 without a gap); step 20's
+  "Hood up" switch (Q203) in its to-do; step 13's entry in "Steps", step 18's takes and "The manager's art in scratch"
+  brought up to date; GM2's Q85 named so where this doc cites it. No code changed, nothing run.
