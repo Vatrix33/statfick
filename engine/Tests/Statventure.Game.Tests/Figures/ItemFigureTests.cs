@@ -111,14 +111,16 @@ public class ItemPaletteTests
     /// <summary>
     /// A magic string glows (the user's Q148 of 2026-12-13, "They glow"): a thread's body, when its material has a glow, in
     /// the glow's colour at its strength (the game's six magic strings: their old glow colour at 0.8); its edge and
-    /// channels don't; a plain string has no glow.
+    /// channels don't; a plain string has no glow. The thread's own tones are step 13's cloths' (the user's Q191 of
+    /// 2026-12-14). Only a string glows (Q192): the same thread worn, an armour's lining, is unlit.
     /// </summary>
     [Fact]
     public void AMagicStringsBodyGlows()
     {
         var game = PartFamilyTests.Game;
         var magithread = ItemPalettes.Part(game.Materials["magithread"], game.Makers["elven"], game.Materials[ItemPalettes.Iron], "rare");
-        var body = Tone("#a1cdf9", "#478ace", glow: Linear("#8fd0ff") * 0.8f);
+        var body = Tone("#8ec4ff", "#3f78c0", glow: Linear("#8fd0ff") * 0.8f);
+        Assert.Equal(body with { Glow = null }, ItemPalettes.Part(game.Materials["magithread"], game.Makers["elven"], game.Materials[ItemPalettes.Iron], "rare", threadGlows: false).Slots["body"]);
         Assert.Equal(body, magithread.Slots["body"]);
         Assert.Equal(body, magithread.Slots["body.plain"]);
         Assert.Null(magithread.Slots["edge"].Glow);

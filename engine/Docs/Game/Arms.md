@@ -185,7 +185,7 @@ The answers:
   rarity and its colours by the part's own material; how many models the finish and pieces make is worked out by step
   9's first batch ("What GM3 makes, with counts").
 
-### Questions from the steps (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129 and Q133–Q160, the user, 2026-12-05 to 2026-12-13)
+### Questions from the steps (Q17–Q161, Q190–Q196 and Q210, the user, 2026-12-05 to 2026-12-14)
 
 Asked by the manager with the question tool, Q17–Q19 on 2026-12-05 with step 9's first batch, Q20 the same day when he
 built the hands Q17 chose, Q21–Q23 on 2026-12-06 with Dwarven's, Elven's and Boreal Bolt's sets, on sheets he made
@@ -220,7 +220,11 @@ step 16's are listed last, in that order. Q140–Q147 on 2026-12-13 at step 14's
 rounds of pictures (the stills in the rows', the slots' and the catalogue's boxes and the details' views in both
 themes at 1 and 1.65, a bow lying, the motions, the emblems' light, the stills enlarged at two inks; scratch on the PC:
 `claude-work/gm3/step14/approval/`), all the recommended option; listed after step 16's. Q158–Q160 the same day from
-step 14's report at its end, on its open questions, all the recommended option; listed after them.
+step 14's report at its end, on its open questions, all the recommended option; listed after them. Q85–Q88, Q107,
+Q112–Q118, Q122–Q128, Q130–Q132 and Q161 on 2026-12-12 to 14 with step 13's last heavy makers (the Church of Talos's
+approval, Abyss's, Hearthforge's and Hellmade's armour), on the manager's sheets, recorded from his log with step 18's
+second batch and listed after step 13's first; Q190–Q196 and Q210 on 2026-12-14 from step 18's second batch's reports,
+listed after step 14's (Q162–Q188, the light armour's, still being made, are recorded with its batch).
 Step 17's are listed last: Q133–Q137 on 2026-12-13 from its report on what Q5's
 additions show (all the recommended option), Q149 and Q150 the same day at its approval stop, on its pairs (the port
 beside the old game, both themes, at 1 and 1.65; scratch: `claude-work/gm3/step17/approval/pairs/`; both the
@@ -567,6 +571,52 @@ From step 13, the armour (2026-12-11 and 12), each maker's six sheets in `claude
   bolt, the tower's top like a storm cloud, the storm logo big on every face, the buckler a rayed sun. The Church's
   armour is built to Q78–Q81 and checked; its approval is next (step 13's entry in "Steps").
 
+From step 13, the armour (2026-12-12 to 14), continued (the manager's log, `claude-work/gm3/step13/RESUME.md`; the sheets in
+`claude-work/gm3/step13/for-user/`: the Church of Talos's `13-ct-01` to `13-ct-06`, Abyss's `13-ab-01` to `13-ab-05`
+(no shields), Hearthforge's `13-hf-01` to `13-hf-06`, Hellmade's `13-hm-01` to `13-hm-06`). GM3's Q85–Q88 are these, not
+GM2's of the same numbers:
+- **Q85 The Church of Talos's armour, helmets and shields: "Approved (Recommended)"** (2026-12-12; `13-ct-01` to
+  `13-ct-06`). Asked with the manager's fit fixes to Roundtable's pieces the Church's reuse (the chainmail's gloves from
+  under the sleeve's end, the splint mail's upper arms lined).
+- **Q86 Abyss's armour: "Creature carapace"**, not the recommendation (2026-12-12): curved overlapping shell plates like
+  an abyssal beast's hide, ridged, with spines down the back and the arms.
+- **Q87 Abyss's cloth: "None, bare metal (Recommended)"** (2026-12-12).
+- **Q88 Abyss's helmet: "One ridge of spikes"**, not the recommendation (2026-12-12): open-faced, one row of spikes from
+  the brow to the nape. Abyss makes no shields (the old game's; its Impshield masterwork is step 19's).
+- **Q107 Abyss's first sheets: "More monstrous"** (2026-12-12): bigger, darker spines that show from the front, clawed
+  gauntlets, ridged greaves.
+- **Q112 Abyss again: "Even more"** (2026-12-12), and **Q113** how: mandibles, the shoulders bigger (about 1.5 times,
+  with pincer hooks), horns; no tail.
+- **Q114 Abyss's heavy armour and helmets: approved** (2026-12-12; `13-ab-01` to `13-ab-05`). Its light armour is the
+  light round's.
+- **Q115 Hearthforge's armour: "Plain perfect plate"** (2026-12-13): smooth broad plates, no fluting, in perfect
+  proportion; the old game's two copper bands across the chest and the ember dot (`forge-art.js` 619).
+- **Q116 Its ladder: "As its weapons"** (2026-12-13): uncommon copper rims, bands and rivets; rare the forge-arch mark
+  (FA 561) on the breast and the brow and the ember stone in a round copper seat; epic copper flame tongues on the edges;
+  legendary the legs' copper lines burning, with embers.
+- **Q117 Its cloth: a hearth-red surcoat from rare** (2026-12-13): short, with the forge's mark, as Roundtable's tabard.
+- **Q118 Its shields: arched, fluted metal** (2026-12-13): the kite's and the tower's tops arched like the forge's mouth,
+  flutes running out from a big copper boss with the ember; the buckler a deep fluted dish.
+- **Q122 Hearthforge's armour, helmets and shields: approved** (2026-12-13; `13-hf-01` to `13-hf-06`). Its helmet the
+  open bascinet over the mail coif (Q66).
+- **Q123 Hellmade's armour: "Infernal ornate"** (2026-12-13), **Q124** its ladder as its weapons', **Q125** crimson
+  bases from rare (the knife-pleated skirt), **Q126** a crown of spikes for its helmet.
+- **Q127 Hellmade's shields: "Flame-cut rims"**, not the recommendation (2026-12-13): ordinary kite, tower and round
+  outlines, each rim cut as a ring of gold flame tongues, a ruby boss.
+- **Q128 Their field: "Crimson always"**, not the recommendation (2026-12-13): a crimson enamel field at every rarity;
+  the ladder adds only gold and gems.
+- **Q130 Hellmade's first sheets: not approved** (2026-12-13), in the user's words: "The armors do not look "royal"
+  enough to be hellmade".
+- **Q131 What makes it royal** (2026-12-13, more than one chosen): "Crown helm (Recommended), Gilded plate, Royal cape"
+  (not "Jewels throughout"): a real crown on a higher, rounder skull (a broad circlet with tall flame-shaped points and
+  jewels); broad gold borders on every plate and gold filigree over the breastplate, pauldrons, elbows, knees and
+  greaves, spreading at each rarity; a long cape from the pauldrons to the calves, gold-edged, held at the shoulders by
+  jewelled clasps.
+- **Q132 How it climbs the rarities: "Shapes always (Recommended)"** (2026-12-13): the crown's form and the cape at every
+  rarity, common in plain steel with a black cape; the gold, the crimson (from rare, Q125) and the gems by the ladder;
+  common the flawless bare plate (Q124), the borders and the filigree from uncommon, spreading.
+- **Q161 Hellmade's armour, helmets and shields: approved** (2026-12-14; `13-hm-01` to `13-hm-06`).
+
 From step 11, its report (2026-12-12):
 - **Q82 The item's size in the hand: "A field on the race (Recommended)"** (2026-12-12; step 11's question on Q2: GM2-P38
   baked each race's size into its body models, and nothing at run time knew it). An optional `itemSize` ("Size in the
@@ -732,6 +782,86 @@ list of the differences from the old screen, `differences.txt`):
   the models.)
 - **Q160 The bow's details box: "420×112 like weapons (Recommended)"** (2026-12-13): the bow lying (Q141), its details
   box is 420 × 112 px as the weapons' (not step 15's upright 420 × 150, `is-upright`). Step 20's to do (the screens).
+
+From step 18's second batch (2026-12-14), its report at GM3-P23's re-measure point: the approved heavy armour built on
+the average man and packed came to about 1,014 MB for the 540 garments on the six bodies, sixteen times the plan's
+estimate (scratch: `claude-work/gm3/step18/b2/proto/`):
+- **Q190 The armour's size: "Shared pieces, materials unchanged (Recommended)"** (2026-12-14): an armour on a body is a
+  list of piece models, each stored once per maker and body where its geometry and materials repeat; the packs stay in
+  git, each file under 50 MB (the manager's rule of the same day: GitHub's recommended largest file). The manager's
+  condition: the real totals measured when built, and a stop above about 450 MB ("How it works", step 18, batch 2a: they
+  came to 410.2 MB: the garments 391.1 MB, the shields 14.3 MB, the mannequins 4.8 MB). (Not: slots whose tones climb
+  the rarity ladder, step 13's materials written again as roles, about 250 MB; GM2-P46's smaller model record, engine
+  work outside the step; a lighter build of the dense pieces, a change to the approved look; or the garments as they
+  are, about 1 GB.)
+- **Q191 The cloths' tones: step 13's, for all ten fabrics, everywhere** (2026-12-14): the ten fabrics that are also
+  strings (wool, linen, steel thread, golden thread, magithread, woven mana, voidthread, woven starlight, gold-Vulcan
+  thread, dragonvein), which had batch 1's tones in their records and other tones on the approved armour sheets, take
+  step 13's (`arm13.py`'s `CLOTHS`), and the bowstrings with them; the leathers, silk and velvet, which had none, take
+  step 13's too. (Not batch 1's for all ten; not a tone of their own for a cloth in the record.)
+- **Q192 A magic thread worn: unlit** (2026-12-14): only a string glows (Q148); a magic cloth lining an armour stays
+  unlit, as the legendary sheets show the woven starlight lining (`ItemPalettes.Part`'s `threadGlows`).
+- **Q193 The fit woman's bust preset: "Variant B for now (Recommended)"** (2026-12-14): the female mannequins, packed
+  since batch 2a (`models-mannequins.pak`), carry step 5's bust chains, whose preset the game's data hadn't (the editor
+  reported each as a missing reference); `bust` comes into `Assets/Data/data/springs/` at step 5's variant B
+  (stiffness 3.0, gravity 0.1, drag 0.2, no hit radius, its cone 7°), as the tails' presets are, until the user picks
+  a variant per kind. (Not the packed mannequins without their bust chains; not an editor that lets a game pack's
+  preset be missing.)
+- **Q194 The editor's open: the game's own packs' files listed unread, "List them unread (Recommended)"** (2026-12-14):
+  the editor read every entry of every game pack at each open (decompressed and hashed), 5.1 s and 4.0 GB allocated an
+  open before the armour; the four garments packs built first added 7.5 s and 8.0 GB, all twelve about 25 s and 27 GB
+  more projected, and with the four the editor's tests ran the machine out of memory (the OOM killer took the test host
+  after 359 of 683 tests). The game's packs' files are listed by their index's path and length, unread; their records
+  read as before, the opened pack's own entries in full; a damaged game file shows when it is used (`Docs/Editor.md`,
+  Q194). (Not: one read per process shared by the sessions; the tests without the armour's packs; fewer tests at once.)
+  Its premise was wrong (found after the answer): the game's models are records (kind `model`), not files; the only
+  files are `ui.pak`'s fonts and pictures, so an open with ten of the armour's packs still took 22.4 s and allocated
+  23.0 GB. Corrected by Q195.
+- **Q195 The editor's open: every game record unread till used, "All unread till used (Recommended)"** (2026-12-14,
+  correcting Q194's premise): at an open every game record is listed from its pack's index (path and length) with its
+  kind and version from its first bytes, and read in full only when used: shown, previewed, copied into the mod, or
+  needed by a check; a damaged game record shows when used, not at the open; the opened pack's own entries are read in
+  full as now; editor only; Q194's change kept as the base. Measured before it: an open with ten of the armour's packs
+  22.4 s and 23.0 GB allocated with Q194's change alone, 0.28 s and 0.12 GB reading nothing under `models/`. Two engine
+  additions for it, the manager's call (2026-12-14): `PackFile.ReadStart` (an entry's first bytes, not checked against
+  its hash) and `RecordSerializer.RootType` (`Docs/Assets.md`; `Docs/Editor.md`, Q195). (Not: models read lazily only;
+  a per-process cache of the reads.)
+- **Q196 The mod check at a start: "Ship the game's results (Recommended)"** (2026-12-14): a start with a mod that loads
+  read and checked every game record (GM1 step 6b's game side): 4.7 s in the mod check with the forged items' packs,
+  8.1 s with four of the armour's twelve packs, about 16 s projected with all twelve (the game's Release build, a valid
+  one-record mod, 5 rounds' medians, GM1 step 6b's method). The build writes, for each game record, its check result
+  over the game's data alone and what it asked (paths, folders listed, the mounts), with every record's kind, in a small
+  record in `data.pak` (`data/mods/game-results`, `make-data-pack.sh`), tied to the game's packs by a hash of their
+  names and indexes; a start reads and checks a game record only when the mod touches what it asked, the answers exactly
+  the full check's; missing, unreadable or made over other packs: the full check as before, never a lighter one. The
+  editor's checks share it (`Docs/Editor.md`, Q196). `make-data-pack.sh --check` and the game's
+  `GameCheckResultsTests` fail when it is stale. `Docs/Assets.md`, "The mod check's game side, shipped". Measured at the
+  batch's end over the 28 packs (nine starts each): the mod check 12.0 s and the start 15.0 s with the full check, 0.32 s
+  and 3.5 s with the record shipped.
+  (Not: checking the game's records in the background after the start; a cache in the player's folder.)
+- **Q210 The garments' and the shields' sheets against Blender: "Own set each (Recommended)"** (2026-12-14, from step
+  18's second batch's stop on the sample's measures): the sample's 18 garment sheets are held to
+  `ReferenceLimits.Garment` and the 15 shield sheets to `ReferenceLimits.Shield`, each M6's with the limits its sheets
+  measured past widened to the worst of the GPU and lavapipe plus about a tenth (the rule of GM2's Q55, Q70 and Q81, as
+  Q157); `Part` and `DetailedFigure` stay as they are. Measured under no limits, with the edges' mean to three places:
+  under `DetailedFigure` 13 of the 18 garment sheets and 10 of the 15 shield sheets failed on both drivers, under `Part`
+  none of the garments and two shields on the GPU (one on lavapipe). The worst per limit and its sheet:
+  - garments, inside pixels: 78 of 1,510,400, one in 19,364 (the Dwarven chainmail on the strong man, lavapipe; 49 on the
+    GPU): one in 17,500;
+  - garments, edge pixels: 2,536 of 1,510,400, one in 595 (the same sheet, the GPU; 2,472 on lavapipe): one in 540;
+  - garments, the edges' mean: 4.384 levels (the Church of Talos's splint mail on the slender woman, lavapipe; 4.382 on
+    the GPU): 4.8;
+  - garments, M6's kept: unlike ink 2.56 % (the Dwarven full plate on the slender woman, both drivers), missed lines
+    0.16 %, extra lines 2.16 %, the total ink 7.87 %, the coverage 0.109;
+  - shields, inside pixels: 3 of 313,600, one in 104,533 (the Hearthforge kite shield, lavapipe; 1 of 266,240 on the GPU,
+    its tower shield): one in 90,000;
+  - shields, edge pixels: 421 of 149,760, one in 355 (the Hearthforge buckler, the GPU; 418 on lavapipe): one in 320;
+  - shields, the edges' mean: 4.705 levels (the Roundtable kite shield, the GPU; 4.698 on lavapipe): 5.2;
+  - shields, unlike ink: 4.29 % (the Hearthforge kite shield, the GPU; 4.19 % on lavapipe): 4.7 %;
+  - shields, extra lines: 3.48 % (the Roundtable kite shield, lavapipe; 3.42 % on the GPU): 3.8 %;
+  - shields, M6's kept: missed lines 0.13 %, the total ink 6.06 %, the coverage 0.107.
+  Each new limit was shown to fail just under its measured worst. (Not: `Part`'s set for the garments, which they pass
+  with its lines far looser than they need, with a shield set; one set for both; `Part` widened for both.)
 
 ### The manager's decisions (GM3-P1–GM3-P73, 2026-12-04 to 2026-12-13)
 
@@ -2401,10 +2531,12 @@ Added to wave 2 on 2026-12-05 (GM3-P57), numbered after the others:
       shields (Q69). Dwarven's first batch rejected the same day (Q74), made again bulkier with the mail skirt kept and
       angular shields (Q75, Q76), and approved after the rework on 2026-12-12 (Q77). The Church of Talos's (Q78–Q81: a
       storm templar with a cape, in the Apostles' blood red, a gold bolt for the helmet's crest, jagged storm shields)
-      built and checked; its approval is next. Then Abyss, Hearthforge and Hellmade, the other makers of heavy armour,
-      and the makers with no heavy armour (Elven, Boreal Bolt, Outlaw, the Institute of Magic and Vampiric: light armour
-      and clothing, and Outlaw's shields) as the old game's `ARMOR_MAKERS` give them (FE 823–836). What step 18 must
-      take from the approved batches: "How it works", "The manager's art in scratch".
+      built and checked, approved on 2026-12-12 (Q85); then Abyss's (Q86–Q88, Q107, Q112–Q114, approved 2026-12-12),
+      Hearthforge's (Q115–Q118, Q122, 2026-12-13) and Hellmade's (Q123–Q128, Q130–Q132, Q161, approved 2026-12-14): the
+      heavy armour of all six makers approved, in the repo with step 18's batch 2a. Then the light armour and clothing
+      (the makers with no heavy armour, Elven, Boreal Bolt, Outlaw, the Institute of Magic and Vampiric, and the heavy
+      makers' light armour; Q162–Q188) and Outlaw's shields, as the old game's `ARMOR_MAKERS` give them (FE 823–836).
+      What step 18 must take from the approved batches: "How it works", "The manager's art in scratch".
 
 Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
 
@@ -2472,8 +2604,9 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       (`CHAUSSES_OVER`), as Dwarven's, and its gloves starting under the sleeve's end (the wrists showed when bent);
       Roundtable's splint mail with the upper arms lined under its coat (the armpit showed with the arm raised). These
       came from the manager's checks after Roundtable's approval; the look is unchanged. The Church of Talos's cape and
-      Roundtable's tabard swing on step 5's cloth springs in the engine; in the scratch renders they follow the hips by
-      a weight rule.
+      Roundtable's tabard were to swing on step 5's cloth springs in the engine; in the scratch renders they follow the
+      hips by a weight rule, and in the repo too since batch 2a (the manager's choice of 2026-12-14: the chains come when
+      armour is first worn on a moving figure).
     - **Batch 1, done** (step 9's weapons and casters; a worker on `gm3-step18`, 2026-12-13; "How it works", step 18):
       - the families `weapon-parts` and `caster-parts` and `make-parts.sh`, with faces that lay in one plane stood
         0.2 mm apart (the manager's call);
@@ -2484,6 +2617,24 @@ Added to wave 3 on 2026-12-05 (GM3-P51), numbered after the others:
       Left to later batches: batch 2 (step 13's armour and shields, the mannequins packed, GM2-P46's record measured
       again) and step 19's (masterworks, glyphs and their slots). The hero's figure holding the forged weapons
       (`WornGear`) and GM3-P70's swap went to step 20 (GM3-P73).
+    - **Batch 2a, done** (step 13's heavy armour and shields; a worker on `gm3-step18b`, 2026-12-14; "How it works", step
+      18, batch 2a):
+      - the families `garments` (each heavy armour by its six makers on the six fit bodies, its pieces shared per maker
+        and body: the user's Q190) and `shields` (five makers' by the kind of their face), a garments pack per maker and
+        sex, `models-shields.pak` and `models-mannequins.pak`, every file under 50 MB;
+      - step 13's tones for the cloths and the leathers, a magic thread worn unlit (Q191, Q192), and the makers' design
+        colours;
+      - the cloth on the approved weight rules (the manager's choice: chains when armour is first worn on a moving
+        figure); the chainmail's seat fix and Hellmade's gem fix in the builders;
+      - a sample of the garments (each type by each maker on one body, the bodies rotated: the manager's choice of
+        2026-12-14) and every shield held to Blender on sheets, and two shields worn;
+      - the `bust` preset in the game's data at variant B (Q193), and the six mannequins offered in a cutscene role's
+        model select as figures (the manager's choice, the editor's design: M11's exception);
+      - the editor's open listing the game's own packs' entries unread, each record read when used (Q194, Q195), and the
+        mod check's game side shipped in `data.pak`, a start and the editor's checks reading only what a mod touches
+        (Q196).
+      Left: batch 2b (the light armour and clothing, Q162–Q188, being made), Outlaw's shields, step 19's, and the hero
+      wearing the armour (step 20).
 19. **Masterworks, Exotics, artifacts, key items, natural weapons and rune glyphs** (the manager, Blender). After 9
     (O1 and O3 answered).
     - The 37 designs a few at a time (GM3-5; the Transformer the round copper shield, GM3-4); the 49 artifact shapes in
@@ -3199,8 +3350,9 @@ the ground).
 - **The presets** (`Assets/Data/data/springs/`, in `data.pak`, 691 entries): the tails' five, at variant B of the
   approval films until the user picks a variant per kind (stiffness, gravity, drag, hit radius: `tail-lizard` 2.0,
   0.2, 0.5, 3.5 cm; `tail-whip` 1.0, 0.15, 0.35, 1.5 cm; `tail-brush` 1.5, 0.2, 0.45, 3.5 cm; `tail-curled` and
-  `tail-stub` 3.0, 0.1, 0.5, 3 cm). The fit woman's (`hair-long`, `bust`, `skirt-pleated`, `cape`) stay scratch until
-  the bodies come into the game (GM3-P50).
+  `tail-stub` 3.0, 0.1, 0.5, 3 cm). The fit woman's `bust` is there too since step 18's batch 2a (Q193, 2026-12-14:
+  at variant B, stiffness 3.0, gravity 0.1, drag 0.2, no hit radius, a 7° cone, for the packed mannequins' bust chains);
+  her `hair-long`, `skirt-pleated` and `cape` stay scratch until something in the game uses them.
 - **The engine:** a node's colliders a list (GM3-P62, `model.node` 4, step 1's form still read); the replay's rise from the
   body's rest (GM3-P61, `FigureSprings.RiseSeconds` 0.25 s) and its times under 0 taken as 0; a held item's own chains
   (`HeldItem`: hung from the item's nodes as `Socket.ItemTransform` draws it, in its own clips' pose; refused on a socket
@@ -3594,8 +3746,9 @@ step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`
   - `wear.py`: builds a maker's outfit on a fit body, binds it by weight rules, poses it in GM2's clips and renders it;
     `WEAR_MEASURE` measures how far the body comes through each piece per pose, `WEAR_LOUD` draws the body magenta to
     find gaps, `WEAR_SKIP` hides pieces.
-  - `rt13.py`, `dw13.py`, `ct13.py`: one module per maker (Roundtable, Dwarven, the Church of Talos).
-  - `sh13.py`, `dwsh13.py`, `ctsh13.py`: their shields.
+  - `rt13.py`, `dw13.py`, `ct13.py`: one module per maker (Roundtable, Dwarven, the Church of Talos); since then
+    `ab13.py`, `hf13.py`, `hm13.py` with `hmroyal13.py` (Abyss, Hearthforge, Hellmade).
+  - `sh13.py`, `dwsh13.py`, `ctsh13.py`: their shields; since then `hfsh13.py`, `hmsh13.py`.
   - `marks13.py`: the makers' marks (the hexagon, the storm logo and bolt, rune glyphs).
   - `shield_sheet.py`: a shield type's ladder, face on.
   - `batch_maker.sh` and `loud.sh`: a maker's renders, and the magenta check.
@@ -3606,8 +3759,13 @@ step 13's Roundtable's `13-01` to `13-06` and Dwarven's `13-dw-01` to `13-dw-06`
     (`CHAUSSES_OVER`), as Dwarven's; its gloves start under the sleeve's end (the wrists showed when bent). Roundtable's
     splint mail lines the upper arms under its coat (the armpit showed with the arm raised). These came from the
     manager's checks after Roundtable's approval (Q68); the look is unchanged.
-  - The Church of Talos's cape (Q78) and Roundtable's tabard (Q67) swing on step 5's cloth springs in the engine; in
-    the scratch renders they follow the hips by a weight rule.
+  - The Church of Talos's cape (Q78) and Roundtable's tabard (Q67) were to swing on step 5's cloth springs in the
+    engine; in the scratch renders they follow the hips by a weight rule. Since 2026-12-14 (the manager's choice, on step
+    18's batch 2a): the cloth follows the approved weight rules in the repo too, and the chains come when armour is first
+    worn on a moving figure.
+  - Since 2026-12-14 (the manager's, on step 18's batch 2a): the chainmail's seat fix is in `rt13.chainmail`, which every
+    other maker's chainmail is built on, so it goes to all five; Hellmade's crown settings' and cape clasps' rubies are
+    built as gems (`hm13.py`, `hmroyal13.py`; the old files kept as `*.pre-gemfix`).
 
 ### Step 11: composite items (2026-12-12, the branch `gm3-step11`)
 
@@ -4249,6 +4407,217 @@ comes after this batch merges. Step 14's item-picture references are rendered on
   every record writes its cut); one was code that couldn't differ (the clips select's part filter: no part has clips),
   taken out.
 
+### Step 18: the families in the repo, batch 2a: step 13's heavy armour and shields (2026-12-14, branch `gm3-step18b`)
+
+S8; GM3-P23; the user's Q190–Q196 and Q210 ("Questions from the steps"); step 13's approvals Q68, Q69, Q77, Q85, Q114,
+Q122 and Q161; the manager's decisions of 2026-12-14 (below). Batch 2a is step 13's approved heavy armour (full plate,
+splint mail, chainmail, each the whole outfit with its helmet: Q65, Q66) by the six makers of heavy armour (Roundtable,
+Dwarven, the Church of Talos, Abyss, Hearthforge, Hellmade), the shields of the five makers step 13 made them for
+(Outlaw's are later art), and the six mannequins packed. The light armour and the clothing (Q162–Q188, still being made)
+are a later batch; nothing of step 13's light frame (`light13.py`, `*lt13.py`) is here.
+- **The decisions (2026-12-14)**, on the batch's stop report (the armour as built, about 1 GB of packs):
+  1. **Q190, the user: shared pieces in git, the materials unchanged.** An armour on a body is a list of piece models,
+     each stored once per maker and body where its geometry and materials repeat; the packs stay in git, each file under
+     50 MB (the manager's rule: GitHub's recommended largest file). The manager's conditions: the real totals measured
+     and a stop above about 450 MB (they came to 410.2 MB, below), no test tolerance or limit changed, and GM2-P46's
+     smaller record (option 3) not part of this step.
+  2. **Q191, the user: step 13's tones for the ten cloths, everywhere** ("The tones" below); **Q192: a magic thread worn
+     is unlit**, only a string glows.
+  3. **The cloth follows the approved weight rules** (the manager's choice): the tabard, the capes, Hellmade's skirt and
+     Hearthforge's surcoat are skinned by step 13's weight rules (`weights.py`), as approved; their cloth chains come
+     when armour is first worn on a moving figure.
+  4. **The chainmail's seat fix goes to all five makers that share `rt13.chainmail`** (the manager's): Roundtable's mail
+     skirt built with `seat=True` and the chausses `CHAUSSES_OVER` (4.5 mm, the module's default) over the shorts, in
+     `rt13.chainmail`, which Dwarven's, the Church of Talos's, Abyss's, Hearthforge's and Hellmade's chainmail are built
+     on. The manager measured Roundtable's chainmail unchanged (the strong man's 4.5, 8.5 and 8.4 mm) and the seat clean
+     from behind, and told the user.
+  5. **The gem fix** (the manager's, in step 13's scripts before packing): Hellmade's crown settings' rubies (`hm13.py`)
+     and its cape clasps' rubies (`hmroyal13.py`) built as gems; the batch's copies are the fixed files (the scratch
+     keeps the old ones as `*.pre-gemfix`). Every Hellmade garment's pieces were built from the fixed files; nothing was
+     packed before the fix.
+  6. **Q193, the user: the fit woman's `bust` preset in the game's data at step 5's variant B** (on the batch's second
+     report): the packed female mannequins carry step 5's bust chains, whose preset only step 5's scratch had, so the
+     editor reported each as a missing reference; `Assets/Data/data/springs/bust.json` (stiffness 3.0, gravity 0.1, drag
+     0.2, no hit radius, a 7° cone) stays at B, as the tails' presets do, until the user picks a variant per kind; the
+     long hair's, the skirt's and the cape's stay scratch (`AnimeModelTests.TheMannequinsChainsSwingByTheGamesPresets`).
+  7. **The mannequins offered as figures** (the manager's choice, the editor's design: M11's exception): a cutscene
+     role's model select offers the six as it offers the humanoid bodies (`CutscenePreviewTests`).
+  8. **Q194 and Q195, the user: the editor lists the game's own packs unread at an open** (on the batch's third and
+     fourth reports): each open read every entry of every game pack, decompressed and hashed, and the editor's tests ran
+     out of memory with four of the twelve garments packs. Q194 listed the files unread, its premise wrong (the models
+     are records: still 22.4 s and 23.0 GB allocated an open with ten of the packs); Q195 lists every game record by its
+     kind and version from its first bytes, read in full only when used (shown, previewed, copied into the mod, or
+     needed by a check), a damaged one failing then (`Docs/Editor.md`, Q194, Q195). Two engine additions for it, the
+     manager's call: `PackFile.ReadStart` and `RecordSerializer.RootType` (`Docs/Assets.md`).
+  9. **Q196, the user: the mod check's game side shipped** (on the batch's fourth report): a start with a mod that loads
+     read and checked every game record, 4.7 s with the forged items' packs, 8.1 s with four of the armour's packs,
+     about 16 s projected with twelve; the build now writes each game record's results and what it asked into `data.pak`
+     (`make-data-pack.sh`), a start and the editor's checks reading only what a mod touches, with the full check's
+     answers, and falling back to the full check when it is missing or stale (`Docs/Assets.md`, "The mod check's game
+     side, shipped").
+  10. **The sheets a sample** (the manager's choice, the tests' scope): "Held to Blender" below.
+  11. Approved internal choices: the makers' design colours keyed by their code (`dw.gold` is Dwarven's gold on every
+     maker's shield); the shields built per kind of face; one garment per armour and body, with its helmet;
+     `models-mannequins.pak`; the game's side as below.
+- **The families** (`Tools/Models/garments/`, `Tools/Models/shields/`; each file's header says what it does): the
+  manager's step 13 builders copied from his scratch (`claude-work/gm3/step13/`, read-only to the step: the snapshot in
+  `claude-work/gm3/step18/b2/src13/` with its hashes, `src13.sha256`) unchanged: `arm13.py`, `fitkit.py`, `marks13.py`,
+  `rt13.py` (with the seat fix), `dw13.py`, `ct13.py`, `ab13.py`, `hf13.py`, `hm13.py`, `hmroyal13.py` (with the gem
+  fix), and the shields' `sh13.py`, `dwsh13.py`, `ctsh13.py`, `hfsh13.py`, `hmsh13.py`. New files:
+  - `weights.py`: step 13's `wear.py`'s weight rules and body copies, copied unchanged (its clips, measures and renders
+    are the scratch's own);
+  - `wear_slots.py`: what a piece's materials become (below), shared by both families;
+  - each family's `build.py`.
+- **The garments** (`garments/build.py`): each heavy armour type by each maker at each rarity step on each of the six
+  fit bodies, 540 garments. Each is built as step 13's `wear.py` builds it: the fit body built first, the family's
+  modules imported anew (they set each other's globals when imported), the maker's `outfit(kind, tier)`, each piece
+  weighted by its rule, the body's own pieces removed. Each piece is exported alone with the body's skeleton; the rig's
+  spring properties (the body's colliders and chains) are taken off the pieces, the engine takes them from the body. A
+  maker's pieces on a body whose bytes are the same are one model (Q190), named after the piece and the garment that
+  uses it first:
+  - `garments/<maker>/<body>/pieces/<piece>/<type>-<rarity>[-n]`: a piece, skinned to the body's skeleton at its rest;
+  - `garments/<maker>/<body>/<type>/<rarity>`: the garment, a `forge.garment` record
+    (`Game/Statventure.Game.Data/Forge/ForgeGarment.cs`): its pieces' models in step 13's order, at least one, none
+    twice. `make-parts.sh` builds the family a Blender run per maker and body (`build.py --units` lists them), each in a
+    Blender of its own, two to ten minutes each (Church of Talos's and Hellmade's the slow ones; about three hours in
+    all on the PC). Two builds made the same bytes: the full build's pieces against garments built each in a fresh
+    Blender first (four: the Dwarven chainmail at legendary on the strong woman, the Church of Talos's full plate at
+    epic on the slender man, Abyss's splint mail at rare on the slender woman, Hearthforge's full plate at legendary on
+    the average man).
+- **The shields** (`shields/build.py`): each shield type by each maker at each rarity step with a wooden and a metal
+  face, 150 models, `shields/<type>/<maker>/<rarity>-<wood|metal>`: the pieces joined into one mesh in the shield
+  socket's frame (as GM2's stand-in shield, on `socket.shield.L` as step 13 laid it). Step 13's sheets had wood at the
+  first two steps and metal from rare; the game's shield takes its face's kind from its face's material.
+- **The slots** (`wear_slots.py`): a step 13 material keyed by an item part becomes `<part>/<role>` (the part one of
+  `plates`, `lining`, `fittings` or `face`, `rim`, `grip`; the role one of step 9's, `ItemPalettes.Roles`); a maker's
+  design colour, step 13's fixed `<code>.<name>` (`rt.tabard`, `dw.gold`, `hm.cape`, …), stays a slot of that name. A
+  slot's own colour in the `.glb` is the same at every rarity (a part's role for its first-rung sample, a design
+  colour's own lit tone), so a piece that repeats is the same bytes. Every slot is unhatched and double-sided.
+- **The packs** (`make-parts.sh`, the user's Q138 and Q190): `models-shields.pak` and a garments pack per maker and sex,
+  `models-garments-<maker>-<female|male>.pak` (each maker's three bodies of a sex), so no file is past 50 MB; only the
+  packs are committed (Q139). `make-parts.sh pack [--check] <folder> [family ...]` packs what `glb` built, apart from
+  Blender (its dotnet outside any lock a caller holds for Blender). The mannequins, the anime family's six fit bodies,
+  are `models-mannequins.pak` (`make-models-pack.sh`: `models/anime/mannequins/…`; the fit woman's long hair,
+  `anime/parts`, stays out); `models.pak` and the race packs came out the same bytes. The new packs (MB = 10^6 bytes):
+
+  | Maker | Female | Male | Both |
+  |---|---|---|---|
+  | Roundtable | 21.4 | 21.1 | 42.5 |
+  | Dwarven | 39.0 | 38.6 | 77.6 |
+  | Abyss | 35.3 | 34.8 | 70.1 |
+  | Hellmade | 39.7 | 39.4 | 79.1 |
+  | Hearthforge | 26.3 | 26.0 | 52.2 |
+  | Church of Talos | 35.2 | 34.5 | 69.6 |
+  | **The garments** | | | **391.1** |
+
+  `models-shields.pak` 14.3 MB, `models-mannequins.pak` 4.8 MB: 410.2 MB in all, against about 1 GB before Q190.
+- **GM2-P46's record measured again** (GM3-P23), with GM2's encodings (`claude-work/gm2/races-repo/tools/variants.py`,
+  copied, its indices past 65,535 kept as 32 bits: some dense pieces have more vertices) over one unit of each maker
+  (the sample's first body: 856 pieces, 338.0 MB of records, 65.0 MB stored, a sixth of the garments), each at the
+  pack's Brotli: the meshes' arrays as the record stores them 62.0 MB; 16-bit indices and 8-bit joints 101 % (Brotli
+  takes their zeros already); the float arrays as byte planes and the indices as deltas, lossless, 84 %; 16-bit
+  positions, normals and weights 80 %, as byte planes 66 %. Over the garments' 391.1 MB that is about 60 MB less
+  lossless and about 125 MB less quantised; the skeleton each piece carries is about 3.6 KB stored. Still not now (Q190;
+  `claude-work/gm3/step18/ b2/p46/`).
+- **The game's side** (`ItemFigures.cs`, `ItemPalettes.cs`, `PartModelPaths.cs`):
+  - `ItemFigures.Armour(tables, item, body, models)`: an armour's pieces on a fit body, each piece's model with one
+    palette, `ItemPalettes.Worn`: each part's `<part>/<role>` slots from its own material and maker at the item's rarity
+    (step 9's rule, `Part`, with a thread's glow off: Q192), and every maker's design colours from its tones. A
+    template, an unknown part, material or maker, or a garment the families haven't is refused with what is missing.
+  - `ItemFigures.Shield(tables, item, socket, models)`: the shield's model by its type, maker, rarity and its face's
+    material's kind, in the same palette.
+  - `ItemModels.Of(data)`: the families' models and garments as the game's data has them (a garment's pieces read from
+    its record). `PartModelPaths.Garment` and `Shield` name them.
+  - The hero's figure wearing the armour and the swap of worn items are step 20's (GM3-P73); the armour figures are
+    not yet in `WornGear`.
+- **The tones** (Q191, Q192; the data): the ten fabrics' body tones are step 13's (`arm13.CLOTHS`), their glows kept:
+  linen `#ece3cc`/`#b6aa8e`, wool `#c9bfad`/`#8f8573`, steel thread `#d9dde1`/`#9aa0a8`, golden thread
+  `#f2cf66`/`#b08a30`, magithread `#8ec4ff`/`#3f78c0`, woven mana `#7cbcff`/`#3a72c0`, voidthread `#9a70e8`/`#52309a`,
+  woven starlight `#fff6cc`/`#d8c78a`, gold-vulcan thread `#f6b456`/`#b06a24`, dragonvein `#cc4a3c`/`#7a1c16`. The
+  leathers, silk and velvet, which had none, take step 13's: silk `#d0606e`/`#8a2a38`, velvet `#7a4a8a`/`#46225a`,
+  rawhide `#c29e72`/`#86663f`, boiled leather `#82563a`/`#4f3020`, scalehide `#6a9686`/`#34584a`, wolfhide
+  `#958b82`/`#5c534c`, wyvern hide `#869668`/`#4a5634`, shadowhide `#4a4456`/`#25212c`, drakehide `#b0533a`/`#6a2818`,
+  hellhide `#74302a`/`#3a1414`, dragonhide `#c65238`/`#7a2418`. The makers' design colours are step 13's materials'
+  tones (`<code>.<name>` in each maker's tones, `ForgeToneRoles.Design`; the maker's check takes them): Roundtable's
+  tabard, belt, field and table; Dwarven's gold (with its shine), horn, hex, mountain and anvil; the Church's cape,
+  thread and navy cloth; Hearthforge's surcoat and core; Hellmade's skirt, skirt fold, cape, cape lining, black cape and
+  its lining, and field. What the cloths' new tones changed: the 48 bow and crossbow sheets of the parts
+  (`Golden/r3d-part-<bow>-<maker>`, the shading only, their inks the same bytes; `part-scenes.sha256`), the forged
+  crossbow and longbow (`forged-looks.json`, `forged-scenes.json`, `Golden/r3d-forged-goliath-crossbow`,
+  `r3d-forged-hobbit-longbow`), `ItemFigureTests`' magic string; rendered again with the pinned 5.2.0, no limit changed.
+  They pass their unchanged limits on both drivers (`PartReferenceTests`, `ForgedAssemblyTests`).
+- **Held to Blender** (`GarmentReferenceTests`): a sample of the garments and every shield (the manager's choice of
+  2026-12-14, the tests' scope, on the batch's trial). A sheet per heavy armour type and maker on one body, 18 sheets,
+  each the five rarity steps from the front at three-quarters and from behind (figures about 480 px tall, 1600 px
+  sheets), worn by the body's mannequin in its tone; and the 15 shield sheets (each type by each maker, the five steps
+  with a wooden face and with a metal one, 640 px). The bodies rotate (`BodyOf`: the `(maker + 2 × type) mod 6`-th of
+  the bodies, the makers and types in their records' order), so each type is worn by all six bodies, each maker's three
+  by three bodies of both sexes, each body on three sheets:
+
+  | Maker | Full plate | Splint mail | Chainmail |
+  |---|---|---|---|
+  | Roundtable | woman, average | woman, strong | man, slender |
+  | Dwarven | woman, slender | man, average | man, strong |
+  | Abyss | woman, strong | man, slender | woman, average |
+  | Hellmade | man, average | man, strong | woman, slender |
+  | Hearthforge | man, slender | woman, average | woman, strong |
+  | Church of Talos | man, strong | woman, slender | man, average |
+
+  The pieces made on the other bodies are not compared with Blender: every garment's structure is `GarmentFamilyTests`'
+  and every pack's bytes `make-parts.sh check`'s. (Not chosen, as the trial measured them: every garment on its body,
+  108 sheets, about 5 hours of Blender, 0.8–1.1 MB of goldens a sheet, about 100 MB again at each rebuild of the armour,
+  and about 10 minutes more a full run on the GPU and 23 on lavapipe; or the 108 at half the size, about 25–30 MB, the
+  rivets and trims under a pixel.) The sample: 66 goldens, 20.5 MB (the garments' 16.7 MB, the shields' 3.8 MB), about
+  85 minutes of Blender (`make-blender-references.sh --parts`, in batches that let the Blender lock go between them);
+  `GarmentReferenceTests` run alone take 1 min 14 s on the GPU and 3 min 30 s on lavapipe.
+- **The limits** (the user's Q210, "Questions from the steps"): the garment sheets under `ReferenceLimits.Garment`, M6's
+  with three widened (inside pixels one in 17,500, edge pixels one in 540, the edges' mean 4.8), the shield sheets under
+  `ReferenceLimits.Shield`, M6's with five widened (one in 90,000, one in 320, 5.2, unlike ink 4.7 %, extra lines 3.8
+  %), each the worst of both drivers plus about a tenth; measured with a test kept out of the repo (every sheet under no
+  limits, the edges' mean bisected to three places; `claude-work/gm3/step18/b2/measure/`). Each new limit fails just
+  under its measured worst (mutations).
+- **Worn**: `ForgedAssemblyTests` holds two shields too, a Dwarven kite with a wooden face on the hobbit and a Hellmade
+  tower of Vulcan alloy on the Goliath (`Golden/r3d-forged-hobbit-kite-shield`, `r3d-forged-goliath-tower-shield`).
+- **Tested** (`GarmentFamilyTests`, `WornFigureTests`): every heavy armour and shield the forge makes has its models and
+  the packs hold nothing else; every piece is skinned to its body's bones at the body's rest, with no chain or collider
+  of its own; every slot is one the palettes fill, unhatched and double-sided; every design colour a model has is its
+  maker's tone, and every maker's design colour is on a model but Hellmade's two cape linings (`hm.cape-in`,
+  `hm.cape-black-in`: step 13's `hmroyal13.py` defines them and no piece draws them, both sides of its capes in the
+  outside's colour as approved; kept in the maker's tones as the source has them, the manager's word of 2026-12-14); no
+  new pack file is past 50 MB; the figures and their refusals; a garment's pieces looked up as the mod check looks them
+  up (`ModCheck.KindLookup`: the data alone gives a check no reference lookup; the manager's, 2026-12-14).
+- **The editor over the new packs** (by batch 1's precedent): the file browser lists the twelve garments packs,
+  `models-mannequins.pak` and `models-shields.pak` (`BrowserTests`); the tree has four more folders, `models/anime`,
+  `models/garments`, `models/shields` and `data/mods` (Q196's record) (`EntryListTests`, the 300 rooms' list 331 rows;
+  the fixture `list-marks` 1040 px tall so the whole tree shows, where Chromium's focus would scroll an overflowing tree
+  and the engine's doesn't; the manager's, 2026-12-14); its library one more kind (`forge.garment`,
+  `GameTesting.LibraryKinds`, its layout and fixture recorded); New offers every kind but the engine's
+  `mod.game-results`, its first kind marked not a pack kind (Q196; `SessionEntriesTests`); a cutscene role's selects
+  leave the armour's pieces and the shields out with the other parts (`CutscenePreview.PartFolders`; 8,500 models; a
+  garment's record is no model) and offer the six mannequins as figures (the manager's choice); and an open lists the
+  game's packs unread, each record read when used (Q195: listing the 28 packs, 11,433 entries, takes about 0.5 s and 60
+  MB, where reading them took 22.4 s and 23.0 GB with ten garments packs). The fixtures that show the tree were captured
+  again in Chromium at 1 and 1.65 (twelve: `checks-problems`, `import-again`, `import-path`, `import-replace`,
+  `list-marks`, `list-unreadable`, `preview-cutscene`, `preview-effect`, `preview-model`, `references-list`,
+  `saving-mod-info`, `saving-save-as`; their markup changed only in the tree's rows and its spacer's height; the 59
+  screen tests pass). The game's start with a mod: the mod check read every game record (GM1 step 6b's game side), 4679
+  ms in the mod check without the armour's packs and 8096 ms with four of them (a valid one-record mod, medians of five
+  starts, Release, GM1 step 6b's way; `claude-work/gm3/step18/b2/starttime/`; a first measure with GM1's "small" mod was
+  void: that mod is left out at its entry read since GM2 step 1 removed its kind, `stand-in.item`); over the batch's 28
+  packs (nine starts each, medians) 11,987 ms in the mod check and 14,983 ms in all with the full check (the record left
+  out of `data.pak`), and with the game's side shipped (Q196) 323 ms and 3,490 ms; both loaded the mod. No limit
+  changed.
+- **Checked by breaking:** 122 breaks (`mutate.py` and the Blender-side runner in `claude-work/gm3/step18/b2/mut/`: the
+  game's palettes, names, figures and records, the garments' and shields' builders, the editor's open and its uses
+  (Q195), the shipped game side (Q196) and its place in `Assets/Data` and New, the new limits each just under its
+  measured worst (Q210), the bust preset), 112 caught at first. The ten others: four stood for want of a test and were
+  caught once tests closed them (a record version below 1, `ReadStart`'s stream ending early, a record that doesn't read
+  left out of the shipped side, a union's kind) and four once tests named what they broke (a palette role's target read
+  first, an armour part the tables haven't, a metal shield face in the rim's slots, the garments' edges' mean, whose
+  first filter matched no test: xUnit cuts a display name's argument at 50 characters); one was taken as the better rule
+  (a record whose start doesn't read is read in full, so it gets the mod check's own words); one didn't build as written
+  (a design band of null) and was caught as 0. The two new breaks of the fixes were caught.
+
 ## Checks by hand on Linux
 
 What only a person at a real window can check, gathered by the steps as they land and by step 21 (as `Docs/Game/Hero.md`'s
@@ -4443,3 +4812,12 @@ steps 14, 15, 16 and 17 are done; step 24, the engine gaps steps 15 and 16 found
   manager's leave for the pack's counts and the editor's `preview-effect`; the end-to-end flow's forge and equip
   (`gear_runs`). Breaks 62, 61 caught (one can't differ). 11292 + 1804 = 13096 tests on the GPU and on lavapipe (80
   new), tested on `7e7b9ef0`; the end-to-end flow 669 of 669 on the GPU (491 s).
+- **2026-12-15, step 18's batch 2a done (the branch `gm3-step18b`):** the families in the repo, step 13's heavy armour
+  and shields ("How it works", step 18, batch 2a): the 540 garments (full plate, splint mail and chainmail with their
+  helmets, by the six makers on the six fit bodies; each piece stored once per maker and body, Q190) in twelve packs,
+  the 150 shields, the six mannequins; the tones (Q191, Q192), the bust preset (Q193), the editor's open listing the
+  game's records unread (Q194, Q195), the mod check's game side shipped in `data.pak` (Q196), and the garments' and
+  shields' sheets each under a limit set of their own (Q210). Every new pack under 50 MB, 410.2 MB in all. Breaks 122,
+  112 caught at first, the ten others caught once tests closed them (one taken as the better rule, one made valid).
+  11317 + 2394 = 13711 tests on the GPU and on lavapipe (105 new), tested on `e0e75e26` with the batch's changes (the
+  commit's files but the docs); the end-to-end flow 669 of 669 on the GPU (721 s).

@@ -1,0 +1,60 @@
+{
+  "$types": {
+    "mod.game-results": 1,
+    "mod.game-record": 1,
+    "mod.game-problem": 1,
+    "mod.game-reads": 1
+  },
+  "data": "58d0a8f5d5e9118428ddbc32f2fe9d927853c8cc70e2af55fadda11baa425e13",
+  "kinds": {
+    "audio/theme-order": "audio.theme-order",
+    "audio/themes/alder-vale": "audio.theme",
+    "data/mods/game-results": "mod.game-results"
+  },
+  "checked": [
+    {
+      "path": "audio/theme-order",
+      "own": [
+        {
+          "at": [
+            ".themes",
+            "#2"
+          ],
+          "message": "named twice"
+        }
+      ],
+      "added": [
+        {
+          "at": [
+            ".drums",
+            "=kick \"low\""
+          ],
+          "message": "no theme \"x\" (audio/themes/x)"
+        },
+        {
+          "at": [],
+          "message": "at the root"
+        }
+      ],
+      "reads": {
+        "paths": [
+          "audio/themes/alder-vale"
+        ],
+        "folders": [
+          "",
+          "audio/themes"
+        ],
+        "everything": true
+      }
+    }
+  ],
+  "music": {
+    "paths": [
+      "audio/theme-order"
+    ],
+    "folders": [
+      "audio/rooms"
+    ],
+    "everything": false
+  }
+}

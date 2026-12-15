@@ -103,6 +103,41 @@
       "lit": "#3a2f38",
       "shadow": "#1c161e",
       "strength": 1
+    },
+    "skirt": {
+      "lit": "#931f3b",
+      "shadow": "#4f0c20",
+      "strength": 1
+    },
+    "skirt-fold": {
+      "lit": "#651329",
+      "shadow": "#370816",
+      "strength": 1
+    },
+    "cape": {
+      "lit": "#931f3b",
+      "shadow": "#4f0c20",
+      "strength": 1
+    },
+    "cape-in": {
+      "lit": "#5c1226",
+      "shadow": "#2c0611",
+      "strength": 1
+    },
+    "cape-black": {
+      "lit": "#2b2328",
+      "shadow": "#120c10",
+      "strength": 1
+    },
+    "cape-black-in": {
+      "lit": "#1e181c",
+      "shadow": "#0b0709",
+      "strength": 1
+    },
+    "field": {
+      "lit": "#a8223e",
+      "shadow": "#5c0d20",
+      "strength": 1
     }
   }
 }

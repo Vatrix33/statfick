@@ -100,9 +100,11 @@ public static class ItemPalettes
     /// The palette of a part made of <paramref name="material"/> by <paramref name="maker"/> on an item of
     /// <paramref name="rarity"/> (O3: the part's colours its own material's, whatever the item's main material),
     /// <paramref name="iron"/> the tables' iron (its fittings). Null tones (none given yet, or a staff's stone or ink, which
-    /// aren't materials) leave their slots out.
+    /// aren't materials) leave their slots out. A thread's glow lights its body only where <paramref name="threadGlows"/>
+    /// (a weapon's string, Q148; never a worn cloth's or leather's, the user's Q192 of 2026-12-14: a magic thread lining an
+    /// armour is unlit).
     /// </summary>
-    public static Palette Part(ForgeMaterial? material, ForgeMaker? maker, ForgeMaterial? iron, string rarity)
+    public static Palette Part(ForgeMaterial? material, ForgeMaker? maker, ForgeMaterial? iron, string rarity, bool threadGlows = true)
     {
         var palette = new Palette { NewStyle = true };
         var step = RarityStep(rarity);
@@ -130,7 +132,7 @@ public static class ItemPalettes
                 body = Tone(b.Lit, b.Shadow, Band, null);
                 // A thread's body glows when its material has a glow (the user's Q148 of 2026-12-13, "They glow": the six
                 // magic strings in their old glow colour, at the glow's strength).
-                if (own is { Kind: "thread", Glow: { } thread } && thread.Glow is { } colour)
+                if (threadGlows && own is { Kind: "thread", Glow: { } thread } && thread.Glow is { } colour)
                     body = body.Value with { Glow = Linear(colour) * (float)thread.Strength };
                 palette.Set("body.plain", body.Value);
                 edge = Tone(Toward(b.Lit, "#ffffff", 0.22), Toward(b.Shadow, b.Lit, 0.35), Band, null);
@@ -195,6 +197,36 @@ public static class ItemPalettes
                 palette.Set(role, Tone(c.Lit, c.Shadow, Band, c.Shine is { } s ? new(s, 0.40f, 0.40f) : null));
         return palette;
     }
+
+    /// <summary>
+    /// The palette of a worn model (GM3 step 18, batch 2: a piece of heavy armour, a shield; the user's Q190): each of the
+    /// item's <paramref name="parts"/> (its part's name, <c>plates</c>, <c>lining</c>, <c>face</c> …, its material and its
+    /// maker) gives its slots as <see cref="Part"/> does, each named <c>&lt;part&gt;/&lt;role&gt;</c>, its threads unlit
+    /// (Q192); every one of <paramref name="makers"/> gives its design colours (<see cref="ForgeToneRoles.Design"/>), each
+    /// <c>&lt;code&gt;.&lt;name&gt;</c> (<c>rt.tabard</c>, <c>dw.gold</c>), with a trim's highlight where it has one
+    /// (<see cref="DesignShine"/>). A part or maker without tones leaves its slots to the model.
+    /// </summary>
+    public static Palette Worn(IEnumerable<(string Part, ForgeMaterial? Material, ForgeMaker? Maker)> parts, IEnumerable<ForgeMaker> makers, ForgeMaterial? iron, string rarity)
+    {
+        var palette = new Palette { NewStyle = true };
+        foreach (var (part, material, maker) in parts)
+            foreach (var (slot, tone) in Part(material, maker, iron, rarity, threadGlows: false).Slots)
+                palette.Set($"{part}/{slot}", tone);
+        foreach (var maker in makers)
+            foreach (var (name, tone) in maker.Tones ?? new Dictionary<string, ForgeTone>())
+                if (ForgeToneRoles.Design.Contains(name, StringComparer.Ordinal))
+                    palette.Set(DesignSlot(maker.Code, name), Tone(tone.Lit, tone.Shadow, Band, tone.Shine is { } s ? new(s, DesignShine.Roughness, DesignShine.Threshold) : null) with
+                    {
+                        Glow = tone.Glow is { } g ? Linear(g) * (float)tone.Strength : null,
+                    });
+        return palette;
+    }
+
+    /// <summary>A design colour's slot: the maker's code, a dot, the colour's name (<c>dw.gold</c>).</summary>
+    public static string DesignSlot(string code, string name) => code + "." + name;
+
+    /// <summary>A design colour's hard highlight's roughness and threshold (step 13's Dwarven gold, as step 9's trim: 0.40 and 0.40).</summary>
+    public static readonly (float Roughness, float Threshold) DesignShine = (0.40f, 0.40f);
 
     /// <summary>
     /// The palette of a staff's jewel's or a wand's gem's setting by <paramref name="maker"/> on an item of

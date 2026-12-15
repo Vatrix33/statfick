@@ -40,10 +40,10 @@ public class PartReferenceTests(GpuFixture gpu)
     internal static string HashPath => Path.Combine(Reference, "part-scenes.sha256");
 
     /// <summary>The sheets' ground (the sheet's portrait panel's, as the assembled looks').</summary>
-    const string Background = "#2a1f1a";
+    internal const string Background = "#2a1f1a";
 
     /// <summary>A sheet's longer side in pixels (its shorter at least <see cref="ShortSide"/>).</summary>
-    const int LongSide = 640, ShortSide = 200;
+    internal const int LongSide = 640, ShortSide = 200;
 
     /// <summary>
     /// Every item leans this far in the view (3°), so no long straight edge lies along the pixels' rows or columns (where
@@ -83,7 +83,7 @@ public class PartReferenceTests(GpuFixture gpu)
     /// An item on a sheet, by its models (each its transform in the item's space and its palette), at a cell of the grid;
     /// the sheet framed on <paramref name="Framed"/>'s models of it when given (a script's, its handle cut by the frame).
     /// </summary>
-    sealed record Laid(int Row, int Column, IReadOnlyList<(string Name, Matrix4x4 Transform, Palette Palette)> Models, Func<int, bool>? Framed = null);
+    internal sealed record Laid(int Row, int Column, IReadOnlyList<(string Name, Matrix4x4 Transform, Palette Palette)> Models, Func<int, bool>? Framed = null);
 
     /// <summary>The game's packs (the families', data.pak's records and style).</summary>
     internal static VirtualFileSystem Data() => new(
@@ -237,9 +237,10 @@ public class PartReferenceTests(GpuFixture gpu)
 
     /// <summary>
     /// A sheet laid out: its items in a grid (each centred in its cell, the cells the largest item's size apart, with a
-    /// gap), framed by an orthographic camera from +Z with a margin, its longer side <see cref="LongSide"/> pixels.
+    /// gap), framed by an orthographic camera from +Z with a margin, its longer side <paramref name="longSide"/> pixels
+    /// (<see cref="LongSide"/> by default).
     /// </summary>
-    static Sheet Lay(string name, IReadOnlyList<Laid> items, Func<string, ModelData> load)
+    internal static Sheet Lay(string name, IReadOnlyList<Laid> items, Func<string, ModelData> load, int longSide = LongSide)
     {
         (Vector3 Min, Vector3 Max) Bounds(IEnumerable<Vector3> points) =>
             points.Aggregate((Min: new Vector3(float.MaxValue), Max: new Vector3(float.MinValue)), (b, p) => (Vector3.Min(b.Min, p), Vector3.Max(b.Max, p)));
@@ -271,7 +272,7 @@ public class PartReferenceTests(GpuFixture gpu)
         var (min, max) = Bounds(points);
         const float margin = 0.06f;
         var (w, h) = ((max.X - min.X) * (1 + 2 * margin), (max.Y - min.Y) * (1 + 2 * margin));
-        var (pw, ph) = w >= h ? (LongSide, Math.Max(ShortSide, 2 * (int)MathF.Round(LongSide * h / w / 2))) : (Math.Max(ShortSide, 2 * (int)MathF.Round(LongSide * w / h / 2)), LongSide);
+        var (pw, ph) = w >= h ? (longSide, Math.Max(ShortSide, 2 * (int)MathF.Round(longSide * h / w / 2))) : (Math.Max(ShortSide, 2 * (int)MathF.Round(longSide * w / h / 2)), longSide);
         var tall = MathF.Max(h, w * ph / pw);
         return new Sheet(name, pw, ph, new Vector3((min.X + max.X) / 2, (min.Y + max.Y) / 2, 0), tall, models);
     }
@@ -306,10 +307,16 @@ public class PartReferenceTests(GpuFixture gpu)
     internal static string SceneFile()
     {
         using var data = Data();
+        return SceneFile(Sheets, data);
+    }
+
+    /// <summary>Sheets' scenes as Blender's harness reads them, in the style of <paramref name="data"/>.</summary>
+    internal static string SceneFile(IReadOnlyList<Sheet> sheets, VirtualFileSystem data)
+    {
         var style = GameStyle.Load(data);
         static float[] V(Vector3 v) => [v.X, v.Y, v.Z];
         var scenes = new List<object>();
-        foreach (var sheet in Sheets)
+        foreach (var sheet in sheets)
         {
             var camera = sheet.Camera;
             var anchors = sheet.Models.GroupBy(m => m.Item).ToDictionary(g => g.Key, g => g.First().Matrix.Translation);
@@ -348,7 +355,7 @@ public class PartReferenceTests(GpuFixture gpu)
         return JsonSerializer.Serialize(new { modelFolder = "parts", terrainFolder = ".", shapes = new Dictionary<string, object>(), scenes }) + "\n";
     }
 
-    static string HashOf(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
+    internal static string HashOf(string text) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
 
     /// <summary>
     /// The scenes Blender's references were rendered from are what the game's data and the packs make now (the parts'
@@ -377,7 +384,7 @@ public class PartReferenceTests(GpuFixture gpu)
     }
 
     /// <summary>A sheet as the engine draws it: each model in its palette, each item one model for the lines, in the game's style; the shading with the lines off or the lines alone.</summary>
-    static RgbaImage Render(GpuDevice device, VirtualFileSystem data, Sheet sheet, bool inkOnly)
+    internal static RgbaImage Render(GpuDevice device, VirtualFileSystem data, Sheet sheet, bool inkOnly)
     {
         var style = GameStyle.Load(data);
         var cel = inkOnly ? style.Cel : style.Cel with { OutlineWidth = 0, InnerWidth = 0 };

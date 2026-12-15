@@ -531,7 +531,9 @@ questions and their outcomes, both below.
 - **Opening:** `PackFile.Open`; every entry read and classified: a record of a known kind, a file, or
   unreadable with its reason (a damaged content; a kind the editor doesn't know; a newer version; a record
   that doesn't read). Any unreadable entry makes the pack read-only, its list showing each with its reason
-  (M11-16, P24); a pack `Open` refuses shows the reason only.
+  (M11-16, P24); a pack `Open` refuses shows the reason only. The game's own packs beside it: listed unread, a file by
+  its index's path and length, a record by its kind and version from its first bytes, each record read in full when it is
+  used (the user's Q195, 2026-12-14, correcting Q194's premise, below).
 - **The entry list (P8):** a tree by path: the open pack's entries over the game's (the game's dimmed,
   read-only), marks for changed (•), added (+), the mod's own copy of a game entry, problems (!) and
   unreadable entries; a filter; keys (arrows, Home, End, type-ahead, Enter to open).
@@ -757,11 +759,51 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   light, particles and sound previewed. (c) Default stand-ins named in the sequence record (a change to the
   game's format: would be a question for the user).
   The manager's ruling, 2026-12-14 (GM3 step 18): part models are not offered as a cutscene role's model. The game's
-  part families (`models/weapon-parts/` and `models/caster-parts/`, 3,214 models in `models-weapons.pak` and
-  `models-casters.pak`) are pieces the game puts together into items, not models a role can stand as, and so many
-  would make the selects unusable; no role's model select offers them (`CutscenePreview.PartFolders`: their data marks
-  nothing as a part, so the folders name them; `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`). A clips
+  part families (`models/weapon-parts/` and `models/caster-parts/`, and since step 18's batch 2a the armour's pieces,
+  `models/garments/`, and the shields, `models/shields/`: 8,500 models in `models-weapons.pak`, `models-casters.pak`,
+  the twelve `models-garments-<maker>-<sex>.pak` and `models-shields.pak`) are pieces the game puts together into
+  items, not models a role can stand as, and so many would make the selects unusable; no role's model select offers
+  them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
+  `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). A clips
   select offers models with clips, which no part has. (Not: every model of the data offered, as before.)
+  The manager's choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
+  `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model
+  select (`CutscenePreviewTests`).
+- **Q194 (the user, 2026-12-14, GM3 step 18's batch 2a; `Docs/Game/Arms.md`, "Questions from the steps"): the game's
+  own packs' files listed unread at an open, "List them unread (Recommended)".** Its premise was wrong: it took the
+  game's models for files, but every model in the game's packs is a record (kind `model`); the only files are `ui.pak`'s
+  fonts and pictures. Listing the files unread saved almost nothing (an open with ten of the armour's packs still took
+  22.4 s and allocated 23.0 GB; reading nothing under `models/`, 0.28 s and 0.12 GB). Kept as the base of Q195.
+- **Q195 (the user, 2026-12-14, correcting Q194's premise; `Docs/Game/Arms.md`, "Questions from the steps"): every game
+  record unread till used, "All unread till used (Recommended)".** `EditorSession.Open` lists every entry of the game's
+  packs from the pack's index: a file by its path and length (Q194), a record by its kind and version read from its
+  first bytes (`EditorSession.GameEntry`: `PackFile.ReadStart`, 512 bytes, and `RecordSerializer.RootType`, the
+  manager's call for Q195, `Docs/Assets.md`); a record of a kind not known here, of a newer version or of a version below
+  1 is unreadable at once, with the words of the mod check's read (`ModCheck.Read`); a record whose start doesn't read,
+  and a union (its kind is its value's), are read in full at once (so a record damaged at its start is unreadable with
+  the mod check's own words, "damaged"). Listing the 28 packs of the batch's tree (11 433 entries, 11 336 records listed
+  unread) takes about 0.5 s and allocates about 60 MB, a peak working set of 128 MB
+  (`claude-work/gm3/step18/b2/tools/openbench195`). The game's packs stay open while the pack is (`_gameFiles`). A game
+  record listed unread (`EditorEntry.IsUnread`; no draft, no history, unchanged, no problems) is read in full the first
+  time it is used (`EditorSession.Use`): shown (`Select`), previewed (a cutscene's role selects: only the models a select offers; a
+  model the preview binds, `CutscenePreview.ModelOf`, such as a part model a remembered stand-in names; the palette of a
+  target, which a palette role before the target's role needs first), copied into the mod (its first commit), duplicated, imported over
+  (`PlanImport`), or needed by a check (`UseForCheck`: the checks across entries and Save As's, unless the game's side
+  shipped tells its result, Q196 below); then it is built and checked as an entry read at the open, or, when it can't be
+  read (a damaged record), unreadable with the reason: a damaged game record shows when used, not at the open. A read
+  when shown reports the entry changed; a read for a check only when its row changes (unreadable, or problems of its
+  own). The opened pack's own entries are read in full as before (a mod's damaged entry still makes it read-only,
+  M11-16); editor only, the game reads as before. `SessionOpeningTests.TheGamesEntriesAreListedUnreadAndADamagedRecordFailsWhenUsed` (shown, and needed by a check),
+  `AGameRecordIsReadWhenCopiedDuplicatedImportedOverOrChecked`, `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`
+  and `APartModelListedUnreadIsReadWhenAStandInNamesIt` (previewed).
+- **Q196 in the editor (the user, 2026-12-14; `Docs/Assets.md`, "The mod check's game side, shipped").** With the game's
+  side of the mod check shipped in the game's packs and made over exactly the packs the session's base mounts (all the
+  game's packs: none open as the pack, none unreadable; `EditorSession.Shipped`), the checks across entries (with
+  `GameSideShortcut`, as GM1 step 6b's) and Save As's check leave a game record listed unread when it had no problems
+  over the game's data and nothing the session changes (or Save As ticks) touches what its check asked; the paths of
+  the side's records of kinds the session doesn't know count as changed. Every entry shows what the plain run shows
+  (`EntryChecksGameSideTests`: two sessions, one taking the side and one running plainly, change by change, and Save As;
+  a part naming a creature of a kind the session doesn't know).
 - **P35. Updating.** (a, decided by the manager, 2026-11-06) A valid change replaces the preview's entry at once
   (a cutscene from the same time, a theme through its fades); an invalid one keeps the last valid state, saying
   so. Why: M11-12. (b) From the start on every change. (c) A Refresh button.

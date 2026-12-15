@@ -76,6 +76,21 @@
       "shadow": "#c4dcff",
       "glow": "#6aa6ff",
       "strength": 1
+    },
+    "cape": {
+      "lit": "#9a2428",
+      "shadow": "#5e1016",
+      "strength": 1
+    },
+    "thread": {
+      "lit": "#f0cf68",
+      "shadow": "#b08a30",
+      "strength": 1
+    },
+    "navy-cloth": {
+      "lit": "#323a58",
+      "shadow": "#1c2236",
+      "strength": 1
     }
   }
 }

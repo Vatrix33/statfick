@@ -94,6 +94,27 @@ public class RecordVersionTests
             Assert.Equal(versions.GetValueOrDefault(name, RecordFixtures.Types[name].GetCustomAttribute<RecordAttribute>()!.Version), version);
     }
 
+    /// <summary>
+    /// RootType (the manager's call for the editor's Q195, 2026-12-14): the type table's first name and its version, from
+    /// the binary form's first bytes alone (the version written, a past one too, not judged); a start too short for them,
+    /// or an empty table, refused.
+    /// </summary>
+    [Fact]
+    public void RootTypeGivesTheFirstTypeAndItsVersionFromTheStartAlone()
+    {
+        var current = RecordSerializer.ToBinary(new Creature { Name = "A", Moves = [new Fly { Altitude = 1 }] });
+        Assert.Equal(("test.creature", 3), RecordSerializer.RootType(current));
+        var old = RecordSerializer.WriteBinary(typeof(Creature), Sample(fly: false),
+            new RecordWriteOptions { Versions = new Dictionary<string, int> { ["test.creature"] = 2 }, Downgrade = Downgrade });
+        Assert.Equal(("test.creature", 2), RecordSerializer.RootType(old));
+        // The count, the name's length and its bytes, and the version: nothing after them is read.
+        var head = 1 + 1 + "test.creature".Length + 1;
+        Assert.Equal(("test.creature", 2), RecordSerializer.RootType(old.AsSpan(0, head)));
+        Assert.Equal(RecordSerializer.RootTypeName(old), RecordSerializer.RootType(old).Name);
+        Assert.Throws<RecordFormatException>(() => RecordSerializer.RootType(old.AsSpan(0, head - 1)));
+        Assert.Equal("the type table is empty", Assert.Throws<RecordFormatException>(() => RecordSerializer.RootType([0])).Message);
+    }
+
     [Fact]
     public void AFailedUpgradeIsRefused()
     {

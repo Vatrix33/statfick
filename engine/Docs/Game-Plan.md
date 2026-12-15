@@ -1185,16 +1185,24 @@ comes with its design doc when GM3 starts.
   (Q6, Q7), armour's large picture on a plain mannequin (Q8); the forge's tables as records with the formulas fixed (Q9),
   checked only as the ids need (Q10); missing items kept as unavailable (Q11); the painter's long lists fixed in the
   engine (Q12); five sounds (Q13); the old logos (Q14); the swinging pieces colliding with the body and the ground (Q16).
-- **GM3's questions from the steps** (Q17–Q84, Q89–Q106, Q108–Q111, Q119–Q121, Q129 and Q133–Q160, the user,
-  2026-12-05 to 13,
+- **GM3's questions from the steps** (Q17–Q161, Q190–Q196 and Q210, the user,
+  2026-12-05 to 14,
   the question tool, asked by the manager with step 9's batches, Q20 when he built the hands Q17 chose, Q24 with step
   2's comparison sheets, Q25–Q28 and Q30 from step 6's reports, Q31, Q40–Q44, Q70 and Q71 with step 5's films, Q72 and
   Q73 from step 12's report (its Status entry below), Q64–Q69 and Q74–Q81 with step 13's armour, Q82–Q84 from step 11's
   report, Q89–Q95, Q105 and Q106 with step 15's captures and report, Q102–Q104 from step 22's report, and Q96–Q101,
   Q108–Q111, Q119–Q121 and Q129 from step 16's reports, Q133–Q137, Q149 and Q150 from step 17's reports and Q151–Q155
   by ear with its sound candidates, Q140–Q147 at step 14's approval stop and Q158–Q160
-  from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's; Q17, Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79 and Q84
-  not the recommendation): `Docs/Game/Arms.md`, "Questions from the steps".
+  from its report, Q138, Q139, Q148, Q156 and Q157 from step 18's, Q85–Q88, Q107, Q112–Q118, Q122–Q128, Q130–Q132 and
+  Q161 with step 13's last heavy makers (recorded with step 18's batch 2a) and Q190–Q196 and Q210 from its reports; Q17, Q34, Q35,
+  Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q127 and Q128 not the recommendation): `Docs/Game/Arms.md`,
+  "Questions from the steps". Batch 2a's (2026-12-14): the armour's pieces shared per maker and body in git, each pack
+  file under 50 MB (Q190); step 13's tones for the ten cloths, the leathers, silk and velvet (Q191); a magic thread worn
+  unlit (Q192); the fit woman's `bust` preset in the game's data at step 5's variant B for the packed mannequins, until
+  the user picks a variant per kind (Q193); the editor listing the game's own packs' files unread at an open (Q194, its
+  premise wrong: the models are records), then every game record listed by its kind and read only when used (Q195);
+  the mod check's game side made by the build and shipped in `data.pak`, a start reading only the game records a mod
+  touches (Q196); the garments' and the shields' sheets each held to a limit set of their own, measured (Q210).
   The fit bodies' hands modelled closed round a
   grip as GM2's mitten hands, no engine work (Q17; not finger joints, the recommendation); the flail's chain and ball
   swinging by the springs (Q18); Roundtable's 20 weapon types at five rarities approved as the pattern for the other

@@ -9,7 +9,8 @@ namespace Statventure.Tests.Records.Variants;
 /// <summary>
 /// With the data, reports what the data answers when asked about <see cref="At"/> in one way (<see cref="Way"/>): whether a
 /// path is there, whether it is a record, its bytes' length, the record loaded as this kind or as any kind known, where it
-/// comes from, the pack a problem with it names, a folder's paths, how many mounts there are. Alone, nothing.
+/// comes from (its file's name, or its full path: "place"), the pack a problem with it names, a folder's paths, how many
+/// mounts there are. Alone, nothing.
 /// </summary>
 [Record("variant.asks-data", 1)]
 public sealed record AsksData
@@ -36,6 +37,7 @@ public sealed record AsksData
                 "load" => ((AsksData)data.Load(typeof(AsksData), value.At)).Way,
                 "kinds" => RecordTypes.NameOf(data.Load(Kinds, value.At).GetType()),
                 "origin" => Path.GetFileName(data.Origin(value.At)) ?? "nowhere",
+                "place" => data.Origin(value.At) ?? "nowhere",
                 "problem" => Path.GetFileName(data.Problem(value.At, "asked").File),
                 "list" => string.Join(",", data.List(value.At)),
                 "mounts" => data.Mounts.Count.ToString(),

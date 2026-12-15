@@ -7,12 +7,25 @@ namespace Statventure.Game.Figures;
 /// The models a forged item's figure is made of (GM3 step 18's hook): <see cref="Parts"/> the model, a path in the game's
 /// data, of a part by its name in the families (<see cref="PartModelPaths"/>: <c>weapon-parts/longsword/long-blade/elven/rare</c>),
 /// or null when there is none; <see cref="Glyph"/> a rune's glyph by the rune's id, or null (step 19's: until then a rune
-/// is left out of the figure).
+/// is left out of the figure); <see cref="Garment"/> a garment's pieces' models by its name
+/// (<see cref="PartModelPaths.Garment"/>), or null (none given: no garments).
 /// </summary>
-public sealed record ItemModels(Func<string, string?> Parts, Func<string, string?> Glyph)
+public sealed record ItemModels(Func<string, string?> Parts, Func<string, string?> Glyph, Func<string, IReadOnlyList<string>?>? Garment = null)
 {
-    /// <summary>The game's: each part's model in its family's pack at <c>models/&lt;name&gt;</c>; no glyphs yet (step 19's).</summary>
+    /// <summary>The game's: each part's model in its family's pack at <c>models/&lt;name&gt;</c>; no glyphs yet (step 19's); no garments (<see cref="Of"/>'s).</summary>
     public static ItemModels Game { get; } = new(name => PartModelPaths.Folder + name, _ => null);
+
+    /// <summary>
+    /// The game's models in <paramref name="data"/>: each part's model at <c>models/&lt;name&gt;</c> as <see cref="Game"/>'s,
+    /// and each garment's pieces by its <c>forge.garment</c> record there; null where the data hasn't the model or the record
+    /// (Outlaw's shields, the light armour: later art).
+    /// </summary>
+    public static ItemModels Of(Statventure.Packs.VirtualFileSystem data)
+    {
+        bool Has(string name) => data.Exists(PartModelPaths.Folder + name) && data.IsRecord(PartModelPaths.Folder + name);
+        return new(name => Has(name) ? PartModelPaths.Folder + name : null, _ => null,
+            name => Has(name) ? data.Load<ForgeGarment>(PartModelPaths.Folder + name).Pieces : null);
+    }
 }
 
 /// <summary>
@@ -214,6 +227,80 @@ public static class ItemFigures
         if (problems.Count > 0)
             throw new ArgumentException($"{item.Id}: the item's figure can't be made: {string.Join("; ", problems)}", nameof(item));
         return new FigureItem(setting!, socket) { Palette = ItemPalettes.Setting(settingMaker, iron, item.Rarity), Parts = parts };
+    }
+
+    /// <summary>
+    /// A forged piece of heavy armour's garments on the fit body <paramref name="body"/> (GM3 step 18, batch 2; the user's
+    /// Q190; a mannequin's name, <c>human-&lt;sex&gt;-&lt;build&gt;</c>: armour is fitted to the six fit bodies, Q1): the
+    /// pieces of its type by its maker at its rarity's step on the body (<see cref="PartModelPaths.Garment"/>, the whole
+    /// outfit with its helmet, Q65, Q66), each in the palette of the item's parts (<see cref="ItemPalettes.Worn"/>: each
+    /// part's own material and maker, the makers' design colours); an <see cref="ArgumentException"/> naming what it can't
+    /// find (a light armour or clothing: their garments are later art).
+    /// </summary>
+    public static IReadOnlyList<(string Model, Render3D.Palette Palette)> Armour(ForgeTables tables, ForgeArmorItem item, string body, ItemModels models)
+    {
+        var forged = item.Forged ?? throw new ArgumentException($"{item.Id}: not a forged piece of armour (a template has no parts)", nameof(item));
+        var problems = new List<string>();
+        var palette = WornPalette(tables, forged.Spec, item.Rarity, problems);
+        var name = PartModelPaths.Garment(forged.Spec.Type, forged.Maker, item.Rarity, body);
+        var pieces = models.Garment?.Invoke(name);
+        if (pieces is null)
+            problems.Add($"no garment of the {forged.Spec.Type} by {forged.Maker} at {item.Rarity} on {body} ({name})");
+        if (problems.Count > 0)
+            throw new ArgumentException($"{item.Id}: the item's garments can't be made: {string.Join("; ", problems)}", nameof(item));
+        return [.. pieces!.Select(piece => (piece, palette))];
+    }
+
+    /// <summary>
+    /// A forged shield's figure on <paramref name="socket"/> (GM3 step 18, batch 2): its type's model by its maker at its
+    /// rarity's step, its face of its face's material's kind (<see cref="PartModelPaths.Shield"/>: planks on a wooden face),
+    /// in the palette of its parts (<see cref="ItemPalettes.Worn"/>); an <see cref="ArgumentException"/> naming what it
+    /// can't find (Outlaw's shields are later art).
+    /// </summary>
+    public static FigureItem Shield(ForgeTables tables, ForgeArmorItem item, string socket, ItemModels models)
+    {
+        var forged = item.Forged ?? throw new ArgumentException($"{item.Id}: not a forged shield (a template has no parts)", nameof(item));
+        var problems = new List<string>();
+        var palette = WornPalette(tables, forged.Spec, item.Rarity, problems);
+        var face = forged.Spec.Parts.FirstOrDefault(p => p?.Shape == ShieldFace);
+        string? model = null;
+        if (face is null)
+            problems.Add("a shield without its face");
+        else
+        {
+            var kind = tables.Materials.TryGetValue(face.Material, out var material) ? material.Armor?.Kind : null;
+            var name = PartModelPaths.Shield(forged.Spec.Type, forged.Maker, item.Rarity, kind ?? "wood");
+            if ((model = models.Parts(name)) is null)
+                problems.Add($"no model of the {forged.Spec.Type} by {forged.Maker} at {item.Rarity} ({name})");
+        }
+        if (problems.Count > 0)
+            throw new ArgumentException($"{item.Id}: the item's figure can't be made: {string.Join("; ", problems)}", nameof(item));
+        return new FigureItem(model!, socket) { Palette = palette };
+    }
+
+    /// <summary>The armour part a shield's model is chosen by: its face, wood or metal.</summary>
+    public const string ShieldFace = "face";
+
+    /// <summary>The palette of a worn piece's parts (<see cref="ItemPalettes.Worn"/>), each part named by its role; what the tables haven't added to <paramref name="problems"/>.</summary>
+    static Render3D.Palette WornPalette(ForgeTables tables, ForgeSpec spec, string rarity, List<string> problems)
+    {
+        tables.Materials.TryGetValue(ItemPalettes.Iron, out var iron);
+        var parts = new List<(string, ForgeMaterial?, ForgeMaker?)>();
+        foreach (var part in spec.Parts)
+        {
+            if (part is null)
+                continue;
+            if (!tables.ArmorParts.ContainsKey(part.Shape))
+                problems.Add($"no armour part \"{part.Shape}\"");
+            if (!tables.Materials.TryGetValue(part.Material, out var material))
+                problems.Add($"no material \"{part.Material}\"");
+            if (!tables.Makers.TryGetValue(part.Maker, out var maker))
+                problems.Add($"no maker \"{part.Maker}\"");
+            parts.Add((part.Shape, material, maker));
+        }
+        if (parts.Count == 0)
+            problems.Add("no parts");
+        return ItemPalettes.Worn(parts, tables.Makers.Values, iron, rarity);
     }
 
     /// <summary>

@@ -221,6 +221,8 @@ public sealed partial class EditorSession
             }
             var record = entry.IsRecord ? ReadRecord(entry) : null;
             var existing = Entry(entry.Path);
+            if (existing is not null)
+                Use(existing);
             if (existing is null)
             {
                 targets.Add(new(entry, record, null, ImportAction.Add, null));

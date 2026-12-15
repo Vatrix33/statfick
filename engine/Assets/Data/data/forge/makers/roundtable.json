@@ -53,6 +53,26 @@
       "lit": "#7d5338",
       "shadow": "#4f3226",
       "strength": 1
+    },
+    "tabard": {
+      "lit": "#3f60b4",
+      "shadow": "#283f80",
+      "strength": 1
+    },
+    "belt": {
+      "lit": "#7a5034",
+      "shadow": "#4a2e1e",
+      "strength": 1
+    },
+    "field": {
+      "lit": "#3f60b4",
+      "shadow": "#283f80",
+      "strength": 1
+    },
+    "table": {
+      "lit": "#8a5a36",
+      "shadow": "#5a3822",
+      "strength": 1
     }
   }
 }

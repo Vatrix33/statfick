@@ -80,4 +80,21 @@ public static class ForgeToneRoles
     /// second colour, petals, the dark ground under its marks, its runes' marks, and Outlaw's trophies and finery.
     /// </summary>
     public static readonly IReadOnlyList<string> Maker = ["trim", "gem", "wrap", "accent", "bloom", "dark", "rune", "bone", "feather", "silk", "finery"];
+
+    /// <summary>
+    /// The makers' design colours (GM3 step 18, batch 2: step 13's fixed colours of a maker's armour and shields, the
+    /// manager's ruling of 2026-12-14): a worn model's slot <c>&lt;maker's code&gt;.&lt;name&gt;</c> takes the tone of that
+    /// name of the maker with that code, whoever made the piece (Dwarven's gold studs on every maker's shields). Roundtable's
+    /// tabard, belt, field and table; Dwarven's gold, horn, hex, mountain and anvil; the Church of Talos's cape, thread and
+    /// navy cloth; Hearthforge's surcoat and core; Hellmade's skirt and its folds, cape and its inside, black cape and its
+    /// inside, and field.
+    /// </summary>
+    public static readonly IReadOnlyList<string> Design =
+    [
+        "tabard", "belt", "field", "table", "gold", "horn", "hex", "mountain", "anvil", "cape", "thread", "navy-cloth", "surcoat", "core", "skirt",
+        "skirt-fold", "cape-in", "cape-black", "cape-black-in",
+    ];
+
+    /// <summary>Whether <paramref name="name"/> is a maker's tone: one of its parts' roles (<see cref="Maker"/>) or a design colour (<see cref="Design"/>).</summary>
+    public static bool IsMakers(string name) => Maker.Contains(name, StringComparer.Ordinal) || Design.Contains(name, StringComparer.Ordinal);
 }

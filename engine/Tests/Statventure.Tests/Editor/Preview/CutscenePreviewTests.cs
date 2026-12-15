@@ -29,13 +29,20 @@ public class CutscenePreviewTests(GpuFixture gpu)
     public const string CutscenePath = "world/cutscenes/jiruan", FigurePath = "models/figure", ActingPath = "models/jiruan-acting";
     /// <summary>The game's own models of the humanoid family (models.pak, GM2 step 4a), which every model role offers too, by path.</summary>
     static readonly string[] GameHumanoids = [.. Humanoid.HumanoidFiles.Names().Select(n => "models/humanoid/" + n).Order(StringComparer.Ordinal)];
+    /// <summary>The six fit bodies, packed since GM3 step 18's batch 2a (<c>models-mannequins.pak</c>), offered as figures
+    /// are (the manager's choice, 2026-12-14: the editor's design, M11's exception).</summary>
+    static readonly string[] GameMannequins =
+        [.. from sex in new[] { "female", "male" } from build in new[] { "average", "slender", "strong" } select $"models/anime/mannequins/human-{sex}-{build}"];
     /// <summary>The forged items' part models (GM3 step 18: every entry of the two families' packs is one, by path), which no
     /// role offers (the manager's ruling, 2026-12-14).</summary>
     static readonly string[] GameParts = [.. TestPaths.FamilyPackNames.SelectMany(name =>
     {
         using var pack = PackFile.Open(System.IO.Path.Combine(TestPaths.Packs, name));
-        return pack.Entries.Select(e => e.Path).ToList();
+        return pack.Entries.Select(e => e.Path).Where(path => !IsGarment(path)).ToList();
     }).Order(StringComparer.Ordinal)];
+
+    /// <summary>A garment's record (<c>models/garments/&lt;maker&gt;/&lt;body&gt;/&lt;type&gt;/&lt;rarity&gt;</c>, GM3 step 18, batch 2a): the list of its pieces' models, no model itself.</summary>
+    static bool IsGarment(string path) => path.StartsWith("models/garments/", StringComparison.Ordinal) && path.Split('/')[4] != "pieces";
     /// <summary>The game's clip libraries (models with animations in models.pak: the humanoid family's, GM2 step 4b), which every clips role offers too.</summary>
     static readonly string[] GameLibraries = ["models/humanoid/clips"];
 
@@ -112,7 +119,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
         using var p = Open();
         p.Select(CutscenePath);
         var preview = (CutscenePreview)p.Preview.Shown!;
-        Assert.Equal(["(no figure)", FigurePath, .. GameHumanoids, ActingPath, StagePath], RoleSelect(p, King, "model").Options.Select(o => o.TextContent));
+        Assert.Equal(["(no figure)", .. GameMannequins, FigurePath, .. GameHumanoids, ActingPath, StagePath], RoleSelect(p, King, "model").Options.Select(o => o.TextContent));
         Assert.Equal(["(its own clips)", FigurePath, .. GameLibraries, ActingPath, StagePath], RoleSelect(p, King, "clips").Options.Select(o => o.TextContent));
         p.Editor.Choose(RoleSelect(p, King, "model"), FigurePath);
         Assert.IsType<Actor>(preview.Bound[King]);
@@ -348,7 +355,9 @@ public class CutscenePreviewTests(GpuFixture gpu)
         Assert.DoesNotContain(p.Preview.Viewport!.Scene.Root.Descendants(), n => n.Name is "jiruan" or "cutscene");
         Assert.Empty(p.Document.QuerySelectorAll(".preview-host"));
         // The music not loading (a theme broken): the audio track is left out, the rest plays.
-        var theme = (ThemeSpec)p.Session.Entry("audio/themes/alder-vale")!.LastBuilt!;
+        var themeEntry = p.Session.Entry("audio/themes/alder-vale")!;
+        p.Session.Use(themeEntry);
+        var theme = (ThemeSpec)themeEntry.LastBuilt!;
         p.Commit("audio/themes/alder-vale", theme with { Mode = "blues" });
         p.Select(CutscenePath);
         preview = (CutscenePreview)p.Preview.Shown!;
@@ -393,8 +402,9 @@ public class CutscenePreviewTests(GpuFixture gpu)
 
     /// <summary>
     /// The part families' models (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>, pieces the game
-    /// puts together into items) are models of the data, but no role's select offers them, an actor's figure or clips nor a
-    /// model role's model (the manager's ruling, 2026-12-14: part models are not offered as a cutscene role's model).
+    /// puts together into items; since batch 2a the armour's pieces and the shields) are models of the data, but no
+    /// role's select offers them, an actor's figure or clips nor a model role's model (the manager's ruling, 2026-12-14:
+    /// part models are not offered as a cutscene role's model).
     /// </summary>
     [Fact]
     public void NoRoleOffersThePartFamiliesModels()
@@ -407,15 +417,63 @@ public class CutscenePreviewTests(GpuFixture gpu)
             w.AddRecord(NotAPart, Glb("figure"));
         }, sound: false, gpu: gpu.Device);
         p.Select("world/cutscenes/demo");
-        Assert.Equal(3214, GameParts.Length);
-        Assert.All(GameParts, path => Assert.IsType<ModelData>(p.Session.Entry(path)?.LastBuilt));
+        Assert.Equal(8500, GameParts.Length);
+        Assert.All(GameParts, path => Assert.Equal(typeof(ModelData), p.Session.Entry(path)?.Kind?.Type));
         Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
         foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })
         {
             var offered = RoleSelect(p, role, select).Options.Select(o => o.TextContent).ToList();
             Assert.Contains(offers, offered);
             Assert.Contains(NotAPart, offered);
-            Assert.DoesNotContain(offered, o => o.StartsWith("models/weapon-parts/", StringComparison.Ordinal) || o.StartsWith("models/caster-parts/", StringComparison.Ordinal));
+            Assert.DoesNotContain(offered, o => new[] { "models/weapon-parts/", "models/caster-parts/", "models/garments/", "models/shields/" }.Any(f => o.StartsWith(f, StringComparison.Ordinal)));
+        }
+        // Previewed (the user's Q195): the game's models a select offers were read for it; the parts, listed by their kind
+        // and offered by none, stay unread.
+        Assert.All(GameMannequins.Concat(GameHumanoids).Concat(GameLibraries), path => Assert.False(p.Session.Entry(path)!.IsUnread, path));
+        Assert.All(GameParts, path => Assert.True(p.Session.Entry(path)!.IsUnread, path));
+    }
+
+    /// <summary>
+    /// Previewed (the user's Q195): a part family's model, listed unread and offered by no select, named as a model role's
+    /// stand-in (a remembered choice) is read when the preview binds it, and a palette track colouring that role takes its
+    /// slots from the first build.
+    /// </summary>
+    [Fact]
+    public void APartModelListedUnreadIsReadWhenAStandInNamesIt()
+    {
+        var (coloured, plain) = (GameParts.First(path => path.StartsWith("models/weapon-parts/", StringComparison.Ordinal)),
+            GameParts.First(path => path.StartsWith("models/caster-parts/", StringComparison.Ordinal)));
+        // The demo's palette track colours the crowd: its stand-in's slots in the palette (the palette role put before the
+        // crowd's, so the palette is the first to need it).
+        using (var p = new PreviewEditor(PreviewScreens.DemoMod, sound: false, gpu: gpu.Device))
+        {
+            Assert.True(p.Session.Entry(coloured)!.IsUnread);
+            var demo = (Sequence)p.Session.Entry("world/cutscenes/demo")!.LastBuilt!;
+            p.Commit("world/cutscenes/demo", demo with { Roles = [.. demo.Roles.Where(r => r.Name == "glow"), .. demo.Roles.Where(r => r.Name != "glow")] });
+            p.Preview.SetStandIn("world/cutscenes/demo", "hero", new StandIn(FigurePath));
+            p.Preview.SetStandIn("world/cutscenes/demo", "crowd", new StandIn(coloured));
+            p.Select("world/cutscenes/demo");
+            var preview = (CutscenePreview)p.Preview.Shown!;
+            Assert.True(p.Note == "", p.Note);
+            Assert.IsType<ModelInstance>(preview.Bound["crowd"]);
+            var slots = Assert.IsType<ModelData>(p.Session.Entry(coloured)!.LastBuilt).Materials.Select(m => m.Slot).Where(s => s.Length > 0).ToList();
+            Assert.NotEmpty(slots);
+            Assert.All(slots, slot => Assert.Contains(slot, ((Palette)preview.Bound["glow"]).Slots.Keys));
+        }
+        // The palette track colouring the hero instead: the crowd's stand-in read for its binding alone.
+        using (var p = new PreviewEditor(PreviewScreens.DemoMod, sound: false, gpu: gpu.Device))
+        {
+            Assert.True(p.Session.Entry(plain)!.IsUnread);
+            var demo = (Sequence)p.Session.Entry("world/cutscenes/demo")!.LastBuilt!;
+            var palette = demo.Tracks.OfType<PaletteTrack>().Single();
+            p.Commit("world/cutscenes/demo", demo with { Tracks = [.. demo.Tracks.Select(t => t == palette ? palette with { Target = "hero" } : t)] });
+            p.Preview.SetStandIn("world/cutscenes/demo", "hero", new StandIn(FigurePath));
+            p.Preview.SetStandIn("world/cutscenes/demo", "crowd", new StandIn(plain));
+            p.Select("world/cutscenes/demo");
+            var preview = (CutscenePreview)p.Preview.Shown!;
+            Assert.True(p.Note == "", p.Note);
+            Assert.IsType<ModelInstance>(preview.Bound["crowd"]);
+            Assert.IsType<ModelData>(p.Session.Entry(plain)!.LastBuilt);
         }
     }
 
@@ -433,7 +491,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
         Assert.IsType<SceneNode>(preview.Bound["spot"]);
         Assert.False(preview.Bound.ContainsKey("crowd"));
         Assert.Equal([(3, "no model chosen for crowd")], preview.LeftOut);
-        Assert.Equal(["(no model)", "models/figure", .. GameHumanoids, "models/stages/dolly"], RoleSelect(p, "crowd", "model").Options.Select(o => o.TextContent));
+        Assert.Equal(["(no model)", .. GameMannequins, "models/figure", .. GameHumanoids, "models/stages/dolly"], RoleSelect(p, "crowd", "model").Options.Select(o => o.TextContent));
         Assert.Equal("An empty host with the elements its cues name", p.Document.QuerySelector(".preview-part [data-role=card] .preview-about")!.TextContent);
         // The palette's slots: its particle cue's effect's, then those of what its palette track colours (once chosen).
         Assert.Equal(["spark", "ash"], preview.PaletteOf(preview.Sequence!, "glow", p.Preview.StandInsOf("world/cutscenes/demo")).Select(s => s.Slot));

@@ -1,7 +1,10 @@
 using Statventure.Audio;
 using Statventure.Editor.Session;
+using Statventure.Packs;
 using Statventure.Records;
+using Statventure.Tests.Infrastructure;
 using Statventure.Tests.Packs;
+using Statventure.Tests.Records;
 using Statventure.Tests.Records.Variants;
 
 namespace Statventure.Tests.Editor.Checks;
@@ -147,5 +150,161 @@ public class EntryChecksGameSideTests
         session.Open(CheckTesting.Mod(w => w.AddRecord(instrumentPath, instrument with { Voices = [] })));
         SameAsPlain(session, "another pack");
         Assert.Contains(session.EntriesWithProblems, e => e.Path == "audio/themes/alder-vale");
+    }
+
+    /// <summary>
+    /// A game folder of the committed audio.pak and ui.pak with data.pak holding the game's side made over them (the user's
+    /// Q196, <see cref="GameCheckResults"/>), the kinds of <paramref name="kinds"/> (the engine's by default).
+    /// </summary>
+    static string ShippingGame(TempFolder folder, RecordTypes? kinds = null)
+    {
+        var packs = folder["game"];
+        Directory.CreateDirectory(packs);
+        foreach (var name in new[] { "audio.pak", "ui.pak" })
+            File.Copy(Path.Combine(TestPaths.Packs, name), Path.Combine(packs, name));
+        ModCheckTesting.Mod(folder, "game/data.pak", _ => { });
+        var mounts = Statventure.Core.Application.GamePackFiles(packs).Select(Mount.Pack).ToList();
+        var made = GameCheckResults.Make(mounts, kinds ?? RecordTypes.Engine);
+        ModCheckTesting.Mod(folder, "game/data.pak", w => w.AddRecord(GameCheckResults.Path, made));
+        return packs;
+    }
+
+    /// <summary>
+    /// With the game's side shipped in the game's packs (Q196), the same changes made in a session that takes it and in one
+    /// that runs plainly (every game record read and checked, Q195's fallback): after each, every entry shows the same
+    /// problems and the data the same problem, and Save As finds the same; the game's records that nothing changed touches
+    /// and that have no problems stay unread in the first (only those the changes touch are read), every one is read in the
+    /// second.
+    /// </summary>
+    [Fact]
+    public void WithTheGameSideShippedEveryChangeShowsWhatThePlainRunShowsReadingOnlyWhatItTouches()
+    {
+        using var folder = new TempFolder();
+        var packs = ShippingGame(folder);
+        var theme = ModCheckTesting.GameRecord<ThemeSpec>("audio/themes/alder-vale");
+        var instrumentPath = MusicNames.PathOf(MusicNames.Instruments, theme.Sections.Values.SelectMany(s => s.Layers ?? []).First(l => l.Type == "pad").Instrument!);
+        var instrument = ModCheckTesting.GameRecord<InstrumentSpec>(instrumentPath);
+        var order = ModCheckTesting.GameRecord<ThemeOrder>("audio/theme-order");
+        var mod = CheckTesting.Mod(w => w.AddRecord("audio/effects/chime", ModCheckTesting.Chime));
+        using var shipped = new EditorSession(new GameData(packs, false));
+        using var plain = new EditorSession(new GameData(packs, false));
+        plain.Checks.GameSideShortcut = false;
+        shipped.Open(mod);
+        plain.Open(mod);
+        int Unread(EditorSession session) => session.Entries.Count(e => e.IsUnread);
+        var listed = Unread(shipped);
+        Assert.True(listed > 100);
+        void Same(string when)
+        {
+            shipped.Checks.Run();
+            plain.Checks.Run();
+            var fast = Shown(shipped);
+            var slow = Shown(plain);
+            Assert.True(slow.SequenceEqual(fast), $"{when}: plain [{string.Join(" | ", slow)}] but [{string.Join(" | ", fast)}]");
+            Assert.Equal(0, Unread(plain));
+            var ticked = new[] { "audio/effects/chime", instrumentPath, "audio/theme-order" }.Select(p => p).ToList();
+            List<string> SaveAs(EditorSession session) =>
+                [.. session.SaveAsProblems(session.SaveEntries.Where(e => ticked.Contains(e.Path)), Path.Combine(folder.Root, "subset.pak")).Select(p => p.ToString())];
+            Assert.Equal(SaveAs(plain), SaveAs(shipped));
+        }
+        void Both(Action<EditorSession> change)
+        {
+            change(shipped);
+            change(plain);
+        }
+        Same("opened");
+        Assert.Empty(shipped.EntriesWithProblems);
+        // Nothing of the game's touched: the game's records stay unread (the music folders' listing touches none of them).
+        Assert.Equal(listed, Unread(shipped));
+        Both(s => s.Change(s.At("audio/effects/chime"), "Level", 0.5));
+        Same("the chime's level");
+        Assert.Equal(listed, Unread(shipped));
+        // The instrument the themes play made silent: the themes are refused, each read and checked again.
+        Both(s =>
+        {
+            s.Use(s.At(instrumentPath));
+            s.Commit(s.At(instrumentPath), RecordDraft.From(instrument with { Voices = [] }));
+        });
+        Same("the instrument silent");
+        Assert.Contains(shipped.EntriesWithProblems, e => e.Path == "audio/themes/alder-vale");
+        var touched = Unread(shipped);
+        Assert.InRange(touched, 1, listed - 2);
+        Assert.False(shipped.At("audio/themes/alder-vale").IsUnread);
+        Assert.True(shipped.At("audio/rooms/hall").IsUnread || theme.Room == "hall");
+        // Back as the game has it, the theme order changed (naming a theme the data lacks), a room that doesn't build, removed.
+        Both(s => s.Commit(s.At(instrumentPath), RecordDraft.From(instrument)));
+        Same("the instrument back");
+        Assert.Empty(shipped.EntriesWithProblems);
+        Both(s =>
+        {
+            s.Use(s.At("audio/theme-order"));
+            s.Commit(s.At("audio/theme-order"), RecordDraft.From(order with { Themes = [.. order.Themes, "nowhere"] }));
+        });
+        Same("the order changed");
+        Assert.Contains(shipped.EntriesWithProblems, e => e.Path == "audio/theme-order");
+        EditorEntry blank = null!, blankToo = null!;
+        blank = shipped.Add("audio/rooms/new", RecordDraft.Blank(typeof(RoomSpec)));
+        blankToo = plain.Add("audio/rooms/new", RecordDraft.Blank(typeof(RoomSpec)));
+        Same("a room that doesn't build");
+        shipped.Remove(blank);
+        plain.Remove(blankToo);
+        Same("the room removed");
+        // Another pack opened: its side shipped too.
+        var other = CheckTesting.Mod(w => w.AddRecord(instrumentPath, instrument with { Voices = [] }));
+        Both(s => s.Open(other));
+        Assert.Equal(listed, Unread(shipped) + 1);
+        Same("another pack");
+        Assert.Contains(shipped.EntriesWithProblems, e => e.Path == "audio/themes/alder-vale");
+        // A file the music's loading refuses (a folder it lists): the data's problem, as the plain run's.
+        var echo = CheckTesting.Mod(w => w.Add("audio/rooms/echo", "Not a room."u8));
+        Both(s => s.Open(echo));
+        Same("a file the music refuses");
+        Assert.Contains("audio/rooms/echo", shipped.Checks.DataProblem);
+    }
+
+    /// <summary>
+    /// The side shipped made with kinds the session doesn't all know (the tests' creatures): the game's creature is
+    /// unreadable here, so the game's dark part naming it (a reference to a creature, clean over the game's packs with the
+    /// kinds the side was made with) is read and checked, and refused as the plain run refuses it, not taken as clean.
+    /// </summary>
+    [Fact]
+    public void AGameRecordAskingAboutOneOfAKindNotKnownHereIsReadAndChecked()
+    {
+        using var folder = new TempFolder();
+        var packs = folder["game"];
+        void Fill(PackWriter w)
+        {
+            w.AddRecord("parts/arm", new Part { Name = "ogre", Shade = Shade.Dark });
+            w.AddRecord("parts/leg", new Part { Name = "arm" });
+            w.AddRecord("creatures/ogre", new Creature { Name = "ogre" });
+            // One refused over the game's packs alone (the side ships its problem: it is read and shows it).
+            w.AddRecord("parts/hand", new Part { Name = "nowhere" });
+        }
+        ModCheckTesting.Mod(folder, "game/data.pak", Fill);
+        var mounts = Statventure.Core.Application.GamePackFiles(packs).Select(Mount.Pack).ToList();
+        var both = new RecordTypes(new Dictionary<string, Type>(RecordTypes.Engine.ByName) { ["test.part"] = typeof(Part), ["test.creature"] = typeof(Creature) });
+        var made = GameCheckResults.Make(mounts, both);
+        Assert.True(made.Find("parts/arm")!.CleanWith(new HashSet<string>()));
+        ModCheckTesting.Mod(folder, "game/data.pak", w =>
+        {
+            Fill(w);
+            w.AddRecord(GameCheckResults.Path, made);
+        });
+        var parts = new RecordTypes(new Dictionary<string, Type>(RecordTypes.Engine.ByName) { ["test.part"] = typeof(Part) });
+        using var shipped = new EditorSession(new GameData(packs, false) { Types = parts });
+        using var plain = new EditorSession(new GameData(packs, false) { Types = parts });
+        plain.Checks.GameSideShortcut = false;
+        var mod = CheckTesting.Mod(w => w.Add("notes/x.txt", "x"u8));
+        shipped.Open(mod);
+        plain.Open(mod);
+        Assert.NotNull(shipped.Shipped);
+        Assert.Equal(EntryContent.Unreadable, shipped.At("creatures/ogre").Content);
+        shipped.Checks.Run();
+        plain.Checks.Run();
+        Assert.Equal(Shown(plain), Shown(shipped));
+        Assert.Contains(shipped.EntriesWithProblems, e => e.Path == "parts/arm");
+        Assert.Contains(shipped.EntriesWithProblems, e => e.Path == "parts/hand");
+        // The part naming another part stays unread (nothing it asked about differs here).
+        Assert.True(shipped.At("parts/leg").IsUnread);
     }
 }

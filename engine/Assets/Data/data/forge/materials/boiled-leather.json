@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "boi",
   "name": "Boiled Leather",
@@ -16,5 +18,13 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 410
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#82563a",
+      "shadow": "#4f3020",
+      "strength": 1
+    }
   }
 }

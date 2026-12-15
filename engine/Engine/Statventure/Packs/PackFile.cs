@@ -14,7 +14,8 @@ namespace Statventure.Packs;
 /// in order, no entry also another's folder, no record beside the file that would be its loose form;
 /// the entries one after another from the header to the index; lengths that fit their flags). An
 /// entry is a file or a record (its content a record's binary form). Entries are read on demand by positional reads, safe from
-/// several threads, and every read checks the content's hash (Q6). The file is opened sharing read,
+/// several threads, and every read checks the content's hash (Q6), but <see cref="ReadStart"/>'s, which reads only the start
+/// of a content (the manager's call for the editor's Q195, 2026-12-14). The file is opened sharing read,
 /// write and delete, so it can be rebuilt while it is open; the open file keeps what it was until
 /// it is opened again.
 /// </summary>
@@ -83,11 +84,68 @@ public sealed class PackFile : IDisposable
     /// <summary>The content of <paramref name="entry"/>, checked against its hash.</summary>
     public byte[] Read(PackEntry entry) => ReadWithStored(entry).Content;
 
-    /// <summary>The content of <paramref name="entry"/>, checked against its hash, and the stored bytes it came from.</summary>
-    internal (byte[] Content, byte[] Stored) ReadWithStored(PackEntry entry)
+    /// <summary>
+    /// The first <paramref name="count"/> bytes of <paramref name="entry"/>'s content (the whole content when it is shorter),
+    /// decoded only that far. These bytes are NOT checked against the entry's hash: that takes the whole content, which this
+    /// doesn't read, so a damaged entry can give wrong bytes here; <see cref="Read(PackEntry)"/> checks them. A compressed
+    /// entry whose stored bytes end before they give that much, or don't decode, throws a <see cref="DataFileException"/>.
+    /// For what an entry is without reading all of it: the editor lists the game's records by their kind and version, from
+    /// the start of their binary form, and reads them in full when used (the user's Q195, 2026-12-14; this read the
+    /// manager's call for it, the same day; Docs/Assets.md, "Packs").
+    /// </summary>
+    public byte[] ReadStart(PackEntry entry, int count)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(count);
+        Own(entry);
+        var start = new byte[(int)Math.Min(count, entry.ContentLength)];
+        if (start.Length == 0)
+            return start;
+        if (!entry.Compressed)
+        {
+            ReadExactly(FilePath, entry.Path, _handle, start, entry.Offset);
+            return start;
+        }
+        // The stored bytes read a piece at a time, the pieces growing from 1 KiB (a record's type table takes a few dozen
+        // bytes) to 64 KiB, and decoded until the start is there.
+        using var decoder = new BrotliDecoder();
+        var piece = new byte[(int)Math.Min(entry.StoredLength, 1024)];
+        long read = 0;
+        int held = 0, at = 0, written = 0;
+        while (written < start.Length)
+        {
+            if (at == held)
+            {
+                if (read == entry.StoredLength)
+                    throw Damaged(entry);
+                if (read > 0 && piece.Length < 64 * 1024 && piece.Length < entry.StoredLength - read)
+                    piece = new byte[(int)Math.Min(piece.Length * 2L, Math.Min(64 * 1024, entry.StoredLength - read))];
+                held = (int)Math.Min(piece.Length, entry.StoredLength - read);
+                ReadExactly(FilePath, entry.Path, _handle, piece.AsSpan(0, held), entry.Offset + read);
+                read += held;
+                at = 0;
+            }
+            var status = decoder.Decompress(piece.AsSpan(at, held - at), start.AsSpan(written), out var consumed, out var gave);
+            at += consumed;
+            written += gave;
+            if (status == OperationStatus.InvalidData || status == OperationStatus.Done && written < start.Length)
+                throw Damaged(entry);
+        }
+        return start;
+    }
+
+    DataFileException Damaged(PackEntry entry) =>
+        new(FilePath, entry.Path, "its compressed bytes don't give its content's length (damaged)");
+
+    void Own(PackEntry entry)
     {
         if (!_byPath.TryGetValue(entry.Path, out var own) || !ReferenceEquals(own, entry))
             throw new ArgumentException($"'{entry.Path}' isn't an entry of {FilePath}", nameof(entry));
+    }
+
+    /// <summary>The content of <paramref name="entry"/>, checked against its hash, and the stored bytes it came from.</summary>
+    internal (byte[] Content, byte[] Stored) ReadWithStored(PackEntry entry)
+    {
+        Own(entry);
         var stored = ReadStored(entry);
         var content = Decode(entry, stored);
         if (!SHA256.HashData(content).AsSpan().SequenceEqual(entry.Hash))

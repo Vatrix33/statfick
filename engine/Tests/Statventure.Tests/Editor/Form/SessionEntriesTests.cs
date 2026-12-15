@@ -404,7 +404,10 @@ public class SessionEntriesTests
         Assert.Contains(kinds, k => k.Name == "audio.effect");
         Assert.Contains(kinds, k => k.Name == "test.circle");
         Assert.DoesNotContain(kinds, k => k.Name == "test.shape");
-        Assert.Equal(FormTesting.Types.ByName.Values.Count(t => !RecordShape.Of(t).IsUnion), kinds.Count);
+        // Every kind but the unions and the engine's one marked not a pack kind, the mod check's game side shipped in
+        // data.pak (mod.game-results, the user's Q196: the build makes it).
+        Assert.DoesNotContain(kinds, k => k.Name == "mod.game-results");
+        Assert.Equal(FormTesting.Types.ByName.Values.Count(t => !RecordShape.Of(t).IsUnion) - 1, kinds.Count);
     }
 
     [Fact]
@@ -421,7 +424,8 @@ public class SessionEntriesTests
         var kinds = session.NewKinds();
         Assert.Contains(kinds, k => k.Name == "variant.a-pack-kind");
         Assert.DoesNotContain(kinds, k => k.Name == "variant.not-a-pack-kind");
-        Assert.Equal(types.Count(t => !RecordShape.Of(t.Value).IsUnion) - 1, kinds.Count);
+        // (Less the engine's own marked kind, mod.game-results: the user's Q196.)
+        Assert.Equal(types.Count(t => !RecordShape.Of(t.Value).IsUnion) - 2, kinds.Count);
         Assert.Equal((false, true), (RecordShape.Of<Statventure.Tests.Records.Variants.NotAPackKindVariant>().IsPackKind,
             RecordShape.Of<Statventure.Tests.Records.Variants.APackKindVariant>().IsPackKind));
     }

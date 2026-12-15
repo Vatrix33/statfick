@@ -1,6 +1,8 @@
 using System.Numerics;
 using System.Runtime.CompilerServices;
 using System.Text.Json;
+using Statventure.Animation;
+using Statventure.Packs;
 using Statventure.Render3D;
 using Statventure.Tests.Humanoid;
 using Xunit.Abstractions;
@@ -374,6 +376,24 @@ public class AnimeModelTests(ITestOutputHelper output)
             Assert.True(banded ? node.Colliders.Count > 1 : node.Colliders.Count == 1, $"{name}: {node.Name} carries {node.Colliders.Count} colliders");
         }
         output.WriteLine($"{name}: {carrying.Sum(n => n.Colliders.Count)} colliders");
+    }
+
+    /// <summary>
+    /// The mannequins, packed since GM3 step 18's batch 2a (<c>models-mannequins.pak</c>), swing their chains by the game's
+    /// own presets (Assets/Data's <c>data/springs</c>): the women's <c>bust</c> there at step 5's variant B (the user's Q193,
+    /// 2026-12-14: stiffness 3.0, gravity 0.1, drag 0.2, no hit radius, a 7° cone), as the tails' are, until the user picks
+    /// a variant per kind; the hair's and the test garments' presets stay scratch, nothing in the game wearing them.
+    /// </summary>
+    [Fact]
+    public void TheMannequinsChainsSwingByTheGamesPresets()
+    {
+        using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(AnimeFiles.Engine, "Assets", "Data"))]);
+        var presets = SpringPreset.LoadAll(data);
+        foreach (var name in Bodies.Select(b => $"mannequins/{b}"))
+            Assert.All(AnimeFiles.Load(name).Nodes.Where(n => n.Spring is not null),
+                n => Assert.True(presets.ContainsKey(n.Spring!.Preset), $"{name}: {n.Name}'s preset \"{n.Spring.Preset}\" isn't in the game's data"));
+        Assert.Equal(new SpringPreset { Stiffness = 3.0, GravityPower = 0.1, Drag = 0.2, HitRadius = 0, LimitAngle = 7 }, presets["bust"]);
+        Assert.DoesNotContain(presets.Keys, k => k is "hair-long" or "skirt-pleated" or "skirt-front" or "cape");
     }
 
     /// <summary>

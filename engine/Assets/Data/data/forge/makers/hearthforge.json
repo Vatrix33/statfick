@@ -93,6 +93,16 @@
       "lit": "#ece2c8",
       "shadow": "#b9ab8c",
       "strength": 1
+    },
+    "surcoat": {
+      "lit": "#ad4228",
+      "shadow": "#651d12",
+      "strength": 1
+    },
+    "core": {
+      "lit": "#ffe2a4",
+      "shadow": "#e9b266",
+      "strength": 1
     }
   }
 }

@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "vel",
   "name": "Velvet",
@@ -17,5 +19,13 @@
     "onlyOutlaw": false,
     "noOutlaw": true,
     "order": 350
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#7a4a8a",
+      "shadow": "#46225a",
+      "strength": 1
+    }
   }
 }

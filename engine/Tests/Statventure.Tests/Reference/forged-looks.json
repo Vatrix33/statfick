@@ -4096,13 +4096,13 @@
                     "band": 0.3
                   },
                   "body": {
-                    "lit": "#e9e1ce",
-                    "shadow": "#b5ac95",
+                    "lit": "#ece3cc",
+                    "shadow": "#b6aa8e",
                     "band": 0.3
                   },
                   "body.plain": {
-                    "lit": "#e9e1ce",
-                    "shadow": "#b5ac95",
+                    "lit": "#ece3cc",
+                    "shadow": "#b6aa8e",
                     "band": 0.3
                   },
                   "dark": {
@@ -4111,13 +4111,13 @@
                     "band": 0.3
                   },
                   "deep": {
-                    "lit": "#a79e89",
-                    "shadow": "#827c6b",
+                    "lit": "#a79c83",
+                    "shadow": "#837a66",
                     "band": 0.3
                   },
                   "edge": {
-                    "lit": "#eee8d9",
-                    "shadow": "#c7bfa9",
+                    "lit": "#f0e9d7",
+                    "shadow": "#c9bea4",
                     "band": 0.3
                   },
                   "gem": {
@@ -4688,8 +4688,8 @@
                     "band": 0.3
                   },
                   "body": {
-                    "lit": "#a1cdf9",
-                    "shadow": "#478ace",
+                    "lit": "#8ec4ff",
+                    "shadow": "#3f78c0",
                     "band": 0.3,
                     "glow": [
                       0.2197419,
@@ -4698,8 +4698,8 @@
                     ]
                   },
                   "body.plain": {
-                    "lit": "#a1cdf9",
-                    "shadow": "#478ace",
+                    "lit": "#8ec4ff",
+                    "shadow": "#3f78c0",
                     "band": 0.3,
                     "glow": [
                       0.2197419,
@@ -4713,13 +4713,13 @@
                     "band": 0.3
                   },
                   "deep": {
-                    "lit": "#417fbe",
-                    "shadow": "#336394",
+                    "lit": "#3a6eb1",
+                    "shadow": "#2d568a",
                     "band": 0.3
                   },
                   "edge": {
-                    "lit": "#b6d8fa",
-                    "shadow": "#66a1dd",
+                    "lit": "#a7d1ff",
+                    "shadow": "#5b93d6",
                     "band": 0.3
                   },
                   "gem": {
@@ -4959,6 +4959,1138 @@
                 }
               }
             ]
+          }
+        ],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": "idle",
+      "time": 0.6,
+      "clips": "../../../Assets/Models/humanoid/clips.glb",
+      "margin": 0.25
+    },
+    {
+      "name": "forged-hobbit-kite-shield",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "hobbit",
+        "sex": "male",
+        "body": "hobbit-male-slender",
+        "parts": {
+          "face": "face-hobbit-male-1",
+          "hair": "hair-curly-male",
+          "beard": "beard-none",
+          "marks": "marks-none",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Fair",
+          "hair": "Chestnut",
+          "eyes": "Blue",
+          "lips": "Natural",
+          "cloth": "Meadow",
+          "shirt": "Linen",
+          "cloth.trim": "Gold",
+          "trousers": "Fawn",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Green",
+          "marking": "Brown",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [
+          {
+            "model": "models/shields/kite-shield/dwarven/uncommon-wood",
+            "socket": "socket.shield.L",
+            "tones": {
+              "ct.cape": {
+                "lit": "#9a2428",
+                "shadow": "#5e1016",
+                "band": 0.3
+              },
+              "ct.navy-cloth": {
+                "lit": "#323a58",
+                "shadow": "#1c2236",
+                "band": 0.3
+              },
+              "ct.thread": {
+                "lit": "#f0cf68",
+                "shadow": "#b08a30",
+                "band": 0.3
+              },
+              "dw.anvil": {
+                "lit": "#d8d1bf",
+                "shadow": "#958e7e",
+                "band": 0.3
+              },
+              "dw.gold": {
+                "lit": "#f0c860",
+                "shadow": "#a8782c",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#fff2c0",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "dw.hex": {
+                "lit": "#3a2a1e",
+                "shadow": "#22180f",
+                "band": 0.3
+              },
+              "dw.horn": {
+                "lit": "#efe6d0",
+                "shadow": "#b9ab8a",
+                "band": 0.3
+              },
+              "dw.mountain": {
+                "lit": "#7c7466",
+                "shadow": "#4e483e",
+                "band": 0.3
+              },
+              "face/accent": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3
+              },
+              "face/bloom": {
+                "lit": "#ffffff",
+                "shadow": "#d8d8d8",
+                "band": 0.3
+              },
+              "face/body": {
+                "lit": "#96693f",
+                "shadow": "#5f3f29",
+                "band": 0.3
+              },
+              "face/body.plain": {
+                "lit": "#96693f",
+                "shadow": "#5f3f29",
+                "band": 0.3
+              },
+              "face/dark": {
+                "lit": "#3a2e2e",
+                "shadow": "#231a1c",
+                "band": 0.3
+              },
+              "face/deep": {
+                "lit": "#573a26",
+                "shadow": "#442d1e",
+                "band": 0.3
+              },
+              "face/edge": {
+                "lit": "#ad8a69",
+                "shadow": "#724e31",
+                "band": 0.3
+              },
+              "face/gem": {
+                "lit": "#ea563c",
+                "shadow": "#98281c",
+                "band": 0.22,
+                "shine": {
+                  "colour": "#ffe9e2",
+                  "roughness": 0.3,
+                  "threshold": 0.55
+                }
+              },
+              "face/hold": {
+                "lit": "#96693f",
+                "shadow": "#5f3f29",
+                "band": 0.3
+              },
+              "face/inlay": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe4b4",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "face/metal": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/metal.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/rune": {
+                "lit": "#ffc08c",
+                "shadow": "#ffc08c",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.14412849,
+                  0.04231141
+                ]
+              },
+              "face/steel": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/steel.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/trim": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe4b4",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "face/wrap": {
+                "lit": "#6e4c36",
+                "shadow": "#402b1f",
+                "band": 0.3
+              },
+              "grip/accent": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3
+              },
+              "grip/bloom": {
+                "lit": "#ffffff",
+                "shadow": "#d8d8d8",
+                "band": 0.3
+              },
+              "grip/body": {
+                "lit": "#958b82",
+                "shadow": "#5c534c",
+                "band": 0.3
+              },
+              "grip/body.plain": {
+                "lit": "#958b82",
+                "shadow": "#5c534c",
+                "band": 0.3
+              },
+              "grip/dark": {
+                "lit": "#3a2e2e",
+                "shadow": "#231a1c",
+                "band": 0.3
+              },
+              "grip/deep": {
+                "lit": "#554c46",
+                "shadow": "#423c37",
+                "band": 0.3
+              },
+              "grip/edge": {
+                "lit": "#aca59e",
+                "shadow": "#70675f",
+                "band": 0.3
+              },
+              "grip/gem": {
+                "lit": "#ea563c",
+                "shadow": "#98281c",
+                "band": 0.22,
+                "shine": {
+                  "colour": "#ffe9e2",
+                  "roughness": 0.3,
+                  "threshold": 0.55
+                }
+              },
+              "grip/hold": {
+                "lit": "#6e4c36",
+                "shadow": "#402b1f",
+                "band": 0.3
+              },
+              "grip/inlay": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe4b4",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "grip/metal": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/metal.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/rune": {
+                "lit": "#ffc08c",
+                "shadow": "#ffc08c",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.14412849,
+                  0.04231141
+                ]
+              },
+              "grip/steel": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/steel.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/trim": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe4b4",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "grip/wrap": {
+                "lit": "#6e4c36",
+                "shadow": "#402b1f",
+                "band": 0.3
+              },
+              "hf.core": {
+                "lit": "#ffe2a4",
+                "shadow": "#e9b266",
+                "band": 0.3
+              },
+              "hf.surcoat": {
+                "lit": "#ad4228",
+                "shadow": "#651d12",
+                "band": 0.3
+              },
+              "hm.cape": {
+                "lit": "#931f3b",
+                "shadow": "#4f0c20",
+                "band": 0.3
+              },
+              "hm.cape-black": {
+                "lit": "#2b2328",
+                "shadow": "#120c10",
+                "band": 0.3
+              },
+              "hm.cape-black-in": {
+                "lit": "#1e181c",
+                "shadow": "#0b0709",
+                "band": 0.3
+              },
+              "hm.cape-in": {
+                "lit": "#5c1226",
+                "shadow": "#2c0611",
+                "band": 0.3
+              },
+              "hm.field": {
+                "lit": "#a8223e",
+                "shadow": "#5c0d20",
+                "band": 0.3
+              },
+              "hm.skirt": {
+                "lit": "#931f3b",
+                "shadow": "#4f0c20",
+                "band": 0.3
+              },
+              "hm.skirt-fold": {
+                "lit": "#651329",
+                "shadow": "#370816",
+                "band": 0.3
+              },
+              "rim/accent": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3
+              },
+              "rim/bloom": {
+                "lit": "#ffffff",
+                "shadow": "#d8d8d8",
+                "band": 0.3
+              },
+              "rim/body": {
+                "lit": "#dbe2ea",
+                "shadow": "#9aa6be",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffffff",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/body.plain": {
+                "lit": "#dbe2ea",
+                "shadow": "#9aa6be",
+                "band": 0.3
+              },
+              "rim/dark": {
+                "lit": "#3a2e2e",
+                "shadow": "#231a1c",
+                "band": 0.3
+              },
+              "rim/deep": {
+                "lit": "#848fa3",
+                "shadow": "#6c7485",
+                "band": 0.3
+              },
+              "rim/edge": {
+                "lit": "#f0f4f8",
+                "shadow": "#b6c0d3",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffffff",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/gem": {
+                "lit": "#ea563c",
+                "shadow": "#98281c",
+                "band": 0.22,
+                "shine": {
+                  "colour": "#ffe9e2",
+                  "roughness": 0.3,
+                  "threshold": 0.55
+                }
+              },
+              "rim/hold": {
+                "lit": "#6e4c36",
+                "shadow": "#402b1f",
+                "band": 0.3
+              },
+              "rim/inlay": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe4b4",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "rim/metal": {
+                "lit": "#dbe2ea",
+                "shadow": "#9aa6be",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffffff",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/metal.edge": {
+                "lit": "#f0f4f8",
+                "shadow": "#b6c0d3",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffffff",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/rune": {
+                "lit": "#ffc08c",
+                "shadow": "#ffc08c",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.14412849,
+                  0.04231141
+                ]
+              },
+              "rim/steel": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/steel.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/trim": {
+                "lit": "#dc9a52",
+                "shadow": "#96602e",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe4b4",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "rim/wrap": {
+                "lit": "#6e4c36",
+                "shadow": "#402b1f",
+                "band": 0.3
+              },
+              "rt.belt": {
+                "lit": "#7a5034",
+                "shadow": "#4a2e1e",
+                "band": 0.3
+              },
+              "rt.field": {
+                "lit": "#3f60b4",
+                "shadow": "#283f80",
+                "band": 0.3
+              },
+              "rt.tabard": {
+                "lit": "#3f60b4",
+                "shadow": "#283f80",
+                "band": 0.3
+              },
+              "rt.table": {
+                "lit": "#8a5a36",
+                "shadow": "#5a3822",
+                "band": 0.3
+              }
+            },
+            "parts": []
+          }
+        ],
+        "colours": {}
+      },
+      "view": "three-quarter",
+      "width": 360,
+      "height": 480,
+      "clip": "idle",
+      "time": 0.6,
+      "clips": "../../../Assets/Models/humanoid/clips.glb",
+      "margin": 0.25
+    },
+    {
+      "name": "forged-goliath-tower-shield",
+      "look": {
+        "$types": {
+          "look.hero": 1
+        },
+        "race": "goliath",
+        "sex": "male",
+        "body": "goliath-male-strong",
+        "parts": {
+          "face": "face-goliath-male-2",
+          "hair": "hair-none",
+          "beard": "beard-full",
+          "marks": "marks-runes-brow",
+          "head-piece": "head-piece-none"
+        },
+        "colours": {
+          "skin": "Granite",
+          "hair": "Ash",
+          "eyes": "Glacier",
+          "lips": "Natural",
+          "cloth": "Hide",
+          "cloth.trim": "Bone",
+          "trousers": "Stone",
+          "leather": "Brown",
+          "buckle": "Brass",
+          "hair.tie": "Red",
+          "marking": "Deep blue",
+          "brows": "Dark",
+          "eye.white": "Ivory"
+        }
+      },
+      "gear": {
+        "garments": [],
+        "items": [
+          {
+            "model": "models/shields/tower-shield/hellmade/epic-metal",
+            "socket": "socket.shield.L",
+            "tones": {
+              "ct.cape": {
+                "lit": "#9a2428",
+                "shadow": "#5e1016",
+                "band": 0.3
+              },
+              "ct.navy-cloth": {
+                "lit": "#323a58",
+                "shadow": "#1c2236",
+                "band": 0.3
+              },
+              "ct.thread": {
+                "lit": "#f0cf68",
+                "shadow": "#b08a30",
+                "band": 0.3
+              },
+              "dw.anvil": {
+                "lit": "#d8d1bf",
+                "shadow": "#958e7e",
+                "band": 0.3
+              },
+              "dw.gold": {
+                "lit": "#f0c860",
+                "shadow": "#a8782c",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#fff2c0",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "dw.hex": {
+                "lit": "#3a2a1e",
+                "shadow": "#22180f",
+                "band": 0.3
+              },
+              "dw.horn": {
+                "lit": "#efe6d0",
+                "shadow": "#b9ab8a",
+                "band": 0.3
+              },
+              "dw.mountain": {
+                "lit": "#7c7466",
+                "shadow": "#4e483e",
+                "band": 0.3
+              },
+              "face/accent": {
+                "lit": "#3a2f38",
+                "shadow": "#1c161e",
+                "band": 0.3
+              },
+              "face/bloom": {
+                "lit": "#ffffff",
+                "shadow": "#d8d8d8",
+                "band": 0.3
+              },
+              "face/body": {
+                "lit": "#e9824c",
+                "shadow": "#a8462c",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/body.plain": {
+                "lit": "#e9824c",
+                "shadow": "#a8462c",
+                "band": 0.3
+              },
+              "face/dark": {
+                "lit": "#5a1c22",
+                "shadow": "#33101a",
+                "band": 0.3
+              },
+              "face/deep": {
+                "lit": "#ffe08a",
+                "shadow": "#ffe08a",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.25415218,
+                  0.046665084
+                ]
+              },
+              "face/edge": {
+                "lit": "#ffae78",
+                "shadow": "#c8603a",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/gem": {
+                "lit": "#e2445a",
+                "shadow": "#96202e",
+                "band": 0.22,
+                "shine": {
+                  "colour": "#ffe6ea",
+                  "roughness": 0.3,
+                  "threshold": 0.55
+                },
+                "glow": [
+                  0.7,
+                  0.07156922,
+                  0.100889936
+                ]
+              },
+              "face/hold": {
+                "lit": "#4a2a2c",
+                "shadow": "#2a1416",
+                "band": 0.3
+              },
+              "face/inlay": {
+                "lit": "#ffe08a",
+                "shadow": "#ffe08a",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.25415218,
+                  0.046665084
+                ]
+              },
+              "face/metal": {
+                "lit": "#e9824c",
+                "shadow": "#a8462c",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/metal.edge": {
+                "lit": "#ffae78",
+                "shadow": "#c8603a",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/rune": {
+                "lit": "#fff0b4",
+                "shadow": "#fff0b4",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.32314324,
+                  0.045186203
+                ]
+              },
+              "face/steel": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/steel.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "face/trim": {
+                "lit": "#f6cc62",
+                "shadow": "#bd8a34",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#fff3c0",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "face/wrap": {
+                "lit": "#4a2a2c",
+                "shadow": "#2a1416",
+                "band": 0.3
+              },
+              "grip/accent": {
+                "lit": "#3a2f38",
+                "shadow": "#1c161e",
+                "band": 0.3
+              },
+              "grip/bloom": {
+                "lit": "#ffffff",
+                "shadow": "#d8d8d8",
+                "band": 0.3
+              },
+              "grip/body": {
+                "lit": "#b0533a",
+                "shadow": "#6a2818",
+                "band": 0.3
+              },
+              "grip/body.plain": {
+                "lit": "#b0533a",
+                "shadow": "#6a2818",
+                "band": 0.3
+              },
+              "grip/dark": {
+                "lit": "#5a1c22",
+                "shadow": "#33101a",
+                "band": 0.3
+              },
+              "grip/deep": {
+                "lit": "#622516",
+                "shadow": "#4c1d11",
+                "band": 0.3
+              },
+              "grip/edge": {
+                "lit": "#c17965",
+                "shadow": "#823724",
+                "band": 0.3
+              },
+              "grip/gem": {
+                "lit": "#e2445a",
+                "shadow": "#96202e",
+                "band": 0.22,
+                "shine": {
+                  "colour": "#ffe6ea",
+                  "roughness": 0.3,
+                  "threshold": 0.55
+                },
+                "glow": [
+                  0.7,
+                  0.07156922,
+                  0.100889936
+                ]
+              },
+              "grip/hold": {
+                "lit": "#4a2a2c",
+                "shadow": "#2a1416",
+                "band": 0.3
+              },
+              "grip/inlay": {
+                "lit": "#f6cc62",
+                "shadow": "#bd8a34",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#fff3c0",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "grip/metal": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/metal.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/rune": {
+                "lit": "#fff0b4",
+                "shadow": "#fff0b4",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.32314324,
+                  0.045186203
+                ]
+              },
+              "grip/steel": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/steel.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "grip/trim": {
+                "lit": "#f6cc62",
+                "shadow": "#bd8a34",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#fff3c0",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "grip/wrap": {
+                "lit": "#4a2a2c",
+                "shadow": "#2a1416",
+                "band": 0.3
+              },
+              "hf.core": {
+                "lit": "#ffe2a4",
+                "shadow": "#e9b266",
+                "band": 0.3
+              },
+              "hf.surcoat": {
+                "lit": "#ad4228",
+                "shadow": "#651d12",
+                "band": 0.3
+              },
+              "hm.cape": {
+                "lit": "#931f3b",
+                "shadow": "#4f0c20",
+                "band": 0.3
+              },
+              "hm.cape-black": {
+                "lit": "#2b2328",
+                "shadow": "#120c10",
+                "band": 0.3
+              },
+              "hm.cape-black-in": {
+                "lit": "#1e181c",
+                "shadow": "#0b0709",
+                "band": 0.3
+              },
+              "hm.cape-in": {
+                "lit": "#5c1226",
+                "shadow": "#2c0611",
+                "band": 0.3
+              },
+              "hm.field": {
+                "lit": "#a8223e",
+                "shadow": "#5c0d20",
+                "band": 0.3
+              },
+              "hm.skirt": {
+                "lit": "#931f3b",
+                "shadow": "#4f0c20",
+                "band": 0.3
+              },
+              "hm.skirt-fold": {
+                "lit": "#651329",
+                "shadow": "#370816",
+                "band": 0.3
+              },
+              "rim/accent": {
+                "lit": "#3a2f38",
+                "shadow": "#1c161e",
+                "band": 0.3
+              },
+              "rim/bloom": {
+                "lit": "#ffffff",
+                "shadow": "#d8d8d8",
+                "band": 0.3
+              },
+              "rim/body": {
+                "lit": "#e9824c",
+                "shadow": "#a8462c",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/body.plain": {
+                "lit": "#e9824c",
+                "shadow": "#a8462c",
+                "band": 0.3
+              },
+              "rim/dark": {
+                "lit": "#5a1c22",
+                "shadow": "#33101a",
+                "band": 0.3
+              },
+              "rim/deep": {
+                "lit": "#ffe08a",
+                "shadow": "#ffe08a",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.25415218,
+                  0.046665084
+                ]
+              },
+              "rim/edge": {
+                "lit": "#ffae78",
+                "shadow": "#c8603a",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/gem": {
+                "lit": "#e2445a",
+                "shadow": "#96202e",
+                "band": 0.22,
+                "shine": {
+                  "colour": "#ffe6ea",
+                  "roughness": 0.3,
+                  "threshold": 0.55
+                },
+                "glow": [
+                  0.7,
+                  0.07156922,
+                  0.100889936
+                ]
+              },
+              "rim/hold": {
+                "lit": "#4a2a2c",
+                "shadow": "#2a1416",
+                "band": 0.3
+              },
+              "rim/inlay": {
+                "lit": "#ffe08a",
+                "shadow": "#ffe08a",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.25415218,
+                  0.046665084
+                ]
+              },
+              "rim/metal": {
+                "lit": "#e9824c",
+                "shadow": "#a8462c",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/metal.edge": {
+                "lit": "#ffae78",
+                "shadow": "#c8603a",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#ffe0b4",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/rune": {
+                "lit": "#fff0b4",
+                "shadow": "#fff0b4",
+                "band": 0.3,
+                "glow": [
+                  1,
+                  0.32314324,
+                  0.045186203
+                ]
+              },
+              "rim/steel": {
+                "lit": "#c3cad3",
+                "shadow": "#8690a6",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/steel.edge": {
+                "lit": "#d9dfe6",
+                "shadow": "#9ea8bb",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#eef3f8",
+                  "roughness": 0.3,
+                  "threshold": 0.9
+                }
+              },
+              "rim/trim": {
+                "lit": "#f6cc62",
+                "shadow": "#bd8a34",
+                "band": 0.3,
+                "shine": {
+                  "colour": "#fff3c0",
+                  "roughness": 0.4,
+                  "threshold": 0.4
+                }
+              },
+              "rim/wrap": {
+                "lit": "#4a2a2c",
+                "shadow": "#2a1416",
+                "band": 0.3
+              },
+              "rt.belt": {
+                "lit": "#7a5034",
+                "shadow": "#4a2e1e",
+                "band": 0.3
+              },
+              "rt.field": {
+                "lit": "#3f60b4",
+                "shadow": "#283f80",
+                "band": 0.3
+              },
+              "rt.tabard": {
+                "lit": "#3f60b4",
+                "shadow": "#283f80",
+                "band": 0.3
+              },
+              "rt.table": {
+                "lit": "#8a5a36",
+                "shadow": "#5a3822",
+                "band": 0.3
+              }
+            },
+            "parts": []
           }
         ],
         "colours": {}

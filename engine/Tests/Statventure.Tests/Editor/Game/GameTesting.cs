@@ -30,9 +30,10 @@ static class GameTesting
     /// casters' sides, the material's three sides, the masterwork's shop offer and attack, the bonus, the spell effect and
     /// the scaling (GM3 step 3); the union's 103 new effects with Turning Seasons' season and timed effect, the artifact with
     /// its ramp and shop offer, and the key item (GM3 step 8); the gear and its equipment (GM3 step 12); the forge's tone and
-    /// a material's tones (GM3 step 11, GM3-P68); a stone's tones (GM3 step 18).
+    /// a material's tones (GM3 step 11, GM3-P68); a stone's tones (GM3 step 18); the garment, an armour's pieces on a body
+    /// (GM3 step 18, batch 2a).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

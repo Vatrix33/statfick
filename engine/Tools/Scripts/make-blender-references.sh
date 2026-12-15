@@ -39,12 +39,22 @@
 #    forged-looks.json, written by ForgedAssemblyTests: an assembly list whose gear holds composite items) assembled by
 #    assemble.py with the families' build beside Assets/Models' humanoid models (Reference/forged-scenes.json, its model
 #    folder named "parts") and rendered into Golden/r3d-forged-*.png. Only when no names are given or one starts with
-#    "part-" or "forged-".
+#    "part-" or "forged-". The forged looks hold shields too (batch 2a): the shields' family is built beside the two.
+# 10b. The armour and the shields (Reference/garment-scenes.json, GM3 step 18, batch 2a: every garment worn by its fit
+#    body and every shield on sheets as the game makes their figures, written by the game's tests, GarmentReferenceTests,
+#    with STATVENTURE_GARMENT_SCENES=write; git-ignored, its hash committed): the garments' and shields' families built by
+#    make-parts.sh glb into the run's scratch (hours of Blender for the garments), the fit bodies beside them, rendered
+#    into Golden/r3d-garment-*.png and r3d-shield-*.png. Only when no names are given or one starts with "garment-" or
+#    "shield-".
 # Run the tests once first: they write Tests/Statventure.Tests/Reference/r3d-scenes.json,
 # anim-scenes.json, figure-scenes.json, humanoid-scenes.json and normal-scenes.json (and the game's tests
 # assembly-looks.json, emblem-scenes.json, live-view-looks.json, live-emblem-scenes.json, item-picture-scenes.json,
-# forged-looks.json and, when asked to, part-scenes.json). Extra arguments name the scenes to render or evaluate (all by
+# forged-looks.json and, when asked to, part-scenes.json and garment-scenes.json). Extra arguments name the scenes to render or evaluate (all by
 # default).
+#
+# --parts <folder> (GM3 step 18, batch 2a; before --out): the families' .glb files are taken from <folder> (a
+# make-parts.sh glb build of the four families, as 10 and 10b would build them) instead of being built (hours for the
+# garments).
 #
 # --out <folder> (GM2 step 3a): everything is made into <folder> instead, laid out as the test project
 # (<folder>/Data/Models, Data/Terrain, Golden, Actual/blender-glow, with the scene files copied into
@@ -57,13 +67,19 @@ set -euo pipefail
 source "$(dirname "$0")/env.sh"
 TESTS="$STATVENTURE_SOURCE/Tests/Statventure.Tests"
 OUT="$TESTS"
+PARTS_BUILT=""
+if [ "${1:-}" = "--parts" ]; then
+  [ -d "${2:-}" ] || { echo "--parts needs the folder make-parts.sh glb built into" >&2; exit 2; }
+  PARTS_BUILT="$(cd "$2" && pwd)"
+  shift 2
+fi
 if [ "${1:-}" = "--out" ]; then
   [ -n "${2:-}" ] || { echo "--out needs a folder" >&2; exit 2; }
   mkdir -p "$2"
   OUT="$(cd "$2" && pwd)"
   shift 2
   mkdir -p "$OUT/Reference" "$OUT/Data/Models/humanoid" "$OUT/Data/Terrain" "$OUT/Golden"
-  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes item-picture-scenes normal-scenes part-scenes forged-looks; do
+  for scenes in r3d-scenes anim-scenes node-scenes stage-scenes curve-scenes figure-scenes humanoid-scenes assembly-looks emblem-scenes live-view-looks live-emblem-scenes item-picture-scenes normal-scenes part-scenes forged-looks garment-scenes; do
     [ -f "$TESTS/Reference/$scenes.json" ] && cp "$TESTS/Reference/$scenes.json" "$OUT/Reference/"
   done
   # The figure scenes' model is the humanoid frame's sample (Tools/Models/humanoid, make-humanoid.sh), not made here.
@@ -150,7 +166,15 @@ wants_parts=$([ $# -eq 0 ] && echo yes || { for name in "$@"; do case "$name" in
 if { [ -f "$OUT/Reference/part-scenes.json" ] || [ -f "$OUT/Reference/forged-looks.json" ]; } && [ -n "$wants_parts" ]; then
   PARTS="$(mktemp -d "${TMPDIR:-/tmp}/part-models.XXXXXX")"
   trap 'rm -rf "$PARTS"' EXIT
-  "$STATVENTURE_SCRIPTS/make-parts.sh" glb "$PARTS/models" >/dev/null
+  mkdir -p "$PARTS/models"
+  # The weapons', the casters' and the shields' (the forged looks hold shields too, since batch 2a).
+  for family in weapon-parts caster-parts shields; do
+    if [ -n "$PARTS_BUILT" ]; then
+      ln -s "$PARTS_BUILT/$family" "$PARTS/models/$family"
+    else
+      "$STATVENTURE_SCRIPTS/make-parts.sh" glb "$PARTS/models" "$family" >/dev/null
+    fi
+  done
   if [ -f "$OUT/Reference/part-scenes.json" ]; then
     python3 - "$OUT/Reference/part-scenes.json" "$PARTS/models" "$PARTS/part-scenes.json" <<'PY'
 import json, sys
@@ -190,6 +214,31 @@ PY
     blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$PARTS/forged-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
     python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$PARTS/forged-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
   fi
+fi
+# The armour and the shields (10b) when no names are given or one names one of their sheets.
+wants_garments=$([ $# -eq 0 ] && echo yes || { for name in "$@"; do case "$name" in garment-*|shield-*) echo yes; break;; esac; done; })
+if [ -f "$OUT/Reference/garment-scenes.json" ] && [ -n "$wants_garments" ]; then
+  GARMENTS="$(mktemp -d "${TMPDIR:-/tmp}/garment-models.XXXXXX")"
+  trap 'rm -rf "${PARTS:-}" "$GARMENTS"' EXIT
+  mkdir -p "$GARMENTS/models/anime"
+  for family in garments shields; do
+    if [ -n "$PARTS_BUILT" ]; then
+      ln -s "$PARTS_BUILT/$family" "$GARMENTS/models/$family"
+    else
+      "$STATVENTURE_SCRIPTS/make-parts.sh" glb "$GARMENTS/models" "$family" >/dev/null
+    fi
+  done
+  # The fit bodies the garments are worn by, as the game names them (models/anime/mannequins/…).
+  ln -s "$STATVENTURE_SOURCE/Assets/Models/anime/mannequins" "$GARMENTS/models/anime/mannequins"
+  python3 - "$OUT/Reference/garment-scenes.json" "$GARMENTS/models" "$GARMENTS/garment-scenes.json" <<'PY'
+import json, sys
+source, models, copy = sys.argv[1:4]
+data = json.load(open(source))
+data["modelFolder"] = models
+json.dump(data, open(copy, "w"))
+PY
+  blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/render_scenes.py" -- "$GARMENTS/garment-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow" "$@"
+  python3 "$STATVENTURE_SOURCE/Tools/BlenderReference/compose_glow.py" "$GARMENTS/garment-scenes.json" "$OUT/Golden" "$OUT/Actual/blender-glow"
 fi
 blender_run "$STATVENTURE_SOURCE/Tools/BlenderReference/evaluate_animations.py" -- "$OUT/Reference/anim-scenes.json" "$OUT/Golden" "$@"
 if [ -f "$OUT/Reference/normal-scenes.json" ]; then

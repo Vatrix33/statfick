@@ -42,6 +42,7 @@ public sealed partial class EditorEntry
     RecordDraft? _sameAsSavedFor;
     bool _sameAsSaved;
     byte[]? _savedBinary;
+    Func<(object? Record, string? Problem)>? _read;
 
     EditorEntry(string path, EntrySource source, EntryContent content)
     {
@@ -67,6 +68,50 @@ public sealed partial class EditorEntry
         entry.SavedDraft = draft;
         entry.Start(draft);
         return entry;
+    }
+
+    /// <summary>
+    /// A game record listed unread (the user's Q195, 2026-12-14): its kind known from the start of its binary form, the
+    /// record itself read by <paramref name="read"/> (the record, or why it can't be read) the first time it is used
+    /// (<see cref="EditorSession.Use"/>: shown, previewed, copied into the mod, or needed by a check). Until then it holds no
+    /// draft: no history, no problems, unchanged. <paramref name="kind"/> is a plain record's shape (a union's game records
+    /// are read when listed: their shape is the value's subtype's).
+    /// </summary>
+    internal static EditorEntry ForUnreadRecord(string path, RecordShape kind, bool readOnly, Func<(object? Record, string? Problem)> read)
+    {
+        if (kind.IsUnion)
+            throw new ArgumentException($"{kind.Name} is a union: its records are read when listed", nameof(kind));
+        return new EditorEntry(path, EntrySource.Game, EntryContent.Record) { Kind = kind, ReadOnly = readOnly, _read = read };
+    }
+
+    /// <summary>Whether it is a game record listed unread, not read yet (<see cref="ForUnreadRecord"/>).</summary>
+    public bool IsUnread => _read is not null;
+
+    /// <summary>
+    /// Reads a record listed unread (<see cref="ForUnreadRecord"/>): it then holds the record as <see cref="ForRecord"/>
+    /// makes one, or, when it can't be read, is unreadable with the reason (M11-16, as at an open). False when it was read
+    /// already (nothing changes).
+    /// </summary>
+    internal bool ReadNow()
+    {
+        if (_read is not { } read)
+            return false;
+        _read = null;
+        var (record, problem) = read();
+        if (record is null)
+        {
+            Content = EntryContent.Unreadable;
+            Kind = null;
+            Reason = problem ?? "it can't be read";
+            ReadOnly = true;
+            return true;
+        }
+        Saved = record;
+        var draft = RecordDraft.From(record);
+        Kind = draft.Shape;
+        SavedDraft = draft;
+        Start(draft);
+        return true;
     }
 
     /// <summary>A file entry (not a record) of <paramref name="size"/> bytes.</summary>
@@ -102,7 +147,8 @@ public sealed partial class EditorEntry
 
     public EntrySource Source { get; internal set; }
 
-    public EntryContent Content { get; }
+    /// <summary>What it holds (a game record listed unread becomes unreadable when it can't be read at its first use).</summary>
+    public EntryContent Content { get; private set; }
 
     public bool IsRecord => Content == EntryContent.Record;
 
@@ -126,8 +172,8 @@ public sealed partial class EditorEntry
     /// <summary>The draft the history started from (the saved record's, or a new entry's first).</summary>
     public RecordDraft? SavedDraft { get; private set; }
 
-    /// <summary>The draft shown and edited: the history's current step; null for files and unreadable entries.</summary>
-    public RecordDraft? Draft => IsRecord ? _history[_position] : null;
+    /// <summary>The draft shown and edited: the history's current step; null for files, unreadable entries and records not read yet.</summary>
+    public RecordDraft? Draft => IsRecord && !IsUnread ? _history[_position] : null;
 
     /// <summary>The current draft built (P10): the record, or the problems that keep it from being built.</summary>
     public DraftBuild? Build => _build;
@@ -176,7 +222,7 @@ public sealed partial class EditorEntry
         {
             if (Source == EntrySource.New)
                 return true;
-            if (!IsRecord)
+            if (!IsRecord || IsUnread)
                 return false;
             var draft = Draft!;
             if (draft == SavedDraft)
@@ -207,6 +253,8 @@ public sealed partial class EditorEntry
     {
         if (!IsRecord)
             throw new InvalidOperationException($"{Path} isn't a record");
+        if (IsUnread)
+            throw new InvalidOperationException($"{Path} isn't read yet (EditorSession.Use reads it)");
         if (draft.Shape != Kind)
             throw new ArgumentException($"a draft of {draft.Shape.Name} for {Path}, which holds {Kind!.Name}", nameof(draft));
         if (draft == Draft)
@@ -220,7 +268,7 @@ public sealed partial class EditorEntry
     /// <summary>Back to the saved draft with no history (a revert to the game's).</summary>
     internal void Reset()
     {
-        if (!IsRecord)
+        if (!IsRecord || IsUnread)
             return;
         _history.Clear();
         _history.Add(SavedDraft!);
@@ -246,7 +294,7 @@ public sealed partial class EditorEntry
     /// <summary>Builds the current draft and works out its problems (after every change of the draft, and when the session's checks ask again).</summary>
     internal void Refresh(IReadOnlyList<Func<EditorEntry, object, IEnumerable<RecordProblem>>>? checks = null)
     {
-        if (!IsRecord)
+        if (!IsRecord || IsUnread)
             return;
         var draft = Draft!;
         if (_built != draft)

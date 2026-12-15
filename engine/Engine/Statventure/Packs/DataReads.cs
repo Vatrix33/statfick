@@ -74,6 +74,15 @@ public sealed class DataReads
         }
     }
 
+    /// <summary>A recording made before and kept (<see cref="GameReads"/>: the game's side shipped, the user's Q196), not running; only <see cref="Touches"/> asks it.</summary>
+    internal static DataReads Recorded(IEnumerable<string> paths, IEnumerable<string> folders, bool everything)
+    {
+        var reads = new DataReads(null) { _everything = everything };
+        reads._paths.UnionWith(paths);
+        reads._folders.UnionWith(folders);
+        return reads;
+    }
+
     /// <summary>Runs <paramref name="read"/> with a recording of its questions to the data (<paramref name="reads"/>).</summary>
     public static T During<T>(Func<T> read, out DataReads reads)
     {

@@ -24,7 +24,7 @@ public class LibraryRecordLayoutTests
     /// part and its model, the preset); since GM3 step 3 the forge's eleven kinds with their parts and helpers (21 types);
     /// since GM3 step 8 the union's 103 new subtypes (126) with Turning Seasons' two helpers, the artifact with its ramp and
     /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
-    /// GM3 step 18 a stone's tones (its cut and colours).
+    /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -32,7 +32,7 @@ public class LibraryRecordLayoutTests
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.purse", "actor.sheet",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
-             "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
+             "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
              "forge.masterwork", "forge.masterwork.attacks-as", "forge.masterwork.shop-offer", "forge.material", "forge.material.armor",
              "forge.material.handle", "forge.material.tones", "forge.material.weapon", "forge.natural-weapon", "forge.rune", "forge.scaling", "forge.shape",
              "forge.stone", "forge.stone.tones", "forge.tone", "forge.weapon",

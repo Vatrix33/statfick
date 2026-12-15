@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "wyv",
   "name": "Wyvern Hide",
@@ -19,5 +21,13 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 440
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#869668",
+      "shadow": "#4a5634",
+      "strength": 1
+    }
   }
 }

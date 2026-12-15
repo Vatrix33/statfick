@@ -32,13 +32,14 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
     readonly Dictionary<string, (ModelData Data, Model Model)> _models = new(StringComparer.Ordinal);
 
     /// <summary>
-    /// The folders of the game's part families (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>),
-    /// which no role's model select offers (the manager's ruling, 2026-12-14: part models are not offered as a cutscene
-    /// role's model). Their models are pieces the game puts together into items, not a model a role can stand as, and they
-    /// are over three thousand, which would make the selects unusable. Nothing in a part model's data marks it as a part,
-    /// so its folder names it. (A clips select offers models with clips, which no part has.)
+    /// The folders of the game's part families (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>; since
+    /// its batch 2a the armour's pieces, <c>models-garments-*.pak</c>, and the shields, <c>models-shields.pak</c>), which no
+    /// role's model select offers (the manager's ruling, 2026-12-14: part models are not offered as a cutscene role's
+    /// model). Their models are pieces the game puts together into items or puts on a figure, not a model a role can stand
+    /// as, and they are thousands, which would make the selects unusable. Nothing in a part model's data marks it as a
+    /// part, so its folder names it. (A clips select offers models with clips, which no part has.)
     /// </summary>
-    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/weapon-parts/"];
+    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/garments/", "models/shields/", "models/weapon-parts/"];
 
     /// <summary>Whether a model at <paramref name="path"/> is one of the part families' (<see cref="PartFolders"/>).</summary>
     internal static bool IsPart(string path) => PartFolders.Any(f => path.StartsWith(f, StringComparison.Ordinal));
@@ -329,7 +330,8 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
     ModelData? ModelOf(string path, out string why)
     {
         why = "";
-        if (Part.Session.Entry(path) is not { LastBuilt: ModelData data })
+        // (A game model listed unread is read for it: the user's Q195; a part family's model too, which no select offers but a remembered stand-in can name.)
+        if (Part.Session.Entry(path) is not { } entry || !Part.Session.Use(entry) || entry.LastBuilt is not ModelData data)
         {
             why = "isn't a model in the data";
             return null;
@@ -418,7 +420,7 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
             var target = sequence.Roles.FirstOrDefault(r => r.Name == track.Target) is { } targetRole
                 ? standIns.GetValueOrDefault(targetRole.Name)?.Model
                 : sequence.Stages.FirstOrDefault(s => Sequence.StageName(s) == track.Target);
-            if (target is not null && Part.Session.Entry(target)?.LastBuilt is ModelData model)
+            if (target is not null && Part.Session.Entry(target) is { } targetEntry && Part.Session.Use(targetEntry) && targetEntry.LastBuilt is ModelData model)
                 slots.AddRange(model.Materials.Select(m => m.Slot).Where(s => s.Length > 0));
         }
         return PreviewColours.For(slots, standIns.GetValueOrDefault(role)?.Colours);
@@ -530,8 +532,11 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
         _standIns.ClearChildren();
         _heading.ToggleAttribute("hidden", sequence.Roles.Count == 0);
         var standIns = Part.StandInsOf(Entry.Path);
-        var models = Part.Session.Entries.Where(e => e.LastBuilt is ModelData && !IsPart(e.Path)).Select(e => e.Path).ToList();
-        var libraries = Part.Session.Entries.Where(e => e.LastBuilt is ModelData { Animations.Count: > 0 }).Select(e => e.Path).ToList();
+        // The models, the part families' left out, and the clip libraries among them: a game model listed unread is read for
+        // it (Q195: whether a model holds clips is in the record; the part families' models, which hold none, stay unread).
+        var shown = Part.Session.Entries.Where(e => !IsPart(e.Path) && (e.IsUnread ? e.Kind?.Type == typeof(ModelData) : e.LastBuilt is ModelData)).ToList();
+        var models = shown.Where(e => Part.Session.Use(e) && e.LastBuilt is ModelData).Select(e => e.Path).ToList();
+        var libraries = shown.Where(e => e.LastBuilt is ModelData { Animations.Count: > 0 }).Select(e => e.Path).ToList();
         foreach (var role in sequence.Roles)
         {
             var standIn = standIns.GetValueOrDefault(role.Name) ?? StandIn.None;

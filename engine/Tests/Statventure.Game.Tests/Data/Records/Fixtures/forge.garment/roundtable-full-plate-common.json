@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "forge.garment": 1
+  },
+  "pieces": [
+    "models/garments/roundtable/human-male-average/pieces/lining-top/full-plate-common",
+    "models/garments/roundtable/human-male-average/pieces/rt.cuirass/full-plate-common",
+    "models/garments/roundtable/human-male-average/pieces/rt.helm/full-plate-common"
+  ]
+}

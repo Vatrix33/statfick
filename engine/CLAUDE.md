@@ -61,7 +61,11 @@ the user and wait for their go-ahead before starting the next one.
   materials', makers', stones' and inks' tones and the runes' glyph colours kept from the files (GM3-P68),
   `ForgeDataTests`; `Docs/Game/Arms.md`, "How it works", step 3), and since GM3 step 8 the 85 artifacts and 5 key items
   (`data/items/artifacts|key-items/<id>.json`, written from the old `objects/artifacts.json` and `key-items.json` with
-  `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8).
+  `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8). Since GM3 step 18's batch 2a it also holds the
+  mod check's game side (the user's Q196; `Docs/Assets.md`, "The mod check's game side, shipped"):
+  `make-data-pack.sh` writes `Assets/Data/data/mods/game-results.json` over every pack in `Assets/Packs` and packs again,
+  so **run it after any pack changes** (the game's `GameCheckResultsTests` and `make-data-pack.sh --check` fail when it is
+  stale; about 11 s).
 - The old game's oracle (GM2-P13, GM2 step 2; `Docs/Game/Hero.md`, "How it works", step 2):
   `Tools/Scripts/make-old-game-references.sh [module ...]` runs the old game's own code on each module's case list
   (`Tools/OldGameOracle/modules/<module>.cjs`: its pure modules in Node, the cache's; the rules inside `app.js` in its
@@ -162,7 +166,8 @@ the user and wait for their go-ahead before starting the next one.
   (its README; a port of the manager's approved builders) through `Tools/Scripts/make-anime.sh build | check | render`
   (the manifest's seven models, built with 8 Blender threads into `Assets/Models/anime/`; `check` builds them into
   scratch and compares byte for byte): the six fit bodies as mannequins and the fit woman's long hair as a part, left
-  out of the models packs until step 18 (GM3-P50: `HumanoidPackTests` and `make-models-pack.sh` skip `anime/`).
+  out of the models packs until step 18 (GM3-P50); since step 18's batch 2a the six are `models-mannequins.pak`
+  (`make-models-pack.sh`), the hair still out.
 - The forged items' part families (GM3 step 18, `Docs/Game/Arms.md`, "How it works", step 18): the Blender families
   `Tools/Models/weapon-parts/` and `Tools/Models/caster-parts/` (the manager's approved step 9 builders, copied as they
   were but for faces that lay in one plane, which now stand 0.2 mm apart) through `Tools/Scripts/make-parts.sh build |
@@ -172,7 +177,17 @@ the user and wait for their go-ahead before starting the next one.
   the parts are held to Blender alone on sheets (`PartReferenceTests`, `Reference/part-scenes.json` written with
   `STATVENTURE_PART_SCENES=write`, git-ignored, its hash committed) and worn (`ForgedAssemblyTests`,
   `Reference/forged-looks.json` written with `STATVENTURE_FORGED_LOOKS=write`); `make-blender-references.sh` builds the
-  `.glb` files into its own scratch to render both.
+  `.glb` files into its own scratch to render both. Since its batch 2a (2026-12-14) also step 13's heavy armour and
+  shields: `Tools/Models/garments/` (each heavy armour, the whole outfit with its helmet, by its maker on each of the six
+  fit bodies: a `forge.garment` record listing its pieces' models, each piece stored once per maker and body, the user's
+  Q190; built a Blender run per maker and body, `build.py --units`, about three hours in all, a unit two to ten minutes) and
+  `Tools/Models/shields/` (by the kind of the face), packed by `make-parts.sh` as `models-garments-<maker>-<sex>.pak`
+  and `models-shields.pak` (every pack file under 50 MB), and `make-parts.sh pack [--check] <folder> [family ...]` packs
+  what `glb` built apart from Blender; the six mannequins are `models-mannequins.pak` (`make-models-pack.sh`). The game
+  wears them through `ItemFigures.Armour` and `Shield`; a sample of them (each type by each maker on one body, the
+  manager's choice) and every shield are held to Blender on sheets (`GarmentReferenceTests`,
+  `Reference/garment-scenes.json` written with `STATVENTURE_GARMENT_SCENES=write`, git-ignored, its hash committed;
+  `make-blender-references.sh [--parts <glb build>]`, which takes a build given instead of making one).
 - The spring bones (GM3 step 1, `Docs/Animation.md`, "Spring bones"): `Tools/Scripts/make-spring-references.sh` writes
   the test scenes (`Reference/spring-scenes.json`, from the test models `make_models.py` makes: `springs`,
   `springs-cape`, `springs-pendulum`, `springs-limits`) and runs pixiv's three-vrm on them in Node
@@ -242,7 +257,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q84, Q89–Q95 and Q102–Q106, the manager's GM3-P1–GM3-P73; what exists, the
+  samples) and questions from the steps Q17–Q161, Q190–Q196 and Q210, the manager's GM3-P1–GM3-P73; what exists, the
   boundary, the method, the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's
   "Checks by hand on Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in
   Node, GM3-P2;

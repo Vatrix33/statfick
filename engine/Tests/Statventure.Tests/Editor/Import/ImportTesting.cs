@@ -129,6 +129,8 @@ static class ImportTesting
     /// <summary>A record entry's draft with the value at <paramref name="path"/> set (a commit through the session, as the form's).</summary>
     public static void Edit(this EditorHarness editor, EditorEntry entry, string path, object value)
     {
+        // (A game record listed unread is read first, as the form shows it first: the user's Q195.)
+        editor.Session.Use(entry);
         var draft = entry.Draft!.With(RecordPathOf(entry.Draft!, path), DraftValue.Of(value));
         Assert.True(editor.Session.Commit(entry, draft));
     }

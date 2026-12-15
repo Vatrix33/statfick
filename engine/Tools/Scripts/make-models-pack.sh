@@ -9,10 +9,10 @@
 # <race>-<sex>-<build>.glb (sex male or female, build average, slender or strong; the race's id, which may hold a dash,
 # dark-elf-male-average.glb) is its race's, in models-<race>.pak, but the human's is in models.pak; every other file (the
 # gear, the clips, the machines) is in models.pak. A race's pack is written only when the race has models; one whose race
-# has none any more is removed (but the forged items' family packs, make-parts.sh's). The engine's tests hold the
-# committed packs to this rule (Humanoid/HumanoidPackTests).
-# The anime family's folder, Assets/Models/anime, is left out (GM3-P50): its mannequins are packed by GM3's step 18 with
-# the first armour batch (Docs/Game/Arms.md).
+# has none any more is removed (but the forged items' family packs, make-parts.sh's). The anime family's six fit bodies,
+# Assets/Models/anime/mannequins, are in models-mannequins.pak (GM3 step 18, batch 2: with the first armour, which is
+# fitted to them; Docs/Game/Arms.md); the rest of its folder (the fit woman's hair, the test skirt and cape) is left out
+# (GM3-P50). The engine's tests hold the committed packs to this rule (Humanoid/HumanoidPackTests).
 # Each pack's files are copied into a scratch folder of this run's own (laid out under models/, removed after) and each
 # pack is made anew each time (into a new file, then put in the old one's place: no stored bytes taken over from it), so
 # the same models give the same bytes on every machine.
@@ -35,7 +35,9 @@ trap cleanup EXIT
 pack_of() {
   local name
   name="$(basename "$1")"
-  if [[ "$name" =~ ^(.+)-(male|female)-(average|slender|strong)\.glb$ ]] && [ "${BASH_REMATCH[1]}" != human ]; then
+  if [[ "$1" == anime/mannequins/* ]]; then
+    echo models-mannequins
+  elif [[ "$name" =~ ^(.+)-(male|female)-(average|slender|strong)\.glb$ ]] && [ "${BASH_REMATCH[1]}" != human ]; then
     echo "models-${BASH_REMATCH[1]}"
   else
     echo models
@@ -47,7 +49,7 @@ while IFS= read -r -d '' file; do
   pack="$(pack_of "$relative")"
   mkdir -p "$scratch/$pack/models/$(dirname "$relative")"
   cp -- "$file" "$scratch/$pack/models/$relative"
-done < <(find "$models" -path "$models/anime" -prune -o -type f -print0)
+done < <(find "$models" -path "$models/anime/parts" -prune -o -type f -print0)
 
 for folder in "$scratch"/*/; do
   pack="$(basename "$folder")"
@@ -56,10 +58,11 @@ for folder in "$scratch"/*/; do
   dotnet "$STATVENTURE_SOURCE/Tools/Packer/bin/Release/net10.0/Packer.dll" pack "$scratch/$pack" "$fresh"
   mv -f -- "$fresh" "$packs/$pack.pak"
 done
-# A race's pack whose race has no models any more (the forged items' family packs, models-weapons.pak and
-# models-casters.pak, are Tools/Scripts/make-parts.sh's: GM3 step 18, the user's Q138).
+# A race's pack whose race has no models any more (the forged items' family packs, models-weapons.pak,
+# models-casters.pak, models-shields.pak and the models-garments-*.pak, are Tools/Scripts/make-parts.sh's: GM3 step 18,
+# the user's Q138 and Q190).
 for old in "$packs"/models-*.pak; do
   [ -f "$old" ] || continue
-  case "$(basename "$old")" in models-weapons.pak|models-casters.pak) continue ;; esac
+  case "$(basename "$old")" in models-weapons.pak|models-casters.pak|models-shields.pak|models-garments-*.pak) continue ;; esac
   [ -d "$scratch/$(basename "$old" .pak)" ] || { rm -f -- "$old"; echo "removed $old (no models of its race)"; }
 done

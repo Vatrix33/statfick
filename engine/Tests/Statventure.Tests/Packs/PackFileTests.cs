@@ -405,6 +405,72 @@ public class PackFileTests
         Assert.Throws<ArgumentException>(() => a.Read(b.Find("x")!));
     }
 
+    /// <summary>
+    /// ReadStart (the manager's call for the editor's Q195, 2026-12-14): the first bytes of an entry's content, stored as it
+    /// is or compressed (decoded across the stored bytes' pieces), the whole content when shorter, nothing for a count of 0;
+    /// an entry of another pack refused; the bytes not checked against the entry's hash (a damaged raw entry gives its
+    /// damaged start, where Read refuses it).
+    /// </summary>
+    [Fact]
+    public void ReadStartGivesTheStartOfAnEntrysContentUnchecked()
+    {
+        using var folder = new TempFolder();
+        var raw = Noise(5000);
+        // (Random digits: compressed to under half, still far more than one piece of stored bytes.)
+        var digits = new Random(3);
+        var prose = new byte[1_000_000];
+        for (var i = 0; i < prose.Length; i++)
+            prose[i] = (byte)('0' + digits.Next(10));
+        var shortProse = Prose(1000, 1);
+        var file = MakePack(folder["a.pak"], ("raw", raw), ("prose", prose), ("short", shortProse));
+        using (var pack = PackFile.Open(file))
+        {
+            var (rawEntry, proseEntry, shortEntry) = (pack.Find("raw")!, pack.Find("prose")!, pack.Find("short")!);
+            Assert.False(rawEntry.Compressed);
+            Assert.True(proseEntry.Compressed && shortEntry.Compressed);
+            // Stored as it is.
+            Assert.Equal(raw[..100], pack.ReadStart(rawEntry, 100));
+            Assert.Empty(pack.ReadStart(rawEntry, 0));
+            // Compressed: a little of it, and nearly all of it across the stored bytes' pieces (more than one).
+            Assert.True(proseEntry.StoredLength > 128 * 1024);
+            Assert.Equal(prose[..100], pack.ReadStart(proseEntry, 100));
+            Assert.Equal(prose[..^1], pack.ReadStart(proseEntry, prose.Length - 1));
+            // Shorter than asked: the whole content.
+            Assert.Equal(raw, pack.ReadStart(rawEntry, 10_000));
+            Assert.Equal(shortProse, pack.ReadStart(shortEntry, 10_000));
+            Assert.Equal(prose, pack.ReadStart(proseEntry, int.MaxValue));
+            Assert.Throws<ArgumentOutOfRangeException>(() => pack.ReadStart(rawEntry, -1));
+            // An entry of another pack.
+            using var other = PackFile.Open(MakePack(folder["b.pak"], ("raw", raw)));
+            Assert.Throws<ArgumentException>(() => pack.ReadStart(other.Find("raw")!, 10));
+        }
+        // A stream that ends before the content's length (the short entry's stream over the long one's start): its start
+        // given, and damaged when asked past that end.
+        var cut = File.ReadAllBytes(file);
+        using (var pack = PackFile.Open(file))
+        {
+            var (proseEntry, shortEntry) = (pack.Find("prose")!, pack.Find("short")!);
+            StoredBytes(file, shortEntry).CopyTo(cut, (int)proseEntry.Offset);
+        }
+        File.WriteAllBytes(folder["cut.pak"], cut);
+        using (var pack = PackFile.Open(folder["cut.pak"]))
+        {
+            Assert.Equal(shortProse[..100], pack.ReadStart(pack.Find("prose")!, 100));
+            Assert.Equal(shortProse, pack.ReadStart(pack.Find("prose")!, shortProse.Length));
+            Assert.Throws<DataFileException>(() => pack.ReadStart(pack.Find("prose")!, shortProse.Length + 1));
+        }
+        // Not checked against the hash: a raw entry's damaged byte comes back as it is.
+        var bytes = File.ReadAllBytes(file);
+        using (var pack = PackFile.Open(file))
+            bytes[pack.Find("raw")!.Offset + 7] ^= 1;
+        File.WriteAllBytes(file, bytes);
+        using var damaged = PackFile.Open(file);
+        var start = damaged.ReadStart(damaged.Find("raw")!, 100);
+        Assert.Equal(raw[7] ^ 1, start[7]);
+        Assert.Equal(raw[..7], start[..7]);
+        Assert.Throws<DataFileException>(() => damaged.Read(damaged.Find("raw")!));
+    }
+
     static byte[] StoredBytes(string file, PackEntry entry) =>
         File.ReadAllBytes(file).AsSpan((int)entry.Offset, (int)entry.StoredLength).ToArray();
 }

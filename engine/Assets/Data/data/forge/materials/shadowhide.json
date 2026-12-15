@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "sha",
   "name": "Shadowhide",
@@ -19,5 +21,13 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 450
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#4a4456",
+      "shadow": "#25212c",
+      "strength": 1
+    }
   }
 }

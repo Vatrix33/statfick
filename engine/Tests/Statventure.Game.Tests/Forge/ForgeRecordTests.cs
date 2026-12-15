@@ -315,7 +315,7 @@ public class ForgeRecordTests
         Assert.DoesNotContain("iron", ForgeTables.Read(forge.Data).Runes.Keys);
     }
 
-    /// <summary>The layout guard's fixtures of the forge's kinds and their parts (GM3 step 3: every type at version 1), from the game's own entries.</summary>
+    /// <summary>The layout guard's fixtures of the forge's kinds and their parts (GM3 step 3: every type at version 1), from the game's own entries; since GM3 step 18's batch 2a a garment.</summary>
     [Fact]
     public void EveryForgeKindHasItsFixtures()
     {
@@ -332,6 +332,11 @@ public class ForgeRecordTests
         LibraryRecords.Ensure("plasma-blade", Masterwork("plasma-blade"));
         LibraryRecords.Ensure("cherubim", Masterwork("cherubim"));
         LibraryRecords.Ensure("stardragon-claws", Game<ForgeNaturalWeapon>(ForgeNames.NaturalWeaponsFolder, "stardragon-claws"));
+        // GM3 step 18's batch 2a: a garment (forge.garment 1), the first pieces of Roundtable's common full plate on the man.
+        LibraryRecords.Ensure("roundtable-full-plate-common", new ForgeGarment
+        {
+            Pieces = [.. new[] { "lining-top", "rt.cuirass", "rt.helm" }.Select(p => $"models/garments/roundtable/human-male-average/pieces/{p}/full-plate-common")],
+        });
         // Version 2 of the material, the maker and the rune (GM3-P68): the tones of a part made of it or by it, and the
         // colour of a rune's glyph; with them forge.tone and forge.material.tones at version 1.
         LibraryRecords.Ensure("vulcan-alloy-toned", Material("vulcan-alloy") with { Tones = StandInTones.Materials["vulcan-alloy"] });
@@ -398,8 +403,10 @@ public class ForgeRecordTests
         Assert.Single(forge.Problems(iron with { Tones = iron.Tones! with { Glow = new() { Glow = "#ffffff", Strength = 11 } } }));
         var elven = Maker("elven") with { Tones = StandInTones.Makers["elven"] };
         Assert.Empty(forge.Problems(elven));
-        Assert.Equal([$"\"blade\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)}) (at $.tones[\"blade\"])"],
+        Assert.Equal([$"\"blade\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)}; or a design colour: {string.Join(", ", ForgeToneRoles.Design)}) (at $.tones[\"blade\"])"],
             forge.Problems(elven with { Tones = new Dictionary<string, ForgeTone>(elven.Tones!) { ["blade"] = new() } }));
+        // A design colour of the armour's and shields' (GM3 step 18, batch 2a: rt.tabard, dw.gold …) is a maker's tone too.
+        Assert.Empty(forge.Problems(elven with { Tones = new Dictionary<string, ForgeTone>(elven.Tones!) { ["tabard"] = new() { Lit = "#3f60b4", Shadow = "#283f80" } } }));
         Assert.Equal(["\"#12\" isn't a colour (#rrggbb) (at $.glow)"], forge.Problems(Game<ForgeRune>(ForgeNames.RunesFolder, "empower") with { Glow = "#12" }));
         var diamondToned = Game<ForgeStone>(ForgeNames.StonesFolder, "diamond");
         Assert.Empty(forge.Problems(diamondToned));

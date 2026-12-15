@@ -945,7 +945,10 @@ engine's functions. Tests: `Tests/Statventure.Tests/Packs/`.
   the type asked for.
 - **API** (`RecordSerializer.cs`): `ToBinary`, `FromBinary`, `ToJson` (string), `ToJsonUtf8`,
   `FromJson` (string or UTF-8), generic and by `Type`; `RootTypeName` (the record type a binary form
-  holds); `LayoutText` (a type's signatures); `FindTypes` (the current record types of assemblies by
+  holds); `RootType` (the first type of a binary form's table and its version, from the start of the form alone: the
+  manager's call of 2026-12-14 for the editor's Q195, so an editor lists a game record by its kind without reading it,
+  `Docs/Editor.md`, Q195; an addition, nothing of the format or of the other functions changed; a start that holds less
+  than the table's first type is a `RecordFormatException`, as any short form); `LayoutText` (a type's signatures); `FindTypes` (the current record types of assemblies by
   name). Errors are `RecordFormatException`s: `Reason` and `Path` (`$.limbs[1].kind`), on reading and
   on writing (a null in a non-nullable field, a lone surrogate, a repeated key in a pair list, an enum
   value that isn't a member).
@@ -1284,7 +1287,13 @@ No pack is committed (Q1).
   18): the forged items' part models are packs of their own beside these, `models-weapons.pak` (`models/weapon-parts/…`)
   and `models-casters.pak` (`models/caster-parts/…`), mounted by the same rule (a name after the dash, here a family's).
   `Tools/Scripts/make-parts.sh` makes them from the Blender families' scripts (their `.glb` files only in scratch, Q139);
-  `make-models-pack.sh` leaves them, and `HumanoidPackTests` holds only the humanoid packs.
+  `make-models-pack.sh` leaves them, and `HumanoidPackTests` holds only the humanoid packs. **Since step 18's batch 2a**
+  (2026-12-14; the user's Q190: the armour's pieces shared per maker and body, each pack file under 50 MB): step 13's
+  heavy armour, a pack per maker and sex, `models-garments-<maker>-<female|male>.pak` (`models/garments/<maker>/<body>/…`:
+  each garment a `forge.garment` record listing its pieces' models), and the shields, `models-shields.pak`
+  (`models/shields/…`), by the same script; and the fit bodies the armour is made on, `models-mannequins.pak`
+  (`models/anime/mannequins/…`), by `make-models-pack.sh` from `Assets/Models/anime/mannequins/`, a humanoid share as
+  `HumanoidPackTests` holds it. Their sizes: `Docs/Game/Arms.md`, "How it works", step 18, batch 2a.
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of
@@ -1747,6 +1756,15 @@ of `PackFile.Open`'s checks, of `Application.Data`'s mounts or of the packer's o
   "can't be kept beside the folder's entries: …", naming the pack and entry), and any problem of the folder's.
   Output: `<file.pak>: n entries, a added, r replaced, c compressed, k kept from the old pack`
   (`PackUpdateResult`: `Written`, `Added`, `Replaced`).
+- **An entry's start, unchecked** (the manager's call of 2026-12-14 for the editor's Q195, `Docs/Editor.md`, Q195; an
+  addition: nothing of the format or of `Read` changed): `PackFile.ReadStart(entry, count)` gives the first `count`
+  bytes of an entry's content (all of it when shorter, none for 0), stored as it is or decoded from the start of its
+  Brotli stream in pieces (1 KiB, doubling to 64 KiB) until it has them. The bytes are **not** checked against the
+  entry's hash (only `Read` checks it); a compressed entry whose stream ends short of the length it gives is a
+  `DataFileException` ("damaged"); an entry of another pack is an `ArgumentException`, a negative count an
+  `ArgumentOutOfRangeException`. The editor reads a game
+  record's type table with it (`RecordSerializer.RootType`), the game side's making its records' kinds
+  (`GameCheckResults`). `PackFileTests.ReadStartGivesTheStartOfAnEntrysContentUnchecked`.
 - **Checked by hand** (2026-11-06): the packer's `pack`, `update` (a new file, a replaced one, a stylesheet
   naming the pack's image, again with nothing new: all five kept), `list`, a missing pack and a stylesheet naming
   a url neither has (exit 1, the pack unchanged), and the usage text, in a scratch folder
@@ -1799,12 +1817,71 @@ Code in `Engine/Statventure/Packs/`: `ModCheck.cs` (new), `VirtualFileSystem.cs`
   game's mounts, each report exactly `ModCheck.Check`'s, the game's side done once (the game's records read and checked
   alone once; each checked with the game's data once, its questions to the data recorded, and checked again with a mod
   only when the mod holds a path it asked about or one below a folder it listed; the music's loading the same way; a
-  record whose check with the data never used it walked once). The game's filter makes one per mount.
+  record whose check with the data never used it walked once). The game's filter makes one per mount. Since GM3 step
+  18's batch 2a it takes the game's side shipped in the game's data when there is one made over the same packs
+  (`ModShortcuts.Shipped`, below).
 - **`DataReads`** (GM1 step 6b, `DataReads.cs`): `DataReads.During(read, out reads)` records, on the flow that runs it,
   what the file systems were asked (`Exists`, `IsRecord`, `ReadAllBytes`, `Load`, `Origin`, `Problem`: the path; `List`:
   the folder; `Mounts`: everything), whether a record check asked for its data or its lookup (`CheckContext.Data`,
   `References`) and the kinds `ModCheck.KindLookup` gave; `Touches(paths)` says whether a mount on top holding those paths
   could change any answer (the mounts asked for: always). Nested recordings each get every question.
+
+### The mod check's game side, shipped (the user's Q196, 2026-12-14; GM3 step 18's batch 2a)
+
+The game's side of the mod check (step 6b above: every game record read, checked over the game's data alone, its
+questions recorded) took longer with every model pack: with a mod that loads, a start spent 4.7 s in the mod check with
+the forged items' packs, 8.1 s with four of the armour's twelve packs, about 16 s projected with all twelve (the game's
+Release build, GM1 step 6b's method: `Docs/Game/Arms.md`, Q196). The user's Q196 (2026-12-14, "Ship the game's
+results (Recommended)"): the build makes that side once and ships it in `data.pak`; a start reads and checks a game
+record only when a mod touches what it asked, with exactly the full check's answers. Code in
+`Engine/Statventure/Packs/GameCheckResults.cs` (new), `ModChecker.cs`, `DataReads.cs`; the packer's `game-results`;
+`Tools/Scripts/make-data-pack.sh`; the editor's checks (`Docs/Editor.md`, Q196). Tests: `GameCheckResultsTests` (the
+engine's and the game's), `ModCheckerTests`, `EntryChecksGameSideTests`.
+- **The record** `mod.game-results` (`GameCheckResults`, engine kind, marked `NotAPackKind`: the editor offers no New
+  of it), at `data/mods/game-results` in `data.pak`: `data`, the hash of the game's data it was made over; `kinds`, every
+  record of the game's data and its kind (a union's value: its subtype's), in path order; `checked`, the records whose
+  check over the game's data alone asked the data something or found a problem (`mod.game-record`: its path, its own
+  problems and what the data adds, each a `mod.game-problem`, its place in steps `.field`, `#index`, `=key` and its
+  words, and what it asked, `mod.game-reads`: the paths, the folders listed, whether the mounts); `music`, what the
+  music's loading asked. A record not in `checked` asked nothing and found nothing.
+- **The hash** (`GameCheckResults.DataOf(mounts)`): per pack in mounting order its file's name, then each index entry's
+  path, record flag and content hash, the record's own entry left out (so making it and packing it doesn't change it);
+  from the indexes alone, nothing decoded; none when a mount is a loose folder (the dev setup) or a pack doesn't open. A
+  pack's bytes damaged under a whole index aren't seen by it; the entry fails when it is read, as in the game.
+- **Making it** (`GameCheckResults.Make(mounts, kinds)`; the packer's `game-results <packs> <file.json>`, over the packs
+  of a folder as the game mounts them, `Application.GamePackFiles`): each record's kind from its start (`PackFile.
+  ReadStart`, `RecordSerializer.RootType`; a union's from its value), then each record read, checked over the game's
+  data with the game's kinds as the checker checks a game record, and let go (one held at a time: 10.6 s and 0.27 GB
+  over 26 packs, 10 250 records, 1 144 asking the data; over the batch's 28, 11 336 records, 1 234 asking, about 13 s). Refused (an `InvalidOperationException`) when a record doesn't
+  read, the music doesn't load (its problem would name the pack's place on the machine) or a problem names a pack's
+  place: then there is nothing to ship and every start reads every record as before.
+- **Taking it** (`GameCheckResults.Load(data, mounts)`): the record at its path when it reads as one (its problems'
+  steps and its records' order too) and its hash is the mounts' now; else null. `ModChecker` with `Shipped` (in `All`,
+  with `Independent`): the game side from it, each game record unread until a mod holds a path it asked about or one
+  below a folder it listed (then read and checked with the mod's data, its own problems the shipped ones); a record of a
+  kind the checker's kinds don't know is left out as the plain side leaves it out, and its path counted as changed by
+  every mod (what asked about it is checked again). Missing, unreadable or stale: the side read from the data as before
+  (`WhenTheShippedSideIsMissingUnreadableOrStaleEveryGameRecordIsReadAndCheckedAsBefore`: no record, a file there,
+  another kind, damaged, a newer version, a step that isn't one, out of order, a record not the game's, a pack more,
+  another order, a pack renamed, an entry changed, a loose folder).
+- **Kept current:** `make-data-pack.sh` packs `Assets/Data`, writes the side over every pack in `Assets/Packs` into
+  `Assets/Data/data/mods/game-results.json` and packs again until it holds still (once is enough: its own entry is
+  outside the hash and nothing reads it); run it after any pack changes. `make-data-pack.sh --check` (the packer's
+  `game-results --check <packs>`) fails, saying why, when data.pak's side isn't what the packs give now (a pack changed,
+  or a check that asks other things); the game's `GameCheckResultsTests.TheShippedSideIsWhatTheCommittedPacksGiveNow`
+  holds the same in every test run. It is the one file of `Assets/Data` outside the races', looks', forge's, items' and
+  springs' folders and the game's style (`LookDataTests.AssetsDataHoldsTheRacesAndTheMakersRecords`).
+- **Proof** (GM1 step 6b's): every mod of the sets gives the plain check's problems, problem for problem, in both
+  orders, over the tests' three games with the side shipped (the committed audio and ui packs, the parts naming each
+  other by reference, the records asking the data in each way), each way with `Shipped` taking it and reading fewer game
+  records than the game holds (`ModCheckerTests`); over the committed packs with the game's kinds, six mods (untouched;
+  an armour part made a sound; a garment's piece made a file; a weapon part's spring preset made a file; a look body
+  given again; a file among the look parts) against `ModCheck.Check` (the game's `GameCheckResultsTests`); the editor's
+  sessions taking it against sessions running plainly, change by change, and Save As (`EntryChecksGameSideTests`).
+- **Measured** (the batch's end: the game's Release build over the 28 packs, a valid one-record mod, nine starts of
+  each, medians; GM1 step 6b's method, `claude-work/gm3/step18/b2/starttime/`): with the full check (the record left
+  out of `data.pak`) 11 987 ms in the mod check and 14 983 ms the whole start (the projection was about 16 s in the
+  check); with the record shipped 323 ms and 3 490 ms. Both starts loaded the mod.
 
 ## Status
 

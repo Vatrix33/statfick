@@ -81,6 +81,32 @@
       "shadow": "#ffc08c",
       "glow": "#ff6a3a",
       "strength": 1
+    },
+    "gold": {
+      "lit": "#f0c860",
+      "shadow": "#a8782c",
+      "shine": "#fff2c0",
+      "strength": 1
+    },
+    "horn": {
+      "lit": "#efe6d0",
+      "shadow": "#b9ab8a",
+      "strength": 1
+    },
+    "hex": {
+      "lit": "#3a2a1e",
+      "shadow": "#22180f",
+      "strength": 1
+    },
+    "mountain": {
+      "lit": "#7c7466",
+      "shadow": "#4e483e",
+      "strength": 1
+    },
+    "anvil": {
+      "lit": "#d8d1bf",
+      "shadow": "#958e7e",
+      "strength": 1
     }
   }
 }

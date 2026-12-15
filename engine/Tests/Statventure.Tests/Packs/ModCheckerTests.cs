@@ -13,11 +13,14 @@ namespace Statventure.Tests.Packs;
 /// mods that touch nothing the game's records ask the data about, mods that replace a game entry a game record's check
 /// reads (an instrument the game's themes play, the room they sound in, a theme the theme order names) and mods that add
 /// entries the game's records depend on (a file among the music, a part a game part names); on the committed packs and on
-/// a small game of the tests' own whose records depend on the data only through their references.
+/// a small game of the tests' own whose records depend on the data only through their references. Each game also with the
+/// game's side shipped in it (the user's Q196, <see cref="GameCheckResults"/>, made over it in a pack of its own on top):
+/// the shipped way (and all) gives the same answers reading only the game records a mod touches.
 /// </summary>
 public class ModCheckerTests
 {
-    static readonly ModShortcuts[] Ways = [ModShortcuts.GameOnce, ModShortcuts.Independent, ModShortcuts.OneWalk, ModShortcuts.All];
+    static readonly ModShortcuts[] Ways =
+        [ModShortcuts.GameOnce, ModShortcuts.Independent, ModShortcuts.OneWalk, ModShortcuts.Independent | ModShortcuts.Shipped, ModShortcuts.All];
 
     /// <summary>The engine's kinds and the tests' body parts and creatures (a part names another part, by a reference only).</summary>
     static RecordTypes PartKinds() => new(new Dictionary<string, Type>(RecordTypes.Engine.ByName)
@@ -34,10 +37,14 @@ public class ModCheckerTests
     /// Every mod checked by one checker per way, in the order given, against the plain check; gives how many game records
     /// each way checked again with a mod.
     /// </summary>
-    static Dictionary<ModShortcuts, (int Rechecked, int WalkedOnce)> Agree(IReadOnlyList<Mount> game, RecordTypes kinds, IReadOnlyList<string> mods)
+    static Dictionary<ModShortcuts, (int Rechecked, int WalkedOnce)> Agree(IReadOnlyList<Mount> game, RecordTypes kinds, IReadOnlyList<string> mods) =>
+        AgreeShipped(game, kinds, mods).ToDictionary(p => p.Key, p => (p.Value.Rechecked, p.Value.WalkedOnce));
+
+    /// <summary><see cref="Agree"/>, with whether each way took the game's side shipped and how many game records it read.</summary>
+    static Dictionary<ModShortcuts, (int Rechecked, int WalkedOnce, bool TookShipped, int GameRead)> AgreeShipped(IReadOnlyList<Mount> game, RecordTypes kinds, IReadOnlyList<string> mods)
     {
         var plain = mods.Select(mod => ModCheck.Check(mod, game, kinds)).ToList();
-        var rechecked = new Dictionary<ModShortcuts, (int, int)>();
+        var rechecked = new Dictionary<ModShortcuts, (int, int, bool, int)>();
         foreach (var way in Ways)
         {
             using var checker = new ModChecker(game, kinds, way);
@@ -49,9 +56,47 @@ public class ModCheckerTests
                 Assert.Equal(plain[i].Info, fast.Info);
                 Assert.Equal(plain[i].File, fast.File);
             }
-            rechecked[way] = (checker.Rechecked, checker.WalkedOnce);
+            rechecked[way] = (checker.Rechecked, checker.WalkedOnce, checker.TookShipped, checker.GameRead);
         }
         return rechecked;
+    }
+
+    /// <summary>
+    /// <paramref name="game"/> with the game's side made over it (<see cref="GameCheckResults.Make"/>) shipped in a pack of its
+    /// own mounted last, as data.pak holds it in the game (made over the packs with that pack in place, holding nothing yet).
+    /// </summary>
+    internal static List<Mount> Shipping(TempFolder folder, IReadOnlyList<Mount> game, RecordTypes kinds, string name = "game/results.pak")
+    {
+        var file = ModCheckTesting.Mod(folder, name, _ => { });
+        List<Mount> mounts = [.. game, Mount.Pack(file)];
+        var results = GameCheckResults.Make(mounts, kinds);
+        ModCheckTesting.Mod(folder, name, w => w.AddRecord(GameCheckResults.Path, results));
+        return mounts;
+    }
+
+    /// <summary>
+    /// Every mod checked over <paramref name="game"/> with its side shipped, both orders, as the plain check gives; the ways
+    /// with the shipped side took it and read only the game records a mod touches (fewer than the game holds), the others
+    /// read every one.
+    /// </summary>
+    static void AgreeWhenShipped(TempFolder folder, IReadOnlyList<Mount> game, RecordTypes kinds, List<string> mods)
+    {
+        var shipping = Shipping(folder, game, kinds);
+        int records;
+        using (var data = new VirtualFileSystem(shipping))
+            records = data.List().Count(data.IsRecord);
+        foreach (var order in new[] { mods, Enumerable.Reverse(mods).ToList() })
+        {
+            var ways = AgreeShipped(shipping, kinds, order);
+            foreach (var (way, (_, _, took, read)) in ways)
+            {
+                Assert.Equal(way.HasFlag(ModShortcuts.Shipped), took);
+                if (took)
+                    Assert.InRange(read, 0, records - 1);
+                else
+                    Assert.Equal(records, read);
+            }
+        }
     }
 
     /// <summary>The mods over the committed packs: untouched ones, ones that replace or add what the game's records read, broken ones.</summary>
@@ -133,6 +178,10 @@ public class ModCheckerTests
         Assert.Equal(0, checker.Rechecked);
         Assert.False(checker.Check(mods[^2]).Passed);
         Assert.True(checker.Rechecked > 0);
+        // The game's packs hold no side of their own here (data.pak does, in the game): every game record read.
+        Assert.False(checker.TookShipped);
+        mods.Reverse();
+        AgreeWhenShipped(folder, ModCheckTesting.Game, RecordTypes.Engine, mods);
     }
 
     /// <summary>
@@ -178,6 +227,8 @@ public class ModCheckerTests
             Text(ModCheck.Check(mods[4], [Mount.Pack(game)], kinds)));
         Assert.Equal([.. asks, "asks/mine-data: checked without the data", "asks/mine-lookup: checked without the lookup", "parts/foot: no body part \"hand\" (parts/hand) (at $.name)"],
             Text(ModCheck.Check(mods[0], [Mount.Pack(game)], kinds)));
+        // Shipped: the game's own problems with it (a part naming one it lacks, the checks wanting the data or the lookup).
+        AgreeWhenShipped(folder, [Mount.Pack(game)], kinds, mods);
     }
 
     /// <summary>
@@ -231,6 +282,7 @@ public class ModCheckerTests
                 "asks/origin: origin data/a.txt: asks.pak", "asks/problem: problem data/b.txt: asks.pak", "asks/record: record data/a.txt: False",
             ],
             Text(ModCheck.Check(mods[^1], [Mount.Pack(game)], kinds)).Where(p => p.StartsWith("asks/", StringComparison.Ordinal)));
+        AgreeWhenShipped(folder, [Mount.Pack(game)], kinds, mods);
     }
 
     /// <summary>When the game's data can't be mounted alone, every mod is checked plainly (the same problems as the plain check).</summary>

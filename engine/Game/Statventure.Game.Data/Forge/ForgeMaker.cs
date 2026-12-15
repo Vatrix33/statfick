@@ -37,7 +37,7 @@ public sealed record ForgeMaker
     /// The colours of what its parts have of the maker rather than of their material (GM3-P68; step 9's roles,
     /// <see cref="ForgeToneRoles.Maker"/>: its trim, stones, wraps, marks …), by role; null (absent) when none are given yet.
     /// </summary>
-    [Field(13)] [Help("The colours its parts' trim, stones (their glow's colour), grip wraps, second colour, petals, dark ground, runes' marks, trophies and finery take, by role (not set: they keep their models' own colours).")]
+    [Field(13)] [Help("The colours its parts' trim, stones (their glow's colour), grip wraps, second colour, petals, dark ground, runes' marks, trophies and finery take, by role, and its armour's and shields' design colours by name (a tabard, a cape …; not set: they keep their models' own colours).")]
     public IReadOnlyDictionary<string, ForgeTone>? Tones { get; init; }
 
     /// <summary>Version 1 (GM3 step 3): no tones.</summary>
@@ -65,13 +65,14 @@ public sealed record ForgeMaker
         };
     }
 
-    /// <summary>Each tone's role one of the maker's (<see cref="ForgeToneRoles.Maker"/>).</summary>
+    /// <summary>Each tone's name one of the maker's roles (<see cref="ForgeToneRoles.Maker"/>) or design colours (<see cref="ForgeToneRoles.Design"/>).</summary>
     [Check]
     static void TonesAreTheMakersRoles(ForgeMaker maker, CheckContext check)
     {
         foreach (var role in (maker.Tones ?? new Dictionary<string, ForgeTone>()).Keys)
-            if (!ForgeToneRoles.Maker.Contains(role, StringComparer.Ordinal))
-                check.Report(RecordPath.Root.Field(nameof(Tones)).Key(role), $"\"{role}\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)})");
+            if (!ForgeToneRoles.IsMakers(role))
+                check.Report(RecordPath.Root.Field(nameof(Tones)).Key(role),
+                    $"\"{role}\" isn't a maker's tone ({string.Join(", ", ForgeToneRoles.Maker)}; or a design colour: {string.Join(", ", ForgeToneRoles.Design)})");
     }
 
     /// <summary>Q10: the code two small letters, no two makers' the same (the forged ids name a maker by it).</summary>

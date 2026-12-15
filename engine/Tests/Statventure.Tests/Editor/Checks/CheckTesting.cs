@@ -54,9 +54,12 @@ static class CheckTesting
     /// <summary>The problems an entry shows, as text ("message (at path)").</summary>
     public static string[] Shown(this EditorEntry entry) => [.. entry.Problems.Select(p => p.ToString())];
 
-    /// <summary>A change of one field of the entry's draft, committed.</summary>
-    public static void Change(this EditorSession session, EditorEntry entry, string field, object? value) =>
+    /// <summary>A change of one field of the entry's draft, committed (a game record listed unread read first, as the form shows it first: Q195).</summary>
+    public static void Change(this EditorSession session, EditorEntry entry, string field, object? value)
+    {
+        session.Use(entry);
         Assert.True(session.Commit(entry, entry.Draft!.With(field, value is null ? DraftValue.Null : DraftValue.Of(value))));
+    }
 
     /// <summary>A change at a path of the entry's draft, committed.</summary>
     public static void Change(this EditorSession session, EditorEntry entry, RecordPath path, object value) =>

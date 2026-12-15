@@ -17,13 +17,13 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The item pictures' test data (GM3 step 14): the game's packs, with the engine's stand-in item models at
-/// <c>models/test/&lt;name&gt;</c> and the six fit bodies at <see cref="ItemPictures.MannequinFolder"/> (left out of the packs
-/// until step 18, GM3-P50) as records over them.
+/// <c>models/test/&lt;name&gt;</c> as records over them. The six fit bodies are the packs' own at
+/// <see cref="ItemPictures.MannequinFolder"/> (<c>models-mannequins.pak</c> since step 18's batch 2a, GM3-P50; records over
+/// the packs from <c>Assets/Models/anime/mannequins</c> before).
 /// </summary>
 sealed class ItemPictureData : IDisposable
 {
     static readonly string Models = Path.Combine(RaceOracle.Engine, "Tests", "Statventure.Tests", "Data", "Models");
-    static readonly string Mannequins = Path.Combine(RaceOracle.Engine, "Assets", "Models", "anime", "mannequins");
     static readonly ConcurrentDictionary<string, byte[]> Binary = new();
 
     /// <summary>The stand-ins the samples are made of.</summary>
@@ -48,8 +48,6 @@ sealed class ItemPictureData : IDisposable
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
         foreach (var name in StandIns)
             files[$"models/test/{name}"] = Path.Combine(Models, name + ".glb");
-        foreach (var file in Directory.GetFiles(Mannequins, "*.glb"))
-            files[$"{ItemPictures.MannequinFolder}/{Path.GetFileNameWithoutExtension(file)}"] = file;
         Data = new VirtualFileSystem([.. Statventure.Core.Application.GamePackFiles(TestPaths.Packs).Select(Mount.Pack),
             Mount.Custom("the item pictures' test models", new Records(files))]);
     }

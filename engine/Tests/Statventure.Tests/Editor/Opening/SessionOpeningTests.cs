@@ -2,6 +2,7 @@ using Statventure.Audio;
 using Statventure.Editor.Session;
 using Statventure.Packs;
 using Statventure.Records;
+using Statventure.Scene;
 using Statventure.Tests.Records;
 using static Statventure.Tests.Editor.Opening.OpeningTesting;
 
@@ -50,8 +51,13 @@ public class SessionOpeningTests
         Assert.Equal((EntrySource.Pack, EntryContent.File, true), bySource["notes/todo.txt"]);
         Assert.Equal((EntrySource.Game, EntryContent.File, true), bySource["ui/readme.txt"]);
         Assert.Equal(new RoomSpec(9, 0, 0), session.Entry("audio/rooms/hall")!.Saved);
-        Assert.Equal(Hall, session.Overridden("audio/rooms/hall")!.Saved);
-        Assert.Equal(Cave, session.Entry("audio/rooms/cave")!.Saved);
+        // The game's records listed unread (Q195), read when used.
+        foreach (var (listed, record) in new[] { (session.Overridden("audio/rooms/hall")!, Hall), (session.Entry("audio/rooms/cave")!, Cave) })
+        {
+            Assert.True(listed.IsUnread);
+            Assert.True(session.Use(listed));
+            Assert.Equal(record, listed.Saved);
+        }
         Assert.Equal("Tune the crypt.".Length, session.Entry("notes/todo.txt")!.FileSize);
         Assert.True(session.IsModCopy(session.Entry("audio/rooms/hall")!));
         Assert.False(session.HasUnsavedWork);
@@ -142,6 +148,200 @@ public class SessionOpeningTests
             Assert.Equal((EntryContent.Unreadable, EntrySource.Game), (read.Content, read.Source));
             Assert.StartsWith(reason, read.Reason);
         }
+    }
+
+    /// <summary>A byte of an entry's stored bytes flipped at its end, past its type table (the index left as it was): its start still reads.</summary>
+    static void DamageEnd(string file, string path)
+    {
+        long at;
+        using (var pack = PackFile.Open(file))
+        {
+            var entry = pack.Find(path)!;
+            Assert.False(entry.Compressed);
+            at = entry.Offset + entry.StoredLength - 1;
+        }
+        var bytes = File.ReadAllBytes(file);
+        bytes[at] ^= 0xFF;
+        File.WriteAllBytes(file, bytes);
+    }
+
+    /// <summary>The first of an entry's stored bytes (its type table's count) made 0 (the index left as it was).</summary>
+    static void DamageStart(string file, string path)
+    {
+        long at;
+        using (var pack = PackFile.Open(file))
+        {
+            var entry = pack.Find(path)!;
+            Assert.False(entry.Compressed);
+            at = entry.Offset;
+        }
+        var bytes = File.ReadAllBytes(file);
+        Assert.Equal(1, bytes[at]);
+        bytes[at] = 0;
+        File.WriteAllBytes(file, bytes);
+    }
+
+    /// <summary>
+    /// The game's own packs are listed unread (the user's Q194 and Q195, 2026-12-14): a file by its index's path and length
+    /// (a damaged one listed as a file), a record by its kind and version from the start of its binary form, holding no
+    /// draft until it is used; what the start tells judged at the open in the mod check's words (not a record, a kind not
+    /// known here, a newer version); a damaged record, or one whose values its type refuses, unreadable at its first use,
+    /// not at the open (the pack opened still takes changes). The opened pack's own entries are read in full (its damaged
+    /// file can't be read, and it opens read-only).
+    /// </summary>
+    [Fact]
+    public void TheGamesEntriesAreListedUnreadAndADamagedRecordFailsWhenUsed()
+    {
+        using var game = new ScratchGame();
+        var models = game.Pack("packs/models.pak", w =>
+        {
+            AddUnreadable(w, "models/thing", "damaged");
+            w.Add("models/other", "Another model's bytes."u8);
+            w.AddRecord("audio/rooms/vault", new RoomSpec(3, 0.5, 0.5));
+            foreach (var how in new[] { "not a record", "unknown kind", "newer version", "refused values" })
+                AddUnreadable(w, "bad/" + how.Replace(' ', '-'), how);
+            // A type table giving version 0, and a record damaged at its start (its type table's count made 0).
+            var zero = RecordSerializer.ToBinary(new RoomSpec(1, 0, 0));
+            Assert.Equal(1, zero[2 + "audio.room".Length]);
+            zero[2 + "audio.room".Length] = 0;
+            w.AddRecordBinary("bad/version-zero", zero);
+            w.AddRecord("bad/damaged-start", new RoomSpec(3, 0.5, 0.5));
+        });
+        Damage(models, "models/thing");
+        DamageEnd(models, "audio/rooms/vault");
+        DamageStart(models, "bad/damaged-start");
+        var mod = game.Pack("player/mods/mine.pak", w => w.AddRecord("audio/rooms/crypt", new RoomSpec(2, 0.5, 0.5)));
+        using (var session = game.Session())
+        {
+            var pack = session.Open(mod);
+            using var file = PackFile.Open(models);
+            foreach (var path in new[] { "models/thing", "models/other" })
+            {
+                var listed = session.Entry(path)!;
+                Assert.Equal((EntryContent.File, EntrySource.Game, file.Find(path)!.ContentLength), (listed.Content, listed.Source, listed.FileSize));
+            }
+            // Records listed by their kind, unread: no draft, no history, unchanged, no problems.
+            foreach (var path in new[] { "audio/rooms/hall", "audio/rooms/vault", "bad/refused-values" })
+            {
+                var listed = session.Entry(path)!;
+                Assert.Equal((EntryContent.Record, EntrySource.Game, true), (listed.Content, listed.Source, listed.IsUnread));
+                Assert.Null(listed.Saved);
+                Assert.Null(listed.Draft);
+                Assert.Empty(listed.History);
+                Assert.False(listed.IsChanged);
+                Assert.Empty(listed.Problems);
+            }
+            Assert.Same(RecordShape.Of<RoomSpec>(), session.Entry("audio/rooms/vault")!.Kind);
+            Assert.Same(RecordShape.Of<FCurve>(), session.Entry("bad/refused-values")!.Kind);
+            // What the start tells, at the open, in the words the mod check reads the entry with (a start that doesn't
+            // read: the record read in full, a damage there found as the mod check finds it).
+            foreach (var how in new[] { "not a record", "unknown kind", "newer version", "version zero", "damaged start" })
+            {
+                var path = "bad/" + how.Replace(' ', '-');
+                var listed = session.Entry(path)!;
+                Assert.Equal((EntryContent.Unreadable, false), (listed.Content, listed.IsUnread));
+                Assert.Equal(ModCheck.Read(file, file.Find(path)!, session.Types).Problem, listed.Reason);
+            }
+            Assert.Empty(pack.Unreadable);
+            Assert.True(pack.Writable);
+            // Read when shown (the selection): the record held, built and reported changed.
+            var changed = new List<EditorEntry>();
+            session.EntryChanged += changed.Add;
+            var hall = session.Entry("audio/rooms/hall")!;
+            session.Select(hall);
+            Assert.Same(hall, session.Selected);
+            Assert.False(hall.IsUnread);
+            Assert.Equal(Hall, hall.Saved);
+            Assert.Equal(Hall, hall.LastBuilt);
+            Assert.NotNull(hall.Draft);
+            Assert.False(hall.IsChanged);
+            Assert.Equal([hall], changed);
+            // Used again: nothing more.
+            Assert.True(session.Use(hall));
+            Assert.Equal([hall], changed);
+            // A damaged record, and one whose values its type refuses: unreadable at their first use, with the mod check's reasons.
+            foreach (var path in new[] { "audio/rooms/vault", "bad/refused-values" })
+            {
+                var listed = session.Entry(path)!;
+                Assert.False(session.Use(listed));
+                Assert.Equal((EntryContent.Unreadable, false, true, null), (listed.Content, listed.IsUnread, listed.ReadOnly, listed.Kind));
+                Assert.Equal(ModCheck.Read(file, file.Find(path)!, session.Types).Problem, listed.Reason);
+                Assert.Equal(listed, changed[^1]);
+            }
+            Assert.StartsWith(UnreadableWays.Single(w => w.How == "damaged").Reason, session.Entry("audio/rooms/vault")!.Reason);
+            Assert.Empty(pack.Unreadable);
+            Assert.True(session.Writable);
+        }
+        // Needed by a check (no game side shipped here, so every one): read for it; the damaged one unreadable then and
+        // reported (its row shows it), one that reads and has no problems not reported.
+        using (var session = game.Session())
+        {
+            session.Open(mod);
+            var changed = new List<EditorEntry>();
+            session.EntryChanged += changed.Add;
+            session.Checks.Run();
+            var (vault, hall) = (session.Entry("audio/rooms/vault")!, session.Entry("audio/rooms/hall")!);
+            Assert.Equal((EntryContent.Unreadable, false), (vault.Content, vault.IsUnread));
+            Assert.Contains(vault, changed);
+            Assert.False(hall.IsUnread);
+            Assert.DoesNotContain(hall, changed);
+        }
+        // The same damaged file in the pack opened: read in full, so it can't be.
+        var own = game.Pack("player/mods/own.pak", w => AddUnreadable(w, "models/mine", "damaged"));
+        Damage(own, "models/mine");
+        using (var session = game.Session())
+        {
+            var pack = session.Open(own);
+            Assert.Equal((EntryContent.Unreadable, EntrySource.Pack), (Assert.Single(pack.Unreadable).Content, pack.Unreadable[0].Source));
+            Assert.False(pack.Writable);
+        }
+    }
+
+    /// <summary>
+    /// A game record listed unread is read when it is copied into the mod (its first change, P7), duplicated, or imported
+    /// over, and when a check needs it: the checks across entries and Save As's check (with no record of the game's side
+    /// shipped, each reads every game record, as at an open before Q195).
+    /// </summary>
+    [Fact]
+    public void AGameRecordIsReadWhenCopiedDuplicatedImportedOverOrChecked()
+    {
+        using var game = new ScratchGame();
+        var mod = game.Pack("player/mods/mine.pak", w => w.AddRecord("audio/rooms/crypt", new RoomSpec(2, 0.5, 0.5)));
+        using var session = game.Session();
+        session.Open(mod);
+        // Copied: its first change.
+        var hall = session.Entry("audio/rooms/hall")!;
+        Assert.True(hall.IsUnread);
+        Assert.True(session.Commit(hall, RecordDraft.From(Hall with { Wet = 0.125 })));
+        Assert.False(hall.IsUnread);
+        Assert.True(hall.IsChanged);
+        Assert.True(session.IsModCopy(hall));
+        Assert.Equal(Hall with { Wet = 0.125 }, hall.LastBuilt);
+        // Duplicated.
+        var cave = session.Entry("audio/rooms/cave")!;
+        var copy = session.Duplicate(cave, "audio/rooms/cave-copy");
+        Assert.False(cave.IsUnread);
+        Assert.Equal(Cave, copy.LastBuilt);
+        session.Remove(copy);
+        session.Revert(hall);
+        session.Open(mod);
+        // Imported over.
+        cave = session.Entry("audio/rooms/cave")!;
+        Assert.True(cave.IsUnread);
+        var json = game.Folder.Write("drops/cave.json", System.Text.Encoding.UTF8.GetBytes(RecordSerializer.ToJson(Cave with { Wet = 0.125 })));
+        var plan = session.PlanImport(session.ImportSourceOf(json), "audio/rooms/cave");
+        Assert.False(cave.IsUnread);
+        Assert.Equal(ImportAction.ImportAgain, Assert.Single(plan.Targets).Action);
+        // Checked: the checks across entries, then Save As's.
+        session.Open(mod);
+        Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.True(session.Entry(p)!.IsUnread));
+        session.Checks.Run();
+        Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.False(session.Entry(p)!.IsUnread));
+        session.Open(mod);
+        // (The scratch game's rooms are music without a theme order: the music's loading refuses them, as the game would.)
+        Assert.Equal(["audio/rooms/cave: there is music in the data but no theme order ('audio/theme-order')"],
+            session.SaveAsProblems([session.Entry("audio/rooms/crypt")!], game.Folder["player/mods/subset.pak"]).Select(p => p.ToString()));
+        Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.False(session.Entry(p)!.IsUnread));
     }
 
     [Fact]

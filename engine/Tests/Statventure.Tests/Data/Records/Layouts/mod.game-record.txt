@@ -1,0 +1,5 @@
+mod.game-record 1
+  1 path: string = ""
+  2 own: list<mod.game-problem> = []
+  3 added: list<mod.game-problem> = []
+  4 reads: mod.game-reads = {"paths":[],"folders":[],"everything":false}

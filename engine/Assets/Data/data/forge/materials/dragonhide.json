@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "dgh",
   "name": "Dragonhide",
@@ -21,5 +23,13 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 480
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#c65238",
+      "shadow": "#7a2418",
+      "strength": 1
+    }
   }
 }

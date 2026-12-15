@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "sca",
   "name": "Scalehide",
@@ -18,5 +20,13 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 420
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#6a9686",
+      "shadow": "#34584a",
+      "strength": 1
+    }
   }
 }

@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "mod.game-results": 1,
+    "mod.game-reads": 1
+  },
+  "data": "",
+  "kinds": {},
+  "checked": [],
+  "music": {
+    "paths": [],
+    "folders": [],
+    "everything": false
+  }
+}

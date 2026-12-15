@@ -398,8 +398,10 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   device-pixel font size back as the list's CSS size (zoomed twice at 1.65 and with a page zoom; fixed, one line). Gotchas:
   the worker sandbox refuses `source`, a heredoc or a command line naming "github" (a raw URL) as "git": a wrapper script
   (`claude-work/gm1/step8/run.sh`) and WebFetch did; xUnit 2 filters a theory row by `DisplayName~<argument>`, not
-  `FullyQualifiedName`; the engine places the top layer's pieces in whole device pixels at each scale, so a Chromium
-  fixture with a select list, a tooltip or a bubble needs its markup at 1.65 too; a `:is()` takes its most specific
+  `FullyQualifiedName` (and cuts a string argument past 50 characters in the display name, so filter on its first 50:
+  GM3 step 18's batch 2a found a mutation's filter matching no test, which `mutate.py` reports as survived); the
+  engine places the top layer's pieces in whole device pixels at each scale, so a Chromium fixture with a select list,
+  a tooltip or a bubble needs its markup at 1.65 too; a `:is()` takes its most specific
   argument, so the old encounter dialog's blood stripe never shows (the Gothic panel rule wins); a hovered element or a
   caret blinking half a second after its focus differs from PaintReference's capture; PaintReference's fixture frame (a
   srcdoc iframe) draws a fixed tooltip's text in LCD where Chromium's main frame, as the game's page, draws it grayscale

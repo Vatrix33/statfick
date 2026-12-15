@@ -34,6 +34,12 @@ public static class PartModelPaths
     /// <summary>The casters' parts' family.</summary>
     public const string Casters = "caster-parts";
 
+    /// <summary>The armour's garments' family (GM3 step 18, batch 2: step 13's heavy armour on the six fit bodies).</summary>
+    public const string Garments = "garments";
+
+    /// <summary>The shields' family (GM3 step 18, batch 2: step 13's shields).</summary>
+    public const string Shields = "shields";
+
     /// <summary>The rarity ladder's steps the models are made at (O3; step 9's tiers 0–4).</summary>
     public static readonly IReadOnlyList<string> Rarities = ["common", "uncommon", "rare", "epic", "legendary"];
 
@@ -73,6 +79,21 @@ public static class PartModelPaths
     /// </summary>
     public static string Part(string type, string shape, string maker, string rarity, string? kind = null) =>
         $"{Weapons}/{type}/{shape}/{maker}/{Rarity(rarity)}" + (kind is null ? "" : "-" + (kind == "metal" ? "metal" : "wood"));
+
+    /// <summary>
+    /// A garment (a <c>forge.garment</c> record, its pieces' models): the armour type <paramref name="type"/> by
+    /// <paramref name="maker"/> at <paramref name="rarity"/>'s step on the fit body <paramref name="body"/>
+    /// (<c>human-&lt;sex&gt;-&lt;build&gt;</c>, a mannequin's name); its pieces are at
+    /// <c>garments/&lt;maker&gt;/&lt;body&gt;/pieces/&lt;piece&gt;/&lt;first use&gt;</c>.
+    /// </summary>
+    public static string Garment(string type, string maker, string rarity, string body) => $"{Garments}/{maker}/{body}/{type}/{Rarity(rarity)}";
+
+    /// <summary>
+    /// A shield of the type <paramref name="type"/> by <paramref name="maker"/> at <paramref name="rarity"/>'s step, its
+    /// face of the kind <paramref name="faceKind"/> (its face's material's: metal, else wood; a wooden face is planked).
+    /// </summary>
+    public static string Shield(string type, string maker, string rarity, string faceKind) =>
+        $"{Shields}/{type}/{maker}/{Rarity(rarity)}-" + (faceKind == "metal" ? "metal" : "wood");
 
     /// <summary>A crossbow's plain bolt (Q60).</summary>
     public static string Bolt(string type) => $"{Weapons}/{type}/bolt";

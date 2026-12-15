@@ -37,6 +37,7 @@ public class EditedDataTests
     static void Commit(EditorSession session, string path, Func<RecordDraft, RecordDraft> change)
     {
         var entry = session.Entry(path)!;
+        session.Use(entry);
         Assert.True(session.Commit(entry, change(entry.Draft!)));
     }
 

@@ -50,6 +50,22 @@ public static class RecordSerializer
         return reader.ReadString();
     }
 
+    /// <summary>
+    /// The record type a binary form holds and the version it was written in (the first name of its type table and that
+    /// name's version), from the form's first bytes: <paramref name="data"/> need hold only the table's start, so a record can
+    /// be known without reading it all (<c>PackFile.ReadStart</c>; the editor's game records, the user's Q195, 2026-12-14,
+    /// this the manager's call for it the same day). Nothing past the table's first type is read or checked: a version newer
+    /// than the engine reads or a name it doesn't know is for the caller to judge, as is the rest of the form.
+    /// </summary>
+    public static (string Name, int Version) RootType(ReadOnlySpan<byte> data)
+    {
+        var reader = new BinaryRecordReader(data, null!);
+        if (reader.ReadCount() == 0)
+            throw new RecordFormatException("the type table is empty");
+        var name = reader.ReadString();
+        return (name, reader.ReadVarInt32("a version"));
+    }
+
     /// <summary>The layout signatures of every version of a record type, oldest first: what the committed layouts list must hold.</summary>
     public static string LayoutText(Type type) => Root(type).LayoutText();
 

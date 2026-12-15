@@ -238,8 +238,11 @@ public sealed partial class EditorSession
             else
                 values.Add((entry.Path, entry.Build!.Value!));
         }
-        foreach (var game in GameEntries())
-            if (!chosen.ContainsKey(game.Path) && game.Saved is { } value)
+        // The game's records under them, read for it (Q195) unless the game's side shipped with its packs tells that they
+        // have no problems with the entries ticked (Q196; with the checks' game side shortcut, as step 10's checks).
+        var tickedPaths = Checks.GameSideShortcut ? new HashSet<string>(chosen.Keys, StringComparer.Ordinal) : null;
+        foreach (var game in GameEntries().ToList())
+            if (!chosen.ContainsKey(game.Path) && !(tickedPaths is not null && ShippedClean(game.Path, tickedPaths)) && UseForCheck(game) && game.Saved is { } value)
                 values.Add((game.Path, value));
         string? dataProblem = null;
         try

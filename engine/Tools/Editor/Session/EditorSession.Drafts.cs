@@ -118,11 +118,13 @@ public sealed partial class EditorSession
     /// <summary>The entry the form shows (and the list highlights), or null.</summary>
     public EditorEntry? Selected => _selected;
 
-    /// <summary>Shows <paramref name="entry"/> (one of <see cref="Entries"/>) in the form, or nothing (null).</summary>
+    /// <summary>Shows <paramref name="entry"/> (one of <see cref="Entries"/>) in the form, or nothing (null); a game record listed unread is read first (<see cref="Use"/>).</summary>
     public void Select(EditorEntry? entry)
     {
         if (entry is not null && !_entries.Contains(entry))
             throw new ArgumentException($"{entry.Path} isn't one of the session's entries", nameof(entry));
+        if (entry is not null)
+            Use(entry);
         if (_selected == entry)
             return;
         _selected = entry;
@@ -133,6 +135,39 @@ public sealed partial class EditorSession
     /// <summary>The selected entry changed (to another, or to none).</summary>
     public event Action? SelectionChanged;
 
+    /// <summary>
+    /// Reads <paramref name="entry"/> when it is a game record listed unread (the user's Q195, 2026-12-14), the first time
+    /// it is used: shown (<see cref="Select"/>), previewed, copied into the mod, or needed by a check. It then holds its
+    /// record, built and checked as an entry read at the open is, or, when it can't be read, is unreadable with the reason
+    /// (a damaged game record shows here, not at the open); either way it is reported changed (<see cref="EntryChanged"/>).
+    /// True when it holds a record.
+    /// </summary>
+    public bool Use(EditorEntry entry)
+    {
+        if (entry.ReadNow())
+            EntryWasChanged(entry);
+        return entry.IsRecord;
+    }
+
+    /// <summary>
+    /// Reads a game record listed unread that a check needs (<see cref="Use"/>), reported changed only when it is shown and
+    /// its row shows something it didn't (it can't be read, or it has problems of its own); one under the pack's entry at
+    /// its path, not shown, is never reported. True when it holds a record.
+    /// </summary>
+    internal bool UseForCheck(EditorEntry entry)
+    {
+        if (!entry.ReadNow())
+            return entry.IsRecord;
+        entry.Refresh(_checks);
+        var index = IndexOf(entry.Path);
+        if (index >= 0 && _entries[index] == entry && (!entry.IsRecord || entry.Problems.Count > 0))
+        {
+            EntryChanged?.Invoke(entry);
+            NotifyChanged();
+        }
+        return entry.IsRecord;
+    }
+
     // ---------- Editing ----------
 
     /// <summary>Whether <paramref name="entry"/> can be edited now: a record, not read-only, and the open pack takes changes.</summary>
@@ -140,10 +175,13 @@ public sealed partial class EditorSession
 
     /// <summary>
     /// A commit (P12, P13): <paramref name="draft"/> becomes the entry's next step (its kind's draft; one step of its
-    /// history). False when it is the current draft already. Refused (an exception) when the entry can't be edited.
+    /// history; a game record listed unread is read first, <see cref="Use"/>: its first change makes the mod's copy, P7).
+    /// False when it is the current draft already. Refused (an exception) when the entry can't be edited.
     /// </summary>
     public bool Commit(EditorEntry entry, RecordDraft draft)
     {
+        if (entry.IsUnread && _entries.Contains(entry))
+            Use(entry);
         CheckEditable(entry);
         if (!entry.Commit(draft))
             return false;
@@ -260,7 +298,7 @@ public sealed partial class EditorSession
 
     /// <summary>A copy of <paramref name="entry"/>'s current draft as a new entry at <paramref name="path"/> (P15).</summary>
     public EditorEntry Duplicate(EditorEntry entry, string path) =>
-        entry.Draft is { } draft ? Add(path, draft) : throw new InvalidOperationException($"{entry.Path} isn't a record");
+        Use(entry) && entry.Draft is { } draft ? Add(path, draft) : throw new InvalidOperationException($"{entry.Path} isn't a record");
 
     /// <summary>
     /// Moves <paramref name="entry"/> to <paramref name="path"/> (P14: not undoable; its history goes with it). A game

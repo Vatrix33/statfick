@@ -143,6 +143,7 @@ public class ImportKindsTests
         }
         // An instrument of the game's, by its JSON form ("an" before a vowel).
         var harp = editor.Session.Entry("audio/instruments/harp")!;
+        editor.Session.Use(harp);
         editor.ClickImport(scratch.Write("downloads/harp.json", RecordSerializer.ToJson(harp.Kind!.Type, harp.Saved!)));
         Assert.Equal("harp.json imports as an instrument (its JSON form). Its entry's path:", editor.Message());
         editor.Answer("Cancel");

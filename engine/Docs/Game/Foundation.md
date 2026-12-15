@@ -809,7 +809,11 @@ dialog (a question, a text field, OK, Cancel), in the old dialogs' look (capture
   check's problems, order and words. The editor's checks across entries take the game's side the same way. **Since step
   6c** a record's check doesn't walk into records that can't report anything (no check, limits, choices or references
   in them at any depth: a property of their type, found once), so the game's stylesheet is checked by its own rules
-  alone, without a walk through its thousands of nested records.
+  alone, without a walk through its thousands of nested records. **Since GM3 step 18's batch 2a** (the user's Q196,
+  2026-12-14) the game's side itself is made by the build and shipped in `data.pak` (each game record's results over the
+  game's data and what it asked, every record's kind), so a start reads a game record only when a mod touches what it
+  asked; missing, unreadable or made over other packs, the side is read from the data as above (`Docs/Assets.md`, "The
+  mod check's game side, shipped").
 - **The editor's Import** (Q28, 2026-11-14): a record's JSON form of a kind marked as not a pack kind (the save) is refused,
   so nothing in the editor makes a save entry; the check itself treats such a kind as any kind the game knows (a
   hand-made mod holding a save isn't broken for it; the game ignores the entry).

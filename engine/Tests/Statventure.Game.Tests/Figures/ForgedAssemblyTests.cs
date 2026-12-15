@@ -23,7 +23,8 @@ namespace Statventure.Game.Tests;
 /// showed them: forged weapons (the forge's own items, <see cref="ForgeRules.BuildItem"/>, as the game's figures assemble
 /// and colour them, <see cref="ItemFigures"/>) in the hands of GM2's heroes, the slender hobbit (0.773 in the hand) and
 /// the strong Goliath (1.162), posed by the family's clips: one in each hand's kind (a one-handed sword, a dagger and a
-/// mace in strikes, a two-handed axe, the flail at rest, a staff, a wand, a crossbow, a bow at rest). The list is written
+/// mace in strikes, a two-handed axe, the flail at rest, a staff, a wand, a crossbow, a bow at rest; since batch 2a a
+/// shield on each, a wooden face and a metal one, <see cref="ItemFigures.Shield"/>). The list is written
 /// as Blender's assembly reads it (<c>Reference/forged-looks.json</c>, <c>STATVENTURE_FORGED_LOOKS=write</c>: the
 /// AssemblyTests' list with composite items, each model's tones given); Blender's side places the parts on its own
 /// (assemble.py and render.py's figure_models: the socket, the race's size in the hand from its record, each join at
@@ -99,16 +100,28 @@ public class ForgedAssemblyTests(GpuFixture gpu)
         new("forged-hobbit-longbow", Hobbit, "longbow",
             [new("long-limb", "elven", "elven-birch"), new("reinforcement", "elven", "iron"), new("light-string", "elven", "magithread")],
             "socket.hand.L", "three-quarter", "idle", 0.60),
+        new("forged-hobbit-kite-shield", Hobbit, "kite-shield",
+            [new("face", "dwarven", "reinforced-wood"), new("rim", "dwarven", "damascus-steel"), new("grip", "dwarven", "wolfhide")],
+            "socket.shield.L", "three-quarter", "idle", 0.60),
+        new("forged-goliath-tower-shield", Goliath, "tower-shield",
+            [new("face", "hellmade", "vulcan-alloy"), new("rim", "hellmade", "vulcan-alloy"), new("grip", "hellmade", "drakehide")],
+            "socket.shield.L", "three-quarter", "idle", 0.60),
     ];
 
     public static TheoryData<string> SampleNames => new(Samples.Select(s => s.Name));
 
-    /// <summary>A sample's forged item, as the forge builds it at level 60.</summary>
-    internal static ForgeWeaponItem Item(Sample sample) =>
-        Assert.IsType<ForgeWeaponItem>(new ForgeRules(Tables).BuildItem(new ForgeSpec { Type = sample.Type, Level = 60, Parts = sample.Parts }));
+    /// <summary>A sample's forged item, as the forge builds it at level 60: a weapon, or a shield.</summary>
+    internal static ForgeItem Item(Sample sample) => new ForgeRules(Tables).BuildItem(new ForgeSpec { Type = sample.Type, Level = 60, Parts = sample.Parts });
 
     /// <summary>A sample's gear: its forged item's figure (the families' models, the game's palettes) on its socket.</summary>
-    internal static FigureGear Gear(Sample sample) => new() { Items = [ItemFigures.Weapon(Tables, Item(sample), sample.Socket, ItemModels.Game)] };
+    internal static FigureGear Gear(Sample sample) => new()
+    {
+        Items = [Item(sample) switch
+        {
+            ForgeArmorItem shield => ItemFigures.Shield(Tables, shield, sample.Socket, ItemModels.Game),
+            var weapon => ItemFigures.Weapon(Tables, Assert.IsType<ForgeWeaponItem>(weapon), sample.Socket, ItemModels.Game),
+        }],
+    };
 
     /// <summary>The game's packs, as the game mounts them (each family's beside models.pak and data.pak).</summary>
     internal static VirtualFileSystem Data() => new([.. Directory.GetFiles(TestPaths.Packs, "*.pak").Order(StringComparer.Ordinal).Select(Mount.Pack)]);
@@ -202,7 +215,9 @@ public class ForgedAssemblyTests(GpuFixture gpu)
         Assert.True(File.Exists(ListPath) && File.ReadAllText(ListPath) == list,
             $"Reference/forged-looks.json isn't what the samples make: run the game's tests with {WriteVariable}=write (ForgedAssemblyTests), then make-blender-references.sh with the forged scenes' names");
         // Each weapon kind's hold among them, on both heroes.
-        Assert.Equal(["crossbow", "dagger", "flail", "greataxe", "longbow", "longsword", "mace", "staff", "wand"], Samples.Select(s => s.Type).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(["crossbow", "dagger", "flail", "greataxe", "kite-shield", "longbow", "longsword", "mace", "staff", "tower-shield", "wand"],
+            Samples.Select(s => s.Type).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(["metal", "wood"], Samples.Where(s => s.Socket == "socket.shield.L").Select(s => Tables.Materials[s.Parts[0].Material].Armor!.Kind).Order(StringComparer.Ordinal));
         Assert.Equal(["goliath-male-strong", "hobbit-male-slender"], Samples.Select(s => s.Look.Body).Distinct().Order(StringComparer.Ordinal));
     }
 

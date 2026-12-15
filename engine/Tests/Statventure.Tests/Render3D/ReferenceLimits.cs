@@ -247,4 +247,51 @@ internal sealed record ReferenceLimits
         // Measured 0–15.07 % (the Elven hand on Dwarven wand handles, on the GPU; 15.04 % on lavapipe).
         Unlike = 0.166,
     };
+
+    /// <summary>
+    /// The heavy armour worn (GM3 step 18's batch 2a; Docs/Game/Arms.md, "How it works", step 18; GarmentReferenceTests'
+    /// 18 sheets, each heavy type by each maker on one fit body, the five rarity steps from the front at three-quarters
+    /// and from behind, 1600 px wide): M6's limits with three widened, each the worst measured on the PC's GPU and on
+    /// lavapipe plus about a tenth, by the rule of GM2's Q55, Q70 and Q81: the user's Q210 ("Own set each", 2026-12-14).
+    /// The worst are the chainmail's (its rings finer than a pixel on the sheets, which the engine's MSAA and Blender's
+    /// filter smooth differently) and the splint's edges. M6's: unlike ink (measured 0.23–2.56 %, the Dwarven full plate on
+    /// the slender woman, both drivers), missed lines (0–0.16 %), extra lines (0.05–2.16 %, the same sheet on lavapipe),
+    /// the total ink (1.13–7.87 % off Freestyle's, the Roundtable chainmail on the slender man, lavapipe) and the coverage
+    /// (0.083–0.109).
+    /// </summary>
+    public static readonly ReferenceLimits Garment = M6 with
+    {
+        // Measured 1–78 inside pixels off by more than 2 levels; the worst share 78 of 1,510,400 (the Dwarven chainmail on
+        // the strong man, on lavapipe; 49 on the GPU; one in 19,364): one in 17,500 allows 86 there.
+        InsideEvery = 17500,
+        // Measured 231–2,536 edge pixels beyond; the worst share 2,536 of 1,510,400 (the same sheet, on the GPU; 2,472 on
+        // lavapipe; one in 595): one in 540 allows 2,797 there.
+        EdgeEvery = 540,
+        // Measured 2.96–4.38 levels (the Church of Talos's splint mail on the slender woman, 4.384 on lavapipe and 4.382
+        // on the GPU).
+        EdgeMean = 4.8,
+    };
+
+    /// <summary>
+    /// The shields (GM3 step 18's batch 2a; GarmentReferenceTests' 15 sheets, each shield type by each maker, the five
+    /// rarity steps with a wooden face and with a metal one, the long side 640 px): M6's limits with five widened, each the
+    /// worst measured on the PC's GPU and on lavapipe plus about a tenth, the user's Q210 ("Own set each", 2026-12-14).
+    /// M6's: missed lines (measured 0–0.13 %), the total ink (0.39–6.06 % off Freestyle's, the Hearthforge buckler on
+    /// lavapipe) and the coverage (0.078–0.107).
+    /// </summary>
+    public static readonly ReferenceLimits Shield = M6 with
+    {
+        // Measured 0–3 inside pixels off by more than 2 levels; the worst share 3 of 313,600 (the Hearthforge kite shield,
+        // on lavapipe; 1 of 266,240 on the GPU, its tower shield; one in 104,533): one in 90,000 allows 3 there.
+        InsideEvery = 90000,
+        // Measured 6–421 edge pixels beyond; the worst share 421 of 149,760 (the Hearthforge buckler, on the GPU; 418 on
+        // lavapipe; one in 355): one in 320 allows 468 there.
+        EdgeEvery = 320,
+        // Measured 2.77–4.71 levels (the Roundtable kite shield, 4.705 on the GPU and 4.698 on lavapipe).
+        EdgeMean = 5.2,
+        // Measured 0.01–3.48 % (the Roundtable kite shield, on lavapipe; 3.42 % on the GPU).
+        Extra = 0.038,
+        // Measured 0.10–4.29 % (the Hearthforge kite shield, on the GPU; 4.19 % on lavapipe).
+        Unlike = 0.047,
+    };
 }

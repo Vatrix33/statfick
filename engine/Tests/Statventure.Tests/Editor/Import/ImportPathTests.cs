@@ -81,6 +81,7 @@ public class ImportPathTests
         Assert.Equal(("ui/images/a-b.png", null), Suggest("A&B.PNG", [1]));
         // A theme's name stored by the music's rule (S6-1): its JSON form exported under its name comes back to its path.
         var theme = session.Entries.First(e => e.Path.StartsWith("audio/themes/", StringComparison.Ordinal) && e.Name.Contains('@'));
+        session.Use(theme);
         Assert.Equal((theme.Path, theme.Kind), Suggest(theme.Name + ".json", System.Text.Encoding.UTF8.GetBytes(RecordSerializer.ToJson(theme.Kind!.Type, theme.Saved!))));
     }
 

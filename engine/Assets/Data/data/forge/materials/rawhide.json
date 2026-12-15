@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "raw",
   "name": "Rawhide",
@@ -16,5 +18,13 @@
     "onlyOutlaw": false,
     "noOutlaw": false,
     "order": 400
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#c29e72",
+      "shadow": "#86663f",
+      "strength": 1
+    }
   }
 }

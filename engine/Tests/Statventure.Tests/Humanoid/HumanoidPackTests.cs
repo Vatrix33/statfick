@@ -10,32 +10,41 @@ namespace Statventure.Tests.Humanoid;
 
 /// <summary>
 /// The models packs (GM2-P4; the user's Q77, a pack per race; Tools/Scripts/make-models-pack.sh): models.pak and a
-/// models-&lt;race&gt;.pak for each race with models of its own, each exactly what the packer makes of its share of
-/// engine/Assets/Models, byte for byte (so it is reproducible from the committed models), one model record per committed
-/// .glb at models/&lt;its path&gt;; and the game finds the family's models in them when its packs are mounted as the game
-/// mounts them.
+/// models-&lt;race&gt;.pak for each race with models of its own, and models-mannequins.pak with the fit bodies (GM3 step 18,
+/// batch 2), each exactly what the packer makes of its share of engine/Assets/Models, byte for byte (so it is
+/// reproducible from the committed models), one model record per committed .glb at models/&lt;its path&gt;; and the game
+/// finds the family's models in them when its packs are mounted as the game mounts them.
 /// </summary>
 public class HumanoidPackTests
 {
     /// <summary>
     /// The pack a file under Assets/Models goes in, by its path there (Q77; make-models-pack.sh's rule, Docs/Assets.md,
-    /// "Models and state machines in packs"): a file named <c>&lt;race&gt;-&lt;sex&gt;-&lt;build&gt;.glb</c> (sex male or female,
-    /// build average, slender or strong) is its race's, <c>models-&lt;race&gt;</c>, but the human's is <c>models</c>; every
-    /// other file (the gear, the clips, the machines) is <c>models</c>.
+    /// "Models and state machines in packs"): the anime family's fit bodies (<c>anime/mannequins/</c>) are
+    /// <c>models-mannequins</c> (GM3 step 18, batch 2); a file named <c>&lt;race&gt;-&lt;sex&gt;-&lt;build&gt;.glb</c> (sex male or
+    /// female, build average, slender or strong) is its race's, <c>models-&lt;race&gt;</c>, but the human's is
+    /// <c>models</c>; every other file (the gear, the clips, the machines) is <c>models</c>.
     /// </summary>
     internal static string PackOf(string path)
     {
+        if (path.StartsWith(Mannequins, StringComparison.Ordinal))
+            return MannequinsPack;
         var name = Regex.Match(Path.GetFileName(path), @"^(.+)-(male|female)-(average|slender|strong)\.glb$");
         return name.Success && name.Groups[1].Value != "human" ? Application.ModelsPackPrefix + name.Groups[1].Value : "models";
     }
 
+    /// <summary>The fit bodies' folder in Assets/Models (the anime family's mannequins, GM3 step 2).</summary>
+    const string Mannequins = "anime/mannequins/";
+
+    /// <summary>The fit bodies' pack (GM3 step 18, batch 2: packed with the first armour, which is fitted to them).</summary>
+    internal const string MannequinsPack = "models-mannequins";
+
     /// <summary>
     /// The files of Assets/Models by the pack they go in (<see cref="PackOf"/>), each by its path there; the anime family's
-    /// folder, anime/, left out (GM3-P50: not packed until GM3's step 18 packs the mannequins with the first armour batch).
+    /// folder but its mannequins left out (GM3-P50: the fit woman's hair and the springs' test garments aren't packed).
     /// </summary>
     static Dictionary<string, List<string>> Shares() =>
         Directory.GetFiles(HumanoidFiles.Models, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(HumanoidFiles.Models, f).Replace('\\', '/'))
-            .Where(p => !p.StartsWith("anime/", StringComparison.Ordinal))
+            .Where(p => !p.StartsWith("anime/", StringComparison.Ordinal) || p.StartsWith(Mannequins, StringComparison.Ordinal))
             .GroupBy(PackOf).ToDictionary(g => g.Key, g => g.Order(StringComparer.Ordinal).ToList());
 
     /// <summary>
@@ -81,8 +90,9 @@ public class HumanoidPackTests
             return file.Entries.Select(e => (Pack: pack, e.Path)).ToList();
         }).ToList();
         Assert.Equal(HumanoidFiles.Names().Select(n => "models/humanoid/" + n).Concat(HumanoidFiles.MachineNames().Select(m => "models/humanoid/machines/" + m))
+            .Concat(Anime.AnimeFiles.Manifest().Where(m => m.Name.StartsWith("mannequins/", StringComparison.Ordinal)).Select(m => "models/anime/" + m.Name))
             .Order(StringComparer.Ordinal), entries.Select(e => e.Path).Order(StringComparer.Ordinal));
-        Assert.All(entries, e => Assert.Equal(PackOf(e.Path + ".glb"), e.Pack));
+        Assert.All(entries, e => Assert.Equal(PackOf(e.Path["models/".Length..] + ".glb"), e.Pack));
         // The family's clip library (GM2 step 4b) and the figures' state machine are in models.pak; the frame's test clip
         // stays out of a pack a player gets (the manager, 2026-11-16).
         Assert.Contains(("models", "models/humanoid/clips"), entries);
@@ -110,6 +120,8 @@ public class HumanoidPackTests
         Assert.Equal("models", PackOf("humanoid/machines/figure.json"));
         Assert.Equal("models", PackOf("humanoid/bodies/elf-male-tall.glb"));
         Assert.Equal("models", PackOf("humanoid/bodies/elf-male-average.json"));
+        Assert.Equal("models-mannequins", PackOf("anime/mannequins/human-female-strong.glb"));
+        Assert.Equal("models-mannequins", PackOf("anime/mannequins/human-male-average.glb"));
     }
 
     /// <summary>

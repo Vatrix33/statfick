@@ -1,0 +1,4 @@
+mod.game-reads 1
+  1 paths: list<string> = []
+  2 folders: list<string> = []
+  3 everything: bool = false

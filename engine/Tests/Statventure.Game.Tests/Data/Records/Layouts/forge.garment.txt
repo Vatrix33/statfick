@@ -1,0 +1,2 @@
+forge.garment 1
+  1 pieces: list<string> = []

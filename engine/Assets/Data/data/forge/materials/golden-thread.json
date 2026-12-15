@@ -42,8 +42,8 @@
   "tones": {
     "kind": "thread",
     "body": {
-      "lit": "#f0d88a",
-      "shadow": "#b79332",
+      "lit": "#f2cf66",
+      "shadow": "#b08a30",
       "strength": 1
     }
   }

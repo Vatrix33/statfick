@@ -1,0 +1,5 @@
+mod.game-results 1
+  1 data: string = ""
+  2 kinds: map<string, string> = {}
+  3 checked: list<mod.game-record> = []
+  4 music: mod.game-reads = {"paths":[],"folders":[],"everything":false}

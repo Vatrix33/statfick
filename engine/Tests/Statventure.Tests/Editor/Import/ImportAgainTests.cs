@@ -204,6 +204,7 @@ public class ImportAgainTests
         using var scratch = new Scratch();
         using var editor = scratch.Editor(height: 720);
         var room = editor.Session.Entries.First(e => e.Source == EntrySource.Game && e.Path.StartsWith("audio/rooms/", StringComparison.Ordinal));
+        editor.Session.Use(room);
         var spec = (Statventure.Audio.RoomSpec)room.Saved!;
         var file = scratch.Write($"downloads/{room.Name}.json", RecordSerializer.ToJson(spec with { Seconds = 4.5, Wet = spec.Wet / 2 }));
         editor.ClickImport(file);

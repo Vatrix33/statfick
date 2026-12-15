@@ -36,11 +36,21 @@ public static class TestPaths
         [.. Statventure.Core.Application.GamePackFiles(Packs).Where(f => Path.GetFileName(f) == "models.pak" || Statventure.Core.Application.IsModelsPackName(Path.GetFileName(f)))];
 
     /// <summary>
-    /// The forged items' family packs among the models packs (GM3 step 18, the user's Q138: a pack per family, made by
-    /// Tools/Scripts/make-parts.sh from the families' Blender scripts, not from Assets/Models).
+    /// Whether a models pack's file name is one of the forged items' families' (GM3 step 18, the user's Q138 and Q190: a
+    /// pack per family, the garments' split by maker, made by Tools/Scripts/make-parts.sh from the families' Blender
+    /// scripts, not from Assets/Models): <c>models-weapons.pak</c>, <c>models-casters.pak</c>, <c>models-shields.pak</c>,
+    /// <c>models-garments-&lt;…&gt;.pak</c>.
     /// </summary>
-    public static readonly IReadOnlyList<string> FamilyPackNames = ["models-casters.pak", "models-weapons.pak"];
+    public static bool IsFamilyPack(string fileName) =>
+        fileName is "models-casters.pak" or "models-weapons.pak" or "models-shields.pak" ||
+        fileName.StartsWith("models-garments-", StringComparison.Ordinal) && fileName.EndsWith(".pak", StringComparison.Ordinal);
 
-    /// <summary>The humanoid family's models packs (<c>models.pak</c> and the races', Assets/Models' shares): <see cref="ModelsPacks"/> but the families'.</summary>
-    public static IReadOnlyList<string> HumanoidPacks => [.. ModelsPacks.Where(f => !FamilyPackNames.Contains(Path.GetFileName(f)))];
+    /// <summary>The forged items' family packs among the committed models packs, by file name in their order (<see cref="IsFamilyPack"/>).</summary>
+    public static IReadOnlyList<string> FamilyPackNames => [.. ModelsPacks.Select(f => Path.GetFileName(f)).Where(IsFamilyPack)];
+
+    /// <summary>
+    /// The models packs made of Assets/Models' shares (<c>models.pak</c>, the races', the fit bodies' <c>models-mannequins.pak</c>):
+    /// <see cref="ModelsPacks"/> but the families'.
+    /// </summary>
+    public static IReadOnlyList<string> HumanoidPacks => [.. ModelsPacks.Where(f => !IsFamilyPack(Path.GetFileName(f)))];
 }

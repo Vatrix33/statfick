@@ -2,7 +2,9 @@
   "$types": {
     "forge.material": 2,
     "forge.material.armor": 1,
-    "forge.bonus": 1
+    "forge.bonus": 1,
+    "forge.material.tones": 1,
+    "forge.tone": 1
   },
   "code": "slk",
   "name": "Silk",
@@ -16,5 +18,13 @@
     "onlyOutlaw": false,
     "noOutlaw": true,
     "order": 320
+  },
+  "tones": {
+    "kind": "thread",
+    "body": {
+      "lit": "#d0606e",
+      "shadow": "#8a2a38",
+      "strength": 1
+    }
   }
 }

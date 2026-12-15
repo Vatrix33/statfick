@@ -4,6 +4,7 @@
 // kinds with no option; Docs/Packaging.md, "How it works", step 6).
 using System.Reflection;
 using Statventure.Packs;
+using Statventure.Records;
 
 const string Usage = """
     Usage:
@@ -20,6 +21,13 @@ const string Usage = """
       packer extract <file.pak> <folder>   every entry in its loose form under <folder> (made if missing; it must be
                                            empty): files as they are, records as <path>.json in their JSON form
       packer dump <file.pak>               the pack as JSON text for review (what git's diff driver for packs shows)
+      packer game-results <packs> <file.json>
+                                           the mod check's game side (the user's Q196; Docs/Assets.md, "The mod check's
+                                           game side, shipped") made over the game's packs in the folder <packs>, mounted
+                                           as the game mounts them, written as its JSON form (data.pak's
+                                           data/mods/game-results)
+      packer game-results --check <packs>  whether the game's packs in <packs> hold it as it is made over them now;
+                                           exit code 1, and why, when they don't
     """;
 
 var gameData = Assembly.Load("Statventure.Game.Data");
@@ -84,6 +92,34 @@ try
             output.Write(PackDump.ToUtf8(pack, types));
             return 0;
         }
+        case ["game-results", "--check", var packs]:
+        {
+            var game = GameMounts(packs);
+            var made = RecordSerializer.ToBinary(typeof(GameCheckResults), GameCheckResults.Make(game, types));
+            using var data = new VirtualFileSystem(game);
+            string? why = null;
+            if (!data.Exists(GameCheckResults.Path))
+                why = $"the game's packs hold no {GameCheckResults.Path}";
+            else if (GameCheckResults.Load(data, game) is not { } shipped)
+                why = $"{GameCheckResults.Path} doesn't read, or was made over other packs";
+            else if (!RecordSerializer.ToBinary(typeof(GameCheckResults), shipped).AsSpan().SequenceEqual(made))
+                why = $"{GameCheckResults.Path} isn't what the packs give now (a check changed)";
+            if (why is not null)
+            {
+                Console.Error.WriteLine($"{why}: run Tools/Scripts/make-data-pack.sh");
+                return 1;
+            }
+            Console.WriteLine($"{GameCheckResults.Path} is current over {game.Count} packs");
+            return 0;
+        }
+        case ["game-results", var packs, var json]:
+        {
+            var game = GameMounts(packs);
+            var results = GameCheckResults.Make(game, types);
+            File.WriteAllBytes(json, RecordSerializer.ToJsonUtf8(typeof(GameCheckResults), results));
+            Console.WriteLine($"{Path.GetFullPath(json)}: {results.Kinds.Count} records ({results.Checked.Length} asking the data) over {game.Count} packs");
+            return 0;
+        }
         default:
             Console.Error.WriteLine(Usage);
             return 2;
@@ -93,4 +129,13 @@ catch (Exception problem) when (problem is IOException or ArgumentException or U
 {
     Console.Error.WriteLine(problem.Message);
     return 1;
+}
+
+/// <summary>The game's packs in <paramref name="folder"/> as the game mounts them (<see cref="Statventure.Core.Application.GamePackFiles"/>).</summary>
+static List<Mount> GameMounts(string folder)
+{
+    var files = Statventure.Core.Application.GamePackFiles(Path.GetFullPath(folder));
+    if (files.Count == 0)
+        throw new ArgumentException($"no game packs in {Path.GetFullPath(folder)}");
+    return [.. files.Select(Mount.Pack)];
 }

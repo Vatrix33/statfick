@@ -5667,6 +5667,54 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   callers unchanged. `LogCaptureTests` (4) hold it. 11293 + 2313 = 13606 tests on the GPU and on lavapipe (4 new);
   breaks 15, 11 caught (the old swap-and-restore among them), 3 that can't differ and 1 race not forced
   (`Docs/Notes.md`, 2026-12-14).
+- **GM3 step 18: the families in the repo, batch 2a (step 13's heavy armour and shields)** (2026-12-14 and 15, a worker
+  on the branch `gm3-step18b`; the user's Q190–Q196 and Q210, the manager's choices of the 14th): step 13's approved
+  heavy armour (full plate, splint mail, chainmail, each with its helmet) by its six makers on the six fit bodies, and
+  the shields of the five makers step 13 made them for, as two Blender families of the manager's builders
+  (`Tools/Models/garments/`, `Tools/Models/shields/`), and the six mannequins packed.
+    - The garments: 540, each a `forge.garment` record listing its pieces' models, each piece stored once per maker and
+      body (the user's Q190); a garments pack per maker and sex, `models-garments-<maker>-<female|male>.pak`; the
+      shields 150 models, `models-shields.pak`; the mannequins `models-mannequins.pak`; every file under 50 MB: 410.2 MB
+      in all (the garments 391.1 MB, 21.1–39.7 MB a pack; the shields 14.3 MB; the mannequins 4.8 MB), against about 1
+      GB before Q190. GM2-P46's record measured again (GM3-P23): about 60 MB less lossless, about 125 MB less quantised;
+      still not now.
+    - The tones: step 13's for the ten cloths, the leathers, silk and velvet (Q191); a magic thread worn unlit (Q192);
+      the makers' design colours in their tones. The 48 bow and crossbow part sheets and two forged looks rendered
+      again.
+    - The fit woman's `bust` preset in the game's data at step 5's variant B (Q193); the mannequins offered as figures
+      in a cutscene role's selects (the manager's).
+    - The cloth on the approved weight rules (the manager's: chains when armour is first worn on a moving figure); the
+      chainmail's seat fix in `rt13.chainmail` for all five makers on it and Hellmade's gem fix (the manager's).
+    - The game: `ItemFigures.Armour` and `Shield`, `ItemPalettes.Worn`, `PartModelPaths.Garment` and `Shield`,
+      `ItemModels.Of`.
+    - The editor's open (Q194, corrected by Q195): the game's records listed from the packs' indexes, kind and version
+      from each record's first bytes, each read in full only when used (shown, previewed, copied, a check);
+      `PackFile.ReadStart` and `RecordSerializer.RootType` (the manager's, additions only). Listing the 28 packs takes
+      about 0.5 s and 60 MB (reading them took 22.4 s and 23.0 GB with ten garments packs).
+    - The mod check's game side shipped (Q196): `data/mods/game-results` in `data.pak`, written by `make-data-pack.sh`
+      over every pack (`--check` and `GameCheckResultsTests` fail when it is stale); at start the check reads a game
+      record only when the mod touches what it read, and falls back to the full check when the record is missing,
+      doesn't match or doesn't read. A start with a mod over the 28 packs: 15.0 s (12.0 s in the check) with the
+      full check, 3.5 s (0.32 s) with the record shipped.
+    - Held to Blender: a sample of the garments (each heavy type by each maker on one body, rotated: 18 sheets, the
+      manager's choice) and all 15 shield sheets, under limit sets of their own (the user's Q210:
+      `ReferenceLimits.Garment` and `Shield`, each the worst of both drivers plus about a tenth); every garment's
+      structure and every pack's bytes checked in full; two shields worn by GM2's figures.
+    - The editor: the new packs and folders in its tests, its library's `forge.garment`, twelve fixtures captured again
+      (`list-marks` 1040 px tall), the armour's pieces and the shields left out of a cutscene role's selects.
+    - Mutations: 122, 112 caught at first; four stood for want of a test and four until a test named what they broke,
+      all caught once tests closed them; one taken as the better rule; one invalid as written, caught when made valid.
+    - 11317 + 2394 = 13711 tests on the GPU and on lavapipe (105 new), tested on `e0e75e26` with the batch's changes
+      (the commit's files byte for byte, the docs apart); a first pair of runs failed `LookDataTests`' list of what
+      `Assets/Data` holds, which hadn't Q196's record; added there, both passed.
+    - The end-to-end flow: 669 of 669 on the GPU (721 s).
+
+    Left out:
+    - batch 2b: the light armour and the clothing (Q162–Q188, being made);
+    - Outlaw's shields (later art);
+    - the hero wearing the armour and GM3-P70's swap (step 20, GM3-P73).
+
+    (`Docs/Game/Arms.md`, "How it works", step 18, batch 2a.)
 
 ## Milestones
 
