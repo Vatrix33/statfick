@@ -1074,7 +1074,7 @@ marsh, 2 in the deepest mud.
 - **The rules** against the old game in Node through the oracle (A1): regions and links; region and passability on a 64 C
   grid; terrain, zone, speed and carriage ground every 20 local units and 200 past each edge; all 870 pairs of places on
   foot with everything entered, with the ends only, and by carriage, and 300 random points; the 110 caravan trips and
-  the list by state; the clock over a day; about 60 journeys in uneven steps; about 80 broken worlds; the hourly
+  the list by state; the clock over a day; 80 journeys in uneven steps; 116 saved worlds, sound and broken; the hourly
   recovery in the headless client. Carriage routes come from the old planner with its option `maxSpeed` at 14, plus the
   flat bonus where there is one (the planner adds the bonus once more itself). They run on the frozen 20 regions
   (GM4-P28). Since GM4-53 a planned way isn't held equal to the oracle's but to at most its minutes, every step of it
@@ -1134,10 +1134,11 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 ### Wave A, beside GM3
 
 - **A0 The design doc** (a worker, M). This file, and GM4's section of the plan.
-- **A1 The world's oracle** (a worker, M), about 1.2 MB of results: `world-regions`, `-land`, `-zones`, `-routes`,
+- **A1 The world's oracle** (a worker, M), 1.5 MB of results: `world-regions`, `-land`, `-zones`, `-routes`,
   `-caravans`, `-clock`, `-steps`, `-correction` in Node, `world-hero-clock` in the headless client. *Owns:*
   `Tools/OldGameOracle/modules/world-*.cjs`, their results, the frozen 20 regions and the C# side that reads them.
-  *Checked by:* two runs with the same bytes; the old files' hashes; counts, order and a few values by hand.
+  *Checked by:* two runs with the same bytes; the old files' hashes; counts, order and a few values by hand. **Done
+  2026-12-22.**
 - **A2 The region crossfade** (a worker, M). First a Chromium render of a switch inside a fade-in, which GM4-19 needs.
   *Owns:* `Soundtrack.cs` and its fixtures. *Checked by:* renders of the old game's own crossfade (plain, two quick ones,
   back to the first, a battle in the middle, a stop in the middle); today's switch unchanged sample for sample; two
@@ -1435,7 +1436,77 @@ measured numbers, what the tests cover, what later steps need to know.
 
 ### A1: the world's oracle
 
-*Not done yet.*
+Done 2026-12-22. The old world's rules are measured on the old game's own code and committed as results the port's rules
+are held to, and the old world itself is frozen beside them. No rule of the port yet: B1, B2, B3 and C1 write theirs
+against these.
+
+**The modules** (`Tools/OldGameOracle/modules/world-*.cjs`, run by `Tools/Scripts/make-old-game-references.sh`; each
+one's head says what its cases hold; the results in `Tests/Statventure.Game.Tests/Reference/old-game/`):
+
+| Module | Cases | Size | What |
+| --- | --- | --- | --- |
+| `world-regions` | 36 | 138 KB | the old world frozen: the constants with both orders of the regions, the 20 regions whole, the 15 links |
+| `world-land` | 318 | 339 KB | the land frozen (the old file's own bytes, 260 KB of it); digests of the stamped land, whole and by row; region and passability every 64 C (270 × 290 points); 276 points on and beside ties between regions; 265 at the shore, past the grid and round Mirrormere's lake |
+| `world-zones` | 75 | 195 KB | terrain, zone, speed and carriage ground at 143,420 points; 4,652 points on either side of the lines between zones; each of the 160 kinds of ground with 11 travel bonuses; round every settlement and site |
+| `world-routes` | 1,245 | 480 KB | the road graph (1,844 nodes, 1,904 edges); the 870 ordered pairs of places, five ways each; 300 routes in open country; 35 named edges; 33 routes with every point; straight lines |
+| `world-caravans` | 152 | 34 KB | the 110 trips and 5 that are none, 21 lists, 16 payments |
+| `world-clock` | 143 | 22 KB | every minute of a day, moments at the edges and out of range, real time at each speed |
+| `world-steps` | 80 | 148 KB | 80 journeys, 1,036 states |
+| `world-correction` | 116 | 62 KB | saved worlds, sound and broken |
+| `world-hero-clock` | 149 | 99 KB | in the headless client: 110 passings of time (recovery, a new day, refusals), 15 journeys as they are loaded, the caravan's list and trips, the boat |
+
+2,314 cases, 1.52 MB: more than the 1.2 MB planned, for the frozen land. They take about 100 s to make, nearly all of it
+`world-routes`, and give the same bytes on every run.
+
+**The forms that keep them small** (`shared/world-cases.cjs` writes them, `World/WorldOracle.cs` reads them): run-length
+texts for grids (`a12b`), a legend with a letter a point for zones, and for a route's points the first 16 hex digits of
+the SHA-256 of their doubles (the same digest is the same doubles; the 33 whole routes show where one differs). The old
+answers are never rounded.
+
+**The frozen world in C#:** the game's tests' `World/OldWorld.cs` reads the regions, links, constants and land into plain
+records, without the game's own data (`Region.Raw` is the old object whole, for A5's comparison). In the old game a
+zone's place, speed and carriage ground are code by region id; `shared/world-zones.cjs` writes them down as data, and
+every run of `world-regions` compares that data with the old code at 320,722 points and stops at one difference (shown
+with an ellipse a unit wider, a speed off by 1 and two zones in the other order). `WorldOracle` gives the grids back
+point by point (`Grids`, `Lines`, `Territory`) and a route's measures as one value (`Route`).
+
+**What the next steps need to know:**
+
+- **Two orders of the regions** (B1, B2). `Constants.Order` numbers the road graph and the links; `Constants.TieOrder`
+  settles a point as near to two regions, and there the Sunward Coast and Cinder Isle come before the Verdant Reach.
+- **The planned routes are upper bounds** (B2, GM4-53): a way the port plans takes at most the oracle's minutes on the
+  same land with the same regions entered, and every step of it is allowed. The points and digests of `places`, `wild`,
+  `edge` and `whole` say what the old planner did, not what the port must do. Held equal are the minutes of a way that is
+  given (`straight`, and a whole route's), the road graph and the caravans' trips.
+- **The carriage has two answers:** `carriageAsOldGame`, for the record, and `carriageRepaired`, the old planner with
+  the bound of fault 1, never the slower one and so the bound to hold the port to. The old answer is slower on 258 of
+  the 552 ordered pairs a carriage can drive, on 199 by more than 5 %.
+- **On foot** (`foot`, `footEnds`) only Nocturne Keep shows fault 9 clearly between the 30 places, on the three ways
+  named there. Between all others the ways there and back are within 5 %.
+- **The old planner remembers an edge's minutes** by the direction it met first, so an answer could depend on what was
+  planned before. The oracle starts every search from an empty table; time an edge in the direction of travel. Between
+  the 30 places, in five modes, it made no difference.
+- **Exactly on a straight line between two zones** the old code mixes < and ≤. No point of the oracle is on one, so the
+  records may include their edges everywhere.
+- **A hero saved in the water** (B3) is put on the first ground on rings of 10 to 1,200 C, by `Math.cos` and `Math.sin`:
+  about 30 cases of `world-correction` carry those doubles. .NET may differ from V8 in the last bit there: compare them
+  within 1e-9.
+- **Time** (C1): each full hour crossed gives a twentieth of the maximum, at least 1, of HP and Mana; a race that can't
+  be healed gets Mana only; no time passes in a battle. A trip's hours count the same; a trip adds no kilometres and sets
+  the minutes since the last encounter roll to 0.
+- The ways `world-steps` walks are given, written with two decimals, so its results don't depend on a planner.
+
+**Not covered, on purpose:** resting and camping (GM6), encounter rolls and `nearRiver` (GM10), the guild and the planner
+inside one region (GM11), the map loop's own real-time frames (its condition for the carriage on rough ground is
+covered), saves from before the continent (never imported), the drawn borders and the mountain's height (`cover`,
+`altitudeAt`: B1 adds a case if its fog needs one). Every other branch of the ported rules in `world-engine.js` and
+`continent-engine.js` is run by a case, but for the defaults of fields every region has (measured with V8's coverage).
+
+**Tests** (game, 26 new): `OldWorldTests` (the order and the count of everything, values looked up by hand in the old
+source, links whose exits lead to each other, the land cell by cell) and `WorldOracleTests` (the cases of every part
+counted, each form, results that say the same thing twice held against each other). 45 mutations of the two readers, all
+killed; one, a line's points read against the wrong letters, only after a test was added for it. The full runs' counts
+follow (A1-COUNTS).
 
 ### A2: the region crossfade
 
@@ -1856,3 +1927,5 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-22, A4 done (tests and captures, no code of the engine or the game; the branch `gm4-captures`):** nine
   states of the old map window at 1 and 1.65 with their layers, and `GameMapCaptureTests`, which holds the engine to
   them ("How it works", A4). Five faults it found are repaired by the new map (GM4-61, the user).
+- **2026-12-22, A1 done (the branch `gm4-oracle`):** the old world's rules measured on the old game's own code (nine
+  oracle modules, 2,314 cases) and the old 20 regions frozen for the tests, with the C# side that reads both.

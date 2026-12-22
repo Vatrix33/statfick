@@ -3624,3 +3624,8 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   list, a caravan's and a boat's trip, a journey on foot under way and paused, night near and far, and the narrow window,
   from the old game in Chromium at 1 and 1.65, with a test of their own (`Docs/Game/World.md`, "How it works", A4). The 22
   captures of "The game-screen references" stay as they are.
+- **2026-12-22, GM4 step A1 done: the old world's oracle (the branch `gm4-oracle` from `a331b902`):** regions, land,
+  zones, routes on foot and by carriage, caravans, the boat, the clock, steps, corrected worlds and the hero's recovery
+  measured on the old game's own code (nine modules, 2,314 cases), and the old 20 regions frozen as test data, for the
+  rules' steps B1, B2, B3 and C1. 26 new game tests; the full runs' counts follow (A1-COUNTS). `Docs/Game/World.md`,
+  "How it works", "A1".

@@ -6007,6 +6007,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   (`make-game-references.sh map` and its two siblings; `--out` for a comparison). `GameMapCaptureTests` (110 tests) holds
   what each shows and the engine's layout, paint, layers and hits of them. The first set's captures stay as they are and
   still come out the same. No code of the engine or the game changed (`Docs/Game/World.md`, "How it works", A4).
+- **GM4 step A1: the old world's oracle (2026-12-22, on the branch `gm4-oracle`, on `a331b902`):** the old world's rules
+  measured on the old game's own code by nine new oracle modules (`world-regions`, `-land`, `-zones`, `-routes`,
+  `-caravans`, `-clock`, `-steps`, `-correction` in Node, `world-hero-clock` in the old game's client; 2,314 cases,
+  1.52 MB, the same bytes on every run), and the old 20 regions, their links, zones and land frozen as test data that the
+  tests read without the game's records (`World/OldWorld.cs`, `World/WorldOracle.cs`). No rule of the port yet: B1, B2,
+  B3 and C1 are held to these, a planned way to at most the oracle's minutes (GM4-53). 26 new game tests, 45 mutations,
+  all killed; the full runs' counts follow (A1-COUNTS). `Docs/Game/World.md`, "How it works", "A1".
 
 ## Milestones
 

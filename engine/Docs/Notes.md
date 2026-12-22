@@ -1509,6 +1509,16 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     old tile, or paints the tile anew, as its threads meet: `--disable-partial-raster` paints every tile whole.
   - `game-combat` can't be captured the same way twice (the battle's draws aren't seeded), and `?v=…` in the first
     set's markup is the time the game started.
+- 2026-12-22 (the PC, a worker on the branch `gm4-oracle`): **GM4 step A1 done**, the old world's oracle
+  (`Docs/Game/World.md`, "How it works", "A1"; the full runs' counts follow, A1-COUNTS). Gotchas:
+  - An oracle module over code that keeps a cache has to empty it before every case, and that has to be proved.
+    `world-engine.js` keeps its edges' minutes for the last 12 travel bonuses; the first way of pushing them out in
+    `world-caravans` searched ways too short to touch the table at all. A copy of the old file with the table exposed
+    showed it.
+  - `NODE_V8_COVERAGE` over the oracle's Node runs shows which branches of an old file no case reaches (with it
+    `world-routes` takes minutes instead of 87 s).
+  - A reader that asks for a field by a wrong name with `TryGetProperty` reads "none" everywhere and no test of counts
+    notices: name at least one record that has the field (`requiresClass`, Nocturne Keep).
 
 ## Found elsewhere (not fixed)
 
