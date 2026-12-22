@@ -1472,6 +1472,14 @@ quests), GM13 (sites), GM16 (dungeon entrances, DG5, DG72).
 - GM4-10 (was GM12-3, moved by GP-9) **Their music:** (a) a region theme and a battle arrangement each, written in the
   composer's notation and approved by ear, the battle arrangements wired by GM10 [recommended: every region has its
   own]; (b) the neighbours' themes reused.
+- GM4-11 (raised 2026-12-22 by the user's question whether map expansions will be easy after the port; **open**, to be
+  asked when GM4 starts, before its design) **How the regions are built, for later map expansions:** (a) as data: every
+  region (its place, roads, zones, settlements, exits, levels, climate, terrain) is records and images in `world.pak`,
+  no region named in code, and the continent's land, borders and map frame are rebuilt by script, so the continent can
+  also grow past today's coast; an expansion is then content work [recommended; more work in GM4]; (b) as data too, but
+  the continent keeps draft 6's size: new regions only on land that is already there; (c) as the old game: regions
+  partly in code (the Alder Vale's data in `world-engine.js`, the terrain functions in `map-regions.js`), so every new
+  region needs code.
 
 **Decisions for GM4 (the user, 2026-11-20, the question tool, a cloud session; asked before GM4 starts at the user's
 request, "Can i already answer GM4s questions?", ahead of GP-6's "at its start"):** GM4-4 answered by GP-9 (above,
@@ -2823,7 +2831,8 @@ early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the ra
 started on 2026-12-04, its GM3-7, detail round (Q1–Q16) and three picture questions (O1–O3) answered that day
 (`Docs/Game/Arms.md`); GM4's
 the same day (GM4-4 by GP-9,
-the rest with a follow-up, GM4-2b; "Decisions for GM4"); they stay in the list below, marked.
+the rest with a follow-up, GM4-2b; "Decisions for GM4"); they stay in the list below, marked. GM4-11, raised on
+2026-12-22, is open.
 The sound questions are asked with their milestones (GM1-6).
 
 - GM3-1 Item models' detail: close-up / battle size / two models. Answered: close-up.
@@ -2852,6 +2861,8 @@ The sound questions are asked with their milestones (GM1-6).
 - GM4-9 (was GM12-1) The new regions: drafted by the port and approved / the user names them first. Answered: drafted
   and approved.
 - GM4-10 (was GM12-3) Their music: two new themes each / neighbours' themes. Answered: two new themes each.
+- GM4-11 Regions for later map expansions: as data, the continent able to grow / as data, draft 6's size kept / partly in
+  code, as the old game.
 - GM5-1 Battle views: both / the 3D stage only.
 - GM5-2 A battle on save or quit: resumed / dropped.
 - GM5-3 Statuses and reactions: on the figure, icons and bursts / icons and log only.
@@ -3399,3 +3410,5 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   the clothing frame in progress on the Institute of Magic (Q199–Q208); step 20's "Hood up" switch (Q203) in its to-do;
   the manager's art in scratch and what step 18 takes from it brought up to date (`Docs/Game/Arms.md`, "How it works",
   "The manager's art in scratch"); GM2's Q85 named so where GM3's passages cite it.
+- **2026-12-22, GM4-11 added (docs only, a cloud session):** a new open question for GM4's start, on the user's word:
+  whether the regions are built as data so later map expansions need no code (GM4, "Open questions for the user").
