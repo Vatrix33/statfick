@@ -254,18 +254,20 @@ public class CrossfadeTests
     }
 
     /// <summary>
-    /// A theme switched away from while it still fades in is faded from where it is, but for the quanta whose time, read back
-    /// as frames, rounds below their first frame: there its bus is silent at once. The same quanta as in the old game's
-    /// music.js in Chromium 152, whose buses were fed a constant and switched at every quantum of a fade-in (GM4 step A2): a
-    /// battle's switch in the 0.8 s one (the lists), a border's in the 4 s one, begun a quantum after the start (their count).
+    /// A theme switched away from while it still fades in fades from where it is at every quantum: the port's one departure from
+    /// the old game (the user's GM4-19, 2026-12-22). In the old game's music.js in Chromium 152, whose buses were fed a constant
+    /// and switched at every quantum of a fade-in (GM4 step A2), it falls silent at once at the quanta whose time, read back as
+    /// frames, rounds below their first frame: at a battle's switch in the 0.8 s fade-in (the lists), at a border's in the 4 s
+    /// one, begun a quantum after the start (their count). Blink's own hold, ported line for line, loses the value at the
+    /// same quanta; the hold the soundtrack uses at none.
     /// </summary>
     [Theory]
-    [InlineData(48000, new[] { 27, 49, 54, 61, 98, 101, 108, 115, 122, 196, 199, 202, 213, 216, 227, 230, 233, 244, 247 }, 78)]
-    [InlineData(44100, new[] { 15, 23, 30, 46, 53, 60, 92, 106, 120, 184, 197, 199, 212, 225, 227, 240, 253, 255 }, 82)]
-    public void ASwitchInsideAFadeInIsCutWhereChromiumCutsIt(int rate, int[] cut, int cutInACrossfade)
+    [InlineData(48000, new[] { 27, 49, 54, 61, 98, 101, 108, 115, 122, 196, 199, 202, 213, 216, 227, 230, 233, 244, 247 }, 78, 43)]
+    [InlineData(44100, new[] { 15, 23, 30, 46, 53, 60, 92, 106, 120, 184, 197, 199, 212, 225, 227, 240, 253, 255 }, 82, 41)]
+    public void ASwitchInsideAFadeInAlwaysFadesWhereTheOldGameCutAtSomeQuanta(int rate, int[] cut, int cutInACrossfade, int cutTwice)
     {
         // Each switch on a gain of its own, all on one graph, each gain's values taken every quantum up to its switch.
-        List<int> Cut(int begin, double fadeIn, double fadeOut)
+        List<int> Cut(Action<AudioParam, double> hold, int begin, double fadeIn, double fadeOut)
         {
             var graph = new AudioGraph(rate, 1);
             var bus = new AudioBus(1, Q);
@@ -286,13 +288,17 @@ public class CrossfadeTests
                 if (gains.Remove(q, out var switched))
                 {
                     var before = switched.IntrinsicValue;
-                    switched.CancelAndHoldAtTime(graph.CurrentTime);
+                    hold(switched, graph.CurrentTime);
                     switched.LinearRampToValueAtTime(0, graph.CurrentTime + fadeOut);
                     switched.CalculateSampleAccurateValues(values);
-                    if (values[0] == 0 && values[Q - 1] == 0)
+                    if (values[1] == 0 && values[Q - 1] == 0)
                         result.Add(q);
                     else
+                    {
+                        // From where it was, down along the fade's line.
                         Assert.InRange(values[0] - before, 0, 0.0001);
+                        Assert.Equal(before * (1 - (Q - 1) / (fadeOut * rate)), values[Q - 1], 1e-4);
+                    }
                 }
                 foreach (var gain in gains.Values)
                     gain.CalculateSampleAccurateValues(values);
@@ -300,7 +306,28 @@ public class CrossfadeTests
             }
             return result;
         }
-        Assert.Equal(cut, Cut(0, 0.8, 0.55));
-        Assert.Equal(cutInACrossfade, Cut(1, 4, 4).Count);
+        static void Blinks(AudioParam gain, double now) => gain.CancelAndHoldAtTime(now);
+        static void Ours(AudioParam gain, double now) => gain.Hold(now);
+        Assert.Equal(cut, Cut(Blinks, 0, 0.8, 0.55));
+        Assert.Equal(cutInACrossfade, Cut(Blinks, 1, 4, 4).Count);
+        Assert.Empty(Cut(Ours, 0, 0.8, 0.55));
+        Assert.Empty(Cut(Ours, 1, 4, 4));
+        // Changed twice before the same quantum (two borders in one frame, a battle's end and a border): the last fade holds, from
+        // where it is, where Blink's second hold loses the value at twice as many quanta.
+        static void BlinksTwice(AudioParam gain, double now)
+        {
+            gain.CancelAndHoldAtTime(now);
+            gain.LinearRampToValueAtTime(0, now + 4);
+            gain.CancelAndHoldAtTime(now);
+        }
+        static void OursTwice(AudioParam gain, double now)
+        {
+            gain.Hold(now);
+            gain.LinearRampToValueAtTime(0, now + 4);
+            gain.Hold(now);
+        }
+        Assert.Equal(cutTwice, Cut(BlinksTwice, 0, 0.8, 0.55).Count);
+        Assert.Empty(Cut(OursTwice, 0, 0.8, 0.55));
+        Assert.Empty(Cut(OursTwice, 1, 4, 4));
     }
 }

@@ -348,13 +348,13 @@ public sealed class Soundtrack
 
     /// <summary>
     /// The one way a bus fades out, music.js's retire and fadeOut at <paramref name="now"/>: held where it is, ramped to 0 over
-    /// <paramref name="seconds"/>, disconnected <paramref name="letGo"/> seconds from now. Held while it still fades in (or
-    /// out) at a quantum's start whose time, read back as frames, rounds below the quantum's first frame (about 1 in 14), Blink
-    /// loses the value and the bus is silent at once: the old game's way in Chromium, measured (Docs/Audio.md, "The region crossfade").
+    /// <paramref name="seconds"/>, disconnected <paramref name="letGo"/> seconds from now. The one departure from the old game: a
+    /// bus still fading in (or out) always fades from where it is, where the old game's fell silent at once about one time in
+    /// 14 (the user's GM4-19; <see cref="AudioParam.Hold"/>).
     /// </summary>
     void Fade(GainNode bus, double now, double seconds, double letGo)
     {
-        bus.Gain.CancelAndHoldAtTime(now);
+        bus.Gain.Hold(now);
         bus.Gain.LinearRampToValueAtTime(0, now + seconds);
         // A stop during a crossfade lets its fading buses go sooner than their crossfade would.
         _faded.RemoveAll(f => f.Bus == bus);

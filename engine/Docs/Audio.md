@@ -565,7 +565,8 @@ the output's level). `Audio/Output/Audibility.cs`, ported from `media/base/audio
 
 ### Sound effects (step 8)
 
-`Engine/Statventure/Audio/Effects/`; the game sees `AudioSystem.Effects` and `Actor.Sounds`.
+`Engine/Statventure/Audio/Effects/`; the game sees `AudioSystem.Effects` and `Actor.Sounds`. Sounds that are held, faded and
+stopped came with GM4's step A8 ("Held sounds" below).
 
 - **Patches (`EffectPatch.cs`):** records: a patch has layers, a level, a voice limit (4 by default)
   and optional pitch and level ranges; a layer is a tone (sine, square, sawtooth, triangle, or
@@ -891,17 +892,18 @@ change is a border's, is the game's (GM4's step D3).
 - **With nothing playing** a crossfade is the plain start (0.8 s), as in the old game: the game may ask for one at every change of
   region without checking first. After a reload of the data the theme playing restarts by the plain switch if its
   music changed; the fading ones go on as they were.
-- **A switch inside a fade-in** (the small open task found in M10 step 6; measured in Chromium 152 with music.js itself, its
-  buses fed a constant and switched at every quantum of a fade-in): the old theme normally fades from where it is, but at some
-  quanta it falls silent at once, with a click. The old game does this and the port does the same, at the same quanta. A
-  switch happens at a quantum's start, whose time is its frame divided by the rate; where that time multiplied by the rate
-  rounds below the frame, Blink takes the hold for past and drops the value it held (`IsEventCurrent`). Counted: a battle in the
+- **A switch inside a fade** always fades from where the theme is (the user's GM4-19, 2026-12-22, "Both": the port's one
+  departure from the old game's music; GM4 step A8). *In the old game* (found in M10 step 6; measured in Chromium 152 with
+  music.js itself, its buses fed a constant and switched at every quantum of a fade-in) the old theme normally fades from where it
+  is, but at some quanta it falls silent at once, with a click. A switch happens at a quantum's start, whose time is its frame
+  divided by the rate; where that time multiplied by the rate rounds below the frame, Blink takes the hold for past and drops
+  the value it held (`IsEventCurrent`). Counted: a battle in the
   0.8 s fade-in, 19 of 297 quanta at 48 kHz and 18 of 272 at 44.1 kHz; back over a border in the 4 s one, 78 of 1,497 and
-  82 of 1,375; about 1 in 14 in a longer session. The same holds for a stop or a border while a theme still fades out. (Until
-  this step the docs said that every switch at a quantum's start cuts.) Whether the port repairs it is the user's to decide
-  (GM4's step A8). `Soundtrack.Fade` is the one place where a bus is held, for the plain switch, the crossfade and the stop.
-  Tried and not kept: holding one rounding step later there when the time rounds below. Then no quantum cuts, and every other
-  render stays as it is.
+  82 of 1,375; about 1 in 14 in a longer session. The same held for a stop or a border while a theme still faded out.
+  *The repair* is `AudioParam.Hold`, which `Soundtrack.Fade`, the one place where a bus is held, uses for the plain switch, the
+  crossfade and the stop: where the time rounds below, the hold is made one rounding step later, still at that frame. And two
+  changes before the same quantum (two borders in one frame) no longer cut either: a second hold at one time, with which
+  Blink loses the value at twice as many quanta, takes back the line begun there. Every other render stays as it is.
 - **Cost** (`Tools/Scripts/audio-benchmark.sh --crossfade`, Release, 48 kHz, the 17 regions' themes one after the other;
   a quantum lasts 2.67 ms). Measured on 2026-12-22 with other work running on the PC, so these are the audio thread's own processor
   time a quantum (a scratch copy of the benchmark; the benchmark itself prints the time passed, not yet run on a quiet PC):
@@ -912,13 +914,63 @@ change is a border's, is the game's (GM4's step D3).
 - **How it is checked:** six fixtures against Chromium (`MusicFixtures.Crossings`) in which the whole of music.js plays live on the
   offline context (`Tools/AudioReference/old-music.js`: its own `sync`, 45 ms timer, fades and disconnects, with small themes as
   its regions' and a battle's): a border; two in a row; back and across again (four playings at once); a battle inside the
-  crossfade and back to the region; a stop inside it and a start after; a border and a stop at two of the quanta that cut. All within step 6's
+  crossfade and back to the region; a stop inside it and a start after; a border and a stop at two of the quanta that cut in the old
+  game (`crossfade-always`: there music.js runs with its holds made as `AudioParam.Hold` makes them, `alwaysFades`). All within step 6's
   shuffled-sums rule; four more runs of Chromium's own differ from the committed ones by up to 6.7e-7. `CrossfadeTests`: when each
   theme leaves the list and each bus is let go, the notes up to the fade's end and none after, the plain switch, the stop, the
-  start with nothing playing, the audio system's calls, a reload, a fade ending just at a quantum's start, and the quanta that
-  cut against Chromium's measured list.
+  start with nothing playing, the audio system's calls, a reload, a fade ending just at a quantum's start, and every quantum of a
+  fade-in: Blink's hold cuts at Chromium's measured list, the soundtrack's at none, also changed twice at once.
   `ScheduledSoundTests`: crossfades at times inside quanta as made by hand. `SoundtrackLogTests`: the lines and the refused
   lengths.
+
+### Held sounds (GM4 step A8, 2026-12-22)
+
+Sounds the game keeps hold of (the user's GM4-19): rain, wind and waves go on for as long as they are wanted, follow a distance
+or a strength, and end with a fade. `Audio/Effects/SoundEffects.cs`, `EffectPatch.cs`. Short sounds are played as before, their
+renders byte for byte.
+
+- **`Effects.Start(id, volume, pan, pitch)`** plays a registered patch as `Play` does and gives a `PlayingSound`:
+  - `FadeTo(volume, seconds)`: a straight line from wherever it is, also inside another fade, to a volume meant as `Play`'s (1 is
+    the patch as it is made). Called every frame it follows a distance without a click. Asked again for the volume it is
+    going to, it keeps the fade that ends sooner, so the same call may be repeated.
+  - `Release()` lets a held sound go: each layer dies away over its own `length`, as the patch is made; one not yet begun
+    never sounds.
+  - `Stop(seconds)` fades it to nothing, held or not, and ends it; of two stops the sooner end holds.
+  - `HasEnded`. Once a sound is over, or taken by a voice limit, its calls do nothing.
+  No fade is shorter than 5 ms. The calls are queued and applied before the next quantum, like all others.
+- **`held` on the patch** (`audio.effect` version 2; version 1 comes in as `false`, which every short sound is): each layer rises over
+  its attack and stays at its level until the sound is let go. `Play`, `PlayAt` and a cutscene's cue refuse a held patch, as
+  nothing would end it: the first two with an `InvalidOperationException`, the cue in the cutscene's checks and when it
+  starts. The game's own interface skips such a sound with one warning in the log. Held noise layers loop twelve
+  seconds of noise of their own (made when the first held patch is registered, 2.3 MB at 48 kHz): in the short sounds' two
+  seconds a rain would pulse. A held patch has no swell of its own: swells are the game's (`Docs/Game/World.md`, "The sounds").
+- **Silent, it costs nothing:** a held sound faded to 0 gives its nodes up when it is there, and one started at 0 has none. Faded
+  up again it starts anew (its attacks, its delays, another place in the noise) with the pitch and loudness it drew when it was
+  started. So the game may keep a sound for everything near and let the volumes decide.
+- **The limits:** a held sound counts as a voice while it sounds. Past 32 the oldest voice that isn't held goes first, so clicks
+  never end the rain; only 32 held ones take the oldest of theirs. A patch's own limit (`maxVoices`) takes its oldest, held or not.
+- **Volume, mute, window, device:** a held sound goes on unheard at volume 0 and is where it would have been when the volume comes
+  back (the buses ramp over 40 ms). A minimized window pauses all sound, held ones too, and it goes on from there. Without a
+  device the graph runs on in silence. Data read again reaches the next start; what sounds keeps its patch. These are the audio
+  system's rules (step 7), which held sounds are under like everything else.
+- **Where a line starts:** Web Audio's ramps begin at the event before them, however long ago, and a hold adds nothing after a value
+  already reached. So a fade first sets that value anew where it begins (`AudioParam.LineTo`); without it a fade a second after the
+  start is nearly done at its first sample.
+- **Found, not changed:** the fade of a voice taken by a limit (step 8, "the oldest fades over 5 ms") lacks just that: a short
+  sound 0.1 s old drops to about 5 % at once. Chromium renders the same graph the same, so the two limit fixtures agree with it.
+  Held sounds taken by a limit fade as they should.
+- **Cost** (`Tools/Scripts/audio-benchmark.sh --held`, Release, 48 kHz, 60 s each; measured with its clock replaced by the thread's own
+  processor time, since other work ran on the PC): eight held sounds of three layers each, all asked for a new volume 62 times a
+  second, add 0.02 to 0.025 ms to a quantum's 2.67 (alder-vale's mean 0.19 to 0.21 ms, great-imp-jiruan's 0.30 to 0.32; the 99.9th
+  percentiles stay at 2.0 and 2.2). The same eight silent add nothing.
+- **How it is checked:** four fixtures against Chromium, exact, with the same graph and calls stated in JavaScript: held past the
+  noise's end and let go; fades turned round and asked for at every quantum, then a stop; silent, up, down, up again and let go
+  before its last layer began; a sound that isn't held faded and stopped. `HeldSoundTests`: the gain sample by sample against the
+  same sound left alone (a straight line, no step over 1,500 quanta, two calls at once), the voices and sources in every state, the
+  limits, the volume setting, the refusals, and a mod's pack from before this step (`Data/Audio/sounds-of-version-1.pak`, packed by the
+  packer as it was then). The 20 game sounds, the 12 older effect fixtures and the proof cutscene's three render byte for byte as
+  before the step, from version 1 data and from version 2.
+- **Listening:** `play-sounds.sh` plays a held patch for eight seconds and lets it go.
 
 ## Status
 
@@ -1052,8 +1104,8 @@ change is a border's, is the game's (GM4's step D3).
   immediate calls are applied as before; only calls at a time are new), so the opt-in theme check wasn't
   run again.
 - **A switch inside a fade-in (found 2026-11-04, M10 step 6; measured 2026-12-22, GM4 step A2):** checked against Chromium:
-  the old game cuts the old theme too, at the same quanta, about 1 in 14 ("The region crossfade", "A switch inside a
-  fade-in"). Whether the port repairs it is the user's to decide (GM4's step A8); nothing is changed.
+  the old game cuts the old theme too, at the same quanta, about 1 in 14. Repaired by GM4's step A8 the same day (the user's
+  GM4-19: "The region crossfade", "A switch inside a fade").
 - **Two outputs in one process (2026-11-05, the flaky `TheDefaultDevicePacesTheGraph`):** the output made its
   OpenAL context the process-wide current one, so a second output (in the full suite's parallel phase only
   `ApplicationMusicTests`' application) took over the first's AL calls and, once closed, left it none: the first
@@ -1096,3 +1148,10 @@ change is a border's, is the game's (GM4's step D3).
   The other two change nothing that can be tested: whether the fading themes' notes or the playing one's are made first in a
   quantum (only the order of sums), and music.js's catching up of a theme half a second behind, kept from before, which can't
   happen on the graph's own clock.
+- **The music always fades; held sounds (2026-12-22, GM4 step A8, the user's GM4-19):** "The region crossfade", "A switch inside a
+  fade", and "Held sounds". The renders of all short sounds are byte for byte the old ones, and Chromium's references of the
+  old game's music hold as they were, but for the two switches at quanta that cut: `crossfade-cut` is now `crossfade-always`,
+  against a music.js that holds as the port does, and the old cuts stay pinned on Blink's own hold (`CrossfadeTests`). The opt-in
+  theme check wasn't run again: a theme that isn't switched makes the same calls. 40 new tests; 67 mutations, each killed. Ten of
+  the first 69 weren't: seven showed a test that didn't reach its rule, three showed code that did nothing (a second check in
+  `Release`, and the editor's Stop stopping a theme that can't be playing there), which went.

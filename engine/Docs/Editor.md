@@ -2799,9 +2799,8 @@ pack's file>, entries)` on top, so a loader's error names the open pack and the 
   `Opener.Drop`; and `ApplicationOptions.Audio` is on. Nothing else of step 4's files changes.
 - *Q2, Stop for a sound effect:* the engine's `SoundEffects` has no stop (`Register`, `Play`, `PlayAt`; a voice once
   started plays to its end; `ScheduledSound.Cancel` works only before its time). In M11 Stop stops the theme and
-  cancels effect plays not yet started; **a sounding effect isn't cut, it ends by itself.** The gap (a stop for sound
-  effects, e.g. `SoundEffects.StopAll` with the steal's 5 ms fade, by the audio's owner) is an open small task in
-  `Docs/Engine-Plan.md`.
+  cancels effect plays not yet started; **a sounding effect isn't cut, it ends by itself.** (Since GM4's step A8,
+  2026-12-22, the engine has a stop, and Stop uses it: "Sound effects" below.)
 - *Q3, the editor's volume when nothing is remembered:* 50 %.
 - *Q4, the data as edited:* above.
 - *Q5, element roles' stand-ins:* the host is an element of the preview holding empty elements with the ids the UI
@@ -2850,19 +2849,24 @@ and the view stays empty; without sound nothing plays (the tests' editors).
   40 ms ramp), 0–100 % on a slider in the sound previews, remembered in `editor/volume.json` (`{ "version": 1, "volume":
   0.5 }`, read tolerantly as step 8's files: a value that isn't a number from 0 to 1 is the default, 50 %); set, it is
   written at once.
-- **Space** plays or stops the sound previewed (P31): an effect plays, a theme plays or stops; for the music's parts it
-  stops the theme playing. Only when the key reaches the document not cancelled, with no modifier and no dialog open,
-  and isn't its target's own (a field that takes text, a form control, a summary, a link, a tab, button or checkbox
-  role); the entry list's Space is passed on unless it typed ahead, so Space plays what was just chosen in the list.
-  Nothing for particles, models and cutscenes (P31 names sound only; the manager's word).
+- **Space** plays or stops the sound previewed (P31): an effect plays (a held one plays or stops), a theme plays or
+  stops; for the music's parts it stops the theme playing. Only when the key reaches the document not cancelled, with no
+  modifier and no dialog open, and isn't its target's own (a field that takes text, a form control, a summary, a link, a
+  tab, button or checkbox role); the entry list's Space is passed on unless it typed ahead, so Space plays what was just
+  chosen in the list. Nothing for particles, models and cutscenes (P31 names sound only; the manager's word).
 
 **Sound effects** (`EffectPreview`, P31). Play, Stop, the editor's volume, and the play's own volume (a factor, 0–2,
 1 as made), pan (−1–1) and pitch (in semitones, −24–24, the factor 2^(s/12)), kept while the editor runs, not
 remembered. A valid value is registered under the entry's name (its kind's rule: `audio/effects/chime` is `chime`) in
 the editor's sound at once (P35), checked first with the patch's own rules (`RecordChecks.Check`, its declared limits
-among them), so the next Play is the new patch; Play is `Effects.Play(name, volume, pan, pitch)`, exactly as by hand (the
-tests' renders). **Stop doesn't cut a sounding effect** (Q2: the engine's effects have no stop); it stops a theme
-playing.
+among them), so the next Play is the new patch; Play is `Effects.Start(name, volume, pan, pitch)`, which plays as
+`Effects.Play` does by hand (the tests' renders). Stop stops what sounds with a fade of 50 ms (a theme
+stopped when the entry was selected).
+**A held sound** (its "Held" box; `Docs/Audio.md`, "Held sounds"; GM4 step A8) plays until its Stop, and Space plays it or
+stops it. Stop lets it go, so its layers die away over their lengths, as in the game; a second Stop cuts what still
+sounds. One at a time: another Play, and each valid change while it sounds, takes the place of the one before (a change
+that makes it a sound that isn't held lets it go). It stops when another entry is selected; one that isn't held then
+rings out, as before.
 
 **Themes** (`ThemePreview`, `PreviewSound`, P31). Play makes the music library from the data as edited
 (`MusicLibrary.Load(Session.EditedData)`), gives it to the sound (`AudioSystem.Reload`, step 3) and plays the theme
@@ -2939,7 +2943,7 @@ list; the files' names `volume.json` and `stand-ins.json` (one per concern, step
 model of the data (P34 names actor, palette, element and node roles; a model role takes a model as an actor takes a
 figure); the confirmed choices above.
 
-**Found** (reported to the manager): the engine's sound effects have no stop (Q2; a small task in Engine-Plan.md). The
+**Found** (reported to the manager): the engine's sound effects have no stop (Q2; they got one with GM4's step A8). The
 first `Session.EditedData` relied on the session's events to know it was stale, and a listener subscribed before it
 read a game entry's old value on the edit that made the mod's copy: it now takes its paths on every read.
 
@@ -3309,8 +3313,7 @@ on the GPU and on lavapipe. **The full suite: 3496 tests, passing on the GPU and
   so a mod that refers to another mod's entries can't be saved (P18); adding, removing and renaming entries aren't undoable
   (M11-7); importing again matches values by path, so a node inserted in the file shifts the names after it (P29, step 12);
   the editor shows the first problem per field (step 10); the JSON tab shows at most 2,000 lines (copy and export give
-  all); Stop doesn't cut a sounding effect (the engine's effects have no stop; step 13); a cutscene's element roles' stand-ins
-  have no stylesheet (step 13, Q5); no preview for state machines, UI files and terrain, and no special views (a cutscene
+  all); a cutscene's element roles' stand-ins have no stylesheet (step 13, Q5); no preview for state machines, UI files and terrain, and no special views (a cutscene
   timeline, a map view; M11-2, M11-13); the editor and the packer know the engine's kinds only until the port answers G3
   (answered by M12-9, 2026-11-08: they also take the game data library's, until the port the stand-in's one test kind;
   "How it works", "M12 step 6");

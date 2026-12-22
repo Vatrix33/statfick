@@ -1550,6 +1550,17 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     quote and runs every theory with a `name`, 4.7 GB of them. Give fixtures names that a plain `DisplayName~` tells apart.
   - The audio thread's own processor time (`clock_gettime`, clock 3) gave the same 99.9th percentile for one theme on a
     busy PC as the time passed on a quiet one (step 7's), so a cost can be judged while other work runs.
+- 2026-12-22 (the PC, GM4 step A8's worker, the same branch, A8-COUNTS): **the music always fades; sounds can be held, faded and
+  stopped** (`Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8).
+  - Gotcha: a Web Audio ramp starts at the event before it, not at the call, and `cancelAndHoldAtTime` adds no event after a
+    value already reached. A fade asked for a second after the last event is nearly done at its first sample. Anchor the value
+    first (`AudioParam.LineTo`). A Chromium fixture that states the same graph agrees with the fault: only a test of what the
+    sound should do (a straight line from where it is) finds it.
+  - Gotcha: two holds at one time inside a fade lose the value too, at twice as many quanta as one does. Two changes in a frame
+    are common in a game, rare in a test.
+  - A record's new version is shown harmless by rendering every patch before, after with the old sources and after with the new
+    ones, byte for byte, and by a pack made with the packer as it was before the change (`Data/Audio/sounds-of-version-1.pak`).
+  - `audio.pak` changed means `make-data-pack.sh` too: `data.pak` holds a check over every pack.
 
 ## Found elsewhere (not fixed)
 

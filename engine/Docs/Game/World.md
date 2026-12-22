@@ -72,8 +72,25 @@ for each.
   water (W10), but every new region has an open way through besides its roads. This settles W10 against W33's "the
   uncharted land may be crossed". (Not everywhere, rock and shallows included; not on roads only.)
 
-GM4-19 to GM4-47 are the open ones ("Open questions"), but for GM4-32 to GM4-35, answered below. The next six came with
-A6's drafts and were answered at once:
+The five about the sound and the window, answered in the evening:
+- **GM4-19 Two repairs in the engine's sound: "Both (Recommended)".** The music always fades, also when it changes while a
+  piece is still fading in or out, where about 1 time in 14 the old game stops that piece dead; and a sound that has
+  started can be held, faded and stopped, which rain and waves need. (Not only the sounds; not only the music, with rain
+  and waves made of short repeats.) Built by A8.
+- **GM4-28 The old window's six small faults: "All six (Recommended)".** Faults 3 to 8 of "Faults of the old game" are
+  repaired: the button says "Whole map", the scale bar goes to 500 km, the arrow keys always work, Space does nothing
+  there, a trip is finished when you quit, and during a trip the only thing to do is to skip it. (Not only 4, 6, 7 and 8;
+  not none.)
+- **GM4-29 The weather in the header: "Both (Recommended)".** "Dusk · Light Rain", and in clear weather only "Dusk". (Not the
+  weather in place of the light's word.)
+- **GM4-30 The map's sounds: "Eleven (Recommended)".** Steps, hooves, the boat's waves, the caravan's wheels, rain,
+  thunder, wind, hail, a destination set, an arrival, a region entered for the first time; each approved by ear later,
+  from two or three candidates. (Not eight, without the last three; not fifteen, with steps that change with the ground.)
+- **GM4-31 Where rain, hail, thunder and wind are heard: "Only on the open map (Recommended)".** (Not also on the sheet,
+  softer.)
+
+GM4-20 to GM4-27 and GM4-36 to GM4-47 are the open ones ("Open questions"); GM4-32 to GM4-35 are answered below. Six
+more came with A6's drafts and were answered at once:
 - **GM4-48 The Hollow Tors' draft: "Approve (Recommended)".** As drafted: names, zones, Deepgarden and Skywell, roads,
   weather, outlines, music, and the harpy dungeon's place at Featherfall Head, the southern cape
   (`New-Regions/hollow-tors.html`).
@@ -158,8 +175,8 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   wanders. They differ on 11–12 % of the land (measured), and the header can change up to about 36 km from the painted
   line.
 - **GM4-P16 One trip, one change.** That a boat or caravan trip should be a single change of the save, and that quitting
-  in the middle of one loses the fare today, are the same matter. It is asked with the window's small faults (GM4-28),
-  because the plan has such cases asked, not fixed in silence.
+  in the middle of one loses the fare today, are the same matter. It was asked with the window's small faults, because the
+  plan has such cases asked, not fixed in silence; GM4-28 repairs it.
 - **GM4-P17 The painted mist stays.** Six regions have standing banks of cloud, mist or smoke; task 15 adds a Fog event
   over the same marshes. Both live in one layer. Whether they are too much together is judged on the pictures of D7 and
   E1.
@@ -220,7 +237,6 @@ as a page, not inside an answer (WX7).
 
 | Id | Question and options | Waits for it |
 | --- | --- | --- |
-| GM4-19 | **Two repairs in the engine's sound.** Music that changes while a piece is still fading in or out now and then (about 1 time in 14) stops that piece dead instead of fading it, in the old game too (A2 measured it); a started sound can't be stopped or faded, which rain and waves need. **Both** / only the sounds, the music left as the old game has it / only the music, rain and waves then made of short repeats | A8 |
 | GM4-20 | **Which weather moves over the land** (table "Which events move"). **As drafted** / the same, but fog drifts too, a few hours off the coast and the marsh | B10 |
 | GM4-21 | **How often each weather comes in each region** (table "Climates"). **As drafted** / calmer, clear skies about a third more often / rougher, rain, snow and sand about a third more often | B10 |
 | GM4-22 | **How long one weather lasts where you stand.** **About 3 hours**, the header changing 2 to 7 times a day by region / about 6 hours, 1 to 5 changes, neighbours' weather spilling over more / about an hour and a half, 5 to 15 changes | B10 |
@@ -229,10 +245,6 @@ as a page, not inside an answer (WX7).
 | GM4-25 | **How often it thunders in Stormwake at night.** **In about a third of the hours** / in most of them, as the old game. By day about one hour in twelve | B10 |
 | GM4-26 | **How far the volcano's Heavy Ash reaches.** **500 km** / 400 km / 650 km (what each covers: "Climates") | B10 |
 | GM4-27 | **Does the planned route look at the weather?** **The route no, the arrival time yes**, by the weather as it stands now / both, the way going round the weather there at the click / neither. Foreseeing the weather is the Forecast class's (WX11) | D6 |
-| GM4-28 | **Are the old window's six small faults repaired?** ("Faults of the old game", 3–8.) **All six**: the button says "Whole map", the bar goes to 500 km, the arrow keys always work, Space does nothing there, a trip is finished when you quit and can only be skipped / only 4, 6, 7 and 8 / none | B8, C1, D1 |
-| GM4-29 | **How the header shows the weather.** **Both**, "Dusk · Light Rain", and in clear weather only "Dusk" / the weather in place of the light's word whenever it isn't clear | B8, D6 |
-| GM4-30 | **Which sounds the map gets.** **Eleven**: steps, hooves, the boat's waves, the caravan's wheels, rain, thunder, wind, hail, a destination set, an arrival, a region entered for the first time / eight, without the last three / fifteen, with steps that change on road, grass, sand, marsh and snow. Each approved by ear from two or three candidates | C9, E2 |
-| GM4-31 | **Where rain, hail, thunder and wind are heard.** **Only on the open map** / also on the sheet, softer | E2 |
 | GM4-36 | **Dusk and night on the land** (pictures). **The old tints and lit windows**, now in every entered region, shadows staying where they are / a real sun, shadows turning with the hour | D5 |
 | GM4-37 | **What moves on the land** (pictures). **Small things when zoomed in**: windmill sails, smoke, the forge's flame, slow water / as today, only the waves on a boat trip / always, at every zoom, which has the whole map drawn again all the time | C3, D5 |
 | GM4-38 | **How unexplored land ends** (pictures). **A soft fade**, as today / a dotted ink border / a burnt or torn edge | C5 |
@@ -518,7 +530,8 @@ until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not faul
 - **Music:** `Soundtrack.Play` has only the short switch. `make-music-data.sh` reads the themes from the old scripts, so
   the port's own themes need a source folder. `Docs/Audio.md`: a theme the order doesn't name is taken all the same; one
   theme takes 0.23 ms of each 2.67 ms on average, 2.08 ms at the 99.9th percentile.
-- **Sounds:** `SoundEffects` plays one-shot patches, 4 voices a patch and 32 in all, no loop and no stop.
+- **Sounds:** `SoundEffects` plays one-shot patches, 4 voices a patch and 32 in all, no loop and no stop (held, faded and
+  stopped since A8).
 - **Packs on `main`:** 28, 607 MB, two over 50 MB (`models-weapons` 70.0, `models-casters` 51.6).
 
 ### What the engine lacks for the map
@@ -540,7 +553,7 @@ until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not faul
 | G13 | Bounds for the shadow fit of instances and displaced ground | B6 | a tall instance and a peak at the view's rim keep their whole shadow |
 | G14 | The layer drawn over a kept picture of the land | C5 | the land not drawn again while only the layer moves; the same pixels as drawn whole |
 
-Beside these: a held voice with fade and stop (A8); falling particles over the whole view (D8); a ground tint by place
+Beside these: a held voice with fade and stop (A8, done); falling particles over the whole view (D8); a ground tint by place
 for snow, frost and ash (D8, with C4's shader). And in the UI: inline SVG draws no text (`UiPainter.Svg.cs`); a path
 larger than an atlas page, 2,046 device px, isn't drawn at all (`CanvasPaths.cs`), so the route can't be one SVG path;
 HTML text has no `paint-order` (`Properties.cs`), so the letters' ink edge comes from `text-shadow`. Image cursors need
@@ -934,7 +947,7 @@ px), url(32 px), keyword`), because the 48 px one falls back near the window's e
 steering.
 
 **Changed on purpose:** the "Charting" note goes (GM4-P27); the light's word gains the weather (GM4-29); the arrival
-text is shorter (GM4-P2); the Alder Vale shows its levels; whatever GM4-28 repairs. If the marker carries the race's
+text is shorter (GM4-P2); the Alder Vale shows its levels; the six faults GM4-28 repairs. If the marker carries the race's
 emblem (GM4-41), a mod's race without one shows the ✦ the sheet shows (`EmblemPictures.cs`). During a trip only skipping
 and closing work, if its last item is taken.
 
@@ -1019,11 +1032,29 @@ where the old game started the theme again. The settings show the theme's title.
 
 ### The sounds (A8, C9, E2)
 
-Two kinds. Short ones play as patches do today; a refused click keeps GM1's sound (Q13). Going sounds need a voice that
-starts, fades, changes its volume and stops: rain, waves and wind. Steps, hooves and wheels are short grains started by a
-timer while travelling, because their rhythm is the sound. The thunder hangs on the flash's time. The list is GM4-30,
-where the weather is heard GM4-31. Region themes already carry wind, rain and surf, and Stormwake's has rain and
-thunder, so whether the two together are too much is judged by ear.
+Two kinds. Short ones play as patches do today; a refused click keeps GM1's sound (Q13). Going sounds are held: they
+start, follow a volume, are let go or stopped (`Effects.Start`, A8): rain, waves and wind. Steps, hooves and wheels are
+short grains started by a timer while travelling, because their rhythm is the sound. The thunder hangs on the flash's
+time. The eleven are GM4-30's, heard only on the open map (GM4-31). Region themes already carry wind, rain and surf, and
+Stormwake's has rain and thunder, so whether the two together are too much is judged by ear.
+
+**How C9 makes them and E2 plays them.** A held patch goes on evenly and has no swell of its own (A8); what swells is the
+game's doing. Numbers to start from, not decided: C9 tries them and the user's ear settles each.
+
+| Sound | The patch | How the game plays it |
+| --- | --- | --- |
+| Rain | held: noise lowpass 1.2 kHz, and bandpass 5 kHz Q 0.7 at a third of it; attack 1.5 s, length 1.5 s | volume by strength: light 0.4, rain 0.7, heavy 1; `FadeTo` over 1 s as the weather eases |
+| Wind | held: noise bandpass 400 Hz Q 1, and lowpass 250 Hz at half; attack 2 s, length 2 s | gusts are fades: from 0.4 up to 0.8–1 over 1.5–3 s, back over 3–5 s, every 6–15 s |
+| Hail | held: noise highpass 5 kHz, thin; and a tick (bandpass 4 kHz Q 3, under 10 ms) with a pitch range | the bed as rain; ticks by a timer, 8–20 a second |
+| The boat's waves | a held wash: noise lowpass 500 Hz, level about 0.3; and a swell that sounds once: noise lowpass 0.5→1 kHz, attack 1.5 s, length 3 s | the wash all the trip; a swell every 6–8 s, its volume 0.6–1 |
+| Thunder | sounds once: noise lowpass 500→80 Hz, length 2–4 s, level and pitch ranges | `Start`, so that closing the map can fade it |
+| Steps, hooves, wheels | grains under 0.15 s with small pitch and volume ranges | `Play` by a timer in step with the marker's pace |
+
+- Beside each other they stay under the short sounds: start about 8 dB below the −31.5 dB those are levelled to
+  (`Docs/Audio.md`, "The game's sound effects").
+- When the map closes, every going sound and a thunder still rolling: `Stop(0.5)`. A sound for each kind may stay started at
+  volume 0, which costs nothing; E2 then only sets volumes.
+- Shuffle the timers with the game's own random numbers for looks and sounds, never the save's (GM4-P8).
 
 ### The three new regions (A6, B9, B10, C8, D9)
 
@@ -1156,7 +1187,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   `Tools/OldGameOracle/modules/world-*.cjs`, their results, the frozen 20 regions and the C# side that reads them.
   *Checked by:* two runs with the same bytes; the old files' hashes; counts, order and a few values by hand. **Done
   2026-12-22.**
-- **A2 The region crossfade** (a worker, M). First a Chromium render of a switch inside a fade-in, which GM4-19 needs.
+- **A2 The region crossfade** (a worker, M). First a Chromium render of a switch inside a fade-in, which GM4-19 needed.
   *Owns:* `Soundtrack.cs` and its fixtures. *Checked by:* renders of the old game's own crossfade (plain, two quick ones,
   back to the first, a battle in the middle, a stop in the middle); today's switch unchanged sample for sample; two
   themes at once against the 2.67 ms quantum.
@@ -1178,9 +1209,9 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   to GM4-50).
 - **A7 Look samples** (the manager, M; shares Blender with GM3): a lowland with farmland, a coast, a mountain, Cinder
   Isle, one town, one forest. They answer GM4-32 to GM4-35 and settle the relief.
-- **A8 The switch inside a fade-in, and sounds that are held, faded and stopped** (a worker, M). *After:* A2. *Waits for*
-  GM4-19. *Owns:* `Soundtrack.cs`, `SoundEffects.cs`, `EffectPatch.cs`, the editor's Stop. *Checked by:* Chromium
-  renders and unit tests.
+- **A8 The switch inside a fade-in, and sounds that are held, faded and stopped** (a worker, M). *After:* A2. *Owns:*
+  `Soundtrack.cs`, `SoundEffects.cs`, `EffectPatch.cs`, the editor's Stop. *Checked by:* Chromium renders and unit
+  tests. **Done 2026-12-22** (GM4-19).
 
 ### Wave B
 
@@ -1205,7 +1236,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **B7 The window's pictures** (the manager or a worker, M): frame, compass, scale bar, names, marker, flag, route,
   gauntlets; the window's layout shown with them. *After:* A7. They answer GM4-40 to GM4-43.
 - **B8 The window** (a worker, L): markup, texts, states, keys; the Map button stays disabled until D1. *After:* A4 and
-  B3's form. *Waits for* GM4-28, GM4-29. *Owns:* `Screens/Map/`, `styles/map.css`. *Checked by:* the oracle's texts, the
+  B3's form. *Owns:* `Screens/Map/`, `styles/map.css`. *Checked by:* the oracle's texts, the
   Chromium fixtures, both sets.
 - **B9 Six pieces of music** (a worker, L, then the user by ear): two or three candidates a region theme. *After:* A6
   approved. *Owns:* `Assets/Audio/themes/`, `make-music-data.sh`. *Checked by:* the theme check, the level, renders of
@@ -1215,7 +1246,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 
 ### Wave C
 
-- **C1 Time, stepping, recovery, trips** (a worker, M), and `map-speed`'s cause. *After:* B2, B3. *Waits for* GM4-28.
+- **C1 Time, stepping, recovery, trips** (a worker, M), and `map-speed`'s cause. *After:* B2, B3.
   *Owns:* `WorldTime`, `WorldTravel`, `WorldClock`'s rules, `ShopRules.Spend`. *Checked by:* the oracle's clock,
   journeys and recovery.
 - **C2 Camera, mouse, names and marks** over the stand-in (a worker, L). *After:* B7, B8. *Waits for* GM4-40 to GM4-42.
@@ -1233,13 +1264,13 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **C8 The new regions' records and roads** (a worker, M). *After:* A6 approved, B2, B5. *Checked by:* A5's checks;
   A6's rules as a test ("How it works", A6: which, and which two are easy to get wrong); no journey by road between old
   places changed but those the delta's road shortens; across country none slower but where it crosses the new ground.
-- **C9 The map's and the weather's sounds** (a worker, M, then the user by ear). *After:* A8. *Waits for* GM4-30. *Owns:*
-  `Assets/Audio/effects/`.
+- **C9 The map's and the weather's sounds** (a worker, M, then the user by ear). *After:* A8. *Owns:*
+  `Assets/Audio/effects/`. Starting points for each: "The sounds".
 
 ### Wave D
 
 - **D1 The running clock and travel** in the window and on the sheet (a worker, M). *After:* C1, C2 and GM3's step 20 (it
-  changes the sheet). *Waits for* GM4-28. *Owns:* the clock in the game, the sheet's clock, the pace of saving, the Map
+  changes the sheet). *Owns:* the clock in the game, the sheet's clock, the pace of saving, the Map
   button. *Checked by:* tests that drive it by hand: hidden, battle, speeds, saves.
 - **D2 Boat, the caravan's list, the carriage's switch** (a worker, M). *After:* D1. *Checked by:* the old checks' rules
   ("The old checks").
@@ -1251,7 +1282,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   `IMapView`'s real side. *Checked by:* the marks against the models' places, pixels at chosen hours, frame times, the
   tiles' loading time.
 - **D6 Weather in travel, the header and the arrival time** (a worker, S). *After:* B10, D1. *Waits for* GM4-23, GM4-27,
-  GM4-29, GM4-47. *Checked by:* old times unchanged under Clear; the same trip at any frame rate; each factor on and off
+  GM4-47. *Checked by:* old times unchanged under Clear; the same trip at any frame rate; each factor on and off
   the roads; boat and caravan untouched.
 - **D7 The fronts on the map** (a worker, M). *After:* A3, C5, D5. *Waits for* GM4-44. *Checked by:* fronts at the right
   place and size at two zooms; an empty sky changes no pixel.
@@ -1266,7 +1297,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 
 - **E1 The looks of the 23 events** (the manager and a worker, L, then the user), in four batches: rain; snow and wind;
   sand and ash; magic and night. *After:* D7, D8. *Waits for* GM4-44.
-- **E2 The sounds wired** (a worker, S). *After:* C9, D2, D6. *Waits for* GM4-30, GM4-31. *Checked by:* when each plays.
+- **E2 The sounds wired** (a worker, S). *After:* C9, D2, D6. *Checked by:* when each plays.
 - **E3 The cost on a weak card, and the repairs it asks for** (a worker, M). *After:* D5, D9, E1. *Checked by:* frame
   times on the PC, lavapipe and one weak GPU; the packs' loading and the start-up.
 - **E4 End to end** (a worker, M), and the table of old checks complete. *After:* all before, and GM3's own end-to-end
@@ -1536,7 +1567,7 @@ W14). Built as designed ("The music").
   region. The log says "[Audio] theme verdant-reach started, crossing over in 4 s"; the end-to-end flow's check that no run
   starts a theme still reads it, and E4 changes that check.
 - **Measured first:** the old game's music cuts too when it changes inside a fade, but only at about 1 in 14 quanta, by a
-  rounding, and the port cut at the same ones.
+  rounding, and the port cut at the same ones until A8.
 - **Two themes at once:** mean 0.33 ms a quantum, 99.9th percentile 3.0 ms of the 2.67 ms it lasts, at most 9.2 ms behind
   real time of about 21 ms queued (the audio thread's own processor time; a run on a quiet PC is still to come).
 
@@ -1869,7 +1900,23 @@ and compared before and after. C8's test should keep its rules:
 
 ### A8: the switch inside a fade-in, held sounds
 
-*Not done yet.*
+**The music always fades** (GM4-19): a switch, a border or a stop inside another fade goes on from where the theme is, also when
+two changes fall into one frame. The one place where the port's music departs from the old game's.
+
+**A sound can be held, faded and stopped:** `Effects.Start(id, volume, pan, pitch)` gives a handle with `FadeTo(volume,
+seconds)`, `Release()` and `Stop(seconds)`. A patch with `"held": true` goes on until then (`audio.effect` version 2; older
+patches, a mod's too, come in as they were).
+- **For C9:** a held patch is even; its layers rise over their attack, stay, and die away over their length when let go. Its
+  noise repeats after twelve seconds, not two. Listen with `play-sounds.sh`, which holds one for eight seconds, or in the
+  editor, whose Play goes on until Stop. The numbers to start from are in "The sounds".
+- **For E2:** `FadeTo` may be called every frame with the volume wanted; asked again for the same one it changes nothing. A
+  held sound at volume 0 costs nothing. Several at once are fine: eight add about 0.02 ms to a quantum's 2.67. A click
+  never ends one (the limit of 32 voices takes held ones last). Mute, the volume setting, a minimized window and a lost
+  device: it goes on by itself, nothing to do.
+- **Not possible:** a held sound in a cutscene (nothing would end it: the check says so), and a pan that moves while it sounds.
+- **The editor:** Stop now stops sound effects too.
+
+Differs from the design above in nothing. `Docs/Audio.md`, "Held sounds" and "The region crossfade", has the rest.
 
 ### B1: the continent's rules
 
@@ -2147,3 +2194,6 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-22, A2 done (the branch `gm4-crossfade`, A2-COUNTS):** the region crossfade in the engine. Six renders of the old
   `music.js` itself in Chromium matched: a border, two in a row, back and across again, a battle inside, a stop inside, two
   of the quanta that cut. GM4-19's text corrected by what was measured.
+- **2026-12-22, A8 done (the branch `gm4-crossfade`, on A2; A8-COUNTS):** the music always fades, sounds can be held, faded and
+  stopped. GM4-19, GM4-28, GM4-29, GM4-30 and GM4-31 answered and moved to the decisions; GM4-20 to GM4-27 and GM4-32 to
+  GM4-47 stay open, 24.

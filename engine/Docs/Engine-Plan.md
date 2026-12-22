@@ -395,13 +395,12 @@ what needs the user's machines):**
   2026-10-25 entry's `Compositing-Port.md`) on 2026-11-03.
 - Not checked here, needs hardware or a window manager: audio on a really different device, a device lost or appearing, a
   real window minimize (`Docs/Audio.md`, Status).
-- Music switch during a fade-in (found 2026-11-04 in M10 step 6; checked against Chromium 2026-12-22 by GM4's step A2; the
-  repair is GM4-19's, step A8): when the music changes while the old theme still fades in, the old theme is normally faded
-  from where it is, but at about 1 in 14 quanta it falls silent at once: those whose time, multiplied by the rate, rounds
-  below their first frame (`cancelAndHoldAtTime`'s hold is then taken for past and its value lost). The old game's music.js
-  does it in Chromium at the same quanta (19 of 297 in the 0.8 s fade-in at 48 kHz, 18 of 272 at 44.1 kHz; 78 of 1,497 and
-  82 of 1,375 in the 4 s one), so the port matches it; this bullet said until then that every such switch cuts. A repair is
-  one line in `Soundtrack.Fade` and departs from the old game only there (`Docs/Audio.md`, "The region crossfade").
+- Music switch during a fade-in: **done (2026-12-22, GM4's step A8, the user's GM4-19)**. Found 2026-11-04 in M10 step 6;
+  checked against Chromium by GM4's step A2: when the music changes while the old theme still fades, the old game's
+  music.js cuts it dead at about 1 in 14 quanta, those whose time, multiplied by the rate, rounds below their first frame
+  (`cancelAndHoldAtTime`'s hold is then taken for past and its value lost), and the port did the same. Now
+  `AudioParam.Hold` keeps the value there, and the port departs from the old game only in that (`Docs/Audio.md`, "The
+  region crossfade").
 - The proof cutscene's three sounds by ear (open, recorded 2026-11-05): the rift (glassy crack and sub drop), the flash
   (thunderclap) and the title (deep toll), the kinds the user chose on 2026-11-05 (S7-9–S7-11), have not been judged by
   the user's ear for level, length and the thunder's delay to the flash's peak (their levels and lengths are first
@@ -429,12 +428,14 @@ what needs the user's machines):**
   by Ctrl+N, a reference picked from its list with the mouse, the JSON tab, the cutscene `world/cutscenes/rite` previewed
   and its chime heard at a volume of the user's choosing (`Docs/Editor.md`, "How it works", step 14). The same on
   Windows: "Windows check", item 8 (gathered in `Docs/Editor.md`, Status).
-- A stop for sound effects (open, recorded 2026-11-07 by M11 step 13; no go yet): the engine's `SoundEffects` has
-  `Register`, `Play` and `PlayAt` only; a voice once started plays to its end (`ScheduledSound.Cancel` works only before
-  its time), so the editor's preview can't cut a sounding effect with Stop (P31; the manager's decision Q2 of 2026-11-07:
-  in M11 Stop stops a theme playing and a sounding effect ends by itself). To add, by the audio's owner: a stop for the
-  effects (e.g. `SoundEffects.StopAll()`, every voice faded out over the steal's 5 ms), which the preview's Stop then
-  calls (`Docs/Editor.md`, "How it works", step 13).
+- A stop for sound effects: **done (2026-12-22, GM4's step A8, the user's GM4-19)**; recorded 2026-11-07 by M11 step 13,
+  whose Stop left a sounding effect to end by itself (the manager's Q2). `SoundEffects.Start` gives a handle that fades,
+  lets go and stops, and the editor's Stop uses it (`Docs/Audio.md`, "Held sounds"; `Docs/Editor.md`, "How it works",
+  step 13).
+- A short sound taken by a voice limit drops nearly at once instead of fading over 5 ms (open, found 2026-12-22 by GM4's step
+  A8; Chromium renders the same graph the same): the fade's line starts at the sound's start, not at the cut
+  (`Docs/Audio.md`, "Held sounds", "Found"). The repair is one branch less in `SoundEffects.Steal` and two references
+  rendered again; left alone because A8 was to change no short sound.
 - Housekeeping: **done (2026-11-12, the user's go)**: 36 worktrees removed, 75 branches deleted (the five WIP backups
   among them, their last hashes: `m11-step6-wip-backup` `c777749`, `m11-step10-wip` `33ea4ef`, `m11-step10-wip2`
   `fb2cc0e`, `m11-step13-wip-backup` `78ee58c`, `step7-unsquashed-backup` `9ac6da1`), 54 GB freed; only `main` and its
@@ -1289,7 +1290,7 @@ the packer was G3, closed by M12-9 (2026-11-08):** the port puts them in a data 
 `Statventure.Game.Data`, which the game links and the editor loads from the game's folder (until then the editor and the
 packer take record kinds from any assembly they are given), and G2 (a mod with parts the game can't read) is asked with the game's mod list. Left for later: special views
 (a cutscene timeline, a map view, sound or particle editors; M11-2), previews of state machines, UI files and terrain
-(M11-13), a stop for sound effects (Small tasks), a mod depending on another mod (P18's known limit), the repo's
+(M11-13), a stop for sound effects (Small tasks; done 2026-12-22), a mod depending on another mod (P18's known limit), the repo's
 script-made packs switching to `packer update` once an editor-made entry is committed into them (P30). Not checked: the
 editor in a real window and its sound by ear (Small tasks, "By-hand checks", (a)–(e)) and Windows ("Windows check", items
 1 and 8).
@@ -1722,7 +1723,8 @@ the design and the tests):
   **GM4 started 2026-12-22;** its design doc `Docs/Game/World.md` has GM4-11 to GM4-18, answered that day (the regions as
   data that can grow, weather in mods, the three new regions), GM4-48 to GM4-53, answered the same day (the new regions'
   drafts approved, in `Docs/Game/New-Regions/`; Starfall one night in 6 over the Starpit Plain; the Iron Barrens in its
-  south; the route planner always the fastest way), the open questions GM4-19 to GM4-47, the manager's GM4-P1 to GM4-P28
+  south; the route planner always the fastest way), GM4-19 and GM4-28 to GM4-31, answered the same day (the engine's sound,
+  the old window's faults, the header's weather, the map's sounds), the 24 open questions, the manager's GM4-P1 to GM4-P28
   and the steps.
 - **Decisions for GM5 (2026-12-23, on the user's go):** `Docs/Game/Combat.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM5": the plan's GM5-1 to GM5-4 and the detail round GM5-5 to GM5-15 on the old battle's faults and the
@@ -6046,6 +6048,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   mutations killed, the other two change nothing that can be tested. Measured on the way: where a theme's fade is cut
   short, in the old game too ("Small tasks", "Music switch during a fade-in"). `Docs/Audio.md`, "The region crossfade";
   `Docs/Game/World.md`, "How it works", A2.
+- **GM4 step A8: the music always fades, sounds can be held, faded and stopped (2026-12-22, the same worker and branch, on A2,
+  A8-COUNTS):** `AudioParam.Hold` in `Soundtrack.Fade` (the user's GM4-19); `SoundEffects.Start` and `PlayingSound` (`FadeTo`,
+  `Release`, `Stop`); `held` on the patch, `audio.effect` version 2 with its upgrade; a held patch refused by `Play`,
+  `PlayAt` and the cutscenes; the editor's Stop and its preview of a held sound; `play-sounds.sh`; `audio-benchmark.sh --held`;
+  `audio.pak` and `data.pak` made again. 40 new tests, 67 mutations, all killed. Every short
+  sound's render byte for byte as before, from version 1 and version 2 data. The user's GM4-19 and GM4-28 to GM4-31
+  recorded. `Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8.
 
 ## Milestones
 

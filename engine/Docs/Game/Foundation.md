@@ -400,8 +400,8 @@ Nothing of GM1 yet: no game program, no game record kind, no game screen.
   code exists in `Engine/Statventure/`.
 - **The effect patches** (`Audio/Effects/EffectPatch.cs`, `SoundEffects.cs`; `Docs/Audio.md`, "Sound effects (step 8)"):
   the record `audio.effect` (layers of tones or noise through filters, a level, a voice limit, ranges), entries at
-  `audio/effects/<name>` registered when the sound starts (S6-4); `Play(id, volume, pan, pitch)`, `Seed`, no stop (the
-  small task "A stop for sound effects"). Twelve fixtures against Chromium's OfflineAudioContext, the same graph stated in
+  `audio/effects/<name>` registered when the sound starts (S6-4); `Play(id, volume, pan, pitch)`, `Seed`, no stop then (one
+  came with GM4's step A8). Twelve fixtures against Chromium's OfflineAudioContext, the same graph stated in
   JavaScript from the same patch JSON (`Reference/audio-fixtures.json`, written by the tests; renders in
   `Golden/audio/<name>.f32.gz` by `Tools/Scripts/make-audio-references.sh`). `AudioSystem.MasterVolume` and
   `EffectsVolume` (157–181) and `Soundtrack.Volume` (music.js's, 87–100), each 0–1. A theme's record has its `Title`

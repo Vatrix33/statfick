@@ -141,6 +141,123 @@ public class SoundPreviewTests
         Assert.All(Render(p.Audio!, 30), s => Assert.Equal(0, s));
     }
 
+    static readonly EffectPatch Rain = new() { Held = true, Layers = [new() { Source = EffectSource.Sine, Frequency = 660, Attack = 0.05, Length = 0.15 }], Level = 0.8 };
+
+    /// <summary>Stop cuts a sound effect with a short fade, where before GM4 step A8 it rang out.</summary>
+    [Fact]
+    public void StopCutsASoundEffect()
+    {
+        using var p = new PreviewEditor(w => w.AddRecord(ChimePath, Chime with { Layers = [Chime.Layers[0] with { Length = 3 }] }));
+        p.Select(ChimePath);
+        Assert.Equal("Stop the sound effect", p.Control("stop").GetAttribute("title"));
+        p.Editor.Click(p.Control("play"));
+        p.Editor.Click(p.Control("play"));
+        Render(p.Audio!, 10);
+        Assert.Equal(2, p.Audio!.Effects.ActiveVoices);
+        p.Editor.Click(p.Control("stop"));
+        Render(p.Audio, 40);
+        Assert.Equal(0, p.Audio.Effects.ActiveVoices);
+    }
+
+    [Fact]
+    public void AHeldEffectPlaysUntilItsStop()
+    {
+        using var p = new PreviewEditor(w => w.AddRecord(ChimePath, Rain));
+        p.Select(ChimePath);
+        var preview = (EffectPreview)p.Preview.Shown!;
+        p.Editor.Click(p.Control("play"));
+        var heard = Render(p.Audio!, 1500).ToList();
+        Assert.True(preview.Holding);
+        // Stop lets it go, as the game does: it dies away over its length.
+        p.Editor.Click(p.Control("stop"));
+        Assert.False(preview.Holding);
+        heard.AddRange(Render(p.Audio!, 20));
+        Assert.Equal(1, p.Audio!.Effects.ActiveVoices);
+        heard.AddRange(Render(p.Audio, 60));
+        Assert.Equal(0, p.Audio.Effects.ActiveVoices);
+        var byHand = ByHand();
+        byHand.Effects.Register("chime", Rain);
+        var sound = byHand.Effects.Start("chime");
+        var expected = Render(byHand, 1500).ToList();
+        sound.Release();
+        expected.AddRange(Render(byHand, 80));
+        Assert.Equal(expected, heard);
+        // Space (from the entry list, not from the button, whose own it is) plays it and lets it go.
+        p.Editor.Focus(p.Editor.View.Part<Statventure.Editor.Entries.EntryList>().Tree);
+        p.Editor.Key(" ", "Space");
+        Assert.True(preview.Holding);
+        p.Editor.Key(" ", "Space");
+        Assert.False(preview.Holding);
+    }
+
+    /// <summary>What still dies away at the next Stop is cut (a wind may take seconds).</summary>
+    [Fact]
+    public void ASecondStopCutsWhatStillDiesAway()
+    {
+        using var p = new PreviewEditor(w => w.AddRecord(ChimePath, Rain with { Layers = [Rain.Layers[0] with { Length = 9 }] }));
+        p.Select(ChimePath);
+        p.Editor.Click(p.Control("play"));
+        Render(p.Audio!, 20);
+        p.Editor.Click(p.Control("stop"));
+        Render(p.Audio!, 100);
+        Assert.Equal(1, p.Audio!.Effects.ActiveVoices);
+        p.Editor.Click(p.Control("stop"));
+        Render(p.Audio, 40);
+        Assert.Equal(0, p.Audio.Effects.ActiveVoices);
+    }
+
+    /// <summary>One held sound at a time: a new play, and each valid edit while it sounds, takes the place of the one before; an edit that no longer holds lets it go.</summary>
+    [Fact]
+    public void AHeldEffectTakesTheEditsWhileItPlays()
+    {
+        using var p = new PreviewEditor(w => w.AddRecord(ChimePath, Rain));
+        p.Select(ChimePath);
+        var preview = (EffectPreview)p.Preview.Shown!;
+        // Not playing, an edit starts nothing.
+        p.Commit(ChimePath, Rain with { Level = 0.5 });
+        Render(p.Audio!, 5);
+        Assert.Equal(0, p.Audio!.Effects.ActiveVoices);
+        p.Editor.Click(p.Control("play"));
+        p.Editor.Click(p.Control("play"));
+        Render(p.Audio, 100);
+        Assert.Equal(1, p.Audio.Effects.ActiveVoices);
+        var louder = Rain with { Level = 1 };
+        p.Commit(ChimePath, louder);
+        Render(p.Audio, 100);
+        Assert.Equal((true, 1), (preview.Holding, p.Audio.Effects.ActiveVoices));
+        var byHand = ByHand();
+        byHand.Effects.Register("chime", louder);
+        byHand.Effects.Start("chime");
+        Assert.Equal(Render(byHand, 200).Max(), Render(p.Audio, 200).Max(), 0.001f);
+        // An edit that doesn't play changes nothing.
+        p.Commit(ChimePath, louder with { Layers = [Rain.Layers[0] with { Length = -1 }] });
+        Render(p.Audio, 100);
+        Assert.Equal((true, 1), (preview.Holding, p.Audio.Effects.ActiveVoices));
+        p.Commit(ChimePath, louder with { Held = false });
+        Assert.False(preview.Holding);
+        Render(p.Audio, 100);
+        Assert.Equal(0, p.Audio.Effects.ActiveVoices);
+    }
+
+    /// <summary>Another entry selected stops a held sound; one that sounds once rings out, as before.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void LeavingTheEntryEndsAHeldSoundOnly(bool held)
+    {
+        using var p = new PreviewEditor(w =>
+        {
+            w.AddRecord(ChimePath, Rain with { Held = held, Layers = [Rain.Layers[0] with { Length = 3 }] });
+            w.AddRecord("audio/effects/other", Chime);
+        });
+        p.Select(ChimePath);
+        p.Editor.Click(p.Control("play"));
+        Render(p.Audio!, 20);
+        p.Select("audio/effects/other");
+        Render(p.Audio!, 40);
+        Assert.Equal(held ? 0 : 1, p.Audio!.Effects.ActiveVoices);
+    }
+
     [Fact]
     public void SpacePlaysTheEffectUnlessAControlTakesIt()
     {

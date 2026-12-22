@@ -102,6 +102,19 @@ public class MusicLibraryTests
         RecordFixtures.Ensure("two-themes", new ThemeOrder { Themes = ["alder-vale", "combat@alder-vale"] });
         RecordFixtures.Ensure("every-field", SampleEffect);
         RecordFixtures.Ensure("defaults", new EffectPatch { Layers = [new() { Source = EffectSource.Sine, Length = 0.1 }] });
+        // Version 2 (GM4 step A8): held.
+        RecordFixtures.Ensure("held", SampleEffect with { Held = true });
+    }
+
+    /// <summary>A version 1 patch reads as one that sounds once; the rest as it was.</summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void APatchOfVersionOneSoundsOnce(string extension)
+    {
+        var (value, table) = RecordFixtures.Load("audio.effect", "every-field", extension);
+        Assert.Contains(("audio.effect", 1, true), table);
+        RecordAssert.Equal(SampleEffect with { Held = false }, value);
     }
 
     /// <summary>The JSON names are the records' own (Q22), and a patch left on its defaults reads them back (the effect fixtures' JavaScript states the same defaults).</summary>

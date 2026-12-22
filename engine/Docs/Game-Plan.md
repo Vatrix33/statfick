@@ -320,7 +320,7 @@ the user's go, its questions asked first (GP-6).
   - Port task 15's world weather (GP-10): the regions' climates as drifting, easing weather fronts, shown on the map,
     snow, sand and heavy rain slowing travel.
   - Started 2026-12-22 on the user's go, while GM3 is being finished: its ten questions answered early (2026-11-20),
-    GM4-11 to GM4-18 on 2026-12-22 ("Decisions for GM4"), GM4-19 to GM4-47 open; its design doc `Docs/Game/World.md`
+    GM4-11 to GM4-19 and GM4-28 to GM4-31 on 2026-12-22 ("Decisions for GM4"), 24 open; its design doc `Docs/Game/World.md`
     (44 steps in five waves, the old world's oracle and the records first).
 - [ ] **GM5 Combat core: the battle, its rules and its stage:**
   - The turn meter, 5 AP, every action, damage, hit and crit, reactions, the old timed effects and task 12's 12
@@ -1436,7 +1436,7 @@ GM12's kept section, "What the player gets" and "What the old game has"; within 
 dungeon in the rocky highlands at Levels 50–56 whatever band the region gets, DG65; the carriage may cross them
 by the ground, with an open way through each, W33, GM4-18);
 the region crossfade in the engine's soundtrack (an engine change, tested against `music.js` in Chromium; the small task
-"Music switch during a fade-in" touches the same code).
+"Music switch during a fade-in" touches the same code; both done, steps A2 and A8).
 
 **Port task 15, Weather (GP-10).** The world's weather is built here: each region's climate (its events and how often,
 drafted and approved, WX13) as weather fronts that form, drift with a prevailing wind and ease (WX2, WX8, WX9: which
@@ -1483,8 +1483,8 @@ quests), GM13 (sites), GM16 (dungeon entrances, DG5, DG72).
 
 **Weight: XL.** About 5,800 old lines; terrain for 20 regions, 41 feature kinds, 30 places, the vehicles.
 
-**Open questions for the user.** GM4-1 to GM4-18 and GM4-48 to GM4-53 are answered ("Decisions for GM4" below). **GM4-19
-to GM4-47 are open:** the detail round, with options, the recommended one first, and the step that waits for each, in
+**Open questions for the user.** GM4-1 to GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 are answered ("Decisions for GM4"
+below). **GM4-20 to GM4-27 and GM4-32 to GM4-47 are open:** the detail round, with options, the recommended one first, and the step that waits for each, in
 `Docs/Game/World.md`, "Open questions".
 - GM4-1 **The map's finish:** (a) the 3D terrain in the cel, ink and hatching look, with the old map's parchment frame,
   compass, scale bar and inked labels [recommended: keeps the old map's character]; (b) the 3D terrain with its labels
@@ -1585,6 +1585,14 @@ option; the documents and their data are in `Docs/Game/New-Regions/`:
   caravan trips between the old castle cities shorter and cheaper.
 - GM4-51 **Starfall over the Starpit Plain:** one night in 6; elsewhere it stays about one in 30.
 - GM4-52 **The Starpit Plain's south:** the Iron Barrens (Level 28–33) fill it, and the carriage may drive there.
+- GM4-19 **The engine's sound:** both repairs: the music always fades, also when it changes inside a fade-in or fade-out,
+  and a started sound can be held, faded and stopped (step A8).
+- GM4-28 **The old window's small faults:** all six repaired: the button "Whole map", the bar to 500 km, the arrow keys
+  always, Space nothing there, a trip finished at quitting and only to be skipped.
+- GM4-29 **The weather in the header:** beside the light's word, "Dusk · Light Rain"; in clear weather only "Dusk".
+- GM4-30 **The map's sounds:** eleven: steps, hooves, the boat's waves, the caravan's wheels, rain, thunder, wind, hail, a
+  destination set, an arrival, a region entered for the first time; each approved by ear.
+- GM4-31 **Where the weather is heard:** only on the open map.
 - GM4-53 **The route planner:** always the fastest way, on foot and by carriage, over any distance, never over ground the
   carriage can't drive. Some old journeys get quicker, none slower than the old planner's way over the same land.
 
@@ -2721,10 +2729,10 @@ by ear on 2026-11-02); the game ports `desiredTheme` (region theme, else `alder-
 exists, else `combat`; a boss's theme, else `combat`) in GM4 and GM5, and the crossfade in GM4. New themes: two per new
 region (GM4-10, was GM12-3) and 23 for the dungeons and their bosses (GM16), written in the composer's notation, checked
 against Chromium renders of the old composer (which plays any score) and approved by ear. Task 15's weather gets its
-sounds with the map's (GM4-8: rain and thunder for every rain event, wind, sand, hail …, its list asked as GM4-30) and,
+sounds with the map's (GM4-8: rain and thunder for every rain event, wind, sand, hail …, its list GM4-30's) and,
 if GM10-2 gives them ambience, the stages' (GM10-2). Sound effects: none in the old game; the port adds them
 (2026-11-03); the engine's `SoundEffects` (patches as data at `audio/effects/<name>`, `Actor.Sounds` for clip events,
-seeded variation, voice limits of 4 per patch and 32 in all; no stop yet: the small task "A stop for sound effects").
+seeded variation, voice limits of 4 per patch and 32 in all; held, faded and stopped since GM4's step A8).
 When and which (GM1-6): each milestone makes its own aspect's sounds, their list asked with its questions and approved
 by ear (GM4-8, GM5-4, GM6-2, GM7-3, GM9-5, GM10-2, GM13-2); GM1's own are the interface's, buttons and windows opening
 and closing as well as game events (GM1-11): eight, in paper and ink (Q13, Q14 of GM1's detail round), the effects
@@ -2782,8 +2790,10 @@ and waits for the user's go, asked when its milestone reaches it:
   GM3's step 10 (`Docs/Game/Arms.md`). **Done by GM3 step 10** (2026-12-12; `Docs/Compositing-Port.md`, "What the
   painter paints"): a scroller's contents painted within Blink's cull rect; 2,021 rows 4.14 ms a frame on the GPU.
 - "Music switch during a fade-in": the region crossfade (GM4). Checked by GM4's step A2 (2026-12-22): the old game cuts
-  too, at about 1 in 14 quanta, and the port at the same ones; the repair is step A8's (GM4-19).
+  too, at about 1 in 14 quanta, and the port at the same ones. **Done by step A8** (2026-12-22, GM4-19): the port always
+  fades.
 - "A stop for sound effects": GM1-6's sounds (GM1's own don't need it: each ends by itself, `Docs/Game/Foundation.md`).
+  **Done by GM4's step A8** (2026-12-22; `Docs/Audio.md`, "Held sounds").
 - The CSS today's old stylesheet uses and the engine lacks (`@property`, `-webkit-text-fill-color`, `background-clip:
   text`): GM1's step 1a, before the recapture (found 2026-11-13). Done by step 1a (2026-11-13).
 - The 1.65 findings in UI the game uses (control labels a device pixel low, text grayscale in a composited box, beside a
@@ -3005,8 +3015,8 @@ early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the ra
 started on 2026-12-04, its GM3-7, detail round (Q1–Q16) and three picture questions (O1–O3) answered that day
 (`Docs/Game/Arms.md`); GM4's the same day (GM4-4 by GP-9, the rest with a follow-up, GM4-2b; "Decisions for GM4"); they
 stay in the list below, marked. GM4 started on 2026-12-22: GM4-11, raised that day, and GM4-12 to GM4-18 were answered
-the same day, and so were GM4-48 to GM4-53, with the three new regions' drafts; GM4-19 to GM4-47 are open
-(`Docs/Game/World.md`, "Open questions"). The sound questions are asked with
+the same day, and so were GM4-48 to GM4-53, with the three new regions' drafts, GM4-19 and GM4-28 to GM4-31; GM4-20 to
+GM4-27 and GM4-32 to GM4-47 are open (`Docs/Game/World.md`, "Open questions"). The sound questions are asked with
 their milestones (GM1-6).
 
 - GM3-1 Item models' detail: close-up / battle size / two models. Answered: close-up.
@@ -3053,8 +3063,13 @@ their milestones (GM1-6).
 - GM4-55 Whether the weather follows seasons. Answered: yes, four.
 - GM4-57 How long a season lasts. Answered: 30 days, the first one spring.
 - GM4-63 How the date is shown. Answered: the day of the season, with the year from the second one on.
-- GM4-19 to GM4-47 GM4's detail round: the engine's sound, the weather, the window and its sounds, the land's look, the
-  start screen's music, Dev Mode's map tools: `Docs/Game/World.md`, "Open questions".
+- GM4-19 The engine's sound: both repairs / only the sounds / only the music. Answered: both.
+- GM4-28 The old window's six small faults repaired: all six / four / none. Answered: all six.
+- GM4-29 The weather in the header: both words / in place of the light's word. Answered: both.
+- GM4-30 The map's sounds: eleven / eight / fifteen. Answered: eleven.
+- GM4-31 Where the weather is heard: only on the open map / also on the sheet. Answered: only on the open map.
+- GM4-20 to GM4-27 and GM4-32 to GM4-47 GM4's detail round: the weather, the land's look, the start screen's music, Dev
+  Mode's map tools: `Docs/Game/World.md`, "Open questions".
 - GM5-1 Battle views. Answered: the 3D stage only.
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
@@ -3097,10 +3112,10 @@ their milestones (GM1-6).
 
 Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15), GM3
 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
-2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 29 (GM4-19 to GM4-47; GM4-4
-answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to GM4-18 and GM4-48
-to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11
-2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 61 in all (55 when the plan was written).
+2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 24 (GM4-20 to GM4-27, GM4-32 to
+GM4-47; GM4-4 answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to
+GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11
+2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 56 in all (55 when the plan was written).
 
 ## Status
 
@@ -3664,3 +3679,6 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   too stops dead now and then when it changes inside a fade, about 1 time in 14; GM4-19's text corrected so
   (`Docs/Game/World.md`, "Open questions"). Which theme plays where is step D3's. 65 questions open,
   29 of them GM4's, as before.
+- **2026-12-22, GM4 step A8 done: the music always fades, sounds can be held, faded and stopped (the branch
+  `gm4-crossfade`, on A2, A8-COUNTS):** the engine's part of the map's rain, wind and waves; the editor's Stop stops sound
+  effects too. GM4-19 and GM4-28 to GM4-31 answered and recorded. 60 questions open, 24 of them GM4's.

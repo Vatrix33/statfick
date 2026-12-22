@@ -45,6 +45,50 @@ if (args.Contains("--effects"))
     }
     return;
 }
+if (args.Contains("--held"))
+{
+    // A theme with eight held sounds on top (Docs/Audio.md, "Held sounds"): noise in two bands and a tone each, as rain, wind or
+    // waves, each asked for another volume sixty times a second, as distances and strengths change; then the eight silent.
+    var id = args.FirstOrDefault(a => a != "--held") ?? "alder-vale";
+    foreach (var run in new[] { "warm-up", "theme alone", "with 8 held sounds", "with the 8 silent" })
+    {
+        var system = new AudioSystem(new AudioGraph(Rate, 2), music);
+        system.RoomsReady.Wait();
+        var sounds = new PlayingSound[8];
+        for (var i = 0; i < sounds.Length; i++)
+        {
+            system.Effects.Register($"held{i}", new EffectPatch
+            {
+                Held = true,
+                Layers = [
+                    new EffectLayer { Source = EffectSource.Noise, Filter = new EffectFilter { Type = EffectFilterType.Lowpass, Frequency = 400 + 100 * i }, Attack = 0.5, Level = 0.5, Length = 1 },
+                    new EffectLayer { Source = EffectSource.Noise, Filter = new EffectFilter { Type = EffectFilterType.Bandpass, Frequency = 2000 + 300 * i, Q = 2 }, Attack = 0.5, Level = 0.3, Length = 1 },
+                    new EffectLayer { Source = EffectSource.Sine, Frequency = 60 + 10 * i, Attack = 0.5, Level = 0.2, Length = 1 },
+                ],
+                Level = 0.05,
+            });
+            if (run != "theme alone")
+                sounds[i] = system.Effects.Start($"held{i}", run == "with the 8 silent" ? 0 : 0.5);
+        }
+        system.Music.Play(id);
+        var bus = new AudioBus(2, AudioGraph.RenderQuantumFrames);
+        var times = new List<double>();
+        var quanta = 60 * Rate / AudioGraph.RenderQuantumFrames;
+        for (var q = 0; q < quanta; q++)
+        {
+            var begin = Stopwatch.GetTimestamp();
+            if (run is "warm-up" or "with 8 held sounds" && q % 6 == 0)
+                for (var i = 0; i < sounds.Length; i++)
+                    sounds[i].FadeTo(0.5 + 0.4 * Math.Sin(q / 200.0 + i), 1 / 30.0);
+            system.BeforeQuantum();
+            system.Graph.RenderQuantum(bus);
+            times.Add((Stopwatch.GetTimestamp() - begin) * 1000.0 / Stopwatch.Frequency);
+        }
+        var sorted = times.Order().ToArray();
+        Console.WriteLine($"{id}, {run}: mean {times.Average():F3} ms, p99 {sorted[(int)(0.99 * sorted.Length)]:F3}, p99.9 {sorted[(int)(0.999 * sorted.Length)]:F3}, max {sorted[^1]:F3}, over budget {times.Count(t => t > budget)} of {times.Count}, voices {system.Effects.ActiveVoices}");
+    }
+    return;
+}
 if (args.Contains("--crossfade"))
 {
     // A journey through the themes (the 17 regions' by default), a border crossed every 12 s, three times round, then one

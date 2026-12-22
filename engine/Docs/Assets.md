@@ -1329,7 +1329,7 @@ the importer `Tools/Scripts/make-music-data.sh` with `Tools/AudioReference/music
 - **Records** (Q22): `audio.theme` (`ThemeSpec`), `audio.eq`, `audio.section`, `audio.layer`, `audio.harmony`,
   `audio.doubling`, `audio.instrument`, `audio.percussion`, `audio.room` (positional), `audio.theme-order`
   (`ThemeOrder`: the theme ids), and for effects `audio.effect` (`EffectPatch`), `audio.effect-layer`,
-  `audio.effect-filter`, `audio.effect-range`; all version 1, fields numbered in declaration order, the
+  `audio.effect-filter`, `audio.effect-range`; all version 1 (`audio.effect` 2 since GM4's step A8: `held`), fields numbered in declaration order, the
   JSON names the properties' own (`timpaniOctave`, `doublings`, a drums layer's `drums` as an object in the
   spec's order, a layer's `pattern` and `drums`, `degree` and `degrees` apart where the old `p` and `deg`
   held either). An absent key is null and the composer applies the old defaults; a percussion voice's

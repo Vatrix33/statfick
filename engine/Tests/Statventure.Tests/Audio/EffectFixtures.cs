@@ -11,7 +11,7 @@ namespace Statventure.Tests.Audio;
 /// </summary>
 internal static class EffectJson
 {
-    public const string Types = "\"$types\": { \"audio.effect\": 1, \"audio.effect-layer\": 1, \"audio.effect-filter\": 1, \"audio.effect-range\": 1 }, ";
+    public const string Types = "\"$types\": { \"audio.effect\": 2, \"audio.effect-layer\": 1, \"audio.effect-filter\": 1, \"audio.effect-range\": 1 }, ";
 
     public static EffectPatch Parse(string json)
     {
@@ -30,6 +30,8 @@ internal static partial class AudioFixtures
     /// </summary>
     const string EffectFunctions = """
         const fxNoise = (() => { const b = ctx.createBuffer(1, ctx.sampleRate * 2, ctx.sampleRate), d = b.getChannelData(0), r = mulberry(9001); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; return b; })();
+        let fxHeld = null;
+        const fxHeldNoise = () => { if (!fxHeld) { fxHeld = ctx.createBuffer(1, ctx.sampleRate * 12, ctx.sampleRate); const d = fxHeld.getChannelData(0), r = mulberry(9002); for (let i = 0; i < d.length; i++) d[i] = r() * 2 - 1; } return fxHeld; };
         const fxRandom = mulberry(7001);
         const fxVoices = [];
         const fxHz = value => Math.max(30, Math.min(ctx.sampleRate / 2 - 200, value));
@@ -42,28 +44,33 @@ internal static partial class AudioFixtures
           fxVoices.splice(fxVoices.indexOf(voice), 1);
         };
         const fxPlay = (id, patch, volume = 1, pan = 0, pitch = 1) => {
-          const maxVoices = patch.maxVoices ?? 4;
+          pitch *= fxDraw(patch.pitch);
+          const draw = fxDraw(patch.volume), gainOf = volume => (patch.level ?? 1) * volume * draw;
+          const sound = { id, patch, volume, pan, pitch, gainOf, silentFrom: Infinity, voice: null };
+          if (!patch.held || volume !== 0) fxSound(sound, volume);
+          return sound;
+        };
+        const fxSound = (sound, volume) => {
+          const { id, patch, pan, pitch, gainOf } = sound, maxVoices = patch.maxVoices ?? 4;
           while (fxVoices.filter(v => v.id === id).length >= maxVoices) fxSteal(fxVoices.find(v => v.id === id));
           while (fxVoices.length >= 32) fxSteal(fxVoices[0]);
-          pitch *= fxDraw(patch.pitch);
-          const level = (patch.level ?? 1) * volume * fxDraw(patch.volume);
           const when = ctx.currentTime;
           const voiceGain = ctx.createGain();
-          voiceGain.gain.value = level;
+          voiceGain.gain.value = gainOf(volume);
           const panner = ctx.createStereoPanner();
           panner.pan.value = Math.max(-1, Math.min(1, pan));
           voiceGain.connect(panner);
           panner.connect(ctx.destination);
-          const nodes = [voiceGain, panner], sources = [];
-          let last = null, lastStop = -Infinity;
+          const nodes = [voiceGain, panner], sources = [], layers = [];
+          let left = patch.layers.length;
           for (const layer of patch.layers) {
             const attack = layer.attack ?? 0.002, start = when + (layer.delay ?? 0), stop = start + attack + layer.length + 0.05;
             let source;
             if (layer.source === "noise") {
               source = ctx.createBufferSource();
-              source.buffer = fxNoise;
+              source.buffer = patch.held ? fxHeldNoise() : fxNoise;
               source.loop = true;
-              source.start(start, fxRandom() * 1.5);
+              source.start(start, fxRandom() * (patch.held ? 9 : 1.5));
             } else {
               source = ctx.createOscillator();
               if (layer.source === "harmonics") source.setPeriodicWave(ctx.createPeriodicWave(new Float32Array(layer.harmonics.length), Float32Array.from(layer.harmonics)));
@@ -72,7 +79,7 @@ internal static partial class AudioFixtures
               if (layer.frequencyTo !== undefined) source.frequency.exponentialRampToValueAtTime(fxHz(layer.frequencyTo * pitch), start + (layer.sweepTime ?? layer.length * 0.6));
               source.start(start);
             }
-            source.stop(stop);
+            if (!patch.held) source.stop(stop);
             let head = source;
             if (layer.filter) {
               const f = layer.filter, filter = ctx.createBiquadFilter();
@@ -88,21 +95,75 @@ internal static partial class AudioFixtures
             const envelope = ctx.createGain();
             envelope.gain.setValueAtTime(0.0001, start);
             envelope.gain.linearRampToValueAtTime(layer.level ?? 1, start + attack);
-            envelope.gain.setTargetAtTime(0, start + attack, layer.length / 4);
+            if (!patch.held) envelope.gain.setTargetAtTime(0, start + attack, layer.length / 4);
             head.connect(envelope);
             envelope.connect(voiceGain);
             nodes.push(source, envelope);
             sources.push(source);
-            if (stop > lastStop) { last = source; lastStop = stop; }
+            layers.push({ source, envelope: envelope.gain, start, stop: patch.held ? Infinity : stop, length: layer.length });
           }
-          const voice = { id, gain: voiceGain, sources };
+          const voice = { id, gain: voiceGain, sources, layers, steady: gainOf(volume), steadyFrom: when };
+          sound.voice = voice;
           fxVoices.push(voice);
-          last.onended = () => {
+          for (const source of sources) source.onended = () => {
+            if (--left > 0) return;
             const index = fxVoices.indexOf(voice);
             if (index >= 0) fxVoices.splice(index, 1);
             for (const node of nodes) node.disconnect();
           };
         };
+
+        """;
+
+    /// <summary>
+    /// A started sound's calls on Web Audio (PlayingSound's), stated as the graph is: a fade is a hold and a straight line (a value
+    /// that was already steady set anew where the line starts, which a hold leaves out: AudioParam.LineTo), a held
+    /// sound faded to 0 gives its nodes up at the first quantum past the fade's end and gets new ones when it is faded up, a
+    /// release is a hold and the layer's decay. fxHold is AudioParam.Hold: one rounding step later where the quantum's time,
+    /// times the rate, rounds below its first frame.
+    /// </summary>
+    const string HeldFunctions = """
+        const fxBits = new BigInt64Array(1), fxTime = new Float64Array(fxBits.buffer);
+        const fxHold = (param, now) => {
+          if (now * ctx.sampleRate < Math.round(now * ctx.sampleRate)) { fxTime[0] = now; fxBits[0]++; now = fxTime[0]; }
+          param.cancelAndHoldAtTime(now);
+          return now;
+        };
+        const fxSounds = [];
+        const fxStart = (...call) => { const sound = fxPlay(...call); fxSounds.push(sound); return sound; };
+        const fxRamp = (sound, gain, seconds) => {
+          const now = ctx.currentTime, end = now + Math.max(seconds, 0.005), voice = sound.voice, held = fxHold(voice.gain.gain, now);
+          if (voice.steadyFrom < held) voice.gain.gain.setValueAtTime(voice.steady, held);
+          voice.gain.gain.linearRampToValueAtTime(gain, end);
+          voice.steady = gain;
+          voice.steadyFrom = end;
+          return end;
+        };
+        const fxFadeTo = (sound, volume, seconds) => {
+          if (!sound.voice) fxSound(sound, 0);
+          const end = fxRamp(sound, sound.gainOf(volume), seconds);
+          sound.silentFrom = volume === 0 ? end : Infinity;
+        };
+        const fxRelease = sound => {
+          const now = ctx.currentTime;
+          for (const layer of sound.voice.layers) {
+            if (layer.start <= now) layer.envelope.setTargetAtTime(0, fxHold(layer.envelope, now), layer.length / 4);
+            layer.source.stop(layer.start <= now ? now + layer.length + 0.05 : now);
+          }
+        };
+        const fxStop = (sound, seconds) => {
+          const end = fxRamp(sound, 0, seconds);
+          for (const layer of sound.voice.layers) layer.source.stop(Math.min(layer.stop, end));
+        };
+        quantum(() => {
+          for (const sound of fxSounds)
+            if (sound.silentFrom <= ctx.currentTime) {
+              for (const source of sound.voice.sources) source.stop(ctx.currentTime);
+              fxVoices.splice(fxVoices.indexOf(sound.voice), 1);
+              sound.voice = null;
+              sound.silentFrom = Infinity;
+            }
+        });
 
         """;
 
@@ -131,6 +192,58 @@ internal static partial class AudioFixtures
             system.BeforeQuantum();
             r.EveryQuantum.Add(system.BeforeQuantum);
         }, tolerance) with { Quanta = true };
+    }
+
+    /// <summary>A started sound's calls at given times, in Chromium and on the audio system's effects.</summary>
+    static AudioFixture Held(string name, double seconds, string json, double volume, params (double Time, HeldCall Call, double Volume, double Seconds)[] calls)
+    {
+        var script = EffectFunctions + HeldFunctions + FormattableString.Invariant($"const sound = fxStart(\"a\", {json}, {volume:R});\n") + string.Concat(calls.Select(c =>
+            FormattableString.Invariant($"at({c.Time:R}, () => {c.Call switch
+            {
+                HeldCall.Fade => FormattableString.Invariant($"fxFadeTo(sound, {c.Volume:R}, {c.Seconds:R})"),
+                HeldCall.Release => "fxRelease(sound)",
+                _ => FormattableString.Invariant($"fxStop(sound, {c.Seconds:R})"),
+            }});\n")));
+        return F(name, 2, (int)Math.Ceiling(seconds * 22050), 22050, script, r =>
+        {
+            var system = new AudioSystem(r.G, TestMusic.Library);
+            system.Effects.Register("a", EffectJson.Parse(json));
+            var sound = system.Effects.Start("a", volume);
+            foreach (var c in calls)
+                r.Suspend(c.Time, () =>
+                {
+                    if (c.Call == HeldCall.Fade)
+                        sound.FadeTo(c.Volume, c.Seconds);
+                    else if (c.Call == HeldCall.Release)
+                        sound.Release();
+                    else
+                        sound.Stop(c.Seconds);
+                });
+            system.BeforeQuantum();
+            r.EveryQuantum.Add(system.BeforeQuantum);
+        }, Exact) with { Quanta = true };
+    }
+
+    enum HeldCall { Fade, Release, Stop }
+
+    static IEnumerable<AudioFixture> HeldSounds()
+    {
+        // Held past the end of its noise (twelve seconds, the first layer's from 8.7 s on: it begins again after 3.3), then let go: each
+        // layer dies away over its length.
+        yield return Held("fx-held", 4.2, """{ "held": true, "level": 0.7, "layers": [{ "source": "noise", "filter": { "type": "lowpass", "frequency": 900 }, "attack": 0.4, "level": 0.6, "length": 0.4 }, { "source": "noise", "filter": { "type": "bandpass", "frequency": 1500, "frequencyTo": 2500, "sweepTime": 0.5, "q": 2 }, "attack": 0.1, "delay": 0.2, "level": 0.3, "length": 0.2 }] }""", 1,
+            (3.5, HeldCall.Release, 0, 0));
+        // Faded up, turned round inside that fade, then asked for a new volume at every quantum as a distance would, and stopped.
+        const double Quantum = 128 / 22050.0;
+        yield return Held("fx-held-fades", 1.6, """{ "held": true, "layers": [{ "source": "sine", "frequency": 220, "attack": 0.02, "length": 0.3 }, { "source": "noise", "filter": { "type": "lowpass", "frequency": 2000 }, "attack": 0.05, "level": 0.3, "length": 0.3 }], "volume": { "min": 0.7, "max": 0.9 } }""", 0.5,
+            [(0.3, HeldCall.Fade, 1, 0.3), (0.4, HeldCall.Fade, 0.2, 0.2),
+             .. Enumerable.Range(121, 70).Select(q => (q * Quantum - 0.001, HeldCall.Fade, 0.2 + 0.8 * Math.Sin((q - 120) / 70.0 * Math.PI), 1 / 60.0)),
+             (1.2, HeldCall.Stop, 0, 0.1)]);
+        // Started silent, faded up, to nothing (its nodes go) and up again, as new; let go while a layer still rises and the last hasn't begun.
+        yield return Held("fx-held-sleep", 1.4, """{ "held": true, "layers": [{ "source": "noise", "filter": { "type": "lowpass", "frequency": 1200 }, "attack": 0.2, "length": 0.3 }, { "source": "triangle", "frequency": 330, "attack": 0.01, "delay": 0.15, "level": 0.5, "length": 0.2 }] }""", 0,
+            (0.1, HeldCall.Fade, 1, 0.1), (0.5, HeldCall.Fade, 0, 0.1), (0.75, HeldCall.Fade, 0.8, 0.05), (0.87, HeldCall.Release, 0, 0));
+        // One that sounds once, as a thunder does, faded while it dies away and stopped before its end.
+        yield return Held("fx-once-faded", 1.2, """{ "layers": [{ "source": "noise", "filter": { "type": "lowpass", "frequency": 500, "frequencyTo": 80 }, "attack": 0.02, "length": 1.5 }, { "source": "sine", "frequency": 60, "attack": 0.05, "level": 0.6, "length": 0.4 }] }""", 1,
+            (0.2, HeldCall.Fade, 0.3, 0.3), (0.35, HeldCall.Fade, 0.9, 0.1), (0.6, HeldCall.Stop, 0, 0.3));
     }
 
     static IEnumerable<AudioFixture> Effects()
