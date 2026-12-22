@@ -2903,8 +2903,8 @@ The sound questions are asked with their milestones (GM1-6).
 
 Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15),
 GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
-2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 0 (GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
-36 in all (55 when the plan was written).
+2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 1 (GM4-11, added 2026-12-22; GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
+37 in all (55 when the plan was written).
 
 ## Status
 
@@ -3411,4 +3411,4 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   the manager's art in scratch and what step 18 takes from it brought up to date (`Docs/Game/Arms.md`, "How it works",
   "The manager's art in scratch"); GM2's Q85 named so where GM3's passages cite it.
 - **2026-12-22, GM4-11 added (docs only, a cloud session):** a new open question for GM4's start, on the user's word:
-  whether the regions are built as data so later map expansions need no code (GM4, "Open questions for the user").
+  whether the regions are built as data so later map expansions need no code (GM4, "Open questions for the user"); 37 questions open.
