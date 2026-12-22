@@ -1,0 +1,7 @@
+world.keep 1
+  1 road: float64 (required)
+  2 castleCity: float64 (required)
+  3 town: float64 (required)
+  4 site: float64 (required)
+  5 exit: float64 (required)
+  6 start: float64 (required)

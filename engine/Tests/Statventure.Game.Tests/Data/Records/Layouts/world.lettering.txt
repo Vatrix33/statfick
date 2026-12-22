@@ -1,0 +1,5 @@
+world.lettering 1
+  1 text: string (required)
+  2 at: world.point (required)
+  3 angle: float64 = 0
+  4 water: bool = false

@@ -1520,6 +1520,20 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - A reader that asks for a field by a wrong name with `TryGetProperty` reads "none" everywhere and no test of counts
     notices: name at least one record that has the field (`requiresClass`, Nocturne Keep).
 
+- 2026-12-22 (the PC, a worker on the branch `gm4-records`): **GM4 step A5, the world as records** (`Docs/Assets.md`, "The
+  world's records"). Gotchas:
+  - A check that can't read what it asks for passes silently. The checks first kept the world by the bytes of its entries, and
+    `VirtualFileSystem.ReadAllBytes` refuses records, so every check saw an empty world and found nothing, in under a millisecond.
+    Break each check once before believing it, and look at its time.
+  - The editor changes the bytes under a file system without a Reload, so nothing a check reads may be kept per file system;
+    `WorldReach` keeps one answer by the digest of all it was asked of.
+  - A mod's numbers can be anything: a land at x -1e9 made the reach search's grid overflow. Measure before making room.
+  - A JSON file without `"$types"` is packed as a plain file, not a record; the packer says nothing.
+  - A new pack with a new top folder moves what the packs' note above lists, and since then also the last row of
+    `EntryListTests` (End goes to `world/continent`, an entry, not a folder).
+  - Unsetting `WAYLAND_DISPLAY` doesn't keep a test's window off a compositor: Wayland then takes `wayland-0`. Run in a cage
+    of your own.
+
 ## Found elsewhere (not fixed)
 
 Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.

@@ -1,0 +1,224 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.climb": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "Stoneveil Summit",
+  "order": 40,
+  "uncharted": false,
+  "origin": {
+    "x": -406,
+    "y": -5100
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "At the roof of the world",
+  "titleEmphasis": "roof of the world",
+  "description": "The last road ends below a frozen crown of sheer rock and dragon eyries. Ancient dragons and giants alone endure this height; there are no settlements.",
+  "levels": {
+    "minimum": 85,
+    "maximum": 95
+  },
+  "start": {
+    "x": 820,
+    "y": 948
+  },
+  "retreat": "high-stoneveil",
+  "speed": 3,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "carriageBarred": "The carriage cannot climb the Stoneveil's steep mountain roads.",
+  "climb": {
+    "south": 0.7083333333333334,
+    "north": 1
+  },
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 820,
+        "y": 1020
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 900,
+            "y": 845
+          },
+          "second": {
+            "x": 635,
+            "y": 765
+          },
+          "to": {
+            "x": 760,
+            "y": 610
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 890,
+            "y": 485
+          },
+          "second": {
+            "x": 700,
+            "y": 385
+          },
+          "to": {
+            "x": 820,
+            "y": 285
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "windcut-ascent",
+      "name": "Windcut Ascent",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "top": 735
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 85,
+        "maximum": 88
+      }
+    },
+    {
+      "id": "giant-steps",
+      "name": "Giant Steps",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "right": 440
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 86,
+        "maximum": 90
+      }
+    },
+    {
+      "id": "dragon-eyries",
+      "name": "Dragon Eyries",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1160
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 90,
+        "maximum": 95
+      }
+    },
+    {
+      "id": "frozen-crown",
+      "name": "Frozen Crown",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 330
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 92,
+        "maximum": 95
+      }
+    },
+    {
+      "id": "cloudbreak-ridge",
+      "name": "Cloudbreak Ridge",
+      "shapes": [],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 88,
+        "maximum": 92
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "WINDCUT ASCENT",
+      "at": {
+        "x": 220,
+        "y": 895
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "GIANT STEPS",
+      "at": {
+        "x": 240,
+        "y": 555
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "CLOUDBREAK RIDGE",
+      "at": {
+        "x": 795,
+        "y": 610
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DRAGON EYRIES",
+      "at": {
+        "x": 1340,
+        "y": 555
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE FROZEN CROWN",
+      "at": {
+        "x": 800,
+        "y": 70
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "stoneveil-summit",
+  "battleTheme": "combat@stoneveil-summit",
+  "climate": "stoneveil-summit",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

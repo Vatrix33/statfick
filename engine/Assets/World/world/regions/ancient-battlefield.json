@@ -1,0 +1,310 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "Ancient Battlefield",
+  "order": 160,
+  "uncharted": false,
+  "origin": {
+    "x": -4254,
+    "y": 8710
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the war never ended",
+  "titleEmphasis": "never ended",
+  "description": "Broken roadstones cut through a vast field of rusted weapons, collapsed trenches and mass graves. Scavengers, undead, vampires and renegade vampire hunters fight over what remains.",
+  "levels": {
+    "minimum": 65,
+    "maximum": 75
+  },
+  "start": {
+    "x": 1532,
+    "y": 565
+  },
+  "retreat": "bloodstone-coast",
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1620,
+        "y": 565
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1430,
+            "y": 550
+          },
+          "to": {
+            "x": 1220,
+            "y": 540
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1085,
+        "y": 530
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 925,
+            "y": 490
+          },
+          "to": {
+            "x": 780,
+            "y": 480
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 635,
+        "y": 485
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 480,
+            "y": 495
+          },
+          "to": {
+            "x": 350,
+            "y": 500
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 330,
+        "y": 400
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 350,
+            "y": 250
+          },
+          "second": {
+            "x": 470,
+            "y": 120
+          },
+          "to": {
+            "x": 500,
+            "y": -20
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "bloodied-trenches",
+      "name": "Bloodied Trenches",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1040,
+            "y": 760
+          },
+          "rx": 370,
+          "ry": 160
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 72,
+        "maximum": 75
+      }
+    },
+    {
+      "id": "bone-pits",
+      "name": "Bone Pits",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1110,
+            "y": 255
+          },
+          "rx": 250,
+          "ry": 180
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 67,
+        "maximum": 71
+      }
+    },
+    {
+      "id": "mass-graves",
+      "name": "Mass Graves",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 580,
+            "y": 260
+          },
+          "rx": 305,
+          "ry": 200
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 70,
+        "maximum": 74
+      }
+    },
+    {
+      "id": "scavenger-verge",
+      "name": "Scavenger Verge",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1170
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 65,
+        "maximum": 68
+      }
+    },
+    {
+      "id": "silent-westfield",
+      "name": "Silent Westfield",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "right": 420
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 72,
+        "maximum": 75
+      }
+    },
+    {
+      "id": "shattered-causeway",
+      "name": "Shattered Causeway",
+      "shapes": [],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 68,
+        "maximum": 72
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "SCAVENGER VERGE",
+      "at": {
+        "x": 1370,
+        "y": 205
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BONE PITS",
+      "at": {
+        "x": 1110,
+        "y": 245
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "MASS GRAVES",
+      "at": {
+        "x": 570,
+        "y": 230
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SHATTERED CAUSEWAY",
+      "at": {
+        "x": 810,
+        "y": 440
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BLOODIED TRENCHES",
+      "at": {
+        "x": 1030,
+        "y": 785
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SILENT WESTFIELD",
+      "at": {
+        "x": 260,
+        "y": 720
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "ancient-battlefield",
+  "battleTheme": "combat@ancient-battlefield",
+  "climate": "ancient-battlefield",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

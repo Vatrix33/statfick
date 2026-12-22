@@ -1,0 +1,12 @@
+{
+  "$types": {
+    "world.weather": 1
+  },
+  "name": "Heavy Ash",
+  "order": 160,
+  "rank": 0,
+  "easesTo": "ashfall",
+  "roadSpeed": 1,
+  "offRoadSpeed": 1,
+  "heights": []
+}

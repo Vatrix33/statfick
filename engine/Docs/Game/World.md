@@ -87,6 +87,13 @@ GM4-19 to GM4-47 are the open ones ("Open questions"). The next six came with A6
   over ground the carriage can't drive. Some old journeys get quicker; none may get slower than the old planner's way
   over the same land ("Faults of the old game", 1 and 9; "The rules").
 
+The seasons came with the weather's answers the same day (the records: "How it works", "A5"):
+- **GM4-55 Seasons: "Yes, four seasons".** Not the recommendation. More snow and frost in winter, more thunder in summer,
+  more fog in autumn; the game gets a calendar with seasons.
+- **GM4-57 A season's length: "30 days (Recommended)".** A year of 120 game days; every new hero begins in spring.
+- **GM4-63 How the date is shown: "Day of the season (Recommended)".** "Summer 12 · 08:00", from the second year on
+  "Summer 12, Year 2 · 08:00", and in shops "Stock refreshes at Summer 13 · 06:00". The count of all days goes.
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
@@ -1152,7 +1159,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **A5 The world's records** (a worker, L). *Owns:* `Game.Data/World/`'s records, the converter, `make-world-pack.sh`,
   `world.pak`, the checks across the data, the editor's kinds, layouts and fixtures. *Checked by:* every region, road
   point, zone, place and link equal to the old game's; each check broken once; a test mod that adds a region with a link
-  and a kind of weather.
+  and a kind of weather. **Done 2026-12-22.**
 - **A6 The three new regions' drafts** (a worker, M, then the user). One document a region, with a drawn map on draft 6's
   coast: header texts, zones with levels, ground and speed, settlements, roads, climate row, outlines for GM9–GM11, the
   music brief, what shows from above, the harpy dungeon's kept place, the carriage's way through. *Checked by:* a script
@@ -1698,7 +1705,82 @@ their own that Chromium gives some of the map's names and marks on the boat's tr
 
 ### A5: the world's records
 
-*Not done yet.*
+Done 2026-12-22. All the old game's map holds is data, and a mod or an expansion adds a region, a link, a land, a climate,
+a weather or a season by adding files. No code names a region, a weather or a season.
+
+**Where:** the records in `Game/Statventure.Game.Data/World/`, their sources in `Assets/World/`, packed by
+`Tools/Scripts/make-world-pack.sh` into `Assets/Packs/world.pak` (170 KB, 81 entries). The full account, with every check
+in a table, is in `Docs/Assets.md`, "The world's records". The regions, the links, the continent and the land come from the
+converter (`World/OldWorldConverter.cs` in the game's tests, `STATVENTURE_WORLD_DATA=write` with `WorldDataTests`), which
+reads the old modules through the oracle's `world-sources`; the weathers, climates and seasons are files kept by hand.
+
+**Two oracle modules hold the old regions,** for two uses. `world-regions` (A1) is the old world frozen, for the rules'
+tests, whatever the live records become. `world-sources` (A5) is what the records are made from: the roads as the lines and
+curves they were written as, the painted names and the sentences that stood in the old code.
+
+**What differs from the design above:**
+
+- A climate is an entry of its own that a region names, and a land has a name (`world/land/<name>`), so a region past
+  today's coast can bring its own.
+- "Roads closed to the carriage" and "barred altogether" are one field, the sentence the map says (`carriageBarred`): in
+  the old code both bar the whole region.
+- `world.continent` also holds the painted borders' numbers (`world.borders`), the music where a region has none, and
+  which weather is the clear sky (`clear`). `world.weather` has `elsewhere`: what it is over a region whose climate
+  doesn't have it.
+- **The seasons** (GM4-55, GM4-57; the form after A3's prototype was fitted against it): a kind of its own, `world.season`
+  (name, order, `days`, `snowLine`). A climate's fronts, a spell and a source each have a map by season of plain numbers in
+  the place of the year's. How long a weather or a spell lasts is one form, `world.lasts` (`least`, `usual`, `most`; GM4-22,
+  GM4-56). A front has its weather's `lasts` or a speed and life of its own. A source has a list of places, each with a wind
+  of its own if it needs one, and the hours of the day its fronts are born in (fog off a coast or a marsh, GM4-20).
+- Checks beyond the design's: a region that takes no beaten hero in names a retreat, and the retreats end at a
+  settlement; an uncharted region holds nothing; a climate's spells lie over zones its region has; no easing and no
+  `elsewhere` leads round.
+
+**Measured:** `WorldTables.Load` takes 3 to 20 ms (Release; the first time 0.15 s, with the code compiled on the way).
+
+**What the next steps need to know:**
+
+- **Reading it:** `WorldTables.Load(data)` gives `Regions`, `Links`, `Weather` and `Seasons` in their order, `Climates` and
+  `Land` by id, and `Continent`.
+- **B1:** local = (C − origin) / scale. A place's ground is within its radius of 32, an exit's within 34, both numbers of
+  the old code, not of the records; a site keeps radius × 1.4 + 60 C. A point is clamped to its region's map before its
+  zones are asked; in settlements and at sites the region's own speed holds. The Vampire Citadel (a place with `access`)
+  is closed to the carriage, the other places and the sites aren't. In the old game an uncharted region's start keeps no
+  ground. A box's edges belong to it. The one `order` of the regions also settles a point as near to two (the old
+  game's second order gives the same region everywhere: `TheNearestRegionIsTheOldGames`). `WorldReach` and
+  `WorldFooting` are coarse checks for modders, not the rules.
+- **B2:** the regions' order, then the links', numbers the road graph; `roadGap` is 280 C. `arrival` on a link's end is
+  the old `targetPoint` (GM11).
+- **B4, B5:** `WorldLand.At(column, row)` is the signed distance to the shore; the grid begins at −7200, −6100 C, 16 C a
+  step, 1150 × 1069 points. `world.borders` holds blend, bend, inside and corridor; the bake's further numbers make it
+  version 2. Where a region has land of its own, the greater of the two holds. More packs named `world-*.pak` need a
+  change in the engine's list of packs.
+- **A3, B10:** `WorldTables.EasesInto(id)` is a weather's next step down: its `easesTo`, else the clear sky, and null
+  for the clear sky itself. A front's speed may be 0 and a spell's hours over 24; `rank` decides between any two
+  weathers over a place. A climate's `fronts` lists every weather a front can bring there, with 0 for one that is only
+  another's edge; a spell's or a standing weather needn't be in it, a season's front has to: what `fronts` lists the
+  climate has all year, also with 0 in a season. Stormwake's fixed rule is in its climate: at least Light Rain, at most
+  a Thunderstorm, a step more from 20:00 to 05:00 (GM4-24). `elsewhere` is empty in all 23, and fronts, how long each
+  lasts, slowdowns and the other climates are neutral. Ashfall, Heavy Ash and Mana Storm are to keep a speed and a
+  life, the other fronts get `lasts`. **The seasons' `snowLine` is 0 in all four and A3's to fill** (spring -0.10,
+  summer 0.40, autumn -0.02, winter -0.33, with rain turning to snow from the height 0.45 and to a blizzard from 0.60),
+  as are the places of the fog's sources. The shares of time stay out of the records, in the test.
+- **B3, C1:** the season and the date are worked out from the hero's minute and the seasons' days alone, and a save holds only
+  the minute. So a mod that adds a season, or changes how long one is, moves the date in a save already there: day 100 is in
+  winter in a year of four seasons of 30 days, and in autumn when a fifth of 10 days comes before it.
+- **B8, D1:** the date is the day of the season, with the year from the second one on (GM4-63): the season's `name`, and the
+  day counted from 1 within its `days`.
+- **C4, C7:** how the land looks in a season (GM4-58) is a record type of its own to come, not a field of these.
+- **What a later step decides** is a record type of its own, held as null or in an empty list, so `world.region` stays at
+  version 1.
+
+**Tests:** 86 new, 81 of the game and 5 of the editor; 164 mutations, all killed, 14 of them only after tests were
+added for them. `WorldDataTests` holds the records to the old game apart from the converter, `WorldRecordTests` breaks
+each check, `WorldModTests` loads a mod with a region on land of its own, its link, climate, a new weather and a fifth
+season, and leaves eight wrong ones out; `WorldKindTests` are the editor's. Step A1's frozen answers hold them too:
+zone, speed and carriage ground at 111,634 points of its grid and 2,811 close to the lines between zones, and the
+region at 78,576 points. The full runs' counts follow (A5-COUNTS). The 301,234 points of the land were compared by a
+script, each asked a little off its grid point.
 
 ### A6: the three new regions' drafts
 
@@ -1929,3 +2011,5 @@ What only a person at a real window can check, gathered by the steps as they lan
   them ("How it works", A4). Five faults it found are repaired by the new map (GM4-61, the user).
 - **2026-12-22, A1 done (the branch `gm4-oracle`):** the old world's rules measured on the old game's own code (nine
   oracle modules, 2,314 cases) and the old 20 regions frozen for the tests, with the C# side that reads both.
+- **2026-12-22, A5 done (the branch `gm4-records`):** the world's records, their pack `world.pak`, the converter, the
+  checks across the data and the editor's seven kinds, the seasons among them. The three empty regions have their final ids.

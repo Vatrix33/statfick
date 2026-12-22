@@ -1,0 +1,260 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
+  },
+  "name": "The Verdant Reach",
+  "order": 50,
+  "uncharted": false,
+  "origin": {
+    "x": -2484,
+    "y": 490
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Beneath the elder boughs",
+  "titleEmphasis": "elder boughs",
+  "description": "An immense layered forest bordered by narrow plains to the east and south, with Greenwatch guarding the eastern road.",
+  "levels": {
+    "minimum": 5,
+    "maximum": 20
+  },
+  "start": {
+    "x": 1532,
+    "y": 500
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "greenwatch",
+      "name": "Greenwatch",
+      "kind": "castle-city",
+      "at": {
+        "x": 1300,
+        "y": 520
+      },
+      "radius": 32
+    },
+    {
+      "id": "heartgrove",
+      "name": "Heartgrove",
+      "kind": "town",
+      "at": {
+        "x": 820,
+        "y": 420
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1620,
+        "y": 500
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1460,
+            "y": 485
+          },
+          "to": {
+            "x": 1300,
+            "y": 520
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 1130,
+            "y": 500
+          },
+          "second": {
+            "x": 995,
+            "y": 430
+          },
+          "to": {
+            "x": 820,
+            "y": 420
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1300,
+        "y": 520
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1370,
+            "y": 680
+          },
+          "to": {
+            "x": 1390,
+            "y": 800
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1360,
+            "y": 920
+          },
+          "to": {
+            "x": 1330,
+            "y": 1020
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "deep-forest",
+      "name": "Deep Forest",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 475,
+            "y": 325
+          },
+          "rx": 260,
+          "ry": 185
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 15,
+        "maximum": 20
+      }
+    },
+    {
+      "id": "forest",
+      "name": "Forest",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 545,
+            "y": 365
+          },
+          "rx": 500,
+          "ry": 350
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 10,
+        "maximum": 17
+      }
+    },
+    {
+      "id": "outer-forest",
+      "name": "Outer Forest",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 585,
+            "y": 400
+          },
+          "rx": 700,
+          "ry": 510
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 7,
+        "maximum": 14
+      }
+    },
+    {
+      "id": "plains",
+      "name": "Plains",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 5,
+        "maximum": 12
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "THE VERDANT REACH",
+      "at": {
+        "x": 450,
+        "y": 690
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE DEEPWOOD",
+      "at": {
+        "x": 435,
+        "y": 375
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "EASTERN PLAINS",
+      "at": {
+        "x": 1360,
+        "y": 300
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SOUTHERN MEADOWS",
+      "at": {
+        "x": 980,
+        "y": 925
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "verdant-reach",
+  "battleTheme": "combat@verdant-reach",
+  "climate": "verdant-reach",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

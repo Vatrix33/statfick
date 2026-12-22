@@ -6014,6 +6014,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   tests read without the game's records (`World/OldWorld.cs`, `World/WorldOracle.cs`). No rule of the port yet: B1, B2,
   B3 and C1 are held to these, a planned way to at most the oracle's minutes (GM4-53). 26 new game tests, 45 mutations,
   all killed; the full runs' counts follow (A1-COUNTS). `Docs/Game/World.md`, "How it works", "A1".
+- **GM4 step A5: the world as data (2026-12-22, on the branch `gm4-records`, on step A1's `014e5328`):** every region,
+  link, land, climate, kind of weather and season is a record or a picture of the new `world.pak` (GM4-11, GM4-12,
+  GM4-55), no code names a region, a weather or a season, and a mod or an expansion adds one by adding files. 48 record
+  types, seven kinds in the editor; the 20 regions (three of them empty, with their final ids), 15 links, the continent
+  and its land written by a converter from the old game's modules (the oracle's `world-sources`), 23 weathers, 17
+  climates and the four seasons' snow lines still at neutral numbers; the checks across the data;
+  `Tools/Scripts/make-world-pack.sh`. `Docs/Assets.md`, "The world's records"; `Docs/Game/World.md`, "How it works",
+  "A5". 86 new tests (81 of the game, 5 of the editor), 164 mutations, all killed; the full runs' counts follow
+  (A5-COUNTS).
 
 ## Milestones
 

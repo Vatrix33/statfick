@@ -1,0 +1,272 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.boat": 1,
+    "world.site": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
+  },
+  "name": "Cinder Isle",
+  "order": 70,
+  "uncharted": false,
+  "origin": {
+    "x": 7900,
+    "y": 490
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Under the smoking crown",
+  "titleEmphasis": "smoking crown",
+  "description": "A volcanic island of black sand, ember scrub and lava-scarred heights. Emberhaven is its only refuge.",
+  "levels": {
+    "minimum": 25,
+    "maximum": 40
+  },
+  "start": {
+    "x": 135,
+    "y": 500
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "carriageBarred": "The carriage stays on the mainland.",
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "emberhaven",
+      "name": "Emberhaven",
+      "kind": "town",
+      "at": {
+        "x": 135,
+        "y": 500
+      },
+      "radius": 32,
+      "boat": {
+        "region": "sunward-coast",
+        "place": "seabridge",
+        "minutes": 756
+      }
+    }
+  ],
+  "sites": [
+    {
+      "id": "hearth-home",
+      "name": "Hearth Home",
+      "kind": "forge",
+      "at": {
+        "x": 858,
+        "y": 596
+      },
+      "radius": 38
+    }
+  ],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 135,
+        "y": 500
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 450,
+            "y": 640
+          },
+          "to": {
+            "x": 630,
+            "y": 650
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 740,
+            "y": 670
+          },
+          "to": {
+            "x": 825,
+            "y": 630
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 845,
+            "y": 612
+          },
+          "to": {
+            "x": 858,
+            "y": 596
+          },
+          "steps": 6
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "caldera",
+      "name": "Caldera",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1030,
+            "y": 455
+          },
+          "rx": 100,
+          "ry": 85
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 39,
+        "maximum": 40
+      }
+    },
+    {
+      "id": "lava-fields",
+      "name": "Lava Fields",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1030,
+            "y": 455
+          },
+          "rx": 225,
+          "ry": 180
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 36,
+        "maximum": 39
+      }
+    },
+    {
+      "id": "ashen-slope",
+      "name": "Ashen Slope",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1030,
+            "y": 455
+          },
+          "rx": 325,
+          "ry": 285
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 32,
+        "maximum": 36
+      }
+    },
+    {
+      "id": "ember-scrub",
+      "name": "Ember Scrub",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 800,
+            "y": 500
+          },
+          "rx": 564.3580423808985,
+          "ry": 358.7704697992855
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 28,
+        "maximum": 33
+      }
+    },
+    {
+      "id": "black-sand-shore",
+      "name": "Black Sand Shore",
+      "shapes": [],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 25,
+        "maximum": 29
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "BLACK SAND SHORE",
+      "at": {
+        "x": 380,
+        "y": 835
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "EMBER SCRUB",
+      "at": {
+        "x": 515,
+        "y": 390
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "ASHEN SLOPE",
+      "at": {
+        "x": 850,
+        "y": 270
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "LAVA FIELDS",
+      "at": {
+        "x": 1220,
+        "y": 620
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "CALDERA",
+      "at": {
+        "x": 1030,
+        "y": 520
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "cinder-isle",
+  "battleTheme": "combat@cinder-isle",
+  "climate": "cinder-isle",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

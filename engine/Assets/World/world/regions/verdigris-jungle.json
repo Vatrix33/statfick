@@ -1,0 +1,237 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
+  },
+  "name": "Verdigris Jungle",
+  "order": 100,
+  "uncharted": false,
+  "origin": {
+    "x": -4338,
+    "y": 3778
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Beneath an endless canopy",
+  "titleEmphasis": "endless canopy",
+  "description": "An unbroken jungle of tangled roots, flooded shadows and ancient trees. One hard-won road reaches Canopyhold, the sole castle city beneath its leaves.",
+  "levels": {
+    "minimum": 45,
+    "maximum": 65
+  },
+  "start": {
+    "x": 790,
+    "y": 68
+  },
+  "speed": 4,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "canopyhold",
+      "name": "Canopyhold",
+      "kind": "castle-city",
+      "at": {
+        "x": 790,
+        "y": 405
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 790,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 820,
+            "y": 120
+          },
+          "second": {
+            "x": 735,
+            "y": 240
+          },
+          "to": {
+            "x": 770,
+            "y": 320
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 760,
+            "y": 375
+          },
+          "to": {
+            "x": 790,
+            "y": 405
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "old-growth",
+      "name": "Old Growth",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 475,
+            "y": 290
+          },
+          "rx": 300,
+          "ry": 220
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 58,
+        "maximum": 65
+      }
+    },
+    {
+      "id": "high-canopy",
+      "name": "High Canopy",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1300,
+            "y": 300
+          },
+          "rx": 245,
+          "ry": 195
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 55,
+        "maximum": 65
+      }
+    },
+    {
+      "id": "dense-jungle",
+      "name": "Dense Jungle",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 660,
+            "y": 380
+          },
+          "rx": 565,
+          "ry": 365
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 52,
+        "maximum": 60
+      }
+    },
+    {
+      "id": "outer-jungle",
+      "name": "Outer Jungle",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 795,
+            "y": 495
+          },
+          "rx": 780,
+          "ry": 490
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 48,
+        "maximum": 55
+      }
+    },
+    {
+      "id": "jungle-verge",
+      "name": "Jungle Verge",
+      "shapes": [],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 45,
+        "maximum": 50
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "OLD GROWTH",
+      "at": {
+        "x": 420,
+        "y": 235
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "HIGH CANOPY",
+      "at": {
+        "x": 1220,
+        "y": 315
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DENSE JUNGLE",
+      "at": {
+        "x": 590,
+        "y": 710
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "TANGLED VERGE",
+      "at": {
+        "x": 1300,
+        "y": 820
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "verdigris-jungle",
+  "battleTheme": "combat@verdigris-jungle",
+  "climate": "verdigris-jungle",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

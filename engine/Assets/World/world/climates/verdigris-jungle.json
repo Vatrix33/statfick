@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "world.climate": 1
+  },
+  "fronts": {},
+  "seasons": {},
+  "lettingIn": {},
+  "spells": [],
+  "sources": []
+}

@@ -1,0 +1,404 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.climb": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.on-river": 1,
+    "world.near-town": 1,
+    "world.box": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
+  },
+  "name": "Stoneveil Foothills",
+  "order": 20,
+  "uncharted": false,
+  "origin": {
+    "x": 0,
+    "y": -1700
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the plains rise",
+  "titleEmphasis": "rise",
+  "description": "Hill-ridden plains at the foot of the Stoneveil Range, crossed by the River Aster and three roads linking three settlements.",
+  "levels": {
+    "minimum": 10,
+    "maximum": 20
+  },
+  "start": {
+    "x": 1120,
+    "y": 948
+  },
+  "speed": 5,
+  "nearTown": 120,
+  "roadReach": 16,
+  "riverReach": 27,
+  "climb": {
+    "south": 0,
+    "north": 0.2916666666666667
+  },
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "crownspire",
+      "name": "Crownspire",
+      "kind": "castle-city",
+      "at": {
+        "x": 1040,
+        "y": 550
+      },
+      "radius": 32
+    },
+    {
+      "id": "southwatch",
+      "name": "Southwatch",
+      "kind": "town",
+      "at": {
+        "x": 1120,
+        "y": 900
+      },
+      "radius": 32
+    },
+    {
+      "id": "stonefoot",
+      "name": "Stonefoot",
+      "kind": "town",
+      "at": {
+        "x": 600,
+        "y": 250
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1120,
+        "y": 1020
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1110,
+            "y": 960
+          },
+          "to": {
+            "x": 1120,
+            "y": 900
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1090,
+            "y": 710
+          },
+          "to": {
+            "x": 1040,
+            "y": 550
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1040,
+        "y": 550
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 800,
+            "y": 470
+          },
+          "to": {
+            "x": 600,
+            "y": 250
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 530,
+            "y": 110
+          },
+          "to": {
+            "x": 500,
+            "y": -20
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1040,
+        "y": 550
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1310,
+            "y": 520
+          },
+          "to": {
+            "x": 1620,
+            "y": 500
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [
+    {
+      "name": "River Aster",
+      "start": {
+        "x": 850,
+        "y": 1030
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 920,
+            "y": 820
+          },
+          "second": {
+            "x": 930,
+            "y": 690
+          },
+          "to": {
+            "x": 840,
+            "y": 560
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 750,
+            "y": 430
+          },
+          "second": {
+            "x": 780,
+            "y": 300
+          },
+          "to": {
+            "x": 650,
+            "y": 220
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 560,
+            "y": 130
+          },
+          "second": {
+            "x": 620,
+            "y": 70
+          },
+          "to": {
+            "x": 580,
+            "y": -30
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "zones": [
+    {
+      "id": "river",
+      "name": "River",
+      "shapes": [
+        {
+          "$type": "world.on-river"
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 12,
+        "maximum": 17
+      },
+      "nearTown": {
+        "levels": {
+          "minimum": 10,
+          "maximum": 13
+        }
+      }
+    },
+    {
+      "id": "mountainfoot",
+      "name": "Mountainfoot",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 315
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 15,
+        "maximum": 20
+      },
+      "nearTown": {
+        "levels": {
+          "minimum": 12,
+          "maximum": 15
+        }
+      }
+    },
+    {
+      "id": "hill-plains",
+      "name": "Hill-Plains",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 280,
+            "y": 580
+          },
+          "rx": 300,
+          "ry": 250
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 680,
+            "y": 680
+          },
+          "rx": 280,
+          "ry": 205
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1380,
+            "y": 330
+          },
+          "rx": 260,
+          "ry": 210
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1280,
+            "y": 620
+          },
+          "rx": 270,
+          "ry": 180
+        }
+      ],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 13,
+        "maximum": 17
+      },
+      "nearTown": {
+        "levels": {
+          "minimum": 10,
+          "maximum": 13
+        }
+      }
+    },
+    {
+      "id": "plains",
+      "name": "Plains",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 11,
+        "maximum": 15
+      },
+      "nearTown": {
+        "levels": {
+          "minimum": 10,
+          "maximum": 12
+        }
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "SOUTHERN HILLS",
+      "at": {
+        "x": 240,
+        "y": 875
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "STONEVEIL PLAINS",
+      "at": {
+        "x": 570,
+        "y": 610
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "CROWNSPIRE DOWNS",
+      "at": {
+        "x": 1300,
+        "y": 690
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE MOUNTAIN'S FOOT",
+      "at": {
+        "x": 890,
+        "y": 130
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "River Aster",
+      "at": {
+        "x": 815,
+        "y": 650
+      },
+      "angle": 79,
+      "water": true
+    }
+  ],
+  "theme": "stoneveil-foothills",
+  "battleTheme": "combat@stoneveil-foothills",
+  "climate": "stoneveil-foothills",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

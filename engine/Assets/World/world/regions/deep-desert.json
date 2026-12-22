@@ -1,0 +1,233 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "Deep Desert",
+  "order": 130,
+  "uncharted": false,
+  "origin": {
+    "x": 714,
+    "y": 4330
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the sand remembers",
+  "titleEmphasis": "remembers",
+  "description": "Beyond the last caravan outpost lies an immense silent waste. Wind-carved ruins circle an ancient pyramid at its heart.",
+  "levels": {
+    "minimum": 45,
+    "maximum": 55
+  },
+  "start": {
+    "x": 68,
+    "y": 880
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "lastlight",
+      "name": "Lastlight",
+      "kind": "town",
+      "at": {
+        "x": 330,
+        "y": 270
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": -20,
+        "y": 900
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 90,
+            "y": 800
+          },
+          "second": {
+            "x": 230,
+            "y": 480
+          },
+          "to": {
+            "x": 330,
+            "y": 270
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "pyramid-sanctum",
+      "name": "Pyramid Sanctum",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 820,
+            "y": 500
+          },
+          "rx": 175,
+          "ry": 145
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 54,
+        "maximum": 55
+      }
+    },
+    {
+      "id": "buried-necropolis",
+      "name": "Buried Necropolis",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 820,
+            "y": 500
+          },
+          "rx": 315,
+          "ry": 250
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 51,
+        "maximum": 54
+      }
+    },
+    {
+      "id": "obsidian-flats",
+      "name": "Obsidian Flats",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1320,
+            "y": 685
+          },
+          "rx": 265,
+          "ry": 240
+        }
+      ],
+      "speed": 3,
+      "carriage": true,
+      "levels": {
+        "minimum": 49,
+        "maximum": 53
+      }
+    },
+    {
+      "id": "howling-dunes",
+      "name": "Howling Dunes",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 600
+        },
+        {
+          "$type": "world.box",
+          "top": 630
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 47,
+        "maximum": 51
+      }
+    },
+    {
+      "id": "outer-wastes",
+      "name": "Outer Wastes",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 45,
+        "maximum": 48
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "OUTER WASTES",
+      "at": {
+        "x": 270,
+        "y": 600
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "HOWLING DUNES",
+      "at": {
+        "x": 1120,
+        "y": 280
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "OBSIDIAN FLATS",
+      "at": {
+        "x": 1330,
+        "y": 850
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BURIED NECROPOLIS",
+      "at": {
+        "x": 690,
+        "y": 790
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE PYRAMID",
+      "at": {
+        "x": 820,
+        "y": 190
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "deep-desert",
+  "battleTheme": "combat@deep-desert",
+  "climate": "deep-desert",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

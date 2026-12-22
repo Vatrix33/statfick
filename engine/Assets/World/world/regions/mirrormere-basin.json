@@ -1,0 +1,523 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.lake": 1,
+    "world.oval": 1,
+    "world.place": 1,
+    "world.site": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-points": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.box": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
+  },
+  "name": "Mirrormere Basin",
+  "order": 110,
+  "uncharted": false,
+  "origin": {
+    "x": -1770,
+    "y": 3778
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Between water and sand",
+  "titleEmphasis": "water and sand",
+  "description": "A vast freshwater lake fills the basin. Reedbeds and stony bluffs give way to dry steppe and the first dunes of the southern desert.",
+  "levels": {
+    "minimum": 20,
+    "maximum": 40
+  },
+  "start": {
+    "x": 820,
+    "y": 68
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Water",
+  "waterRefusal": "The lake is impassable on foot. Follow the shore road.",
+  "lakes": [
+    {
+      "at": {
+        "x": 740,
+        "y": 420
+      },
+      "rx": 480,
+      "ry": 310,
+      "islands": [
+        {
+          "at": {
+            "x": 740,
+            "y": 420
+          },
+          "rx": 70,
+          "ry": 52
+        }
+      ]
+    }
+  ],
+  "places": [
+    {
+      "id": "lakespire",
+      "name": "Lakespire",
+      "kind": "castle-city",
+      "at": {
+        "x": 1285,
+        "y": 470
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [
+    {
+      "id": "institute-of-magic",
+      "name": "Institute of Magic",
+      "kind": "institute",
+      "at": {
+        "x": 740,
+        "y": 420
+      },
+      "radius": 46
+    }
+  ],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1250,
+        "y": 420
+      },
+      "pieces": [
+        {
+          "$type": "world.path-points",
+          "points": [
+            {
+              "x": 1245.6368793006432,
+              "y": 466.98942919921853
+            },
+            {
+              "x": 1232.622171407425,
+              "y": 513.1748562369074
+            },
+            {
+              "x": 1211.1785615807562,
+              "y": 557.7660356514323
+            },
+            {
+              "x": 1181.6729559300638,
+              "y": 600
+            },
+            {
+              "x": 1144.6102035485299,
+              "y": 639.1541144431394
+            },
+            {
+              "x": 1100.6244584051392,
+              "y": 674.5584412271571
+            },
+            {
+              "x": 1050.4683287944476,
+              "y": 705.6072025048447
+            },
+            {
+              "x": 995,
+              "y": 731.7691453623979
+            },
+            {
+              "x": 935.1685505061959,
+              "y": 752.5966317040632
+            },
+            {
+              "x": 871.9977130022855,
+              "y": 767.7332974640647
+            },
+            {
+              "x": 806.5683580322263,
+              "y": 776.9201500945717
+            },
+            {
+              "x": 740,
+              "y": 780
+            },
+            {
+              "x": 673.4316419677737,
+              "y": 776.9201500945717
+            },
+            {
+              "x": 608.0022869977145,
+              "y": 767.7332974640647
+            },
+            {
+              "x": 544.8314494938044,
+              "y": 752.5966317040633
+            },
+            {
+              "x": 485.0000000000001,
+              "y": 731.7691453623979
+            },
+            {
+              "x": 429.53167120555247,
+              "y": 705.6072025048447
+            },
+            {
+              "x": 379.3755415948608,
+              "y": 674.5584412271571
+            },
+            {
+              "x": 335.38979645147015,
+              "y": 639.1541144431395
+            },
+            {
+              "x": 298.3270440699363,
+              "y": 600
+            },
+            {
+              "x": 268.82143841924375,
+              "y": 557.7660356514324
+            },
+            {
+              "x": 247.3778285925752,
+              "y": 513.1748562369075
+            },
+            {
+              "x": 234.36312069935673,
+              "y": 466.9894291992187
+            },
+            {
+              "x": 230,
+              "y": 420.00000000000006
+            },
+            {
+              "x": 234.36312069935673,
+              "y": 373.01057080078135
+            },
+            {
+              "x": 247.37782859257516,
+              "y": 326.8251437630925
+            },
+            {
+              "x": 268.8214384192437,
+              "y": 282.2339643485677
+            },
+            {
+              "x": 298.3270440699362,
+              "y": 240.0000000000001
+            },
+            {
+              "x": 335.3897964514701,
+              "y": 200.84588555686057
+            },
+            {
+              "x": 379.3755415948606,
+              "y": 165.44155877284302
+            },
+            {
+              "x": 429.53167120555236,
+              "y": 134.39279749515543
+            },
+            {
+              "x": 484.9999999999998,
+              "y": 108.23085463760214
+            },
+            {
+              "x": 544.8314494938044,
+              "y": 87.40336829593673
+            },
+            {
+              "x": 608.0022869977145,
+              "y": 72.2667025359354
+            },
+            {
+              "x": 673.4316419677737,
+              "y": 63.07984990542826
+            },
+            {
+              "x": 739.9999999999999,
+              "y": 60
+            },
+            {
+              "x": 806.5683580322261,
+              "y": 63.079849905428205
+            },
+            {
+              "x": 871.9977130022853,
+              "y": 72.2667025359354
+            },
+            {
+              "x": 935.1685505061955,
+              "y": 87.40336829593667
+            },
+            {
+              "x": 995,
+              "y": 108.23085463760208
+            },
+            {
+              "x": 1050.4683287944472,
+              "y": 134.39279749515515
+            },
+            {
+              "x": 1100.6244584051392,
+              "y": 165.44155877284282
+            },
+            {
+              "x": 1144.6102035485299,
+              "y": 200.84588555686048
+            },
+            {
+              "x": 1181.6729559300636,
+              "y": 239.99999999999983
+            },
+            {
+              "x": 1211.1785615807562,
+              "y": 282.2339643485677
+            },
+            {
+              "x": 1232.6221714074247,
+              "y": 326.8251437630922
+            },
+            {
+              "x": 1245.6368793006432,
+              "y": 373.0105708007814
+            },
+            {
+              "x": 1250,
+              "y": 419.9999999999999
+            }
+          ]
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1250,
+        "y": 420
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1030,
+            "y": 426
+          },
+          "to": {
+            "x": 804,
+            "y": 420
+          },
+          "steps": 20
+        }
+      ],
+      "bridge": 12
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 820,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 800,
+            "y": 20
+          },
+          "to": {
+            "x": 740,
+            "y": 60
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1250,
+        "y": 420
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 1300,
+            "y": 415
+          },
+          "to": {
+            "x": 1285,
+            "y": 470
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 740,
+        "y": 780
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 870,
+            "y": 900
+          },
+          "to": {
+            "x": 850,
+            "y": 1020
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "desert-fringe",
+      "name": "Desert Fringe",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "top": 820
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 35,
+        "maximum": 40
+      }
+    },
+    {
+      "id": "reed-marsh",
+      "name": "Reed Marsh",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1290,
+            "y": 700
+          },
+          "rx": 240,
+          "ry": 120
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 23,
+        "maximum": 29
+      }
+    },
+    {
+      "id": "dry-steppe",
+      "name": "Dry Steppe",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "top": 680
+        }
+      ],
+      "speed": 4,
+      "carriage": true,
+      "levels": {
+        "minimum": 31,
+        "maximum": 37
+      }
+    },
+    {
+      "id": "windcut-bluffs",
+      "name": "Windcut Bluffs",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "right": 425
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 27,
+        "maximum": 33
+      }
+    },
+    {
+      "id": "lake-shore",
+      "name": "Lake Shore",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 20,
+        "maximum": 26
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "Mirrormere Lake",
+      "at": {
+        "x": 760,
+        "y": 560
+      },
+      "angle": 0,
+      "water": true
+    },
+    {
+      "text": "WINDCUT BLUFFS",
+      "at": {
+        "x": 205,
+        "y": 235
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "REED MARSH",
+      "at": {
+        "x": 1320,
+        "y": 680
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DRY STEPPE",
+      "at": {
+        "x": 370,
+        "y": 760
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DESERT FRINGE",
+      "at": {
+        "x": 1160,
+        "y": 900
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "mirrormere-basin",
+  "battleTheme": "combat@mirrormere-basin",
+  "climate": "mirrormere-basin",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

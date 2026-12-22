@@ -1,0 +1,258 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.place-access": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "Bloodstone Coast",
+  "order": 150,
+  "uncharted": false,
+  "origin": {
+    "x": -1770,
+    "y": 8710
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the red sands meet the blood tide",
+  "titleEmphasis": "the blood tide",
+  "description": "A crimson desert studded with giant stone spires slopes to a dark coast. Nocturne Keep admits only those bearing the Vampire class; outsiders find a hostile fortress instead.",
+  "levels": {
+    "minimum": 55,
+    "maximum": 70
+  },
+  "start": {
+    "x": 820,
+    "y": 68
+  },
+  "retreat": "crimson-divide",
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "nocturne-keep",
+      "name": "Nocturne Keep",
+      "kind": "castle-city",
+      "at": {
+        "x": 1240,
+        "y": 794
+      },
+      "radius": 32,
+      "access": {
+        "class": "vampire",
+        "zone": "vampire-citadel",
+        "name": "Vampire Citadel",
+        "levels": {
+          "minimum": 67,
+          "maximum": 70
+        },
+        "note": "Hostile to non-Vampires"
+      }
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 820,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 855,
+            "y": 240
+          },
+          "to": {
+            "x": 685,
+            "y": 385
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 400,
+            "y": 520
+          },
+          "to": {
+            "x": -20,
+            "y": 565
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "blood-coast",
+      "name": "Blood Coast",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 840,
+            "y": 725
+          },
+          "rx": 590,
+          "ry": 125
+        }
+      ],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 65,
+        "maximum": 70
+      }
+    },
+    {
+      "id": "western-crags",
+      "name": "Western Crags",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 370,
+            "y": 310
+          },
+          "rx": 260,
+          "ry": 210
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 58,
+        "maximum": 62
+      }
+    },
+    {
+      "id": "giant-rock-spires",
+      "name": "Giant Rock Spires",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1080,
+            "y": 385
+          },
+          "rx": 305,
+          "ry": 245
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 62,
+        "maximum": 67
+      }
+    },
+    {
+      "id": "redwind-dunes",
+      "name": "Redwind Dunes",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 430
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 55,
+        "maximum": 58
+      }
+    },
+    {
+      "id": "sanguine-wastes",
+      "name": "Sanguine Wastes",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 60,
+        "maximum": 65
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "REDWIND DUNES",
+      "at": {
+        "x": 510,
+        "y": 165
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "WESTERN CRAGS",
+      "at": {
+        "x": 305,
+        "y": 395
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "GIANT ROCK SPIRES",
+      "at": {
+        "x": 1120,
+        "y": 430
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SANGUINE WASTES",
+      "at": {
+        "x": 665,
+        "y": 615
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BLOOD COAST",
+      "at": {
+        "x": 705,
+        "y": 795
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Blood Tide",
+      "at": {
+        "x": 980,
+        "y": 935
+      },
+      "angle": 0,
+      "water": true
+    }
+  ],
+  "theme": "bloodstone-coast",
+  "battleTheme": "combat@bloodstone-coast",
+  "climate": "bloodstone-coast",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

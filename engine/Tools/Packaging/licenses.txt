@@ -63,6 +63,8 @@ cover packs/models.pak -
 # The races' own models beside them, a pack per race (GM2, the user's Q77): made the same way, ours.
 cover packs/models-*.pak -
 cover packs/ui.pak licenses/Lato-OFL.txt licenses/STIX-OFL.txt
+# The world's records and its land picture (GM4 step A5): the game's own.
+cover packs/world.pak -
 # The game's data library beside the program (M12-9, Q19; ours, the editor loads it).
 cover Statventure.Game.Data.dll -
 # The program: .NET's host and runtime (its own native parts, Brotli and zlib among them, are linked into it).

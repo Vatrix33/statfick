@@ -1,0 +1,257 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "Crimson Divide",
+  "order": 140,
+  "uncharted": false,
+  "origin": {
+    "x": -1770,
+    "y": 7066
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Where the sand turns red",
+  "titleEmphasis": "turns red",
+  "description": "Golden dunes give way to blood-red sand. Amberpost is the last refuge on a single road running south through vampire-haunted wastes.",
+  "levels": {
+    "minimum": 40,
+    "maximum": 55
+  },
+  "start": {
+    "x": 855,
+    "y": 68
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "amberpost",
+      "name": "Amberpost",
+      "kind": "town",
+      "at": {
+        "x": 810,
+        "y": 315
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 850,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 880,
+            "y": 130
+          },
+          "to": {
+            "x": 810,
+            "y": 315
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 840,
+            "y": 650
+          },
+          "to": {
+            "x": 820,
+            "y": 1020
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "sunscorched-escarpment",
+      "name": "Sunscorched Escarpment",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1270,
+            "y": 345
+          },
+          "rx": 250,
+          "ry": 150
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 44,
+        "maximum": 47
+      }
+    },
+    {
+      "id": "bloodglass-flats",
+      "name": "Bloodglass Flats",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 350,
+            "y": 745
+          },
+          "rx": 260,
+          "ry": 185
+        }
+      ],
+      "speed": 3,
+      "carriage": true,
+      "levels": {
+        "minimum": 50,
+        "maximum": 53
+      }
+    },
+    {
+      "id": "caravan-dunes",
+      "name": "Caravan Dunes",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 250
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 40,
+        "maximum": 43
+      }
+    },
+    {
+      "id": "open-desert",
+      "name": "Open Desert",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 500
+        }
+      ],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 42,
+        "maximum": 46
+      }
+    },
+    {
+      "id": "heart-of-the-red-waste",
+      "name": "Heart of the Red Waste",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "top": 820
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 52,
+        "maximum": 55
+      }
+    },
+    {
+      "id": "crimson-dunes",
+      "name": "Crimson Dunes",
+      "shapes": [],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 47,
+        "maximum": 50
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "CARAVAN DUNES",
+      "at": {
+        "x": 335,
+        "y": 180
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SUNSCORCHED ESCARPMENT",
+      "at": {
+        "x": 1270,
+        "y": 345
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "OPEN DESERT",
+      "at": {
+        "x": 390,
+        "y": 430
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "CRIMSON DUNES",
+      "at": {
+        "x": 1210,
+        "y": 645
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BLOODGLASS FLATS",
+      "at": {
+        "x": 300,
+        "y": 730
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "HEART OF THE RED WASTE",
+      "at": {
+        "x": 1070,
+        "y": 925
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "crimson-divide",
+  "battleTheme": "combat@crimson-divide",
+  "climate": "crimson-divide",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

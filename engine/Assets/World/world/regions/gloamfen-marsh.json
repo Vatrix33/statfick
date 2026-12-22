@@ -1,0 +1,298 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
+  },
+  "name": "Gloamfen Marsh",
+  "order": 90,
+  "uncharted": false,
+  "origin": {
+    "x": -4296,
+    "y": 2134
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Across the drowned earth",
+  "titleEmphasis": "drowned earth",
+  "description": "A vast peat swamp threaded by two raised roads. Mirewatch guards the northern causeway; the southern one runs past Reedcross's hummocks on to the jungle, and a small rocky rise breaks the wetlands to the west.",
+  "levels": {
+    "minimum": 35,
+    "maximum": 55
+  },
+  "start": {
+    "x": 1532,
+    "y": 600
+  },
+  "speed": 3,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "mirewatch",
+      "name": "Mirewatch",
+      "kind": "castle-city",
+      "at": {
+        "x": 670,
+        "y": 355
+      },
+      "radius": 32
+    },
+    {
+      "id": "reedcross",
+      "name": "Reedcross",
+      "kind": "town",
+      "at": {
+        "x": 765,
+        "y": 770
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 1620,
+        "y": 600
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 1450,
+            "y": 625
+          },
+          "second": {
+            "x": 1250,
+            "y": 565
+          },
+          "to": {
+            "x": 1100,
+            "y": 570
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 920,
+            "y": 495
+          },
+          "second": {
+            "x": 820,
+            "y": 385
+          },
+          "to": {
+            "x": 670,
+            "y": 355
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1100,
+        "y": 570
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 965,
+            "y": 640
+          },
+          "second": {
+            "x": 865,
+            "y": 740
+          },
+          "to": {
+            "x": 765,
+            "y": 770
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 735,
+            "y": 880
+          },
+          "to": {
+            "x": 760,
+            "y": 1020
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "abyssal-rift",
+      "name": "Abyssal Rift",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 380,
+            "y": 885
+          },
+          "rx": 215,
+          "ry": 88
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 45,
+        "maximum": 55
+      }
+    },
+    {
+      "id": "rocky-rise",
+      "name": "Rocky Rise",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 310,
+            "y": 555
+          },
+          "rx": 245,
+          "ry": 215
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 45,
+        "maximum": 50
+      }
+    },
+    {
+      "id": "deep-mire",
+      "name": "Deep Mire",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 790,
+            "y": 580
+          },
+          "rx": 315,
+          "ry": 270
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 42,
+        "maximum": 48
+      }
+    },
+    {
+      "id": "reedwater",
+      "name": "Reedwater",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1310,
+            "y": 245
+          },
+          "rx": 250,
+          "ry": 175
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 38,
+        "maximum": 43
+      }
+    },
+    {
+      "id": "open-mire",
+      "name": "Open Mire",
+      "shapes": [],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 35,
+        "maximum": 39
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "STONEBACK RISE",
+      "at": {
+        "x": 300,
+        "y": 530
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "THE DEEP MIRE",
+      "at": {
+        "x": 820,
+        "y": 680
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "REEDWATER",
+      "at": {
+        "x": 1300,
+        "y": 235
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "EASTERN FEN",
+      "at": {
+        "x": 1315,
+        "y": 840
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "ABYSSAL RIFT",
+      "at": {
+        "x": 380,
+        "y": 880
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "gloamfen-marsh",
+  "battleTheme": "combat@gloamfen-marsh",
+  "climate": "gloamfen-marsh",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

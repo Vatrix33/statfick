@@ -1,0 +1,5 @@
+world.feature 1
+  1 feature: string (required)
+  2 at: world.point (required)
+  3 size: float64 = 1
+  4 turn: float64 = 0

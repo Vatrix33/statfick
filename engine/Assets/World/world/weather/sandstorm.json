@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "world.weather": 1
+  },
+  "name": "Sandstorm",
+  "order": 120,
+  "rank": 0,
+  "roadSpeed": 1,
+  "offRoadSpeed": 1,
+  "heights": []
+}

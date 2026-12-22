@@ -1,0 +1,229 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "Duskpine Forest",
+  "order": 170,
+  "uncharted": false,
+  "origin": {
+    "x": -4254,
+    "y": 7066
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Beneath the black pines",
+  "titleEmphasis": "black pines",
+  "description": "Cold fog hangs among ancient firs and black pines. Ravenwatch is the only castle city, reached by the road that survives the battlefield.",
+  "levels": {
+    "minimum": 60,
+    "maximum": 75
+  },
+  "start": {
+    "x": 500,
+    "y": 932
+  },
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "ravenwatch",
+      "name": "Ravenwatch",
+      "kind": "castle-city",
+      "at": {
+        "x": 815,
+        "y": 505
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 500,
+        "y": 1020
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 560,
+            "y": 860
+          },
+          "second": {
+            "x": 760,
+            "y": 700
+          },
+          "to": {
+            "x": 815,
+            "y": 505
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "frostbound-bog",
+      "name": "Frostbound Bog",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 315,
+            "y": 765
+          },
+          "rx": 260,
+          "ry": 170
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 70,
+        "maximum": 74
+      }
+    },
+    {
+      "id": "shadowroot-hollow",
+      "name": "Shadowroot Hollow",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1240,
+            "y": 750
+          },
+          "rx": 250,
+          "ry": 175
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 72,
+        "maximum": 75
+      }
+    },
+    {
+      "id": "deep-boreal",
+      "name": "Deep Boreal",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 620,
+            "y": 300
+          },
+          "rx": 340,
+          "ry": 245
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 68,
+        "maximum": 72
+      }
+    },
+    {
+      "id": "frostpine-fringe",
+      "name": "Frostpine Fringe",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1130
+        }
+      ],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 60,
+        "maximum": 64
+      }
+    },
+    {
+      "id": "blackpine-woods",
+      "name": "Blackpine Woods",
+      "shapes": [],
+      "speed": 5,
+      "carriage": false,
+      "levels": {
+        "minimum": 63,
+        "maximum": 68
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "FROSTPINE FRINGE",
+      "at": {
+        "x": 1370,
+        "y": 300
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DEEP BOREAL",
+      "at": {
+        "x": 440,
+        "y": 340
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "BLACKPINE WOODS",
+      "at": {
+        "x": 480,
+        "y": 690
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "FROSTBOUND BOG",
+      "at": {
+        "x": 310,
+        "y": 780
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "SHADOWROOT HOLLOW",
+      "at": {
+        "x": 1240,
+        "y": 760
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "duskpine-forest",
+  "battleTheme": "combat@duskpine-forest",
+  "climate": "duskpine-forest",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

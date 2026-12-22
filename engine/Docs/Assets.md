@@ -369,7 +369,8 @@ game's five font faces); every importer is tested on the test assets, packed ins
   the importer knows, S7-1; and an SVG's text is stored compressed when Brotli shrinks it, as any entry.)
 - **Terrain (`world.pak`):** the description (`<name>.terrain.json`, S8-1) and its two PNGs into a
   `TerrainData` record (`terrain`, S8-2) holding the 16-bit samples and the height range, turned into
-  floats at load exactly as today (Q26). Map data comes with the port.
+  floats at load exactly as today (Q26). Map data comes with the port: since GM4 step A5 the world's records
+  ("How it works", "The world's records").
 - **The old game's tables (`data.pak`):** at port time (decision "Scope"); the class record and
   loader too, M9 only mounting the shipped `classes/` folder (Q27). So far the races (`data/races/`, GM2 step 1,
   `Docs/Game/Hero.md`, "How it works", step 1) and the forge's eleven tables (`data/forge/<kind>/`, GM3 step 3, written
@@ -1812,6 +1813,100 @@ name; their words, the loaders and what they refuse are as before. Code: `Render
   base colour and emission; limits its rules hold: the sun's strength and angle, a terrain's width and depth, a
   particle effect's proportions, shares, ink line and drag (`Docs/Editor.md`, step 6, lists them); help texts and units
   on every particle effect field.
+
+### The world's records (GM4 step A5; GM4-11 and GM4-12, the user, 2026-12-22)
+
+The game's world is data that can grow: every region is records and pictures, no region is named in code, and an expansion
+or a mod adds one by adding files (GM4-11, "All data, can grow"); the kinds of weather are records too (GM4-12, "Yes, like
+everything else"). Code in `Game/Statventure.Game.Data/World/`; the sources in `Assets/World/`, packed into `world.pak` by
+`Tools/Scripts/make-world-pack.sh`; tests in `Tests/Statventure.Game.Tests/World/` and the editor's `WorldKindTests`. The
+rules that read the records are later steps' (the continent's, the routes, the weather's, the map's ground).
+
+- **The kinds** (all version 1, all marked for the editor with help, limits, choices and references):
+  - `world.region`, "Region", `world/regions/<id>`: name, order, uncharted, where its map lies on the continent (`origin`,
+    `width`, `height`), title, description, levels, start, retreat, speeds and reaches, the carriage's bar, the climb, its
+    water, lakes, places, sites, roads, rivers, zones, painted names, themes, climate, and what the map's ground needs (land of
+    its own, terrain, ground, scatter, features, banks).
+  - `world.link`, "Region link", `world/links/<name>`: two ends, each a region, an id, a name and a point. It names both regions,
+    so a region is joined to an old one without a change to the old one's file.
+  - `world.land`, "Land", `world/land/<name>`: a grid of bytes over the continent, (byte − 127) × `unit` above the shore.
+  - `world.continent`, "Continent", the one entry `world/continent`: scale, km, what keeps its ground, speeds, start,
+    and which weather is the clear sky (`clear`: no code names one).
+  - `world.climate`, "Climate", `world/climates/<name>`: the fronts born in a region in 30 days, what it lets in, a standing
+    share, a fixed rule, spells and sources. An entry of its own, so a mod changes a climate without the region's file. The
+    fronts, a spell and a source each have a map `seasons`, by the season's id: plain numbers in the place of the year's, 0 for
+    none; a season that isn't there, and a weather a season doesn't list, keep the year's.
+  - `world.weather`, "Weather", `world/weather/<id>`: name, order, rank (which of two over a place shows, however they
+    came), what it eases to (nothing set: the clear sky), what it is over a region whose climate doesn't have it
+    (`elsewhere`, tried before the steps down), its fronts, how long it lasts, how much it slows travel, what falls higher up,
+    its look and its sound. `lasts` (`least`, `usual`, `most`, in hours; a spell has one of its own) is how long a front's
+    heaviest step stays where its middle passes. A front has either that, and then only its size and the fastest it may go
+    (`speedHigh`), or a speed and a life of its own.
+  - `world.season`, "Season", `world/seasons/<id>`: name, order, days (30) and `snowLine` (-1 to 1), added to the height from
+    which every weather is another higher up (`heights`), so below 0 snow falls lower down. The year is all the seasons in
+    their order and begins with the first (GM4-55, GM4-57). Nothing of it is saved, the hero's minute says the season: a mod
+    that adds one moves the date in games already begun, and a climate that doesn't know it keeps its year's numbers there.
+- **Units.** Local: a region's own map (1600 × 1000 for the game's), y south. Continent: origin + local × `scale` (1.4);
+  40/3 continent units are a km (so 40/3 / 1.4, about 9.52, local ones).
+- **A path** (`world.path`; roads and rivers) is a start and pieces (a line, a curve toward one point or two, a list of
+  points), each going on from the end of the one before, so a path has no gaps. A piece's points are the old game's formulas
+  at k / steps with V8's power (`JsMath.Pow`, public for this), to the last bit.
+- **Zones** are asked in order: the first whose shapes hold a point has it, the last has no shapes and takes the rest. A
+  shape is an oval, a box (its edges belong to it, an edge not set is open) or the region's rivers.
+- **The order** of the regions settles a point equally near two of them and, with the links', numbers the roads' graph. The
+  old game had two orders for that; they give the same region everywhere (`TheNearestRegionIsTheOldGames`).
+- **Uncharted regions** hold their place and nothing else until their content comes (GM4 step C8). Their ids, `hollow-tors`,
+  `starpit-plain` and `low-city` (GM4-48 to GM4-50, the user, 2026-12-22; the old game's `uncharted-highlands`, `-steppe` and
+  `-delta`), stand only in their files' names and the converter's row.
+- **How the layouts grow.** What a later step decides is a record type of its own, held as null (default null) or in an empty
+  list, so that type goes to a version 2 and its holder stays version 1; choices are strings with `[Choices]`, which isn't in
+  the signature; a new shape or path piece is a new version of that union only. A default of a record's own values is never
+  used (it would be written into the holder's signature; GM3-P30): `NoWorldLayoutHoldsAnotherRecordsValues`.
+- **The land's importer** (`WorldLandImporter`, `[Importer("land", ".land.json")]`, the first in the game's data library): a
+  description (`x0`, `y0`, `step`, `unit`, `picture`) and the grey picture beside it, a pixel a point, become one `world.land`.
+  Its errors name the description and what is missing, as the terrain's do.
+- **Where the files come from.** The regions, links, the continent and the land are written by the converter
+  (`OldWorldConverter`, `STATVENTURE_WORLD_DATA=write` with the tests of `WorldDataTests`) from the old game's modules, as the oracle's
+  `world-sources` gives them (`Tests/Statventure.Game.Tests/Reference/old-game/world-sources.json`). It keeps the fields the
+  old game has nothing for, so what later steps fill survives another run. The weathers, climates and seasons are files kept by hand;
+  the converter only puts them in the records' form. Then `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod
+  check again.
+- **Loading.** `WorldTables.Load(data)` is the game's: every kind by id, in order, read when first asked for; an entry in a
+  folder that isn't of its kind is a `DataFileException`. `WorldTables.Read` is the checks', which passes over an entry that
+  doesn't read (its own problem is reported where it is).
+- **The checks** (what the mod check, the editor and the packer's game side run; each message names the entry and the field):
+
+  | What | Said at |
+  |---|---|
+  | An id that isn't small letters, digits and '-'; an empty name; a title's part that isn't in it; a river without a name | the field |
+  | No zones; shapes on the last zone, or none before it; a zone's id twice; a zone on rivers the region doesn't have; a box without an edge or with its edges the wrong way round | the zone |
+  | A start, settlement, site or link's end off the map, in a lake, or where no land's picture reaches; a road through a lake without a bridge | the point, the road |
+  | A settlement's or site's id that another in the world has; two roads out of a region with one id | the id |
+  | Two regions' maps over each other | `origin` |
+  | A settlement or site no road, link or boat leads to from a new hero's start (`WorldReach`, a flood over the land's grid) | the settlement, the site |
+  | A boat to a settlement that isn't there; a link with both ends in one region; a start in an uncharted region | the field |
+  | More than nine destinations in a region (its settlements, sites and roads out: the keys 1 to 9 choose them) | `places`; with the roads out, the link's `region` |
+  | A region that takes no beaten hero in and has no retreat, or whose retreats lead round | `retreat` |
+  | An uncharted region with settlements, sites or roads | `uncharted` |
+  | A weather whose easing never ends, or whose `elsewhere` leads back to a weather on the way (by either field); heights, a front's numbers or how long something lasts in the wrong order | the field |
+  | A front with neither its weather's `lasts` nor a speed and life, with a part of them missing, or with both; `lasts` without the fastest its front may go | `front`, the field |
+  | A spell that says neither how long it lasts nor that it is always there; a source without a place, with one hour of two, or with the same hour twice | the field |
+  | A season there isn't; a season's front that isn't among the climate's own `fronts` (what is there counts as had all year, also with 0 in a season) | the season, the weather |
+  | A climate without the step one of its weathers eases into; a rule whose two ends aren't steps of one weather; a spell over a zone the region hasn't | the climate, the region's `climate` |
+  | Land farther from every region than a region's ground reaches; a picture with the wrong number of points | `cells` |
+
+  A check that needs the rest of the world reads it from the data as it is asked (nothing is kept between two states of the
+  data; `WorldReach` keeps its last answer by the digest of all it was asked of). The checks are for data on its way in, coarser
+  than the game's own rules of the ground.
+- **Tests.** `WorldDataTests`: the committed world is the converter's output and `world.pak` what the packer makes of
+  `Assets/World`; every place, site, zone, painted name, link and number the old game's, every road and river point (2,070) to
+  the last bit, the land cell for cell, and the zones' and regions' answers at step A1's points. `WorldRecordTests`: each check
+  broken once, and the fixtures of the frozen layouts.
+  `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
+  with the entry and the field. `WorldKindTests`: the kinds in the editor.
+- **Size and time.** `world.pak` is 170 KB (81 entries). The game's load (`WorldTables.Load`, Release, six in one process): the
+  first 0.15 s with the code compiled on the way, then 3 to 20 ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s
+  longer with it (18.0 s over 29 packs, 17.5 over 28).
 
 ### The mod check and the mods' filter (GM1 step 6; `Docs/Game/Foundation.md`, "How it works", step 6)
 

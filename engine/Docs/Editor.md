@@ -3248,6 +3248,14 @@ and the lists of problems come out the same, problem for problem and in order (F
 
 ## Status
 
+**GM4 step A5 (2026-12-22): the world's seven kinds** (`Docs/Assets.md`, "The world's records"), from the game's data library:
+Region, Region link, Land, Climate, Weather, Season and Continent, in the generic form with their help, limits, choices and
+references; New entry offers the first six in their folders. A wrong region says what is wrong at its field as it is typed (an id,
+a name, a limit), and a moment later what needs the rest of the world (a settlement no road leads to, a map over another's):
+`WorldKindTests`. A land is imported from its description and picture (the library's first importer, `.land.json`). The repo's
+packs now hold `world.pak`, so the tree has a `world` folder: 12 fixtures captured again (only the entry list's pane changed) and
+`list-marks` made 1240 px tall. Nothing of the editor's code changed.
+
 **GM2 step 1 (2026-11-15): the game's first real kind, `race`, in place of the stand-in** (`Docs/Game/Hero.md`, "How it
 works", step 1): `stand-in.item` is gone; the editor's game tests, `GameFolderModTests` and the end-to-end mod use races
 (New entry "Race (race)", the nested passive made, an effect of the `effect` union added). The repo's packs now hold

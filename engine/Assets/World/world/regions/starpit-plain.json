@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.zone": 1
+  },
+  "name": "Uncharted land",
+  "order": 190,
+  "uncharted": true,
+  "origin": {
+    "x": 672,
+    "y": 1644
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Not yet charted",
+  "titleEmphasis": "charted",
+  "description": "Land no map has charted yet.",
+  "start": {
+    "x": 800,
+    "y": 500
+  },
+  "retreat": "alder-vale",
+  "speed": 5,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [],
+  "sites": [],
+  "roads": [],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "uncharted-land",
+      "name": "Uncharted land",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true
+    }
+  ],
+  "lettering": [],
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

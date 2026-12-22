@@ -167,6 +167,7 @@ file packs/models-shields.pak
 file packs/models-weapons.pak
 file packs/models.pak
 file packs/ui.pak
+file packs/world.pak
 exec stat-fick
 bundle Brutal.Collections.dll
 bundle Brutal.Core.dll

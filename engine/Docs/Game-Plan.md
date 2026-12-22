@@ -1588,6 +1588,13 @@ option; the documents and their data are in `Docs/Game/New-Regions/`:
 - GM4-53 **The route planner:** always the fastest way, on foot and by carriage, over any distance, never over ground the
   carriage can't drive. Some old journeys get quicker, none slower than the old planner's way over the same land.
 
+**The seasons (the user, 2026-12-22, the question tool; step A5's records):**
+- GM4-55 **Seasons:** four, not the recommendation: more snow and frost in winter, more thunder in summer, more fog in
+  autumn, and a calendar with seasons.
+- GM4-57 **A season's length:** 30 days, a year of 120; every new hero begins in spring.
+- GM4-63 **How the date is shown:** the day of the season, "Summer 12 · 08:00", from the second year on "Summer 12, Year 2
+  · 08:00"; shops "Stock refreshes at Summer 13 · 06:00". The count of all days goes.
+
 ## GM5 Combat core: the battle, its rules and its stage
 
 **What the player gets.** Turn-based battles between the party (the hero, up to three companions from GM11, their
@@ -3042,6 +3049,9 @@ their milestones (GM1-6).
 - GM4-52 The Starpit Plain's south: what covers it, and whether the carriage may drive there. Answered: the Iron Barrens,
   yes.
 - GM4-53 How the route planner looks for a way. Answered: always the fastest way.
+- GM4-55 Whether the weather follows seasons. Answered: yes, four.
+- GM4-57 How long a season lasts. Answered: 30 days, the first one spring.
+- GM4-63 How the date is shown. Answered: the day of the season, with the year from the second one on.
 - GM4-19 to GM4-47 GM4's detail round: the engine's sound, the weather, the window and its sounds, the land's look, the
   start screen's music, Dev Mode's map tools: `Docs/Game/World.md`, "Open questions".
 - GM5-1 Battle views. Answered: the 3D stage only.
@@ -3629,3 +3639,11 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   measured on the old game's own code (nine modules, 2,314 cases), and the old 20 regions frozen as test data, for the
   rules' steps B1, B2, B3 and C1. 26 new game tests; the full runs' counts follow (A1-COUNTS). `Docs/Game/World.md`,
   "How it works", "A1".
+- **2026-12-22, GM4 step A5 done: the world's records (the branch `gm4-records` on step A1's commit):** all the old
+  game's map holds is data now: 27 settlements, 3 sites, 36 roads, 2 rivers, the zones, 86 painted names, 15 links and
+  the land, each held to the old game (every road and river point to the last bit; zone, speed and carriage at 301,234
+  points of the land). The three empty regions have their ids (`hollow-tors`, `starpit-plain`, `low-city`, GM4-48 to
+  GM4-50); their content is step C8's. Stormwake's night is 20:00 to 05:00 (GM4-24). The four seasons of 30 days are data
+  too (GM4-55, GM4-57), and so is what a climate has in each and how long a weather lasts (GM4-22, GM4-56). Still neutral, for
+  the weather's steps A3 and B10: most of the weathers' easing, what each is elsewhere, fronts, slowdowns, the snow lines,
+  winds and the climates' numbers. The full runs' counts follow (A5-COUNTS). `Docs/Game/World.md`, "How it works", "A5".

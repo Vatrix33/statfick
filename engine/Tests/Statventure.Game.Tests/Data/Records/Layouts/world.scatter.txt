@@ -1,0 +1,8 @@
+world.scatter 1
+  1 feature: string (required)
+  2 density: map<string, float64> = {}
+  3 spacing: float64 = 0
+  4 smallest: float64 = 1
+  5 largest: float64 = 1
+  6 fromRoads: float64 = 0
+  7 fromPlaces: float64 = 0

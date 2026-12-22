@@ -1,0 +1,249 @@
+{
+  "$types": {
+    "world.region": 1,
+    "world.point": 1,
+    "world.levels": 1,
+    "world.climb": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.box": 1,
+    "world.lettering": 1
+  },
+  "name": "The High Stoneveil",
+  "order": 30,
+  "uncharted": false,
+  "origin": {
+    "x": -406,
+    "y": -3400
+  },
+  "width": 1600,
+  "height": 1000,
+  "title": "Above the cloud line",
+  "titleEmphasis": "cloud line",
+  "description": "A snow-crowned wilderness of scree slopes, sheer cliffs and dragon-haunted summits. One narrow road climbs past the isolated town of Cairnrest.",
+  "levels": {
+    "minimum": 45,
+    "maximum": 60
+  },
+  "start": {
+    "x": 790,
+    "y": 948
+  },
+  "speed": 4,
+  "nearTown": 110,
+  "roadReach": 16,
+  "riverReach": 27,
+  "carriageBarred": "The carriage cannot climb the Stoneveil's steep mountain roads.",
+  "climb": {
+    "south": 0.3541666666666667,
+    "north": 0.6458333333333334
+  },
+  "waterName": "Open Sea",
+  "lakes": [],
+  "places": [
+    {
+      "id": "cairnrest",
+      "name": "Cairnrest",
+      "kind": "town",
+      "at": {
+        "x": 740,
+        "y": 510
+      },
+      "radius": 32
+    }
+  ],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 790,
+        "y": 1020
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 870,
+            "y": 820
+          },
+          "second": {
+            "x": 580,
+            "y": 700
+          },
+          "to": {
+            "x": 740,
+            "y": 510
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 930,
+            "y": 320
+          },
+          "second": {
+            "x": 710,
+            "y": 200
+          },
+          "to": {
+            "x": 820,
+            "y": -20
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [],
+  "zones": [
+    {
+      "id": "lower-slopes",
+      "name": "Lower Slopes",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "top": 745
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 45,
+        "maximum": 48
+      }
+    },
+    {
+      "id": "dragonspine",
+      "name": "Dragonspine",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 1190,
+          "bottom": 335
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 57,
+        "maximum": 60
+      }
+    },
+    {
+      "id": "cliffside",
+      "name": "Cliffside",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "right": 430
+        },
+        {
+          "$type": "world.box",
+          "left": 1190
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 47,
+        "maximum": 52
+      }
+    },
+    {
+      "id": "frozen-heights",
+      "name": "Frozen Heights",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "bottom": 295
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 54,
+        "maximum": 58
+      }
+    },
+    {
+      "id": "high-pass",
+      "name": "High Pass",
+      "shapes": [],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 50,
+        "maximum": 55
+      }
+    }
+  ],
+  "lettering": [
+    {
+      "text": "LOWER SLOPES",
+      "at": {
+        "x": 230,
+        "y": 895
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "WESTERN CLIFFS",
+      "at": {
+        "x": 250,
+        "y": 560
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "EASTERN CLIFFS",
+      "at": {
+        "x": 1350,
+        "y": 590
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "HIGH PASS",
+      "at": {
+        "x": 960,
+        "y": 420
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "FROZEN HEIGHTS",
+      "at": {
+        "x": 640,
+        "y": 205
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "DRAGONSPINE",
+      "at": {
+        "x": 1380,
+        "y": 200
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "high-stoneveil",
+  "battleTheme": "combat@high-stoneveil",
+  "climate": "high-stoneveil",
+  "scatter": [],
+  "features": [],
+  "banks": []
+}

@@ -7,10 +7,11 @@ namespace Statventure.Audio;
 /// x² and √x special cases, then std::pow, glibc's pow); <c>Math.round</c> is V8's (ceiling, then
 /// one less if that is more than half away).
 /// </summary>
-internal static class JsMath
+public static class JsMath
 {
-    public static double Exp(double x) => LlvmLibc.Exp(x);
+    internal static double Exp(double x) => LlvmLibc.Exp(x);
 
+    /// <summary><c>x ** y</c> as V8 computes it, to the last bit, the same on every system (public for the game's rules ported from the old scripts: the world's curves, GM4 step A5).</summary>
     public static double Pow(double x, double y)
     {
         if (double.IsNaN(y))
@@ -26,7 +27,7 @@ internal static class JsMath
         return Libm.Pow(x, y);
     }
 
-    public static double Round(double x)
+    internal static double Round(double x)
     {
         var up = Math.Ceiling(x);
         return up - 0.5 <= x ? up : up - 1;

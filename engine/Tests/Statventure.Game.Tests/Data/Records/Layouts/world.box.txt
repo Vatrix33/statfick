@@ -1,0 +1,6 @@
+world.box 1
+  1 left: float64? = null
+  2 top: float64? = null
+  3 right: float64? = null
+  4 bottom: float64? = null
+  5 placeName: string? = null

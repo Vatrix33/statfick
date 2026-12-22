@@ -32,7 +32,8 @@ public class LibraryRecordLayoutTests
     /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
     /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
-    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing.
+    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
+    /// since GM4 step A5 the world's 48 (the region, the link, the land, the continent, the climate, the weather, the season and their parts).
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -51,7 +52,13 @@ public class LibraryRecordLayoutTests
              "item.artifact", "item.artifact.ramp", "item.consumable", "item.ingredient", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
-             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
+             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "world.bank", "world.boat", "world.borders", "world.box", "world.climate", "world.climate-rule", "world.climate-season", "world.climb", "world.continent", "world.ellipse",
+             "world.feature", "world.front", "world.ground", "world.keep", "world.lake", "world.land", "world.lasts", "world.lettering", "world.levels", "world.link",
+             "world.link-end", "world.near-town", "world.on-river", "world.oval", "world.path", "world.path-cubic", "world.path-line", "world.path-piece",
+             "world.path-points", "world.path-quadratic", "world.pattern", "world.place", "world.place-access", "world.point", "world.region", "world.scatter",
+             "world.season", "world.shape", "world.site", "world.source-place", "world.spell", "world.standing", "world.tone", "world.weather", "world.weather-height", "world.weather-source",
+             "world.wind", "world.zone"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);

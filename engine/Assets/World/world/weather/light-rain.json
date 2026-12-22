@@ -1,0 +1,12 @@
+{
+  "$types": {
+    "world.weather": 1
+  },
+  "name": "Light Rain",
+  "order": 30,
+  "rank": 0,
+  "easesTo": "overcast",
+  "roadSpeed": 1,
+  "offRoadSpeed": 1,
+  "heights": []
+}
