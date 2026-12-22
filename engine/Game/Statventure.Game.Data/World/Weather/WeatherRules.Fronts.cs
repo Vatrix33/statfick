@@ -1,165 +1,205 @@
 namespace Statventure.Game.Data.World.Weather;
 
-// The fronts (GM4-P10): calculated, never kept in the save.
+// The fronts: worked out from hashes for each six-hour stretch of the clock, then moved by their age alone.
 public sealed partial class WeatherRules
 {
-    /// <summary>Each region draws each kind of front once in a stretch of the clock.</summary>
+    /// <summary>
+    /// How full a front is: its depth is steps × strength × (1 − (distance ÷ radius)²) × this, held to its steps. With two steps the outer
+    /// fifth or so of the radius is the lighter one.
+    /// </summary>
+    internal const double Fullness = 1.25;
+
+    /// <summary>Fronts and spells without an hour are drawn for each stretch of this many minutes.</summary>
     const double StretchMinutes = 360;
 
-    /// <summary>The stretches of thirty days.</summary>
-    internal const double StretchesPerThirtyDays = 30 * MinutesPerDay / StretchMinutes;
+    /// <summary>A front is born so far upwind that it lies where it was drawn, in its region, at this part of its life.</summary>
+    const double Lead = 0.35;
 
-    /// <summary>The share of a front's strength at its very edge that is too faint to show: there spells and skies give way to it.</summary>
-    const double Rim = 0.1;
+    /// <summary>The most fronts of one kind a region can send out in a stretch.</summary>
+    const double MostInStretch = 16;
 
-    /// <summary>A front gathers over this share of its life, and is as strong as it gets until <see cref="Dying"/>.</summary>
-    const double Gathering = 0.2;
-
-    /// <summary>From this share of its life on a front dies away.</summary>
-    const double Dying = 0.6;
-
-    /// <summary>A spreading front's radius at its birth, as a share of what it grows to by the time it dies away.</summary>
-    const double BornSpread = 0.2;
-
+    readonly Birth[] _births;
     readonly double _longestLife;
+    readonly Stretch?[] _stretches;
 
-    /// <summary>The fronts that can be alive in a stretch, for the last stretches asked for. Each slot is written whole, so a thread sees an old one or a new one.</summary>
-    readonly Sky?[] _skies = new Sky?[16];
-
-    sealed record Sky(ulong Seed, long Stretch, Front[] Fronts);
-
-    /// <summary>A front as it was born: everything after is arithmetic on the clock.</summary>
-    sealed record Front(ulong Id, int Region, int Kind, double X, double Y, double VelocityX, double VelocityY, double Radius, bool Spreads, double Born, double Life);
-
-    /// <summary>A front's place, radius and strength at a minute.</summary>
-    readonly record struct FrontNow(double X, double Y, double Radius, double Strength);
-
-    /// <summary>Every front alive at a minute, in the order they were born.</summary>
-    public IReadOnlyList<WeatherFront> FrontsAt(ulong seed, double minute)
+    /// <summary>Every front alive at a minute, for the map. <paramref name="into"/> is emptied first; it makes no garbage once it has the room.</summary>
+    /// <remarks>These are the clouds as they drift: what a region's climate, its height or a border makes of them only <see cref="WeatherAt"/> says.</remarks>
+    public void FrontsAt(ulong seed, double minute, List<WeatherFront> into)
     {
-        Known(minute);
-        var fronts = new List<WeatherFront>();
-        foreach (var front in Skies(seed, minute))
-            if (At(front, minute) is { Strength: > 0 } now)
-                fronts.Add(new()
+        CheckMinute(minute);
+        into.Clear();
+        var last = (long)Math.Floor(minute / StretchMinutes);
+        for (var stretch = FirstStretch(minute); stretch <= last; stretch++)
+            foreach (ref readonly var front in Fronts(seed, stretch).AsSpan())
+                if (front.At(minute, out var middle, out var radius, out var strength))
                 {
-                    Id = front.Id, Kind = _kinds[front.Kind], Region = _regions[front.Region].Id, X = now.X, Y = now.Y, Radius = now.Radius,
-                    Strength = now.Strength, VelocityX = front.VelocityX, VelocityY = front.VelocityY, Born = front.Born, Life = front.Life,
-                    Rings = Rings(front.Kind, now),
-                });
-        return fronts;
+                    var birth = _births[front.Birth];
+                    into.Add(new(_steps[birth.Kind], _regions[birth.Region], middle, radius, strength, _steps.Depth(birth.Kind), front.VelocityX, front.VelocityY, front.Born, front.Life));
+                }
     }
 
-    WeatherRing[] Rings(int kind, FrontNow now)
+    /// <summary>The fronts over a place, each with its depth before the ground changes it.</summary>
+    void Collect(ulong seed, WeatherPoint place, double minute, ref OverPlace over)
     {
-        var rings = new List<WeatherRing>();
-        foreach (var step in _steps.Chain(kind))
-        {
-            var strength = StrengthAt(kind, _steps.Start(step));
-            if (now.Strength > strength)
-                rings.Add(new(_kinds[step], now.Radius * Math.Sqrt(1 - strength / now.Strength)));
-        }
-        return [.. rings];
+        var last = (long)Math.Floor(minute / StretchMinutes);
+        for (var stretch = FirstStretch(minute); stretch <= last; stretch++)
+            foreach (ref readonly var front in Fronts(seed, stretch).AsSpan())
+            {
+                if (!front.At(minute, out var middle, out var radius, out var strength))
+                    continue;
+                var out2 = Square(place, middle) / (radius * radius);
+                if (!(out2 < 1))
+                    continue;
+                ref readonly var birth = ref _births[front.Birth];
+                over.Add(new(birth.Kind, birth.Region, _steps.Depth(birth.Kind) * strength * (1 - out2) * Fullness));
+            }
     }
 
-    Front[] Skies(ulong seed, double minute)
-    {
-        var stretch = (long)Math.Floor(minute / StretchMinutes);
-        ref var slot = ref _skies[stretch & (_skies.Length - 1)];
-        if (Volatile.Read(ref slot) is { } kept && kept.Seed == seed && kept.Stretch == stretch)
-            return kept.Fronts;
-        var begins = stretch * StretchMinutes;
-        var fronts = new List<Front>();
-        for (var born = (long)Math.Floor((begins - _longestLife) / StretchMinutes); born <= stretch; born++)
-            for (var region = 0; region < _regions.Length; region++)
-                foreach (var spec in _regions[region].Fronts)
-                    if (Form(seed, region, spec, born) is { } front && front.Born + front.Life > begins)
-                        fronts.Add(front);
-        // By birth, then by a number of its own: never by a region's place in the list.
-        fronts.Sort((a, b) => a.Born != b.Born ? a.Born.CompareTo(b.Born) : a.Id.CompareTo(b.Id));
-        var sky = new Sky(seed, stretch, [.. fronts]);
-        Volatile.Write(ref slot, sky);
-        return sky.Fronts;
-    }
-
-    /// <summary>The front of one kind a region forms in one stretch, or null. Its draws are taken in this order.</summary>
-    Front? Form(ulong seed, int region, FrontSpec spec, long stretch)
-    {
-        var id = WeatherHash.State(seed, WeatherHash.Fronts, _regions[region].Hash, spec.Hash, stretch);
-        var state = id;
-        if (SplitMix64.NextDouble(ref state) * StretchesPerThirtyDays >= spec.PerThirtyDays)
-            return null;
-        var born = (stretch + SplitMix64.NextDouble(ref state)) * StretchMinutes;
-        var shape = spec.Shape;
-        var units = _world.UnitsPerKilometre;
-        var radius = Between(ref state, shape.MinRadius, shape.MaxRadius) * units;
-        var speed = Between(ref state, shape.MinSpeed, shape.MaxSpeed) * units / MinutesPerHour;
-        var life = Between(ref state, shape.MinHours, shape.MaxHours) * MinutesPerHour;
-        var wind = _regions[region].Climate.Wind;
-        var side = (SplitMix64.NextDouble(ref state) * 2 - 1) * wind.Sideways;
-        var against = SplitMix64.NextDouble(ref state) < spec.Against ? -1 : 1;
-        var (alongX, alongY) = (wind.X - wind.Y * side, wind.Y + wind.X * side);
-        var length = Math.Sqrt(alongX * alongX + alongY * alongY);
-        double x, y;
-        if (spec.From is { } from)
-        {
-            // A point of the circle, evenly: one of the square about it until it lies inside.
-            do
-                (x, y) = (SplitMix64.NextDouble(ref state) * 2 - 1, SplitMix64.NextDouble(ref state) * 2 - 1);
-            while (x * x + y * y > 1);
-            (x, y) = (from.X + x * from.Radius * units, from.Y + y * from.Radius * units);
-        }
-        else
-        {
-            var home = _regions[region];
-            x = Between(ref state, home.Left, home.Right);
-            y = Between(ref state, home.Top, home.Bottom);
-        }
-        return new(id, region, spec.Kind, x, y, alongX / length * speed * against, alongY / length * speed * against, radius, shape.Spreads, born, life);
-    }
-
-    static double Between(ref ulong state, double least, double most) => least + SplitMix64.NextDouble(ref state) * (most - least);
-
-    static FrontNow At(Front front, double minute)
-    {
-        var age = minute - front.Born;
-        if (age < 0 || age >= front.Life)
-            return default;
-        var share = age / front.Life;
-        var strength = Clamp01(share < Dying ? share / Gathering : (1 - share) / (1 - Dying));
-        var radius = front.Spreads ? front.Radius * (BornSpread + (1 - BornSpread) * Math.Min(1, share / Dying)) : front.Radius;
-        return new(front.X + front.VelocityX * age, front.Y + front.VelocityY * age, radius, strength);
-    }
-
-    /// <summary>A front's strength at a place: its own, less the square of the distance from its middle.</summary>
-    static double Over(FrontNow front, double x, double y)
-    {
-        var dx = x - front.X;
-        var dy = y - front.Y;
-        return front.Strength * (1 - (dx * dx + dy * dy) / (front.Radius * front.Radius));
-    }
+    /// <summary>The first stretch whose fronts can still be alive.</summary>
+    long FirstStretch(double minute) => (long)Math.Floor((minute - _longestLife) / StretchMinutes);
 
     /// <summary>
-    /// How far up its kind's steps a front's strength brings it: the rim is too faint to show, the edge goes through the
-    /// lighter steps, and from there on it is the kind itself.
+    /// The fronts born in a stretch, kept for the next question. Two threads may work the same one out: they get the same, and either may
+    /// stay. A place in the table holds one whole stretch or another, never a mixture.
     /// </summary>
-    double LevelOf(int kind, double strength)
+    Front[] Fronts(ulong seed, long stretch)
     {
-        if (strength <= 0)
-            return 0;
-        if (strength < Rim)
-            return WeatherSteps.Clear * (strength / Rim);
-        var (start, end, middle) = (_steps.Start(kind), _steps.End(kind), Middle(kind));
-        return strength < middle
-            ? WeatherSteps.Clear + (strength - Rim) / (middle - Rim) * (start - WeatherSteps.Clear)
-            : start + (strength - middle) / (1 - middle) * (end - start);
+        ref var place = ref _stretches[(int)((ulong)stretch % (ulong)_stretches.Length)];
+        if (Volatile.Read(ref place) is { } known && known.Number == stretch && known.Seed == seed)
+            return known.Fronts;
+        var fronts = new List<Front>();
+        for (var i = 0; i < _births.Length; i++)
+        {
+            ref readonly var birth = ref _births[i];
+            var draws = Draws(seed, birth.Key, stretch);
+            for (var count = Math.Floor(birth.InStretch + SplitMix64.Unit(ref draws)); count >= 1; count--)
+                fronts.Add(Born(birth, i, stretch, ref draws));
+        }
+        var made = new Stretch(seed, stretch, [.. fronts]);
+        Volatile.Write(ref place, made);
+        return made.Fronts;
     }
 
-    /// <summary>The strength at which a front of <paramref name="kind"/> reaches the step beginning at <paramref name="level"/> (<see cref="LevelOf"/> the other way).</summary>
-    double StrengthAt(int kind, double level)
-        => level >= _steps.Start(kind) ? Middle(kind)
-            : Rim + (level - WeatherSteps.Clear) / (_steps.Start(kind) - WeatherSteps.Clear) * (Middle(kind) - Rim);
+    Front Born(in Birth birth, int index, long stretch, ref ulong draws)
+    {
+        var form = birth.Form;
+        var born = (stretch + SplitMix64.Unit(ref draws)) * StretchMinutes;
+        var life = Between(form.LifeLow, form.LifeHigh, ref draws) * 60;
+        var radius = Between(form.RadiusLow, form.RadiusHigh, ref draws) * _unitsPerKm;
+        var speed = Between(form.SpeedLow, form.SpeedHigh, ref draws) * _unitsPerKm / 60;
+        double x = 0, y = 0;
+        var turn = 2 * SplitMix64.Unit(ref draws) - 1;
+        if (birth.Wind is { } wind)
+            (x, y) = Blowing(wind.From + turn * wind.Spread);
+        x *= speed;
+        y *= speed;
+        double acrossX = SplitMix64.Unit(ref draws), acrossY = SplitMix64.Unit(ref draws);
+        if (birth.Source is { } source)
+            return new(index, source.X, source.Y, x, y, radius, born, life, true);
+        var region = _regions[birth.Region];
+        return new(index, region.X0 + acrossX * (region.X1 - region.X0) - x * Lead * life, region.Y0 + acrossY * (region.Y1 - region.Y0) - y * Lead * life,
+            x, y, radius, born, life, false);
+    }
 
-    /// <summary>The strength from which a front is its own kind.</summary>
-    double Middle(int kind) => _steps.Chain(kind).Length < 2 ? Rim : Rim + (1 - Rim) * _kinds[kind].Front!.Edge;
+    static double Between(double low, double high, ref ulong draws) => low + (high - low) * SplitMix64.Unit(ref draws);
+
+    /// <summary>The key of what a region has of one sort: from its id, so that a region added later changes no other's weather.</summary>
+    static ulong KeyOf(string sort, string region) => SplitMix64.Key(SplitMix64.Key(0, sort), region);
+
+    /// <summary>The draws of one thing in one stretch or on one day.</summary>
+    static ulong Draws(ulong seed, ulong key, long number) => SplitMix64.Mix(SplitMix64.Mix(seed ^ key) + (ulong)number * 0xD1342543DE82EF95);
+
+    /// <summary>The direction a wind from <paramref name="degrees"/> blows in, y to the south: a unit vector, by sums and products alone (its series, to about 1e-13).</summary>
+    internal static (double X, double Y) Blowing(double degrees)
+    {
+        var quarter = Math.Floor(degrees / 90 + 0.5);
+        var t = (degrees - quarter * 90) * (Math.PI / 180);
+        var tt = t * t;
+        var sine = t * (1 - tt / 6 * (1 - tt / 20 * (1 - tt / 42 * (1 - tt / 72 * (1 - tt / 110 * (1 - tt / 156))))));
+        var cosine = 1 - tt / 2 * (1 - tt / 12 * (1 - tt / 30 * (1 - tt / 56 * (1 - tt / 90 * (1 - tt / 132 * (1 - tt / 182))))));
+        return (int)(quarter - 4 * Math.Floor(quarter / 4)) switch
+        {
+            0 => (-sine, cosine),
+            1 => (-cosine, -sine),
+            2 => (sine, -cosine),
+            _ => (cosine, sine),
+        };
+    }
+
+    /// <summary>Everything that sends out fronts: each kind a climate gives a number of, and each source. Its key comes from the names, never from a place in a list.</summary>
+    Birth[] Births(WeatherWind? wind)
+    {
+        var births = new List<Birth>();
+        for (var r = 0; r < _regions.Length; r++)
+        {
+            if (_regions[r].Climate is not { } climate)
+                continue;
+            ulong born = KeyOf("front", _regions[r].Id), sent = KeyOf("source", _regions[r].Id);
+            foreach (var (id, count) in climate.Fronts.OrderBy(pair => pair.Key, StringComparer.Ordinal))
+            {
+                var kind = _steps.Find(id, $"the fronts of \"{_regions[r].Id}\"");
+                if (count > 0 && _steps[kind].Front is { } form)
+                    births.Add(new(SplitMix64.Key(born, id), r, kind, form, InStretch(count), climate.Wind ?? wind, null));
+            }
+            for (var s = 0; s < climate.Sources.Count; s++)
+            {
+                var source = climate.Sources[s];
+                var kind = _steps.Find(source.Weather, $"a source of \"{_regions[r].Id}\"");
+                var before = climate.Sources.Take(s).Count(other => other.Weather == source.Weather);
+                if (source.Per30Days > 0 && _steps[kind].Front is { } form)
+                    births.Add(new(SplitMix64.Key(sent, source.Weather) + (ulong)before, r, kind, form, InStretch(source.Per30Days), source.Wind ?? climate.Wind ?? wind, source.At));
+            }
+        }
+        return [.. births];
+    }
+
+    static double InStretch(double per30Days) => Math.Min(per30Days * StretchMinutes / MinutesPer30Days, MostInStretch);
+
+    /// <summary>What sends out fronts of one kind: how many a stretch on average, and where from.</summary>
+    readonly record struct Birth(ulong Key, int Region, int Kind, WeatherFrontForm Form, double InStretch, WeatherWind? Wind, WeatherPoint? Source);
+
+    /// <summary>A front for its whole life: where it is born, how it moves, how far it reaches; one from a source spreads as it gathers.</summary>
+    readonly record struct Front(int Birth, double X, double Y, double VelocityX, double VelocityY, double Radius, double Born, double Life, bool Spreads)
+    {
+        public bool At(double minute, out WeatherPoint middle, out double radius, out double strength)
+        {
+            var age = minute - Born;
+            var part = age / Life;
+            if (!(part > 0 && part < 1))
+            {
+                (middle, radius, strength) = (default, 0, 0);
+                return false;
+            }
+            middle = new(X + VelocityX * age, Y + VelocityY * age);
+            strength = StrengthAt(part);
+            radius = Spreads ? Radius * Smooth(part / Gathered) : Radius;
+            return strength > 0 && radius > 0;
+        }
+    }
+
+    sealed record Stretch(ulong Seed, long Number, Front[] Fronts);
+
+    /// <summary>A front over the place asked about: its kind, where it was born and its depth on its own chain.</summary>
+    readonly record struct Over(int Kind, int Region, double Depth);
+
+    /// <summary>The fronts over a place, in the caller's room as long as it lasts.</summary>
+    ref struct OverPlace(Span<Over> room)
+    {
+        Span<Over> _room = room;
+
+        public int Count { get; private set; }
+
+        public readonly ReadOnlySpan<Over> Fronts => _room[..Count];
+
+        public void Add(in Over front)
+        {
+            if (Count == _room.Length)
+            {
+                var more = new Over[_room.Length * 2];
+                _room.CopyTo(more);
+                _room = more;
+            }
+            _room[Count++] = front;
+        }
+    }
 }

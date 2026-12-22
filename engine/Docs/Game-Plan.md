@@ -1575,6 +1575,11 @@ GM4-6 are not. GM4's detail round comes with its design doc when GM4 starts.
   neighbour.)
 - GM4-18 **The carriage in the new regions:** "By the ground, with a way through": not over rock, marsh or water, but
   every new region has an open way through besides its roads. (Not everywhere; not on roads only.)
+- GM4-24 **When night begins for Stormwake's heavier rain:** "20:00 to 05:00", not the recommendation: only while the
+  map's header says "Night". (Not 18:00 to 06:00, as the old game.)
+- GM4-25 **Thunder in Stormwake at night:** "A third of the hours", by day about one hour in twelve. (Not most of them.)
+- GM4-27 **The planned route and the weather:** "Only the arrival time": the way is the fastest in clear weather, the
+  arrival time counts the weather as it stands now. (Not both; not neither.)
 
 **The three new regions' drafts (the user, 2026-12-22, the question tool; step A6).** All six are the recommended
 option; the documents and their data are in `Docs/Game/New-Regions/`:
@@ -2719,7 +2724,7 @@ clock and the recovery and raises the new day and the 12-hour windows (GM6-3) as
 on the engine's event loop (`SetInterval` with DOMTimer's clamp, `Docs/Scripting.md`), the game listening to the
 `visibilitychange` the engine sends for a minimized window (a hidden document is throttled as Chromium throttles it);
 GM4-5 asks whether time keeps passing off the map (answered: as the old game). Task 15's weather fronts move and ease on
-this clock (GM4), and Stormwake's night rain follows its hours (18:00–06:00 as the old game, WX15). Tests drive the
+this clock (GM4), and Stormwake's night rain follows its hours (20:00–05:00, GM4-24). Tests drive the
 clock by hand, never by real time (as the script fixtures use 0 ms timers).
 
 ### Sound
@@ -3639,6 +3644,7 @@ GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 on 2026-12-22), GM5 0 (15 answered
   `a331b902`):** a library in the game's data library and its tests, on a small made-up world; no screen and no data yet.
   GM4-22's "about 3 hours, 2 to 7 changes a day" needs larger, slower fronts than its table says (`Docs/Game/World.md`,
   "How it works", A3): to be said when GM4-22 is asked.
+  Replaced by the A3 built on the PC beside it (below).
 - **2026-12-25, GM3 step 18's batches 2b and 2c and the remakes done (the branch `gm3-step18e`):** the remade armour of
   every maker, the clothing of all seven that make it and Outlaw's shields in the repo (`Docs/Game/Arms.md`, "How it
   works", step 18, batches 2b and 2c and the remakes): 3,690 garments on the six fit bodies in 96 packs, 1,337 MB; the
@@ -3682,3 +3688,6 @@ GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 on 2026-12-22), GM5 0 (15 answered
 - **2026-12-22, GM4 step A8 done: the music always fades, sounds can be held, faded and stopped (the branch
   `gm4-crossfade`, on A2, A8-COUNTS):** the engine's part of the map's rain, wind and waves; the editor's Stop stops sound
   effects too. GM4-19 and GM4-28 to GM4-31 answered and recorded. 60 questions open, 24 of them GM4's.
+- **2026-12-22, GM4 step A3 done (the branch `gm4-weather`):** the weather's rules as a library with its tests, on a small
+  made-up world; no numbers of the game's and nothing to see yet. The manager's GM4-P29. `Docs/Game/World.md`, "How it
+  works", A3.

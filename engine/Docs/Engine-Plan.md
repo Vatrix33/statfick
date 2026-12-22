@@ -3146,13 +3146,13 @@ Torrential Rain, Blizzard, Drought, Sunny Day, Thunderstorm for 15 turns, `comba
   (b) no effect on travel.)
 - WX15 **Stormwake Hills always rains** (the user, 2026-11-20, after asking which region always rains in the old game:
   only Stormwake, `weather: "rainstorm"`, "Rain" by day and "Thunderstorm" from 18:00 to 06:00): "Stormwake Hills should
-  always have at least one kind of rain, with the minimum being Light Rain. During night, the rain intensifies one level,
-  with the cap being Thunderstorm." So its weather is always one of the rains, in order Light Rain, Heavy Rain,
+  always have at least one kind of rain, with the minimum being Light Rain. During night, the rain intensifies one
+  level, with the cap being Thunderstorm." So its weather is always one of the rains, in order Light Rain, Heavy Rain,
   Torrential Rain, Thunderstorm; whatever its climate or a front brings, at least Light Rain; at night (the old game's
-  18:00–06:00; GM4 asks the user if it wants another span) one level heavier, never past Thunderstorm. A fixed rule beside WX13's
-  example locations. Asked: **Control Weather overrides it, not the recommendation**: cast on the map in Stormwake it
-  sets any weather for its few hours, clear skies too, and the rain returns afterwards. (Not the spell choosing only
-  among the rains there, the recommendation.)
+  18:00–06:00; the user, 2026-12-22, GM4-24: 20:00–05:00, while the map says "Night") one level heavier, never past
+  Thunderstorm. A fixed rule beside WX13's example locations. Asked: **Control Weather overrides it, not the
+  recommendation**: cast on the map in Stormwake it sets any weather for its few hours, clear skies too, and the rain
+  returns afterwards. (Not the spell choosing only among the rains there, the recommendation.)
 - WX16 **Bosses that influence the weather** (the user, 2026-11-20): "some bosses (Like Tankina with the Storm mechanic
   or Leila with the seasons mechanic) directly influence weather/environment. Make a note during the boss port that
   bosses with similar mechanic than can or could influence weather should be touched upon to integrate it." ("Leila" is
@@ -5863,6 +5863,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   `GarmentReferenceTests.TheEngineShadesTheArmourAsBlenderDid` (`shield-buckler-roundtable`, two pixels).
   `ProgramInfoTests.TheTestsBuildIsADevBuildOfTheReposCommit` only saw a commit made after the build. Not run: the user's PC
   on the GPU, and Windows.
+  **Replaced** by the A3 built on the PC beside it (the branch `gm4-weather`), which step A3b gave this one's better ideas.
 - **GM5 started: the old battle surveyed, the design written (2026-12-23, docs and tools only, a cloud session, on the branch
   `claude/eloquent-planck-snimdz`).** The user's go: "Do A3, then we can start with GM5". `Docs/Game/Combat.md` is the
   design: the old battle's 32 faults, the user's GM5-1 to GM5-15, the weather's battle effects, 24 steps in four waves
@@ -6055,6 +6056,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   `audio.pak` and `data.pak` made again. 40 new tests, 67 mutations, all killed. Every short
   sound's render byte for byte as before, from version 1 and version 2 data. The user's GM4-19 and GM4-28 to GM4-31
   recorded. `Docs/Audio.md`, "Held sounds"; `Docs/Game/World.md`, "How it works", A8.
+- **GM4 step A3: the weather's rules (2026-12-22, 49 tests, on the branch `gm4-weather`, on `e9f8a786`):**
+  `Game/Statventure.Game.Data/World/Weather/`, a pure library over plain inputs: fronts worked out from hashes of the
+  save's seed, the kinds' easing as a tree on which nothing skips a step, letting in, the snow line, standing weather,
+  spells, sources, a climate's fixed rule, overrides, and the blend over borders (GM4-P26) with its effect measured on
+  the real 20 regions; GM4-P29 decided from it: the approved shares hold more than 30 km inside a region. No kind and no
+  region named in code. Details, what is certain and what is only rare, costs and notes for the later steps:
+  `Docs/Game/World.md`, "How it works", A3. The game's numbers come with B10, A5's records are joined at the rebase.
 
 ## Milestones
 
