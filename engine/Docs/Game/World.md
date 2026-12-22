@@ -72,14 +72,29 @@ for each.
   water (W10), but every new region has an open way through besides its roads. This settles W10 against W33's "the
   uncharted land may be crossed". (Not everywhere, rock and shallows included; not on roads only.)
 
+GM4-19 to GM4-47 are the open ones ("Open questions"). The next six came with A6's drafts and were answered at once:
+- **GM4-48 The Hollow Tors' draft: "Approve (Recommended)".** As drafted: names, zones, Deepgarden and Skywell, roads,
+  weather, outlines, music, and the harpy dungeon's place at Featherfall Head, the southern cape
+  (`New-Regions/hollow-tors.html`).
+- **GM4-49 The Starpit Plain's draft: "Approve (Recommended)"**, with Ironfall and Rimwatch
+  (`New-Regions/starpit-plain.html`).
+- **GM4-50 The Low City's draft: "Approve (Recommended)"**, with Ebbgate and Saltstair, and with its road making 10 of
+  the 55 caravan trips shorter and cheaper (`New-Regions/low-city.html`).
+- **GM4-51 Starfall over the Starpit Plain: "One night in 6 (Recommended)".** Elsewhere it stays about one in 30.
+- **GM4-52 The Starpit Plain's south: "Iron Barrens, carriage yes (Recommended)".** The Iron Barrens (Level 28–33) fill
+  the whole south, 39 % of the region, and the carriage may drive there, down to the Deep Desert's edge.
+- **GM4-53 The route planner: "Always the fastest way (Recommended)".** On foot and by carriage, over any distance, never
+  over ground the carriage can't drive. Some old journeys get quicker; none may get slower than the old planner's way
+  over the same land ("Faults of the old game", 1 and 9; "The rules").
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
 - **The carriage's planner is repaired,** as W30 ("the fastest way") and W34 decide ("What exists", "Faults of the old
   game", 1).
 - **Ravenwatch is out of the carriage's reach by road** (W33 closes the Battlefield off its roads, and its road has three
-  gaps of 11 to 15 km). The delta's new road (GM4-17) may open another way; whether Duskpine's side allows it isn't
-  known. The drafts of the new regions (A6) say it.
+  gaps of 11 to 15 km). The delta's new road (GM4-17) opens another way: with it 24 of the 29 other old places have a way
+  for the carriage to Ravenwatch, all of it by road on Duskpine's side (A6, measured; the Low City's document says it).
 - **The Alder Vale's header shows "Level 1–15",** which the old one leaves out (W23).
 
 ### The manager's decisions (GM4-P1–GM4-P28, 2026-12-22)
@@ -332,6 +347,18 @@ doesn't copy.
 6. Space right after opening, with no destination, presses the focused × and closes the map.
 7. Quitting during a caravan trip saves the fare gone and the hero still in the old city.
 8. Holding the mouse during a trip starts the hero walking; the rest and shop buttons stay usable too.
+
+9. **The route planner misses faster ways** (found by A1 and A6; GM4-53 repairs it), for three reasons:
+   - From the roads to the end it tries a way across country only when there is no other (951–953). So Dunecross–Nocturne
+     Keep on foot takes 4,234 minutes where the way back takes 3,116; from Miragehold (4,353 against 3,538) and Amberpost
+     (2,767 against 2,240) it is about 23 % too long.
+   - Its search across country (`landPath`, 843) looks for the shortest way, not the fastest (875), and checks the cells
+     of its grid but not the steps between them. A way with one step the carriage can't drive is dropped whole, and no
+     other is looked for. With the new regions this shows on Canopyhold–Lastlight: the search finds 446 km through the
+     Low City with a 2.4 km step over Mirrormere's closed Desert Fringe, and the planner falls back to the roads, 62.2
+     hours, though the old way of 49.7 hours is still open.
+   - It searches only between points up to 4,800 C (360 km) apart (`LAND_SEARCH`, 842 and 902). Southwatch and Lastlight
+     are 387 km apart: once the pits block the straight line the carriage takes the roads, 67.5 hours instead of 49.8.
 
 6 to 8 were read in the code, not run. The carriage also can't reach Cairnrest, Cinder Isle, the Church of Talos and,
 until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not faults.
@@ -620,12 +647,16 @@ This is the design A5 starts from; where A5's own forms differ, its entry under 
 `Continent` (built once from the records): the region at a point, land, terrain, zone, speed, carriage ground, the
 nearest settlement. `WorldRoutes`: the graph, the planner, the land path, the caravans. `WorldTravel`: stepping.
 `WorldTime`: day, time, light, the hours and days crossed. All pure, on doubles, in the old order of operations, with
-one `Hypot` written out as V8's and `JsMath.Pow` (GM4-P19), so routes can match to the last bit.
+one `Hypot` written out as V8's and `JsMath.Pow` (GM4-P19), so a way's minutes can match to the last bit.
 
 - Ties in the planner's queue and sort decide between equal ways, so the heap and the order of the graph's nodes are
   copied.
 - The travel bonus is a small value (flat km/h, river, carriage); the weather comes as a function (GM4-P11).
-- The carriage's planner takes the repaired bound ("Faults of the old game", 1).
+- **The planner finds the fastest way (GM4-53),** on foot and by carriage. The carriage takes the repaired bound ("Faults
+  of the old game", 1); the search across country weighs the ground's minutes instead of the distance, refuses every step
+  that can't be walked or driven, has no limit of distance, and is weighed against the roads at both ends of a trip, not
+  only when they fail (9). The old planner's ways are then an upper bound: on the same land no journey takes longer. The
+  caravans keep to the roads, so theirs stay equal to the old ones.
 - The edges' minutes for the current bonus are filled off the game's thread when a character opens, so the first click
   doesn't pay for them.
 
@@ -748,8 +779,9 @@ Snowfall, from 0.25 Torrential Rain and Thunderstorm are Blizzards.
 
 #### Climates (draft, GM4-21)
 
-Shares of all time in percent, day and night together. The three new regions' rows are redrawn with their identities
-(A6).
+Shares of all time in percent, day and night together. The rows of the Hollow Tors, the Starpit Plain and the Low City
+are those of their approved drafts (GM4-48 to GM4-50); with the rest of the table they stay a draft for GM4-21, which
+asks for all regions at once.
 
 | Region | Clear | Overcast | Rain: Light / Heavy / Torrential / Thunder | Fog | Gale | Snowfall / Blizzard | Drought / Sandstorm | Others |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -769,18 +801,19 @@ Shares of all time in percent, day and night together. The three new regions' ro
 | Bloodstone Coast | 51 | 18 | 8 / 4 / 1 / 2 | 6 | 10 | – | – | – |
 | Ancient Battlefield | 41 | 28 | 9 / 3 / 0 / 0 | 14 | 5 | – | – | – |
 | Duskpine Forest | 38 | 18 | – | 16 | 2 | 14 / 2 | – | Frost 10 |
-| Rocky highlands | 52 | 14 | 9 / 4 / 1 / 1 | 3 | 15 | – | – | Ashfall 1 |
-| Steppe | 54 | 11 | 7 / 4 / 1 / 2 | – | 14 | – | – | Hail 2, Frost 5 |
-| West-coast delta | 41 | 14 | 15 / 9 / 4 / 3 | 12 | 2 | – | – | – |
+| The Hollow Tors | 47 | 14 | 10 / 4 / 1 / 1 | 10 | 12 | – | – | Ashfall 1 |
+| The Starpit Plain | 58 | 9 | 6 / 3 / 0 / 2 | – | 13 | – | – | Hail 2, Frost 7 |
+| The Low City | 44 | 12 | 12 / 7 / 3 / 5 | 15 | 2 | – | – | – |
 | Stormwake Hills, by day | – | – | 40 / 30 / 22 / 8 | – | – | – | – | nothing but rain (WX15) |
 | Stormwake Hills, by night | – | – | 0 / 40 / 30 / 30 | – | – | – | – | the day's, one step heavier |
 
 "Clear" includes the rare skies. Overcast comes out at 28 % in Mirrormere where the table says 13. Rare or local: Mana
 Storm everywhere but Stormwake, about once a month a region, some 4 hours; Blood Moon one night in 12 over the Bloodstone
-Coast, the Crimson Divide and the Battlefield, one in 60 elsewhere; Starfall one night in 30 (more often over the steppe,
-GM4-14; how often is A6's draft); Aurora over the Foothills one night in 12, the High Stoneveil one in 6, the Summit one
+Coast, the Crimson Divide and the Battlefield, one in 60 elsewhere; Starfall one night in 30, over the Starpit Plain one
+in 6 (GM4-51); Aurora over the Foothills one night in 12, the High Stoneveil one in 6, the Summit one
 in 4, if clear; Heavy Ash about once in 60 days, the outer fifth of its reach as Ashfall. A Blood Moon or a Starfall is
-the same night for every region. The Stormwake Hills have none of these (WX15).
+the same night for every region; the Starpit Plain has more Starfalls, its own. The Stormwake Hills have none of these
+(WX15).
 
 What Heavy Ash covers, from the volcano at C (9342, 1127) (GM4-26, measured): 400 km: Cinder Isle, a third of the
 highlands, a tenth of the Sunward Coast. 500 km: 95 % of the highlands, 74 % of the Sunward Coast, 15 % of the steppe, 1
@@ -974,31 +1007,35 @@ each may cost GM10 a stage.
 | Shared land border, km | Sunward Coast 168, steppe 67, Alder Vale 5 | Stormwake 180, Deep Desert 173, Alder Vale 158, highlands 67, Mirrormere 22 | Verdigris 199, Duskpine 134, Saffron 89, Mirrormere 2 |
 | Water | inland water along the west side (W24), open sea east | sea in the north-east corner and far east | open sea west, inland water south-east (W25) |
 
-**The chosen identities,** as drafted for the questions. Names, zones and enemies stay drafts until A6's documents are
-approved.
+**The approved drafts** (GM4-48 to GM4-50) are in `Docs/Game/New-Regions/`: a document a region with its drawn map
+(`hollow-tors.html`, `starpit-plain.html`, `low-city.html`), and beside each the same as data (`<id>.json`). They win
+over this summary. What the data holds, how it was checked and what it changes: "How it works", A6.
 
-| | The Hollow Tors (GM4-13) | The Starpit Plain (GM4-14) | The Low City (GM4-15) |
+| | The Hollow Tors (15–30) | The Starpit Plain (20–35) | The Low City (75–85) |
 | --- | --- | --- | --- |
-| Zones | Stone Pavement (15–20), Tor Field (18–24), The Swallows, round sinkholes with green floors (22–28), Sea Caves (26–30) | Ring Grass (20–25), Pit Field (23–29), Iron Barrens (28–33), The First Pit (32–35) | Salt Meadows, Roof Shallows, The Long Avenue, The Sea Gate, spread over 75–85 (GM4-16) |
-| Settlements | Deepgarden (castle city down the walls of the largest sinkhole), Skywell (town) | Ironfall (castle city on the largest pit's rim), Rimwatch (town) | Ebbgate (castle city on the roofs of the old one), Saltstair (town) |
+| Zones: level, km/h, share; * closed to the carriage | Stone Pavement 15–20, 4, 40 %; Tor Field* 18–24, 3, 19 %; The Swallows*, round sinkholes with green floors, 22–28, 3, 17 %; Sea Caves* 26–30, 3, 24 % | Ring Grass 20–25, 5, 44 %; Pit Field* 23–29, 4, 14 %; Iron Barrens 28–33, 4, 39 % (GM4-52); The First Pit* 32–35, 3, 3 % | Salt Meadows 75–78, 5, 61 %; Roof Shallows* 77–81, 3, 26 %; The Long Avenue* 80–83, 4, 3 %; The Sea Gate* 82–85, 2, 10 % |
+| Settlements | Deepgarden (castle city on the rim and down the walls of the largest sinkhole), Skywell (town round a deep well) | Ironfall (castle city on the First Pit's edge), Rimwatch (town by an old crater) | Ebbgate (castle city on the roofs of the old one), Saltstair (town at the head of a stair into the water) |
+| Water | the Lostwater, which falls into the Gulp and comes out again near the sea | no river; ponds in the old pits | three canals from the old cistern: the Lanternwater, the Tollwater, the Kingswater |
 | Mood | wide, quiet, echoing; something moves below | night-loving, curious, a little uncanny | still, grand, mournful, clear light |
-| Enemies in outline (GM9) | harpies, trolls, earth spirits; new: blind hunters that follow sound, a crag that stands up and walks, cave swarms | plains wolves, bandits, earth elementals; new: beasts grown through with sky iron, claim jumpers, a hovering core of iron shards | water elementals, merfolk of higher level; new: palace guards grown over with shell, bell wardens, a long tide serpent |
-| Forage in outline | pale cave fungus, cliff herbs | A6 drafts it | A6 drafts it |
-| The weather's stamp | fog lying in the sinkholes; Ashfall on the eastern shore (WX7) | Starfall more often, Frost, Gale | fog over the water at dawn, thunderstorms from the sea |
-| Music brief | 3/4, about 70, tonic 56, dorian, cavern room; lute or harp notes answered by their echo, low choir | 4/4, about 76, tonic 63, hungarian, open; glass, celesta, low strings | 3/2, about 58, tonic 54, locrian or hungarian, cathedral; bells and toll, choir, cellos |
-| From above | round green holes in grey stone | rings and pits across the whole plain | a street grid under water |
-| To mind | sinkholes need steep walls in the height grid; the harpy dungeon's place (DG65) kept free | the approved list's Starfall changes here only | the Battlefield's dead and GM16's Abandoned City (20–24) stand near in kind; tides are looks only |
+| Enemies in outline (GM9) | harpies, trolls, earth spirits, corsairs and Tide Sirens; new: Tor Walker, Pale Hearkener, Echo Swarm | Dire Wolves, bandits, Earth Elementals; new: Iron-Maned Wolf, Claim Jumper, Orehorn Bull, Drift Core, Starcore | Water Elementals and merfolk of higher level; new: Salt Kelpie, Shellclad Guard, Merfolk Chorister, Avenue Serpent, Bell Warden |
+| Forage in outline (GM10) | Stonebloom Lichen, Harpy Feather, Clearwater Moss; new: Ledge Thyme, Palefinger | Starfall Dust, Meadowmint; new: Starwort, Rustwort | Saltcrust, Merfolk Scale, Siren Pearl; new: Samphire, Sea Lavender, Bellwort |
+| Guild work in outline (GM11) | Pears for Westport, Down the Gulp, Walk on Wool, The Stone That Moved | Before the Diggers, A Page from the Night Book, Iron in the Herd, The Late Shift | Street by Street, Changing of the Guard, Out Before Dark, Out of Time |
+| The weather's stamp | fog lying in the sinkholes in the morning; Ashfall on the eastern shore (WX7) | Starfall one night in 6, Frost, Gale | fog over the water at dawn, thunderstorms from the sea |
+| Music brief | "What the Stone Gives Back": 3/4, 70, tonic 56, dorian, cavern; a lute answered by a far harp, low choir. Battle 126, aeolian | "Night Shift": 4/4, 76, tonic 63, hungarian, open; glass, celesta, low strings, a far anvil. Battle 132 | "Evensong": 3/2, 58, tonic 54, locrian, cathedral; eight bells and a ninth out of time, choir, cellos. Battle 122, hungarian |
+| From above | round green holes in grey stone, a river that stops | rings and pits across the whole plain, one great stepped pit | a street grid under clear water |
+| To mind | sinkholes need steep walls in the height grid; the harpy dungeon's place (DG65), Featherfall Head at local (830, 1185), kept free and unmarked until GM16; GM9-3 still decides on the earth spirits | the approved list's Starfall changes here only (GM4-51) | shallow water one can wade is new ground, no river; the Battlefield's dead and GM16's Abandoned City (20–24) stand near in kind; tides are looks only |
 
-**Roads** (GM4-17): highlands from Westport's road in the Sunward Coast and on to the steppe; steppe from Willowford or
-Briarfield and to the highlands; delta from Canopyhold and from Ravenwatch, none to Saffron; none into the Deep Desert.
-By an example road through the delta (261 km) Canopyhold–Ravenwatch falls from 1,302 km to 261 (fare 2,603 to 522
-silver, 62 to 12.4 hours), Alderkeep–Ravenwatch from 1,240 to 788. On foot across country that way is open anyway once
-the delta is entered (W30). The highlands barely touch the Alder Vale, about 5 km at C (2350, −130). Every place in the
-regions must lie within 840 C of its rectangle.
+**Roads** (GM4-17), measured from place to place: Westport–Deepgarden 132 km, Deepgarden–Skywell 57, Deepgarden–Ironfall
+184; Willowford–Rimwatch 66, Rimwatch–Ironfall 45; Canopyhold–Saltstair 100, Saltstair–Ebbgate 42, Ebbgate–Ravenwatch
+122. None goes to Saffron or into the Deep Desert. The roads of the Hollow Tors and the Starpit Plain change no journey
+by road between old places. The Low City's joins Canopyhold and Ravenwatch: 264 km instead of 1,302 (fare 528 silver
+instead of 2,603, 12.6 hours instead of 62); the ten caravan trips it shortens are under "How it works", A6. On foot
+across country that way is open anyway once the delta is entered (W30). The Tors barely touch the Alder Vale, about 5 km
+at C (2350, −130). Every place in the regions must lie within 840 C of its rectangle.
 
-**The carriage** (GM4-18): by the ground, with an open way through every region besides its roads. Speeds follow the old
-kinds: 5 km/h on open grass, 4 on bluffs and a plain stone pavement, 3 on crags, salt pans and marsh, 2 in the deepest
-mud.
+**The carriage** (GM4-18): by the ground, with an open way through every region besides its roads, drawn on each map.
+Speeds follow the old kinds: 5 km/h on open grass, 4 on bluffs and a plain stone pavement, 3 on crags, salt pans and
+marsh, 2 in the deepest mud.
 
 ### What GM4 leaves ready for later milestones
 
@@ -1007,7 +1044,8 @@ mud.
 - **GM6:** the clock's 6-hour event; `spend`; the carriage's state; the buttons' places in the window.
 - **GM7:** the list of weather overrides. **GM8:** counts of caravan trips, boat trips, regions entered and kilometres;
   the weather at any later minute; the slowdown as a number a class can lessen; each zone's kind of land.
-- **GM9–GM11:** the approved outlines of enemies, encounters, forage and guild work; zone ids to key their tables on.
+- **GM9–GM11:** the approved outlines of enemies, forage and guild work (`New-Regions/`, `outline` in the data); zone ids
+  to key their tables on.
 - **GM10:** one builder for the nature models, with a close-up level left to it. Also open for it: more fights when
   slowed (GM4-P4), and one set of hours for day and dusk, which the map and the old battle scenery count differently
   (dusk 18:00–20:00 against 17:30–20:00). Escort ambushes (GM11) go by travel minutes, so slow weather brings them
@@ -1024,7 +1062,8 @@ mud.
   the list by state; the clock over a day; about 60 journeys in uneven steps; about 80 broken worlds; the hourly
   recovery in the headless client. Carriage routes come from the old planner with its option `maxSpeed` at 14, plus the
   flat bonus where there is one (the planner adds the bonus once more itself). They run on the frozen 20 regions
-  (GM4-P28).
+  (GM4-P28). Since GM4-53 a planned way isn't held equal to the oracle's but to at most its minutes, every step of it
+  allowed; the caravans' trips and the minutes of a given way stay equal.
 - **The weather** against its approved tables: the same seed in any order and after a reload; another region leaves the
   rest alone; easing never skips a step in time, nor by more than one across a border; Stormwake's rule at every hour;
   rain is snow above the line; deserts dry out; a long simulation within the tolerance (GM4-P25).
@@ -1101,7 +1140,8 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   coast: header texts, zones with levels, ground and speed, settlements, roads, climate row, outlines for GM9–GM11, the
   music brief, what shows from above, the harpy dungeon's kept place, the carriage's way through. *Checked by:* a script
   on the real map data (every place and road on land and inside the region, everything reachable, no old route changed
-  but those the approved roads shorten, no name already in use), then the user's approval.
+  but those the approved roads shorten, no name already in use), then the user's approval. **Done 2026-12-22** (GM4-48
+  to GM4-50).
 - **A7 Look samples** (the manager, M; shares Blender with GM3): a lowland with farmland, a coast, a mountain, Cinder
   Isle, one town, one forest. They answer GM4-32 to GM4-35 and settle the relief.
 - **A8 The switch inside a fade-in, and sounds that are held, faded and stopped** (a worker, M). *After:* A2. *Waits for*
@@ -1112,8 +1152,11 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 
 - **B1 The continent's rules** (a worker, M): region, land, zones, speeds, carriage ground, nearest settlement. *After:*
   A1, A5. *Owns:* `Continent*.cs`, `Hypot`. *Checked by:* the oracle's grids.
-- **B2 Routes, the carriage's planner, caravans** (a worker, L). *After:* B1. *Owns:* `WorldRoutes*.cs`. *Checked by:*
-  the oracle's routes and trips; the planning time measured in C#.
+- **B2 Routes, the carriage's planner, caravans** (a worker, L). *After:* B1. *Owns:* `WorldRoutes*.cs`. Always the
+  fastest way (GM4-53; "The rules"). *Checked by:* every journey of the oracle, both ways, on foot and by carriage, at
+  most as long as the oracle's and over allowed ground all the way; Dunecross, Miragehold and Amberpost to Nocturne Keep
+  no longer than their ways back; the caravans' trips equal; the planning time measured in C#, now that a search has no
+  limit of distance.
 - **B3 The world in the save** (a worker, M): `world.state` and `save.game` version 3 with the seed. *After:* A5, B1.
   *Checked by:* the broken worlds; GM1–GM3's fixtures open; an older save draws a seed once; a reload shows the same
   weather.
@@ -1154,7 +1197,8 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **C7 The scripted families, and every family into the repo** (a worker, L). *After:* C6's first batch. *Waits for*
   GM4-35. *Owns:* `Tools/Models/map-*`, the models' pack. *Checked by:* sheets against Blender, `check` byte for byte.
 - **C8 The new regions' records and roads** (a worker, M). *After:* A6 approved, B2, B5. *Checked by:* A5's checks;
-  every old route unchanged but those the approved roads shorten; the carriage's way through.
+  A6's rules as a test ("How it works", A6: which, and which two are easy to get wrong); no journey by road between old
+  places changed but those the delta's road shortens; across country none slower but where it crosses the new ground.
 - **C9 The map's and the weather's sounds** (a worker, M, then the user by ear). *After:* A8. *Waits for* GM4-30. *Owns:*
   `Assets/Audio/effects/`.
 
@@ -1212,8 +1256,8 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 
 ### What the user approves, beside the questions
 
-The three drafts (A6), the look samples (A7), the window's pictures (B7), the music (B9), the models in batches (C6), the
-sounds (C9), the new land (D9), the continent against draft 6 (D10), the weather's looks (E1).
+The three drafts (A6; approved 2026-12-22), the look samples (A7), the window's pictures (B7), the music (B9), the models
+in batches (C6), the sounds (C9), the new land (D9), the continent against draft 6 (D10), the weather's looks (E1).
 
 ## The old checks
 
@@ -1395,7 +1439,61 @@ measured numbers, what the tests cover, what later steps need to know.
 
 ### A6: the three new regions' drafts
 
-*Not done yet.*
+Done 2026-12-22, approved the same day as drafted (GM4-48 to GM4-50, with GM4-51 to GM4-53). Documents and data, no code.
+
+**The files,** in `Docs/Game/New-Regions/`. A document a region (`hollow-tors.html`, `starpit-plain.html`,
+`low-city.html`; each complete in itself, opened in a browser): the map, drawn on draft 6's coast with the zones, roads,
+borders and the carriage's way; then every text and number. Beside each its data, `<id>.json`, which C8 and B10 take
+over; its first field still calls itself a draft, because the approved bytes were kept. A data file holds:
+- `id`, `replaces` (the old `uncharted-…`; GM4-P21), the header's texts, `levelRange`, `origin` (C) and `start`.
+- `settlements`; `roads` and `rivers` as pieces that join end to end (a line, a quadratic of 28 steps, a cubic of 42, as
+  the old ones); `exits`; `labels`; `kept` (the harpy dungeon's place, a circle 6 km across, the Tors only).
+- `zones` in order, the last without a shape: ellipses and boxes, km/h, carriage, levels, kind of land, the ground in
+  words. `openWay`: lines the carriage can drive without a road.
+- `climate` (percent, adds up to 100), `rare` (Starfall, Blood Moon), `music` (for each piece: title, tempo, tonic, mode
+  and room; `meter` is beats and steps a beat, so [3, 4] is 3/2).
+- `elsewhere`: the road and exit the region adds to an old one: Sunward Coast 55 km from Westport, Alder Vale 24 from
+  Willowford, Verdigris Jungle 66 from Canopyhold, Duskpine 56 from Ravenwatch.
+- `features` for D9: the Tors' 48 sinkholes, the Plain's 70 pits and 46 rings, the City's 9 bells and 13 milestones.
+  `outline` for GM9 to GM11.
+
+**Units** are the old regions': local, 1600 × 1000, C = origin + local × 1.4, 9.52 local units a kilometre. A position
+past the box has the zone of the box's nearest point, as in the old game. The regions' real land goes past their boxes.
+
+**How it was checked:** a script (scratch, not in the repo) put the three regions into the old game's own modules in Node
+and compared before and after. C8's test should keep its rules:
+- Every settlement, road point (as walked, not only the given ones), exit, retreat, start and kept place is on land,
+  inside its region by `regionAt`, and within 840 C of the box. No new ground was needed.
+- Every zone has land; its levels lie in the region's; together the zones span the region's band; only the last zone has
+  no shape; the climate adds up to 100.
+- Every town is reached from Alderkeep on foot, by road without leaving it, and by carriage.
+- The carriage's open way, with a road's ground counted as the zone it runs through, or a road would pass for a way. At
+  the narrowest: the Tors 22 km (Sunward Coast to the Plain), the Plain 29 (77 from the Alder Vale to the Deep Desert),
+  the City 38 (Saffron to Duskpine).
+- The dungeon's place is 61 km from the nearest road and 67 from the nearest town.
+- Shown able to fail with eight broken copies. Two slipped through at first and are the easy ones to get wrong: a road
+  point past the box was dropped from the list instead of failing, and a missing open way was printed but not failed.
+
+**What it changes for old journeys,** all 435 pairs of old places, compared in both directions:
+
+| | Same | Quicker | Slower |
+| --- | --- | --- | --- |
+| Caravans (55 pairs of castle cities) | 45 | 10 | 0 |
+| On foot, only the two ends' regions entered | 409 | 26 | 0 |
+| By carriage, the same | 411 | 24, Ravenwatch reachable for the first time | 0 |
+| On foot, everything entered | 388 | 32 | 15 |
+| By carriage, everything entered | 399 | 28 | 8 |
+
+- The ten caravan trips, in km: Canopyhold–Ravenwatch 1,302 → 264, Mirewatch–Ravenwatch 1,225 → 442, Stormhold–Ravenwatch
+  1,007 → 559, Greenwatch–Ravenwatch 1,120 → 671, Alderkeep–Ravenwatch 1,239 → 791, Crownspire–Ravenwatch 1,413 → 965,
+  Westport–Ravenwatch 1,549 → 1,101, Canopyhold–Nocturne Keep 1,014 → 712, Lakespire–Ravenwatch 811 → 761,
+  Mirewatch–Nocturne Keep 937 → 890.
+- The slower ones go across country where the empty regions were flat ground at 5 km/h before (Willowford–Lastlight on
+  foot 54 → 60 hours). Two of the eight by carriage are the old planner's faults instead: Canopyhold–Lastlight and
+  Southwatch–Lastlight ("Faults of the old game", 9). GM4-53 settles them in B2.
+
+**Later steps:** each new region has 4 numbered destinations; with the new roads the Sunward Coast has 5, the Alder Vale
+7, the Jungle 3 and Duskpine 3, all within the nine keys. The dungeon's place isn't marked on the map until GM16.
 
 ### A7: look samples
 
@@ -1556,3 +1654,6 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-22, A0 done (docs only, the branch `gm4-design`):** this design doc; GM4's section of `Docs/Game-Plan.md`
   corrected; GM4-11 to GM4-18 answered, GM4-19 to GM4-47 open. Nothing of GM4 is built yet. A1 (`gm4-oracle`), A2
   (`gm4-crossfade`) and A5 (`gm4-records`) started the same day beside it.
+- **2026-12-22, A6 done (docs only, the branch `gm4-regions`):** the three new regions' drafts, approved as drafted, in
+  `Docs/Game/New-Regions/`; GM4-48 to GM4-53 answered; the regions, the climate rows, the planner's rule and B2's and
+  C8's checks brought to them. GM4-19 to GM4-47 stay open.

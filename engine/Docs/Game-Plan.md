@@ -1466,8 +1466,8 @@ quests), GM13 (sites), GM16 (dungeon entrances, DG5, DG72).
 
 **Weight: XL.** About 5,800 old lines; terrain for 20 regions, 41 feature kinds, 30 places, the vehicles.
 
-**Open questions for the user.** GM4-1 to GM4-18 are answered ("Decisions for GM4" below). **GM4-19 to GM4-47 are
-open:** the detail round, with options, the recommended one first, and the step that waits for each, in
+**Open questions for the user.** GM4-1 to GM4-18 and GM4-48 to GM4-53 are answered ("Decisions for GM4" below). **GM4-19
+to GM4-47 are open:** the detail round, with options, the recommended one first, and the step that waits for each, in
 `Docs/Game/World.md`, "Open questions".
 - GM4-1 **The map's finish:** (a) the 3D terrain in the cel, ink and hatching look, with the old map's parchment frame,
   compass, scale bar and inked labels [recommended: keeps the old map's character]; (b) the 3D terrain with its labels
@@ -1558,6 +1558,18 @@ GM4-6 are not. GM4's detail round comes with its design doc when GM4 starts.
   neighbour.)
 - GM4-18 **The carriage in the new regions:** "By the ground, with a way through": not over rock, marsh or water, but
   every new region has an open way through besides its roads. (Not everywhere; not on roads only.)
+
+**The three new regions' drafts (the user, 2026-12-22, the question tool; step A6).** All six are the recommended
+option; the documents and their data are in `Docs/Game/New-Regions/`:
+- GM4-48 **The Hollow Tors** (Level 15–30; Deepgarden, Skywell): approved as drafted, the harpy dungeon's place at
+  Featherfall Head included.
+- GM4-49 **The Starpit Plain** (Level 20–35; Ironfall, Rimwatch): approved as drafted.
+- GM4-50 **The Low City** (Level 75–85; Ebbgate, Saltstair): approved as drafted, with its road making 10 of the 55
+  caravan trips between the old castle cities shorter and cheaper.
+- GM4-51 **Starfall over the Starpit Plain:** one night in 6; elsewhere it stays about one in 30.
+- GM4-52 **The Starpit Plain's south:** the Iron Barrens (Level 28–33) fill it, and the carriage may drive there.
+- GM4-53 **The route planner:** always the fastest way, on foot and by carriage, over any distance, never over ground the
+  carriage can't drive. Some old journeys get quicker, none slower than the old planner's way over the same land.
 
 ## GM5 Combat core: the battle, its rules and its stage
 
@@ -2880,7 +2892,8 @@ early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the ra
 started on 2026-12-04, its GM3-7, detail round (Q1–Q16) and three picture questions (O1–O3) answered that day
 (`Docs/Game/Arms.md`); GM4's the same day (GM4-4 by GP-9, the rest with a follow-up, GM4-2b; "Decisions for GM4"); they
 stay in the list below, marked. GM4 started on 2026-12-22: GM4-11, raised that day, and GM4-12 to GM4-18 were answered
-the same day; GM4-19 to GM4-47 are open (`Docs/Game/World.md`, "Open questions"). The sound questions are asked with
+the same day, and so were GM4-48 to GM4-53, with the three new regions' drafts; GM4-19 to GM4-47 are open
+(`Docs/Game/World.md`, "Open questions"). The sound questions are asked with
 their milestones (GM1-6).
 
 - GM3-1 Item models' detail: close-up / battle size / two models. Answered: close-up.
@@ -2919,6 +2932,11 @@ their milestones (GM1-6).
 - GM4-17 The new regions' roads: where the new towns need them / the same without Ravenwatch / to every neighbour.
   Answered: where the new towns need them.
 - GM4-18 The carriage there: by the ground, with a way through / everywhere / only on roads. Answered: by the ground.
+- GM4-48 to GM4-50 The drafts of the Hollow Tors, the Starpit Plain and the Low City. Answered: approved as drafted.
+- GM4-51 Starfall over the Starpit Plain: how often. Answered: one night in 6.
+- GM4-52 The Starpit Plain's south: what covers it, and whether the carriage may drive there. Answered: the Iron Barrens,
+  yes.
+- GM4-53 How the route planner looks for a way. Answered: always the fastest way.
 - GM4-19 to GM4-47 GM4's detail round: the engine's sound, the weather, the window and its sounds, the land's look, the
   start screen's music, Dev Mode's map tools: `Docs/Game/World.md`, "Open questions".
 - GM5-1 Battle views: both / the 3D stage only.
@@ -2962,9 +2980,9 @@ their milestones (GM1-6).
 Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15), GM3
 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
 2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 29 (GM4-19 to GM4-47; GM4-4
-answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to GM4-18 on
-2026-12-22), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12
-dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 65 in all (55 when the plan was written).
+answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to GM4-18 and GM4-48
+to GM4-53 on 2026-12-22), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11
+2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 65 in all (55 when the plan was written).
 
 ## Status
 
@@ -3478,3 +3496,9 @@ dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 65 in all (55 
   the weather and the new regions), each checked against the code by a second reader: the manager's GM4-P1 to GM4-P28,
   44 steps in five waves, the table of the old checks. GM4-11 to GM4-18 answered and recorded ("Decisions for GM4");
   GM4's section above corrected by what the surveys found; 65 questions open, 29 of them GM4's.
+- **2026-12-22, GM4 step A6 done: the three new regions' drafts, approved (docs only, the branch `gm4-regions` from
+  `e9f8a786`):** the Hollow Tors, the Starpit Plain and the Low City as a document and a data file each in
+  `Docs/Game/New-Regions/`, checked by a script on the old game's own map rules; GM4-48 to GM4-53 answered and recorded
+  ("Decisions for GM4"). No old journey by road gets slower; 10 of the 55 caravan trips get shorter. The old route
+  planner's faults written down for step B2 (`Docs/Game/World.md`, "Faults of the old game", 9). 65 questions open, 29 of
+  them GM4's, as before.

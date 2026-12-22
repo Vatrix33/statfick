@@ -1,0 +1,544 @@
+{
+  "about": "Draft of GM4 step A6 (2026-12-22), for step C8. Units and shapes as the old regions' data (old-game/scripts/world-region-data.js): local units, 1600 x 1000 a region; continent units = origin + local x 1.4; 9.52 local units a kilometre. Positions past the box take the zone of the nearest point of the box, as the old game does. A road's or river's pieces join end to end; a quadratic has 28 steps and a cubic 42, as the old ones. Zones are tried in order; the last has no shape and takes the rest. 'elsewhere' lists what the approved roads add to old regions.",
+  "id": "low-city",
+  "replaces": "uncharted-delta",
+  "name": "The Low City",
+  "eyebrow": "THE LOW CITY · LEVEL 75–85",
+  "title": "Above the <em>drowned streets</em>",
+  "description": "The capital of an older realm lies under clear, shallow water, its streets still straight. Ebbgate stands on its roofs. Eight bells keep time with the tide; the ninth, out among the roofs, does not.",
+  "levelRange": { "minimum": 75, "maximum": 85 },
+  "origin": { "x": -4296, "y": 5422 },
+  "start": { "x": 742, "y": 68 },
+  "settlements": [
+    {
+      "id": "ebbgate",
+      "name": "Ebbgate",
+      "kind": "Castle city",
+      "x": 650,
+      "y": 560,
+      "text": "Ebbgate stands on the roofs of the old capital and keeps its wine in the attics. On still days you can lean over the wall and read the street names."
+    },
+    {
+      "id": "saltstair",
+      "name": "Saltstair",
+      "kind": "Town",
+      "x": 700,
+      "y": 170,
+      "text": "Forty white steps go down from the market into the water, and nobody has counted how many follow. Pilgrims come to hear the bells; most of them leave before dark."
+    }
+  ],
+  "roads": [
+    {
+      "id": "north-road",
+      "pieces": [
+        {
+          "curve": "quadratic",
+          "points": [
+            [750, -20],
+            [765, 90],
+            [700, 170]
+          ],
+          "steps": 28
+        },
+        {
+          "curve": "cubic",
+          "points": [
+            [700, 170],
+            [630, 300],
+            [725, 430],
+            [650, 560]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 63
+    },
+    {
+      "id": "south-road",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [650, 560],
+            [690, 730],
+            [845, 830],
+            [820, 1020]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 52
+    }
+  ],
+  "rivers": [
+    {
+      "id": "lanternwater",
+      "name": "The Lanternwater",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [815, 294],
+            [620, 240],
+            [420, 330],
+            [240, 250]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "cubic",
+          "points": [
+            [240, 250],
+            [150, 210],
+            [70, 255],
+            [0, 255]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "line",
+          "points": [
+            [0, 255],
+            [-335, 252]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tollwater",
+      "name": "The Tollwater",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [815, 306],
+            [650, 340],
+            [520, 420],
+            [330, 420]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "cubic",
+          "points": [
+            [330, 420],
+            [180, 420],
+            [90, 470],
+            [-50, 478]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "quadratic",
+          "points": [
+            [-50, 478],
+            [-180, 490],
+            [-330, 455]
+          ],
+          "steps": 28
+        }
+      ]
+    },
+    {
+      "id": "kingswater",
+      "name": "The Kingswater",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [850, 312],
+            [900, 480],
+            [820, 660],
+            [640, 735]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "cubic",
+          "points": [
+            [640, 735],
+            [430, 830],
+            [180, 865],
+            [0, 865]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "line",
+          "points": [
+            [0, 865],
+            [-125, 866]
+          ]
+        }
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "id": "north-road",
+      "name": "Road to Verdigris Jungle",
+      "point": { "x": 750, "y": 20 },
+      "retreat": { "x": 742, "y": 68 },
+      "targetRegionId": "verdigris-jungle",
+      "targetPoint": { "x": 786, "y": 932 },
+      "destinationName": "Verdigris Jungle"
+    },
+    {
+      "id": "south-road",
+      "name": "Road to Duskpine Forest",
+      "point": { "x": 820, "y": 980 },
+      "retreat": { "x": 818, "y": 932 },
+      "targetRegionId": "duskpine-forest",
+      "targetPoint": { "x": 786, "y": 68 },
+      "destinationName": "Duskpine Forest"
+    }
+  ],
+  "zones": [
+    {
+      "id": "the-sea-gate",
+      "name": "The Sea Gate",
+      "shapes": [
+        {
+          "ellipse": { "x": 0, "y": 540, "rx": 200, "ry": 235 }
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": { "minimum": 82, "maximum": 85 },
+      "landKind": "coast",
+      "ground": "The harbour quarter, where the water deepens to the waist and the floor is silt. The great arch still stands, with eight bell towers round it."
+    },
+    {
+      "id": "the-long-avenue",
+      "name": "The Long Avenue",
+      "shapes": [
+        {
+          "box": { "x0": 150, "y0": 505, "x1": 700, "y1": 615 }
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": { "minimum": 80, "maximum": 83 },
+      "landKind": "coast",
+      "ground": "The palace road, raised and paved, a hand's breadth under water and dead straight from Ebbgate to the Sea Gate. Quicker than the roofs, and watched."
+    },
+    {
+      "id": "roof-shallows",
+      "name": "Roof Shallows",
+      "shapes": [
+        {
+          "ellipse": { "x": 390, "y": 560, "rx": 600, "ry": 400 }
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": { "minimum": 77, "maximum": 81 },
+      "landKind": "coast",
+      "ground": "Knee-deep, very clear water over the old quarters. You walk on roof ridges and wall tops, and look down into the streets. It is ground to wade through, not a river: it needs no bridge."
+    },
+    {
+      "id": "salt-meadows",
+      "name": "Salt Meadows",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": { "minimum": 75, "maximum": 78 },
+      "landKind": "coast",
+      "ground": "Flat salt grass and reeds round the drowned part of the city. A line of milestones still marks the old king's road, and the numbers count down to a palace that is under water."
+    }
+  ],
+  "labels": [
+    {
+      "text": "Salt Meadows",
+      "x": 1240,
+      "y": 330,
+      "kind": "zone"
+    },
+    {
+      "text": "Roof Shallows",
+      "x": 470,
+      "y": 690,
+      "kind": "zone"
+    },
+    {
+      "text": "The Long Avenue",
+      "x": 420,
+      "y": 570,
+      "kind": "zone"
+    },
+    {
+      "text": "The Sea Gate",
+      "x": 0,
+      "y": 650,
+      "kind": "zone"
+    },
+    {
+      "text": "the old cistern",
+      "x": 892,
+      "y": 306,
+      "kind": "feature"
+    },
+    {
+      "text": "the ninth bell",
+      "x": 330,
+      "y": 396,
+      "kind": "feature"
+    },
+    {
+      "text": "The Lanternwater",
+      "x": 60,
+      "y": 208,
+      "kind": "feature"
+    },
+    {
+      "text": "The Tollwater",
+      "x": 520,
+      "y": 366,
+      "kind": "feature"
+    },
+    {
+      "text": "The Kingswater",
+      "x": 886,
+      "y": 640,
+      "kind": "feature"
+    }
+  ],
+  "kept": [],
+  "openWay": [
+    [
+      [1735, 540],
+      [1500, 540],
+      [1270, 430],
+      [1080, 220],
+      [960, 90],
+      [768, 50]
+    ],
+    [
+      [1270, 430],
+      [1120, 620],
+      [1010, 800],
+      [826, 905]
+    ]
+  ],
+  "climate": {
+    "clear": 44,
+    "overcast": 12,
+    "lightRain": 12,
+    "heavyRain": 7,
+    "torrentialRain": 3,
+    "thunderstorm": 5,
+    "fog": 15,
+    "gale": 2
+  },
+  "rare": {
+    "starfall": "one night in 30",
+    "bloodMoon": "one night in 60"
+  },
+  "music": {
+    "region": {
+      "title": "Low City · Evensong",
+      "tempo": 58,
+      "meter": [3, 4],
+      "tonic": 54,
+      "mode": "locrian",
+      "room": "cathedral"
+    },
+    "battle": {
+      "title": "Battle · Low City",
+      "tempo": 122,
+      "tonic": 54,
+      "mode": "hungarian",
+      "room": "cathedral"
+    }
+  },
+  "elsewhere": [
+    {
+      "regionId": "verdigris-jungle",
+      "road": {
+        "pieces": [
+          {
+            "curve": "line",
+            "points": [
+              [790, 405],
+              [772, 545]
+            ]
+          },
+          {
+            "curve": "cubic",
+            "points": [
+              [772, 545],
+              [750, 710],
+              [832, 830],
+              [780, 1020]
+            ],
+            "steps": 42
+          }
+        ]
+      },
+      "exit": {
+        "id": "south-road",
+        "name": "Road to the Low City",
+        "point": { "x": 780, "y": 980 },
+        "retreat": { "x": 786, "y": 932 },
+        "targetRegionId": "uncharted-delta",
+        "targetPoint": { "x": 742, "y": 68 },
+        "destinationName": "The Low City"
+      }
+    },
+    {
+      "regionId": "duskpine-forest",
+      "road": {
+        "pieces": [
+          {
+            "curve": "line",
+            "points": [
+              [815, 505],
+              [800, 145]
+            ]
+          },
+          {
+            "curve": "quadratic",
+            "points": [
+              [800, 145],
+              [795, 60],
+              [790, -20]
+            ],
+            "steps": 28
+          }
+        ]
+      },
+      "exit": {
+        "id": "north-road",
+        "name": "Road to the Low City",
+        "point": { "x": 790, "y": 20 },
+        "retreat": { "x": 786, "y": 68 },
+        "targetRegionId": "uncharted-delta",
+        "targetPoint": { "x": 818, "y": 932 },
+        "destinationName": "The Low City"
+      }
+    }
+  ],
+  "features": {
+    "bells": [
+      { "x": -70, "y": 400, "bell": 1 },
+      { "x": 30, "y": 380, "bell": 2 },
+      { "x": 120, "y": 440, "bell": 3 },
+      { "x": 150, "y": 640, "bell": 4 },
+      { "x": 80, "y": 720, "bell": 5 },
+      { "x": -30, "y": 730, "bell": 6 },
+      { "x": -130, "y": 660, "bell": 7 },
+      { "x": -160, "y": 560, "bell": 8 },
+      { "x": 330, "y": 352, "bell": 9 }
+    ],
+    "milestones": [
+      { "x": 1600, "y": 470 },
+      { "x": 1545, "y": 480 },
+      { "x": 1490, "y": 489 },
+      { "x": 1435, "y": 497 },
+      { "x": 1380, "y": 504 },
+      { "x": 1325, "y": 509 },
+      { "x": 1270, "y": 513 },
+      { "x": 1215, "y": 515 },
+      { "x": 1160, "y": 516 },
+      { "x": 1105, "y": 517 },
+      { "x": 1050, "y": 517 },
+      { "x": 995, "y": 518 },
+      { "x": 940, "y": 519 }
+    ]
+  },
+  "outline": {
+    "enemies": [
+      {
+        "name": "Water Elementals",
+        "levels": "75–80",
+        "text": "Of a higher level than the old game's; they come in from the canals.",
+        "old": true
+      },
+      {
+        "name": "Merfolk of the deep quarters",
+        "levels": "76–83",
+        "text": "The old spearfishers and tidecallers, grown to this level. They think of the city as theirs.",
+        "old": true
+      },
+      {
+        "name": "Salt Kelpie",
+        "levels": "75–78",
+        "text": "A grey horse standing alone in the meadows, always a little wet.",
+        "old": false
+      },
+      {
+        "name": "Shellclad Guard",
+        "levels": "77–82",
+        "text": "Palace armour with nobody in it. Shells moved in long ago and have kept up the drill.",
+        "old": false
+      },
+      {
+        "name": "Merfolk Chorister",
+        "levels": "78–82",
+        "text": "Sings with the bells. The others strike on the beat.",
+        "old": false
+      },
+      {
+        "name": "Avenue Serpent",
+        "levels": "80–83",
+        "text": "As long as the avenue is wide, twice over. It patrols from the palace steps to the great arch and back.",
+        "old": false
+      },
+      {
+        "name": "Bell Warden",
+        "levels": "82–85",
+        "text": "One to each tower, bronze green with age. Ringing is only half of what they were made for.",
+        "old": false
+      }
+    ],
+    "forage": [
+      {
+        "name": "Saltcrust",
+        "text": "On the milestones and the meadow pools.",
+        "old": true
+      },
+      {
+        "name": "Merfolk Scale and Siren Pearl",
+        "text": "In the silt round the Sea Gate.",
+        "old": true
+      },
+      {
+        "name": "Samphire",
+        "text": "Salt meadow greens; Saltstair pickles them.",
+        "old": false
+      },
+      {
+        "name": "Sea Lavender",
+        "text": "Grows on the ridges that stand out of the water.",
+        "old": false
+      },
+      {
+        "name": "Bellwort",
+        "text": "Hangs from the bell towers and opens when they ring.",
+        "old": false
+      }
+    ],
+    "guild": [
+      {
+        "name": "Street by Street",
+        "kind": "search",
+        "text": "Ebbgate's mapmaker pays for street names, read off the walls and written down before the light goes."
+      },
+      {
+        "name": "Changing of the Guard",
+        "kind": "cull",
+        "text": "A file of Shellclad Guards has started marching towards Ebbgate's stairs every evening."
+      },
+      {
+        "name": "Out Before Dark",
+        "kind": "escort",
+        "text": "A pilgrim wants to stand under the ninth bell, once, and be back in Saltstair for supper."
+      },
+      {
+        "name": "Out of Time",
+        "kind": "bounty",
+        "text": "Somebody has to go and see what is ringing the ninth bell."
+      }
+    ]
+  }
+}

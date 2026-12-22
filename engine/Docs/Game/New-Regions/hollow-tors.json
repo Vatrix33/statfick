@@ -1,0 +1,487 @@
+{
+  "about": "Draft of GM4 step A6 (2026-12-22), for step C8. Units and shapes as the old regions' data (old-game/scripts/world-region-data.js): local units, 1600 x 1000 a region; continent units = origin + local x 1.4; 9.52 local units a kilometre. Positions past the box take the zone of the nearest point of the box, as the old game does. A road's or river's pieces join end to end; a quadratic has 28 steps and a cubic 42, as the old ones. Zones are tried in order; the last has no shape and takes the rest. 'elsewhere' lists what the approved roads add to old regions.",
+  "id": "hollow-tors",
+  "replaces": "uncharted-highlands",
+  "name": "The Hollow Tors",
+  "eyebrow": "THE HOLLOW TORS · LEVEL 15–30",
+  "title": "Where the stone <em>rings hollow</em>",
+  "description": "A grey tableland eaten out from below. Its one river drops down a hole and comes out again among the sea caves; Deepgarden hangs its orchards down the walls of the deepest sinkhole.",
+  "levelRange": { "minimum": 15, "maximum": 30 },
+  "origin": { "x": 2484, "y": -56 },
+  "start": { "x": 602, "y": 68 },
+  "settlements": [
+    {
+      "id": "deepgarden",
+      "name": "Deepgarden",
+      "kind": "Castle city",
+      "x": 700,
+      "y": 560,
+      "text": "Pear and walnut terraces climb down the walls of the deepest sinkhole, and the city climbs down with them. Noon lasts an hour at the bottom, and nobody there wastes it."
+    },
+    {
+      "id": "skywell",
+      "name": "Skywell",
+      "kind": "Town",
+      "x": 1230,
+      "y": 470,
+      "text": "A town built round a shaft so deep that its buckets come up smelling of the sea. When the wind turns east the well hums, and Skywell's harpers tune to it."
+    }
+  ],
+  "roads": [
+    {
+      "id": "north-road",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [600, -20],
+            [640, 150],
+            [560, 380],
+            [700, 560]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 63
+    },
+    {
+      "id": "well-road",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [700, 560],
+            [860, 470],
+            [1040, 570],
+            [1230, 470]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 57
+    },
+    {
+      "id": "south-road",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [700, 560],
+            [560, 700],
+            [320, 760],
+            [230, 1020]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 70
+    }
+  ],
+  "rivers": [
+    {
+      "id": "lostwater",
+      "name": "The Lostwater",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [1110, 170],
+            [1010, 260],
+            [1060, 380],
+            [960, 450]
+          ],
+          "steps": 42
+        },
+        {
+          "curve": "quadratic",
+          "points": [
+            [960, 450],
+            [890, 510],
+            [872, 606]
+          ],
+          "steps": 28
+        }
+      ]
+    },
+    {
+      "id": "lostwater-returned",
+      "name": "The Lostwater",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [1420, 700],
+            [1500, 730],
+            [1560, 650],
+            [1770, 690]
+          ],
+          "steps": 42
+        }
+      ]
+    }
+  ],
+  "exits": [
+    {
+      "id": "north-road",
+      "name": "Road to the Sunward Coast",
+      "point": { "x": 600, "y": 20 },
+      "retreat": { "x": 602, "y": 68 },
+      "targetRegionId": "sunward-coast",
+      "targetPoint": { "x": 604, "y": 932 },
+      "destinationName": "The Sunward Coast"
+    },
+    {
+      "id": "south-road",
+      "name": "Road to the Starpit Plain",
+      "point": { "x": 230, "y": 980 },
+      "retreat": { "x": 240, "y": 932 },
+      "targetRegionId": "uncharted-steppe",
+      "targetPoint": { "x": 1522, "y": 68 },
+      "destinationName": "The Starpit Plain"
+    }
+  ],
+  "zones": [
+    {
+      "id": "sea-caves",
+      "name": "Sea Caves",
+      "shapes": [
+        {
+          "ellipse": { "x": 1600, "y": 430, "rx": 250, "ry": 430 }
+        },
+        {
+          "ellipse": { "x": 1420, "y": 990, "rx": 330, "ry": 170 }
+        },
+        {
+          "ellipse": { "x": 865, "y": 1000, "rx": 232, "ry": 80 }
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": { "minimum": 26, "maximum": 30 },
+      "landKind": "coast",
+      "ground": "The broken edge of the tableland: arches, blowholes and caves the sea runs in and out of. Now and then ash drifts over from Cinder Isle and greys the eastern rocks."
+    },
+    {
+      "id": "the-swallows",
+      "name": "The Swallows",
+      "shapes": [
+        {
+          "ellipse": { "x": 790, "y": 690, "rx": 375, "ry": 285 }
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": { "minimum": 22, "maximum": 28 },
+      "landKind": "mountains",
+      "ground": "Dozens of round sinkholes with green floors and small trees, a few with a pond at the bottom. The paths go round the rims, never straight across."
+    },
+    {
+      "id": "tor-field",
+      "name": "Tor Field",
+      "shapes": [
+        {
+          "ellipse": { "x": 980, "y": 260, "rx": 410, "ry": 210 }
+        },
+        {
+          "ellipse": { "x": 1210, "y": 600, "rx": 250, "ry": 290 }
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": { "minimum": 18, "maximum": 24 },
+      "landKind": "mountains",
+      "ground": "Stacks of weathered rock as tall as houses, crowded together with rubble between them. Harpies nest on the flat tops. Not every stack is rock."
+    },
+    {
+      "id": "stone-pavement",
+      "name": "Stone Pavement",
+      "shapes": [],
+      "speed": 4,
+      "carriage": true,
+      "levels": { "minimum": 15, "maximum": 20 },
+      "landKind": "mountains",
+      "ground": "Bare flat stone, split into blocks by deep straight cracks. Thyme and ferns grow down in the cracks, where the wind can't reach. The way in from every side, and flat enough for wheels."
+    }
+  ],
+  "labels": [
+    {
+      "text": "Stone Pavement",
+      "x": 400,
+      "y": 85,
+      "kind": "zone"
+    },
+    {
+      "text": "Tor Field",
+      "x": 830,
+      "y": 190,
+      "kind": "zone"
+    },
+    {
+      "text": "The Swallows",
+      "x": 660,
+      "y": 846,
+      "kind": "zone"
+    },
+    {
+      "text": "Sea Caves",
+      "x": 1545,
+      "y": 330,
+      "kind": "zone"
+    },
+    {
+      "text": "The Gulp",
+      "x": 900,
+      "y": 604,
+      "kind": "feature"
+    },
+    {
+      "text": "The Lostwater",
+      "x": 1086,
+      "y": 330,
+      "kind": "feature"
+    }
+  ],
+  "kept": [
+    {
+      "id": "harpy-dungeon",
+      "what": "The harpy dungeon's entrance (GM16, DG65)",
+      "levels": { "minimum": 50, "maximum": 56 },
+      "x": 830,
+      "y": 1185,
+      "radius": 60,
+      "clearOfRoads": 300,
+      "clearOfTowns": 400
+    }
+  ],
+  "openWay": [
+    [
+      [240, -60],
+      [215, 150],
+      [262, 330],
+      [330, 520],
+      [330, 700],
+      [215, 860],
+      [120, 1000],
+      [105, 1130]
+    ]
+  ],
+  "climate": {
+    "clear": 47,
+    "overcast": 14,
+    "lightRain": 10,
+    "heavyRain": 4,
+    "torrentialRain": 1,
+    "thunderstorm": 1,
+    "fog": 10,
+    "gale": 12,
+    "ashfall": 1
+  },
+  "rare": {
+    "starfall": "one night in 30",
+    "bloodMoon": "one night in 60"
+  },
+  "music": {
+    "region": {
+      "title": "Hollow Tors · What the Stone Gives Back",
+      "tempo": 70,
+      "meter": [3, 2],
+      "tonic": 56,
+      "mode": "dorian",
+      "room": "cavern"
+    },
+    "battle": {
+      "title": "Battle · Hollow Tors",
+      "tempo": 126,
+      "tonic": 56,
+      "mode": "aeolian",
+      "room": "cavern"
+    }
+  },
+  "elsewhere": [
+    {
+      "regionId": "sunward-coast",
+      "road": {
+        "pieces": [
+          {
+            "curve": "line",
+            "points": [
+              [560, 500],
+              [600, 690]
+            ]
+          },
+          {
+            "curve": "quadratic",
+            "points": [
+              [600, 690],
+              [634, 855],
+              [600, 1020]
+            ],
+            "steps": 28
+          }
+        ]
+      },
+      "exit": {
+        "id": "south-road",
+        "name": "Road to the Hollow Tors",
+        "point": { "x": 600, "y": 980 },
+        "retreat": { "x": 604, "y": 932 },
+        "targetRegionId": "uncharted-highlands",
+        "targetPoint": { "x": 602, "y": 68 },
+        "destinationName": "The Hollow Tors"
+      }
+    }
+  ],
+  "features": {
+    "sinkholes": [
+      { "x": 700, "y": 560, "r": 74, "kind": "city" },
+      { "x": 716, "y": 731, "r": 30, "kind": "water" },
+      { "x": 806, "y": 868, "r": 30, "kind": "water" },
+      { "x": 919, "y": 838, "r": 40, "kind": "water" },
+      {
+        "x": 868,
+        "y": 622,
+        "r": 24,
+        "kind": "gulp",
+        "name": "The Gulp"
+      },
+      { "x": 812, "y": 750, "r": 23, "kind": "garden" },
+      { "x": 552, "y": 559, "r": 16, "kind": "garden" },
+      { "x": 862, "y": 732, "r": 16, "kind": "garden" },
+      { "x": 1045, "y": 863, "r": 21, "kind": "garden" },
+      { "x": 462, "y": 826, "r": 17, "kind": "garden" },
+      { "x": 453, "y": 656, "r": 27, "kind": "garden" },
+      { "x": 1148, "y": 646, "r": 27, "kind": "garden" },
+      { "x": 681, "y": 428, "r": 22, "kind": "garden" },
+      { "x": 881, "y": 472, "r": 26, "kind": "garden" },
+      { "x": 699, "y": 939, "r": 20, "kind": "garden" },
+      { "x": 800, "y": 459, "r": 24, "kind": "garden" },
+      { "x": 880, "y": 909, "r": 24, "kind": "garden" },
+      { "x": 473, "y": 565, "r": 27, "kind": "garden" },
+      { "x": 580, "y": 465, "r": 30, "kind": "garden" },
+      { "x": 953, "y": 732, "r": 27, "kind": "garden" },
+      { "x": 1039, "y": 556, "r": 15, "kind": "garden" },
+      { "x": 1102, "y": 589, "r": 31, "kind": "garden" },
+      { "x": 516, "y": 525, "r": 15, "kind": "garden" },
+      { "x": 1014, "y": 671, "r": 17, "kind": "garden" },
+      { "x": 650, "y": 757, "r": 22, "kind": "garden" },
+      { "x": 529, "y": 768, "r": 22, "kind": "garden" },
+      { "x": 1070, "y": 814, "r": 22, "kind": "garden" },
+      { "x": 578, "y": 728, "r": 21, "kind": "garden" },
+      { "x": 1098, "y": 686, "r": 22, "kind": "garden" },
+      { "x": 999, "y": 790, "r": 16, "kind": "garden" },
+      { "x": 596, "y": 547, "r": 15, "kind": "garden" },
+      { "x": 947, "y": 673, "r": 15, "kind": "garden" },
+      { "x": 878, "y": 418, "r": 15, "kind": "garden" },
+      { "x": 579, "y": 915, "r": 16, "kind": "garden" },
+      { "x": 997, "y": 924, "r": 20, "kind": "garden" },
+      { "x": 898, "y": 766, "r": 15, "kind": "garden" },
+      { "x": 807, "y": 583, "r": 16, "kind": "garden" },
+      { "x": 630, "y": 938, "r": 18, "kind": "garden" },
+      { "x": 655, "y": 702, "r": 15, "kind": "garden" },
+      { "x": 393, "y": -26, "r": 19, "kind": "garden" },
+      { "x": 263, "y": 888, "r": 17, "kind": "garden" },
+      { "x": 488, "y": 265, "r": 20, "kind": "garden" },
+      { "x": 371, "y": 360, "r": 13, "kind": "garden" },
+      { "x": 493, "y": 360, "r": 13, "kind": "garden" },
+      { "x": 1040, "y": -38, "r": 12, "kind": "garden" },
+      { "x": 1180, "y": 28, "r": 12, "kind": "garden" },
+      { "x": 345, "y": 430, "r": 20, "kind": "garden" },
+      { "x": 288, "y": 322, "r": 13, "kind": "garden" }
+    ]
+  },
+  "outline": {
+    "enemies": [
+      {
+        "name": "Harpies",
+        "levels": "18–30",
+        "text": "Nest on the flat tops of the Tor Field and hunt along the cliffs of the Sea Caves.",
+        "old": true
+      },
+      {
+        "name": "Hill Trolls and Elder Trolls",
+        "levels": "18–26",
+        "text": "Keep to the shaded sides of the sinkholes and the tors.",
+        "old": true
+      },
+      {
+        "name": "Earth Spirits",
+        "levels": "18–24",
+        "text": "In the old game's lists but never placed anywhere; the tors would give them a home.",
+        "old": true
+      },
+      {
+        "name": "Corsairs and Tide Sirens",
+        "levels": "26–30",
+        "text": "Land in the caves where no road comes.",
+        "old": true
+      },
+      {
+        "name": "Tor Walker",
+        "levels": "20–24",
+        "text": "A stack of rock that stands up when somebody leans on it.",
+        "old": false
+      },
+      {
+        "name": "Pale Hearkener",
+        "levels": "22–28",
+        "text": "Blind, long-armed and patient. It finds you by your footsteps, and loses you when you stand still.",
+        "old": false
+      },
+      {
+        "name": "Echo Swarm",
+        "levels": "22–27",
+        "text": "Hundreds of small cave flyers that move as one animal and scream back whatever they hear.",
+        "old": false
+      }
+    ],
+    "forage": [
+      {
+        "name": "Stonebloom Lichen",
+        "text": "On the shaded sides of the tors.",
+        "old": true
+      },
+      {
+        "name": "Harpy Feather",
+        "text": "Under the nests, and on the beaches of the southern cape.",
+        "old": true
+      },
+      {
+        "name": "Clearwater Moss",
+        "text": "Round the ponds at the bottom of the sinkholes.",
+        "old": true
+      },
+      {
+        "name": "Ledge Thyme",
+        "text": "Grows in the pavement's cracks; smells stronger the deeper it sits.",
+        "old": false
+      },
+      {
+        "name": "Palefinger",
+        "text": "A white, finger-long mushroom from the floors of caves.",
+        "old": false
+      }
+    ],
+    "guild": [
+      {
+        "name": "Pears for Westport",
+        "kind": "delivery",
+        "text": "Deepgarden's harvest has to be over the border before it bruises."
+      },
+      {
+        "name": "Down the Gulp",
+        "kind": "search",
+        "text": "A marked barrel went into the Gulp and came out at sea with someone else's knots on it."
+      },
+      {
+        "name": "Walk on Wool",
+        "kind": "cull",
+        "text": "The Pale Hearkeners have learned what Deepgarden's evening bell means."
+      },
+      {
+        "name": "The Stone That Moved",
+        "kind": "bounty",
+        "text": "A tor now stands across the road to Skywell. It wasn't there on market day."
+      }
+    ]
+  }
+}

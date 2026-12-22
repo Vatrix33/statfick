@@ -1,0 +1,492 @@
+{
+  "about": "Draft of GM4 step A6 (2026-12-22), for step C8. Units and shapes as the old regions' data (old-game/scripts/world-region-data.js): local units, 1600 x 1000 a region; continent units = origin + local x 1.4; 9.52 local units a kilometre. Positions past the box take the zone of the nearest point of the box, as the old game does. A road's or river's pieces join end to end; a quadratic has 28 steps and a cubic 42, as the old ones. Zones are tried in order; the last has no shape and takes the rest. 'elsewhere' lists what the approved roads add to old regions.",
+  "id": "starpit-plain",
+  "replaces": "uncharted-steppe",
+  "name": "The Starpit Plain",
+  "eyebrow": "THE STARPIT PLAIN · LEVEL 20–35",
+  "title": "Among the <em>fallen stars</em>",
+  "description": "Open grass, ringed and pitted where stars came down. Ironfall mines the rim of the greatest pit; Rimwatch keeps count of the ones still falling.",
+  "levelRange": { "minimum": 20, "maximum": 35 },
+  "origin": { "x": 672, "y": 1644 },
+  "start": { "x": 718, "y": 68 },
+  "settlements": [
+    {
+      "id": "ironfall",
+      "name": "Ironfall",
+      "kind": "Castle city",
+      "x": 955,
+      "y": 625,
+      "text": "The city stands on the lip of the greatest pit and lowers its miners into it each morning. Its smiths will not say what the first star was made of, only that it wears out hammers."
+    },
+    {
+      "id": "rimwatch",
+      "name": "Rimwatch",
+      "kind": "Town",
+      "x": 760,
+      "y": 240,
+      "text": "On clear nights the watchers sit along the old crater's edge and write down where the stars come down. By morning the claim diggers have read the book."
+    }
+  ],
+  "roads": [
+    {
+      "id": "north-road",
+      "pieces": [
+        {
+          "curve": "quadratic",
+          "points": [
+            [720, -20],
+            [700, 120],
+            [760, 240]
+          ],
+          "steps": 28
+        },
+        {
+          "curve": "cubic",
+          "points": [
+            [760, 240],
+            [815, 370],
+            [900, 470],
+            [955, 625]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 73
+    },
+    {
+      "id": "east-road",
+      "pieces": [
+        {
+          "curve": "cubic",
+          "points": [
+            [955, 625],
+            [1130, 470],
+            [1490, 430],
+            [1524, -20]
+          ],
+          "steps": 42
+        }
+      ],
+      "km": 95
+    }
+  ],
+  "rivers": [],
+  "exits": [
+    {
+      "id": "north-road",
+      "name": "Road to the Alder Vale",
+      "point": { "x": 720, "y": 20 },
+      "retreat": { "x": 718, "y": 68 },
+      "targetRegionId": "alder-vale",
+      "targetPoint": { "x": 1204, "y": 932 },
+      "destinationName": "The Alder Vale"
+    },
+    {
+      "id": "east-road",
+      "name": "Road to the Hollow Tors",
+      "point": { "x": 1524, "y": 20 },
+      "retreat": { "x": 1522, "y": 68 },
+      "targetRegionId": "uncharted-highlands",
+      "targetPoint": { "x": 240, "y": 932 },
+      "destinationName": "The Hollow Tors"
+    }
+  ],
+  "zones": [
+    {
+      "id": "the-first-pit",
+      "name": "The First Pit",
+      "shapes": [
+        {
+          "ellipse": { "x": 1065, "y": 705, "rx": 190, "ry": 165 }
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": { "minimum": 32, "maximum": 35 },
+      "landKind": "mountains",
+      "ground": "The greatest fall of all, cut into steps by Ironfall's miners. The upper steps are a workplace. The lowest are warm to the hand, and the night shift doesn't go there."
+    },
+    {
+      "id": "iron-barrens",
+      "name": "Iron Barrens",
+      "shapes": [
+        {
+          "ellipse": { "x": 1170, "y": 725, "rx": 425, "ry": 268 }
+        },
+        {
+          "ellipse": { "x": 780, "y": 1020, "rx": 1100, "ry": 75 }
+        }
+      ],
+      "speed": 4,
+      "carriage": true,
+      "levels": { "minimum": 28, "maximum": 33 },
+      "landKind": "mountains",
+      "ground": "Hard, flat, rust-red ground stuck with black iron shards taller than a person. Nothing green lasts here. It runs all the way south to the Deep Desert."
+    },
+    {
+      "id": "pit-field",
+      "name": "Pit Field",
+      "shapes": [
+        {
+          "ellipse": { "x": 640, "y": 640, "rx": 370, "ry": 318 }
+        },
+        {
+          "ellipse": { "x": 1110, "y": 368, "rx": 300, "ry": 122 }
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": { "minimum": 23, "maximum": 29 },
+      "landKind": "plains",
+      "ground": "Open pits a stone's throw apart, the larger ones with a pond in the bottom, and claim stakes on every rim. Fine on foot if you look where you walk; no ground for a carriage."
+    },
+    {
+      "id": "ring-grass",
+      "name": "Ring Grass",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": { "minimum": 20, "maximum": 25 },
+      "landKind": "plains",
+      "ground": "Tall open grass marked with rings of darker green, each one a fall that healed long ago. Good, quick ground for walkers and wheels."
+    }
+  ],
+  "labels": [
+    {
+      "text": "Ring Grass",
+      "x": 60,
+      "y": 120,
+      "kind": "zone"
+    },
+    {
+      "text": "Pit Field",
+      "x": 560,
+      "y": 790,
+      "kind": "zone"
+    },
+    {
+      "text": "Pit Field",
+      "x": 1130,
+      "y": 338,
+      "kind": "zone"
+    },
+    {
+      "text": "Iron Barrens",
+      "x": 1390,
+      "y": 860,
+      "kind": "zone"
+    },
+    {
+      "text": "The First Pit",
+      "x": 1075,
+      "y": 878,
+      "kind": "zone"
+    }
+  ],
+  "kept": [],
+  "openWay": [
+    [
+      [1490, -100],
+      [1420, 90],
+      [1235, 185],
+      [1010, 185],
+      [880, 130],
+      [640, 140],
+      [400, 210],
+      [245, 400],
+      [215, 620],
+      [250, 850],
+      [420, 1010],
+      [540, 1130],
+      [585, 1300],
+      [575, 1590]
+    ]
+  ],
+  "climate": {
+    "clear": 58,
+    "overcast": 9,
+    "lightRain": 6,
+    "heavyRain": 3,
+    "torrentialRain": 0,
+    "thunderstorm": 2,
+    "gale": 13,
+    "hail": 2,
+    "frost": 7
+  },
+  "rare": {
+    "starfall": "one night in 6",
+    "bloodMoon": "one night in 60"
+  },
+  "music": {
+    "region": {
+      "title": "Starpit Plain · Night Shift",
+      "tempo": 76,
+      "meter": [4, 2],
+      "tonic": 63,
+      "mode": "hungarian",
+      "room": "open"
+    },
+    "battle": {
+      "title": "Battle · Starpit Plain",
+      "tempo": 132,
+      "tonic": 63,
+      "mode": "hungarian",
+      "room": "open"
+    }
+  },
+  "elsewhere": [
+    {
+      "regionId": "alder-vale",
+      "road": {
+        "pieces": [
+          {
+            "curve": "line",
+            "points": [
+              [1190, 795],
+              [1200, 1020]
+            ]
+          }
+        ]
+      },
+      "exit": {
+        "id": "south-road",
+        "name": "Road to the Starpit Plain",
+        "point": { "x": 1200, "y": 980 },
+        "retreat": { "x": 1204, "y": 932 },
+        "targetRegionId": "uncharted-steppe",
+        "targetPoint": { "x": 718, "y": 68 },
+        "destinationName": "The Starpit Plain"
+      }
+    }
+  ],
+  "features": {
+    "pits": [
+      {
+        "x": 1065,
+        "y": 705,
+        "r": 134,
+        "kind": "first",
+        "name": "The First Pit"
+      },
+      {
+        "x": 814,
+        "y": 212,
+        "r": 42,
+        "kind": "old",
+        "name": "Rimwatch's crater"
+      },
+      { "x": 768, "y": 504, "r": 21, "kind": "pit" },
+      { "x": 440, "y": 575, "r": 34, "kind": "pit" },
+      { "x": 622, "y": 627, "r": 16, "kind": "pit" },
+      { "x": 555, "y": 418, "r": 34, "kind": "pit" },
+      { "x": 517, "y": 624, "r": 34, "kind": "pit" },
+      { "x": 576, "y": 912, "r": 42, "kind": "pit" },
+      { "x": 337, "y": 565, "r": 21, "kind": "pit" },
+      { "x": 871, "y": 530, "r": 22, "kind": "pit" },
+      { "x": 387, "y": 516, "r": 20, "kind": "pit" },
+      { "x": 810, "y": 912, "r": 29, "kind": "pit" },
+      { "x": 474, "y": 879, "r": 38, "kind": "pit" },
+      { "x": 922, "y": 293, "r": 42, "kind": "pit" },
+      { "x": 785, "y": 370, "r": 15, "kind": "pit" },
+      { "x": 718, "y": 436, "r": 21, "kind": "pit" },
+      { "x": 701, "y": 538, "r": 22, "kind": "pit" },
+      { "x": 700, "y": 670, "r": 21, "kind": "pit" },
+      { "x": 1037, "y": 418, "r": 15, "kind": "pit" },
+      { "x": 855, "y": 356, "r": 18, "kind": "pit" },
+      { "x": 318, "y": 730, "r": 14, "kind": "pit" },
+      { "x": 711, "y": 366, "r": 18, "kind": "pit" },
+      { "x": 1195, "y": 274, "r": 16, "kind": "pit" },
+      { "x": 388, "y": 862, "r": 14, "kind": "pit" },
+      { "x": 501, "y": 722, "r": 16, "kind": "pit" },
+      { "x": 803, "y": 442, "r": 24, "kind": "pit" },
+      { "x": 395, "y": 734, "r": 28, "kind": "pit" },
+      { "x": 544, "y": 526, "r": 33, "kind": "pit" },
+      { "x": 329, "y": 644, "r": 20, "kind": "pit" },
+      { "x": 486, "y": 421, "r": 19, "kind": "pit" },
+      { "x": 693, "y": 890, "r": 26, "kind": "pit" },
+      { "x": 1001, "y": 281, "r": 15, "kind": "pit" },
+      { "x": 950, "y": 494, "r": 33, "kind": "pit" },
+      { "x": 636, "y": 869, "r": 15, "kind": "pit" },
+      { "x": 753, "y": 637, "r": 22, "kind": "pit" },
+      { "x": 322, "y": 786, "r": 15, "kind": "pit" },
+      { "x": 387, "y": 449, "r": 30, "kind": "pit" },
+      { "x": 561, "y": 724, "r": 15, "kind": "pit" },
+      { "x": 736, "y": 794, "r": 15, "kind": "pit" },
+      { "x": 629, "y": 507, "r": 21, "kind": "pit" },
+      { "x": 1129, "y": 450, "r": 28, "kind": "pit" },
+      { "x": 956, "y": 410, "r": 24, "kind": "pit" },
+      { "x": 626, "y": 693, "r": 28, "kind": "pit" },
+      { "x": 1335, "y": 292, "r": 30, "kind": "pit" },
+      { "x": 633, "y": 1299, "r": 13, "kind": "iron" },
+      { "x": 1219, "y": 1150, "r": 16, "kind": "iron" },
+      { "x": 30, "y": 1037, "r": 12, "kind": "iron" },
+      { "x": 1454, "y": 1027, "r": 12, "kind": "iron" },
+      { "x": 1510, "y": 616, "r": 14, "kind": "iron" },
+      { "x": 1089, "y": 1282, "r": 17, "kind": "iron" },
+      { "x": 851, "y": 1281, "r": 23, "kind": "iron" },
+      { "x": 710, "y": 967, "r": 21, "kind": "iron" },
+      { "x": 1012, "y": 1185, "r": 17, "kind": "iron" },
+      { "x": 753, "y": 1299, "r": 19, "kind": "iron" },
+      { "x": 1342, "y": 1051, "r": 19, "kind": "iron" },
+      { "x": 1291, "y": 1111, "r": 17, "kind": "iron" },
+      { "x": 1383, "y": 1111, "r": 17, "kind": "iron" },
+      { "x": 1301, "y": 1218, "r": 24, "kind": "iron" },
+      { "x": 979, "y": 1035, "r": 18, "kind": "iron" },
+      { "x": 418, "y": 1084, "r": 13, "kind": "iron" },
+      { "x": 95, "y": 1289, "r": 24, "kind": "iron" },
+      { "x": 177, "y": 1308, "r": 12, "kind": "iron" },
+      { "x": 50, "y": 991, "r": 12, "kind": "iron" },
+      { "x": 469, "y": 1160, "r": 26, "kind": "iron" },
+      { "x": 1611, "y": 1158, "r": 23, "kind": "iron" },
+      { "x": 1675, "y": 1356, "r": 14, "kind": "iron" },
+      { "x": 1431, "y": 737, "r": 19, "kind": "iron" },
+      { "x": 1103, "y": 1135, "r": 15, "kind": "iron" },
+      { "x": 1280, "y": 979, "r": 13, "kind": "iron" },
+      { "x": 1448, "y": 622, "r": 20, "kind": "iron" }
+    ],
+    "rings": [
+      { "x": 103, "y": 899, "r": 16 },
+      { "x": 1314, "y": 51, "r": 21 },
+      { "x": 1503, "y": 308, "r": 17 },
+      { "x": 1390, "y": 201, "r": 17 },
+      { "x": 1376, "y": -23, "r": 31 },
+      { "x": 507, "y": 47, "r": 19 },
+      { "x": 310, "y": 224, "r": 26 },
+      { "x": 1252, "y": 4, "r": 29 },
+      { "x": 1717, "y": 822, "r": 16 },
+      { "x": 320, "y": 61, "r": 29 },
+      { "x": 773, "y": 63, "r": 17 },
+      { "x": 244, "y": 318, "r": 31 },
+      { "x": 128, "y": 694, "r": 22 },
+      { "x": 184, "y": 894, "r": 16 },
+      { "x": 1278, "y": 214, "r": 16 },
+      { "x": 1432, "y": 425, "r": 28 },
+      { "x": 1050, "y": 0, "r": 17 },
+      { "x": 108, "y": 313, "r": 20 },
+      { "x": 1016, "y": 158, "r": 17 },
+      { "x": 642, "y": -16, "r": 17 },
+      { "x": 1678, "y": 277, "r": 24 },
+      { "x": 1690, "y": 582, "r": 28 },
+      { "x": 895, "y": -6, "r": 18 },
+      { "x": 1566, "y": 443, "r": 18 },
+      { "x": 1616, "y": 944, "r": 19 },
+      { "x": 1094, "y": 53, "r": 17 },
+      { "x": 1544, "y": 862, "r": 19 },
+      { "x": 1603, "y": 650, "r": 25 },
+      { "x": 576, "y": 52, "r": 16 },
+      { "x": 1732, "y": 709, "r": 22 },
+      { "x": 1669, "y": 749, "r": 26 },
+      { "x": 1567, "y": 278, "r": 16 },
+      { "x": 948, "y": 46, "r": 20 },
+      { "x": 439, "y": 8, "r": 32 },
+      { "x": 195, "y": -28, "r": 17 },
+      { "x": -3, "y": 640, "r": 27 },
+      { "x": 1569, "y": 115, "r": 20 },
+      { "x": 1715, "y": 904, "r": 16 },
+      { "x": 1474, "y": 493, "r": 21 },
+      { "x": 6, "y": -14, "r": 23 },
+      { "x": 1216, "y": 123, "r": 20 },
+      { "x": 181, "y": 106, "r": 22 },
+      { "x": 143, "y": 216, "r": 31 },
+      { "x": 378, "y": 342, "r": 25 },
+      { "x": 1648, "y": 486, "r": 20 },
+      { "x": 18, "y": 321, "r": 22 }
+    ]
+  },
+  "outline": {
+    "enemies": [
+      {
+        "name": "Dire Wolves",
+        "levels": "20–23",
+        "text": "Run the grass in the north, where the Alder Vale's herds stray.",
+        "old": true
+      },
+      {
+        "name": "Bandits and their captains",
+        "levels": "20–25",
+        "text": "Wait near the roads for ore wagons, never on them.",
+        "old": true
+      },
+      {
+        "name": "Earth Elementals",
+        "levels": "25–31",
+        "text": "Come up where the digging goes too deep.",
+        "old": true
+      },
+      {
+        "name": "Iron-Maned Wolf",
+        "levels": "21–26",
+        "text": "A plains wolf with splinters of star iron grown through its coat. Blades ring on it.",
+        "old": false
+      },
+      {
+        "name": "Claim Jumper",
+        "levels": "23–29",
+        "text": "A digger who found it easier to rob other diggers. Works in threes, one always on the rim.",
+        "old": false
+      },
+      {
+        "name": "Orehorn Bull",
+        "levels": "25–30",
+        "text": "A wild ox that drinks from the pits; its horns have turned to metal and weigh its head down.",
+        "old": false
+      },
+      {
+        "name": "Drift Core",
+        "levels": "28–33",
+        "text": "A fist of hot metal with iron shards hanging in the air around it. It follows whoever carries the most steel.",
+        "old": false
+      },
+      {
+        "name": "Starcore",
+        "levels": "33–35",
+        "text": "What the lowest steps of the First Pit are warm from.",
+        "old": false
+      }
+    ],
+    "forage": [
+      {
+        "name": "Starfall Dust",
+        "text": "The old game's rarest dust gets a home: on the rims of fresh pits after a Starfall, and in the First Pit.",
+        "old": true
+      },
+      {
+        "name": "Meadowmint",
+        "text": "Anywhere in the Ring Grass.",
+        "old": true
+      },
+      {
+        "name": "Starwort",
+        "text": "A small white flower that grows only on the rings.",
+        "old": false
+      },
+      {
+        "name": "Rustwort",
+        "text": "A red creeper of the Iron Barrens; the one plant that likes it there.",
+        "old": false
+      }
+    ],
+    "guild": [
+      {
+        "name": "Before the Diggers",
+        "kind": "collecting",
+        "text": "A star came down last night. Bring its dust to Rimwatch before the claim jumpers find the hole."
+      },
+      {
+        "name": "A Page from the Night Book",
+        "kind": "search",
+        "text": "One night is torn out of Rimwatch's book, and someone in Ironfall is very rich."
+      },
+      {
+        "name": "Iron in the Herd",
+        "kind": "cull",
+        "text": "Orehorn Bulls have driven the cattle off the water."
+      },
+      {
+        "name": "The Late Shift",
+        "kind": "escort",
+        "text": "Six miners want to go home by the lower steps, and want company."
+      }
+    ]
+  }
+}

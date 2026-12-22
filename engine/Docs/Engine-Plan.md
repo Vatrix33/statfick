@@ -1695,8 +1695,10 @@ the design and the tests):
   not the recommendation (GM4-6), an inked gauntlet (GM4-7), a small set of map sounds (GM4-8), the new regions drafted
   and approved (GM4-9), two themes each (GM4-10). GM4-7 answers "the grabbing cursor's design" below.
   **GM4 started 2026-12-22;** its design doc `Docs/Game/World.md` has GM4-11 to GM4-18, answered that day (the regions as
-  data that can grow, weather in mods, the three new regions), the open questions GM4-19 to GM4-47, the manager's
-  GM4-P1 to GM4-P28 and the steps.
+  data that can grow, weather in mods, the three new regions), GM4-48 to GM4-53, answered the same day (the new regions'
+  drafts approved, in `Docs/Game/New-Regions/`; Starfall one night in 6 over the Starpit Plain; the Iron Barrens in its
+  south; the route planner always the fastest way), the open questions GM4-19 to GM4-47, the manager's GM4-P1 to GM4-P28
+  and the steps.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -5765,6 +5767,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   in progress on the Institute (Q199–Q208). GM2's Q85 named so where `Docs/Game/Arms.md` and GM3's passages of
   `Docs/Game-Plan.md` cite it. This file's "Current task" brought up to date on the manager's order, and its decisions
   index brought to Q210. No code changed, nothing run.
+- **GM4 step A6: the three new regions' drafts, approved (2026-12-22, docs only, on the branch `gm4-regions`, on
+  `e9f8a786`):** the Hollow Tors (Level 15–30), the Starpit Plain (20–35) and the Low City (75–85), each a document with
+  its drawn map and the same as data for steps C8 and B10, in `Docs/Game/New-Regions/`; the user's GM4-48 to GM4-53
+  recorded in `Docs/Game/World.md` and in `Docs/Game-Plan.md`, "Decisions for GM4". Checked with a script on the old
+  game's own modules in Node: every place, road and exit on land inside its region, every town reached on foot, by road
+  and by carriage, an open way for the carriage through each region, eight broken copies refused; of the 435 journeys
+  between old places none by road gets slower, 26 on foot and 24 by carriage get quicker, and 10 of the 55 caravan
+  trips. World.md's climates, regions, the planner's rule, B2's and C8's checks and the old planner's faults brought to
+  it. No code changed; no build and no tests run.
 
 ## Milestones
 
