@@ -1539,6 +1539,17 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     a frame go by index. A test asks each question 1,600 times and expects 0 bytes.
   - A sum of three doubles has an order: base, then the bonus for all ground, then the river's. Adding the two bonuses first
     differs in the last bit for some.
+- 2026-12-22 (the PC, GM4 step A2's worker on the branch `gm4-crossfade`, A2-COUNTS): **the region crossfade**
+  (`Docs/Audio.md`, "The region crossfade"; `Docs/Game/World.md`, "How it works", A2).
+  - The old music.js can be played whole on an OfflineAudioContext (`Tools/AudioReference/old-music.js`): its context made
+    to say "running", its timers run on the context's clock through the fixture's suspends, the page's objects it reads
+    passed in as parameters.
+  - Fact: a quantum's time is frame / rate, and frame / rate · rate rounds below the frame at 6 to 7 % of the quanta (none at
+    16 kHz). There Blink loses a value held "now". A finding from one quantum (M10 step 6's was such a one) isn't the rule.
+  - Gotcha: a `dotnet test --filter` with quotes and a space in it (`DisplayName~name: "x"`) is cut at the
+    quote and runs every theory with a `name`, 4.7 GB of them. Give fixtures names that a plain `DisplayName~` tells apart.
+  - The audio thread's own processor time (`clock_gettime`, clock 3) gave the same 99.9th percentile for one theme on a
+    busy PC as the time passed on a quiet one (step 7's), so a cost can be judged while other work runs.
 
 ## Found elsewhere (not fixed)
 

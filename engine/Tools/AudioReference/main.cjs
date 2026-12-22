@@ -7,8 +7,8 @@
 //
 // A fixture: { name, channels, length (frames), rate, script, quanta }; the script builds its graph on
 // `ctx`, the OfflineAudioContext, and may await (its body runs in an async function). With
-// --old-game the page has the old game's MusicComposer; --repeat=n renders each fixture n times
-// (<name>.<k>.f32.gz), to see how Chromium's own renders differ.
+// --old-game the page has the old game's MusicComposer and its music.js (`oldMusic`, old-music.js);
+// --repeat=n renders each fixture n times (<name>.<k>.f32.gz), to see how Chromium's own renders differ.
 //
 // Usage: electron . --fixtures=/abs/audio-fixtures.json --out=/abs/folder [--only=name,name]
 //        electron . --old-game=/abs/old-game/scripts --music-data=/abs/folder (music.cjs: the records' JSON forms)
@@ -51,9 +51,14 @@ app.whenReady().then(async () => {
     app.exit(0);
     return;
   }
-  // The old game's composer, for the synthesizer's fixtures (they perform small themes on ctx).
-  if (argument("--old-game"))
-    await window.webContents.executeJavaScript(fs.readFileSync(path.join(argument("--old-game"), "music-composer.js"), "utf8") + "\n;0");
+  // The old game's composer, for the synthesizer's fixtures (they perform small themes on ctx), and its music.js, for the
+  // region crossfade's (old-music.js plays it on ctx).
+  if (argument("--old-game")) {
+    const script = file => fs.readFileSync(path.join(argument("--old-game"), file), "utf8");
+    await window.webContents.executeJavaScript(script("music-composer.js") + "\n;0");
+    await window.webContents.executeJavaScript("window.oldMusicSource = " + JSON.stringify(script("music.js")) + ";0");
+    await window.webContents.executeJavaScript(fs.readFileSync(path.join(__dirname, "old-music.js"), "utf8") + "\n;0");
+  }
   const repeat = Number(argument("--repeat") || 1);
   let failed = false;
   for (const fixture of fixtures) for (let run = 0; run < repeat; run++) {

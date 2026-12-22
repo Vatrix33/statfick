@@ -220,7 +220,7 @@ as a page, not inside an answer (WX7).
 
 | Id | Question and options | Waits for it |
 | --- | --- | --- |
-| GM4-19 | **Two repairs in the engine's sound.** Music that changes while a piece is still fading in stops the old piece dead; a started sound can't be stopped or faded, which rain and waves need. **Both, the music in any case** / both, the music only if the old game doesn't cut too / only the music, rain and waves then made of short repeats. A2 finds out what the old game does | A8 |
+| GM4-19 | **Two repairs in the engine's sound.** Music that changes while a piece is still fading in or out now and then (about 1 time in 14) stops that piece dead instead of fading it, in the old game too (A2 measured it); a started sound can't be stopped or faded, which rain and waves need. **Both** / only the sounds, the music left as the old game has it / only the music, rain and waves then made of short repeats | A8 |
 | GM4-20 | **Which weather moves over the land** (table "Which events move"). **As drafted** / the same, but fog drifts too, a few hours off the coast and the marsh | B10 |
 | GM4-21 | **How often each weather comes in each region** (table "Climates"). **As drafted** / calmer, clear skies about a third more often / rougher, rain, snow and sand about a third more often | B10 |
 | GM4-22 | **How long one weather lasts where you stand.** **About 3 hours**, the header changing 2 to 7 times a day by region / about 6 hours, 1 to 5 changes, neighbours' weather spilling over more / about an hour and a half, 5 to 15 changes | B10 |
@@ -1435,8 +1435,6 @@ rules are *later*.
   own V8); dusk's warmth is a sine and may differ in the last bit. That Node's V8 and Chromium 152's agree on every other
   number used here.
 - How land grown past today's coast looks at the seam. Nothing was tried.
-- Whether the old game's music cuts too when it changes inside a fade-in (A2 finds out), and what two themes at once
-  cost.
 - Weather names flashing by in the header at double speed: every change of a 3-hour weather is 5 seconds of travel, and
   15 % of the prototype's stretches were under an hour (22 % or more with A3's rules, which show every step). The header
   may have to hold a name for a moment; the rules must not.
@@ -1529,7 +1527,20 @@ follow (A1-COUNTS).
 
 ### A2: the region crossfade
 
-*Not done yet.*
+`Music.Play(themeId, crossfade)` and `Music.PlayAt(time, themeId, crossfade)`: with a length above 0 the theme playing
+plays on in its own score while it fades out over it, and the new one fades in over the same (music.js's 4 s at a border,
+W14). Built as designed ("The music").
+- **Several changes:** borders crossed in a row fade side by side, each theme to its own end. A battle's plain switch ends
+  only the newer theme and leaves the older fading. `Stop` ends them all.
+- **For step D3:** with nothing playing a crossfade is a plain start, so the game may ask for 4 s at every change of
+  region. The log says "[Audio] theme verdant-reach started, crossing over in 4 s"; the end-to-end flow's check that no run
+  starts a theme still reads it, and E4 changes that check.
+- **Measured first:** the old game's music cuts too when it changes inside a fade, but only at about 1 in 14 quanta, by a
+  rounding, and the port cut at the same ones.
+- **Two themes at once:** mean 0.33 ms a quantum, 99.9th percentile 3.0 ms of the 2.67 ms it lasts, at most 9.2 ms behind
+  real time of about 21 ms queued (the audio thread's own processor time; a run on a quiet PC is still to come).
+
+`Docs/Audio.md`, "The region crossfade", has the rest: the rules, the check against music.js itself, the numbers.
 
 ### A3: the weather's rules
 
@@ -2133,3 +2144,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   full runs' counts follow (B4-COUNTS).
 - **2026-12-23, B1 done (the branch `gm4-continent`):** the continent's rules, held to the oracle to the last bit; the one
   difference is a point exactly on one of 16 lines between zones.
+- **2026-12-22, A2 done (the branch `gm4-crossfade`, A2-COUNTS):** the region crossfade in the engine. Six renders of the old
+  `music.js` itself in Chromium matched: a border, two in a row, back and across again, a battle inside, a stop inside, two
+  of the quanta that cut. GM4-19's text corrected by what was measured.

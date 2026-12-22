@@ -313,7 +313,7 @@ the user's go, its questions asked first (GP-6).
 - [ ] **GM4 The continent and travel:**
   - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, unentered
     regions as blank parchment, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
-  - The region music with the 4-second crossfade; settlements and sites as places on the map.
+  - The region music with the 4-second crossfade (in the engine since step A2); settlements and sites as places on the map.
   - The three new regions (W27) designed and built as far as the map goes (GP-9): names, identity, level bands, terrain,
     roads and connections, their settlements on the map (castle cities allowed, GM4-9b), their region themes and battle
     arrangements (GM4-10; GM10 wires the arrangements).
@@ -2781,7 +2781,8 @@ and waits for the user's go, asked when its milestone reaches it:
   (GM6), the spell book (GM7), the classes (GM8). The user's go: GM3's Q12 (2026-12-04, "Fix it in the engine"), built by
   GM3's step 10 (`Docs/Game/Arms.md`). **Done by GM3 step 10** (2026-12-12; `Docs/Compositing-Port.md`, "What the
   painter paints"): a scroller's contents painted within Blink's cull rect; 2,021 rows 4.14 ms a frame on the GPU.
-- "Music switch during a fade-in": the region crossfade (GM4).
+- "Music switch during a fade-in": the region crossfade (GM4). Checked by GM4's step A2 (2026-12-22): the old game cuts
+  too, at about 1 in 14 quanta, and the port at the same ones; the repair is step A8's (GM4-19).
 - "A stop for sound effects": GM1-6's sounds (GM1's own don't need it: each ends by itself, `Docs/Game/Foundation.md`).
 - The CSS today's old stylesheet uses and the engine lacks (`@property`, `-webkit-text-fill-color`, `background-clip:
   text`): GM1's step 1a, before the recapture (found 2026-11-13). Done by step 1a (2026-11-13).
@@ -3658,3 +3659,8 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   regions and in a mod's. The one difference, a point exactly on 16 of the straight lines between two zones, nobody
   can notice: a step beside the line it is gone. The full runs' counts follow (B1-COUNTS). `Docs/Game/World.md`, "How it
   works", "B1".
+- **2026-12-22, GM4 step A2 done: the region crossfade in the engine's soundtrack (the branch `gm4-crossfade` from
+  `a331b902`, A2-COUNTS):** checked against the old `music.js` played live in Chromium. Measured first: the old game's music
+  too stops dead now and then when it changes inside a fade, about 1 time in 14; GM4-19's text corrected so
+  (`Docs/Game/World.md`, "Open questions"). Which theme plays where is step D3's. 65 questions open,
+  29 of them GM4's, as before.

@@ -62,8 +62,8 @@ Asked before the milestone started; also in `Docs/Engine-Plan.md`, "Decisions fo
     music.js's fades, `Stop()`; choosing the theme (`desiredTheme`) comes with the game port.
     Since port task 8 (2026-11-07, old game only) music.js crossfades between two region themes: the old one plays on
     while it fades out over 4 seconds and the new one fades in over the same time (`fadeOut`, `scheduleFading`; W14),
-    and in the empty regions the last charted region's theme plays on (W28). `Play` here switches as music.js did
-    before task 8; the game port adds the crossfade.
+    and in the empty regions the last charted region's theme plays on (W28). `Play(id, crossfade)` does the same since
+    GM4's step A2 ("The region crossfade" below); without a length it switches as music.js did before task 8.
   - *Voice cleanup:* at the end of the render quantum in which a voice's first source ended; the
     fixtures make Chromium do the same by suspending its render every quantum.
   - *Fixture sums (asked during step 6):* fixtures whose notes sum three or more inputs at a node
@@ -411,10 +411,10 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   the volume; 1 for exports) into the limiter (−18 dB, knee 18, ratio 3, attack 6 ms, release
   220 ms); `Play(id)` (sync: the old bus held and ramped to 0 over 0.55 s and disconnected 1.8 s
   later, the new performance's bus from 0 to 1 over 0.8 s, its first step 60 ms ahead; the theme
-  playing does nothing); `Stop()`; `Volume` (a 40 ms ramp); `Schedule()`, to be called before each
-  render quantum (by `AudioSystem`, step 7): due timers at the first quantum boundary at or after their
-  time, then every step starting within 0.2 s (music.js's 45 ms timer schedules the same notes; a
-  note's nodes being made earlier or later changes nothing heard). music.js's old score engine's
+  playing does nothing); `Play(id, crossfade)` ("The region crossfade" below); `Stop()`; `Volume` (a 40 ms ramp);
+  `Schedule()`, to be called before each render quantum (by `AudioSystem`, step 7): due timers at the first
+  quantum boundary at or after their time, then every step starting within 0.2 s (music.js's 45 ms timer
+  schedules the same notes; a note's nodes being made earlier or later changes nothing heard). music.js's old score engine's
   delay and hall are left out: no theme feeds them (the master fixtures include them in Chromium
   and match). `RenderOffline(id)` is music.js's `renderOffline`.
 - **How it is checked:** the math against the system's pow (`Reference/libm.json`, native) and
@@ -614,7 +614,7 @@ For the sequencer's audio cues (Docs/Scene.md, M10-8, Q27, S6-B, S6-C); the game
   audio thread publishes it after taking the calls before each quantum; it stands still while the sound
   is paused (a minimized window). It is ahead of what is heard by what is queued (about 20 ms) and the
   device's latency, which nothing corrects (Q27).
-- **Calls at a time:** `Effects.PlayAt(time, id, volume, pan, pitch)`, `Music.PlayAt(time, themeId)`,
+- **Calls at a time:** `Effects.PlayAt(time, id, volume, pan, pitch)`, `Music.PlayAt(time, themeId, crossfade)`,
   `Music.StopAt(time)`, each queued like every call and giving a `ScheduledSound` (`Time`, `State`:
   pending, done or cancelled as the audio thread last left it, `Cancel()`, itself queued: it drops the call
   if its time hasn't come when the audio thread takes it). The checks are the immediate calls' (an unknown
@@ -649,12 +649,9 @@ For the sequencer's audio cues (Docs/Scene.md, M10-8, Q27, S6-B, S6-C); the game
   written out by hand at those times; a switch at a quantum's start as the switch made for it, one to the
   theme playing doing nothing, one cancelled; a reload after a switch at a time, a switch now (a skip) and
   a stop at a time; through the audio system with the game's themes.
-- **Found:** Blink's `cancelAndHoldAtTime` at the current time during a linear ramp whose first event is
-  past prunes that event (`InsertEvent`'s removal of old events) and holds a wrong value, so music.js's
-  switch made at a quantum's start while the old theme is still in its 0.8 s fade-in cuts the old theme
-  within a quantum instead of fading it out; a switch at a time inside a quantum fades it. Ported line for
-  line in step 1, the M8 fixtures switch only after a fade-in finished, so this isn't checked against
-  Chromium; the engine's path is unchanged.
+- **Found:** a switch made at a quantum's start while the old theme is still in its fade-in can cut the old theme at
+  once instead of fading it. Not every one does, as this said until 2026-12-22, and the old game does the same: see "The
+  region crossfade", "A switch inside a fade-in".
 
 ### Checks and marks (M11 step 5, 2026-11-07)
 
@@ -870,6 +867,59 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   through OpenAL Soft's wave-file writer as the device: what it prints, the order, the pauses, the effects volume, the
   candidates, the refusals; the second: the pack made again byte for byte, an importer writing `audio/effects/` refused).
 
+### The region crossfade (GM4 step A2, 2026-12-22)
+
+music.js's change at a region border (port task 8, W14): the old region's theme plays on in its own score while it fades
+out over 4 s, and the new one fades in over the same time. `Audio/Music/Soundtrack.cs`; which theme plays where, and when a
+change is a border's, is the game's (GM4's step D3).
+
+- **The calls:** `Music.Play(themeId, crossfade)` and `Music.PlayAt(time, themeId, crossfade)`; the length in seconds, 0 (the
+  default) the plain switch as before, sample for sample. The old game's border is 4. A length that is negative or not
+  finite is an `ArgumentOutOfRangeException`. A crossfade's line in the log ends ", crossing over in 4 s"
+  ("[Audio] theme verdant-reach started, crossing over in 4 s"): the lines still start with "theme ", which the
+  end-to-end flow reads.
+- **What happens:** the old performance's bus is held where it is and ramped to 0 over the length, the new one's goes from 0 to 1
+  over the same, its first step 60 ms after the switch, as ever. The old performance moves to a list of fading ones, each with its
+  own place in its score, its next step's time and its end; before each quantum they are given their steps first (0.2 s
+  ahead, none that starts at the fade's end or later), then the theme playing its own. A performance leaves the list at its
+  fade's end; its bus stays connected 1.8 s longer, for its room's tail, as music.js leaves it.
+- **Several changes in a row:** each theme fades from where it was to its own end, so crossing a border back and forth has
+  one more theme sounding than borders were crossed in the last 4 s. A theme always starts from its beginning, also the one
+  just left: its earlier playing still fades while the new one begins.
+- **A plain switch during a crossfade** (a battle's start) ends only the newer theme in 0.55 s; the older one plays its fade to
+  the end under the battle's music. `Stop` ends every theme in 0.55 s.
+- **With nothing playing** a crossfade is the plain start (0.8 s), as in the old game: the game may ask for one at every change of
+  region without checking first. After a reload of the data the theme playing restarts by the plain switch if its
+  music changed; the fading ones go on as they were.
+- **A switch inside a fade-in** (the small open task found in M10 step 6; measured in Chromium 152 with music.js itself, its
+  buses fed a constant and switched at every quantum of a fade-in): the old theme normally fades from where it is, but at some
+  quanta it falls silent at once, with a click. The old game does this and the port does the same, at the same quanta. A
+  switch happens at a quantum's start, whose time is its frame divided by the rate; where that time multiplied by the rate
+  rounds below the frame, Blink takes the hold for past and drops the value it held (`IsEventCurrent`). Counted: a battle in the
+  0.8 s fade-in, 19 of 297 quanta at 48 kHz and 18 of 272 at 44.1 kHz; back over a border in the 4 s one, 78 of 1,497 and
+  82 of 1,375; about 1 in 14 in a longer session. The same holds for a stop or a border while a theme still fades out. (Until
+  this step the docs said that every switch at a quantum's start cuts.) Whether the port repairs it is the user's to decide
+  (GM4's step A8). `Soundtrack.Fade` is the one place where a bus is held, for the plain switch, the crossfade and the stop.
+  Tried and not kept: holding one rounding step later there when the time rounds below. Then no quantum cuts, and every other
+  render stays as it is.
+- **Cost** (`Tools/Scripts/audio-benchmark.sh --crossfade`, Release, 48 kHz, the 17 regions' themes one after the other;
+  a quantum lasts 2.67 ms). Measured on 2026-12-22 with other work running on the PC, so these are the audio thread's own processor
+  time a quantum (a scratch copy of the benchmark; the benchmark itself prints the time passed, not yet run on a quiet PC):
+  - *One theme:* mean 0.20 ms, 99.9th percentile 2.07 to 2.18 ms (step 7 measured 2.08).
+  - *Two at once*, one border crossed: mean 0.33 ms, 99th percentile 2.0 ms, 99.9th 3.0 ms; 222 to 224 of 75,000 quanta (0.3 %) take
+    longer than they last. In the run that counted it, the thread was never more than 9.2 ms behind real time by its own work, of about 21 ms queued.
+  - *Five at once*, a border every second: mean 1.0 ms, 99.9th percentile 3.4 to 3.6 ms, about 2 % of the quanta over.
+- **How it is checked:** six fixtures against Chromium (`MusicFixtures.Crossings`) in which the whole of music.js plays live on the
+  offline context (`Tools/AudioReference/old-music.js`: its own `sync`, 45 ms timer, fades and disconnects, with small themes as
+  its regions' and a battle's): a border; two in a row; back and across again (four playings at once); a battle inside the
+  crossfade and back to the region; a stop inside it and a start after; a border and a stop at two of the quanta that cut. All within step 6's
+  shuffled-sums rule; four more runs of Chromium's own differ from the committed ones by up to 6.7e-7. `CrossfadeTests`: when each
+  theme leaves the list and each bus is let go, the notes up to the fade's end and none after, the plain switch, the stop, the
+  start with nothing playing, the audio system's calls, a reload, a fade ending just at a quantum's start, and the quanta that
+  cut against Chromium's measured list.
+  `ScheduledSoundTests`: crossfades at times inside quanta as made by hand. `SoundtrackLogTests`: the lines and the refused
+  lengths.
+
 ## Status
 
 - **Step 1, harness and render core: done (2026-10-31, 681 tests).** 39 fixtures (buffer sources:
@@ -1001,11 +1051,9 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   "The clock and scheduled calls"; Docs/Scene.md, S6-B, S6-C). The synthesizer's renders didn't change (the
   immediate calls are applied as before; only calls at a time are new), so the opt-in theme check wasn't
   run again.
-- **Open (found 2026-11-04, M10 step 6):** music.js's switch made exactly at a quantum's start while the old theme
-  is still in its 0.8 s fade-in cuts the old theme within a quantum instead of fading it (Blink's
-  `cancelAndHoldAtTime` rule as ported line for line in step 1; "The clock and scheduled calls", "Found"). Not
-  checked against Chromium: to check against a Chromium render whether music.js does the same, and if not, find
-  the rule (Docs/Engine-Plan.md, "Small tasks left from earlier milestones").
+- **A switch inside a fade-in (found 2026-11-04, M10 step 6; measured 2026-12-22, GM4 step A2):** checked against Chromium:
+  the old game cuts the old theme too, at the same quanta, about 1 in 14 ("The region crossfade", "A switch inside a
+  fade-in"). Whether the port repairs it is the user's to decide (GM4's step A8); nothing is changed.
 - **Two outputs in one process (2026-11-05, the flaky `TheDefaultDevicePacesTheGraph`):** the output made its
   OpenAL context the process-wide current one, so a second output (in the full suite's parallel phase only
   `ApplicationMusicTests`' application) took over the first's AL calls and, once closed, left it none: the first
@@ -1041,3 +1089,10 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
     `PausingFreezesTheGraphAndResumingGoesOn`, but it is 100,000 buffers, about nine minutes of a theme. The thread can't
     render that before the test pauses after its first 20, so that test has no such race. The engine's audio is
     unchanged.
+- **The region crossfade (2026-12-22, GM4 step A2):** `Play` and `PlayAt` take a crossfade's length ("The region crossfade").
+  Without one nothing changed: the plain switch's code makes the same calls (`synth-fades` against Chromium and the by-hand
+  switches in `ScheduledSoundTests` pass as they were), and a theme on its own plays as before, so the opt-in theme check
+  wasn't run again. 18 new tests, each shown able to fail on its own; of 34 mutations of the crossfade 32 make a test fail.
+  The other two change nothing that can be tested: whether the fading themes' notes or the playing one's are made first in a
+  quantum (only the order of sums), and music.js's catching up of a theme half a second behind, kept from before, which can't
+  happen on the graph's own clock.

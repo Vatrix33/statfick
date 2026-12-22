@@ -45,6 +45,55 @@ if (args.Contains("--effects"))
     }
     return;
 }
+if (args.Contains("--crossfade"))
+{
+    // A journey through the themes (the 17 regions' by default), a border crossed every 12 s, three times round, then one
+    // crossed every second: each quantum timed, by how many themes it plays at once (Docs/Audio.md, "The region crossfade").
+    string[] regions = [.. args.Where(a => a != "--crossfade")];
+    if (regions.Length == 0)
+        regions = [.. music.Themes.TakeWhile(t => t != "combat")];
+    Statventure.Core.Log.Level = Statventure.Core.LogLevel.Warning; // not a line for each border
+    Travel(1, 3, []);
+    foreach (var (every, rounds) in new[] { (12.0, 3), (1.0, 6) })
+    {
+        var byThemes = new SortedDictionary<int, List<double>>();
+        var behind = Travel(every, rounds, byThemes);
+        Console.WriteLine($"{regions.Length} themes, a crossfade of 4 s every {every:0} s (budget {budget:F2} ms a quantum); at most {behind:F1} ms behind real time (about 21 ms are queued):");
+        foreach (var (themesAtOnce, times) in byThemes)
+        {
+            var sorted = times.Order().ToArray();
+            double P(double q) => sorted[Math.Min(sorted.Length - 1, (int)(q * sorted.Length))];
+            Console.WriteLine($"  {themesAtOnce} at once: {times.Count,7} quanta, mean {times.Average():F3} ms, p99 {P(0.99):F3}, p99.9 {P(0.999):F3}, max {sorted[^1]:F3}, over budget {times.Count(t => t > budget)}");
+        }
+    }
+    return;
+
+    // Also how far the quanta over their budget put the thread behind real time at worst, each catching up on the ones before.
+    double Travel(double every, int rounds, SortedDictionary<int, List<double>> byThemes)
+    {
+        double behind = 0, worst = 0;
+        var system = new AudioSystem(new AudioGraph(Rate, 2), music);
+        system.RoomsReady.Wait();
+        var bus = new AudioBus(2, AudioGraph.RenderQuantumFrames);
+        var stay = (int)(every * Rate / AudioGraph.RenderQuantumFrames);
+        for (var q = 0; q < stay * rounds * regions.Length; q++)
+        {
+            if (q % stay == 0)
+                system.Music.Play(regions[q / stay % regions.Length], 4);
+            var begin = Stopwatch.GetTimestamp();
+            system.BeforeQuantum();
+            var atOnce = 1 + system.Music.Fading;
+            system.Graph.RenderQuantum(bus);
+            var time = (Stopwatch.GetTimestamp() - begin) * 1000.0 / Stopwatch.Frequency;
+            if (!byThemes.TryGetValue(atOnce, out var times))
+                byThemes[atOnce] = times = [];
+            times.Add(time);
+            behind = Math.Max(0, behind + time - budget);
+            worst = Math.Max(worst, behind);
+        }
+        return worst;
+    }
+}
 if (args.Contains("--live"))
 {
     // Plays through the real default device, silently (the master bus at 0), and counts underruns.

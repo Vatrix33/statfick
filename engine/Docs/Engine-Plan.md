@@ -395,12 +395,13 @@ what needs the user's machines):**
   2026-10-25 entry's `Compositing-Port.md`) on 2026-11-03.
 - Not checked here, needs hardware or a window manager: audio on a really different device, a device lost or appearing, a
   real window minimize (`Docs/Audio.md`, Status).
-- Music switch during a fade-in (found 2026-11-04 in M10 step 6; open): music.js's switch made exactly at a quantum's
-  start while the old theme is still in its 0.8 s fade-in cuts the old theme within a quantum instead of fading it
-  (`cancelAndHoldAtTime` at the current time prunes the ramp's first event, Blink's rule ported line for line in M8;
-  the game's own `Music.Play` and a scheduled switch on a quantum's start both do it, one inside a quantum fades). Not
-  checked against Chromium (the M8 fixtures switch only after a fade-in): check against a Chromium render whether
-  music.js does the same; if not, find the rule (`Docs/Audio.md`, "The clock and scheduled calls", "Found"). No go yet.
+- Music switch during a fade-in (found 2026-11-04 in M10 step 6; checked against Chromium 2026-12-22 by GM4's step A2; the
+  repair is GM4-19's, step A8): when the music changes while the old theme still fades in, the old theme is normally faded
+  from where it is, but at about 1 in 14 quanta it falls silent at once: those whose time, multiplied by the rate, rounds
+  below their first frame (`cancelAndHoldAtTime`'s hold is then taken for past and its value lost). The old game's music.js
+  does it in Chromium at the same quanta (19 of 297 in the 0.8 s fade-in at 48 kHz, 18 of 272 at 44.1 kHz; 78 of 1,497 and
+  82 of 1,375 in the 4 s one), so the port matches it; this bullet said until then that every such switch cuts. A repair is
+  one line in `Soundtrack.Fade` and departs from the old game only there (`Docs/Audio.md`, "The region crossfade").
 - The proof cutscene's three sounds by ear (open, recorded 2026-11-05): the rift (glassy crack and sub drop), the flash
   (thunderclap) and the title (deep toll), the kinds the user chose on 2026-11-05 (S7-9–S7-11), have not been judged by
   the user's ear for level, length and the thunder's delay to the flash's peak (their levels and lengths are first
@@ -6037,6 +6038,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   a box now owns its edge. A road to a mod's region is cut at the real border and carries over the open sea. A point's
   whole ground takes about 0.2 µs and no memory. `Docs/Game/World.md`, "How it works", "B1". 38 new tests (35 of the
   game, 3 of the engine), 130 mutations, all killed; the full runs' counts follow (B1-COUNTS).
+- **GM4 step A2: the region crossfade in the soundtrack (2026-12-22, a worker on the branch `gm4-crossfade`, on `a331b902`,
+  A2-COUNTS):** `Soundtrack` keeps the themes crossed over from in a list, each with its own step, next time and end; `Play`
+  and `PlayAt` take the crossfade's length, 0 the plain switch as before. 18 new tests: six fixtures against the old
+  music.js played live in Chromium's offline render (`Tools/AudioReference/old-music.js`), `CrossfadeTests`, the by-hand
+  twin in `ScheduledSoundTests`, the log's lines; `audio-benchmark.sh --crossfade`. Each new test broken on its own; 32 of 34
+  mutations killed, the other two change nothing that can be tested. Measured on the way: where a theme's fade is cut
+  short, in the old game too ("Small tasks", "Music switch during a fade-in"). `Docs/Audio.md`, "The region crossfade";
+  `Docs/Game/World.md`, "How it works", A2.
 
 ## Milestones
 
