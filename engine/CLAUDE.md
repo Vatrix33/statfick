@@ -266,6 +266,11 @@ the user and wait for their go-ahead before starting the next one.
   in Blender 5.2 as GM2's (`$STATVENTURE_BLENDER`), in his scratch on the PC, out of a cloud session's reach (where,
   its tools and what step 18 takes from it: `Docs/Game/Arms.md`, "How it works", "The manager's art in scratch").
   Where it stands: `Docs/Engine-Plan.md`, "Current task".
+- GM4 (The continent and travel), started 2026-12-22 on the user's go, beside GM3's last steps: its design doc
+  `Docs/Game/World.md` (the user's GM4-1–GM4-18 and GM4-48–GM4-53, the open questions GM4-19–GM4-47, the manager's
+  GM4-P1–GM4-P28; what exists, the old game's faults, the design, what GM4 makes with its counts, 44 steps in five
+  waves, how each works, the old checks). The three new regions, approved 2026-12-22 (step A6), are in
+  `Docs/Game/New-Regions/`: a document with its map and a data file each, for steps C8 and B10.
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws
