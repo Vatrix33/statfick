@@ -1694,6 +1694,9 @@ the design and the tests):
   three sites each their own (GM4-2b), a marker (GM4-3), the old clock (GM4-5), blank parchment for unentered regions,
   not the recommendation (GM4-6), an inked gauntlet (GM4-7), a small set of map sounds (GM4-8), the new regions drafted
   and approved (GM4-9), two themes each (GM4-10). GM4-7 answers "the grabbing cursor's design" below.
+  **GM4 started 2026-12-22;** its design doc `Docs/Game/World.md` has GM4-11 to GM4-18, answered that day (the regions as
+  data that can grow, weather in mods, the three new regions), the open questions GM4-19 to GM4-47, the manager's
+  GM4-P1 to GM4-P28 and the steps.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -1857,6 +1860,8 @@ Source tree:
 - Ink lines (outlines and inner edges) have a fixed width on screen, scaled with the display's pixel density, whatever the model's size or zoom.
 - Shadows: real-time cast shadows on the battle stage and the map, drawn in the art style (shadowed areas take the darker palette tone and hatching).
 - Map camera: orthographic, straight down, as the current map (labels, markers and travel lines map over 1:1; zoom 1–10× of fit); the 3D terrain gives relief, light and shadows.
+  *Note, 2026-12-22:* since port task 8 the old map zooms from the whole continent to 10× one region's fit; the range
+  and its numbers: `Docs/Game/World.md`, "The old window, its camera and input".
 - Anti-aliasing: MSAA 4×.
 - Target: Vulkan 1.3 GPUs from about 2016 on (GTX 1050, RX 470, recent Intel integrated) at 60 fps in 1080p.
 - Models come out of Blender as glTF 2.0 binary (.glb); M9 converts them into the packs.

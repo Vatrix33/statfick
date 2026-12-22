@@ -16,6 +16,8 @@ to the battle and the map, is a `surface` element in the UI.
 - **Shadows:** real-time cast shadows on the battle stage and the map, drawn in the art style
   (shadowed areas take the darker palette tone and hatching).
 - **Map camera:** orthographic, straight down, as the current map (zoom 1–10× of fit).
+  *Note, 2026-12-22:* since port task 8 the old map zooms from the whole continent to 10× one region's fit; the range
+  and its numbers: `Docs/Game/World.md`, "The old window, its camera and input".
 - **Anti-aliasing:** MSAA 4×.
 - **Target:** Vulkan 1.3 GPUs from about 2016 on (GTX 1050, RX 470, recent Intel integrated) at 60
   fps in 1080p.

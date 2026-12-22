@@ -25,8 +25,9 @@ copying it:
   milestone".
 - Keeping the docs current after every step: `Docs/Engine-Plan.md`, "Keep the notes current".
 - The machines, git and pushing: `../CLAUDE.md`, "Where this is worked on" and "Git"; workers in worktrees with a
-  merge worker (`Docs/Engine-Plan.md`, "Merging (user decision 2026-11-02)"); at most four workers, one full run or
-  mutation run at a time under the shared lock (`Docs/Editor.md`, "Steps"; `Docs/Packaging.md`, "Steps").
+  merge worker (`Docs/Engine-Plan.md`, "Merging (user decision 2026-11-02)"); at most six workers (the user,
+  2026-12-22, when GM4 started beside GM3; four before), one full run or mutation run at a time under the shared lock
+  (`Docs/Editor.md`, "Steps"; `Docs/Packaging.md`, "Steps").
 - Headless work: no window on the user's screen (full runs inside `cage` on wlroots' headless backend; the engine's test
   windows hidden), audio from a session only at volume 0, the player's real folders never written
   (`Docs/Engine-Plan.md`, "How each step is finished", items 1 and 2; "Decision on test runs and the player's folders").
@@ -310,14 +311,17 @@ the user's go, its questions asked first (GP-6).
     round Q1–Q16 on 2026-12-04 ("Decisions for GM3"); its design doc `Docs/Game/Arms.md` (23 steps in five waves, the
     springs first); its three picture questions (O1–O3) answered the same day.
 - [ ] **GM4 The continent and travel:**
-  - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, fog over
-    unentered regions, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
+  - The 3D map of the continent (draft 6), travel along routes, the real-time clock, day and night, weather, unentered
+    regions as blank parchment, the mountain's fog and clouds, the boat, caravans and the carriage's rules.
   - The region music with the 4-second crossfade; settlements and sites as places on the map.
   - The three new regions (W27) designed and built as far as the map goes (GP-9): names, identity, level bands, terrain,
     roads and connections, their settlements on the map (castle cities allowed, GM4-9b), their region themes and battle
     arrangements (GM4-10; GM10 wires the arrangements).
   - Port task 15's world weather (GP-10): the regions' climates as drifting, easing weather fronts, shown on the map,
     snow, sand and heavy rain slowing travel.
+  - Started 2026-12-22 on the user's go, while GM3 is being finished: its ten questions answered early (2026-11-20),
+    GM4-11 to GM4-18 on 2026-12-22 ("Decisions for GM4"), GM4-19 to GM4-47 open; its design doc `Docs/Game/World.md`
+    (44 steps in five waves, the old world's oracle and the records first).
 - [ ] **GM5 Combat core: the battle, its rules and its stage:**
   - The turn meter, 5 AP, every action, damage, hit and crit, reactions, the old timed effects and task 12's 12
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
@@ -1347,18 +1351,24 @@ comes with its design doc when GM3 starts.
 
 ## GM4 The continent and travel
 
-**What the player gets.** The map window over the sheet: one continent of 20 regions in 3D seen straight down (zoom
-1–10× of the fit, pan, Fit and Follow), regions under fog until first entered (W12; drawn as blank parchment, GM4-6), travel by clicking a place or a
-numbered destination along the fastest route (roads fastest; rivers, marsh, sand and volcanic slopes slow; off the roads
-only through entered regions, W30), the clock running while travelling (36 game minutes a real second at 1×, buttons
-for 0.5×, 1.5× and 2×) and idling (0.5), day, dusk and night with lanterns in windows, rain and lightning over
-Stormwake, fog and clouds as the Stoneveil rises (W32), the boat between Seabridge and Emberhaven (12.6 hours, W11; a
-trip of about 5 seconds on the map itself, W14, W31), caravans between unlocked castle cities (2 silver a km, 21 km/h of
-road; a castle's caravan opens on the first visit; W16), the carriage's rules (twice as fast on roads, 1.5× on open
-ground, not on the mountain roads, rivers, Cinder Isle or rough zones; W10, W33; bought in GM6), the header (region,
-levels, day, clock, light, time speed), the zone readout, the actions bar (each service's button arriving with its
-milestone), 31 keyboard shortcuts. Each region plays its theme, crossfading over 4 seconds at a border (W14); the empty
-regions keep the last theme (W28).
+Its design doc is `Docs/Game/World.md` (2026-12-22): every decision with its reason, the open questions with their
+options, what exists with the measured numbers, how the parts fit together, the steps, the table of the old checks, and
+"Where the plan was wrong or has moved", by which this section was corrected the same day.
+
+**What the player gets.** The map window over the sheet: one continent of 20 regions in 3D seen straight down (zoom from
+the whole continent to 10× a region's fit, 121.5 times in all; pan, Fit and Follow), regions blank parchment until first
+entered (W12, GM4-6), travel by clicking a place or a numbered destination along the fastest route (roads fastest;
+rivers, marsh, sand and volcanic slopes slow; off the roads only through entered regions, W30), the clock running while
+travelling (36 game minutes a real second at 1×, buttons for 0.5×, 1.5× and 2×) and idling (0.5), day, dusk and night
+with lanterns in windows, moving weather with Stormwake's standing rain and lightning (port task 15), fog and clouds as
+the Stoneveil rises (W32), the boat between Seabridge and Emberhaven (12.6 hours, W11; a trip of about 5 seconds on the
+map itself, W14, W31), caravans between unlocked castle cities (2 silver a km, 21 km/h of road; a castle's caravan opens
+on the first visit; W16), the carriage's rules (twice as fast on roads, 1.5× on open ground, not on the mountain roads,
+rivers, Cinder Isle or rough zones; W10, W33; bought in GM6), the header (region, levels, the Alder Vale's too (W23),
+day, clock, light, weather, time speed), the zone readout, the actions bar (each service's button arriving with its
+milestone), 31 keyboard shortcuts, 13 of them with a button in GM4. Each region plays its theme, crossfading over 4
+seconds at a border (W14); W28 and W29 (the empty regions' last theme and lettering) end with the three new regions'
+content.
 
 **What the old game has.**
 - `world-engine.js` (1,128, pure, `WorldRules`: the Alder Vale's data, the region registry, zones (`zoneAt`, 436–568),
@@ -1374,7 +1384,10 @@ regions keep the last theme (W28).
   feature kinds, canvas tiles), `map-regions.js` (1,062: 17 region specs, field functions), `map-continent.js` (170),
   `map-ink.js` (350); the map blocks of `styles.css`.
 - The clock: `advanceAmbientTime` (`map.js`, every 250 ms), `advanceWorldTime` (`app.js` 5541: 5 % of max HP and Mana a
-  game hour, daily skills reset on a new day, shops restocking in 6-hour windows), `WorldRules.lighting`.
+  game hour, daily skills reset on a new day, shops restocking in 6-hour windows; GM4 raises the new day and the windows
+  as events, the skills are GM8's and the stock GM6's), `WorldRules.lighting`.
+- The zones' level bands, which the zone readout shows, sit in `encounter-engine.js`'s tables (128 profiles): the levels
+  move into GM4's zone records, the chances and tables stay GM10's.
 - `music.js`'s `desiredTheme` and the 4-second crossfade (`CROSSFADE`).
 - The 20 regions: Alder Vale (the start; zones 1–15), Verdant Reach 5–20, Stoneveil Foothills 10–20, Sunward Coast
   15–30, Stormwake Hills 15–35, Mirrormere Basin 20–40, Cinder Isle 25–40, Gloamfen Marsh 35–55 (with the Abyssal Rift),
@@ -1383,13 +1396,16 @@ regions keep the last theme (W28).
   uncharted ones; 27 settlements (11 castle cities, 16 towns) and 3 sites (the Church of Talos, the Institute of Magic,
   Hearth Home).
 - Screens 25–27 (the map, the caravan panel, the boat and caravan trips; 29, the region transition prompt, is legacy);
-  capture `game-map`. Checks: `map-rework-browser.js` (9 entries, 44 mutations), `map-speed` (a known flaky timing
-  check).
+  capture `game-map`. Checks: `map-rework-browser.js` (9 entries, 44 mutations), `map-browser.js`, `map-speed` (a known
+  flaky timing check) and parts of `coast-island`, `adventure-improvements`, `new-areas`, `shop-rework`, `music` and
+  others: every one by its function in `Docs/Game/World.md`, "The old checks".
 
 **What the engine provides.** `Render3D/Terrain.cs`, `TerrainData`, `TerrainImporter` (`.terrain.json`), `PlacedTerrain`
 ("the map is a scene"), the orthographic camera, water with two wave trains, placed models, picking (`View3D.Pick`);
 the soundtrack (`Soundtrack.Play`, which still switches themes as `music.js` did before task 8: `Docs/Audio.md`,
-"Decisions", "Theme API"); image cursors with hotspots (Decisions for M5).
+"Decisions", "Theme API"); image cursors with hotspots (Decisions for M5). What it lacks for a map of this size
+(instanced draws, culling, a ground in tiles and levels, ribbons, a layer for fog and fronts, held sounds …) is listed
+with its step and test in `Docs/Game/World.md`, "What the engine lacks for the map".
 
 **What is new.** The 3D map (W1: every 2D look of the continent is placeholder), draft 6 its reference
 (`Docs/Port-Tasks/8_Map_Rework/continent-draft-6.png`, W26); task 8's placeholders remade (the continent's painting,
@@ -1400,39 +1416,46 @@ task 6's Rift on Gloamfen's map ("a dark violet scar with a red-glowing heart");
 roads and connections, their settlements' places and map models (castle cities allowed, GM4-9b; a castle city's
 caravan stop here), their region themes and battle arrangements (GM4-10; GM10 wires the arrangements); the facts in
 GM12's kept section, "What the player gets" and "What the old game has"; within what decisions fix: the harpy
-dungeon in the rocky highlands at Levels 50–56 whatever band the region gets, DG65; the carriage may cross them, W33);
+dungeon in the rocky highlands at Levels 50–56 whatever band the region gets, DG65; the carriage may cross them
+by the ground, with an open way through each, W33, GM4-18);
 the region crossfade in the engine's soundtrack (an engine change, tested against `music.js` in Chromium; the small task
 "Music switch during a fade-in" touches the same code).
 
 **Port task 15, Weather (GP-10).** The world's weather is built here: each region's climate (its events and how often,
 drafted and approved, WX13) as weather fronts that form, drift with a prevailing wind and ease (WX2, WX8, WX9: which
-events move and how they ease drafted and approved), changed by mountains; Stormwake's rule (always rain, at least
-Light Rain, one level heavier at night, never past Thunderstorm; a Control Weather cast on the map overrides it for its
-hours; WX15); the fronts and every event on the 3D map, with rain and fog changing only the looks (WX3); the
-header showing the weather; snow, sand and heavy rain slowing travel by drafted amounts (WX5, WX14); the weather's seed
-and state in the save; the three new regions' climates with their drafts (GP-9). GM4-6's blank parchment over unentered
-regions is the map's unexplored land, not task 15's Fog. GM4-8's map sounds take in the weather's. The 23 events:
-`Docs/Port-Tasks/15_Weather/weather-list.md`.
+events move and how they ease drafted and approved), changed by mountains; Stormwake's rule (always rain, at least Light
+Rain, one level heavier at night, never past Thunderstorm; a Control Weather cast on the map overrides it for its hours;
+WX15); the fronts and every event on the 3D map, with rain and fog changing only the looks (WX3); the header showing the
+weather; snow, sand and heavy rain slowing travel by drafted amounts (WX5, WX14); the weather's seed in the save (the
+fronts are calculated from it and the clock); the three new regions' climates with their drafts (GP-9). GM4-6's blank
+parchment over unentered regions is the map's unexplored land, not task 15's Fog. GM4-8's map sounds take in the
+weather's. The 23 events: `Docs/Port-Tasks/15_Weather/weather-list.md`.
 
-**The art.** Terrain for 20 regions (a 16-bit height image and a cover image each; "first versions can be generated
-from today's field functions", Decisions for M6) on the baked land; the coast, the two inland waters, lakes, rivers,
-roads; the 41 feature kinds of `map-terrain.js` (trees by kind, rocks, ruins, farms, windmills, towers, wrecks, pyramids
-…) as placed models; 27 settlements and 3 sites (GM4-2); exits and waymarkers; the Abyssal Rift and the Vampire
-Citadel; the boat, the caravan wagon and the carriage; lanterns, rain, lightning, the mountain's fog and clouds, the blank
+**The art.** Terrain for 20 regions (a 16-bit height image and a cover image each; "first versions can be generated from
+today's field functions", Decisions for M6) as sources, from which a bake makes one ground in tiles (territories wander
+past the rectangles and neighbours' heights don't meet, so the images can't be drawn as they are); the coast, the two
+inland waters, lakes, rivers, roads; the 41 feature kinds of `map-terrain.js` (trees by kind, rocks, ruins, farms,
+windmills, towers, wrecks, pyramids …), 430,588 of them, as a scatter of instanced models but for five that are ground
+or air; 27 settlements and 3 sites (GM4-2; Nocturne Keep, the "Vampire Citadel" of anyone who can't enter, on the castle
+cities' model); the Abyssal Rift; the boat and the caravan wagon (the carriage's model is GM6's, GM4 makes its switch's
+icon; today's map draws no exits or waymarkers); lanterns, rain, lightning, the mountain's fog and clouds, the blank
 parchment of unentered regions (GM4-6); task 15's weather on the map: the fronts and the 23 events' looks (rain of four
 strengths, thunder, fog, gale, snow and blizzard, sand, hail, frost, ash, spores, miasma, the Rift's gloom, the Mana
-Storm, aurora, Blood Moon, starfall); the labels and the map's finish (GM4-1); the hero's place (GM4-3); the grabbing cursor
-(GM4-7). Blender script families: `terrain` (field functions to heights and covers, as `make_terrain.py` makes the test
-terrain), `map-features`, `settlements`, `sites`, `vehicles`. Checked against Blender's terrain renders (Render3D's
-terrain scenes) and by the user against draft 6.
+Storm, aurora, Blood Moon, starfall); the labels and the map's finish (GM4-1); the hero's place (GM4-3); the grabbing
+cursor (GM4-7). The old ground is exported by a Node script; Blender script families: `map-trees`, `map-ground`,
+`map-rocks`, `map-relics`, `map-buildings`, `settlements`, `sites`, `vehicles`, about 100 models. Checked against
+Blender's terrain renders (Render3D's terrain scenes) and by the user against draft 6.
 
-**How it is checked.** `WorldRules`, `WorldRegionData`, `ContinentRules` and `ContinentShape` in Node, exhaustively
-over what the tests name (routes, `zoneAt`, speeds, the carriage's ground, caravan fares and times, lighting,
-`regionAt`, `landAt`); `map-rework-browser.js` rule by rule; the crossfade against `music.js` rendered in Chromium (as
-M8's fixtures are); the map's header, actions and destinations against `game-map` (the 3D view masked). Task 15's weather (new, against
-its approved drafts): the fronts the same from the same seed and after a reload, their drift and easing, Stormwake's
-rule at every hour, the travel slowdowns on the routes, the header's weather. Not checkable against the old game: the
-3D map's look.
+**How it is checked.** `WorldRules`, `WorldRegionData`, `ContinentRules` and `ContinentShape` in Node, exhaustively over
+what the tests name (routes, `zoneAt`, speeds, the carriage's ground, caravan fares and times, lighting, `regionAt`,
+`landAt`), on the old 20 regions frozen as test data, since the new regions' roads change the answers; every old check
+that touches the map, travel or the clock, rule by rule (`Docs/Game/World.md`, "The old checks"); the crossfade against
+`music.js` rendered in Chromium (as M8's fixtures are); the map's header, actions and destinations against `game-map`
+(which masks everything over the map, so it checks the frame round it only) and against new captures of the caravan's
+list, a trip, night and a narrow window, with a second set where a flat box stands in for the 3D view. Task 15's weather
+(new, against its approved drafts): the fronts the same from the same seed and after a reload, their drift and easing,
+Stormwake's rule at every hour, the travel slowdowns on the routes, the header's weather. Not checkable against the old
+game: the 3D map's look.
 
 **Depends on / needed by.** Depends on GM1 and GM2 (the clock's regeneration acts on actors); nothing from GM3 or the
 battle. Needed by GM5 (a defeat carries the party to the nearest settlement; the weather a battle starts in), GM6 (settlements, the clock's stock
@@ -1443,7 +1466,9 @@ quests), GM13 (sites), GM16 (dungeon entrances, DG5, DG72).
 
 **Weight: XL.** About 5,800 old lines; terrain for 20 regions, 41 feature kinds, 30 places, the vehicles.
 
-**Open questions for the user.**
+**Open questions for the user.** GM4-1 to GM4-18 are answered ("Decisions for GM4" below). **GM4-19 to GM4-47 are
+open:** the detail round, with options, the recommended one first, and the step that waits for each, in
+`Docs/Game/World.md`, "Open questions".
 - GM4-1 **The map's finish:** (a) the 3D terrain in the cel, ink and hatching look, with the old map's parchment frame,
   compass, scale bar and inked labels [recommended: keeps the old map's character]; (b) the 3D terrain with its labels
   only.
@@ -1472,14 +1497,13 @@ quests), GM13 (sites), GM16 (dungeon entrances, DG5, DG72).
 - GM4-10 (was GM12-3, moved by GP-9) **Their music:** (a) a region theme and a battle arrangement each, written in the
   composer's notation and approved by ear, the battle arrangements wired by GM10 [recommended: every region has its
   own]; (b) the neighbours' themes reused.
-- GM4-11 (raised 2026-12-22 by the user's question whether map expansions will be easy after the port; **open**, to be
-  asked when GM4 starts, before its design) **How the regions are built, for later map expansions:** (a) as data: every
-  region (its place, roads, zones, settlements, exits, levels, climate, terrain) is records and images in `world.pak`,
-  no region named in code, and the continent's land, borders and map frame are rebuilt by script, so the continent can
-  also grow past today's coast; an expansion is then content work [recommended; more work in GM4]; (b) as data too, but
-  the continent keeps draft 6's size: new regions only on land that is already there; (c) as the old game: regions
-  partly in code (the Alder Vale's data in `world-engine.js`, the terrain functions in `map-regions.js`), so every new
-  region needs code.
+- GM4-11 (raised 2026-12-22 by the user's question whether map expansions will be easy after the port; **answered the
+  same day: (a)**) **How the regions are built, for later map expansions:** (a) as data: every region (its place, roads,
+  zones, settlements, exits, levels, climate, terrain) is records and images in `world.pak`, no region named in code,
+  and the continent's land, borders and map frame are rebuilt by script, so the continent can also grow past today's
+  coast; an expansion is then content work [recommended; more work in GM4]; (b) as data too, but the continent keeps
+  draft 6's size: new regions only on land that is already there; (c) as the old game: regions partly in code (the Alder
+  Vale's data in `world-engine.js`, the terrain functions in `map-regions.js`), so every new region needs code.
 
 **Decisions for GM4 (the user, 2026-11-20, the question tool, a cloud session; asked before GM4 starts at the user's
 request, "Can i already answer GM4s questions?", ahead of GP-6's "at its start"):** GM4-4 answered by GP-9 (above,
@@ -1513,6 +1537,27 @@ GM4-6 are not. GM4's detail round comes with its design doc when GM4 starts.
   allowed beside towns, as each region's identity needs; each on the shared model of its kind (GM4-2); a castle city's
   caravan stop made in GM4 and its Magic Tower in GM7, so GM7 joins the milestones that fill the regions in (GP-9).
   (Not (b) towns only.)
+
+**The same, 2026-12-22 (the user, the question tool, at GM4's start).** All eight are the recommended option:
+- GM4-11 **How the regions are built:** "All data, can grow": every region (place, roads, zones, settlements, exits,
+  levels, climate, terrain) is records and images in the game's data, no region named in code; the land, borders and map
+  frame rebuilt by a script, so the continent can grow past today's coast; an expansion is content work only. (Not data
+  with draft 6's size kept; not partly in code, as the old game.)
+- GM4-12 **Weather in mods:** "Yes, like everything else": mods can add kinds of weather of their own or change one of
+  the 23. (Not only the regions' climates.)
+- GM4-13 **The rocky highlands:** "The Hollow Tors", a grey stone tableland full of great round sinkholes with gardens
+  in them, a castle city down the walls of the largest. (Not the Unhewn Kings; not the Kitewind Cliffs.)
+- GM4-14 **The steppe:** "The Starpit Plain", grassland pocked by fallen stars, with iron miners in the pits; Starfall
+  comes more often there than elsewhere. (Not the Greatherd; not the Drumgrass.)
+- GM4-15 **The west-coast delta:** "The Low City", the drowned capital of an older realm, its streets under clear
+  shallow water, its bells still ringing. (Not the Thousand Mouths; not the Kiln Flats.)
+- GM4-16 **The delta's levels:** 75–85, the gap between Duskpine and the Summit; the highlands keep 15–30, the steppe
+  20–35. (Not 50–65, as on the approved map; not 65–80.)
+- GM4-17 **The new regions' roads:** "Where the new towns need them": highlands to the Sunward Coast and the steppe,
+  steppe to the Alder Vale, delta to Canopyhold and Ravenwatch. (Not the same without Ravenwatch; not to every
+  neighbour.)
+- GM4-18 **The carriage in the new regions:** "By the ground, with a way through": not over rock, marsh or water, but
+  every new region has an open way through besides its roads. (Not everywhere; not on roads only.)
 
 ## GM5 Combat core: the battle, its rules and its stage
 
@@ -2466,16 +2511,17 @@ kinds are (dotted, lowercase, area first), marked for the editor (`[Kind(display
 `[Colour]`, `[Bulk]`, `[References]`), its rules as `[Check]` methods that the game's loaders run too (G4, G5): the old
 game's `validateEnemy` and the class checks become `[Check]`s. The kinds arrive with their milestones: GM1 the save
 (`save.game`; the character file is its JSON form and `settings.json` isn't a record, corrected 2026-11-13); GM2 races
-and the actor record; GM3 the forge's tables (makers, materials, weapon and armour types, caster parts, runes, masterworks, natural weapons), artifacts, key items; GM4 regions (places, roads,
-zones, exits, sites), the continent's land and the terrain (the engine's `terrain` kind); GM5 the statuses and
-reactions; GM6 shop sizes, consumables, ingredients, recipes; GM7 spells and the Augmentation attributes; GM8 the
-classes (loose JSON in `classes/`, GM8-1); GM9 enemies; GM10 encounter and forage tables, battle biomes; GM11 quest
-types, rewards, recruit names; GM13 the bosses' phases and mechanics' parameters; GM14 Great Hunts; GM16 dungeons,
-stages, materials. Which of the old
-game's in-script tables become records and which stay code (the AI profiles are code in the old game) is decided in
-each milestone's design doc, and asked where it changes what a modder can edit (the asking rule's "data formats").
+and the actor record; GM3 the forge's tables (makers, materials, weapon and armour types, caster parts, runes,
+masterworks, natural weapons), artifacts, key items; GM4 regions (places, roads, zones, sites), the links between them,
+the continent and its land, climates and kinds of weather (GM4-11, GM4-12); GM5 the statuses and reactions; GM6 shop
+sizes, consumables, ingredients, recipes; GM7 spells and the Augmentation attributes; GM8 the classes (loose JSON in
+`classes/`, GM8-1); GM9 enemies; GM10 encounter and forage tables, battle biomes; GM11 quest types, rewards, recruit
+names; GM13 the bosses' phases and mechanics' parameters; GM14 Great Hunts; GM16 dungeons, stages, materials. Which of
+the old game's in-script tables become records and which stay code (the AI profiles are code in the old game) is decided
+in each milestone's design doc, and asked where it changes what a modder can edit (the asking rule's "data formats").
 
-The packs (Decisions for M9): `data.pak` for the tables, `world.pak` for terrain, map data and cutscenes, `models.pak`
+The packs (Decisions for M9): `data.pak` for the tables, `world.pak` for terrain, map data and cutscenes (GM4: the
+regions' records and the land; the baked ground in a pack of its own, `Docs/Game/World.md`, GM4-P14), `models.pak`
 for models, clips, state machines, stages and particle effects, `audio.pak` and `ui.pak` as now, `classes/` loose.
 Data from the old game is read from it as the music is (`make-music-data.sh` reads the old scripts in Chromium), or from
 the pure modules in Node, by a script per kind whose output is committed; content from the drafts is written from the
@@ -2484,29 +2530,31 @@ The editor's views for the game's kinds: GM18-2.
 
 ### The save and what goes in it
 
-The old save (`app.js` line 1843) holds: `worldState` (the clock, time speed, region and position, distances, a pending
-encounter, visited regions, defeated site bosses, the guild's reputation, completed counts, standard quest, Great Hunt,
-boards, notice, artifact offers and challenge, completed and avoided hunts, rematches, information bought; the
-carriage), `shopState` (each visited settlement's stock, `apothecary:<id>`, `church-of-talos`, `hearth-home`,
-`institute-of-magic`), `combatState` (a deep copy of a running battle, every actor's full record), the race, appearance,
-level, EXP, points, `limitless`, `alchemy` (`known`, `brewed`, `foraged`, `keenHarvestReady`), the requirement counters
-(`trapsUsed`, `unarmedAttacks`, `summonSpellsUsed`, `summonSpellsUsedByElement`, `bloodSupplies`, `itemsSold`,
-`soloSurvivorVictories`, `multiKillCombats`, `classKills`, `raceKills`, `classProgress`, `defensiveActionsUsed`,
-`flawlessVictories`, `enemyCount`), `editingEnabled`, `darkMode`, HP, Mana, allocations, currencies, permanent bonuses,
-the inventory (ids, repeated for quantity), favourites, equipment, known spells, class levels, skill states, up to three
-companions (each a full record), recruit offers, pending class spell choices, the stats.
+The old save (`app.js` line 1843) holds: `worldState` (the clock, time speed, region and position, the destination and
+route, distances, the caravans opened, a pending encounter, visited regions, defeated site bosses, the guild's
+reputation, completed counts, standard quest, Great Hunt, boards, notice, artifact offers and challenge, completed and
+avoided hunts, rematches, information bought; the carriage), `shopState` (each visited settlement's stock,
+`apothecary:<id>`, `church-of-talos`, `hearth-home`, `institute-of-magic`), `combatState` (a deep copy of a running
+battle, every actor's full record), the race, appearance, level, EXP, points, `limitless`, `alchemy` (`known`, `brewed`,
+`foraged`, `keenHarvestReady`), the requirement counters (`trapsUsed`, `unarmedAttacks`, `summonSpellsUsed`,
+`summonSpellsUsedByElement`, `bloodSupplies`, `itemsSold`, `soloSurvivorVictories`, `multiKillCombats`, `classKills`,
+`raceKills`, `classProgress`, `defensiveActionsUsed`, `flawlessVictories`, `enemyCount`), `editingEnabled`, `darkMode`,
+HP, Mana, allocations, currencies, permanent bonuses, the inventory (ids, repeated for quantity), favourites, equipment,
+known spells, class levels, skill states, up to three companions (each a full record), recruit offers, pending class
+spell choices, the stats.
 
 The port's save adds: Spell Augmentation's ranks and weavings per hero and companion (task 12, `Spell-Augmentation.md`
 §10); tasks 10, 13 and 14's new counts and the Moonfang; the smithing materials; the dungeon state (the dungeon, its
 stage, the stages cleared, bomb stuns used, Waylight, bosses met; the battle and stage resumed on load: "Decisions for
-task 14", "Following from the answers"); the weather (task 15, GM4: the weather's seed and the fronts' state, so a
-reload changes nothing, WX2, GM4's; a Control Weather cast on the map with its end, WX10, GM7's; a battle's weather and
-its override with the battle, GM5's and GM7's). It doesn't hold Dev Mode's state or the theme, which are game settings in
-`settings.json` (GM1-13, GM1-4), nor the random state (GM1-5). Its form is M9's: a binary versioned record behind the
-`SVSV` header, named slots with a `.bak`, a damaged slot set aside and the player asked, written on every request by
-the background writer. Each milestone adds its part as a new version with its `Upgrade()` and committed fixtures, so a
-save made in GM2 loads in GM18 (the port's own saves are upgraded; the old game's never). No old save's size was ever
-measured; GM5 measures the save with a battle in it.
+task 14", "Following from the answers"); the weather (task 15, GM4: the weather's seed, from which and the clock the
+fronts are calculated, so a reload changes nothing, WX2, GM4's; GM4 also adds the counts of caravan and boat trips; a
+Control Weather cast on the map with its end, WX10, GM7's; a battle's weather and its override with the battle, GM5's
+and GM7's). It doesn't hold Dev Mode's state or the theme, which are game settings in `settings.json` (GM1-13, GM1-4),
+nor the random state (GM1-5). Its form is M9's: a binary versioned record behind the `SVSV` header, named slots with a
+`.bak`, a damaged slot set aside and the player asked, written on every request by the background writer. Each milestone
+adds its part as a new version with its `Upgrade()` and committed fixtures, so a save made in GM2 loads in GM18 (the
+port's own saves are upgraded; the old game's never). No old save's size was ever measured; GM5 measures the save with a
+battle in it.
 
 ### Dev Mode
 
@@ -2527,39 +2575,40 @@ boards); its checks stub `Math.random`. Its art randomness is seeded (interiors 
 mulberry32 `0x5eed`. The port draws every gameplay roll from one random service (GM1), seeded per run, its state not
 saved (fresh draws on every load, GM1-5); a test seeds it or hands it the exact draws the old check's stub gives, so a
 battle can be replayed against the old game's result draw for draw; art keeps its per-object seeds; sound effects vary
-from `SoundEffects.Seed` (M8). Nothing reproduces `Math.random` itself.
-The weather (task 15) is the exception to fresh draws on load: its fronts come from a weather seed kept in the save, so
-a reload changes nothing (WX2); GM4 designs that seed apart from the random service. Its generator (the manager, 2026-11-13, GM1-P11):
-`xoshiro256**` seeded through SplitMix64 from one 64-bit seed, a draw's top 53 bits as a double in [0, 1).
+from `SoundEffects.Seed` (M8). Nothing reproduces `Math.random` itself. The weather (task 15) is the exception to fresh
+draws on load: its fronts come from a weather seed kept in the save, so a reload changes nothing (WX2); GM4 keeps that
+seed apart from the random service (`Docs/Game/World.md`, GM4-P8 and GM4-P10). The random service's generator (the
+manager, 2026-11-13, GM1-P11): `xoshiro256**` seeded through SplitMix64 from one 64-bit seed, a draw's top 53 bits as a
+double in [0, 1).
 
 ### The real-time clock
 
-The old clock: `advanceAmbientTime` every 250 ms, 0.5 game minutes a real second idle, 36 travelling at 1× (0.5× to
-2×), stopped by battles and by a hidden page (`map.js` pauses travel on `visibilitychange` and `pagehide`);
-`advanceWorldTime` regenerates 5 % of HP and Mana a game hour, resets daily skills and restocks shops. GM4 ports it on
-the engine's event loop (`SetInterval` with DOMTimer's clamp, `Docs/Scripting.md`), the game listening to the
+The old clock: `advanceAmbientTime` every 250 ms, 0.5 game minutes a real second idle, 36 travelling at 1× (0.5× to 2×),
+stopped by battles and by a hidden page (`map.js` pauses travel on `visibilitychange` and `pagehide`);
+`advanceWorldTime` regenerates 5 % of HP and Mana a game hour, resets daily skills and restocks shops. GM4 ports the
+clock and the recovery and raises the new day and the 6-hour windows as events (the skills are GM8's, the stock GM6's),
+on the engine's event loop (`SetInterval` with DOMTimer's clamp, `Docs/Scripting.md`), the game listening to the
 `visibilitychange` the engine sends for a minimized window (a hidden document is throttled as Chromium throttles it);
-GM4-5 asks whether time keeps passing off the map (answered: as the old game). Task 15's weather fronts move and
-ease on this clock (GM4), and Stormwake's night rain follows its hours (18:00–06:00 as the old game, WX15). Tests drive the clock by hand, never by real time (as the script
-fixtures use 0 ms timers).
+GM4-5 asks whether time keeps passing off the map (answered: as the old game). Task 15's weather fronts move and ease on
+this clock (GM4), and Stormwake's night rain follows its hours (18:00–06:00 as the old game, WX15). Tests drive the
+clock by hand, never by real time (as the script fixtures use 0 ms timers).
 
 ### Sound
 
 The music is the engine's already (M8: 55 themes, 34 instruments, 21 percussion voices, 7 rooms in `audio.pak`, approved
 by ear on 2026-11-02); the game ports `desiredTheme` (region theme, else `alder-vale`; in battle `combat@<region>` if it
 exists, else `combat`; a boss's theme, else `combat`) in GM4 and GM5, and the crossfade in GM4. New themes: two per new
-region (GM4-10, was GM12-3) and 23 for the dungeons and their bosses (GM16), written in the composer's notation, checked against
-Chromium renders of the old composer (which plays any score) and approved by ear. Task 15's weather gets its sounds with
-the map's (GM4-8: rain and thunder for every rain event, wind, sand, hail …, its list asked then) and, if GM10-2 gives them ambience,
-the stages' (GM10-2). Sound effects: none in the old game;
-the port adds them (2026-11-03); the engine's `SoundEffects` (patches as data at `audio/effects/<name>`, `Actor.Sounds`
-for clip events, seeded variation, voice limits of 4 per patch and 32 in all; no stop yet: the small task "A stop for
-sound effects"). When and which (GM1-6): each milestone makes its own aspect's sounds, their list asked with its
-questions and approved by ear (GM4-8, GM5-4, GM6-2, GM7-3, GM9-5, GM10-2, GM13-2); GM1's own are the interface's,
-buttons and windows opening and closing as well as game events (GM1-11): eight, in paper and ink (Q13, Q14 of GM1's
-detail round), the effects volume at 60 % on a first start (Q22); no music plays in GM1 (Q15); the first sound the user
-asked for, a rune
-slotted, belongs to GM7's tower. The proof cutscene's three sounds still wait for the user's ear (small task), GM13-2.
+region (GM4-10, was GM12-3) and 23 for the dungeons and their bosses (GM16), written in the composer's notation, checked
+against Chromium renders of the old composer (which plays any score) and approved by ear. Task 15's weather gets its
+sounds with the map's (GM4-8: rain and thunder for every rain event, wind, sand, hail …, its list asked as GM4-30) and,
+if GM10-2 gives them ambience, the stages' (GM10-2). Sound effects: none in the old game; the port adds them
+(2026-11-03); the engine's `SoundEffects` (patches as data at `audio/effects/<name>`, `Actor.Sounds` for clip events,
+seeded variation, voice limits of 4 per patch and 32 in all; no stop yet: the small task "A stop for sound effects").
+When and which (GM1-6): each milestone makes its own aspect's sounds, their list asked with its questions and approved
+by ear (GM4-8, GM5-4, GM6-2, GM7-3, GM9-5, GM10-2, GM13-2); GM1's own are the interface's, buttons and windows opening
+and closing as well as game events (GM1-11): eight, in paper and ink (Q13, Q14 of GM1's detail round), the effects
+volume at 60 % on a first start (Q22); no music plays in GM1 (Q15); the first sound the user asked for, a rune slotted,
+belongs to GM7's tower. The proof cutscene's three sounds still wait for the user's ear (small task), GM13-2.
 
 ### The old game's checks: the known failures and how the test client is reused
 
@@ -2577,12 +2626,12 @@ the choice is unreachable); `trap` fails too, its cause not recorded; `combat-li
 
 How the port treats them: the old game's code is the reference, not a stale check, so a stale expectation is not
 mirrored; the Barbarian's legacy choice concerns old saves, which the port never reads, and the Barbarian is reworked by
-task 10; `trap` and the intermittent ones are looked into by the milestone that ports their rules (GM4 for travel
-speed, GM5 and GM6 for traps, GM11 for the hunt reward), and where the code itself looks wrong the case is asked, not
-fixed in silence. The old game is not changed for the port (`../old-game/CLAUDE.md`). The test client is reused as the
-port's oracle ("How each step is finished", item 3): one entry at a time with `--script` and `--call`, the stage off,
-a second copy of `combat.js` with its internals exposed, the results brought out through the save hook, on the PC or
-under Xvfb.
+task 10; `trap` and the intermittent ones are looked into by the milestone that ports their rules (GM4 for travel speed,
+its step C1, GM5 and GM6 for traps, GM11 for the hunt reward), and where the code itself looks wrong the case is asked,
+not fixed in silence. The old game is not changed for the port (`../old-game/CLAUDE.md`). The test client is reused as
+the port's oracle ("How each step is finished", item 3): one entry at a time with `--script` and `--call`, the stage
+off, a second copy of `combat.js` with its internals exposed, the results brought out through the save hook, on the PC
+or under Xvfb.
 
 ### The game-screen references
 
@@ -2823,17 +2872,16 @@ Found against the repo on 2026-11-12; the repo's figures are the ones used above
 
 Every question below is about the game. Each milestone's are asked with the question tool when it begins (GP-6) and
 answered in its section (GP-7); GM1's thirteen were all answered on 2026-11-12 ("Decisions for GM1": the eleven, then
-GM1-12 and GM1-13, which came out of GM1-3's answer), and GM1's detail round (Q1–Q26 and Q16b on 2026-11-13, Q27–Q34
-on 2026-11-14; "GM1's detail round"), so none of GM1's is left; GM1 is done (2026-11-15). GM2's five were answered on
+GM1-12 and GM1-13, which came out of GM1-3's answer), and GM1's detail round (Q1–Q26 and Q16b on 2026-11-13, Q27–Q34 on
+2026-11-14; "GM1's detail round"), so none of GM1's is left; GM1 is done (2026-11-15). GM2's five were answered on
 2026-11-15 with three follow-ups their answers raised (GM2-6–GM2-8), all eight in "Decisions for GM2"; GM2's detail
 round, Q1–Q42, was answered the same day ("GM2's detail round"); GM2 is done (2026-12-04). GM3's five were answered
 early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the rarities ("Decisions for GM3"); GM3
 started on 2026-12-04, its GM3-7, detail round (Q1–Q16) and three picture questions (O1–O3) answered that day
-(`Docs/Game/Arms.md`); GM4's
-the same day (GM4-4 by GP-9,
-the rest with a follow-up, GM4-2b; "Decisions for GM4"); they stay in the list below, marked. GM4-11, raised on
-2026-12-22, is open.
-The sound questions are asked with their milestones (GM1-6).
+(`Docs/Game/Arms.md`); GM4's the same day (GM4-4 by GP-9, the rest with a follow-up, GM4-2b; "Decisions for GM4"); they
+stay in the list below, marked. GM4 started on 2026-12-22: GM4-11, raised that day, and GM4-12 to GM4-18 were answered
+the same day; GM4-19 to GM4-47 are open (`Docs/Game/World.md`, "Open questions"). The sound questions are asked with
+their milestones (GM1-6).
 
 - GM3-1 Item models' detail: close-up / battle size / two models. Answered: close-up.
 - GM3-2 Item pictures: live 3D / 2D icons / pre-rendered pictures. Answered: live 3D.
@@ -2861,8 +2909,18 @@ The sound questions are asked with their milestones (GM1-6).
 - GM4-9 (was GM12-1) The new regions: drafted by the port and approved / the user names them first. Answered: drafted
   and approved.
 - GM4-10 (was GM12-3) Their music: two new themes each / neighbours' themes. Answered: two new themes each.
-- GM4-11 Regions for later map expansions: as data, the continent able to grow / as data, draft 6's size kept / partly in
-  code, as the old game.
+- GM4-11 Regions for later map expansions: as data, the continent able to grow / as data, draft 6's size kept / partly
+  in code, as the old game. Answered: as data, able to grow.
+- GM4-12 Kinds of weather added by mods: yes / only climates. Answered: yes.
+- GM4-13 The rocky highlands: the Hollow Tors / the Unhewn Kings / the Kitewind Cliffs. Answered: the Hollow Tors.
+- GM4-14 The steppe: the Starpit Plain / the Greatherd / the Drumgrass. Answered: the Starpit Plain.
+- GM4-15 The west-coast delta: the Low City / the Thousand Mouths / the Kiln Flats. Answered: the Low City.
+- GM4-16 The delta's levels: 75–85 / 50–65 / 65–80. Answered: 75–85.
+- GM4-17 The new regions' roads: where the new towns need them / the same without Ravenwatch / to every neighbour.
+  Answered: where the new towns need them.
+- GM4-18 The carriage there: by the ground, with a way through / everywhere / only on roads. Answered: by the ground.
+- GM4-19 to GM4-47 GM4's detail round: the engine's sound, the weather, the window and its sounds, the land's look, the
+  start screen's music, Dev Mode's map tools: `Docs/Game/World.md`, "Open questions".
 - GM5-1 Battle views: both / the 3D stage only.
 - GM5-2 A battle on save or quit: resumed / dropped.
 - GM5-3 Statuses and reactions: on the figure, icons and bursts / icons and log only.
@@ -2901,10 +2959,12 @@ The sound questions are asked with their milestones (GM1-6).
 - GM18-1 The icons: new ones from the game's art / the old icon for the game.
 - GM18-2 The editor for the game's kinds: the generic form / special views.
 
-Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15),
-GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
-2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 1 (GM4-11, added 2026-12-22; GM4-4 answered by GP-9, the rest and GM4-2b on 2026-11-20 before GM4 starts), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2:
-37 in all (55 when the plan was written).
+Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15), GM3
+0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
+2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 29 (GM4-19 to GM4-47; GM4-4
+answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to GM4-18 on
+2026-12-22), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12
+dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 65 in all (55 when the plan was written).
 
 ## Status
 
@@ -3412,3 +3472,9 @@ GM3 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and
   "The manager's art in scratch"); GM2's Q85 named so where GM3's passages cite it.
 - **2026-12-22, GM4-11 added (docs only, a cloud session):** a new open question for GM4's start, on the user's word:
   whether the regions are built as data so later map expansions need no code (GM4, "Open questions for the user"); 37 questions open.
+- **2026-12-22, GM4 started; its design doc (docs only, step A0, the branch `gm4-design` from `4e4ac45e`):** the user's
+  go for GM4 beside GM3's last steps, with up to six workers for both. `Docs/Game/World.md` written from four surveys
+  made that day for the manager (the rules, data and save; the window, music and sounds; the engine, terrain and art;
+  the weather and the new regions), each checked against the code by a second reader: the manager's GM4-P1 to GM4-P28,
+  44 steps in five waves, the table of the old checks. GM4-11 to GM4-18 answered and recorded ("Decisions for GM4");
+  GM4's section above corrected by what the surveys found; 65 questions open, 29 of them GM4's.

@@ -1,0 +1,1558 @@
+# The continent and travel (GM4)
+
+The game's fourth milestone (`Docs/Game-Plan.md`, GM4): the map window over the sheet with one continent of 20 regions
+in 3D, seen from straight above; travel on it with a running clock, the boat, caravans and the carriage's rules; day,
+dusk and night; moving weather (port task 15); music that crosses over at the borders; and the three regions the old
+game left empty, drafted, approved and built as far as the map goes (GP-9).
+
+Written on 2026-12-22 (docs only, the branch `gm4-design` from `4e4ac45e`) from four surveys made that day for the
+manager: the rules, the data and the save; the window, the input, the music and the sounds; the engine, the terrain and
+the art; the weather and the new regions. Each was checked against the code by a second reader. The surveys aren't in
+the repo: what a step needs of them is here.
+
+Paths are relative to `engine/` unless they start with `old-game/`. A script named alone (`map.js`) is in
+`old-game/scripts/`; the old game's last commit is still `63aeeeda`, so its line numbers hold. **C** is a continent
+unit: 40/3 C make a kilometre, so 1 C is 75 m. A region has its own **local** units, 1600 × 1000 of them;
+C = the region's origin + local × 1.4 (`continent-engine.js` 14 and 43).
+
+**Where the numbers come from.** "Measured" means computed from the old game's own code in Node: its pure modules load
+with `require` in this order, `world-region-data.js`, `continent-shape.js`, `continent-engine.js`, `world-engine.js`,
+and put `ContinentRules` and `WorldRules` on the global object. Every such number was computed twice, by the survey and
+by its second reader. An *estimate* is arithmetic, not a measurement. A **draft** isn't decided.
+
+## Decisions
+
+### The go, and working beside GM3 (the user, 2026-12-22)
+
+- **GM4 starts while GM3 is being finished,** on the user's word. GM3's open work keeps its files: GM4's steps wait
+  for them where "Steps" says so.
+- **Up to six workers at once** for GM3 and GM4 together, in place of the plan's four; two are GM3's until it is done.
+  One full test run at a time and one Blender at a time still hold, and the user is told before anything heavy on memory
+  starts.
+
+### The user's decisions of 2026-11-20
+
+In full, with the options not taken, in `Docs/Game-Plan.md`, GM4, "Decisions for GM4". In short: **GM4-1** the 3D terrain
+in the game's look with the old map's parchment frame, compass, scale bar and inked labels; **GM4-2** two shared models,
+one for castle cities and one for towns; **GM4-2b** each of the three sites its own small model after the old icons;
+**GM4-3** a marker for the hero; **GM4-4** the new regions' land made here (GP-9); **GM4-5** the clock as in the old
+game; **GM4-6** unentered regions as blank parchment; **GM4-7** an inked gauntlet as the cursor, open over the map,
+closed while dragging; **GM4-8** a small set of map sounds; **GM4-9** the new regions drafted by the port and approved;
+**GM4-9b** castle cities allowed in them, with their caravan stop; **GM4-10** a region theme and a battle arrangement
+for each.
+
+### The user's decisions since the go (2026-12-22, the question tool)
+
+- **GM4-11 How the regions are built: "All data, can grow (Recommended)".** Every region (its place, roads, zones,
+  settlements, exits, levels, climate, terrain) is records and images in the game's data; no region is named in code;
+  the land, the borders and the map's frame are rebuilt by a script, so the continent can grow past today's coast; an
+  expansion is content work only. (Not data with draft 6's size kept; not partly in code, as the old game.)
+- **GM4-12 Weather in mods: "Yes, like everything else (Recommended)".** Asked as: "Can mods add weather of their own?
+  Regions and their climates are data that a mod can change. The 23 kinds of weather could be too: name, when each comes
+  and eases, how much it slows travel, its look and its sound." So a mod can add kinds of weather of its own or change
+  one of the 23. (Not the climates only.)
+- **GM4-13 The rocky highlands: "The Hollow Tors (Recommended)".** A grey stone tableland full of great round
+  sinkholes with gardens in them, and a castle city built down the walls of the largest. (Not the Unhewn Kings, giants'
+  quarries with a row of colossal half-carved figures; not the Kitewind Cliffs, terraced sea cliffs with signal kites.)
+- **GM4-14 The steppe: "The Starpit Plain (Recommended)".** Grassland pocked by fallen stars, with iron miners in the
+  pits. The Starfall sky comes more often here than elsewhere, which changes the approved weather list's "rare clear
+  nights anywhere" for this one region. (Not the Greatherd, the road of giant grazing beasts; not the Drumgrass, riders'
+  clans who speak by drum.)
+- **GM4-15 The west-coast delta: "The Low City (Recommended)".** The drowned capital of an older realm, streets under
+  clear shallow water, its bells still ringing. (Not the Thousand Mouths, a bright country of channels and stilt towns;
+  not the Kiln Flats, a potters' land with an army of clay soldiers.)
+- **GM4-16 The delta's levels: "75–85 (Recommended)".** It fills the gap between Duskpine (60–75) and the Summit (85 and
+  up): no region had a fight between Levels 76 and 84. The Jungle (45–65) and Saffron (35–50) beside it are far lower, so
+  the level in the header is the warning (W23). The highlands keep 15–30 and the steppe 20–35. (Not 50–65 as on the
+  approved map; not 65–80.)
+- **GM4-17 Roads of the new regions: "Where the new towns need them (Recommended)".** Highlands to the Sunward Coast and
+  to the steppe; steppe to the Alder Vale; delta to Canopyhold and to Ravenwatch. 10 of the 55 caravan trips get
+  shorter, all through the delta. (Not the same without Ravenwatch; not a road to every neighbour, which shortens 26.)
+- **GM4-18 The carriage in the new regions: "By the ground, with a way through (Recommended)".** Not over rock, marsh or
+  water (W10), but every new region has an open way through besides its roads. This settles W10 against W33's "the
+  uncharted land may be crossed". (Not everywhere, rock and shallows included; not on roads only.)
+
+### Told to the user, not asked (2026-12-22)
+
+These follow from earlier answers:
+- **The carriage's planner is repaired,** as W30 ("the fastest way") and W34 decide ("What exists", "Faults of the old
+  game", 1).
+- **Ravenwatch is out of the carriage's reach by road** (W33 closes the Battlefield off its roads, and its road has three
+  gaps of 11 to 15 km). The delta's new road (GM4-17) may open another way; whether Duskpine's side allows it isn't
+  known. The drafts of the new regions (A6) say it.
+- **The Alder Vale's header shows "Level 1–15",** which the old one leaves out (W23).
+
+### The manager's decisions (GM4-P1–GM4-P28, 2026-12-22)
+
+Internal: no player sees them, or an earlier decision already fixes what is seen.
+
+- **GM4-P1 The save.** `save.game` goes to version 3 with one new field, `world`, null by default (null means a new
+  world); the weather's seed is a field of the world's record from its first version. One step (B3), not two. A field on
+  `save.game` itself needs a new version, because the layout's signature lists the fields.
+- **GM4-P2 Rest, camp and forage aren't GM4's.** Rest and camp are GM6's, forage is GM10's, as the plan has them. The
+  arrival text loses its second sentence ("You can rest here.", `map.js` 891) until GM6.
+- **GM4-P3 No field for the last region with music.** W28 and W29 end once the three regions have content. A region
+  without a theme of its own (a mod's) plays `alder-vale`.
+- **GM4-P4 More fights when the weather slows you** is GM10's question: the encounter timer moves on only in
+  `checkTravelEncounter` (`map.js` 839–858), which GM10 ports.
+- **GM4-P5 What isn't modelled:** the carriage (GM4 makes the switch's icon; the model belongs to the General Store,
+  GM6), the Vampire Citadel (it is Nocturne Keep's zone name for anyone who can't enter, `world-engine.js` 442, so it
+  takes the castle-city model), exits and waymarkers (today's map draws none).
+- **GM4-P6 The land's source.** Draft 6's approved field stays one continent-wide grey picture. A later region past
+  today's coast brings a land image of its own. Joining, stamping and borders are one C# implementation in
+  `Statventure.Game.Data`, used at load by the rules and by the bake. The rules need no bake; the picture does: a moved
+  town needs the tiles, the shore distances and the owners baked again.
+- **GM4-P7 The languages.** The one-time export from the old game is Node, because it has to load the old modules. The
+  bake is C# through the packer, which already references the data library. So there is one border and land code, and a
+  modder needs nothing installed.
+- **GM4-P8 The weather's hash.** A small public SplitMix64 in the data library; `GameRandom` stays where it is and calls
+  it. The weather stays apart from the game's random draws (GM1-5).
+- **GM4-P9 Night, dusk and weather tints** are one wash inside `View3D`, laid on before the glow, so lit windows, lava
+  and lightning stay bright. Until D5 a half-transparent box over the view stands in.
+- **GM4-P10 Fronts are calculated, not simulated.** Their state is the seed and the clock; nothing else is saved. The
+  price, accepted: a changed climate changes the weather of a running save.
+- **GM4-P11 The slowdown is a function** of place, minute and "on a road", not one factor: a single frame can cover up to
+  14 game minutes.
+- **GM4-P12 One height field** in the region's record (its south and its north edge) drives both the snow line and the
+  mountain's fog. The painted height drives no rule.
+- **GM4-P13 The records' first version holds what every part needs,** not only the rules: "The records" below lists it.
+- **GM4-P14 Two packs.** `world.pak` for the records and the land, small and often changed; the tiles in a pack of their
+  own, about 8–10 MB (*estimate*), changed only by a bake.
+- **GM4-P15 Two borders, as in the old game.** The rules' border is straight (the nearest rectangle), the painted one
+  wanders. They differ on 11–12 % of the land (measured), and the header can change up to about 36 km from the painted
+  line.
+- **GM4-P16 One trip, one change.** That a boat or caravan trip should be a single change of the save, and that quitting
+  in the middle of one loses the fare today, are the same matter. It is asked with the window's small faults (GM4-28),
+  because the plan has such cases asked, not fixed in silence.
+- **GM4-P17 The painted mist stays.** Six regions have standing banks of cloud, mist or smoke; task 15 adds a Fog event
+  over the same marshes. Both live in one layer. Whether they are too much together is judged on the pictures of D7 and
+  E1.
+- **GM4-P18 A link between two regions is a record of its own,** so an expansion or a mod joins a new region to an old
+  one by adding a file.
+- **GM4-P19 `JsMath.Pow` becomes public** (it is internal to the audio): the rivers' and roads' cubic curves need V8's
+  power to come out as the old game's.
+- **GM4-P20 Zone levels in GM4's records,** the encounter chances and tables in GM10's. The zone readout needs the levels
+  now.
+- **GM4-P21 New region ids from the approved names,** not `uncharted-…`, before any save holds one.
+- **GM4-P22 A new renderer part beside `Terrain`,** which stays as it is for small stages. The map is drawn live; tiles
+  drawn once and kept are the way out if E3's costs ask for it.
+- **GM4-P23 The window keeps its old layout** and is shown to the user, who can ask for a larger map (at the first
+  window's size the map gets 497 of 950 px).
+- **GM4-P24 While a window covers the sheet only its clock is drawn.** The sheet draws itself on every save, which travel
+  causes every 0.7 s.
+- **GM4-P25 The climates' tolerance:** each share within ±3 points or ±30 % of it, whichever is larger, with Overcast and
+  Clear counted together, because Overcast is the edge of every front.
+- **GM4-P26 Climates blend over borders** within about 30 km, tried in A3 with the shares measured again.
+- **GM4-P27 No "Charting" note** unless loading the map takes over half a second.
+- **GM4-P28 The old 20 regions are frozen as test data** (A1): once the new regions have roads, the live records no
+  longer give the oracle's routes.
+
+### Earlier decisions that bind GM4
+
+In full in `Docs/Engine-Plan.md` and `Docs/Game-Plan.md`; what each means here:
+- **Port task 8 (W1–W35, 2026-11-06 and 07).** W1: every 2D look of the continent is placeholder art. W3, W4: distances
+  1.4×, encounters per trip as before. W5: a cold north, a hot south, the deserts behind a rain shadow. W7, W8: the
+  caravan 2 silver a km and 21 km/h. W9, W10, W33–W35: the carriage, 50,000 silver, where it may drive, how it plans,
+  where it stays. W11, W14, W31: the boat 12.6 hours, about 5 seconds, on the map. W12: unentered regions show the coast
+  only. W13, W30: how far a click takes you, and the fastest way, off the roads only through entered regions. W14: 4
+  seconds of crossfade, 4 to 8 for a caravan. W16: where the caravan is offered. W17–W26: the natural coast and draft 6,
+  no rock or sea between neighbours. W23: levels in the header, no prompt at a border. W32: the mountain's fog and
+  clouds. W15 falls away (old saves aren't imported), W28 and W29 end with the new regions (GM4-P3). Task 8's text allows
+  new roads only where new towns need them (`Docs/Port-Tasks/8_Map_Rework.txt`, section 3).
+- **Port task 15 (WX1–WX17, 2026-11-20).** WX2, WX9: a climate a region, fronts that drift and ease, from the save's
+  seed. WX3: rain and fog are looks only. WX5, WX14: what slows travel. WX7: the 23 events. WX8: realistic easing. WX10:
+  Control Weather on the map (GM7). WX11: Forecast predicts (GM8). WX12, WX13: the list's battle effects and places are
+  examples. WX15: Stormwake's rain. WX17: battles in the open take the weather.
+- **The plan's:** GP-3 (a milestone closes with its final art), GP-4 (every model from its Blender script), GP-8 (a lot
+  of effort in the 3D models), GP-9, GP-10, GP-11 (every model after GM2 in the anime style). GM4-1's "Ember, hearth" is
+  older than GP-11: GM4-33 asks which the land takes.
+- **The engine's:** Decisions for M6: the map's camera orthographic and straight down, real-time shadows on the map,
+  trees, rocks and ruins as placed Blender models, only scenery receives shadows, hatching in the shadow tone, one
+  `surface` a view. M5: image cursors. M8: the music matches the old game's sample for sample; a minimized window pauses
+  it.
+- **GM1's and GM2's:** GM1-5 (fresh randomness on every load), GM1-6 (each milestone's sounds asked and approved by
+  ear), GM1's Q13 (a refusal has its sound), Q15 ("No music until GM4"), GM1-P17 and GM2-P13 (the screens' Chromium
+  fixtures, the oracle), GM2's Q45 (a loaded character corrected silently).
+- **Port task 14:** DG5, DG72 (a dungeon's entrance is a site on the map, GM16); DG65 (the harpy dungeon, Levels 50–56,
+  in the rocky highlands): A6 keeps its place free.
+- **Old saves are never imported** (2026-10-16).
+
+## Open questions
+
+Not decided. No step carries on with an assumed answer; the recommended option comes first. Lists and tables are shown
+as a page, not inside an answer (WX7).
+
+| Id | Question and options | Waits for it |
+| --- | --- | --- |
+| GM4-19 | **Two repairs in the engine's sound.** Music that changes while a piece is still fading in stops the old piece dead; a started sound can't be stopped or faded, which rain and waves need. **Both, the music in any case** / both, the music only if the old game doesn't cut too / only the music, rain and waves then made of short repeats. A2 finds out what the old game does | A8 |
+| GM4-20 | **Which weather moves over the land** (table "Which events move"). **As drafted** / the same, but fog drifts too, a few hours off the coast and the marsh | B10 |
+| GM4-21 | **How often each weather comes in each region** (table "Climates"). **As drafted** / calmer, clear skies about a third more often / rougher, rain, snow and sand about a third more often | B10 |
+| GM4-22 | **How long one weather lasts where you stand.** **About 3 hours**, the header changing 2 to 7 times a day by region / about 6 hours, 1 to 5 changes, neighbours' weather spilling over more / about an hour and a half, 5 to 15 changes | B10 |
+| GM4-23 | **How much bad weather slows you** (table "Slowdowns"). **As drafted** / half as much / half as much again | D6 |
+| GM4-24 | **When night begins for Stormwake's heavier rain** (WX15). **18:00 to 06:00**, as the old game, while the lanterns burn / 20:00 to 05:00, while the map says "Night" | B10 |
+| GM4-25 | **How often it thunders in Stormwake at night.** **In about a third of the hours** / in most of them, as the old game. By day about one hour in twelve | B10 |
+| GM4-26 | **How far the volcano's Heavy Ash reaches.** **500 km** / 400 km / 650 km (what each covers: "Climates") | B10 |
+| GM4-27 | **Does the planned route look at the weather?** **The route no, the arrival time yes**, by the weather as it stands now / both, the way going round the weather there at the click / neither. Foreseeing the weather is the Forecast class's (WX11) | D6 |
+| GM4-28 | **Are the old window's six small faults repaired?** ("Faults of the old game", 3–8.) **All six**: the button says "Whole map", the bar goes to 500 km, the arrow keys always work, Space does nothing there, a trip is finished when you quit and can only be skipped / only 4, 6, 7 and 8 / none | B8, C1, D1 |
+| GM4-29 | **How the header shows the weather.** **Both**, "Dusk · Light Rain", and in clear weather only "Dusk" / the weather in place of the light's word whenever it isn't clear | B8, D6 |
+| GM4-30 | **Which sounds the map gets.** **Eleven**: steps, hooves, the boat's waves, the caravan's wheels, rain, thunder, wind, hail, a destination set, an arrival, a region entered for the first time / eight, without the last three / fifteen, with steps that change on road, grass, sand, marsh and snow. Each approved by ear from two or three candidates | C9, E2 |
+| GM4-31 | **Where rain, hail, thunder and wind are heard.** **Only on the open map** / also on the sheet, softer | E2 |
+| GM4-32 | **How towns and trees stand** (with A7's pictures). **Upright, as on an old map**, the ground, distances and clicks staying exact / truly from above, roofs and crowns only | C4, C6 |
+| GM4-33 | **How the land looks** (A7's pictures). **Bright and clear**, flat colours like the new weapons and armour, soft shading on hills, ink only at coasts, roads and ridges / dark and hatched, "Ember, hearth" / bright with the old map's height lines on the mountains, Cinder Isle and Stormwake | C4, C6 |
+| GM4-34 | **How large towns are** (A7's pictures). **They grow with the land, never smaller than today's picture** / always the same size on the screen / true to the land, a dot when zoomed out | C6, D5 |
+| GM4-35 | **How dense the forests are** (A7's pictures). **Closed crowns, single trees at the edge**, about as dense as today / fewer, larger trees / exactly as today, closed crowns in four regions only, the heaviest to draw | C6, C7, D4 |
+| GM4-36 | **Dusk and night on the land** (pictures). **The old tints and lit windows**, now in every entered region, shadows staying where they are / a real sun, shadows turning with the hour | D5 |
+| GM4-37 | **What moves on the land** (pictures). **Small things when zoomed in**: windmill sails, smoke, the forge's flame, slow water / as today, only the waves on a boat trip / always, at every zoom, which has the whole map drawn again all the time | C3, D5 |
+| GM4-38 | **How unexplored land ends** (pictures). **A soft fade**, as today / a dotted ink border / a burnt or torn edge | C5 |
+| GM4-39 | **Do the towns take their region's colours?** **Yes, in the region's stone and tile** / no, the same everywhere | C6 |
+| GM4-40 | **Where the parchment frame sits** (B7's pictures). **Round the view**, a strip of about 18 px with the double ink line and the corners / round the continent, the burned edge of one great sheet / both | C2 |
+| GM4-41 | **What the hero's marker shows** (B7's pictures). **The race's emblem** / the hero's face, a small picture of the 3D figure / the old plain bust | C2 |
+| GM4-42 | **Which cursor shows what can be clicked** (B7's pictures). **A third, pointing gauntlet** / the open gauntlet everywhere / the system's pointing hand | C2 |
+| GM4-43 | **What happens when a region is first entered** (B7's pictures). **The land is inked in** over about a second and a half, spreading from the hero, at once for players who turned animations off / at once | D5 |
+| GM4-44 | **How weather fronts look** (pictures). **Drawn clouds, banks and walls** in the ink style, thin round the marker, never over names, not over unentered regions / the same, also over unexplored land. It is also told here that rain may fall over town models, where the old rain fell over the names too | D7, E1 |
+| GM4-45 | **What plays on the start screen.** **The Alder Vale's theme**, crossing over into the hero's region when a character opens / nothing / a title theme of its own | D3 |
+| GM4-46 | **Does Dev Mode get map tools?** **Yes**: own the carriage, open every region and caravan, set the hour and the weather / no | D11 |
+| GM4-47 | **Does the character sheet show the weather too?** **Yes, beside the time** / no, only the map | D6 |
+
+## What exists (checked against the code, 2026-12-22)
+
+### The old world in numbers (measured)
+
+| What | Count |
+| --- | --- |
+| Regions | 20: 17 with content, 3 empty (`uncharted-highlands`, `-steppe`, `-delta`, `world-region-data.js` 399–411) |
+| Settlements, sites | 27: 11 castle cities, 16 towns; 3 sites (Church of Talos, Institute of Magic, Hearth Home) |
+| Roads, rivers | 36 roads, 1,816 points, 2,663 km; 2 rivers (Alder Vale, Foothills), 127 points each |
+| Exits, links | 30 exits that pair into 15 links (`continent-engine.js` 72–91) |
+| Road graph | 1,844 nodes, 1,904 edges (`world-engine.js` 780–822) |
+| Zones | 83 in the 17 regions, plus "Uncharted land"; with Road, Town, the sites and the sea 146 region and zone pairs, 91 names |
+| Level bands | 128 encounter profiles, one a zone (`encounter-engine.js` 882 on) |
+| Land | 1150 × 1069 cells of 16 C (1.2 km); 304,673 of them land, about 439,000 km²; 301,261 can be stood on; the mainland, Cinder Isle, 52 islets |
+| The map's world | the land's rectangles and 900 C of margin: 16,278 × 17,010 C, about 1,221 × 1,276 km |
+
+Settlements, sites, roads and exits by region: Alder Vale 4/0/5/2, Foothills 3/0/3/3, High Stoneveil 1/0/1/2, Summit
+0/0/1/1, Verdant Reach 2/0/2/2, Sunward Coast 3/0/2/1, Cinder Isle 1/1/1/0, Stormwake 3/1/2/3, Gloamfen 2/0/2/2,
+Verdigris 1/0/1/1, Mirrormere 1/1/5/2, Saffron 2/0/3/3, Deep Desert 1/0/1/1, Crimson Divide 1/0/1/2, Bloodstone
+1/0/1/2, Battlefield 0/0/4/2, Duskpine 1/0/1/1.
+
+**Exact copies.** Most paths are straight pieces, quadratic curves of 28 steps and cubic curves of 42. Mirrormere's ring
+road is 49 points of an ellipse by `Math.cos` and `Math.sin` (`world-region-data.js` 216), its bridge a quadratic of 20
+steps, the last piece of Cinder Isle's road one of 6. V8's `** 3` differs from `t * t * t` in the last bit for 22 of the
+86 factors. `Math.hypot` differs from a plain square root in 37 % of random pairs; its algorithm (scaling by the larger,
+Kahan's sum) written out agreed on 2,000,000 of them.
+
+**Roads from Alderkeep, on foot** (only the Alder Vale entered; hours of the game's clock, real seconds at 1×):
+
+| To | km | Hours | Seconds |
+| --- | --- | --- | --- |
+| Greenwatch | 120 | 17.1 | 29 |
+| Crownspire | 174 | 24.8 | 41 |
+| Stormhold | 232 | 33.2 | 55 |
+| Lakespire | 435 | 62.1 | 103 |
+| Mirewatch | 450 | 64.3 | 107 |
+| Miragehold | 592 | 84.6 | 141 |
+| Ravenwatch | 1,239 | 178.8 | 298 |
+
+With the steppe and Stormwake both entered, Lakespire is 284 km straight across, 58.0 hours. The longest walk between two
+places is Seabridge–Ravenwatch, 1,627 km, 234 hours, 390 seconds. The longest route has 926 points: 39 KB as JSON, 15 KB
+as doubles. Of the 870 ordered pairs of the 30 places, 112 have no way on land, all to or from Cinder Isle. The
+Institute's bridge is 446 local units long, 47 km on the continent (the old check divides local units without the 1.4
+and calls it about 37).
+
+**Caravans:** 55 pairs of castle cities, 112–1,550 km, 225–3,099 silver, 5.3–73.8 hours, the same both ways. A new hero's
+5 gold (500 silver) pays the 9 shortest. Alderkeep–Lakespire 869 silver, Alderkeep–Ravenwatch 2,479,
+Canopyhold–Ravenwatch 2,603, Westport–Ravenwatch 3,099.
+
+**Planning in Node,** all 870 pairs: on foot 5 ms on average, 95 % under 26 ms, 55 ms at worst; with the carriage 17 ms
+and 232 ms at worst. Holding the mouse button plans again every 150 ms, so the carriage's worst case is felt. A step
+costs 0.01 ms, decoding and stamping the land 19 ms, the graph 2 ms. Nothing was measured in C#.
+
+### The old rules, and where they live
+
+`WorldRules` exports 64 names (`world-engine.js` 1124–1125), `ContinentRules` 36. The ones GM4 ports:
+
+| Rule | Where in `world-engine.js` | Notes |
+| --- | --- | --- |
+| `realTimeMinutes` | 24 | × 36 travelling, × 0.5 idle, times the speed 0.5, 1, 1.5 or 2 |
+| `day`, `time`, `lighting` | 251–252, 1071–1081 | day 6–18, dusk 18–20, night 20–5, dawn 5–6; the darkness reaches 0.66, dusk's warmth is a sine |
+| `toContinent`, `regionAt` | 731–736 | the nearest region rectangle; a tie goes to the first in `ContinentRules.IDS` (`continent-engine.js` 21–42) |
+| `isLand`, `passableAt` | 415–435, 738 | the land grid less a region's lake, plus its island and bridges |
+| `terrainAt` | 396–402 | sea; road within 13 local units in the Alder Vale and 16 elsewhere; river within 27; land |
+| `zoneAt` | 436–568 | a chain of tests by region id |
+| `speedAt` | 569–585 | road 7 km/h, river 2, else 2–5 by the zone's name |
+| `carriageGround` | 592–610 | yes or no with a reason; × 2 on roads, × 1.5 on open ground |
+| `continentTravelMinutes` | 762–779 | sampled every 5 C; Infinity over blocked ground |
+| `continentRoute` | 893–969 | a straight line, else Dijkstra over the graph, else A* (`landPath`, 843–891) |
+| `caravanTrip`, `caravanTrips` | 983–1008 | 21 km/h, 2 silver a km |
+| `step`, `placeAt`, `noteVisit` | 1010–1070 | walks 5 C at a time; notes entered regions and castle caravans |
+| `normalize` | 64–250 | corrects a loaded world; most of it serves the guild and old saves |
+
+Travel rules that live in `map.js`:
+- At 0 HP there is no travel, boat or caravan.
+- Closing the map or hiding the page pauses the journey and keeps the destination. A click within 0.5 of the present
+  destination resumes it. A click near a settlement snaps to it only in a region already entered (922–928).
+- A change of speed settles the idle time first; the speed buttons are locked in a battle or an encounter (484–500).
+- The carriage switches itself off on rough ground with the reason (877–880); a journey is planned again when it is
+  switched (W34).
+- The Caravan button needs a second open castle city. A trip clears the destination and the route and sets the travel
+  time since the last encounter roll to 0 (1097–1112).
+- A loaded journey keeps its saved route while every leg can still be walked, else it is planned again (1436–1444).
+- Nocturne Keep may be entered by Vampires only (`requiresClass`, `world-region-data.js` 312). For anyone else it isn't a
+  settlement, no caravan goes there, and the neighbours show no button for the road into the Bloodstone Coast, whose only
+  settlement it is (`map.js` 439–443). Walking in forces a fight (882).
+
+**The clock.** `advanceWorldTime` (`app.js` 5541) refuses in a battle, resets the daily skills on a new day, gives for
+each hour line crossed max(1, floor(5 % of the maximum)) HP and Mana (no HP to a hero who can't be healed) and tells the
+shops. Idle time runs everywhere, not only on the map: every 250 ms, in whole minutes (`map.js` 1419–1435). It stops for
+travel, a pending encounter, a battle and a hidden page. A new game starts on Day 1 at 08:00 in Alderkeep (local 420,
+490) at 1×.
+
+**Regions named in code** that become data (GM4-11): the Alder Vale whole (`world-engine.js` 3–8 and 279–309; it has no
+level range and no description); every region's origin and the order that settles ties; every region's zones, speeds and
+carriage ground; the mountain's three ids (`map.js` 251); Stormwake's storm (508–517); the lake's refusal (917); the
+carriage's port (1120); the Citadel's fight (882); two descriptions (476–478); the surveyor's outlines (557–559); names
+on the location line such as "River Aster", "Great Alderwood" and "Grassy plains" (578).
+
+Checked while surveying: all 20 regions' zones written as ordered lists of three shapes (46 ellipses, 27 boxes, 2 "on the
+river") and a last zone without a shape give the old zone, speed and carriage answer at all 301,234 land points of the
+grid. The points lie off whole units: exactly on a straight line the old rules mix "<" and "≤", which the data form
+doesn't copy.
+
+### Faults of the old game
+
+1. **The carriage's planner.** `continentRoute` drops roads by a bound that assumes 7 km/h (`world-engine.js` 908–909),
+   but the carriage does 14 on a road. Of the 276 pairs it can drive, 131 get a slower way than exists, 27 % slower on
+   average, at worst 1.85 times (Stormhold–Brackenrise 7.7 hours instead of 4.1). The right bound is (7 + the flat
+   travel bonus) × 2. The old code's own option `maxSpeed` gives it, so the repaired rule can be held to the oracle.
+2. **The idle clock runs on during a boat or caravan trip,** which adds 2 to 4 minutes, and the fare is taken at the
+   start while hours and place change at the end (`map.js` 1096–1113, 1213–1216).
+3. "Fit region" shows the whole continent (1265).
+4. The scale bar ends at 50 km (133), 19 px wide at the whole continent. 200 km would be 78 px there.
+5. The arrow keys pan only while the viewport has the focus (1298–1303); opening the map puts it on the × button.
+6. Space right after opening, with no destination, presses the focused × and closes the map.
+7. Quitting during a caravan trip saves the fare gone and the hero still in the old city.
+8. Holding the mouse during a trip starts the hero walking; the rest and shop buttons stay usable too.
+
+6 to 8 were read in the code, not run. The carriage also can't reach Cairnrest, Cinder Isle, the Church of Talos and,
+until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not faults.
+
+### The old map's picture
+
+- **Ground.** Each region has a field function in code (`map-regions.js` 136–1045) sampled into 14 channels, one cell
+  every 2 local units = 2.8 C (`map-terrain.js` 11, 104): colour, height in metres, water, forest, pine, rock, wet, sand,
+  snow, farm, glow, mask. The 17 regions' grids hold 18.1 million cells and overlap at the borders. The colour is a free
+  RGB value in every cell. The three Stoneveil regions set theirs in a second pass over the finished heights
+  (`colorize`, `map-terrain.js` 156), so the finished grids of `createWorld` are the source, not the functions alone.
+- **Finer than the grid, painted per pixel:** the dense forests' crowns (296), the farmland's patchwork (474), grain,
+  hatching on shaded slopes, contour lines in five regions, and in ten regions patterns of their own: Cinder Isle's lava
+  crust, cracks and black sand; Saffron's salt plates, hardpan and glass; the Deep Desert's obsidian, gravel and paving;
+  the Crimson Divide's bloodglass; the Battlefield's craters and trenches; Duskpine's rime; sand ripples. Much of what
+  tells these regions apart is here.
+- **Water** has its own colours in nine regions, the Bloodstone Coast's wine-red sea the strongest (`map-regions.js`
+  886). A cell with land ≤ 0 is sea, the two inland waters (W24) among them. The coast is the land grid's zero line in
+  straight pieces (`map-continent.js` 62); at the closest zoom a cell is 57–91 px wide.
+- **Six regions have standing banks** of cloud, mist or smoke: High Stoneveil, the Summit, Cinder Isle, Gloamfen, the
+  Battlefield, Duskpine. Cinder Isle's lava glows (3,868 cells).
+- **Borders** wander up to 480 C from the rectangles and blend over 70 C each way; a region keeps its own look beyond
+  340 C inside its rectangle and within 70 C of its roads and places (`continent-engine.js` 186, 229–251). **Heights
+  never met:** at the same border point two neighbours differ by 20–250 m in the lowlands (median) and by 479–756 m
+  around the Stoneveil, 1,579 m at most. The three Stoneveil regions were drawn as one mountain in frames 1,000 local
+  units apart (`map-regions.js` 27–34); on the continent they stand 1,700 C apart, not 1,400, so the frames miss by 300
+  C.
+- **Features:** 430,588 of 41 kinds. Trees 171,850 (pine 84,966, broad 40,094, jungle 18,177, dead 9,226, ember 6,350,
+  palm 5,082, frost 3,804, dusk 3,226, scrub 925); ground cover 205,358 (tuft 136,199, flowers 35,652, reeds 17,188,
+  snowdrift 16,319); rock and ice 26,351 (rock 19,431, shard 5,192, crystal 1,116, crevasse 244, cliff 240, spire 128);
+  battlefield and bones 24,734 (weapon 11,906, bones 7,784, grave 4,749, crater 110, mound 101, banner 45, ribcage 39);
+  built 838 (hedge 204, house 198, stones 81, statue 68, ruin 62, boat 48, obelisk 48, column 29, cart 24, tent 16,
+  wreck 14, camp 12, tower 11, pier 11, windmill 7, bridge 3, lighthouse 1, pyramid 1); ground or air, no models, 1,457
+  (pool 1,338, dune 40, smoke 29, farmfield 25, wisp 25). They carry 107 pairs of kind and colour. The Foothills have the
+  most, 70,968, the Crimson Divide the fewest, 2,898.
+- **The most in one view** after the old thinning by zoom (`KEEP`, `map-terrain.js` 213: 16, 38, 75 and 100 %), measured
+  over the whole continent for map views of 1390 × 497 and 1400 × 800 px: 15,316 and 10,261 at the opening zoom, 18,182
+  and 28,051 where the third level begins, 2,654 and 1,837 at the closest. Where the second level begins the number more
+  than doubles at one step (10,322 to 24,522).
+- **Rivers and roads** are strokes: rivers about 10 C wide, roads 3.6 C, 40,200 C of roads and links in all; eight
+  regions have road colours of their own.
+- **Settlements** are drawn twice: in plan on the ground and as an upright picture of constant size (a castle about 86 px
+  wide, 26 with the whole continent in view) that fades out from 2.1 px a C on. Trees, rocks and towers stand upright on
+  ground seen from above.
+- **Parchment** already covers unentered regions: a soft cover (214, 202, 176) blurred over about 250 C, the coastline
+  drawn through it (`map-continent.js` 142–167, `map.js` 234–241).
+- **The mountain's fog and clouds** (`map.js` 246–302): height rises over the three Stoneveil regions with noise from the
+  painter; a clear circle of about 520 to 1,220 C stays round the hero.
+- **Dusk and night** are two washes over the whole view, `#da7839` up to 24 % and `#08152f` up to 66 %, with halos and
+  lit windows only in the region the hero stands in (400–405).
+
+### The old window, its camera and input
+
+- **Parts** (`old-game/index.html` 728–796): the header (region and levels, title with one emphasised part, day, time,
+  light, four speeds, ×); the toolbar (location line, current zone with its level pill, the carriage switch, −, Fit,
+  Follow, +); the viewport with the compass, the scale bar, the charting note and the caravan panel; the footer
+  (instructions, actions, numbered destinations, status). The dialog is at most 1400 × 1050 px (`old-game/styles.css`
+  638). In the first window, 1440 × 950, the map itself gets about 1390 × 497 px.
+- **Zoom** (`map.js` 91–95) in px a C at 1390 × 497: the whole continent 0.029, a region's fit 0.355, the first opening
+  1.065 (98 × 35 km in view), the most 3.55 (29 × 10.5 km), 10 × a region's fit. From least to most 121.5 times. At the
+  whole continent the land is about 423 px wide of 1390. The first opening is 3 × a region's fit; later ones keep the
+  zoom and follow the hero again (964–967).
+- **What shows by zoom** (117–119): from 2.1 px a C the settlement pictures fade; below 0.9 of a region's fit the region
+  names come in and towns, kinds and the land's lettering go. Marks keep their size and shrink to 30 % when zoomed out
+  (108–110). Follow eases 18 % of the way each frame, so it depends on the frame rate (362–368).
+- **Lettering:** 86 area names in 17 regions, 27 settlements with name and kind, 3 sites, 17 region names. Bone letters
+  with a dark ink stroke behind them.
+- **Order over the land:** dusk, night, lanterns, region names, the land's lettering, settlements and sites, the route
+  (dashed 10 8, `#f0dfb4`, 3.5 px), the surveyor's outlines, the guild's areas and markers, the destination flag, the
+  boat, the caravan's route (dashed 12 8, `#ffd98a`, 4 px), the wagon, the hero's marker; over all of it rain and
+  lightning, then compass and scale bar.
+- **Mouse:** a click travels; held 180 ms it steers, planning again every 150 ms when the pointer's place on the land has
+  moved 6 C, so a still pointer keeps the hero walking while the camera follows (954–960); right or middle drag pans; the
+  wheel zooms round the pointer by exp(−delta × 0.0016), sideways or with Shift it pans (1267–1296); a click on the hero
+  pauses or resumes; a click during a trip skips it after 120 ms.
+- **Keys:** the table (`map.js` 13–23) holds 31. 13 have a button in GM4: Shift+1 to 4 (speeds, by the key's place, so on
+  any layout), Space (pause), X (clear), K (caravan), N (carriage), V (boat), + or =, −, 0 (Fit), Y (follow). C, R, B, G,
+  U and O come with GM6, W and I with GM7, Q with GM8 and GM10, D and E with GM10, A, F and J with GM11, T, H, L and P
+  with GM13. Beside the table: M opens and closes the map, 1 to 9 the numbered destinations (at most 7 in one region),
+  Escape skips a trip, then closes the caravan list, then the map; the arrows pan 90 px; Enter or Space presses a
+  focused town. All are ignored with Ctrl, Alt or Meta, on repeats, in fields and with another window open.
+- **Trips:** the boat 5 seconds along a line that stays on water (1041–1051), the caravan 4 to 8 seconds by distance from
+  110 to 1,550 km (1172, 1218–1220). Pointing at a row of the caravan's list frames and draws its road.
+- **The frame.** Today's map has none: a thin compass and a plain scale bar only. `MapInk.frame` and `MapInk.compass`
+  (`map-ink.js` 284–318) still hold a double ink line with an ornament in each corner and an engraved rose, called only
+  by `finish` (328), which nothing calls. Until task 8 each region's sheet had a burned paper edge.
+
+### The old music and weather
+
+- `desiredTheme` (`music.js` 333–344): in a battle `combat@<region>`, a boss's or `combat`; else the region's theme, else
+  `alder-vale`. `sync` (1104–1137, every 500 ms and at a border): from one region theme to another both cross over 4
+  seconds (`CROSSFADE`, 989), the old one playing on in its own score, the new one's first step 60 ms later; everything
+  else is the short switch, 0.55 s out and 0.8 s in. A theme always starts from its beginning, also when the hero turns
+  back. A battle during a crossfade gives only the newer theme the short switch.
+- 17 region themes, `combat` with 17 arrangements, 20 boss themes. A region theme is a full score of 32 bars; a battle
+  arrangement about ten lines over the common battle theme. The 17 region themes use neither the ionian, locrian nor
+  hungarian mode, nor the tonics 49, 51, 54, 56, 58 and 63. Region themes already carry textures of wind (10), surf (3),
+  leaves (2), rain (1) and embers (1).
+- **Weather** in the old game is one region's fixed rain (`world-region-data.js` 141): 230 streaks, a white flash on a 9
+  second loop, "Rain" or "Thunderstorm" in place of the light's word. All of task 15's world part is new.
+- The encounter timer rolls once every 126 minutes of travel, never on roads or in towns.
+
+### The port and the engine
+
+- **The save:** `save.game` version 2 (`Game/Statventure.Game.Data/Saves/SaveGame.cs`): name, hero, look. `V1` is frozen;
+  each version's `Upgrade()` must return the next version's type (`RecordFamily.UpgradeOf`). `Corrected()` corrects on
+  opening and takes no data today. `GameSession.Change` writes the slot on every call; every write moves the last save to
+  `.bak`.
+- **The hero:** `ActorRules` has what the hourly recovery needs. `ShopRules` has the purse's worth and price texts but no
+  `spend` (`shop-engine.js` 21–25).
+- **Waiting for GM4, inert:** the sheet's clock, a fixed "Day 1 · 08:00", its `day-status` and its disabled Map button
+  (`Screens/Sheet/SheetMarkup.cs`); the settings' "Current theme: none playing" (`SettingsScreen.cs`).
+- **Screens:** `IGameScreen.Attach`, `GameWindows.Open(layer, focus, escape)` and the engine's Tab order fit the old
+  window. Bound commands run even while the player types, so the map's letter keys need the old listener's own
+  conditions.
+- **3D views:** a `surface` shows a `View3D`, which draws only when something changed; HTML placed over it is drawn over
+  it. `Terrain` cuts a grid into chunks of 32 cells and keeps every chunk at four strides in buffers of its own, about 56
+  bytes a cell at stride 1; at most 16 covers; water is one flat quad. `Renderer3D` draws one indexed draw an item, with
+  1,022 model ids a view, no culling and 16 sun maps of 1,024² (`MaxModels`, `ShadowSize`). `GpuImage` has one layer; the
+  bindless table holds 16,384 textures and is open to every shader stage.
+- **Costs measured on an RX 9070 XT:** a stage at 2376 × 1568 7.8 ms (`Docs/Renderer-3D.md`); 0.06–0.10 µs a primitive,
+  0.89 ns a triangle, about 0.9 µs of CPU a draw (`Docs/Game/Hero.md`). The target class (GTX 1050) was never measured.
+- **Blender's terrain references** blend only three covers (`Tools/BlenderReference/make_terrain.py`,
+  `render_scenes.py`).
+- **Music:** `Soundtrack.Play` has only the short switch. `make-music-data.sh` reads the themes from the old scripts, so
+  the port's own themes need a source folder. `Docs/Audio.md`: a theme the order doesn't name is taken all the same; one
+  theme takes 0.23 ms of each 2.67 ms on average, 2.08 ms at the 99.9th percentile.
+- **Sounds:** `SoundEffects` plays one-shot patches, 4 voices a patch and 32 in all, no loop and no stop.
+- **Packs on `main`:** 28, 607 MB, two over 50 MB (`models-weapons` 70.0, `models-casters` 51.6).
+
+### What the engine lacks for the map
+
+| Id | Gap | Step | Its test |
+| --- | --- | --- | --- |
+| G1 | Instanced draws in every pass | B6 | the same scene as separate models and as instances, pixel for pixel; past 1,022 instances |
+| G2 | Culling of items and shadow casters | B6 | the picture equal with and without it; counted draws; a caster outside the view whose shadow is in it |
+| G3 | The continent's ground: patches, levels, tiles, a table of tones | B6 | a small terrain equal to `Terrain`'s picture; no cracks at any level; a Blender scene of five or more covers |
+| G4 | Water in the ground in its region's tones, and the shore line | C3 | a Blender scene; the shore against the distance field; the rules' coast within its bound |
+| G5 | Ribbons for rivers and roads | C3 | a Blender scene over a slope; ends, joins, a river crossing |
+| G6 | A relief term and a style record for the map | C4 | a Blender scene; chosen on A7's samples |
+| G7 | Upright models under a camera from above (only with GM4-32's first option) | C4 | a Blender scene with a sheared camera; a click unmoved |
+| G8 | The parchment mask | C5 | no ink, feature or road under it; the edge at two zooms |
+| G9 | One layer over the ground for fog, clouds, painted banks and fronts | C5 | the clear circle and the drift measured on pixels |
+| G10 | The wash for night, dusk and weather; lit windows and halos | D5 | pixels at chosen hours against the old lighting's numbers |
+| G11 | Loading in the background, the last picture kept until ready | D5 | the frame time while loading; a map closed meanwhile |
+| G12 | Patterned covers and glowing ground | C4 | a Blender scene a pattern, or the pattern's numbers against the old functions |
+| G13 | Bounds for the shadow fit of instances and displaced ground | B6 | a tall instance and a peak at the view's rim keep their whole shadow |
+| G14 | The layer drawn over a kept picture of the land | C5 | the land not drawn again while only the layer moves; the same pixels as drawn whole |
+
+Beside these: a held voice with fade and stop (A8); falling particles over the whole view (D8); a ground tint by place
+for snow, frost and ash (D8, with C4's shader). And in the UI: inline SVG draws no text (`UiPainter.Svg.cs`); a path
+larger than an atlas page, 2,046 device px, isn't drawn at all (`CanvasPaths.cs`), so the route can't be one SVG path;
+HTML text has no `paint-order` (`Properties.cs`), so the letters' ink edge comes from `text-shadow`. Image cursors need
+nothing: up to 128 px a side, but one over 32 px falls back near the window's edge (`UI/Dom/UiInput.cs`).
+
+### Where the plan was wrong or has moved
+
+Corrected in `Docs/Game-Plan.md` with this doc:
+- The zoom isn't "1–10× of the fit" (also in `Docs/Renderer-3D.md` and Decisions for M6, both from before task 8): it
+  runs from the whole continent to 10 × a *region's* fit, 121.5 times.
+- "Its parchment frame" (GM4-1): today's map has none. The drawing survives in `map-ink.js`; where it sits is GM4-40.
+- "The 41 feature kinds as placed models": five are ground or air, and there are 430,000, so it is a scatter drawn with
+  instances.
+- "Terrain for 20 regions, a height and a cover image each" can't be drawn as such: territories wander and blend past the
+  rectangles and neighbours' heights don't meet. The images are sources; what is drawn is baked from all of them.
+- "Fog" over unentered regions is blank parchment (GM4-6). "The empty regions keep the last theme" (W28) ends.
+- The shops' stock is GM6's and the daily skills GM8's; GM4 raises the clock's events.
+- "Exits and waymarkers", the carriage and the Vampire Citadel aren't GM4's models (GM4-P5).
+- The zones' levels sit in the encounter tables the plan gives to GM10; the zone readout needs them now (GM4-P20).
+- The old checks aren't only `map-rework-browser.js`: see "The old checks".
+- The `game-map` comparison masks every inline SVG, so it checks the frame round the map only; captures of the caravan
+  panel, a trip, night and a narrow window are missing (A4).
+- `map-speed`'s cause is GM4's to find (C1).
+- The save's world part also holds the destination and route, the opened caravans and the trips' counts; the fronts'
+  state is the seed and the clock (GM4-P10).
+- W7's sample fares moved a few silver with draft 6 (above). The rule is the same.
+- `Docs/Port-Tasks/8_Map_Rework/README.md` says draft 6 is made by `python3 draft6.py`. It needs numpy, and its noise and
+  its coast depend on the whole grid's size, so a wider grid would move every approved coast. It stays as history.
+- Stormwake's rain at night (WX15) changes the old game more than the plan says: thunder came every night there.
+
+## The boundary
+
+| Part | GM4 | Later |
+| --- | --- | --- |
+| Regions, places, roads, links, zones, land | all of it | GM6, GM7, GM9, GM10 and GM11 fill the new regions (GP-9) |
+| Zone levels and "Safe" | in the zone's record, for the readout | encounter chances, tables, the prompt: GM10 |
+| Routes, stepping, boat, caravan | all | the one-region planner for quest times: GM11 |
+| Carriage | rules, switch, saved state | bought in GM6, its model GM6 |
+| Class bonuses to travel | an input of the rules, 0 until then | the travel classes, the surveyor's outlines: GM8 |
+| Nocturne Keep | closed to every hero | opens with the Vampire class: GM8; its forced fight: GM10 |
+| Hourly HP and Mana | the hero's | companions': GM11 |
+| New day, 6-hour windows | the events and the day count | daily skills GM8; boards and offers GM11; stock GM6 |
+| Rest, camp, forage | nothing (GM4-P2) | GM6, GM6, GM10 |
+| Paying | `spend`, for the caravan's fare | the shops: GM6 |
+| Defeat carrying the party to a settlement | the nearest settlement, the retreat region in the data | the defeat: GM5 |
+| Battle stopping the clock and travel | the refusal as an input, never true yet | GM5 |
+| Encounter timer, pending encounter | not in the save yet | GM10 |
+| Guild services, the Church's price, forage tables | not in the records; keyed later by region, place and zone id | GM11, GM13, GM10 |
+| Weather | events (name, easing, slowdown, look, sound), climates, fronts, Stormwake's rule, the header, the seed | in battle GM5; Control Weather GM7; the three classes GM8; stages GM10; bosses GM13, GM14, GM16; balance GM17 |
+| Battle music | which arrangement belongs to a region, in its record; three new arrangements written | chosen in battle GM5; wired GM10 |
+| Map models | at the map's two or three detail levels | a close-up level for the battle stages from the same builders: GM10 |
+| Dungeon entrances, quest markers | features and sites can be added by data | GM16, GM11 |
+
+Not ported: `routeBetween`, `roadGraph` and `routeTravelMinutes` before GM11 (their only caller is
+`guild-quest-engine.js` 117); `exitAt` (no caller); the region transition prompt (legacy, W23); every branch of
+`normalize` that serves old saves; the "Uncharted" lettering and the last theme in empty regions.
+
+## How the parts fit together
+
+`world.pak`'s records are the only place a region exists. The **rules** (`Statventure.Game.Data`, pure) read them and
+answer every question about a place: region, zone, speed, route, weather. The **clock** (`WorldClock`, in the game) is
+the only thing that advances time; it steps the hero, gives the hourly recovery, raises events and writes the **save**.
+The **window** shows what the rules and the clock say and turns clicks into destinations; it holds an `IMapView`, a flat
+stand-in first and the **3D map** from D5 on. The 3D map draws baked **tiles**, made from the same records by the
+**bake**. The **weather** is a function of the seed, the place and the minute, asked by the travel step, the header, the
+map's fog layer and the sounds alike. The **music** is asked for a theme when the region changes. The **new regions** are
+records and images like the others, so they add no code.
+
+### The records (A5; `Game/Statventure.Game.Data/World/`, `Assets/Packs/world.pak`)
+
+This is the design A5 starts from; where A5's own forms differ, its entry under "How it works" wins.
+
+- **`world.region`** at `world/regions/<id>`. For the rules: name, title with its emphasised part, description, levels
+  (none allowed), order, origin, size (local, 1600 × 1000 by default), start, retreat region, base speed, near-town
+  distance, road half-width (13 or 16), whether the roads are open to the carriage and whether it is barred altogether,
+  the height at the south and the north edge, water (lake, island, bridges). Lists of **places** (id, name, castle city
+  or town, position, class needed, boat with its region, place and minutes), **sites** (id, name, kind, position,
+  radius), **roads** and **rivers** (pieces: a line, a quadratic or a cubic curve with its own number of steps, or a
+  list of points; a river has a name; several rivers a region, which the delta needs), and **zones** in order (id, name,
+  shapes, speed, open to the carriage, levels, near-town variant). A shape is an ellipse, a box with its edges included,
+  or "on the river"; the last zone has none; a shape may carry a place name of its own, as Foxglove Copse does.
+  For the other parts: climate; theme and battle theme; the lettering (text, place, turn, river or land); each zone's
+  kind of land, which GM8's Leywalker reads (its list: `Docs/Port-Tasks/10_Class_Rework/Class-Rework-Features.md`, "Ley
+  Lines"; deserts aren't in it, which is GM8's to ask); colour tones, water tones, road style; pattern kinds; painted
+  banks; glowing ground; scatter rules.
+- **`world.link`** at `world/links/<name>`: an order and two ends, each a region, a point, a name and an id. The crossing
+  between them is worked out as the old `build` does. The order numbers the road graph's nodes, so it decides ties: Alder
+  Vale–Foothills, Alder Vale–Verdant, Foothills–High Stoneveil, Foothills–Sunward, High Stoneveil–Summit,
+  Verdant–Stormwake, Stormwake–Mirrormere, Stormwake–Gloamfen, Gloamfen–Verdigris, Mirrormere–Saffron, Saffron–Crimson,
+  Saffron–Deep Desert, Crimson–Bloodstone, Bloodstone–Battlefield, Battlefield–Duskpine. The regions' order is
+  `WorldRules.regions`' (`world-engine.js` 326–346); used for a point between two regions too, it gives the same region
+  at all 4,912,963 points of an 8-unit grid (measured), so one order is enough.
+- **`world.land`** at `world/land`: origin, step, columns, rows, unit, one byte a cell, imported from a small description
+  and an 8-bit grey picture, as the terrain's is.
+- **`world.continent`** at `world/continent`: scale, units a kilometre, reach, stamping radii (`continent-engine.js` 100:
+  road 55, castle 150, town 110, site 60, exit 80, start 80), road gap (200 local units), road and river speeds, the
+  caravan's speed and fare, the carriage's factors, the starting place and hour.
+- **`world.climate`** and **`world.weather`** (GM4-12): "The weather" below.
+- **Checks across the data,** each naming file and field in words a modder understands: every place, road, link end and
+  start on land after stamping; a link's regions exist; a zone list ends with a zone without a shape; ids unique, one
+  start; land within reach of a region (positions are held to 600 local units past a rectangle, so 840 C); every
+  settlement reachable from the start by land or boat; at most nine numbered destinations a region, since the keys are 1
+  to 9; a climate that has a step also has the one below it.
+- **The editor** gets the kinds with help texts, limits, references and picture fields. Mods replace whole entries, so
+  what a mod may want to add alone (a link, a kind of weather) is an entry of its own.
+
+### The land and the bake (B4, B5, D9)
+
+- Draft 6's field is exported once from `continent-shape.js` to the grey picture and is the source from then on. The
+  export of the 17 regions' ground comes from `createWorld`'s finished grids (after `colorize`): heights (16-bit,
+  metres), covers, tones, patterns, water and road colours, banks, glow and lettering.
+- **Growing.** A script adds land for a region outside today's coast: it widens the grid as needed, keeps every existing
+  cell byte for byte, and joins the new ground with noise read by world position, never by the grid's size. The seed and
+  the regions already added are kept beside the picture, so the same input gives the same bytes.
+- **At load** the rules stamp ground under roads, crossings, places, sites, exits and starts, and work out borders,
+  bounds and frame from the records (about 20 ms in Node), so a moved town always stands on land.
+- **The bake** reads every region's record and source, joins the land, computes the distance to the water's edge and who
+  owns each point (`cover`'s rule with its numbers as data; the parchment uses the same owners, where the old game used a
+  second rule that differs on 1.2 % of the land), blends covers over ±70 C and heights over a wider band of about ±300 C,
+  puts the Stoneveil back into one frame (its slopes stretched by 1.21, so its outline changes a little), carves river
+  beds, and writes tiles, placements and an index.
+- **Tiles:** a sample every 2.8 C, the old grid's own step; 256 × 256 samples, 717 C a side, counted from a fixed origin
+  so the continent grows by whole tiles in any direction. 235 of today's tiles hold land or sea within 200 C of it. A
+  sample is a height (2 bytes), a cover (1) and the distance to the water's edge (1). Neighbouring tiles share their edge
+  samples at every level, or cracks open.
+- **Size** (*estimate* from real fields, Brotli at quality 6): heights 0.39 bytes a sample as differences in steps of 1/7
+  m, against 1.01 as the `terrain` record stores them; whole metres are too coarse, they turn a lowland's normals by up
+  to 2.6° when exaggerated 14 times. Covers 0.06–0.13, distance 0.10, placements at most 3.4 MB in all. About 82 MB on
+  the GPU with the smaller levels, so everything loads once and nothing is streamed.
+- **Tones** belong to a region, each tile naming its table: 32 tones a region leave the old colours off by 0.9–2.6 of 255
+  on average (four regions measured).
+- Every bake adds its tiles again to a public repo's history, so bakes come in batches.
+
+### The rules (B1, B2, C1)
+
+`Continent` (built once from the records): the region at a point, land, terrain, zone, speed, carriage ground, the
+nearest settlement. `WorldRoutes`: the graph, the planner, the land path, the caravans. `WorldTravel`: stepping.
+`WorldTime`: day, time, light, the hours and days crossed. All pure, on doubles, in the old order of operations, with
+one `Hypot` written out as V8's and `JsMath.Pow` (GM4-P19), so routes can match to the last bit.
+
+- Ties in the planner's queue and sort decide between equal ways, so the heap and the order of the graph's nodes are
+  copied.
+- The travel bonus is a small value (flat km/h, river, carriage); the weather comes as a function (GM4-P11).
+- The carriage's planner takes the repaired bound ("Faults of the old game", 1).
+- The edges' minutes for the current bonus are filled off the game's thread when a character opens, so the first click
+  doesn't pay for them.
+
+### The save (B3)
+
+`world.state` version 1 holds: the minute; the time speed; region id and local position; destination and route in
+continent points; regions entered; castle cities whose caravan is open; the carriage (owned, on, where it is parked);
+kilometres walked; trips by caravan and trips by boat (new, for GM8); the weather's 64-bit seed. The position is kept in
+its region's own units, so a region that moves takes the hero along.
+
+- Later milestones add nullable fields: the kilometres at the last rest GM6, a Control Weather's overrides GM7,
+  encounters GM10, the guild GM11, the sites' bosses GM13.
+- The seed is drawn from the system's source when the world is made, and logged; a null world is made and written as soon
+  as its character opens, not at the first step. A test can set the seed and the minute.
+- `SaveGame.V2` is frozen; `V1.Upgrade()` returns a `V2` and `V2.Upgrade()` leaves the world null, so a character made in
+  GM1–GM3 opens on Day 1 at 08:00 in Alderkeep, otherwise as it was.
+- On opening it is corrected silently, as `normalize` does (GM2's Q45): unknown regions and caravans dropped, the minute
+  held to 0–10⁹, a wrong speed set to 1×, the carriage off unless owned and not parked, a hero in the sea moved to the
+  nearest ground (rings of 10 C out to 1,200, `world-engine.js` 745–754), else to the region's start. The same rule
+  covers an expansion that changes the coast. `Corrected()` therefore takes the continent.
+
+### The clock (C1, D1)
+
+One `WorldClock` holds the running world beside the open character, not in the window, because time also passes on the
+sheet (GM4-5). It takes real time from the event loop: every frame while travelling, at most 0.2 s a frame; every 250 ms
+idle, in whole minutes. It raises HourPassed, DayChanged, StockWindow (every 6 hours) and RegionEntered; later milestones
+listen. It writes through `GameSession.Change` at the old pace: every 700 ms while travelling, each idle minute, and at
+once on arrival, a trip and leaving. It stops for a battle and a hidden document. Tests drive it by hand, never by real
+time, which is also what the flaky `map-speed` check lacks (C1 finds its cause).
+
+### The weather (A3, B10, D6)
+
+A pure library beside the world's rules (`World/Weather/`): `WeatherAt(seed, place, minute, overrides)` gives the event,
+its intensity and its source; `FrontsAt(seed, minute)` gives the map its shapes; `Slowdown(event, onRoad)`. It needs from
+the world only "which region", "is it land" and "how high", so its tests hand it a small made-up world.
+
+**A front.** For each region and each 6-hour stretch of the clock, a hash of the seed, the region's id, the stretch and
+the kind of front says whether one forms, and if so its birth minute, place, size, heading, speed and life. Its middle
+is the birth place + wind × age. Its strength rises over the first fifth of its life, holds, then falls to nothing. At a
+place the intensity is strength × (1 − (distance / radius)²), and the intensity picks the step of the front's chain, so
+a storm is ringed by lighter rain and eases both as it passes and as it ages (WX8, WX9).
+
+**At a place and minute, in this order:**
+1. an override covering the place (GM7's Control Weather; the list is empty in GM4);
+2. the strongest front over the place, changed by the ground: rain is snow above the snow line; an event the region's
+   climate doesn't have steps down its chain until one fits, or ends (the deserts' rain shadow, W5);
+3. without a front, the region's own spells (Fog, Frost, Drought, Spore Bloom, Miasma, the Rift's gloom), then the
+   night's sky (Aurora, Blood Moon, Starfall), else Clear;
+4. a climate's fixed rule: "always rain, at least Light Rain, one step heavier at night, at most Thunderstorm" (WX15), as
+   fields any region could use.
+
+**Fields the prototype showed to be needed.** *Standing weather:* Stormwake's rain doesn't drift; its strength wanders
+between values drawn every 8 hours, and only now and then does a storm leave as a front. Made of drifting fronts, it gave
+the steppe Heavy Rain 58 % of the time, Mirrormere 36 %, and Gloamfen Torrential Rain 25 %. *Letting in:* a factor from
+0 to 1 for rain, snow, sand and wind from another region. *Blending* over borders (GM4-P26): two points 5 km apart
+differ 3 % of the time inside a region, 42 % across a border and 98 % at Stormwake's edge; averaging the regions'
+answers within 30 km brought jumps of two or more steps from 9 % to 0.1 %. What it does to the shares near borders isn't
+measured.
+
+**Rules for the code.** Hash by the region's id, never its place in a list, so a region added later leaves the others'
+weather alone. No `Math.Sin` or `Cos`, no powers or logarithms: their last digit may differ between Linux and Windows.
+Use directions from a normalized random vector, and square roots. Minutes are a double up to 10⁹. The digest of a long
+simulation is committed and tested on all platforms.
+
+**The records.** `world.weather`: name, the step it eases to, slowdowns on and off roads, look, sound. `world.climate`:
+fronts in 30 days per kind, spells, standing weather, letting-in, fixed rule, wind. The records hold the fronts; the
+approved shares of time sit in the test. A script finds the fronts by simulating and correcting over all regions at once
+(14 rounds, about 30 s in Node), since fronts drift into neighbours. A modder's region just states its fronts.
+
+**Prototype numbers** (Node, all 20 regions, 1,200 days, every 2 hours at 5 places a region):
+
+| Rain fronts | Alive at once | Header changes a day | One weather lasts (median) | Under 1 h | Shares within the tolerance | Worst miss |
+| --- | --- | --- | --- | --- | --- | --- |
+| 60–110 km, 18–32 km/h, 14–30 h | 31 | 5.1–14.8 | 1.5 h | 37 % | 132 of 137 | 11 points |
+| 90–165 km, 13–22 km/h, 24–51 h | 20 | 2.3–7.2 | 3.3 h | 15 % | 129 of 137 | 15 points |
+| 130–240 km, 9–16 km/h, 42–90 h | 16 | 1.2–5.0 | 6.2 h | 6 % | 124 of 137 | 16 points |
+
+These are GM4-22's three options. The worst miss is always Overcast. A region is 168 × 105 km, which is why fronts past
+about 160 km stop respecting regions. One question costs about 5 microseconds in Node. The prototype had no Blood Moon,
+Starfall or Abyssal Gloom, and its ash was born over each region, not at the volcano.
+
+**In travel.** The step reads the weather every 5 C at the clock plus the time already walked, or the result would depend
+on the frame rate. Three places read the speed: the step, `continentTravelMinutes` behind the planner and the arrival
+time, and the location line ("On the road · 7 km/h"). Boat and caravan keep their fixed times. Three game hours pass in 5
+real seconds of travel, so falling rain runs on real time and only the fronts run on the game's clock. During a trip the
+fronts and the header follow the shown clock and lightning stays off.
+
+#### Which events move (draft, GM4-20)
+
+Wind: from the west, up to 30° either way, over the whole continent. It fits W5. The volcano lies 323 km east of the
+nearest mainland, so about one ash front in three rides an east wind.
+
+| Event | Moves | Comes as | Eases into |
+| --- | --- | --- | --- |
+| Clear | – | the rest of the time | – |
+| Overcast | yes | the edge of every rain or snow front, or a cloud front | Clear |
+| Light Rain | yes | rain front | Overcast |
+| Heavy Rain | yes | rain front | Light Rain |
+| Torrential Rain | yes | rain front | Heavy Rain (decided, WX14) |
+| Thunderstorm | yes, faster and smaller | rain front | Torrential Rain, then the same steps |
+| Fog | no | over water, marsh and valleys from 20:00 | thins out between 01:00 and 10:00 |
+| Gale | yes, fastest | wind front | Clear |
+| Snowfall | yes | snow front, or rain above the snow line | Overcast; Light Rain when it leaves the cold regions |
+| Blizzard | yes | snow front, or torrential rain or thunder above the snow line | Snowfall (decided, WX9) |
+| Drought | no | a spell of 2 days or more over a desert | Clear; ends under a sandstorm |
+| Sandstorm | yes, fast | sand front, deserts only | Gale, then Clear |
+| Hail | yes, small, 4–9 h | hail front | Light Rain, then Overcast |
+| Frost | no | clear nights in cold regions | melts by 07:00 |
+| Ashfall | yes, slowly | from the volcano | Clear |
+| Heavy Ash | hardly; it spreads | a rare eruption cloud, 1–2 days | Ashfall (decided, WX9), then Clear |
+| Abyssal Gloom | no | the Rift | always there |
+| Spore Bloom | no | half a day over a forest | Clear |
+| Marsh Miasma | no | the marsh, from 20:00 | Fog, then Clear by mid-morning |
+| Mana Storm | yes, slowly, 6–12 h | anywhere | Overcast at its edge, then Clear |
+| Aurora, Blood Moon, Starfall | no | the night sky, 20:00–05:00, only where it would be Clear | end at dawn |
+
+The snow line uses the mountain's height without the painter's noise: 0.10 at the Foothills' Mountainfoot, 0.21 at their
+north edge, 0.29–0.71 over the High Stoneveil, 0.79–1 over the Summit (measured). Draft: from 0.10 every rain is
+Snowfall, from 0.25 Torrential Rain and Thunderstorm are Blizzards.
+
+#### Climates (draft, GM4-21)
+
+Shares of all time in percent, day and night together. The three new regions' rows are redrawn with their identities
+(A6).
+
+| Region | Clear | Overcast | Rain: Light / Heavy / Torrential / Thunder | Fog | Gale | Snowfall / Blizzard | Drought / Sandstorm | Others |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Alder Vale | 59 | 16 | 12 / 4 / 1 / 1 | 4 | 3 | – | – | – |
+| Verdant Reach | 49 | 15 | 15 / 6 / 1 / 0 | 6 | – | – | – | Spore Bloom 8 |
+| Stoneveil Foothills | 49 | 16 | 9 / 3 / 0 / 0 | 2 | 6 | 8 / 0 | – | Hail 2, Frost 5 |
+| High Stoneveil | 36 | 14 | – | – | 10 | 26 / 8 | – | Frost 6 |
+| Stoneveil Summit | 28 | 8 | – | – | 12 | 28 / 20 | – | Frost 4 |
+| Sunward Coast | 53 | 12 | 11 / 5 / 2 / 2 | 5 | 9 | – | – | Ashfall 1 |
+| Cinder Isle | 52 | 10 | 5 / 3 / 0 / 0 | – | 6 | – | – | Ashfall 24 |
+| Gloamfen Marsh | 27 | 18 | 15 / 8 / 4 / 0 | 16 | – | – | – | Marsh Miasma 12 |
+| Verdigris Jungle | 32 | 12 | 16 / 13 / 8 / 6 | 4 | – | – | – | Spore Bloom 9 |
+| Mirrormere Basin | 57 | 13 | 9 / 4 / 0 / 0 | 12 | 5 | – | – | – |
+| Saffron Expanse | 57 | 4 | – | – | 5 | – | 24 / 10 | – |
+| Deep Desert | 47 | – | – | – | 6 | – | 32 / 15 | – |
+| Crimson Divide | 57 | 6 | – | – | 6 | – | 22 / 9 | – |
+| Bloodstone Coast | 51 | 18 | 8 / 4 / 1 / 2 | 6 | 10 | – | – | – |
+| Ancient Battlefield | 41 | 28 | 9 / 3 / 0 / 0 | 14 | 5 | – | – | – |
+| Duskpine Forest | 38 | 18 | – | 16 | 2 | 14 / 2 | – | Frost 10 |
+| Rocky highlands | 52 | 14 | 9 / 4 / 1 / 1 | 3 | 15 | – | – | Ashfall 1 |
+| Steppe | 54 | 11 | 7 / 4 / 1 / 2 | – | 14 | – | – | Hail 2, Frost 5 |
+| West-coast delta | 41 | 14 | 15 / 9 / 4 / 3 | 12 | 2 | – | – | – |
+| Stormwake Hills, by day | – | – | 40 / 30 / 22 / 8 | – | – | – | – | nothing but rain (WX15) |
+| Stormwake Hills, by night | – | – | 0 / 40 / 30 / 30 | – | – | – | – | the day's, one step heavier |
+
+"Clear" includes the rare skies. Overcast comes out at 28 % in Mirrormere where the table says 13. Rare or local: Mana
+Storm everywhere but Stormwake, about once a month a region, some 4 hours; Blood Moon one night in 12 over the Bloodstone
+Coast, the Crimson Divide and the Battlefield, one in 60 elsewhere; Starfall one night in 30 (more often over the steppe,
+GM4-14; how often is A6's draft); Aurora over the Foothills one night in 12, the High Stoneveil one in 6, the Summit one
+in 4, if clear; Heavy Ash about once in 60 days, the outer fifth of its reach as Ashfall. A Blood Moon or a Starfall is
+the same night for every region. The Stormwake Hills have none of these (WX15).
+
+What Heavy Ash covers, from the volcano at C (9342, 1127) (GM4-26, measured): 400 km: Cinder Isle, a third of the
+highlands, a tenth of the Sunward Coast. 500 km: 95 % of the highlands, 74 % of the Sunward Coast, 15 % of the steppe, 1
+% of the Deep Desert. 650 km: 91 % of the steppe, 62 % of the Deep Desert, 58 % of the Alder Vale, 53 % of the
+Foothills, 16 % of the High Stoneveil. The Alder Vale begins at 532 km.
+
+#### Slowdowns (draft, GM4-23)
+
+| Event | Speed on roads | Speed off roads |
+| --- | --- | --- |
+| Heavy Rain | unchanged | 85 % |
+| Torrential Rain, Thunderstorm | unchanged | 70 % |
+| Snowfall | 85 % | 75 % |
+| Sandstorm | 75 % | 65 % |
+| Blizzard | 60 % | 50 % |
+
+On whole trips on foot (prototype, middle-sized fronts, 400 starting times each), longer on average and at worst:
+Alderkeep–Crownspire 0.3 and 6 %; Alderkeep–Ravenwatch 0.8 and 4 %; Crownspire–Cairnrest 4.2 and 21 %; Cairnrest to the
+Summit's crown 12.6 and 48 %; Miragehold–Lastlight 2.9 and 16 %; Stormhold–Lakespire 14.2 and 26 %; deep into the Jungle
+7.5 and 41 %.
+
+#### The 23 events on the map (draft, GM4-44, shown in pictures)
+
+"Far" is the front from outside or zoomed out, "near" the view with the middle of the screen under it. Needs: **A** the
+layer over the ground (C5), **B** falling particles (D8), **C** the ground's tint (D8), **D** the wash (D5).
+
+| Event | Far | Near | Needs |
+| --- | --- | --- | --- |
+| Clear | nothing | nothing | – |
+| Overcast | broken grey cloud, drifting | a soft dimming | A, D |
+| Light Rain | cloud with thin slanted ink strokes under it | sparse streaks | A, B, D |
+| Heavy Rain | darker cloud, denser strokes | dense streaks, small rings on water | A, B, D |
+| Torrential Rain | near-black cloud | sheets of rain, wet darker ground | A, B, C, D |
+| Thunderstorm | the same with lightning inside | the old map's flash, rarer | A, B, D |
+| Fog | a pale bank in the low ground | thin veils, clear round the hero | A |
+| Gale | long curved wind lines, as on old charts | the same lines racing, leaves | A, B |
+| Snowfall | white-grey cloud | flakes, the ground whitening | A, B, C |
+| Blizzard | a white wall | driven snow, little to see beyond the clear circle | A, B, C, D |
+| Drought | nothing | a bleached, warm tint | D |
+| Sandstorm | an ochre wall with a hard front edge | grains and streaks | A, B, D |
+| Hail | small dark cloud | white bouncing grains | A, B |
+| Frost | a pale sheen on the ground | the same | C |
+| Ashfall | a brown-grey plume from the volcano | slow flakes, the ground greying | A, B, C |
+| Heavy Ash | the plume over a whole coast | dusk at midday, embers | A, B, C, D |
+| Abyssal Gloom | a violet-black stain over the Rift | dark wisps rising | A |
+| Spore Bloom | green-gold motes over the forest | drifting motes, some glowing | B |
+| Marsh Miasma | sickly green low fog | the same, slow bubbles | A, B |
+| Mana Storm | a blue-violet cloud | thin arcs of light | A, B, D |
+| Aurora | curtains of light over the snow | the same, slow | A |
+| Blood Moon | nothing | the whole picture red-tinted | D |
+| Starfall | short bright streaks | the same, with a glow | B |
+
+Streaks and flashes stop under reduced motion, as in the old map. Streaks are sized by the screen, so rain looks alike at
+every zoom: a fixed number of particles wrapping round a box about the view.
+
+### The window (B7, B8, C2, D1, D2; `Game/Statventure.Game/Screens/Map/`)
+
+- `MapScreen`: the window, its command `open-map` and its keys, opened by the sheet's Map button and M. The old markup
+  without the canvas, the SVGs and the legacy prompt, with a `surface` in the viewport.
+- `MapCamera`: pure: place, scale, limits from the continent's bounds, zoom round a point, follow, framing a way. Follow
+  as 1 − 0.82^(60 · seconds): the old ease at 60 frames a second, the same at any rate.
+- `MapInput`: the mouse and the wheel as a small state machine (idle, held, steering, panning).
+- `MapOverlay`: the marks over the view, placed from the camera; marks out of view hidden.
+- `MapTexts`: the old texts word for word, with region names, water names and refusals from the data.
+- `IMapView`: the seam to the 3D map: camera in, regions entered, time of day, weather.
+
+**Over or in the view.** In the 3D view: land, sea, settlements, parchment, weather, boat, wagon, waves, the mountain's
+fog, the route. Over it as HTML, from below: the land's lettering, settlement names, guild areas and markers (GM11), the
+destination flag, the hero's marker, the frame, compass, scale bar, the caravan's list. So names, marker, compass and
+frame lie over all weather; fog and clouds thin out round the hero and the towns.
+
+**Places and clicks.** The camera looks straight down, so a mark's place depends on its map place only, never on the
+ground's height, and a click is `centre + (pixel − middle) / scale`, with no picking and no wait for the GPU. Towns,
+sites and quest markers are focusable elements. If models stand upright (GM4-32), their foot stays on that place and
+only their tops reach up the screen, so a town's name goes below it.
+
+**The route** is drawn in the 3D view as dashes laid on the ground, their phase counted from the start of the way so they
+don't crawl. A day's trial with the existing particles (`Spark`, a capsule in the view's plane) comes first. As a UI
+drawing it would have to be cut into pieces under 1,000 px.
+
+**Letters:** eight unblurred `text-shadow`s round each letter and a soft one stand for the old ink stroke. The cost with
+about 25 labels in view while panning isn't measured.
+
+**The gauntlet:** pictures in `ui.pak`, each at 48 and at 32 px with the hotspot in the middle, given as a list (`url(48
+px), url(32 px), keyword`), because the 48 px one falls back near the window's edge. Closed while panning and while
+steering.
+
+**Changed on purpose:** the "Charting" note goes (GM4-P27); the light's word gains the weather (GM4-29); the arrival
+text is shorter (GM4-P2); the Alder Vale shows its levels; whatever GM4-28 repairs. If the marker carries the race's
+emblem (GM4-41), a mod's race without one shows the ✦ the sheet shows (`EmblemPictures.cs`). During a trip only skipping
+and closing work, if its last item is taken.
+
+**States to draw and check:** no destination; destination set, travelling, paused; steering; a castle city with one and
+with several caravans; the caravan's list empty, with rows, too poor; at a port; a trip under way; carriage owned, on,
+off, refused; 0 HP; dawn, dusk, night; a town under the pointer and with the focus; Nocturne Keep from outside; the
+smallest window (820 × 600) and, by page zoom, the narrow layout under 650 px.
+
+### The 3D map (B6, C3–C7, D4, D5)
+
+One C is one engine unit, x east and z south. Heights are metres; the peak is 9,334 m, 124 C at true scale. The
+exaggeration is fixed before the camera's depth, the shadow fit and the mountain's shadows.
+
+- **Ground:** a new renderer part, `Continent`: one shared patch of 32 × 32 cells drawn once with an instance a patch;
+  patches chosen by a quad-tree so a cell covers about 4 device px; heights read in the vertex shader from the tile's
+  texture at the matching level; levels matched by morphing toward the coarser one, up to stride 32. At 1400 × 800 and a
+  display scale of 1.65 about 230 patches, up to 470,000 triangles in one draw (*estimate*). Tones come from the tile's
+  table per texel, which lifts the 16-cover limit. The blend between two covers is sized by the screen, 2–4 px with a
+  noise-broken edge: three cells would be a smear of 50–80 px at the closest zoom.
+- **Patterns:** some covers carry a pattern worked out in the shader from the place, as the old map does per pixel: the
+  crops' patchwork, forest crowns, lava crust and cracks, salt plates, sand ripples, craters and trenches, rime. About
+  eight kinds with their numbers as data. Cinder Isle's lava needs a glow by cover; today a glow belongs to a draw item.
+- **Relief is the largest risk to the look.** Shading in two tones shows a slope only when it turns past the band edge.
+  Share of the land in shadow with a sun 30° up from the north-west (measured, band edge 0.314):
+
+  | Regions | × 1 | × 8 | × 25 |
+  | --- | --- | --- | --- |
+  | Alder Vale, Verdant Reach | 0 % | 0 % | 0 % |
+  | Sunward, Gloamfen, Jungle, Battlefield, Duskpine | 0 % | 0 % | 1–13 % |
+  | Stormwake, Mirrormere, Saffron, Deep Desert, Crimson, Bloodstone | 0 % | 2–5 % | 14–21 % |
+  | Foothills, Cinder Isle | 0 % | 15 % | 28–52 % |
+  | High Stoneveil, Summit | 3–12 % | 51–53 % | 61–67 % |
+
+  No single exaggeration works. Three ways: a factor a region, an edge that follows the region's relief, or a drawn
+  relief term beside the two tones (a soft slope tone or ink by slope). A7's samples decide with GM4-33. The game's look
+  lights from the south-west seen from above, which turns relief inside out, so the map gets a style record of its own.
+- **Water is part of the ground:** where the distance says water, the ground takes a water tone of its region, fading
+  into the open sea over 200 C. One rule serves the sea, inland waters, lakes, pools and the oasis. The inked shore
+  follows the distance's zero line, refined by at most about ±8 C, and is tested against the rules' coast. Waves are
+  sized by the screen.
+- **Rivers and roads are ribbons** along the records' paths, draped by the vertex shader and inked; a road is 3.6 C wide,
+  little over one cell, so it can't be a cover. All of them come to about 20,000 triangles and are always drawn.
+- **Features** are placed by data: scatter rules (kind, density by cover, spacing, size, distance from roads and towns)
+  and single items, baked into 8-byte placements (place, kind, size, turn, thinning rank, tone). For the old regions the
+  rules give today's densities, not each old position. Drawn as instances, culled in buckets of 45 C, thinned by zoom
+  with a fade instead of the old jump, two or three levels a model. About 90 models make 60–100 draws. *Estimate* on the
+  RX 9070 XT: 16,000 trees of 60 triangles 0.9 ms and 2.8 ms of shadows; of 150 triangles 2.1 and 7.1 ms. So far levels
+  stay at 60 triangles or fewer and small features cast no shadow far out.
+- **Outlines:** one model id a batch gives a tree its thick outline against the ground and a thin line where it stands
+  clearly in front of its neighbour; two trees touching at the same depth have none. The bare ground needs another id.
+- **Settlements:** the nearest two are 503 C apart, 15–24 px at the farthest zoom, so pictures of constant size must
+  shrink there, as the old ones do. Lit windows are a material that comes on at night.
+- **Upright models** (if GM4-32 takes the first option) use an oblique projection: each unit of height also moves a point
+  up the screen, for models only, so the ground, distances and clicks stay exact. The vertical places are one number in
+  the camera.
+- **Parchment** is a mask of 32 C cells made again when a region is entered; ink off and features left out under it, the
+  coast drawn through (W12).
+- **One layer over the ground** for the mountain's fog and clouds, the painted banks and the fronts: a few soft,
+  world-placed density images with drift, after the ink and under the marks. It changes all the time while the clock
+  runs, so it is redrawn alone over a kept picture of the land (G14).
+- **Shadows:** the sun's maps fit the visible area; with the whole continent in view a texel is 16 C, at the opening zoom
+  1.3 C. If the budget fails, they are kept while neither the camera nor the sun moves.
+- **Picking** isn't needed on the map; `View3D` copies its records out after every picture, about 15 MB a frame while
+  panning, so a switch to leave that out is taken in D5 if the timings ask for it.
+
+### The music (A2, A8, B9, D3)
+
+`Soundtrack` holds a list of fading performances, each with its own step, next time and end; `Play` takes a fade length,
+0 for today's switch. A region crossing holds the old bus and ramps it to 0 over 4 s and the new one from 0 to 1 over 4
+s, its first step 60 ms later. `Stop` retires them all. A battle during a crossfade retires only the newer theme.
+
+Which theme plays is one small rule in the game, asked when the region changes and not on a timer: the region's own; in a
+battle its arrangement (GM5 and GM10 use it); without a region GM4-45's answer. A minimized window pauses the music (M8),
+where the old game started the theme again. The settings show the theme's title.
+
+- **The new pieces** (two a region, GM4-10) are records in a source folder of their own, `Assets/Audio/themes/`, which
+  `make-music-data.sh` copies in as it does the effects; GM16's 23 themes need the same. Each is written, run through the
+  theme check, levelled to the old trims (regions near −17.5 LUFS, battles near −17), rendered and approved by ear.
+- **D3 also settles the audio warm-up,** a question `Docs/Engine-Plan.md` left to GM4 ("Small tasks left from earlier
+  milestones"): `AudioSystem.WarmUp` renders `alder-vale`, `combat` and `great-imp-jiruan` at every start, about 655 ms
+  of a thread of its own. Measure the first theme's start with and without it and say which themes it should warm.
+
+### The sounds (A8, C9, E2)
+
+Two kinds. Short ones play as patches do today; a refused click keeps GM1's sound (Q13). Going sounds need a voice that
+starts, fades, changes its volume and stops: rain, waves and wind. Steps, hooves and wheels are short grains started by a
+timer while travelling, because their rhythm is the sound. The thunder hangs on the flash's time. The list is GM4-30,
+where the weather is heard GM4-31. Region themes already carry wind, rain and surf, and Stormwake's has rain and
+thunder, so whether the two together are too much is judged by ear.
+
+### The three new regions (A6, B9, B10, C8, D9)
+
+**Fixed for all three:** the place and size of draft 6 (W26); no barrier, no sea or rock towards a neighbour (W20, W22);
+blank parchment until entered; settlements on the two shared models (GM4-2), a castle city's caravan stop here and its
+Magic Tower in GM7; a theme and a battle arrangement each; the anime style. Few zones, four or five a region, because
+each may cost GM10 a stage.
+
+| Measured | Rocky highlands | Steppe | West-coast delta |
+| --- | --- | --- | --- |
+| Origin (C) | (2484, −56) | (672, 1644) | (−4296, 5422) |
+| Land (the average region: 21,900 km²) | 20,800 km² | 32,400 km², the largest | 23,600 km² |
+| Shared land border, km | Sunward Coast 168, steppe 67, Alder Vale 5 | Stormwake 180, Deep Desert 173, Alder Vale 158, highlands 67, Mirrormere 22 | Verdigris 199, Duskpine 134, Saffron 89, Mirrormere 2 |
+| Water | inland water along the west side (W24), open sea east | sea in the north-east corner and far east | open sea west, inland water south-east (W25) |
+
+**The chosen identities,** as drafted for the questions. Names, zones and enemies stay drafts until A6's documents are
+approved.
+
+| | The Hollow Tors (GM4-13) | The Starpit Plain (GM4-14) | The Low City (GM4-15) |
+| --- | --- | --- | --- |
+| Zones | Stone Pavement (15–20), Tor Field (18–24), The Swallows, round sinkholes with green floors (22–28), Sea Caves (26–30) | Ring Grass (20–25), Pit Field (23–29), Iron Barrens (28–33), The First Pit (32–35) | Salt Meadows, Roof Shallows, The Long Avenue, The Sea Gate, spread over 75–85 (GM4-16) |
+| Settlements | Deepgarden (castle city down the walls of the largest sinkhole), Skywell (town) | Ironfall (castle city on the largest pit's rim), Rimwatch (town) | Ebbgate (castle city on the roofs of the old one), Saltstair (town) |
+| Mood | wide, quiet, echoing; something moves below | night-loving, curious, a little uncanny | still, grand, mournful, clear light |
+| Enemies in outline (GM9) | harpies, trolls, earth spirits; new: blind hunters that follow sound, a crag that stands up and walks, cave swarms | plains wolves, bandits, earth elementals; new: beasts grown through with sky iron, claim jumpers, a hovering core of iron shards | water elementals, merfolk of higher level; new: palace guards grown over with shell, bell wardens, a long tide serpent |
+| Forage in outline | pale cave fungus, cliff herbs | A6 drafts it | A6 drafts it |
+| The weather's stamp | fog lying in the sinkholes; Ashfall on the eastern shore (WX7) | Starfall more often, Frost, Gale | fog over the water at dawn, thunderstorms from the sea |
+| Music brief | 3/4, about 70, tonic 56, dorian, cavern room; lute or harp notes answered by their echo, low choir | 4/4, about 76, tonic 63, hungarian, open; glass, celesta, low strings | 3/2, about 58, tonic 54, locrian or hungarian, cathedral; bells and toll, choir, cellos |
+| From above | round green holes in grey stone | rings and pits across the whole plain | a street grid under water |
+| To mind | sinkholes need steep walls in the height grid; the harpy dungeon's place (DG65) kept free | the approved list's Starfall changes here only | the Battlefield's dead and GM16's Abandoned City (20–24) stand near in kind; tides are looks only |
+
+**Roads** (GM4-17): highlands from Westport's road in the Sunward Coast and on to the steppe; steppe from Willowford or
+Briarfield and to the highlands; delta from Canopyhold and from Ravenwatch, none to Saffron; none into the Deep Desert.
+By an example road through the delta (261 km) Canopyhold–Ravenwatch falls from 1,302 km to 261 (fare 2,603 to 522
+silver, 62 to 12.4 hours), Alderkeep–Ravenwatch from 1,240 to 788. On foot across country that way is open anyway once
+the delta is entered (W30). The highlands barely touch the Alder Vale, about 5 km at C (2350, −130). Every place in the
+regions must lie within 840 C of its rectangle.
+
+**The carriage** (GM4-18): by the ground, with an open way through every region besides its roads. Speeds follow the old
+kinds: 5 km/h on open grass, 4 on bluffs and a plain stone pavement, 3 on crags, salt pans and marsh, 2 in the deepest
+mud.
+
+### What GM4 leaves ready for later milestones
+
+- **GM5:** the nearest settlement and the retreat region; the weather a battle starts in, through one function; the place
+  where a battle stops the clock.
+- **GM6:** the clock's 6-hour event; `spend`; the carriage's state; the buttons' places in the window.
+- **GM7:** the list of weather overrides. **GM8:** counts of caravan trips, boat trips, regions entered and kilometres;
+  the weather at any later minute; the slowdown as a number a class can lessen; each zone's kind of land.
+- **GM9–GM11:** the approved outlines of enemies, encounters, forage and guild work; zone ids to key their tables on.
+- **GM10:** one builder for the nature models, with a close-up level left to it. Also open for it: more fights when
+  slowed (GM4-P4), and one set of hours for day and dusk, which the map and the old battle scenery count differently
+  (dusk 18:00–20:00 against 17:30–20:00). Escort ambushes (GM11) go by travel minutes, so slow weather brings them
+  earlier.
+- **GM5 and GM10:** Stormwake's Floodplain battles show no rain in the old game (`battle-scenery.js` 61); WX15 and WX17
+  make them rain.
+- **GM16:** entrances and sites by data; a source for its themes.
+
+## How it is checked
+
+- **The rules** against the old game in Node through the oracle (A1): regions and links; region and passability on a 64 C
+  grid; terrain, zone, speed and carriage ground every 20 local units and 200 past each edge; all 870 pairs of places on
+  foot with everything entered, with the ends only, and by carriage, and 300 random points; the 110 caravan trips and
+  the list by state; the clock over a day; about 60 journeys in uneven steps; about 80 broken worlds; the hourly
+  recovery in the headless client. Carriage routes come from the old planner with its option `maxSpeed` at 14, plus the
+  flat bonus where there is one (the planner adds the bonus once more itself). They run on the frozen 20 regions
+  (GM4-P28).
+- **The weather** against its approved tables: the same seed in any order and after a reload; another region leaves the
+  rest alone; easing never skips a step in time, nor by more than one across a border; Stormwake's rule at every hour;
+  rain is snow above the line; deserts dry out; a long simulation within the tolerance (GM4-P25).
+- **The bake:** the same bytes on every run; the land equal to `continent-shape.js`'s for today's regions; the owners
+  equal to `cover`'s winner in the old code.
+- **Texts, camera, input and keys** through new oracle modules in the headless client. **The window** against Chromium
+  in each of its states and both themes, **and a second set with a flat coloured box in place of the `surface`**: the
+  screens' fixtures mask every `surface` whole, and with it every label, the compass, the frame and the caravan's list.
+- **The marks** within a pixel of the 3D settlements' places.
+- **The crossfade** against `music.js` rendered in Chromium; the sounds and the pieces by the user's ear.
+- **The 3D map** against small Blender scenes a gap ("What the engine lacks"), one scene a region from the baked tiles,
+  and models on sheets as GM3's parts. The reference limits for terrain with features are set on the first real region.
+- **The user** approves what no reference can: "What the user approves" below.
+- **Costs** by measurements without a bound on the GPU and lavapipe, and on one weak card (E3).
+- **Rules without an old check,** each with its test: nothing but skip and close during a trip; the fare kept or the trip
+  finished on leaving; Space without a destination; a still, held pointer that keeps the hero walking.
+- **Every new test is shown able to fail,** as always (`Docs/Engine-Plan.md`, "How each step is finished").
+
+## What GM4 makes, with counts
+
+- **Records:** 20 regions, 15 links and the new roads' links, the land, the continent, 20 climates, 23 kinds of weather.
+- **Terrain:** the ground of 17 old regions exported and 3 new ones made; 235 tiles today.
+- **Models, about 100** (*estimate* well under 10 MB in a pack of their own):
+
+  | Family | Models, each at two or three levels | Who |
+  | --- | --- | --- |
+  | `map-trees` | 9 kinds in 2–3 shapes, about 24, and 4 crowns for closed forest | the manager |
+  | `map-ground` | tufts, flowers, reeds, snowdrifts: about 8 | a worker, by script |
+  | `map-rocks` | rock, shard, crystal, spire, cliff, crevasse: about 14 | a worker, by script |
+  | `map-relics` | weapons, bones, graves, banner, mound, ribcage, crater: about 14 | a worker, after one sample |
+  | `map-buildings` | about 26, from houses, hedges and tents to the lighthouse, the pyramid and the wreck | the manager the landmarks, a worker the rest |
+  | `settlements`, `sites` | 2 and 3 | the manager |
+  | `vehicles` | boat and caravan wagon | the manager |
+  | the ground's landmarks | the Rift, the volcano's lake, Mirrormere's island and bridge, what the new regions need (sinkholes, pits, drowned streets) | the manager |
+
+- **Pictures:** the frame, compass, scale bar, marker, flag and the gauntlets; the carriage switch's icon.
+- **Music:** 3 region themes, 3 battle arrangements. **Sounds:** GM4-30's list, two or three candidates each.
+- **The window:** one screen with its states, 13 of the 31 shortcuts with a button.
+
+## Steps
+
+Sizes for one worker: **S** under a day, **M** two to three days, **L** more. "After" names steps, or GM3's work, that
+must be on `main` first. A step that waits for a question names it; it doesn't start on an assumed answer.
+
+**The order:** the old world is measured and turned into records; the rules are ported onto them; the land is baked into
+tiles; the engine learns to draw a continent; the window is built over a stand-in and gets the real 3D map when that is
+ready; the weather, the new regions and the sounds come on top; then the cost, the end-to-end run and the close.
+
+**The longest chain:** A5 → B4, B5 → B6 → C3, C4, C5 → D5 → D7 → E1 → E3, E4, E5. The other long one: A6 → C8 → D9.
+
+**At once, with GM3 open:** A1, A2, A3, A4, A5, A6 and A7.
+
+### Wave A, beside GM3
+
+- **A0 The design doc** (a worker, M). This file, and GM4's section of the plan.
+- **A1 The world's oracle** (a worker, M), about 1.2 MB of results: `world-regions`, `-land`, `-zones`, `-routes`,
+  `-caravans`, `-clock`, `-steps`, `-correction` in Node, `world-hero-clock` in the headless client. *Owns:*
+  `Tools/OldGameOracle/modules/world-*.cjs`, their results, the frozen 20 regions and the C# side that reads them.
+  *Checked by:* two runs with the same bytes; the old files' hashes; counts, order and a few values by hand.
+- **A2 The region crossfade** (a worker, M). First a Chromium render of a switch inside a fade-in, which GM4-19 needs.
+  *Owns:* `Soundtrack.cs` and its fixtures. *Checked by:* renders of the old game's own crossfade (plain, two quick ones,
+  back to the first, a battle in the middle, a stop in the middle); today's switch unchanged sample for sample; two
+  themes at once against the 2.67 ms quantum.
+- **A3 The weather's rules** on a small made-up world (a worker, M). *Owns:* `Game.Data/World/Weather/`. *Checked by:*
+  "How it is checked". Its numbers come with B10; the border's blend is tried in its first commit.
+- **A4 Captures of the old map** (a worker, S): the caravan's list, a boat and a caravan trip, night, a narrow window.
+  *Owns:* the additions to `Reference/game-capture.js` and their goldens. *Checked by:* two captures alike. A small
+  overlap to watch: the captures belong to GM1's recapture (`Docs/Game-Plan.md`, "The game-screen references").
+- **A5 The world's records** (a worker, L). *Owns:* `Game.Data/World/`'s records, the converter, `make-world-pack.sh`,
+  `world.pak`, the checks across the data, the editor's kinds, layouts and fixtures. *Checked by:* every region, road
+  point, zone, place and link equal to the old game's; each check broken once; a test mod that adds a region with a link
+  and a kind of weather.
+- **A6 The three new regions' drafts** (a worker, M, then the user). One document a region, with a drawn map on draft 6's
+  coast: header texts, zones with levels, ground and speed, settlements, roads, climate row, outlines for GM9–GM11, the
+  music brief, what shows from above, the harpy dungeon's kept place, the carriage's way through. *Checked by:* a script
+  on the real map data (every place and road on land and inside the region, everything reachable, no old route changed
+  but those the approved roads shorten, no name already in use), then the user's approval.
+- **A7 Look samples** (the manager, M; shares Blender with GM3): a lowland with farmland, a coast, a mountain, Cinder
+  Isle, one town, one forest. They answer GM4-32 to GM4-35 and settle the relief.
+- **A8 The switch inside a fade-in, and sounds that are held, faded and stopped** (a worker, M). *After:* A2. *Waits for*
+  GM4-19. *Owns:* `Soundtrack.cs`, `SoundEffects.cs`, `EffectPatch.cs`, the editor's Stop. *Checked by:* Chromium
+  renders and unit tests.
+
+### Wave B
+
+- **B1 The continent's rules** (a worker, M): region, land, zones, speeds, carriage ground, nearest settlement. *After:*
+  A1, A5. *Owns:* `Continent*.cs`, `Hypot`. *Checked by:* the oracle's grids.
+- **B2 Routes, the carriage's planner, caravans** (a worker, L). *After:* B1. *Owns:* `WorldRoutes*.cs`. *Checked by:*
+  the oracle's routes and trips; the planning time measured in C#.
+- **B3 The world in the save** (a worker, M): `world.state` and `save.game` version 3 with the seed. *After:* A5, B1.
+  *Checked by:* the broken worlds; GM1–GM3's fixtures open; an older save draws a seed once; a reload shows the same
+  weather.
+- **B4 The 17 regions' ground exported** into sources (a worker, M). *After:* A5. *Owns:* the export script, the region
+  sources. *Checked by:* the exported grids equal to `createWorld`'s finished ones; patterns, tones, banks, glow and
+  lettering all there.
+- **B5 The land that can grow, and the bake** (a worker, L). *After:* B1, B4. *Owns:* the land's script, the bake in the
+  packer, the tiles' pack. *Checked by:* old cells unchanged; a trial region added in a test; `--check` byte for byte.
+- **B6 Instances and culling, then the continent's ground** (a worker, L): G1, G2, G13, then G3. *After:* GM3's open
+  step 18 branch (it changes `Renderer3D.cs`, the glTF importer and the Blender harness); the ground after B5's form.
+  *Owns:* `Renderer3D.cs`, `mesh*.vert`, the new `Continent` part and its shaders, `make_terrain.py`, `render_scenes.py`.
+- **B7 The window's pictures** (the manager or a worker, M): frame, compass, scale bar, names, marker, flag, route,
+  gauntlets; the window's layout shown with them. *After:* A7. They answer GM4-40 to GM4-43.
+- **B8 The window** (a worker, L): markup, texts, states, keys; the Map button stays disabled until D1. *After:* A4 and
+  B3's form. *Waits for* GM4-28, GM4-29. *Owns:* `Screens/Map/`, `styles/map.css`. *Checked by:* the oracle's texts, the
+  Chromium fixtures, both sets.
+- **B9 Six pieces of music** (a worker, L, then the user by ear): two or three candidates a region theme. *After:* A6
+  approved. *Owns:* `Assets/Audio/themes/`, `make-music-data.sh`. *Checked by:* the theme check, the level, renders of
+  the old composer.
+- **B10 The 20 climates as data** (a worker, S). *After:* A3, A5, A6. *Waits for* GM4-20 to GM4-22 and GM4-24 to GM4-26.
+  *Checked by:* the long simulation within the tolerance.
+
+### Wave C
+
+- **C1 Time, stepping, recovery, trips** (a worker, M), and `map-speed`'s cause. *After:* B2, B3. *Waits for* GM4-28.
+  *Owns:* `WorldTime`, `WorldTravel`, `WorldClock`'s rules, `ShopRules.Spend`. *Checked by:* the oracle's clock,
+  journeys and recovery.
+- **C2 Camera, mouse, names and marks** over the stand-in (a worker, L). *After:* B7, B8. *Waits for* GM4-40 to GM4-42.
+  *Owns:* `MapCamera`, `MapInput`, `MapOverlay`, `IMapView`. *Checked by:* the oracle, the flat-box fixtures; labels'
+  cost measured.
+- **C3 Water, shore, rivers, roads** (a worker, M): G4, G5. *After:* B6. *Waits for* GM4-37 (the water's movement).
+- **C4 The map's look, the patterns, upright models** (C3's worker, M): G6, G7, G12. *After:* C3. *Waits for* GM4-32,
+  GM4-33.
+- **C5 Parchment and the layer over the ground** (the same or a second worker, M): G8, G9, G14, for fog, clouds, banks
+  and fronts together. *After:* B6. *Waits for* GM4-38.
+- **C6 Models by hand** (the manager, L, then the user in batches): trees, two settlements, three sites, boat, wagon,
+  landmarks. *After:* A7. *Waits for* GM4-32 to GM4-35 and GM4-39.
+- **C7 The scripted families, and every family into the repo** (a worker, L). *After:* C6's first batch. *Waits for*
+  GM4-35. *Owns:* `Tools/Models/map-*`, the models' pack. *Checked by:* sheets against Blender, `check` byte for byte.
+- **C8 The new regions' records and roads** (a worker, M). *After:* A6 approved, B2, B5. *Checked by:* A5's checks;
+  every old route unchanged but those the approved roads shorten; the carriage's way through.
+- **C9 The map's and the weather's sounds** (a worker, M, then the user by ear). *After:* A8. *Waits for* GM4-30. *Owns:*
+  `Assets/Audio/effects/`.
+
+### Wave D
+
+- **D1 The running clock and travel** in the window and on the sheet (a worker, M). *After:* C1, C2 and GM3's step 20 (it
+  changes the sheet). *Waits for* GM4-28. *Owns:* the clock in the game, the sheet's clock, the pace of saving, the Map
+  button. *Checked by:* tests that drive it by hand: hidden, battle, speeds, saves.
+- **D2 Boat, the caravan's list, the carriage's switch** (a worker, M). *After:* D1. *Checked by:* the old checks' rules
+  ("The old checks").
+- **D3 Which theme plays, the settings' line, the audio warm-up** (a worker, S). *After:* A2, A8, B3. *Waits for* GM4-45.
+- **D4 Where trees, rocks and ruins stand** (a worker, M): scatter rules and placements. *After:* B5, C7. *Waits for*
+  GM4-35. *Checked by:* counts by region and by view against "The old map's picture".
+- **D5 The real 3D map in the window** (a worker, L): parchment lifting, the wash, lit windows, loading in the
+  background, the route: G10, G11. *After:* C2 to C5, D4. *Waits for* GM4-34, GM4-36, GM4-37, GM4-43. *Owns:*
+  `IMapView`'s real side. *Checked by:* the marks against the models' places, pixels at chosen hours, frame times, the
+  tiles' loading time.
+- **D6 Weather in travel, the header and the arrival time** (a worker, S). *After:* B10, D1. *Waits for* GM4-23, GM4-27,
+  GM4-29, GM4-47. *Checked by:* old times unchanged under Clear; the same trip at any frame rate; each factor on and off
+  the roads; boat and caravan untouched.
+- **D7 The fronts on the map** (a worker, M). *After:* A3, C5, D5. *Waits for* GM4-44. *Checked by:* fronts at the right
+  place and size at two zooms; an empty sky changes no pixel.
+- **D8 Falling rain, snow and sand; the ground's tint** (a worker, M). *After:* A3; the tint after C4. *Checked by:* the
+  same picture at the same time from any start; the cost of thousands of particles.
+- **D9 The three new regions' land** (the manager and a worker, L, then the user). *After:* C8, D4. *Checked by:* the
+  bake's checks, borders without steps, the user.
+- **D10 The user approves the whole continent** against draft 6 (W26) (S). *After:* D5, D9.
+- **D11 Dev Mode's map tools** (a worker, S), only if GM4-46 says yes. *After:* D2, B10.
+
+### Wave E
+
+- **E1 The looks of the 23 events** (the manager and a worker, L, then the user), in four batches: rain; snow and wind;
+  sand and ash; magic and night. *After:* D7, D8. *Waits for* GM4-44.
+- **E2 The sounds wired** (a worker, S). *After:* C9, D2, D6. *Waits for* GM4-30, GM4-31. *Checked by:* when each plays.
+- **E3 The cost on a weak card, and the repairs it asks for** (a worker, M). *After:* D5, D9, E1. *Checked by:* frame
+  times on the PC, lavapipe and one weak GPU; the packs' loading and the start-up.
+- **E4 End to end** (a worker, M), and the table of old checks complete. *After:* all before, and GM3's own end-to-end
+  step. The flow gains: the Map button and M; the first region's theme started, in place of "no run starts a theme"
+  (`Tools/Packaging/end_to_end.py`); a numbered destination; travel to Briarfield (39 km, 4.6 real seconds at 2×); the
+  clock moved; the map closed and travel paused; quit and continued with place, time and way kept; a border crossed
+  (Alderkeep to Greenwatch, 14 s at 2×) with the crossfade logged; a boat trip skipped. `--do` clicks an element's
+  middle only and has no step that waits for a log line, so the flow travels by the numbered buttons and needs that step
+  added.
+- **E5 The close** (the manager and the merge worker, S): the hand checks on Linux and Windows, package listings,
+  `make-data-pack.sh`, credits, docs, the tick in the plan. Then GM4 stops for the user's go.
+
+### Files that take turns
+
+- The ground's shaders: B6, then C3, C4 and C5 one after another, or two workers with a clear split.
+- `save.game`: one branch at a time. `StatFickGame.cs` and `SheetScreen.cs`: GM3's step 20, then B8, D1.
+- `render_scenes.py`, `make_models.py`, `compose_glow.py`, `ReferenceLimits.cs`, `Renderer3D.cs`, `Model.cs`,
+  `ModelData.cs`, `GltfImport.cs` and the package listings: after GM3's open step 18 branch.
+- `data.pak`: the merge worker runs `make-data-pack.sh` after every merge that changes a pack, GM3's and GM4's alike.
+- Blender: one run at a time on the PC, shared with GM3's art; look samples first, since C4 and C6 wait for them.
+
+### What the user approves, beside the questions
+
+The three drafts (A6), the look samples (A7), the window's pictures (B7), the music (B9), the models in batches (C6), the
+sounds (C9), the new land (D9), the continent against draft 6 (D10), the weather's looks (E1).
+
+## The old checks
+
+Every check of the old test client that touches the map, travel, the weather, the clock or the music's region switch, by
+its function, with the step that takes its rule over or the reason none does. Read on 2026-12-22 in all 49 `*-browser.js`
+files of `old-game/test-client/tests/` and in `old-game/test-client/smoke.cjs`. E4 shows that nothing here is left open.
+
+**Reasons used below.** *Later:* the rule belongs to another milestone, named. *Old saves:* it checks saves the port
+never imports. *Ended:* a decision removed what it checks.
+
+### The map's own checks
+
+| File and function | What it holds | Step or reason |
+| --- | --- | --- |
+| `map-browser.js` `runMapChecks` | the window, header, zone pill, removed controls | B8 |
+| | a new game at 08:00 in Alderkeep; save and load, a malformed world | B3 |
+| | zones at given spots, the road's edge between 1138 and 1139, river, speeds | B1 |
+| | the zones' level bands | A5 |
+| | hourly recovery, midnight, light, arrival without overshoot, kilometres counted | C1 |
+| | fit, zoom, a click that starts travel | C2 |
+| | pausing; closing pauses; a load keeps a paused journey | D1 |
+| | the level icon and Dev Mode's EXP | done in GM2 |
+| | encounters; daily skills; rest and camp; a battle stopping the clock; the guild | *later:* GM10; GM8; GM6; GM5 (the refusal is C1's); GM11 |
+| | an old skill cooldown carried over | *old saves* |
+| `map-browser.js` `runForcedEncounterChecks` | Force encounter | *later:* GM10 |
+| `map-browser.js` `runForcedRematchChecks` | rematches met on the map | *later:* GM11, GM14 |
+| `map-rework-browser.js` `checkContinentLayout` | origins, links, land, roads on land | A5, B1, B5; its empty regions *ended* (GP-9), their content C8 |
+| `map-rework-browser.js` `checkContinentRoutes` | ways across borders, off the roads only through entered regions | B2 |
+| `map-rework-browser.js` `checkContinentSaves` | a new game's start; a hero in water moved to land; a saved way kept, or planned again if it can't be walked | B3, D1 |
+| | the parchment follows the regions entered | C5 |
+| | everything open for saves from before task 8 (W15) | *old saves* |
+| | uncharted land's header and music (W28, W29) | *ended* (GP-9) |
+| | guild information across regions | *later:* GM11 |
+| `map-rework-browser.js` `checkRegionCrossfade` | 4 seconds between regions, the short switch for battles | A2, D3 |
+| `map-rework-browser.js` `checkBoatTrip` | 756 minutes, once; skipping; the picture's length | C1, D2 |
+| `map-rework-browser.js` `checkMountainAtmosphere` | the height by place; fog and clouds as you climb; the clear circle | A5, C5 |
+| `map-rework-browser.js` `checkCaravan` | who may travel where, km, fare, time, the list | B2, C1, D2 |
+| `map-rework-browser.js` `checkCarriage` | speeds, ground, planning, parking, switching itself off | B1, B2, D2; buying it *later:* GM6 |
+| `map-rework-browser.js` `checkContinentPainting` | owners, wandering border, roads keep their region's picture | B5 |
+| | coast and links drawn | C3 |
+| | parchment over unentered regions | C5 |
+| `map-speed-browser.js` `runMapSpeedChecks` | the speed saved | B3 |
+| | four buttons under the clock, Shift+1 to 4 on any layout, the narrow window | B8 |
+| | the four rates travelling and idle, whole minutes, a change in mid-journey, the sheet's clock; driven by hand in the port; its flaky timing's cause | C1, D1 |
+| | the boat's time fixed at any speed | D2 |
+| | rest and camp; the encounter and the battle that lock it | *later:* GM6; GM10, GM5 |
+| `coast-island-browser.js` `runCoastIslandChecks` | level ranges, towns, exits | A5 |
+| | the sea can't be crossed on foot | B2 |
+| | the boat both ways, 756 minutes each | D2 |
+| | each region's theme | D3 |
+| | encounters; the town guild | *later:* GM10; GM11 |
+| `adventure-improvements-browser.js` `runMapImprovementChecks` | every shortcut, disabled and hidden buttons, M, Ctrl, repeats, fields. It fails in the old game: it presses S for the Spell Shop task 3 removed | B8 |
+| | marks that keep their target while the clock draws; plus, zero | C2 |
+| | Space, X, the number keys | D1 |
+| | V, the boat | D2 |
+| | quest markers; shops, rest, camp; encounters | *later:* GM11; GM6; GM10 |
+| | Enter and Backspace at a border | *ended* (W23) |
+| `smoke.cjs` `run` | the map opens | B8, E4 |
+| | the clock saved and kept over a restart | B3 |
+| | Force encounter | *later:* GM10 |
+
+### Places and zones in other files
+
+| File and function | What it holds | Step or reason |
+| --- | --- | --- |
+| `new-areas-browser.js` `checkRiftZone` | the Rift's ellipse, only open mire taken, 3 km/h, Levels 45–55, the marsh 35–55 | A5, B1; its encounter chance GM10, quest levels GM11 |
+| `new-areas-browser.js` `checkRiftMap` | the Rift's name inside it; dark red-violet ground, no pools or scrub; the panel's texts | A5, C2; C4, C6; B8 |
+| `new-areas-browser.js` `checkRiftEncounters`, `checkRiftEnemies`, `checkRiftLooks`, `checkRiftDarkStrikes`, `checkRiftGuild` | the Rift's fights and hunts | *later:* GM10, GM9, GM9, GM5 and GM9, GM11 |
+| `shop-rework-browser.js` `checkInstituteOfMagic` | the island in the lake, the bridge, no other way over the water | A5, B1; its model and bridge C6; its button and window *later:* GM7 |
+| `shop-rework-browser.js` `checkHearthHome` | the site at the road's end, safe | A5, B1; the rest *later:* GM13 |
+| `shop-rework-browser.js` `checkShopsAndTailor`, `checkDoctorsOrdersHealing`, `checkDoctorsOrdersSources`, `checkNewTraps`, `checkReforgeRules` | they only stand the hero in a town | *later:* GM6, GM5 |
+| `shop-rework-browser.js` `checkOrnnInOldSaves` | | *old saves* |
+| `shop-rework-browser.js` `checkOrnnInGuildInformation` | opens the guild from the map | *later:* GM11, GM13 |
+| `music-browser.js` `runMusicChecks` | the theme by region, the volume kept over a change, the settings' line | D3 |
+| | the settings over an open map | B8 |
+| | the volume and the settings window | done in GM1 |
+| | battle and boss music | *later:* GM5, GM13, GM14 |
+| | the old mute setting carried over | *old saves* |
+
+### The guild, companions, shops and classes
+
+They use the map or the clock as a means. GM4 gives them the zones, the events and the marks' places.
+
+| File and function | Why it touches GM4 | Step or reason |
+| --- | --- | --- |
+| `guild-rework-browser.js` `runGuildBoardChecks` | a new day brings a new board | the day's event C1; the board GM11 |
+| `guild-rework-browser.js` `runGuildHuntChecks`, `runGuildCullChecks`, `runGuildDeliverChecks`, `runGuildSearchChecks`, `runGuildEscortChecks`, `runGuildTravelChecks`, `runGuildMarkerChecks`, `runGuildQuestCardChecks`, `runGuildSaveChecks`, `runGuildReworkChecks` | goals and markers in zones, travel minutes, the J key | *later:* GM11 |
+| `guild-rework-browser.js` `runGuildQuestLimitChecks`, `runGuildRewardChecks`, `runGuildCounterChecks`, `runGuildInteriorChecks`, `runGuildRecruitChecks`, `runGuildClassInformationChecks` | they stand the hero in a town; quests and recruits take their level from the region's range | *later:* GM11 (the ranges A5) |
+| `guild-browser.js` `runGuildChecks` | a marker's click sets the destination; days counted | *later:* GM11 |
+| `guild-rematches-browser.js` `runGuildRematchChecks` | rematches cleared on a region change, the boat included | the event C1; the rest GM11 |
+| `guild-information-browser.js` `runGuildInformationChecks`, `runGuildInformationDetailChecks`; `regional-guild-browser.js` `runRegionalGuildChecks` | opened from the map in several regions | *later:* GM11 |
+| `adventure-improvements-browser.js` `runCompanionImportChecks`, `runGreatHuntRewardChecks`, `runCombatRewardChecks`, `runAdventureImprovementsChecks` | the world is set up; the last only runs the others | *later:* GM11, GM11, GM5, none |
+| `companions-browser.js` `runCompanionChecks`; `settings-companions-browser.js` `runSettingsCompanionChecks`; `companion-class-features-browser.js` `runCompanionClassFeatureChecks` | an hour passes while their windows are open | the hour's event C1; companions GM11 |
+| `potion-rework-browser.js` `checkApothecaryShop`, `checkRecipeOffers` | the O key; the 6-hour stock | the event C1; the rest GM6 |
+| `potion-rework-browser.js` `checkForaging`, `checkCollectQuests` | zones, an hour a search | *later:* GM10, GM11 |
+| `potion-rework-browser.js` `checkAlchemyContent` | every zone of the forage tables is a zone of its region | *later:* GM10 (the zones' ids A5) |
+| `shop-browser.js` `runShopChecks`; `bloody-mary-browser.js` `runBloodyMaryChecks` | buttons in settlements, rest, the 6-hour stock | the event C1; the rest GM6 |
+| `new-masterworks-browser.js` `checkSparklingChance`, `checkSparklingEnemies`, `checkSparklingEncounterScreen`, `checkTreasureSeeker` | travel encounters | *later:* GM10; the last GM11 |
+| `newc-browser.js` `runNewClassChecks` | the surveyor's outlines, guild classes | *later:* GM8, GM11 |
+
+### Bosses
+
+They stand the hero in a region, and some check that a hunt's marker lies in its zone (B1's `zoneAt` serves them). The
+rules are *later*.
+
+| File and function | Milestone |
+| --- | --- |
+| `anatemis-browser.js` `runAnatemisChecks`, `runAnatemisReworkChecks`; `zik-lun-browser.js` `runZikLunChecks`; `nygheir-browser.js` `runNygheirChecks`; `juila-browser.js` `runJuilaChecks`; `gaian-boss-browser.js` `runGaianBossChecks`, `runGaianReworkChecks`; `cinder-bosses-browser.js` `runCinderBossChecks`, `runUrMatChecks`; `coast-lich-bosses-browser.js` `runCoastLichBossChecks`, `runDeepSeaKingChecks` | GM14 |
+| `saffron-boss-browser.js` `runSaffronBossChecks`, `runSaffronReworkChecks`; `coast-lich-bosses-browser.js` `runOolChecks` | GM16 (Saffron and Ool move to dungeons, DG33) |
+| `cinder-bosses-browser.js` `runOrnnChecks`; `talos-boss-browser.js` `runTalosBossChecks`, `runTankinaChecks`; `talos-edge-browser.js` `runTalosEdgeChecks`; `talos-cinematic-browser.js` `previewTalosCinematic` | GM13; the Church as a place on the map A5, C2, C6 |
+
+### No rule of GM4's inside
+
+- They only switch the idle clock off or use a constant: `combat-lifecycle-browser.js` `runLifecycleMeasurements`,
+  `runLifecycleChecks`; `limitless-browser.js` `checkVictoryScreenAtCap`; `artifact-rework-browser.js`
+  `checkArtifactsInOldSaves`, `checkArtifactCatalogue`.
+- The other checks of files named above stand the hero in a town at most: `artifact-rework-browser.js`
+  `checkArtifactWeaponHits`, `checkArtifactDamageAndDefense`, `checkArtifactTurnsAndBattleStart`,
+  `checkArtifactSpellsAndHealing`, `checkArtifactFallsAndRewards`, `checkArtifactStrikes`, `checkArtifactSheetEffects`,
+  `checkArtifactDrops`, `checkArtifactLooks`; `limitless-browser.js` `checkExoticForging`, `checkFletcher`,
+  `checkToughOut`, `checkWingedHussar`, `checkConnectedBalancer`, `checkExoticDrops`, `checkLimitlessLooks`,
+  `checkLimitlessUnlock`, `checkLimitlessLevels`, `checkEnemyScaling`, `checkMasterworkDropsDoubled`,
+  `checkBossStrikeLimit`, `checkCompanionGear`; `new-masterworks-browser.js` `checkSparklingRewards`, `checkMoneyshot`,
+  `checkLament`, `checkNobleHero`, `checkHexbaneCoat`, `checkShadowCrystal`; `potion-rework-browser.js` `checkBrewing`,
+  `checkPotionsInBattle`, `checkPoisons`, `checkAssimilator`, `checkIngredientDrops`, `checkAlchemyClasses`,
+  `checkAlchemySaves`.
+- A word in common only: `artifact-rework-browser.js` `checkMasterworkArtifacts` (an item named "Arrowtip Rain");
+  `enemy-healing-browser.js`.
+- Tools that render music, no checks: `talos-music-export-browser.js` `exportTalosBossMusic`,
+  `cinder-music-export-browser.js` `exportCinderBossMusic`.
+- No word of the map, travel, weather, clock or region music: `anatemis-drops`, `cinder-cinematic`, `class-revisions`,
+  `critical`, `jiruan-rework`, `masterwork-elementals`, `masterwork-rarity`, `new-races`, `party-loot`, `small-changes`
+  and `trap` (each `-browser.js`).
+
+## Not verified by anyone
+
+- Every speed in C# and every cost on a weak card. The rendering costs are arithmetic or from one fast card.
+- That shading in two tones shows anything on land this flat, and that models can stand upright under a camera from above
+  in every pass (ink, edges, shadows). A7 and C4 show it.
+- That .NET with the written-out `Hypot` and `JsMath.Pow` gives the old routes to the last bit; dusk's warmth is a sine
+  and may differ in the last bit. That Node's V8 and Chromium 152's agree on every number used here.
+- How land grown past today's coast looks at the seam. Nothing was tried.
+- Whether the old game's music cuts too when it changes inside a fade-in (A2 finds out), and what two themes at once
+  cost.
+- What blending the climates over borders does to their shares, and weather names flashing by in the header at double
+  speed: every change of a 3-hour weather is 5 seconds of travel, and 15 % of the prototype's stretches were under an
+  hour. The header may have to hold a name for a moment; the rules must not.
+- Faults 6 to 8 of the old window: read in the code, not run.
+- That four regions' packed sizes stand for all twenty; the tiles' loading time; the size of the models' pack.
+- That a vertex shader may read 16-bit height textures on every target GPU.
+- Whether soft puffs pass for clouds, what thousands of particles cost, what saving every 0.7 s costs as the save grows.
+- Windows' cursor sizes, and text that may shimmer when names move by parts of a pixel.
+- The new regions' names against other games.
+
+## How it works
+
+Each step writes its entry when it is done: what was built and where, what differs from the design above and why, the
+measured numbers, what the tests cover, what later steps need to know.
+
+### A1: the world's oracle
+
+*Not done yet.*
+
+### A2: the region crossfade
+
+*Not done yet.*
+
+### A3: the weather's rules
+
+*Not done yet.*
+
+### A4: captures of the old map
+
+*Not done yet.*
+
+### A5: the world's records
+
+*Not done yet.*
+
+### A6: the three new regions' drafts
+
+*Not done yet.*
+
+### A7: look samples
+
+*Not done yet.*
+
+### A8: the switch inside a fade-in, held sounds
+
+*Not done yet.*
+
+### B1: the continent's rules
+
+*Not done yet.*
+
+### B2: routes, the carriage's planner, caravans
+
+*Not done yet.*
+
+### B3: the world in the save
+
+*Not done yet.*
+
+### B4: the 17 regions' ground exported
+
+*Not done yet.*
+
+### B5: the land that can grow, the bake
+
+*Not done yet.*
+
+### B6: instances, culling, the continent's ground
+
+*Not done yet.*
+
+### B7: the window's pictures
+
+*Not done yet.*
+
+### B8: the window
+
+*Not done yet.*
+
+### B9: six pieces of music
+
+*Not done yet.*
+
+### B10: the climates as data
+
+*Not done yet.*
+
+### C1: time, stepping, recovery, trips
+
+*Not done yet.*
+
+### C2: camera, mouse, names and marks
+
+*Not done yet.*
+
+### C3: water, shore, rivers, roads
+
+*Not done yet.*
+
+### C4: the map's look, patterns, upright models
+
+*Not done yet.*
+
+### C5: parchment and the layer over the ground
+
+*Not done yet.*
+
+### C6: models by hand
+
+*Not done yet.*
+
+### C7: the scripted families
+
+*Not done yet.*
+
+### C8: the new regions' records and roads
+
+*Not done yet.*
+
+### C9: the sounds made
+
+*Not done yet.*
+
+### D1: the running clock and travel
+
+*Not done yet.*
+
+### D2: boat, caravan, carriage
+
+*Not done yet.*
+
+### D3: which theme plays
+
+*Not done yet.*
+
+### D4: where trees, rocks and ruins stand
+
+*Not done yet.*
+
+### D5: the real 3D map in the window
+
+*Not done yet.*
+
+### D6: weather in travel and header
+
+*Not done yet.*
+
+### D7: the fronts on the map
+
+*Not done yet.*
+
+### D8: falling weather, the ground's tint
+
+*Not done yet.*
+
+### D9: the new regions' land
+
+*Not done yet.*
+
+### D10: the continent approved
+
+*Not done yet.*
+
+### D11: Dev Mode's map tools
+
+*Not done yet.*
+
+### E1: the 23 events' looks
+
+*Not done yet.*
+
+### E2: the sounds wired
+
+*Not done yet.*
+
+### E3: the cost on a weak card
+
+*Not done yet.*
+
+### E4: end to end
+
+*Not done yet.*
+
+### E5: the close
+
+*Not done yet.*
+
+## Checks by hand on Linux
+
+What only a person at a real window can check, gathered by the steps as they land and by E5.
+
+*None yet.*
+
+## Status
+
+- **2026-12-22, A0 done (docs only, the branch `gm4-design`):** this design doc; GM4's section of `Docs/Game-Plan.md`
+  corrected; GM4-11 to GM4-18 answered, GM4-19 to GM4-47 open. Nothing of GM4 is built yet. A1 (`gm4-oracle`), A2
+  (`gm4-crossfade`) and A5 (`gm4-records`) started the same day beside it.

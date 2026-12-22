@@ -162,6 +162,8 @@ underground none, unless the dungeon or boss gives its own (WX17).
 
 ### 23. Starfall
 - **Where:** rare clear nights anywhere
+- **Since GM4-14 (the user, 2026-12-22):** more often on the Starpit Plain, the steppe region, than elsewhere
+  (`Docs/Game/World.md`)
 - **Travel:** no effect (looks: a meteor shower)
 - **Battle:** every spell slightly stronger
 
