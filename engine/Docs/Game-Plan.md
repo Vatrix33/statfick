@@ -3652,3 +3652,9 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   colours, patterns, water, mist and clouds, and how thickly trees, rocks and houses stand. The look samples' answers
   GM4-32 to GM4-35 and GM4-60 recorded (upright, bright and clear, towns that grow with the land, closed crowns, the
   four seasons). The full runs' counts follow (B4-COUNTS). `Docs/Game/World.md`, "How it works", "B4".
+- **2026-12-23, GM4 step B1 done: the continent's rules (the branch `gm4-continent` on step A5's commit):** what the ground
+  is at any point (region, zone, levels, speed, whether the carriage may go there and why not, the nearest settlement,
+  where a beaten hero is brought), the same as in the old game to the last bit, and by the same rules in the three new
+  regions and in a mod's. The one difference, a point exactly on 16 of the straight lines between two zones, nobody
+  can notice: a step beside the line it is gone. The full runs' counts follow (B1-COUNTS). `Docs/Game/World.md`, "How it
+  works", "B1".

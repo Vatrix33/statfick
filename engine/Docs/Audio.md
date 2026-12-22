@@ -422,7 +422,8 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   argument families of 4 Mi each, drawn from mulberry32 the same way in C, JavaScript and C#
   (random doubles, near 1 with large exponents, negative bases, specials, the composer's own
   arguments; for exp also every room response's arguments at 44.1 and 48 kHz), plus exp's slow
-  passes on their own. The score and composer against the old composer in Chromium
+  passes on their own. Beside them stands `Math.hypot` of two numbers (`JsMath.Hypot`, GM4 step B1: the world's distances),
+  in three families. The score and composer against the old composer in Chromium
   (`Reference/music-scores.json`, `music-logs.json`, `make-music-references.sh`): every theme's
   compiled score as a digest, lint's findings (none in the themes; small specs with clashes in
   `Reference/lint-specs.json`), and the whole performance of every theme (renderOffline's steps

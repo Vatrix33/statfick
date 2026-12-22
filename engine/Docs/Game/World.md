@@ -1185,7 +1185,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 ### Wave B
 
 - **B1 The continent's rules** (a worker, M): region, land, zones, speeds, carriage ground, nearest settlement. *After:*
-  A1, A5. *Owns:* `Continent*.cs`, `Hypot`. *Checked by:* the oracle's grids.
+  A1, A5. *Owns:* `Continent*.cs`, `Hypot`. *Checked by:* the oracle's grids. **Done 2026-12-23.**
 - **B2 Routes, the carriage's planner, caravans** (a worker, L). *After:* B1. *Owns:* `WorldRoutes*.cs`. Always the
   fastest way (GM4-53; "The rules"). *Checked by:* every journey of the oracle, both ways, on foot and by carriage, at
   most as long as the oracle's and over allowed ground all the way; Dunecross, Miragehold and Amberpost to Nocturne Keep
@@ -1431,8 +1431,9 @@ rules are *later*.
 - Every speed in C# and every cost on a weak card. The rendering costs are arithmetic or from one fast card.
 - That shading in two tones shows anything on land this flat, and that models can stand upright under a camera from above
   in every pass (ink, edges, shadows). A7 and C4 show it.
-- That .NET with the written-out `Hypot` and `JsMath.Pow` gives the old routes to the last bit; dusk's warmth is a sine
-  and may differ in the last bit. That Node's V8 and Chromium 152's agree on every number used here.
+- That .NET gives the old routes to the last bit, as it does the ground's rules (B1; `Hypot` is held to Chromium 152's
+  own V8); dusk's warmth is a sine and may differ in the last bit. That Node's V8 and Chromium 152's agree on every other
+  number used here.
 - How land grown past today's coast looks at the seam. Nothing was tried.
 - Whether the old game's music cuts too when it changes inside a fade-in (A2 finds out), and what two themes at once
   cost.
@@ -1503,8 +1504,9 @@ point by point (`Grids`, `Lines`, `Territory`) and a route's measures as one val
 - **The old planner remembers an edge's minutes** by the direction it met first, so an answer could depend on what was
   planned before. The oracle starts every search from an empty table; time an edge in the direction of travel. Between
   the 30 places, in five modes, it made no difference.
-- **Exactly on a straight line between two zones** the old code mixes < and ≤. No point of the oracle is on one, so the
-  records may include their edges everywhere.
+- **Exactly on a straight line between two zones** the old code mixes < and ≤, the records include their edges
+  everywhere. One point of the oracle is on such a line, the middle of the Crimson Divide's map ("B1" below names the
+  lines).
 - **A hero saved in the water** (B3) is put on the first ground on rings of 10 to 1,200 C, by `Math.cos` and `Math.sin`:
   about 30 cases of `world-correction` carry those doubles. .NET may differ from V8 in the last bit there: compare them
   within 1e-9.
@@ -1860,7 +1862,72 @@ and compared before and after. C8's test should keep its rules:
 
 ### B1: the continent's rules
 
-*Not done yet.*
+Done 2026-12-23. What the ground is at any point of the continent, by the records alone: a region a mod adds follows the
+same rules as the game's, and no region, zone or place is named in code.
+
+**Where:** `Game/Statventure.Game.Data/World/`: `Continent` (made once from `WorldTables`; asked by a point in C or by a
+region and a local point), `ContinentRegion` (a region made ready: its lines, zones and map), `ContinentLand` (the land
+with the ground kept on it) and `ContinentGround` (the answer). `JsMath.Hypot` in the engine is V8's `Math.hypot` of two
+numbers, held to Electron's own over 3 families of pairs (`v8-math.json`; `Docs/Audio.md`, step 6).
+
+**Asking it:**
+
+- `GroundAt(point, bonus, classes)`: region, local point, terrain (water, land, river, road), zone, settlement, site,
+  the zone's part with its own name (Foxglove Copse), river, km/h with the bonus, and why the carriage can't go there in
+  the old game's words (null: it can). `classes` are the traveller's, for the Vampire Citadel. The zones are made once
+  with their levels, speed and refusal, so a zone "near Town" is an object of its own beside the plain one.
+- `RegionAt`, `LandAt`, `Region(id)`, and on a region `ToLocal`, `ToContinent`, `NearestPlace`, `HeightAt` (the climb, 0
+  to 1, W32's smooth step) and `WildAt` (the zone a road or a town lies in).
+- `RetreatFrom(region, local, classes)`: where a beaten hero is brought (GM5), from retreat to retreat until a
+  settlement lets the hero in. From the Battlefield a vampire comes to Nocturne Keep, everyone else to Amberpost.
+- `DistanceTo(other, home, point)`: km to another region's ground, 0 on the border and without a jump there, never more
+  than the true distance (A3's blend, GM4-P26). `DepthAt(point)`: km to the nearest border (B10).
+
+**Held to the old game to the last bit:** the stamped land float for float (1,229,350 points), the region and whether
+one can stand there at 78,300 points of the whole map and 276 round the borders, land and local point at 265 more,
+terrain, zone, speed and carriage at 143,420 points of the regions' grids and 4,652 beside every line, the speeds with
+every bonus and the refusals' words at 160, the settlements at 609, and the halves of the 15 roads between regions. No
+tolerance.
+
+**The one difference: exactly on a straight line between two zones.** In the records a box's edge is the box's; the old
+code took it now in and now out. On 11 of the 27 lines both agree. On these 16 a point with exactly that coordinate has
+the other side's zone: High Stoneveil x 430 and 1190, y 295, 335 and 745; Summit x 440 and 1160, y 330 and 735;
+Mirrormere x 425; Crimson Divide y 250 and 500; Bloodstone y 430; Battlefield x 420 and 1170; Duskpine x 1130. A step to
+either side of the line nothing differs. One of the oracle's points lies on such a line, the middle of the Crimson
+Divide's map.
+
+**What the old game had no rule for:**
+
+- **The road between two regions** is cut where the ground changes hands. The old game cut it in the middle, which is
+  the border only when two maps lie straight across from each other, as all 15 pairs do; there the halves are the old
+  ones exactly. For a mod's region that lies askew the border is looked for on the way, and a third region whose ground
+  the road crosses gets its part.
+- **Land past the continent's picture.** A region's own land lies beside it, and where both reach the higher value
+  holds. Past every picture is sea, but for the ground kept under roads and places, so a road over the open sea to a new
+  land is one, as wide as any.
+
+**Measured** (Release, this PC, one thread): a point's whole ground takes 0.14 µs on average over the map and 0.20 µs on
+land, on foot or with the carriage; the region alone 0.09, the land 0.04, the wild's zone 0.10, the depth 0.23, the
+nearest settlement 0.15. No question takes memory. Making the continent takes 5 to 15 ms, the first time 32.
+
+**What the next steps need to know:**
+
+- **B2:** a region's `Roads` are its own, then its parts of the roads between regions in the links' order, each from the
+  link's end outwards, as the old graph had them. `GroundAt(region, local, …)` asks by one region's rules wherever the
+  point lies, as the old steps did. `Continent` never changes and may be asked from several threads.
+- **A3:** `RegionAt`, `DistanceTo`, `HeightAt` and `WildAt` are what `IWeatherWorld` asks; `WildAt(…).Id` is the zone's
+  id under roads and towns too, and whether the point is water is `GroundAt(…).Terrain`.
+- **C7:** `HeightAt` is the ground's height by the region alone. The old fog's wandering line (noise of 12 %) and its
+  fall-off over 700 C past the mountain are drawing and stay with the fog.
+- **C8:** the three new regions are empty in the records, so their ground is the last zone's, "Uncharted land". The test
+  puts A6's data files over them, which shows the form their records take.
+
+**Tests:** 38 new, 35 of the game and 3 of the engine (`HypotIsV8s`); 130 mutations, all killed, 27 of them only after
+tests were added for them. `ContinentOracleTests` holds the rules to the old game, `ContinentNewRegionTests` to A6's
+data files (zone, levels, speed and carriage at 12,000 points, towns, roads, rivers, the carriage's open ways), and
+`ContinentTests` has what the old game had no answer to, much of it with one region changed: Cinder Isle moved into the
+open sea shows what ground each kind of place, each road's end and each gap in the roads keeps, which the game's own
+land hides, because it is land there anyway. The full runs' counts follow (B1-COUNTS).
 
 ### B2: routes, the carriage's planner, caravans
 
@@ -2064,3 +2131,5 @@ What only a person at a real window can check, gathered by the steps as they lan
   (`Assets/Ground/`, 10.9 MB), 56 ground covers as records, and the look, the scatter, the single things and the banks
   in the regions' records. GM4-32 to GM4-35 and GM4-60 answered and recorded. Next on this ground: B5, the bake. The
   full runs' counts follow (B4-COUNTS).
+- **2026-12-23, B1 done (the branch `gm4-continent`):** the continent's rules, held to the oracle to the last bit; the one
+  difference is a point exactly on one of 16 lines between zones.

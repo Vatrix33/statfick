@@ -1533,6 +1533,12 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     `EntryListTests` (End goes to `world/continent`, an entry, not a folder).
   - Unsetting `WAYLAND_DISPLAY` doesn't keep a test's window off a compositor: Wayland then takes `wayland-0`. Run in a cage
     of your own.
+- 2026-12-23 (the PC, a worker on the branch `gm4-continent`): **GM4 step B1, the continent's rules**
+  (`Docs/Game/World.md`, "How it works", "B1"). Gotchas:
+  - `foreach` over an `IReadOnlyList<T>` and `Any` with a lambda take memory at every call; the rules asked thousands of times
+    a frame go by index. A test asks each question 1,600 times and expects 0 bytes.
+  - A sum of three doubles has an order: base, then the bonus for all ground, then the river's. Adding the two bonuses first
+    differs in the last bit for some.
 
 ## Found elsewhere (not fixed)
 

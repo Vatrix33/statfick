@@ -6029,6 +6029,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   (`world.cover`); the patterns' numbers, the scatter's densities, the single things and the banks in the regions'
   records. `Docs/Assets.md`, "The regions' ground"; `Docs/Game/World.md`, "How it works", "B4". 111 new game tests, the
   editor's extended by the new kind, 48 mutations, all killed; the full runs' counts follow (B4-COUNTS).
+- **GM4 step B1: the continent's rules (2026-12-23, on the branch `gm4-continent`, on step A5's `509fb254`):** region,
+  land, terrain, zone with its levels, speed, the carriage's ground, the nearest settlement and a beaten hero's
+  retreat at any point, from the records alone (`Continent` and its parts in `Game/Statventure.Game.Data/World/`), and
+  `JsMath.Hypot`, V8's to the last bit. Equal to the old game's answers to the last bit at about 227,000 points and
+  over the whole stamped land; the one difference is a point exactly on 16 of the straight lines between zones, where
+  a box now owns its edge. A road to a mod's region is cut at the real border and carries over the open sea. A point's
+  whole ground takes about 0.2 µs and no memory. `Docs/Game/World.md`, "How it works", "B1". 38 new tests (35 of the
+  game, 3 of the engine), 130 mutations, all killed; the full runs' counts follow (B1-COUNTS).
 
 ## Milestones
 

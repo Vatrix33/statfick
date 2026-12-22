@@ -5,7 +5,8 @@ namespace Statventure.Audio;
 /// them (Docs/Audio.md, step 6): <c>Math.exp</c> is LLVM libc's correctly rounded exp; <c>**</c> and
 /// <c>Math.pow</c> are V8's math::pow (src/numbers/ieee754.cc: NaN exponents, ±∞ exponents of ±1,
 /// x² and √x special cases, then std::pow, glibc's pow); <c>Math.round</c> is V8's (ceiling, then
-/// one less if that is more than half away).
+/// one less if that is more than half away); <c>Math.hypot</c> of two numbers is V8's (the larger times
+/// the root of the squares' sum over it).
 /// </summary>
 public static class JsMath
 {
@@ -25,6 +26,26 @@ public static class JsMath
         if (y == 0.5)
             return double.IsInfinity(x) ? double.PositiveInfinity : Math.Sqrt(x + 0);
         return Libm.Pow(x, y);
+    }
+
+    /// <summary>
+    /// <c>Math.hypot(x, y)</c> as V8 computes it, to the last bit: both over the larger, squared, added and rooted, times the
+    /// larger. (V8's sum is compensated, which counts from a third number on.) A plain
+    /// root of the squares' sum differs in the last bit in two of five pairs (public for the game's rules ported from the old scripts:
+    /// the world's distances, GM4 step B1). Never below the larger of the two.
+    /// </summary>
+    public static double Hypot(double x, double y)
+    {
+        x = Math.Abs(x);
+        y = Math.Abs(y);
+        if (double.IsInfinity(x) || double.IsInfinity(y))
+            return double.PositiveInfinity;
+        // (NaN on either side comes out as NaN.)
+        var (larger, smaller) = x < y ? (y, x) : (x, y);
+        if (larger == 0)
+            return smaller;
+        var share = smaller / larger;
+        return Math.Sqrt(1 + share * share) * larger;
     }
 
     internal static double Round(double x)

@@ -49,6 +49,29 @@ public class WorldModTests
     /// <summary>A fifth season, between the summer and the autumn.</summary>
     static WorldSeason Embertide => new() { Name = "Embertide", Order = 25, Days = 10, SnowLine = 0.9 };
 
+    const int Columns = 80, Rows = 60;
+
+    /// <summary>The isles' land: one round island.</summary>
+    static byte[] Cells()
+    {
+        var cells = new byte[Columns * Rows];
+        for (var row = 0; row < Rows; row++)
+            for (var column = 0; column < Columns; column++)
+                cells[row * Columns + column] = (byte)Math.Clamp(127 + 60 - Math.Sqrt(Math.Pow(column - 33, 2) + Math.Pow(row - 26, 2)) * 3, 0, 254);
+        return cells;
+    }
+
+    /// <summary>The mod's entries put over the game's world, as the rules read them (<see cref="ContinentTests"/>).</summary>
+    internal static void PutOver(TestWorld world)
+    {
+        world.Write("world/regions/ember-isles", Isles);
+        world.Write("world/links/bloodstone-coast--ember-isles", Causeway);
+        world.Write("world/weather/ember-rain", EmberRain);
+        world.Write("world/climates/ember-isles", Climate);
+        world.Write("world/seasons/embertide", Embertide);
+        world.Write("world/land/ember-isles", new WorldLand { X0 = 2900, Y0 = 13900, Step = 20, Unit = 4, Columns = Columns, Rows = Rows, Cells = Cells() });
+    }
+
     /// <summary>The mod's folder as its maker has it (the entries' JSON forms, the land's description and grey picture), packed as the packer packs it into the player's mods.</summary>
     static void MakeMod(ModsScratch scratch, WorldRegion region, WorldLink? link, WorldWeather weather, WorldClimate climate)
     {
@@ -71,12 +94,7 @@ public class WorldModTests
         Write("world/weather/fog", WorldDataTests.Committed.Weather["fog"] with { Name = "Sea Fog", RoadSpeed = 0.8 });
         Directory.CreateDirectory(Path.Combine(folder, "world/land"));
         File.WriteAllText(Path.Combine(folder, "world/land/ember-isles.land.json"), "{ \"x0\": 2900, \"y0\": 13900, \"step\": 20, \"unit\": 4, \"picture\": \"isles.png\" }");
-        const int columns = 80, rows = 60;
-        var cells = new byte[columns * rows];
-        for (var row = 0; row < rows; row++)
-            for (var column = 0; column < columns; column++)
-                cells[row * columns + column] = (byte)Math.Clamp(127 + 60 - Math.Sqrt(Math.Pow(column - 33, 2) + Math.Pow(row - 26, 2)) * 3, 0, 254);
-        Stb.WritePng(Path.Combine(folder, "world/land/isles.png"), columns, rows, 1, cells);
+        Stb.WritePng(Path.Combine(folder, "world/land/isles.png"), Columns, Rows, 1, Cells());
         var writer = new PackWriter();
         writer.AddFolder(folder, GameMods.GameKinds, Importers.Find(typeof(RecordTypes).Assembly, typeof(WorldRegion).Assembly));
         writer.Write(scratch["player/mods/ember-isles.pak"]);
