@@ -160,7 +160,7 @@ public sealed partial class Battle
         if (!target.Alive)
             return 0;
         var first = FirstStrikePercent(hit) > 0;
-        var amount = SplitsLight(hit) ? SplitLight(hit, target) : AmountOf(hit, target);
+        var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null ? SplitLight(hit, target) : ExpectedLight(hit, target);
         var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);
         if (lost > 0 && first)
         {

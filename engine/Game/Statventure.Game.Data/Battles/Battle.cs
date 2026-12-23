@@ -44,6 +44,9 @@ public sealed partial class Battle
     // A copy to try something on.
     readonly bool _copied;
 
+    // An action tried every way it can go (Mind/Battle.Tries.cs): the way it goes now stands in for the draws.
+    Fork? _ways;
+
     // The Phoenix Plumes that have claimed a fallen hero, by their wearer's id.
     readonly Dictionary<string, Plume> _plumes = new(StringComparer.Ordinal);
 
@@ -149,7 +152,8 @@ public sealed partial class Battle
         action();
         DecideReactions();
         Reckon();
-        while (Waiting is null && Current is { Alive: false })
+        // A try is over with its action: nobody's next turn is a part of it.
+        while (_ways is null && Waiting is null && Current is { Alive: false })
         {
             Advance();
             DecideReactions();
@@ -161,5 +165,5 @@ public sealed partial class Battle
     void Tell(BattleEvent happened) => _events.Add(happened);
 
     // A draw against a chance in percent, taken at 0 and 100 too (GM5-P4).
-    bool Roll(double percent) => !_foretelling && _random() * 100 < CombatRules.Chance(percent);
+    bool Roll(double percent) => _ways is { } ways ? ways.Comes(CombatRules.Chance(percent) / 100) : !_foretelling && _random() * 100 < CombatRules.Chance(percent);
 }

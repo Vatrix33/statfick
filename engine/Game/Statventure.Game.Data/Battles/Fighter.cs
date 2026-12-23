@@ -164,6 +164,9 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>What it keeps count of from one blow to the next.</summary>
     public FighterTally Tally { get; internal set; } = FighterTally.None;
 
+    /// <summary>What it remembers of its own actions, one no player leads (<see cref="Mind"/>).</summary>
+    public MindMemory Memory { get; set; } = MindMemory.None;
+
     /// <summary>The HP it has lost to damage in this battle.</summary>
     public double DamageSum { get; internal set; }
 
