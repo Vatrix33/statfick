@@ -69,6 +69,16 @@ user's go for GM4.** **Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps", "
 mannequins since step 18's batch 2a), and step 4's samples and steps 9's and 13's work in `claude-work/gm3/` on the PC
 (a cloud session can't see them).
 
+**Beside it, in cloud sessions (2026-12-23): GM4, GM5 and GM6, each on the user's go.** All of it is code, data and docs a
+machine without a GPU can make; every design doc has its steps with what each needs, its open questions and a Status.
+- **GM4** (`Docs/Game/World.md`): the weather's rules (step A3) and the three new regions' designs (A6) are there. Open:
+  GM4-19 to GM4-47.
+- **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn and the blows (A1 to A4), the figures'
+  battle machine (B1), skinning once a mesh (B2: owed are its times on the PC and 37 broken rules to try), the old
+  screen's captures (C1). **Next:** A5, what the consumables do in battle.
+- **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
+  buying and selling, the anvil (A1 to A5). **Next:** A6, the Apothecary. Open: GM6-15 to GM6-18.
+
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
 2026-12-04 on its design doc `Docs/Game/Hero.md` (the branch `gm2-design` from `8c7d07d`, `8a761b57`: the design and
