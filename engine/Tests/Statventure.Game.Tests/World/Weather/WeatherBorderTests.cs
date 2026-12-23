@@ -36,11 +36,12 @@ public class WeatherBorderTests
             {
                 var place = World.At(region.Id, x, y);
                 var before = Kind(0);
-                for (double minute = 7; minute < 90 * Day; minute += 7)
+                // a whole year and the turn into the next
+                for (double minute = 20; minute < 125 * Day; minute += 20)
                 {
                     var now = Kind(minute);
                     changes += now == before ? 0 : 1;
-                    Eases(minute - 7, before, minute, now);
+                    Eases(minute - 20, before, minute, now);
                     before = now;
                 }
 
@@ -63,7 +64,7 @@ public class WeatherBorderTests
     }
 
     [Fact]
-    public void TheTwoSidesOfABorderAreNeverMoreThanAStepApart()
+    public void TheTwoSidesOfABorderHaveTheSameWeather()
     {
         var rules = Rules();
         List<(WeatherPoint Here, WeatherPoint There)> borders = [];
@@ -74,62 +75,98 @@ public class WeatherBorderTests
         foreach (var (x, y) in new[] { (1700.0, 1100.0), (1700.0, 2300.0), (3500.0, 2300.0), (3500.0, 1100.0) })
             for (var i = 0; i < 8; i++)
                 borders.Add(Border(new(x + 3, y + i - 4), new(x - 3, y - i + 4)));
-        var differ = 0;
+        Assert.Equal(borders.Count, borders.Count(pair => World.RegionAt(pair.Here) != World.RegionAt(pair.There)));
+        var weathers = new HashSet<string>();
         foreach (var (here, there) in borders)
         {
-            Assert.NotEqual(World.RegionAt(here), World.RegionAt(there));
             for (double minute = 0; minute < 500 * Day; minute += 1367)
             {
-                string a = rules.WeatherAt(Seed, here, minute).Kind.Id, b = rules.WeatherAt(Seed, there, minute).Kind.Id;
-                differ += a == b ? 0 : 1;
-                Assert.False(Skips(a, b), $"{World.Name(here)} {a}, {World.Name(there)} {b} at the minute {minute}");
+                WeatherAnswer a = rules.WeatherAt(Seed, here, minute), b = rules.WeatherAt(Seed, there, minute);
+                Assert.True(a.Kind == b.Kind && Math.Abs(a.Intensity - b.Intensity) < 1e-6, $"{World.Name(here)} {a.Kind.Id} {a.Intensity}, {World.Name(there)} {b.Kind.Id} {b.Intensity} at the minute {minute}");
+                weathers.Add(a.Kind.Id);
             }
         }
-        Assert.True(differ > 1000, $"{differ}");
+        Assert.True(weathers.Count > 9, string.Join(" ", weathers));
+    }
+
+    [Fact]
+    public void AFewMetresToEitherSideOfABorderNoStepIsSkipped()
+    {
+        var rules = Rules();
+        var random = new System.Random(5);
+        var differ = 0;
+        for (var i = 0; i < 60_000; i++)
+        {
+            // the middles of the gaps between the columns and between the rows
+            var here = i % 2 == 0 ? new WeatherPoint(1700 + 1800 * random.Next(2), random.NextDouble() * 3400) : new(random.NextDouble() * 5200, 1100 + 1200 * random.Next(2));
+            var there = new WeatherPoint(here.X + random.NextDouble() - 0.5, here.Y + random.NextDouble() - 0.5);
+            var minute = random.NextDouble() * 500 * Day;
+            string a = rules.WeatherAt(Seed, here, minute).Kind.Id, b = rules.WeatherAt(Seed, there, minute).Kind.Id;
+            differ += a == b ? 0 : 1;
+            Assert.False(Skips(a, b), $"{here} {a}, {there} {b} at the minute {minute}");
+        }
+        Assert.True(differ > 40, $"{differ}");
     }
 
     [Fact]
     public void TwoRegionsFiveStepsApartMeetInTheMiddle()
     {
-        // one always under thunder (five steps), one always clear: 3 and 2 steps at the border, fading out over 30 km
+        // one always under thunder (five steps), one always clear: half of them at the border, fading out over 30 km to either side
         var rules = Rules([Region("a", 0, 0, new() { Spells = [new("thunder") { Always = true }] }), Region("b", 1, 0, new())]);
-        AssertDepths(rules, 1700 + 0.001, 2);
-        AssertDepths(rules, 1700 + 75.0, 5 * (0.75 / 1.75) - 0.5);
-        AssertDepths(rules, 1700 + 150.0, 5 / 3.0 - 0.5);
-        AssertDepths(rules, 1700 + 280.0, 0);
-        AssertDepths(rules, 1700 - 0.001, 3);
-        AssertDepths(rules, 1700 - 150.0, 5 - (5 / 3.0 - 0.5));
-        AssertDepths(rules, 1700 - 280.0, 5);
+        AssertDepth(rules, 1700 + 0.001, 2.5 - 1e-5, 1e-3);
+        AssertDepth(rules, 1700 - 0.001, 2.5 + 1e-5, 1e-3);
+        foreach (var km in new[] { 3, 7.5, 12, 15, 21, 28 })
+        {
+            // the neighbour counts by the third power of its nearness
+            var counts = Math.Pow(1 - km / 30, 3);
+            AssertDepth(rules, 1700 + km * Unit, 5 * counts / (1 + counts));
+            AssertDepth(rules, 1700 - km * Unit, 5 / (1 + counts));
+        }
+        AssertDepth(rules, 1700 + 300, 0);
+        AssertDepth(rules, 1700 - 300, 5);
     }
 
     [Fact]
-    public void TheNeighboursOfAFixedRuleComeUpToAStepBelowIt()
+    public void TheNeighboursOfAFixedRuleComeUpToIt()
     {
-        // always thunder by rule: the region has it to its edge, a quarter into the step
+        // always thunder by rule: the region has it to its edge, as deep in the step as a rule raises it
         var rules = Rules([Region("a", 0, 0, new() { Rule = new("thunder", "thunder") }), Region("b", 1, 0, new())]);
-        AssertDepths(rules, 1700 - 0.001, 4.25);
-        AssertDepths(rules, 1700 - 150.0, 4.25);
-        AssertDepths(rules, 1700 + 0.001, 3.25, 1e-3);
-        AssertDepths(rules, 1700 + 150.0, 3.25 / 2);
-        AssertDepths(rules, 1700 + 299.0, 3.25 / 300);
-        AssertDepths(rules, 1700 + 300.0, 0);
-    }
-
-    /// <summary>The place's weather as steps up the thunder's chain.</summary>
-    static void AssertDepths(WeatherRules rules, double x, double depth, double tolerance = 1e-4)
-    {
-        var answer = rules.WeatherAt(1, new(x, 500), 1000);
-        var chain = Chain("thunder");
-        Assert.Equal(depth, answer.Kind.Id == "blank" ? 0 : chain.IndexOf(answer.Kind.Id) + answer.Intensity, tolerance);
+        AssertDepth(rules, 1700 - 0.001, 4.75);
+        AssertDepth(rules, 1700 - 150.0, 4.75);
+        AssertDepth(rules, 1700 + 0.001, 4.75, 1e-3);
+        AssertDepth(rules, 1700 + 150.0, 4.75 / 2);
+        AssertDepth(rules, 1700 + 240.0, 4.75 / 5);
+        AssertDepth(rules, 1700 + 290.0, 0);
     }
 
     [Fact]
-    public void ADifferenceOfOneStepIsLeftAsItIs()
+    public void TwoFixedRulesSideBySideMeetInTheMiddleAndAThirdRegionComesUpToBoth()
     {
-        // a haze doesn't spread into a region without: only what is more than a step apart is moved
-        var rules = Rules([Region("a", 0, 0, new() { Spells = [new("haze") { Always = true }] }), Region("b", 1, 0, new())]);
-        Assert.Equal(("haze", 1.0), (rules.WeatherAt(1, new(1699.999, 500), 0).Kind.Id, rules.WeatherAt(1, new(1699.999, 500), 0).Intensity));
-        Assert.Equal("blank", rules.WeatherAt(1, new(1700.001, 500), 0).Kind.Id);
+        var rules = Rules([Region("a", 0, 0, new() { Rule = new("thunder", "thunder") }), Region("b", 1, 0, new() { Rule = new("drizzle", "thunder") }), Region("c", 0, 1, new()), Region("d", 1, 1, new())]);
+        AssertDepth(rules, 1700 - 0.001, (4.75 + 1.75) / 2, 1e-3);
+        AssertDepth(rules, 1700 + 0.001, (4.75 + 1.75) / 2, 1e-3);
+        AssertDepth(rules, 1700 + 150.0, 1.75 + 3 * (0.125 / 1.125));
+        AssertDepth(rules, 1700 + 300.0, 1.75);
+        // where all four meet, and along the borders of the two without a rule
+        foreach (var (x, y) in new[] { (-0.001, -0.001), (0.001, -0.001), (-0.001, 0.001), (0.001, 0.001) })
+            AssertDepth(rules, 1700 + x, (4.75 + 1.75) / 2, 1e-3, 1100 + y);
+        var weathers = new HashSet<string>();
+        for (var x = 1000; x <= 2400; x += 20)
+        {
+            WeatherAnswer above = rules.WeatherAt(1, new(x, 1100 - 0.001), 1000), below = rules.WeatherAt(1, new(x, 1100 + 0.001), 1000);
+            Assert.Equal((above.Kind, Math.Round(above.Intensity, 2)), (below.Kind, Math.Round(below.Intensity, 2)));
+            weathers.Add(above.Kind.Id);
+        }
+        Assert.Equal(["thunder", "downpour", "shower", "drizzle"], weathers);
+    }
+
+    /// <summary>The place's weather, as a depth on the thunder's chain: which step holds it, and how far it has come up to its middle.</summary>
+    static void AssertDepth(WeatherRules rules, double x, double depth, double tolerance = 1e-4, double y = 500)
+    {
+        var answer = rules.WeatherAt(1, new(x, y), 1000);
+        var step = (int)Math.Ceiling(depth - 0.5);
+        Assert.Equal(step == 0 ? "blank" : Chain("thunder")[step - 1], answer.Kind.Id);
+        Assert.Equal(step == 0 ? 0 : Math.Min(1, 2 * (depth - step + 0.5)), answer.Intensity, 2 * tolerance);
     }
 
     [Fact]

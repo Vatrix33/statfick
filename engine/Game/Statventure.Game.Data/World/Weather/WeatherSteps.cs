@@ -2,7 +2,9 @@ namespace Statventure.Game.Data.World.Weather;
 
 /// <summary>
 /// How heavy the weather is, as a place on the tree the kinds' easing makes: the clear sky is its root at depth 0, and the n-th step of a
-/// kind's chain holds the depths from just above n − 1 up to n. What moves without a jump on this tree never skips a step.
+/// kind's chain has its middle at the depth n and holds the depths from just above n − ½ up to n + ½; the last ends at its middle, where the
+/// kind is whole. Two chains part in the middle of the last step they share, so that step always shows in between. What moves without
+/// a jump on this tree never skips a step.
 /// </summary>
 readonly record struct WeatherSpot(int Kind, double Depth, WeatherCause Cause);
 
@@ -64,8 +66,11 @@ sealed class WeatherSteps
     /// <summary>The <paramref name="n"/>-th step of a kind's chain (0: the clear sky).</summary>
     public int Step(int kind, int n) => _step[kind * _width + n];
 
-    /// <summary>Which step of its chain a spot lies on. A spot at a step's very end stays on it when the last digits of a sum lift it a little.</summary>
-    public static int NumberAt(in WeatherSpot spot) => (int)Math.Ceiling(spot.Depth - Sliver);
+    /// <summary>Which step of its chain a spot lies on, 0 for the clear sky. A spot at a step's very end stays on it when the last digits of a sum lift it a little.</summary>
+    public static int NumberAt(in WeatherSpot spot) => Math.Max(0, (int)Math.Ceiling(spot.Depth - 0.5 - Sliver));
+
+    /// <summary>How far a spot has come up the step it lies on: 1 from the step's middle on.</summary>
+    public static double IntensityAt(in WeatherSpot spot, int number) => Math.Min(1, 2 * (spot.Depth - (number - 0.5)));
 
     /// <summary>How many steps two kinds' chains share.</summary>
     public int Common(int a, int b) => _common[a * _kinds.Length + b];
@@ -73,14 +78,30 @@ sealed class WeatherSteps
     /// <summary>A kind at its full strength.</summary>
     public WeatherSpot Full(int kind, WeatherCause cause) => new(kind, _depth[kind], cause);
 
-    /// <summary>What a spot weighs against another: the ranks of its step and the one below, in the measure it lies between them.</summary>
-    public double Weight(in WeatherSpot spot)
+    /// <summary>
+    /// How far one spot leads another whose chain parts from its own, 0 when it doesn't, half a step at most: the depth the one could lose
+    /// and the other gain before the other's step ranked above the one's (within the step they share the deeper leads). It never
+    /// changes faster than the depths do, and is the same by whatever kind on its chain a spot is called: one that isn't past the
+    /// middle of its step is half a step or more from the next, whichever that is, or from none.
+    /// </summary>
+    public double Lead(in WeatherSpot a, in WeatherSpot b)
     {
-        var n = Math.Max(1, (int)Math.Ceiling(spot.Depth));
-        if (_depth[spot.Kind] == 0)
-            return 0;
-        double below = _rank[Step(spot.Kind, n - 1)], own = _rank[Step(spot.Kind, n)];
-        return below + (own - below) * (spot.Depth - (n - 1));
+        double lead = 0, own = a.Depth, others = b.Depth;
+        int n = NumberAt(a), k = NumberAt(b), shared = Common(a.Kind, b.Kind);
+        while (lead < 0.5 && (n > shared || k > shared))
+        {
+            if (_rank[Step(a.Kind, n)] < _rank[Step(b.Kind, k)])
+                return lead;
+            double down = own - (n - 0.5), up = k + 0.5 - others, way = Math.Min(down, up);
+            lead += way;
+            own -= way;
+            others += way;
+            if (down <= up)
+                n--;
+            if (up <= down && ++k > _depth[b.Kind])
+                return 0.5;
+        }
+        return Math.Min(0.5, lead + Math.Max(0, (own - others) / 2));
     }
 
     /// <summary>The way between two spots along the tree, in steps.</summary>

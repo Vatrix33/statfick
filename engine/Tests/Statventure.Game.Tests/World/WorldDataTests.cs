@@ -75,7 +75,7 @@ public class WorldDataTests
     [Fact]
     public void TheWeathersClimatesSeasonsAndCoversFilesAreInTheRecordsForm()
     {
-        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 17), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 56) })
+        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 20), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 56) })
         {
             var files = Directory.GetFiles(Path.Combine(OldWorldConverter.SourceFolder, folder));
             Assert.Equal(count, files.Length);
@@ -436,7 +436,7 @@ public class WorldDataTests
             }, region.CarriageBarred);
             Assert.Equal(id switch { "stoneveil-summit" => 3, "high-stoneveil" or "verdigris-jungle" => 4, "gloamfen-marsh" => 3, _ => 5 }, region.Speed);
             Assert.Equal(id == "mirrormere-basin" ? ("Open Water", "The lake is impassable on foot. Follow the shore road.") : ("Open Sea", null), (region.WaterName, region.WaterRefusal));
-            Assert.Equal(region.Uncharted ? (null, null, null) : (id, "combat@" + id, id), (region.Theme, region.BattleTheme, region.Climate));
+            Assert.Equal(region.Uncharted ? (null, null, id) : (id, "combat@" + id, id), (region.Theme, region.BattleTheme, region.Climate));
         }
         var lake = Assert.Single(Committed.Regions["mirrormere-basin"].Lakes);
         Assert.Equal((740.0, 420.0, 480.0, 310.0), (lake.At.X, lake.At.Y, lake.Rx, lake.Ry));
@@ -449,7 +449,7 @@ public class WorldDataTests
 
     // ---------------- The weathers and climates ----------------
 
-    /// <summary>The 23 approved events in their list's order (<c>Docs/Port-Tasks/15_Weather/weather-list.md</c>), easing as decided (WX2–WX14); nothing not yet decided is set.</summary>
+    /// <summary>The 23 approved events in their list's order (<c>Docs/Port-Tasks/15_Weather/weather-list.md</c>), easing as decided (WX2–WX14; the rest in A3, <c>Docs/Game/World.md</c>, "The 23 events").</summary>
     [Fact]
     public void TheWeathersAreTheApprovedList()
     {
@@ -462,29 +462,31 @@ public class WorldDataTests
         Assert.Equal(new Dictionary<string, string>
         {
             ["thunderstorm"] = "torrential-rain", ["torrential-rain"] = "heavy-rain", ["heavy-rain"] = "light-rain", ["light-rain"] = "overcast", ["blizzard"] = "snowfall", ["heavy-ash"] = "ashfall",
+            ["snowfall"] = "overcast", ["hail"] = "light-rain", ["sandstorm"] = "gale", ["marsh-miasma"] = "fog", ["mana-storm"] = "overcast",
         }.OrderBy(e => e.Key, StringComparer.Ordinal), Committed.Weather.Where(w => w.Value.EasesTo is not null).Select(w => KeyValuePair.Create(w.Key, w.Value.EasesTo!)).OrderBy(e => e.Key, StringComparer.Ordinal));
-        // The clear sky is one of them, named by the continent, not by code; what a weather is elsewhere waits for its answer (GM4-20).
+        // The clear sky is one of them, named by the continent, not by code; snow that leaves the cold regions is rain.
         Assert.Equal("clear", Committed.Continent!.Clear);
         Assert.Equal("Clear", Committed.Weather[Committed.Continent.Clear].Name);
-        Assert.All(Committed.Weather.Values, w => Assert.Null(w.Elsewhere));
+        Assert.Equal([("snowfall", "light-rain"), ("blizzard", "heavy-rain")], Committed.Weather.Where(w => w.Value.Elsewhere is not null).Select(w => (w.Key, w.Value.Elsewhere!)));
     }
 
-    /// <summary>A climate for each region with content; the one rule decided is Stormwake's (WX15).</summary>
+    /// <summary>A climate for each region, those without content too; the one rule decided is Stormwake's (WX15).</summary>
     [Fact]
-    public void OnlyStormwakesClimateHasARuleYet()
+    public void EveryRegionHasAClimateAndOnlyStormwakesHasARule()
     {
-        Assert.Equal(Charted.Order(StringComparer.Ordinal), Committed.Climates.Keys);
+        Assert.Equal(Committed.Regions.Keys.Order(StringComparer.Ordinal), Committed.Climates.Keys);
         Assert.Equal(new WorldClimateRule { AtLeast = "light-rain", AtMost = "thunderstorm", NightSteps = 1, NightFrom = 20, NightUntil = 5 }, Committed.Climates["stormwake-hills"].Rule);
         Assert.All(Committed.Climates.Where(c => c.Key != "stormwake-hills"), c => Assert.Null(c.Value.Rule));
     }
 
-    /// <summary>The four seasons of 30 days, spring first (GM4-55, GM4-57); their snow lines, and all the climates have by season, wait for the climates' numbers (GM4 step A3).</summary>
+    /// <summary>The four seasons of 30 days, spring first (GM4-55, GM4-57), with the snow lines that bring the climates' winters down to the Foothills' northern half (GM4 step A3).</summary>
     [Fact]
     public void TheYearIsTheFourSeasonsOf30Days()
     {
-        Assert.Equal([("spring", "Spring", 10, 30, 0.0), ("summer", "Summer", 20, 30, 0.0), ("autumn", "Autumn", 30, 30, 0.0), ("winter", "Winter", 40, 30, 0.0)],
+        Assert.Equal([("spring", "Spring", 10, 30, -0.10), ("summer", "Summer", 20, 30, 0.40), ("autumn", "Autumn", 30, 30, -0.02), ("winter", "Winter", 40, 30, -0.33)],
             Committed.Seasons.Select(s => (s.Key, s.Value.Name, s.Value.Order, s.Value.Days, s.Value.SnowLine)));
-        Assert.All(Committed.Climates.Values, c => Assert.Empty(c.Seasons));
+        // every sky but the Hills' own rain changes with them
+        Assert.All(Committed.Climates, c => Assert.True(c.Value.Seasons.Count > 0 || c.Key == "stormwake-hills", c.Key));
     }
 
     // ---------------- The pack and the game ----------------
@@ -501,7 +503,7 @@ public class WorldDataTests
         using var pack = PackFile.Open(WorldPak);
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(20 + 15 + 23 + 17 + 4 + 56 + 1 + 1, pack.Entries.Count);
+        Assert.Equal(20 + 15 + 23 + 20 + 4 + 56 + 1 + 1, pack.Entries.Count);
     }
 
     /// <summary>The game's packs mounted as the game mounts them: the world is world.pak's, and every record of it passes its checks, its references among them.</summary>
@@ -515,14 +517,14 @@ public class WorldDataTests
         using var data = new VirtualFileSystem(Application.DataMounts(new ApplicationOptions(), folder["game"], _ => null));
         Assert.Equal(folder["game/packs/world.pak"], data.Origin(WorldNames.Continent));
         var world = WorldTables.Load(data);
-        Assert.Equal((20, 15, 23, 17, 4, 56, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
+        Assert.Equal((20, 15, 23, 20, 4, 56, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
         // The kinds of what the world's records name: its own and the music's themes.
         var lookup = new ModCheck.KindLookup(data.List(WorldNames.Folder).Concat(data.List(MusicNames.Themes)).ToDictionary(p => p, p => RecordTypes.NameOf(data.Load(GameMods.GameKinds, p).GetType()), StringComparer.Ordinal));
         foreach (var path in data.List(WorldNames.Folder))
             Assert.Equal((path, ""), (path, string.Join("; ", RecordChecks.Check(data.Load(GameMods.GameKinds, path), data, lookup))));
     }
 
-    /// <summary>The records name nothing of the regions without content (GM4-48 to GM4-50 named them; step C8 fills them): an uncharted id stands only in its own file's name and the converter's row.</summary>
+    /// <summary>The records name nothing of the regions without content (GM4-48 to GM4-50 named them; step C8 fills them): an uncharted id stands only in its own file's name, as its climate's there and in the converter's row.</summary>
     [Fact]
     public void AnUnchartedRegionsIdStandsOnlyInItsFilesName()
     {
@@ -531,6 +533,8 @@ public class WorldDataTests
         foreach (var file in Directory.GetFiles(OldWorldConverter.SourceFolder, "*.json", SearchOption.AllDirectories))
         {
             var text = File.ReadAllText(file);
+            if (empty.Contains(Path.GetFileNameWithoutExtension(file)))
+                text = text.Replace($"\"climate\": \"{Path.GetFileNameWithoutExtension(file)}\"", "", StringComparison.Ordinal);
             Assert.All(empty, id => Assert.DoesNotContain(id, text, StringComparison.Ordinal));
         }
         // Nor does any code.

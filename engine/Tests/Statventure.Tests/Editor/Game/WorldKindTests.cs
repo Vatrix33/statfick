@@ -25,7 +25,7 @@ public class WorldKindTests
         ("world.region", "Region", "world/regions", 20),
         ("world.link", "Region link", "world/links", 15),
         ("world.land", "Land", "world/land", 1),
-        ("world.climate", "Climate", "world/climates", 17),
+        ("world.climate", "Climate", "world/climates", 20),
         ("world.weather", "Weather", "world/weather", 23),
         ("world.season", "Season", "world/seasons", 4),
         ("world.cover", "Ground cover", "world/covers", 56),

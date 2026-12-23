@@ -3,7 +3,8 @@ namespace Statventure.Game.Data.World.Weather;
 /// <summary>
 /// The weather's rules (GM4 step A3; Docs/Game/World.md, "The weather"): the weather at a place and minute is worked out from the save's
 /// seed alone, never stepped, so it is the same after a reload, in any order of questions and for any minute ahead. Fronts drift with the
-/// wind and ease; standing weather wanders; spells come and go; borders blend. No kind of weather and no region is named here.
+/// wind and ease; standing weather wanders; spells come and go; borders blend. What the seasons change follows the minute a front or a
+/// spell begins at, and stays with it for its life. No kind of weather, no region and no season is named here.
 /// Safe to ask from several threads; a question makes no garbage once the fronts of its stretch of time are known.
 /// Only arithmetic every machine does alike: sums, products, quotients, square roots, rounding to whole numbers and hashes.
 /// </summary>
@@ -22,6 +23,7 @@ public sealed partial class WeatherRules
 
     readonly WeatherSteps _steps;
     readonly IWeatherWorld _world;
+    readonly double[] _snowLines;
     readonly WeatherRegion[] _regions;
     readonly Climate[] _climates;
     readonly int[] _byId;
@@ -30,25 +32,32 @@ public sealed partial class WeatherRules
 
     /// <param name="kinds">Every kind of weather there is, the clear sky among them.</param>
     /// <param name="clear">The clear sky's id.</param>
+    /// <param name="seasons">The year's seasons in their order.</param>
     /// <param name="regions">The regions, in the order the world numbers them.</param>
     /// <param name="wind">The continent's wind, for the climates without one; null: their fronts stay where they are born.</param>
     /// <param name="unitsPerKm">The continent's units in a kilometre.</param>
-    /// <exception cref="ArgumentException">A name stands for nothing, or a climate's standing weather or rule isn't on one chain.</exception>
-    public WeatherRules(IReadOnlyList<WeatherKind> kinds, string clear, IReadOnlyList<WeatherRegion> regions, WeatherWind? wind, double unitsPerKm, IWeatherWorld world)
+    /// <exception cref="ArgumentException">A name stands for nothing, a front or a spell lacks a number it needs, or a climate's standing weather or rule isn't on one chain.</exception>
+    public WeatherRules(IReadOnlyList<WeatherKind> kinds, string clear, IReadOnlyList<WeatherSeason> seasons, IReadOnlyList<WeatherRegion> regions, WeatherWind? wind, double unitsPerKm, IWeatherWorld world)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(unitsPerKm);
         _steps = new(kinds, clear);
+        Year = new(seasons);
+        _snowLines = [.. seasons.Select(season => season.SnowLine)];
         _world = world;
         _unitsPerKm = unitsPerKm;
         _regions = [.. regions];
-        _climates = [.. _regions.Select(region => new Climate(_steps, region))];
+        _climates = [.. _regions.Select(region => new Climate(_steps, Year, region))];
         _byId = [.. Enumerable.Range(0, _regions.Length).OrderBy(i => _regions[i].Id, StringComparer.Ordinal)];
         _mostSpells = _climates.Select(climate => climate.Spells.Length).DefaultIfEmpty(0).Max();
         _heights = [.. kinds.Select(kind => kind.Heights.Select(height => (height.Above, _steps.Find(height.Becomes, $"what \"{kind.Id}\" becomes"))).ToArray())];
         _births = Births(wind);
-        _longestLife = _births.Select(birth => birth.Form.LifeHigh * 60).DefaultIfEmpty(0).Max();
-        _stretches = new Stretch?[Math.Max(64, 4 * ((int)Math.Min(_longestLife / StretchMinutes, 1e6) + 2))];
+        _longestLife = _births.Select(birth => birth.Span + birth.Form.LongestLife).DefaultIfEmpty(0).Max();
+        _born = new Stretch<Front>?[Math.Max(64, 4 * ((int)Math.Min(_longestLife / StretchMinutes, 1e6) + 2))];
+        _alive = new Stretch<Passing>?[64];
     }
+
+    /// <summary>The year its climates follow: the date of a minute.</summary>
+    public WeatherYear Year { get; }
 
     /// <summary>The clear sky.</summary>
     public WeatherKind Clear => _steps[_steps.Clear];
@@ -84,14 +93,14 @@ public sealed partial class WeatherRules
         var over = new OverPlace(room);
         Collect(seed, place, minute, ref over);
         var most = over.Count + 1 + _mostSpells;
-        Span<Contender> contenders = most <= 32 ? stackalloc Contender[most] : new Contender[most];
+        Span<WeatherSpot> contenders = most <= 32 ? stackalloc WeatherSpot[most] : new WeatherSpot[most];
 
         var asked = new Question(seed, place, minute, _world.RegionAt(place));
         var spot = Blend(asked, over.Fronts, contenders);
         var number = WeatherSteps.NumberAt(spot);
         return number == 0
             ? new(Clear, 0, WeatherCause.None)
-            : new(_steps[_steps.Step(spot.Kind, number)], Math.Min(1, spot.Depth - (number - 1)), spot.Cause);
+            : new(_steps[_steps.Step(spot.Kind, number)], WeatherSteps.IntensityAt(spot, number), spot.Cause);
     }
 
     static void CheckMinute(double minute)
@@ -107,7 +116,7 @@ public sealed partial class WeatherRules
     }
 
     /// <summary>From 0 to 1 without a corner at either end.</summary>
-    static double Smooth(double part)
+    internal static double Smooth(double part)
     {
         var t = Math.Clamp(part, 0, 1);
         return t * t * (3 - 2 * t);

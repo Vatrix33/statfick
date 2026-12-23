@@ -111,7 +111,7 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-isles.pak", "The Ember Isles", "A Modder", "1.0", "Isles in the south.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((21, 16, 24, 18, 5, 57, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
+            Assert.Equal((21, 16, 24, 21, 5, 57, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
             Assert.Equal("Ember Ground", world.Covers[world.Regions["ember-isles"].Scatter[0].Density.Keys.First()].Name);
             Assert.Equal("ember-isles", world.Regions.Keys.Last());
             Assert.Equal(29, world.Regions["ember-isles"].Roads.Single().Points().Count);

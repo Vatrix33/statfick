@@ -1561,6 +1561,18 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - A record's new version is shown harmless by rendering every patch before, after with the old sources and after with the new
     ones, byte for byte, and by a pack made with the packer as it was before the change (`Data/Audio/sounds-of-version-1.pak`).
   - `audio.pak` changed means `make-data-pack.sh` too: `data.pak` holds a check over every pack.
+- 2026-12-23 (the PC, a worker on the branch `gm4-weather`): **GM4 step A3 done, with B10** (`Docs/Game/World.md`, "How it
+  works", A3). Gotchas:
+  - "No step is ever skipped" has to be asked of worlds nobody drew: 200 made at random, each asked at pairs of moments
+    ever closer together. A hand-made world and the real one passed while Light Rain could stand directly beside
+    Snowfall.
+  - Another version of the same thing, written without knowing this one, is the best second reader: its tests through an
+    adapter found six faults. Run them before comparing the code.
+  - A winner chosen by a small margin jumps when a third thing pushes both. Let every contender be held down by every other.
+  - A value over a border must not depend on which side asks: the mean of all near regions, the asker's own among them by
+    the same rule, not "mine, moved towards theirs".
+  - What drifts needs a wind in the data: the fit had one, the continent's record none, and the climates came out plausible
+    all the same. Compare the fitted world and the game's field by field before believing the shares.
 
 ## Found elsewhere (not fixed)
 

@@ -74,7 +74,7 @@ public class WeatherRulesTests
     public void ARegionAddedLeavesTheOthersWeatherAlone()
     {
         // a mod's region with weather of its own, first in the list, far out at sea
-        var added = Region("added", 9, 0, new() { Fronts = Counts(("cloud", 9), ("thunder", 9)), Spells = [new("haze") { Per30Days = 9, HoursLow = 5, HoursHigh = 9 }], Standing = new(Counts(("wind", 50))) });
+        var added = Region("added", 9, 0, new() { Fronts = Counts(("cloud", 9), ("thunder", 9)), Spells = [new("haze") { Per30Days = 9, Lasts = new(5, 7, 9) }], Standing = new(Counts(("wind", 50))) });
         WeatherRules before = Rules(), after = Rules([added, .. Regions]);
         var own = new HashSet<string>();
         List<WeatherFront> was = [], now = [];
@@ -87,14 +87,14 @@ public class WeatherRulesTests
             after.FrontsAt(Seed, minute, now);
             Assert.Equal(was, now.Where(front => front.Region.Id != "added"));
         }
-        Assert.Superset(new HashSet<string> { "cloud", "drizzle", "thunder", "haze", "wind" }, own);
+        Assert.Superset(new HashSet<string> { "cloud", "thunder", "haze", "wind" }, own);
     }
 
     [Fact]
     public void AWeatherAddedTakesItsPlaceByItsDataAlone()
     {
         // a mod's weather with its lighter step, in one region's climate: the others' fronts stay as they were
-        WeatherKind[] kinds = [.. Kinds, new("pollen") { Rank = 65, Front = new(60, 110, 15, 25, 20, 40), RoadSpeed = 0.75, Heights = [new(0.5, "snow")] }, new("petals") { EasesTo = "pollen", Rank = 66, Front = new(60, 110, 15, 25, 20, 40) }];
+        WeatherKind[] kinds = [.. Kinds, new("pollen") { Rank = 65, Front = new(60, 110, 15, 25, 20, 40), RoadSpeed = 0.75, Heights = [new(0.5, "snow")] }, new("petals") { EasesTo = "pollen", Rank = 66, Front = new(60, 110, SpeedHigh: 45), Lasts = new(4, 9, 16) }];
         WeatherRegion[] regions = [.. Regions.Select(region => region.Id == "far" ? region with { Climate = region.Climate! with { Fronts = Counts(("cloud", 2), ("wind", 1), ("ash", 0), ("cinders", 0), ("pollen", 2), ("petals", 9)) } } : region)];
         WeatherRules before = Rules(), after = Rules(regions, kinds);
         var place = World.At("far", 0.4, 0.5);
@@ -105,7 +105,7 @@ public class WeatherRulesTests
         {
             var kind = after.WeatherAt(Seed, place, minute).Kind.Id;
             seen.Add(kind);
-            Assert.True(Apart(last, kind, kinds) is ( <= 1, <= 1), $"from {last} to {kind} at the minute {minute}");
+            Assert.True(Apart(last, kind, kinds) <= 1, $"from {last} to {kind} at the minute {minute}");
             last = kind;
             if (minute % 360 != 1)
                 continue;
@@ -150,7 +150,7 @@ public class WeatherRulesTests
                     }
             }
         var digest = Convert.ToHexStringLower(hash.GetHashAndReset());
-        Assert.True(digest == "34fd9e460d7b8e0675409ad0b4c8945e1ed4bf924a9294844d9e107827173ce9", $"the weather's digest is {digest}");
+        Assert.True(digest == "6896cdf7174ed805e8921e8d8b9e1f815a3ac124d943be3d1a721e6e25847c9d", $"the weather's digest is {digest}");
     }
 
     [Fact]
@@ -225,19 +225,38 @@ public class WeatherRulesTests
         Refused("there is no weather \"slush\"", new() { LettingIn = Counts(("slush", 1)) });
         Refused("there is no weather \"slush\"", new() { Standing = new(Counts(("slush", 1))) });
         Refused("there is no weather \"slush\"", new() { Spells = [new("slush")] });
-        Refused("there is no weather \"slush\"", new() { Sources = [new("slush", default, 1)] });
+        Refused("there is no weather \"slush\"", new() { Sources = [new("slush", [new(default)], 1)] });
         Refused("there is no weather \"slush\"", new() { Rule = new("cloud", "slush") });
         Refused("\"thunder\" doesn't ease through \"snow\"", new() { Rule = new("snow", "thunder") });
         Refused("doesn't ease through \"wind\"", new() { Standing = new(Counts(("wind", 10), ("thunder", 10))) });
+        Refused("there is no season \"thaw\"", new() { Fronts = Counts(("cloud", 1)), Seasons = By(("thaw", Counts(("cloud", 1)))) });
+        Refused("there is no season \"thaw\"", new() { Spells = [new("haze") { Always = true, Seasons = Counts(("thaw", 1)) }] });
+        Refused("there is no season \"thaw\"", new() { Sources = [new("ash", [new(default)], 1) { Seasons = Counts(("thaw", 1)) }] });
+        Refused("\"wind\" in the season \"ice\" isn't among the year's", new() { Fronts = Counts(("cloud", 1)), Seasons = By(("ice", Counts(("wind", 1)))) });
+        Refused("needs a place", new() { Sources = [new("ash", [], 1)] });
+        Refused("needs both its hours or none", new() { Sources = [new("ash", [new(default)], 1) { From = 18 }] });
+        Refused("needs both its hours or none", new() { Sources = [new("ash", [new(default)], 1) { Until = 18 }] });
+        Refused("\"haze\" doesn't say how long it lasts", new() { Spells = [new("haze") { Per30Days = 1 }] });
         Refused("needs hours", new() { Standing = new(Counts(("wind", 10)), 0) });
+        Refused("\"drizzle\" before \"shower\" has no share", new() { Standing = new(Counts(("cloud", 10), ("shower", 10))) });
+        Refused("\"drizzle\" before \"shower\" has no share", new() { Standing = new(Counts(("cloud", 50), ("shower", 50))) });
+        // only what fills the whole time may begin above the lightest step
+        Refused("\"cloud\" before \"drizzle\" has no share", new() { Standing = new(Counts(("drizzle", 90))) });
+        _ = Alone(new() { Standing = new(Counts(("drizzle", 90), ("shower", 10))) });
         Wrong("two kinds of weather are called \"cloud\"", Blank, new("cloud"), new("cloud"));
         Wrong("eases in a circle", Blank, new("a") { EasesTo = "b" }, new("b") { EasesTo = "a" });
         Wrong("\"b\"", Blank, new("a") { EasesTo = "b" });
         Wrong("\"b\"", Blank, new("a") { Elsewhere = "b" });
         Wrong("\"b\"", Blank, new("a") { Heights = [new(0.5, "b")] });
+        Wrong("\"a\" doesn't say how fast it goes at most", Blank, new("a") { Lasts = new(1, 2, 3), Front = new(50, 100) });
+        Wrong("\"a\" stays for a time, so it has to move", Blank, new("a") { Lasts = new(1, 2, 3), Front = new(50, 100, SpeedHigh: 0) });
+        Wrong("\"a\" doesn't say how fast it goes at least", Blank, new("a") { Front = new(50, 100, null, 20, 10, 20) });
+        Wrong("\"a\" doesn't say how fast it goes at most", Blank, new("a") { Front = new(50, 100, 10, null, 10, 20) });
+        Wrong("\"a\" doesn't say how long it lives at least", Blank, new("a") { Front = new(50, 100, 10, 20, null, 20) });
+        Wrong("\"a\" doesn't say how long it lives at most", Blank, new("a") { Front = new(50, 100, 10, 20, 10, null) });
         Wrong("the clear sky", new WeatherKind("a"));
         Wrong("can't ease", new("blank") { EasesTo = "a" }, new("a"));
-        Assert.Throws<ArgumentOutOfRangeException>(() => new WeatherRules(Kinds, "blank", Regions, West, 0, World));
+        Assert.Throws<ArgumentOutOfRangeException>(() => new WeatherRules(Kinds, "blank", Seasons, Regions, West, 0, World));
 
         static void Refused(string names, WeatherClimate climate)
         {

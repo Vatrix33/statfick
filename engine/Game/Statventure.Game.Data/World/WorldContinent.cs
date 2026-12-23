@@ -35,7 +35,7 @@ public sealed record WorldContinent
     /// <summary>How the painted regions meet (the bake's: GM4 step B5).</summary>
     [Field(18)] [Help("How the painted regions grow into each other (not set: as the map's ground does it).")] public WorldBorders? Borders { get; init; }
 
-    /// <summary>The prevailing wind; null until it is decided (GM4's open questions).</summary>
+    /// <summary>The prevailing wind, which every climate without one of its own has. From the west (GM4 step A3): what drifts comes over the Sunward Coast and leaves by the Bloodstone Coast.</summary>
     [Field(19)] [Help("The wind the weather drifts on (not set: it stands still).")] public WorldWind? Wind { get; init; }
 
     [Check]

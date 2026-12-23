@@ -20,6 +20,12 @@ public sealed record WeatherKind(string Id)
     /// <summary>Its size, speed and life as a front; null: it doesn't drift.</summary>
     public WeatherFrontForm? Front { get; init; }
 
+    /// <summary>
+    /// How long its own, heaviest step stays where a front's middle passes; the lighter steps before and after come on top. The front's
+    /// speed and life follow from it. Null: the front has a speed and a life of its own.
+    /// </summary>
+    public WeatherLasts? Lasts { get; init; }
+
     /// <summary>What it becomes on high ground (rain is snow above the snow line), the lowest height first.</summary>
     public IReadOnlyList<WeatherHeight> Heights { get; init; } = [];
 
@@ -33,8 +39,20 @@ public sealed record WeatherKind(string Id)
     public double OffRoadSpeed { get; init; } = 1;
 }
 
-/// <summary>The range a front of a kind is drawn from: radius in km, speed in km/h, life in hours.</summary>
-public sealed record WeatherFrontForm(double RadiusLow, double RadiusHigh, double SpeedLow, double SpeedHigh, double LifeLow, double LifeHigh);
+/// <summary>
+/// The range a front of a kind is drawn from: radius in km, speed in km/h, life in hours. For a kind that <see cref="WeatherKind.Lasts"/>
+/// only the radius and <paramref name="SpeedHigh"/> count, the fastest it may go: what would have to go faster is smaller instead.
+/// </summary>
+public sealed record WeatherFrontForm(double RadiusLow, double RadiusHigh, double? SpeedLow = null, double? SpeedHigh = null, double? LifeLow = null, double? LifeHigh = null);
+
+/// <summary>How long something lasts, in hours: mostly near <paramref name="Usual"/>, seldom near the ends (GM4-56).</summary>
+public sealed record WeatherLasts(double Least, double Usual, double Most);
+
+/// <summary>
+/// A season (GM4-55, GM4-57). The year is all of them in their order, over and over from the clock's minute 0.
+/// <paramref name="SnowLine"/> is added to the height from which every weather becomes another (<see cref="WeatherKind.Heights"/>).
+/// </summary>
+public sealed record WeatherSeason(string Id, int Days = 30, double SnowLine = 0);
 
 /// <summary>From the height <paramref name="Above"/> (0–1) on, the weather becomes <paramref name="Becomes"/>.</summary>
 public sealed record WeatherHeight(double Above, string Becomes);
@@ -47,6 +65,9 @@ public sealed record WeatherClimate
 {
     /// <summary>Every weather the region's sky can have, and how many fronts of it are born here in 30 days (0: only as the edge of another, or from a neighbour).</summary>
     public IReadOnlyDictionary<string, double> Fronts { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>By season, the counts that stand in place of <see cref="Fronts"/>; what a season doesn't list keeps the year's.</summary>
+    public IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> Seasons { get; init; } = new Dictionary<string, IReadOnlyDictionary<string, double>>();
 
     /// <summary>
     /// How many of a front's steps get in from another region, 0 (none) to 1 (all): at a half, one of four steps comes over two steps
@@ -69,7 +90,7 @@ public sealed record WeatherClimate
 
 /// <summary>
 /// Standing weather: its strength wanders between values drawn every <paramref name="Hours"/> hours, so that each step of one
-/// chain holds its share of the time (percent; what they leave of 100 is without it).
+/// chain holds its share of the time (percent; what they leave of 100 is without it). It is the same in every season, its snow line too.
 /// </summary>
 public sealed record WeatherStanding(IReadOnlyDictionary<string, double> Shares, double Hours = 8);
 
@@ -86,14 +107,17 @@ public sealed record WeatherSpell(string Weather)
     /// <summary>How many begin in 30 days: with an hour at most one a day.</summary>
     public double Per30Days { get; init; }
 
+    /// <summary>By season, the count that stands in place of <see cref="Per30Days"/> (0: none begins).</summary>
+    public IReadOnlyDictionary<string, double> Seasons { get; init; } = new Dictionary<string, double>();
+
     /// <summary>It never ends.</summary>
     public bool Always { get; init; }
 
     /// <summary>The hour of the day it begins; null: any time.</summary>
     public double? From { get; init; }
 
-    public double HoursLow { get; init; }
-    public double HoursHigh { get; init; }
+    /// <summary>How long one lasts; only one that is <see cref="Always"/> there does without.</summary>
+    public WeatherLasts? Lasts { get; init; }
 
     /// <summary>The zones it lies over; none: the whole region, its water too.</summary>
     public IReadOnlyList<string> Zones { get; init; } = [];
@@ -105,12 +129,23 @@ public sealed record WeatherSpell(string Weather)
     public bool SameEverywhere { get; init; }
 }
 
-/// <summary>A place that sends out weather (the volcano's ash): the cloud is born there and spreads as it gathers.</summary>
-public sealed record WeatherOrigin(string Weather, WeatherPoint At, double Per30Days)
+/// <summary>What sends out weather from places of its own (the volcano's ash, fog off a coast): each cloud is born at one of them, drawn anew, and spreads as it gathers.</summary>
+public sealed record WeatherOrigin(string Weather, IReadOnlyList<WeatherPlace> Places, double Per30Days)
 {
+    /// <summary>By season, the count that stands in place of <see cref="Per30Days"/>.</summary>
+    public IReadOnlyDictionary<string, double> Seasons { get; init; } = new Dictionary<string, double>();
+
+    /// <summary>The hours of the day its clouds are born between, past midnight if need be; null: at any time.</summary>
+    public double? From { get; init; }
+
+    public double? Until { get; init; }
+
     /// <summary>The wind its clouds ride; null: the region's.</summary>
     public WeatherWind? Wind { get; init; }
 }
+
+/// <summary>One of the places a source sends its clouds from, with a wind of its own if it needs one (inland, off a coast).</summary>
+public sealed record WeatherPlace(WeatherPoint At, WeatherWind? Wind = null);
 
 /// <summary>A region as the weather needs it: its id, its rectangle in the continent's units (fronts are born for it there) and its climate (none: always clear).</summary>
 public sealed record WeatherRegion(string Id, double X0, double Y0, double X1, double Y1, WeatherClimate? Climate);
@@ -130,8 +165,11 @@ public interface IWeatherWorld
     /// <summary>The height a region gives a place, 0–1: what the snow line is measured with. The place can lie a little outside the region.</summary>
     double HeightAt(int region, WeatherPoint place);
 
-    /// <summary>The zone of a region a place lies in or, just outside the region, lies nearest to; null on water.</summary>
-    string? ZoneAt(int region, WeatherPoint place);
+    /// <summary>
+    /// How many kilometres a place lies inside a zone of a region, negative outside it, without a jump anywhere: its water and what other
+    /// zones take of it are outside. A place outside the region counts as the nearest one in it.
+    /// </summary>
+    double InsideZone(int region, string zone, WeatherPoint place);
 }
 
 /// <summary>Weather laid over a place for a time (Control Weather, GM7): within <paramref name="Radius"/> km, from one minute up to another. The clear sky's kind clears it.</summary>
@@ -153,14 +191,14 @@ public enum WeatherCause
 
 /// <summary>
 /// The weather at a place and minute. <paramref name="Intensity"/> says how far into its step it is: just above 0 where it takes over
-/// from the step it eases into, 1 where the next heavier would begin; 0 under a clear sky.
+/// from the step it eases into, 1 from the step's middle on; 0 under a clear sky.
 /// </summary>
 public readonly record struct WeatherAnswer(WeatherKind Kind, double Intensity, WeatherCause Cause);
 
 /// <summary>A front at a minute, in the continent's units (its velocity a minute).</summary>
 /// <param name="Kind">The heaviest it holds.</param>
 /// <param name="Region">The region it was born for.</param>
-/// <param name="Radius">How far it reaches now.</param>
+/// <param name="Radius">How far its lightest step reaches.</param>
 /// <param name="Strength">0–1: rising over the first fifth of its life, held, then falling to nothing.</param>
 /// <param name="Steps">How many steps its chain has.</param>
 /// <param name="Born">The minute it was born, and <paramref name="Life"/> how many it lives.</param>
@@ -170,7 +208,7 @@ public readonly record struct WeatherFront(WeatherKind Kind, WeatherRegion Regio
     /// <summary>How far from its middle the front is at least the step <paramref name="step"/> of its chain (1 the lightest), before the ground and the climates change it; 0 when it holds none of it now.</summary>
     public double Reach(int step)
     {
-        var left = 1 - (step - 1) / (Steps * WeatherRules.Fullness * Strength);
-        return left > 0 ? Radius * Math.Sqrt(left) : 0;
+        var out2 = WeatherRules.OutAt(step - 0.5, Steps, Strength);
+        return out2 > 0 ? Radius * Math.Sqrt(out2) : 0;
     }
 }

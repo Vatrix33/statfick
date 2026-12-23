@@ -1,8 +1,8 @@
 namespace Statventure.Game.Data;
 
 /// <summary>
-/// SplitMix64 (Vigna's <c>splitmix64.c</c>): the game's one mixing function (GM4-P8; Docs/Game/World.md, "A3: the
-/// weather's rules"). The run's randomness (<c>GameRandom</c>) fills its state with it; the weather hashes with it and
+/// SplitMix64 (Vigna's <c>splitmix64.c</c>): the game's one mixing function (GM4-P8; Docs/Game/World.md, "The
+/// weather"). The run's randomness (<c>GameRandom</c>) fills its state with it; the weather hashes with it and
 /// stays apart from the game's draws (GM1-5). Whole numbers only, so it gives the same on every machine.
 /// </summary>
 public static class SplitMix64

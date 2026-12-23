@@ -320,8 +320,8 @@ the user's go, its questions asked first (GP-6).
   - Port task 15's world weather (GP-10): the regions' climates as drifting, easing weather fronts, shown on the map,
     snow, sand and heavy rain slowing travel.
   - Started 2026-12-22 on the user's go, while GM3 is being finished: its ten questions answered early (2026-11-20),
-    GM4-11 to GM4-19 and GM4-28 to GM4-31 on 2026-12-22 ("Decisions for GM4"), 24 open; its design doc `Docs/Game/World.md`
-    (44 steps in five waves, the old world's oracle and the records first).
+    GM4-11 to GM4-18 on 2026-12-22 ("Decisions for GM4"), the detail round and what it raised by 2026-12-23; none is
+    open; its design doc `Docs/Game/World.md` (44 steps in five waves, the old world's oracle and the records first).
 - [ ] **GM5 Combat core: the battle, its rules and its stage:**
   - The turn meter, 5 AP, every action, damage, hit and crit, reactions, the old timed effects and task 12's 12
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
@@ -335,13 +335,15 @@ the user's go, its questions asked first (GP-6).
     GM6-46 to GM6-73 the next ("Decisions for GM6").
   - Blacksmith, Tailor, General Store and Apothecary in every settlement, stock windows, selling, the reforge anvil,
     brewing and recipes, resting and camping; the 71 consumables, 56 ingredients and 62 recipes; the new regions'
-    towns' shops with the rest (GP-9).
+    towns' shops with the rest (GP-9). The shops' stock lines name the day of the season (GM4-63): "Stock refreshes at
+    Summer 13 · 06:00".
   - Seven interiors (Blacksmith and General Store, castle and town; the Tailor; the Apothecary, castle and town), the
     anvil, the cauldron, the potion, poison, ingredient, trap and carriage models.
 - [ ] **GM7 Spells and magic: the spell book, Spell Augmentation and the Magic Towers:**
   - Task 12's 549 learnable spells and the 7 enemy-only ones, casting, summons, the spell book; Spell Augmentation and
     its menu; the Magic Tower and the Institute of Magic with their interiors; Control Weather offering port task 15's
-    shared set, retuned, and castable on the map (GP-10, WX10).
+    shared set, retuned, and castable on the map (GP-10, WX10). The Tower's and the Institute's stock lines name the day of
+    the season (GM4-63).
   - The spells' effects per element, the 12 Tier 10 animations reworked (SP47), the Augmentation menu's 12 circles.
 - [ ] **GM8 Classes: the 256:**
   - Task 10's drafts (with tasks 11–14's classes at their end): every class's requirements, levels, passives and
@@ -363,13 +365,15 @@ the user's go, its questions asked first (GP-6).
   - Up to three companions with full sheets, recruits and imports; the 15 guild halls, the seven quest types, the
     board, counter, tavern, hooded man (NC7), artifacts and trophies, the Quests card.
   - The two guild interiors as the detailed, clickable rooms task 2 asks for.
-  - The three new regions' guild services and quests with the rest (GP-9).
+  - The three new regions' guild services and quests with the rest (GP-9). An artifact's "Available again on" names the
+    day of the season (GM4-63).
 - **GM12, dissolved (GP-9, the user, 2026-11-20):** the three new regions are built by GM4 (the land, the towns on the
   map, the region themes) and filled in by GM6, GM9, GM10 and GM11 with their systems; the number is kept.
 - [ ] **GM13 The Church of Talos and Hearth Home, and the boss machinery:**
   - The boss machinery (phases, badges, boss music, intros held by the AI, the game's cutscene path, the boss
     simulator), built on the two site bosses: Tankina and Ornn with their mechanics, AI, retinues and four cutscenes.
   - Respecs, the Storm Reliquary (with Augmentation), Hearth Home's forge; the storm chapel and Hearth Home's own room.
+    The Reliquary's and the forge's stock lines name the day of the season (GM4-63).
   - Port task 15 (WX16): every boss whose mechanic does or could touch the weather looked at and integrated with it,
     asked first (here Tankina's gathering storm, Ornn's eruption); the same in GM14 and GM16.
 - [ ] **GM14 Bosses and Great Hunts:**
@@ -1483,9 +1487,9 @@ quests), GM13 (sites), GM16 (dungeon entrances, DG5, DG72).
 
 **Weight: XL.** About 5,800 old lines; terrain for 20 regions, 41 feature kinds, 30 places, the vehicles.
 
-**Open questions for the user.** GM4-1 to GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 are answered ("Decisions for GM4"
-below). **GM4-20 to GM4-27 and GM4-32 to GM4-47 are open:** the detail round, with options, the recommended one first, and the step that waits for each, in
-`Docs/Game/World.md`, "Open questions".
+**Open questions for the user.** GM4-1 to GM4-18 and GM4-48 to GM4-53 are answered ("Decisions for GM4" below), and
+so are the detail round, GM4-19 to GM4-47, and what it raised, up to GM4-74 (2026-12-22 and 23): **none is open.** The
+answers are in `Docs/Game/World.md`, each recorded by the step that carries it out.
 - GM4-1 **The map's finish:** (a) the 3D terrain in the cel, ink and hatching look, with the old map's parchment frame,
   compass, scale bar and inked labels [recommended: keeps the old map's character]; (b) the 3D terrain with its labels
   only.
@@ -1606,7 +1610,21 @@ option; the documents and their data are in `Docs/Game/New-Regions/`:
   autumn, and a calendar with seasons.
 - GM4-57 **A season's length:** 30 days, a year of 120; every new hero begins in spring.
 - GM4-63 **How the date is shown:** the day of the season, "Summer 12 · 08:00", from the second year on "Summer 12, Year 2
-  · 08:00"; shops "Stock refreshes at Summer 13 · 06:00". The count of all days goes.
+  · 08:00"; shops "Stock refreshes at Summer 13 · 06:00". The count of all days goes. GM4 shows it in the map's header and
+  on the sheet (step D1); every other line with a day in it follows in its own milestone, noted there: GM6, GM7, GM11, GM13.
+
+**The weather and what goes with it (the user, 2026-12-22, the question tool; step A3).** In full in `Docs/Game/World.md`:
+- GM4-20 **Which weather moves:** as drafted, but fog drifts too, off the coast, the lakes and the marsh (not the
+  recommendation).
+- GM4-21, GM4-54, GM4-62 **How often each comes:** realistic; every region's shares of time by season taken from a real
+  place like it, the table approved. The magical weather and Stormwake's rain stay as drafted.
+- GM4-22, GM4-56 **How long one lasts:** random, by kind, mostly near its usual length, seldom extreme.
+- GM4-23 **Slowdowns:** as drafted. GM4-26 **Heavy Ash:** 400 km (not the recommendation, 500).
+- GM4-39 **The towns' colours:** their region's stone and tile.
+- GM4-45, GM4-59 **The start screen's music:** a title theme of its own (not the recommendation), calm, then grand; the user
+  chooses from two or three drafts.
+- GM4-46 **Dev Mode's map tools:** yes. GM4-47 **The weather on the sheet:** yes, beside the time.
+- GM4-58, GM4-60 **The land by season:** its own colours and winter snow, approved from pictures.
 
 ## GM5 Combat core: the battle, its rules and its stage
 
@@ -3020,8 +3038,8 @@ early, on 2026-11-20 at the user's request, with the user's word GM3-6 on the ra
 started on 2026-12-04, its GM3-7, detail round (Q1–Q16) and three picture questions (O1–O3) answered that day
 (`Docs/Game/Arms.md`); GM4's the same day (GM4-4 by GP-9, the rest with a follow-up, GM4-2b; "Decisions for GM4"); they
 stay in the list below, marked. GM4 started on 2026-12-22: GM4-11, raised that day, and GM4-12 to GM4-18 were answered
-the same day, and so were GM4-48 to GM4-53, with the three new regions' drafts, GM4-19 and GM4-28 to GM4-31; GM4-20 to
-GM4-27 and GM4-32 to GM4-47 are open (`Docs/Game/World.md`, "Open questions"). The sound questions are asked with
+the same day, and so were GM4-48 to GM4-53, with the three new regions' drafts; GM4-19 to GM4-47
+and what they raised were answered by 2026-12-23 (`Docs/Game/World.md`). The sound questions are asked with
 their milestones (GM1-6).
 
 - GM3-1 Item models' detail: close-up / battle size / two models. Answered: close-up.
@@ -3073,8 +3091,16 @@ their milestones (GM1-6).
 - GM4-29 The weather in the header: both words / in place of the light's word. Answered: both.
 - GM4-30 The map's sounds: eleven / eight / fifteen. Answered: eleven.
 - GM4-31 Where the weather is heard: only on the open map / also on the sheet. Answered: only on the open map.
-- GM4-20 to GM4-27 and GM4-32 to GM4-47 GM4's detail round: the weather, the land's look, the start screen's music, Dev
-  Mode's map tools: `Docs/Game/World.md`, "Open questions".
+- GM4-20 to GM4-23, GM4-26, GM4-54, GM4-56 and GM4-62 The weather: what moves, how often, how long, how it slows, the ash.
+  Answered: fog drifts too; real climates by season; real lengths by kind; as drafted; 400 km.
+- GM4-39 The towns' colours. Answered: their region's.
+- GM4-45 and GM4-59 The start screen's music. Answered: a title theme of its own, calm, then grand.
+- GM4-46 Dev Mode's map tools. Answered: yes. GM4-47 The weather on the sheet. Answered: yes, beside the time.
+- GM4-58 and GM4-60 The land's look by season. Answered: yes, colours and snow.
+- GM4-73 and GM4-74 Two places where the climate table can't be met. Answered: the Summit's clear nights stay the
+  Aurora's, and the Saffron Expanse keeps the Gale round its sandstorms.
+- GM4-32 to GM4-47, the rest of GM4's detail round. Answered by 2026-12-23 and recorded by their steps:
+  `Docs/Game/World.md`.
 - GM5-1 Battle views. Answered: the 3D stage only.
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
@@ -3117,10 +3143,11 @@ their milestones (GM1-6).
 
 Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and the detail round Q1–Q42, 2026-11-15), GM3
 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
-2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 24 (GM4-20 to GM4-27, GM4-32 to
-GM4-47; GM4-4 answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to
-GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11
-2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 56 in all (55 when the plan was written).
+2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 0 (GM4-4
+answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to GM4-18
+and GM4-48 to GM4-53 on 2026-12-22, the others of the detail round and what they raised on 2026-12-22 and 23), GM5 0 (15 answered 2026-12-23),
+GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11 2, GM12 dissolved (GP-9), GM13 3,
+GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written).
 
 ## Status
 
@@ -3691,3 +3718,9 @@ GM4-19, GM4-28 to GM4-31 and GM4-48 to GM4-53 on 2026-12-22), GM5 0 (15 answered
 - **2026-12-22, GM4 step A3 done (the branch `gm4-weather`):** the weather's rules as a library with its tests, on a small
   made-up world; no numbers of the game's and nothing to see yet. The manager's GM4-P29. `Docs/Game/World.md`, "How it
   works", A3.
+- **2026-12-23, GM4 step A3's second part and B10 done (the branch `gm4-weather`):** the user's answers on the weather built:
+  four seasons, each region's weather from a real climate, random lengths by kind, fog that drifts off the water, Heavy
+  Ash to 400 km; the climates', weathers' and seasons' numbers in the records, found by a script from the decided table and
+  held to it by a test. Nothing to see yet. A cloud session had built A3 as well; this one stays, with that one's better
+  ideas taken over. GM4's answers above recorded; 36 questions open, none of them GM4's. The full runs' counts follow
+  (A3-COUNTS). `Docs/Game/World.md`, "How it works", A3.

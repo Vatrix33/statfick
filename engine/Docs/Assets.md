@@ -1859,7 +1859,8 @@ rules that read the records are later steps' (the continent's, the routes, the w
   old game had two orders for that; they give the same region everywhere (`TheNearestRegionIsTheOldGames`).
 - **Uncharted regions** hold their place and nothing else until their content comes (GM4 step C8). Their ids, `hollow-tors`,
   `starpit-plain` and `low-city` (GM4-48 to GM4-50, the user, 2026-12-22; the old game's `uncharted-highlands`, `-steppe` and
-  `-delta`), stand only in their files' names and the converter's row.
+  `-delta`), stand only in their files' names, as their climates' names in them, and in the converter's row. They have a
+  climate already, since weather drifts over them.
 - **How the layouts grow.** What a later step decides is a record type of its own, held as null (default null) or in an empty
   list, so that type goes to a version 2 and its holder stays version 1; choices are strings with `[Choices]`, which isn't in
   the signature; a new shape or path piece is a new version of that union only. A default of a record's own values is never
@@ -1871,8 +1872,10 @@ rules that read the records are later steps' (the continent's, the routes, the w
   (`OldWorldConverter`, `STATVENTURE_WORLD_DATA=write` with the tests of `WorldDataTests`) from the old game's modules,
   as the oracle's `world-sources` gives them (`Tests/Statventure.Game.Tests/Reference/old-game/world-sources.json`). It
   keeps the fields the old game has nothing for, so what later steps fill survives another run. The weathers, climates,
-  seasons and covers are files kept by hand; the converter only puts them in the records' form. Then
-  `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod check again.
+  seasons and covers are files kept by hand; the converter only puts them in the records' form. The climates' numbers, how
+  often each thing comes by season and how much a region lets in, are found from the decided shares of time
+  (`Tools/ClimateFit/shares.json`) by `Tools/Scripts/make-climates.sh` (GM4 step A3; `Docs/Game/World.md`, "The weather"),
+  which makes the pack too. Else `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod check again.
 - **Loading.** `WorldTables.Load(data)` is the game's: every kind by id, in order, read when first asked for; an entry in a
   folder that isn't of its kind is a `DataFileException`. `WorldTables.Read` is the checks', which passes over an entry that
   doesn't read (its own problem is reported where it is).
@@ -1906,7 +1909,7 @@ rules that read the records are later steps' (the continent's, the routes, the w
   broken once, and the fixtures of the frozen layouts.
   `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
   with the entry and the field. `WorldKindTests`: the kinds in the editor.
-- **Size and time.** `world.pak` is 194 KB (137 entries; 170 and 81 before step B4). The game's load
+- **Size and time.** `world.pak` is 209 KB (140 entries; 186 and 84 without step B4's covers and look). The game's load
   (`WorldTables.Load`, Release, six in one process): the first 0.15 s with the code compiled on the way, then 3 to 20
   ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s longer with it (18.0 s
   over 29 packs, 17.5 over 28).

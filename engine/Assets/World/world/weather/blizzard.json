@@ -1,12 +1,25 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1
   },
   "name": "Blizzard",
   "order": 100,
-  "rank": 0,
+  "rank": 90,
   "easesTo": "snowfall",
-  "roadSpeed": 1,
-  "offRoadSpeed": 1,
+  "elsewhere": "heavy-rain",
+  "front": {
+    "radiusLow": 45,
+    "radiusHigh": 110,
+    "speedHigh": 50
+  },
+  "lasts": {
+    "least": 3,
+    "usual": 7,
+    "most": 24
+  },
+  "roadSpeed": 0.6,
+  "offRoadSpeed": 0.5,
   "heights": []
 }

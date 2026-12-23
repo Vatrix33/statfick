@@ -1,10 +1,398 @@
 {
   "$types": {
-    "world.climate": 1
+    "world.climate": 1,
+    "world.climate-season": 1,
+    "world.spell": 1,
+    "world.lasts": 1,
+    "world.weather-source": 1,
+    "world.source-place": 1,
+    "world.point": 1,
+    "world.wind": 1
   },
-  "fronts": {},
-  "seasons": {},
-  "lettingIn": {},
-  "spells": [],
-  "sources": []
+  "fronts": {
+    "overcast": 7.87,
+    "light-rain": 11.7,
+    "heavy-rain": 4.86,
+    "torrential-rain": 0,
+    "thunderstorm": 6.68,
+    "fog": 0,
+    "gale": 0.296,
+    "snowfall": 0.00304,
+    "ashfall": 0,
+    "heavy-ash": 0,
+    "mana-storm": 2.68
+  },
+  "seasons": {
+    "spring": {
+      "fronts": {
+        "overcast": 7.88,
+        "light-rain": 14.9,
+        "heavy-rain": 6.81,
+        "thunderstorm": 4.25,
+        "gale": 0.742,
+        "snowfall": 0,
+        "mana-storm": 2.71
+      }
+    },
+    "summer": {
+      "fronts": {
+        "overcast": 0.149,
+        "light-rain": 2.39,
+        "heavy-rain": 0.0062,
+        "thunderstorm": 11.8,
+        "gale": 0.0824,
+        "snowfall": 0,
+        "mana-storm": 2.7
+      }
+    },
+    "autumn": {
+      "fronts": {
+        "overcast": 10.3,
+        "light-rain": 11.5,
+        "heavy-rain": 3.81,
+        "thunderstorm": 10.7,
+        "gale": 0.327,
+        "snowfall": 0,
+        "mana-storm": 2.61
+      }
+    },
+    "winter": {
+      "fronts": {
+        "overcast": 13.1,
+        "light-rain": 18,
+        "heavy-rain": 8.83,
+        "thunderstorm": 0,
+        "gale": 0.0309,
+        "snowfall": 0.0122,
+        "mana-storm": 2.68
+      }
+    }
+  },
+  "lettingIn": {
+    "overcast": 0.75,
+    "light-rain": 0.65,
+    "heavy-rain": 0.65,
+    "torrential-rain": 0.65,
+    "thunderstorm": 0.65,
+    "gale": 0.92,
+    "snowfall": 0.76,
+    "blizzard": 0.76,
+    "drought": 0.6,
+    "sandstorm": 0.6,
+    "hail": 0.65,
+    "ashfall": 0.68,
+    "spore-bloom": 0.6,
+    "marsh-miasma": 0.6,
+    "aurora": 0.6,
+    "blood-moon": 0.6,
+    "starfall": 0.6
+  },
+  "spells": [
+    {
+      "weather": "frost",
+      "per30Days": 0.855,
+      "seasons": {
+        "spring": 0,
+        "summer": 0,
+        "autumn": 0,
+        "winter": 3.42
+      },
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 6,
+        "usual": 10,
+        "most": 12
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": false
+    },
+    {
+      "weather": "blood-moon",
+      "per30Days": 0.5,
+      "seasons": {},
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 9,
+        "usual": 9,
+        "most": 9
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": true
+    },
+    {
+      "weather": "starfall",
+      "per30Days": 1,
+      "seasons": {},
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 9,
+        "usual": 9,
+        "most": 9
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": true
+    }
+  ],
+  "sources": [
+    {
+      "weather": "fog",
+      "places": [
+        {
+          "at": {
+            "x": 1011,
+            "y": -357
+          },
+          "wind": {
+            "from": 4,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 726,
+            "y": -286
+          },
+          "wind": {
+            "from": 339,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1011,
+            "y": -286
+          },
+          "wind": {
+            "from": 4,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1297,
+            "y": -286
+          },
+          "wind": {
+            "from": 16,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 654,
+            "y": -214
+          },
+          "wind": {
+            "from": 331,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1154,
+            "y": -214
+          },
+          "wind": {
+            "from": 7,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 154,
+            "y": -143
+          },
+          "wind": {
+            "from": 44,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 440,
+            "y": -143
+          },
+          "wind": {
+            "from": 323,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 154,
+            "y": -71
+          },
+          "wind": {
+            "from": 42,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 440,
+            "y": -71
+          },
+          "wind": {
+            "from": 328,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1583,
+            "y": -71
+          },
+          "wind": {
+            "from": 51,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 440,
+            "y": 0
+          },
+          "wind": {
+            "from": 332,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 226,
+            "y": 71
+          },
+          "wind": {
+            "from": 38,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 226,
+            "y": 143
+          },
+          "wind": {
+            "from": 35,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1654,
+            "y": 143
+          },
+          "wind": {
+            "from": 83,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1654,
+            "y": 286
+          },
+          "wind": {
+            "from": 98,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1654,
+            "y": 357
+          },
+          "wind": {
+            "from": 98,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1726,
+            "y": 429
+          },
+          "wind": {
+            "from": 92,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1583,
+            "y": 571
+          },
+          "wind": {
+            "from": 81,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1654,
+            "y": 643
+          },
+          "wind": {
+            "from": 81,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1654,
+            "y": 786
+          },
+          "wind": {
+            "from": 90,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1583,
+            "y": 929
+          },
+          "wind": {
+            "from": 97,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1654,
+            "y": 1000
+          },
+          "wind": {
+            "from": 95,
+            "spread": 40
+          }
+        },
+        {
+          "at": {
+            "x": 1726,
+            "y": 1071
+          },
+          "wind": {
+            "from": 93,
+            "spread": 40
+          }
+        }
+      ],
+      "per30Days": 5.91,
+      "seasons": {
+        "spring": 5.32,
+        "summer": 2.8,
+        "autumn": 5.13,
+        "winter": 10.4
+      },
+      "from": 18,
+      "until": 6
+    }
+  ]
 }

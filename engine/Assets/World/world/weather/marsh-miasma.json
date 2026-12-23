@@ -4,7 +4,8 @@
   },
   "name": "Marsh Miasma",
   "order": 190,
-  "rank": 0,
+  "rank": 30,
+  "easesTo": "fog",
   "roadSpeed": 1,
   "offRoadSpeed": 1,
   "heights": []

@@ -303,8 +303,8 @@ static class OldWorldConverter
                 Water = l.TryGetProperty("kind", out var kind) && (kind.GetString() == "river" ? true : throw new InvalidDataException($"a painted name of the kind {kind}")),
             })],
             Theme = uncharted ? null : id, BattleTheme = uncharted ? null : "combat@" + id,
-            // A climate of its own by the same name (its numbers are its file's: GM4 step B10).
-            Climate = uncharted ? null : id,
+            // A climate of its own by the same name (its numbers are its file's: GM4 step A3), the regions without content too: weather drifts over them.
+            Climate = id,
         };
     }
 

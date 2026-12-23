@@ -1,10 +1,22 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1
   },
   "name": "Gale",
   "order": 80,
-  "rank": 0,
+  "rank": 40,
+  "front": {
+    "radiusLow": 50,
+    "radiusHigh": 130,
+    "speedHigh": 70
+  },
+  "lasts": {
+    "least": 2,
+    "usual": 7,
+    "most": 24
+  },
   "roadSpeed": 1,
   "offRoadSpeed": 1,
   "heights": []

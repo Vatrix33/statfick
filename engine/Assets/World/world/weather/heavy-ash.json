@@ -1,11 +1,20 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 1,
+    "world.front": 1
   },
   "name": "Heavy Ash",
   "order": 160,
-  "rank": 0,
+  "rank": 110,
   "easesTo": "ashfall",
+  "front": {
+    "radiusLow": 400,
+    "radiusHigh": 400,
+    "speedLow": 0,
+    "speedHigh": 1,
+    "lifeLow": 24,
+    "lifeHigh": 48
+  },
   "roadSpeed": 1,
   "offRoadSpeed": 1,
   "heights": []

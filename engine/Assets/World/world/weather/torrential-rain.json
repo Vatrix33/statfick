@@ -1,12 +1,34 @@
 {
   "$types": {
-    "world.weather": 1
+    "world.weather": 1,
+    "world.front": 1,
+    "world.lasts": 1,
+    "world.weather-height": 1
   },
   "name": "Torrential Rain",
   "order": 50,
-  "rank": 0,
+  "rank": 70,
   "easesTo": "heavy-rain",
+  "front": {
+    "radiusLow": 25,
+    "radiusHigh": 80,
+    "speedHigh": 55
+  },
+  "lasts": {
+    "least": 0.25,
+    "usual": 0.75,
+    "most": 2
+  },
   "roadSpeed": 1,
-  "offRoadSpeed": 1,
-  "heights": []
+  "offRoadSpeed": 0.7,
+  "heights": [
+    {
+      "above": 0.45,
+      "becomes": "snowfall"
+    },
+    {
+      "above": 0.6,
+      "becomes": "blizzard"
+    }
+  ]
 }

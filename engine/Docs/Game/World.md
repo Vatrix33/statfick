@@ -71,7 +71,6 @@ for each.
 - **GM4-18 The carriage in the new regions: "By the ground, with a way through (Recommended)".** Not over rock, marsh or
   water (W10), but every new region has an open way through besides its roads. This settles W10 against W33's "the
   uncharted land may be crossed". (Not everywhere, rock and shallows included; not on roads only.)
-
 - **GM4-24 When night begins for Stormwake's heavier rain (WX15): "20:00 to 05:00".** Not the recommendation: the rain is
   one step heavier only while the map's header says "Night". (Not 18:00 to 06:00, as the old game, while the lanterns
   burn.)
@@ -98,8 +97,39 @@ The five about the sound and the window, answered in the evening:
 - **GM4-31 Where rain, hail, thunder and wind are heard: "Only on the open map (Recommended)".** (Not also on the sheet,
   softer.)
 
-GM4-20 to GM4-23, GM4-26 and GM4-36 to GM4-47 are the open ones ("Open questions"); GM4-32 to GM4-35 are answered below.
-Six more came with A6's drafts and were answered at once:
+The weather's answers and those about the start screen, Dev Mode, the sheet and the towns' colours (2026-12-22, step A3):
+- **GM4-20 Which weather moves over the land: "Fog drifts too".** Not the recommendation: as drafted (table "Which events
+  move"), but fog also drifts, for some hours, off the coast, the lakes and the marsh.
+- **GM4-21 How often each weather comes: "It should be realistic"** (own words), made precise by **GM4-54: "Real climates
+  (Recommended)".** Each region takes its shares of time from a real place like it; the magical weather (ash, spores,
+  miasma, the Rift, the skies) and Stormwake's rain stay as drafted. **GM4-62 The table that came of it, by region and
+  season: "As real (Recommended)"** (under "Climates"). (Not more wild weather, with thunder, gales, hail, blizzards and
+  sandstorms about three times as often; not clear skies about a third more often.)
+- **GM4-22 How long one weather lasts: "Random, with weighted for realism"** (own words), made precise by **GM4-56: "Real
+  lengths by type (Recommended)".** Each weather has a range of its own, mostly near its usual length, seldom extreme.
+- **GM4-23 How much bad weather slows travel: "As drafted (Recommended)"** (table "Slowdowns"). (Not half as much; not
+  half as much again.)
+- **GM4-26 How far Heavy Ash reaches: "400 km".** Not the recommendation (500 km); not 650.
+- **GM4-39 The towns in their region's colours: "Yes, stone and tile (Recommended)".**
+- **GM4-45 What plays on the start screen: "A title theme of its own".** Not the recommendation (the Alder Vale's theme).
+  **GM4-59 Its mood: "Calm, then grand (Recommended)"**: quiet like embers in a hearth, growing into a broad melody. The
+  user hears two or three drafts before one is chosen.
+- **GM4-46 Dev Mode's map tools: "Yes (Recommended)"**: own the carriage, open every region and caravan, set the hour,
+  the season and the weather.
+- **GM4-47 The weather on the character sheet: "Yes, beside the time (Recommended)".**
+- **GM4-58 The land's look by season: "Yes, colours and snow (Recommended)"**: fresh green in spring, golden fields in
+  summer, red and yellow woods in autumn, snow on the ground in winter where it gets cold; deserts, jungle and Cinder Isle
+  nearly the same. **GM4-60 The four seasons as pictures: "Approve (Recommended)".**
+- **GM4-73 The Stoneveil Summit, Frost against the Aurora, which need the same clear nights: "Keep the Aurora
+  (Recommended)"** (2026-12-23). The clear nights belong to the Aurora, 5 % of the time as in the table; Frost comes to
+  about 3 % over the year in place of 10.
+- **GM4-74 The Saffron Expanse, a Gale round every sandstorm: "Yes, leave it (Recommended)"** (2026-12-23). The wind rises
+  before a sandstorm and drops after it: Gale about 6 % of the time in spring and summer, 1 to 3 % in autumn and winter,
+  though the table has none.
+
+GM4-32 to GM4-35 are answered below; GM4-36 to GM4-38, GM4-40 to GM4-44 and GM4-61 are answered too, the last of them on
+2026-12-23; the steps that carry them out record them. No question of GM4 is open. Six more came with A6's drafts and were answered
+at once:
 - **GM4-48 The Hollow Tors' draft: "Approve (Recommended)".** As drafted: names, zones, Deepgarden and Skywell, roads,
   weather, outlines, music, and the harpy dungeon's place at Featherfall Head, the southern cape
   (`New-Regions/hollow-tors.html`).
@@ -203,8 +233,9 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 - **GM4-P24 While a window covers the sheet only its clock is drawn.** The sheet draws itself on every save, which travel
   causes every 0.7 s.
 - **GM4-P25 The climates' tolerance:** each share within ±3 points or ±30 % of it, whichever is larger, with Overcast and
-  Clear counted together, because Overcast is the edge of every front.
-- **GM4-P26 Climates blend over borders** within about 30 km, tried in A3 with the shares measured again (kept: GM4-P29).
+  Clear counted together, because Overcast is the edge of every front. Season by season since GM4-55.
+- **GM4-P26 Climates blend over borders** within about 30 km, tried in A3 with the shares measured again (kept: GM4-P29;
+  the measurements with the final rules: "How it works", A3).
 - **GM4-P27 No "Charting" note** unless loading the map takes over half a second.
 - **GM4-P28 The old 20 regions are frozen as test data** (A1): once the new regions have roads, the live records no
   longer give the oracle's routes.
@@ -254,28 +285,20 @@ In full in `Docs/Engine-Plan.md` and `Docs/Game-Plan.md`; what each means here:
 
 ## Open questions
 
-Not decided. No step carries on with an assumed answer; the recommended option comes first. Lists and tables are shown
-as a page, not inside an answer (WX7).
+None is open: the questions below are answered (2026-12-22 and 23), and the step that carries one out records its answer
+and takes it from here. No step carries on with an assumed answer; the recommended option comes first. Lists and tables
+are shown as a page, not inside an answer (WX7).
 
 | Id | Question and options | Waits for it |
 | --- | --- | --- |
-| GM4-20 | **Which weather moves over the land** (table "Which events move"). **As drafted** / the same, but fog drifts too, a few hours off the coast and the marsh | B10 |
-| GM4-21 | **How often each weather comes in each region** (table "Climates"). **As drafted** / calmer, clear skies about a third more often / rougher, rain, snow and sand about a third more often | B10 |
-| GM4-22 | **How long one weather lasts where you stand.** **About 3 hours**, the header changing 2 to 7 times a day by region / about 6 hours, 1 to 5 changes, neighbours' weather spilling over more / about an hour and a half, 5 to 15 changes | B10 |
-| GM4-23 | **How much bad weather slows you** (table "Slowdowns"). **As drafted** / half as much / half as much again | D6 |
-| GM4-26 | **How far the volcano's Heavy Ash reaches.** **500 km** / 400 km / 650 km (what each covers: "Climates") | B10 |
 | GM4-36 | **Dusk and night on the land** (pictures). **The old tints and lit windows**, now in every entered region, shadows staying where they are / a real sun, shadows turning with the hour | D5 |
 | GM4-37 | **What moves on the land** (pictures). **Small things when zoomed in**: windmill sails, smoke, the forge's flame, slow water / as today, only the waves on a boat trip / always, at every zoom, which has the whole map drawn again all the time | C3, D5 |
 | GM4-38 | **How unexplored land ends** (pictures). **A soft fade**, as today / a dotted ink border / a burnt or torn edge | C5 |
-| GM4-39 | **Do the towns take their region's colours?** **Yes, in the region's stone and tile** / no, the same everywhere | C6 |
 | GM4-40 | **Where the parchment frame sits** (B7's pictures). **Round the view**, a strip of about 18 px with the double ink line and the corners / round the continent, the burned edge of one great sheet / both | C2 |
 | GM4-41 | **What the hero's marker shows** (B7's pictures). **The race's emblem** / the hero's face, a small picture of the 3D figure / the old plain bust | C2 |
 | GM4-42 | **Which cursor shows what can be clicked** (B7's pictures). **A third, pointing gauntlet** / the open gauntlet everywhere / the system's pointing hand | C2 |
 | GM4-43 | **What happens when a region is first entered** (B7's pictures). **The land is inked in** over about a second and a half, spreading from the hero, at once for players who turned animations off / at once | D5 |
 | GM4-44 | **How weather fronts look** (pictures). **Drawn clouds, banks and walls** in the ink style, thin round the marker, never over names, not over unentered regions / the same, also over unexplored land. It is also told here that rain may fall over town models, where the old rain fell over the names too | D7, E1 |
-| GM4-45 | **What plays on the start screen.** **The Alder Vale's theme**, crossing over into the hero's region when a character opens / nothing / a title theme of its own | D3 |
-| GM4-46 | **Does Dev Mode get map tools?** **Yes**: own the carriage, open every region and caravan, set the hour and the weather / no | D11 |
-| GM4-47 | **Does the character sheet show the weather too?** **Yes, beside the time** / no, only the map | D6 |
 
 ## What exists (checked against the code, 2026-12-22)
 
@@ -754,68 +777,107 @@ time, which is also what the flaky `map-speed` check lacks (C1 finds its cause).
 ### The weather (A3, B10, D6)
 
 A pure library beside the world's rules (`World/Weather/`): `WeatherAt(seed, place, minute, overrides)` gives the event,
-its intensity and its source; `FrontsAt(seed, minute)` gives the map its shapes; `Slowdown(event, onRoad)`. It needs from
-the world only "which region", "how far to another", "how high" and "which zone", so its tests hand it a small made-up
-world. Built in A3; what came out otherwise than below is in "How it works", A3.
+its intensity and its source; `FrontsAt(seed, minute)` gives the map its shapes; `Slowdown(event, onRoad)`; `Year` the
+date. What it needs from the world is only "which region", "how far to another", "how high" and "how deep in a zone".
+`WeatherRecords` fills it from the records and `WeatherWorld` answers those four from the regions' records.
 
-**A front.** For each region and each 6-hour stretch of the clock, a hash of the seed, the region's id, the stretch and
-the kind of front says whether one forms, and if so its birth minute, place, size, heading, speed and life. Its middle
-is the birth place + wind × age. Its strength rises over the first fifth of its life, holds, then falls to nothing. At a
-place the intensity is strength × (1 − (distance / radius)²), and the intensity picks the step of the front's chain, so
-a storm is ringed by lighter rain and eases both as it passes and as it ages (WX8, WX9).
+**The year** (GM4-55, GM4-57). The seasons are records in their order, 30 days each, and the year begins with the first.
+The date is worked out from the hero's minute alone, so nothing of it is saved: minute 0 is spring's first day. The
+numbers of two seasons mix over a third of the shorter one, half of it on each side of the turn, so for 30 days over 10.
+
+**A front.** For each region, each 6-hour stretch of the clock and each kind of front a hash of the seed says how many
+form, and for each its birth minute, place, size, heading and how long it is to last. How many there are on average is
+the climate's number for the season, mixed at the stretch's start. Its middle is the birth place + wind × age. Its
+strength rises over the first fifth of its life, holds, then falls to nothing. Strength × (1 − (distance / radius)²)
+picks the step of the front's chain, so a storm is ringed by lighter rain and eases both as it passes and as it ages
+(WX8, WX9).
+
+**How weather eases.** The kinds' "eases to" makes a tree with the clear sky at its root, and the weather at a place is a
+spot on it: step n of a chain has its middle at the depth n and holds the depths from n − ½ to n + ½. Two chains part in
+the middle of the last step they share, so between snow and rain the clouds always show. Every rule moves the spot
+without a jump, so no step can be left out, in time or over a border.
+
+**How long one lasts** (GM4-22, GM4-56) is a range by kind (`lasts`: least, usual, most hours), drawn a front with most
+of them near the usual and few at either end. It is the time the front's heaviest step stays over a place its middle
+passes; from that and its size its speed follows, held to the fastest the kind may go. A spell draws its hours the same
+way. Ashfall, Heavy Ash and the Mana Storm keep a speed and a life of their own.
+
+| Kind | Radius, km | Fastest, km/h | Least / usual / most, hours |
+| --- | --- | --- | --- |
+| Overcast | 50–140 | 45 | 3 / 14 / 48 |
+| Light Rain | 35–110 | 55 | 1 / 4 / 10 |
+| Heavy Rain | 30–90 | 55 | 0.5 / 1.5 / 5 |
+| Torrential Rain | 25–80 | 55 | 0.25 / 0.75 / 2 |
+| Thunderstorm | 35–90 | 60 | 0.5 / 1.5 / 3 |
+| Fog, drifting | 12–40 | 12 | 2 / 5 / 10 |
+| Gale | 50–130 | 70 | 2 / 7 / 24 |
+| Snowfall | 40–120 | 45 | 1.5 / 6 / 20 |
+| Blizzard | 45–110 | 50 | 3 / 7 / 24 |
+| Sandstorm | 40–130 | 60 | 1 / 5 / 20 |
+| Hail | 15–35 | 60 | 0.15 / 0.4 / 1 |
+| Mana Storm | 40–80 | 10–25 | lives 6–12 |
+| Ashfall | 75–135 | 8–17 | lives 24–51 |
+| Heavy Ash | 400 | 0–1 | lives 24–48 |
+
+| Spell | Begins | Least / usual / most, hours |
+| --- | --- | --- |
+| Fog, lying | from 20:00 | 2 / 6 / 15 |
+| Marsh Miasma | from 20:00 | 9 / 11.5 / 15 |
+| Frost, under a clear sky | from 20:00 | 6 / 10 / 12 |
+| Aurora | from 20:00 | 6 / 7.5 / 9 |
+| Blood Moon, Starfall | from 20:00 | 9 |
+| Drought, under a clear sky | any time | 48 / 120 / 480 |
+| Spore Bloom | any time | 12 |
+
+**Sources** are for what comes from a place: the volcano's ash, and the banks of fog off the water (GM4-20). A source has
+a list of places, of which each of its clouds takes one, a wind for each place, and the hours in which they are born.
+The banks form between 18:00 and 06:00 at places on the sea's and the lakes' shores and in the marsh, worked out from the
+map, and go inland.
 
 **At a place and minute, in this order:**
 1. an override covering the place (GM7's Control Weather; the list is empty in GM4);
-2. the strongest front over the place, changed by the ground: rain is snow above the snow line; an event the region's
-   climate doesn't have steps down its chain until one fits, or ends (the deserts' rain shadow, W5);
-3. without a front, the region's own spells (Fog, Frost, Drought, Spore Bloom, Miasma, the Rift's gloom), then the
-   night's sky (Aurora, Blood Moon, Starfall), else Clear;
-   (As built, 2 and 3 are one contest by the kinds' ranks, or the Rift's gloom would vanish under every cloud; only the
-   night's sky waits for a sky that would be Clear.)
-4. a climate's fixed rule: "always rain, at least Light Rain, one step heavier at night, at most Thunderstorm" (WX15;
-   night is 20:00 to 05:00, GM4-24), as fields any region could use.
+2. what ranks highest of the fronts over the place, the region's standing weather and its spells (Fog, Frost, Drought,
+   Spore Bloom, Miasma, the Rift's gloom, the night's skies), each changed by the ground: rain is snow above the snow
+   line; an event the region's climate doesn't have steps down its chain until one fits, or ends (the deserts' rain
+   shadow, W5); else Clear;
+3. a climate's fixed rule: "always rain, at least Light Rain, one step heavier at night, at most Thunderstorm" (WX15; the
+   night is 20:00 to 05:00, GM4-24, and the step comes and goes over the half hour inside it), as fields any region could
+   use.
+
+**The snow line** goes up and down with the seasons: a season's `snowLine` is added to the height from which a kind is
+another higher up. It uses the mountains' height without the painter's noise: 0.10 at the Foothills' Mountainfoot, 0.21
+at their north edge, 0.29–0.71 over the High Stoneveil, 0.79–1 over the Summit (measured). From these heights rain is
+Snowfall, and Torrential Rain and Thunderstorms are Blizzards: in spring 0.35 and 0.50, in summer 0.85 and 1.00, in
+autumn 0.43 and 0.58, in winter 0.12 and 0.27. A front keeps the line it was born with, so nothing turns while it passes.
 
 **Fields the prototype showed to be needed.** *Standing weather:* Stormwake's rain doesn't drift; its strength wanders
-between values drawn every 8 hours, and only now and then does a storm leave as a front. Made of drifting fronts, it gave
-the steppe Heavy Rain 58 % of the time, Mirrormere 36 %, and Gloamfen Torrential Rain 25 %. *Letting in:* a factor from
-0 to 1 for rain, snow, sand and wind from another region. *Blending* over borders (GM4-P26): two points 5 km apart
-differ 3 % of the time inside a region, 42 % across a border and 98 % at Stormwake's edge; averaging the regions'
-answers within 30 km brought jumps of two or more steps from 9 % to 0.1 %. A3 measured what it does to the shares
-(GM4-P29) and blends otherwise: a plain average carried droughts and fog into regions that have none.
+between values drawn every 8 hours, and only now and then does a storm leave as a front. It has no season. Made of
+drifting fronts, it gave the steppe Heavy Rain 58 % of the time. *Letting in:* a factor from 0 to 1 for rain, snow, sand
+and wind from another region: the part of a front's steps that comes over. *Blending* over borders (GM4-P26, GM4-P29).
 
 **Rules for the code.** Hash by the region's id, never its place in a list, so a region added later leaves the others'
 weather alone. No `Math.Sin` or `Cos`, no powers or logarithms: their last digit may differ between Linux and Windows.
 Use directions from a normalized random vector, and square roots. Minutes are a double up to 10⁹. The digest of a long
 simulation is committed and tested on all platforms.
 
-**The records.** `world.weather`: name, the step it eases to, slowdowns on and off roads, look, sound. `world.climate`:
-fronts in 30 days per kind, spells, standing weather, letting-in, fixed rule, wind. The records hold the fronts; the
-approved shares of time sit in the test. A script finds the fronts by simulating and correcting over all regions at once
-(14 rounds, about 30 s in Node), since fronts drift into neighbours. A modder's region just states its fronts.
-
-**Prototype numbers** (Node, all 20 regions, 1,200 days, every 2 hours at 5 places a region):
-
-| Rain fronts | Alive at once | Header changes a day | One weather lasts (median) | Under 1 h | Shares within the tolerance | Worst miss |
-| --- | --- | --- | --- | --- | --- | --- |
-| 60–110 km, 18–32 km/h, 14–30 h | 31 | 5.1–14.8 | 1.5 h | 37 % | 132 of 137 | 11 points |
-| 90–165 km, 13–22 km/h, 24–51 h | 20 | 2.3–7.2 | 3.3 h | 15 % | 129 of 137 | 15 points |
-| 130–240 km, 9–16 km/h, 42–90 h | 16 | 1.2–5.0 | 6.2 h | 6 % | 124 of 137 | 16 points |
-
-These are GM4-22's three options. The worst miss is always Overcast. A region is 168 × 105 km, which is why fronts past
-about 160 km stop respecting regions. One question costs about 5 microseconds in Node. The prototype had no Blood Moon,
-Starfall or Abyssal Gloom, and its ash was born over each region, not at the volcano.
+**The records and the script.** The records hold how often a front, a spell or a source's cloud comes in 30 days, by
+season. The decided shares of time sit in `Tools/ClimateFit/shares.json`, and a test holds the records to them. The tool
+beside it (`Tools/Scripts/make-climates.sh`) finds the numbers by simulating all regions at once and correcting, since
+fronts drift into neighbours, and writes them into the climates' files. So other shares mean: change the table, run the
+script. It goes on from the numbers that are there. What a climate is made of (its spells, places, winds) is kept by hand.
+A modder's region just states its numbers.
 
 **In travel.** The step reads the weather every 5 C at the clock plus the time already walked, or the result would depend
 on the frame rate. Three places read the speed: the step, `continentTravelMinutes` behind the arrival time, and the
-location line ("On the road · 7 km/h"). The planner doesn't: it finds the fastest way in clear weather, and the arrival
-time counts the weather as it stands now (GM4-27). Boat and caravan keep their fixed times. Three game hours pass in 5
-real seconds of travel, so falling rain runs on real time and only the fronts run on the game's clock. During a trip the
-fronts and the header follow the shown clock and lightning stays off.
+location line ("On the road · 7 km/h"). The planned way is the fastest in clear weather; the arrival time counts the
+weather as it stands now (GM4-27). Boat and caravan keep their fixed times. Three game hours pass in 5 real seconds of
+travel, so falling rain runs on real time and only the fronts run on the game's clock. During a trip the fronts and the
+header follow the shown clock and lightning stays off.
 
-#### Which events move (draft, GM4-20)
+#### Which events move (GM4-20)
 
 Wind: from the west, up to 30° either way, over the whole continent. It fits W5. The volcano lies 323 km east of the
-nearest mainland, so about one ash front in three rides an east wind.
+nearest mainland, so one ash front in three rides an east wind. Fog's banks have winds of their own, inland.
 
 | Event | Moves | Comes as | Eases into |
 | --- | --- | --- | --- |
@@ -824,71 +886,76 @@ nearest mainland, so about one ash front in three rides an east wind.
 | Light Rain | yes | rain front | Overcast |
 | Heavy Rain | yes | rain front | Light Rain |
 | Torrential Rain | yes | rain front | Heavy Rain (decided, WX14) |
-| Thunderstorm | yes, faster and smaller | rain front | Torrential Rain, then the same steps |
-| Fog | no | over water, marsh and valleys from 20:00 | thins out between 01:00 and 10:00 |
+| Thunderstorm | yes, faster | rain front | Torrential Rain, then the same steps |
+| Fog | both | lying, over water, marsh and valleys from 20:00; drifting, as banks off a shore or the marsh | Clear |
 | Gale | yes, fastest | wind front | Clear |
 | Snowfall | yes | snow front, or rain above the snow line | Overcast; Light Rain when it leaves the cold regions |
 | Blizzard | yes | snow front, or torrential rain or thunder above the snow line | Snowfall (decided, WX9) |
-| Drought | no | a spell of 2 days or more over a desert | Clear; ends under a sandstorm |
+| Drought | no | a spell of 2 to 20 days over a desert | Clear; ends under a sandstorm |
 | Sandstorm | yes, fast | sand front, deserts only | Gale, then Clear |
-| Hail | yes, small, 4–9 h | hail front | Light Rain, then Overcast |
-| Frost | no | clear nights in cold regions | melts by 07:00 |
+| Hail | yes, small | hail front | Light Rain, then Overcast |
+| Frost | no | clear nights in cold regions and seasons | melts in the morning |
 | Ashfall | yes, slowly | from the volcano | Clear |
 | Heavy Ash | hardly; it spreads | a rare eruption cloud, 1–2 days | Ashfall (decided, WX9), then Clear |
 | Abyssal Gloom | no | the Rift | always there |
 | Spore Bloom | no | half a day over a forest | Clear |
 | Marsh Miasma | no | the marsh, from 20:00 | Fog, then Clear by mid-morning |
-| Mana Storm | yes, slowly, 6–12 h | anywhere | Overcast at its edge, then Clear |
-| Aurora, Blood Moon, Starfall | no | the night sky, 20:00–05:00, only where it would be Clear | end at dawn |
+| Mana Storm | yes, slowly | anywhere | Overcast at its edge, then Clear |
+| Aurora, Blood Moon, Starfall | no | the night sky, from 20:00, only where it would be Clear | end at dawn |
 
-The snow line uses the mountain's height without the painter's noise: 0.10 at the Foothills' Mountainfoot, 0.21 at their
-north edge, 0.29–0.71 over the High Stoneveil, 0.79–1 over the Summit (measured). Draft: from 0.10 every rain is
-Snowfall, from 0.25 Torrential Rain and Thunderstorm are Blizzards.
+#### Climates (GM4-21, GM4-54, GM4-62)
 
-#### Climates (draft, GM4-21)
+Shares of the time in percent, day and night together, **spring, summer, autumn, winter**; "–" is under 0.05 %. From
+hourly records of weather stations. The full table, each rain and snow by itself, is `Tools/ClimateFit/shares.json`; it is
+what counts. "Like" names the place and its class after Köppen and Geiger.
 
-Shares of all time in percent, day and night together. The rows of the Hollow Tors, the Starpit Plain and the Low City
-are those of their approved drafts (GM4-48 to GM4-50); with the rest of the table they stay a draft for GM4-21, which
-asks for all regions at once.
+| Region | Like | Clear | Overcast | Rain, all kinds | of it Thunder | Fog | Gale, Sandstorm | Snow, Blizzard | Frost | Drought |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Alder Vale | the English lowlands (Brize Norton, Oxfordshire), Cfb | 39 43 35 26 | 47 47 49 49 | 11 9.7 13 16 | 0.1 0.2 – – | 0.9 0.3 2.0 3.1 | 0.1 – – 0.2 | 0.5 – – 0.8 | 0.9 – 0.7 4.2 | – |
+| Verdant Reach | the rainforest of the Olympic Peninsula (Quillayute, Washington), Cfb | 25 30 30 18 | 48 54 40 43 | 17 5.4 17 24 | – | 0.8 1.8 1.8 1.1 | – – – 0.1 | 0.1 – – 0.8 | 1.5 – 1.7 4.3 | – |
+| Stoneveil Foothills | the northern foot of the Alps (Salzburg), Dfb | 35 46 37 21 | 42 38 43 47 | 15 13 13 11 | 0.2 1.0 – – | – – 1.9 2.5 | – – – 0.1 | 2.1 – 0.9 8.5 | 3.0 – 1.1 7.2 | – |
+| High Stoneveil | the high Alps at 1,800 m (Wendelstein, Bavaria), Dfc | 25 28 29 21 | 49 54 47 39 | 4.2 12 7.0 1.1 | 0.3 1.2 0.1 – | – | 1.9 0.7 2.6 5.2 | 14 1.1 9.6 20 | 3.7 – 2.0 10 | – |
+| Stoneveil Summit | an Alpine summit at 2,960 m (the Zugspitze), ET | 9.3 16 18 14 | 39 53 37 24 | 0.5 7.1 1.5 – | 0.3 1.6 0.1 – | – | 1.9 0.4 3.4 5.7 | 33 16 20 36 | 11 1.4 14 14 | – |
+| Sunward Coast | the Camargue, salt marsh and dunes on the Mediterranean (Montpellier), Csa | 67 82 64 54 | 27 14 30 36 | 4.2 1.6 3.9 4.7 | 0.2 0.5 0.4 – | 0.3 0.2 0.3 0.6 | 0.6 0.1 0.4 0.5 | – – – 0.2 | – – – 2.6 | – |
+| Hollow Tors | the Burren, Ireland's limestone tableland (Shannon), Cfb | 29 22 25 20 | 54 61 55 52 | 13 15 17 21 | – | 0.8 0.3 1.7 1.8 | 0.6 0.1 0.4 1.7 | 0.3 – – 0.3 | 0.6 – 0.2 1.5 | – |
+| Cinder Isle | the foot of Etna in Sicily (Catania), Csa | 56 70 56 52 | 15 3.2 14 17 | 2.7 0.4 4.0 3.7 | 0.1 0.1 0.6 – | – – – 0.1 | 0.1 – – 0.2 | – | – – – 0.3 | – |
+| Starpit Plain | the High Plains of Kansas (Dodge City), BSk | 60 79 70 48 | 26 15 19 24 | 4.4 4.0 2.7 1.3 | 0.5 1.0 0.2 – | 0.9 0.4 0.8 1.8 | 4.8 1.0 2.2 2.4 | 0.6 – 0.5 2.9 | 3.8 – 4.1 19 | – |
+| Gloamfen Marsh | the swamps of Louisiana (New Iberia), Cfa | 48 65 59 38 | 32 16 22 38 | 6.0 6.4 4.6 7.3 | 0.9 1.6 0.4 0.2 | 1.1 0.1 1.1 2.9 | 0.2 – – – | – – – 0.3 | – – 0.1 1.3 | – |
+| Verdigris Jungle | the rainforest of Borneo (Kuching, Sarawak), Af | 24 24 21 17 | 53 56 55 53 | 13 11 15 21 | 5.8 4.4 5.6 4.3 | 0.4 0.1 0.4 0.4 | – | – | – | – |
+| Mirrormere Basin | Lake Geneva (Geneva), Cfb | 51 64 43 22 | 36 29 44 53 | 11 6.7 11 13 | 0.1 0.8 0.2 – | 0.2 – 1.0 2.8 | 0.2 – – 0.3 | 0.5 – 0.4 3.2 | 1.6 – 0.7 6.0 | – |
+| Deep Desert | the heart of the Sahara (In Salah, Algeria), BWh | 73 2.2 63 94 | 2.9 3.0 2.4 3.9 | 0.2 0.2 0.2 0.1 | – 0.2 0.1 – | – | 3.7 2.5 1.0 1.6 | – | – – – 0.1 | 20 92 33 – |
+| Saffron Expanse | the oasis of Al-Ahsa at the edge of Arabia's sand sea (Hofuf), BWh | 53 0.4 56 84 | 7.7 1.4 3.0 8.4 | 1.3 – 0.6 1.4 | 1.0 – 0.2 0.4 | – – 0.2 0.5 | 9.1 8.0 1.4 5.2 | – | – | 28 90 39 – |
+| Crimson Divide | Australia's Red Centre (Alice Springs), BWh | 82 62 85 86 | 14 18 12 11 | 2.5 4.9 1.5 0.9 | 0.2 0.2 – – | – – – 0.1 | – | – | – – – 2.0 | 1.4 14 1.2 – |
+| Bloodstone Coast | Namibia's Skeleton Coast (Walvis Bay), BWk | 75 71 83 83 | 23 28 14 12 | – | – | 1.1 0.5 2.2 3.0 | 1.3 0.2 0.3 1.1 | – | – | – |
+| Ancient Battlefield | the fields of Flanders (Lille), Cfb | 48 53 41 24 | 43 41 48 56 | 6.3 4.7 7.9 10 | 0.2 0.3 – – | 0.7 0.2 2.0 3.5 | 0.5 0.1 0.2 0.9 | – – – 0.6 | 0.7 – 0.3 4.0 | – |
+| Duskpine Forest | the forests of central Finland (Jyväskylä), Dfc | 33 53 17 7.7 | 37 34 55 43 | 7.9 11 15 6.0 | – 0.4 – – | 0.8 1.1 2.9 1.2 | – | 9.1 – 7.9 38 | 11 – 2.7 4.2 | – |
+| Low City | the lagoon of Venice, Cfa | 66 88 64 41 | 25 8.2 26 38 | 6.6 3.5 6.2 7.6 | 0.2 0.6 0.2 – | 1.3 – 3.1 7.7 | – | – – – 0.2 | 0.2 – 0.2 5.3 | – |
 
-| Region | Clear | Overcast | Rain: Light / Heavy / Torrential / Thunder | Fog | Gale | Snowfall / Blizzard | Drought / Sandstorm | Others |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Alder Vale | 59 | 16 | 12 / 4 / 1 / 1 | 4 | 3 | – | – | – |
-| Verdant Reach | 49 | 15 | 15 / 6 / 1 / 0 | 6 | – | – | – | Spore Bloom 8 |
-| Stoneveil Foothills | 49 | 16 | 9 / 3 / 0 / 0 | 2 | 6 | 8 / 0 | – | Hail 2, Frost 5 |
-| High Stoneveil | 36 | 14 | – | – | 10 | 26 / 8 | – | Frost 6 |
-| Stoneveil Summit | 28 | 8 | – | – | 12 | 28 / 20 | – | Frost 4 |
-| Sunward Coast | 53 | 12 | 11 / 5 / 2 / 2 | 5 | 9 | – | – | Ashfall 1 |
-| Cinder Isle | 52 | 10 | 5 / 3 / 0 / 0 | – | 6 | – | – | Ashfall 24 |
-| Gloamfen Marsh | 27 | 18 | 15 / 8 / 4 / 0 | 16 | – | – | – | Marsh Miasma 12 |
-| Verdigris Jungle | 32 | 12 | 16 / 13 / 8 / 6 | 4 | – | – | – | Spore Bloom 9 |
-| Mirrormere Basin | 57 | 13 | 9 / 4 / 0 / 0 | 12 | 5 | – | – | – |
-| Saffron Expanse | 57 | 4 | – | – | 5 | – | 24 / 10 | – |
-| Deep Desert | 47 | – | – | – | 6 | – | 32 / 15 | – |
-| Crimson Divide | 57 | 6 | – | – | 6 | – | 22 / 9 | – |
-| Bloodstone Coast | 51 | 18 | 8 / 4 / 1 / 2 | 6 | 10 | – | – | – |
-| Ancient Battlefield | 41 | 28 | 9 / 3 / 0 / 0 | 14 | 5 | – | – | – |
-| Duskpine Forest | 38 | 18 | – | 16 | 2 | 14 / 2 | – | Frost 10 |
-| The Hollow Tors | 47 | 14 | 10 / 4 / 1 / 1 | 10 | 12 | – | – | Ashfall 1 |
-| The Starpit Plain | 58 | 9 | 6 / 3 / 0 / 2 | – | 13 | – | – | Hail 2, Frost 7 |
-| The Low City | 44 | 12 | 12 / 7 / 3 / 5 | 15 | 2 | – | – | – |
-| Stormwake Hills, by day | – | – | 40 / 30 / 22 / 8 | – | – | – | – | nothing but rain (WX15) |
-| Stormwake Hills, by night (20:00–05:00) | – | – | 0 / 40 / 30 / 30 | – | – | – | – | the day's, one step heavier |
+- **The magical weather, as drafted, in every season alike** unless said: Mana Storm 0.5 % everywhere but Stormwake;
+  Spore Bloom in the Verdant Reach and the Jungle; Marsh Miasma in Gloamfen; Ashfall on Cinder Isle and the eastern
+  shores (numbers in `shares.json`). Aurora over the Foothills, the High Stoneveil and the Summit, if clear. Heavy Ash
+  about once in 60 days, the outer part of its reach as Ashfall. Blood Moon one night in 12 over the Bloodstone Coast, the
+  Crimson Divide and the Battlefield, one in 60 elsewhere; Starfall one night in 30, over the Starpit Plain one in 6
+  (GM4-51). A Blood Moon or a Starfall is the same night for every region; the Starpit Plain has more Starfalls, its own.
+- **The Stormwake Hills keep their rain all year** (WX15), in percent of the time Light 40, Heavy 30, Torrential 22,
+  Thunder 8 by day, and one step heavier by night. They have none of the rare skies.
+- **Heavy Ash** covers from the volcano at C (9342, 1127) within its 400 km (GM4-26, measured): Cinder Isle, a third of
+  the Hollow Tors, a tenth of the Sunward Coast.
 
-"Clear" includes the rare skies. Overcast comes out at 28 % in Mirrormere where the table says 13. Rare or local: Mana
-Storm everywhere but Stormwake, about once a month a region, some 4 hours; Blood Moon one night in 12 over the Bloodstone
-Coast, the Crimson Divide and the Battlefield, one in 60 elsewhere; Starfall one night in 30, over the Starpit Plain one
-in 6 (GM4-51); Aurora over the Foothills one night in 12, the High Stoneveil one in 6, the Summit one
-in 4, if clear; Heavy Ash about once in 60 days, the outer fifth of its reach as Ashfall. A Blood Moon or a Starfall is
-the same night for every region; the Starpit Plain has more Starfalls, its own. The Stormwake Hills have none of these
-(WX15).
+**What the rules can't reach.** The records hold the table within GM4-P25 but for the places below, where the reason is
+an easing chain or a share that is decided. None of them was bent for it, and the user has said that both stay so. In
+percent of the time, spring, summer, autumn, winter, what comes out against the table:
 
-What Heavy Ash covers, from the volcano at C (9342, 1127) (GM4-26, measured): 400 km: Cinder Isle, a third of the
-highlands, a tenth of the Sunward Coast. 500 km: 95 % of the highlands, 74 % of the Sunward Coast, 15 % of the steppe, 1
-% of the Deep Desert. 650 km: 91 % of the steppe, 62 % of the Deep Desert, 58 % of the Alder Vale, 53 % of the
-Foothills, 16 % of the High Stoneveil. The Alder Vale begins at 532 km.
+| Where | Comes out | Table | Why |
+| --- | --- | --- | --- |
+| Stoneveil Summit, Frost | 2.1 1.3 5.3 3.6 | 11 1.4 14 14 | the Aurora shows before Frost, and the clear nights aren't enough for both: the user's GM4-73 |
+| Saffron Expanse, Gale | 6.4 5.9 1.4 3.0 | – 0.1 – – | every Sandstorm comes and goes through Gale: the user's GM4-74 |
 
-#### Slowdowns (draft, GM4-23)
+Five shares are aimed at a little lower than the table, inside the same tolerance, to make room for others: the Aurora in
+the High Stoneveil's winter (1.5 % for 3.0), the Miasma in the marsh's summer (10 for 12), the Sandstorms in the Saffron
+Expanse's winter (4.0 for 5.2), and in both deserts the droughts that begin in autumn, since they last into the winter.
+
+#### Slowdowns (GM4-23)
 
 | Event | Speed on roads | Speed off roads |
 | --- | --- | --- |
@@ -898,10 +965,24 @@ Foothills, 16 % of the High Stoneveil. The Alder Vale begins at 532 km.
 | Sandstorm | 75 % | 65 % |
 | Blizzard | 60 % | 50 % |
 
-On whole trips on foot (prototype, middle-sized fronts, 400 starting times each), longer on average and at worst:
-Alderkeep–Crownspire 0.3 and 6 %; Alderkeep–Ravenwatch 0.8 and 4 %; Crownspire–Cairnrest 4.2 and 21 %; Cairnrest to the
-Summit's crown 12.6 and 48 %; Miragehold–Lastlight 2.9 and 16 %; Stormhold–Lakespire 14.2 and 26 %; deep into the Jungle
-7.5 and 41 %.
+On whole trips on foot, longer on average (from the mildest to the hardest season) and at worst (prototype, the decided
+climates): Alderkeep–Crownspire 0–0.4 and 8 %; Alderkeep–Ravenwatch 0.2–0.6 and 3 %; Crownspire–Cairnrest 0–3.7 and 26 %;
+Cairnrest to the Summit's crown 3.1–9.4 and 40 %; Miragehold–Lastlight 0.3–1.9 and 16 %; Stormhold–Lakespire 12.3–12.8 and
+28 %; deep into the Jungle 2.9–3.9 and 13 %.
+
+#### The seasons on the land (GM4-58, GM4-60)
+
+The user approved the four seasons as shown on the page of the map's look (GM4-60). For the steps that build them:
+- **As data** (C4, C7): a record type of its own by region and season, not a field of the climates or the seasons: the
+  ground's, the fields' and the crowns' colours, and how much snow lies and from which height. What it doesn't name keeps
+  the year's look, so a season or a region added by a mod still draws. Deserts, jungle and Cinder Isle say little or nothing.
+- **The turn** follows the same mix as the weather (`WeatherYear.MixAt`): two palettes and one part, over 10 days, so the
+  land never jumps between two frames, and a trip across a turn shows it move.
+- **The snow cover** hangs on the season and the height, not on whether it snowed: a pure function of the minute, like all
+  the weather. Fresh Snowfall and Blizzards whiten the ground on top of it (D8).
+- **What it costs to draw** (*estimate*; C4 measures it): a second palette and the snow are a few more reads and mixes in
+  the ground's shader, no second set of tiles; the crowns take their colour from the instance or the palette, so no model
+  is made four times. Bare winter trees, if the look needs them, are one more shape a kind (C6).
 
 #### The 23 events on the map (draft, GM4-44, shown in pictures)
 
@@ -933,6 +1014,10 @@ layer over the ground (C5), **B** falling particles (D8), **C** the ground's tin
 | Aurora | curtains of light over the snow | the same, slow | A |
 | Blood Moon | nothing | the whole picture red-tinted | D |
 | Starfall | short bright streaks | the same, with a glow | B |
+
+Where a season matters: Snowfall, a Blizzard and Frost whiten the ground on top of the winter's own snow, and what fell
+melts back to the season's look; a Drought bleaches the season's colours, not one fixed picture; leaves in a Gale only from
+spring to autumn; rain and fog look the same all year.
 
 Streaks and flashes stop under reduced motion, as in the old map. Streaks are sized by the screen, so rain looks alike at
 every zoom: a fixed number of particles wrapping round a box about the view.
@@ -1043,8 +1128,8 @@ exaggeration is fixed before the camera's depth, the shadow fit and the mountain
 s, its first step 60 ms later. `Stop` retires them all. A battle during a crossfade retires only the newer theme.
 
 Which theme plays is one small rule in the game, asked when the region changes and not on a timer: the region's own; in a
-battle its arrangement (GM5 and GM10 use it); without a region GM4-45's answer. A minimized window pauses the music (M8),
-where the old game started the theme again. The settings show the theme's title.
+battle its arrangement (GM5 and GM10 use it); without a region the start screen's title theme (GM4-45, GM4-59). A
+minimized window pauses the music (M8), where the old game started the theme again. The settings show the theme's title.
 
 - **The new pieces** (two a region, GM4-10) are records in a source folder of their own, `Assets/Audio/themes/`, which
   `make-music-data.sh` copies in as it does the effects; GM16's 23 themes need the same. Each is written, run through the
@@ -1151,8 +1236,8 @@ marsh, 2 in the deepest mud.
   (GM4-P28). Since GM4-53 a planned way isn't held equal to the oracle's but to at most its minutes, every step of it
   allowed; the caravans' trips and the minutes of a given way stay equal.
 - **The weather** against its approved tables: the same seed in any order and after a reload; another region leaves the
-  rest alone; easing never skips a step in time, nor by more than one across a border; Stormwake's rule at every hour;
-  rain is snow above the line; deserts dry out; a long simulation within the tolerance (GM4-P25).
+  rest alone; easing never skips a step in time, and the two sides of a border have the same weather; Stormwake's rule
+  at every hour; rain is snow above the line; deserts dry out; a long simulation within the tolerance (GM4-P25).
 - **The bake:** the same bytes on every run; the land equal to `continent-shape.js`'s for today's regions; the owners
   equal to `cover`'s winner in the old code.
 - **Texts, camera, input and keys** through new oracle modules in the headless client. **The window** against Chromium
@@ -1215,8 +1300,8 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   back to the first, a battle in the middle, a stop in the middle); today's switch unchanged sample for sample; two
   themes at once against the 2.67 ms quantum.
 - **A3 The weather's rules** on a small made-up world (a worker, M). *Owns:* `Game.Data/World/Weather/`. *Checked by:*
-  "How it is checked". Its numbers come with B10; the border's blend is tried in its first commit. **Done 2026-12-23**
-  ("How it works", A3).
+  "How it is checked". Its numbers come with B10; the border's blend is tried in its first commit. **Done 2026-12-23**,
+  with the seasons, the lengths, the drifting fog and B10's climates.
 - **A4 Captures of the old map** (a worker, S): the caravan's list, a boat and a caravan trip, night, a narrow window.
   *Owns:* the additions to `Reference/game-capture.js` and their goldens. *Checked by:* two captures alike. A small
   overlap to watch: the captures belong to GM1's recapture (`Docs/Game-Plan.md`, "The game-screen references").
@@ -1264,9 +1349,9 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **B9 Six pieces of music** (a worker, L, then the user by ear): two or three candidates a region theme. *After:* A6
   approved. *Owns:* `Assets/Audio/themes/`, `make-music-data.sh`. *Checked by:* the theme check, the level, renders of
   the old composer.
-- **B10 The 20 climates as data** (a worker, S). *After:* A3, A5, A6. *Waits for* GM4-20 to GM4-22 and GM4-26.
-  *Checked by:* the long simulation within the tolerance, measured at places more than 30 km inside their region
-  (GM4-P29); the script finds the fronts there too. What A3 found for it: "How it works", A3.
+- **B10 The 20 climates as data** (a worker, S). **Done 2026-12-23 with A3** ("How it works", A3): the 20 climates, the
+  weathers' numbers and the snow lines in the records, `make-climates.sh`, the shares held by a test at places more than
+  30 km inside their region (GM4-P29). What C8 adds: a zone's name for a spell, once the three regions have zones.
 
 ### Wave C
 
@@ -1278,13 +1363,16 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   cost measured.
 - **C3 Water, shore, rivers, roads** (a worker, M): G4, G5. *After:* B6. *Waits for* GM4-37 (the water's movement).
 - **C4 The map's look, the patterns, upright models** (C3's worker, M): G6, G7, G12. *After:* C3. *Waits for* GM4-32,
-  GM4-33.
+  GM4-33. The land's look by season with it (GM4-58; "The seasons on the land"): a palette and a snow cover by region and
+  season as records, mixed by `Year.MixAt`, and what they cost to draw.
 - **C5 Parchment and the layer over the ground** (the same or a second worker, M): G8, G9, G14, for fog, clouds, banks
   and fronts together. *After:* B6. *Waits for* GM4-38.
 - **C6 Models by hand** (the manager, L, then the user in batches): trees, two settlements, three sites, boat, wagon,
-  landmarks. *After:* A7. *Waits for* GM4-32 to GM4-35 and GM4-39.
+  landmarks. *After:* A7. *Waits for* GM4-32 to GM4-35; the towns take their region's stone and tile
+  (GM4-39).
 - **C7 The scripted families, and every family into the repo** (a worker, L). *After:* C6's first batch. *Waits for*
-  GM4-35. *Owns:* `Tools/Models/map-*`, the models' pack. *Checked by:* sheets against Blender, `check` byte for byte.
+  GM4-35. The crowns' colours follow the season (GM4-58), by the instance or the palette, not by models made four times.
+  *Owns:* `Tools/Models/map-*`, the models' pack. *Checked by:* sheets against Blender, `check` byte for byte.
 - **C8 The new regions' records and roads** (a worker, M). *After:* A6 approved, B2, B5. *Checked by:* A5's checks;
   A6's rules as a test ("How it works", A6: which, and which two are easy to get wrong); no journey by road between old
   places changed but those the delta's road shortens; across country none slower but where it crosses the new ground.
@@ -1294,19 +1382,23 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 ### Wave D
 
 - **D1 The running clock and travel** in the window and on the sheet (a worker, M). *After:* C1, C2 and GM3's step 20 (it
-  changes the sheet). *Owns:* the clock in the game, the sheet's clock, the pace of saving, the Map
-  button. *Checked by:* tests that drive it by hand: hidden, battle, speeds, saves.
+  changes the sheet). The header and the sheet show the day of the season (GM4-63), from
+  `WeatherRules.Year.DateAt` and the season's `name`: "Summer 12 · 08:00", from the second year on "Summer 12, Year 2 ·
+  08:00". *Owns:* the clock in the game, the sheet's clock, the pace of saving, the Map button. *Checked by:* tests that
+  drive it by hand: hidden, battle, speeds, saves.
 - **D2 Boat, the caravan's list, the carriage's switch** (a worker, M). *After:* D1. *Checked by:* the old checks' rules
   ("The old checks").
-- **D3 Which theme plays, the settings' line, the audio warm-up** (a worker, S). *After:* A2, A8, B3. *Waits for* GM4-45.
+- **D3 Which theme plays, the settings' line, the audio warm-up** (a worker, S). *After:* A2, A8, B3. The start
+  screen gets a title theme of its own (GM4-45), calm, then grand (GM4-59): two or three drafts are made first, with B9's
+  pieces, and the user hears them and chooses.
 - **D4 Where trees, rocks and ruins stand** (a worker, M): scatter rules and placements. *After:* B5, C7. *Waits for*
   GM4-35. *Checked by:* counts by region and by view against "The old map's picture".
 - **D5 The real 3D map in the window** (a worker, L): parchment lifting, the wash, lit windows, loading in the
   background, the route: G10, G11. *After:* C2 to C5, D4. *Waits for* GM4-34, GM4-36, GM4-37, GM4-43. *Owns:*
   `IMapView`'s real side. *Checked by:* the marks against the models' places, pixels at chosen hours, frame times, the
   tiles' loading time.
-- **D6 Weather in travel, the header and the arrival time** (a worker, S). *After:* B10, D1. *Waits for* GM4-23,
-  GM4-47. *Checked by:* old times unchanged under Clear; the same trip at any frame rate; each factor on and off
+- **D6 Weather in travel, the header and the arrival time** (a worker, S). *After:* D1. The slowdowns are the records' (GM4-23); the sheet shows the weather beside the time (GM4-47), next to the date
+  of D1. *Checked by:* old times unchanged under Clear; the same trip at any frame rate; each factor on and off
   the roads; boat and caravan untouched.
 - **D7 The fronts on the map** (a worker, M). *After:* A3, C5, D5. *Waits for* GM4-44. *Checked by:* fronts at the right
   place and size at two zooms; an empty sky changes no pixel.
@@ -1315,7 +1407,9 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **D9 The three new regions' land** (the manager and a worker, L, then the user). *After:* C8, D4. *Checked by:* the
   bake's checks, borders without steps, the user.
 - **D10 The user approves the whole continent** against draft 6 (W26) (S). *After:* D5, D9.
-- **D11 Dev Mode's map tools** (a worker, S), only if GM4-46 says yes. *After:* D2, B10.
+- **D11 Dev Mode's map tools** (a worker, S; GM4-46: yes). Own the carriage, open every region and caravan,
+  set the hour, the season and its day (both only move the hero's minute, so nothing new is saved) and the weather (an
+  override laid over the hero's place). *After:* D2, D6.
 
 ### Wave E
 
@@ -1491,8 +1585,8 @@ rules are *later*.
   number used here.
 - How land grown past today's coast looks at the seam. Nothing was tried.
 - Weather names flashing by in the header at double speed: every change of a 3-hour weather is 5 seconds of travel, and
-  15 % of the prototype's stretches were under an hour (28 % with A3's rules and middle-sized fronts, 3.6 % under 10
-  minutes). The header may have to hold a name for a moment; the rules must not.
+  every step on a weather's way in and out is a change (at a standing place 7.8 a day; half of the stretches are under
+  an hour, 16 % under 10 minutes). The header may have to hold a name for a moment (D6); the rules must not.
 - The weather's digest on Windows and on an ARM processor: so far the same on the PC (x64, Linux) with and without the
   processor's vector instructions, and with the compiler's optimizing on and off.
 - Faults 6 to 8 of the old window: read in the code, not run.
@@ -1601,91 +1695,136 @@ W14). Built as designed ("The music").
 
 ### A3: the weather's rules
 
-Done 2026-12-22. `Game/Statventure.Game.Data/World/Weather/`, seven files, no drawing, no records and no saved state.
-Its tests: `Tests/Statventure.Game.Tests/World/Weather/`.
+Done 2026-12-22, and its second part, A3b (real climates, the seasons, random lengths, drifting fog, the easing in the
+middle of a step), 2026-12-23 on A5's records. It holds B10's work too. `Game/Statventure.Game.Data/World/Weather/`, no
+drawing and no saved state. Its tests: `Tests/Statventure.Game.Tests/World/Weather/`.
 
-**What is there.** `WeatherRules` is made once from plain inputs (`WeatherInputs.cs`: the kinds, the clear sky's id, the
-regions with their climates, the wind, the units in a km, and a world to ask) and then answers from any thread:
-- `WeatherAt(seed, place, minute, overrides)`: the kind (never null; the clear sky is a kind), how far into its step it
-  is (0–1) and where it comes from (front, standing, spell, rule, override, none).
-- `FrontsAt(seed, minute, into)`: every front alive with its kind, region, middle, radius, strength and speed;
-  `Reach(step)` gives the ring where each step begins. These are the clouds as they drift. What a climate, the height or
-  a border makes of them only `WeatherAt` knows.
-- `Slowdown(kind, onRoad)` and `Chain(kind)`.
+A cloud session built A3 as well on 2026-12-23 (the branch `claude/eloquent-planck-snimdz`), without the user's answers
+GM4-19 to GM4-63. This one stays, because it holds them. The other was read and its tests were run on these rules; what is
+its own below says so.
 
-No kind and no region is named in the code; a test adds both. `SplitMix64` is the hash (GM4-P8). `GameRandom` still has
-its own copy of the same steps: its file wasn't this step's.
+**What is there.**
+- `WeatherRules` is made once from plain inputs (`WeatherInputs.cs`) and then answers from any thread:
+  - `WeatherAt(seed, place, minute, overrides)`: the kind (never null; the clear sky is a kind), how far into its step it
+    is (0–1, 1 from the step's middle on) and where it comes from (front, standing, spell, rule, override, none).
+  - `FrontsAt(seed, minute, into)`: every front alive with its kind, region, middle, radius, strength and speed;
+    `Reach(step)` gives the ring where each step begins. These are the clouds as they drift. What a climate, the height or
+    a border makes of them only `WeatherAt` knows.
+  - `Year`: `DateAt(minute)` gives the season, its day from 1 and the year from 1; `MixAt(minute)` the two seasons mixed
+    and how much of the second. The land's look asks the same (C4, C7).
+  - `Slowdown(kind, onRoad)` and `Chain(kind)`.
+- `WeatherRecords.Rules(world)` makes them from A5's records, field by field; `WeatherWorld` answers the region, the way
+  to a border, the height and the depth in a zone from the regions' records. A place at sea counts to the nearest region
+  (B1 knows land).
+- `SplitMix64` in the data library is the hash (GM4-P8), `GameRandom` calls it with its numbers unchanged: both taken from
+  the cloud session's work. `WeatherHash` beside the rules makes the keys from names.
+- No kind, region or season is named in the code; a test adds each.
 
-**How it eases.** The kinds' "eases to" makes a tree with the clear sky at its root, and a weather is a spot on it: step
-n of a chain holds the depths from n − 1 to n. Whatever moves without a jump on the tree can't skip a step.
-- *A front's* depth is steps × strength × (1 − (distance ÷ radius)²) × 1.25, held to its steps: at full strength the
+**How it eases.** A weather is a spot on the tree of the kinds' easing. Step n of a chain has its middle at the depth n and
+holds the depths from n − ½ to n + ½; the last ends at its middle; up to ½ the sky is clear. Two chains part in the middle
+of the last step they share. That is the cloud session's idea: before, they parted at a step's end, and Light Rain could
+turn into Snowfall with no cloud between.
+- *A front's* depth is ½ + steps × strength × (1 − (distance ÷ radius)²) × 1.25, held to its steps: at full strength the
   heaviest of five steps fills 0.6 of the radius. It gathers over the first fifth of its life, holds to two fifths, then
-  fades. It is born so far upwind that it lies where it was drawn at 0.35 of its life. A source's cloud is born at its
-  point and spreads as it gathers.
+  fades. Past its radius it is there a little longer, too faint to show, so that nothing else changes at once at its edge. It
+  is born so far upwind that it lies where it was drawn at 0.35 of its life. A source's cloud is born at its place and
+  spreads as it gathers.
 - *Letting in* takes steps off, not strength: at 0.5 a storm of four steps comes over two steps lighter. As a factor it
-  left full Overcast behind (the Saffron Expanse 40 % against 4).
+  left full Overcast behind (the Saffron Expanse 40 % against 4). What is cut off and too faint to show goes five times as
+  fast, or a cloud that never shows would keep the clear sky's weather away.
 - *The ground:* each step is what the height makes of it, and where the climate doesn't have that, what it is elsewhere
-  (`elsewhere`: snow is rain), else the same of the next step down.
+  (`elsewhere`: snow is rain), else the same of the next step down. A front keeps the snow line of the minute it was born in.
 - *Which shows:* the higher rank, whether front, standing weather or spell. A kind always ranks above what it eases to.
-  While two of different chains rank less than one apart, the winner is held down towards where their chains part, so
-  one goes down before the other comes up.
+  Every weather over a place is held down by each other of a different chain, the more the smaller its lead over it, to
+  where the two chains part when neither leads. So one eases down before the other comes up, and nothing jumps where two
+  trade places under a third.
+- *What needs a clear sky* (Frost, Drought, the night's skies) fades while something else comes near to showing, and is
+  gone before that shows.
+- *A spell* gathers in an hour and a half and fades in as much, a short one in a third of its hours. In parts of its
+  life, as a front does it, Fog filled as much of the marsh as two thirds of its Miasma (6 to 9 % of the time against 0
+  to 3). In a zone it comes up a step in every 2 km from the zone's edge.
 - *Standing weather* goes smoothly between values drawn every so many hours, made even again by its exact distribution:
-  each step holds its share at every moment.
-- *The fixed rule* raises the weather a quarter into its lightest step, adds the night's steps, holds it to the
-  heaviest.
+  each step holds its share at every moment. Its shares may not leave out a step.
+- *The fixed rule* raises the weather a quarter into its lightest step and holds it to the heaviest. The night's steps come
+  over the first 30 minutes of the night and go over its last 30.
 
-**The borders.** Each region within 30 km gives its own answer for the place. The home region's is moved towards their
-mean only until half a step from it, so the two sides are at most a step apart and answers a step apart are left alone.
-A region with a fixed rule keeps its answer to its very edge (WX15); its neighbours come up to a step below it.
+**The seasons.** The numbers of two seasons mix over 10 days. A front's number is mixed at the start of its 6-hour stretch,
+its snow line at its birth. A spell's chance is that of the day it begins on, so a drought can run on into the next season.
+Standing weather has no season.
 
-**What is certain, and what isn't.** *Certain:* at a place no step is skipped as time passes, whatever fronts meet; the
-two sides of a border are at most a step apart. *Exceptions:* a rule with two or more night steps at dusk and dawn; a
-clear sky's spell with a chain of its own when a cloud comes; a zone's edge; an override; standing weather whose shares
-leave out a step; two regions with fixed rules side by side; rain and snow of like strength at the snow line; and, for
-an instant, two weathers of very unequal chains trading places while a third holds both down (it takes a mod: a chain of
-8 steps beside one of 4 with 3 in common; the draft's 23 kinds move 0.8 of a step at most). *Rare:* steps gone through
-in under a minute, so that two questions a minute apart miss one: 8 of 41,934 changes.
+**The lengths.** A front's hours are drawn as the mean of two draws between least and most, with the usual in the middle and
+the long ones ever rarer. From them and its size follows its speed; what would have to go faster than its kind may is
+smaller instead.
 
-**Measured** on the real 20 regions with the draft climates and middle-sized fronts, by scripts outside the repo:
+**The borders.** Each region within 30 km gives its own answer for the place, and the place has their mean along the easing,
+each counted by the third power of its nearness: with its nearness alone, the clear step between two chains filled most of
+the 30 km. The mean is the same on both sides of a border. A region with a fixed rule keeps its answer to its very edge
+(WX15), and its open neighbours come up to it; two with a rule side by side blend with each other. The whole mean and the
+ruled neighbours are the cloud session's; before, the two sides of a border could be a step apart.
 
-| Two points more than one step apart | Without the blend | With it |
-| --- | --- | --- |
-| 5 km apart, inside a region | 0.09 % | 0.09 % |
-| 5 km apart, across a border | 6.8 % | 1.2 % |
-| 5 km apart, across Stormwake's | 85 % | 8.6 % |
-| A border's two sides | 6.5 % | 0 |
-| Stormwake's border's two sides | 85 % | 0 |
+**What is certain.** At a place no step is left out as time passes, whatever fronts, spells and regions meet; the two sides
+of a border have the same weather. The sharp edges left: the snow line, for one who climbs over it, and an override's.
+Worlds whose regions overlap can jump inside the overlap; A5's checks refuse them. *Rare:* steps gone through in under a
+minute, so that two questions a minute apart miss one: about 1 in 1,000 changes.
 
-- Shares: GM4-P29. Nothing changes past 30 km from a border. 137 of 140 shares are within the tolerance without the
-  blend. The three others are Gale, from the edges of sandstorms: Mirrormere 12.0 % against 5, the Deep Desert 11.0
-  against 6, the Saffron Expanse 8.8 against 5. With the blend, over whole regions, 134.
-- Changes: 3.5 (the Crimson Divide) to 10.4 (the Steppe) a day, one weather lasts 2.3 hours (median), 28 % under an
-  hour, 3.6 % under 10 minutes.
-- Cost (C#, Release, the PC, little else running): a question 0.36 µs far from borders, 0.44 near one, 0.41 over all
-  land (0.25 without the blend); `FrontsAt` 1.2 µs with 26 fronts alive; the first question of a new seed 10 µs. No
-  garbage, but for about 1 KB when a new stretch of six hours is first worked out.
+**The climates** (B10's work). `Assets/World/world/climates/` holds all 20, the three regions' without content too,
+since weather drifts over them. `Tools/ClimateFit/shares.json` is the decided table; `Tools/Scripts/make-climates.sh`
+finds the numbers (30 rounds, two minutes, 400 MB) and writes only numbers; `--check` prints what comes out beside the
+table. Where one share keeps another out, the table's `aims` say what the fit goes for in its place, never outside the
+tolerance (a test holds them to it), and `closed` names what a region lets none of in. A climate's `fronts` lists every
+step of a chain, with 0 for what only passes. The fog's places, 24 for each region that has a shore and 40 in the marsh,
+each with its wind inland, are data worked out once from the land's picture.
 
-**The tests** (49, about 2 seconds): the hash against its published outputs; every rule above on a made-up world of
-eight regions and 18 kinds; the same weather in any order, anew and from eight threads; a region added, a weather added;
-the easing followed down to about a thousandth of a second wherever two answers lie more than a step apart; both sides
-of 40 places on borders and of the corners where three and four regions meet; no garbage; mistakes in the data named; a
-digest of 108,000 answers and their fronts from the minutes 0, 10⁶ and 10⁹ on. Of 110 rules broken one at a time 109
-were noticed without the digest's help. The last changes nothing: without its condition the holding down along one and
-the same chain never goes below the depth there is.
+**Measured** on the game's records:
+
+- *Changes* at a standing place, a year each of five seeds at three places a region: 7.8 a day on average, from 2.2 on the
+  Bloodstone Coast to 21 in the Jungle. Half the stretches last under an hour, 16 % under 10 minutes: they are the steps on
+  the way in and out. The longest of one weather is 11 days, in the Deep Desert.
+- *Two places 5 km apart* that are two steps or more from each other, of 2.4 million pairs, without the blend and with
+  it: inside a region 0.12 % and 0.09 %, over a border 7.6 % and 0.05 %, over Stormwake's 86 % and 0.
+- *What the blend moves:* a weather's share of a whole region by 0.3 points on average, of its outermost 12 km by 0.7. Most
+  beside Stormwake's lasting rain: the Mirrormere Basin has Light Rain 12.5 % of the time in place of 7.2, on that edge
+  21 in place of 6.3; the Verdant Reach 17.8 in place of 13.2. The decided shares hold further inside (GM4-P29).
+- *Fronts alive* over the whole continent: 28 on average.
+- *From the cloud session, still true:* a blend of 15 km leaves many jumps (on its made-up world, points 5 km apart and
+  two steps or more between them: 1.4 % over a border and 15 % at a ruled one's, against 0.35 and 0.56 with 30 km and
+  9.2 and 98 without); 45 km brings little more. The regions lie 18 to 22 km apart, so most of the 30 km falls into the
+  gaps. Every step on the way in and out shows, and each is a change of the header: names can flash by at double speed.
+- Cost (C#, Release, the PC): 0.43 µs a question far from borders and 0.55 near one, over many places and days; the
+  whole list of fronts 1.0 µs; the first question of a new seed 30 to 75 µs; the rules made from the records in about 40
+  ms. No garbage, but when a new stretch of six hours is first worked out.
+
+**The tests** (93 tests): the hash against its published outputs; every rule above on a made-up world of eight regions and 18
+kinds; the same weather in any order, anew and from eight threads; a region added, a weather added; the easing followed
+down to about a thousandth of a second wherever two answers lie more than a step apart; both sides of borders and corners;
+nothing jumps in 200 worlds made at random (the way of asking is the cloud session's `NothingJumpsInAnyWorld`); mistakes in
+the data named; a digest of 108,000 answers and their fronts from the minutes 0, 10⁶ and 10⁹ on. `WeatherRecordsTests` hold
+the records' way into the rules, `ClimateTests` the game's own climates: every share within GM4-P25 but the two weathers
+named under "Climates", the decided lengths, slowdowns, the Hills' thunder, the fog's hours, no step left out in a year
+nor over a border. 281 deliberate breaks: 279 found, and two that change no answer (they only save work).
+
+**The cloud session's tests on these rules.** Its 65 were run through an adapter. At first 43 failed, and they found real
+faults, all repaired: Light Rain directly beside Snowfall, a starry sky beside clouds, borders that jumped by up to a step,
+a jump at a zone's edge and at the night's step of a rule, a jump where two weathers handed over under a third, and an answer
+that hung on which of two names a shared step had. Now both tests that no step is skipped pass, and 38 fail for differences
+of design: digests, other blend widths, other shapes of strength, the order of the list in place of the rank, spells over the
+sea.
+- *Taken over:* the parting in the middle of a step, the whole mean over borders, the clear sky giving way, ruled neighbours
+  blending, zones and night steps that ease, the test of random worlds, `SplitMix64` in the data library, the measurements
+  above.
+- *Left:* the stronger front showing instead of the higher rank (rain and a gale of like strength would leave a clear sky
+  between them; by rank one of them shows); its fronts' edges and rings, since the lengths here fix how long the
+  heaviest step stays; its checks (`WeatherChecks`), since A5's records have theirs; one entry a kind, since a region
+  here has two kinds of fog; its digests, which hold its own numbers.
 
 **For later steps.**
-- *The adapter* from A5's records to these inputs comes with the rebase onto A5; the fields match one by one.
-- *B1* gives the world to ask. The distance to another region's land has to go to 0 at the common border and change
-  without a jump, or the border's certainty is gone. For rectangles: the smaller of (its distance − home's) and half of
-  the same with the depth inside counted as negative. Height and zone are asked per region, also a little outside it.
+- *B1* can give the world to ask in place of `WeatherWorld`. The distance to another region has to go to 0 at the common
+  border and change without a jump, and so has the depth in a zone, or what is certain above is gone.
 - *B3* keeps the seed (a `ulong`) and passes no overrides until GM7.
-- *B10:* measure more than 30 km inside. Stormwake's row as drafted, with the rule's night from 20 to 5 (GM4-24; the
-  input's default), gives thunder in 33 % of the night's hours and 9 % of the day's (GM4-25). The deserts' and
-  Mirrormere's Gale above needs smaller sandstorm edges or a share of its own. Hail's many small fronts make the
-  Steppe's and the Foothills' weather change most.
-- *D6:* the step multiplies its speed by `Slowdown` of `WeatherAt` at the place and the clock's minute. The arrival time
-  asks `WeatherAt` for the places of the planned way, all at the minute that is now (GM4-27); the planner asks nothing
-  here.
+- *C8* gives the three regions zones; a spell can then name one.
+- *D1, D6:* the date is `Year.DateAt`. The step multiplies its speed by `Slowdown` of `WeatherAt` at the place and the
+  clock's minute. The arrival time asks `WeatherAt` for the places of the planned way, all at the minute that is now
+  (GM4-27); the planner asks nothing here.
 - *D7* draws `FrontsAt`; where a front is cut by a climate or a border, a grid of `WeatherAt` is cheap enough.
 - A weather added by a mod can shift the minutes in which two others hand over, since ranks are counted anew; the fronts
   stay.
@@ -1772,7 +1911,7 @@ Done 2026-12-22. All the old game's map holds is data, and a mod or an expansion
 a weather or a season by adding files. No code names a region, a weather or a season.
 
 **Where:** the records in `Game/Statventure.Game.Data/World/`, their sources in `Assets/World/`, packed by
-`Tools/Scripts/make-world-pack.sh` into `Assets/Packs/world.pak` (170 KB, 81 entries). The full account, with every check
+`Tools/Scripts/make-world-pack.sh` into `Assets/Packs/world.pak` (186 KB, 84 entries). The full account, with every check
 in a table, is in `Docs/Assets.md`, "The world's records". The regions, the links, the continent and the land come from the
 converter (`World/OldWorldConverter.cs` in the game's tests, `STATVENTURE_WORLD_DATA=write` with `WorldDataTests`), which
 reads the old modules through the oracle's `world-sources`; the weathers, climates and seasons are files kept by hand.
@@ -1823,11 +1962,8 @@ curves they were written as, the painted names and the sentences that stood in t
   weathers over a place. A climate's `fronts` lists every weather a front can bring there, with 0 for one that is only
   another's edge; a spell's or a standing weather needn't be in it, a season's front has to: what `fronts` lists the
   climate has all year, also with 0 in a season. Stormwake's fixed rule is in its climate: at least Light Rain, at most
-  a Thunderstorm, a step more from 20:00 to 05:00 (GM4-24). `elsewhere` is empty in all 23, and fronts, how long each
-  lasts, slowdowns and the other climates are neutral. Ashfall, Heavy Ash and Mana Storm are to keep a speed and a
-  life, the other fronts get `lasts`. **The seasons' `snowLine` is 0 in all four and A3's to fill** (spring -0.10,
-  summer 0.40, autumn -0.02, winter -0.33, with rain turning to snow from the height 0.45 and to a blizzard from 0.60),
-  as are the places of the fog's sources. The shares of time stay out of the records, in the test.
+  a Thunderstorm, a step more from 20:00 to 05:00 (GM4-24). A3 has filled all this since: the weathers' easing, ranks,
+  `elsewhere`, fronts, lengths, heights and slowdowns, the seasons' snow lines, the continent's wind and all 20 climates.
 - **B3, C1:** the season and the date are worked out from the hero's minute and the seasons' days alone, and a save holds only
   the minute. So a mod that adds a season, or changes how long one is, moves the date in a save already there: day 100 is in
   winter in a year of four seasons of 30 days, and in autumn when a fifth of 10 days comes before it.
@@ -2067,7 +2203,7 @@ pictures, all 17 painted from the sources alone show the same land.
 
 ### B10: the climates as data
 
-*Not done yet.*
+Done with A3 (its section above).
 
 ### C1: time, stepping, recovery, trips
 
@@ -2209,6 +2345,12 @@ What only a person at a real window can check, gathered by the steps as they lan
   GM4-47 stay open, 24.
 - **2026-12-22, A3 done (the branch `gm4-weather`):** the weather's rules, a pure library over plain inputs, tested on a
   small made-up world: fronts, easing, letting in, standing weather, spells, sources, the snow line, the fixed rule,
-  overrides, the blend over borders. GM4-P29 decided; GM4-24, GM4-25 and GM4-27 answered. No numbers of the game's yet:
-  they wait for GM4-20 to GM4-23 and GM4-26 and come with B10. Its inputs are filled from A5's records once A5 is on
-  `main`.
+  overrides, the blend over borders. GM4-P29 decided; GM4-24, GM4-25 and GM4-27 answered. No numbers of the game's yet.
+- **2026-12-23, A3's second part and B10 done (the branch `gm4-weather`, on A5):** the user's answers built: four
+  seasons, climates taken from real places, random lengths by kind, fog that drifts off the water, Heavy Ash to 400 km.
+  The 20 climates, the weathers' numbers and the snow lines are in the records, found by `make-climates.sh` from the
+  decided table; 743 of 748 shares within the tolerance, the other five, two weathers in two regions, left so by the
+  user (GM4-73, GM4-74). Steps now part in their middle and the blend is whole on both sides of a border, taken from the
+  cloud session's A3, whose tests were run on these rules. GM4-20 to GM4-23, GM4-26, GM4-39, GM4-45 to GM4-47, GM4-54,
+  GM4-56, GM4-58 to GM4-60, GM4-62, GM4-73 and GM4-74 answered; none of GM4's is open. The full runs' counts follow
+  (A3-COUNTS).

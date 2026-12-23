@@ -6062,7 +6062,19 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   spells, sources, a climate's fixed rule, overrides, and the blend over borders (GM4-P26) with its effect measured on
   the real 20 regions; GM4-P29 decided from it: the approved shares hold more than 30 km inside a region. No kind and no
   region named in code. Details, what is certain and what is only rare, costs and notes for the later steps:
-  `Docs/Game/World.md`, "How it works", A3. The game's numbers come with B10, A5's records are joined at the rebase.
+  `Docs/Game/World.md`, "How it works", A3. The game's numbers came with its second part, next.
+- **GM4 step A3, second part, and B10: real climates, the seasons and random lengths (2026-12-23, on the branch
+  `gm4-weather`, on A5's `509fb254`):** the user's answers (GM4-20 to GM4-23, GM4-26, GM4-54 to GM4-57, GM4-62) in the
+  rules and the records: a year of four seasons worked out from the hero's minute, lengths by kind, sources with places,
+  hours and seasons (fog off the water), a snow line by season; `WeatherRecords` and `WeatherWorld` make the rules from
+  A5's records; the 20 climates found from the decided table (`Tools/ClimateFit/shares.json`) by the new
+  `Tools/Scripts/make-climates.sh`, 743 of 748 shares within the tolerance and the others left so by the user (GM4-73,
+  GM4-74). Two chains now part in the middle of the last step they share and a border's blend is the same on both sides,
+  so no step is skipped in time or over a border: ideas of a cloud session that had built A3 beside this one
+  (`claude/eloquent-planck-snimdz`), whose tests were run on these rules; `SplitMix64` in the data library with
+  `GameRandom` on it is that session's too. 93 tests of the weather; 281 deliberate breaks: 279 found, and two that
+  change no answer (they only save work). `world.pak` and `data.pak` made again. The full runs' counts follow
+  (A3-COUNTS). `Docs/Game/World.md`, "How it works", A3.
 
 ## Milestones
 

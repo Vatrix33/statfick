@@ -1,10 +1,155 @@
 {
   "$types": {
-    "world.climate": 1
+    "world.climate": 1,
+    "world.climate-season": 1,
+    "world.spell": 1,
+    "world.lasts": 1
   },
-  "fronts": {},
-  "seasons": {},
-  "lettingIn": {},
-  "spells": [],
+  "fronts": {
+    "overcast": 29.9,
+    "light-rain": 44.5,
+    "heavy-rain": 5.41,
+    "torrential-rain": 0.00152,
+    "thunderstorm": 8.09,
+    "gale": 4.04,
+    "snowfall": 0,
+    "blizzard": 8.95,
+    "mana-storm": 2.95
+  },
+  "seasons": {
+    "spring": {
+      "fronts": {
+        "overcast": 31.3,
+        "light-rain": 44.6,
+        "heavy-rain": 0,
+        "torrential-rain": 0,
+        "thunderstorm": 0,
+        "gale": 2.74,
+        "blizzard": 9.4,
+        "mana-storm": 2.98
+      }
+    },
+    "summer": {
+      "fronts": {
+        "overcast": 36.3,
+        "light-rain": 38.4,
+        "heavy-rain": 13.4,
+        "torrential-rain": 0.0061,
+        "thunderstorm": 28,
+        "gale": 1.25,
+        "blizzard": 0.634,
+        "mana-storm": 2.87
+      }
+    },
+    "autumn": {
+      "fronts": {
+        "overcast": 29.7,
+        "light-rain": 49.8,
+        "heavy-rain": 8.25,
+        "torrential-rain": 0,
+        "thunderstorm": 4.37,
+        "gale": 3.72,
+        "blizzard": 6.43,
+        "mana-storm": 2.92
+      }
+    },
+    "winter": {
+      "fronts": {
+        "overcast": 22.5,
+        "light-rain": 45.3,
+        "heavy-rain": 0,
+        "torrential-rain": 0,
+        "thunderstorm": 0,
+        "gale": 8.45,
+        "blizzard": 19.4,
+        "mana-storm": 3.02
+      }
+    }
+  },
+  "lettingIn": {
+    "fog": 0.6,
+    "snowfall": 0.01,
+    "blizzard": 0.01,
+    "drought": 0.6,
+    "sandstorm": 0.6,
+    "ashfall": 0.6,
+    "heavy-ash": 0.6,
+    "spore-bloom": 0.6,
+    "marsh-miasma": 0.6,
+    "blood-moon": 0.6,
+    "starfall": 0.6
+  },
+  "spells": [
+    {
+      "weather": "frost",
+      "per30Days": 13.5,
+      "seasons": {
+        "spring": 16.1,
+        "summer": 0,
+        "autumn": 7.97,
+        "winter": 30
+      },
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 6,
+        "usual": 10,
+        "most": 12
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": false
+    },
+    {
+      "weather": "aurora",
+      "per30Days": 11,
+      "seasons": {
+        "spring": 13,
+        "summer": 11.8,
+        "autumn": 11.8,
+        "winter": 7.58
+      },
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 6,
+        "usual": 7.5,
+        "most": 9
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": false
+    },
+    {
+      "weather": "blood-moon",
+      "per30Days": 0.5,
+      "seasons": {},
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 9,
+        "usual": 9,
+        "most": 9
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": true
+    },
+    {
+      "weather": "starfall",
+      "per30Days": 1,
+      "seasons": {},
+      "always": false,
+      "from": 20,
+      "lasts": {
+        "least": 9,
+        "usual": 9,
+        "most": 9
+      },
+      "zones": [],
+      "clearSkyOnly": true,
+      "sameEverywhere": true
+    }
+  ],
   "sources": []
 }

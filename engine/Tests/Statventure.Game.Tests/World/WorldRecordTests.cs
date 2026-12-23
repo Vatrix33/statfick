@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(137, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(140, world.Data.List(WorldNames.Folder).Count);
     }
 
     // ---------------- A region alone ----------------
@@ -491,7 +491,7 @@ public class WorldRecordTests
     public void AWeatherIsSomethingElsewhere()
     {
         using var world = new TestWorld();
-        WorldWeather snow = Game.Weather["snowfall"], blizzard = Game.Weather["blizzard"], rain = Game.Weather["heavy-rain"];
+        WorldWeather snow = Game.Weather["snowfall"] with { Elsewhere = null }, blizzard = Game.Weather["blizzard"] with { Elsewhere = null }, rain = Game.Weather["heavy-rain"];
         Assert.Equal(["no weather \"slush\" (world/weather/slush) (at $.elsewhere)"], Problems(snow with { Elsewhere = "slush" }));
         void Write(string id, WorldWeather weather) => world.Write(WorldNames.WeatherFolder + "/" + id, weather);
         // Snow is rain where it is warm, on down the rain's steps: fine.
@@ -559,7 +559,7 @@ public class WorldRecordTests
     [Fact]
     public void AWeathersNumbersAreInOrder()
     {
-        var fog = Game.Weather["fog"];
+        var fog = Game.Weather["fog"] with { Front = null, Lasts = null };
         Assert.Equal(["the heights go from the lowest up: this one isn't above the one before it (at $.heights[1].above)"],
             Problems(fog with { Heights = [new() { Above = 0.5, Becomes = "snowfall" }, new() { Above = 0.5, Becomes = "blizzard" }] }));
         Assert.Equal(["no weather \"slush\" (world/weather/slush) (at $.heights[0].becomes)"], Problems(fog with { Heights = [new() { Above = 0.5, Becomes = "slush" }] }));
@@ -576,7 +576,7 @@ public class WorldRecordTests
     [Fact]
     public void AFrontIsToldByItsWeathersLengthOrByItsSpeedAndLife()
     {
-        var fog = Game.Weather["fog"];
+        var fog = Game.Weather["fog"] with { Front = null, Lasts = null };
         WorldFront size = new() { RadiusLow = 40, RadiusHigh = 80 }, own = size with { SpeedLow = 5, SpeedHigh = 9, LifeLow = 10, LifeHigh = 30 };
         Assert.Empty(Problems(fog with { Front = own }));
         Assert.Empty(Problems(fog with { Front = size with { SpeedHigh = 40 }, Lasts = Hours }));

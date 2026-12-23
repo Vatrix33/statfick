@@ -5,8 +5,8 @@ namespace Statventure.Game.Data.World;
 /// <summary>
 /// A climate (record <c>world.climate</c>, the kind at <c>world/climates</c>): which weathers a region's sky can have, how many
 /// fronts of each are born there over the year and in each season, how much of others' it lets in, what stands or comes over it
-/// by itself, and the rules that hold whatever comes. Regions name it (<see cref="WorldRegion.Climate"/>); an empty one is always clear. Its numbers
-/// come with GM4 step B10; the one rule decided is Stormwake's (WX15).
+/// by itself, and the rules that hold whatever comes. Regions name it (<see cref="WorldRegion.Climate"/>); an empty one is always clear. The game's
+/// numbers come from the table of real climates (Tools/Scripts/make-climates.sh); the one rule decided is Stormwake's (WX15).
 /// </summary>
 [Kind("Climate", WorldNames.ClimatesFolder)]
 [Help("A climate: which weathers a region has, how often, and the rules that always hold there.")]

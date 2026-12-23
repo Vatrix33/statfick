@@ -5,5 +5,5 @@
   "name": "Autumn",
   "order": 30,
   "days": 30,
-  "snowLine": 0
+  "snowLine": -0.02
 }
