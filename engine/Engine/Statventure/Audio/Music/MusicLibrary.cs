@@ -78,6 +78,8 @@ public static class MusicNames
 /// </summary>
 public sealed class MusicNameRule : NameRule
 {
+    public override string Names => "is of a–z, 0–9 and \"-\", with \"_\" before a letter that is a capital and \".\" for \"@\"";
+
     public override string? PathOf(string folder, string name) =>
         MusicNames.ToPathName(name) is { } stored && PackPath.IsValid(folder + "/" + stored) ? folder + "/" + stored : null;
 

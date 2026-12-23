@@ -82,6 +82,8 @@ public static class ForgeNames
 /// </summary>
 public abstract class ForgeIdNameRule(bool oneWord) : NameRule
 {
+    public override string Names => oneWord ? "is one word of small letters a–z" : "is of small letters a–z, its words joined by \"-\"";
+
     bool Holds(string name)
     {
         var words = name.Split('-');

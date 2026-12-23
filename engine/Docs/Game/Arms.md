@@ -2974,8 +2974,8 @@ Each step's entry is added here when it lands.
   A weapon type's and a masterwork's name is one the ids can hold (2026-12-23): `ForgeWeaponNameRule` one word of small
   letters a–z ("warscythe"), `ForgeMasterworkNameRule` such words joined by "-" ("bloody-mary"). They are the kinds'
   name rules, as the artifacts' and consumables' are: the editor makes no entry named otherwise, a reference to one says
-  so, and the tables pass over one. The mod check itself says nothing of a name (it does for no kind). An armour type
-  may have any name.
+  so, and the tables pass over one. The mod check, at the start and in the editor, reports one with its name and the rule
+  (2026-12-23, the user's answer, for all kinds). An armour type may have any name.
 - **The data** (`Assets/Data/data/forge/`, 220 files: 11 makers, 50 materials (39 with a weapon side, 48 with an
   armour side, 12 with a handle side), 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks,
   24 runes, 37 masterworks, 4 natural weapons) is the converter's (`Tests/Statventure.Game.Tests/Forge/OldForgeTables.cs`)

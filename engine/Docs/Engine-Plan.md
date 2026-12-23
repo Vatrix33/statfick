@@ -1726,7 +1726,9 @@ the design and the tests):
   after an escape or a defeat (GM5-49), and the enemies go on while the sheet is open, up to the player's turn (GM5-51).
 - **The mod check and names (2026-12-23, the question tool): "Yes, for all kinds (Recommended)".** An entry whose name its kind can't hold (a weapon
   type "war-scythe") is reported by the mod check too, at the start and in the editor, with the name and the rule; until now it was silently left
-  out. (Not only the forge's kinds, nor only the editor's rule.) A step of its own.
+  out. (Not only the forge's kinds, nor only the editor's rule.) Built the same day (`ModCheck.PathRules`, `NameRule.Names`;
+  `Docs/Game/Foundation.md`, "How it works", step 6): every kind with a name rule of its own and every table under `data/`; a kind
+  asked for by its whole path (a model, a stylesheet) may lie in folders of its own, as the game reads it there.
 - **Decisions for GM6 (2026-12-23, on the user's go):** `Docs/Game/Towns.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM6": GM6-1 to GM6-14, all answered; not the recommendation: the rooms as finished pictures (GM6-1), new
   goods every 12 hours instead of 6 and changed at once with a message (GM6-3, the user's own words), brewed potions
