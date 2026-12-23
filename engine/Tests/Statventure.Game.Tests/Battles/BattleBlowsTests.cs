@@ -900,7 +900,7 @@ public class BattleBlowsTests
     }
 
     // The game's rules with another effect on one of its masterworks, as a mod may have it.
-    static BattleRules Modded(string masterwork, string effect, string now, string more = "")
+    static void Modded(string masterwork, string effect, string now, string more, Action<BattleRules> check)
     {
         var folder = Directory.CreateTempSubdirectory("statventure-battle-");
         try
@@ -913,7 +913,7 @@ public class BattleBlowsTests
             Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder.FullName, path))!);
             File.WriteAllText(Path.Combine(folder.FullName, path), changed);
             using var data = new VirtualFileSystem([Mount.Folder(game), Mount.Folder(folder.FullName)]);
-            return new(ItemRules.Load(data), OldScenes.Rules.Sheets);
+            check(new(ItemRules.Load(data), OldScenes.Rules.Sheets));
         }
         finally
         {
@@ -925,32 +925,35 @@ public class BattleBlowsTests
     public void WhatOnlyAModsGearHas()
     {
         // Mana for an element's damage: a share of the maximum, for that element alone.
-        var rules = Modded("doctors-orders", "healing-given-percent", "restore-mana-on-elemental-hit-percent", "\"element\": \"fire\",");
-        foreach (var (element, share) in new[] { ("fire", 0.5), ("ice", 0) })
+        Modded("doctors-orders", "healing-given-percent", "restore-mana-on-elemental-hit-percent", "\"element\": \"fire\",", rules =>
         {
-            var hero = Hero(new() { Armor = "armor-masterwork-doctors-orders-40-immyt-hmslk-hmsth-s1" });
-            var battle = New(rules, [], hero, Foe());
-            hero.Sheet = hero.Sheet with { Mana = 0 };
-            hero.Effects = [For(3, new BattleEffect.Burn(1, element))];
-            battle.EndTurn();
-            while (battle.Current != hero)
+            foreach (var (element, share) in new[] { ("fire", 0.5), ("ice", 0) })
+            {
+                var hero = Hero(new() { Armor = "armor-masterwork-doctors-orders-40-immyt-hmslk-hmsth-s1" });
+                var battle = New(rules, [], hero, Foe());
+                hero.Sheet = hero.Sheet with { Mana = 0 };
+                hero.Effects = [For(3, new BattleEffect.Burn(1, element))];
                 battle.EndTurn();
-            Assert.Equal(Math.Floor(hero.MaxMana!.Value * share), hero.Sheet.Mana);
-        }
+                while (battle.Current != hero)
+                    battle.EndTurn();
+                Assert.Equal(Math.Floor(hero.MaxMana!.Value * share), hero.Sheet.Mana);
+            }
+        });
 
         // More against the slower: 40 %, as Keening has it for its echo.
-        rules = Modded("keening", "unreducible-cleave-percent", "damage-percent-vs-slower");
-        double Against(int speed)
+        Modded("keening", "unreducible-cleave-percent", "damage-percent-vs-slower", "", rules =>
         {
-            var (hero, foe) = (Hero(new() { PrimaryHand = Keening }, strength: 200), Foe(speed: speed));
-            var battle = New(rules, [], hero, foe);
-            foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
-            return battle.OutlookOf(hero, foe)[0].Damage;
-        }
+            double Against(int speed)
+            {
+                var (hero, foe) = (Hero(new() { PrimaryHand = Keening }, strength: 200, speed: 60), Foe(speed: speed));
+                var battle = New(rules, [], hero, foe);
+                foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+                return battle.OutlookOf(hero, foe)[0].Damage;
+            }
 
-        Assert.Equal(60, New(rules, [], Hero(), Foe()).ValuesOf(Hero()).Attributes.Speed);
-        Assert.Equal(Against(60), Against(90));
-        Assert.InRange(Against(59), Against(60) * 1.4 - 1, Against(60) * 1.4 + 1);
+            Assert.Equal(Against(60), Against(90));
+            Assert.InRange(Against(59), Against(60) * 1.4 - 1, Against(60) * 1.4 + 1);
+        });
     }
 
     [Fact]

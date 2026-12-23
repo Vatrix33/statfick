@@ -111,6 +111,10 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
 - **GM6-16 Do rest and camp heal a companion whom nothing can heal** (an Undead)? They do in the old game, though the hero of
   such a race isn't healed. Asked when A7 is built; GM6-13 speaks of potions.
+- **GM6-17 Where does an artifact lie that a settlement offers?** The old game never offered one and none of the game's has an
+  offer, so only mods are affected. (a) On the Blacksmith's rack, in an armour's place, as A3 built it (recommended); (b) in
+  the General Store; (c) nowhere, as in the old game.
+- **GM6-18 Where do Camping Supplies stand in the General Store?** (a) Last, as A3 built it (recommended); (b) first.
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
 
@@ -137,7 +141,7 @@ do all of it.
 | A0 | The surveys, this design | M | | yes, done |
 | A1 | The oracle's `town-*` modules: stock, trade, the anvil, the Apothecary, brewing, rest, camp | L | | yes, done |
 | A2 | The records: consumables, ingredients, recipes, their effect kinds; the inventory's and catalogue's tabs filled | L | | yes |
-| A3 | Stock: bands, weights, the sampler, each shop's goods, the twelve hours, Camping Supplies | M | A1, A2 | yes |
+| **A3** | **Done 2026-12-23.** Stock: bands, weights, the sampler, each shop's goods, the twelve hours, Camping Supplies | M | A1, A2 | yes |
 | A4 | Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
 | A5 | The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
 | A6 | The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
@@ -204,7 +208,7 @@ results in `Tests/Statventure.Game.Tests/Reference/old-game/town-*.json` (4.1 MB
 | Module | Cases | What | For |
 | --- | --- | --- | --- |
 | `town-wallet` | 572 | value, change, paying, half price, price texts, level bands, rarity and tier weights, the refresh window; how goods and spells are drawn from a list | shops |
-| `town-stock` | 132 | the Blacksmith's, Tailor's and General Store's shelves: 27 settlements at three levels, every band's ends, masterwork offers, the carriage; which saved shelves are kept | shops |
+| `town-stock` | 133 | the Blacksmith's, Tailor's and General Store's shelves: 27 settlements at three levels, every band's ends, masterwork offers, the carriage; which saved shelves are kept | shops |
 | `town-trade` | 106 | buying and selling as visits: exact coins, worn copies, favourites, "sell all" and its question, a Salesman, a Treasure Seeker, Bloody Mary, time passing with the shop open; 48 random | shops |
 | `town-reforge` | 802 | the reforge's rules: which of the four anvils takes a piece, each part's options, the new id and its cost or why not | anvil |
 | `town-anvil` | 71 | reforging as visits: from the pack, worn, on a companion, two equal copies, not enough silver, two anvils in one game; 40 random | anvil |
@@ -248,6 +252,48 @@ on a finished potion"; A 15 `town-apothecary` "stoneveil-foothills" with `before
 ends with the Apothecary open"; A 17 "an ingredient sold out of its box"; A 18 "what the Apothecary takes"; A 4, A 5, A 24
 and A 25 `town-potions` by the potion's name with "an undead", "companions" or "a Quartermaster of level 2".
 
+### Step A3: the shops' goods (2026-12-23)
+
+In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or saved yet. Every draw comes from the
+`Func<double>` handed in, in the old order (GM6-P2).
+
+- **`StockRules`**: the level bands, how likely a rarity and a spell's tier are at a level, the sampler (a rarity first, then a
+  good of it: two draws each), and the clock. `Window` is now 720 minutes, so new goods come at 00:00 and 12:00 (GM6-P3);
+  `NextGoodsAt` says when, for the window's "new goods in …"; `GoodsChanged(seen, now)` says that what an open shop shows is
+  no longer true (GM6-3, GM6-P4). A clock turned back counts as changed too, as in the old game.
+- **`StockMaker.StockUp`** makes all of a settlement's goods in one go: its own offers (which take places of the armour),
+  weapons, armour, clothing, the General Store's kinds, a castle city's spells, staffs and wands, then the counts. No two pieces of
+  a shelf have the same name; after ten tries a piece and ten more a shelf stays short.
+- **`StockUpApothecary`** the same for the Apothecary: potions and poisons, the 15 common ingredients, the region's rarer ones,
+  up to three unknown recipes. The Health and Mana Potions that are always there aren't stock: `AlwaysAtApothecary(level)`.
+- **Goods stay until their window is over** (GM6-P5): both give back *the very same* `ShopStocks` while they do, so the caller
+  knows that nothing was drawn and nothing needs saving. The Blacksmith, the Tailor, the General Store and the Magic Tower of a
+  settlement share one stock, the Apothecary has its own. A shelf that couldn't be filled stays short (fault 18; the old game
+  made it anew at every look).
+- **Camping Supplies** (GM6-8, GM6-P7) are out of the draw and one row more, the last one, their count drawn after all the
+  others: everything else is what it would be without them.
+- **`RarerIngredients(stock)`**: how many kinds the Apothecary really has (GM6-14), sold-out ones too. A region's ingredients
+  come from a table handed in (GM6-P9); a region that isn't in it has none.
+- **`ShopOffers.In`** reads a settlement's own offers from both kinds of record that can have one, `forge.masterwork` and
+  `item.artifact`. The game has one: Bloody Mary in Ravenwatch.
+- **`ShopStocks`** (`shop.stocks`, with `shop.settlement`, `shop.apothecary`, `shop.entry`) is what a save will hold (GM6-P10). The
+  save's own record doesn't have it yet (A8).
+- **What goes in:** `ShopGoods`, the lists the shops draw from, in the old game's order (the order decides which good a draw hits),
+  and `ShopSettlement` (region, castle city or town, whether Vampiric pieces are sold), until the records and GM4's settlements
+  fill them. `StockSettings` has the window's length and what every General Store has; the comparison with the old game
+  sets 360 minutes and nothing.
+
+**Left out, each where it belongs:** buying and selling (A4), the anvil and paying (A5), brewing (A6), correcting a
+damaged stock in a save and leaving out goods whose time is over (A8), the table of the regions' ingredients.
+
+**Checked** against the old game's results, draw by draw, the same goods, counts and number of draws: the odds and the sampler
+(`StockRulesTests`), 107 settlements' stocks and 109 Apothecaries' at every band's ends (`OldStockTests`). Of 42 saved
+stocks looked at again the port keeps every one the old game kept, and 23 more that it threw away for what was on the shelves.
+By hand (`StockMakerTests`): each change above, an artifact's offer through a mod, the edges no old result hits (a higher spell,
+a draw exactly between two groups), the stocks through both forms of a record. The oracle's `town-stock` has one case more, the
+list the spells are drawn from (133). 107 mutations, all noticed; three more could change nothing, and what they broke is gone
+from the code.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -256,4 +302,5 @@ Each step that shows or sounds something adds its part here.
 
 - **2026-12-23, A0 done (docs only, a cloud session, the branch `claude/eloquent-planck-snimdz`):** the two surveys, GM6-1 to
   GM6-14 answered the same day (GM6-1, GM6-3 and GM6-4 not the recommendation), this design.
-- **2026-12-23, A1 done** (the same cloud session, plain Node): the old towns' results. Next: A2, A3, A5.
+- **2026-12-23, A1 done** (the same cloud session, plain Node): the old towns' results.
+- **2026-12-23, A3 done** (the same cloud session): the shops' goods, rules only.
