@@ -69,6 +69,17 @@ public class BattleScreenTests
     }
 
     [Fact]
+    public void TheRulesBelowSayWhatIsTrueNow()
+    {
+        using var s = Opened();
+        var rules = s.Text(".combat-rules");
+        Assert.Contains("Enemies go on while you are on your character sheet or in a window.", rules);
+        Assert.EndsWith("Equipment and attributes can't be changed during a battle.", rules);
+        Assert.DoesNotContain("pauses enemy actions", rules);
+        Assert.DoesNotContain("always hit", rules);
+    }
+
+    [Fact]
     public void AWindowTooLowForTheBattleShowsItFromItsTop()
     {
         using var s = new BattleScenes(1440, 500);
