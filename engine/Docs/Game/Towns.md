@@ -140,9 +140,9 @@ do all of it.
 |---|---|---|---|---|
 | A0 | The surveys, this design | M | | yes, done |
 | A1 | The oracle's `town-*` modules: stock, trade, the anvil, the Apothecary, brewing, rest, camp | L | | yes, done |
-| A2 | The records: consumables, ingredients, recipes, their effect kinds; the inventory's and catalogue's tabs filled | L | | yes |
+| **A2** | **Done 2026-12-23.** The records: consumables, ingredients, recipes, their effect kinds; the inventory's and catalogue's tabs filled | L | | yes |
 | **A3** | **Done 2026-12-23.** Stock: bands, weights, the sampler, each shop's goods, the twelve hours, Camping Supplies | M | A1, A2 | yes |
-| A4 | Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
+| **A4** | **Done 2026-12-23.** Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
 | **A5** | **Done 2026-12-23.** The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
 | A6 | The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
 | A7 | Rest and camp | S | GM4's C1 | yes |
@@ -330,6 +330,81 @@ click for click: purse, pack, slots, favourites, companions, words, and what the
 test with its reason: two by T 3, two by T 6, four by GM6-10 (a reforged spare isn't called equipped). (`AnvilTests`): GM6-10 and GM6-11,
 the marks, refusals, discounts and the raised limit by hand. `ItemHelpersTests`: paying, on the old `spend` cases. **MUTATIONS**
 
+### Step A2: the consumables, ingredients and recipes (2026-12-23)
+
+The 71 consumables, 56 ingredients and 62 recipes are records of the game's data, and every screen that shows an item knows
+them. In `Game/Statventure.Game.Data/`:
+
+- **`item.consumable`** (`data/items/consumables/<id>`): name, rarity, price, description, its **use** (potion, poison, trap,
+  camp: the old marks `potion`, `poison`, `mapAction` as one), which of the ten Health and Mana Potions it is (`resource`),
+  whether it is drunk outside a battle, its effects, its place in the order. `IsAlchemy` (what the Apothecary draws) and a
+  poison's element (always Nature) follow from that and aren't written down.
+- **`effect.applied`**, a part of it: an `effect`, who receives it, for how many turns, and what follows as it ends
+  (`effect.aftermath`, only the Elixir of Ascendance's). It knows the 40 kinds a battle can put on somebody and which of
+  them last. Permanent effects (races, artifacts, the forge) stay the bare `effect`.
+- **The `effect` union is version 3**: 27 kinds more (153; `Effects/ConsumableEffects.cs`), a turn's restore with a Mana share
+  and a resistance with a list of elements (each its version 2). Version 2 is frozen beside it, so saved and modded data
+  reads as before. The numbers that no rule read (`amount: 1` of the immunities, Undying and the Weighted Net, `amount: 0` of
+  the turn's restore) have no field; the converter refuses any other value there.
+- **`item.ingredient`** and **`alchemy.recipe`** (`data/alchemy/recipes`: the product, three ingredients, known from the start).
+- **The checks** are the old loader's refusals and what a use means: camping supplies do nothing by themselves, everything else
+  has an effect; a poison goes to enemies; turns where an effect lasts and only there.
+- **One bad record keeps only itself out** (GM6-P6): `ItemCatalogue.Read`, which every screen uses, passes it over; `Load`, the
+  tests' and the game's own data's, refuses it. A recipe is out too when its product or an ingredient isn't there, or when
+  an earlier recipe takes the same three.
+- **GM6-12:** Antidote, Clarity Draught and Purging Elixir aren't drunk outside a battle, and their texts end with "Only in
+  battle." Nothing else in them changed. Panacea stays as it was.
+- **For the next steps**, all on `ItemCatalogue`: `GeneralGoods` (Camping Supplies and the 8 traps), `AlchemyGoods` (52),
+  `IngredientsOf(rarity)`, `RecipeOf(three ids)` in any order.
+- **Words:** `EffectWords` is the old `describeEffect`. `IngredientSources` says where an ingredient is found; it is **a
+  stand-in** with the old tables in it (GM6-P9) until GM9 and GM10 bring theirs.
+
+The inventory's Consumables and Ingredients tabs show what is owned, with the old details; Dev Mode's catalogue lists both in
+the old order. There is no Use button yet (B5), and a picture's box stays dark until C4 to C6. The details' "Sell price" is
+still half the full price; the hero's own (T 8) is A4's.
+
+**The converter** (`OldItemFiles`, `STATVENTURE_ITEM_DATA=write`) writes all 279 item and recipe files. `alchemy-data.js` is
+JavaScript, so it takes them from the oracle's `town-data.json`. Races, masterworks and artifacts were written again, because
+their files name the union's version.
+
+**Checked** (`ItemDataTests`, `ConsumableRecordTests`, `ConsumableTextsTests`, `CatalogueTextsTests`, `InventoryScreenTests`,
+`ItemKindTests`): each of the 189 records, written back in its old form by code of its own, is its old entry, every number of
+its effects included; all 71 and 56 details and all 71 effects in words are the old texts, but the three cures'; the pools
+are the old lists; each recipe is found in all six orders; each check and each way to be left out has its case.
+
+### Step A4: buying and selling (2026-12-23)
+
+`Shops/TradeRules.cs`, rules only: a hero and the goods in, the hero and the goods after it out. No screen yet (B1).
+
+- **`Buy`** names the thing, not its place on the shelf (GM6-P4). It takes one off the shelf, pays, and puts it at the pack's end;
+  nothing is put on. A settlement's own offer takes its items instead of coins (Bloody Mary: five Blood Crystals), the first in the
+  pack that aren't worn. Refused, it gives back the very same hero and goods, with the reason and a text for each:
+  too few coins, too few items, sold out, no longer on the shelf (fault T 16: the old game spoke of coins every time).
+- **`SellableIn(shop)`**: what can be sold there, each id once, without the copies the hero wears. Who takes what is `Takes`: the
+  Blacksmith weapons (staffs and wands too), armour and shields, the Tailor clothing, the Apothecary potions, poisons and
+  ingredients, the General Store the rest. Nobody buys key items, runes (the Magic Tower, GM7) or what the game doesn't know.
+- **`Sell`** takes a list, no more of each than is there. The first copies go; a favourite's star goes with the last one (fault T 12).
+  It gives the number sold for the save's count (GM6-P10, A8).
+- **What a shop pays** (`SalePriceOf`): half the price, more by the Salesman's and the party's best Treasure Seeker's percent, never
+  above what the piece would cost the hero at the cheapest place for its kind (GM6-5, GM6-P8): 90 % for weapons and armour, 85 %
+  for staffs, wands and clothing, the full price for the rest, less the hero's own discount.
+- **`QuestionBefore`** (GM6-7) gives the question to ask, or none: before a favourite goes, one or many, and before a "Sell all" with
+  something rare or better in it. The questions are the old ones' words.
+- **`TradeBonuses`** holds what changes prices. The classes' parts of it (the Salesman's sale, later discounts) are handed in until GM8.
+
+**The caller's part:** asking `StockUp` for the goods of now before a purchase, and one rule for when the hero may trade at all, the
+same for both (fault T 11: no battle, no encounter waiting, not on the way).
+
+**Left out, each where it belongs:** the Apothecary's shelves and recipes (A6), the save's counts (A8), Hearth Home's shop (GM13), the
+Magic Tower's and the Institute's (GM7), what the carriage's purchase changes (GM4: only its price is here).
+
+**Checked** (`OldTradeTests`): the old game's 106 visits (`town-trade`), each purchase and sale from the state the old game was in: all
+301 purchases, 338 of the 340 sales and 157 refusals give the same purse, pack, shelf and words. Where they differ on purpose the
+test counts them: three sales with a Treasure Seeker pay less (GM6-5), 63 go without a question (GM6-7), 18 stars go with the last copy
+(T 12), 87 refusals name the true reason (T 16). Two sales with a spell's tome wait for GM7. By hand (`TradeRulesTests`): the
+limit for each kind, the questions, the refusals. 56 broken rules tried: 50 noticed; three of
+the rest were code that did nothing and is gone, three now have a test.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -340,3 +415,5 @@ Each step that shows or sounds something adds its part here.
   GM6-14 answered the same day (GM6-1, GM6-3 and GM6-4 not the recommendation), this design.
 - **2026-12-23, A1 done** (the same cloud session, plain Node): the old towns' results.
 - **2026-12-23, A3 done** (the same cloud session): the shops' goods, rules only.
+- **2026-12-23, A5, A2 and A4 done** (the same cloud session, in this order): the anvil's rules, the records, buying and selling.
+  Next: A6 (the Apothecary), then B1.

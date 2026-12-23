@@ -61,7 +61,9 @@ the user and wait for their go-ahead before starting the next one.
   materials', makers', stones' and inks' tones and the runes' glyph colours kept from the files (GM3-P68),
   `ForgeDataTests`; `Docs/Game/Arms.md`, "How it works", step 3), and since GM3 step 8 the 85 artifacts and 5 key items
   (`data/items/artifacts|key-items/<id>.json`, written from the old `objects/artifacts.json` and `key-items.json` with
-  `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8). Since GM3 step 18's batch 2a it also holds the
+  `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8), since GM6 step A2 the 71 consumables, 56
+  ingredients and 62 recipes (`data/items/consumables|ingredients/<id>.json`, `data/alchemy/recipes/<id>.json`, by the same
+  switch, the ingredients and recipes from the oracle's `town-data.json`; `Docs/Game/Towns.md`, step A2). Since GM3 step 18's batch 2a it also holds the
   mod check's game side (the user's Q196; `Docs/Assets.md`, "The mod check's game side, shipped"):
   `make-data-pack.sh` writes `Assets/Data/data/mods/game-results.json` over every pack in `Assets/Packs` and packs again,
   so **run it after any pack changes** (the game's `GameCheckResultsTests` and `make-data-pack.sh --check` fail when it is
@@ -294,7 +296,9 @@ the user and wait for their go-ahead before starting the next one.
 - GM6 (Towns), started 2026-12-23 on the user's go, beside GM5: its design doc `Docs/Game/Towns.md` (the user's GM6-1 to
   GM6-14, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
   `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. New goods come every 12 game hours, not 6 (GM6-3). The rules are
-  `Game/Statventure.Game.Data/Shops/` (step A3: the goods and how long they stay; `StockMaker` is given its lists and draws).
+  `Game/Statventure.Game.Data/Shops/` (step A3: the goods and how long they stay; `StockMaker` is given its lists and draws;
+  step A4: buying and selling, `TradeRules`; step A5: the anvil at work, `Anvil`, over `Forge/ForgeRules.Reforge.cs`) and the
+  records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

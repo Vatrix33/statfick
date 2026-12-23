@@ -2105,7 +2105,7 @@ markup (GM1-P17) with every picture's box masked (GM2-P12).
 - **The inventory** (`index.html` 394–436): the header ("FIELD INVENTORY", "Your *inventory*", "N items" with copies
   counted, ×); no source line (GM3-P38, "What the port never does"); "OWNED ITEMS", "Your *belongings*", the "+" in Dev
   Mode (`data-dev-only`), the seven filters (All, Weapons, Armor, Artifacts, Consumables, Ingredients, Runes; Consumables
-  and Ingredients empty until GM6). The rows (4268–4276) in pack order: a square still picture (about 64 px, Q6), the
+  and Ingredients filled since GM6 step A2). The rows (4268–4276) in pack order: a square still picture (about 64 px, Q6), the
   name, ×quantity, the rarity tag, the category, the kind, "· Lv N" on forged pieces, "Level N required" (GM3-P32);
   ★/☆; the equip buttons, disabled when the rule says no. The status line, empty at first (Q91), and the empty states
   (4262–4265: "No items owned yet. Use + to add one from the catalogue." in Dev Mode; "…Visit a Blacksmith or General
@@ -2380,7 +2380,7 @@ brings new-style heroes (the rework, or the first that shows a new-style face).
 | What | How many | From |
 | --- | --- | --- |
 | Record kinds | 13 kinds, 310 entries (11 makers, 50 materials, 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks, 24 runes, 37 masterworks, 4 natural weapons, 85 artifacts, 5 key items); 2 helper records (3 as built by step 3, with `forge.scaling`, and 7 records of the forge kinds' parts: 21 forge record types; step 8's 4 item record types, the two kinds with the ramp and the shop offer, and Turning Seasons' two parts of the union) | Q9, GM3-P26, GM3-P56 |
-| Effects | the `effect` union v2: 103 new subtypes, 126 in all, grown fields | GM3-P28, GM3-P55 |
+| Effects | the `effect` union v2: 103 new subtypes, 126 in all, grown fields (v3 since GM6 step A2: 153) | GM3-P28, GM3-P55 |
 | The gear in the save | `actor.gear` v1, `actor.equipment` v1, `actor.sheet` v2 (`save.game` stays v2) | GM3-P30 (amended) |
 | The oracle | 11 new modules, about 10 MB | GM3-P29, GM3-P34, GM3-P56 |
 | Screens | the inventory with its details, the doll's compact slots, the Dev catalogue with Q5's 73 entries more | Q5, Q6, Q15 |
@@ -4343,8 +4343,8 @@ against Blender".
   old, 4305–4316: "Forge: <type>", "Random parts and materials · Level N · Melee|Ranged"), the armour types' in their
   form (Q133, the old label of the type's category: Heavy, Light, Clothing, Shield), the masterworks and the Exotics in
   their order as items (Q134: the masterwork's own name, Q150; its rarity's accent and tag; "<category> · <kind> · Level
-  N"), the catalogue's artifacts and key items as the old list has them (its consumables and ingredients are GM5's and
-  GM6's: the Consumables filter shows the old empty state), then the runes as the inventory words them (Q135: "Rune ·
+  N"), the catalogue's artifacts and key items as the old list has them (its consumables and ingredients since GM6 step
+  A2: the Consumables filter showed the old empty state until then), then the runes as the inventory words them (Q135: "Rune ·
   <kind> · Not sold by shops"). A row shows when its category is the filter's (All: every one), it fits the slot the
   inventory's "+" was opened for, and its name holds the search (trimmed, lower case; the old 4297). A forge row and a
   masterwork fit a slot by their kind alone (a one-handed weapon either hand, a two-handed one the primary hand, a

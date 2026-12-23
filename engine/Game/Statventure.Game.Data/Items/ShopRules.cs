@@ -6,7 +6,7 @@ namespace Statventure.Game.Data.Items;
 /// <summary>
 /// The old shop rules the items need now (GM3-P34; old-game/scripts/shop-engine.js 3–39, a pure module): a purse's worth in
 /// silver (<c>walletValue</c>), the coins of a worth (<c>walletFromValue</c>), paying (<c>spend</c>, GM6 step A5), what a shop
-/// pays for an item (<c>salePrice</c>) and a price in words (<c>formatPrice</c>). The stock, buying and selling are GM6's. Held
+/// pays for an item (<c>salePrice</c>) and a price in words (<c>formatPrice</c>). Buying and selling are <see cref="Shops.TradeRules"/>'. Held
 /// to the oracle's <c>item-helpers</c> cases and, paying, to <c>town-wallet</c>'s. A number argument is the old
 /// <c>Number(x) || 0</c> of a number: NaN counts 0.
 /// </summary>
@@ -44,7 +44,15 @@ public static class ShopRules
         var (worth, cost) = (WalletValue(purse), Whole(price));
         if (worth < cost)
             return null;
-        var (silver, gold, platinum) = WalletFromValue(worth - cost);
+        return PurseOf(worth - cost);
+    }
+
+    /// <summary>The purse after being paid, changed into the largest coins too (shop.js 304).</summary>
+    public static Purse Earn(Purse purse, double price) => PurseOf(WalletValue(purse) + price);
+
+    static Purse PurseOf(double worth)
+    {
+        var (silver, gold, platinum) = WalletFromValue(worth);
         return new Purse { Silver = JsNumbers.ToInt(silver), Gold = JsNumbers.ToInt(gold), Platinum = JsNumbers.ToInt(platinum) };
     }
 

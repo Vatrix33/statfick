@@ -5834,6 +5834,10 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM6 step A3: the shops' goods (2026-12-23, the same cloud session).** What lies in a settlement's shops and an Apothecary,
   made anew every 12 game hours and kept until then, rules only: 107 settlements' and 109 Apothecaries' goods are the old
   game's, draw by draw. Built before A2, whose records will fill the lists it draws from. `Docs/Game/Towns.md`, "Step A3".
+- **GM6 steps A2, A4 and A5 (2026-12-23, the same cloud session).** The 71 consumables, 56 ingredients and 62 recipes are records of
+  the game's data and show in the inventory and Dev Mode's catalogue (A2). Buying and selling, rules only, held to the old
+  shops' 106 visits (A4), and the anvil's, held to 802 cases of the old forge and 71 visits (A5). `Docs/Game/Towns.md`,
+  "How it works".
 
 ## Milestones
 

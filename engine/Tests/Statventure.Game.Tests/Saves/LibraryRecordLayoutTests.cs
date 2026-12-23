@@ -26,7 +26,6 @@ public class LibraryRecordLayoutTests
     /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
     /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body);
     /// since GM6 step A3 the shops' goods;
-
     /// since GM6 step A2 the union's 27 kinds of the consumables (153), the applied effect with its aftermath, the consumable,
     /// the ingredient and the recipe.
     /// </summary>
