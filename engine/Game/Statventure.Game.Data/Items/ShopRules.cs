@@ -73,6 +73,9 @@ public static class ShopRules
         return string.Join(" · ", parts);
     }
 
+    /// <summary>What a choice changes a price by, a saving with a minus: "10 Gold", "−10 Gold · 80 Silver" (GM6-20).</summary>
+    public static string FormatChange(double value) => value < 0 ? "−" + FormatPrice(-value) : FormatPrice(value);
+
     static double Whole(double value) => Math.Max(0, Math.Floor(JsNumbers.OrZero(value)));
 }
 

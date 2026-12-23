@@ -327,11 +327,11 @@ the user's go, its questions asked first (GP-6).
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
   - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
-    wait for neither GM3 nor GM4), GM5-1 to GM5-17 answered the same day ("Decisions for GM5").
+    wait for neither GM3 nor GM4), GM5-1 to GM5-21 answered the same day ("Decisions for GM5").
   - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
-  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-14 answered the same day
+  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-14 and GM6-16 to GM6-21 answered the same day
     ("Decisions for GM6").
   - Blacksmith, Tailor, General Store and Apothecary in every settlement, stock windows, selling, the reforge anvil,
     brewing and recipes, resting and camping; the 71 consumables, 56 ingredients and 62 recipes; the new regions'
@@ -1666,8 +1666,8 @@ and part of `battle-effects.js`; 24 new status and reaction rules; the battle's 
 
 **Decisions for GM5 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM5; GP-6).** The four
 questions of this plan and a detail round on the old battle's faults and the weather. In full, with the options not taken,
-in `Docs/Game/Combat.md`, "Decisions". Fourteen of the seventeen are the recommended option (GM5-16 and GM5-17 came
-with GM6's questions, the same day).
+in `Docs/Game/Combat.md`, "Decisions". Eighteen of the twenty-one are the recommended option (GM5-16 to GM5-21 came
+from the steps, the same day).
 - GM5-1 **The battle views, not the recommendation: the 3D stage only.** The classic card view and its setting aren't
   ported; the written history stays as the stage's log.
 - GM5-2 **A battle on save or close:** saved and resumed.
@@ -1687,6 +1687,9 @@ with GM6's questions, the same day).
 - GM5-15 **Attribute points can't be spent during a battle** either.
 - GM5-16 **"3 turns" are three whole turns** of whoever bears the effect, for poisons, potions, spells and skills alike.
 - GM5-17 **The list of the next turns knows what is certain** (a fall, a stun defied), never what chance may do.
+- GM5-18 **The Bloodmoon Chalice drinks from all its bearer's weapon and spell damage,** splashes and second strikes too.
+- GM5-19 **A greyed-out action says why in a tooltip.** GM5-20 **Greater Hellish Rebuke's question looks like the other pickers.**
+  GM5-21 **A victory without loot has one "Continue".**
 
 **Open questions for the user.** None.
 
@@ -1758,7 +1761,8 @@ item models from a few script families.
 
 **Decisions for GM6 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM6: "Take 2 more agents
 and start with GM6 while GM5 works").** This plan's two questions and a detail round on the old towns' faults. In full, with
-the options not taken, in `Docs/Game/Towns.md`, "Decisions". Eleven of the fourteen are the recommended option.
+the options not taken, in `Docs/Game/Towns.md`, "Decisions". Seventeen of the twenty are the recommended option (GM6-16 to GM6-21
+came from the steps, the same day).
 - GM6-1 **The rooms, not the recommendation: finished pictures** per room and time of day, without motion.
 - GM6-2 **Town sounds:** the full set (coins, anvil, cauldron, door).
 - GM6-3 **New goods, the user's own answer: every 12 hours, not 6, and an open shop changes at once with a message.**
@@ -1773,6 +1777,10 @@ the options not taken, in `Docs/Game/Towns.md`, "Decisions". Eleven of the fourt
 - GM6-12 **The three cure potions say "only in battle".**
 - GM6-13 **Potions outside battle follow the battle's rules.**
 - GM6-14 **The Apothecary says the true number** of the region's rarer ingredients.
+- GM6-16 **Whom nothing can heal isn't healed by rest or camp either,** hero and companion alike.
+- GM6-17 **An artifact a settlement offers** (a mod's) lies on the Blacksmith's rack. GM6-18 **Camping Supplies stand last.**
+- GM6-19 **Two alike worn at once are told apart by the hand** on the anvil. GM6-20 **A cheaper part shows the saving and the whole
+  price.** GM6-21 **Worn pieces come first.**
 
 **Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun.
 
@@ -2980,10 +2988,10 @@ their milestones (GM1-6).
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
 - GM5-4 Battle sounds. Answered: the full set.
-- GM5-5 to GM5-17 GM5's detail round, answered: "Decisions for GM5".
+- GM5-5 to GM5-21 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
 - GM6-1 The rooms. Answered: finished pictures per room and time of day.
 - GM6-2 Town sounds. Answered: coins, anvil, cauldron, door.
-- GM6-3 to GM6-14 GM6's detail round, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).
+- GM6-3 to GM6-14 and GM6-16 to GM6-21 GM6's detail round and the steps' questions, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).
 - GM7-1 Spell effects: per element and kind / per spell.
 - GM7-2 Tier 10 animations: short 3D vignettes / full cutscenes.
 - GM7-3 Spell sounds: per element and kind / per spell.

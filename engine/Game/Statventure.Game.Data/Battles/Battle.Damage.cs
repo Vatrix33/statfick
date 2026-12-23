@@ -186,9 +186,14 @@ public sealed partial class Battle
                 _reflecting = false;
             }
         }
-        var chalices = ArtifactEffects<DamageLifestealPercent>(hit.By).ToList();
-        if (chalices.Count > 0 && hit.Kind is HitKind.Melee or HitKind.Ranged or HitKind.Spell)
-            Heal(hit.By, Math.Floor(lost * chalices.Sum(chalice => chalice.Effect.Amount) / 100), Of(chalices[0].Item), hit.By);
+        Drink(hit.By, lost);
+    }
+
+    // The Bloodmoon Chalice: whatever its bearer's weapons and spells do heals them, a splash and a second strike too (GM5-18).
+    void Drink(Fighter by, double lost)
+    {
+        if (ArtifactEffects<DamageLifestealPercent>(by).ToList() is [var first, ..] chalices)
+            Heal(by, Math.Floor(lost * chalices.Sum(chalice => chalice.Effect.Amount) / 100), Of(first.Item), by);
     }
 
     /// <summary>Whether the hit is Basic damage alone of one who holds the Golden Apex: it splits into four quarters.</summary>

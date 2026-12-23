@@ -74,6 +74,10 @@ public class ItemHelpersTests
     }
 
     [Fact]
+    public void ASavingIsWrittenWithAMinus() =>
+        Assert.Equal(["−10 Gold · 80 Silver", "0 Silver", "1 Platinum · 5 Silver"], new[] { -1080.0, 0, 10005 }.Select(ShopRules.FormatChange));
+
+    [Fact]
     public void ThePursesWorthCountsEachCoin()
     {
         Assert.Equal(2 * 10000 + 1205 * 100 + 99, ShopRules.WalletValue(new Data.Actors.Purse { Silver = 99, Gold = 1205, Platinum = 2 }));

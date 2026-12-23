@@ -77,7 +77,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   battle machine (B1), skinning once a mesh (B2: owed are its times on the PC and 37 broken rules to try), the old
   screen's captures (C1). **Next:** A5, what the consumables do in battle.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
-  buying and selling, the anvil (A1 to A5). **Next:** A6, the Apothecary. Open: GM6-15 to GM6-18.
+  buying and selling, the anvil (A1 to A5). **Next:** A6, the Apothecary. Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
@@ -1713,11 +1713,16 @@ the design and the tests):
   "Decisions for GM5": the plan's GM5-1 to GM5-4 and the detail round GM5-5 to GM5-15 on the old battle's faults and the
   weather, all answered; not the recommendation: the 3D stage only (GM5-1), actions that do nothing allowed (GM5-10), no
   change of equipment during a battle (GM5-11). The manager's GM5-P1 to GM5-P16. The same day, with GM6's questions: an
-  effect lasts as many whole turns as its text says (GM5-16), the list of the next turns shows what is certain (GM5-17).
+  effect lasts as many whole turns as its text says (GM5-16), the list of the next turns shows what is certain (GM5-17). And from
+  the steps (GM5-18 to GM5-21, the recommendations): the Bloodmoon Chalice drinks from all damage, a greyed-out action says why in
+  a tooltip, Greater Hellish Rebuke's question looks like the other pickers, a victory without loot has one "Continue".
 - **Decisions for GM6 (2026-12-23, on the user's go):** `Docs/Game/Towns.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM6": GM6-1 to GM6-14, all answered; not the recommendation: the rooms as finished pictures (GM6-1), new
   goods every 12 hours instead of 6 and changed at once with a message (GM6-3, the user's own words), brewed potions
-  straight into the pack (GM6-4). The manager's GM6-P1 to GM6-P13. Open: GM6-15, how many pictures of each room.
+  straight into the pack (GM6-4). The manager's GM6-P1 to GM6-P13. From the steps, the same day (GM6-16 to GM6-21, the recommendations): rest and
+  camp don't heal whom nothing can heal, a mod's artifact lies on the Blacksmith's rack, Camping Supplies stand last, and on the
+  anvil two alike are told apart by the hand, a cheaper part shows its saving and the whole price, worn pieces come first. Open:
+  GM6-15, how many pictures of each room.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built

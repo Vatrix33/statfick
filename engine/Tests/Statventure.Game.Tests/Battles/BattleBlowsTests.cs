@@ -604,7 +604,7 @@ public class BattleBlowsTests
     [Fact]
     public void WhatHealsByDamageAndByFalls()
     {
-        // The Chalice: of the shot, not of its splash; and of a falling star, which is a spell.
+        // The Chalice: of a shot, and of a falling star, which is a spell.
         var chalice = Artifact("bloodmoon-chalice");
         var (hero, foe) = (Hero(new() { PrimaryHand = Kugelblitz, Artifact1 = chalice, Artifact2 = Artifact("battle-hymn-chime") }, strength: 200), Foe());
         var battle = New(Hits(2), hero, foe, Foe(id: "other"));
@@ -636,6 +636,36 @@ public class BattleBlowsTests
         happened = NextStar();
         Assert.Equal(star, Losses(happened, "foe").Single().Amount);
         Assert.Equal(Math.Floor(Losses(happened, "foe").Single().Amount * 0.1), happened.OfType<HpRestored>().Single().Amount);
+    }
+
+    /// <summary>All of it (GM5-18): the shot and its splash, a second strike and the arrows that fall, an echo no barrier stops; not thorns.</summary>
+    [Fact]
+    public void AChaliceDrinksWhateverItsBearerDoes()
+    {
+        foreach (var (weapon, what) in new[]
+        {
+            ("weapon-masterwork-jackhammer-40-elmyt-abrei-hmbir-s1", "foe, other"),
+            (Keening, "foe, other"),
+            ("weapon-masterwork-noble-hero-40-rtmyt-abrei-bbsth-s1", "foe, other of the rain, foe, other of the rain"),
+        })
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = weapon, Artifact1 = Artifact("bloodmoon-chalice"), Artifact2 = Artifact("arrowtip-rain") }, strength: 200), Foe());
+            var battle = New(Hits(), hero, foe, Foe(id: "other"));
+            Hurt(hero, 1);
+            var happened = battle.Attack(foe);
+            var lost = happened.OfType<HpLost>().ToList();
+            Assert.Equal(what, string.Join(", ", lost.Select(one => one.Fighter + (one.Cause.Name == "Arrowtip Rain" ? " of the rain" : ""))));
+            Assert.Equal(lost.Select(one => Math.Floor(one.Amount * 0.1)).Where(drunk => drunk > 0), happened.OfType<HpRestored>().Select(one => one.Amount));
+            Assert.All(happened.OfType<HpRestored>(), one => Assert.Equal(("hero", "Bloodmoon Chalice"), (one.Fighter, one.Cause.Name)));
+        }
+
+        var (spiked, striker) = (Hero(new() { Armor = "armor-masterwork-avalanche-40-rtmyt-abslk-abbor-s1", Artifact1 = Artifact("bloodmoon-chalice"), Artifact2 = Artifact("thornknot-brooch") }), Foe(new() { PrimaryHand = Sword }, strength: 4000));
+        var thorns = New(Hits(), spiked, striker);
+        thorns.EndTurn();
+        Hurt(spiked, 2000);
+        var pricked = thorns.Attack(spiked);
+        Assert.Contains(pricked, one => one is HpLost { Fighter: "foe", Amount: >= 10 });
+        Assert.Empty(pricked.OfType<HpRestored>());
     }
 
     [Fact]

@@ -225,6 +225,7 @@ public sealed partial class Battle
             var again = Lose(target, dealt, hit.Elements, hit.Cause, attacker);
             if (again > 0)
             {
+                Drink(attacker, again);
                 Answered(attacker, target, hit, again);
                 WeaponEffectsOn(attacker, target, weapon, again, factor, charge, false);
             }
@@ -329,7 +330,7 @@ public sealed partial class Battle
         if (IsRanged(weapon) && dealt > 0)
             foreach (var (rain, share) in ArtifactEffects<RangedSplashPercent>(attacker).ToList())
                 foreach (var other in FoesOf(attacker).Where(foe => foe != target).ToList())
-                    Lose(other, ShareOf(dealt * share.Amount / 100, other, null), [item?.Element ?? Physical], Of(rain), attacker);
+                    Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, null), [item?.Element ?? Physical], Of(rain), attacker));
         if (item is null)
             return;
         // Everybody this strike has hurt: a Kugelblitz marks them all.
@@ -350,7 +351,7 @@ public sealed partial class Battle
                     break;
                 case UnreducibleCleavePercent keening when dealt > 0:
                     foreach (var other in FoesOf(attacker).Where(foe => foe != target).ToList())
-                        Lose(other, dealt * keening.Amount / 100, [Physical], cause, attacker, pastGuards: true);
+                        Drink(attacker, Lose(other, dealt * keening.Amount / 100, [Physical], cause, attacker, pastGuards: true));
                     break;
                 case CleavePercent cleave when dealt > 0:
                     struck.AddRange(Splash(attacker, target, weapon, dealt * cleave.Amount / 100));

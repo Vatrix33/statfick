@@ -30,14 +30,20 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
         foreach (var id in party.Gear.Items.Distinct(StringComparer.Ordinal).Where(Takes))
         {
             var worn = Worn(party.Gear.Equipment).Where(one => one.Id == id).ToList();
-            pieces.AddRange(worn.Select(one => new AnvilPiece(null, id, one.Slot, 1, "Your pack · equipped")));
+            pieces.AddRange(worn.Select(one => new AnvilPiece(null, id, one.Slot, 1, "Your pack · " + (worn.Count > 1 ? Hand(one.Slot) : "equipped"))));
             if (party.Gear.Count(id) - worn.Count is > 0 and var spare)
                 pieces.Add(new AnvilPiece(null, id, null, spare, "Your pack"));
         }
         foreach (var (owner, name, gear) in party.Companions)
-            pieces.AddRange(Worn(gear.Equipment).Where(one => Takes(one.Id)).Select(one => new AnvilPiece(owner, one.Id, one.Slot, 1, $"{name} · worn")));
+        {
+            var worn = Worn(gear.Equipment).Where(one => Takes(one.Id)).ToList();
+            pieces.AddRange(worn.Select(one => new AnvilPiece(owner, one.Id, one.Slot, 1, $"{name} · " + (worn.Count(other => other.Id == one.Id) > 1 ? Hand(one.Slot) : "worn"))));
+        }
         return pieces;
     }
+
+    // Two alike are told apart by their hands (GM6-19).
+    static string Hand(EquipmentSlot slot) => slot == EquipmentSlot.PrimaryHand ? "main hand" : "off hand";
 
     // An id that names no item (Q11) can't be reforged either.
     ForgeSpec? SpecOf(string id) => items.Get(id)?.ForgedSpec;
@@ -54,8 +60,8 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
 
     /// <summary>
     /// The parts that may take the place of part <paramref name="index"/> (1 or 2), each with what choosing it adds to the price
-    /// beside what is chosen for the other part. A handle's holds a changed inscription's new price, so a plainer handle can come
-    /// out below 0.
+    /// beside what is chosen for the other part, and the whole price with it. A handle's holds a changed inscription's new price, so
+    /// a plainer handle can come out below 0 (GM6-20: the window shows both then, <see cref="ShopRules.FormatChange"/>).
     /// </summary>
     public IReadOnlyList<AnvilOption> Options(string id, ReforgeParts parts, int index)
     {
@@ -63,8 +69,9 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
             return [];
         var chosen = parts[index] ?? (spec.Parts[index] is { } old ? new ForgePartOption(old.Maker, old.Material) : null);
         var kept = items.Forge.ReforgeCost(spec, parts.With(index, null));
-        return [.. items.Forge.ReforgeOptions(spec, index, rarityAbove)
-            .Select(part => new AnvilOption(part, Discounted(items.Forge.ReforgeCost(spec, parts.With(index, part)) - kept), part == chosen))];
+        return [.. from part in items.Forge.ReforgeOptions(spec, index, rarityAbove)
+                   let whole = items.Forge.ReforgeCost(spec, parts.With(index, part))
+                   select new AnvilOption(part, Discounted(whole - kept), Discounted(whole), part == chosen)];
     }
 
     /// <summary>What the anvil makes of a piece with these parts, for what price, and why the Reforge button is off ("" when it isn't).</summary>
@@ -145,8 +152,11 @@ public sealed record AnvilParty(Purse Purse, ActorGear Gear, IReadOnlyList<GearO
 /// </summary>
 public sealed record AnvilPiece(string? Companion, string Id, EquipmentSlot? Slot, int Count, string Place);
 
-/// <summary>A part an anvil offers, its price in Silver, and whether it is the one now chosen (or kept).</summary>
-public readonly record struct AnvilOption(ForgePartOption Part, double Price, bool Chosen);
+/// <summary>
+/// A part an anvil offers, what it adds to the price in Silver (below 0 when it makes the reforge cheaper), the whole price with
+/// it, and whether it is the one now chosen (or kept).
+/// </summary>
+public readonly record struct AnvilOption(ForgePartOption Part, double Price, double Total, bool Chosen);
 
 /// <summary>What would become of a piece (none when nothing would change or can), the price in Silver, and why it can't be done now, or "".</summary>
 public sealed record AnvilOffer(string? Id, double Price, string Reason);

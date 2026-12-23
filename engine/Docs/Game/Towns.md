@@ -42,6 +42,19 @@ session, so its first steps are the ones that need neither the PC's GPU, nor Ble
   companion isn't healed by potions anywhere.
 - **GM6-14 The region's rarer ingredients: "Say the true number (Recommended)".** (Not filled up from the neighbours.)
 
+Six that the steps raised, asked the same day:
+
+- **GM6-16 Rest and camp for an undead companion: "The hero's rule for all (Recommended)".** Whom nothing can heal isn't healed by
+  resting or camping either, hero and companion alike. (Not the old game's, where the companion was; not rest heals everyone.)
+- **GM6-17 An artifact a settlement offers: "Blacksmith's rack (Recommended)".** In an armour's place among the rare offers, as A3
+  built it; only a mod's can be one. (Not in the General Store; not never.)
+- **GM6-18 Camping Supplies in the General Store: "Last (Recommended)".** Below the goods that change, as A3 built it. (Not first.)
+- **GM6-19 Two alike worn at once, on the anvil: "By the hand (Recommended)".** "Your pack · main hand", "Your pack · off hand". (Not
+  both "equipped"; not numbered.)
+- **GM6-20 A part that makes the reforge cheaper: "The saving and the total (Recommended)".** "−10 Gold · 80 Silver", and what
+  the whole reforge costs with it. (Not "0 Silver", as before; not the total alone.)
+- **GM6-21 The anvil's list: "Worn first (Recommended)".** Before the spare ones of the same piece, as A5 built it. (Not after.)
+
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
 
@@ -109,12 +122,6 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 ## Open questions
 
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
-- **GM6-16 Do rest and camp heal a companion whom nothing can heal** (an Undead)? They do in the old game, though the hero of
-  such a race isn't healed. Asked when A7 is built; GM6-13 speaks of potions.
-- **GM6-17 Where does an artifact lie that a settlement offers?** The old game never offered one and none of the game's has an
-  offer, so only mods are affected. (a) On the Blacksmith's rack, in an armour's place, as A3 built it (recommended); (b) in
-  the General Store; (c) nowhere, as in the old game.
-- **GM6-18 Where do Camping Supplies stand in the General Store?** (a) Last, as A3 built it (recommended); (b) first.
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
 
@@ -328,7 +335,14 @@ has its place in `ReforgePartCost`, which every price is made of; the Institute 
 **Checked** (`ReforgeRulesTests`): all 802 cases of the old forge's reforging. (`OldAnvilTests`): the old game's 71 visits played again,
 click for click: purse, pack, slots, favourites, companions, words, and what the window reads. Eight differ on purpose, each named in the
 test with its reason: two by T 3, two by T 6, four by GM6-10 (a reforged spare isn't called equipped). (`AnvilTests`): GM6-10 and GM6-11,
-the marks, refusals, discounts and the raised limit by hand. `ItemHelpersTests`: paying, on the old `spend` cases. **MUTATIONS**
+the marks, refusals, discounts and the raised limit by hand. `ItemHelpersTests`: paying, on the old `spend` cases. 75 broken rules tried, 73
+noticed. Two can't show with the game's own data: that a finer part is limited by the rarest natural material
+(`TopNaturalRarity`: no natural material is a masterwork's), and that a restricted maker makes no handles (none does); a mod could.
+
+**Later the same day, by the user's answers:** two alike worn at once read "Your pack · main hand" and "Your pack · off hand"
+(a companion's "Alda · main hand"; GM6-19). An `AnvilOption` also knows the whole price with it, and
+`ShopRules.FormatChange` writes a saving with a minus: where a part makes the reforge cheaper, its row shows "−10 Gold · 80
+Silver" and under it what the whole reforge would then cost (GM6-20; how that looks is step B2's). Ten broken rules, all noticed.
 
 ### Step A2: the consumables, ingredients and recipes (2026-12-23)
 

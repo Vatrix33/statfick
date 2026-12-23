@@ -33,14 +33,14 @@ public class AnvilTests
         return result;
     }
 
-    /// <summary>GM6-10: worn copies are entries of their own, a two-handed weapon one, the spare ones share one; the hero's in the pack's order, then the companions'.</summary>
+    /// <summary>GM6-10: worn copies are entries of their own, a two-handed weapon one, the spare ones share one; the hero's in the pack's order, then the companions'. Two alike worn at once are told apart by their hands (GM6-19).</summary>
     [Fact]
     public void EachWornCopyIsAnEntryOfItsOwn()
     {
         var alda = new GearOwner("alda", "Alda", Gear([Sword, Sword, Plate, Axe], Sword, Sword, Plate));
         var berta = new GearOwner("berta", "Berta", Gear([Robe], armor: Robe));
-        Assert.Equal("full Armor 1 Your pack · equipped; longsword PrimaryHand 1 Your pack · equipped; longsword OffHand 1 Your pack · equipped; longsword spare 2 Your pack; "
-            + "greataxe spare 1 Your pack; longsword PrimaryHand 1 Alda · worn; longsword OffHand 1 Alda · worn; full Armor 1 Alda · worn",
+        Assert.Equal("full Armor 1 Your pack · equipped; longsword PrimaryHand 1 Your pack · main hand; longsword OffHand 1 Your pack · off hand; longsword spare 2 Your pack; "
+            + "greataxe spare 1 Your pack; longsword PrimaryHand 1 Alda · main hand; longsword OffHand 1 Alda · off hand; full Armor 1 Alda · worn",
             Listed(Party(Gear([Plate, Sword, Axe, Sword, Robe, Sword, Staff, Sword, "consumable-tripwire"], Sword, Sword, Plate), alda, berta)));
         Assert.Equal("greataxe PrimaryHand 1 Your pack · equipped; greataxe spare 1 Your pack", Listed(Party(Gear([Axe, Axe], Axe, Axe))));
         Assert.Equal("", Listed(Party(Gear([Robe, Mary, "weapon-forged-nothing"]))));
@@ -164,6 +164,10 @@ public class AnvilTests
         Assert.Equal((360, 1800 + 1800 - 360), (Price(Staff, Ink(Staff), 1, "oakwood"), Price(Staff, Ink(Staff), 1, "elven-birch")));
         var birch = Staff.Replace("eloak", "ctbir");
         Assert.Equal(360 + 360 - 1800, Price(birch, Ink(birch), 1, "oakwood"));
+        // The whole price beside it (GM6-20): the ink's for birch, then for oak with the oak.
+        Assert.Equal((-1080, 720), institute.Options(birch, Ink(birch), 1).Where(option => option.Part.Material == "oakwood").Select(option => (option.Price, option.Total)).First());
+        var half = new Anvil(ItemRulesTests.Rules, ForgeAnvil.Institute, discountPercent: 50);
+        Assert.Equal((-540, 360), half.Options(birch, Ink(birch), 1).Where(option => option.Part.Material == "oakwood").Select(option => (option.Price, option.Total)).First());
         Assert.Equal(["elven/oakwood"], institute.Options(Staff, default, 1).Where(option => option.Chosen).Select(option => $"{option.Part.Maker}/{option.Part.Material}"));
         // A part the piece hasn't, a piece the anvil doesn't take.
         Assert.Empty(Of(ForgeAnvil.Smith).Options("weapon-forged-quarterstaff-20-rtoak-rtiro-x-s0", default, 2));
