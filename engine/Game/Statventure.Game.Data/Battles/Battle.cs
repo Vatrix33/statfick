@@ -139,7 +139,7 @@ public sealed partial class Battle
 
     // Everything an action did, in order: the action, the answers to it, what the fallen pay, and the next turn if whoever had
     // this one fell in it. While a hero's answer is waited for nothing else can be done, and nothing at all once it is over.
-    IReadOnlyList<BattleEvent> Happened(Action action, bool answering = false)
+    internal IReadOnlyList<BattleEvent> Happened(Action action, bool answering = false)
     {
         if (Outcome is not null)
             throw new InvalidOperationException("the battle is over");
