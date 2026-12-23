@@ -648,6 +648,8 @@ reversed order has the same layout, markup and texts in all 58 states at both sc
 `brewing-collected`, and `brewing-known` at 1.65, differ by 1 of 255 in a few pixels. `TownReferenceTests`, 185 tests, all pass
 with the places above mended. Seven things broken on purpose (a state missing at 1.65, a picture missing from the list, one
 missing from the folder, one of another size, a changed source, a box moved by 3 px, the focus not written down) were each noticed.
+Of the 27 rules of the layout mended or added for it (letters' widths, line breaks, `ch` and `ex`, scroll ends, cut texts), each broken
+once, 26 were noticed; the other one can make no difference (`ch` read before the text's own font is known).
 
 ## Checks by hand on Linux
 
