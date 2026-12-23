@@ -594,7 +594,7 @@ public sealed class AnimationEngine
     bool IsInterpolable(string property, ComputedStyle before, ComputedStyle after) =>
         IsCustom(property)
             ? CustomValues.Smooth(_styles.Registration(property), CustomOf(before, property), CustomOf(after, property))
-            : Interpolation.IsInterpolable(property);
+            : Interpolation.Interpolates(property, before, after);
 
     /// <summary>The element no longer has a style (removed, or display: none above it): its animations and transitions are cancelled.</summary>
     public void Forget(UiElement element)

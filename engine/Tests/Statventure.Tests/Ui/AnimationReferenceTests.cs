@@ -141,6 +141,10 @@ public class AnimationReferenceTests
                 return box is not null && s.Position != PositionKind.Static ? Px(s.Left.ResolveOr(box.Container?.Width ?? 0, 0)) : LengthText(s.Left, 0);
             case "width":
                 return box is not null ? Px(box.Width - (s.BoxSizing == BoxSizing.ContentBox ? box.Border.Horizontal + box.Padding.Horizontal : 0)) : LengthText(s.Width, 0);
+            case "max-height":
+                return LengthText(s.MaxHeight, 0);
+            case "z-index":
+                return s.ZIndex is { } index ? N(index) : "auto";
             case "letter-spacing":
                 return s.LetterSpacing == 0 ? "normal" : Px(s.LetterSpacing);
             case "color":
