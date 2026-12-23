@@ -234,7 +234,7 @@ public class StockMakerTests
         Assert.Equal(OldTowns.Goods.Ingredients, goods.Ingredients);
         Assert.Equal(OldTowns.Goods.Recipes, goods.Recipes);
         Assert.Equal((9, 52, 10, 56, 62), (goods.General.Count, goods.Potions.Count, goods.ResourcePotions.Count, goods.Ingredients.Count, goods.Recipes.Count));
-        Assert.Equal((0, 0), (goods.RegionIngredients.Count, goods.Spells.Count));
+        Assert.Empty(goods.Spells);
     }
 
     // ---- In a save ----

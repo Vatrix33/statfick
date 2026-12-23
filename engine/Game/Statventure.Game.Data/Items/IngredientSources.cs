@@ -6,8 +6,9 @@ public sealed record ForageRegion(string Id, string Name, IReadOnlyList<(string 
 /// <summary>
 /// Where the ingredients are found, for their details (GM6 step A2): <b>a stand-in</b> (GM6-P9), the old tables written down
 /// (old-game/scripts/alchemy-data.js: <c>FORAGE</c>, <c>RIVER</c>, and of <c>DROPS</c> and <c>BOSS_DROPS</c> what the details say of
-/// them). GM10's zones and GM9's enemies are to say it, a mod's ingredients too; this class goes then. An ingredient it
-/// doesn't know has no such line.
+/// them), and which of them each region has, for its Apothecaries' shelves (step A6: <see cref="ByRegion"/>). GM10's zones and
+/// GM9's enemies are to say it, a mod's ingredients too; this class goes then. An ingredient it doesn't know has no such line,
+/// a region it doesn't know nothing of its own.
 /// </summary>
 public static class IngredientSources
 {
@@ -143,6 +144,36 @@ public static class IngredientSources
         "dryad-sap troll-blood merfolk-scale warpaint-clay imp-horn wyrm-scale giant-marrow obsidian-flake " +
         "siren-pearl thunderglass old-growth-amber stormfeather dragon-blood phoenix-ash brimstone-heart gravecrown-moss " +
         "moonshade-lily starfall-dust heartseed soulglass-shard sunheart-ember"), StringComparer.Ordinal);
+
+    /// <summary>What a region's ordinary enemies drop that nobody can forage there, in the order of its enemies (a boss's don't count).</summary>
+    static readonly Dictionary<string, string> Dropped = new(StringComparer.Ordinal)
+    {
+        ["alder-vale"] = "bear-fat griffon-down wolf-fang imp-horn riverreed clearwater-moss",
+        ["stoneveil-foothills"] = "wolf-fang troll-blood mire-bulb stormfeather elemental-essence clearwater-moss harpy-feather bear-fat wyrm-scale giant-marrow",
+        ["verdant-reach"] = "bear-fat griffon-down wolf-fang grubroot mire-bulb elemental-essence warpaint-clay",
+        ["sunward-coast"] = "wolf-fang troll-blood stormfeather clearwater-moss elemental-essence harpy-feather bear-fat wyrm-scale",
+        ["stormwake-hills"] = "wolf-fang troll-blood stormfeather clearwater-moss elemental-essence harpy-feather siren-pearl",
+        ["mirrormere-basin"] = "saltcrust elemental-essence merfolk-scale siren-pearl stormcap glass-sand giant-marrow wyrm-scale troll-blood thunderglass",
+        ["gloamfen-marsh"] = "troll-blood lamia-venom giant-marrow",
+        ["saffron-expanse"] = "wyrm-scale obsidian-flake phoenix-ash giant-marrow tomb-myrrh lamia-venom",
+        ["high-stoneveil"] = "dragon-blood troll-blood lamia-venom giant-marrow thunderglass",
+        ["bloodstone-coast"] = "vampire-ash gravecrown-moss",
+        ["cinder-isle"] = "elemental-essence wyrm-scale harpy-feather merfolk-scale siren-pearl",
+        ["crimson-divide"] = "vampire-ash tomb-myrrh glass-sand giant-marrow",
+        ["deep-desert"] = "lamia-venom giant-marrow",
+        ["duskpine-forest"] = "bone-dust blood-glass",
+        ["verdigris-jungle"] = "wyrm-scale dragon-blood treant-heartwood lamia-venom",
+        ["ancient-battlefield"] = "vampire-ash blood-glass moonshade-lily",
+        ["stoneveil-summit"] = "sunheart-ember",
+    };
+
+    /// <summary>
+    /// The ingredients each region has, by its id (the old <c>regionIngredients</c>, alchemy-engine.js 116–121): what is foraged there,
+    /// then what its enemies drop, whether a battle was fought already or not (GM6-P9, fault A 15). The order is the old one,
+    /// because a shelf's draws pick by it.
+    /// </summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> ByRegion { get; } = Regions.ToDictionary(region => region.Id,
+        region => (IReadOnlyList<string>)[.. region.Zones.SelectMany(zone => zone.Ingredients).Concat(Ids(Dropped[region.Id])).Distinct()], StringComparer.Ordinal);
 
     /// <summary>
     /// Where <paramref name="ingredient"/> (its id) is found, as the old details said it (app.js 4465–4468, apothecary.js's

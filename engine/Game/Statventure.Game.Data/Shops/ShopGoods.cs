@@ -51,8 +51,8 @@ public sealed record ShopGoods
     public IReadOnlyList<ShopSpell> Spells { get; init; } = [];
 
     /// <summary>
-    /// The lists as the items' records have them, a mod's among them. The regions' ingredients (GM6-P9) and the spells (GM7) aren't
-    /// in those records and are to be added.
+    /// The lists as the items' records have them, a mod's among them. The regions' ingredients aren't in those records yet:
+    /// <see cref="IngredientSources"/> stands in (GM6-P9). The spells (GM7) are to be added.
     /// </summary>
     public static ShopGoods Of(ItemCatalogue items) => new()
     {
@@ -61,6 +61,7 @@ public sealed record ShopGoods
         ResourcePotions = [.. items.Consumables.Where(potion => potion.Value.Resource != ItemConsumable.NoResource)
             .Select(potion => new ShopResourcePotion(potion.Key, potion.Value.Rarity, potion.Value.Resource == ItemConsumable.Mana))],
         Ingredients = [.. items.Ingredients.Select(ingredient => new ShopIngredient(ingredient.Key, ingredient.Value.Rarity, ingredient.Value.Name))],
+        RegionIngredients = IngredientSources.ByRegion,
         Recipes = [.. items.Recipes.Select(recipe => new ShopGood(recipe.Key, items.Consumables[recipe.Value.Product].Rarity))],
     };
 }

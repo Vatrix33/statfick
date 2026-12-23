@@ -109,6 +109,22 @@ public class OldStockTests
         Assert.Equal(10, OldTowns.Shops.AlwaysAtApothecary(100).Count);
     }
 
+    /// <summary>The stand-in's table is the old game's once a battle was fought, in its order; the short list from before (A 15) never counts.</summary>
+    [Fact]
+    public void ARegionsIngredientsDontWaitForABattle()
+    {
+        var table = ShopGoods.Of(ItemRulesTests.Rules.Catalogue).RegionIngredients;
+        var known = OldTowns.Goods.RegionIngredients;
+        Assert.Equal(18, known.Count);
+        foreach (var (region, ingredients) in known)
+            Assert.Equal((region, string.Join(" ", ingredients)), (region, string.Join(" ", table.GetValueOrDefault(region) ?? [])));
+        Assert.Equal(known.Where(region => region.Value.Count > 0).Select(region => region.Key).Order(), table.Keys.Order());
+        var early = Cases("town-apothecary", "beforeAnyBattle").ToList();
+        Assert.Equal(18, early.Count);
+        // Every charted region has more than its forage, so no Apothecary could have been stocked right before the first battle.
+        Assert.Equal(17, early.Count(c => c.Output.GetArrayLength() < known[c.Input.GetProperty("region").GetString()!].Count));
+    }
+
     /// <summary>
     /// Saved goods looked at again, with the old game's own answer. The port keeps them whenever it did, and lets them go when
     /// their window is over; the old game also threw them away for what was on the shelves, all shops' together, which the

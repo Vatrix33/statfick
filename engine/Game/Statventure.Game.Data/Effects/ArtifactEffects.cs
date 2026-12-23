@@ -349,7 +349,7 @@ public sealed record ElementResistancePercent : Effect
     }
 }
 
-/// <summary><c>healing-received-percent</c>: healing received in battle + amount % (combat.js 503–507; a masterwork's too).</summary>
+/// <summary><c>healing-received-percent</c>: healing received in battle, and from a potion outside one (GM6-13), + amount % (combat.js 503–507; a masterwork's too).</summary>
 [Record("effect.healing-received-percent", 1)]
 [Kind("Healing received percent")]
 [Help("Healing the character receives in battle is stronger (or weaker) by a percentage; resting and camping are not changed.")]
@@ -358,7 +358,7 @@ public sealed record HealingReceivedPercent : Effect
     [Field(1)] [Help("The percentage added to healing received.")] [Unit("%")] public double Amount { get; init; }
 }
 
-/// <summary><c>healing-given-percent</c>: every heal the character causes in battle + amount % (combat.js 504–507; a masterwork's too).</summary>
+/// <summary><c>healing-given-percent</c>: every heal the character causes in battle, and by a potion outside one (GM6-13), + amount % (combat.js 504–507; a masterwork's too).</summary>
 [Record("effect.healing-given-percent", 1)]
 [Kind("Healing given percent")]
 [Help("Every heal the character causes in battle is stronger (or weaker) by a percentage.")]

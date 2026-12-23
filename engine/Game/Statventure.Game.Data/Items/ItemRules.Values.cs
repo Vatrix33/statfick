@@ -44,6 +44,28 @@ public sealed partial class ItemRules
     public IReadOnlyList<GameItem> WornDefenseItems(ActorSheet sheet) =>
         [.. new[] { Worn(sheet, EquipmentSlot.Armor), Worn(sheet, EquipmentSlot.OffHand) }.Where(item => item?.Category == "armor")!];
 
+    /// <summary>
+    /// What gear makes of every heal, in a battle and outside (the old <c>healingFactor</c>, combat.js 503–511; GM6-13): Doctor's
+    /// Orders' healing received and given, of which only the larger counts when one heals <paramref name="oneself"/> (R25), then
+    /// each artifact's by itself (A17, A21).
+    /// </summary>
+    /// <param name="healed">Who is healed; none: somebody whose gear doesn't count.</param>
+    /// <param name="healer">Who heals; none: nobody, or somebody whose gear doesn't count.</param>
+    /// <param name="oneself">Whether the two are one.</param>
+    public double HealingFactor(ActorSheet? healed, ActorSheet? healer, bool oneself)
+    {
+        double Robe<T>(ActorSheet? wearer, Func<T, double> amount) =>
+            wearer is null ? 1 : 1 + WornDefenseItems(wearer).SelectMany(item => item.Effects).OfType<T>().Sum(amount) / 100;
+        double Artifacts<T>(ActorSheet? wearer, Func<T, double> amount) =>
+            wearer is null ? 1 : WornArtifacts(wearer).SelectMany(item => item.Effects).OfType<T>().Aggregate(1.0, (product, effect) => product * (1 + amount(effect) / 100));
+        static double Received(HealingReceivedPercent effect) => JsValues.ToNumber(effect.Amount);
+        static double Given(HealingGivenPercent effect) => JsValues.ToNumber(effect.Amount);
+
+        var (received, given) = (Robe<HealingReceivedPercent>(healed, Received), Robe<HealingGivenPercent>(healer, Given));
+        return (oneself ? Math.Max(given, received) : given * received)
+            * Artifacts<HealingReceivedPercent>(healed, Received) * Artifacts<HealingGivenPercent>(healer, Given);
+    }
+
     /// <summary>The old <c>equippedWeaponItems</c> (1254–1261): the primary hand's weapon, then the off hand's unless it is the same two-handed one.</summary>
     public IReadOnlyList<GameItem> WornWeapons(ActorSheet sheet)
     {

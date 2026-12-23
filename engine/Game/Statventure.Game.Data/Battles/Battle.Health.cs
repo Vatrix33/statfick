@@ -202,20 +202,11 @@ public sealed partial class Battle
 
     bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any();
 
-    // Doctor's Orders' two bonuses (the larger alone on oneself), then each artifact's by itself (healingFactor).
+    // What the two wear does to it; an inert one wears nothing.
     double HealingFactor(Fighter fighter, Fighter? healer)
     {
-        double Worn<T>(Fighter wearer, Func<T, double> amount) =>
-            wearer.Traits.Inert ? 0 : Rules.Items.WornDefenseItems(wearer.Sheet).SelectMany(item => item.Effects).OfType<T>().Sum(amount);
-        double Artifacts<T>(Fighter wearer, Func<T, double> amount) where T : Effect =>
-            ArtifactEffects<T>(wearer).Aggregate(1.0, (product, worn) => product * (1 + amount(worn.Effect) / 100));
-        static double Received(HealingReceivedPercent effect) => JsValues.ToNumber(effect.Amount);
-        static double Given(HealingGivenPercent effect) => JsValues.ToNumber(effect.Amount);
-
-        var received = 1 + Worn<HealingReceivedPercent>(fighter, Received) / 100;
-        var given = healer is null ? 1 : 1 + Worn<HealingGivenPercent>(healer, Given) / 100;
-        var robe = ReferenceEquals(healer, fighter) ? Math.Max(given, received) : given * received;
-        return robe * Artifacts<HealingReceivedPercent>(fighter, Received) * (healer is null ? 1 : Artifacts<HealingGivenPercent>(healer, Given));
+        static ActorSheet? Wearer(Fighter? of) => of is { Traits.Inert: false } ? of.Sheet : null;
+        return Rules.Items.HealingFactor(Wearer(fighter), Wearer(healer), ReferenceEquals(healer, fighter));
     }
 
     /// <summary>The effects of a kind on the artifacts the fighter wears, the first slot's first, each with its artifact.</summary>

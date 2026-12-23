@@ -39,6 +39,19 @@ public sealed record ActorGear
     /// <summary>How many copies of <paramref name="id"/> the pack holds.</summary>
     public int Count(string id) => Items.Count(item => item == id);
 
+    /// <summary>The gear with one more at the pack's end.</summary>
+    public ActorGear With(string id) => this with { Items = [.. Items, id] };
+
+    /// <summary>
+    /// The gear with so many copies fewer, however they went (sold, paid, brewed, drunk): the first in the pack go, and with the
+    /// last one its star (GM6's faults T 12 and A 18). Whether one of them is worn is the caller's to know.
+    /// </summary>
+    public ActorGear Without(string id, int copies = 1)
+    {
+        var left = Items.Where(item => item != id || copies-- <= 0).ToList();
+        return this with { Items = left, Favourites = left.Contains(id) ? Favourites : [.. Favourites.Where(starred => starred != id)] };
+    }
+
     /// <summary>
     /// The favourites as the old <c>normalizeCharacter</c> kept them (app.js 1442–1444; GM3-P31's corrections): empty ids
     /// left out, each id once, in the order first starred.

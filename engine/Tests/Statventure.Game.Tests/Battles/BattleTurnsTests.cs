@@ -407,6 +407,39 @@ public class BattleTurnsTests
     }
 
     [Fact]
+    public void WhatTheHealedAndTheHealerWearCountsForHealing()
+    {
+        const string DoctorsOrders = "armor-masterwork-doctors-orders-50-immyt-immyt-elsth-s1";
+        Fighter Ally(string id, string? robe, string? artifact, bool inert = false)
+        {
+            var ally = One(id, BattleSide.Party, traits: new() { Inert = inert }, artifacts: artifact is null ? [] : [Artifact(artifact)]);
+            var gear = ally.Sheet.GearOrEmpty;
+            return new(id, id, BattleSide.Party, ActorRules.Settle(ally.Sheet with { Gear = gear with { Equipment = gear.Equipment with { Armor = robe } } }, OldScenes.Rules.Sheets)) { Traits = ally.Traits };
+        }
+
+        // The healed regenerates a fifth; the factor it came back with.
+        void Heals(double factor, Fighter healed, Fighter? by = null)
+        {
+            var battle = New(by is null ? [healed, Foe()] : [healed, by, Foe()]);
+            Hp(healed, 1);
+            healed.Effects = [For(9, new BattleEffect.Regeneration(20, 0)) with { By = (by ?? healed).Id }];
+            UntilTurnOf(battle, healed);
+            Assert.Equal(Math.Floor(Math.Floor(healed.MaxHp!.Value / 5) * factor), healed.Sheet.Hp - 1);
+        }
+
+        Heals(1, Ally("mira", null, null));
+        // One's own healing: the larger half of the robe alone, times the artifact's.
+        Heals(1.5 * 1.1, Ally("mira", DoctorsOrders, "triage-pouch"));
+        Heals(1.08, Ally("mira", null, "menders-thimble"));
+        // Another's: what the healer gives, times what the healed receives.
+        Heals(1.5 * 1.08, Ally("mira", null, "menders-thimble"), Ally("bo", DoctorsOrders, "menders-thimble"));
+        Heals(1.25 * 1.1, Ally("mira", DoctorsOrders, "triage-pouch"), Ally("bo", null, "triage-pouch"));
+        Heals(1.25 * 1.5, Ally("mira", DoctorsOrders, null), Ally("bo", DoctorsOrders, null));
+        // What an inert one wears does nothing.
+        Heals(1, Ally("mira", null, null), Ally("bo", DoctorsOrders, "menders-thimble", inert: true));
+    }
+
+    [Fact]
     public void ABarrierThatEndsTakesNoOtherAlong()
     {
         var (hero, foe) = (Hero(), Foe());

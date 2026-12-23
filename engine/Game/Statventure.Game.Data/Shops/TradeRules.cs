@@ -39,7 +39,8 @@ public sealed record TradeBonuses(double SalePercent = 0, double TreasurePercent
 /// <summary>
 /// Buying and selling (GM6 step A4; Docs/Game/Towns.md, "How it works"; the old <c>buyItem</c>, <c>sellFromPack</c> and
 /// <c>salePrice</c>, <c>old-game/scripts/shop.js</c> 269–310 and 440–500). Pure: a hero and the goods in, the hero and the
-/// goods after it out. Whether the hero may trade now (in this settlement, no battle, no encounter waiting, not on the way: one
+/// goods after it out. The Apothecary's counter is the same one (step A6; <c>apothecary.js</c> had its own); her recipes and
+/// cauldron are <see cref="AlchemyRules"/>'. Whether the hero may trade now (in this settlement, no battle, no encounter waiting, not on the way: one
 /// rule for both, fault T 11) is the caller's.
 /// </summary>
 public sealed class TradeRules(ItemRules items)
@@ -95,35 +96,40 @@ public sealed class TradeRules(ItemRules items)
         return shop == takenBy;
     }
 
-    /// <summary>What the hero can sell in a shop: each id once in the pack's order, with its copies but those the hero wears (<c>sellableEntries</c>).</summary>
-    public IReadOnlyList<ShopEntry> SellableIn(ShopKind shop, ActorSheet hero)
+    /// <summary>
+    /// What the hero can sell in a shop: each id once in the pack's order, with its copies but those the hero wears
+    /// (<c>sellableEntries</c>) and those <paramref name="inUse"/> elsewhere: what lies before the cauldron
+    /// (<see cref="Cauldron.Filled"/>, fault A 17).
+    /// </summary>
+    public IReadOnlyList<ShopEntry> SellableIn(ShopKind shop, ActorSheet hero, IReadOnlyCollection<string>? inUse = null)
     {
         var gear = hero.GearOrEmpty;
-        var worn = items.RequiredCounts(gear.Equipment).ToDictionary(needed => needed.Id, needed => needed.Count);
-        return [.. gear.Items.GroupBy(id => id).Select(copies => new ShopEntry { Item = copies.Key, Quantity = copies.Count() - worn.GetValueOrDefault(copies.Key) })
+        var used = items.RequiredCounts(gear.Equipment).ToDictionary(needed => needed.Id, needed => needed.Count);
+        foreach (var id in inUse ?? [])
+            used[id] = used.GetValueOrDefault(id) + 1;
+        return [.. gear.Items.GroupBy(id => id).Select(copies => new ShopEntry { Item = copies.Key, Quantity = copies.Count() - used.GetValueOrDefault(copies.Key) })
             .Where(entry => entry.Quantity > 0 && Takes(shop, items.GetOrUnavailable(entry.Item)))];
     }
 
     /// <summary>The same without the favourites: what "Sell all non-favorites" sells.</summary>
-    public IReadOnlyList<ShopEntry> UnstarredIn(ShopKind shop, ActorSheet hero) =>
-        [.. SellableIn(shop, hero).Where(entry => !hero.GearOrEmpty.Favourites.Contains(entry.Item))];
+    public IReadOnlyList<ShopEntry> UnstarredIn(ShopKind shop, ActorSheet hero, IReadOnlyCollection<string>? inUse = null) =>
+        [.. SellableIn(shop, hero, inUse).Where(entry => !hero.GearOrEmpty.Favourites.Contains(entry.Item))];
 
     /// <summary>
     /// Sells the entries asked for, no more of each than can be sold here: the first copies in the pack go, the purse is
     /// changed into the largest coins, and a favourite's star goes with its last copy (fault T 12).
     /// </summary>
-    public Sale Sell(ShopKind shop, ActorSheet hero, IEnumerable<ShopEntry> wanted, TradeBonuses bonuses)
+    public Sale Sell(ShopKind shop, ActorSheet hero, IEnumerable<ShopEntry> wanted, TradeBonuses bonuses, IReadOnlyCollection<string>? inUse = null)
     {
-        var there = SellableIn(shop, hero).ToDictionary(entry => entry.Item, entry => entry.Quantity);
+        var there = SellableIn(shop, hero, inUse).ToDictionary(entry => entry.Item, entry => entry.Quantity);
         var sold = wanted.GroupBy(entry => entry.Item)
             .Select(entries => (Id: entries.Key, Count: Math.Min(there.GetValueOrDefault(entries.Key), entries.Sum(entry => entry.Quantity))))
             .Where(entry => entry.Count > 0).ToList();
         if (sold.Count == 0)
             return new(hero, 0, 0, "Those items cannot be sold here.");
         var (count, silver) = (sold.Sum(entry => entry.Count), sold.Sum(entry => entry.Count * SalePriceOf(items.GetOrUnavailable(entry.Id), bonuses)));
-        foreach (var (id, copies) in sold)
-            hero = Without(hero, id, copies);
-        return new(hero with { Purse = ShopRules.Earn(hero.Purse, silver) }, count, silver,
+        var gear = sold.Aggregate(hero.GearOrEmpty, (left, entry) => left.Without(entry.Id, entry.Count));
+        return new(hero with { Gear = gear, Purse = ShopRules.Earn(hero.Purse, silver) }, count, silver,
             $"Sold {count} {(count == 1 ? "item" : "items")} for {ShopRules.FormatPrice(silver)}.");
     }
 
@@ -151,16 +157,18 @@ public sealed class TradeRules(ItemRules items)
     /// <summary>
     /// Buys one of a shop's goods, named, not by its place (GM6-P4): one fewer on the shelf, one more at the pack's end; never put
     /// on. The goods given are those of now (<see cref="StockMaker.StockUp"/> first). A settlement's own offer takes its items, the
-    /// first in the pack that aren't worn.
+    /// first in the pack that aren't worn. What is <paramref name="always"/> there (the Apothecary's Health and Mana Potions,
+    /// <see cref="StockMaker.AlwaysAtApothecary"/>) never gets fewer.
     /// </summary>
-    public Purchase Buy(ShopKind shop, string settlement, string id, ActorSheet hero, ShopStocks stocks, TradeBonuses bonuses)
+    public Purchase Buy(ShopKind shop, string settlement, string id, ActorSheet hero, ShopStocks stocks, TradeBonuses bonuses, IReadOnlyCollection<string>? always = null)
     {
         var item = items.GetOrUnavailable(id);
+        var endless = always?.Contains(id) == true;
         var shelf = ShelfOf(stocks, settlement, shop);
         var place = shelf.ToList().FindIndex(entry => entry.Item == id);
-        if (place < 0 || item.Unavailable)
+        if (place < 0 && !endless || item.Unavailable)
             return Refused(PurchaseRefusal.NotThere, $"{item.Name} is no longer on the shelf.");
-        if (shelf[place].Quantity <= 0)
+        if (!endless && shelf[place].Quantity <= 0)
             return Refused(PurchaseRefusal.SoldOut, $"{item.Name} is sold out.");
         ActorSheet paid;
         string price;
@@ -171,46 +179,44 @@ public sealed class TradeRules(ItemRules items)
             var worn = items.RequiredCounts(hero.GearOrEmpty.Equipment).Where(entry => entry.Id == cost).Sum(entry => entry.Count);
             if (hero.GearOrEmpty.Count(cost) - worn < needed)
                 return Refused(PurchaseRefusal.TooFewItems, $"This purchase requires {price}.");
-            paid = Without(hero, cost, needed);
+            paid = hero with { Gear = hero.GearOrEmpty.Without(cost, needed) };
         }
         else
         {
             var silver = PriceOf(item, bonuses);
             price = ShopRules.FormatPrice(silver);
             if (ShopRules.Spend(hero.Purse, silver) is not { } purse)
-                return Refused(PurchaseRefusal.TooFewCoins, "You do not have enough coin for that purchase.");
+                return Refused(PurchaseRefusal.TooFewCoins, $"You do not have enough coin for {(shop == ShopKind.Apothecary ? item.Name : "that purchase")}.");
             paid = hero with { Purse = purse };
         }
-        var gear = paid.GearOrEmpty;
-        List<ShopEntry> left = [.. shelf];
-        left[place] = left[place] with { Quantity = left[place].Quantity - 1 };
-        return new(paid with { Gear = gear with { Items = [.. gear.Items, id] } }, WithShelf(stocks, settlement, shop, left), $"{item.Name} purchased for {price}.");
+        if (!endless)
+            stocks = WithShelf(stocks, settlement, shop, [.. shelf.Select((entry, at) => at == place ? entry with { Quantity = entry.Quantity - 1 } : entry)]);
+        return new(paid with { Gear = paid.GearOrEmpty.With(id) }, stocks, $"{item.Name} purchased for {price}.");
 
         Purchase Refused(PurchaseRefusal why, string message) => new(hero, stocks, message, why);
     }
 
-    // The first copies go; with the last its star.
-    static ActorSheet Without(ActorSheet hero, string id, int copies)
-    {
-        var gear = hero.GearOrEmpty;
-        var left = gear.Items.Where(item => item != id || copies-- <= 0).ToList();
-        return hero with { Gear = gear with { Items = left, Favourites = left.Contains(id) ? gear.Favourites : [.. gear.Favourites.Where(starred => starred != id)] } };
-    }
-
+    // The Apothecary's shelves are one here: her potions, then her ingredients.
     static IReadOnlyList<ShopEntry> ShelfOf(ShopStocks stocks, string settlement, ShopKind shop)
     {
+        if (shop == ShopKind.Apothecary)
+            return stocks.Apothecaries.GetValueOrDefault(settlement) is { } herbs ? [.. herbs.Potions, .. herbs.Ingredients] : [];
         var stock = stocks.Settlements.GetValueOrDefault(settlement);
         return shop switch
         {
             ShopKind.Blacksmith => stock?.Blacksmith,
             ShopKind.Tailor => stock?.Tailor,
-            ShopKind.General => stock?.General,
-            _ => throw new NotSupportedException("the Apothecary's shelves are step A6's"),
+            _ => stock?.General,
         } ?? [];
     }
 
     static ShopStocks WithShelf(ShopStocks stocks, string settlement, ShopKind shop, IReadOnlyList<ShopEntry> shelf)
     {
+        if (shop == ShopKind.Apothecary)
+        {
+            var herbs = stocks.Apothecaries[settlement];
+            return stocks.With(settlement, herbs with { Potions = [.. shelf.Take(herbs.Potions.Count)], Ingredients = [.. shelf.Skip(herbs.Potions.Count)] });
+        }
         var stock = stocks.Settlements[settlement];
         return stocks.With(settlement, shop switch { ShopKind.Blacksmith => stock with { Blacksmith = shelf }, ShopKind.Tailor => stock with { Tailor = shelf }, _ => stock with { General = shelf } });
     }

@@ -148,6 +148,5 @@ public class TradeRulesTests
         Assert.Equal([Sword, Crystal, BloodyMary], purchase.Hero.GearOrEmpty.Items);
         Assert.Equal([Crystal], purchase.Hero.GearOrEmpty.Favourites);
         Assert.Equal((new Purse { Silver = 1 }, 0), (purchase.Hero.Purse, purchase.Stocks.Settlements[Place].Blacksmith[0].Quantity));
-        Assert.Throws<NotSupportedException>(() => Trade.Buy(ShopKind.Apothecary, Place, Tripwire, hero, stocks, TradeBonuses.None));
     }
 }
