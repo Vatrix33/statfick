@@ -3,7 +3,7 @@
     "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.incoming-spell-damage-percent": 1,
     "effect.max-hp-per-levels": 1,
     "effect.max-mana-per-levels": 1

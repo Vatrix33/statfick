@@ -46,7 +46,7 @@ public class OldClassesTests
         }
         var told = $"{tally.Whole} scenes to their end, {tally.Steps} steps, {tally.Skills} skills used, {tally.Refused} actions refused, {tally.Numbers} looks at the numbers, {tally.Longer} effects a turn longer (GM5-16); "
             + string.Join(", ", mended.Select(one => $"{one.Key} {one.Value}"));
-        Assert.True(wrong.Count == 0, $"{wrong.Count} differ; {told}\n" + string.Join("\n", wrong.Take(int.Parse(Environment.GetEnvironmentVariable("SHOW") ?? "60"))));
+        Assert.True(wrong.Count == 0, $"{wrong.Count} differ; {told}\n" + string.Join("\n", wrong.Take(60)));
         Assert.Equal(expected, told);
     }
 
@@ -203,9 +203,6 @@ public class OldClassesTests
         {
             if (Reason(step < 0, earlier, battle, old, happened, log, differ) is { } reason)
                 return reason;
-            if (Environment.GetEnvironmentVariable("DEBUG_SCENE") == name)
-                foreach (var one in earlier.Fighters.Where(one => one.Id is "enemy-1"))
-                    wrong.Add($"{one.Id}: {earlier.ValuesOf(one)} {earlier.NumbersOf(one, earlier.LoadoutOf(one).Primary)} " + string.Join(", ", one.Effects.Select(effect => effect.ToString())) + $" | meter {one.Meter}, damage {one.DamageSum} | {string.Join(" / ", happened)}");
             wrong.AddRange(differ.Select(one => $"{name} {step}: {one}   [{string.Join(" / ", log)}]"));
             return null;
         }

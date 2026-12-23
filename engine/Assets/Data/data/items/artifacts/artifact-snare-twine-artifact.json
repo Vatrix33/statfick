@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.trap-limit-flat": 1
   },
   "name": "Snare Twine",
