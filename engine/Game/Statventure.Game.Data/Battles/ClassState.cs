@@ -42,9 +42,6 @@ public sealed record ClassState
     /// <inheritdoc cref="StruckLastTurn"/>
     public ImmutableHashSet<string> StruckThisTurn { get; init; } = [];
 
-    /// <summary>Whether it has done anything yet in its turn.</summary>
-    public bool Acted { get; init; }
-
     /// <summary>The number of its own turn its blow last echoed in; not set: never. The same of a riposte and of Action Points given back for a miss.</summary>
     public int? EchoTurn { get; init; }
 

@@ -8,7 +8,7 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// The kinds of effect the classes are made of (the <c>effect</c> union's version 4) and what holds them, as records (GM5 step A8;
 /// Docs/Game/Combat.md, "How it works", step A8): the fixtures for the layout guard, version 3's values read as version 4, what can
-/// stand and what can be put on somebody, and what the checks refuse. What they do is <see cref="BattleClassesTests"/>'.
+/// stand and what can be put on somebody, and what the checks refuse. What they do is <see cref="BattleClassValuesTests"/>' and the other hand tests', and <see cref="OldClassesTests"/>'.
 /// </summary>
 public class ClassRecordTests
 {

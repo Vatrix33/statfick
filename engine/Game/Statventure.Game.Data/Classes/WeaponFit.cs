@@ -1,11 +1,10 @@
-using System.Text.RegularExpressions;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 
 namespace Statventure.Game.Data.Classes;
 
 /// <summary>Whether a weapon is one a class means (the old <c>weaponMatches</c> and <c>classWeaponBonus</c>, combat.js 2308–2316, app.js 670–684).</summary>
-public static partial class WeaponFit
+public static class WeaponFit
 {
     /// <summary>Bare hands, and a quarterstaff, which has every bonus theirs.</summary>
     public const string Unarmed = "unarmed";
@@ -39,17 +38,13 @@ public static partial class WeaponFit
     }
 
     /// <summary>Whether the weapon is a sword or a rapier held in one hand, as a fencer fights.</summary>
-    public static bool IsFencers(GameItem? weapon) => weapon is { Category: "weapon", Handed: 1 } && Blade().IsMatch(weapon.Name);
+    public static bool IsFencers(GameItem? weapon) => weapon is { Category: "weapon", Handed: 1 } && (IsNamed(weapon, "sword") || IsNamed(weapon, "rapier"));
 
     static bool InOneHand(GameItem weapon) => (weapon.Handed ?? 1) == 1;
 
-    static bool IsBow(GameItem weapon) => weapon.Forge is ForgeWeaponItem { IsBow: true } || TypeOf(weapon) is "bow" or "shortbow" or "longbow" || TypeOf(weapon) == "ranged" && BowName().IsMatch(weapon.Name);
+    static bool IsBow(GameItem weapon) => weapon.Forge is ForgeWeaponItem { IsBow: true } || TypeOf(weapon) is "bow" or "shortbow" or "longbow" || TypeOf(weapon) == "ranged" && IsNamed(weapon, "bow");
 
     static string TypeOf(GameItem weapon) => ArtifactFold.NormalizeWeaponType(weapon.Type);
 
-    [GeneratedRegex("sword|rapier", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex Blade();
-
-    [GeneratedRegex("bow", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant)]
-    private static partial Regex BowName();
+    static bool IsNamed(GameItem weapon, string word) => weapon.Name.Contains(word, StringComparison.OrdinalIgnoreCase);
 }

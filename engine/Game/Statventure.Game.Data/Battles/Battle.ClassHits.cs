@@ -190,7 +190,7 @@ public sealed partial class Battle
     // Whoever was missed strikes back with the first weapon, once in each of their turns (the Fencer's).
     void Riposted(Fighter attacker, Fighter missed)
     {
-        if (!missed.Alive || !attacker.Alive || missed.Classes.RiposteTurn == missed.Turns || ClassEffects<Riposte>(missed).ToList() is not [var riposte, ..])
+        if (missed.Classes.RiposteTurn == missed.Turns || ClassEffects<Riposte>(missed).ToList() is not [var riposte, ..])
             return;
         missed.Classes = missed.Classes with { RiposteTurn = missed.Turns };
         var weapon = LoadoutOf(missed).Primary;

@@ -47,6 +47,8 @@ public class BattleSkillsTests
         Assert.Equal((Refusal.TooFewHp, null), (Why(Helps with { HpPercent = 10 }, battle => Hurt(battle.Fighters[0], 1)), Why(Helps with { HpPercent = 10 }, battle => Hurt(battle.Fighters[0], 2))));
         void Mana(Battle battle, double less) => battle.Fighters[0].Sheet = battle.Fighters[0].Sheet with { Mana = (int)(Math.Floor(battle.Fighters[0].MaxMana!.Value / 10) - less) };
         Assert.Equal((Refusal.TooLittleMana, null), (Why(Helps with { ManaPercent = 10 }, battle => Mana(battle, 1)), Why(Helps with { ManaPercent = 10 }, battle => Mana(battle, 0))));
+        // Parts of a point cost nothing.
+        Assert.Null(Why(Helps with { ManaPercent = 10.01 }, battle => Mana(battle, 0)));
         var pool = Kit(new KiPoolPercentLevel { Amount = 25 });
         Assert.Equal((Refusal.TooLittleKi, Refusal.TooLittleKi, null), (Why(Helps with { Ki = 1 }), Why(Helps with { Ki = 11 }, own: pool), Why(Helps with { Ki = 10 }, own: pool)));
         Assert.Equal((Refusal.TooFewBloodSupplies, null), (Why(Helps with { BloodSupplies = 2 }, own: new() { BloodSupplies = 1 }), Why(Helps with { BloodSupplies = 2 }, own: new() { BloodSupplies = 2 })));
@@ -105,11 +107,16 @@ public class BattleSkillsTests
         var skill = Helps with { Item = Dagger };
         var hero = Carrying(Hero(Skills(skill), new() { PrimaryHand = Dagger, OffHand = Dagger }), Dagger);
         var table = Begun(hero, Foe());
-        // The last copy leaves the hands with it.
+        // No more stay in the hands than there are copies.
         table.Use();
-        Assert.Equal((1, Dagger), (hero.Sheet.Gear!.Items.Count, hero.Sheet.Gear.Equipment.PrimaryHand));
+        Assert.Equal((1, Dagger, null), (hero.Sheet.Gear!.Items.Count, hero.Sheet.Gear.Equipment.PrimaryHand, hero.Sheet.Gear.Equipment.OffHand));
         table.Use();
         Assert.Equal((0, null, null), (hero.Sheet.Gear.Items.Count, hero.Sheet.Gear.Equipment.PrimaryHand, hero.Sheet.Gear.Equipment.OffHand));
+        // One two-handed weapon is one copy.
+        var two = Hero(Skills(Helps with { Item = Greatsword }), new() { PrimaryHand = Greatsword, OffHand = Greatsword });
+        Carrying(two, Greatsword);
+        Begun(two, Foe()).Use();
+        Assert.Equal((Greatsword, Greatsword), (two.Sheet.Gear!.Equipment.PrimaryHand, two.Sheet.Gear.Equipment.OffHand));
         Assert.Equal(Refusal.NotCarried, table.Battle.WhyNotUseSkill("test:skill"));
     }
 
@@ -200,6 +207,12 @@ public class BattleSkillsTests
         var second = Losses(happened, "foe")[1].Amount;
         Assert.Equal(Math.Floor(Power(table.Battle, hero) * 0.25), second, 6.0);
         Assert.True(second < Losses(happened, "foe")[0].Amount / 5);
+        // At its end a condition is asked too.
+        hero = Hero(Skills(Runs(1, 0, Stronger) with { Triggers = [new() { When = ClassTrigger.End, While = new() { WeaponType = "ranged" }, Effects = [Self(Stronger, 5)] }] }));
+        table = Begun(hero, foe = Foe());
+        table.Use();
+        table.Blow(foe);
+        Assert.Equal((false, 0), (hero.Classes.Of("test:skill").Running, hero.Effects.Count));
         // Another kind of weapon's attack isn't one of those it runs for.
         hero = Hero(Skills(skill with { WeaponType = "ranged" }));
         table = Begun(hero, foe = Foe());
@@ -250,7 +263,7 @@ public class BattleSkillsTests
         table.Do(battle => battle.UseSkill("test:runs"));
         table.Do(battle => battle.UseSkill("test:helps"));
         hero.Effects = [.. hero.Effects, For(9, new BattleEffect.AttributePercent("luck", 10), "other")];
-        table.Use();
+        Assert.Equal(new SkillsRefreshed("hero", new(CauseKind.Class, "test:skill", "Skill")), table.Use().OfType<SkillsRefreshed>().Single());
         Assert.Equal(("other", 0), (Assert.Single(hero.Effects).Key, foe.Effects.Count));
         Assert.Equal((null, null, null, Refusal.SkillUsedUp), (table.Battle.WhyNotUseSkill("test:mark", foe), table.Battle.WhyNotUseSkill("test:runs"), table.Battle.WhyNotUseSkill("test:helps"), table.Battle.WhyNotUseSkill("test:skill")));
         Assert.Equal(Power(table.Battle, hero), table.Blow(foe));
@@ -273,7 +286,8 @@ public class BattleSkillsTests
         // One blow with the first weapon, for the skill's price.
         var (dealt, table, hero, _) = Strikes(new() { PowerPercent = 60 }, Lands);
         var power = Power(table.Battle, hero);
-        Assert.Equal(([Math.Floor(power * 1.6)], 4), (dealt, table.Battle.ActionPoints), new Dealt());
+        Assert.Equal([Math.Floor(power * 1.6)], dealt);
+        Assert.Equal(4, table.Battle.ActionPoints);
         Assert.Empty(hero.Classes.StruckThisTurn);
         // Another power against the badly hurt.
         var execute = new WeaponStrike { PowerPercent = -50, ThresholdPercent = 35, ThresholdPowerPercent = 100 };
@@ -287,10 +301,27 @@ public class BattleSkillsTests
         Assert.Equal(5, Strikes(new() { RefundAp = 1, MissEndsTurn = true }, Lands).Table.Battle.ActionPoints);
     }
 
-    sealed class Dealt : IEqualityComparer<(List<double>, double)>
+    [Fact]
+    public void ASkillIsOneActionForWhatWaitsForOne()
     {
-        public bool Equals((List<double>, double) a, (List<double>, double) b) => a.Item1.SequenceEqual(b.Item1) && a.Item2 == b.Item2;
-        public int GetHashCode((List<double>, double) pair) => 0;
+        // Seventh Cycle's charges go with all a skill does at once, and none is left for the next.
+        var hero = Hero(Skills(Does(To(AppliedEffect.AllEnemies, new SkillDamage { Power = new() { Base = 100 } }))), new() { PrimaryHand = Sword, Armor = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1" });
+        var foe = Foe(speed: 70);
+        var table = Begun(hero, foe, Foe(id: "other", speed: 1));
+        for (var blow = 0; blow < 3; blow++)
+            table.Do(battle => battle.Attack(hero), Lands);
+        table.UntilTurnOf(hero);
+        var happened = table.Use();
+        Assert.Equal((30, 130, 130), (happened.OfType<PowerReleased>().Single().Percent, Losses(happened, "foe").Single().Amount, Losses(happened, "other").Single().Amount));
+        Assert.Equal(100, Losses(table.Use(), "other").Single().Amount);
+        // First Light Pin's bonus is each strike's of the first skill, and no longer the next attack's.
+        hero = Hero(Skills(Does(To(AppliedEffect.AllEnemies, new WeaponStrike()))), new() { PrimaryHand = Sword, Artifact1 = "artifact-first-light-pin-artifact" });
+        foe = Foe();
+        table = Begun(hero, foe, Foe(id: "other"));
+        var power = Power(table.Battle, hero);
+        happened = table.Use(null, [.. Lands, .. Lands]);
+        Assert.True(Losses(happened, "foe").Single().Amount > power && Losses(happened, "other").Single().Amount > power);
+        Assert.Equal(power, table.Blow(foe));
     }
 
     [Fact]
@@ -312,15 +343,23 @@ public class BattleSkillsTests
     {
         // Over all enemies, each with its own draws, and guards may step in; it is one of the attacks another skill runs for.
         var sweep = Does(To(AppliedEffect.AllEnemies, new WeaponStrike()));
-        var hero = Hero(Skills(sweep, Runs(2, 0, new OutgoingAttackDamagePercent { Amount = 50 }) with { Id = "test:runs" }, Does(Target(new WeaponStrike())) with { Id = "test:one" }));
+        var runs = Runs(2, 0, new OutgoingAttackDamagePercent { Amount = 50 }) with
+        {
+            Id = "test:runs", Triggers = [new() { When = ClassTrigger.AfterAttack, Effects = [Self(new ShiftTurnMeter { Amount = 10 })] }, new() { When = ClassTrigger.Hit, Effects = [Target(new StatPercent { Target = "mind", Amount = -10 }, 5)] }],
+        };
+        var hero = Hero(Skills(sweep, runs, Does(Target(new WeaponStrike())) with { Id = "test:one" }));
         var (foe, other, third) = (Foe(), Foe(id: "other"), Foe(id: "third"));
         var table = Begun(hero, foe, other, third);
         table.Do(battle => battle.UseSkill("test:runs"));
         // A strike at one isn't.
         table.Do(battle => battle.UseSkill("test:one", foe), Lands);
-        Assert.Equal(2, hero.Classes.Of("test:runs").AttacksLeft);
+        Assert.Equal((2, 1), (hero.Classes.Of("test:runs").AttacksLeft, foe.Effects.Count));
+        hero.Meter = 0;
         var happened = table.Use(null, [.. Lands, .. Misses, .. Lands]);
-        Assert.Equal((["foe", "third"], 1), ([.. happened.OfType<StrikeLanded>().Select(landed => landed.Target)], hero.Classes.Of("test:runs").AttacksLeft), new Names());
+        Assert.Equal(["foe", "third"], happened.OfType<StrikeLanded>().Select(landed => landed.Target));
+        // What follows an attack follows it once, and what its hits do each does.
+        Assert.Equal((1, 10.0), (hero.Classes.Of("test:runs").AttacksLeft, hero.Meter));
+        Assert.Equal((1, 0, 1), (foe.Effects.Count, other.Effects.Count, third.Effects.Count));
 
         (foe, other) = (Foe(), Foe(Kit(new InterceptAllyAttackChance { Amount = 50 }), "other"));
         happened = Begun(Hero(Skills(sweep)), foe, other).Use(null, [0.4, .. Lands, .. Lands]);
@@ -331,12 +370,6 @@ public class BattleSkillsTests
         table = Begun(hero, Friend(), foe, other);
         Hurt(hero, 1);
         Assert.Single(table.Use(null, Lands).OfType<StrikeLanded>());
-    }
-
-    sealed class Names : IEqualityComparer<(List<string>, int?)>
-    {
-        public bool Equals((List<string>, int?) a, (List<string>, int?) b) => a.Item1.SequenceEqual(b.Item1) && a.Item2 == b.Item2;
-        public int GetHashCode((List<string>, int?) pair) => 0;
     }
 
     [Fact]

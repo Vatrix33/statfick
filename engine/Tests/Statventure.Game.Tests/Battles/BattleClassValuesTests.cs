@@ -2,6 +2,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using static Statventure.Game.Tests.ClassScenes;
 
@@ -211,6 +212,27 @@ public class BattleClassValuesTests
     }
 
     [Fact]
+    public void WhatWeaponAClassMeans()
+    {
+        var sword = Rules.Items.Get(Sword)!;
+        GameItem Of(string type, int? handed = 1, string name = "Thing", string category = "weapon") =>
+            sword with { Name = name, Category = category, Type = type, Forge = handed is { } hands ? (ForgeWeaponItem)sword.Forge! with { Handed = hands } : null };
+        // However it is written; a wand and a staff are melee weapons.
+        Assert.All(new[] { "melee", " Melee ", "meele", "magic-wand", "spell-staff", "", "all" }, wanted => Assert.True(WeaponFit.Fits(wanted, Of("melee")), wanted));
+        // A bow by its type or its name, and not everything that is thrown.
+        Assert.All(new[] { Of("bow"), Of("shortbow"), Of("longbow", 2), Of("ranged", 2, "Warbow") }, bow => Assert.True(WeaponFit.Fits("bow", bow) && WeaponFit.Fits("ranged", bow) && WeaponFit.Fits("one-handed-or-bow", bow), bow.Type));
+        var knives = Of("ranged", 2, "Throwing Knives");
+        Assert.Equal((false, true, false), (WeaponFit.Fits("bow", knives), WeaponFit.Fits("ranged", knives), WeaponFit.Fits("one-handed-or-bow", knives)));
+        Assert.False(WeaponFit.Fits("bow", Of("melee", name: "Elbow Blade")));
+        Assert.Equal((true, true, false), (WeaponFit.Fits("one-handed", Of("melee", null)), WeaponFit.Fits("one-handed", Of("melee")), WeaponFit.Fits("one-handed", Of("melee", 2))));
+        // A fencer's: a sword or a rapier in one hand.
+        Assert.Equal((true, true, false, false, false), (WeaponFit.IsFencers(Of("melee", name: "Longsword")), WeaponFit.IsFencers(Of("melee", name: "Rapier")), WeaponFit.IsFencers(Of("melee", name: "Mace")), WeaponFit.IsFencers(Of("melee", 2, "Greatsword")), WeaponFit.IsFencers(null)));
+        Assert.False(WeaponFit.IsFencers(Of("melee", name: "Swordbreaker", category: "armor")));
+        // Nothing is so in the world until somebody says it.
+        Assert.False(new BattleRules(Rules.Items, Rules.Sheets).World(EffectCondition.Day));
+    }
+
+    [Fact]
     public void ABeastsOwnWeaponIsStruckWithWhileNothingIsHeld()
     {
         var kit = Kit(new NaturalWeapon { Weapon = "beast-claws" }, new WeaponPowerFlat { Amount = 1000, WeaponType = WeaponFit.Natural });
@@ -242,6 +264,9 @@ public class BattleClassValuesTests
         // Its first turn has begun, one of at most three.
         Assert.Equal(60, Strength(new CombatAllStatsPercentPerTurn { Amount = 20, MaximumTurns = 3 }));
         Assert.Equal(50, Strength(new CombatAllStatsPercentPerTurn { Amount = 10, MaximumTurns = 0 }));
+        // The enemies' loss first (47.5, 47), then one's own (51.7, 52); the other way round it would be 53.
+        var weakened = Hero(Kit(new StatPercent { Target = "strength", Amount = 10 }));
+        Assert.Equal(52, Begun(weakened, Foe(Aura(StandingEffect.AllEnemies, new StatPercent { Target = "strength", Amount = -5 }))).Battle.ValuesOf(weakened).Attributes.Strength);
     }
 
     [Fact]
@@ -306,7 +331,7 @@ public class BattleClassValuesTests
         // A permanent percentage is of what is worn, not of a flat amount.
         Assert.Equal(200, Armor(200, new DefensePermanentPercent { Target = "armor", Amount = 50 }));
         // What stands on it as a timed one would is taken last, rounded down, before the caps.
-        Assert.Equal(300, Armor(200, new DefensePercent { Target = "armor", Amount = 50 }));
+        Assert.Equal((300, 36), (Armor(200, new DefensePercent { Target = "armor", Amount = 50 }), Armor(33, new DefensePercent { Target = "armor", Amount = 10 })));
         Assert.Equal(200, Armor(200, new DefensePercent { Target = "evasion", Amount = 50 }));
         Assert.Equal(0, Armor(200, new DefensePercent { Target = "armor", Amount = -150 }));
         Assert.Equal(120, Armor(200, new DefensePercent { Target = "armor", Amount = 50 }, new DefenseCap { Target = "armor", Amount = 150 }, new DefenseCap { Target = "armor", Amount = 120 }));

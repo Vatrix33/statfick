@@ -81,7 +81,7 @@ public sealed partial class Battle
         Acted(user, ActionRestriction.Skill);
         if (used.DieSides > 0)
         {
-            var roll = 1 + (int)Math.Floor(_random() * used.DieSides);
+            var roll = 1 + (int)(_random() * used.DieSides);
             Tell(new DieRolled(user.Id, roll, used.DieSides, cause));
             if (roll < used.DieSides)
                 return;
@@ -105,7 +105,7 @@ public sealed partial class Battle
 
     /// <summary>How many of its user's turns a skill would run now, 0: no turn ends it.</summary>
     public int TurnsOf(Fighter user, ClassSkill skill) => skill.Turns == 0 ? 0 : skill.Turns
-        + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(Math.Floor(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn))) : 0);
+        + (AttributeValues.Has(skill.TurnsAttribute) ? JsNumbers.ToInt(AttributesOf(user)[skill.TurnsAttribute] / Math.Max(1, skill.PointsPerTurn)) : 0);
 
     // HP paid for a skill: never the last one. No barrier pays it, and it counts as damage taken (4762–4768).
     void BleedFor(Fighter user, ClassSkill skill, Cause cause)
@@ -118,15 +118,14 @@ public sealed partial class Battle
         Tell(new HpLost(user.Id, paid, 0, null, cause, user.Id));
     }
 
-    // An item a skill uses up leaves the pack; worn, it is no longer once no copy is left.
-    static void UseUp(Fighter fighter, string item)
+    // An item a skill uses up leaves the pack; of what is worn no more stays than there are copies, the first slots first.
+    void UseUp(Fighter fighter, string item)
     {
-        TakeOut(fighter, item);
-        var gear = fighter.Sheet.GearOrEmpty;
-        if (gear.Items.Contains(item))
-            return;
-        var worn = Enum.GetValues<EquipmentSlot>().Aggregate(gear.Equipment, (equipment, slot) => equipment[slot] == item ? equipment.With(slot, null) : equipment);
-        fighter.Sheet = fighter.Sheet with { Gear = gear with { Equipment = worn } };
+        var gear = fighter.Sheet.GearOrEmpty.Without(item);
+        foreach (var slot in EquipmentSlots.All.Reverse())
+            if (gear.Equipment[slot] == item && Rules.Items.RequiredCounts(gear.Equipment).Single(worn => worn.Id == item).Count > gear.Count(item))
+                gear = gear with { Equipment = gear.Equipment.With(slot, null) };
+        fighter.Sheet = fighter.Sheet with { Gear = gear };
     }
 
     // A strike that is part of a skill, without an attack's price: over all enemies whoever guards somebody may step in.

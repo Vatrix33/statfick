@@ -231,13 +231,10 @@ public class BattleClassHitsTests
             return table.Blow(foe, [.. Lands, .. draws]) / Power(table.Battle, hero);
         }
         Assert.Equal(1, Lucky(0.26));
-        Assert.Equal((1.25, 1.5), (Lucky(0.24, 0), Lucky(0.24, 0.5)), new Near());
-    }
-
-    sealed class Near : IEqualityComparer<(double, double)>
-    {
-        public bool Equals((double, double) a, (double, double) b) => Math.Abs(a.Item1 - b.Item1) < 0.02 && Math.Abs(a.Item2 - b.Item2) < 0.02;
-        public int GetHashCode((double, double) pair) => 0;
+        Assert.Equal(1.25, Lucky(0.24, 0), 0.02);
+        Assert.Equal(1.5, Lucky(0.24, 0.5), 0.02);
+        var (lucky, struck) = (Hero(kit), Foe());
+        Assert.Equal(new PowerReleased("hero", 50, new(CauseKind.Class, "test:passive", "Passive")), Begun(lucky, struck).Do(battle => battle.Attack(struck), [.. Lands, 0.24, 0.5]).OfType<PowerReleased>().Single());
     }
 
     [Fact]
@@ -251,6 +248,11 @@ public class BattleClassHitsTests
         }
         Assert.Equal((0, 5, 25, 15), (Brawl(Sword, 0.31), Brawl(Sword, 0.29, 0), Brawl(Sword, 0.29, 0.999), Brawl(Sword, 0.29, 0.5)));
         Assert.Equal(5, Brawl(null, 0.29, 0));
+        // Whole numbers, each as likely: 21 of them, so half of the draws is the eleventh; and parts of one don't count.
+        Assert.Equal((5, 6), (Brawl(Sword, 0.29, 0.047), Brawl(Sword, 0.29, 0.048)));
+        var (odd, other) = (Hero(Kit(new MeleeRandomBonusDamage { Chance = 100, Minimum = 5.9, Maximum = 5.95 })), Foe());
+        var strikes = Begun(odd, other);
+        Assert.Equal(Power(strikes.Battle, odd) + 5, strikes.Blow(other, [.. Lands, 0, 0.99]));
         // No draw for a bow.
         Assert.Equal(0, Brawl(Bow));
     }
@@ -285,10 +287,14 @@ public class BattleClassHitsTests
         Assert.Equal((3, 2.5, 0.5), (Left([.. Misses, .. Lands]), Left([.. Misses, .. Misses]), Left([.. Misses, .. Misses])));
         table.UntilTurnOf(hero);
         Assert.Equal(4.5, Left([.. Misses, .. Misses]));
-        // No more than a turn starts with.
+        // No more than a turn starts with; and nothing is told of nothing.
         (hero, foe) = (Hero(Kit(new GambitMissRefundAp { Amount = 9 })), Foe());
         table = Begun(hero, foe);
-        Assert.Equal(5, Left(Misses));
+        var happened = table.Do(battle => battle.Attack(foe), Misses);
+        Assert.Equal((5, new ActionPointsGained("hero", table.Battle.LoadoutOf(hero).Cost, new(CauseKind.Class, "test:passive", "Passive"))), (table.Battle.ActionPoints, happened.OfType<ActionPointsGained>().Single()));
+        (hero, foe) = (Hero(Kit(new GambitMissRefundAp())), Foe());
+        table = Begun(hero, foe);
+        Assert.Empty(table.Do(battle => battle.Attack(foe), Misses).OfType<ActionPointsGained>());
     }
 
     [Fact]
@@ -301,6 +307,11 @@ public class BattleClassHitsTests
             var first = Losses(table.Do(battle => battle.Attack(foe), [0, 0]), "foe");
             return [.. first.Concat(Losses(table.Do(battle => battle.Attack(foe), Lands), "foe")).Select(lost => lost.Amount)];
         }
+        // A blow a barrier has taken whole has no echo.
+        var (loud, warded) = (Hero(Kit(new EchoWeaponHit { Amount = 50, EveryHit = true })), Foe());
+        var quiet = Begun(loud, warded);
+        warded.Barrier = 1e6;
+        Assert.Equal(0, Assert.Single(Losses(quiet.Do(battle => battle.Attack(warded), Lands), "foe")).Amount);
         var once = Echoes(false);
         Assert.Equal(3, once.Count);
         Assert.Equal(Math.Floor(once[0] / 2), once[1]);
@@ -325,6 +336,11 @@ public class BattleClassHitsTests
         Hurt(hero, 100);
         var happened = table.Do(battle => battle.Attack(foe), Lands);
         Assert.Equal(Math.Floor(Losses(happened, "foe").Single().Amount / 10), happened.OfType<HpRestored>().Single().Amount);
+        // A whole number before what makes healing larger: of 73.
+        hero.Effects = [For(9, new BattleEffect.HealingPercent(900))];
+        happened = table.Do(battle => battle.Attack(foe), Lands);
+        Assert.Equal(Math.Floor(Losses(happened, "foe").Single().Amount / 10) * 10, happened.OfType<HpRestored>().Single().Amount);
+        Assert.NotEqual(0, Losses(happened, "foe").Single().Amount % 10);
     }
 
     [Fact]
@@ -344,6 +360,12 @@ public class BattleClassHitsTests
         // For the battle.
         table.UntilTurnOf(hero);
         Assert.Equal(130, Armor());
+        // Beside what else lasts on its Armor, which isn't counted into it.
+        (hero, foe) = (Hero(), Foe(Kit(new ArmorPercentOnWeaponHit { Amount = 20, Maximum = 30 })));
+        table = Begun(hero, foe);
+        foe.Effects = [For(9, new BattleEffect.DefensePercent("armor", 7), "stone")];
+        table.Blow(foe);
+        Assert.Equal([7, 20], foe.Effects.Select(timed => ((BattleEffect.DefensePercent)timed.Effect).Amount));
     }
 
     [Fact]
@@ -430,6 +452,16 @@ public class BattleClassHitsTests
         Assert.Equal(CombatRules.Damage(power * 1.5 * 2, 50 - table.Battle.LoadoutOf(hero).Primary.Item!.ArmorPierce), dealt);
         Assert.Equal(mana - Math.Floor(dealt / 10), foe.Sheet.Mana);
         Assert.False(hero.Classes.Of("test:skill").Running);
+        // What comes beside a blow or a spell doesn't release it, nor what nothing lowers: a smite, an echo.
+        foreach (var next in new Effect[] { new NextDamageOverload { Amount = 100 }, new NextDamageUnreducible() })
+        {
+            foe = Foe(Kit(new ArmorFlat { Amount = 100 }));
+            hero = Hero(Skills(Runs(0, 0, next), ClassScenes.Does(Target(new DamageMaxManaPercent { Amount = 50 })) with { Id = "smite" }));
+            table = Begun(hero, foe);
+            table.Use();
+            Assert.Equal(CombatRules.Damage(hero.MaxMana!.Value / 2, 100), Losses(table.Do(battle => battle.UseSkill("smite", foe)), "foe").Single().Amount);
+            Assert.True(hero.Classes.Of("test:skill").Running);
+        }
     }
 
     // ---------- Health ----------
@@ -468,6 +500,9 @@ public class BattleClassHitsTests
         hero.Barrier = most + 50;
         table.Use(hero);
         Assert.Equal(most + 50, hero.Barrier);
+        // One that is as big already isn't raised.
+        hero.Barrier = most;
+        Assert.Empty(table.Use(hero).OfType<BarrierRaised>());
         hero.Barrier = 0;
         table.UntilTurnOf(hero);
         table.Use();

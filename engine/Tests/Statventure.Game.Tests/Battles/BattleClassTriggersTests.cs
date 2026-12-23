@@ -155,6 +155,11 @@ public class BattleClassTriggersTests
         hero.Classes = hero.Classes with { Ki = 9 };
         table.UntilTurnOf(hero);
         Assert.Equal(10, hero.Classes.Ki);
+        // Whole ones, one at the least, and it is told.
+        hero = Hero(Kit(new KiPoolPercentLevel { Amount = 25 }, new KiRegenTurns { Turns = 1, Amount = 1.9 }));
+        table = Begun(hero, Foe());
+        hero.Classes = hero.Classes with { Ki = 3 };
+        Assert.Equal(new KiRestored("hero", 1, 4, new(CauseKind.Class, "test:passive", "Passive")), table.UntilTurnOf(hero).OfType<KiRestored>().Single());
         var little = Hero(Kit(new KiPoolPercentLevel { Amount = 1 }));
         Assert.Equal((1, 0), (Begun(little, Foe()).Battle.KiMaximumOf(little), Begun(Hero(), Foe()).Battle.KiMaximumOf(Hero())));
     }
@@ -213,6 +218,8 @@ public class BattleClassTriggersTests
         Assert.Equal(180, Done(own: Kit(new SkillPowerPercent { Amount = 50 })));
         Assert.Equal((180, 120), (Done(own: Kit(new SkillPowerPercent { Amount = 50, ClassId = "test" })), Done(own: Kit(new SkillPowerPercent { Amount = 50, ClassId = "monk" }))));
         Assert.Equal(180, Done(own: Kit(new OutgoingAttackDamagePercent { Amount = 50, AttackKinds = ["spell"] })));
+        // A whole number before what the target makes of it.
+        Assert.Equal(20, Losses(Doing(Target(new SkillDamage { Power = new() { Base = 10.9 } }), Kit(new IncomingAttackDamagePercent { Amount = 100 })).Happened, "foe").Single().Amount);
         // Without an element it is basic; all enemies are struck without a draw for a miss.
         var other = Foe(id: "other");
         var happened = Doing(To(AppliedEffect.AllEnemies, damage with { Elements = [] }), others: other).Happened;
@@ -226,8 +233,10 @@ public class BattleClassTriggersTests
         var holy = Target(new SkillDamage { Power = new() { Base = 100 }, Elements = ["holy"] });
         // A share of it comes back; a share of it is Mana, if it is an element's.
         Assert.Equal(20, Losses(Doing(fire, Kit(new ReflectSpellDamagePercent { Amount = 20 })).Happened, "hero").Single().Amount);
+        // Whole, before what makes all its caster takes more.
+        Assert.Equal(38, Losses(Doing(Target(new SkillDamage { Power = new() { Base = 99 } }), Kit(new ReflectSpellDamagePercent { Amount = 20 }), own: Kit(new IncomingAttackDamagePercent { Amount = 100 })).Happened, "hero").Single().Amount);
         double Mana(AppliedEffect applied) => Doing(applied, Kit(new ManaFromElementalSpellDamage { Amount = 25 }), battle => battle.Find("foe")!.Sheet = battle.Find("foe")!.Sheet with { Mana = 0 }).Foe.Sheet.Mana;
-        Assert.Equal((25, 0), (Mana(fire), Mana(holy)));
+        Assert.Equal((25, 0, 25), (Mana(fire), Mana(holy), Mana(Target(new SkillDamage { Power = new() { Base = 100 }, Elements = ["holy", "fire"] }))));
         Assert.Equal(100 - 25, Losses(Doing(fire, own: null, change: battle => battle.Fighters[0].Sheet = battle.Fighters[0].Sheet with { Race = "wolf" }, foes: Kit(new IncomingSpellDamagePercentVsRace { Amount = -25, RaceIds = ["wolf"] })).Happened, "foe").Single().Amount);
         // Calm: one draw for whether it is lowered once more.
         double Calm(double draw)
@@ -236,6 +245,9 @@ public class BattleClassTriggersTests
             return Losses(Begun(hero, foe).Use(foe, draw), "foe").Single().Amount;
         }
         Assert.Equal((50, 100), (Calm(0.24), Calm(0.26)));
+        // Twice in a row, each a whole number: 99, 49, 24.
+        var (caster, calm) = (Hero(Skills(Does(Target(new SkillDamage { Power = new() { Base = 99 } })))), Foe(Kit(new IncomingSpellExtraReductionChance { Chance = 100, Amount = 50 }, new IncomingSpellExtraReductionChance { Chance = 100, Amount = 50 })));
+        Assert.Equal(24, Losses(Begun(caster, calm).Use(calm, 0, 0), "foe").Single().Amount);
         // A blow is no spell.
         var (striker, struck) = (Hero(), Foe(Kit(new ReflectSpellDamagePercent { Amount = 20 }, new ManaFromElementalSpellDamage { Amount = 25 }, new IncomingSpellExtraReductionChance { Chance = 100, Amount = 50 })));
         Assert.Empty(Losses(Begun(striker, struck).Do(battle => battle.Attack(struck), Lands), "hero"));
@@ -247,6 +259,9 @@ public class BattleClassTriggersTests
         var friend = Friend();
         var (happened, _, hero, _) = Doing(To(AppliedEffect.FriendlyTarget, new SkillHeal { Power = new() { Base = 15, Primary = "mind", PrimaryRatio = 2 } }), change: battle => Hurt(battle.Find("friend")!, 10), others: friend);
         Assert.Equal((115, "hero"), (happened.OfType<HpRestored>().Single().Amount, happened.OfType<HpRestored>().Single().By));
+        // A whole number before what makes healing larger.
+        (happened, _, _, _) = Doing(Self(new SkillHeal { Power = new() { Base = 10.9 } }), change: battle => { Hurt(battle.Fighters[0], 10); battle.Fighters[0].Effects = [For(9, new BattleEffect.HealingPercent(100))]; });
+        Assert.Equal(20, happened.OfType<HpRestored>().Single().Amount);
         (happened, _, hero, _) = Doing(Self(new SkillMana { Power = new() { Primary = "mind", PrimaryRatio = 0.5 }, MaxPercent = 10 }), change: battle => battle.Fighters[0].Sheet = battle.Fighters[0].Sheet with { Mana = 0 });
         Assert.Equal(CombatRules.Restored(25, hero.MaxMana!.Value, 10), happened.OfType<ManaRestored>().Single().Amount);
     }
@@ -283,6 +298,28 @@ public class BattleClassTriggersTests
         string Left(double amount) => string.Join(' ', Doing(Target(new Dispel { Amount = amount }), change: Bears).Foe.Effects.Select(timed => timed.Key));
         Assert.Equal(("test weak stone second third", "test weak stone third", "test weak stone"), (Left(1), Left(2), Left(9)));
         Assert.Equal(2, Doing(Target(new Dispel { Amount = 2 }), change: Bears).Happened.OfType<EffectDispelled>().Count());
+    }
+
+    [Fact]
+    public void WhatACureTakesAndWhatDebuffImmunityRefuses()
+    {
+        TimedEffect Held(string key, Effect effect) => For(9, new BattleEffect.Held(effect), key);
+        // A duel, a guard, a taunt and a ward are no harm; a mark is one that nothing takes away.
+        var hero = Hero(Skills(Does(Self(new Cure { Amount = Cure.Everything }))));
+        var table = Begun(hero, Foe());
+        hero.Effects =
+        [
+            For(9, new BattleEffect.Duel("foe"), "duel"), For(9, new BattleEffect.Guarded(), "guarded"), For(9, new BattleEffect.Foretold("attack", 1, 1, 1, 1), "foretold"),
+            Held("ward", new IncomingAttackDamagePercent { Amount = -20 }), Held("even", new IncomingAttackDamagePercent()), Held("taunt", new TauntChance { Amount = 10 }),
+            Held("more", new IncomingAttackDamagePercent { Amount = 20 }), Held("open", new IncomingWeaponHitAlways()),
+            For(9, new BattleEffect.Mark(10, 10, false, 0, null), "mark"), For(9, new BattleEffect.Mark(10, 10, true, 0, null), "own") with { Incurable = true },
+        ];
+        // One draw for each it takes.
+        table.Use(null, 0, 0, 0);
+        Assert.Equal("duel guarded foretold ward even taunt own", string.Join(' ', hero.Effects.Select(timed => timed.Key)));
+        // Who takes no debuffs isn't opened, but warded.
+        bool Takes(Effect effect) => Doing(Target(effect, 2), change: battle => battle.Find("foe")!.Effects = [For(9, new BattleEffect.DebuffImmune(), "immune")]).Foe.Effects.Count == 2;
+        Assert.Equal((false, false, true), (Takes(new IncomingWeaponHitAlways()), Takes(new IncomingAttackDamagePercent { Amount = 20 }), Takes(new IncomingAttackDamagePercent { Amount = -20 })));
     }
 
     [Fact]
@@ -327,6 +364,10 @@ public class BattleClassTriggersTests
         var (happened, _, hero, _) = Doing(Self(new SetResources { Hp = 0 }));
         Assert.False(hero.Alive);
         Assert.Contains(happened, one => one is Fell { Fighter: "hero" });
+        Assert.Equal(new HpLost("hero", 95, 0, null, new(CauseKind.Class, "test:skill", "Skill"), null), Doing(Self(new SetResources { Hp = 5.9 }), change: battle => Hurt(battle.Fighters[0], 100)).Happened.OfType<HpLost>().Single());
+        // What it has already is nothing to tell of; parts of one don't count.
+        Assert.Single(Doing(Self(new SetResources { Hp = 100, Mana = 20 }), change: battle => battle.Fighters[0].Sheet = battle.Fighters[0].Sheet with { Hp = 100, Mana = 20 }).Happened);
+        Assert.Equal((100, 25), Set(null, 25.9));
         // It is no damage taken.
         Assert.Equal(0, Doing(Self(new SetResources { Hp = 5 })).Hero.DamageSum);
     }
@@ -560,6 +601,13 @@ public class BattleClassTriggersTests
         Assert.Equal([new BattleEffect.DefensePercent("armor", 10), new BattleEffect.DefensePercent("evasion", 10)], hero.Effects.Select(timed => timed.Effect));
         // Told once.
         Assert.Empty(table.Do(battle => battle.Attack(hero), Lands).OfType<ForetellingTold>());
+        // Running, too, is something else than what was foretold.
+        (hero, foe) = (Hero(), Foe(Skills(Foretelling)));
+        table = Begun(hero, foe);
+        table.UntilTurnOf(foe);
+        table.Do(battle => battle.UseSkill("test:skill", hero, ActionRestriction.Attack));
+        table.UntilTurnOf(hero);
+        Assert.False(table.Do(battle => battle.Run(), 0.9999).OfType<ForetellingTold>().Single().Right);
     }
 
     [Fact]
@@ -604,31 +652,37 @@ public class BattleClassTriggersTests
     [Fact]
     public void TrapsInATrappersHand()
     {
-        (List<double> Snapped, int Left) Lays(double keeps, params Effect[] effects)
+        (List<double> Snapped, int Left) LaysFor(double armor, double keeps, params Effect[] effects)
         {
-            var (hero, foe) = (Carrying(Hero(Kit(effects), new()), Id("Spring Trap")), Foe(Kit(new ArmorFlat { Amount = 50 })));
+            var (hero, foe) = (Carrying(Hero(Kit(effects), new()), Id("Spring Trap")), Foe(Kit(new ArmorFlat { Amount = armor })));
             var table = Begun(hero, foe);
             table.Do(battle => battle.Use(Id("Spring Trap"), battle.Find("hero")), keeps);
-            var left = hero.Sheet.Gear!.Items.Count(item => item == Id("Spring Trap"));
-            var snapped = new List<double>();
+            var kept = hero.Sheet.Gear!.Items.Count(item => item == Id("Spring Trap"));
+            var bites = new List<double>();
             for (var blow = 0; blow < 3; blow++)
             {
                 table.UntilTurnOf(foe);
-                snapped.Add(Losses(table.Do(battle => battle.Attack(hero), Lands), "foe").Sum(lost => lost.Amount));
+                bites.Add(Losses(table.Do(battle => battle.Attack(hero), Lands), "foe").Sum(lost => lost.Amount));
             }
-            return (snapped, left);
+            return (bites, kept);
         }
+        (List<double> Snapped, int Left) Lays(double keeps, params Effect[] effects) => LaysFor(50, keeps, effects);
         // Twenty through 50 Armor, once.
-        Assert.Equal(([10, 0, 0], 0), Lays(0), new Lists());
+        var (snapped, left) = Lays(0);
+        Assert.Equal([10, 0, 0], snapped);
+        Assert.Equal(0, left);
         Assert.Equal([15, 0, 0], Lays(0, new TrapDamagePercent { Amount = 50 }).Snapped);
         Assert.Equal([13, 0, 0], Lays(0, new TrapArmorPiercePercent { Amount = 50 }).Snapped);
         Assert.Equal([10, 10, 0], Lays(0, new TrapAdditionalTriggers { Amount = 1 }).Snapped);
+        // 27.8 are 27 before the Armor.
+        Assert.Equal([21, 0, 0], LaysFor(12, 0, new TrapDamagePercent { Amount = 39 }).Snapped);
         Assert.Equal((1, 0), (Lays(0.24, new TrapRetentionChance { Amount = 25 }).Left, Lays(0, new ConsumableRetentionChance { Amount = 100 }).Left));
-    }
-
-    sealed class Lists : IEqualityComparer<(List<double>, int)>
-    {
-        public bool Equals((List<double>, int) a, (List<double>, int) b) => a.Item1.SequenceEqual(b.Item1) && a.Item2 == b.Item2;
-        public int GetHashCode((List<double>, int) pair) => 0;
+        // A skill can lay one too, and uses nothing up for it.
+        var (layer, foe) = (Hero(Skills(Does(Self(new TrapSpring { Amount = 10, Cap = 20 })))), Foe());
+        var table = Begun(layer, foe);
+        table.Use();
+        Assert.Single(layer.Effects);
+        table.UntilTurnOf(foe);
+        Assert.Equal(20, Losses(table.Do(battle => battle.Attack(layer), Lands), "foe").Sum(lost => lost.Amount));
     }
 }

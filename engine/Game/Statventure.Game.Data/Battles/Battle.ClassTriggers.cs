@@ -175,16 +175,9 @@ public sealed partial class Battle
         foreach (var slot in new[] { EquipmentSlot.PrimaryHand, EquipmentSlot.OffHand })
             if (worn[slot] == weapon.Id)
                 worn = worn.With(slot, null);
-        from.Sheet = from.Sheet with { Gear = gear with { Items = Without(gear.Items, weapon.Id), Equipment = worn } };
+        from.Sheet = from.Sheet with { Gear = gear.Without(weapon.Id) with { Equipment = worn } };
         thief.Sheet = thief.Sheet with { Gear = thief.Sheet.GearOrEmpty.With(weapon.Id) };
         Tell(new WeaponStolen(thief.Id, from.Id, weapon.Id, cause));
-    }
-
-    static List<string> Without(IReadOnlyList<string> items, string id)
-    {
-        var left = items.ToList();
-        left.Remove(id);
-        return left;
     }
 
     // HP and Mana become a number. More HP come as healing, with all that makes healing larger or smaller (1050–1056).
@@ -273,7 +266,7 @@ public sealed partial class Battle
         var able = Rules.Creatures().Where(creature => creature.Sheet.Level >= animals.MinimumLevel && creature.Sheet.Level <= Math.Min(highest, animals.MaximumLevel ?? double.PositiveInfinity)
             && (animals.RaceIds.Count == 0 || creature.Sheet.Race is { } race && animals.RaceIds.Contains(race)) && Rules.Classes(creature.Sheet).Has(animals.ClassId)).ToList();
         for (var i = 0; i < Math.Max(1, animals.Count) && able.Count > 0; i++)
-            Summon(summoner, able[(int)Math.Floor(_random() * able.Count)].Id, 100, cause);
+            Summon(summoner, able[(int)(_random() * able.Count)].Id, 100, cause);
     }
 
     // ---------- The moments ----------
@@ -293,9 +286,9 @@ public sealed partial class Battle
     public double KiMaximumOf(Fighter fighter) =>
         ClassTotal<KiPoolPercentLevel>(fighter, effect => Math.Max(0, effect.Amount)) is > 0 and var percent ? Math.Max(1, Math.Floor(fighter.Sheet.Level * percent / 100)) : 0;
 
-    // A turn starts: whom it struck in its last one is remembered, and it has done nothing yet.
+    // A turn starts: whom it struck in its last one is remembered.
     static void TurnPage(Fighter fighter) =>
-        fighter.Classes = fighter.Classes with { StruckLastTurn = fighter.Classes.StruckThisTurn, StruckThisTurn = [], Acted = false };
+        fighter.Classes = fighter.Classes with { StruckLastTurn = fighter.Classes.StruckThisTurn, StruckThisTurn = [] };
 
     void KiReturns(Fighter fighter)
     {
@@ -375,9 +368,6 @@ public sealed partial class Battle
     // The first thing a fighter does in its turn shows whether somebody foretold it (recordTurnAction, 1704–1728).
     void Acted(Fighter fighter, string action)
     {
-        if (fighter.Classes.Acted)
-            return;
-        fighter.Classes = fighter.Classes with { Acted = true };
         foreach (var timed in fighter.Effects.Where(timed => timed.Effect is BattleEffect.Foretold).ToList())
         {
             fighter.Effects = [.. fighter.Effects.Where(other => !ReferenceEquals(other, timed))];

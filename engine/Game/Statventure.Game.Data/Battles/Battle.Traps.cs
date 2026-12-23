@@ -26,7 +26,7 @@ public sealed partial class Battle
     // A trap as this fighter lays it.
     BattleEffect.Trap LaidBy(Fighter fighter, BattleEffect.Trap trap) => trap with
     {
-        Left = 1 + JsNumbers.ToInt(Math.Max(0, Math.Floor(ClassTotal<TrapAdditionalTriggers>(fighter, effect => effect.Amount)))),
+        Left = 1 + JsNumbers.ToInt(Math.Max(0, ClassTotal<TrapAdditionalTriggers>(fighter, effect => effect.Amount))),
         MoreDamage = ClassTotal<TrapDamagePercent>(fighter, effect => effect.Amount), Pierce = ClassTotal<TrapArmorPiercePercent>(fighter, effect => effect.Amount),
     };
 
