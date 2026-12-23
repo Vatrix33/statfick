@@ -38,6 +38,9 @@ public class ShopScreenTests
         w.Towns.Place = ShopWindow.Millhaven;
         w.Towns.Busy = () => true;
         Assert.False(w.H.Ui.Commands.Run(ShopScreen.OpenCommand, "tailor"));
+        // Nor by the map's own button.
+        w.Screen.Open(ShopKind.Tailor);
+        Assert.False(w.Screen.IsOpen);
         w.Towns.Busy = () => false;
         Assert.True(w.H.Ui.Commands.Run(ShopScreen.OpenCommand, "tailor"));
         Assert.True(w.Screen.IsOpen);
@@ -83,9 +86,12 @@ public class ShopScreenTests
             w.Open("blacksmith");
             Focuses(w, "#shop-modal .modal-close");
             Assert.NotEmpty(w.Views.Shown);
+            var (list, detail) = (w.Q("#shop-stock-list"), w.Q("#shop-detail"));
             close();
             Assert.False(w.Screen.IsOpen);
             Assert.Empty(w.Views.Shown);
+            Assert.Empty(list.Children);
+            Assert.Empty(detail.Children);
             Assert.Same(before, w.Document.FocusedElement);
         }
     }
@@ -114,6 +120,7 @@ public class ShopScreenTests
         var before = w.Now;
         Assert.Equal(["Horse Carriage: Not sold yet (off)", "Spring Trap: Buy", "Tripwire: Sold out (off)"], w.Lines);
         Assert.Equal("1 ware for the road is on the shelves.", w.Q("#shop-description").TextContent);
+        Assert.Equal([Tripwire], w.Rows.Where(row => row.HasClass("is-sold-out")).Select(row => row.GetAttribute("data-shop-entry")));
         w.Click(Buy(Trap));
         Assert.Equal("is-success: Spring Trap purchased for 1 Gold · 50 Silver.", w.Said);
         Assert.Equal(ShopRules.WalletValue(before.Purse) - 150, ShopRules.WalletValue(w.Now.Purse));
@@ -124,6 +131,7 @@ public class ShopScreenTests
         Focuses(w, Buy(Trap));
         w.H.Key("Enter", "Enter");
         Assert.Equal("Spring Trap: Sold out (off)", w.Lines[1]);
+        Assert.Equal([Trap, Tripwire], w.Rows.Where(row => row.HasClass("is-sold-out")).Select(row => row.GetAttribute("data-shop-entry")));
         Assert.Equal("Spring Trap: Sold out", w.Shown);
         Assert.Equal("The shelves are empty.", w.Q("#shop-description").TextContent);
         Focuses(w, Row(Trap));
@@ -245,6 +253,19 @@ public class ShopScreenTests
     }
 
     [Fact]
+    public void AYesAfterTheShopHasShutSellsNothing()
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap], [Trap]));
+        w.Open("general", "sell");
+        var before = w.Now;
+        w.Click(SellOne(Trap));
+        w.Towns.Place = ShopWindow.Ravenwatch;
+        Assert.False(w.Screen.IsOpen);
+        w.Answer();
+        Assert.Same(before, w.Now);
+    }
+
+    [Fact]
     public void SellAllNonFavoritesLeavesTheFavouritesAndWhatIsWorn()
     {
         using var w = new ShopWindow(hero: ShopWindow.Hero([ShopWindow.Dagger, ShopWindow.Shield, ShopWindow.Forged("longsword", 11), ShopWindow.Robe], [ShopWindow.Dagger]));
@@ -279,7 +300,8 @@ public class ShopScreenTests
     public void NewGoodsAreShownAtOnceAndSaid(string tab)
     {
         using var w = new ShopWindow();
-        w.Stock(ShopKind.General, (Trap, 2));
+        // Something that isn't among the new goods, so its details give way to the first of them (GM6-33).
+        w.Stock(ShopKind.General, (ShopWindow.Crown, 2));
         w.Open("general", tab);
         Assert.Equal("New goods in 2 hours", w.Q("#shop-refresh").TextContent);
         var rows = w.Rows;
@@ -295,7 +317,10 @@ public class ShopScreenTests
         Assert.True(now > 2);
         Assert.Equal($"{now} wares for the road are on the shelves.", w.Q("#shop-description").TextContent);
         if (tab == "buy")
+        {
             Assert.Equal(1 + now, w.Rows.Count);
+            Assert.StartsWith(ShopWindow.Name(w.Rows[1]) + ": Price ", w.Shown, StringComparison.Ordinal);
+        }
         // The message goes with the next tab, and the same goods aren't said twice.
         w.Click("#shop-sell-mode");
         Assert.Equal("", w.Said);
@@ -321,14 +346,37 @@ public class ShopScreenTests
     {
         using var w = new ShopWindow();
         w.Open("blacksmith");
-        var racks = w.Lines;
+        var racks = Goods();
         w.Open("tailor");
         Assert.Equal(6, w.Rows.Count);
         w.Open("blacksmith");
-        Assert.Equal(racks, w.Lines);
+        Assert.Equal(racks, Goods());
         SheetHeroes.OpenNew(w.S);
         w.Open("blacksmith");
-        Assert.NotEqual(racks, w.Lines);
+        Assert.NotEqual(racks, Goods());
+
+        List<string?> Goods() => [.. w.Rows.Select(row => row.GetAttribute("data-shop-entry"))];
+    }
+
+    [Fact]
+    public void ItOpensOnBuyAndMarksTheTabShown()
+    {
+        using var w = new ShopWindow();
+        w.Open("general");
+        Marks("buy");
+        w.Click("#shop-sell-mode");
+        Marks("sell");
+        w.Open("blacksmith");
+        Marks("buy");
+
+        void Marks(string tab)
+        {
+            Assert.Equal(tab, w.Q("#shop-workspace").GetAttribute("data-mode"));
+            var tabs = w.Document.Root.Descendants().Where(e => e.HasAttribute("data-shop-tab")).ToList();
+            Assert.Equal(["buy", "sell"], tabs.Select(e => e.GetAttribute("data-shop-tab")));
+            Assert.Equal([tab], tabs.Where(e => e.HasClass("is-active")).Select(e => e.GetAttribute("data-shop-tab")));
+            Assert.Equal([tab], tabs.Where(e => e.GetAttribute("aria-pressed") == "true").Select(e => e.GetAttribute("data-shop-tab")));
+        }
     }
 
     // ---------- What is shown ----------
@@ -340,14 +388,25 @@ public class ShopScreenTests
         w.Stock(ShopKind.Blacksmith, (ShopWindow.Dagger, 1), (ShopWindow.Shield, 1), (ShopWindow.Bow, 1));
         w.Open("blacksmith");
         Shows(ShopWindow.Dagger);
+        w.Q("#shop-detail").ScrollTop = 50;
+        Assert.Equal(50, w.Q("#shop-detail").ScrollTop);
         w.H.Move(w.H.Middle(w.Rows[1]));
         Shows(ShopWindow.Shield);
+        // Moving on within the row writes nothing again: the picture turns on.
+        var heading = w.Q("#shop-detail h3");
+        w.H.Move(w.H.Middle(w.Rows[1].Descendants().First(e => e.Tag == "button")));
+        Assert.Same(heading, w.Q("#shop-detail h3"));
+        Assert.Equal(0, w.Q("#shop-detail").ScrollTop);
         w.Rows[2].Focus();
         w.H.Frame();
         Shows(ShopWindow.Bow);
         // Off the list, the last one stays.
         w.H.Move(w.H.Middle(w.Q("#shop-title")));
         Shows(ShopWindow.Bow);
+        // Rows written again let the old ones' pictures go.
+        w.Click("#shop-sell-mode");
+        w.Click("#shop-buy-mode");
+        Assert.Equal(4, w.Views.Shown.Count);
 
         void Shows(string id)
         {
@@ -413,6 +472,11 @@ public class ShopScreenTests
         Assert.Equal(price, w.Q(Row(ShopWindow.Dagger) + " .shop-row-price").TextContent);
         w.Rows[1].Focus();
         Assert.Equal("Shop price 5 × Blood Crystal · Ravenwatch blacksmith", Costs(w)[0]);
+
+        // In another place its smith isn't the one who has it.
+        using var elsewhere = new ShopWindow(hero: ShopWindow.Hero([ShopWindow.Offer]));
+        elsewhere.Open("blacksmith", "sell");
+        Assert.Equal("Shop price 5 × Blood Crystal", Costs(elsewhere)[0]);
     }
 
     [Fact]
