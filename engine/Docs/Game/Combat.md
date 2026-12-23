@@ -338,7 +338,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | B1 | Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
-| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC | M | | in part: its times need the PC |
+| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC and 37 broken rules to try | M | | in part: its times need the PC |
 | B3 | The bodies' "battle" detail level (GM2-P20) | M | | no: Blender on the PC |
 
 ### Wave C: the screen
@@ -605,8 +605,17 @@ How it works and what it costs: `Docs/Renderer-3D.md`, "GPU skinning, how it's d
 - **Owed:** the times on the PC, `Tools/Scripts/figure-benchmark.sh`; how to time the code before this step stands with the
   counts.
 
-**Checked** (`FigureWorkTests`): the counts for one, four and sixteen figures; each picture with and without what the maps leave
-out.
+**Checked** (`FigureWorkTests`): the counts for one, four and sixteen figures; pictures with and without what the maps leave out;
+a mesh's parts drawn as if each were a mesh of its own. Once, in a scratch copy, the shadow maps themselves read back: the
+same with and without what is left out, texel for texel.
+Of 47 broken rules listed, 15 were tried before the day ended: ten were noticed; for the other five the tests were extended,
+but those five weren't tried again. **Still to do** (`mutate.py`): those five, and the 32 not tried.
+
+| Tried, survived, tests extended since | Not tried yet |
+| --- | --- |
+| A shadow map draws a part from the mesh's first triangle; joins parts with other vertices; joins parts whose triangles don't follow on | The sides of what reaches into a map: each side's move, each of the four limits, the margin (none, inwards, eight texels) |
+| What a map leaves out goes without its shear, or with the shear turned round | The own shadow map part by part; posed meshes overlapping in memory; one skinning job for each node, or for all skins; rest bounds for a posed mesh |
+| | A mesh's shared buffers: a part without joints skinned, or given no place among the fans, normals, vertices or triangles; fans, influences, indices, bounds and ink edges counted from the part's own start; the main and both glow passes drawing from the first triangle |
 
 ## Checks by hand on Linux
 
@@ -622,5 +631,6 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
 - **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows. Next: A5, which also needs
   GM6's item records (`Docs/Game/Towns.md`, step A2).
-- **2026-12-23, B2 done but for its times** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
-  skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and after.
+- **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
+  skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
+  after; 37 broken rules to try ("Step B2").
