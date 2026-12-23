@@ -38,9 +38,10 @@ public class AnvilTests
     public void EachWornCopyIsAnEntryOfItsOwn()
     {
         var alda = new GearOwner("alda", "Alda", Gear([Sword, Sword, Plate, Axe], Sword, Sword, Plate));
+        var berta = new GearOwner("berta", "Berta", Gear([Robe], armor: Robe));
         Assert.Equal("full Armor 1 Your pack · equipped; longsword PrimaryHand 1 Your pack · equipped; longsword OffHand 1 Your pack · equipped; longsword spare 2 Your pack; "
             + "greataxe spare 1 Your pack; longsword PrimaryHand 1 Alda · worn; longsword OffHand 1 Alda · worn; full Armor 1 Alda · worn",
-            Listed(Party(Gear([Plate, Sword, Axe, Sword, Robe, Sword, Staff, Sword, "consumable-tripwire"], Sword, Sword, Plate), alda)));
+            Listed(Party(Gear([Plate, Sword, Axe, Sword, Robe, Sword, Staff, Sword, "consumable-tripwire"], Sword, Sword, Plate), alda, berta)));
         Assert.Equal("greataxe PrimaryHand 1 Your pack · equipped; greataxe spare 1 Your pack", Listed(Party(Gear([Axe, Axe], Axe, Axe))));
         Assert.Equal("", Listed(Party(Gear([Robe, Mary, "weapon-forged-nothing"]))));
         Assert.Equal("robe spare 1 Your pack", Listed(Party(Gear([Robe, Mary])), ForgeAnvil.Tailor));
