@@ -38,6 +38,9 @@ const argument = name => {
 const scale = Number(argument("--scale") || "1");
 const pageZoom = Number(argument("--page-zoom") || "1");
 const layout = argument("--measure") === "layout";
+// Without a window manager (Xvfb in a cloud session) Chromium takes the window off the screens for a covered one, and a
+// main-frame fixture's view then never paints.
+app.commandLine.appendSwitch("disable-backgrounding-occluded-windows");
 app.commandLine.appendSwitch("force-device-scale-factor", String(scale));
 app.commandLine.appendSwitch("disable-gpu-compositing");
 app.commandLine.appendSwitch("disable-smooth-scrolling");
