@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Sea Gate",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/seagate-near",
+        "models/map/landmarks/seagate-mid",
+        "models/map/landmarks/seagate-far"
+      ]
+    }
+  ]
+}

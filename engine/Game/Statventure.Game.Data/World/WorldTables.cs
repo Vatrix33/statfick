@@ -20,6 +20,8 @@ public sealed class WorldTables
     readonly Lazy<IReadOnlyDictionary<string, WorldClimate>> _climates;
     readonly Lazy<IReadOnlyDictionary<string, WorldLand>> _land;
     readonly Lazy<IReadOnlyDictionary<string, WorldCover>> _covers;
+    readonly Lazy<IReadOnlyDictionary<string, WorldLook>> _looks;
+    readonly Lazy<IReadOnlyDictionary<string, WorldModel>> _models;
     readonly Lazy<WorldContinent?> _continent;
 
     WorldTables(VirtualFileSystem data, bool strict)
@@ -31,6 +33,8 @@ public sealed class WorldTables
         _climates = new(() => Entries<WorldClimate>(data, WorldNames.ClimatesFolder, strict, _ => 0));
         _land = new(() => Entries<WorldLand>(data, WorldNames.LandFolder, strict, _ => 0));
         _covers = new(() => Entries<WorldCover>(data, WorldNames.CoversFolder, strict, _ => 0));
+        _looks = new(() => Entries<WorldLook>(data, WorldNames.LooksFolder, strict, _ => 0));
+        _models = new(() => Entries<WorldModel>(data, WorldNames.ModelsFolder, strict, _ => 0));
         _continent = new(() => strict ? data.Load<WorldContinent>(WorldNames.Continent) : Entry<WorldContinent>(data, WorldNames.Continent));
     }
 
@@ -54,6 +58,12 @@ public sealed class WorldTables
 
     /// <summary>The kinds of ground, by id (ordinal).</summary>
     public IReadOnlyDictionary<string, WorldCover> Covers => _covers.Value;
+
+    /// <summary>The looks of the map's models, by id (ordinal); <see cref="WorldLooks"/> puts them together.</summary>
+    public IReadOnlyDictionary<string, WorldLook> Looks => _looks.Value;
+
+    /// <summary>The things that stand on the map, by id (ordinal): the name a region's scatter, features and places say.</summary>
+    public IReadOnlyDictionary<string, WorldModel> Models => _models.Value;
 
     /// <summary>The continent's numbers (from <see cref="Read"/>: null when there are none that read).</summary>
     public WorldContinent? Continent => _continent.Value;

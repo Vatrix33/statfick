@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(140, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(140 + 14 + 37, world.Data.List(WorldNames.Folder).Count);
     }
 
     // ---------------- A region alone ----------------
@@ -833,6 +833,23 @@ public class WorldRecordTests
             ],
             Wind = new() { From = 250, Spread = 15 },
         });
+        // GM4 step C7's: the map's looks and models, a model for each kind of opening.
+        LibraryRecords.Ensure("every-field", new WorldLook
+        {
+            Name = "Every Field", Regions = ["alder-vale", "duskpine-forest"], Seasons = ["winter"], Like = "lowlands", Follows = ["winter", "spring"],
+            Tones = new Dictionary<string, WorldLookTone> { ["roof1"] = new() { Lit = "#ab4636", Shadow = "#6f2a33" }, ["lamp"] = new() { Lit = "#ffe9a0", Shadow = "#ffc860", Glow = "#ffb84a", Strength = 1.5 } },
+            Some = [new() { OneIn = 7, Models = ["tree-broad"], Tones = new Dictionary<string, WorldLookTone> { ["leaf1"] = new() { Lit = "#f6c3d0" } } }],
+        });
+        LibraryRecords.Ensure("every-field-round", new WorldModel
+        {
+            Name = "Every Field", Shapes = [new() { Levels = ["models/map/landmarks/sink-water-near", "models/map/landmarks/sink-water-far"] }, new() { Levels = ["models/map/landmarks/crater-old-near"] }],
+            Opening = new WorldOpening.Round { Radius = 20.5, Squash = 0.875 }, Tile = new() { Across = 30, Down = 24 },
+        });
+        LibraryRecords.Ensure("every-field-chasm", new WorldModel
+        {
+            Name = "Every Field", Shapes = [new() { Levels = ["models/map/landmarks/rift-near"] }],
+            Opening = new WorldOpening.Chasm { Points = [new() { At = new(-10, 1), North = 2, South = 1.5 }, new() { At = new(0, -1), North = 6, South = 5 }, new() { At = new(12, 0), North = 1, South = 0.5 }], Every = [1, 2] },
+        });
         // Every field of the region's fixture differs from its default, so a field left out of a form shows.
         var defaults = new WorldRegion { Name = "", Origin = default, Start = default };
         Assert.All(typeof(WorldRegion).GetProperties().Where(p => p.Name is not ("EqualityContract" or nameof(WorldRegion.Uncharted))), p => Assert.NotEqual(p.GetValue(defaults), p.GetValue(Full)));
@@ -846,7 +863,7 @@ public class WorldRecordTests
     public void NoWorldLayoutHoldsAnotherRecordsValues()
     {
         var world = LibraryRecords.Types.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(49, world.Count);
+        Assert.Equal(49 + 10, world.Count);
         Assert.All(world, t => Assert.DoesNotContain("= {\"", RecordSerializer.LayoutText(t.Value), StringComparison.Ordinal));
     }
 }

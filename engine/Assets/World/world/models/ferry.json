@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Ferry",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/ferry-near",
+        "models/map/buildings/ferry-mid",
+        "models/map/buildings/ferry-far"
+      ]
+    }
+  ]
+}

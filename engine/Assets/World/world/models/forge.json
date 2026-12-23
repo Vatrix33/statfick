@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Hearth Home",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/hearth-near",
+        "models/map/buildings/hearth-mid",
+        "models/map/buildings/hearth-far"
+      ]
+    }
+  ]
+}

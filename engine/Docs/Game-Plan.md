@@ -3730,3 +3730,9 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   minutes instead of 4,234, as long as the way back. The caravans' ways, hours and fares are the old ones. Off the roads a
   way crosses only regions the hero has entered, as before (W30). The full runs' counts follow (B2-COUNTS).
   `Docs/Game/World.md`, "How it works", "B2".
+- **2026-12-23, GM4 step C6 done and step C7's first part (the branch `gm4-models` on step B1's commit):** the map's trees,
+  towns, castle cities, sites, ferry, wagon and landmarks as approved (GM4-64 to GM4-70) are in the game's packs, each for near,
+  middle and far. Their colours by region and season are data (GM4-39, GM4-58), after the user's two lists of the same day:
+  which region wears which look (GM4-71, by the kind of land) and where winter turns the land white (GM4-72, where it really
+  snows). Next: the small scripted models (tufts, rocks, relics, houses), shown to the user before they go in. The full runs'
+  counts follow (C7-COUNTS). `Docs/Game/World.md`, "How it works", "C7".

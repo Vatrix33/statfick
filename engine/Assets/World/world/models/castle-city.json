@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/castle-near",
+        "models/map/buildings/castle-mid",
+        "models/map/buildings/castle-far"
+      ]
+    }
+  ]
+}

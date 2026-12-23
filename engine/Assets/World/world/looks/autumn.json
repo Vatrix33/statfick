@@ -1,0 +1,59 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "Autumn",
+  "regions": [],
+  "seasons": [
+    "autumn"
+  ],
+  "tones": {
+    "leaf1": {
+      "lit": "#f2a03a",
+      "shadow": "#b8622a",
+      "strength": 1
+    },
+    "leaf2": {
+      "lit": "#e2603a",
+      "shadow": "#9c3530",
+      "strength": 1
+    },
+    "leaf3": {
+      "lit": "#f4c64a",
+      "shadow": "#bf862e",
+      "strength": 1
+    },
+    "scrub1": {
+      "lit": "#c79a4c",
+      "shadow": "#8c6532",
+      "strength": 1
+    },
+    "scrub2": {
+      "lit": "#d3a552",
+      "shadow": "#977036",
+      "strength": 1
+    },
+    "scrub3": {
+      "lit": "#b08c4a",
+      "shadow": "#785a30",
+      "strength": 1
+    },
+    "garden1": {
+      "lit": "#f2a03a",
+      "shadow": "#b8622a",
+      "strength": 1
+    },
+    "garden2": {
+      "lit": "#e2603a",
+      "shadow": "#9c3530",
+      "strength": 1
+    },
+    "garden3": {
+      "lit": "#f4c64a",
+      "shadow": "#bf862e",
+      "strength": 1
+    }
+  },
+  "some": []
+}

@@ -39,13 +39,13 @@ public static class TestPaths
     /// Whether a models pack's file name is one of the forged items' families' (GM3 step 18, the user's Q138 and Q190: a
     /// pack per family, the garments' split by category, maker and sex or body, made by Tools/Scripts/make-parts.sh from the
     /// families' Blender scripts, not from Assets/Models): <c>models-weapons.pak</c>, <c>models-casters.pak</c>,
-    /// <c>models-shields.pak</c>, <c>models-garments-&lt;…&gt;.pak</c>.
+    /// <c>models-shields.pak</c>, <c>models-garments-&lt;…&gt;.pak</c>; or the world map's (GM4 step C7, made by make-map-models.sh the same way), <c>models-map.pak</c>.
     /// </summary>
     public static bool IsFamilyPack(string fileName) =>
-        fileName is "models-casters.pak" or "models-weapons.pak" or "models-shields.pak" ||
+        fileName is "models-casters.pak" or "models-weapons.pak" or "models-shields.pak" or "models-map.pak" ||
         fileName.StartsWith("models-garments-", StringComparison.Ordinal) && fileName.EndsWith(".pak", StringComparison.Ordinal);
 
-    /// <summary>The forged items' family packs among the committed models packs, by file name in their order (<see cref="IsFamilyPack"/>).</summary>
+    /// <summary>The forged items' and the map's family packs among the committed models packs, by file name in their order (<see cref="IsFamilyPack"/>).</summary>
     public static IReadOnlyList<string> FamilyPackNames => [.. ModelsPacks.Select(f => Path.GetFileName(f)).Where(IsFamilyPack)];
 
     /// <summary>

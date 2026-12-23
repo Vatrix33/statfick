@@ -6084,6 +6084,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   there. A plan takes 4 ms (median) and 20 ms at worst on foot, 2 and 15 by carriage. `Docs/Game/World.md`, "How it
   works", "B2". 55 new game tests, 149 mutations, 144 noticed, the other five without an effect; the full runs' counts
   follow (B2-COUNTS).
+- **GM4 step C7, part 1: the map's models, their colours as data (2026-12-23, on the branch `gm4-models`, on step B1's
+  `7e012964`):** the 55 models of step C6, approved by the user (GM4-64 to GM4-70), at three levels each in a pack of their own,
+  `models-map.pak` (`Tools/Models/map/`, `Tools/Scripts/make-map-models.sh`), upright and in a region's units; leaned as the
+  map's camera sees them they are the approved pictures. What a part of them looks like in a region and a season is a record
+  (`world.look`), and so is what stands on the map with the openings in the ground under it (`world.model`): a mod adds a tree, a
+  look or a season by adding files. Which region wears which look and where winter turns white are the user's lists (GM4-71,
+  GM4-72), stored as data. `Docs/Game/World.md`, "How it works", "C7"; `Docs/Assets.md`, "The world's records". 76 new tests (all of the game),
+  62 mutations, all killed;
+  the full runs' counts follow (C7-COUNTS).
 
 ## Milestones
 

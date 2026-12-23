@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Great pyramid",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/pyramid-near",
+        "models/map/landmarks/pyramid-mid",
+        "models/map/landmarks/pyramid-far"
+      ]
+    }
+  ]
+}

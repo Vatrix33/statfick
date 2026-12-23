@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Closed duskpine forest",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/crown-dusk-near",
+        "models/map/trees/crown-dusk-mid",
+        "models/map/trees/crown-dusk-far"
+      ]
+    }
+  ]
+}

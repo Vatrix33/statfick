@@ -1,8 +1,12 @@
+using System.Numerics;
 using Brutal.StbApi;
 using Statventure.Game.Data.World;
+using Statventure.Game.Figures;
 using Statventure.Game.Mods;
+using Statventure.Graphics;
 using Statventure.Packs;
 using Statventure.Records;
+using Statventure.Render3D;
 
 namespace Statventure.Game.Tests;
 
@@ -10,7 +14,8 @@ namespace Statventure.Game.Tests;
 /// The world grows by files alone (GM4-11 and GM4-12, the user, 2026-12-22): a mod with a region far past today's coast on
 /// land of its own, the link that joins it to an old region without that one's file, its climate, a new kind of weather, a
 /// fifth season, a ground cover its trees stand on and one of the game's weathers changed, is checked at the game's start and loaded; the same mod with one thing wrong is
-/// left out with the words that name the entry, the field and what to do.
+/// left out with the words that name the entry, the field and what to do. And so do the map's things and their colours (GM4 step
+/// C7): a mod with a tree of its own, a look for it, one in a region, a season with a look and one of the game's looks changed.
 /// </summary>
 public class WorldModTests
 {
@@ -175,6 +180,127 @@ public class WorldModTests
         var (data, _) = scratch.Mount(mods);
         using (data)
             Assert.Equal(20, WorldTables.Load(data).Regions.Count);
+        var entry = Assert.Single(mods.Entries);
+        Assert.Equal((ModState.LeftOut, problem), (entry.State, entry.Problem));
+    }
+
+    // ---------------- The map's things and their colours (GM4 step C7) ----------------
+
+    static readonly ModInfo CapsInfo = new() { Name = "Ember Caps", Author = "A Modder", Version = "1.0", Description = "Glowing caps." };
+
+    const string CapModel = "models/map/ember/glowcap", CapsLook = "world/looks/glowcap", JungleLook = "world/looks/jungle-caps", EmbertideLook = "world/looks/embertide";
+
+    static WorldModel Glowcap => new() { Name = "Glowcap", Shapes = [new() { Levels = [CapModel] }] };
+
+    /// <summary>What the cap looks like everywhere: its model's four slots, one glowing.</summary>
+    static WorldLook Caps => new()
+    {
+        Name = "Glowcaps", Tones = new Dictionary<string, WorldLookTone>
+        {
+            ["main"] = new() { Lit = "#a03040", Shadow = "#601828" }, ["main.trim"] = new() { Lit = "#f0e0d0" }, ["wrap"] = new() { Lit = "#d0c0a0", Shadow = "#907860" },
+            ["gem"] = new() { Lit = "#ffd060", Shadow = "#ff9020", Glow = "#ff9020", Strength = 1.5 },
+        },
+    };
+
+    static WorldLook JungleCaps => new() { Name = "The jungle's glowcaps", Regions = ["verdigris-jungle", "verdant-reach"], Tones = new Dictionary<string, WorldLookTone> { ["main"] = new() { Lit = "#30a060" } } };
+
+    static WorldLook EmbertideColours => new()
+    {
+        Name = "Embertide", Seasons = ["embertide"], Tones = new Dictionary<string, WorldLookTone> { ["main"] = new() { Lit = "#ff6020" }, ["leaf1"] = new() { Lit = "#e08030", Shadow = "#904020" } },
+        Some = [new() { OneIn = 5, Models = ["tree-pine", "tree-glowcap"], Tones = new Dictionary<string, WorldLookTone> { ["wrap"] = new() { Lit = "#ffffff" } } }],
+    };
+
+    /// <summary>The mod as its maker has it: a tree made in Blender (a .glb), its record, the looks, the season and a look of the game's changed, packed as the packer packs it.</summary>
+    static void MakeCaps(ModsScratch scratch, WorldModel? cap = null, WorldLook? jungle = null, WorldLook? embertide = null, bool model = true, bool season = true)
+    {
+        var folder = scratch["mod"];
+        foreach (var (path, record) in new (string, object?)[]
+        {
+            (ModInfo.Path, CapsInfo), ("world/models/tree-glowcap", cap ?? Glowcap), (CapsLook, Caps), (JungleLook, jungle ?? JungleCaps), (EmbertideLook, embertide ?? EmbertideColours),
+            ("world/seasons/embertide", season ? Embertide : null),
+            // The game's own list of where winter brings no snow, without the Sunward Coast (GM4-72: it is data).
+            ("world/looks/without-snow", WorldDataTests.Committed.Looks["without-snow"] with { Regions = ["hollow-tors", "gloamfen-marsh", "stormwake-hills"] }),
+        })
+            if (record is not null)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, path))!);
+                File.WriteAllBytes(Path.Combine(folder, path + ".json"), RecordSerializer.ToJsonUtf8(record.GetType(), record));
+            }
+        if (model)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.Combine(folder, CapModel))!);
+            File.Copy(Path.Combine(RaceOracle.Engine, "Tests", "Statventure.Tests", "Data", "Models", "new-style-item.glb"), Path.Combine(folder, CapModel + ".glb"));
+        }
+        var writer = new PackWriter();
+        writer.AddFolder(folder, GameMods.GameKinds, Importers.Find(typeof(RecordTypes).Assembly, typeof(WorldRegion).Assembly));
+        writer.Write(scratch["player/mods/ember-caps.pak"]);
+    }
+
+    [Fact]
+    public void AModAddsATreeItsLooksAndASeason()
+    {
+        using var scratch = new ModsScratch();
+        MakeCaps(scratch);
+        var mods = new GameMods();
+        var (data, _) = scratch.Mount(mods);
+        using (data)
+        {
+            Assert.Equal([new ModEntry("ember-caps.pak", "Ember Caps", "A Modder", "1.0", "Glowing caps.", ModState.Loaded)], mods.Entries);
+            var world = WorldTables.Load(data);
+            Assert.Equal((38, 17, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
+            // Its one model at every level, all its slots coloured in every region and season.
+            var shape = world.Models["tree-glowcap"].Shapes.Single();
+            Assert.Equal([CapModel, CapModel], [shape.At(0), shape.At(2)]);
+            var model = ModelData.Load(data, shape.At(0));
+            Assert.Equal(["gem", "main", "main.trim", "wrap"], model.Materials.Select(m => m.Slot).Order(StringComparer.Ordinal));
+            var looks = new WorldLooks(world.Looks);
+            foreach (var region in world.Regions.Keys)
+                foreach (var season in world.Seasons.Keys)
+                    Assert.All(model.Materials, m => Assert.NotNull(MapPalettes.Of(looks.In(region, season).Tones).ToneOf(m)));
+            string Main(string region, string season) => looks.In(region, season).Tones["main"].Lit;
+            // Its own colour, the jungle's, the season's over both; the jungle follows no season (the game's look), nor does a season of a mod reach where the seasons are listed.
+            Assert.Equal(["#a03040", "#ff6020", "#30a060", "#ff6020", "#30a060", "#a03040"],
+                [Main("alder-vale", "summer"), Main("alder-vale", "embertide"), Main("verdant-reach", "summer"), Main("verdant-reach", "embertide"), Main("verdigris-jungle", "embertide"), Main("gloamfen-marsh", "embertide")]);
+            Assert.Equal(("#e08030", "#8fce55"), (looks.In("alder-vale", "embertide").Tones["leaf1"].Lit, looks.In("alder-vale", "summer").Tones["leaf1"].Lit));
+            Assert.Equal(["tree-glowcap", "tree-pine"], looks.In("alder-vale", "embertide").Some.Keys.Order(StringComparer.Ordinal));
+            var gem = MapPalettes.Of(looks.In("alder-vale", "summer").Tones).Slots["gem"];
+            var glow = Colors.LinearFromHex("#ff9020");
+            Assert.True(Vector3.Distance(new Vector3(glow.X, glow.Y, glow.Z) * 1.5f, gem.Glow!.Value) < 1e-6f);
+            // The game's list changed: the Sunward Coast has snow, the others of it none; everything else is as it was.
+            Assert.Equal(("#ffffff", "#e8674a"), (looks.In("sunward-coast", "winter").Tones["roof1"].Lit, looks.In("stormwake-hills", "winter").Tones["roof1"].Lit));
+            var own = new WorldLooks(WorldDataTests.Committed.Looks);
+            Assert.Equal("#4f9fc8", own.In("sunward-coast", "winter").Tones["roof1"].Lit);
+            foreach (var region in world.Regions.Keys)
+                foreach (var season in new[] { "spring", "summer", "autumn", "winter" })
+                    if ((region, season) != ("sunward-coast", "winter"))
+                        Assert.Equal(own.In(region, season).Tones, looks.In(region, season).Tones.Where(t => !Caps.Tones.ContainsKey(t.Key)));
+        }
+    }
+
+    public static TheoryData<string, string> WrongCaps() => new()
+    {
+        { "no-model", "world/models/tree-glowcap: no model \"models/map/ember/glowcap\" (models/map/ember/glowcap) (at $.shapes[0].levels[0])" },
+        { "no-season", "world/looks/embertide: no season \"embertide\" (world/seasons/embertide) (at $.seasons[0])" },
+        { "at-odds", "world/looks/forests: 2 looks colour \"court\" in the same regions and seasons (forests, jungle-caps): leave it out of all but one, or let one name fewer regions or seasons (at $.tones[\"court\"])" },
+        { "circle", "world/looks/jungle-caps: it leads in a circle: jungle-caps, then jungle-caps again (at $.like)" },
+        { "no-colour", "world/looks/embertide: \"ember\" isn't a colour (#rrggbb) (at $.tones[\"main\"].lit)" },
+        { "chasm", "world/models/tree-glowcap: it isn't east of the point before it: the line goes from west to east (at $.opening.points[1].at)" },
+    };
+
+    [Theory]
+    [MemberData(nameof(WrongCaps))]
+    public void AModWithSomethingWrongInItsLooksOrModelsIsLeftOut(string how, string problem)
+    {
+        using var scratch = new ModsScratch();
+        MakeCaps(scratch,
+            how == "chasm" ? Glowcap with { Opening = new WorldOpening.Chasm { Points = [new() { At = new(4, 0) }, new() { At = new(-4, 0) }] } } : null,
+            how switch { "at-odds" => JungleCaps with { Like = "forests" }, "circle" => JungleCaps with { Like = "jungle-caps" }, _ => null },
+            how == "no-colour" ? EmbertideColours with { Tones = new Dictionary<string, WorldLookTone> { ["main"] = new() { Lit = "ember" } } } : null,
+            model: how != "no-model", season: how != "no-season");
+        var mods = new GameMods();
+        var (data, _) = scratch.Mount(mods);
+        using (data)
+            Assert.Equal((37, 14), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
         var entry = Assert.Single(mods.Entries);
         Assert.Equal((ModState.LeftOut, problem), (entry.State, entry.Problem));
     }

@@ -38,9 +38,9 @@ static class GameTesting
     /// the classes' 89 effects with a skill's power, and the passive, the skill, the standing effect, the trigger and the condition
     /// (GM5 step A8); two more effects (GM5 step A10); a moment on the battle's stage with its parts' union, their five kinds and
     /// a status's icon, and a drawing with its pictures and shapes (GM5 step D1); the world's 48 (GM4 step A5); the ground's
-    /// cover (its step B4).
+    /// cover (its step B4) and 10 more (its step C7: the map's looks and models).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 48 + 1;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 1 + 4 + 32 + 3 + 95 + 2 + 11 + 48 + 1 + 10;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

@@ -1,0 +1,21 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1,
+    "world.model-tile": 1
+  },
+  "name": "Drowned quarter",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/drowned-near",
+        "models/map/landmarks/drowned-mid",
+        "models/map/landmarks/drowned-far"
+      ]
+    }
+  ],
+  "tile": {
+    "across": 30,
+    "down": 30
+  }
+}

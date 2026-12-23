@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Institute of Magic",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/institute-near",
+        "models/map/buildings/institute-mid",
+        "models/map/buildings/institute-far"
+      ]
+    }
+  ]
+}

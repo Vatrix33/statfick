@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Closed pine forest",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/crown-pine-near",
+        "models/map/trees/crown-pine-mid",
+        "models/map/trees/crown-pine-far"
+      ]
+    }
+  ]
+}

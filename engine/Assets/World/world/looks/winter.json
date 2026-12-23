@@ -1,0 +1,134 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1
+  },
+  "name": "Winter",
+  "regions": [],
+  "seasons": [
+    "winter"
+  ],
+  "tones": {
+    "leaf1": {
+      "lit": "#ffffff",
+      "shadow": "#bcd0e8",
+      "strength": 1
+    },
+    "leaf2": {
+      "lit": "#f4f9ff",
+      "shadow": "#aec5e0",
+      "strength": 1
+    },
+    "leaf3": {
+      "lit": "#ffffff",
+      "shadow": "#c4d6ea",
+      "strength": 1
+    },
+    "pine1": {
+      "lit": "#7fb6a6",
+      "shadow": "#4a7f80",
+      "strength": 1
+    },
+    "pine2": {
+      "lit": "#73ab9d",
+      "shadow": "#427577",
+      "strength": 1
+    },
+    "pine3": {
+      "lit": "#8cc0ae",
+      "shadow": "#54898a",
+      "strength": 1
+    },
+    "dusk1": {
+      "lit": "#7f9fae",
+      "shadow": "#4c6a80",
+      "strength": 1
+    },
+    "dusk2": {
+      "lit": "#8babb4",
+      "shadow": "#547485",
+      "strength": 1
+    },
+    "dusk3": {
+      "lit": "#929fc0",
+      "shadow": "#5b6a90",
+      "strength": 1
+    },
+    "scrub1": {
+      "lit": "#e9eef2",
+      "shadow": "#aebccb",
+      "strength": 1
+    },
+    "scrub2": {
+      "lit": "#f2f5f8",
+      "shadow": "#b9c7d4",
+      "strength": 1
+    },
+    "scrub3": {
+      "lit": "#dfe7ec",
+      "shadow": "#a5b4c3",
+      "strength": 1
+    },
+    "roof1": {
+      "lit": "#ffffff",
+      "shadow": "#b9cbe2",
+      "strength": 1
+    },
+    "roof2": {
+      "lit": "#f6faff",
+      "shadow": "#aec2dc",
+      "strength": 1
+    },
+    "roof3": {
+      "lit": "#ffffff",
+      "shadow": "#c2d2e6",
+      "strength": 1
+    },
+    "court": {
+      "lit": "#e6e9ee",
+      "shadow": "#b3bfd0",
+      "strength": 1
+    },
+    "green": {
+      "lit": "#f4f8fd",
+      "shadow": "#bccce0",
+      "strength": 1
+    },
+    "slate": {
+      "lit": "#f6faff",
+      "shadow": "#aec2dc",
+      "strength": 1
+    },
+    "talos": {
+      "lit": "#ffffff",
+      "shadow": "#bccde4",
+      "strength": 1
+    },
+    "dome": {
+      "lit": "#a99be0",
+      "shadow": "#6f63ae",
+      "strength": 1
+    },
+    "garden1": {
+      "lit": "#ffffff",
+      "shadow": "#bcd0e8",
+      "strength": 1
+    },
+    "garden2": {
+      "lit": "#f4f9ff",
+      "shadow": "#aec5e0",
+      "strength": 1
+    },
+    "garden3": {
+      "lit": "#ffffff",
+      "shadow": "#c4d6ea",
+      "strength": 1
+    },
+    "lawn": {
+      "lit": "#f4f8fd",
+      "shadow": "#bccce0",
+      "strength": 1
+    }
+  },
+  "some": []
+}

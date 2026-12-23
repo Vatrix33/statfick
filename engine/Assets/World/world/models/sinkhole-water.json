@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1,
+    "world.opening": 1,
+    "world.opening-round": 1
+  },
+  "name": "Sinkhole with water",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/sink-water-near",
+        "models/map/landmarks/sink-water-mid",
+        "models/map/landmarks/sink-water-far"
+      ]
+    }
+  ],
+  "opening": {
+    "$type": "world.opening-round",
+    "radius": 20.8,
+    "squash": 0.86
+  }
+}

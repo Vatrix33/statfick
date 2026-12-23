@@ -6,7 +6,8 @@ using Statventure.Tests.Infrastructure;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The game's world with entries put over it, as a mod's would be: <c>world.pak</c> and the music (<c>audio.pak</c>) mounted,
+/// The game's world with entries put over it, as a mod's would be: <c>world.pak</c>, the music (<c>audio.pak</c>) and the map's models
+/// (<c>models-map.pak</c>, GM4 step C7) mounted,
 /// and over them a scratch folder; each record's problems as the mod check and the editor report them, the data's and the
 /// references' over all of it.
 /// </summary>
@@ -21,7 +22,7 @@ sealed class TestWorld : IDisposable
         return data.List().Where(data.IsRecord).ToDictionary(p => p, p => RecordTypes.NameOf(data.Load(Mods.GameMods.GameKinds, p).GetType()), StringComparer.Ordinal);
     });
 
-    static Mount[] Packs => [Mount.Pack(Path.Combine(TestPaths.Packs, "audio.pak")), Mount.Pack(Path.Combine(TestPaths.Packs, "world.pak"))];
+    static Mount[] Packs => [Mount.Pack(Path.Combine(TestPaths.Packs, "audio.pak")), Mount.Pack(Path.Combine(TestPaths.Packs, "models-map.pak")), Mount.Pack(Path.Combine(TestPaths.Packs, "world.pak"))];
 
     readonly Dictionary<string, string> _kinds = new(GameKinds.Value, StringComparer.Ordinal);
 

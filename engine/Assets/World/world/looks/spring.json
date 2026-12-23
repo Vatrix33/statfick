@@ -1,0 +1,84 @@
+{
+  "$types": {
+    "world.look": 1,
+    "world.look-tone": 1,
+    "world.look-some": 1
+  },
+  "name": "Spring",
+  "regions": [],
+  "seasons": [
+    "spring"
+  ],
+  "tones": {
+    "leaf1": {
+      "lit": "#a9e06a",
+      "shadow": "#69ad48",
+      "strength": 1
+    },
+    "leaf2": {
+      "lit": "#93d25a",
+      "shadow": "#579b42",
+      "strength": 1
+    },
+    "leaf3": {
+      "lit": "#bbe672",
+      "shadow": "#7dba4e",
+      "strength": 1
+    },
+    "scrub1": {
+      "lit": "#a9bf5c",
+      "shadow": "#74883e",
+      "strength": 1
+    },
+    "scrub2": {
+      "lit": "#bcc865",
+      "shadow": "#828f44",
+      "strength": 1
+    },
+    "scrub3": {
+      "lit": "#93bd5a",
+      "shadow": "#5f853c",
+      "strength": 1
+    },
+    "garden1": {
+      "lit": "#a9e06a",
+      "shadow": "#69ad48",
+      "strength": 1
+    },
+    "garden2": {
+      "lit": "#93d25a",
+      "shadow": "#579b42",
+      "strength": 1
+    },
+    "garden3": {
+      "lit": "#bbe672",
+      "shadow": "#7dba4e",
+      "strength": 1
+    }
+  },
+  "some": [
+    {
+      "oneIn": 7,
+      "models": [
+        "tree-broad"
+      ],
+      "tones": {
+        "leaf1": {
+          "lit": "#ffc4dc",
+          "shadow": "#e88bb4",
+          "strength": 1
+        },
+        "leaf2": {
+          "lit": "#ffd6e6",
+          "shadow": "#ee9dc0",
+          "strength": 1
+        },
+        "leaf3": {
+          "lit": "#ffb6d2",
+          "shadow": "#df7eaa",
+          "strength": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Drowned bell tower",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/belltower-near",
+        "models/map/landmarks/belltower-mid",
+        "models/map/landmarks/belltower-far"
+      ]
+    }
+  ]
+}

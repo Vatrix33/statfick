@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Closed jungle",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/crown-jungle-near",
+        "models/map/trees/crown-jungle-mid",
+        "models/map/trees/crown-jungle-far"
+      ]
+    }
+  ]
+}

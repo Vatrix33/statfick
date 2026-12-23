@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Lighthouse",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/lighthouse-near",
+        "models/map/landmarks/lighthouse-mid",
+        "models/map/landmarks/lighthouse-far"
+      ]
+    }
+  ]
+}

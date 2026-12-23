@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Closed broadleaf forest",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/crown-broad-near",
+        "models/map/trees/crown-broad-mid",
+        "models/map/trees/crown-broad-far"
+      ]
+    }
+  ]
+}

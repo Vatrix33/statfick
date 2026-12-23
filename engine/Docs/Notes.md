@@ -1586,6 +1586,14 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     to the file's exports in memory; no old file is changed.
   - What only makes a search good, not right (pulling a way straight, moving its corners), no rule's test notices when it
     breaks: the tests hold the sum of all ways' minutes to what it was.
+- 2026-12-23 (the PC, a worker on the branch `gm4-models`): **GM4 step C7, part 1, the map's models and their colours**
+  (`Docs/Game/World.md`, "How it works", "C7"). Gotchas:
+  - The approved pictures leaned the models for the camera with unequal scales. A model exported upright with Blender's own
+    normals is shaded otherwise once it is leaned again, and a bent face is cut into other triangles: `build.py` takes both
+    from the leaned mesh and turns them back (a normal by the lean's transpose). Compare against the builder's own picture,
+    not only against Blender's render of the exported file.
+  - A simpler level that keeps every second point of a line has another rim: the opening in the ground must follow it, or a gap
+    shows at that level alone.
 
 ## Found elsewhere (not fixed)
 

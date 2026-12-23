@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Broadleaf tree",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/broad-1-near",
+        "models/map/trees/broad-1-mid",
+        "models/map/trees/broad-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/broad-2-near",
+        "models/map/trees/broad-2-mid",
+        "models/map/trees/broad-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/broad-3-near",
+        "models/map/trees/broad-3-mid",
+        "models/map/trees/broad-3-far"
+      ]
+    }
+  ]
+}

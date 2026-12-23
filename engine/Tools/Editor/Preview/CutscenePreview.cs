@@ -37,9 +37,10 @@ sealed class CutscenePreview(PreviewPart part, EditorEntry entry) : PreviewView(
     /// role's model select offers (the manager's ruling, 2026-12-14: part models are not offered as a cutscene role's
     /// model). Their models are pieces the game puts together into items or puts on a figure, not a model a role can stand
     /// as, and they are thousands, which would make the selects unusable. Nothing in a part model's data marks it as a
-    /// part, so its folder names it. (A clips select offers models with clips, which no part has.)
+    /// part, so its folder names it. Nor are the world map's models (GM4 step C7: <c>models-map.pak</c>), made for the map alone:
+    /// each at three levels, a tree a man's height. (A clips select offers models with clips, which no part has.)
     /// </summary>
-    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/garments/", "models/shields/", "models/weapon-parts/"];
+    internal static readonly string[] PartFolders = ["models/caster-parts/", "models/garments/", "models/map/", "models/shields/", "models/weapon-parts/"];
 
     /// <summary>Whether a model at <paramref name="path"/> is one of the part families' (<see cref="PartFolders"/>).</summary>
     internal static bool IsPart(string path) => PartFolders.Any(f => path.StartsWith(f, StringComparison.Ordinal));

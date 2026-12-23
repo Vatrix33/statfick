@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Pine",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/trees/pine-1-near",
+        "models/map/trees/pine-1-mid",
+        "models/map/trees/pine-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/pine-2-near",
+        "models/map/trees/pine-2-mid",
+        "models/map/trees/pine-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/trees/pine-3-near",
+        "models/map/trees/pine-3-mid",
+        "models/map/trees/pine-3-far"
+      ]
+    }
+  ]
+}

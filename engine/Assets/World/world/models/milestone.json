@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Milestone",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/milestone-near",
+        "models/map/landmarks/milestone-mid",
+        "models/map/landmarks/milestone-far"
+      ]
+    }
+  ]
+}

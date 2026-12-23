@@ -1310,6 +1310,9 @@ No pack is committed (Q1).
   `models-garments-clothing-<maker>-<body>.pak` (42 each), the heavy armour's twelve as they were named; `forge.garment`
   3 lists each piece as a model with the slots it colours otherwise (a shape is stored once a body, whoever wears it, so
   a garment's pieces can lie under another maker's folder and in another pack) and the body's pieces it hides.
+  **Since GM4 step C7** the world map's models have a pack of their own too, `models-map.pak` (`models/map/…`: 55 models,
+  each at three levels), made by `Tools/Scripts/make-map-models.sh` from `Tools/Models/map/`, its `.glb` files only in
+  scratch as well (`Docs/Game/World.md`, "How it works", "C7").
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of
@@ -1848,6 +1851,13 @@ rules that read the records are later steps' (the continent's, the routes, the w
     which every weather is another higher up (`heights`), so below 0 snow falls lower down. The year is all the seasons in
     their order and begins with the first (GM4-55, GM4-57). Nothing of it is saved, the hero's minute says the season: a mod
     that adds one moves the date in games already begun, and a climate that doesn't know it keeps its year's numbers there.
+  - `world.look`, "Map look", `world/looks/<id>` (GM4 step C7): colours for the parts of the map's models. `regions` and
+    `seasons` say where and when it holds (none: everywhere, always), `tones` a part's colour lit and in shadow and its glow,
+    `some` what one in so many of a thing's places has instead, `like` another look whose colours it starts from, and `follows`,
+    on a region's look, which seasons change that region (not set: all).
+  - `world.model`, "Map model", `world/models/<id>` (GM4 step C7): a thing that stands on the map: its shapes, each a list of
+    models from near to far (the last is used from there on, so one alone will do), how far apart its copies are laid if it is
+    a piece (`tile`), and where the ground is open under it (`opening`: round, or along a chasm's line).
 - **Units.** Local: a region's own map (1600 × 1000 for the game's), y south. Continent: origin + local × `scale` (1.4);
   40/3 continent units are a km (so 40/3 / 1.4, about 9.52, local ones).
 - **A path** (`world.path`; roads and rivers) is a start and pieces (a line, a curve toward one point or two, a list of
@@ -1857,10 +1867,15 @@ rules that read the records are later steps' (the continent's, the routes, the w
   shape is an oval, a box (its edges belong to it, an edge not set is open) or the region's rivers.
 - **The order** of the regions settles a point equally near two of them and, with the links', numbers the roads' graph. The
   old game had two orders for that; they give the same region everywhere (`TheNearestRegionIsTheOldGames`).
+- **Which look goes over which** (`WorldLooks`) follows from what they name: one for everywhere and always, over it a region's,
+  over that a season's, over all one that names both. So a mod colours a part of a new model with one look, and one region or
+  season with another. The game's regions and seasons are named in its looks alone, none in code; which regions winter turns
+  white is `follows` in `without-snow` and `without-seasons` (GM4-72), never worked out from the climates. Two looks of one step on
+  one part, in one region and season, are reported; the later by its entry's name is taken.
 - **Uncharted regions** hold their place and nothing else until their content comes (GM4 step C8). Their ids, `hollow-tors`,
   `starpit-plain` and `low-city` (GM4-48 to GM4-50, the user, 2026-12-22; the old game's `uncharted-highlands`, `-steppe` and
-  `-delta`), stand only in their files' names, as their climates' names in them, and in the converter's row. They have a
-  climate already, since weather drifts over them.
+  `-delta`), stand only in their files' names, as their climates' names in them, in the converter's row and in the map's
+  looks (GM4-71, GM4-72). They have a climate already, since weather drifts over them.
 - **How the layouts grow.** What a later step decides is a record type of its own, held as null (default null) or in an empty
   list, so that type goes to a version 2 and its holder stays version 1; choices are strings with `[Choices]`, which isn't in
   the signature; a new shape or path piece is a new version of that union only. A default of a record's own values is never
@@ -1872,7 +1887,7 @@ rules that read the records are later steps' (the continent's, the routes, the w
   (`OldWorldConverter`, `STATVENTURE_WORLD_DATA=write` with the tests of `WorldDataTests`) from the old game's modules,
   as the oracle's `world-sources` gives them (`Tests/Statventure.Game.Tests/Reference/old-game/world-sources.json`). It
   keeps the fields the old game has nothing for, so what later steps fill survives another run. The weathers, climates,
-  seasons and covers are files kept by hand; the converter only puts them in the records' form. The climates' numbers, how
+  seasons, covers, looks and map models are files kept by hand; the converter only puts them in the records' form. The climates' numbers, how
   often each thing comes by season and how much a region lets in, are found from the decided shares of time
   (`Tools/ClimateFit/shares.json`) by `Tools/Scripts/make-climates.sh` (GM4 step A3; `Docs/Game/World.md`, "The weather"),
   which makes the pack too. Else `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod check again.
@@ -1899,6 +1914,9 @@ rules that read the records are later steps' (the continent's, the routes, the w
   | A season there isn't; a season's front that isn't among the climate's own `fronts` (what is there counts as had all year, also with 0 in a season) | the season, the weather |
   | A climate without the step one of its weathers eases into; a rule whose two ends aren't steps of one weather; a spell over a zone the region hasn't | the climate, the region's `climate` |
   | Land farther from every region than a region's ground reaches; a picture with the wrong number of points | `cells` |
+  | Two looks of one step that colour one part, say what one region follows, or give some of one model colours, in one region and season; `like` that leads round; `follows` on a look that names no region or some seasons only | `tones`, `follows`, `some`, `like` |
+  | A colour that isn't one; a part without a name; `some` without a model or a colour, or with a model twice | the field |
+  | A map model without a shape or a shape without a model; a model there isn't; a chasm that doesn't go from west to east, or whose level leaves its last point out | the field |
 
   A check that needs the rest of the world reads it from the data as it is asked (nothing is kept between two states of the
   data; `WorldReach` keeps its last answer by the digest of all it was asked of). The checks are for data on its way in, coarser
@@ -1908,8 +1926,9 @@ rules that read the records are later steps' (the continent's, the routes, the w
   the last bit, the land cell for cell, and the zones' and regions' answers at step A1's points. `WorldRecordTests`: each check
   broken once, and the fixtures of the frozen layouts.
   `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
-  with the entry and the field. `WorldKindTests`: the kinds in the editor.
-- **Size and time.** `world.pak` is 209 KB (140 entries; 186 and 84 without step B4's covers and look). The game's load
+  with the entry and the field; a mod with a tree of its own, its looks and a season loads, six wrong ones don't. `WorldLookTests`: the rules of the looks
+  and their and the map models' checks. `MapModelTests`: the looks against the approved builders' tables, the user's lists, `models-map.pak`. `WorldKindTests`: the kinds in the editor.
+- **Size and time.** `world.pak` is 222 KB (191 entries). Measured at step A5, with 81 of them: the game's load
   (`WorldTables.Load`, Release, six in one process): the first 0.15 s with the code compiled on the way, then 3 to 20
   ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s longer with it (18.0 s
   over 29 packs, 17.5 over 28).

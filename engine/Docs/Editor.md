@@ -765,7 +765,9 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   game puts together into items, not models a role can stand as, and so many would make the selects unusable; no role's
   model select offers them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
   `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). A clips
-  select offers models with clips, which no part has. (Not: every model of the data offered, as before.) The manager's
+  select offers models with clips, which no part has. (Not: every model of the data offered, as before.) Since GM4
+  step C7 the world map's models (`models/map/`, 165 in `models-map.pak`) are left out the same way: they are made for the
+  map alone. The manager's
   choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
   `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model select
   (`CutscenePreviewTests`).
@@ -3251,6 +3253,11 @@ The checks' walk itself (`RecordChecks`, the same step) passes by records that c
 and the lists of problems come out the same, problem for problem and in order (Foundation.md, step 6c).
 
 ## Status
+
+**GM4 step C7 (2026-12-23): two more kinds of the world**, Map look and Map model (`Docs/Assets.md`, "The world's records"), in the
+generic form; New entry offers both in their folders. The repo's packs now hold `models-map.pak`, so the tree has the folders
+`models/map`, `world/looks` and `world/models`: twelve fixtures captured again (only the entry list's pane changed), one of them,
+`list-marks`, made 1320 px tall. No cutscene role offers the map's models (`CutscenePreview.PartFolders`).
 
 **GM4 step A5 (2026-12-22): the world's seven kinds** (`Docs/Assets.md`, "The world's records"), from the game's data library:
 Region, Region link, Land, Climate, Weather, Season and Continent, in the generic form with their help, limits, choices and

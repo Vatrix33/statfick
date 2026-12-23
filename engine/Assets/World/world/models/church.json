@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Church of Talos",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/church-near",
+        "models/map/buildings/church-mid",
+        "models/map/buildings/church-far"
+      ]
+    }
+  ]
+}

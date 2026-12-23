@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Wreck",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/wreck-near",
+        "models/map/landmarks/wreck-mid",
+        "models/map/landmarks/wreck-far"
+      ]
+    }
+  ]
+}

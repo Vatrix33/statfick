@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/town-near",
+        "models/map/buildings/town-mid",
+        "models/map/buildings/town-far"
+      ]
+    }
+  ]
+}

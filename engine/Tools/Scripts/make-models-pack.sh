@@ -60,9 +60,9 @@ for folder in "$scratch"/*/; do
 done
 # A race's pack whose race has no models any more (the forged items' family packs, models-weapons.pak,
 # models-casters.pak, models-shields.pak and the models-garments-*.pak, are Tools/Scripts/make-parts.sh's: GM3 step 18,
-# the user's Q138 and Q190).
+# the user's Q138 and Q190; the world map's, models-map.pak, is make-map-models.sh's: GM4 step C7).
 for old in "$packs"/models-*.pak; do
   [ -f "$old" ] || continue
-  case "$(basename "$old")" in models-weapons.pak|models-casters.pak|models-shields.pak|models-garments-*.pak) continue ;; esac
+  case "$(basename "$old")" in models-weapons.pak|models-casters.pak|models-shields.pak|models-garments-*.pak|models-map.pak) continue ;; esac
   [ -d "$scratch/$(basename "$old" .pak)" ] || { rm -f -- "$old"; echo "removed $old (no models of its race)"; }
 done

@@ -150,6 +150,7 @@ file packs/models-half-beast.pak
 file packs/models-hobbit.pak
 file packs/models-lizardman.pak
 file packs/models-mannequins.pak
+file packs/models-map.pak
 file packs/models-merfolk.pak
 file packs/models-shields.pak
 file packs/models-weapons.pak

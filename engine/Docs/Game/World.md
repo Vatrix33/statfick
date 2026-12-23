@@ -1970,7 +1970,8 @@ curves they were written as, the painted names and the sentences that stood in t
   winter in a year of four seasons of 30 days, and in autumn when a fifth of 10 days comes before it.
 - **B8, D1:** the date is the day of the season, with the year from the second one on (GM4-63): the season's `name`, and the
   day counted from 1 within its `days`.
-- **C4, C7:** how the land looks in a season (GM4-58) is a record type of its own to come, not a field of these.
+- **C4, C7:** how the land looks in a season (GM4-58) is a record type of its own, not a field of these: C7's `world.look`
+  for the models; the ground's tones by season are C4's.
 - **What a later step decides** is a record type of its own, held as null or in an empty list, so `world.region` stays at
   version 1.
 
@@ -2335,11 +2336,88 @@ Done with A3 (its section above).
 
 ### C6: models by hand
 
-*Not done yet.*
+Done 2026-12-23, outside the repo: the builders of 55 models, looked at by the user in batches. Approved with the question
+tool, each time the recommended option: the trees (GM4-64: nine kinds in three shapes, four closed crowns, four seasons), the
+castle city and the town with the regions' colours and winter (GM4-65), the three sites (GM4-66), the ferry and the caravan's
+wagon (GM4-67), the built landmarks (GM4-68), the Abyssal Rift and the lake of fire (GM4-69), and the new regions' landmarks
+(GM4-70). C7 brought them in as they are.
 
-### C7: the scripted families
+### C7: the map's models and their colours
 
-*Not done yet.*
+**Part 1, the approved models: done 2026-12-23. Part 2, the small scripted ones: not done yet.**
+
+**The models.** `Tools/Models/map/` holds the approved builders unchanged (`maptrees.py`, `mapplaces.py`, `maplandmarks.py`)
+and `build.py`, which exports them; `Tools/Scripts/make-map-models.sh build | check | glb | sheets` makes them into one pack,
+`Assets/Packs/models-map.pak`: `models/map/<trees|buildings|landmarks>/<name>-<near|mid|far>`, 55 models at three levels, 165
+entries, 658,197 bytes. A level is a model of its own, not a part of one: the map draws thousands as instances, all of one
+model and one level in one call, and a mod may bring a thing with a single level.
+
+- **As approved, but upright.** The approved pictures leaned the models for the map's camera (50° down, heights at 0.85). The
+  models are upright and unscaled, in a region's own units, the foot at the origin, the front to the south; the lean is the
+  camera's (GM4-32), `diag(1, 0.85 / cos 50°, 1 / sin 50°)` in the engine's axes. The normals and the cut of bent faces into
+  triangles are taken from the leaned model, so leaned again it is shaded as the user saw it: against the approved builders'
+  own pictures, every model at every level, at most 85 pixels of a picture differ by more than 16 of 255, and by more than 58
+  none.
+- **A settlement's garden has slots of its own** (`garden1` to `garden3`, `lawn`, on the castle city and the town). A regional
+  look changes the hedges between a town's houses and not the woods outside it, as in the approved pictures, where both had
+  one name. The seasons change both.
+- **The town's sails are a part of their own** (the node `sails`, its middle at the hub), so that D5 can turn them (GM4-37).
+
+**The colours are data** (`world.look`, `Assets/World/world/looks/`; `Docs/Assets.md`, "The world's records"). A model's
+materials are named slots (119 of them), and records say what a slot looks like. A look may name regions and seasons, and what
+it names says what it lies over: everywhere (`trees`, `buildings`, `landmarks`), then a region's (`lowlands`, `mountains`,
+`forests`, `deserts`, `coasts`, `dark`), then a season's (`spring`, `autumn`, `winter`), then one for both (none yet). So the
+season lies over the region's look (GM4-58), and the spires keep their region's colour in winter.
+`WorldLooks.In(region, season)` puts them together, `MapPalettes.Of` makes the renderer's palette of it, and a look's `some`
+is what only some of a thing's places have: spring's blossom, one broadleaf tree in seven (GM4-60).
+
+- **GM4-71 Which region wears which look: "A: by the kind of land (Recommended)"** (the user, 2026-12-23, the question tool).
+  Lowlands: the Alder Vale, the Stormwake Hills, the Mirrormere Basin, the Starpit Plain. Mountains: the Stoneveil Foothills,
+  the High Stoneveil, the Stoneveil Summit, the Hollow Tors. Forests: the Verdant Reach, the Verdigris Jungle. Deserts: the
+  Saffron Expanse, the Deep Desert, the Crimson Divide. Coasts: the Sunward Coast, the Low City. Dark: the Gloamfen Marsh, the
+  Bloodstone Coast, the Ancient Battlefield, the Duskpine Forest, Cinder Isle.
+- **GM4-72 Where winter turns land and roofs white: "A: where it really snows (Recommended)"** (the same day). White: the
+  Stoneveil Summit, the Duskpine Forest, the High Stoneveil, the Starpit Plain, the Stoneveil Foothills, the Mirrormere Basin,
+  the Low City, the Verdant Reach, the Alder Vale, the Ancient Battlefield. The Sunward Coast, the Hollow Tors, the Gloamfen
+  Marsh and the Stormwake Hills keep their summer colours in winter. Spring and autumn change every region but the deserts, the
+  Bloodstone Coast, the Verdigris Jungle and Cinder Isle, which look the same all year.
+- **That list is data and is never worked out from the climates:** `follows` in the looks `without-snow` and
+  `without-seasons` names the seasons that change those regions. A region no such look names follows every season, one a mod
+  adds too. A later change to a climate leaves the land's look alone (`AChangedClimateDoesNotChangeTheLand`).
+- **Two looks at odds** (the same step, region and season, the same slot) are reported by the check in both files' words, and
+  the drawing takes the later by its entry's name, so a mod never makes it depend on chance.
+
+**What stands on the map** (`world.model`, `Assets/World/world/models/`, 37): a thing by the name a region gives it
+(`tree-broad`, `castle-city`, `lighthouse`), its shapes, each shape's models from near to far, how far apart copies are laid
+where it is a piece (the causeway every 16, the drowned quarter every 30 by 30), and where the ground opens under it.
+
+- **The openings** are the ones the approved pictures cut: 1.04 times the radius the builders' `HOLES` gives, so the numbers
+  in the records are already the larger ones and nothing is added to them again. The Rift's is its line of 37 points, open to
+  the north and south by 1.22 and 1.05 of its half width; its farther levels keep every second and fourth point, and the
+  opening does the same (`every`), or the ground would end up to 9.3 units short of the simpler model's rim. Two slivers are
+  left as they were in the approved pictures: 0.2 units at two places of the far sinkholes' rim, 0.12 at the near Rift's
+  eastern tip.
+
+**For the next steps:**
+
+- **D4:** the closed crowns have the most triangles far away: 80 for the broadleaf and the jungle crown, 20 for the pine and the
+  duskpine one, against 16 to 48 for a single tree; near they have 301 and 336. All models of the map together: 29,155
+  triangles near, 13,816 mid, 6,085 far; the largest is the castle city (5,541, 2,454, 1,615).
+- **D4:** the Great Pyramid stands in the **Deep Desert**. It is built at its full size (166 units wide, 66 high), so B4's
+  factor of 2.4 isn't applied to it again.
+- **D4:** a `tree-*` has three shapes: which one a place gets is D4's to choose, and so is which places are the one in seven that
+  blossoms; both have to stay the same each time the map is drawn. `world.scatter` and `world.feature` name a thing by plain
+  text so far: a reference to `world.model` can be asked of them once the names are all there.
+- **D5:** the sails turn about the node `sails`. The smoke over Cinder Isle and the wisps of the Gloamfen are effects like the
+  chimneys' smoke of GM4-37, not models, and D5's to make.
+- **B6, D9:** `WorldOpening.Holds(point, level)` says where the ground is left out under a model.
+
+**Checked by:** `make-map-models.sh check` (the pack byte for byte, on the PC); `MapModelTests` (what is in the pack, the
+triangles, the colours of every slot in all 20 regions and four seasons against the approved builders' tables, the user's two
+lists, the openings with no gap at any level); `WorldLookTests` (the rules and every check); `WorldModTests` (a mod with a tree
+made in Blender, its looks and a season; six wrong ones left out); `MapModelReferenceTests` (every model at every level on
+21 sheets against Blender's renders, the castle city and the town in all six looks and in winter). **Tests:** 76 new, all of the
+game; 62 mutations, all killed, one of them only after its test was mended. C7-COUNTS
 
 ### C8: the new regions' records and roads
 
@@ -2464,3 +2542,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   (A3-COUNTS).
 - **2026-12-23, B2 done (the branch `gm4-routes`):** the planner and the caravans. No journey of the oracle's is slower
   than in the old game, on foot they are 8 % shorter on average; faults 1 and 9 of the old game are repaired.
+- **2026-12-23, C6 done and C7's first part (the branch `gm4-models` on B1's commit):** the 55 approved models at three levels
+  in `models-map.pak`, their colours by region and season as records (GM4-71 and GM4-72 answered), and what stands on the map
+  with the openings in the ground. The small scripted models follow, looks first. C7-COUNTS

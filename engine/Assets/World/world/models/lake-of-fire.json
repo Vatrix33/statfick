@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1,
+    "world.opening": 1,
+    "world.opening-round": 1
+  },
+  "name": "Lake of fire",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/landmarks/lavalake-near",
+        "models/map/landmarks/lavalake-mid",
+        "models/map/landmarks/lavalake-far"
+      ]
+    }
+  ],
+  "opening": {
+    "$type": "world.opening-round",
+    "radius": 64.48,
+    "squash": 0.86
+  }
+}
