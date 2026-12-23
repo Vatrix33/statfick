@@ -128,7 +128,7 @@ no file drop, no close request the application can refuse.
   (`PlainLayout<T>`: the fields in number order, each a `FieldLayout` with its property, JSON name (camelCase
   of the property), codec, `Required` and `Default`, a compiled getter per field and one compiled factory
   `(values, present) => new T(…) { … }`; `UnionLayout`: the tags and subtypes), `Codecs` (a codec per field
-  type). The engine grants internals only to `Statventure.Tests`, `UiBenchmark` and `AudioBenchmark`. **No
+  type). The engine grants internals only to `Statventure.Tests`, `UiBenchmark`, `AudioBenchmark` and `FigureBenchmark`. **No
   public way to list a kind's fields, read or set one by field, or make an instance**; C#'s `with` can't do
   it generically, and some records are classes (`ModelData`, `ModelPrimitive`), positional records or
   structs (`JointIndices`).

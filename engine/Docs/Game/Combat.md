@@ -245,8 +245,9 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
 ### What the engine lacks for the battle
 
 1. A clip laid over another through a bone mask (GM2-P21).
-2. Skinning once per mesh instead of once per part.
-3. Many figures in the sun's shadow maps: sixteen take 1.99 ms without a stage and 5.60 ms with one.
+2. Skinning once per mesh instead of once per part. **Done** (step B2).
+3. Many figures in the sun's shadow maps: sixteen take 1.99 ms without a stage and 5.60 ms with one. **Done as far as it goes
+   without changing a picture** (step B2): a third of the draws, but the same triangles, which seem to be the GPU's cost.
 4. A measurement on a real card of 2016's class. It needs such a card; none is at hand so far.
 
 ### Where the plan was wrong or has moved
@@ -337,7 +338,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | B1 | Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
-| B2 | Skinning once per mesh; figures in the shadow maps | M | | in part: its times need the PC |
+| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC | M | | in part: its times need the PC |
 | B3 | The bodies' "battle" detail level (GM2-P20) | M | | no: Blender on the PC |
 
 ### Wave C: the screen
@@ -585,6 +586,28 @@ with GM7's spells, and no fighter can have two wards against spells at once.
 **A question to ask with the next round:** the Bloodmoon Chalice says "Damage you deal with weapons and spells heals you". As in the
 old game it leaves out a splash and Noble Hero's second strike. Kept until the user says otherwise.
 
+### Step B2: skinning once per mesh, and the shadow maps (2026-12-23)
+
+How it works and what it costs: `Docs/Renderer-3D.md`, "GPU skinning, how it's done", "Shadows, how they're made" and
+"Skinned meshes and shadow maps, what they cost".
+
+- **Skinning:** a mesh in a pose is skinned once a frame, whatever draws it in that frame: its parts (primitives), the shadow
+  maps, another view of the same figure. Sixteen geared figures: 160 dispatches instead of 528. The vertices are as many as
+  before: nothing was skinned twice within a view, only in many small pieces.
+- **Shadow maps:** each of the sun's 16 maps draws a mesh once, not once for each of its materials (sixteen figures on a plain
+  ground: 2,112 draws instead of 6,080), and leaves out what can't fall into it. With the whole field in view that is
+  nothing; close on two figures it is about 30 %.
+- **The cost lies elsewhere than items 2 and 3 above think.** GM2's times say the GPU's shadow time follows the triangles, and
+  those in view can't be left out without changing the picture. The battle level (B3: 29 % of the triangles) is what brings it
+  down; this step saves mostly the CPU's time.
+- **No picture changed:** the engine's tests' 344 pictures are the same before and after, byte for byte (lavapipe). No
+  shader and no limit was touched.
+- **Owed:** the times on the PC, `Tools/Scripts/figure-benchmark.sh`; how to time the code before this step stands with the
+  counts.
+
+**Checked** (`FigureWorkTests`): the counts for one, four and sixteen figures; each picture with and without what the maps leave
+out.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -599,3 +622,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
 - **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows. Next: A5, which also needs
   GM6's item records (`Docs/Game/Towns.md`, step A2).
+- **2026-12-23, B2 done but for its times** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
+  skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and after.

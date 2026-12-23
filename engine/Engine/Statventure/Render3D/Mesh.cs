@@ -14,12 +14,19 @@ public struct Vertex3D(Vector3 position, Vector3 normal, Vector2 uv)
     public Vector2 Uv = uv;
 }
 
-/// <summary>Triangles on the GPU: vertices pulled by their buffer's address, 32-bit indices, and their bounds.</summary>
+/// <summary>
+/// Triangles on the GPU: vertices pulled by their buffer's address, 32-bit indices, and their bounds. The primitives of a
+/// model's mesh share both buffers (<see cref="CreateParts"/>): each is a run of the indices, which count from the buffer's
+/// first vertex, so all of them are drawn from one address and skinned at once (Docs/Renderer-3D.md, "GPU skinning").
+/// </summary>
 public sealed class Mesh : IDisposable
 {
     public GpuBuffer Vertices { get; }
     public GpuBuffer Indices { get; }
+    /// <summary>Where its indices start in <see cref="Indices"/> (0 unless it shares them).</summary>
+    public int FirstIndex { get; private init; }
     public int IndexCount { get; }
+    /// <summary>Its own vertices (of the buffer's, which may hold others').</summary>
     public int VertexCount { get; }
     /// <summary>The smallest and largest vertex position (the mesh's own space).</summary>
     public Vector3 BoundsMin { get; }
@@ -39,15 +46,51 @@ public sealed class Mesh : IDisposable
     {
         if (vertices.Length == 0 || indices.Length == 0 || indices.Length % 3 != 0)
             throw new ArgumentException("a mesh needs vertices and whole triangles");
+        var (min, max) = BoundsOf(vertices);
+        var vertexBuffer = GpuBuffer.CreateWithData(device, vertices, VkBufferUsageFlags.StorageBufferBit);
+        var indexBuffer = GpuBuffer.CreateWithData(device, indices, VkBufferUsageFlags.IndexBufferBit);
+        return new Mesh(vertexBuffer, indexBuffer, vertices.Length, indices.Length, min, max);
+    }
+
+    static (Vector3 Min, Vector3 Max) BoundsOf(ReadOnlySpan<Vertex3D> vertices)
+    {
         var (min, max) = (new Vector3(float.MaxValue), new Vector3(float.MinValue));
         foreach (var vertex in vertices)
         {
             min = Vector3.Min(min, vertex.Position);
             max = Vector3.Max(max, vertex.Position);
         }
-        var vertexBuffer = GpuBuffer.CreateWithData(device, vertices, VkBufferUsageFlags.StorageBufferBit);
-        var indexBuffer = GpuBuffer.CreateWithData(device, indices, VkBufferUsageFlags.IndexBufferBit);
-        return new Mesh(vertexBuffer, indexBuffer, vertices.Length, indices.Length, min, max);
+        return (min, max);
+    }
+
+    /// <summary>
+    /// A mesh for each part (a model's mesh's primitives, in their order), all of them in one vertex and one index buffer,
+    /// each part's vertices and triangles after the ones before it. The buffers go with the first mesh disposed: they are
+    /// disposed together.
+    /// </summary>
+    internal static Mesh[] CreateParts(GpuDevice device, IReadOnlyList<(Vertex3D[] Vertices, uint[] Indices)> parts)
+    {
+        if (parts.Any(p => p.Vertices.Length == 0 || p.Indices.Length == 0 || p.Indices.Length % 3 != 0))
+            throw new ArgumentException("a mesh needs vertices and whole triangles");
+        if (parts.Count == 0)
+            return [];
+        var vertices = new List<Vertex3D>();
+        var indices = new List<uint>();
+        var starts = new List<int>();
+        foreach (var part in parts)
+        {
+            starts.Add(indices.Count);
+            var first = (uint)vertices.Count;
+            indices.AddRange(part.Indices.Select(i => first + i));
+            vertices.AddRange(part.Vertices);
+        }
+        var vertexBuffer = GpuBuffer.CreateWithData<Vertex3D>(device, CollectionsMarshal.AsSpan(vertices), VkBufferUsageFlags.StorageBufferBit);
+        var indexBuffer = GpuBuffer.CreateWithData<uint>(device, CollectionsMarshal.AsSpan(indices), VkBufferUsageFlags.IndexBufferBit);
+        return parts.Select((part, i) =>
+        {
+            var (min, max) = BoundsOf(part.Vertices);
+            return new Mesh(vertexBuffer, indexBuffer, part.Vertices.Length, part.Indices.Length, min, max) { FirstIndex = starts[i] };
+        }).ToArray();
     }
 
     /// <summary>

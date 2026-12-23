@@ -33,6 +33,8 @@
     <!-- The shader compiler's bookkeeping (GM2-P51): Infrastructure/CompiledShaders checks the engine's embedded shaders
          against the sources with it before any test runs; its tests are in Infrastructure/CompiledShadersTests. -->
     <Compile Include="../../Tools/ShaderCompiler/ShaderBuild.cs" Link="Infrastructure/ShaderBuild.cs" />
+    <!-- The battle's figures as the benchmark times them (Tools/Scripts/figure-benchmark.sh): Render3D/FigureWorkTests counts their work. -->
+    <Compile Include="../../Tools/FigureBenchmark/FigureCrowd.cs" Link="Render3D/FigureCrowd.cs" />
   </ItemGroup>
 
   <ItemGroup>

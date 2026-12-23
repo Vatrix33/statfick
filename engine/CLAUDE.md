@@ -226,6 +226,9 @@ the user and wait for their go-ahead before starting the next one.
   `Tools/Scripts/editor.ps1` is `editor.sh` for Windows. Every M12 choice is asked, the editor's packaging too (M11's
   exception ended with M11).
   `Tools/Scripts/release.sh [--dry-run | --self-test]` makes a release, a draft on GitHub (a real one only on the user's word).
+- 3D figures' cost (GM5 step B2, `Docs/Renderer-3D.md`, "Skinned meshes and shadow maps, what they cost"):
+  `Tools/Scripts/figure-benchmark.sh [--runs N] [--frames N] [--figures N[,N ...]] [--picture <folder>]` times a battle's
+  figures at 1080p (Release; on the GPU with nothing else busy).
 - Audio (M8, `Docs/Audio.md`): `Tools/Scripts/play-theme.sh [theme] [--volume 0-100]` plays the music on the real
   device, to listen to it (in a real terminal; testing it from a script, send only volume 0).
   `Tools/Scripts/play-sounds.sh [name ...] [--volume 0-100] [--candidates <folder>]` plays the game's sound effects the

@@ -226,6 +226,10 @@ come up.
   - 16 maps, one per direction over the sun's disc (a Vogel spiral, even over its area), each the
     centre's view sheared by distance (x' = x + u·tan(angle/2)·distance), rendered into the tiles of
     a 4096² atlas (1024² each), casters both sides.
+  - Each map draws only what can fall into it (GM5 step B2; `Renderer3D.CastsOf`, `Reaches`): a caster's bounds in the
+    light's view, moved as that map's shear moves their nearest and farthest side, against the area the maps cover and a
+    texel round it. The primitives of one mesh are one draw, as a shadow doesn't tell materials apart (in the own shadow map
+    too). What it costs: "Skinned meshes and shadow maps, what they cost" below.
   - A receiver's visibility: in each map its place is its place in the centre's view moved by the
     direction's offset times its distance; the four texels about it are compared and blended
     bilinearly; the point is pushed out along its normal by 1.5 texels. The mean over 16 maps.
@@ -398,11 +402,15 @@ come up.
   "behind" it: a rod's contour under a sheet was drawn, and the figures came out farther from
   Freestyle than with the rule above).
 - **GPU skinning, how it's done** (`Renderer3D.Skin`, `skin.comp`, `normals.comp`, `CornerFans`): `Model.Draw`
-  takes a `ModelPose` (local transforms for some nodes) and gives each skinned primitive a
-  `SkinJob` (its joint matrices: inverse bind matrix, then the joint's posed transform; posed bounds
-  for the shadow fit). Before any pass, skin.comp blends each vertex's four joint matrices into a
-  per-frame device buffer (one per frame in flight, reset at the frame's first use), then
+  takes a `ModelPose` (local transforms for some nodes) and gives each mesh a skin moves one
+  `SkinJob` (its joint matrices: inverse bind matrix, then the joint's posed transform), shared by the items of all its
+  primitives; each item has its own posed bounds for the shadow fit. Before any pass, skin.comp blends each vertex's four
+  joint matrices into a per-frame device buffer (one per frame in flight, reset at the frame's first use), then
   normals.comp gives each vertex its normal as Blender's posed mesh has it; every pass draws from the posed buffer.
+  **Once a mesh, once a frame** (GM5 step B2; until then once a primitive, and again in every view): a model's mesh keeps all
+  its primitives in one vertex and one index buffer (`Mesh.CreateParts`; a primitive is a run of the indices,
+  `Mesh.FirstIndex`), with one set of skinning data (`SkinData`), so one pair of dispatches poses them all; a job remembers
+  the frame it was posed in, and another view that draws the same items in that frame draws the vertices the first posed.
   **The rule (Blender 5.2's, GM2's normals task, 2026-11-22):** the reference imports a model with Blender's glTF
   importer at its defaults (`io_scene_gltf2/blender/imp/mesh.py`): every glTF vertex stays a vertex of its own (no
   merging, so no fan crosses a primitive or a seam), a triangle is flat when each of its three normals · its face normal
@@ -423,7 +431,7 @@ come up.
   its triangles'. The engine: `CornerFans.Of` at load (each fan walked as Blender walks it, given a vertex of its own,
   a vertex whose corners fall into several fans split, as a flat triangle's corners are; the file's normal encoded at
   rest in Blender's axes and single precision), the fans' corners in Blender's order and the two angles with an open
-  fan's flag in two buffers of the `SkinJob`; normals.comp makes each posed fan's space and reads the angles back.
+  fan's flag in two buffers of the mesh's `SkinData`; normals.comp makes each posed fan's space and reads the angles back.
   Measured against Blender's evaluated meshes, corner by corner (the engine's posed normals read back,
   `Renderer3D.Posed`): the man geared at the swing's hit within 0.23° on his body, face and mail (mean 0.002°; main's
   rule before: mean 1.31°, 26,556 of 153,996 corners over 1°, up to 164°); the test model (`CornerNormalsTests`)
@@ -432,6 +440,34 @@ come up.
   that rounding (a speck a pixel or two wide up close); and a face exported exactly flat whose importer's test falls on
   either side of 0.9999999 by the last digit (the importer first skins each vertex into its bind pose, which moves it
   by that much: the mail's rows, 12 of 13,344 corners, 4°).
+- **Skinned meshes and shadow maps, what they cost** (GM5 step B2, 2026-12-23; counted by `FigureWorkTests`, which hold these
+  numbers). The battle's figures: men and women in turn, each with a face, hair, a chain shirt, a sword and a shield (57,546
+  triangles in the man's 23 primitives, 16 of them skinned, in 8 meshes, 5 of them skinned). A frame, before → after:
+
+  | Figures | Skinning dispatches | Vertices skinned | Joint matrices uploaded | Draws in the 16 maps, on a plain ground | Triangles in them |
+  | --- | --- | --- | --- | --- | --- |
+  | 1 | 32 → 10 | 37,147 | 30 → 7.5 KiB | 432 → 192 | 0.93 M |
+  | 4 | 132 → 40 | 149,960 | 124 → 30 KiB | 1,568 → 576 | 3.77 M |
+  | 16 | 528 → 160 | 599,840 | 495 → 120 KiB | 6,080 → 2,112 | 15.06 M |
+  | 16 at the battle level | 512 → 160 | 179,376 | 480 → 120 KiB | | |
+
+  - The vertices skinned and the triangles are the same as before: nothing was skinned twice within one view (every pass
+    already drew the posed buffer), only in many small dispatches. A second view of the same items in the same frame
+    skinned them all again; now nothing. The posed vertices' memory is the same too but for rounding (32 bytes a vertex, for
+    each frame in flight).
+  - **What a map can leave out depends on the camera.** With all sixteen in view, nothing: they are all within the maps. In a
+    view close on two of them, 30 % of the draws and 29 % of the triangles. In Ji'ruan's wood, 2 of the stage's 85 meshes
+    (3.5 % of its triangles), as the maps cover all the ground the view sees. Bounds as tight as the posed vertices left out
+    at most 2 % more, so the loose ones stay.
+  - **Where the time goes:** a fit over GM2's times on the PC (sixteen figures on the stage 5.60 ms, at the battle level 2.59,
+    without it 1.99 and 1.25, the stage alone 0.89) gives about 0.22 ms a million shadow triangles and next to nothing a draw. So
+    fewer draws and dispatches save mostly the CPU's time (three Vulkan calls each), and the GPU's shadow time stays with the
+    triangles: the battle level (29 % of them; GM5 step B3) is what brings it down. An estimate until it is measured.
+  - **To measure on the PC:** `Tools/Scripts/figure-benchmark.sh` (Release, 1080p; nothing else on the GPU) times one, four and
+    sixteen figures at both levels, alone, on a plain ground and in the wood, with the CPU's recording apart. For the times
+    before, check out `458555d3` in a worktree of its own, copy `Tools/FigureBenchmark/`, the script and `Statventure.csproj`'s
+    `InternalsVisibleTo` line for it there, and run it the same way.
+
 - **Cel shading, the band's ramp** (`mesh_lighting.glsl`: `celTone`, `litThroughout`; GM2's normals task): the ramp
   (the lit share = how far the light is past the band edge over its change across the pixel, `fwidth`) stands for
   Blender's filtered samples where the band crosses the pixel. A triangle whose three corners are all past the band edge
@@ -1283,3 +1319,6 @@ Started 2026-10-30.
   drivers: at most 4 inside pixels off by more than 16, the shadows' difference left over 1.1–9.3 %, at most 8 stray
   edge pixels ("Own shadows, how they're made"); the glow half a level under Blender on average over the thin rune's
   halo ("New-style glow, how it's made").
+- **GM5 step B2 (2026-12-23; "GPU skinning, how it's done", "Shadows, how they're made" and "Skinned meshes and shadow maps,
+  what they cost" above).** A mesh in a pose skinned once a frame for all its primitives, passes and views; each shadow map
+  draws a mesh once, and only if it can fall there. No picture, shader or limit changed. Owed: the times on the PC.

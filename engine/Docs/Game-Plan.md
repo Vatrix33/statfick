@@ -2740,9 +2740,11 @@ and waits for the user's go, asked when its milestone reaches it:
     seen nearly edge-on within about a pixel's depth of an edge (the one case the rule can't hide, `Docs/Renderer-3D.md`);
     and MSAA's edges on the small forms (the shading's stray pixels, unchanged).
   - **Figures in the shadow pass:** with scenery in view every figure is drawn into the sun's 16 maps (sixteen geared
-    figures 1.99 ms without a stage, 5.60 ms with one; the first, heavier figures 8.8 ms more): GM5's battle.
+    figures 1.99 ms without a stage, 5.60 ms with one; the first, heavier figures 8.8 ms more): GM5's battle. *GM5 step B2
+    (2026-12-23): a third of the draws; the triangles in view stay, so the battle level is what lowers it.*
   - **Skinning once per mesh** instead of once per primitive (the compute passes and the CPU's draw items follow the
-    primitives): GM5.
+    primitives): GM5. *Done by GM5 step B2 (2026-12-23; `Docs/Renderer-3D.md`, "Skinned meshes and shadow maps, what they
+    cost").*
   - **A measurement on a real 2016-class card** (the PC's GPU and lavapipe only so far; Decisions for M6's target): GM5.
 - Found by GM2 step 5 (2026-11-18; `Docs/Game/Hero.md`, "How it works", step 5), for the manager:
   - **The shadow atlas only where something receives shadows:** a view with no scenery (the sheet's, the carousel's and

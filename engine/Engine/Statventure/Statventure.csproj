@@ -69,5 +69,6 @@
     <InternalsVisibleTo Include="Statventure.Game.Tests" />
     <InternalsVisibleTo Include="UiBenchmark" />
     <InternalsVisibleTo Include="AudioBenchmark" />
+    <InternalsVisibleTo Include="FigureBenchmark" />
   </ItemGroup>
 </Project>

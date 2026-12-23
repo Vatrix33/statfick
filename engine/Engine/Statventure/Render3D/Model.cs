@@ -28,15 +28,14 @@ public sealed class FeatureEdges(GpuBuffer buffer, int count)
 }
 
 /// <summary>
-/// A primitive's islands (Docs/Renderer-3D.md, "Ink lines", "Feature edges"): each vertex's piece of its mesh, the
-/// mesh's primitives welded by position and joined by their triangles, numbered from 0 in the order first met. The ink
-/// tells an edge's own piece from another surface by it: a piece is one connected surface, so a model joined from many
-/// pieces (GM2-P19) still has them apart. <see cref="Mesh"/> is shared by the primitives of one mesh.
+/// A mesh's islands (Docs/Renderer-3D.md, "Ink lines", "Feature edges"): each vertex's piece of it, its primitives welded by
+/// position and joined by their triangles, numbered from 0 in the order first met. The ink tells an edge's own piece from
+/// another surface by it: a piece is one connected surface, so a model joined from many pieces (GM2-P19) still has them
+/// apart. The primitives of one mesh share it, and the renderer numbers the mesh by it.
 /// </summary>
-public sealed class SurfaceIslands(GpuBuffer buffer, object mesh)
+public sealed class SurfaceIslands(GpuBuffer buffer)
 {
     internal GpuBuffer Buffer { get; } = buffer;
-    internal object Mesh { get; } = mesh;
 }
 
 [StructLayout(LayoutKind.Sequential, Pack = 4)]
@@ -53,26 +52,30 @@ struct FeatureEdge
 }
 
 /// <summary>
-/// One skinned primitive to pose this frame (Docs/Renderer-3D.md, "GPU skinning"): its rest
-/// vertices, joints and weights and smoothing fans on the GPU, the joint matrices of the pose, and
-/// the posed bounds (model space) for fitting shadows. The renderer runs skin.comp and normals.comp
-/// into its own buffer before drawing.
+/// A mesh's data for its skinning on the GPU, all its primitives' together (Docs/Renderer-3D.md, "GPU skinning"): the rest
+/// vertices and the triangles (the buffers its primitives share, <see cref="Mesh.CreateParts"/>), each vertex's joints and
+/// weights, its fan (the vertex count + 1 offsets, then triangle · 4 + corner entries) and its custom normal as Blender
+/// keeps it in its fan's space, with whether the fan is open (<see cref="CornerFans.Result"/>).
+/// </summary>
+sealed record SkinData(int VertexCount, GpuBuffer Rest, GpuBuffer Indices, GpuBuffer Influences, GpuBuffer Fans, GpuBuffer Custom);
+
+/// <summary>
+/// One mesh in a pose (Docs/Renderer-3D.md, "GPU skinning"): its skinning data and the pose's joint matrices, shared by the
+/// draw items of all its primitives. The renderer runs skin.comp and normals.comp on it once a frame, whatever draws it in
+/// that frame (its primitives, the shadow maps, another view of the same items), into its own buffer.
 /// </summary>
 public sealed class SkinJob
 {
-    internal SkinJob(Mesh rest, GpuBuffer influences, GpuBuffer fans, GpuBuffer custom, Matrix4x4[] joints, Vector3 boundsMin, Vector3 boundsMax)
-    {
-        (Rest, Influences, Fans, Custom, Joints, BoundsMin, BoundsMax) = (rest, influences, fans, custom, joints, boundsMin, boundsMax);
-    }
+    internal SkinJob(SkinData data, Matrix4x4[] joints) => (Data, Joints) = (data, joints);
 
-    internal Mesh Rest { get; }
-    internal GpuBuffer Influences { get; }
-    internal GpuBuffer Fans { get; }
-    /// <summary>Each vertex's custom normal as Blender keeps it in its fan's space, and whether the fan is open (<see cref="CornerFans.Result"/>).</summary>
-    internal GpuBuffer Custom { get; }
+    internal SkinData Data { get; }
     internal Matrix4x4[] Joints { get; }
-    public Vector3 BoundsMin { get; }
-    public Vector3 BoundsMax { get; }
+
+    /// <summary>
+    /// The frame it was last posed in and where its posed vertices are; they are there for that frame alone. The frame itself,
+    /// not its number: one begun and never submitted has the next one's.
+    /// </summary>
+    internal (Frame Frame, ulong Vertices)? Posed { get; set; }
 }
 
 /// <summary>
@@ -83,14 +86,11 @@ public sealed class SkinJob
 /// </summary>
 public sealed class Model : IDisposable
 {
-    /// <summary>A skinned primitive's GPU data: its joints and weights, its fans (count + 1 offsets, then triangle · 4 + corner entries) and their custom normals (<see cref="CornerFans.Result"/>).</summary>
-    sealed record SkinData(GpuBuffer Influences, GpuBuffer Fans, GpuBuffer Custom);
-
     readonly Mesh[][] _meshes;
     readonly FeatureEdges?[][] _features;
-    readonly SurfaceIslands[][] _islands;
-    /// <summary>Per mesh and primitive: its skinning data, or null when it has no joints.</summary>
-    readonly SkinData?[][] _skins;
+    readonly SurfaceIslands?[] _islands;
+    /// <summary>Per mesh: its skinning data, or null when none of its primitives has joints.</summary>
+    readonly SkinData?[] _skins;
     readonly Matrix4x4[] _rest;
     readonly bool[] _reached;
 
@@ -118,10 +118,10 @@ public sealed class Model : IDisposable
                 stack.Push(child);
         }
         // Skinned primitives draw with a vertex for each of Blender's fans (CornerFans); everything else as read.
-        var fans = data.Meshes.Select(mesh => mesh.Primitives.Select(p => p.Joints != null ? CornerFans.Of(p) : null).ToArray()).ToArray();
+        var fans = data.Meshes.Select(mesh => mesh.Primitives.Select(p => IsSkinned(p) ? CornerFans.Of(p) : null).ToArray()).ToArray();
         var drawn = data.Meshes.Select((mesh, m) => new ModelMesh(mesh.Name, mesh.Primitives.Select((p, i) => fans[m][i]?.Primitive ?? p).ToArray())).ToArray();
-        _meshes = drawn.Select(mesh => mesh.Primitives.Select(p => Upload(device, p)).ToArray()).ToArray();
-        _skins = drawn.Select((mesh, m) => mesh.Primitives.Select((p, i) => SkinOf(device, p, fans[m][i])).ToArray()).ToArray();
+        _meshes = drawn.Select(mesh => Mesh.CreateParts(device, mesh.Primitives.Select(p => (VerticesOf(p), p.Indices)).ToList())).ToArray();
+        _skins = drawn.Select((mesh, m) => SkinOf(device, mesh, _meshes[m], fans[m])).ToArray();
         var surfaces = drawn.Select(mesh => FeaturesOf(device, mesh)).ToArray();
         _features = surfaces.Select(s => s.Features).ToArray();
         _islands = surfaces.Select(s => s.Islands).ToArray();
@@ -133,9 +133,10 @@ public sealed class Model : IDisposable
     /// kept, and every edge between two faces with the cosine of their normals' angle (the crease
     /// test is the style's, at draw). Each edge goes with the primitive of its first face, with the vertex
     /// opposite it in each of its faces (by which the ink finds its silhouettes) and its island. And the mesh's
-    /// islands (<see cref="SurfaceIslands"/>): the welded vertices joined by their triangles.
+    /// islands (<see cref="SurfaceIslands"/>): the welded vertices joined by their triangles. Both count the vertices as the
+    /// mesh's shared buffer has them (<see cref="Mesh.CreateParts"/>).
     /// </summary>
-    static (FeatureEdges?[] Features, SurfaceIslands[] Islands) FeaturesOf(GpuDevice device, ModelMesh mesh)
+    static (FeatureEdges?[] Features, SurfaceIslands? Islands) FeaturesOf(GpuDevice device, ModelMesh mesh)
     {
         var welded = new Dictionary<Vector3, int>();
         var weldOf = mesh.Primitives.Select(primitive => primitive.Positions.Select(position =>
@@ -188,6 +189,10 @@ public sealed class Model : IDisposable
                 }
             }
         }
+        // Each primitive's first vertex in the mesh's buffer.
+        var starts = new uint[mesh.Primitives.Count];
+        for (var p = 1; p < starts.Length; p++)
+            starts[p] = starts[p - 1] + (uint)mesh.Primitives[p - 1].Positions.Length;
         var lists = Enumerable.Range(0, mesh.Primitives.Count).Select(_ => new List<FeatureEdge>()).ToArray();
         foreach (var faces in edges.Values)
         {
@@ -199,48 +204,79 @@ public sealed class Model : IDisposable
                     : local[first.Primitive].GetValueOrDefault(weldOf[faces[1].Primitive][faces[1].Opposite], uint.MaxValue);
             // Where two materials meet (Freestyle's material boundary: the two faces' materials differ), for new-style models.
             var boundary = faces.Count == 2 && mesh.Primitives[faces[0].Primitive].Material != mesh.Primitives[faces[1].Primitive].Material;
+            var start = starts[first.Primitive];
             lists[first.Primitive].Add(new FeatureEdge
             {
-                A = first.A, B = first.B, C = first.Opposite, D = d, Cosine = cosine, Island = islands[first.Primitive][first.A] | (boundary ? MaterialBoundary : 0),
+                A = start + first.A, B = start + first.B, C = start + first.Opposite, D = d == uint.MaxValue ? d : start + d, Cosine = cosine, Island = islands[first.Primitive][first.A] | (boundary ? MaterialBoundary : 0),
             });
         }
-        var meshKey = new object();
+        var shared = mesh.Primitives.Count == 0 ? null
+            : new SurfaceIslands(GpuBuffer.CreateWithData<uint>(device, islands.SelectMany(ids => ids).ToArray(), VkBufferUsageFlags.StorageBufferBit));
         return (lists.Select(list => list.Count == 0 ? null
                 : new FeatureEdges(GpuBuffer.CreateWithData<FeatureEdge>(device, list.ToArray(), VkBufferUsageFlags.StorageBufferBit), list.Count)).ToArray(),
-            islands.Select(ids => new SurfaceIslands(GpuBuffer.CreateWithData<uint>(device, ids, VkBufferUsageFlags.StorageBufferBit), meshKey)).ToArray());
+            shared);
     }
 
     public static Model Create(GpuDevice device, ModelData data) => new(device, data);
 
-    static Mesh Upload(GpuDevice device, ModelPrimitive p)
+    static bool IsSkinned(ModelPrimitive p) => p is { Joints: not null, Weights: not null };
+
+    static Vertex3D[] VerticesOf(ModelPrimitive p)
     {
         var vertices = new Vertex3D[p.Positions.Length];
         for (var i = 0; i < vertices.Length; i++)
             vertices[i] = new Vertex3D(p.Positions[i], p.Normals[i], p.TexCoords?[i] ?? default);
-        return Mesh.Create(device, vertices, p.Indices);
+        return vertices;
     }
 
     /// <summary>
-    /// A primitive's joints and weights, and its fans as Blender's importer keeps them (<see cref="CornerFans"/>): each
-    /// vertex's corners in Blender's order, and the file's normal as its two angles in the fan's rest space, which
-    /// normals.comp reads back in the posed fan's space.
+    /// A mesh's joints and weights, and its fans as Blender's importer keeps them (<see cref="CornerFans"/>; no fan crosses a
+    /// primitive): each vertex's corners in Blender's order, and the file's normal as its two angles in the fan's rest space,
+    /// which normals.comp reads back in the posed fan's space. All its primitives' together, their vertices and triangles
+    /// counted as the mesh's buffers have them; a primitive without joints in it (drawn at its node) keeps empty places.
     /// </summary>
-    static SkinData? SkinOf(GpuDevice device, ModelPrimitive p, CornerFans.Result? fans)
+    static SkinData? SkinOf(GpuDevice device, ModelMesh mesh, Mesh[] parts, CornerFans.Result?[] fans)
     {
-        if (p.Joints is not { } joints || p.Weights is not { } weights || fans is null)
+        if (fans.All(f => f is null))
             return null;
-        var influences = new SkinVertex[p.Positions.Length];
-        for (var i = 0; i < influences.Length; i++)
-            influences[i] = new SkinVertex
+        var count = mesh.Primitives.Sum(p => p.Positions.Length);
+        var influences = new SkinVertex[count];
+        var offsets = new List<uint>(count + 1);
+        var entries = new List<uint>();
+        var custom = new List<uint>(count * 2);
+        int vertex = 0, triangle = 0;
+        for (var p = 0; p < parts.Length; p++)
+        {
+            var primitive = mesh.Primitives[p];
+            var own = primitive.Positions.Length;
+            if (fans[p] is { } kept && primitive is { Joints: { } joints, Weights: { } weights })
             {
-                Joints01 = joints[i].J0 | (uint)joints[i].J1 << 16,
-                Joints23 = joints[i].J2 | (uint)joints[i].J3 << 16,
-                Weights = weights[i],
-            };
-        return new SkinData(
+                for (var i = 0; i < own; i++)
+                    influences[vertex + i] = new SkinVertex
+                    {
+                        Joints01 = joints[i].J0 | (uint)joints[i].J1 << 16,
+                        Joints23 = joints[i].J2 | (uint)joints[i].J3 << 16,
+                        Weights = weights[i],
+                    };
+                // Its own offsets but the last (the next primitive's first), then its corners, four to a triangle.
+                var before = (uint)entries.Count;
+                offsets.AddRange(kept.Fans.Take(own).Select(offset => before + offset));
+                entries.AddRange(kept.Fans.Skip(own + 1).Select(entry => (uint)triangle * 4 + entry));
+                custom.AddRange(kept.Custom);
+            }
+            else
+            {
+                offsets.AddRange(Enumerable.Repeat((uint)entries.Count, own));
+                custom.AddRange(Enumerable.Repeat(0u, own * 2));
+            }
+            vertex += own;
+            triangle += primitive.Indices.Length / 3;
+        }
+        offsets.Add((uint)entries.Count);
+        return new SkinData(count, parts[0].Vertices, parts[0].Indices,
             GpuBuffer.CreateWithData<SkinVertex>(device, influences, VkBufferUsageFlags.StorageBufferBit),
-            GpuBuffer.CreateWithData<uint>(device, fans.Fans, VkBufferUsageFlags.StorageBufferBit),
-            GpuBuffer.CreateWithData<uint>(device, fans.Custom, VkBufferUsageFlags.StorageBufferBit));
+            GpuBuffer.CreateWithData<uint>(device, [.. offsets, .. entries], VkBufferUsageFlags.StorageBufferBit),
+            GpuBuffer.CreateWithData<uint>(device, [.. custom], VkBufferUsageFlags.StorageBufferBit));
     }
 
     /// <summary>A model from a .glb (or .gltf) file (<see cref="GltfImport"/>).</summary>
@@ -273,6 +309,10 @@ public sealed class Model : IDisposable
         style ??= CelStyle.Default;
         world ??= pose == null ? _rest : Data.WorldMatrices(pose);
         var group = owner ?? new object();
+        // The joint matrices of each skin, and a skinning job for each mesh a skin moves, however many of its primitives and
+        // nodes draw it (Docs/Renderer-3D.md, "GPU skinning").
+        var joints = new Matrix4x4[Data.Skins.Count][];
+        var jobs = new Dictionary<(int Mesh, int Skin), SkinJob>();
         for (var node = 0; node < Data.Nodes.Count; node++)
         {
             var meshIndex = Data.Nodes[node].Mesh;
@@ -280,22 +320,25 @@ public sealed class Model : IDisposable
                 continue;
             var primitives = Data.Meshes[meshIndex].Primitives;
             // glTF skinning: each joint's matrix is its inverse bind matrix, then its transform in the pose.
-            var skin = Data.Nodes[node].Skin >= 0 ? Data.Skins[Data.Nodes[node].Skin] : null;
-            var joints = skin?.Joints.Select((joint, j) => skin.InverseBindMatrices[j] * world[joint]).ToArray();
+            var skin = Data.Nodes[node].Skin;
+            if (skin >= 0)
+                joints[skin] ??= Data.Skins[skin].Joints.Select((joint, j) => Data.Skins[skin].InverseBindMatrices[j] * world[joint]).ToArray();
+            var job = skin < 0 || _skins[meshIndex] is not { } data ? null
+                : jobs.TryGetValue((meshIndex, skin), out var known) ? known : jobs[(meshIndex, skin)] = new SkinJob(data, joints[skin]);
             for (var p = 0; p < primitives.Count; p++)
             {
                 var material = Data.MaterialOf(primitives[p]);
                 var (lit, shadow) = palette.Resolve(material, style);
                 var tone = palette.ToneOf(material);
                 var mesh = _meshes[meshIndex][p];
-                var item = joints != null && _skins[meshIndex][p] is { } data
-                    ? new DrawItem(mesh, transform, lit, material.DoubleSided) { Skin = Job(mesh, data, joints) }
+                var item = job != null && IsSkinned(primitives[p])
+                    ? new DrawItem(mesh, transform, lit, material.DoubleSided) { Skin = job, PosedBounds = PosedBounds(mesh, job.Joints) }
                     : new DrawItem(mesh, world[node] * transform, lit, material.DoubleSided);
                 item = item with
                 {
                     Shading = Shading.Cel, Shadow = shadow, Group = group, Part = node + 1, Ink = Data.Nodes[node].Ink,
                     CastsShadow = true, ReceivesShadows = scenery, Hatch = material.Hatch, Anchor = anchor ?? transform.Translation,
-                    Glow = tone?.Glow ?? material.Emission, Features = _features[meshIndex][p], Islands = _islands[meshIndex][p],
+                    Glow = tone?.Glow ?? material.Emission, Features = _features[meshIndex][p], Islands = _islands[meshIndex],
                     Band = tone?.Band, Shine = tone?.Shine, NewStyle = palette.NewStyle, OwnShadows = palette.NewStyle,
                 };
                 // Unlit (a Background shader): flat in its colour. An Emission shader alone: flat in
@@ -309,8 +352,8 @@ public sealed class Model : IDisposable
         }
     }
 
-    /// <summary>A skinning job: the posed bounds are the rest bounds' corners through every joint's matrix.</summary>
-    static SkinJob Job(Mesh mesh, SkinData data, Matrix4x4[] joints)
+    /// <summary>A skinned primitive's bounds in a pose (model space): its rest bounds' corners through every joint's matrix.</summary>
+    static (Vector3 Min, Vector3 Max) PosedBounds(Mesh mesh, Matrix4x4[] joints)
     {
         Vector3 min = new(float.MaxValue), max = new(float.MinValue);
         foreach (var joint in joints)
@@ -320,7 +363,7 @@ public sealed class Model : IDisposable
                     (corner & 2) == 0 ? mesh.BoundsMin.Y : mesh.BoundsMax.Y, (corner & 4) == 0 ? mesh.BoundsMin.Z : mesh.BoundsMax.Z), joint);
                 (min, max) = (Vector3.Min(min, point), Vector3.Max(max, point));
             }
-        return new SkinJob(mesh, data.Influences, data.Fans, data.Custom, joints, min, max);
+        return (min, max);
     }
 
     public void Dispose()
@@ -329,9 +372,9 @@ public sealed class Model : IDisposable
             mesh.Dispose();
         foreach (var features in _features.SelectMany(f => f))
             features?.Buffer.Dispose();
-        foreach (var islands in _islands.SelectMany(i => i))
-            islands.Buffer.Dispose();
-        foreach (var data in _skins.SelectMany(s => s))
+        foreach (var islands in _islands)
+            islands?.Buffer.Dispose();
+        foreach (var data in _skins)
         {
             data?.Influences.Dispose();
             data?.Fans.Dispose();

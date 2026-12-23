@@ -121,11 +121,12 @@ public class CornerNormalsTests(GpuFixture gpu)
     static IEnumerable<(int Mesh, int Primitive)> Drawn(ModelData data) =>
         data.Nodes.Where(n => n.Mesh >= 0).SelectMany(n => Enumerable.Range(0, data.Meshes[n.Mesh].Primitives.Count).Select(p => (n.Mesh, p)));
 
+    /// <summary>An item's indices, which count the vertices of its whole mesh, as <see cref="Renderer3D.Posed"/> gives them.</summary>
     static uint[] Indices(GpuDevice device, Mesh mesh)
     {
         var indices = new uint[mesh.IndexCount];
         using var readback = GpuBuffer.Create(device, (ulong)indices.Length * 4, 0, MemoryKind.Readback);
-        device.Immediate(c => c.CopyBuffer(mesh.Indices, readback, (ulong)indices.Length * 4));
+        device.Immediate(c => c.CopyBuffer(mesh.Indices, readback, (ulong)indices.Length * 4, (ulong)mesh.FirstIndex * 4));
         readback.Read<uint>(indices);
         return indices;
     }

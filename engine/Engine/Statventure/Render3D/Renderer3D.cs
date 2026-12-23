@@ -216,8 +216,11 @@ public readonly record struct DrawItem(Mesh Mesh, Matrix4x4 Model, Vector4 Color
     public Vector3 Anchor { get; init; }
     /// <summary>Its glow colour (linear; zero: none; Docs/Renderer-3D.md, "Glow").</summary>
     public Vector3 Glow { get; init; }
-    /// <summary>Posed on the GPU before drawing (a skinned mesh; Docs/Renderer-3D.md, "GPU skinning").</summary>
+    /// <summary>Posed on the GPU before drawing (a skinned mesh, one job for all its primitives; Docs/Renderer-3D.md, "GPU skinning").</summary>
     public SkinJob? Skin { get; init; }
+    /// <summary>A skinned item's bounds in its pose (its model's space); null: its mesh's own.</summary>
+    public (Vector3 Min, Vector3 Max)? PosedBounds { get; init; }
+    internal (Vector3 Min, Vector3 Max) Bounds => PosedBounds ?? (Mesh.BoundsMin, Mesh.BoundsMax);
     /// <summary>Its mesh's creases and open edges for the ink lines.</summary>
     public FeatureEdges? Features { get; init; }
     /// <summary>
@@ -433,6 +436,9 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// <summary>Tests: draw only the ink lines' coverage, white on black, in place of the view.</summary>
     internal bool InkCoverageOnly { get; set; }
 
+    /// <summary>Tests: leave no caster out of a shadow map, though none of it falls there.</summary>
+    internal bool EveryCasterInEveryMap { get; set; }
+
     [StructLayout(LayoutKind.Sequential)]
     struct Push
     {
@@ -484,6 +490,20 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         }
     }
 
+    /// <summary>
+    /// What a render did before its 3D pass (the tests' look at it; Docs/Renderer-3D.md, "Skinned meshes and shadow maps, what
+    /// they cost"): the meshes skinned (two dispatches each) with their vertices and the joint matrices uploaded for them, and
+    /// the draws and triangles of each of the sun's 16 maps and of the own shadow map.
+    /// </summary>
+    internal sealed class RenderWork
+    {
+        public int MeshesPosed, VerticesPosed, JointMatrices, OwnMapDraws, OwnMapTriangles;
+        public readonly int[] MapDraws = new int[SunDisc.Length], MapTriangles = new int[SunDisc.Length];
+    }
+
+    /// <summary>The last render's work.</summary>
+    internal RenderWork Work { get; private set; } = new();
+
     /// <summary>The device memory its skinning arenas hold now (the tests' look at it).</summary>
     internal ulong ArenaBytes => _arenas.Aggregate(0UL, (sum, arena) => sum + (arena?.Size ?? 0));
 
@@ -492,21 +512,29 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     readonly long[] _arenaFrames = new long[8];
     readonly ulong[] _arenaUsed = new ulong[8];
 
+    /// <summary>A posed mesh's place in an arena, in bytes (each starts at a multiple of 256).</summary>
+    static ulong ArenaSizeOf(SkinJob job) => (ulong)(job.Data.VertexCount * 32 + 255) / 256 * 256;
+
     /// <summary>
-    /// Skins every item with a skinning job (Docs/Renderer-3D.md, "GPU skinning"): skin.comp moves the
-    /// vertices into this frame's device memory, normals.comp gives them their normals as Blender's posed
-    /// mesh has them; returns each item's vertex address for drawing.
+    /// Skins every mesh its items draw in a pose (Docs/Renderer-3D.md, "GPU skinning"), each skinning job once a frame: the
+    /// items of a mesh's primitives share theirs, and one already posed in this frame (the same items in another view) is
+    /// drawn from where it is. skin.comp moves the vertices into this frame's device memory, normals.comp gives them their
+    /// normals as Blender's posed mesh has them; returns each item's vertex address for drawing.
     /// </summary>
     ulong[] Skin(Frame frame, IReadOnlyList<DrawItem> items)
     {
-        var addresses = items.Select(i => i.Mesh.Vertices.Address).ToArray();
-        var jobs = Enumerable.Range(0, items.Count).Where(i => items[i].Skin != null).ToList();
-        if (jobs.Count == 0)
-            return addresses;
+        var jobs = items.Select(i => i.Skin).OfType<SkinJob>().Where(j => j.Posed?.Frame != frame).Distinct().ToList();
+        if (jobs.Count > 0)
+            Pose(frame, jobs);
+        return items.Select(i => i.Skin?.Posed!.Value.Vertices ?? i.Mesh.Vertices.Address).ToArray();
+    }
+
+    void Pose(Frame frame, List<SkinJob> jobs)
+    {
         var slot = frame.Slot.Index;
         if (_arenaFrames[slot] != frame.Number)
             (_arenaFrames[slot], _arenaUsed[slot]) = (frame.Number, 0);
-        var need = _arenaUsed[slot] + (ulong)jobs.Sum(i => (items[i].Mesh.VertexCount * 32 + 255) / 256 * 256);
+        var need = _arenaUsed[slot] + jobs.Aggregate(0UL, (sum, job) => sum + ArenaSizeOf(job));
         if (_arenas[slot] is not { } arena || arena.Size < need)
         {
             // A bigger buffer: this frame's earlier posed vertices stay in the old one (released later).
@@ -515,52 +543,57 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             _arenaUsed[slot] = 0;
         }
         var commands = frame.Commands;
-        var posed = new ulong[items.Count];
         commands.BindPipeline(device.Pipelines.GetCompute("skin.comp"));
-        foreach (var i in jobs)
+        (Matrix4x4[]? Joints, ulong Address) uploaded = default;
+        foreach (var job in jobs)
         {
-            var job = items[i].Skin!;
-            posed[i] = arena.Address + _arenaUsed[slot];
-            _arenaUsed[slot] += (ulong)(job.Rest.VertexCount * 32 + 255) / 256 * 256;
-            PushSkin(commands, job, frame.Upload<Matrix4x4>(job.Joints), posed[i]);
+            // The meshes of one skin come one after another and share its joint matrices.
+            if (job.Joints != uploaded.Joints)
+            {
+                uploaded = (job.Joints, frame.Upload<Matrix4x4>(job.Joints));
+                Work.JointMatrices += job.Joints.Length;
+            }
+            var posed = arena.Address + _arenaUsed[slot];
+            _arenaUsed[slot] += ArenaSizeOf(job);
+            PushSkin(commands, job, uploaded.Address, posed);
+            job.Posed = (frame, posed);
         }
         commands.MemoryBarrier();
         commands.BindPipeline(device.Pipelines.GetCompute("normals.comp"));
-        foreach (var i in jobs)
-        {
-            PushNormals(commands, items[i].Skin!, posed[i]);
-            addresses[i] = posed[i];
-        }
+        foreach (var job in jobs)
+            PushNormals(commands, job, job.Posed!.Value.Vertices);
         commands.MemoryBarrier();
-        return addresses;
+        Work.MeshesPosed = jobs.Count;
+        Work.VerticesPosed = jobs.Sum(j => j.Data.VertexCount);
     }
 
     static void PushSkin(CommandList commands, SkinJob job, ulong joints, ulong posed)
     {
         commands.Push(new SkinPush
         {
-            Rest = job.Rest.Vertices.Address,
-            Influences = job.Influences.Address,
+            Rest = job.Data.Rest.Address,
+            Influences = job.Data.Influences.Address,
             Joints = joints,
             Posed = posed,
-            Count = (uint)job.Rest.VertexCount,
+            Count = (uint)job.Data.VertexCount,
         });
-        commands.Dispatch((job.Rest.VertexCount + 63) / 64);
+        commands.Dispatch((job.Data.VertexCount + 63) / 64);
     }
 
     static void PushNormals(CommandList commands, SkinJob job, ulong posed)
     {
-        commands.Push(new NormalsPush { Posed = posed, Fans = job.Fans.Address, Custom = job.Custom.Address, Indices = job.Rest.Indices.Address, Count = (uint)job.Rest.VertexCount });
-        commands.Dispatch((job.Rest.VertexCount + 63) / 64);
+        var data = job.Data;
+        commands.Push(new NormalsPush { Posed = posed, Fans = data.Fans.Address, Custom = data.Custom.Address, Indices = data.Indices.Address, Count = (uint)data.VertexCount });
+        commands.Dispatch((data.VertexCount + 63) / 64);
     }
 
     /// <summary>
-    /// A skinning job's posed vertices as the passes draw them (skin.comp, then normals.comp), read back: what the tests
-    /// hold to Blender's posed mesh (Docs/Renderer-3D.md, "GPU skinning, how it's done").
+    /// A skinning job's posed vertices, its whole mesh's, as the passes draw them (skin.comp, then normals.comp), read back:
+    /// what the tests hold to Blender's posed mesh (Docs/Renderer-3D.md, "GPU skinning, how it's done").
     /// </summary>
     internal Vertex3D[] Posed(SkinJob job)
     {
-        var size = (ulong)job.Rest.VertexCount * 32;
+        var size = (ulong)job.Data.VertexCount * 32;
         using var posed = GpuBuffer.Create(device, size, VkBufferUsageFlags.StorageBufferBit, MemoryKind.Device);
         using var joints = GpuBuffer.CreateWithData<Matrix4x4>(device, job.Joints, VkBufferUsageFlags.StorageBufferBit);
         using var readback = GpuBuffer.Create(device, size, 0, MemoryKind.Readback);
@@ -574,7 +607,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             commands.MemoryBarrier();
             commands.CopyBuffer(posed, readback, size);
         });
-        var vertices = new Vertex3D[job.Rest.VertexCount];
+        var vertices = new Vertex3D[job.Data.VertexCount];
         readback.Read<Vertex3D>(vertices);
         return vertices;
     }
@@ -811,7 +844,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             var draw = frame.Upload<DrawData>([draws[i] with { Shadow = new Vector4(item.NewStyle ? item.Glow : Vector3.Zero, 1) }]);
             commands.BindIndexBuffer(item.Mesh.Indices);
             commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
-            commands.DrawIndexed(item.Mesh.IndexCount);
+            commands.DrawIndexed(item.Mesh.IndexCount, firstIndex: item.Mesh.FirstIndex);
         }
         commands.EndRendering();
         var size = new Vector2(target.Width, target.Height);
@@ -899,7 +932,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             var draw = frame.Upload<DrawData>([new DrawData { Model = item.Model, NormalMatrix = item.Model, Shadow = new Vector4(item.Glow, 1), Surface = models[i] }]);
             commands.BindIndexBuffer(item.Mesh.Indices);
             commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = sceneAddress });
-            commands.DrawIndexed(item.Mesh.IndexCount);
+            commands.DrawIndexed(item.Mesh.IndexCount, firstIndex: item.Mesh.FirstIndex);
         }
         commands.EndRendering();
         if (particles.Glowing > 0)
@@ -962,20 +995,24 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     /// <summary>
     /// The sun's view for the shadow map: orthographic along the light, fitted around the receivers
     /// the camera sees (widened by how far a shadow's soft edge can reach) and deep enough for every
-    /// caster. Null when nothing receives shadows in view.
+    /// caster. Null when nothing receives shadows in view. <paramref name="inLight"/> takes the bounds of each item that casts
+    /// or receives in the light's view (what the maps leave out goes by them).
     /// </summary>
-    static (Matrix4x4 View, Matrix4x4 Projection, Vector2 Size, float Depth, float Far)? FitShadow(IReadOnlyList<DrawItem> items, Camera camera, float aspect, Vector3 toward, float tanHalfAngle)
+    static (Matrix4x4 View, Matrix4x4 Projection, Vector2 Min, Vector2 Size, float Depth, float Far)? FitShadow(IReadOnlyList<DrawItem> items, Camera camera, float aspect, Vector3 toward, float tanHalfAngle,
+        (Vector3 Min, Vector3 Max)[] inLight)
     {
         var up = MathF.Abs(toward.Y) < 0.99f ? Vector3.UnitY : Vector3.UnitZ;
         var view = Matrix4x4.CreateLookAt(Vector3.Zero, -toward, up);
         Vector3 casterMin = new(float.MaxValue), casterMax = new(float.MinValue);
         Vector3 receiverMin = new(float.MaxValue), receiverMax = new(float.MinValue);
         Vector3 worldMin = new(float.MaxValue), worldMax = new(float.MinValue);
-        foreach (var item in items)
+        for (var i = 0; i < items.Count; i++)
         {
+            var item = items[i];
             if (!item.CastsShadow && !item.ReceivesShadows)
                 continue;
-            var (low, high) = item.Skin is { } skin ? (skin.BoundsMin, skin.BoundsMax) : (item.Mesh.BoundsMin, item.Mesh.BoundsMax);
+            var (low, high) = item.Bounds;
+            Vector3 lightMin = new(float.MaxValue), lightMax = new(float.MinValue);
             for (var corner = 0; corner < 8; corner++)
             {
                 var local = new Vector3((corner & 1) == 0 ? low.X : high.X, (corner & 2) == 0 ? low.Y : high.Y, (corner & 4) == 0 ? low.Z : high.Z);
@@ -983,11 +1020,13 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
                 var light = Vector3.Transform(world, view);
                 worldMin = Vector3.Min(worldMin, world);
                 worldMax = Vector3.Max(worldMax, world);
-                if (item.CastsShadow)
-                    (casterMin, casterMax) = (Vector3.Min(casterMin, light), Vector3.Max(casterMax, light));
-                if (item.ReceivesShadows)
-                    (receiverMin, receiverMax) = (Vector3.Min(receiverMin, light), Vector3.Max(receiverMax, light));
+                (lightMin, lightMax) = (Vector3.Min(lightMin, light), Vector3.Max(lightMax, light));
             }
+            inLight[i] = (lightMin, lightMax);
+            if (item.CastsShadow)
+                (casterMin, casterMax) = (Vector3.Min(casterMin, lightMin), Vector3.Max(casterMax, lightMax));
+            if (item.ReceivesShadows)
+                (receiverMin, receiverMax) = (Vector3.Min(receiverMin, lightMin), Vector3.Max(receiverMax, lightMax));
         }
         if (receiverMin.X > receiverMax.X)
             return null;
@@ -1038,7 +1077,59 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             0, -2 / size.Y, 0, 0,
             0, 0, 1 / (far - near), 0,
             -(max.X + min.X) / size.X, (max.Y + min.Y) / size.Y, far / (far - near), 1);
-        return (view, projection, size, far - near, far);
+        return (view, projection, min, size, far - near, far);
+    }
+
+    /// <summary>
+    /// What a shadow map draws in one call: a run of a mesh's triangles from its (posed) vertices, by its draw data's address,
+    /// with its bounds in the light's view.
+    /// </summary>
+    readonly record struct Cast(GpuBuffer Indices, int FirstIndex, int IndexCount, ulong Vertices, ulong Draw, Vector3 Min, Vector3 Max);
+
+    /// <summary>
+    /// The items at <paramref name="casters"/> as the shadow maps draw them: a shadow doesn't tell materials apart, so the
+    /// primitives of one mesh, which lie one after another in its buffers, are one draw where they are drawn together.
+    /// </summary>
+    static List<Cast> CastsOf(Frame frame, IReadOnlyList<DrawItem> items, ulong[] vertices, IEnumerable<int> casters, (Vector3 Min, Vector3 Max)[]? inLight)
+    {
+        var casts = new List<Cast>();
+        var model = default(Matrix4x4);
+        foreach (var i in casters)
+        {
+            var (item, mesh) = (items[i], items[i].Mesh);
+            var (min, max) = inLight?[i] ?? default;
+            // The same vertices (so the same mesh in the same pose), and the triangles that follow.
+            if (casts.Count > 0 && casts[^1] is var last && last.Vertices == vertices[i] && last.FirstIndex + last.IndexCount == mesh.FirstIndex && model == item.Model)
+            {
+                casts[^1] = last with { IndexCount = last.IndexCount + mesh.IndexCount, Min = Vector3.Min(last.Min, min), Max = Vector3.Max(last.Max, max) };
+                continue;
+            }
+            model = item.Model;
+            casts.Add(new Cast(mesh.Indices, mesh.FirstIndex, mesh.IndexCount, vertices[i], frame.Upload<DrawData>([new DrawData { Model = model, NormalMatrix = model }]), min, max));
+        }
+        return casts;
+    }
+
+    static void DrawCast(CommandList commands, in Cast cast, ulong scene, ref int draws, ref int triangles)
+    {
+        commands.BindIndexBuffer(cast.Indices);
+        commands.Push(new Push { Vertices = cast.Vertices, Draw = cast.Draw, Scene = scene });
+        commands.DrawIndexed(cast.IndexCount, firstIndex: cast.FirstIndex);
+        draws++;
+        triangles += cast.IndexCount / 3;
+    }
+
+    /// <summary>
+    /// Whether a caster can fall into the map from the sun's point <paramref name="u"/> (its offset from the centre, as a
+    /// tangent), which covers <paramref name="low"/> to <paramref name="high"/> of the light's view: its bounds there, moved
+    /// as the map's shear moves their nearest and their farthest side.
+    /// </summary>
+    static bool Reaches(in Cast cast, Vector2 u, Vector2 low, Vector2 high)
+    {
+        Vector2 near = u * cast.Max.Z, far = u * cast.Min.Z;
+        var min = new Vector2(cast.Min.X, cast.Min.Y) - Vector2.Max(near, far);
+        var max = new Vector2(cast.Max.X, cast.Max.Y) - Vector2.Min(near, far);
+        return min.X <= high.X && max.X >= low.X && min.Y <= high.Y && max.Y >= low.Y;
     }
 
     /// <summary>
@@ -1070,7 +1161,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
                 continue;
             if (item.CastsShadow)
                 casters.Add(i);
-            var (low, high) = item.Skin is { } skin ? (skin.BoundsMin, skin.BoundsMax) : (item.Mesh.BoundsMin, item.Mesh.BoundsMax);
+            var (low, high) = item.Bounds;
             for (var corner = 0; corner < 8; corner++)
             {
                 var local = new Vector3((corner & 1) == 0 ? low.X : high.X, (corner & 2) == 0 ? low.Y : high.Y, (corner & 4) == 0 ? low.Z : high.Z);
@@ -1131,6 +1222,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
         float time = 0, IReadOnlyList<Particle>? particles = null)
     {
         style ??= CelStyle.Default;
+        Work = new RenderWork();
         var commands = frame.Commands;
         // Particles in front of the camera, far to near; the glowing ones also on their own.
         var quads = InkCoverageOnly || particles is null ? [] : particles.Select(p => ParticleQuad.Of(p, camera, target.Height, scale))
@@ -1175,13 +1267,8 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             commands.SetViewport(0, 0, RenderTarget3D.OwnShadowSize, RenderTarget3D.OwnShadowSize);
             commands.SetScissor(0, 0, RenderTarget3D.OwnShadowSize, RenderTarget3D.OwnShadowSize);
             var ownAddress = frame.Upload<SceneData>([scene with { ViewProjection = own.ViewProjection, View = own.View }]);
-            foreach (var i in own.Casters)
-            {
-                var draw = frame.Upload<DrawData>([new DrawData { Model = items[i].Model, NormalMatrix = items[i].Model }]);
-                commands.BindIndexBuffer(items[i].Mesh.Indices);
-                commands.Push(new Push { Vertices = vertices[i], Draw = draw, Scene = ownAddress });
-                commands.DrawIndexed(items[i].Mesh.IndexCount);
-            }
+            foreach (var cast in CastsOf(frame, items, vertices, own.Casters, null))
+                DrawCast(commands, cast, ownAddress, ref Work.OwnMapDraws, ref Work.OwnMapTriangles);
             commands.EndRendering();
             commands.Transition(target.OwnShadowMap, VkImageLayout.ShaderReadOnlyOptimal);
             scene.OwnLightViewProjection = own.ViewProjection;
@@ -1189,13 +1276,16 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             scene.OwnShadowTexel = own.Texel;
             scene.OwnShadowRadius = BlenderShadowRadius(camera, aspect, direction);
         }
-        if (direction != Vector3.Zero && sun.Strength > 0 && FitShadow(items, camera, aspect, direction, tanHalfAngle) is { } fit)
+        var inLight = new (Vector3 Min, Vector3 Max)[items.Count];
+        if (direction != Vector3.Zero && sun.Strength > 0 && FitShadow(items, camera, aspect, direction, tanHalfAngle, inLight) is { } fit)
         {
             var lightViewProjection = fit.View * fit.Projection;
             commands.BeginRendering([], new DepthAttachment(target.ShadowMap, LoadAction.Clear, 0f));
             commands.BindPipeline(ShadowPipeline);
-            var draws = Enumerable.Range(0, items.Count).Where(i => items[i].CastsShadow)
-                .Select(i => (items[i].Mesh, Vertices: vertices[i], Draw: frame.Upload<DrawData>([new DrawData { Model = items[i].Model, NormalMatrix = items[i].Model }]))).ToList();
+            var casts = CastsOf(frame, items, vertices, Enumerable.Range(0, items.Count).Where(i => items[i].CastsShadow), inLight);
+            // What the maps cover, and a texel round it for what a caster's place rounds to.
+            var margin = fit.Size / RenderTarget3D.ShadowSize;
+            Vector2 low = fit.Min - margin, high = fit.Min + fit.Size + margin;
             for (var tile = 0; tile < SunDisc.Length; tile++)
             {
                 // Seen from a point of the sun's disc, the scene shifts by its distance times the
@@ -1208,12 +1298,9 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
                 int x = tile % RenderTarget3D.ShadowTiles * RenderTarget3D.ShadowSize, y = tile / RenderTarget3D.ShadowTiles * RenderTarget3D.ShadowSize;
                 commands.SetViewport(x, y, RenderTarget3D.ShadowSize, RenderTarget3D.ShadowSize);
                 commands.SetScissor(x, y, RenderTarget3D.ShadowSize, RenderTarget3D.ShadowSize);
-                foreach (var (mesh, shadowVertices, draw) in draws)
-                {
-                    commands.BindIndexBuffer(mesh.Indices);
-                    commands.Push(new Push { Vertices = shadowVertices, Draw = draw, Scene = shadowAddress });
-                    commands.DrawIndexed(mesh.IndexCount);
-                }
+                foreach (var cast in casts)
+                    if (EveryCasterInEveryMap || Reaches(cast, u, low, high))
+                        DrawCast(commands, cast, shadowAddress, ref Work.MapDraws[tile], ref Work.MapTriangles[tile]);
             }
             commands.EndRendering();
             commands.Transition(target.ShadowMap, VkImageLayout.ShaderReadOnlyOptimal);
@@ -1245,13 +1332,13 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             owners[models[index]] ??= items[index].Group ?? items[index];
         // Each mesh drawn (its model, its mesh and its node: the primitives of one mesh share it) a number of its own; with
         // a vertex's island it makes the sample's sheet (mesh.vert).
-        var meshes = new Dictionary<(uint, object, int), uint>();
+        var meshes = new Dictionary<(uint, SurfaceIslands, int), uint>();
         var sheets = new uint[items.Count];
         for (var index = 0; index < items.Count; index++)
         {
             var item = items[index];
             sheets[index] = item.Islands is { } islands
-                ? meshes.TryGetValue((models[index], islands.Mesh, item.Part), out var known) ? known : meshes[(models[index], islands.Mesh, item.Part)] = (uint)index
+                ? meshes.TryGetValue((models[index], islands, item.Part), out var known) ? known : meshes[(models[index], islands, item.Part)] = (uint)index
                 : (uint)index;
         }
         var ink = false;
@@ -1286,7 +1373,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
             drawAddresses[index] = draw;
             commands.BindIndexBuffer(item.Mesh.Indices);
             commands.Push(new Push { Vertices = vertices[index], Draw = draw, Scene = sceneAddress });
-            commands.DrawIndexed(item.Mesh.IndexCount);
+            commands.DrawIndexed(item.Mesh.IndexCount, firstIndex: item.Mesh.FirstIndex);
         }
         commands.EndRendering();
 

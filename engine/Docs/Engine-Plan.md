@@ -5822,6 +5822,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   chances and damage by the same functions the numbers shown before it come from, what is worn, what saves a life, one rule
   for every fall, a hero's answer to damage that waits for the player's word. Held to 270 old fights, blow by blow; 12 part
   where the user's GM5-5, GM5-7 and GM5-16 say so. `Docs/Game/Combat.md`, "How it works", "Step A4".
+- **GM5 step B2: skinning once a mesh, fewer shadow draws (2026-12-23, the same cloud session, lavapipe).** A mesh in a pose is
+  skinned once a frame for all its materials, shadow maps and views (sixteen figures: 160 dispatches, 528 before), and each
+  of the sun's maps draws a mesh once and only if it can fall there. The engine's tests' 344 pictures are the same, byte for
+  byte. Owed: its times on the PC (`Tools/Scripts/figure-benchmark.sh`). `Docs/Renderer-3D.md`, "Skinned meshes and shadow
+  maps, what they cost".
 - **GM6 started beside GM5 (2026-12-23, docs only, the same cloud session).** The user's go: "Take 2 more agents and start with GM6
   while GM5 works". `Docs/Game/Towns.md` is the design: the user's GM6-1 to GM6-14, 49 faults of the old towns, 22 steps in
   four waves. The old rules are in `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. Step A1 done
