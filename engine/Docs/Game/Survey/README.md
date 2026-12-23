@@ -53,6 +53,29 @@ where each content table lives (file and lines); the art (how it is made today, 
 placeholder, the engine's new look, every kind of visual the port must produce); audio; saves; open questions; and an
 appendix on the other files (`objects/`, `music/`, `index.html`, `desktop/`, the test client).
 
+## Added for GM5: the old battle's rules (2026-12-23)
+
+Two files written the same way, by two read-only workers side by side, for GM5's design (`Docs/Game/Combat.md`): the
+old battle rule by rule, with formulas, the order in which things happen, every random draw, the lines they stand on in
+the old game at `63aeeeda`, and its faults. A snapshot like the four above, on its own date; the design wins where they
+differ.
+
+**`combat-rules-a.md`** (`combat-engine.js` and `combat.js` 1–2956): the battle's state and what a save keeps, the
+fighters' values, turn order and a turn's start, a blow from its choice to its last effect, every effect type read
+there, timed effects, falls, rewards, defeat and victory, the places later milestones hook into, faults F1–F34. Its
+reader ran the old game's code: 639 random strikes and 500 random heroes against the written formulas, no difference.
+
+**`combat-rules-b.md`** (`combat.js` 3917–7041 and `combat-ai.js`): the effect interpreter, items, poisons, ingredients,
+stances, Meditate and Run, the AI's forecasts, candidates, scores and plan, the screen's content, the enemy files'
+checks, the battle's setup and start, saving and restoring, 42 faults. From reading, its formulas run where marked.
+
+Not covered by either: the bosses' mechanics (`combat.js` 2957–3916; GM13, GM14, GM16).
+
+**Running the old battle.** `Tools/OldGameOracle/shared/battle/` loads the old game's own scripts, unchanged, in plain
+Node behind a stub page (no Electron; about a second): `load.cjs`, `kit.cjs` (a hero, a battle, scripted draws, the log)
+and `faults.cjs`, which shows 19 of the faults happening (`node Tools/OldGameOracle/shared/battle/faults.cjs`). Drawing,
+sound, waits, clicks and real saves still need the test client.
+
 ## Corrections
 
 `Docs/Game-Plan.md`, "Cross-cutting", "Corrections to the survey", records what was found against the repo on
