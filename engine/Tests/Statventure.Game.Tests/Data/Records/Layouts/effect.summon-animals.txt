@@ -1,0 +1,7 @@
+effect.summon-animals 1
+  1 raceIds: list<string> = []
+  2 classId: string = "beast"
+  3 levelFactor: float64 = 0
+  4 minimumLevel: int32 = 1
+  5 maximumLevel: int32? = null
+  6 count: int32 = 1

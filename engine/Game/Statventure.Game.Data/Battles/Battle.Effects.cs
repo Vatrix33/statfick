@@ -8,7 +8,7 @@ public sealed partial class Battle
 {
     /// <summary>
     /// Puts a lasting effect on a fighter, by the rules: nothing on the fallen, nothing harmful on one immune to it (but what
-    /// can't be prevented), no stun on the steadfast. The same source's same effect is replaced, and one stun at most is
+    /// can't be prevented), no stun on the steadfast and those whom none holds. The same source's same effect is replaced, and one stun at most is
     /// there: the longer (GM5-8). Gives whether it took hold.
     /// </summary>
     internal bool Put(Fighter fighter, TimedEffect effect)
@@ -27,10 +27,12 @@ public sealed partial class Battle
     }
 
     // Whether the fighter can't have an effect: a harmful one that can be kept off, on one immune to those, a stun on the
-    // steadfast, or a status it withstands.
+    // steadfast or one whose class is immune to it, or a status it withstands.
     bool Refuses(Fighter fighter, TimedEffect effect) =>
-        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun && fighter.Bears<BattleEffect.Steadfast>()
+        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun && CannotBeStunned(fighter)
         || effect.Effect is BattleEffect.Status status && Withstands(fighter, status, effect.Unpreventable);
+
+    bool CannotBeStunned(Fighter fighter) => fighter.Bears<BattleEffect.Steadfast>() || ClassEffects<StunImmunity>(fighter).Any();
 
     // Puts an effect on a fighter; whoever can't have it says so.
     void Afflict(Fighter fighter, TimedEffect effect, Cause cause)

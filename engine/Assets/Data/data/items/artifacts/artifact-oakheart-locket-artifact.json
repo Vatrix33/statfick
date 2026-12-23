@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.stat-permanent-percent": 1
   },
   "name": "Oakheart Locket",

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 
@@ -305,20 +306,21 @@ public class FighterValuesTests
     [Fact]
     public void TheClassesPartCountsInABattle()
     {
-        // GM8's totals, made up here: percentages with the permanent ones, flat amounts, then the caps.
-        static FighterValues Values(ClassSheetTotals classes)
+        // A passive made up here: percentages with the permanent ones, flat amounts, then the caps.
+        static FighterValues Values(params Effect[] effects)
         {
             var hero = Hero();
-            var sheets = OldScenes.Rules.Sheets with { Classes = sheet => sheet.Level == hero.Sheet.Level ? classes : ClassSheetTotals.None };
-            return new Battle(new(ItemRulesTests.Rules, sheets), [hero, Enemy(Sheet(level: 5))]).ValuesOf(hero);
+            var kit = new ClassKit { Passives = [new() { Id = "test:hide", Name = "Hide", Effects = [.. effects.Select(effect => new StandingEffect { Effect = effect })] }] };
+            var rules = new BattleRules(ItemRulesTests.Rules, OldScenes.Rules.Sheets) { Classes = sheet => sheet.Level == hero.Sheet.Level ? kit : ClassKit.None };
+            return new Battle(rules, [hero, Enemy(Sheet(level: 5))]).ValuesOf(hero);
         }
-        var plain = Values(ClassSheetTotals.None);
+        var plain = Values();
         Assert.Equal(5, plain.Armor);
-        var percent = Values(new() { DefensePermanentPercent = new(100, 50) });
+        var percent = Values(new DefensePermanentPercent { Target = DefenseKeys.Armor, Amount = 100 }, new DefensePermanentPercent { Target = DefenseKeys.Evasion, Amount = 50 });
         Assert.Equal((10, Math.Floor(plain.Evasion * 1.5)), (percent.Armor, percent.Evasion));
-        var flat = Values(new() { DefenseFlat = new(7, 3) });
+        var flat = Values(new ArmorFlat { Amount = 7 }, new EvasionFlat { Amount = 3 });
         Assert.Equal((12, plain.Evasion + 3), (flat.Armor, flat.Evasion));
-        var capped = Values(new() { DefenseCap = new(2, 1) });
+        var capped = Values(new DefenseCap { Target = DefenseKeys.Armor, Amount = 2 }, new DefenseCap { Target = DefenseKeys.Evasion, Amount = 1 });
         Assert.Equal((2, 1), (capped.Armor, capped.Evasion));
     }
 

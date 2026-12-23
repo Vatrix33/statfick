@@ -1,11 +1,12 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Forge;
 using static Statventure.Game.Data.Actors.JsNumbers;
 
 namespace Statventure.Game.Data.Items;
 
-/// <summary>A weapon's Crit Rating by its sources (the old <c>weaponCritRating</c>'s result; the classes' part GM8's, 0 until then).</summary>
+/// <summary>A weapon's Crit Rating by its sources (the old <c>weaponCritRating</c>'s result).</summary>
 public sealed record CritRating(double Base, double Luck, double Affinity, double Classes, double Artifacts, double Equipment)
 {
     /// <summary>The sum, added in the old order.</summary>
@@ -14,7 +15,7 @@ public sealed record CritRating(double Base, double Luck, double Affinity, doubl
 
 // The values (app.js 479–483, 1192–1325, 3605–3705): an item's power, accuracy and crit with the wearer's sheet, the worn
 // equipment's defence, caps, HP percentage and Speed lock, the worn artifacts' fold, and the sheet's two seams built from
-// the gear. The classes' terms are GM8's (0 here, as the old empty class totals give), the battle's GM5's (outside a
+// the gear. The classes' terms are ClassFold's (GM5 step A8), read from the sheet's class totals, the battle's GM5's (outside a
 // battle the old Combat.armorForEquipment gives none).
 public sealed partial class ItemRules
 {
@@ -34,11 +35,11 @@ public sealed partial class ItemRules
 
     /// <summary>
     /// The old <c>calculateArtifactEffectsUncached</c> for the sheet (step 8's <see cref="ArtifactFold"/>): the worn artifacts,
-    /// the purse's worth (<see cref="ShopRules.WalletValue(Purse)"/>, Treasure Seeker's Luck per Platinum) and the Relic
-    /// Warden's level (GM8's class; 0 until then).
+    /// the purse's worth (<see cref="ShopRules.WalletValue(Purse)"/>, Treasure Seeker's Luck per Platinum). What a class makes of
+    /// them is <see cref="ClassFold.Into"/>'s.
     /// </summary>
     public ArtifactSheetTotals ArtifactTotals(ActorSheet sheet) =>
-        ArtifactFold.Of(WornArtifacts(sheet).Select(item => item.Artifact!), ShopRules.WalletValue(sheet.Purse), 0);
+        ArtifactFold.Of(WornArtifacts(sheet).Select(item => item.Artifact!), ShopRules.WalletValue(sheet.Purse));
 
     /// <summary>The old <c>equippedDefenseItems</c> (1232–1236): the armour slot's and the off hand's items that are armour.</summary>
     public IReadOnlyList<GameItem> WornDefenseItems(ActorSheet sheet) =>
@@ -136,8 +137,9 @@ public sealed partial class ItemRules
         var artifacts = context.Artifacts(sheet);
         var artifactPowerFlat = artifacts.WeaponPowerFlat + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponPowerFlat));
         var artifactPowerPercent = artifacts.WeaponPowerPercent + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponPowerPercent));
-        // The classes' scalings, flat, percent and multiplier, and the quarterstaffs' unarmed bonuses: GM8's (0, 0, 1, 0 now).
-        return (basePower + artifactPowerFlat + 0 + 0) * (1 + ((artifactPowerPercent + 0 + 0) / 100)) * 1 * (1 + JsValues.ToNumber(item.FinalPowerPercent) / 100);
+        var classes = context.Classes(sheet);
+        return (basePower + artifactPowerFlat + ClassFold.PowerFlat(classes, item, key => Stat(values, key)))
+            * (1 + ((artifactPowerPercent + ClassFold.PowerPercent(classes, item)) / 100)) * ClassFold.PowerFactor(classes) * (1 + JsValues.ToNumber(item.FinalPowerPercent) / 100);
     }
 
     /// <summary>
@@ -159,22 +161,23 @@ public sealed partial class ItemRules
     /// floored power, times its armour bonus, floored), plus the artifacts' Armor, times their and the pieces' total
     /// percentages; the Evasion lost to the pieces' debuffs (rounded); the Evasion added by their effects and bonuses and the
     /// artifacts'; the Evasion percentage of the pieces, the held weapons' (<c>evasion-percent</c>) and the artifacts'. The
-    /// classes' terms (armour by type, the heavy armour reductions) are GM8's, 0 here.
+    /// classes raise the armour of a type and spare a share of what heavy armour takes.
     /// </summary>
     public EquipmentDefense EquipmentDefense(ActorSheet sheet, SheetContext context, AttributeValues values)
     {
         var armorItems = WornDefenseItems(sheet);
         var artifacts = context.Artifacts(sheet);
+        var classes = context.Classes(sheet);
         var baseEquipmentArmor = armorItems.Aggregate(0.0, (total, item) =>
         {
             var itemArmor = (item.ArmorValue + Math.Floor(ItemPower(item, sheet, context, values))) * (1 + JsValues.ToNumber(item.ArmorPercent) / 100);
-            return total + Math.Floor(itemArmor * (1 + 0.0 / 100));
+            return total + Math.Floor(itemArmor * (1 + ClassFold.ArmorPercent(classes, item) / 100));
         });
         var totalArmorPercent = armorItems.Aggregate(0.0, (sum, item) => sum + JsValues.ToNumber(item.ArmorTotalPercent));
         var equipmentArmor = Math.Floor((baseEquipmentArmor + artifacts.ArmorFlat) * (1 + ((artifacts.ArmorPercent + totalArmorPercent) / 100)));
-        const double heavyPenaltyShare = 1;
+        var heavyPenaltyShare = 1 - Math.Clamp(classes.HeavyArmorEvasionPenaltyReduction, 0, 100) / 100;
         var baseEvasionDebuff = armorItems.Aggregate(0.0, (total, item) => total + item.EvasionDebuff * (item.Type == "heavy" ? heavyPenaltyShare : 1));
-        var evasionDebuff = Math.Max(0, Round(baseEvasionDebuff) - 0);
+        var evasionDebuff = Math.Max(0, Round(baseEvasionDebuff));
         var equipmentEvasion = armorItems.SelectMany(item => item.Effects).OfType<EvasionFlat>().Aggregate(0.0, (sum, effect) => sum + effect.Amount)
             + armorItems.Aggregate(0.0, (sum, item) => sum + JsValues.ToNumber(item.EvasionFlat));
         var armorEvasionPercent = armorItems.Aggregate(0.0, (sum, item) =>
@@ -188,10 +191,15 @@ public sealed partial class ItemRules
 
     /// <summary>
     /// The old <c>calculateWeaponHitChance(item, values)</c> (3652–3667): 30 plus the two scalings' attributes plus the
-    /// artifacts' Accuracy, at least 70, times their percentage, floored and at least 0, plus the weapon's own hit bonus.
+    /// artifacts' and the classes' Accuracy, at least 70, times their percentages, floored and at least 0, plus the weapon's own
+    /// hit bonus; 100 for a class that never misses with it.
     /// </summary>
     public double HitChance(GameItem item, ActorSheet sheet, SheetContext context, AttributeValues? values = null)
     {
+        var classes = context.Classes(sheet);
+        if (ClassFold.AlwaysHits(classes, item))
+            return 100;
+        var (classHitFlat, classHitPercent) = ClassFold.Accuracy(classes, item);
         values ??= ActorRules.CurrentAttributes(sheet, context);
         var primaryValue = item.Primary?.None == true ? 0 : Stat(values, item.Primary?.Key);
         var secondaryValue = item.Secondary?.None == true ? 0 : Stat(values, item.Secondary?.Key);
@@ -199,13 +207,13 @@ public sealed partial class ItemRules
         var artifacts = context.Artifacts(sheet);
         var artifactHitFlat = artifacts.WeaponHitFlat + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponHitFlat));
         var artifactHitPercent = artifacts.WeaponHitPercent + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponHitPercent));
-        var accuracy = Math.Max(70, baseHitChance + artifactHitFlat + 0 + 0);
-        return Math.Max(0, Math.Floor(accuracy * (1 + ((artifactHitPercent + 0 + 0) / 100)))) + JsValues.ToNumber(item.HitBonus);
+        var accuracy = Math.Max(70, baseHitChance + artifactHitFlat + classHitFlat);
+        return Math.Max(0, Math.Floor(accuracy * (1 + ((artifactHitPercent + classHitPercent) / 100)))) + JsValues.ToNumber(item.HitBonus);
     }
 
     /// <summary>
     /// The old <c>weaponCritRating(item, values)</c> (3671–3682): the weapon's base (5 when it has none), 0.15 per point of
-    /// Luck (0 or more), 0.1 more per point when it scales with Luck, the artifacts' (theirs and by its type), its own bonus.
+    /// Luck (0 or more), 0.1 more per point when it scales with Luck, the classes', the artifacts' (theirs and by its type), its own bonus.
     /// </summary>
     public CritRating CritRatingOf(GameItem item, ActorSheet sheet, SheetContext context, AttributeValues? values = null)
     {
@@ -214,13 +222,13 @@ public sealed partial class ItemRules
         var luck = Math.Max(0, JsValues.ToInteger(values.Luck));
         var luckScaling = new[] { item.Primary, item.Secondary }.Any(component => component is { None: false, Key: AttributeKeys.Luck });
         var baseRating = JsValues.ToNumber(item.CritBase ?? double.NaN, 5);
-        return new CritRating(baseRating, luck * 0.15, luckScaling ? luck * 0.1 : 0, 0,
+        return new CritRating(baseRating, luck * 0.15, luckScaling ? luck * 0.1 : 0, ClassFold.CritRating(context.Classes(sheet), item),
             artifacts.WeaponCritFlat + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponCritFlat)), JsValues.ToNumber(item.CritBonus));
     }
 
-    /// <summary>The old <c>calculateWeaponCritChance</c> (3684–3688): the rating's chance (<see cref="CritRules.CritChanceFromRating"/>).</summary>
+    /// <summary>The old <c>calculateWeaponCritChance</c> (3684–3688): the rating's chance (<see cref="CritRules.CritChanceFromRating"/>), 0 for a class whose hits are never critical.</summary>
     public double CritChance(GameItem item, ActorSheet sheet, SheetContext context, AttributeValues? values = null) =>
-        CritRules.CritChanceFromRating(CritRatingOf(item, sheet, context, values).Total);
+        ClassFold.NeverCritical(context.Classes(sheet)) ? 0 : CritRules.CritChanceFromRating(CritRatingOf(item, sheet, context, values).Total);
 
     /// <summary>The old <c>forgedArmorValue</c> (3953–3955): the piece's armour plus its floored power, times its armour bonus, floored.</summary>
     public double ForgedArmorValue(GameItem item, ActorSheet sheet, SheetContext context) =>

@@ -3,7 +3,7 @@
     "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.defense-flat-per-enemy": 1,
     "race.swatch": 1
   },

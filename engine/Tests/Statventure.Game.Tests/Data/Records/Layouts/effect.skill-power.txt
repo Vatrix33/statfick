@@ -1,0 +1,6 @@
+effect.skill-power 1
+  1 base: float64 = 0
+  2 primary: string = ""
+  3 primaryRatio: float64 = 0
+  4 secondary: string = ""
+  5 secondaryRatio: float64 = 0

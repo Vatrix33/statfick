@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.turn-start-star": 1
   },
   "name": "Starfall Orb",

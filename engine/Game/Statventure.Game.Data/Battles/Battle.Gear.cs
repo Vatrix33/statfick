@@ -35,6 +35,7 @@ public sealed partial class Battle
                 else if (effect is DamageCharge charge)
                     Charge(fighter, item, charge, JsNumbers.ToInt(Math.Min(charge.Maximum, fighter.Tally.ChargesOf(item, charge) + 1)), charge.Maximum);
         CallAid(fighter);
+        ClassesAnswerLowHp(fighter);
         if (by is { Alive: true } && by.Side != fighter.Side && !_reacting && _reactions.Count < MostReactions
             && WeaponEffects<ManaRetaliation>(fighter).FirstOrDefault() is { Effect: { } rebuke } held)
             _reactions.Add(new(fighter.Id, by.Id, Of(held.Item), lost, lost * rebuke.Amount / 100, rebuke.Element, rebuke.ManaCost));
@@ -96,6 +97,21 @@ public sealed partial class Battle
         }
         return factor;
     }
+
+    // Whose attack or skill is being done, and the factor of the charges let go for it, once something of it does damage.
+    string? _acting;
+    double? _letGo;
+
+    // An attack or a skill begins; none: it is over, and with it the first blow that all of it was.
+    void Began(Fighter? fighter)
+    {
+        (_acting, _letGo) = (fighter?.Id, null);
+        if (fighter is null)
+            _firstStrike = null;
+    }
+
+    // The factor of the action a fighter's damage is part of; damage that is part of none lets nothing go.
+    double LetGo(Fighter fighter) => _acting == fighter.Id ? _letGo ??= Release(fighter) : 1;
 
     // Titanfall: once a battle, below a share of its wearer's HP. If nobody can come it isn't used up.
     void CallAid(Fighter fighter)

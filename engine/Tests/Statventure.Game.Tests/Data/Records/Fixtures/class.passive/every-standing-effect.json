@@ -1,0 +1,1114 @@
+{
+  "$types": {
+    "class.passive": 1,
+    "class.standing": 1,
+    "effect": 4,
+    "effect.all-stats-permanent-percent": 1,
+    "class.condition": 1,
+    "effect.all-stats-permanent-percent-per-class-level": 1,
+    "effect.stat-permanent-percent-per-enemy": 1,
+    "effect.combat-all-stats-percent-per-gold": 1,
+    "effect.combat-all-stats-percent-per-turn": 1,
+    "effect.share-artifact-stats-percent": 1,
+    "effect.artifact-stat-power-percent": 1,
+    "effect.stance-bonus-percent": 1,
+    "effect.turn-meter-gain-percent": 1,
+    "effect.equipment-armor-percent": 1,
+    "effect.heavy-armor-evasion-penalty-reduction": 1,
+    "effect.summon-base-stats-percent": 1,
+    "effect.natural-weapon": 1,
+    "effect.weapon-power-multiplier": 1,
+    "effect.weapon-scaling": 1,
+    "effect.conditional-weapon-hit-percent-per-enemy": 1,
+    "effect.weapon-hit-always": 1,
+    "effect.weapon-crit-always": 1,
+    "effect.weapon-crit-disabled": 1,
+    "effect.weapon-armor-pierce-percent": 1,
+    "effect.weapon-power-percent-vs-race": 1,
+    "effect.weapon-power-percent-vs-class": 1,
+    "effect.weapon-power-percent-by-untouched": 1,
+    "effect.first-attack-damage-percent": 1,
+    "effect.weapon-damage-before-first-turn-percent": 1,
+    "effect.repeat-target-damage-percent": 1,
+    "effect.melee-random-bonus-damage": 1,
+    "effect.echo-weapon-hit": 1,
+    "effect.riposte": 1,
+    "effect.gambit-miss-refund-ap": 1,
+    "effect.outgoing-damage-percent-per-enemy": 1,
+    "effect.damage-percent-vs-class": 1,
+    "effect.damage-percent-by-untouched": 1,
+    "effect.damage-percent-vs-stunned": 1,
+    "effect.random-damage-percent": 1,
+    "effect.offense-power-percent": 1,
+    "effect.skill-power-percent": 1,
+    "effect.next-damage-unreducible": 1,
+    "effect.next-damage-overload": 1,
+    "effect.incoming-attack-damage-percent": 1,
+    "effect.incoming-damage-percent-vs-class": 1,
+    "effect.incoming-spell-damage-percent-vs-race": 1,
+    "effect.incoming-spell-extra-reduction-chance": 1,
+    "effect.incoming-weapon-hit-percent": 1,
+    "effect.incoming-weapon-hit-always": 1,
+    "effect.armor-percent-on-weapon-hit": 1,
+    "effect.lich-mana-barrier": 1,
+    "effect.reflect-spell-damage-percent": 1,
+    "effect.mana-from-elemental-spell-damage": 1,
+    "effect.stun-immunity": 1,
+    "effect.untargetable-while-own-summon-alive": 1,
+    "effect.intercept-ally-attack-chance": 1,
+    "effect.taunt-chance": 1,
+    "effect.overheal-barrier-percent": 1,
+    "effect.low-hp-healing-percent": 1,
+    "effect.poison-healing-reduction-percent": 1,
+    "effect.blood-supply-turn-restore": 1,
+    "effect.ki-pool-percent-level": 1,
+    "effect.ki-regen-turns": 1,
+    "effect.turn-start-max-hp-loss-percent": 1,
+    "effect.trap-damage-percent": 1,
+    "effect.trap-armor-pierce-percent": 1,
+    "effect.trap-additional-triggers": 1,
+    "effect.trap-retention-chance": 1,
+    "effect.consumable-retention-chance": 1,
+    "effect.consumable-power-percent": 1,
+    "effect.action-restriction": 1,
+    "effect.stat-permanent-percent": 1,
+    "effect.stat-percent": 1,
+    "effect.all-stats-percent": 1,
+    "effect.defense-permanent-percent": 1,
+    "effect.defense-percent": 1,
+    "effect.armor-flat": 1,
+    "effect.evasion-flat": 1,
+    "effect.defense-cap": 1,
+    "effect.max-hp-percent": 1,
+    "effect.max-mana-percent": 1,
+    "effect.turn-start-ap": 1,
+    "effect.weapon-power-flat": 1,
+    "effect.weapon-power-percent": 1,
+    "effect.weapon-hit-flat": 1,
+    "effect.weapon-hit-percent": 1,
+    "effect.weapon-crit-flat": 1,
+    "effect.crit-damage-percent": 1,
+    "effect.weapon-lifesteal-percent": 1,
+    "effect.outgoing-attack-damage-percent": 1,
+    "effect.damage-percent-vs-race": 1,
+    "effect.damage-percent-vs-low-hp": 1,
+    "effect.incoming-race-damage-percent": 1,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.element-resistance-percent": 2,
+    "effect.turn-start-restore-percent": 2,
+    "effect.trap-limit-flat": 1,
+    "class.trigger": 1,
+    "effect.applied": 1,
+    "effect.shift-turn-meter": 1
+  },
+  "id": "test:everything",
+  "name": "Everything that stands",
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.all-stats-permanent-percent",
+        "amount": 10
+      },
+      "recipient": "self",
+      "races": [],
+      "while": {
+        "armorTypes": [
+          "heavy",
+          "shield"
+        ],
+        "notArmorTypes": [
+          "clothing"
+        ],
+        "weaponType": "one-handed",
+        "fencer": true,
+        "enemyRaces": [
+          "dragonborn"
+        ],
+        "enemiesAtLeast": 2,
+        "enemiesAtMost": 5,
+        "alone": true,
+        "hpBelowPercent": 50,
+        "stance": "any",
+        "artifactsAtLeast": 1,
+        "world": "river"
+      }
+    },
+    {
+      "effect": {
+        "$type": "effect.all-stats-permanent-percent-per-class-level",
+        "amount": 2,
+        "minimumLevel": 5
+      },
+      "recipient": "all-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.stat-permanent-percent-per-enemy",
+        "target": "strength",
+        "amount": 5
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.combat-all-stats-percent-per-gold",
+        "amount": 1,
+        "goldPerStep": 1000,
+        "maximum": 20
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.combat-all-stats-percent-per-turn",
+        "amount": 5,
+        "maximumTurns": 5
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.share-artifact-stats-percent",
+        "amount": 50
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.artifact-stat-power-percent",
+        "amount": 25
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stance-bonus-percent",
+        "amount": 15
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.turn-meter-gain-percent",
+        "amount": 10
+      },
+      "recipient": "other-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.equipment-armor-percent",
+        "amount": 20,
+        "armorType": "heavy"
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.heavy-armor-evasion-penalty-reduction",
+        "amount": 50
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.summon-base-stats-percent",
+        "amount": 25
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.natural-weapon",
+        "weapon": "beast-claws"
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-power-multiplier",
+        "amount": 1.5
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-scaling",
+        "amount": 0.75,
+        "stat": "dexterity",
+        "weaponType": "melee"
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.conditional-weapon-hit-percent-per-enemy",
+        "amount": 30,
+        "reductionPerEnemy": 10,
+        "minimum": 5,
+        "weaponType": "bow"
+      },
+      "recipient": "all-enemies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-hit-always",
+        "weaponType": "melee"
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-crit-always",
+        "weaponType": "one-handed-or-bow"
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-crit-disabled"
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-armor-pierce-percent",
+        "amount": 40,
+        "weaponType": "ranged"
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-power-percent-vs-race",
+        "amount": 25,
+        "raceIds": [
+          "undead",
+          "vampire"
+        ]
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-power-percent-vs-class",
+        "amount": 25,
+        "classIds": [
+          "demon"
+        ]
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-power-percent-by-untouched",
+        "amount": 30,
+        "cutoffPercent": 50
+      },
+      "recipient": "weaker-enemies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.first-attack-damage-percent",
+        "amount": 50
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-damage-before-first-turn-percent",
+        "amount": 40
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.repeat-target-damage-percent",
+        "amount": 20
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.melee-random-bonus-damage",
+        "chance": 30,
+        "minimum": 5,
+        "maximum": 25
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.echo-weapon-hit",
+        "amount": 30,
+        "everyHit": true
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.riposte",
+        "amount": 60
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.gambit-miss-refund-ap",
+        "amount": 1
+      },
+      "recipient": "summons",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.outgoing-damage-percent-per-enemy",
+        "amount": 5,
+        "maximumEnemies": 4
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.damage-percent-vs-class",
+        "amount": 25,
+        "classIds": [
+          "demon",
+          "lich"
+        ]
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.damage-percent-by-untouched",
+        "amount": 30,
+        "cutoffPercent": 75
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.damage-percent-vs-stunned",
+        "amount": 35
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.random-damage-percent",
+        "chancePerLuck": 0.5,
+        "minimumPerLuck": 0.25,
+        "maximumPerLuck": 1
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.offense-power-percent",
+        "amount": 50
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.skill-power-percent",
+        "amount": 20,
+        "classId": "monk"
+      },
+      "recipient": "self",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.next-damage-unreducible"
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.next-damage-overload",
+        "amount": 100,
+        "armorPiercePercent": 50,
+        "manaBurnPercent": 25
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-attack-damage-percent",
+        "amount": -30,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ],
+        "hits": 3
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-damage-percent-vs-class",
+        "amount": -20,
+        "classIds": [
+          "demon"
+        ]
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent-vs-race",
+        "amount": -20,
+        "raceIds": [
+          "fairy"
+        ]
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-spell-extra-reduction-chance",
+        "chance": 25,
+        "amount": 50
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-weapon-hit-percent",
+        "amount": -15,
+        "weaponType": "ranged"
+      },
+      "recipient": "all-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-weapon-hit-always"
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.armor-percent-on-weapon-hit",
+        "amount": 5,
+        "maximum": 25
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.lich-mana-barrier"
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.reflect-spell-damage-percent",
+        "amount": 20
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.mana-from-elemental-spell-damage",
+        "amount": 25
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stun-immunity"
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.untargetable-while-own-summon-alive"
+      },
+      "recipient": "other-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.intercept-ally-attack-chance",
+        "amount": 30
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.taunt-chance",
+        "amount": 75
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.overheal-barrier-percent",
+        "amount": 20
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.low-hp-healing-percent",
+        "amount": 35,
+        "thresholdPercent": 40
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.poison-healing-reduction-percent",
+        "amount": 50
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.blood-supply-turn-restore",
+        "hp": 5,
+        "mana": 5
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.ki-pool-percent-level",
+        "amount": 50
+      },
+      "recipient": "all-enemies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.ki-regen-turns",
+        "turns": 3,
+        "amount": 2
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.turn-start-max-hp-loss-percent",
+        "amount": 10
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-damage-percent",
+        "amount": 50
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-armor-pierce-percent",
+        "amount": 30
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-additional-triggers",
+        "amount": 1
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-retention-chance",
+        "amount": 25
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.consumable-retention-chance",
+        "amount": 20
+      },
+      "recipient": "weaker-enemies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.consumable-power-percent",
+        "amount": 50
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.action-restriction",
+        "allowedActions": [
+          "attack",
+          "run"
+        ]
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stat-permanent-percent",
+        "target": "speed",
+        "amount": 10
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "luck",
+        "amount": -10
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.all-stats-percent",
+        "amount": 5
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-permanent-percent",
+        "target": "armor",
+        "amount": 5
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 15
+      },
+      "recipient": "summons",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.armor-flat",
+        "amount": 10
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.evasion-flat",
+        "amount": 5
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-cap",
+        "target": "evasion",
+        "amount": 100
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.max-hp-percent",
+        "amount": 10
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.max-mana-percent",
+        "amount": 20
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.turn-start-ap",
+        "amount": 1
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-power-flat",
+        "amount": 5,
+        "weaponType": "unarmed"
+      },
+      "recipient": "self",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-power-percent",
+        "amount": 10,
+        "weaponType": ""
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-hit-flat",
+        "amount": 5,
+        "weaponType": ""
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": 10,
+        "weaponType": ""
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-crit-flat",
+        "amount": 5,
+        "weaponType": ""
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.crit-damage-percent",
+        "amount": 25
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-lifesteal-percent",
+        "amount": 10
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.outgoing-attack-damage-percent",
+        "amount": 10,
+        "attackKinds": [
+          "spell"
+        ]
+      },
+      "recipient": "all-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.damage-percent-vs-race",
+        "amount": 20,
+        "raceIds": [
+          "undead"
+        ]
+      },
+      "recipient": "other-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.damage-percent-vs-low-hp",
+        "amount": 30,
+        "thresholdPercent": 35
+      },
+      "recipient": "all-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-race-damage-percent",
+        "amount": -10,
+        "raceIds": [
+          "wolf"
+        ]
+      },
+      "recipient": "weaker-enemies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent",
+        "element": "",
+        "amount": -10
+      },
+      "recipient": "summons",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.element-resistance-percent",
+        "amount": 15,
+        "element": "",
+        "elements": [
+          "fire"
+        ]
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.turn-start-restore-percent",
+        "hp": 5,
+        "unlessDamagedByElement": "",
+        "lookbackTurns": 0,
+        "mana": 5
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-limit-flat",
+        "amount": 1
+      },
+      "recipient": "other-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
+    }
+  ],
+  "triggers": [
+    {
+      "when": "hit",
+      "thresholdPercent": 0,
+      "races": [
+        "human"
+      ],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "critical-hit",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "battle-start",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "kill",
+      "thresholdPercent": 0,
+      "while": {
+        "armorTypes": [],
+        "notArmorTypes": [],
+        "weaponType": "",
+        "fencer": false,
+        "enemyRaces": [],
+        "enemiesAtLeast": 0,
+        "enemiesAtMost": 0,
+        "alone": false,
+        "hpBelowPercent": 0,
+        "stance": "",
+        "artifactsAtLeast": 0,
+        "world": "night"
+      },
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "enemy-falls",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "summon-falls",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "low-hp",
+      "thresholdPercent": 10,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": 100
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    }
+  ]
+}

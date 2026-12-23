@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.element-resistance-percent": 2
   },
   "name": "Ashen Ward",

@@ -1,0 +1,5 @@
+effect.summon-creature 1
+  1 creature: string = ""
+  2 count: int32 = 1
+  3 mostActive: int32? = null
+  4 statsPercent: float64 = 0

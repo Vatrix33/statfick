@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.spell-power-percent": 2,
     "effect.spell-cost-percent": 2,
     "effect.max-mana-percent": 1

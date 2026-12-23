@@ -1,0 +1,3 @@
+effect.damage-percent-by-untouched 1
+  1 amount: float64 = 0
+  2 cutoffPercent: float64 = 50

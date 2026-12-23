@@ -13,9 +13,9 @@ public sealed partial class Battle
 
     /// <summary>
     /// Heals: <paramref name="amount"/> × the bonuses of what the fighter wears and, if <paramref name="healer"/> is known, of
-    /// what they wear × the timed effects' for healing received; a fifth of it for an enemy; no more than is missing. Nothing
-    /// for the fallen and for a race that can't be healed. A Connected Balancer's wearer shares it first. Gives what came
-    /// back.
+    /// what they wear × the timed effects' for healing received and what a wounded healer's classes add for others; a fifth of
+    /// it for an enemy; no more than is missing, but what is too much may become a barrier by the healer's classes. Nothing for
+    /// the fallen and for a race that can't be healed. A Connected Balancer's wearer shares it first. Gives what came back.
     /// </summary>
     double Heal(Fighter fighter, double amount, Cause cause, Fighter? healer)
     {
@@ -23,7 +23,8 @@ public sealed partial class Battle
             return 0;
         var burden = TakeBurden(fighter, amount);
         amount = burden?.Kept ?? amount;
-        var healed = Math.Max(0, Math.Floor(amount * HealingFactor(fighter, healer) * Math.Max(0, 1 + fighter.Timed.HealingPercent / 100)));
+        var triage = healer is null || healer == fighter ? 0 : ClassTotal<LowHpHealingPercent>(healer, effect => IsWounded(healer, effect.ThresholdPercent) ? effect.Amount : 0);
+        var healed = Math.Max(0, Math.Floor(amount * HealingFactor(fighter, healer) * Math.Max(0, 1 + (fighter.Timed.HealingPercent + triage) / 100)));
         if (fighter.Side == BattleSide.Enemies)
             healed = Math.Floor(healed / 5);
         var gain = Math.Max(0, Math.Min(MaximaOf(fighter).Hp - fighter.Sheet.Hp, healed));
@@ -32,9 +33,24 @@ public sealed partial class Battle
             SetHp(fighter, fighter.Sheet.Hp + gain);
             Tell(new HpRestored(fighter.Id, gain, cause, healer?.Id));
         }
+        if (healer is not null && healed > gain)
+            Ward(fighter, healed - gain, healer);
         if (burden is not null)
             Spread(fighter, burden, healing: true, ally => Heal(ally, burden.Each, cause, healer));
         return gain;
+    }
+
+    // What a healing had too much joins the barrier, up to a share of the maximum HP; one that is bigger already stays (GM5-8, fault 11).
+    void Ward(Fighter fighter, double excess, Fighter healer)
+    {
+        foreach (var (ward, cause, _) in ClassEffects<OverhealBarrierPercent>(healer).ToList())
+        {
+            var barrier = Math.Min(Math.Floor(MaximaOf(fighter).Hp * ward.Amount / 100), fighter.Barrier + excess);
+            if (barrier <= fighter.Barrier)
+                continue;
+            fighter.Barrier = barrier;
+            Tell(new BarrierRaised(fighter.Id, barrier, cause));
+        }
     }
 
     /// <summary>What a Connected Balancer takes off damage or healing: what its wearer keeps and what each ally gets.</summary>
@@ -105,8 +121,9 @@ public sealed partial class Battle
     /// <summary>
     /// Damage as it arrives, whatever caused it, in the old order: a Connected Balancer's allies take their shares; a Warding
     /// Cord softens an enemy's first; barriers soak it, those that end soonest first; what would bring the fighter to 0 HP may
-    /// be stopped by what it wears or drank; the rest is HP. Then what is worn answers. Whether one at 0 HP falls is
-    /// <see cref="Settle"/>'s, once the hit is over. Gives the HP lost.
+    /// be stopped by what it wears or drank, and else a Lich's Mana takes what is more than its HP but the last; the rest is HP.
+    /// Then what is worn answers. Whether one at 0 HP falls is <see cref="Settle"/>'s, once the hit is over. Gives the HP lost,
+    /// and with it what Mana took.
     /// </summary>
     /// <param name="pastGuards">Nothing shares, softens or soaks it (unreducible damage); what saves a life still does.</param>
     double Soak(Fighter fighter, double amount, IReadOnlyList<string> elements, Cause cause, Fighter? by, bool pastGuards = false)
@@ -134,22 +151,26 @@ public sealed partial class Battle
         amount -= absorbed;
         var health = fighter.Sheet.Hp;
         var saved = amount >= health ? SaviourOf(fighter, hostile) : null;
-        var lost = Math.Max(0, saved is { Rises: false } holds ? health - holds.Hp : Math.Min(health, amount));
+        var lich = saved is null && amount >= health && fighter.Sheet.Mana > 0 ? ClassEffects<LichManaBarrier>(fighter).Cast<Reaching<LichManaBarrier>?>().FirstOrDefault() : null;
+        var diverted = lich is null ? 0 : Math.Min(fighter.Sheet.Mana, amount - (health - 1));
+        var lost = Math.Max(0, saved is { Rises: false } holds ? health - holds.Hp : Math.Min(health, amount - diverted));
         SetHp(fighter, health - lost);
-        if (lost > 0)
+        if (lost + diverted > 0)
         {
-            fighter.DamageSum += lost;
+            fighter.DamageSum += lost + diverted;
             fighter.DamageHistory = [.. fighter.DamageHistory.Concat(elements.Select(element => new DamageTaken(element, fighter.Turns))).TakeLast(DamageRemembered)];
         }
         Tell(new HpLost(fighter.Id, lost, absorbed, elements.ElementAtOrDefault(0), cause, by?.Id) { SecondElement = elements.ElementAtOrDefault(1) });
+        if (diverted > 0)
+            TakeMana(fighter, diverted, lich!.Value.Cause, by);
         if (saved is not null)
         {
             SetHp(fighter, saved.Hp);
             Tell(saved.Rises ? new RoseAgain(fighter.Id, saved.Hp, saved.Cause) : new Saved(fighter.Id, saved.Hp, saved.Cause));
         }
-        if (lost > 0 && fighter.Alive && saved is not { Rises: true })
-            AnswerDamage(fighter, lost, elements, by);
-        return lost;
+        if (lost + diverted > 0 && fighter.Alive && saved is not { Rises: true })
+            AnswerDamage(fighter, lost + diverted, elements, by);
+        return lost + diverted;
     }
 
     /// <summary>What keeps one from falling, and at how many HP: it holds on to them, or falls and <paramref name="Rises"/>.</summary>

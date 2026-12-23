@@ -70,18 +70,18 @@ public sealed partial class Battle
 
     /// <summary>
     /// Whether a fighter can't have a status, beside what holds for every harmful effect: it resists its element by 100 or more (a
-    /// status that does good comes all the same, GM5-29), is warded against it, or is steadfast and would lose Action Points or a
-    /// turn to it.
+    /// status that does good comes all the same, GM5-29), is warded against it, or would lose a turn to it and can't be stunned,
+    /// or Action Points and is steadfast.
     /// </summary>
     bool Withstands(Fighter fighter, BattleEffect.Status status, bool unpreventable) =>
         !unpreventable && (!status.Kind.Helps && ResistsWholly(fighter, status.Kind.Element) || fighter.Effects.Any(timed => timed.Effect is BattleEffect.StatusWard ward && ward.Statuses.Contains(status.Id)))
-        || (status.Kind.Stuns || status.Kind.ActionPoints > 0) && fighter.Bears<BattleEffect.Steadfast>();
+        || status.Kind.Stuns && CannotBeStunned(fighter) || status.Kind.ActionPoints > 0 && fighter.Bears<BattleEffect.Steadfast>();
 
-    // By what it is, wears and drank, its race too. What makes spells hurt it more for a while (Exposed) opens no way: a Fire
-    // Elemental never burns.
+    // By what it is, wears and drank, its race and its own classes too. What makes spells hurt it more for a while (Exposed), or by an
+    // enemy's class, opens no way: a Fire Elemental never burns.
     bool ResistsWholly(Fighter fighter, string element) =>
         ResistanceOf(fighter, element, spell: true)
-            + Total<BattleEffect.SpellDamageTakenPercent>(fighter, open => open.Element is null || open.Element == element ? Math.Max(0, open.Amount) : 0) >= 100;
+            + Total<BattleEffect.SpellDamageTakenPercent>(fighter, open => open.Element is null || open.Element == element ? Math.Max(0, open.Amount) : 0) + OpenedTo(fighter, element) >= 100;
 
     // Whether a status put on a fighter now would take hold, or count for one that is there. Not one that has become another
     // already (no Chill on a Frozen one), nor one that takes or gives nothing.

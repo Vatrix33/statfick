@@ -1,0 +1,2 @@
+effect.offense-power-percent 1
+  1 amount: float64 = 0
