@@ -25,6 +25,9 @@ public abstract class NameRule
     /// <summary>The name the entry at <paramref name="path"/> stores, or null when the rule makes no such path in <paramref name="folder"/>.</summary>
     public abstract string? NameOf(string folder, string path);
 
+    /// <summary>What a name is, for whoever gave one the rule can't hold: the end of "a name …" ("starts with "artifact-"").</summary>
+    public abstract string Names { get; }
+
     /// <summary>The rule of a mark: the instance of <paramref name="type"/>, or <paramref name="otherwise"/> when it is null.</summary>
     internal static NameRule Of(Type? type, NameRule otherwise, string where)
     {
@@ -43,6 +46,8 @@ public abstract class NameRule
 /// <summary>The default rule: an entry's name is its last path segment, directly in the folder (<c>models/effects/sparks</c> is "sparks").</summary>
 public sealed class PlainNames : NameRule
 {
+    public override string Names => "has no folder of its own";
+
     public override string? PathOf(string folder, string name) =>
         !name.Contains('/') && PackPath.IsValid(folder + "/" + name) ? folder + "/" + name : null;
 
@@ -53,6 +58,8 @@ public sealed class PlainNames : NameRule
 /// <summary>Names that are whole entry paths, at any depth below the folder (a sequence's stages, <c>models/stages/cave</c>).</summary>
 public sealed class PathNames : NameRule
 {
+    public override string Names => "is an entry's whole path";
+
     public override string? PathOf(string folder, string name) => NameOf(folder, name);
 
     public override string? NameOf(string folder, string path) => Below(folder, path) != null && PackPath.IsValid(path) ? path : null;

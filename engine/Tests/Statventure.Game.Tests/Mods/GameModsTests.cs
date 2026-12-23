@@ -1,6 +1,8 @@
 using System.Runtime.ExceptionServices;
 using Statventure.Audio;
 using Statventure.Core;
+using Statventure.Game.Data.Forge;
+using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Mods;
 using Statventure.Game.Settings;
@@ -58,11 +60,11 @@ sealed class ModsScratch : IDisposable
         w.Add($"notes/{name}.txt", "notes"u8);
     });
 
-    /// <summary>The game's record at <paramref name="path"/> in the committed audio.pak.</summary>
-    public static T GameRecord<T>(string path) where T : notnull
+    /// <summary>The game's record at <paramref name="path"/> in the committed pack <paramref name="file"/>.</summary>
+    public static T GameRecord<T>(string path, string file = "audio.pak") where T : notnull
     {
-        using var audio = PackFile.Open(Path.Combine(TestPaths.Packs, "audio.pak"));
-        return RecordSerializer.FromBinary<T>(audio.Read(audio.Find(path)!));
+        using var pack = PackFile.Open(Path.Combine(TestPaths.Packs, file));
+        return RecordSerializer.FromBinary<T>(pack.Read(pack.Find(path)!));
     }
 
     public static void Flip(string file, long offset)
@@ -124,6 +126,7 @@ public class GameModsTests
         { "reference-to-nothing", "audio/theme-order: it names the theme 'nowhere', which has no entry 'audio/themes/nowhere' (at $.themes[55])", 0 },
         { "theme-doesnt-compile", "audio/themes/alder-vale: alder-vale/intro/mel: bar 1 has 1 steps, expected 6 (at $.sections[\"intro\"].melody)", 0 },
         { "info", "mod/info: a mod's info must be a mod.info record (this is a file)", 0 },
+        { "name", "data/items/artifacts/lamp: \"lamp\" can't be a name in data/items/artifacts, where a name starts with \"artifact-\" and has no folder of its own", 0 },
     };
 
     /// <summary>Writes the broken mod <paramref name="file"/> in the way <paramref name="how"/> says.</summary>
@@ -190,6 +193,9 @@ public class GameModsTests
             case "info":
                 scratch.Mod(file, w => w.Add(ModInfo.Path, "Ember Rite by Vatrix"u8));
                 break;
+            case "name":
+                scratch.Mod(file, w => w.AddRecord("data/items/artifacts/lamp", new ItemArtifact { Name = "Lamp", Rarity = "rare" }));
+                break;
             default:
                 throw new ArgumentException(how);
         }
@@ -239,6 +245,59 @@ public class GameModsTests
         Assert.Equal($"Warning [Mods] b-broken.pak: left out: {problem}{(more > 0 ? $" (and {more} more)" : "")}", lines[1]);
         Assert.Equal("Info [Mods] c-good.pak: loaded (c-good)", lines[2]);
         Assert.Equal(["Info [Data] mod <root>/player/mods/a-good.pak", "Info [Data] mod <root>/player/mods/c-good.pak"], lines[3..]);
+    }
+
+    /// <summary>
+    /// A record in its kind's folder under a name the kind can't hold is a problem, with the name and what a name there is (the
+    /// user's answer of 2026-12-23: the game passed over it without a word): each kind with a rule of its own, and the game's
+    /// tables. A name the kind holds, and a record outside its kind's folder or of a kind asked for by its path, are none.
+    /// </summary>
+    [Theory]
+    [InlineData("data/items/key-items/lamp", "\"lamp\" can't be a name in data/items/key-items, where a name starts with \"key-item-\" and has no folder of its own")]
+    [InlineData("data/items/key-items/key-item-", "\"key-item-\" can't be a name in data/items/key-items, where a name starts with \"key-item-\" and has no folder of its own")]
+    [InlineData("data/items/key-items/old/key-item-lamp", "\"old/key-item-lamp\" can't be a name in data/items/key-items, where a name starts with \"key-item-\" and has no folder of its own")]
+    [InlineData("data/items/key-items/key-item-lamp", null)]
+    [InlineData("data/items/key-items-of-old/lamp", null)]
+    [InlineData("notes/lamp", null)]
+    public void AKeyItemsNameIsOneItsKindHolds(string path, string? problem) =>
+        SaysOfTheName(path, new ItemKeyItem { Name = "Lamp" }, problem);
+
+    [Theory]
+    [InlineData("data/races/old/lamp", "\"old/lamp\" can't be a name in data/races, where a name has no folder of its own")]
+    [InlineData("data/races/lamp", null)]
+    public void ARacesNameHasNoFolder(string path, string? problem) => SaysOfTheName(path, TestRaces.Good("Lamp Folk"), problem);
+
+    [Theory]
+    [InlineData("data/forge/weapons/war-lamp", "\"war-lamp\" can't be a name in data/forge/weapons, where a name is one word of small letters a–z")]
+    [InlineData("data/forge/weapons/lamp2", "\"lamp2\" can't be a name in data/forge/weapons, where a name is one word of small letters a–z")]
+    [InlineData("data/forge/weapons/lamp", null)]
+    public void AForgedWeaponsNameIsOneWord(string path, string? problem) => SaysOfTheName(path, ModsScratch.GameRecord<ForgeWeapon>("data/forge/weapons/dagger", "data.pak"), problem);
+
+    [Theory]
+    [InlineData("data/forge/masterworks/lamp-2", "\"lamp-2\" can't be a name in data/forge/masterworks, where a name is of small letters a–z, its words joined by \"-\"")]
+    [InlineData("data/forge/masterworks/old-lamp", null)]
+    public void AMasterworksNameIsOfWords(string path, string? problem) =>
+        SaysOfTheName(path, ModsScratch.GameRecord<ForgeMasterwork>("data/forge/masterworks/bloody-mary", "data.pak"), problem);
+
+    /// <summary>The check of a record's path alone says <paramref name="problem"/> of its name at its root, or nothing.</summary>
+    static void SaysOfTheName(string path, object record, string? problem) =>
+        Assert.Equal(problem is null ? [] : [(RecordPath.Root, problem)], ModCheck.PathRules(path, record).Select(p => (p.Path, p.Message)));
+
+    /// <summary>What the game itself ships has names its kinds hold, every kind with entries in a folder of its own.</summary>
+    [Fact]
+    public void TheGamesOwnNamesAreAllHeld()
+    {
+        using var data = new VirtualFileSystem([Mount.Pack(Path.Combine(TestPaths.Packs, "audio.pak")), Mount.Pack(Path.Combine(TestPaths.Packs, "data.pak"))]);
+        var kinds = new HashSet<string>();
+        foreach (var path in data.List().Where(data.IsRecord))
+            if (path.StartsWith("data/", StringComparison.Ordinal) || path.StartsWith("audio/", StringComparison.Ordinal))
+            {
+                var record = data.Load(GameMods.GameKinds, path);
+                Assert.Empty(ModCheck.PathRules(path, record));
+                if (RecordShape.Of(record.GetType()).Folder is not null)
+                    kinds.Add(RecordTypes.NameOf(record.GetType()));
+            }
+        Assert.Superset(new HashSet<string> { "item.artifact", "forge.masterwork", "race", "battle.status", "audio.theme", "audio.instrument" }, kinds);
     }
 
     [Fact]

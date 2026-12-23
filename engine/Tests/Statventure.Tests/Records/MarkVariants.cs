@@ -104,6 +104,7 @@ public sealed record RuleAbstract
 /// <summary>A name rule without a parameterless constructor.</summary>
 public sealed class PrefixNames(string prefix) : NameRule
 {
+    public override string Names => $"starts with \"{prefix}\"";
     public override string? PathOf(string folder, string name) => folder + "/" + prefix + name;
     public override string? NameOf(string folder, string path) => null;
 }
@@ -193,6 +194,7 @@ public sealed record KindBadFolder
 /// <summary>A rule that makes a path whatever the folder.</summary>
 public sealed class AnyNames : NameRule
 {
+    public override string Names => "is anything";
     public override string? PathOf(string folder, string name) => "any/" + name;
     public override string? NameOf(string folder, string path) => path;
 }

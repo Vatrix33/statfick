@@ -2,6 +2,7 @@ using Statventure.Audio;
 using Statventure.Packs;
 using Statventure.Records;
 using Statventure.Scene;
+using Statventure.UI.Css;
 using Statventure.Tests.Infrastructure;
 using Statventure.Tests.Records;
 
@@ -21,11 +22,11 @@ static class ModCheckTesting
 
     public static readonly ModInfo Info = new() { Name = "Ember Rite", Author = "Vatrix", Version = "1.0", Description = "A rite of embers." };
 
-    /// <summary>The game's record at <paramref name="path"/> in the committed audio.pak.</summary>
-    public static T GameRecord<T>(string path) where T : notnull
+    /// <summary>The game's record at <paramref name="path"/> in the committed pack <paramref name="file"/>.</summary>
+    public static T GameRecord<T>(string path, string file = "audio.pak") where T : notnull
     {
-        using var audio = PackFile.Open(Path.Combine(TestPaths.Packs, "audio.pak"));
-        return RecordSerializer.FromBinary<T>(audio.Read(audio.Find(path)!));
+        using var pack = PackFile.Open(Path.Combine(TestPaths.Packs, file));
+        return RecordSerializer.FromBinary<T>(pack.Read(pack.Find(path)!));
     }
 
     /// <summary>A mod at <paramref name="relative"/> holding what <paramref name="fill"/> writes.</summary>
@@ -273,6 +274,27 @@ public class ModCheckTests
         var moved = ModCheckTesting.Mod(folder, "mods/moved.pak", w => w.AddRecord("audio/themes/alder-dale", theme));
         Assert.Equal(["audio/themes/alder-dale: the theme's id is 'alder-vale', but its path holds 'alder-dale' (a theme's path is made from its id) (at $.id)"],
             ModCheckTesting.Problems(Check(moved)));
+    }
+
+    /// <summary>
+    /// A record in its kind's folder under a name the kind's rule can't hold is a problem at its root, with the name and what a
+    /// name there is; a model and a stylesheet, asked for by their whole paths, may lie in folders of their own.
+    /// </summary>
+    [Fact]
+    public void ANameTheKindCantHoldIsAProblem()
+    {
+        const string Rule = "can't be a name in audio/effects, where a name is of a–z, 0–9 and \"-\", with \"_\" before a letter that is a capital and \".\" for \"@\"";
+        using var folder = new TempFolder();
+        var mod = ModCheckTesting.Mod(folder, "mods/chimes.pak", w =>
+        {
+            w.AddRecord("audio/effects/bell_2", ModCheckTesting.Chime);
+            w.AddRecord("audio/effects/bells/low", ModCheckTesting.Chime);
+            w.AddRecord("audio/effects/low_bell", ModCheckTesting.Chime);
+            w.AddRecord("effects/bells/low_2", ModCheckTesting.Chime);
+            w.AddRecord("ui/styles/mods/chimes", ModCheckTesting.GameRecord<StylesheetRecord>("ui/styles/controls", "ui.pak"));
+        });
+        Assert.Equal([$"audio/effects/bell_2: \"bell_2\" {Rule}", $"audio/effects/bells/low: \"bells/low\" {Rule}"], ModCheckTesting.Problems(Check(mod)));
+        Assert.Equal("ui/styles", RecordShape.Of<StylesheetRecord>().Folder);
     }
 
     /// <summary>A mod's info, when there, is a <c>mod.info</c> record that reads (the game's list names the mod from it).</summary>

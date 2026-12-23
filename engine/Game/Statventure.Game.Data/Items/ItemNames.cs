@@ -84,6 +84,8 @@ public static class ItemNames
 /// <summary>A name rule of one segment that starts with a prefix (the old ids' rule), else as <see cref="PlainNames"/>.</summary>
 public abstract class PrefixedNameRule(string prefix) : NameRule
 {
+    public override string Names => $"starts with \"{prefix}\" and has no folder of its own";
+
     public override string? PathOf(string folder, string name) =>
         name.StartsWith(prefix, StringComparison.Ordinal) && name.Length > prefix.Length ? Plain.PathOf(folder, name) : null;
 

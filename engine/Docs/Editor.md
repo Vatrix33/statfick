@@ -1137,7 +1137,8 @@ through exposures only: `RecordLayout.Fields`, `Subtypes` and `Make` (the compil
   a name is one segment directly in the folder, under the path rule (`models/effects/sparks` is "sparks").
   `PathNames` (`NameRule.FullPath`): a name is the whole entry path at any depth below the folder (a
   sequence's stages, a particle cue's effect). The music's rule (S6-1) is step 5's to add as a `NameRule`
-  over `MusicNames`.
+  over `MusicNames`. `Names` says what a name is, as the end of "a name …" (2026-12-23): the checks say it of an entry
+  whose name its kind can't hold (`ModCheck.PathRules`).
 - **Drafts** (`RecordDraft.cs`, P10): immutable; every change makes a new draft sharing the rest.
   `DraftValue.Missing` (not given: a required field is a problem when built, any other means its default,
   as an absent JSON key; a list's element or a map's value not given is a problem), `DraftValue.Null`,
