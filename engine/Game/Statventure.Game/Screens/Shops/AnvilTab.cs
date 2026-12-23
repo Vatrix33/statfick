@@ -112,7 +112,7 @@ sealed class AnvilTab
 
     void Place(string key)
     {
-        if (Work() is not var (state, anvil, party) || anvil.Pieces(party).FirstOrDefault(one => AnvilMarkup.KeyOf(one) == key) is not { } piece)
+        if (Work() is not var (_, anvil, party) || anvil.Pieces(party).FirstOrDefault(one => AnvilMarkup.KeyOf(one) == key) is not { } piece)
             return;
         (_piece, _parts) = (piece, default);
         Show(null, PartOf(1));
@@ -120,7 +120,7 @@ sealed class AnvilTab
 
     void Choose(string key)
     {
-        if (_piece is not { } piece || _open is not ({ } index and > 0) || Work() is not var (state, anvil, party))
+        if (_piece is not { } piece || _open is not ({ } index and > 0) || Work() is not var (_, anvil, _))
             return;
         foreach (var option in anvil.Options(piece.Id, _parts, index))
             if (AnvilMarkup.KeyOf(index, option.Part) == key)
@@ -133,7 +133,7 @@ sealed class AnvilTab
 
     void Reforge()
     {
-        if (_piece is not { } piece || Work() is not var (state, anvil, party))
+        if (_piece is not { } piece || Work() is not var (_, anvil, party))
             return;
         var done = anvil.Reforge(party, piece, _parts);
         _piece = done.Piece;
@@ -276,7 +276,7 @@ sealed class AnvilTab
 
     bool ShutCard()
     {
-        if (_card.Parent is null)
+        if (_card.Parent is null || Part(_carded) is not { } part || !InSight(part))
             return false;
         TakeCardAway();
         _cardShut = true;
@@ -291,7 +291,7 @@ sealed class AnvilTab
 
     /// <summary>
     /// Under its part as the old card stood (as wide as the part within its border, at least 240 px, and 4 px off it), above it where
-    /// there is no room below: whole in the program's window. A part scrolled out of its panel has none.
+    /// there is no room below: whole in the program's window. A part scrolled out of sight has none.
     /// </summary>
     void PlaceCard()
     {
@@ -300,10 +300,8 @@ sealed class AnvilTab
         const float gap = 4, least = 240, margin = 8;
         document.UpdateLayout();
         var border = part.Style!.BorderLeft / document.Zoom;
-        var (at, panel) = (part.GetBoundingClientRect().Inflate(-border), _frame.Detail.GetBoundingClientRect());
-        var origin = _frame.Layer.GetBoundingClientRect();
-        var seen = at.Bottom > panel.Top && at.Top < panel.Bottom;
-        _card.SetStyle("visibility", seen ? null : "hidden");
+        var (at, origin) = (part.GetBoundingClientRect().Inflate(-border), _frame.Layer.GetBoundingClientRect());
+        _card.SetStyle("visibility", InSight(part) ? null : "hidden");
         _card.SetStyle("width", Px(MathF.Max(at.Width, least)));
         document.UpdateLayout();
         var height = _card.GetBoundingClientRect().Height;
@@ -311,6 +309,9 @@ sealed class AnvilTab
         _card.SetStyle("left", Px(at.Left - origin.Left));
         _card.SetStyle("top", Px(top - origin.Top));
     }
+
+    // Both its panel and a narrow window scroll.
+    bool InSight(UiElement part) => part.GetBoundingClientRect().Intersect(_frame.Detail.GetBoundingClientRect()).Intersect(_frame.Hall.GetBoundingClientRect()).Height > 0;
 
     static string Px(float value) => FormattableString.Invariant($"{value}px");
 }

@@ -472,6 +472,19 @@ public class AnvilTabTests
         detail.ScrollTop = 100;
         w.H.Frame();
         Placed();
+        // Nor where the whole window scrolls, as a narrow one does; and Escape then has no card to close.
+        w.Document.SetViewport(800, 400);
+        w.H.Frame();
+        w.Q(Part(1)).ScrollIntoView(ScrollAlign.Center);
+        w.H.Frame();
+        Placed();
+        var hall = w.Q("#shop-modal .shop-hall");
+        hall.ScrollTop = 0;
+        w.H.Frame();
+        Assert.True(w.Q(Part(1)).GetBoundingClientRect().Top > hall.GetBoundingClientRect().Bottom);
+        Assert.Equal(Visibility.Hidden, w.Q(Card).Style!.Visibility);
+        Key(w, "Escape");
+        Assert.False(w.Screen.IsOpen);
 
         void Placed()
         {
