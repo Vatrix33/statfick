@@ -385,6 +385,8 @@ public sealed partial class Battle
     // Starfall Orb: as its wearer's turn starts a star falls on one of its enemies, its size their Mana's, not their spells'.
     void CallStars(Fighter fighter)
     {
+        if (!fighter.Alive)
+            return;
         foreach (var (item, orb) in ArtifactEffects<TurnStartStar>(fighter).ToList())
         {
             var foes = FoesOf(fighter).Where(foe => !foe.Traits.Inert).ToList();

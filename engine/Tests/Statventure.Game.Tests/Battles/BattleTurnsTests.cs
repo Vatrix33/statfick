@@ -100,6 +100,7 @@ public class BattleTurnsTests
         Assert.Equal(hero, battle.Current);
         battle.EndTurn();
         Assert.Equal(foe, battle.Current);
+        Assert.True(crystal.Turns > 20, $"the crystal has passed {crystal.Turns} turns at its own Speed");
         // One with Speed left has all the turns.
         foe.Effects = [];
         Assert.Equal(["foe", "foe"], battle.Forecast(2));
@@ -211,6 +212,62 @@ public class BattleTurnsTests
             Assert.DoesNotContain("foe", battle.Forecast());
             Assert.Equal(["hero"], UntilTurnOf(battle, hero).OfType<TurnBegan>().Select(began => began.Fighter));
         }
+    }
+
+    [Fact]
+    public void WhatTheFallenWearDoesNothing()
+    {
+        // Neither a cure nor a star, nor a draw for them.
+        var hero = Hero(artifacts: [Artifact("cleansing-bead"), Artifact("starfall-orb")]);
+        var foe = Foe();
+        var battle = new Battle(OldScenes.Rules, [foe, hero, Foe(id: "other")], () => 0);
+        battle.Start();
+        while (battle.Current == hero)
+            battle.EndTurn();
+        hero.Effects = [For(9, new BattleEffect.Poison(1e6))];
+        var hp = foe.Sheet.Hp;
+        var happened = new List<BattleEvent>();
+        while (hero.Alive)
+            happened.AddRange(battle.EndTurn());
+        Assert.Empty(happened.OfType<EffectCured>());
+        Assert.Equal((hp, 1), (foe.Sheet.Hp, hero.Effects.Count));
+    }
+
+    [Fact]
+    public void TwoOfAnArtifactAddUp()
+    {
+        var hero = Hero(artifacts: [Artifact("mana-drip-stone"), Artifact("mana-drip-stone")]);
+        var battle = New(hero, Foe());
+        hero.Sheet = hero.Sheet with { Mana = 0 };
+        Assert.Equal(Math.Floor(hero.MaxMana!.Value * 0.04), UntilTurnOf(battle, hero).OfType<ManaRestored>().Single().Amount);
+        hero = Hero(artifacts: [Artifact("morning-dew-vial"), Artifact("morning-dew-vial")]);
+        battle = New(hero, Foe());
+        Hp(hero, 1);
+        var vial = OldScenes.Rules.Items.Get(Artifact("morning-dew-vial"))!.Effects.OfType<TurnStartHealPercent>().Single().Amount;
+        Assert.Equal(Math.Floor(hero.MaxHp!.Value * 2 * vial / 100), UntilTurnOf(battle, hero).OfType<HpRestored>().Single().Amount);
+        // A phial's barrier doesn't replace a bigger one.
+        hero = Hero(artifacts: [Artifact("ironskin-phial"), Artifact("ironskin-phial")]);
+        hero.Barrier = 1e6;
+        New(hero, Foe());
+        Assert.Equal(1e6, hero.Barrier);
+        New(hero = Hero(artifacts: [Artifact("ironskin-phial"), Artifact("ironskin-phial")]), Foe());
+        Assert.Equal(Math.Floor(hero.MaxHp!.Value * 0.16), hero.Barrier);
+    }
+
+    [Fact]
+    public void ArtifactsOfDamageAskHowTheirPreyStands()
+    {
+        var (hero, foe) = (Hero(artifacts: [Artifact("executioners-mark"), Artifact("giantslayer-torc")]), Foe());
+        var battle = New(hero, foe);
+        // As large as the wearer is not larger.
+        (hero.MaxHp, foe.MaxHp) = (1000, 1000);
+        Hp(foe, 300);
+        Assert.Equal(0, battle.ArtifactDamagePercent(hero, foe));
+        Hp(foe, 299);
+        Assert.Equal(20, battle.ArtifactDamagePercent(hero, foe));
+        foe.MaxHp = 1001;
+        Hp(foe, 301);
+        Assert.Equal(15, battle.ArtifactDamagePercent(hero, foe));
     }
 
     [Fact]

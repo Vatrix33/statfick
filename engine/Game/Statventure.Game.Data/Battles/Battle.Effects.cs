@@ -70,7 +70,7 @@ public sealed partial class Battle
             Tell(new BarrierRaised(wearer.Id, wearer.Barrier, Of(phials[0].Item)));
         }
         foreach (var (item, pin) in ArtifactEffects<BattleStartPartyStatsPercent>(wearer).ToList())
-            foreach (var ally in _fighters.Where(other => other.Alive && other.Side == wearer.Side).ToList())
+            foreach (var ally in _fighters.Where(other => other.Side == wearer.Side).ToList())
                 Put(ally, Lasting(ally, $"artifact:{wearer.Id}:rally", item.Name, new BattleEffect.AttributePercent(null, pin.Amount), pin.DurationTurns, wearer));
         foreach (var (item, banner) in ArtifactEffects<PartyDamageArmorPercent>(wearer).ToList())
         {
