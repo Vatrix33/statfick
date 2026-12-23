@@ -268,6 +268,13 @@ public class BattleTurnsTests
         foe.MaxHp = 1001;
         Hp(foe, 301);
         Assert.Equal(15, battle.ArtifactDamagePercent(hero, foe));
+        // A Tide-Turner Compass asks how its wearer stands: below half its HP.
+        battle = New(hero = Hero(artifacts: Artifact("tide-turner-compass")), foe = Foe());
+        hero.MaxHp = 1000;
+        Hp(hero, 500);
+        Assert.Equal(0, battle.ArtifactDamagePercent(hero, foe));
+        Hp(hero, 499);
+        Assert.Equal(20, battle.ArtifactDamagePercent(hero, foe));
     }
 
     [Fact]
