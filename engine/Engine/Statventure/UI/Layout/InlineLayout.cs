@@ -719,8 +719,9 @@ internal sealed class InlineLayout
             var limit = range.End;
             if ((clamped && l == clamp - 1) || (ellipsisOverflow && fullWidth > availableWidth + 0.01f))
             {
-                ellipsis = EllipsisRun(s);
-                limit = EllipsisCut(pieces, range, availableWidth - ellipsis.Width);
+                if (availableWidth > 0)
+                    ellipsis = EllipsisRun(s);
+                limit = EllipsisCut(pieces, range, ellipsis is null ? null : availableWidth - ellipsis.Width);
             }
             bool Visible(int i) => i < limit || pieces[i].Kind is PieceKind.Close or PieceKind.Placeholder;
 
@@ -728,9 +729,11 @@ internal sealed class InlineLayout
             // Spaces right before an ellipsis stay (Chromium keeps them); otherwise end-of-line spaces hang.
             var trailing = ellipsis is not null ? limit : TrailingStart(pieces, range.Start, Math.Min(limit, range.End));
             var lineWidth = SnappedWidth(pieces, range.Start, range.End, i => Visible(i) && !pieces[i].Removed && (i < trailing || pieces[i].Kind != PieceKind.Cluster));
+            // The alignment counts the whole line, not what an ellipsis leaves of it: one too long starts at the box's start
+            // (Blink's CreateLine aligns before it truncates).
+            var free = availableWidth - (limit < range.End ? LineWidth(pieces, range) : lineWidth);
             if (ellipsis is not null)
                 lineWidth += ellipsis.Width;
-            var free = availableWidth - lineWidth;
             var lastLine = l == ranges.Count - 1 || range.Forced || (clamped && l == clamp - 1);
             // Lines too long for the box are start-aligned and overflow at the end (CSS Text 3 §6.1).
             var offset = 0f;
@@ -1206,17 +1209,25 @@ internal sealed class InlineLayout
         return trailing;
     }
 
-    /// <summary>The first piece that no longer fits before an ellipsis at <paramref name="available"/>.</summary>
-    static int EllipsisCut(List<Piece> pieces, LineRange range, float available)
+    /// <summary>
+    /// The first piece that no longer fits before an ellipsis at <paramref name="available"/>. What comes first on the line
+    /// always stays, a text's first letter or a whole atomic box, however narrow it is (Blink's LineTruncator, TruncateChild);
+    /// in a box of no width (null) there is no ellipsis and the whole first text or box stays (EllipsizeChild).
+    /// </summary>
+    static int EllipsisCut(List<Piece> pieces, LineRange range, float? available)
     {
         var width = 0f;
+        Piece? first = null;
         for (var i = range.Start; i < range.End; i++)
         {
             var piece = pieces[i];
             if (piece.Removed || piece.Kind is PieceKind.Close or PieceKind.Placeholder or PieceKind.Break)
                 continue;
-            if (width + piece.Width > available + 0.01f && piece.Kind is PieceKind.Cluster or PieceKind.Atomic)
+            var content = piece.Kind is PieceKind.Cluster or PieceKind.Atomic;
+            if (content && first != null && (available is { } space ? width + piece.Width > space + 0.01f : piece.Box != first.Box))
                 return i;
+            if (content)
+                first ??= piece;
             width += piece.Width;
         }
         return range.End;

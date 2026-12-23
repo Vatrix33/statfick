@@ -104,6 +104,9 @@ public static class TestFonts
         ['↶'] = "NotoSansMath-Regular.ttf", ['▣'] = "NotoSansMath-Regular.ttf", ['◈'] = "NotoSansMath-Regular.ttf", ['◫'] = "NotoSansMath-Regular.ttf", ['☾'] = "NotoSansMath-Regular.ttf",
         ['↺'] = "Adwaita Sans", ['↻'] = "Adwaita Sans", ['◇'] = "Adwaita Sans", ['☆'] = "Adwaita Sans", ['♡'] = "Adwaita Sans",
         ['⌖'] = "Adwaita Mono", ['☰'] = "Adwaita Mono", ['⚙'] = "Adwaita Mono", ['✦'] = "Adwaita Mono", ['✧'] = "Adwaita Mono", ['✺'] = "Adwaita Mono",
+        // The battle's (GM5 step C1): ◆, ◎ and ✸ as measured on the PC (Engine-Plan.md, GM1 step 7), ▲ and ▼ as the capture had
+        // them with the PC's fonts and order.
+        ['◆'] = "Adwaita Sans", ['▲'] = "Adwaita Sans", ['▼'] = "Adwaita Sans", ['◎'] = "NotoSansMath-Regular.ttf", ['✸'] = "Adwaita Mono",
         ['♜'] = "NotoSansSymbols2-Regular.ttf", ['♟'] = "NotoEmoji-Regular.ttf", ['⚔'] = "NotoEmoji-Regular.ttf", ['＋'] = "NotoSansCJK-Regular.ttc",
     };
 

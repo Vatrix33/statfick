@@ -473,7 +473,6 @@ internal sealed class GridLayout
     {
         if (sizing == Sizing.Definite && (float.IsNaN(available) || float.IsInfinity(available)))
             sizing = Sizing.Indefinite;
-        var maxContentConstraint = sizing == Sizing.MaxContent;
         var minContentConstraint = sizing == Sizing.MinContent;
         // Initialize (§11.4).
         foreach (var track in tracks)
@@ -517,8 +516,10 @@ internal sealed class GridLayout
             switch (track.MinKind)
             {
                 case SizingKind.Auto:
-                    // The minimum contribution (under a content constraint, that content size), limited by a fixed max track size.
-                    var automatic = maxContentConstraint ? max : minContentConstraint ? min : minimum;
+                    // The minimum contribution, limited by a fixed max track size; also when the grid is measured for its min- or
+                    // max-content size, where the CSS text would have that content size: Blink's kForIntrinsicMinimums step knows
+                    // no such constraint (grid_track_sizing_algorithm.cc, IsContributionAppliedToSet, its TODO).
+                    var automatic = minimum;
                     if (track.MaxKind == SizingKind.Fixed)
                         automatic = MathF.Min(automatic, MathF.Max(track.MaxFixed, track.MinFixed));
                     track.Base = MathF.Max(track.Base, automatic);
@@ -557,7 +558,7 @@ internal sealed class GridLayout
                 var gaps = Gaps(tracks, gap, Start(item), End(item));
                 // Base sizes of tracks with intrinsic minimums.
                 var intrinsic = spanned.Where(t => t.HasIntrinsicMin).ToList();
-                var needed = (maxContentConstraint ? max : minContentConstraint ? min : minimum) - spanned.Sum(t => t.Base) - gaps;
+                var needed = minimum - spanned.Sum(t => t.Base) - gaps;
                 if (needed > 0 && intrinsic.Count > 0)
                 {
                     var increases = DistributeEqually(needed, intrinsic, _ => float.PositiveInfinity, beyondLimits: false);

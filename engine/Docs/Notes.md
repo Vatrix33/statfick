@@ -616,7 +616,7 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
 - Reference sources (Chromium 152 files, Skia, skrifa, read-fonts, cc traces) live in `~/.cache/stat-fick-build/reference-src/` (README there); always save new downloads there, never in a chat temp folder. Chromium source for exact behaviour: fetch from `https://chromium.googlesource.com/chromium/src/+/refs/tags/152.0.7977.89/<path>?format=TEXT` (base64) — the game's Electron is Chromium 152. Used for scrollbars, scroll curves, wheel, sticky, overflow. Wheel: 120 px/notch on Linux, 100 on Windows (not 53⅓).
 - Performance tool: `Tools/Scripts/benchmark.sh [state ...]`. Profiling: `dotnet-trace` is in `~/.cache/stat-fick-build/tools` (`--format speedscope`; self time shows as CPU_TIME frames, use inclusive time).
 - Auto scrollbars keep their state between layouts (Blink-like, history dependent); the incremental test seeds the fresh document's scrollbars through `LayoutContext.ScrollbarHint`.
-- Browser comparison tools: `Tools/Scripts/make-layout-references.sh` and `make-game-references.sh` (the latter drives the old game through its screens).
+- Browser comparison tools: `Tools/Scripts/make-layout-references.sh`, `make-game-references.sh` (drives the old game through its screens) and `make-battle-references.sh` (through the states of its battle).
 - Probe scripts are in `~/.cache/stat-fick-build/claude-work/ui-probe`.
 - Open question to ask at port time: UI symbols outside the decided icon set (⚙ ✦ ☾ ↓ ＋ ⚔ ♟ …) aren't in Lato or STIX. (Answered: GM1-7, the 28 icons; drawn by the engine since GM1 step 7.)
 - Build and test with `Tools/Scripts/test.sh`.

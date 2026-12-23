@@ -279,8 +279,22 @@ public class BattleMachineTests
                         fighter.Machine.SetBool(stance, false);
                     fighter.Machine.SetBool("away", next == "evade-return");
                     fighter.Play(1);
-                    Assert.Equal(next, fighter.Machine.StateOf("base"));
+                    // Straight into it: the way forward doesn't pass through the idle's fade.
+                    Assert.Equal(state == stance ? [stance, next] : [stance, state, next], fighter.Entered);
                 }
+    }
+
+    /// <summary>A figure whose weapon goes, or changes for another, lets the one hold go for the other's at once.</summary>
+    [Fact]
+    public void AnotherWeaponIsAnotherHold()
+    {
+        var fighter = new Fighter("male", 1);
+        foreach (var stance in new[] { 4, 0, 5, 2, 3, 1, 0 })
+        {
+            fighter.Machine.SetInt("stance", stance);
+            fighter.Play(1);
+            Assert.Equal(Holds[stance] ?? "none", fighter.Machine.StateOf("stance"));
+        }
     }
 
     /// <summary>Blows come one on another: each reaction, and each action, starts again from its beginning over itself.</summary>

@@ -194,6 +194,35 @@ public static class LayoutFixtures
             <div class="clamp">Short clamp.</div>
             <div class="fits">Fits fine</div>
             """),
+        // In a box too narrow for anything the first letter (or box) stays before the ellipsis; with no width there is none.
+        // (One text a line: a text hidden behind the ellipsis has no lines in the engine, in Chromium it still has.)
+        new("ellipsis-narrow", 600, 700, """
+            .el { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-bottom: 6px; }
+            .el i { display: inline-block; width: 30px; height: 10px; background: #aaa; }
+            .w0 { width: 0; }
+            .w3 { width: 3px; }
+            .w14 { width: 14px; }
+            .w24 { width: 24px; }
+            .pad { width: 0; padding-left: 20px; }
+            .right { text-align: right; }
+            .center { text-align: center; }
+            .w60 { width: 60px; }
+            .clamp { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; overflow: hidden; margin-bottom: 6px; }
+            """, """
+            <div class="el w0">Wolves everywhere</div>
+            <div class="el w3">Wolves everywhere</div>
+            <div class="el w14">Wolves everywhere</div>
+            <div class="el w24">Wolves everywhere</div>
+            <div class="el w14"><i></i></div>
+            <div class="el pad">Wolves everywhere</div>
+            <div class="el w3 right">Wolves everywhere</div>
+            <div class="el w60 right">Wolves everywhere</div>
+            <div class="el w60 center">Wolves everywhere</div>
+            <div class="clamp w60 center">Wolves everywhere</div>
+            <div class="clamp w60 right">Wolves are everywhere</div>
+            <div class="clamp w0">Wolves everywhere</div>
+            <div class="clamp w14">Wolves everywhere</div>
+            """),
         new("flex-row", 600, 500, """
             .f { display: flex; width: 500px; margin-bottom: 8px; background: #ddd; }
             .f > div { height: 20px; background: #aaa; }
@@ -408,6 +437,40 @@ public static class LayoutFixtures
             <div class="g d"><div>fit content text that is rather long for the column</div><div>x</div></div>
             <div class="g e"><div>Averyveryverylongunbreakablewordinthefirstcolumnmorethanhalf</div><div>b</div></div>
             <div class="inline"><div>one</div><div>two two</div><div>three</div><div>4</div></div>
+            """),
+        // A grid measured for its min- or max-content size: a track with an automatic minimum takes its items' minimum
+        // contribution, nothing for a box that clips or may shrink (GM5 step C1: the battle's turn list).
+        new("grid-content-size", 700, 700, """
+            .g { display: grid; gap: 5px; margin-bottom: 8px; background: #ddd; }
+            .g > div { background: #aaa; white-space: nowrap; }
+            .min { width: min-content; }
+            .max { width: max-content; }
+            .fit { width: fit-content; }
+            .auto { grid-template-columns: auto; }
+            .two { grid-template-columns: auto 40px; }
+            .flex { grid-template-columns: 1fr auto; }
+            .low { grid-template-columns: minmax(auto, 60px) minmax(auto, min-content); }
+            .clip { overflow: hidden; text-overflow: ellipsis; }
+            .none { min-width: 0; }
+            .least { min-width: 30px; }
+            .all { grid-column: 1 / -1; }
+            .row { display: flex; width: 150px; margin-bottom: 8px; }
+            .row > .g { flex: 0 1 auto; margin: 0; }
+            .panel { position: absolute; right: 10px; top: 10px; max-width: 138px; }
+            .panel > div { display: flex; }
+            """, """
+            <div class="g min auto"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
+            <div class="g min auto"><div class="none">Highway Bandit Archer</div><div class="least">Wolf</div></div>
+            <div class="g min two"><div class="all clip">Highway Bandit Archer spanning</div><div>Wolf</div><div>2</div></div>
+            <div class="g min flex"><div class="clip">Highway Bandit Archer</div><div>Wolf</div><div class="all none">A longer name over both</div></div>
+            <div class="g min low"><div class="clip">Highway Bandit Archer</div><div class="none">Wolf pack</div></div>
+            <div class="g max auto"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
+            <div class="g max low"><div class="clip">Highway Bandit Archer</div><div class="none">Wolf pack</div></div>
+            <div class="g max low"><div class="all clip">Highway Bandit Archer spanning</div><div>W</div><div>2</div></div>
+            <div class="g max flex"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
+            <div class="g fit two"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
+            <div class="row"><div class="g auto"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div><div class="g auto"><div>Wolves</div></div></div>
+            <div class="g panel"><div><span class="clip">Highway Bandit Archer</span></div><div class="clip"><span>Highway Bandit Archer</span></div></div>
             """),
         new("grid-align", 600, 600, """
             .g { display: grid; width: 400px; height: 120px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; margin-bottom: 10px; background: #ddd; }

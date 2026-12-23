@@ -345,7 +345,7 @@ but for the GPU run.
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| C1 | Captures of the old battle's stage view in its states | S | | yes |
+| **C1** | **Done 2026-12-23.** Captures of the old battle's stage view in 40 states | S | | yes |
 | C2 | The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test; the sheet and the inventory locked | L | A9, C1 | yes |
 | C3 | The log: its sentences, toasts, the history that opens and pins | S | C2 | yes |
 | C4 | The stage: formations, camera, beats, floating numbers, turn list, banners | L | B1, C2 | yes |
@@ -676,6 +676,105 @@ and `Guard` when it stands idle; no clip gets a fallen figure up again; `flee` t
 hips); figures made in the same frame idle in step until their clocks are set apart. *D1:* the fades, and the weapons the clip
 table doesn't name.
 
+### Step C1: captures of the old stage view (2026-12-23)
+
+`Tools/Scripts/make-battle-references.sh` plays the old game, unchanged, in Chromium and captures its battle screen in
+40 states at the scales 1 and 1.65: `Golden/battle-ui[@1.65].json.gz` (every state) and `Golden/battle-<state>[@1.65].png`,
+14.4 MB together. At 1.65 only 28 states have their picture, to stay under 15 MB: the others show no part of their own there
+(`only_at_1` in the script). `Reference/battle-capture.js` makes the hero, starts the battle and presses the screen's own
+buttons; each state is a line in its `STATES`. With a folder, and state names if wanted, the script writes there instead, all
+of them at both scales, and also the pictures as a player saw them (`battle-<state>-whole.png`), which aren't committed.
+
+- **The same every run:** `setTimeout`, `requestAnimationFrame`, `Date.now` and `Element.animate` run on the script's clock,
+  which moves only when a state asks; an enemy's pause waits until the state lets it act. `Math.random` is seeded for each
+  state. CSS animations and transitions are off.
+- **The reference PC's fonts:** the script gives Chromium a font configuration of its own: only `Data/SystemFonts`, the PC's
+  answers and its order for symbols, subpixel antialiasing with slight hinting. So a capture made in the cloud has the text
+  the tests expect. (With a cloud container's own fonts ⚙ was 15.25 px wide instead of 10.2.)
+- **Transforms stay on**, unlike in the captures of step 1b: bars, plates and figures are placed by them. (The older
+  `game-combat` capture is this stage view too, not the classic one, and torn apart by the freeze: the switch it sets isn't
+  the one the stage reads.) `elements` and `texts` are measured with transforms off, as in every other capture, so the same
+  comparison reads them; `moved` has the drawn box of each element whose box differs with them on.
+- **The 3D part is left out of the committed pictures:** scenery, the seasons' drift, figures with their shadows and
+  rings, effects, portraits. What lies over the stage stands on the stage's own flat blue. The page's parchment and its grain
+  are left out too, and a window stands on plain brown instead of the blurred page (other captures check both; with them the
+  set would be several times as large). The style that does it is in the file (`flat`): C2 adds it to the port's page
+  before it compares.
+- **The markup is only what shows:** hidden windows, the sheet and the insides of the drawings (SVG) are taken out, and the
+  script checks that nothing moves by it. Texts that come to lie side by side are written as one, as the markup reads.
+- `focus` is the focused element and whether it shows the ring: a press with the pointer, so none. A skill's description
+  shows by it (`:focus-within`), so a test sets it before it compares.
+
+`BattleReferenceTests` checks that both scales have every state, that each picture the file names is there, that the
+captured files of the old game are today's, and that the engine lays out each state as Chromium did.
+
+**The states.** In every one the 3D part is masked as said above; the numbers and names come from the old rules and items,
+so the port's differ where a mended rule or GM7's and GM9's new content does. The pickers and the log say "Enemy 1" where the
+plate says "Bandit Captain"; the sentences follow GM5-14.
+
+| State | What it shows | What the port changes |
+| --- | --- | --- |
+| `turn`, `turn-dark` | the hero's turn at rest against two bandits; the same in the dark theme | |
+| `small-window` | the same at 820 × 600, the port's smallest window | |
+| `party` | hero and two companions against four, seven skills, Foretell's choice of action | old classes' skills aren't ported (GP-1); so in every state with skills |
+| `low-ap` | 1 AP left: what costs more is grey without a reason; a skill that is "Active", one that says "Choose ally"; Evade's status and pose | "You uses Guard" (GM5-14) |
+| `forbidden` | Rage lets you only attack or run: the rest is grey at 5 AP, also without a reason | |
+| `refused` | an action the rules refuse: "This action is unavailable. …" under the bar | |
+| `skill-tooltip` | a skill's description under the pointer | |
+| `target` | another enemy chosen: ring, plate, marker; a Sparkling one | |
+| `target-ally` | a companion chosen: green ring, plate and card; Attack grey, "Choose enemy" on skills | |
+| `spells`, `spells-end` | the spells, the list at its top and at its end, with "Choose yourself or an ally", "Not enough Mana", "No defeated enemy" | the picker's Mana costs (GM5-6, fault 29) |
+| `spells-empty`, `items-empty` | the sentences for nothing to choose from | |
+| `items` | the items: "Throw", "Choose yourself or an ally", a trap already set | |
+| `weather` | Control Weather's list | the weathers are GM5-13's |
+| `lament`, `lament-target` | Lament's second button beside "Cast"; then "choose a second target" under the bar | |
+| `companion-turn` | a companion's turn: their card, weapon and AP | |
+| `enemy-turn` | an enemy's turn: everything grey | |
+| `reaction` | "Greater Hellish Rebuke": Retaliate or Decline; two unstyled buttons, text to the edge | |
+| `statuses` | buff, guard, mark, poison, debuffs, stun as icons over the figures; "Barkskin Tonic · 3 turn(s) · Guard …" cut off on the card; a companion fallen | statuses on the figure too, new ones (GM5-3); "for 1 turn" (GM5-14) |
+| `boss` | Juila: her season's badge, a sprite she called, two rows of icons | GM13 to GM16 bring the bosses; "Enemy summon-1 gains …" (GM5-14) |
+| `field` | four of the party and a summoned Water Spirit against eight | |
+| `fallen` | a companion down, a slain enemy gone and the rest moved together | |
+| `crowd` | fifty goblins in four rows, plates over each other | the formation is C4's |
+| `toasts` | on an enemy's turn: a single line left, the red edge of a blow | |
+| `log-open`, `log-pinned` | the history under the pointer; pinned | the sentences (GM5-14) |
+| `banner` | "Your turn" across the stage | |
+| `numbers` | healing and a critical hit as numbers over the figures | their rise is C4's |
+| `fast` | "Speed up" switched on | |
+| `rules` | "Combat rules" unfolded (a window 1,400 high) | the text follows the mended rules; "Spells always hit" is wrong |
+| `victory`, `victory-empty` | the rewards: experience, silver, loot; without loot | |
+| `defeat` | the party fallen, "You were returned to …" | |
+| `escaped` | fled | |
+| `paused` | the sheet opened during a battle: "Return to combat" | equipment and attribute points locked, and it says so (GM5-11, GM5-15) |
+| `setup`, `setup-fallen` | Dev Mode's battle setup; the same at 0 HP | |
+
+**What the old game doesn't have, though the step named it:** a picker for the weapon attack (Attack strikes with the weapon
+in hand), a picker for skills (they stand in the bar, each with its description) and a forecast of a blow on the chosen target
+(only the turns are forecast). Reasons stand only on the pickers' entries and the skills; an action that can't be done is grey.
+
+**Left out:** the classic view (GM5-1); the bosses' intros and the badges of the others (GM13 to GM16); the stages of other
+places (GM10); Golden Apex's choice of a form (no item has it any more, the code is left over); the icons' tooltips (the
+system draws them; their text is in the markup's `title`); what moves (beats, poses, effects: C4, D).
+
+**What the engine laid out differently** (mended the same day; each with a layout fixture measured in Chromium at 1, 1.65 and a page
+zoom, `grid-content-size` and `ellipsis-narrow` in `LayoutFixtures.cs`):
+
+- *A turn list with a name too long for it* became as wide as the name (170 px instead of 138 with "…"). A grid measured for its min-
+  or max-content size gave a track with an automatic minimum its items' whole content, as the CSS text says; Chromium 152 always takes
+  the minimum contribution, nothing for a box that clips (`grid_track_sizing_algorithm.cc`, `IsContributionAppliedToSet`, its TODO).
+- *A centred name cut by "…"* stood half a pixel too far right: Blink aligns the whole line before it cuts it, so one too long starts
+  at the edge.
+- *In a box too narrow for anything* the first letter stays before the "…", and with no width there is no "…" at all (Blink's
+  `LineTruncator`).
+
+One difference stays, which nobody sees: a text hidden behind an ellipsis has no lines in the engine, in Chromium it has.
+
+**Checked:** I looked at every picture at both scales. `turn` and `setup` made alone, in the other order, are the
+same pictures byte for byte as in the full set. `BattleReferenceTests`, 152 tests, all pass. Six
+things broken on purpose (a state missing at 1.65, a picture missing from the list, one missing from the folder, one of
+another size, a changed source, a box moved by 3 px) were each noticed. Not run: the rest of the tests, Windows, the
+user's PC.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -695,3 +794,7 @@ Each step that shows or sounds something adds its part here.
   after; 37 broken rules to try ("Step B2").
 - **2026-12-23, B1 done** (the same cloud session; not run on Windows or the user's PC): bone masks, the figures' battle
   machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
+
+  numbers. Next: A3 and B1.
+- **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.
+  Three places where the engine laid text out differently mended with it ("Step C1"). C2 waits for A9.
