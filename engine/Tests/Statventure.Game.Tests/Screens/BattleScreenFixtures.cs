@@ -6,8 +6,8 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The battle screen's fixtures (GM5 step C2; Docs/Game/Combat.md, "How it is checked"): the states of step C1's captures
-/// that the port has, as the port shows them, in the game's first window (1440 × 960) or as large as they need, each in
-/// one theme (the hero's turn in both), nothing moving. The figures and the ground come with step C4, the log with C3.
+/// that the port has and that show something of their own, as the port shows them, in the game's first window (1440 × 960)
+/// or as large as they need, each in one theme, nothing moving. The figures and the ground come with step C4, the log with C3.
 /// </summary>
 sealed class BattleScreenFixtures : IGameScreenFixtures
 {
@@ -86,66 +86,25 @@ sealed class BattleScreenFixtures : IGameScreenFixtures
     public IEnumerable<GameScreenFixture> Fixtures =>
     [
         Of("turn", GameTheme.Light, Two),
-        Of("turn", GameTheme.Dark, Two),
         Of("small-window", GameTheme.Light, Two, 820, 600),
         Of("party", GameTheme.Dark, s => Company(s), height: 1200),
-        Of("low-ap", GameTheme.Light, s =>
-        {
-            Company(s);
-            s.Press(s.Action("guard"));
-            s.Press(s.Action("evade"));
-        }, height: 1200),
         // A grey button's reason (GM5-19).
         Of("refused", GameTheme.Dark, s =>
         {
             Company(s);
             s.Press(s.Action("guard"));
         }, height: 1200, under: "[data-action=\"meditate\"]"),
-        Of("target-ally", GameTheme.Light, s =>
-        {
-            Company(s);
-            s.Press(s.Actor("ally-1"));
-        }, height: 1200),
-        Of("enemy-turn", GameTheme.Dark, s =>
-        {
-            Company(s);
-            s.Until("enemy-1");
-        }, height: 1200),
         Of("statuses", GameTheme.Light, Statuses, height: 1200),
         Of("items", GameTheme.Light, Items),
-        Of("items-empty", GameTheme.Dark, s =>
-        {
-            Two(s);
-            s.Press("#combat-item-button");
-        }),
-        Of("spells-empty", GameTheme.Light, s =>
-        {
-            Two(s);
-            s.Press("#combat-spell-button");
-        }),
-        Of("reaction", GameTheme.Dark, s => React(s)),
-        Of("reaction", GameTheme.Light, s => React(s)),
-        Of("rules", GameTheme.Dark, s =>
-        {
-            Two(s);
-            s.Q(".combat-rules").SetAttribute("open", "");
-        }, height: 1500),
-        Of("victory", GameTheme.Light, s => Over(s, BattleOutcome.Victory, loot: [BattleScenes.Sword, BattleScenes.Health, BattleScenes.Health])),
+        Of("reaction", GameTheme.Dark, React),
         Of("victory-party", GameTheme.Dark, s => Over(s, BattleOutcome.Victory, [s.Mira(), s.Torvald], [BattleScenes.Plate])),
-        Of("victory-empty", GameTheme.Light, s => Over(s, BattleOutcome.Victory)),
-        Of("defeat", GameTheme.Dark, s => Over(s, BattleOutcome.Defeat)),
         Of("escaped", GameTheme.Light, s => Over(s, BattleOutcome.Escaped)),
         Of("setup", GameTheme.Dark, s =>
         {
             s.Open(s.Hero());
             s.H.Ui.Commands.Run(BattleScreen.SetupCommand);
         }),
-        Of("setup-fallen", GameTheme.Light, s =>
-        {
-            s.Open(s.Hero() with { Hp = 0 });
-            s.H.Ui.Commands.Run(BattleScreen.SetupCommand);
-        }),
-        // The sheet and the inventory during a battle (GM5-11, GM5-15), after something was tried.
+        // The sheet and the inventory during a battle (GM5-11, GM5-15), after something was tried; the sheet calls the player back (GM5-53).
         Of("paused", GameTheme.Light, s =>
         {
             Two(s);
@@ -159,6 +118,28 @@ sealed class BattleScreenFixtures : IGameScreenFixtures
             s.Until("player");
             s.Press("#combat-sheet-button");
             s.H.Ui.Commands.Run(Game.Screens.Inventory.InventoryScreen.OpenCommand);
+        }),
+    ];
+
+    /// <summary>States without a picture, which differ from the others' by a few words: <see cref="BattleOldScreenTests"/> compares their layout with the old page's.</summary>
+    public static IEnumerable<GameScreenFixture> WithoutPicture =>
+    [
+        Of("items-empty", GameTheme.Dark, s =>
+        {
+            Two(s);
+            s.Press("#combat-item-button");
+        }),
+        Of("spells-empty", GameTheme.Light, s =>
+        {
+            Two(s);
+            s.Press("#combat-spell-button");
+        }),
+        Of("victory-empty", GameTheme.Light, s => Over(s, BattleOutcome.Victory)),
+        Of("defeat", GameTheme.Dark, s => Over(s, BattleOutcome.Defeat)),
+        Of("setup-fallen", GameTheme.Light, s =>
+        {
+            s.Open(s.Hero() with { Hp = 0 });
+            s.H.Ui.Commands.Run(BattleScreen.SetupCommand);
         }),
     ];
 

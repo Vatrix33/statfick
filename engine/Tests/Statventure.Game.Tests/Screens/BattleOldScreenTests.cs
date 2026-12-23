@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.IO.Compression;
 using System.Text.Json;
+using Statventure.Game.Ui;
 using Statventure.Tests.Infrastructure;
 using Statventure.UI.Dom;
 
@@ -65,7 +66,10 @@ public class BattleOldScreenTests
     {
         var state = Capture.Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name);
         using var h = new GameUiHarness(state.GetProperty("width").GetInt32(), state.GetProperty("height").GetInt32());
-        new BattleScreenFixtures().Fixtures.First(f => f.Name == $"battle-{name}-light" || f.Name == $"battle-{name}-dark").Setup(h);
+        new BattleScreenFixtures().Fixtures.Concat(BattleScreenFixtures.WithoutPicture).First(f => f.Name == $"battle-{name}-light" || f.Name == $"battle-{name}-dark").Setup(h);
+        // The window over these two is the port's own (GM5-49): behind it the page has no scroll bar, which the old one had.
+        if (name is "defeat" or "escaped")
+            h.Document.Body.RemoveClass(GameWindows.ModalOpenClass);
         // The capture measured without transforms.
         h.Document.AddStylesheet(Capture.Value.GetProperty("freeze").GetString()! + " * { transform: none !important; translate: none !important; }", "freeze");
         h.Frame();
