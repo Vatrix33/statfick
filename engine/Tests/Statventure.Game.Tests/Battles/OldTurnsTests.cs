@@ -51,14 +51,14 @@ public partial class OldTurnsTests
     public void TurnsPassAsInTheOldGame()
     {
         var wrong = new List<string>();
-        var (steps, scenes, mended) = (0, 0, 0);
+        var (steps, scenes, mended, sooner) = (0, 0, 0, 0);
         foreach (var (input, output) in OldGameReference.Load("battle-turns").Cases)
         {
             scenes++;
             try
             {
                 var before = wrong.Count;
-            steps += Compare(input, output, wrong, ref mended);
+            steps += Compare(input, output, wrong, ref mended, ref sooner);
             // What differs once differs on: the first few of a scene tell.
             if (wrong.Count > before + 4)
                 wrong.RemoveRange(before + 4, wrong.Count - before - 4);
@@ -71,10 +71,11 @@ public partial class OldTurnsTests
         Assert.True(wrong.Count == 0, $"{wrong.Count} differ\n" + string.Join("\n", wrong.Take(40)));
         Assert.True(scenes >= 140 && steps >= 1500, $"{scenes} scenes, {steps} turns");
         Assert.True(mended >= 30, $"the old forecast was wrong {mended} times");
+        Assert.True(sooner >= 1, $"{sooner} battles end sooner than the old ones");
     }
 
     // Plays a scene beside the old game's record of it; gives the turns compared.
-    static int Compare(JsonElement input, JsonElement output, List<string> wrong, ref int oldForecastWrong)
+    static int Compare(JsonElement input, JsonElement output, List<string> wrong, ref int oldForecastWrong, ref int endedSooner)
     {
         var name = input.GetProperty("name").GetString();
         var draws = new Queue<double>();
@@ -93,6 +94,7 @@ public partial class OldTurnsTests
         var came = new List<string>();
         var step = -1;
         void Differ(string what, object? theirs, object? ours) => wrong.Add($"{name} {step}: {what}: {theirs}, port {ours}");
+        var sooner = 0;
         bool Look(JsonElement state, IReadOnlyList<BattleEvent> happened)
         {
             Merge(old, state.GetProperty("fighters"));
@@ -101,9 +103,16 @@ public partial class OldTurnsTests
             // fighters and one (fault 19), where the port goes on.
             if (log.Any(line => line.Contains("will not fall") || line.StartsWith("No counters can advance")))
                 return false;
-            // What an enemy leaves behind is drawn after the turn's own draws (step A9).
             var over = state.TryGetProperty("result", out _);
-            if (draws.Count > 0 && !happened.Any(one => (one switch { Fell(var id, _) => id, WentHome(var id) => id, _ => null }) is { } gone && battle.Find(gone)!.Side == BattleSide.Enemies))
+            // Once the last of a side falls as its turn starts the battle is over; the old one went on to the next one's start (GM5-26).
+            if (battle.Outcome is not null && happened.OfType<TurnBegan>().FirstOrDefault() is null && OldLines(battle, log) is var more && PortLines(battle, happened) is var fewer && more.Count > fewer.Count)
+            {
+                sooner++;
+                if (!over || !more.Take(fewer.Count).SequenceEqual(fewer))
+                    Differ("log", string.Join(" / ", more), string.Join(" / ", fewer));
+                return false;
+            }
+            if (draws.Count > 0)
                 Differ("draws left", draws.Count, 0);
             draws.Clear();
             Differences(battle, old, over, Differ);
@@ -113,6 +122,11 @@ public partial class OldTurnsTests
             var (theirs, ours) = (OldLines(battle, log), PortLines(battle, happened));
             if (!theirs.SequenceEqual(ours))
                 Differ("log", string.Join(" / ", theirs), string.Join(" / ", ours));
+            // Whom only a burn or a poison had hurt was unhurt to the old game.
+            var spared = battle.Fighters.Where(fighter => fighter.DamageSum > 0 && !old[fighter.Id].ContainsKey("damageTaken")).Select(fighter => $"{Label(fighter)} finishes combat without taking damage.");
+            var (paid, pays) = (OldRewardsTests.Rewards(log).Except(spared).ToList(), OldRewardsTests.OldLinesOf(battle, happened));
+            if (!paid.SequenceEqual(pays))
+                Differ("rewards", string.Join(" / ", paid), string.Join(" / ", pays));
             if (!over && (state.GetProperty("current").GetString(), OldGameReference.Number(state.GetProperty("ap"))) is var (current, ap) && (current, ap) != (battle.Current?.Id, battle.ActionPoints))
                 Differ("turn", (current, ap), (battle.Current?.Id, battle.ActionPoints));
             return !over;
@@ -145,6 +159,7 @@ public partial class OldTurnsTests
             if (!theirs.StartsWith(string.Join(" ", then)))
                 oldForecastWrong++;
         }
+        endedSooner += sooner;
         return compared;
     }
 
@@ -170,18 +185,23 @@ public partial class OldTurnsTests
                 if (theirs != ours)
                     differ($"{id}'s {what}", theirs, ours);
             }
-            Same("HP", Old("hp"), fighter.Sheet.Hp);
-            Same("Mana", Old("mana"), fighter.Sheet.Mana);
+            var (hp, mana) = over ? OldScenes.After(fighter, Old("hp"), Old("mana")) : (Old("hp"), Old("mana"));
+            Same("HP", hp, fighter.Sheet.Hp);
+            Same("Mana", mana, fighter.Sheet.Mana);
             Same("meter", Old("counter"), fighter.Meter);
             Same("turns", Old("turns"), fighter.Turns);
+            Same("kills", Old("combatKills"), fighter.Tally.Kills);
             Same("lost turn", Old("lastStunnedTurn"), fighter.LastLostTurn);
+            // With the battle everything it put on somebody is over (step A9); the old game forgot some of it with the battle itself.
+            if (over)
+            {
+                Same("effects, barrier and losses", 0, fighter.Effects.Count + fighter.BarrierTotal + (fighter.Waiting == WaitingLosses.None ? 0 : 1));
+                continue;
+            }
             Same("barrier", Old("barrierHp"), fighter.BarrierTotal);
             Same("roots", Old("rootedAp"), fighter.Waiting.Roots);
             Same("stagger", Old("staggerAp"), fighter.Waiting.Stagger);
             Same("traps", Old("trapApLoss"), fighter.Waiting.Traps);
-            // With the battle everything that lasted on somebody is over (step A9).
-            if (over)
-                continue;
             // A potion's barrier that is used up: its empty effect stays to its end in the old game.
             var theirs = fields.TryGetValue("effects", out var effects) && effects.ValueKind == JsonValueKind.Array
                 ? string.Join(" ", effects.EnumerateArray().Where(effect => effect.GetProperty("type").GetString() != "potion-barrier")
@@ -193,10 +213,10 @@ public partial class OldTurnsTests
         }
     }
 
-    // The old log's lines as far as they are the turns': no rewards and no outcome (step A9), no enemy healed by its race (told
+    // The old log's lines as far as they are the turns': no rewards and no outcome (compared by themselves), not the way to a settlement (GM4), no enemy healed by its race (told
     // even when it was full), and no number for what one lost who fell (the old line has the whole blow).
     static List<string> OldLines(Battle battle, List<string> log) =>
-        [.. Joined(log).Where(line => !Outcome().IsMatch(line) && !line.Contains("restores HP with Creature of Gluttony") && !line.Contains("restores 0 HP"))
+        [.. Joined(log).Where(line => !OldRewardsTests.Told.IsMatch(line) && !line.StartsWith("The party is carried") && !line.Contains("restores HP with Creature of Gluttony") && !line.Contains("restores 0 HP"))
             .Select(line => battle.Fighters.Where(fighter => !fighter.Alive).Aggregate(line, (text, fallen) =>
                 text.StartsWith(Label(fallen) + " loses ") && text.Contains(" HP") ? Regex.Replace(text, "loses [0-9]+ HP", "loses HP") : text))];
 
@@ -213,9 +233,6 @@ public partial class OldTurnsTests
             else if (fallen.Length == 0 || !log[i].StartsWith($"{fallen} loses"))
                 yield return log[i];
     }
-
-    [GeneratedRegex("^Victory|^Defeat|^The party is carried|grants [0-9]+ EXP|finishes combat without|earns a victory")]
-    private static partial Regex Outcome();
 
     static string Label(Fighter fighter) => fighter.Name;
 

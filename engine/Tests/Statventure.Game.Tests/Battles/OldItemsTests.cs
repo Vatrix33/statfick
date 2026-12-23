@@ -127,8 +127,8 @@ public partial class OldItemsTests
             Differences(battle, old, over, differ);
             if (!over && (state.GetProperty("current").GetString(), OldGameReference.Number(state.GetProperty("ap"))) is var turn && turn != (battle.Current?.Id, battle.ActionPoints))
                 differ.Add($"turn {turn}, port {(battle.Current?.Id, battle.ActionPoints)}");
-            if (over != (battle.Current is null) || battle.Fled != log.Any(line => line.StartsWith("Escaped")))
-                differ.Add($"over {over}, port {battle.Current?.Id ?? "nobody"}'s turn, fled {battle.Fled}");
+            if (over != (battle.Current is null) || battle.Outcome == BattleOutcome.Escaped != log.Any(line => line.StartsWith("Escaped")))
+                differ.Add($"over {over}, port {battle.Current?.Id ?? "nobody"}'s turn, outcome {battle.Outcome}");
             var (theirs, ours) = (OldLines(log), PortLines(battle, happened));
             if (!theirs.SequenceEqual(ours))
                 differ.Add($"log {string.Join(" / ", theirs.Except(ours))}, port {string.Join(" / ", ours.Except(theirs))}");

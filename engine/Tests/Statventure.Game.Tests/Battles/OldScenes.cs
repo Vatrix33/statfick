@@ -26,7 +26,10 @@ static class OldScenes
     public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null)
     {
         var party = scene.GetProperty("party").EnumerateArray().Select((f, i) => Fighter(f, i == 0 ? "player" : $"ally-{i}", BattleSide.Party, i == 0 ? "You" : $"Ally {i}"));
-        var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) => Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, $"Enemy {i + 1}"));
+        var sparkling = scene.TryGetProperty("sparkling", out var indexes) ? indexes.EnumerateArray().Select(index => index.GetInt32()).ToHashSet() : [];
+        var hunted = Text(scene, "objective") == "hunt";
+        var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) =>
+            Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, $"Enemy {i + 1}", sparkling.Contains(i), empowered: hunted && i == 0));
         var fighters = party.Concat(enemies).ToList();
         var battle = new Battle(Rules, fighters.Select(f => f.Fighter), random);
         // A scene's companions come with more HP and Mana than they can have, so they are full by the battle's own maxima.
@@ -54,17 +57,28 @@ static class OldScenes
         fighter.Barrier = state.TryGetProperty("barrierHp", out var barrier) ? barrier.GetDouble() - (fighter.BarrierTotal - fighter.Barrier) : fighter.Barrier;
     }
 
-    static (Fighter Fighter, JsonElement Form) Fighter(JsonElement form, string id, BattleSide side, string name)
+    static (Fighter Fighter, JsonElement Form) Fighter(JsonElement form, string id, BattleSide side, string name, bool sparkling = false, bool empowered = false)
     {
         var sheet = Sheet(form);
+        name = Text(form, "name") ?? name;
+        // A hunt's raise comes first; its word stands first too.
+        if (empowered)
+            sheet = Raised(sheet, 1.3);
+        if (sparkling)
+            (sheet, name) = (Raised(sheet, 1.4), $"Sparkling {name}");
+        if (empowered)
+            name = $"Empowered {name}";
         if (side == BattleSide.Party)
         {
             // Full as the scene's hero and companions are: outside a battle, before the maxima are fixed.
             sheet = sheet with { Hp = int.MaxValue, Mana = int.MaxValue };
             sheet = ActorRules.Settle(sheet, Rules.Sheets);
         }
-        return (new(id, Text(form, "name") ?? name, side, sheet) { Traits = Traits(form) }, form);
+        return (new(id, name, side, sheet) { Traits = Traits(form) with { Sparkling = sparkling, Empowered = empowered } }, form);
     }
+
+    // An encounter's and a hunt's part of the old startRoster: all attributes higher.
+    static ActorSheet Raised(ActorSheet sheet, double factor) => sheet with { Attributes = AttributeSet.From(key => (int)Math.Floor(sheet.Attributes[key] * factor)) };
 
     public static ActorSheet Sheet(JsonElement form)
     {
@@ -79,11 +93,16 @@ static class OldScenes
             foreach (var part in given.EnumerateObject())
                 foreach (var bonus in part.Value.EnumerateObject())
                     bonuses = bonuses.With(bonus.Name, bonus.Value.GetDouble());
-        var carried = form.TryGetProperty("items", out var items) ? items.EnumerateArray().Select(item => item.GetString()!) : [];
         return new ActorSheet
         {
-            Race = Text(form, "race"), Level = form.GetProperty("level").GetInt32(), Attributes = AttributeSet.From(key => attributes.GetProperty(key).GetInt32()), Bonuses = bonuses,
-            Gear = new ActorGear { Equipment = equipment, Items = [.. carried, .. EquipmentSlots.All.Select(slot => equipment[slot]).OfType<string>().Distinct()] },
+            Race = Text(form, "race"), Level = form.GetProperty("level").GetInt32(), Attributes = AttributeSet.From(key => attributes.GetProperty(key).GetInt32()), Bonuses = bonuses, Purse = new(),
+            // The pack in the old order, which is the loot's: what is carried, then what is worn as the scene lists it.
+            Gear = new ActorGear
+            {
+                Equipment = equipment,
+                Items = [.. form.TryGetProperty("items", out var carried) ? carried.EnumerateArray().Select(item => item.GetString()!) : [],
+                    .. worn.ValueKind == JsonValueKind.Object ? worn.EnumerateObject().Select(slot => slot.Value.GetString()).OfType<string>().Where(item => item.Length > 0).Distinct() : []],
+            },
         };
     }
 
@@ -96,10 +115,43 @@ static class OldScenes
         MaxHpPercent = Number(form, "maxHpPercent"),
         MaxManaPercent = Number(form, "maxManaPercent"),
         TurnStartManaPercent = Number(form, "turnStartManaPercent"),
-        Inert = form.TryGetProperty("inert", out var inert) && inert.GetBoolean(),
-        Boss = form.TryGetProperty("unique", out var unique) && unique.GetBoolean(),
+        Inert = Flag(form, "inert"),
         StaysTurns = form.TryGetProperty("state", out var state) && state.TryGetProperty("summonDurationTurns", out var stays) ? stays.GetInt32() : null,
+        Boss = Flag(form, "unique"),
+        Bounty = new Bounty
+        {
+            ExperienceFactor = Number(form, "experienceRewardMultiplier", 1),
+            SilverFactor = Number(form, "moneyRewardMultiplier", 1),
+            Drops = [.. List(form, "drops").Select(drop => new Drop(Text(drop, "itemId")!, Number(drop, "chance"), (int)Number(drop, "minimum", 1), (int)Number(drop, "maximum", 1)))],
+            Keeps = [.. List(form, "noDropItems").Select(item => item.GetString()!)],
+            Ingredients = Ingredients.GetValueOrDefault(Text(form, "id") ?? "", []),
+            SureIngredients = BossIngredients.GetValueOrDefault(Text(form, "id") ?? "", []),
+        }.OfKind(Text(form, "race"), vampire: false, Flag(form, "unique"), Flag(form, "inert")),
     };
+
+    static bool Flag(JsonElement form, string name) => form.TryGetProperty(name, out var flag) && flag.GetBoolean();
+
+    static IEnumerable<JsonElement> List(JsonElement form, string name) => form.TryGetProperty(name, out var list) ? list.EnumerateArray() : [];
+
+    // The scenes' three real enemies in alchemy-data.js, whose tables come with their files (GM9).
+    static readonly Dictionary<string, IReadOnlyList<IngredientDrop>> Ingredients = new()
+    {
+        ["canopy-stalker-level-45"] = [new("ingredient-glowcap"), new("ingredient-jungle-orchid"), new("ingredient-old-growth-amber")],
+        ["lightning-elemental-level-25"] = [new("ingredient-elemental-essence"), new("ingredient-stormcap"), new("ingredient-thunderglass")],
+    };
+
+    static readonly Dictionary<string, IReadOnlyList<string>> BossIngredients = new()
+    {
+        ["great-imp-jiruan-unique-level-18"] = ["ingredient-imp-horn", "ingredient-stormfeather"],
+    };
+
+    /// <summary>
+    /// What the old game leaves a hero of HP and Mana after a battle: at most the sheet's own maxima. It cuts the hero at once and a
+    /// companion as soon as the party's list is drawn (companions.js 249–252), a script these scenes run without.
+    /// </summary>
+    public static (double Hp, double Mana) After(Fighter fighter, double hp, double mana) => !fighter.IsHero ? (hp, mana)
+        : (Math.Min(hp, ActorRules.MaxHp(fighter.Sheet, Rules.Sheets, ActorRules.CurrentAttributes(fighter.Sheet, Rules.Sheets))),
+            Math.Min(mana, ActorRules.MaxMana(fighter.Sheet, Rules.Sheets, ActorRules.CurrentAttributes(fighter.Sheet, Rules.Sheets))));
 
     /// <summary>A lasting effect as the old battle holds it.</summary>
     static TimedEffect Timed(JsonElement form)

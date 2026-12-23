@@ -19,7 +19,8 @@ namespace Statventure.Game.Tests;
 /// artifacts' <c>look</c> and <c>placeholderArt</c> are left out (Arms.md, "The records"), the key items' <c>type</c> (the old
 /// loader made every one <c>key-item</c>) and <c>shopAvailable</c> (it refused any but false), a consumable's <c>alchemy</c> and a
 /// poison's <c>element</c> (each must be what the record says without it), and the numbers of an effect that the old battle
-/// never read (<see cref="UnreadNumbers"/>). The three cures' texts and use outside a battle are the user's (GM6-12, <see cref="Cures"/>).
+/// never read (<see cref="UnreadNumbers"/>). The three cures' texts and use outside a battle are the user's
+/// (GM6-12, GM5-25, <see cref="Cures"/>), and so is the Triage Pouch's text (GM6-23, <see cref="OldGameReference.Reworded"/>).
 /// </summary>
 static class OldItemFiles
 {
@@ -45,7 +46,16 @@ static class OldItemFiles
         ["consumable-purging-elixir"] = "Removes every negative effect; none can take hold until your next turn. The protection lasts until your next turn.",
     };
 
+    /// <summary>
+    /// What the Purging Elixir says now, before <see cref="OnlyInBattle"/>: handed to an ally it lasts through the ally's whole next
+    /// turn, as every effect of one turn does (GM5-16, GM5-25), so it counts a turn as the Panacea counts its two.
+    /// </summary>
+    public const string PurgingElixir = "Removes every negative effect, and none can take hold. The protection lasts 1 turn.";
+
     public const string OnlyInBattle = " Only in battle.";
+
+    /// <summary>What one of the <see cref="Cures"/> says now.</summary>
+    public static string CureText(string id) => (id == "consumable-purging-elixir" ? PurgingElixir : Cures[id]) + OnlyInBattle;
 
     /// <summary>
     /// The old applied effects' numbers nothing read, by the effect's type: an immunity's, a Weighted Net's and Undying's
@@ -56,7 +66,7 @@ static class OldItemFiles
         ["debuff-immune"] = 1, ["control-immune"] = 1, ["undying"] = 1, ["trap-weighted-net"] = 1, ["turn-start-restore-percent"] = 0,
     };
 
-    static readonly Lazy<IReadOnlyList<(string Id, ItemArtifact Record)>> ArtifactList = new(() => Artifacts(File.ReadAllText(ArtifactsFile)));
+    static readonly Lazy<IReadOnlyList<(string Id, ItemArtifact Record)>> ArtifactList = new(() => Artifacts(OldGameReference.Reword(File.ReadAllText(ArtifactsFile))));
     static readonly Lazy<IReadOnlyList<(string Id, ItemKeyItem Record)>> KeyItemList = new(() => KeyItems(File.ReadAllText(KeyItemsFile)));
 
     static readonly Lazy<IReadOnlyList<(string Id, ItemConsumable Record)>> ConsumableList = new(() => Consumables(File.ReadAllText(ConsumablesFile)));
@@ -212,7 +222,7 @@ static class OldItemFiles
         {
             if (record.Description != text || !record.OutsideBattle)
                 throw new InvalidDataException($"{where}: not the cure GM6-12 was asked about");
-            record = record with { Description = text + OnlyInBattle, OutsideBattle = false };
+            record = record with { Description = CureText(id), OutsideBattle = false };
         }
         return (id, record);
     }

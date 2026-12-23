@@ -27,7 +27,12 @@ public sealed partial class Battle
     {
         if (TrapIn(applied.Effect) is { } trap)
         {
-            Put(applied.Recipient == AppliedEffect.FriendlyTarget ? target! : user, new($"trap:{trap.Kind}", source.Cause.Name, trap) { By = user.Id });
+            // Two of a kind wait side by side and go off one after the other (GM5-23), so each has a key of its own.
+            var bearer = applied.Recipient == AppliedEffect.FriendlyTarget ? target! : user;
+            var key = $"trap:{trap.Kind}";
+            for (var number = 2; bearer.Effects.Any(other => other.Key == key); number++)
+                key = $"trap:{trap.Kind}:{number}";
+            Put(bearer, new(key, source.Cause.Name, trap) { By = user.Id });
             return;
         }
         List<Fighter> recipients = applied.Recipient switch
@@ -125,15 +130,22 @@ public sealed partial class Battle
             yield return new BattleEffect.SpellDamagePercent(amount);
     }
 
-    // Takes harmful effects away, each by a draw among what is there; a poison first, if that is asked.
+    // Takes harmful effects away, each by a draw among what is there; a poison first, if that is asked. What takes everything
+    // also gives back the Action Points that wait to be taken off (GM5-22).
     void CureUpTo(Fighter fighter, double most, bool poisonFirst, Cause cause)
     {
+        var lifted = most >= Cure.Everything && fighter.Waiting != WaitingLosses.None ? fighter.Waiting : null;
         for (var cured = 0; cured < most; cured++)
         {
             var harmful = fighter.Effects.Where(timed => timed.Curable).ToList();
             if (harmful.Count == 0)
             {
-                if (cured == 0)
+                if (lifted is not null)
+                {
+                    fighter.Waiting = WaitingLosses.None;
+                    Tell(new LossesLifted(fighter.Id, lifted, cause));
+                }
+                else if (cured == 0)
                     Tell(new NothingToCure(fighter.Id, cause));
                 return;
             }

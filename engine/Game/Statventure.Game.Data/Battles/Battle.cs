@@ -19,7 +19,7 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 }
 
 /// <summary>
-/// A battle's state and its rules (GM5 steps A2 to A5; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// A battle's state and its rules (GM5 steps A2 to A5 and A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
 /// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
 /// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
 /// kin, in Battle.Values.cs), so none can be out of date.
@@ -37,6 +37,9 @@ public sealed partial class Battle
 
     // A forecast: no draw is made and no chance comes true.
     bool _foretelling;
+
+    // A copy to try something on.
+    readonly bool _copied;
 
     // The Phoenix Plumes that have claimed a fallen hero, by their wearer's id.
     readonly Dictionary<string, Plume> _plumes = new(StringComparer.Ordinal);
@@ -99,13 +102,14 @@ public sealed partial class Battle
     {
         Rules = other.Rules;
         _random = NoDraws;
+        _copied = true;
         _fighters = [.. other._fighters.Select(fighter => fighter.Copy())];
         _banners = new(other._banners);
         _plumes = new(other._plumes, StringComparer.Ordinal);
         _reactions = [.. other._reactions];
         (_current, ActionPoints) = (other._current, other.ActionPoints);
         (_summoned, _armorBreaks) = (other._summoned, other._armorBreaks);
-        Fled = other.Fled;
+        (Outcome, Spoils) = (other.Outcome, other.Spoils);
     }
 
     static double NoDraws() => throw new InvalidOperationException("this battle has no random numbers: a preview, or a battle made without them, drew one");
@@ -130,23 +134,23 @@ public sealed partial class Battle
     /// <summary>A copy to try something on (GM5-P6): nothing done to it reaches this battle, and it has no random numbers.</summary>
     public Battle Copy() => new(this);
 
-    // Everything an action did, in order: the action, the answers to it, and the next turn if whoever had this one fell in it.
-    // While a hero's answer is waited for nothing else can be done.
+    // Everything an action did, in order: the action, the answers to it, what the fallen pay, and the next turn if whoever had
+    // this one fell in it. While a hero's answer is waited for nothing else can be done, and nothing at all once it is over.
     IReadOnlyList<BattleEvent> Happened(Action action, bool answering = false)
     {
+        if (Outcome is not null)
+            throw new InvalidOperationException("the battle is over");
         if (!answering && Waiting is { } reaction)
             throw new InvalidOperationException($"{reaction.Fighter}'s answer to damage comes first");
         _events.Clear();
         action();
         DecideReactions();
+        Reckon();
         while (Waiting is null && Current is { Alive: false })
         {
-            // With one side down the battle is over, and nobody's turn comes.
-            if (_fighters.Where(fighter => fighter.Alive && !fighter.Traits.Inert).DistinctBy(fighter => fighter.Side).Count() < 2)
-                (_current, ActionPoints) = (null, 0);
-            else
-                Advance();
+            Advance();
             DecideReactions();
+            Reckon();
         }
         return [.. _events];
     }

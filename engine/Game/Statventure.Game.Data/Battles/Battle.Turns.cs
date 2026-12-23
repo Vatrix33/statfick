@@ -30,13 +30,13 @@ public sealed partial class Battle
     /// <summary>
     /// The ids of the next fighters to have a turn, in order, if everybody only ended theirs (GM5-17): the real rules on a
     /// copy, so whoever will fall as its turn starts is not in it, and whoever will act in spite of a stun is. What chance may
-    /// do is left out. Shorter when nobody is left who could act.
+    /// do is left out. Shorter when nobody is left who could act, or where the battle surely ends.
     /// </summary>
     public IReadOnlyList<string> Forecast(int turns = 10)
     {
         var ahead = new Battle(this) { _foretelling = true };
         var order = new List<string>();
-        while (order.Count < turns)
+        while (Outcome is null && order.Count < turns)
         {
             ahead._events.Clear();
             ahead.Advance();
@@ -71,6 +71,10 @@ public sealed partial class Battle
             _starting = next.Id;
             StartTurn(next);
             _starting = null;
+            // Whoever fell as this turn started may have been the last: then nobody's turn begins, and nothing more hurts
+            // anybody (GM5-26; the old game went on to the next one's start).
+            if (Verdict() is not null)
+                return;
             stunned |= next.Bears<BattleEffect.Stun>();
             if (!next.Alive)
                 continue;

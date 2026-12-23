@@ -38,6 +38,9 @@ public sealed record RestoreMana : Effect
 [Help("Removes negative effects in battle.")]
 public sealed record Cure : Effect
 {
+    /// <summary>From this <see cref="Amount"/> on a cure removes everything.</summary>
+    public const double Everything = 99;
+
     [Field(1)] [Help("How many it removes (99 or more: every one).")] public double Amount { get; init; }
     [Field(2)] [Help("A poison goes first, if there is one.")] public bool PoisonFirst { get; init; }
 }

@@ -14,9 +14,6 @@ public sealed partial class Battle
     /// <summary>The Action Points an attempt to run costs.</summary>
     public const double RunCost = 1;
 
-    /// <summary>Whether the hero's side has run: the battle is over, and it is nobody's turn (what that means for them is step A9's).</summary>
-    public bool Fled { get; private set; }
-
     /// <summary>Why the one whose turn it is can't guard; none: it can.</summary>
     public Refusal? WhyNotGuard => WhyNotAct(StanceCost);
 
@@ -60,15 +57,15 @@ public sealed partial class Battle
 
     /// <summary>
     /// The one whose turn it is, the hero or one of theirs, tries to run with the whole side: one draw against
-    /// <see cref="EscapeChanceOf"/>. If it succeeds the battle is over (<see cref="Fled"/>).
+    /// <see cref="EscapeChanceOf"/>. If it succeeds the battle is over (<see cref="BattleOutcome.Escaped"/>).
     /// </summary>
     public IReadOnlyList<BattleEvent> Run() => Happened(() =>
     {
         var fighter = Pay(RunCost, WhyNotRun, nameof(Run));
         var chance = EscapeChanceOf(fighter);
-        Fled = Roll(chance);
-        Tell(new EscapeTried(fighter.Id, chance, Fled, ActionPoints));
-        if (Fled)
-            (_current, ActionPoints) = (null, 0);
+        var escaped = Roll(chance);
+        Tell(new EscapeTried(fighter.Id, chance, escaped, ActionPoints));
+        if (escaped)
+            End(BattleOutcome.Escaped);
     });
 }

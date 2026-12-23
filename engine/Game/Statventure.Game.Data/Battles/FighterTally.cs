@@ -4,7 +4,7 @@ using Statventure.Game.Data.Items;
 
 namespace Statventure.Game.Data.Battles;
 
-/// <summary>What a fighter keeps count of from one blow to the next (GM5 step A4), for one battle.</summary>
+/// <summary>What a fighter keeps count of from one blow to the next (GM5 steps A4 and A9), for one battle.</summary>
 public sealed record FighterTally
 {
     public static FighterTally None { get; } = new();
@@ -27,6 +27,9 @@ public sealed record FighterTally
     /// <summary>The season its armour is in (Rootbark): its place in the armour's list; not set: none yet.</summary>
     public int? Season { get; init; }
 
+    /// <summary>The enemies whose fall was its doing, its summons' too.</summary>
+    public int Kills { get; init; }
+
     /// <summary>What happens once in a battle and has happened to it: <see cref="FirstHitSoftened"/> and its kin.</summary>
     public ImmutableHashSet<string> Once { get; init; } = [];
 
@@ -37,6 +40,12 @@ public sealed record FighterTally
     internal const string DeathSaved = "death-save";
     internal const string BellRung = "bell";
     internal const string FirstStrikeMade = "first-strike";
+
+    /// <summary>Its fall was counted for whoever caused it.</summary>
+    internal const string Credited = "credited";
+
+    /// <summary>Its fall has paid.</summary>
+    internal const string Paid = "paid";
     internal static string Summoned(GameItem item) => "summon:" + item.Id;
     static string ChargeKey(GameItem item, Effect effect) => $"{item.Id}/{effect.Type}";
 

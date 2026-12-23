@@ -43,7 +43,7 @@ public class ConsumableTextsTests
             Assert.True(item.ShopAvailable && item.CatalogueAvailable && item.PlayerSellable && item.Droppable);
             var expected = AlchemyOracle.Details(shown);
             if (OldItemFiles.Cures.TryGetValue(id, out var old))
-                expected = [.. expected.Select(text => text == old ? old + " Only in battle." : text.Replace(" · also outside battle, from your pack", ""))];
+                expected = [.. expected.Select(text => text == old ? OldItemFiles.CureText(id) : text.Replace(" · also outside battle, from your pack", ""))];
             Assert.Equal(expected, Details(id));
         }
         Assert.Equal(71, AlchemyOracle.ShownConsumables.Count);

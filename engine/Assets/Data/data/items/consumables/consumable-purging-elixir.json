@@ -8,7 +8,7 @@
   },
   "name": "Purging Elixir",
   "rarity": "rare",
-  "description": "Removes every negative effect; none can take hold until your next turn. The protection lasts until your next turn. Only in battle.",
+  "description": "Removes every negative effect, and none can take hold. The protection lasts 1 turn. Only in battle.",
   "priceSilver": 2800,
   "use": "potion",
   "resource": "none",

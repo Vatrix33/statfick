@@ -151,9 +151,9 @@ public static class EffectLabels
             AvalancheCounters e => "Each damage taken adds a counter; at " + N(e.Maximum) + " every enemy loses " + abs + "% Speed for " + N(e.DurationTurns) + " turns and the counters reset",
             WeaponPowerFromArmorPercent => "Gain weapon power equal to " + abs + "% of current Armor (Armor is retained)",
             ArmorFromMaxHpPercent => "Gain Armor equal to " + abs + "% of maximum HP",
-            HealingGivenPercent => "Every heal you cause in battle (spells, skills, items, heals over time, lifesteal, regeneration) " + Change("%")
+            HealingGivenPercent => "Every heal you cause (spells, skills, items, heals over time, lifesteal, regeneration) " + Change("%")
                 + "; a heal you give yourself takes only this bonus",
-            HealingReceivedPercent => "Healing you receive in battle " + Change("%") + " (resting and camping are not raised)",
+            HealingReceivedPercent => "Healing you receive " + Change("%") + " (resting and camping are not raised)",
             MissingHpSpellWard e => "Spell damage reduced by " + abs + "% at full HP, decreasing by 1 point per " + N(e.MissingHpPercentPerPoint) + "% HP missing",
             PartyManaDrainOnHitPercent => "On hit: drain " + abs + "% current Mana and share it with your party",
             BonusDamageFromArmorPercent => "On damaging hit: deal " + abs + "% of your Armor as bonus damage",

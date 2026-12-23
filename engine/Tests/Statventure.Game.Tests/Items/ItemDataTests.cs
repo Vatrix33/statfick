@@ -80,7 +80,7 @@ public class ItemDataTests
         {
             var id = raw.GetProperty("id").GetString()!;
             ids.Add(id);
-            var kept = JsonNode.Parse(raw.GetRawText())!.AsObject();
+            var kept = JsonNode.Parse(OldGameReference.Reword(raw.GetRawText()))!.AsObject();
             foreach (var key in OldItemFiles.ArtifactKeysLeftOut)
                 kept.Remove(key);
             kept["effects"] = new JsonArray([.. raw.GetProperty("effects").EnumerateArray().Select(e => JsonNode.Parse(OldEffects.Comparable(e).GetRawText()))]);
@@ -144,7 +144,7 @@ public class ItemDataTests
         var items = Committed();
         Assert.Equal("Removes one negative effect (a poison first, if any). Only in battle.", items.Consumables["consumable-antidote"].Description);
         Assert.Equal("Removes up to two negative effects. Only in battle.", items.Consumables["consumable-clarity-draught"].Description);
-        Assert.Equal("Removes every negative effect; none can take hold until your next turn. The protection lasts until your next turn. Only in battle.",
+        Assert.Equal("Removes every negative effect, and none can take hold. The protection lasts 1 turn. Only in battle.",
             items.Consumables["consumable-purging-elixir"].Description);
         using var file = JsonDocument.Parse(File.ReadAllText(OldItemFiles.ConsumablesFile));
         var old = file.RootElement.EnumerateArray().Where(c => c.TryGetProperty("outsideBattle", out _)).Select(c => c.GetProperty("id").GetString()!).ToList();

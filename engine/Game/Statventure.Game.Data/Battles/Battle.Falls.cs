@@ -8,9 +8,9 @@ namespace Statventure.Game.Data.Battles;
 /// <param name="Id">The file's id (<c>steelguard-golem-level-35</c>).</param>
 public sealed record Creature(string Id, string Name, ActorSheet Sheet, FighterTraits Traits);
 
-// Falls (GM5 step A4, GM5-7: one rule for every death; the old tryRaceDeathSave, logFall, noteFall, risePhoenix and
-// recordCombatKill, combat.js 595–628, 1920–1978 and 3467–3480), and who comes in the middle of a battle (summonFriendly,
-// 2896–2956). What a fall earns is step A9's, what a class does at one A8's.
+// Falls (GM5 step A4, GM5-7: one rule for every death; the old tryRaceDeathSave, logFall, noteFall and risePhoenix,
+// combat.js 595–628, 1920–1932 and 3467–3480), and who comes in the middle of a battle (summonFriendly, 2896–2956). What a
+// fall earns is in Battle.Rewards.cs, what a class does at one step A8's.
 public sealed partial class Battle
 {
     // A Phoenix Plume's one chance: whom it raises, at what share of their maximum HP, and whether that is still to come.
@@ -25,6 +25,7 @@ public sealed partial class Battle
         if (fighter.Alive || Defies(fighter, elements))
             return;
         Tell(new Fell(fighter.Id, by?.Id));
+        Credit(fighter, by);
         foreach (var wearer in FoesOf(fighter).ToList())
             foreach (var (item, sickle) in ArtifactEffects<KillRestorePercent>(wearer).ToList())
             {

@@ -23,7 +23,9 @@ public class BattleTurnsTests
             Attributes = AttributeSet.From(key => key == AttributeKeys.Speed ? speed : 50),
             Gear = new() { Equipment = equipment, Items = [.. artifacts.Distinct()] },
         };
-        return new(id, id, side, ActorRules.Settle(sheet, OldScenes.Rules.Sheets)) { Traits = traits ?? new() };
+        // Nobody leaves loot, whose draws are BattleRewardsTests'.
+        traits = (traits ?? new()) with { Boss = true, Bounty = new() { Keeps = sheet.Gear.Items } };
+        return new(id, id, side, ActorRules.Settle(sheet, OldScenes.Rules.Sheets)) { Traits = traits };
     }
 
     static Fighter Hero(int speed = 60, string? race = null, params string[] artifacts) => One("hero", BattleSide.Party, speed, race, null, artifacts);
@@ -113,7 +115,7 @@ public class BattleTurnsTests
         var battle = New(hero, crystal);
         Hp(hero, 0);
         Assert.Empty(battle.Forecast());
-        Assert.Equal([new TurnEnded("hero")], battle.EndTurn());
+        Assert.Equal([new TurnEnded("hero"), new BattleEnded(BattleOutcome.Defeat, 0, 0)], battle.EndTurn());
         Assert.Equal((null, 0.0), (battle.Current, battle.ActionPoints));
     }
 
@@ -195,8 +197,9 @@ public class BattleTurnsTests
         // Poison, then what would heal: the old game had the dead stand up (fault 3), and a burn's kill went untold (fault 5).
         foreach (var deadly in new BattleEffect[] { new BattleEffect.Poison(9999), new BattleEffect.Burn(100, "fire") })
         {
+            // Another foe stands, or the battle would be won.
             var (hero, foe) = (Hero(), Foe(artifacts: Artifact("morning-dew-vial")));
-            var battle = New(hero, foe);
+            var battle = New(hero, foe, Foe(5, "slow"));
             foe.Effects =
             [
                 For(9, deadly) with { By = "hero" }, For(9, new BattleEffect.Regeneration(50, 50), "heal"), For(9, new BattleEffect.Poison(5), "second"),
@@ -206,7 +209,8 @@ public class BattleTurnsTests
             var hp = foe.Sheet.Hp;
             var happened = battle.EndTurn();
             var cause = new Cause(CauseKind.Effect, "test", "Test");
-            Assert.Equal([new TurnEnded("hero"), new HpLost("foe", hp, 0, deadly is BattleEffect.Burn ? "fire" : "nature", cause, "hero"), new Fell("foe", "hero"), new TurnBegan("hero", 5)], happened);
+            Assert.Equal([new TurnEnded("hero"), new HpLost("foe", hp, 0, deadly is BattleEffect.Burn ? "fire" : "nature", cause, "hero"), new Fell("foe", "hero"),
+                new KillCredited("hero", "foe", 1), new TurnBegan("hero", 5), new Paid("foe", 373, 120)], happened);
             Assert.Equal((0, 0, false), (foe.Sheet.Hp, foe.Sheet.Mana, foe.Alive));
             // It has no more turns.
             Assert.DoesNotContain("foe", battle.Forecast());
@@ -220,7 +224,7 @@ public class BattleTurnsTests
         // Neither a cure nor a star, nor a draw for them.
         var hero = Hero(artifacts: [Artifact("cleansing-bead"), Artifact("starfall-orb")]);
         var foe = Foe();
-        var battle = new Battle(OldScenes.Rules, [foe, hero, Foe(id: "other")], () => 0);
+        var battle = new Battle(OldScenes.Rules, [foe, hero, Foe(id: "other"), One("friend", BattleSide.Party)], () => 0);
         battle.Start();
         while (battle.Current == hero)
             battle.EndTurn();

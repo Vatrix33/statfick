@@ -37,7 +37,9 @@ public class BattleBlowsTests
             Attributes = AttributeSet.From(key => key switch { AttributeKeys.Speed => speed, AttributeKeys.Strength => strength, AttributeKeys.Vitality => 600, _ => 50 }),
             Gear = new() { Equipment = worn, Items = [.. EquipmentSlots.All.Select(slot => worn[slot]).OfType<string>().Distinct()] },
         };
-        return new(id, id, side, ActorRules.Settle(sheet, OldScenes.Rules.Sheets)) { Traits = traits ?? new(), SummonedBy = summonedBy };
+        // Nobody leaves loot, whose draws are BattleRewardsTests'.
+        traits = (traits ?? new()) with { Boss = true, Bounty = new() { Keeps = sheet.Gear.Items } };
+        return new(id, id, side, ActorRules.Settle(sheet, OldScenes.Rules.Sheets)) { Traits = traits, SummonedBy = summonedBy };
     }
 
     static Fighter Hero(ActorEquipment? worn = null, string? race = null, int speed = 60, int strength = 50) => One("hero", BattleSide.Party, speed, worn, race, strength: strength);
@@ -104,21 +106,21 @@ public class BattleBlowsTests
         battle = New(Hits(), hero, foe);
         Hurt(foe, 1);
         happened = battle.Attack(foe);
-        Assert.Equal(new Fell("foe", "hero"), happened[^1]);
+        Assert.Contains(new Fell("foe", "hero"), happened);
         Assert.Empty(Losses(happened, "hero"));
 
         // With a whole side down nobody's turn comes.
         (hero, foe) = (Hero(strength: 300), Foe(brooch));
         battle = New(Hits(), hero, foe);
         Hurt(hero, 1);
-        Assert.IsType<Fell>(battle.Attack(foe)[^1]);
-        Assert.Null(battle.Current);
+        Assert.Empty(battle.Attack(foe).SkipWhile(one => one is not Fell).OfType<TurnBegan>());
+        Assert.Equal((null, BattleOutcome.Defeat), (battle.Current, battle.Outcome));
         // A thing without a will is no side.
         (hero, foe) = (Hero(strength: 300), Foe(brooch));
         battle = New(Hits(), hero, One("crystal", BattleSide.Party, 10, traits: new() { Inert = true }), foe);
         Hurt(hero, 1);
-        Assert.IsType<Fell>(battle.Attack(foe)[^1]);
-        Assert.Null(battle.Current);
+        battle.Attack(foe);
+        Assert.Equal((null, BattleOutcome.Defeat), (battle.Current, battle.Outcome));
     }
 
     [Fact]
@@ -370,7 +372,8 @@ public class BattleBlowsTests
     {
         // The wearer's own fall counts: it keeps its place, and rises as its turn comes.
         var (hero, friend, foe) = (Hero(new() { Artifact1 = Artifact("phoenix-plume") }), Friend(), Foe(new() { PrimaryHand = Sword }, strength: 900));
-        var battle = New(Hits(4), hero, friend, foe);
+        // Somebody stands by them, or the battle would be lost.
+        var battle = New(Hits(4), hero, friend, Friend(id: "third"), foe);
         battle.EndTurn();
         Hurt(hero, 1);
         Hurt(friend, 1);

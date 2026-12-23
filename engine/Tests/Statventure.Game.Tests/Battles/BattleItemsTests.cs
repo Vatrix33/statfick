@@ -39,7 +39,11 @@ public class BattleItemsTests
     static Fighter Hero(string[]? pack = null, ActorEquipment? worn = null, string? race = null, int strength = 50, string id = "hero") => One(id, BattleSide.Party, 63, race, worn, null, strength, pack ?? []);
     static Fighter Friend(string[]? pack = null, ActorEquipment? worn = null, string? race = null, string id = "friend") => One(id, BattleSide.Party, 62, race, worn, null, 50, pack ?? []);
     static Fighter Foe(ActorEquipment? worn = null, string? race = null, string id = "foe", FighterTraits? traits = null, int strength = 50, int speed = 61, string[]? pack = null) =>
-        One(id, BattleSide.Enemies, speed, race, worn, traits, strength, pack ?? []);
+        // It keeps what it has, so its fall takes one draw alone: whether it leaves an artifact (a boss's none).
+        One(id, BattleSide.Enemies, speed, race, worn, (traits ?? new()) with { Bounty = new() { Keeps = [.. (pack ?? []).Select(Id), .. EquipmentSlots.All.Select(slot => worn?[slot]).OfType<string>()] } }, strength, pack ?? []);
+
+    // The draw of a foe's fall that leaves nothing.
+    const double NoArtifact = 0.99;
 
     /// <summary>A battle whose draws are given with what is done: one that takes more or fewer of them fails.</summary>
     sealed class Table
@@ -140,16 +144,17 @@ public class BattleItemsTests
         Bear(hero, new TimedEffect("trap:Smoke", "Smoke Trap", new BattleEffect.Trap(TrapKind.Smoke, 20)));
         Refused(Refusal.TooManyTraps, Id("Tripwire"), null);
         Refused(Refusal.TooManyTraps, Id("Sentry Trap"), friend);
-        // Two attacks of 2 Action Points leave 1, and an item takes it.
-        table.Strike(foe);
+        // Two attacks of 2 Action Points leave 1, and an item takes it. (The first one's end is the first the battle knows of the second foe's.)
+        table.Do(battle => battle.Attack(foe), 0, 0.999, NoArtifact);
         table.Strike(foe);
         Assert.Null(table.Battle.WhyNotUse(Id("Potion of Health"), hero));
         table.Use("Potion of Health", hero);
         Refused(Refusal.TooFewActionPoints, Id("Toxic Vial"), foe);
         // The first reason is told: nobody has the turn after the battle.
         Hurt(foe, 0);
-        table.Do(battle => battle.EndTurn());
-        Assert.Equal(friend, table.Battle.Current);
+        table.Do(battle => battle.EndTurn(), NoArtifact);
+        Assert.Equal((BattleOutcome.Victory, null), (table.Battle.Outcome, table.Battle.Current));
+        Assert.Equal(Refusal.NotItsTurn, table.Battle.WhyNotUse(Id("Toxic Vial"), foe));
     }
 
     [Fact]
@@ -261,8 +266,8 @@ public class BattleItemsTests
         // 50 and half of the own Speed and a fifth of the Luck, less 0.4 of the quickest living foe's Speed.
         var chance = 50 + 63 * 0.5 + 50 * 0.2 - 61 * 0.4;
         Assert.Equal(chance, table.Battle.EscapeChanceOf(hero), 9);
-        Assert.Equal([new EscapeTried("hero", table.Battle.EscapeChanceOf(hero), false, 4)], table.Do(battle => battle.Run(), chance / 100 + 0.0001));
-        Assert.Equal((false, hero), (table.Battle.Fled, table.Battle.Current));
+        Assert.Equal(new EscapeTried("hero", table.Battle.EscapeChanceOf(hero), false, 4), table.Do(battle => battle.Run(), chance / 100 + 0.0001, NoArtifact)[0]);
+        Assert.Equal((null, hero), (table.Battle.Outcome, table.Battle.Current));
         // Slowed, one is caught sooner; everybody else's Speed is as it is now too.
         Bear(quick, For(9, new BattleEffect.AttributePercent(AttributeKeys.Speed, -50)));
         Assert.True(table.Battle.EscapeChanceOf(hero) > chance + 10);
@@ -272,12 +277,12 @@ public class BattleItemsTests
         var copy = table.Battle.Copy();
         chance = table.Battle.EscapeChanceOf(friend);
         var happened = table.Do(battle => battle.Run(), chance / 100 - 0.0001);
-        Assert.Equal([new EscapeTried("friend", chance, true, 4)], happened);
+        Assert.Equal([new EscapeTried("friend", chance, true, 4), new BattleEnded(BattleOutcome.Escaped, table.Battle.Spoils.Experience, table.Battle.Spoils.Silver)], happened);
         var battle = table.Battle;
-        Assert.Equal((true, null, 0.0), (battle.Fled, battle.Current, battle.ActionPoints));
+        Assert.Equal((BattleOutcome.Escaped, null, 0.0), (battle.Outcome, battle.Current, battle.ActionPoints));
         Assert.Equal((Refusal.NotItsTurn, Refusal.NotItsTurn, Refusal.NotItsTurn, Refusal.NotItsTurn), (battle.WhyNotRun, battle.WhyNotGuard, battle.WhyNotMeditate, battle.WhyNotAttack(slow)));
         Assert.Throws<InvalidOperationException>(() => battle.EndTurn());
-        Assert.Equal((false, true), (copy.Fled, battle.Copy().Fled));
+        Assert.Equal((null, BattleOutcome.Escaped), (copy.Outcome, battle.Copy().Outcome));
         // With no foe left standing nobody holds them.
         copy.Find("slow")!.Sheet = slow.Sheet with { Hp = 0 };
         copy.Find("quick")!.Sheet = slow.Sheet with { Hp = 0 };
@@ -446,7 +451,7 @@ public class BattleItemsTests
         Fighter hero = Hero(["Plague Bomb"]), boss = Foe(id: "boss", traits: new() { Boss = true }), foe = Foe(), stone = Foe(id: "stone", traits: new() { Inert = true }), fallen = Foe(id: "fallen");
         var table = new Table(hero, Friend(), boss, foe, stone, fallen);
         Hurt(fallen, 0);
-        var happened = table.Use("Plague Bomb");
+        var happened = table.Use("Plague Bomb", null, NoArtifact);
         Assert.Equal(new ItemUsed("hero", null, CauseOf("Plague Bomb"), 4), happened[0]);
         Assert.Equal(["boss", "boss", "foe", "foe"], happened.OfType<EffectBegan>().Select(began => began.Fighter));
         Assert.Equal((new BattleEffect.Poison(8, 1, true), new BattleEffect.Poison(15, 2, true)), (Has<BattleEffect.Poison>(boss), Has<BattleEffect.Poison>(foe)));
@@ -995,7 +1000,7 @@ public class BattleItemsTests
         table.Do(battle => battle.EndTurn());
         table.Do(battle => battle.EndTurn());
         Hurt(foe, 1);
-        var happened = table.Do(battle => battle.Attack(hero), 0, 0.999);
+        var happened = table.Do(battle => battle.Attack(hero), 0, 0.999, NoArtifact);
         Assert.Equal(new Fell("foe", "hero"), Assert.Single(happened.OfType<Fell>()));
         Assert.Single(Losses(happened, "hero"));
         Assert.Empty(Losses(happened, "friend"));
@@ -1006,7 +1011,7 @@ public class BattleItemsTests
         table = Laid("Spell Rune Trap", hero, friend, foe);
         foe.Tally = foe.Tally with { CountedAttacks = 4 };
         Hurt(foe, 1);
-        happened = table.Do(battle => battle.Attack(hero), 0, 0.999);
+        happened = table.Do(battle => battle.Attack(hero), 0, 0.999, NoArtifact);
         Assert.Single(happened.OfType<PowerReleased>());
         Assert.Equal(new Fell("foe", "hero"), Assert.Single(happened.OfType<Fell>()));
         Assert.Empty(Losses(happened, "friend"));
@@ -1187,7 +1192,7 @@ public class BattleItemsTests
             var table = new Table(hero, friend, foe, second, stone, fallen);
             table.Use("Gravity Well");
             Hurt(fallen, 0);
-            table.Do(battle => battle.EndTurn());
+            table.Do(battle => battle.EndTurn(), NoArtifact);
             if (way != "spell")
                 table.Do(battle => battle.EndTurn());
             var happened = way switch
@@ -1225,18 +1230,60 @@ public class BattleItemsTests
         foreach (var immune in new[] { false, true })
         {
             (hero, friend, foe) = (Hero(), Friend(), Foe(Armed()));
-            table = Laid("Spring Trap", hero, friend, foe);
+            table = Laid("Spring Trap", hero, friend, foe, more: Foe(id: "second", speed: 1));
             Bear(hero, new TimedEffect("trap:Sentry", "Sentry Trap", new BattleEffect.Trap(TrapKind.Sentry, 10, 25)), new TimedEffect("trap:Tripwire", "Tripwire", new BattleEffect.Trap(TrapKind.Tripwire, 1)),
                 new TimedEffect("trap:WeightedNet", "Weighted Net", new BattleEffect.Trap(TrapKind.WeightedNet)));
             if (immune)
                 Bear(foe, For(9, new BattleEffect.DebuffImmune()));
             Hurt(foe, 1);
-            happened = table.Strike(hero);
+            happened = table.Do(battle => battle.Attack(hero), 0, 0.999, NoArtifact);
             Assert.Equal(new Fell("foe", "hero"), Assert.Single(happened.OfType<Fell>()));
             Assert.Single(Losses(happened, "foe"));
             Assert.Equal((immune ? 1 : 0, WaitingLosses.None, 0), (foe.Effects.Count, foe.Waiting, hero.Effects.Count));
             Assert.DoesNotContain(happened, one => one is EffectRefused or LossRefused or LossAwaits);
         }
+    }
+
+    [Fact]
+    public void TwoOfAKindGoOffOneAfterTheOther()
+    {
+        var (hero, foe) = (Hero(["Tripwire", "Tripwire", "Tripwire"], new() { Artifact1 = Artifact("snare-twine"), Artifact2 = Artifact("snare-twine") }), Foe(new() { PrimaryHand = Dagger }));
+        var table = new Table(hero, foe);
+        table.Use("Tripwire");
+        table.Use("Tripwire");
+        Assert.Equal(2, table.Battle.TrapsOf(BattleSide.Party));
+        table.Do(battle => battle.EndTurn());
+        foreach (var left in new[] { 1, 0 })
+        {
+            Assert.Single(table.Strike(hero).OfType<TrapSprung>());
+            Assert.Equal(left, table.Battle.TrapsOf(BattleSide.Party));
+        }
+        // Both cost the foe a point of its next turn, and that is all there was.
+        Assert.Equal(new WaitingLosses(Traps: 2), foe.Waiting);
+        table.UntilTurnOf(foe);
+        Assert.Equal(3, table.Battle.ActionPoints);
+        Assert.Empty(table.Strike(hero).OfType<TrapSprung>());
+    }
+
+    [Fact]
+    public void WhatCuresEverythingGivesBackTheActionPointsThatWait()
+    {
+        // GM5-22: in the old game they were lost all the same.
+        var waiting = new WaitingLosses(1, 2, 1);
+        foreach (var (potion, lifts) in new[] { ("Antidote", false), ("Clarity Draught", false), ("Panacea", true), ("Purging Elixir", true) })
+            foreach (var poisoned in new[] { false, true })
+            {
+                var hero = Hero([potion]);
+                var table = new Table(hero, Foe());
+                hero.Waiting = waiting;
+                if (poisoned)
+                    Bear(hero, For(9, new BattleEffect.Poison(5)));
+                var happened = table.Use(potion, hero, poisoned ? [0] : []);
+                Assert.Equal(lifts ? [new LossesLifted("hero", waiting, CauseOf(potion))] : [], happened.OfType<LossesLifted>());
+                Assert.Equal((lifts ? WaitingLosses.None : waiting, poisoned ? 1 : 0), (hero.Waiting, happened.OfType<EffectCured>().Count()));
+                // Nothing to cure: only where there was nothing at all.
+                Assert.Equal(lifts || poisoned ? 0 : 1, happened.OfType<NothingToCure>().Count());
+            }
     }
 
     [Fact]
@@ -1273,9 +1320,9 @@ public class BattleItemsTests
         // What the fallen had around them counts no more.
         Hurt(friend, 0);
         Assert.Equal((1, null), (battle.TrapsOf(BattleSide.Party), battle.WhyNotUse(Id("Smoke Trap"))));
-        // A second of a kind around the same one takes the first one's place, as in the old game: the item is gone for nothing.
+        // A second of a kind around the same one waits beside the first, which it replaced in the old game (GM5-23).
         table.Use("Tripwire");
-        Assert.Equal((1, 1), (battle.TrapsOf(BattleSide.Party), hero.Sheet.Gear!.Items.Count(item => item.StartsWith("consumable-"))));
+        Assert.Equal((2, 1), (battle.TrapsOf(BattleSide.Party), hero.Sheet.Gear!.Items.Count(item => item.StartsWith("consumable-"))));
 
         // A race that is good with traps, as a mod may have one.
         var trappers = SheetCases.ShippedRaces.Select(entry => entry.Id != "human" ? entry

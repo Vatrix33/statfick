@@ -58,8 +58,10 @@ public partial class OldBlowsTests
         }
 
         var old = new Dictionary<string, Dictionary<string, JsonElement>>();
-        // The HP lost to burns, which the old game's sum of damage leaves out.
+        // The HP lost to burns, which the old game's sum of damage leaves out, and the kills by them, which it credited to nobody
+        // (fault 5).
         var burned = new Dictionary<string, double>();
+        var burnt = new Dictionary<string, double>();
         // The old scenes go on in the turn of one who fell in it, until they end it.
         string? fallen = null;
         Expect(output.GetProperty("start"));
@@ -112,14 +114,18 @@ public partial class OldBlowsTests
             var over = state.TryGetProperty("result", out _);
             var log = state.GetProperty("log").EnumerateArray().Select(line => line.GetString()!).ToList();
             foreach (var burn in happened.OfType<HpLost>().Where(lost => lost.Cause.Id.StartsWith("artifact-burn:")))
+            {
                 burned[burn.Fighter] = burned.GetValueOrDefault(burn.Fighter) + burn.Amount;
+                if (happened.OfType<KillCredited>().FirstOrDefault(kill => kill.Fallen == burn.Fighter) is { } kill)
+                    burnt[kill.Fighter] = burnt.GetValueOrDefault(kill.Fighter) + 1;
+            }
             if (fallen is not null && Reason(input, old, battle, log) is null)
                 continue;
             if (ranDry)
                 differ.Add("the old game took fewer draws");
-            if (draws.Count > 0 && !over && !log.Any(line => line.EndsWith(" falls.")))
+            if (draws.Count > 0)
                 differ.Add($"{draws.Count} draws left");
-            Differences(battle, old, burned, over, differ);
+            Differences(battle, old, burned, burnt, over, differ);
             if (!over && (state.GetProperty("current").GetString(), OldGameReference.Number(state.GetProperty("ap"))) is var turn && turn != (battle.Current?.Id, battle.ActionPoints))
                 differ.Add($"turn {turn}, port {(battle.Current?.Id, battle.ActionPoints)}");
             var (theirs, ours) = (OldLines(log), PortLines(battle, happened));
@@ -166,8 +172,8 @@ public partial class OldBlowsTests
     static List<string> OldLines(List<string> log) =>
         [.. log.Where(line => !Elsewhere().IsMatch(line)).Select(line => Regex.Replace(line, " \\([0-9]+(% chance| charges)\\)", "")).Order(StringComparer.Ordinal)];
 
-    // Turns, what a turn's start does (OldTurnsTests), rewards and the outcome (step A9), and what the effects' comparison holds.
-    [GeneratedRegex("^Combat begins|^Victory|^Defeat|^The party is carried|grants [0-9]+ EXP|finishes combat without|earns a victory|has defeated at least|ends their turn| turn — |loses their turn|"
+    // Turns, what a turn's start does (OldTurnsTests), the way to a settlement (GM4), and what the effects' comparison holds.
+    [GeneratedRegex("^Combat begins|^The party is carried|ends their turn| turn — |loses their turn|"
         + "Morning Dew Vial|Worldtree Acorn|Creature of Gluttony|Second Wind|Hourglass of Haste|poison damage|spells cost|comes down|loses .*HP to|enemy|weapon power")]
     private static partial Regex Elsewhere();
 
@@ -257,10 +263,10 @@ public partial class OldBlowsTests
             }) is { } line ? [line] : []);
         }
         Attack(0);
-        return [.. lines.Order(StringComparer.Ordinal)];
+        return [.. lines.Concat(OldRewardsTests.OldLinesOf(battle, happened)).Order(StringComparer.Ordinal)];
     }
 
-    static void Differences(Battle battle, Dictionary<string, Dictionary<string, JsonElement>> old, Dictionary<string, double> burned, bool over, List<string> differ)
+    static void Differences(Battle battle, Dictionary<string, Dictionary<string, JsonElement>> old, Dictionary<string, double> burned, Dictionary<string, double> burnt, bool over, List<string> differ)
     {
         foreach (var (id, fields) in old)
         {
@@ -276,11 +282,12 @@ public partial class OldBlowsTests
                 if (!Equals(theirs, ours))
                     differ.Add($"{id}'s {what} {theirs}, port {ours}");
             }
-            Same("HP", Old("hp"), fighter.Sheet.Hp);
-            Same("Mana", Old("mana"), fighter.Sheet.Mana);
+            Same("HP and Mana", over ? OldScenes.After(fighter, Old("hp"), Old("mana")) : (Old("hp"), Old("mana")), (fighter.Sheet.Hp, fighter.Sheet.Mana));
+            Same("kills", Old("combatKills"), fighter.Tally.Kills - burnt.GetValueOrDefault(id));
             Same("meter", Old("counter"), fighter.Meter);
             Same("turns", Old("turns"), (double)fighter.Turns);
-            Same("barrier", Old("barrierHp"), fighter.BarrierTotal);
+            // The old game forgets a barrier with the battle itself.
+            Same("barrier", over ? 0 : Old("barrierHp"), fighter.BarrierTotal);
             Same("damage taken", Old("damageTaken"), fighter.DamageSum - burned.GetValueOrDefault(id));
             Same("hits without a critical one", Old("critMisses"), (double)fighter.Tally.HitsWithoutCrit);
             Same("critical hits in a row", Old("critChain"), (double)fighter.Tally.CritsInARow);

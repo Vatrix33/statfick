@@ -50,17 +50,20 @@ public sealed record FighterTraits
     /// <summary>Its maximum Mana raised by a percentage (the old <c>maxManaPercent</c>).</summary>
     public double MaxManaPercent { get; init; }
 
-    /// <summary>A Sparkling enemy: twice the maximum HP (its attributes are raised in its sheet).</summary>
+    /// <summary>A Sparkling enemy: twice the maximum HP (its attributes are raised in its sheet), far more EXP, a masterwork most of the time.</summary>
     public bool Sparkling { get; init; }
 
-    /// <summary>An Empowered enemy (what is raised is in its sheet).</summary>
+    /// <summary>An Empowered enemy, a hunt's (its attributes are raised in its sheet): more EXP, and ingredients as a Sparkling one's.</summary>
     public bool Empowered { get; init; }
 
-    /// <summary>A boss (the old <c>unique</c>): poisons do half to it.</summary>
+    /// <summary>A boss, one of a kind (the old <c>unique</c>): poisons do half to it, and it leaves no artifact by chance.</summary>
     public bool Boss { get; init; }
 
     /// <summary>Whether what is made for strong enemies works against it (Giantsbane Draught).</summary>
     public bool Elite => Boss || Empowered || Sparkling;
+
+    /// <summary>What its fall is worth beside what its level gives and what it carries.</summary>
+    public Bounty Bounty { get; init; } = Bounty.Plain;
 
     /// <summary>The share of its maximum Mana it gets back as each of its turns starts (<c>turnStartManaPercent</c>).</summary>
     public double TurnStartManaPercent { get; init; }

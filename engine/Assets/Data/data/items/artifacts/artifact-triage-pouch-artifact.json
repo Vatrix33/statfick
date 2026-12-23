@@ -7,7 +7,7 @@
   "name": "Triage Pouch",
   "rarity": "uncommon",
   "priceSilver": 2200,
-  "description": "Healing you receive in battle +10%.",
+  "description": "Healing you receive +10%.",
   "effects": [
     {
       "$type": "effect.healing-received-percent",

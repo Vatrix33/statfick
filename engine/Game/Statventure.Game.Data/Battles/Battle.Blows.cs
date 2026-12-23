@@ -7,7 +7,7 @@ namespace Statventure.Game.Data.Battles;
 /// <summary>Why something asked of a battle can't be done.</summary>
 public enum Refusal
 {
-    /// <summary>It isn't this fighter's turn, or the battle hasn't begun.</summary>
+    /// <summary>It isn't this fighter's turn, or the battle hasn't begun or is over.</summary>
     NotItsTurn,
 
     /// <summary>A hero's answer to damage is waited for first (<see cref="Battle.Waiting"/>).</summary>

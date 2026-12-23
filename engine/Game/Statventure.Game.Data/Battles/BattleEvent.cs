@@ -164,6 +164,9 @@ public sealed record SeasonTurned(string Fighter, string Season, Cause Cause) : 
 /// </summary>
 public sealed record ItemUsed(string Fighter, string? Target, Cause Item, double ActionPoints) : BattleEvent;
 
+/// <summary>A cure of everything gave back the Action Points that waited to be taken off a fighter's next turn.</summary>
+public sealed record LossesLifted(string Fighter, WaitingLosses Losses, Cause Cause) : BattleEvent;
+
 /// <summary>A cure found nothing harmful on a fighter.</summary>
 public sealed record NothingToCure(string Fighter, Cause Cause) : BattleEvent;
 
@@ -184,3 +187,21 @@ public sealed record Meditated(string Fighter, double ActionPoints) : BattleEven
 
 /// <summary>A fighter tried to flee with its side, at a chance in percent: the battle is over if it <paramref name="Escaped"/>.</summary>
 public sealed record EscapeTried(string Fighter, double Chance, bool Escaped, double ActionPoints) : BattleEvent;
+
+/// <summary>A fall was <paramref name="Fighter"/>'s doing (or their summon's): their kill number <paramref name="Kills"/> in this battle.</summary>
+public sealed record KillCredited(string Fighter, string Fallen, int Kills) : BattleEvent;
+
+/// <summary>
+/// A fallen enemy pays: the EXP each hero gets, before their own bonus and if they can still get any, and the party's
+/// silver. Both are on the sheets already.
+/// </summary>
+public sealed record Paid(string Enemy, double Experience, double Silver) : BattleEvent;
+
+/// <summary>A hero won with nobody else of their side standing.</summary>
+public sealed record WonAlone(string Fighter) : BattleEvent;
+
+/// <summary>A hero won without having lost any HP to damage.</summary>
+public sealed record WonUnhurt(string Fighter) : BattleEvent;
+
+/// <summary>The battle is over, and what it brought in EXP and silver; the loot is in <see cref="Battle.Spoils"/>.</summary>
+public sealed record BattleEnded(BattleOutcome Outcome, double Experience, double Silver) : BattleEvent;
