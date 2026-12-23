@@ -143,7 +143,7 @@ do all of it.
 | A2 | The records: consumables, ingredients, recipes, their effect kinds; the inventory's and catalogue's tabs filled | L | | yes |
 | **A3** | **Done 2026-12-23.** Stock: bands, weights, the sampler, each shop's goods, the twelve hours, Camping Supplies | M | A1, A2 | yes |
 | A4 | Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
-| A5 | The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
+| **A5** | **Done 2026-12-23.** The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
 | A6 | The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
 | A7 | Rest and camp | S | GM4's C1 | yes |
 | A8 | Shops, recipes and counts in the save | S | A3, A6; GM4's B3 | yes |
@@ -293,6 +293,42 @@ By hand (`StockMakerTests`): each change above, an artifact's offer through a mo
 a draw exactly between two groups), the stocks through both forms of a record. The oracle's `town-stock` has one case more, the
 list the spells are drawn from (133). 107 mutations, all noticed; three more could change nothing, and what they broke is gone
 from the code.
+
+### Step A5: the anvil's rules (2026-12-23)
+
+`Forge/ForgeRules.Reforge.cs` holds which parts fit and what they cost, `Shops/Anvil.cs` the anvil at work, `ShopRules.Spend`
+the paying. No screen: the window is B3's.
+
+- **What an anvil takes** (`ReforgeReason`, `ForgeAnvil`): the Blacksmith weapons, armour and shields, the Tailor clothing, the
+  Institute staffs and wands, Hearth Home every masterwork and nothing below one of another trade. The first reason that holds
+  is the one told; "" means it can. A shop without an anvil hands in none ("No anvil here.").
+- **The parts on offer** (`ReforgeOptions`): for a weapon or armour every natural part up to the main part's rarity, common first, a
+  masterwork's own metal last; for a staff or wand every handle its jewel's or gem's tier carries, and every ink by every maker.
+  Never Outlaw's nor Vampiric's. The main part has no list, and `ReforgeParts` has no place for one.
+- **The price** (`ReforgePartCost`): three times the part price of the new part's rarity, for each changed part. Ink has no rarity and
+  costs as the handle beside it, the new one if that changes too. The discount comes off the sum, rounded as the old game rounds.
+- **An `Anvil` keeps nothing.** It is made for the open shop with its kind, a discount and a rarity limit; what lies on it and
+  which parts are chosen is the window's. So there is only one anvil, the open shop's (fault T 3).
+- **`Pieces`** lists the hero's pack in its order, then what each companion wears. Each worn copy is an entry of its own, before the
+  spare ones, which share one (GM6-10). A two-handed weapon is one entry. An id that names no item is never listed.
+- **`Options`** gives each part with what choosing it adds to the price beside the other choice. With a changed ink, a plainer
+  handle makes the ink cheaper too and can come out below 0; the old window wrote "0 Silver" there.
+- **`Offer`** is the piece it would become, the price and why the button is off. **`Reforge`** does it or changes nothing and says why,
+  in the old order: the anvil's reason, nothing chosen, not enough money, the piece gone (nothing is paid then).
+- **Exactly the chosen copy changes** (fault T 6): its slot, both for a two-handed weapon, and one copy in the pack, the new piece in
+  its place. A favourite's mark goes over to the new piece and leaves the old with its last copy (fault T 12).
+- **`ReforgeCounts`** goes up with every paid reforge, companions' gear included, and apart for bows and crossbows (GM6-11). They are
+  handed in and given back; the save's fields are step A8's.
+- **Companions are handed in** as `GearOwner` (id, name, gear) until GM11 makes them.
+
+**Room for later, nothing built:** Hearth Home's 15 % (GM13) and the Smith's 20 % (GM8) are the discount; the Mastersmith's finer parts
+(GM8) are `rarityAbove`, never past legendary, and don't move a staff's tier limit; a carried material that makes its part cheaper (GM16)
+has its place in `ReforgePartCost`, which every price is made of; the Institute (GM7) needs only its place.
+
+**Checked** (`ReforgeRulesTests`): all 802 cases of the old forge's reforging. (`OldAnvilTests`): the old game's 71 visits played again,
+click for click: purse, pack, slots, favourites, companions, words, and what the window reads. Eight differ on purpose, each named in the
+test with its reason: two by T 3, two by T 6, four by GM6-10 (a reforged spare isn't called equipped). (`AnvilTests`): GM6-10 and GM6-11,
+the marks, refusals, discounts and the raised limit by hand. `ItemHelpersTests`: paying, on the old `spend` cases. **MUTATIONS**
 
 ## Checks by hand on Linux
 
