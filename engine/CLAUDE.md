@@ -302,6 +302,8 @@ the user and wait for their go-ahead before starting the next one.
   step A4: buying and selling, `TradeRules`; step A5: the anvil at work, `Anvil`, over `Forge/ForgeRules.Reforge.cs`; step A6: the Apothecary, `AlchemyRules`, `Cauldron`,
   and `Items/PotionRules`) and the
   records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
+  The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 58 states, which
+  `TownReferenceTests` reads (`Golden/town-*`).
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

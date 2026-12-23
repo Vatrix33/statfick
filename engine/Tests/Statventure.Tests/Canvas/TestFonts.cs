@@ -108,6 +108,8 @@ public static class TestFonts
         // them with the PC's fonts and order.
         ['◆'] = "Adwaita Sans", ['▲'] = "Adwaita Sans", ['▼'] = "Adwaita Sans", ['◎'] = "NotoSansMath-Regular.ttf", ['✸'] = "Adwaita Mono",
         ['♜'] = "NotoSansSymbols2-Regular.ttf", ['♟'] = "NotoEmoji-Regular.ttf", ['⚔'] = "NotoEmoji-Regular.ttf", ['＋'] = "NotoSansCJK-Regular.ttc",
+        // The shops' favourites (GM6 step B1), as measured on the PC (Docs/Game/Foundation.md, "The symbols as vector icons").
+        ['★'] = "Adwaita Sans",
     };
 
     static string? SystemFontFile(string name) => SystemFonts.File(name);

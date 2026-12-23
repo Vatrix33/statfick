@@ -77,7 +77,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   battle machine (B1), skinning once a mesh (B2: owed are its times on the PC and 37 broken rules to try), the old
   screen's captures (C1). **Next:** A6 (statuses and reactions), A8 (the classes' effects), C2 (the screen).
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
-  buying and selling, the anvil, the Apothecary (A1 to A6). **Next:** B1 (captures of the old windows, being made), B2 (the shop window).
+  buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1). **Next:** B2 (the shop window).
   Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -5873,6 +5873,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM6 step A6 (2026-12-23, the same cloud session).** The Apothecary's shelves, recipes and cauldron, and potions outside a battle, rules
   only: held to 92 old visits and 330 cases of potions, and to every way of putting two or three ingredients together.
   `Docs/Game/Towns.md`, "Step A6".
+- **GM6 step B1 (2026-12-23, the same cloud session).** The old shops' windows captured in 58 states at both scales. Their pages showed
+  more places where the engine laid text out otherwise than Chromium: letters' widths and line breaks to the last 1/64 px, `ch` and
+  `ex`, scroll ends, texts cut by "…"; mended after Blink's source, with six new layout fixtures. `Docs/Game/Towns.md`, "Step B1".
+- **GM6's rules reviewed (2026-12-23).** A star goes with the last copy used up in battle; help texts and step list put right. What only a
+  mod's data can trigger is being mended; what is the user's to decide is asked.
 
 ## Milestones
 

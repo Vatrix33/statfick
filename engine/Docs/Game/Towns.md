@@ -172,7 +172,7 @@ do all of it.
 
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
-| B1 | Captures of the old windows: every shop, tab and state, the rooms masked | M | | yes; the PC's Chromium makes the ones the repo keeps |
+| **B1** | **Done 2026-12-23.** Captures of the old windows: every shop, tab and state, the rooms masked ("Step B1") | M | | yes; the PC's Chromium makes the ones the repo keeps |
 | B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
 | B3 | The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
 | B4 | The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
@@ -478,6 +478,145 @@ Both name each difference with its fault or decision and count it. `OldStockTest
 regions. By hand (`AlchemyRulesTests`, `PotionRulesTests`, one in `BattleTurnsTests`): each change above. The last one also closes a gap
 of GM5's: no test noticed when healing gear did nothing in a battle. 117 mutations, all noticed (seven only after new tests).
 
+### Step B1: captures of the old shops' windows (2026-12-23)
+
+`Tools/Scripts/make-town-references.sh` plays the old game, unchanged, in Chromium and captures the shop window (with its
+anvil) and the Apothecary's in 58 states at the scales 1 and 1.65: `Golden/town-ui[@1.65].json.gz` (every state) and
+`Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`also_large` in the
+script): `smith-bought` (a list with its details, a faded row, a message), `smith-small`, `smith-sell-small` (rows with two
+buttons), `anvil-options-dark`, `anvil-poor` (changed parts), `brewing-known`, `brewing-small`. The others show nothing there
+that these don't, and all of them would be three times the size.
+`Reference/town-capture.js` makes the hero, puts them in a settlement, opens the shop as the map's button does and presses
+the window's own buttons; each state is a line in its `STATES` and checks that it got where it says ("Sold out", "You can't
+afford it."). With a folder, and state names if wanted, the script writes there instead, all of them at both scales, and also
+the pictures as a player saw them (`town-<state>-whole.png`), which aren't committed.
+
+- **The same every run:** the draws are seeded for each state, the clock stands at 10:00 on day 1, animations and transitions
+  are off. The order of the states doesn't matter either: each begins with the lists scrolled back, the window shut and no
+  anvil listening (in the old game every anvil once opened works in every other's tab, T 3).
+- **What the states stand on:** Ser Alrik, a human of Level 30, in Alderkeep (castle city), Millhaven (town, for the short
+  shelves) or Ravenwatch (five rarer ingredients, and a weapon for 5 × Blood Crystal). `smith-*` and the rest are 1440 × 950,
+  `*-small` 820 × 600 (the port's smallest window: the panels one above the other, only Brewing's side by side),
+  `smith-sell-narrow` 900 × 700 (just wide enough for the shop's side by side).
+- **The page has the focus** (`--focused`, new in `Tools/GameReference/main.cjs`; only this script asks for it): the capture
+  window never gets it, and without it nothing matches `:focus-visible` and no `focusin` comes, so a part's card and the
+  details of the row just pressed would be missing. `focus` is the focused element and whether it shows the ring: a press with the pointer, so none,
+  except in `smith-buy-dark` (opened with the key: the ring on "×") and `anvil-card`. A test sets it before it compares.
+- **Masked in the committed pictures:** the room, the anvil, the cauldron and every drawing of goods, the parchment's grain;
+  the window stands on plain brown instead of the blurred page. The style that does it is in the file (`flat`): B2 adds
+  it to the port's page before it compares.
+- **The markup is only what shows,** as in C1 (`Combat.md`): hidden parts and the insides of drawings are out, and the script
+  checks that nothing moves by it.
+- **The question before a sale** is a window of the system's, so it is on no picture: its text is in `asked`.
+- **The reference PC's fonts,** as in C1. New for the tests: ★ comes from Adwaita Sans there (`TestFonts.SymbolFonts`).
+
+`TownReferenceTests` checks that both scales have every state, that each picture the file names is there, that the
+captured files of the old game are today's, and that the engine lays out each state as Chromium did.
+
+**The states.** What changes in every one of them isn't repeated in the table:
+
+- the room is a finished picture and nothing in it moves (GM6-1); until it is there, a plain dark ground (GM6-P11);
+- "every 6 hours" is 12, the next time is 00:00 or 12:00 (GM6-3, GM6-P3);
+- `#shop-refresh`, the potion's name on the pot and the recipes' counts can be read (T 15, A 20);
+- every button that is off says why, and messages have a line of their own that moves nothing (A 21, A 22): in the old
+  windows the first message pushes the panels up by 9.5 px, so compare the panels' places only between states that both have one
+  or both have none;
+- after a click the focus stays in the window and Escape closes it (T 7, A 19): the old states after a click that redraws the list have no focus;
+- the names and the numbers follow the mended rules (GM6-5, GM6-8, GM6-10).
+
+| State | What it shows | What the port changes |
+| --- | --- | --- |
+| `smith-buy`, `smith-buy-dark` | the Blacksmith's nine pieces, the first one's details; the same in the dark theme, opened with the key | |
+| `smith-buy-end` | the list and the details scrolled to their ends | |
+| `smith-poor` | an empty purse, a town's six pieces: "Cannot afford" on each | |
+| `smith-bought` | a piece bought: "Sold out", the row faded, the message | the description's "9 … are on the racks" still counts it (T 16) |
+| `smith-offer`, `smith-offer-bought` | a price in Blood Crystals, too few of them; paid with five | |
+| `smith-sell` | six rows: a favourite's ★, three alike, "Sell one", "Sell all (3)", "Sell all non-favorites · `price`" | the details show the price you get, not the plain half (T 8) |
+| `smith-sell-favorites` | only favourites: the bulk button is off | |
+| `smith-sell-empty` | "You have nothing this shop will buy." | |
+| `smith-sold` | one of three favourites sold, without a question; the details are the sold row's | it is asked (GM6-7; T 13) |
+| `smith-sold-copies` | all three sold, the details go to the list's first row; asked: "This item is favorited. Sell all 3 unequipped copies of … Equipped copies will be kept." | the words are GM6-7's; the ★ goes with the last copy (T 12) |
+| `smith-sold-rest` | "Sell all non-favorites" done, two favourites left; asked: "Sell all 4 non-favorited items to the Blacksmith for …" | asked only if something rare or better is among it (GM6-7), as here |
+| `smith-small`, `smith-sell-small` | Buy and Sell at 820 × 600, the list above the details | |
+| `smith-sell-narrow` | Sell at 900 × 700: names cut by "…" | |
+| `anvil-empty` | the free slot, "Click the anvil's free slot to choose a piece." | |
+| `anvil-pieces` | the pieces of the hero and two companions, worn ones named | equal pieces, one worn and one spare, are two entries (GM6-10) |
+| `anvil-nothing` | "Nothing you or your companions carry can be reforged here." | |
+| `anvil-placed`, `anvil-small` | a bow on the anvil: its three parts, "Reforge" off; the same at 820 × 600 | the reason stands beside the button, not only in its `title` (A 21) |
+| `anvil-card` | the main part's card, opened by the focus: "The main part: it never changes." The panel cuts it off at the bottom and gets a scrollbar, with 190 px empty below | open (2) |
+| `anvil-options`, `anvil-options-dark` | part 2's list from its top; part 3's in the dark, at the one chosen ("Keep") | the text has the row's whole width, not 66 px (T 5) |
+| `anvil-chosen` | a changed part (green edge), "Becomes …", the cost | |
+| `anvil-poor` | both parts changed, "You can't afford it." | |
+| `anvil-reforged` | Torvald's axe reforged; the message names the same piece twice, "Empowered Lumium Greataxe was reforged into Empowered Lumium Greataxe" | open (5); companions' gear counts too (GM6-11, unseen) |
+| `tailor-buy` | six pieces of clothing | |
+| `tailor-sell-dark` | Sell in the dark; the bow isn't taken here | |
+| `tailor-sold` | two alike sold; asked: "Sell all 2 unequipped copies of …" | asked only if rare or better (GM6-7), as here |
+| `tailor-anvil` | a robe on the anvil, the options of its last part | as `anvil-options` |
+| `general-buy` | eight wares and the carriage: "Cannot afford" | Camping Supplies always, in the last row (GM6-8; the place is GM6-18, open) |
+| `general-bought` | one ware bought to "×0 available" and the carriage: "Owned" | the message is about the carriage, "at the top right of the map": the place is GM4's |
+| `general-poor-dark` | an empty purse in a town, in the dark | |
+| `general-sell` | traps, supplies, two artifacts; an artifact's details have its picture and its badge twice | open (4); a Salesman's price also in the details (T 8) |
+| `potions`, `potions-dark` | twelve potions, nothing pointed at; the first pointed at, in the dark | |
+| `potions-end` | the list's end, a poison's details | |
+| `potions-poor` | a purse for some of a town's nine | |
+| `potions-bought` | one bought until "Sold out"; the details still say "Price" | "Sold out" there too, as in the shop window |
+| `ingredients` | the list's end in Ravenwatch, a rarer one's details, "×`N` owned" | "5 … rarer ones" is the true number everywhere (GM6-14) |
+| `ingredients-lore` | an Assimilator's and Alchemist's details, with "Ingredient Lore", scrolled to the end | |
+| `recipes`, `recipes-learned`, `recipes-none` | three recipes; one learnt, its details still open with "Recipe price"; all known | open (3) |
+| `apothecary-sell`, `apothecary-sold`, `apothecary-sell-empty` | Sell; three favourites sold without a question; an empty pack | asked (GM6-7; A 18); what lies in the boxes isn't sold (A 17) |
+| `potions-small` | Potions at 820 × 600 | |
+| `brewing-empty` | three empty boxes; "You carry no ingredients.", dark brown on dark green | an ink that can be read (as A 20) |
+| `brewing-one` | one box filled: "Add 2 more" | |
+| `brewing-missing` | "View" on a recipe: "You lack Spirit Dew … for …" | |
+| `brewing-known` | "These make Potion of Lesser Health" | |
+| `brewing-unknown` | an unknown mix, Brew pressed: "Nothing was used." | |
+| `brewing-ready`, `brewing-collected` | a potion waits on the pot, "Collect"; then taken | no Collect, it goes straight into the pack (GM6-4); so no `brewing-ready` in the port |
+| `brewing-full-dark` | every ingredient and all 62 recipes, in the dark: the pot's row is gone, its drawing lies over boxes and buttons | open (1) |
+| `brewing-small` | two boxes filled at 820 × 600: the same fault | open (1) |
+
+**Open for the user** (faults found here, in neither survey; the recommendation first):
+
+1. *The cauldron gets no room* when the pack is full or the window small: its row shrinks to nothing and its drawing covers what is
+   around it. In `brewing-full-dark` the pointer reaches neither Brew nor Clear nor box 2 (`hits`), in `brewing-small` neither box 2 nor
+   box 3 nor Clear. (a) The pot keeps a least height and the panel scrolls; (b) the pot stays and only the ingredients scroll; (c) without
+   room the pot goes, boxes and buttons stay.
+2. *A part's card on the anvil is cut off* at the end of the panel's contents: the main part's by 4 px, those of the two others all but
+   their top, until one scrolls. (a) The card lies over the window, whole; (b) its text has a fixed place below the parts.
+3. *The Apothecary's details keep what is gone:* the recipe just learnt with its price, the potions just sold. The shop window goes on to
+   the first entry. (a) As the shop window; (b) it stays, marked "Sold" or "Learnt", until one points at another.
+4. *An artifact's details in the General Store* have its picture and its badge twice. (a) Once each; (b) as it was.
+5. *A reforge often leaves the name as it was,* so "X was reforged into X" and "Becomes X" say nothing. (a) Name the parts that changed when the
+   name stays; (b) as it was.
+
+**Left out:** Hearth Home's forge (GM13), the Magic Tower and the Institute (GM7), the Church's store; the map's buttons, Rest,
+Camp and the pack's Use (B5); "That piece is no longer there." (only by T 3); the shelves changing under an open window (T 14: the
+port says so, the old game doesn't); a shop with no stock (it can't happen); the bubbling brew (its values: `Survey/towns-alchemy.md`
+8.4); larger windows (the dialog ends at 1280 × 900).
+
+**What the engine laid out differently.** 26 of the 116 layout tests failed at first, for five places in the shared layout, all mended
+the same day after Blink's source (Chromium 152); each rule has a layout fixture measured in Chromium at 1, 1.65 and a page zoom:
+
+- *`ch` and `ex`* were half an em. They are the font's "0" and x-height now, at the element's size, for `font-size` itself at its
+  parent's (`StyleEngine.MeasureFont`, asked only where a stylesheet uses them; half an em where there is no font). That closes the
+  small task open since GM1 step 10. The stylesheets' widths in em stay, they are approved looks. Fixture `font-units`.
+- *A space at a block's end or before a break* is taken away before the text is shaped, so the letter before it isn't kerned with it
+  (`InlineLayout.EndText`; `RemoveTrailingCollapsibleSpace`): a list's count stood 0.7 px too far left. Fixture `text-ends`.
+- *The bottom margin at a scrolling box's end* is the one that collapsed out of its last descendants, not only the last child's own;
+  and a box whose margins collapse through it stands above its own bottom margin. Fixture `scroll-ends`.
+- *Letters' widths* are whole 1/65536 px, truncated, kerning rounded as HarfBuzz rounds it, and a text's positions are their exact
+  sums rounded up to 1/64 px (Blink's `TextRunLayoutUnit` and `ToCeil`). By that a line that starts in the middle of a text fits or doesn't, a word's least
+  width is found, and a line whose last letter is wider without the space after it breaks earlier; a line kerned from its start to its
+  end is shaped by itself, and one that comes out too wide by itself is broken again, a pixel narrower (`HandleOverflow`). Until now a text could wrap in the
+  very width it had asked for (`background-clip-text` had begun to). Fixtures `text-fits` (123 phrases in their own width, among others) and `least-widths` (240 columns side by side).
+- *A name cut by "…"*: the "…" is as wide as Blink's (rounded up to 1/64 px, without the text's letter spacing), and what lies behind
+  it still counts for the boxes around it, the line's height and the scroll width. Fixture `text-cuts`.
+
+**Checked:** I looked at every picture, the seven at 1.65 too, and at each whole picture of the first run. The set made again in the
+reversed order has the same layout, markup and texts in all 58 states at both scales, and the same pictures byte for byte but two:
+`brewing-collected`, and `brewing-known` at 1.65, differ by 1 of 255 in a few pixels. `TownReferenceTests`, 185 tests, all pass
+with the places above mended. Seven things broken on purpose (a state missing at 1.65, a picture missing from the list, one
+missing from the folder, one of another size, a changed source, a box moved by 3 px, the focus not written down) were each noticed.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -490,4 +629,6 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A3 done** (the same cloud session): the shops' goods, rules only.
 - **2026-12-23, A5, A2 and A4 done** (the same cloud session, in this order): the anvil's rules, the records, buying and selling.
 - **2026-12-23, A6 done** (the same cloud session): the Apothecary's recipes, brewing, potions outside battle, rules only. GM6-22 to
-  GM6-24 answered. Next: B1 (the old windows' captures, being made), then B2.
+  GM6-24 answered.
+- **2026-12-23, B1 done** (the same cloud session): the old windows captured in 58 states; the engine lays each out as Chromium did.
+  Next: B2 (the shop window).
