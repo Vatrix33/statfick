@@ -305,9 +305,9 @@ public class BattleClassTriggersTests
     {
         TimedEffect Held(string key, Effect effect) => For(9, new BattleEffect.Held(effect), key);
         // A duel, a guard, a taunt and a ward are no harm; a mark is one that nothing takes away.
-        var hero = Hero(Skills(Does(Self(new Cure { Amount = Cure.Everything }))));
-        var table = Begun(hero, Foe());
-        hero.Effects =
+        var friend = Friend();
+        var table = Begun(Hero(Skills(Does(To(AppliedEffect.FriendlyTarget, new Cure { Amount = Cure.Everything })))), friend, Foe());
+        friend.Effects =
         [
             For(9, new BattleEffect.Duel("foe"), "duel"), For(9, new BattleEffect.Guarded(), "guarded"), For(9, new BattleEffect.Foretold("attack", 1, 1, 1, 1), "foretold"),
             Held("ward", new IncomingAttackDamagePercent { Amount = -20 }), Held("even", new IncomingAttackDamagePercent()), Held("taunt", new TauntChance { Amount = 10 }),
@@ -315,8 +315,8 @@ public class BattleClassTriggersTests
             For(9, new BattleEffect.Mark(10, 10, false, 0, null), "mark"), For(9, new BattleEffect.Mark(10, 10, true, 0, null), "own") with { Incurable = true },
         ];
         // One draw for each it takes.
-        table.Use(null, 0, 0, 0);
-        Assert.Equal("duel guarded foretold ward even taunt own", string.Join(' ', hero.Effects.Select(timed => timed.Key)));
+        table.Use(friend, 0, 0, 0);
+        Assert.Equal("duel guarded foretold ward even taunt own", string.Join(' ', friend.Effects.Select(timed => timed.Key)));
         // Who takes no debuffs isn't opened, but warded.
         bool Takes(Effect effect) => Doing(Target(effect, 2), change: battle => battle.Find("foe")!.Effects = [For(9, new BattleEffect.DebuffImmune(), "immune")]).Foe.Effects.Count == 2;
         Assert.Equal((false, false, true), (Takes(new IncomingWeaponHitAlways()), Takes(new IncomingAttackDamagePercent { Amount = 20 }), Takes(new IncomingAttackDamagePercent { Amount = -20 })));
