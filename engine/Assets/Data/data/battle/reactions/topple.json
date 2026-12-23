@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Topple",
+  "element": "earth",
+  "statuses": [
+    "off-balance"
+  ],
+  "damagePercent": 30,
+  "damagePer": "hit",
+  "ends": true,
+  "endsOnAllies": false,
+  "actionPoints": 1,
+  "effects": [],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 40
+}

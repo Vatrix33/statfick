@@ -92,7 +92,11 @@ public sealed class ItemCatalogue
         return brewable;
     }
 
-    static IReadOnlyDictionary<string, T> Entries<T>(VirtualFileSystem data, string folder, NameRule rule, bool strict, Func<T, int> order) where T : class
+    /// <summary>
+    /// The entries of a kind in its folder by name, lowest <paramref name="order"/> first, the same number by name; one that doesn't
+    /// read is the data's <see cref="DataFileException"/> when <paramref name="strict"/>, else passed over.
+    /// </summary>
+    internal static IReadOnlyDictionary<string, T> Entries<T>(VirtualFileSystem data, string folder, NameRule rule, bool strict, Func<T, int> order) where T : class
     {
         var entries = new List<(string Name, T Value)>();
         foreach (var path in data.List(folder))

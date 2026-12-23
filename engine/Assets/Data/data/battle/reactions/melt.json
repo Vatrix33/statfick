@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Melt",
+  "element": "fire",
+  "statuses": [
+    "chilled",
+    "frozen"
+  ],
+  "damagePercent": 40,
+  "damagePer": "hit",
+  "ends": true,
+  "endsOnAllies": false,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 20
+}

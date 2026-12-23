@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.healing-received-percent": 1
+  },
+  "name": "Withered",
+  "element": "death",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [
+    {
+      "$type": "effect.healing-received-percent",
+      "amount": -30
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 120
+}

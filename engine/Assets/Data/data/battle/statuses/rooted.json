@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.defense-percent": 1
+  },
+  "name": "Rooted",
+  "element": "nature",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [
+    {
+      "$type": "effect.defense-percent",
+      "target": "evasion",
+      "amount": -50
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": true,
+  "order": 110
+}

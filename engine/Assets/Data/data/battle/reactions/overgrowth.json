@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Overgrowth",
+  "element": "nature",
+  "statuses": [
+    "cracked"
+  ],
+  "damagePercent": 0,
+  "damagePer": "hit",
+  "ends": false,
+  "endsOnAllies": false,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "certain": "rooted",
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 100
+}

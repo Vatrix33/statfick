@@ -14,6 +14,9 @@ public enum CauseKind
 
     /// <summary>What the fighter is by itself (an enemy's own Mana).</summary>
     Nature,
+
+    /// <summary>A reaction of two elements (its id).</summary>
+    Reaction,
 }
 
 /// <summary>What made something happen: its kind, its id and the name a player knows it by.</summary>
@@ -25,6 +28,7 @@ public enum ActionPointLoss
     Roots,
     Stagger,
     Traps,
+    Shock,
 }
 
 /// <summary>
@@ -178,6 +182,12 @@ public sealed record LossRefused(string Fighter, ActionPointLoss Loss, Cause Cau
 
 /// <summary>A trap of <paramref name="Fighter"/>'s goes off against <paramref name="Attacker"/> and is gone. What it does follows.</summary>
 public sealed record TrapSprung(string Fighter, string Attacker, TrapKind Trap, Cause Cause) : BattleEvent;
+
+/// <summary>
+/// <paramref name="Fighter"/>'s spell sets off a reaction with statuses <paramref name="Target"/> bears (their ids); its hit does
+/// <paramref name="DamagePercent"/> % more. What it does follows, the hit too, if the reaction comes with it.
+/// </summary>
+public sealed record ElementsReacted(string Fighter, string Target, Cause Reaction, IReadOnlyList<string> Statuses, double DamagePercent) : BattleEvent;
 
 /// <summary>A fighter guards or evades until its next turn: what it has left of its Action Points.</summary>
 public sealed record StanceTaken(string Fighter, Stance Stance, double ActionPoints) : BattleEvent;

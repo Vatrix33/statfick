@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "battle.status": 1
+  },
+  "name": "Blessed",
+  "element": "holy",
+  "helps": true,
+  "mostStacks": 1,
+  "effects": [],
+  "eachTurn": "healing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 90
+}

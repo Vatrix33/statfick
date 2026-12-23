@@ -47,8 +47,8 @@ public sealed record TimedTotals
     public static TimedTotals Of(IEnumerable<TimedEffect> effects)
     {
         var totals = None;
-        foreach (var timed in effects)
-            totals = timed.Effect switch
+        foreach (var effect in effects.SelectMany(timed => timed.Effect.Of<BattleEffect>()))
+            totals = effect switch
             {
                 BattleEffect.AttributePercent { Attribute: null, Amount: var amount } => totals with
                 {

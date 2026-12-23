@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Purify",
+  "element": "holy",
+  "statuses": [
+    "hexed",
+    "withered"
+  ],
+  "damagePercent": 30,
+  "damagePer": "hit",
+  "ends": true,
+  "endsOnAllies": true,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 80
+}

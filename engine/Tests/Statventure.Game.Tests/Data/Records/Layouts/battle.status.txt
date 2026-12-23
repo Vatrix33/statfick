@@ -1,0 +1,16 @@
+battle.status 1
+  1 name: string = ""
+  2 element: string = "basic"
+  3 helps: bool = false
+  4 mostStacks: int32 = 1
+  5 effects: list<effect> = []
+  6 eachTurn: string = "nothing"
+  7 maxHpLossPercent: float64 = 0
+  8 casterHealPercent: float64 = 0
+  9 actionPoints: float64 = 0
+  10 stuns: bool = false
+  11 holdsFast: bool = false
+  12 fixedTurns: int32? = null
+  13 becomes: string? = null
+  14 respite: battle.status.respite? = null
+  15 order: int32 = 0
