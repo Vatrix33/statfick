@@ -275,8 +275,8 @@ the user and wait for their go-ahead before starting the next one.
   a place and minute, the fronts, the slowdown, all from the seed and the clock; no sines, powers or logarithms, so a
   save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
   `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
-- GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the open questions GM5-1 to
-  GM5-14, the manager's GM5-P1 to GM5-P16, the old battle's 32 faults, the weather in battle as a draft, the steps); the old
+- GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the user's GM5-1 to
+  GM5-15, the manager's GM5-P1 to GM5-P16, the old battle's 32 faults, the weather in battle, the steps); the old
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
   `Tools/OldGameOracle/shared/battle/` (`kit.cjs`: a hero, a battle, scripted draws, the log; `node faults.cjs` there shows
   29 of the faults, about a second).

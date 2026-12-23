@@ -327,8 +327,8 @@ the user's go, its questions asked first (GP-6).
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
   - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
-    wait for neither GM3 nor GM4), its questions GM5-1 to GM5-14 open.
-  - The battle screen (the 3D stage view and the classic view), formations, the humanoid clips at work, the battle's
+    wait for neither GM3 nor GM4), GM5-1 to GM5-15 answered the same day ("Decisions for GM5").
+  - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
   - Blacksmith, Tailor, General Store and Apothecary in every settlement, stock windows, selling, the reforge anvil,
@@ -1584,8 +1584,8 @@ Run (1 AP) or End turn; optional 0-AP reactions. Task 12's twelve statuses and t
 opens the rewards window (EXP, silver, items); defeat carries the party to the nearest settlement (from GM4). A battle
 in progress is saved and resumed (GM5-2). The battle screen: the animated 3D stage (figures in formation, the clips,
 projectiles, effects, floating numbers, status icons, the turn-order column, log toasts with a pinnable history, turn
-and outcome banners, a Speed-up button) and the classic card journal (GM5-1), the action bar, the battle settings (pace,
-speed, animations, view), Dev Mode's combat setup.
+and outcome banners, a Speed-up button; no classic card view, GM5-1), the action bar, the battle settings (pace, speed,
+animations), Dev Mode's combat setup.
 
 **What the old game has.**
 - `combat-engine.js` (114 lines, pure, `CombatRules`): `nextTurn` (counters fill by Speed to 1,000), damage = power ×
@@ -1650,7 +1650,7 @@ checked against Blender", `Docs/Scene.md`, Status, step 5) and their look by the
 `Math.random` stubbed, every rule of the old battle checks mirrored, on actors that exist in both games (without
 classes, or with effect types both share), since the old classes and spells are not ported (GP-1). The AI: its forecasts
 never change state or roll (a rule with its own test), its cost per decision measured against the old suites' 530 cases.
-The battle screen's UI against `game-combat` (3D masked) and a capture of the classic view. Not checkable against the
+The battle screen's UI against `game-combat` (3D masked). Not checkable against the
 old game: the statuses' looks (new) and the 3D stage (Blender and the user).
 
 **Depends on / needed by.** Depends on GM2 (actors, clips), GM3 (weapons, armour, artifacts, `armCharacter`) and GM4
@@ -1660,20 +1660,30 @@ a fight: GM7–GM16.
 **Weight: XL.** About 5,000 of `combat.js`'s lines, `combat-engine.js` 114, `combat-ai.js` 130, `battle-stage.js` 666
 and part of `battle-effects.js`; 24 new status and reaction rules; the battle's effects.
 
-**Design doc:** `Docs/Game/Combat.md` (2026-12-23). It has the detail round GM5-5 to GM5-14 too, and corrects this
-section: the effects are 126 kinds as records by now, not 96, and the rest of `combat.js`'s rules can be run in Node.
+**Design doc:** `Docs/Game/Combat.md` (2026-12-23). It corrects this section: there is no classic view (GM5-1); the effects are 126 kinds as records by now, not 96, and the rest of `combat.js`'s rules can be run in Node.
 
-**Open questions for the user.**
-- GM5-1 **The battle views:** (a) both, as the old game: the animated 3D stage (the default) and the classic card
-  journal [recommended: faithful]; (b) the 3D stage only.
-- GM5-2 **A battle in progress when the game is saved or closed:** (a) saved and resumed on load, as the old game (a
-  boss intro never replays) [recommended: faithful]; (b) not kept: loading puts the party back before the battle.
-- GM5-3 **How statuses and reactions show:** (a) each status on the figure in its element's colours and as an icon on
-  the turn list and the cards, each reaction a burst of its own with a sound, proposed as a set of renders for approval
-  [recommended]; (b) icons and log lines only, as the old game's timed effects.
-- GM5-4 **Battle sounds** (GM1-6): (a) hits by weapon family, misses, criticals, Guard and Evade,
-  deaths, potions, traps, the lunge's steps from clip events, the turn banner [recommended]; (b) only hits, criticals
-  and deaths.
+**Decisions for GM5 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM5; GP-6).** The four
+questions of this plan and a detail round on the old battle's faults and the weather. In full, with the options not taken,
+in `Docs/Game/Combat.md`, "Decisions". Twelve of the fifteen are the recommended option.
+- GM5-1 **The battle views, not the recommendation: the 3D stage only.** The classic card view and its setting aren't
+  ported; the written history stays as the stage's log.
+- GM5-2 **A battle on save or close:** saved and resumed.
+- GM5-3 **Statuses and reactions:** on the figure and as icons, each reaction its own burst and sound, approved from
+  renders first.
+- GM5-4 **Battle sounds:** the full set.
+- GM5-5 **Battle bonuses reach held weapons too.**
+- GM5-6 **Effects that did less than their text are made true to it.**
+- GM5-7 **One rule for every death.**
+- GM5-8 **The longer stun and the bigger barrier stay.**
+- GM5-9 **Splash damage counts the attacker's bonuses once.**
+- GM5-10 **Actions that do nothing, not the recommendation: allowed,** as in the old game.
+- GM5-11 **Changing equipment, not the recommendation: not during a battle.**
+- GM5-12 **The enemies' judgement is repaired.**
+- GM5-13 **The weather in battle:** as drafted.
+- GM5-14 **The log in correct English.**
+- GM5-15 **Attribute points can't be spent during a battle** either.
+
+**Open questions for the user.** None.
 
 ## GM6 Towns: the shops, the Apothecary and resting
 
@@ -2665,7 +2675,7 @@ and `-webkit-text-fill-color` refused, `background-clip: text` ignored), so GM1'
 capture script needs changes for today's old game (step 1b; `Shop.open` needs a settlement); the old game was frozen
 from 2026-11-13 (the user) until the manager's ok of 2026-11-15, the recapture (step 1b) on `main` since 2026-11-14; a
 later change to the old game makes these references stale again (captured again as step 1b did). Screens the 11
-states don't cover (the race picker, the classic battle view, the tower, the Apothecary, the guild's panels, the
+states don't cover (the race picker, the tower, the Apothecary, the guild's panels, the
 encounter prompt, the Church, the Companions picker …) are added to `Reference/game-capture.js` by the milestone that
 ports them; `Docs/Compositing-Port.md`, "Next", asks to come back to it when new screens are captured.
 
@@ -2944,12 +2954,11 @@ their milestones (GM1-6).
 - GM4-53 How the route planner looks for a way. Answered: always the fastest way.
 - GM4-19 to GM4-47 GM4's detail round: the engine's sound, the weather, the window and its sounds, the land's look, the
   start screen's music, Dev Mode's map tools: `Docs/Game/World.md`, "Open questions".
-- GM5-1 Battle views: both / the 3D stage only.
-- GM5-2 A battle on save or quit: resumed / dropped.
-- GM5-3 Statuses and reactions: on the figure, icons and bursts / icons and log only.
-- GM5-4 Battle sounds: the full set / hits, criticals, deaths.
-- GM5-5 to GM5-14 GM5's detail round: the old battle's faults, the weather in battle, the log's English:
-  `Docs/Game/Combat.md`, "Open questions".
+- GM5-1 Battle views. Answered: the 3D stage only.
+- GM5-2 A battle on save or quit. Answered: resumed.
+- GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
+- GM5-4 Battle sounds. Answered: the full set.
+- GM5-5 to GM5-15 GM5's detail round, answered: "Decisions for GM5".
 - GM6-1 The rooms: live 3D / pictures per room and time of day.
 - GM6-2 Town sounds: coins, anvil, cauldron, door / purchase and cauldron only.
 - GM7-1 Spell effects: per element and kind / per spell.
@@ -2988,8 +2997,8 @@ Questions per milestone still open: GM1 0, GM2 0 (5 answered, 3 follow-ups and t
 0 (5 answered 2026-11-20 before GM3 starts, with the user's GM3-6; GM3-7 and the detail round Q1–Q16 answered
 2026-12-04, its three picture questions O1–O3 the same day in `Docs/Game/Arms.md`), GM4 29 (GM4-19 to GM4-47; GM4-4
 answered by GP-9, the rest of GM4-1 to GM4-10 and GM4-2b on 2026-11-20 before GM4 started, GM4-11 to GM4-18 and GM4-48
-to GM4-53 on 2026-12-22), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11
-2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 65 in all (55 when the plan was written).
+to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 6 (GM9-6 moved from GM12), GM10 2, GM11
+2, GM12 dissolved (GP-9), GM13 3, GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 61 in all (55 when the plan was written).
 
 ## Status
 

@@ -2,7 +2,7 @@
 
 The game's fifth milestone (`Docs/Game-Plan.md`, GM5): turn-based battles between the party and its enemies, with the old
 game's rules, the new element statuses and reactions (port task 12), the weather's part in a battle (port task 15), the
-animated 3D stage, the classic cards, the rewards and the defeat.
+animated 3D stage, the rewards and the defeat.
 
 Written on 2026-12-23 (docs only) from two surveys made that day: `Survey/combat-rules-a.md` and
 `Survey/combat-rules-b.md`, the old battle rule by rule. This document decides; those describe. Paths are relative to
@@ -19,9 +19,49 @@ isn't decided.
 "Do A3, then we can start with GM5." GM5 starts beside GM3's and GM4's open work and in a cloud session, so its first
 steps are the ones that need neither the PC's GPU, nor Blender, nor GM4's unfinished steps ("Steps", wave A).
 
-### The user's decisions
+### The user's decisions (2026-12-23, the question tool)
 
-None yet for GM5 itself: "Open questions".
+The plan's four:
+
+- **GM5-1 Battle views, not the recommendation: "3D stage only".** The old game's classic view of cards isn't ported, nor
+  its setting (`battleUi`). The written history stays, as the stage's log that can be opened and pinned. (Not both.)
+- **GM5-2 A battle on save or close: "Saved and resumed (Recommended)".** You carry on exactly where you left off; a
+  boss's intro doesn't play again. (Not put back to before the battle.)
+- **GM5-3 Statuses and reactions: "On the figure + icons (Recommended)".** Each status on the figure in its element's
+  colours and as an icon, each reaction its own burst and sound; the looks approved from renders first. (Not icons and
+  log lines only.)
+- **GM5-4 Sounds: "The full set (Recommended)".** Hits by kind of weapon, misses, criticals, Guard and Evade, deaths,
+  potions, traps, steps, the turn banner; approved by ear. (Not hits, criticals and deaths only.)
+
+The detail round, on the old battle's faults ("Faults of the old game"):
+
+- **GM5-5 Does a battle bonus reach a held weapon? "Yes, every bonus (Recommended)".** The Strength you see is the
+  Strength that strikes, for enemies too; auras and allies' bonuses are worth more than in the old game. (Not as today,
+  where only timed effects reach it.)
+- **GM5-6 Effects that do less than their text: "Make all true to text (Recommended)".** Faults 1, 8, 9, 10, 13, 25, 26,
+  27, 28 and 29. (Not kept; not one by one.)
+- **GM5-7 Death: "One rule for all (Recommended)".** Below, "What GM5-7's one rule means". (Not each way of dying its own.)
+- **GM5-8 Stuns and barriers: "The longer and the bigger (Recommended)".** A new effect never makes the one already there
+  worse; a skill's own stun lasts exactly as long as its text says. (Not the newest wins.)
+- **GM5-9 Splash damage: "Once (Recommended)".** A splash is its stated share of the blow, then lowered by the other
+  enemy's own Armor; the attacker's bonuses aren't applied again. (Not twice.)
+- **GM5-10 Actions that do nothing, not the recommendation: "Allowed, as in the old game".** Meditate at full Mana, Guard
+  while guarding, a healing potion at full HP: the AP and the item are spent. (Not greyed out with the reason.)
+- **GM5-11 Changing equipment, not the recommendation: "Not during a battle".** You fight with what you wore at the start,
+  the party and every slot alike. (Not free on your own turn; not free at any time, as today; not 1 AP a piece.)
+- **GM5-12 The enemies' judgement: "Repaired (Recommended)".** They decide with the real numbers; some fights get harder.
+  (Not their old blind spots.)
+- **GM5-13 The weather in battle: "As drafted (Recommended)".** The table below, tested in simulated fights before GM5
+  ends (E1). (Not half as strong; not with special rules besides.)
+- **GM5-14 The log's English: "Correct sentences (Recommended)".** "You attack Enemy 1", "for 1 turn"; the content stays.
+  (Not word for word.)
+- **GM5-15 Attribute points during a battle (it followed from GM5-11): "Yes, locked too (Recommended)".** The sheet can be
+  read during a battle, but nothing on it changed. (Not spent at any time, as today.)
+
+**What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
+death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
+one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
+and the saves against damage, as today.
 
 ### Earlier decisions that bind GM5
 
@@ -46,7 +86,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   a screen or a sound. The program draws what they report. The old `refresh()` did both at once, which is why the old
   checks needed a second copy of `combat.js`.
 - **GM5-P2 The rules report events.** An action returns the list of what happened, in order (a blow, a miss, HP and Mana
-  changed, a status set or ended, a reaction, a fall, a turn). The stage, the cards, the log and the sounds read that
+  changed, a status set or ended, a reaction, a fall, a turn). The stage, the log and the sounds read that
   list. No text decides anything (the old game read log prefixes back).
 - **GM5-P3 One generator for the rules, another for the show.** The old stage and effects drew from the same
   `Math.random` as the blows. The rules' draws come in a fixed order, so a scripted test can feed them.
@@ -87,41 +127,15 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 - The rules text in the game says "Spells always hit". They don't have to (Mana Storm, cloaks and the like). The sentence
   is corrected.
-- A battle opened again keeps its extra AP and its unclaimed rewards (faults 17 and 21), if GM5-2 keeps battles at all.
+- A battle opened again keeps its extra AP and its unclaimed rewards (faults 17 and 21), as GM5-2 says.
+- What GM5-11 and GM5-15 lock says so where you try it, on the sheet and in the inventory. An effect that takes a weapon
+  away (a skill's theft on a critical) still does.
 
 ## Open questions
 
-**The plan's four** (`Docs/Game-Plan.md`, GM5):
+None. What a step finds is asked then and added above.
 
-| | Question | Recommended, then the others |
-| --- | --- | --- |
-| GM5-1 | The battle's views | **Both**, the 3D stage by default and the classic cards; or the 3D stage only |
-| GM5-2 | A battle when the game is saved or closed | **Saved and resumed**; or not kept |
-| GM5-3 | How statuses and reactions show | **On the figure, as icons, each reaction its own burst with a sound**, shown as renders first; or icons and log lines only |
-| GM5-4 | The battle's sounds | **The full set** (hits by weapon family, misses, criticals, Guard, Evade, deaths, potions, traps, steps, the turn banner); or hits, criticals and deaths |
-
-**The detail round.** The old battle's faults, grouped by what a player would notice, and the weather's effects. "Faults
-of the old game" has each one's number.
-
-| | Question | Recommended, then the others |
-| --- | --- | --- |
-| GM5-5 | **Does a battle bonus to Strength reach a held weapon?** Today a potion's does, but an ally's, an aura's or the Lamia's doesn't, though the sheet shows it (fault 2) | **Yes, every bonus**: the number on the sheet is the number that strikes; allies' bonuses and auras get stronger than in the old game. Or as today |
-| GM5-6 | **Effects that do less than their text says** (faults 1, 8, 9, 10, 13, 25 to 29) | **All made true to their text**; or as today; or one by one |
-| GM5-7 | **Death** (faults 3, 5, 6, 7, 15, 20) | **One rule for every death**: burns, poison and instant death count as kills, the dead do nothing and get nothing, and nobody rises by a leftover effect; what is meant to save a life still does. Or as today |
-| GM5-8 | **Stuns and barriers** (faults 4, 11, 12, 19, 30) | **The longer stun and the bigger barrier stay**; or the newest always wins, as today |
-| GM5-9 | **Splash damage** counts the attacker's bonuses twice (fault 31): at +50 % Kugelblitz's blow goes from 119 to 178, its splash from 17 to 40 | **Once**: a splash is its share of the blow. Or as today |
-| GM5-10 | **Actions that do nothing** (Meditate at full Mana, Guard while guarding, a potion at full HP; fault 16) | **Greyed out, with the reason**; or allowed and paid for, as today |
-| GM5-11 | **Changing equipment during a battle** costs nothing today, at any time (fault 32) | **Free on your own turn only**; or free at any time, as today; or 1 AP a piece; or not at all |
-| GM5-12 | **The enemies' judgement** has blind spots (faults 22 to 24): they ignore changes to Mind and Vitality, stun the immune, and misjudge some blows | **Mended**: they decide with the real numbers, so some fights get harder. Or as today |
-| GM5-13 | **The weather in battle**: the table below | **The table as drafted**; or half as strong; or the table plus one special rule for each strong kind |
-| GM5-14 | **The log's English** ("You attacks", "for 1 turns") | **Correct sentences**; or word for word as today |
-
-**What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
-death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
-one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
-and the saves against damage, as today.
-
-### The weather in battle (draft, GM5-13)
+### The weather in battle (GM5-13, approved 2026-12-23)
 
 Every number acts on every fighter, friend and enemy alike. "Fire +10" means Fire spells do 10 % more damage. "Ranged
 −10" means ranged attacks have 10 % less Accuracy. Weather that is common somewhere is mild: it always rains in
@@ -157,9 +171,7 @@ Against the old Control Weather these are far milder. Its Torrential Rain took 8
 ranged hits, which was fair for a spell someone paid for but not for the sky over a whole region. How strong the cast
 version is stays GM7's question.
 
-The special rules of the third choice, one each: Torrential Rain ends Burning a turn sooner; Thunderstorm makes Shocked
-10 points likelier; Fog makes running away 15 points likelier; Blizzard and Frost make Chilled last a turn longer; Heavy
-Ash gives ranged −10.
+The numbers haven't been played yet: E1 tests them in simulated fights and brings any change to the user.
 
 ## What exists (checked against the code, 2026-12-23)
 
@@ -170,9 +182,9 @@ Ash gives ranged −10.
 ### Faults of the old game
 
 "Run": `node Tools/OldGameOracle/shared/battle/faults.cjs` shows it happening, under this number (29 of the 32). A and B
-are the surveys' own numbers. The last column is the question that decides it.
+are the surveys' own numbers. The last column is the decision on it.
 
-| | What happens | A, B | Seen | Decides |
+| | What happens | A, B | Seen | Decision |
 | --- | --- | --- | --- | --- |
 | 1 | A side's shield (Sanctuary, Relic Shelter, Aegis, Pontifical Decree) lowers no damage: 90 HP lost with and without | F29 | run | GM5-6 |
 | 2 | A held or natural weapon ignores bonuses from allies, auras, the Soldier's rise and the Lamia's envy: Strength 52 → 60, sword 118 → 118 | F1 | run | GM5-5 |
@@ -189,7 +201,7 @@ are the surveys' own numbers. The last column is the question that decides it.
 | 13 | "At least 1 damage" can be 0 | F13 | run | GM5-6 |
 | 14 | A summon that arrives later has none of the weather | B19 | run | GM5-P9 |
 | 15 | A spell's later effects land on someone it has just killed | B29 | run | GM5-7 |
-| 16 | Meditate at full Mana and a second Guard are paid for | B18 | run | GM5-10 |
+| 16 | Meditate at full Mana and a second Guard are paid for | B18 | run | kept (GM5-10) |
 | 17 | Loading a battle takes the Hourglass's extra AP | F10, B39 | run | told |
 | 18 | A refused attack has already rolled who draws it, and says so in the log | F9, B11 | run | below |
 | 19 | With everybody stunned nobody gets the turn, and the log blames Speed | F11 | run | GM5-8 |
@@ -207,7 +219,7 @@ are the surveys' own numbers. The last column is the question that decides it.
 | 31 | A splash counts the attacker's bonuses twice: Kugelblitz at +50 % strikes 119 → 178, its splash 17 → 40 | F12 | run | GM5-9 |
 | 32 | Equipment can be changed on the sheet at any time in a battle, also on an enemy's turn | B34 | run | GM5-11 |
 
-18 is mended either way: a refused action does nothing at all. The surveys list more that stay as they are, because no
+18 is mended: a refused action does nothing at all. The surveys list more that stay as they are, because no
 player would call them wrong or they belong to a later milestone: the hero earns EXP at 0 HP, a defeat beats a
 simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), unarmed blows without the weapons' artifacts
 (F26). A step that meets one of those keeps the old rule and has a test that says so.
@@ -270,7 +282,7 @@ happen and, if not, why, in a value the screen turns into a sentence. Only then 
 the list of events.
 
 **`Statventure.Game/Screens/Battle/`, the show:** the screen's document with its controls; the stage, which plays the events
-as beats one after another at the chosen pace and says when it is idle; the cards; the log. The rules are always ahead of
+as beats one after another at the chosen pace and says when it is idle; the log. The rules are always ahead of
 the show: a beat never changes the battle, so skipping, speeding up or closing at any moment is safe.
 
 ## How it is checked
@@ -286,7 +298,7 @@ the show: a beat never changes the battle, so skipping, speeding up or closing a
 - **Previews:** the state before and after is equal and no draw is used, for every kind of action.
 - **The AI's cost:** the old suite's 530 cases, each under a second there; measured without a bound here.
 - **The save:** a battle saved at every point of a scene and opened again plays on to the same end with the same draws.
-- **The screen:** against Chromium captures of the old battle in both views, the 3D part masked.
+- **The screen:** against Chromium captures of the old battle's stage view, the 3D part masked.
 - **The figures and effects:** scenes against Blender; what moves in the effects isn't checked against Blender.
 - **By the user:** the looks and sounds listed below, and how a fight feels.
 
@@ -295,21 +307,21 @@ the show: a beat never changes the battle, so skipping, speeding up or closing a
 Sizes for one worker: **S** under a day, **M** two to three days, **L** more. "Cloud" marks what a cloud session can do in full
 but for the GPU run.
 
-### Wave A: the rules (waits for nothing but the questions named)
+### Wave A: the rules
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | A1 | The oracle's battle modules: formulas, values, turns, blows, effects and items, rewards, the AI, with scripted draws; every function of the old battle checks read and given to a step | M | | yes |
-| A2 | `CombatRules`; `Battle`, `Fighter`, `FighterValues` | M | A1, GM5-5 | yes |
-| A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2, GM5-7, GM5-8 | yes |
-| A4 | Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3, GM5-6, GM5-7, GM5-9 | yes |
-| A5 | Effects and items: potions, poisons, traps, ingredients, stances, Meditate, Run | L | A4, GM5-6, GM5-8, GM5-10 | yes |
+| A2 | `CombatRules`; `Battle`, `Fighter`, `FighterValues` | M | A1 | yes |
+| A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
+| A4 | Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
+| A5 | Effects and items: potions, poisons, traps, ingredients, stances, Meditate, Run | L | A4 | yes |
 | A6 | The twelve statuses and twelve reactions, as records | M | A5 | yes |
-| A7 | The weather in battle, as records | S | A5, GM5-13; the kinds' file is GM4's B10, whichever comes first makes it | yes |
+| A7 | The weather in battle, as records | S | A5; the kinds' file is GM4's B10, whichever comes first makes it | yes |
 | A8 | The classes' old effect kinds (about 116) | L | A5 | yes |
 | A9 | Rewards, defeat, escape | M | A4 | yes |
-| A10 | The AI | L | A5, A6, GM5-12 | yes |
-| A11 | The battle in the save | M | A5, GM5-2, GM4's B3 | yes |
+| A10 | The AI | L | A5, A6 | yes |
+| A11 | The battle in the save | M | A5, GM4's B3 | yes |
 
 ### Wave B: the engine
 
@@ -323,28 +335,28 @@ but for the GPU run.
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| C1 | Captures of the old battle in both views | S | GM5-1 | yes |
-| C2 | The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test | L | A9, C1, GM5-10, GM5-14 | yes |
-| C3 | The classic cards and the log | M | C2, GM5-1 | yes |
+| C1 | Captures of the old battle's stage view in its states | S | | yes |
+| C2 | The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test; the sheet and the inventory locked | L | A9, C1 | yes |
+| C3 | The log: its sentences, toasts, the history that opens and pins | S | C2 | yes |
 | C4 | The stage: formations, camera, beats, floating numbers, turn list, banners | L | B1, C2 | yes |
-| C5 | The battle's settings: pace, speed, animations, view | S | C3, C4 | yes |
+| C5 | The battle's settings: pace, speed, animations | S | C3, C4 | yes |
 
 ### Wave D: looks and sounds (each a sample first, approved, then the rest)
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| D1 | Samples: one blow, one status, one reaction, on the plain stage | M | C4, GM5-3 | stills yes; the user judges |
+| D1 | Samples: one blow, one status, one reaction, on the plain stage | M | C4 | stills yes; the user judges |
 | D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
 | D3 | The twelve statuses on the figures and their icons | L | D1 | yes |
 | D4 | The twelve reactions | L | D1 | yes |
-| D5 | The sounds | L | GM5-4 | made here, approved by ear on a real device |
+| D5 | The sounds | L | | made here, approved by ear on a real device |
 
 ### Wave E: the end
 
 E1 the weather's and the statuses' numbers played through in many simulated fights; E2 the costs, on the PC and a weak
 card; E3 the end-to-end run with a battle in it; E4 the close.
 
-**At once after the answers:** A1, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
+**At once:** A1, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
 
 ### Files that take turns
 
@@ -353,7 +365,7 @@ its shaders (B2, with GM4's B6); `world.weather-kind` (A7 with GM4's B10).
 
 ### What the user approves, beside the questions
 
-The samples (D1), then the statuses, reactions and effects in batches; the sounds; the battle screen in both views.
+The samples (D1), then the statuses, reactions and effects in batches; the sounds; the battle screen.
 
 ## The old checks
 
@@ -391,4 +403,5 @@ Each step that shows or sounds something adds its part here.
 ## Status
 
 - **2026-12-23, A0 done (docs only, a cloud session, the branch `claude/eloquent-planck-snimdz`):** the two surveys, the
-  old battle running in Node with 29 of its faults shown, this design. Its questions are open; nothing of GM5 is built.
+  old battle running in Node with 29 of its faults shown, this design. GM5-1 to GM5-15 answered the same day (GM5-1,
+  GM5-10 and GM5-11 not the recommendation). Nothing of GM5 is built. Next: A1 and B1.

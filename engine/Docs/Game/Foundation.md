@@ -659,7 +659,8 @@ upgrade.
 - `lastCharacter`: the slot Continue opens, or absent.
 - `mods`: `{ "<file name>": { "on": false } }` for each mod switched off (Q3).
 - `recentPlaces`: the file picker's last ten folders (GM1-P15).
-- GM5 adds the battle settings (`battlePace`, `combatAnimations`, `battleUi`, `battleSpeed`, the old names).
+- GM5 adds the battle settings (`battlePace`, `combatAnimations`, `battleSpeed`, the old names; no `battleUi`, since the 3D
+  stage is the only view, GM5-1).
 
 ### The program's flow
 
