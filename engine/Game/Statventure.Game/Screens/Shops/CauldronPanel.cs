@@ -57,7 +57,7 @@ sealed class CauldronPanel
         "<ellipse class=\"cauldron-brew\" cx=\"100\" cy=\"47\" rx=\"60\" ry=\"9\"/>" +
         "<path d=\"M52 132L40 148M148 132L160 148\" stroke=\"#121010\" stroke-width=\"5\"/></svg>" +
         "<div data-cauldron-field></div></div>" +
-        "<div class=\"cauldron-actions\"><button type=\"button\" class=\"cauldron-brew-button\" data-cauldron-brew>Brew</button><button type=\"button\" data-cauldron-clear>Clear</button></div>" +
+        "<div class=\"cauldron-actions\"><button type=\"button\" class=\"cauldron-action cauldron-brew-button\" data-cauldron-brew>Brew</button><button type=\"button\" class=\"cauldron-action\" data-cauldron-clear>Clear</button></div>" +
         "<div class=\"cauldron-pack\" data-cauldron-pack></div></section>";
 
     /// <summary>The panel, beside the list of recipes.</summary>

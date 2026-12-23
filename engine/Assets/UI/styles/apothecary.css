@@ -19,10 +19,14 @@
    ground, with the rarity's glow. */
 .cauldron-view { display: block; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 34%, transparent), transparent 70%); }
 
-/* What is off can still be pressed and then says why (fault A 21), so it isn't disabled but looks as it was: an ingredient as
-   in game.css, a button as faint as the browser's. */
-.cauldron-chip[aria-disabled="true"] { opacity: .45; cursor: default; }
-.cauldron-actions button[aria-disabled="true"] { opacity: .3; }
+/* Brew and Clear in the window's own dress (the old ones were the browser's plain grey buttons): Clear as a menu's button,
+   Brew as "Sell all non-favorites". */
+:root .cauldron-action { min-height: 34px; padding: 7px 18px; border: 1px solid #6e5538; border-radius: 3px; color: var(--leather-text); background: #0d0907c0; font: 700 .8125rem/1.2 var(--font-ui); letter-spacing: .04em; text-transform: uppercase; }
+:root .cauldron-action.cauldron-brew-button { border-color: var(--leather-accent); color: #1a110b; background: var(--leather-accent); }
+:root .cauldron-action:hover:not([aria-disabled="true"]) { filter: brightness(1.1); }
+
+/* What is off can still be pressed and then says why (fault A 21), so it isn't disabled but looks so. */
+:root :is(.cauldron-action, .cauldron-chip)[aria-disabled="true"] { cursor: not-allowed; opacity: .45; }
 
 /* The panel is dark in both themes: the light theme's inks can't be read on it. */
 .cauldron-result { --ri-common: #c4c7c0; --ri-uncommon: #7fcf90; --ri-rare: #74b4f0; --ri-epic: #c992ea; --ri-legendary: #ecc767; --ri-masterwork: #f29a5e; }
