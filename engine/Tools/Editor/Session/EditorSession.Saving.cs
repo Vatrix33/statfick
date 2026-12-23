@@ -227,51 +227,43 @@ public sealed partial class EditorSession
         if (Base is not { } over)
             throw new InvalidOperationException("no pack is open");
         var chosen = ticked.ToDictionary(e => e.Path, StringComparer.Ordinal);
-        var found = new SortedDictionary<string, string>(StringComparer.Ordinal);
-        var values = new List<(string Path, object Value)>();
-        foreach (var entry in chosen.Values)
-        {
-            if (!entry.IsRecord)
-                continue;
-            if (!entry.Builds)
-                found[entry.Path] = entry.Problems[0].ToString();
-            else
-                values.Add((entry.Path, entry.Build!.Value!));
-        }
-        // The game's records under them, read for it (Q195) unless the game's side shipped with its packs tells that they
-        // have no problems with the entries ticked (Q196; with the checks' game side shortcut, as step 10's checks).
-        var tickedPaths = Checks.GameSideShortcut ? new HashSet<string>(chosen.Keys, StringComparer.Ordinal) : null;
-        foreach (var game in GameEntries().ToList())
-            if (!chosen.ContainsKey(game.Path) && !(tickedPaths is not null && ShippedClean(game.Path, tickedPaths)) && UseForCheck(game) && game.Saved is { } value)
-                values.Add((game.Path, value));
+        VirtualFileSystem? mounted = null;
         string? dataProblem = null;
         try
         {
-            using var data = SaveAsData(over, chosen, file);
-            var references = new SubsetReferences(this, chosen);
-            foreach (var (path, value) in values)
-                if (ModCheck.Problems(path, value, data, references) is { Count: > 0 } problems)
-                    found[path] = problems[0].ToString();
-            // A file where a mod keeps its info (the shared mod check's rule; a record of another kind there is a path rule).
-            if (chosen.TryGetValue(ModInfo.Path, out var info) && info.Content == EntryContent.File)
-                found[ModInfo.Path] = ModCheck.InfoProblem(null);
-            if (!found.Keys.Any(path => path.StartsWith("audio/", StringComparison.Ordinal)) && ModCheck.Music(data) is { } music)
-            {
-                if (music.Entry is { } entry && values.Exists(v => v.Path == entry))
-                    found[entry] = music.Problem;
-                else
-                    dataProblem = music.Message;
-            }
+            mounted = SaveAsData(over, chosen, file);
         }
         catch (DataFileException problem)
         {
             // The entries ticked can't be mounted together (a record beside a file named as its JSON form).
             dataProblem = problem.Message;
         }
-        var result = found.Select(p => new SaveProblem(p.Key, p.Value)).ToList();
-        if (dataProblem is not null)
-            result.Add(new SaveProblem(null, dataProblem));
-        return result;
+        using var data = mounted;
+        // The ticked records, then the game's under them, each of those read for it and let go (Q195) unless it is known to
+        // have no problems with the entries ticked.
+        var references = new ModCheck.KindLookup(path => KindUnder(chosen, path));
+        var under = Checks.Under(new HashSet<string>(chosen.Keys, StringComparer.Ordinal), data, references);
+        List<EditorEntry> records = [.. chosen.Values.Where(e => e.IsRecord), .. GameEntries().Where(e => e.IsRecord && !chosen.ContainsKey(e.Path))];
+        var result = ModCheck.CheckRecords([.. records.Select(e => e.Path)], i =>
+        {
+            var entry = records[i];
+            if (!chosen.ContainsKey(entry.Path))
+                return under(entry);
+            if (!entry.Builds)
+                return RecordResult.NoValue;
+            if (data is null)
+                return RecordResult.Clean;
+            var problems = DataReads.During(() => ModCheck.Problems(entry.Path, entry.Build!.Value!, data, references), out var reads);
+            return new RecordResult([], problems, reads);
+        }, data);
+        var found = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        for (var i = 0; i < records.Count; i++)
+            if (result.Records[i] is { } checkedOne && (checkedOne.HasValue ? checkedOne.Added : records[i].Problems) is { Count: > 0 } problems)
+                found[records[i].Path] = problems[0].ToString();
+        // A file where a mod keeps its info (the shared mod check's rule; a record of another kind there is a path rule).
+        if (data is not null && chosen.TryGetValue(ModInfo.Path, out var info) && info.Content == EntryContent.File)
+            found[ModInfo.Path] = ModCheck.InfoProblem(null);
+        return [.. found.Select(p => new SaveProblem(p.Key, p.Value)), .. (dataProblem ?? result.DataProblem) is { } said ? [new SaveProblem(null, said)] : Array.Empty<SaveProblem>()];
     }
 
     /// <summary>
@@ -335,17 +327,14 @@ public sealed partial class EditorSession
         }
     }
 
-    /// <summary>The kinds of the record entries the data of a Save As shows (Q5): the ticked entries over the game's.</summary>
-    sealed class SubsetReferences(EditorSession session, Dictionary<string, EditorEntry> chosen) : IReferenceLookup
+    /// <summary>The kind of the record entry at <paramref name="path"/> that the data of a Save As shows (Q5): the ticked entries over the game's.</summary>
+    string? KindUnder(Dictionary<string, EditorEntry> chosen, string path)
     {
-        public string? KindAt(string path)
-        {
-            if (chosen.TryGetValue(path, out var entry))
-                return entry.Kind?.Name;
-            var shown = session.Entry(path);
-            var game = shown is { Source: EntrySource.Game } ? shown : session.Overridden(path);
-            return game?.Kind?.Name;
-        }
+        if (chosen.TryGetValue(path, out var entry))
+            return entry.Kind?.Name;
+        var shown = Entry(path);
+        var game = shown is { Source: EntrySource.Game } ? shown : Overridden(path);
+        return game?.Kind?.Name;
     }
 
     // ---------- New mod (M11-5, M11-15, P25; the manager's decision Q2 of 2026-11-08) ----------

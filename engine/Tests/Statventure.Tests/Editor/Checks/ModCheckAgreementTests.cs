@@ -27,7 +27,7 @@ public class ModCheckAgreementTests
         "info-damaged", "many",
     ];
 
-    static string Make(Scratch scratch, string name)
+    internal static string Make(Scratch scratch, string name)
     {
         var theme = ModCheckTesting.GameRecord<ThemeSpec>("audio/themes/alder-vale");
         Action<PackWriter> fill = name switch

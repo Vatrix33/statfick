@@ -1817,7 +1817,27 @@ Code in `Engine/Statventure/Packs/`: `ModCheck.cs` (new), `VirtualFileSystem.cs`
 - **`ModCheck.Check(file, game, kinds)`**: the mod alone over the mounts `game` gives (the game's packs and `classes/`),
   its kinds the engine's and the data library's; a `ModReport` (its file, its info, its problems as `ModProblem(entry,
   problem)`, the first first). The rules, their order and their words: Foundation.md, "How it works", step 6. Its pieces
-  are the editor's checks too (`Read`, `Problems`, `PathRules`, `FirstPerPath`, `CheckRecords`, `Music`, `InfoProblem`).
+  are the editor's checks too (`Read`, `Problems`, `PathRules`, `FirstPerPath`, `CheckRecord`, `CheckRecords`, `Music`,
+  `InfoProblem`).
+- **One record held at a time** (2026-12-22). A pack's records take several times its size once read (GM3 step 18's 112
+  packs: 1.6 GB stored, 6.8 GB read), so the check lets go of each game record once it is checked: in memory are the one
+  being checked, the mod's own records, every record's kind, and those a mod touches (kept by the `ModChecker` for the
+  mods after it). `ModCheck.CheckRecords(paths, check, data, music)` calls `check` for each path in turn, which reads the
+  record, checks it (`ModCheck.CheckRecord`: a `RecordResult`, its own problems, what the data adds, what it asked) and
+  drops it.
+  - **The kinds first:** the lookup needs every record's kind before the first is checked. `GameCheckResults.KindsOf`
+    takes it from the record's start (the whole record for a union, a start that doesn't tell, a loose folder's file).
+  - **A damaged record:** one damaged past its start has a kind until its turn comes; then it is left out, and the
+    records whose checks asked about it (`DataReads.Touches`) are checked again without it. So the report is that of a
+    check that read every record first, to the letter (`WholeInMemory` in the tests is that check, compared over every
+    way a mod can break).
+  - **The same pass** makes the game's side, to ship it and when a `ModChecker` finds none that fits (the game's start
+    with a mod and packs the shipped side wasn't made over), and runs the editor's checks (`Docs/Editor.md`, GM1 step 6b).
+  - **Tests:** `RecordsLetGoTests` (counts the records held at each check, `HeldRecords`), `EntriesLetGoTests`.
+  - **Measured** (2026-12-22, Release, 20 of the game's packs, 1.4 GB of records, medians of three): the plain check peaks
+    at 0.25 GB instead of 1.93 GB for about 7 % more processor time (8.4 s instead of 7.9 s: each record's start is read
+    first); a checker without a fitting shipped side at 0.23 GB instead of 1.93 GB for about 11 % more (8.1 s instead of
+    7.3 s); a start with a fitting one is as fast as before (about 180 ms in the check).
 - **`ModChecker`** (GM1 step 6b, `ModChecker.cs`; Foundation.md, "How it works", step 6b): several mods over the same
   game's mounts, each report exactly `ModCheck.Check`'s, the game's side done once (the game's records read and checked
   alone once; each checked with the game's data once, its questions to the data recorded, and checked again with a mod
@@ -1856,7 +1876,7 @@ engine's and the game's), `ModCheckerTests`, `EntryChecksGameSideTests`.
 - **Making it** (`GameCheckResults.Make(mounts, kinds)`; the packer's `game-results <packs> <file.json>`, over the packs
   of a folder as the game mounts them, `Application.GamePackFiles`): each record's kind from its start (`PackFile.
   ReadStart`, `RecordSerializer.RootType`; a union's from its value), then each record read, checked over the game's
-  data with the game's kinds as the checker checks a game record, and let go (one held at a time: 10.6 s and 0.27 GB
+  data with the game's kinds as the checker checks a game record, and let go (the pass above; one held at a time: 10.6 s and 0.27 GB
   over 26 packs, 10 250 records, 1 144 asking the data; over the batch's 28, 11 336 records, 1 234 asking, about 13 s). Refused (an `InvalidOperationException`) when a record doesn't
   read, the music doesn't load (its problem would name the pack's place on the machine) or a problem names a pack's
   place: then there is nothing to ship and every start reads every record as before.
@@ -1865,7 +1885,8 @@ engine's and the game's), `ModCheckerTests`, `EntryChecksGameSideTests`.
   with `Independent`): the game side from it, each game record unread until a mod holds a path it asked about or one
   below a folder it listed (then read and checked with the mod's data, its own problems the shipped ones); a record of a
   kind the checker's kinds don't know is left out as the plain side leaves it out, and its path counted as changed by
-  every mod (what asked about it is checked again). Missing, unreadable or stale: the side read from the data as before
+  every mod (what asked about it is checked again). Missing, unreadable or stale: the side made from the data here, one
+  record at a time
   (`WhenTheShippedSideIsMissingUnreadableOrStaleEveryGameRecordIsReadAndCheckedAsBefore`: no record, a file there,
   another kind, damaged, a newer version, a step that isn't one, out of order, a record not the game's, a pack more,
   another order, a pack renamed, an entry changed, a loose folder).

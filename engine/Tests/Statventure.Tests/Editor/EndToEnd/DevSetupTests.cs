@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Security.Cryptography;
 using Statventure.Audio;
 using Statventure.Editor;
 using Statventure.Editor.Browser;
@@ -84,7 +85,7 @@ public class DevSetupTests
         Game.GameTesting.MakeRepo(scratch["engine"]);
         var audio = Path.Combine(packs, "audio.pak");
         var realAudio = File.ReadAllBytes(Path.Combine(TestPaths.Packs, "audio.pak"));
-        var others = Directory.GetFiles(packs).Where(f => f != audio).ToDictionary(f => f, File.ReadAllBytes);
+        var others = Directory.GetFiles(packs).Where(f => f != audio).ToDictionary(f => f, Hash);
         var arguments = EditorArguments.Parse(["--repo", scratch["engine"], "--player-folder", scratch.Player]);
         Assert.Null(arguments.Problem);
         var game = arguments.FindGame(EditorView.Version).Game!;
@@ -140,8 +141,8 @@ public class DevSetupTests
         Assert.NotEqual(before[Harp], after[Harp]);
         var harpBefore = (InstrumentSpec)Form.FormTesting.AudioPack()[Harp];
         Assert.Equal((true, Saving.SavingTesting.Binary(harpBefore with { Level = 0.375 })), Saving.SavingTesting.Contents(audio)[Harp]);
-        foreach (var (file, bytes) in others)
-            Assert.Equal(bytes, File.ReadAllBytes(file));
+        foreach (var (file, hash) in others)
+            Assert.Equal(hash, Hash(file));
 
         // The dump (what textconv.sh prints for git, `packer dump`): only the harp's level and its entry's hashes changed.
         string dumpAfter;
@@ -154,6 +155,13 @@ public class DevSetupTests
 
         // The repo's own pack is untouched.
         Assert.Equal(realAudio, File.ReadAllBytes(Path.Combine(TestPaths.Packs, "audio.pak")));
+    }
+
+    /// <summary>A file's SHA-256, read as a stream (the game's packs are large: none is held).</summary>
+    static string Hash(string file)
+    {
+        using var stream = File.OpenRead(file);
+        return Convert.ToHexString(SHA256.HashData(stream));
     }
 
     /// <summary>The lines of two dumps of the same entries that differ, each with the entry it is in.</summary>

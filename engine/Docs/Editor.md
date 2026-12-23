@@ -788,9 +788,11 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   time it is used (`EditorSession.Use`): shown (`Select`), previewed (a cutscene's role selects: only the models a select offers; a
   model the preview binds, `CutscenePreview.ModelOf`, such as a part model a remembered stand-in names; the palette of a
   target, which a palette role before the target's role needs first), copied into the mod (its first commit), duplicated, imported over
-  (`PlanImport`), or needed by a check (`UseForCheck`: the checks across entries and Save As's, unless the game's side
-  shipped tells its result, Q196 below); then it is built and checked as an entry read at the open, or, when it can't be
-  read (a damaged record), unreadable with the reason: a damaged game record shows when used, not at the open. A read
+  (`PlanImport`); then it is built and checked as an entry read at the open, or, when it can't be
+  read (a damaged record), unreadable with the reason: a damaged game record shows when used, not at the open. From then on
+  it holds its record while the pack is open. A check that needs one (the checks across entries and Save As's, unless the
+  game's side shipped tells its result, Q196 below) reads it and lets it go (`ReadForCheck`; since 2026-12-22, GM1 step 6b
+  below): the entry is unread again, unless it has a problem to show. A read
   when shown reports the entry changed; a read for a check only when its row changes (unreadable, or problems of its
   own). The opened pack's own entries are read in full as before (a mod's damaged entry still makes it read-only,
   M11-16); editor only, the game reads as before. `SessionOpeningTests.TheGamesEntriesAreListedUnreadAndADamagedRecordFailsWhenUsed` (shown, and needed by a check),
@@ -3198,12 +3200,33 @@ entries (`EntryChecks.Run`; `EntryChecks.GameSideShortcut`, on): each game entry
 the game's packs alone (the session's base, the game's kinds as its lookup) once per pack opened, recording what it asked
 the data and the lookup (`Packs/DataReads.cs`), and checked with the data as edited only when the session's own entries
 (the open pack's, the new ones, the game's it changed) hold a path it asked about or one below a folder it listed (or it
-asked for the mounts); the music's loading the same way. Without the data as edited every entry is checked as before.
+asked for the mounts); the music's loading the same way. Without the data as edited (entries that can't be mounted together)
+the same since 2026-12-22, over the game's kinds alone.
 Every entry shows exactly what it showed: `Editor/Checks/EntryChecksGameSideTests.cs` compares the run with the plain one
 after every change of a session. No screen or behaviour changed. The checks after an edit take about 9 ms instead of
 about 108 ms for a small mod (so does Save's check, which runs them when due); Save As's own check is unchanged.
 `EditorSession.GameEntries()` is internal now. Found on the way: `EditedData`'s third read after entries that can't be
 mounted together returns the data mounted before them (Foundation.md, step 6b, "Found"; not changed).
+
+**Each record let go once it is checked (2026-12-22).** Without the game's side shipped (a game pack open in the dev
+setup, a game folder whose packs changed) or without the data as edited, the checks read every game record, and each
+entry kept its record and a draft of it until the pack was closed: 6.8 GB of records with GM3 step 18's packs. Now the
+checks across entries and Save As's go through the shared pass that holds one record at a time (`ModCheck.CheckRecords`;
+`Docs/Assets.md`, "One record held at a time"). A game entry listed unread is read when its turn comes and stays unread
+(`EditorSession.ReadForCheck`); it holds its record after a check (`HoldForCheck`) only while it has a problem to show or the
+session's changes touch what its check asked (it is checked again at every run), and the next run that finds neither lets
+it go (`EditorEntry.LetGo`). An entry used or changed is never let go of. What the checks found of each stays, without the
+record, so the next runs and Save As's check read only what the changes touch. What the entries, the lists and Save show
+is what they showed, reported in the same order. Tests: `Editor/Checks/EntriesLetGoTests.cs`.
+Measured (Release, 20 of the game's packs, 1.4 GB of records, a game pack open): the first run as long as before (7 to
+8 s of processor time), each run after it 0.07 s instead of 0.11 s, Save As's check 0.02 s instead of 0.8 s, and 28 MB
+held after them instead of 1.56 GB; with entries that can't be mounted together 19 MB instead of 1.55 GB, the runs after
+the first 0.02 s instead of 0.36 s.
+
+**Open point, as before this change (kept, the manager, 2026-12-23):** with the game's side taken once and none shipped, a
+game record that names another game record found damaged past its start shows no problem in the checks across entries: the
+kinds are taken once, as the packs were opened, when the damaged one still seemed to have one. The plain run, Save As's
+check and the game's mod check do show it (`no … "x" (path)`). The damaged record itself is listed as unreadable either way.
 
 ### GM1 step 6c: the data as edited after entries that can't be mounted together (2026-11-14)
 

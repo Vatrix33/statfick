@@ -137,10 +137,10 @@ public sealed partial class EditorSession
 
     /// <summary>
     /// Reads <paramref name="entry"/> when it is a game record listed unread (the user's Q195, 2026-12-14), the first time
-    /// it is used: shown (<see cref="Select"/>), previewed, copied into the mod, or needed by a check. It then holds its
-    /// record, built and checked as an entry read at the open is, or, when it can't be read, is unreadable with the reason
-    /// (a damaged game record shows here, not at the open); either way it is reported changed (<see cref="EntryChanged"/>).
-    /// True when it holds a record.
+    /// it is used: shown (<see cref="Select"/>), previewed or copied into the mod. It then holds its record from now on, built
+    /// and checked as an entry read at the open is, or, when it can't be read, is unreadable with the reason (a damaged game
+    /// record shows here, not at the open); either way it is reported changed (<see cref="EntryChanged"/>). A check that
+    /// needs one reads it and lets it go (<see cref="ReadForCheck"/>). True when it holds a record.
     /// </summary>
     public bool Use(EditorEntry entry)
     {
@@ -150,22 +150,37 @@ public sealed partial class EditorSession
     }
 
     /// <summary>
-    /// Reads a game record listed unread that a check needs (<see cref="Use"/>), reported changed only when it is shown and
-    /// its row shows something it didn't (it can't be read, or it has problems of its own); one under the pack's entry at
-    /// its path, not shown, is never reported. True when it holds a record.
+    /// The record of a game entry listed unread, read for a check that lets it go (<see cref="HoldForCheck"/> keeps it); null when
+    /// it can't be read: the entry is unreadable from now on, reported changed when it is shown (its row shows that).
     /// </summary>
-    internal bool UseForCheck(EditorEntry entry)
+    internal object? ReadForCheck(EditorEntry entry)
     {
-        if (!entry.ReadNow())
-            return entry.IsRecord;
+        var record = entry.Read();
+        if (record is null)
+            ReportShown(entry);
+        return record;
+    }
+
+    /// <summary>
+    /// Keeps <paramref name="record"/> (what <see cref="ReadForCheck"/> gave) in its entry, which has something to show or is
+    /// asked for again, until <see cref="EditorEntry.LetGo"/>; reported changed only when the entry is shown and has
+    /// problems.
+    /// </summary>
+    internal void HoldForCheck(EditorEntry entry, object record)
+    {
+        entry.Hold(record);
         entry.Refresh(_checks);
-        var index = IndexOf(entry.Path);
-        if (index >= 0 && _entries[index] == entry && (!entry.IsRecord || entry.Problems.Count > 0))
-        {
-            EntryChanged?.Invoke(entry);
-            NotifyChanged();
-        }
-        return entry.IsRecord;
+        if (entry.Problems.Count > 0)
+            ReportShown(entry);
+    }
+
+    /// <summary>Reports <paramref name="entry"/> changed when it is shown (one under the pack's entry at its path isn't).</summary>
+    void ReportShown(EditorEntry entry)
+    {
+        if (Entry(entry.Path) != entry)
+            return;
+        EntryChanged?.Invoke(entry);
+        NotifyChanged();
     }
 
     // ---------- Editing ----------

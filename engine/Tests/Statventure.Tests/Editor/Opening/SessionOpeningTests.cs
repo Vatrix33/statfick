@@ -273,7 +273,7 @@ public class SessionOpeningTests
             Assert.True(session.Writable);
         }
         // Needed by a check (no game side shipped here, so every one): read for it; the damaged one unreadable then and
-        // reported (its row shows it), one that reads and has no problems not reported.
+        // reported (its row shows it), one that reads and has no problems let go again and not reported.
         using (var session = game.Session())
         {
             session.Open(mod);
@@ -283,7 +283,7 @@ public class SessionOpeningTests
             var (vault, hall) = (session.Entry("audio/rooms/vault")!, session.Entry("audio/rooms/hall")!);
             Assert.Equal((EntryContent.Unreadable, false), (vault.Content, vault.IsUnread));
             Assert.Contains(vault, changed);
-            Assert.False(hall.IsUnread);
+            Assert.True(hall.IsUnread);
             Assert.DoesNotContain(hall, changed);
         }
         // The same damaged file in the pack opened: read in full, so it can't be.
@@ -299,8 +299,8 @@ public class SessionOpeningTests
 
     /// <summary>
     /// A game record listed unread is read when it is copied into the mod (its first change, P7), duplicated, or imported
-    /// over, and when a check needs it: the checks across entries and Save As's check (with no record of the game's side
-    /// shipped, each reads every game record, as at an open before Q195).
+    /// over; a check that needs it (the checks across entries and Save As's: with no record of the game's side shipped, each
+    /// reads every game record) lets it go again unless it has a problem to show (EntriesLetGoTests).
     /// </summary>
     [Fact]
     public void AGameRecordIsReadWhenCopiedDuplicatedImportedOverOrChecked()
@@ -335,13 +335,16 @@ public class SessionOpeningTests
         // Checked: the checks across entries, then Save As's.
         session.Open(mod);
         Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.True(session.Entry(p)!.IsUnread));
+        // (The scratch game's rooms are music without a theme order: the music's loading refuses them, as the game would; the
+        // first room shows it.)
         session.Checks.Run();
-        Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.False(session.Entry(p)!.IsUnread));
+        Assert.Equal(["audio/rooms/cave"], session.EntriesWithProblems.Select(e => e.Path));
+        Assert.False(session.Entry("audio/rooms/cave")!.IsUnread);
+        Assert.True(session.Entry("audio/rooms/hall")!.IsUnread);
         session.Open(mod);
-        // (The scratch game's rooms are music without a theme order: the music's loading refuses them, as the game would.)
         Assert.Equal(["audio/rooms/cave: there is music in the data but no theme order ('audio/theme-order')"],
             session.SaveAsProblems([session.Entry("audio/rooms/crypt")!], game.Folder["player/mods/subset.pak"]).Select(p => p.ToString()));
-        Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.False(session.Entry(p)!.IsUnread));
+        Assert.All(new[] { "audio/rooms/hall", "audio/rooms/cave" }, p => Assert.True(session.Entry(p)!.IsUnread));
     }
 
     [Fact]

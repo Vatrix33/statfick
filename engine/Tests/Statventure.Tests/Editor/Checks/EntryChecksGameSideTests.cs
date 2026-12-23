@@ -173,8 +173,8 @@ public class EntryChecksGameSideTests
     /// With the game's side shipped in the game's packs (Q196), the same changes made in a session that takes it and in one
     /// that runs plainly (every game record read and checked, Q195's fallback): after each, every entry shows the same
     /// problems and the data the same problem, and Save As finds the same; the game's records that nothing changed touches
-    /// and that have no problems stay unread in the first (only those the changes touch are read), every one is read in the
-    /// second.
+    /// and that have no problems stay unread in the first (only those the changes touch are read), every one is read and let
+    /// go in the second.
     /// </summary>
     [Fact]
     public void WithTheGameSideShippedEveryChangeShowsWhatThePlainRunShowsReadingOnlyWhatItTouches()
@@ -194,6 +194,7 @@ public class EntryChecksGameSideTests
         int Unread(EditorSession session) => session.Entries.Count(e => e.IsUnread);
         var listed = Unread(shipped);
         Assert.True(listed > 100);
+        var used = new HashSet<string> { instrumentPath, "audio/theme-order" };
         void Same(string when)
         {
             shipped.Checks.Run();
@@ -201,7 +202,8 @@ public class EntryChecksGameSideTests
             var fast = Shown(shipped);
             var slow = Shown(plain);
             Assert.True(slow.SequenceEqual(fast), $"{when}: plain [{string.Join(" | ", slow)}] but [{string.Join(" | ", fast)}]");
-            Assert.Equal(0, Unread(plain));
+            // (The plain run reads every one and lets each go: only those with a problem, used or changed are held after it.)
+            Assert.All(plain.Entries.Where(e => e is { Source: EntrySource.Game, IsRecord: true, IsUnread: false }), e => Assert.True(e.Problems.Count > 0 || used.Contains(e.Path), e.Path));
             var ticked = new[] { "audio/effects/chime", instrumentPath, "audio/theme-order" }.Select(p => p).ToList();
             List<string> SaveAs(EditorSession session) =>
                 [.. session.SaveAsProblems(session.SaveEntries.Where(e => ticked.Contains(e.Path)), Path.Combine(folder.Root, "subset.pak")).Select(p => p.ToString())];

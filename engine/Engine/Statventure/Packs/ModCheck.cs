@@ -40,14 +40,32 @@ public sealed record PackEntryRead(PackEntry Entry, object? Record, string? Prob
     public bool IsFile => Record is null && Problem is null;
 }
 
-/// <summary>A record entry for <see cref="ModCheck.CheckRecords"/>: its path, its value (null for a record that has none, a draft that doesn't build) and its own problems.</summary>
-public sealed record RecordToCheck(string Path, object? Value, IReadOnlyList<RecordProblem> Own);
+/// <summary>
+/// What checking one record found (<see cref="ModCheck.CheckRecords"/>): its own problems (its check on the value alone),
+/// what the data adds to them, and what the check with the data asked it (<paramref name="Reads"/>; null for a result
+/// that stands whatever the other records turn out to be). It holds nothing of the record's value.
+/// </summary>
+public sealed record RecordResult(IReadOnlyList<RecordProblem> Own, IReadOnlyList<RecordProblem> Added, DataReads? Reads = null)
+{
+    /// <summary>A record without problems.</summary>
+    public static readonly RecordResult Clean = new([], []);
+
+    /// <summary>A record that has no value to check (a draft that doesn't build).</summary>
+    public static readonly RecordResult NoValue = new([], []) { HasValue = false };
+
+    /// <summary>Whether there was a value to check.</summary>
+    public bool HasValue { get; private init; } = true;
+
+    /// <summary>Whether it has a problem, of its own or with the data.</summary>
+    public bool HasProblems => Own.Count > 0 || Added.Count > 0;
+}
 
 /// <summary>
-/// What <see cref="ModCheck.CheckRecords"/> found: for each record given, in the same order, what the data adds to its own
-/// problems (the music's problem among them when it names that record); and a problem of the data no record can show.
+/// What <see cref="ModCheck.CheckRecords"/> found: for each path given, in the same order, its record's result (the
+/// music's problem among what the data adds when it names that record; null for a record that can't be read); and a
+/// problem of the data no record can show.
 /// </summary>
-public sealed record RecordsChecked(IReadOnlyList<IReadOnlyList<RecordProblem>> Added, string? DataProblem);
+public sealed record RecordsChecked(IReadOnlyList<RecordResult?> Records, string? DataProblem);
 
 /// <summary>
 /// The one check of a mod that the editor's save and the game's start share (GM1-P13; Docs/Game/Foundation.md, "Mods: the
@@ -113,12 +131,18 @@ public static class ModCheck
     /// The kinds of the record entries the data shows, by path (the editor's lookup is its session's entries, the same); each
     /// question noted in the <see cref="DataReads"/> recordings running, as the file system's are.
     /// </summary>
-    public sealed class KindLookup(IReadOnlyDictionary<string, string> kinds) : IReferenceLookup
+    public sealed class KindLookup(Func<string, string?> kindAt) : IReferenceLookup
     {
+        /// <summary>The kinds <paramref name="kinds"/> holds when it is asked.</summary>
+        public KindLookup(IReadOnlyDictionary<string, string> kinds)
+            : this(path => kinds.GetValueOrDefault(path))
+        {
+        }
+
         public string? KindAt(string path)
         {
             DataReads.NotePath(path);
-            return kinds.GetValueOrDefault(path);
+            return kindAt(path);
         }
     }
 
@@ -213,47 +237,61 @@ public static class ModCheck
     }
 
     /// <summary>
-    /// The checks across records (the editor's, a pause after the last change, P17; the mod check's): each record with a
-    /// value checked with <paramref name="data"/> and its references resolved by <paramref name="references"/>
-    /// (<see cref="Problems"/>), what that adds to its own problems kept for it (the same path and words being the same
-    /// problem); then, with data and while no record under <c>audio/</c> has a problem (or has no value: a draft that doesn't
-    /// build), the game's music loading on the data (<see cref="Music"/>: what only it refuses, a music folder holding
-    /// another kind, a name the music's rule can't store, music without a theme order, a theme that doesn't compile with
-    /// the data), its problem added to the record it names when that is one given with a value, else the data's problem.
+    /// One record checked: its own problems (<paramref name="own"/> when they are known), what checking it with
+    /// <paramref name="data"/> and its references resolved by <paramref name="references"/> (<see cref="Problems"/>) adds to
+    /// them (the same path and words being the same problem), and what that check asked. <paramref name="oneWalk"/>: a check
+    /// that didn't use the data (<see cref="DataReads.UsedTheData"/>) gave the record's own problems, so it isn't checked
+    /// alone again.
     /// </summary>
-    public static RecordsChecked CheckRecords(IReadOnlyList<RecordToCheck> records, VirtualFileSystem? data, IReferenceLookup? references) =>
-        CheckRecords(records, data, references, null, null);
+    public static RecordResult CheckRecord(string path, object value, VirtualFileSystem? data, IReferenceLookup? references,
+        IReadOnlyList<RecordProblem>? own = null, bool oneWalk = false)
+    {
+        var with = DataReads.During(() => Problems(path, value, data, references), out var reads);
+        own ??= oneWalk && !reads.UsedTheData ? with : Problems(path, value);
+        return new RecordResult(own, Without(with, own), reads);
+    }
 
     /// <summary>
-    /// <see cref="CheckRecords(IReadOnlyList{RecordToCheck}, VirtualFileSystem?, IReferenceLookup?)"/> with what is known
-    /// already (<see cref="ModChecker"/>'s shortcuts): <paramref name="known"/> gives a record's added problems when they are
-    /// known to be what checking it would give (null: it is checked), <paramref name="music"/> the music's loading's
-    /// result (null: it is loaded from <paramref name="data"/>).
+    /// The checks across records (the editor's, a pause after the last change, P17; the mod check's), one record at a time:
+    /// <paramref name="check"/> reads the record at each of <paramref name="paths"/> (by its index, in order), checks it with
+    /// the data and lets it go, so that no more than the record being checked is held (a pack's records take several times
+    /// its size once read; all of the game's at once took 6.8 GB with GM3 step 18's packs). It gives null for a record that
+    /// can't be read: such a one is left out, and since a record's kind is known from its start alone until it is read in
+    /// full, the records whose checks asked about it (<see cref="RecordResult.Reads"/>) are checked again without it
+    /// (<paramref name="check"/> takes it out of the kinds its lookup gives). Then, with <paramref name="data"/> and while no
+    /// record under <c>audio/</c> has a problem (or has no value: a draft that doesn't build), the game's music loading on
+    /// the data (<see cref="Music"/>, or <paramref name="music"/>'s result when given: what only it refuses, a music folder
+    /// holding another kind, a name the music's rule can't store, music without a theme order, a theme that doesn't
+    /// compile with the data), its problem added to the record it names when that is one given with a value, else the
+    /// data's problem.
     /// </summary>
-    public static RecordsChecked CheckRecords(IReadOnlyList<RecordToCheck> records, VirtualFileSystem? data, IReferenceLookup? references,
-        Func<int, IReadOnlyList<RecordProblem>?>? known, Func<DataFileException?>? music)
+    public static RecordsChecked CheckRecords(IReadOnlyList<string> paths, Func<int, RecordResult?> check, VirtualFileSystem? data, Func<DataFileException?>? music = null)
     {
-        var added = new IReadOnlyList<RecordProblem>[records.Count];
-        for (var i = 0; i < records.Count; i++)
-            added[i] = records[i].Value is { } value
-                ? known?.Invoke(i) ?? Without(Problems(records[i].Path, value, data, references), records[i].Own)
-                : [];
-        return new RecordsChecked(added, data is null ? null : MusicProblem(records, data, added, music));
+        var results = new RecordResult?[paths.Count];
+        var gone = new HashSet<string>(StringComparer.Ordinal);
+        for (var i = 0; i < results.Length; i++)
+            if ((results[i] = check(i)) is null)
+                gone.Add(paths[i]);
+        if (gone.Count > 0)
+            for (var i = 0; i < results.Length; i++)
+                if (results[i]?.Reads?.Touches(gone) == true)
+                    results[i] = check(i);
+        return new RecordsChecked(results, data is null ? null : MusicProblem(paths, data, results, music));
     }
 
     /// <summary>The music's loading for <see cref="CheckRecords"/>: null when it loads or isn't tried, or its problem is a record's (added to it there).</summary>
-    static string? MusicProblem(IReadOnlyList<RecordToCheck> records, VirtualFileSystem data, IReadOnlyList<RecordProblem>[] added, Func<DataFileException?>? music)
+    static string? MusicProblem(IReadOnlyList<string> paths, VirtualFileSystem data, RecordResult?[] results, Func<DataFileException?>? music)
     {
-        for (var i = 0; i < records.Count; i++)
-            if (records[i].Path.StartsWith(MusicFolder, StringComparison.Ordinal) && (records[i].Value is null || records[i].Own.Count > 0 || added[i].Count > 0))
+        for (var i = 0; i < results.Length; i++)
+            if (results[i] is { } result && (!result.HasValue || result.HasProblems) && paths[i].StartsWith(MusicFolder, StringComparison.Ordinal))
                 return null;
         if ((music is null ? Music(data) : music()) is not { } problem)
             return null;
         if (problem.Entry is { } path)
-            for (var i = 0; i < records.Count; i++)
-                if (records[i].Path == path && records[i].Value is not null)
+            for (var i = 0; i < results.Length; i++)
+                if (paths[i] == path && results[i] is { HasValue: true } result)
                 {
-                    added[i] = [.. added[i], new(RecordPath.Root, problem.Problem)];
+                    results[i] = result with { Added = [.. result.Added, new(RecordPath.Root, problem.Problem)] };
                     return null;
                 }
         return problem.Message;

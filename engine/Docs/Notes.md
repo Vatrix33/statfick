@@ -1462,6 +1462,32 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     one at a time after the parallel ones, so no other capture and no GPU fixture's level runs under theirs.
   - Recipes in `claude-work/gm3/lograce/tools/`: `full-run.sh`, `mutate.sh`, `headless.sh`, `gtest.sh`,
     `real-folders.sh`; the breaks in `mutations/`.
+- 2026-12-22 and 23 (the PC, a worker on the branch `check-memory`, 30 new tests; the pack, mod-check and editor-check
+  tests on the GPU, the full suites left to the manager): **the mod check lets go of each record once it is checked**
+  (`Docs/Assets.md`, "One record held at a time"; `Docs/Editor.md`, GM1 step 6b). It kept every record of the game's packs
+  in memory until it ended, in four places: the plain check, the `ModChecker` without a fitting shipped side (a start with a
+  mod and game packs that were changed), the editor's checks across entries without one (a game pack open in the dev
+  setup) or without the data as edited, and Save As's check. `DevSetupTests` compares the packs it mustn't change by hash
+  instead of holding their bytes. Peaks of the heavy classes, before and now (MB; "over": stopped there by the memory
+  gate), over the committed 28 packs and over GM3 step 18's 112:
+
+  | Class | 28 packs, before | now | 112 packs, before | now |
+  |---|---|---|---|---|
+  | `ModCheckAgreementTests` | over 3,398 | 1,030 | over 5,640 | 1,103 |
+  | `EntryChecksTests` | over 3,346 | 1,024 | over 5,532 | 1,120 |
+  | `EntryChecksGameSideTests` | over 3,322 | 1,000 | over 5,536 | 1,136 |
+  | `DevSetupTests` | over 3,328 | 1,034 | over 5,579 | 1,081 |
+  | the game's `GameCheckResultsTests` | over 3,457 | 666 | 9,262 (on 2026-12-19) | 929 |
+
+  Breaks: 82, 81 caught; one survives, having no effect: a result kept without the data as edited not asked
+  about again (such results are made by a run that reads every game record, so a later run finds no more damaged ones).
+  Gotchas:
+  - A `ConditionalWeakTable` holds its values strongly while the key lives: a result kept per entry must not hold the
+    record.
+  - The kinds taken from the records' starts can name a record that turns out damaged; only the checks that asked about it
+    are run again (`DataReads.Touches`), so a lookup given to a check must note its questions (`ModCheck.KindLookup`).
+  - Counting what is held: weak references and a collection inside the record's own check (`HeldRecords`); a record made
+    before the counting began isn't seen, and an entry's draft is counted apart (it doesn't hold the record).
 
 ## Found elsewhere (not fixed)
 

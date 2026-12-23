@@ -44,6 +44,9 @@ public class ModCheckerTests
     static Dictionary<ModShortcuts, (int Rechecked, int WalkedOnce, bool TookShipped, int GameRead)> AgreeShipped(IReadOnlyList<Mount> game, RecordTypes kinds, IReadOnlyList<string> mods)
     {
         var plain = mods.Select(mod => ModCheck.Check(mod, game, kinds)).ToList();
+        // The plain check's own: as when it held every record at once.
+        for (var i = 0; i < mods.Count; i++)
+            Assert.Equal(WholeInMemory.Check(mods[i], game, kinds), Text(plain[i]));
         var rechecked = new Dictionary<ModShortcuts, (int, int, bool, int)>();
         foreach (var way in Ways)
         {
@@ -77,7 +80,7 @@ public class ModCheckerTests
     /// <summary>
     /// Every mod checked over <paramref name="game"/> with its side shipped, both orders, as the plain check gives; the ways
     /// with the shipped side took it and read only the game records a mod touches (fewer than the game holds), the others
-    /// read every one.
+    /// read every one for the game's side, and again those a mod touches (every one with every mod without that shortcut).
     /// </summary>
     static void AgreeWhenShipped(TempFolder folder, IReadOnlyList<Mount> game, RecordTypes kinds, List<string> mods)
     {
@@ -88,13 +91,15 @@ public class ModCheckerTests
         foreach (var order in new[] { mods, Enumerable.Reverse(mods).ToList() })
         {
             var ways = AgreeShipped(shipping, kinds, order);
-            foreach (var (way, (_, _, took, read)) in ways)
+            foreach (var (way, (rechecked, _, took, read)) in ways)
             {
                 Assert.Equal(way.HasFlag(ModShortcuts.Shipped), took);
                 if (took)
                     Assert.InRange(read, 0, records - 1);
+                else if (way.HasFlag(ModShortcuts.Independent))
+                    Assert.InRange(read, records, records + rechecked);
                 else
-                    Assert.Equal(records, read);
+                    Assert.InRange(read, records, records * (order.Count + 1));
             }
         }
     }

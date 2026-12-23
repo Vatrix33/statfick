@@ -60,6 +60,18 @@ static class ModCheckTesting
         Flip(file, offset);
     }
 
+    /// <summary>The last of the entry's stored bytes flipped (raw or compressed: the pack opens, a record's start still tells its kind, the entry doesn't read).</summary>
+    public static void DamageEnd(string file, string path)
+    {
+        long at;
+        using (var pack = PackFile.Open(file))
+        {
+            var entry = pack.Find(path)!;
+            at = entry.Offset + entry.StoredLength - 1;
+        }
+        Flip(file, at);
+    }
+
     /// <summary>A record's binary form with its root type's version raised to 2 (one type in its table).</summary>
     public static byte[] NewerVersion<T>(T value, string name) where T : notnull
     {
@@ -311,6 +323,13 @@ public class ModCheckTests
             w.Add("audio/themes/notes", "A file among the themes."u8);
         });
         Assert.Equal(["audio/effects/chime: allows no voices (at $.maxVoices)"], ModCheckTesting.Problems(Check(mod)));
+        // One the loading wouldn't come to, the same.
+        var apart = ModCheckTesting.Mod(folder, "mods/apart.pak", w =>
+        {
+            w.AddRecord("audio/other/chime", ModCheckTesting.Chime with { MaxVoices = 0 });
+            w.Add("audio/themes/notes", "A file among the themes."u8);
+        });
+        Assert.Equal(["audio/other/chime: allows no voices (at $.maxVoices)"], ModCheckTesting.Problems(Check(apart)));
         // A record elsewhere doesn't hold it back.
         var elsewhere = ModCheckTesting.Mod(folder, "mods/elsewhere.pak", w =>
         {

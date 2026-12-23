@@ -42,6 +42,7 @@ public sealed partial class EditorEntry
     RecordDraft? _sameAsSavedFor;
     bool _sameAsSaved;
     byte[]? _savedBinary;
+    /// <summary>Reads the game record this entry was listed unread for; null once it is held for good (used or changed), and for every other entry.</summary>
     Func<(object? Record, string? Problem)>? _read;
 
     EditorEntry(string path, EntrySource source, EntryContent content)
@@ -73,44 +74,71 @@ public sealed partial class EditorEntry
     /// <summary>
     /// A game record listed unread (the user's Q195, 2026-12-14): its kind known from the start of its binary form, the
     /// record itself read by <paramref name="read"/> (the record, or why it can't be read) the first time it is used
-    /// (<see cref="EditorSession.Use"/>: shown, previewed, copied into the mod, or needed by a check). Until then it holds no
-    /// draft: no history, no problems, unchanged. <paramref name="kind"/> is a plain record's shape (a union's game records
-    /// are read when listed: their shape is the value's subtype's).
+    /// (<see cref="EditorSession.Use"/>: shown, previewed or copied into the mod), or for a check, which lets it go again.
+    /// Until then it holds no draft: no history, no problems, unchanged. <paramref name="kind"/> is a plain record's shape (a
+    /// union's game records are read when listed: their shape is the value's subtype's).
     /// </summary>
     internal static EditorEntry ForUnreadRecord(string path, RecordShape kind, bool readOnly, Func<(object? Record, string? Problem)> read)
     {
         if (kind.IsUnion)
             throw new ArgumentException($"{kind.Name} is a union: its records are read when listed", nameof(kind));
-        return new EditorEntry(path, EntrySource.Game, EntryContent.Record) { Kind = kind, ReadOnly = readOnly, _read = read };
+        return new EditorEntry(path, EntrySource.Game, EntryContent.Record) { Kind = kind, ReadOnly = readOnly, IsUnread = true, _read = read };
     }
 
-    /// <summary>Whether it is a game record listed unread, not read yet (<see cref="ForUnreadRecord"/>).</summary>
-    public bool IsUnread => _read is not null;
+    /// <summary>Whether it is a game record listed unread that holds no record now (<see cref="ForUnreadRecord"/>): not used yet, and not kept by a check.</summary>
+    public bool IsUnread { get; private set; }
 
     /// <summary>
-    /// Reads a record listed unread (<see cref="ForUnreadRecord"/>): it then holds the record as <see cref="ForRecord"/>
-    /// makes one, or, when it can't be read, is unreadable with the reason (M11-16, as at an open). False when it was read
-    /// already (nothing changes).
+    /// Reads a record listed unread (<see cref="ForUnreadRecord"/>) to be used: it then holds the record as
+    /// <see cref="ForRecord"/> makes one, or, when it can't be read, is unreadable with the reason (M11-16, as at an open);
+    /// from now on it isn't let go of. False when it held one already (nothing changes).
     /// </summary>
     internal bool ReadNow()
     {
-        if (_read is not { } read)
-            return false;
+        var unread = IsUnread;
+        if (unread && Read() is { } record)
+            Hold(record);
         _read = null;
-        var (record, problem) = read();
-        if (record is null)
-        {
-            Content = EntryContent.Unreadable;
-            Kind = null;
-            Reason = problem ?? "it can't be read";
-            ReadOnly = true;
-            return true;
-        }
+        return unread;
+    }
+
+    /// <summary>The record of an entry that <see cref="IsUnread"/>, read and not held; null when it can't be read: the entry is unreadable from now on.</summary>
+    internal object? Read()
+    {
+        var (record, problem) = _read!();
+        if (record is not null)
+            return record;
+        IsUnread = false;
+        _read = null;
+        Content = EntryContent.Unreadable;
+        Kind = null;
+        Reason = problem ?? "it can't be read";
+        ReadOnly = true;
+        return null;
+    }
+
+    /// <summary>Holds <paramref name="record"/> (what <see cref="Read"/> gave), until <see cref="LetGo"/>.</summary>
+    internal void Hold(object record)
+    {
+        IsUnread = false;
         Saved = record;
         var draft = RecordDraft.From(record);
         Kind = draft.Shape;
         SavedDraft = draft;
         Start(draft);
+    }
+
+    /// <summary>Lets go of a record held for a check: the entry is unread again. False, nothing changed, for one that was used or changed and for every other entry.</summary>
+    internal bool LetGo()
+    {
+        if (IsUnread || _read is null)
+            return false;
+        IsUnread = true;
+        Saved = _lastBuilt = null;
+        SavedDraft = _built = null;
+        _build = null;
+        _history.Clear();
+        _problems = [];
         return true;
     }
 
@@ -259,6 +287,7 @@ public sealed partial class EditorEntry
             throw new ArgumentException($"a draft of {draft.Shape.Name} for {Path}, which holds {Kind!.Name}", nameof(draft));
         if (draft == Draft)
             return false;
+        _read = null;
         _history.RemoveRange(_position + 1, _history.Count - _position - 1);
         _history.Add(draft);
         _position++;

@@ -179,58 +179,62 @@ public sealed record GameCheckResults
     /// <summary>
     /// Makes the game's side over the data <paramref name="game"/> mounts (packs only), its records read with
     /// <paramref name="kinds"/>: each record checked over the game's data alone as the <see cref="ModChecker"/> checks it,
-    /// what it asked recorded. One record is held at a time (each record's kind first from its start, a union's from its
-    /// value). An <see cref="InvalidOperationException"/> when a record doesn't read, the music doesn't load, or a problem
-    /// names a pack's place; an <see cref="ArgumentException"/> when a mount isn't a pack.
+    /// what it asked recorded. One record is held at a time (each record's kind first, <see cref="KindsOf"/>). An
+    /// <see cref="InvalidOperationException"/> when a record doesn't read, the music doesn't load, or a problem names a
+    /// pack's place; an <see cref="ArgumentException"/> when a mount isn't a pack.
     /// </summary>
     public static GameCheckResults Make(IReadOnlyList<Mount> game, RecordTypes kinds)
     {
         var digest = DataOf(game) ?? throw new ArgumentException("the game's data isn't packs alone", nameof(game));
+        using var data = new VirtualFileSystem(game);
+        // The kinds first (what the checks' lookup gives); this record's too, as the game's data will hold it.
+        var kindsAt = new SortedDictionary<string, string>(StringComparer.Ordinal);
+        foreach (var (path, kind) in KindsOf(data, game, kinds, leaveOut: path => path == Path))
+            kindsAt[path] = kind ?? throw Unreadable(path);
+        kindsAt[Path] = RecordTypes.NameOf(typeof(GameCheckResults));
+        var places = game.Select(m => System.IO.Path.GetFullPath(m.Path)).ToList();
+        List<string> paths = [.. kindsAt.Keys.Where(path => path != Path)];
+        var results = Check(data, paths, kindsAt, new ModCheck.KindLookup(kindsAt), kinds, oneWalk: true);
+        var records = new List<GameRecordResult>();
+        for (var i = 0; i < paths.Count; i++)
+        {
+            var (own, added, asked) = results[i] ?? throw Unreadable(paths[i]);
+            if (own.Concat(added).FirstOrDefault(p => places.Exists(place => p.Message.Contains(place, StringComparison.Ordinal))) is { } placed)
+                throw new InvalidOperationException($"the game's {paths[i]} has a problem naming a pack's place on this machine: {placed}");
+            if (GameReads.Of(asked!) is var reads && (reads.Everything || reads.Paths.Length > 0 || reads.Folders.Length > 0 || own.Count > 0 || added.Count > 0))
+                records.Add(new GameRecordResult { Path = paths[i], Own = [.. own.Select(GameProblem.Of)], Added = [.. added.Select(GameProblem.Of)], Reads = reads });
+        }
+        var music = DataReads.During(() => ModCheck.Music(data), out var musicReads);
+        if (music is not null)
+            throw new InvalidOperationException($"the game's music doesn't load: {music.Message}");
+        var kindsInOrder = new OrderedDictionary<string, string>(kindsAt.Count, StringComparer.Ordinal);
+        foreach (var (path, kind) in kindsAt)
+            kindsInOrder.Add(path, kind);
+        return new GameCheckResults { Data = digest, Kinds = kindsInOrder, Checked = [.. records], Music = GameReads.Of(musicReads) };
+
+        static InvalidOperationException Unreadable(string path) => new($"the game's {path} doesn't read");
+    }
+
+    /// <summary>
+    /// Every record <paramref name="data"/> shows, in path order, with its kind (null for one found not to read), but those
+    /// <paramref name="leaveOut"/> accepts. A record in a pack of <paramref name="game"/> is known from its start (its type
+    /// table's first type; not checked against its hash, so one damaged further on has a kind here and is found when it is
+    /// read); a union's (its kind its value's subtype), one whose start doesn't tell and one in a loose folder from the
+    /// whole record, read and let go.
+    /// </summary>
+    internal static IEnumerable<(string Path, string? Kind)> KindsOf(VirtualFileSystem data, IReadOnlyList<Mount> game, RecordTypes kinds, Func<string, bool> leaveOut)
+    {
         var packs = new Dictionary<string, PackFile>(StringComparer.Ordinal);
         try
         {
-            foreach (var mount in game)
-                packs.TryAdd(System.IO.Path.GetFullPath(mount.Path), PackFile.Open(mount.Path));
-            using var data = new VirtualFileSystem(game);
-            // The kinds first (what the checks' lookup gives), each from its record's start; this record's too, as the
-            // game's data will hold it.
-            var kindsAt = new SortedDictionary<string, string>(StringComparer.Ordinal);
+            foreach (var file in game.Where(m => m.Kind == MountKind.Pack).Select(m => System.IO.Path.GetFullPath(m.Path)))
+                if (!packs.ContainsKey(file))
+                    packs[file] = PackFile.Open(file);
             foreach (var path in data.List())
-                if (path != Path && data.IsRecord(path))
-                    kindsAt[path] = KindOf(data, packs, path, kinds);
-            kindsAt[Path] = RecordTypes.NameOf(typeof(GameCheckResults));
-            var lookup = new ModCheck.KindLookup(kindsAt);
-            var places = game.Select(m => System.IO.Path.GetFullPath(m.Path)).ToList();
-            var records = new List<GameRecordResult>();
-            foreach (var (path, kind) in kindsAt)
-            {
-                if (path == Path)
-                    continue;
-                var value = ModCheck.GameRecord(data, path, kinds) ?? throw new InvalidOperationException($"the game's {path} doesn't read");
-                if (RecordTypes.NameOf(value.GetType()) != kind)
-                    throw new InvalidOperationException($"the game's {path} starts as {kind} but reads as {RecordTypes.NameOf(value.GetType())}");
-                // As the checker checks a game record (with OneWalk: once when the check didn't use the data).
-                var with = DataReads.During(() => ModCheck.Problems(path, value, data, lookup), out var reads);
-                var own = reads.UsedTheData ? ModCheck.Problems(path, value) : with;
-                var added = ModCheck.Without(with, own);
-                if (own.Concat(added).FirstOrDefault(p => places.Exists(place => p.Message.Contains(place, StringComparison.Ordinal))) is { } placed)
-                    throw new InvalidOperationException($"the game's {path} has a problem naming a pack's place on this machine: {placed}");
-                if (reads.Everything || reads.Paths.Count > 0 || reads.Folders.Count > 0 || own.Count > 0 || added.Count > 0)
-                    records.Add(new GameRecordResult
-                    {
-                        Path = path,
-                        Own = [.. own.Select(GameProblem.Of)],
-                        Added = [.. added.Select(GameProblem.Of)],
-                        Reads = GameReads.Of(reads),
-                    });
-            }
-            var music = DataReads.During(() => ModCheck.Music(data), out var musicReads);
-            if (music is not null)
-                throw new InvalidOperationException($"the game's music doesn't load: {music.Message}");
-            var kindsInOrder = new OrderedDictionary<string, string>(kindsAt.Count, StringComparer.Ordinal);
-            foreach (var (path, kind) in kindsAt)
-                kindsInOrder.Add(path, kind);
-            return new GameCheckResults { Data = digest, Kinds = kindsInOrder, Checked = [.. records], Music = GameReads.Of(musicReads) };
+                if (!leaveOut(path) && data.IsRecord(path))
+                    yield return (path, packs.TryGetValue(System.IO.Path.GetFullPath(data.Origin(path)!), out var pack) && StartKind(pack, path, kinds) is { } kind
+                        ? kind
+                        : ModCheck.GameRecord(data, path, kinds) is { } value ? RecordTypes.NameOf(value.GetType()) : null);
         }
         finally
         {
@@ -239,24 +243,46 @@ public sealed record GameCheckResults
         }
     }
 
-    /// <summary>The kind of the game's record at <paramref name="path"/>: its type table's first type, a union's value's subtype.</summary>
-    static string KindOf(VirtualFileSystem data, Dictionary<string, PackFile> packs, string path, RecordTypes kinds)
+    /// <summary>The kind a record's start tells; null when only the whole record can (a union, a type table longer than the start, a start that doesn't read or names a kind not known here).</summary>
+    static string? StartKind(PackFile pack, string path, RecordTypes kinds)
     {
-        var pack = packs[System.IO.Path.GetFullPath(data.Origin(path)!)];
-        string name;
+        if (pack.Find(path) is not { } entry)
+            return null;
         try
         {
-            name = RecordSerializer.RootType(pack.ReadStart(pack.Find(path)!, HeadLength)).Name;
+            var name = RecordSerializer.RootType(pack.ReadStart(entry, HeadLength)).Name;
+            return kinds.Find(name) is { } type && !RecordShape.Of(type).IsUnion ? name : null;
         }
         catch (Exception problem) when (problem is RecordFormatException or DataFileException)
         {
-            // (A type table longer than the start, or a start that doesn't read: the whole record decides.)
-            name = "";
+            return null;
         }
-        if (kinds.Find(name) is { } type && !RecordShape.Of(type).IsUnion)
-            return name;
-        var value = ModCheck.GameRecord(data, path, kinds) ?? throw new InvalidOperationException($"the game's {path} doesn't read");
-        return RecordTypes.NameOf(value.GetType());
+    }
+
+    /// <summary>
+    /// The records at <paramref name="paths"/> checked over <paramref name="data"/> one at a time
+    /// (<see cref="ModCheck.CheckRecords"/>), each read, checked and let go: the game's side, when it is made to be shipped and
+    /// when a <see cref="ModChecker"/> finds none shipped.
+    /// </summary>
+    internal static IReadOnlyList<RecordResult?> Check(VirtualFileSystem data, IReadOnlyList<string> paths, IDictionary<string, string> kindsAt,
+        ModCheck.KindLookup lookup, RecordTypes kinds, bool oneWalk) =>
+        ModCheck.CheckRecords(paths, i => CheckOne(data, paths[i], kindsAt, lookup, kinds, oneWalk), data: null).Records;
+
+    /// <summary>
+    /// The record of <paramref name="data"/> at <paramref name="path"/> read, checked and let go; one that can't be read is
+    /// null and gone from <paramref name="kindsAt"/>. An <see cref="InvalidOperationException"/> when its kind isn't the one
+    /// given there (its start is read apart, unchecked).
+    /// </summary>
+    internal static RecordResult? CheckOne(VirtualFileSystem data, string path, IDictionary<string, string> kindsAt, ModCheck.KindLookup lookup, RecordTypes kinds, bool oneWalk)
+    {
+        if (ModCheck.GameRecord(data, path, kinds) is not { } value)
+        {
+            kindsAt.Remove(path);
+            return null;
+        }
+        if (RecordTypes.NameOf(value.GetType()) is var kind && kind != kindsAt[path])
+            throw new InvalidOperationException($"the game's {path} starts as {kindsAt[path]} but reads as {kind}");
+        return ModCheck.CheckRecord(path, value, data, lookup, oneWalk: oneWalk);
     }
 
     /// <summary>

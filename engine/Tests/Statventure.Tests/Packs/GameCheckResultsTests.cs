@@ -168,12 +168,12 @@ public class GameCheckResultsTests
     {
         using var folder = new TempFolder();
         var damaged = ModCheckTesting.Mod(folder, "game/damaged.pak", w => { w.AddRecord("audio/effects/chime", ModCheckTesting.Chime); w.Add("notes/x.txt", "x"u8); });
-        DamageEnd(damaged, "audio/effects/chime");
+        ModCheckTesting.DamageEnd(damaged, "audio/effects/chime");
         Assert.Contains("audio/effects/chime doesn't read", Assert.Throws<InvalidOperationException>(() => GameCheckResults.Make([Mount.Pack(damaged)], RecordTypes.Engine)).Message);
         // One whose start reads (its kind known from it) and whose stored bytes are damaged further on.
         var keys = new FCurve([.. Enumerable.Range(0, 4000).Select(i => new FCurveKey(i, Math.Sin(i * 0.37) * i))]);
         var damagedLater = ModCheckTesting.Mod(folder, "game/later.pak", w => w.AddRecord("scene/curves/long", keys));
-        DamageEnd(damagedLater, "scene/curves/long");
+        ModCheckTesting.DamageEnd(damagedLater, "scene/curves/long");
         Assert.Contains("scene/curves/long doesn't read", Assert.Throws<InvalidOperationException>(() => GameCheckResults.Make([Mount.Pack(damagedLater)], RecordTypes.Engine)).Message);
         var unknown = ModCheckTesting.Mod(folder, "game/unknown.pak", w => w.AddRecord("asks/x", new AsksData()));
         Assert.Contains("asks/x doesn't read", Assert.Throws<InvalidOperationException>(() => GameCheckResults.Make([Mount.Pack(unknown)], RecordTypes.Engine)).Message);
@@ -208,7 +208,7 @@ public class GameCheckResultsTests
         string Results(string name, Action<PackWriter> fill) => ModCheckTesting.Mod(folder, $"game/{name}/results.pak", fill);
         var good = Results("good", w => w.AddRecord(GameCheckResults.Path, made));
         var damaged = Results("damaged", w => w.AddRecord(GameCheckResults.Path, made with { Checked = [] }));
-        DamageEnd(damaged, GameCheckResults.Path);
+        ModCheckTesting.DamageEnd(damaged, GameCheckResults.Path);
         var cases = new Dictionary<string, IReadOnlyList<Mount>>
         {
             ["missing"] = [.. game, Mount.Pack(Results("missing", _ => { }))],
@@ -267,25 +267,13 @@ public class GameCheckResultsTests
         Assert.DoesNotContain("parts/leg", plain);
     }
 
-    /// <summary>The last of the entry's stored bytes flipped (raw or compressed: the pack opens, the entry doesn't read).</summary>
-    static void DamageEnd(string file, string path)
-    {
-        long at;
-        using (var pack = PackFile.Open(file))
-        {
-            var entry = pack.Find(path)!;
-            at = entry.Offset + entry.StoredLength - 1;
-        }
-        ModCheckTesting.Flip(file, at);
-    }
-
     static string CopyAs(string file, string copy)
     {
         File.Copy(file, copy, overwrite: true);
         return copy;
     }
 
-    /// <summary>Each mod checked by the default checker over <paramref name="game"/>, as the plain check gives; whether it took the shipped side (else it read every readable game record).</summary>
+    /// <summary>Each mod checked by the default checker over <paramref name="game"/>, as the plain check gives; whether it took the shipped side (else it read every readable game record once, and those a mod touches once more).</summary>
     static bool Took(IReadOnlyList<Mount> game, IReadOnlyList<string> mods)
     {
         using var checker = new ModChecker(game, RecordTypes.Engine);
@@ -294,7 +282,8 @@ public class GameCheckResultsTests
         if (checker.TookShipped)
             return true;
         using var data = new VirtualFileSystem(game);
-        Assert.Equal(data.List().Count(p => ModCheck.GameRecord(data, p, RecordTypes.Engine) is not null), checker.GameRead);
+        var records = data.List().Count(p => ModCheck.GameRecord(data, p, RecordTypes.Engine) is not null);
+        Assert.InRange(checker.GameRead, records, records + checker.Rechecked);
         return false;
     }
 }

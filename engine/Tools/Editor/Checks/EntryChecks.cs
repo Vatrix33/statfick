@@ -89,7 +89,9 @@ public sealed class EntryChecks
     /// <summary>
     /// The checks across entries, now: every record entry that builds checked with the data as edited and the
     /// session's references, then the game's music loading; each entry whose problems change is reported changed
-    /// (<see cref="EditorSession.EntryChanged"/>).
+    /// (<see cref="EditorSession.EntryChanged"/>). A game record listed unread is read when its turn comes and let go once
+    /// it is checked (<see cref="ModCheck.CheckRecords"/>): an entry holds one afterwards only while it shows a problem or
+    /// the session's changes touch what its check asked (it is checked again at every run), and those used or changed.
     /// </summary>
     public void Run()
     {
@@ -98,34 +100,34 @@ public sealed class EntryChecks
         try
         {
             var data = _session.EditedData;
-            var references = new SessionReferences(_session);
-            // The game's side (GM1 step 6b): the game's entries the session doesn't change, checked over the game's packs once.
-            var game = data is not null && GameSideShortcut ? GameSide() : null;
-            var changedPaths = game is null ? null : ChangedPaths();
-            // Every record entry, the game's too: a game record listed unread is read for it (Q195) unless the game's side
-            // shipped with its packs tells that it has no problems with the session's changes (Q196); one whose draft
-            // doesn't build has no value (it holds the music back).
-            foreach (var unread in _session.Entries.Where(e => e.IsUnread).ToList())
-                if (game?.Shipped is null || !_session.ShippedClean(unread.Path, changedPaths!))
-                    _session.UseForCheck(unread);
+            var references = new ModCheck.KindLookup(new SessionReferences(_session).KindAt);
+            var game = GameSideShortcut ? GameSide(data is not null) : null;
+            var changedPaths = ChangedPaths();
+            // Without the data the kinds the game's side looked up are the session's now: one found unreadable since is gone.
+            if (data is null)
+                changedPaths.UnionWith(_session.GameEntries().Where(e => e.Content == EntryContent.Unreadable).Select(e => e.Path));
             var entries = _session.Entries.Where(e => e.IsRecord).ToList();
-            var records = entries.Select(e =>
-                e.IsUnread ? new RecordToCheck(e.Path, NotRead, [])
-                : e.Builds ? new RecordToCheck(e.Path, e.Build!.Value!, Own(e, e.Build!.Value!))
-                : new RecordToCheck(e.Path, null, [])).ToList();
-            var result = ModCheck.CheckRecords(records, data, references,
-                game is null ? null : i => Known(game, entries[i], records[i], changedPaths!),
-                game is null ? null : () => game.MusicFor(data!, changedPaths!));
+            var touched = new HashSet<EditorEntry>();
+            var result = ModCheck.CheckRecords([.. entries.Select(e => e.Path)], i => Check(entries[i], data, references, game, changedPaths, touched), data,
+                game is null ? null : () => game.MusicFor(data!, changedPaths));
             var cross = new Dictionary<EditorEntry, IReadOnlyList<RecordProblem>>();
             for (var i = 0; i < entries.Count; i++)
-                if (records[i].Value is not null)
-                    cross[entries[i]] = result.Added[i];
+                if (result.Records[i] is { HasValue: true } found)
+                {
+                    cross[entries[i]] = found.Added;
+                    // (Its one problem the music's loading of it, found after it was let go.)
+                    if (found.HasProblems && entries[i].IsUnread && _session.ReadForCheck(entries[i]) is { } value)
+                        _session.HoldForCheck(entries[i], value);
+                }
             DataProblem = data is null ? _session.EditedDataProblem : result.DataProblem;
             _cross = cross;
             // Reported when what it shows changes.
             var changed = _session.Entries.Where(e => e.Builds && !e.Problems.SequenceEqual(Shown(e, e.Build!.Value!))).ToList();
             foreach (var entry in changed)
                 _session.Recheck(entry);
+            foreach (var entry in entries)
+                if (entry.Problems.Count == 0 && !touched.Contains(entry) && entry.LetGo())
+                    _own.Remove(entry);
         }
         finally
         {
@@ -135,26 +137,68 @@ public sealed class EntryChecks
     }
 
     /// <summary>
+    /// An entry's part of <see cref="Run"/>: a game entry the session doesn't change gets what its check over the game's packs
+    /// found (<paramref name="game"/>) unless <paramref name="changed"/> touches what that asked (then it is among
+    /// <paramref name="touched"/>); it and any other is checked with the data as edited. Null for one found unreadable.
+    /// </summary>
+    RecordResult? Check(EditorEntry entry, VirtualFileSystem? data, ModCheck.KindLookup references, GameChecks? game, HashSet<string> changed, HashSet<EditorEntry> touched)
+    {
+        var side = entry.Source == EntrySource.Game && !entry.IsChanged ? game : null;
+        // (Left unread when the game's side shipped with its packs tells that it has no problems with the session's changes, Q196.)
+        if (entry.IsUnread && side?.Shipped is not null && _session.ShippedClean(entry.Path, changed))
+            return RecordResult.Clean;
+        var known = side?.Known(entry);
+        // (With the data, the kinds the game's side looked up are the game's as its packs were opened: a record found
+        // unreadable since doesn't change what stands. Without it the plain run's, which reads every record first.)
+        if (known is not null && !known.Reads!.Touches(changed))
+            return known;
+        // (One whose draft doesn't build has no value: it holds the music back.)
+        if (!entry.IsUnread && !entry.Builds)
+            return RecordResult.NoValue;
+        if ((entry.IsUnread ? _session.ReadForCheck(entry) : entry.Build!.Value) is not { } value)
+        {
+            if (data is null)
+                changed.Add(entry.Path);
+            return null;
+        }
+        var own = Own(entry, value);
+        known ??= side?.Check(entry, value, own);
+        var stands = known is not null && !known.Reads!.Touches(changed);
+        if (known is not null && !stands)
+        {
+            GameRechecked++;
+            touched.Add(entry);
+        }
+        var result = stands ? known! : ModCheck.CheckRecord(entry.Path, value, data, references, own);
+        if (entry.IsUnread && (result.HasProblems || touched.Contains(entry)))
+            _session.HoldForCheck(entry, value);
+        return result;
+    }
+
+    /// <summary>
     /// Whether the checks across entries take the game's side once (GM1 step 6b, the shared mod check's <c>ModChecker</c>
     /// shortcut): each game entry the session doesn't change checked with the data over the game's packs alone, once per
     /// pack opened, its questions to the data recorded (<see cref="DataReads"/>), and checked again with the data as edited
     /// only when the session's own entries (the open pack's, the new ones, the game's it changed) hold a path it asked
-    /// about or one below a folder it listed; the music's loading the same way. Each entry's problems are what the plain
-    /// run gives. On by default; the tests compare it with the plain run.
+    /// about or one below a folder it listed; the music's loading the same way. While the session's entries can't be mounted
+    /// together (no data as edited) the same without the data: each checked once with the game's kinds alone. Each entry's
+    /// problems are what the plain run gives. On by default; the tests compare it with the plain run, which reads every
+    /// game record again each time.
     /// </summary>
     internal bool GameSideShortcut { get; set; } = true;
 
     /// <summary>How many game entries were checked again with the data as edited since the session's checks began (tests).</summary>
     internal int GameRechecked { get; private set; }
 
-    GameChecks? _game;
+    GameChecks? _game, _gameWithoutData;
 
-    /// <summary>The game's side for the pack open now (made again when another pack is opened).</summary>
-    GameChecks? GameSide()
+    /// <summary>The game's side for the pack open now (made again when another pack is opened), with the game's data or without.</summary>
+    GameChecks? GameSide(bool withData)
     {
         if (_session.Base is not { } over)
             return null;
-        if (_game?.Data != over)
+        ref var side = ref withData ? ref _game : ref _gameWithoutData;
+        if (side?.Over != over)
         {
             // The kinds of the game's record entries, shown or under the pack's (what the session's references give where
             // the session changes nothing).
@@ -162,54 +206,79 @@ public sealed class EntryChecks
             foreach (var entry in _session.GameEntries())
                 if (entry.IsRecord && entry.Kind is { } kind)
                     kinds[entry.Path] = kind.Name;
-            _game = new GameChecks(over, new ModCheck.KindLookup(kinds), _session.Shipped);
+            side = new GameChecks(over, withData, new ModCheck.KindLookup(kinds), withData ? _session.Shipped : null);
         }
-        return _game;
+        return side;
     }
 
     /// <summary>The paths where the data as edited and its references differ from the game's packs: every entry shown that isn't a game entry as the game has it.</summary>
     HashSet<string> ChangedPaths() =>
         new(_session.Entries.Where(e => e.Source != EntrySource.Game || e.IsChanged).Select(e => e.Path), StringComparer.Ordinal);
 
-    /// <summary>Stands for a game record left unread by the checks (<see cref="EditorSession.ShippedClean"/>): nothing checks it.</summary>
-    static readonly object NotRead = new();
-
-    /// <summary>What the data adds to a game entry the session doesn't change, when the session's entries can't change it; null to check it (any other entry too).</summary>
-    IReadOnlyList<RecordProblem>? Known(GameChecks game, EditorEntry entry, RecordToCheck record, IReadOnlySet<string> changed)
+    /// <summary>
+    /// The check of the game's entries under the entries <paramref name="ticked"/> for a Save As
+    /// (<see cref="EditorSession.SaveAsProblems"/>), one at a time with the data and the kinds they give: an entry's problems in
+    /// the order that check meets them (as what the data adds). One the ticked entries don't touch and that has no problems
+    /// over the game's packs isn't read: the side shipped with them tells, or what a <see cref="Run"/> or a Save As's check
+    /// before found (then what it asked about must read too). Null for one found unreadable. Without data (the ticked entries can't
+    /// be mounted together) an entry is read only for what its row then shows, once.
+    /// </summary>
+    internal Func<EditorEntry, RecordResult?> Under(IReadOnlySet<string> ticked, VirtualFileSystem? data, ModCheck.KindLookup references)
     {
-        // Left unread: the game's side shipped tells that nothing changed touches it and it has no problems.
-        if (entry.IsUnread)
-            return [];
-        if (entry.Source != EntrySource.Game || entry.IsChanged || record.Value is not { } value)
-            return null;
-        var result = game.Results.TryGetValue(entry, out var known) && ReferenceEquals(known.Value, value) && known.Path == entry.Path
-            ? known
-            : game.Check(entry, value, record.Own);
-        if (result.Reads.Touches(changed))
+        var made = _game is null || _game.Over != _session.Base;
+        var side = GameSideShortcut && data is not null ? GameSide(withData: true) : null;
+        var unreadable = _session.GameEntries().Where(e => e.Content == EntryContent.Unreadable).Select(e => e.Path).ToHashSet(StringComparer.Ordinal);
+        return Check;
+
+        RecordResult? Check(EditorEntry entry)
         {
-            GameRechecked++;
-            return null;
+            if (GameSideShortcut && (_session.ShippedClean(entry.Path, ticked) || data is null && (_game?.Known(entry) ?? _gameWithoutData?.Known(entry)) is not null))
+                return RecordResult.Clean;
+            var known = side?.Known(entry);
+            if (known is not null && Stands(known))
+                return known;
+            if ((entry.IsUnread ? _session.ReadForCheck(entry) : entry.Saved) is not { } value)
+            {
+                unreadable.Add(entry.Path);
+                // (A side made here took its kinds before this one was found not to have one: the next run makes its own.)
+                if (made)
+                    _game = null;
+                return null;
+            }
+            var own = Own(entry, value);
+            if (entry.IsUnread && own.Count > 0)
+                _session.HoldForCheck(entry, value);
+            if (data is null)
+                return RecordResult.Clean;
+            if (known is null && side?.Check(entry, value, own) is { } found && Stands(found))
+                return found;
+            var problems = DataReads.During(() => ModCheck.Problems(entry.Path, value, data, references), out var reads);
+            return new RecordResult([], problems, reads);
         }
-        return result.Added;
+
+        bool Stands(RecordResult found) => !found.HasProblems && !found.Reads!.Touches(ticked) && !found.Reads.Touches(unreadable);
     }
 
     /// <summary>
-    /// The game's packs (the session's base) with the game's record kinds; each game entry's check over them, and the
-    /// music's loading over them, once; the game's side shipped with them when there is one (Q196).
+    /// The game's packs (the session's base) with the game's record kinds; each game entry's check over them (or, without the
+    /// data, over the kinds alone), and the music's loading over them, once; the game's side shipped with them when there is
+    /// one (Q196). It holds no record: a game entry the session doesn't change is always the record its pack holds.
     /// </summary>
-    sealed class GameChecks(VirtualFileSystem data, ModCheck.KindLookup lookup, GameCheckResults? shipped)
+    sealed class GameChecks(VirtualFileSystem over, bool withData, ModCheck.KindLookup lookup, GameCheckResults? shipped)
     {
-        public VirtualFileSystem Data { get; } = data;
+        public VirtualFileSystem Over { get; } = over;
         public GameCheckResults? Shipped { get; } = shipped;
-        public ConditionalWeakTable<EditorEntry, GameResult> Results { get; } = [];
+        readonly ConditionalWeakTable<EditorEntry, RecordResult> _results = [];
         DataReads? _musicReads;
         DataFileException? _music;
 
-        public GameResult Check(EditorEntry entry, object value, IReadOnlyList<RecordProblem> own)
+        /// <summary>What the check of <paramref name="entry"/> found, when it was made.</summary>
+        public RecordResult? Known(EditorEntry entry) => _results.TryGetValue(entry, out var known) ? known : null;
+
+        public RecordResult Check(EditorEntry entry, object value, IReadOnlyList<RecordProblem> own)
         {
-            var added = DataReads.During(() => ModCheck.Without(ModCheck.Problems(entry.Path, value, Data, lookup), own), out var reads);
-            var result = new GameResult(value, entry.Path, added, reads);
-            Results.AddOrUpdate(entry, result);
+            var result = ModCheck.CheckRecord(entry.Path, value, withData ? Over : null, lookup, own);
+            _results.AddOrUpdate(entry, result);
             return result;
         }
 
@@ -219,13 +288,10 @@ public sealed class EntryChecks
             if (Shipped is { } shipped)
                 return shipped.Music.Touches(changed) ? ModCheck.Music(edited) : null;
             if (_musicReads is null)
-                _music = DataReads.During(() => ModCheck.Music(Data), out _musicReads);
+                _music = DataReads.During(() => ModCheck.Music(Over), out _musicReads);
             return _musicReads.Touches(changed) ? ModCheck.Music(edited) : _music;
         }
     }
-
-    /// <summary>A game entry's check over the game's packs: for the value and path it was made with, what it added and what it asked.</summary>
-    sealed record GameResult(object Value, string Path, IReadOnlyList<RecordProblem> Added, DataReads Reads);
 
     /// <summary>The problems an entry shows (the session's check): its own, then those across entries of the last pause, the first at each path.</summary>
     IEnumerable<RecordProblem> Shown(EditorEntry entry, object value)
@@ -234,14 +300,16 @@ public sealed class EntryChecks
         return FirstPerPath(_cross.TryGetValue(entry, out var cross) ? own.Concat(cross) : own);
     }
 
-    /// <summary>The entry's own check on its value (kept while the value and the path are the same).</summary>
+    /// <summary>The entry's own check on its value (kept while the entry holds the value and the path is the same).</summary>
     IReadOnlyList<RecordProblem> Own(EditorEntry entry, object value)
     {
         if (_own.TryGetValue(entry, out var known) && ReferenceEquals(known.Value, value) && known.Path == entry.Path)
             return known.Problems;
         // The kind's checks and the marks' alone, and the path's rules (the shared check's, ModCheck.Problems).
         var problems = ModCheck.Problems(entry.Path, value);
-        _own.AddOrUpdate(entry, new(value, entry.Path, problems));
+        // (Not for a value read for a check: the table would hold it.)
+        if (!entry.IsUnread)
+            _own.AddOrUpdate(entry, new(value, entry.Path, problems));
         return problems;
     }
 

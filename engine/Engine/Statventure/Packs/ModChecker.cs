@@ -8,7 +8,7 @@ internal enum ModShortcuts
 {
     /// <summary>The plain check: every record of the data read and checked for each mod (<see cref="ModCheck.Check"/>).</summary>
     None = 0,
-    /// <summary>The game's own records read, and checked alone (without data), once per checker, not once per mod.</summary>
+    /// <summary>The game's own records checked alone (without data) once per checker, not once per mod (each read again for every mod: none is kept).</summary>
     GameOnce = 1,
     /// <summary>
     /// A game record checked with the data (and the music loaded) once, over the game's data alone, its questions to the
@@ -45,8 +45,9 @@ internal enum ModShortcuts
 /// would). When the game's data ships its side (<see cref="GameCheckResults"/>, the user's Q196 of 2026-12-14: reading and
 /// checking every game record at a start with a mod took 4.7 s with the forged items' packs and 8.1 s with four of the
 /// armour's twelve) and it was made over the same data, that is the game's side (<c>Shipped</c>): a game record is read
-/// only when a mod touches what it asked; else every game record is read and checked as above. One checker per mount of the game's data (the game's filter makes one each time the engine mounts the mods); not
-/// for use from several threads.
+/// only when a mod touches what it asked; else every game record is read and checked as above, one held at a time, and read
+/// again when a mod touches what it asked (those stay, for the mods after it). One checker per mount of the game's data
+/// (the game's filter makes one each time the engine mounts the mods); not for use from several threads.
 /// </summary>
 public sealed class ModChecker : IDisposable
 {
@@ -122,7 +123,10 @@ public sealed class ModChecker : IDisposable
         }
     }
 
-    /// <summary>The record checks of a mod whose entries all read: the data the game would see with it, every record it shows checked.</summary>
+    /// <summary>
+    /// The record checks of a mod whose entries all read: the data the game would see with it, every record it shows
+    /// checked, one game record read at a time and let go once it is checked (<see cref="ModCheck.CheckRecords"/>).
+    /// </summary>
     List<ModProblem> Checked(string file, List<PackEntryRead> reads)
     {
         // The game's side first: when the game's data can't be mounted alone, the mod is checked plainly (with the mod over
@@ -145,50 +149,23 @@ public sealed class ModChecker : IDisposable
             // (A shipped game record of a kind not known here differs from the side's view as a mod's entry would.)
             if (side is not null)
                 changed.UnionWith(side.Unknown);
-            // The records the data shows, in path order: the mod's own (on top) and the game's below.
-            var shown = new List<(string Path, object Value, GameRecord? Game)>();
+            // The kinds of the records the data shows: the mod's own (on top) and the game's below. (A game path the game's
+            // data gives no record at, a file or one it can't read, isn't checked.)
             var kindsAt = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var path in data.List())
-            {
-                object? value;
-                GameRecord? game = null;
-                if (mine.TryGetValue(path, out var read))
-                    value = read.Record;
-                else if (side is not null)
-                    // (A game path the game's data gives no record at, a file or one it can't read, isn't checked; a shipped
-                    // record the mod doesn't touch isn't read: its check over the game's data stands.)
-                    value = side.Records.TryGetValue(path, out game) ? ValueOf(side, game, changed) : null;
-                else
-                    value = ModCheck.GameRecord(data, path, _kinds);
-                if (value is null)
-                    continue;
-                kindsAt[path] = game?.Kind ?? RecordTypes.NameOf(value.GetType());
-                shown.Add((path, value, game));
-            }
+            foreach (var (path, read) in mine)
+                if (read.Record is { } value)
+                    kindsAt[path] = RecordTypes.NameOf(value.GetType());
+            foreach (var (path, kind) in side?.Records.Select(r => (r.Key, (string?)r.Value.Kind)) ?? GameCheckResults.KindsOf(data, _game, _kinds, leaveOut: mine.ContainsKey))
+                if (kind is not null && !mine.ContainsKey(path))
+                    kindsAt[path] = kind;
             var lookup = new ModCheck.KindLookup(kindsAt);
-            var records = new List<RecordToCheck>(shown.Count);
-            var known = new IReadOnlyList<RecordProblem>?[shown.Count];
-            for (var i = 0; i < shown.Count; i++)
-            {
-                var (path, value, game) = shown[i];
-                IReadOnlyList<RecordProblem> own;
-                if (game is not null)
-                {
-                    own = OwnOf(side!, game);
-                    known[i] = Known(side!, game, changed);
-                }
-                else if (Has(ModShortcuts.OneWalk))
-                    (own, known[i]) = Walked(path, value, data, lookup);
-                else
-                    own = ModCheck.Problems(path, value);
-                records.Add(new RecordToCheck(path, value, own));
-            }
-            var result = ModCheck.CheckRecords(records, data, lookup, i => known[i],
+            List<string> paths = [.. data.List().Where(kindsAt.ContainsKey)];
+            var result = ModCheck.CheckRecords(paths, i => Check(paths[i]), data,
                 side is not null && Has(ModShortcuts.Independent) ? () => Music(side, data, changed) : null);
             var problems = new List<ModProblem>();
-            for (var i = 0; i < records.Count; i++)
-                if (ModCheck.FirstPerPath([.. records[i].Own, .. result.Added[i]]) is { Count: > 0 } first)
-                    problems.Add(new ModProblem(records[i].Path, first[0].ToString()));
+            for (var i = 0; i < paths.Count; i++)
+                if (result.Records[i] is { HasProblems: true } found)
+                    problems.Add(new ModProblem(paths[i], ModCheck.FirstPerPath([.. found.Own, .. found.Added])[0].ToString()));
             // A file where a mod keeps its info (a record of another kind there is a path rule).
             if (mine.TryGetValue(ModInfo.Path, out var info) && info.IsFile)
             {
@@ -198,88 +175,51 @@ public sealed class ModChecker : IDisposable
             if (result.DataProblem is { } dataProblem)
                 problems.Add(new ModProblem(null, dataProblem));
             return problems;
-        }
-    }
 
-    /// <summary>
-    /// A record's own problems and what the data adds, from one check with the data when it doesn't use the data (its own
-    /// problems are then the same), else from that check and one alone (<c>OneWalk</c>).
-    /// </summary>
-    (IReadOnlyList<RecordProblem> Own, IReadOnlyList<RecordProblem> Added) Walked(string path, object value, VirtualFileSystem data, IReferenceLookup lookup)
-    {
-        var with = DataReads.During(() => ModCheck.Problems(path, value, data, lookup), out var reads);
-        if (!reads.UsedTheData)
-        {
-            WalkedOnce++;
-            return (with, []);
-        }
-        var own = ModCheck.Problems(path, value);
-        return (own, ModCheck.Without(with, own));
-    }
-
-    /// <summary>Stands for a shipped game record's value where it isn't read: its check over the game's data is known, so nothing checks it.</summary>
-    static readonly object NotRead = new();
-
-    /// <summary>A game record's value for a mod holding <paramref name="changed"/>: read unless it is shipped and the mod doesn't touch what it asked (null when it can't be read).</summary>
-    object? ValueOf(GameSide side, GameRecord game, IReadOnlySet<string> changed)
-    {
-        if (game.Value is { } value)
-            return value;
-        if (!game.Reads!.Touches(changed))
-            return NotRead;
-        GameRead++;
-        return game.Value = ModCheck.GameRecord(side.Data, game.Path, _kinds);
-    }
-
-    /// <summary>A game record's own problems, once (with <c>OneWalk</c>, from its check over the game's data when that didn't use it).</summary>
-    IReadOnlyList<RecordProblem> OwnOf(GameSide side, GameRecord game)
-    {
-        if (game.Own is null)
-        {
-            if (Has(ModShortcuts.OneWalk))
-                OverTheGame(side, game);
-            else
-                game.Own = ModCheck.Problems(game.Path, game.Value!);
-        }
-        return game.Own!;
-    }
-
-    /// <summary>The game record checked over the game's data alone, once, its questions recorded (and its own problems, when not known yet).</summary>
-    void OverTheGame(GameSide side, GameRecord game)
-    {
-        if (game.Reads is not null)
-            return;
-        var with = DataReads.During(() => ModCheck.Problems(game.Path, game.Value!, side.Data, side.Lookup), out var reads);
-        if (game.Own is null)
-        {
-            if (Has(ModShortcuts.OneWalk) && !reads.UsedTheData)
+            RecordResult? Check(string path)
             {
-                WalkedOnce++;
-                game.Own = with;
+                if (mine.TryGetValue(path, out var read))
+                    return Counted(ModCheck.CheckRecord(path, read.Record!, data, lookup, oneWalk: Has(ModShortcuts.OneWalk)));
+                if (side is null)
+                    return GameCheckResults.CheckOne(data, path, kindsAt, lookup, _kinds, oneWalk: false);
+                var game = side.Records[path];
+                // The mod touches nothing its check over the game's data asked: that check stands (Independent), and the
+                // record isn't read. Else it is checked with the mod's data, its own problems known.
+                if (Has(ModShortcuts.Independent))
+                {
+                    if (!game.Result.Reads!.Touches(changed))
+                        return game.Result;
+                    Rechecked++;
+                }
+                if (ValueOf(side, path, game) is { } value)
+                    return ModCheck.CheckRecord(path, value, data, lookup, own: game.Result.Own);
+                kindsAt.Remove(path);
+                return null;
             }
-            else
-                game.Own = ModCheck.Problems(game.Path, game.Value!);
         }
-        game.Added = ModCheck.Without(with, game.Own);
-        game.Reads = reads;
+    }
+
+    /// <summary>A result with <see cref="WalkedOnce"/> kept (<c>OneWalk</c>).</summary>
+    RecordResult Counted(RecordResult result)
+    {
+        if (Has(ModShortcuts.OneWalk) && !result.Reads!.UsedTheData)
+            WalkedOnce++;
+        return result;
     }
 
     /// <summary>
-    /// What checking <paramref name="game"/> with a mod's data adds to its own problems, when the mod holding
-    /// <paramref name="changed"/> can't change it (<c>Independent</c>): its check over the game's data alone; null when the mod
-    /// holds a path it asked about, or one below a folder it listed (it is checked again), or without the shortcut.
+    /// A game record's value for a mod that touches what its check asked, kept for the mods after it (<c>Independent</c>); without
+    /// that shortcut every mod has every record checked, so none is kept. Null when it can't be read.
     /// </summary>
-    IReadOnlyList<RecordProblem>? Known(GameSide side, GameRecord game, IReadOnlySet<string> changed)
+    object? ValueOf(GameSide side, string path, GameRecord game)
     {
-        if (!Has(ModShortcuts.Independent))
-            return null;
-        OverTheGame(side, game);
-        if (game.Reads!.Touches(changed))
-        {
-            Rechecked++;
-            return null;
-        }
-        return game.Added;
+        if (game.Touched is { } value)
+            return value;
+        GameRead++;
+        value = ModCheck.GameRecord(side.Data, path, _kinds);
+        if (Has(ModShortcuts.Independent))
+            game.Touched = value;
+        return value;
     }
 
     /// <summary>The music's loading with a mod's data: over the game's data alone (once, recording its questions) unless the mod touches them.</summary>
@@ -309,7 +249,6 @@ public sealed class ModChecker : IDisposable
                 // kind not known here can't be read here (the plain side leaves it out): left out, and its path counted as
                 // changed by every mod (what asked about it is checked again, without it).
                 var known = new Dictionary<string, GameRecord>(StringComparer.Ordinal);
-                var shippedKinds = new Dictionary<string, string>(StringComparer.Ordinal);
                 var unknown = new HashSet<string>(StringComparer.Ordinal);
                 foreach (var (path, kind) in shipped.Kinds)
                 {
@@ -319,10 +258,9 @@ public sealed class ModChecker : IDisposable
                         continue;
                     }
                     var record = shipped.Find(path)!;
-                    known[path] = new GameRecord(path, kind, null) { Own = record.OwnProblems(), Added = record.AddedProblems(), Reads = record.Reads.Recorded() };
-                    shippedKinds[path] = kind;
+                    known[path] = new GameRecord(kind, new RecordResult(record.OwnProblems(), record.AddedProblems(), record.Reads.Recorded()));
                 }
-                _side = new GameSide(data, known, new ModCheck.KindLookup(shippedKinds))
+                _side = new GameSide(data, known)
                 {
                     Music = null,
                     MusicReads = shipped.Music.Recorded(),
@@ -331,16 +269,18 @@ public sealed class ModChecker : IDisposable
                 TookShipped = true;
                 return _side;
             }
+            // Made as the shipped one is, one record held at a time.
+            var kindsAt = GameCheckResults.KindsOf(data, _game, _kinds, leaveOut: _ => false).Where(k => k.Kind is not null).ToDictionary(k => k.Path, k => k.Kind!, StringComparer.Ordinal);
+            List<string> paths = [.. kindsAt.Keys];
+            var results = GameCheckResults.Check(data, paths, kindsAt, new ModCheck.KindLookup(kindsAt), _kinds, Has(ModShortcuts.OneWalk));
             var records = new Dictionary<string, GameRecord>(StringComparer.Ordinal);
-            var kinds = new Dictionary<string, string>(StringComparer.Ordinal);
-            foreach (var path in data.List())
-                if (ModCheck.GameRecord(data, path, _kinds) is { } value)
+            for (var i = 0; i < paths.Count; i++)
+                if (results[i] is { } result)
                 {
                     GameRead++;
-                    records[path] = new GameRecord(path, RecordTypes.NameOf(value.GetType()), value);
-                    kinds[path] = records[path].Kind;
+                    records[paths[i]] = new GameRecord(kindsAt[paths[i]], Counted(result));
                 }
-            _side = new GameSide(data, records, new ModCheck.KindLookup(kinds));
+            _side = new GameSide(data, records);
         }
         catch (Exception problem) when (problem is not OutOfMemoryException)
         {
@@ -358,26 +298,22 @@ public sealed class ModChecker : IDisposable
         _side?.Data.Dispose();
     }
 
-    /// <summary>The game's data alone, its records and their kinds; the music's loading over it once done.</summary>
-    sealed class GameSide(VirtualFileSystem data, Dictionary<string, GameRecord> records, ModCheck.KindLookup lookup)
+    /// <summary>The game's data alone and its records; the music's loading over it once done.</summary>
+    sealed class GameSide(VirtualFileSystem data, Dictionary<string, GameRecord> records)
     {
         public VirtualFileSystem Data { get; } = data;
         public Dictionary<string, GameRecord> Records { get; } = records;
-        public ModCheck.KindLookup Lookup { get; } = lookup;
         public DataFileException? Music { get; set; }
         public DataReads? MusicReads { get; set; }
         /// <summary>The paths of shipped game records of kinds not known here (none for a side read from the data).</summary>
         public IReadOnlySet<string> Unknown { get; init; } = new HashSet<string>();
     }
 
-    /// <summary>A record of the game's data: its kind and value (a shipped one's read when a mod touches it); once known, its own problems; once checked over the game's data, what that added and what it asked.</summary>
-    sealed class GameRecord(string path, string kind, object? value)
+    /// <summary>A record of the game's data: its kind, its check over the game's data alone (its own problems, what that added and what it asked), and its value once a mod touched what it asked.</summary>
+    sealed class GameRecord(string kind, RecordResult result)
     {
-        public string Path { get; } = path;
         public string Kind { get; } = kind;
-        public object? Value { get; set; } = value;
-        public IReadOnlyList<RecordProblem>? Own { get; set; }
-        public IReadOnlyList<RecordProblem> Added { get; set; } = [];
-        public DataReads? Reads { get; set; }
+        public RecordResult Result { get; } = result;
+        public object? Touched { get; set; }
     }
 }
