@@ -47,6 +47,8 @@ static class PerUserFolders
         Originals = redirects.Keys.ToDictionary(name => name, Environment.GetEnvironmentVariable);
         foreach (var (name, value) in redirects)
             Environment.SetEnvironmentVariable(name, value);
+        // A home folder always exists: .NET keeps its named locks in it, so a build a test starts (NuGet's) fails without one.
+        Directory.CreateDirectory(redirects["HOME"]);
         AppDomain.CurrentDomain.ProcessExit += (_, _) =>
         {
             try

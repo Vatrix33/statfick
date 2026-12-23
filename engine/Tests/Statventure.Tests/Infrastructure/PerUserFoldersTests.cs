@@ -24,6 +24,7 @@ public partial class PerUserFoldersTests
             : ["XDG_DATA_HOME", "XDG_CONFIG_HOME", "HOME"];
         foreach (var name in variables)
             Assert.StartsWith(Inside, Environment.GetEnvironmentVariable(name));
+        Assert.True(Directory.Exists(Environment.GetEnvironmentVariable("HOME")), "a home folder always exists; .NET's named locks need it");
         var cache = Environment.GetEnvironmentVariable("STATVENTURE_CACHE");
         Assert.False(string.IsNullOrEmpty(cache), "the build cache isn't named, so it would be looked for in the scratch home");
         Assert.DoesNotContain(PerUserFolders.Root, cache);
