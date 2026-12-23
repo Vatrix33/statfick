@@ -222,7 +222,8 @@ public class LookDataTests
     /// Assets/Data holds the races and the maker's records only, each kind in its folder, the game's style (GM2 step 5,
     /// GameStyleTests), since GM3 step 3 the forge's eleven tables, each kind directly in its folder (ForgeDataTests), since
     /// GM3 step 8 the artifacts and key items and since GM6 step A2 the consumables, ingredients and recipes, likewise
-    /// (ItemDataTests), since GM3 step 5 the tails' spring presets
+    /// (ItemDataTests), since GM5 step A6 the elements' statuses and reactions, likewise (BattleElementsFilesTests), since GM3 step 5 the
+    /// tails' spring presets
     /// (data/springs, Docs/Game/Arms.md, "How it works", step 5), and since GM3 step 18's batch 2a the mod check's game
     /// side that make-data-pack.sh writes over the packs (data/mods/game-results, the user's Q196; GameCheckResultsTests).
     /// </summary>
@@ -232,7 +233,8 @@ public class LookDataTests
         string[] forge = [ForgeNames.MakersFolder, ForgeNames.MaterialsFolder, ForgeNames.ShapesFolder, ForgeNames.ArmorPartsFolder, ForgeNames.WeaponsFolder,
             ForgeNames.ArmorsFolder, ForgeNames.StonesFolder, ForgeNames.InksFolder, ForgeNames.RunesFolder, ForgeNames.MasterworksFolder, ForgeNames.NaturalWeaponsFolder,
             Data.Items.ItemNames.ArtifactsFolder, Data.Items.ItemNames.KeyItemsFolder,
-            Data.Items.ItemNames.ConsumablesFolder, Data.Items.ItemNames.IngredientsFolder, Data.Items.ItemNames.RecipesFolder];
+            Data.Items.ItemNames.ConsumablesFolder, Data.Items.ItemNames.IngredientsFolder, Data.Items.ItemNames.RecipesFolder,
+            Data.Battles.BattleStatus.Folder, Data.Battles.BattleReaction.Folder];
         foreach (var file in Directory.GetFiles(DataFolder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(DataFolder, f).Replace('\\', '/')))
             Assert.True(file.StartsWith("data/races/", StringComparison.Ordinal) || file.StartsWith("data/looks/bodies/", StringComparison.Ordinal)
                 || file.StartsWith("data/looks/parts/", StringComparison.Ordinal) || file.StartsWith("data/looks/presets/", StringComparison.Ordinal)
