@@ -263,8 +263,10 @@ public class BattleSkillsTests
         table.Do(battle => battle.UseSkill("test:runs"));
         table.Do(battle => battle.UseSkill("test:helps"));
         hero.Effects = [.. hero.Effects, For(9, new BattleEffect.AttributePercent("luck", 10), "other")];
+        // On a foe only its own marks by those skills.
+        foe.Effects = [.. foe.Effects, For(9, new BattleEffect.AttributePercent("luck", -10), "its") with { By = "hero" }, For(9, new BattleEffect.Mark(10, 0, false, 0, "test:mark"), "another's") with { By = "friend" }];
         Assert.Equal(new SkillsRefreshed("hero", new(CauseKind.Class, "test:skill", "Skill")), table.Use().OfType<SkillsRefreshed>().Single());
-        Assert.Equal(("other", 0), (Assert.Single(hero.Effects).Key, foe.Effects.Count));
+        Assert.Equal(("other", "its, another's"), (Assert.Single(hero.Effects).Key, string.Join(", ", foe.Effects.Select(timed => timed.Key))));
         Assert.Equal((null, null, null, Refusal.SkillUsedUp), (table.Battle.WhyNotUseSkill("test:mark", foe), table.Battle.WhyNotUseSkill("test:runs"), table.Battle.WhyNotUseSkill("test:helps"), table.Battle.WhyNotUseSkill("test:skill")));
         Assert.Equal(Power(table.Battle, hero), table.Blow(foe));
     }

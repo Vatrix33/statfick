@@ -164,6 +164,11 @@ public class ClassRecordTests
         Refused(new StandingEffect { Effect = new NaturalWeapon { Weapon = "claws" }, While = new() { WeaponType = "melee" } }, "can't depend on the weapon");
         Refused(new StandingEffect { Effect = new NaturalWeapon { Weapon = "claws" }, While = new() { Fencer = true } }, "can't depend on the weapon");
         Assert.Empty(Problems(new StandingEffect { Effect = new NaturalWeapon { Weapon = "claws" }, While = new() { Alone = true } }));
+        // Whom one can fight is asked of who hides, and that may ask what is held.
+        Refused(new StandingEffect { Effect = new NaturalWeapon { Weapon = "claws" }, While = new() { EnemiesAtMost = 1 } }, "how many enemies can be fought");
+        Refused(new StandingEffect { Effect = new UntargetableWhileOwnSummonAlive(), While = new() { EnemiesAtMost = 1 } }, "how many can be fought");
+        Assert.Empty(Problems(new StandingEffect { Effect = new UntargetableWhileOwnSummonAlive(), While = new() { EnemiesAtLeast = 1, WeaponType = "melee" } }));
+        Assert.Empty(Problems(new StandingEffect { Effect = new ArmorFlat { Amount = 1 }, While = new() { EnemiesAtMost = 1, WeaponType = "melee" } }));
 
         Refused(On(ClassTrigger.LowHp), "low-hp needs a share");
         Refused(On(ClassTrigger.Hit, threshold: 5), "doesn't look at the HP");
@@ -181,6 +186,23 @@ public class ClassRecordTests
         // The one struck is there, whoever was picked.
         Assert.Empty(Problems(new ClassSkill { Attacks = 1, Triggers = [On(ClassTrigger.Hit, AppliedEffect.Target)] }));
         Refused(new ClassSkill { TargetRaces = ["wolf"] }, "nobody is picked");
+        // Whom each moment has.
+        foreach (var moment in RecordShape.Of(typeof(ClassTrigger)).Field("when")!.Choices!.Where(moment => moment != ClassTrigger.Use))
+        {
+            var threshold = moment == ClassTrigger.LowHp ? 5 : 0;
+            Refused(On(moment, AppliedEffect.FriendlyTarget, threshold), $"{moment} has no friendly-target");
+            if (moment is ClassTrigger.Hit or ClassTrigger.CriticalHit or ClassTrigger.Kill or ClassTrigger.EnemyFalls)
+                Assert.Empty(Problems(On(moment, AppliedEffect.Target, threshold)));
+            else
+                Refused(On(moment, AppliedEffect.Target, threshold), $"{moment} has no target");
+            foreach (var recipient in new[] { AppliedEffect.Self, AppliedEffect.AllAllies, AppliedEffect.AllEnemies, AppliedEffect.Summons })
+                Assert.Empty(Problems(On(moment, recipient, threshold)));
+        }
+        // A strike set off by a strike sets off the next.
+        static ClassTrigger Strikes(string moment) => new() { When = moment, Effects = [new() { Effect = new WeaponStrike(), Recipient = AppliedEffect.AllEnemies }] };
+        Refused(Strikes(ClassTrigger.Hit), "would set itself off");
+        Refused(Strikes(ClassTrigger.CriticalHit), "would set itself off");
+        Assert.Empty(Problems(Strikes(ClassTrigger.Kill)));
         Assert.Contains("can't be put on somebody", Assert.Single(Problems(new AppliedEffect { Effect = new Riposte() })));
     }
 }

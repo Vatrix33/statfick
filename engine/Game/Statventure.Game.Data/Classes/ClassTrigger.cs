@@ -35,6 +35,9 @@ public sealed record ClassTrigger
     /// <summary>Damage left its bearer below a share of its HP (<see cref="ThresholdPercent"/>), once a day: it rests as a daily skill does (<see cref="ClassKit.Resting"/>).</summary>
     public const string LowHp = "low-hp";
 
+    /// <summary>The moments with an enemy as their target that nobody picks: the one struck, the fallen.</summary>
+    static readonly string[] WithTarget = [Hit, CriticalHit, Kill, EnemyFalls];
+
     /// <summary>The moments only a skill has.</summary>
     public static IReadOnlyList<string> OfSkills { get; } = [Use, AfterAttack, End];
 
@@ -44,9 +47,12 @@ public sealed record ClassTrigger
     [Field(2)] [Help("For low-hp: below this share of maximum HP.")] [Unit("%")] public double ThresholdPercent { get; init; }
     [Field(3)] [Help("Only if this holds (not set: always).")] public EffectCondition? While { get; init; }
     [Field(4)] [Help("Of those who would receive the effects only these races, by id (none: every race).")] public IReadOnlyList<string> Races { get; init; } = [];
-    [Field(5)] [Help("What is put on whom. A chosen enemy or ally (target, friendly-target) is the skill's; of a hit the one struck, of a fall the fallen.")] public IReadOnlyList<AppliedEffect> Effects { get; init; } = [];
+    [Field(5)] [Help("What is put on whom. A chosen enemy or ally (target, friendly-target) is whom the user picks for the skill; of a hit the target is the one struck, of an enemy's fall (kill, enemy-falls) the fallen. At no other moment is there one.")] public IReadOnlyList<AppliedEffect> Effects { get; init; } = [];
 
-    /// <summary>A share where it is asked for and only there, and an effect at least.</summary>
+    /// <summary>
+    /// A share where it is asked for and only there, and an effect at least; each for somebody the moment has (what is for nobody a battle
+    /// passes over), and no strike set off by a strike, which would set off the next.
+    /// </summary>
     [Check]
     static void Fires(ClassTrigger trigger, CheckContext check)
     {
@@ -54,5 +60,13 @@ public sealed record ClassTrigger
             check.Report(RecordPath.Root.Field("thresholdPercent"), trigger.When == LowHp ? "low-hp needs a share of the HP above 0" : $"{trigger.When} doesn't look at the HP: its condition can");
         if (trigger.Effects.Count == 0)
             check.Report(RecordPath.Root.Field("effects"), "a trigger puts something on somebody");
+        for (var i = 0; i < trigger.Effects.Count && trigger.When != Use; i++)
+        {
+            var (applied, at) = (trigger.Effects[i], RecordPath.Root.Field("effects").Index(i));
+            if (applied.Recipient == AppliedEffect.FriendlyTarget || applied.Recipient == AppliedEffect.Target && !WithTarget.Contains(trigger.When))
+                check.Report(at.Field("recipient"), $"{trigger.When} has no {applied.Recipient}: an ally is only picked as a skill is used, an enemy too, or it is struck or falls");
+            if (applied.Effect is WeaponStrike && trigger.When is Hit or CriticalHit)
+                check.Report(at.Field("effect"), $"{applied.Effect.Type} at a {trigger.When} would set itself off again and again: a hit's own echo is {Effect.TypeOf(typeof(EchoWeaponHit))}");
+        }
     }
 }

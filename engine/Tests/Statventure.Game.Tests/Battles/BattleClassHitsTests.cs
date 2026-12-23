@@ -44,6 +44,7 @@ public class BattleClassHitsTests
         // Below the share of its HP, not at it.
         var low = new DamagePercentVsLowHp { Amount = 30, ThresholdPercent = 35 };
         Does(1, Kit(low));
+        Does(1, Kit(low with { ThresholdPercent = 100 }));
         Does(1.3, Kit(low), change: battle => Hurt(battle.Find("foe")!, battle.Find("foe")!.MaxHp!.Value * 0.35 - 1));
         // Stunned, or its last turn was lost to one.
         var stunned = Kit(new DamagePercentVsStunned { Amount = 30 });
@@ -253,6 +254,14 @@ public class BattleClassHitsTests
         var (odd, other) = (Hero(Kit(new MeleeRandomBonusDamage { Chance = 100, Minimum = 5.9, Maximum = 5.95 })), Foe());
         var strikes = Begun(odd, other);
         Assert.Equal(Power(strikes.Battle, odd) + 5, strikes.Blow(other, [.. Lands, 0, 0.99]));
+        // They are in the power, so what makes the blow stronger makes them more.
+        double Strong(double draw)
+        {
+            var (hero, foe) = (Hero(Kit(new MeleeRandomBonusDamage { Chance = 100, Minimum = 5, Maximum = 25 }, new OutgoingAttackDamagePercent { Amount = 100 })), Foe());
+            var table = Begun(hero, foe);
+            return table.Blow(foe, [.. Lands, 0, draw]) - 2 * Power(table.Battle, hero);
+        }
+        Assert.Equal((10, 10, 12), (Strong(0), Strong(0.047), Strong(0.048)));
         // No draw for a bow.
         Assert.Equal(0, Brawl(Bow));
     }
@@ -341,6 +350,26 @@ public class BattleClassHitsTests
         happened = table.Do(battle => battle.Attack(foe), Lands);
         Assert.Equal(Math.Floor(Losses(happened, "foe").Single().Amount / 10) * 10, happened.OfType<HpRestored>().Single().Amount);
         Assert.NotEqual(0, Losses(happened, "foe").Single().Amount % 10);
+    }
+
+    [Fact]
+    public void TheSecondOfTwoSameBlowsCountsAsAHitButNotAsACriticalOne()
+    {
+        List<double> Drunk(ClassKit kit)
+        {
+            var (hero, foe) = (Hero(kit, new() { PrimaryHand = "weapon-masterwork-noble-hero-40-rtmyt-abrei-bbsth-s1" }), Foe());
+            foe.MaxHp = 1e6;
+            var table = Begun(hero, foe);
+            hero.Classes = hero.Classes with { BloodSupplies = 0 };
+            Hurt(hero, 1);
+            var happened = table.Do(battle => battle.Attack(foe), 0, 0);
+            Assert.Single(happened.OfType<StruckAgain>());
+            return [.. happened.Select(told => told switch { BloodSuppliesChanged gained => gained.Amount, HpRestored healed => healed.Amount, _ => 0 }).Where(amount => amount != 0)];
+        }
+        Assert.Equal([1, 1], Drunk(When(ClassTrigger.Hit, Self(new GainBloodSupplies { Amount = 1 }))));
+        Assert.Equal([1], Drunk(When(ClassTrigger.CriticalHit, Self(new GainBloodSupplies { Amount = 1 }))));
+        var drunk = Drunk(Kit(new WeaponLifestealPercent { Amount = 1 }));
+        Assert.Equal((2, drunk[0]), (drunk.Count, drunk[1]));
     }
 
     [Fact]
@@ -478,6 +507,19 @@ public class BattleClassHitsTests
         var taken = foe.DamageSum;
         table.Do(battle => battle.Attack(foe), Lands);
         Assert.Equal((1, foe.MaxMana - Math.Min(foe.MaxMana!.Value, power - 10), taken + power), (foe.Sheet.Hp, (double)foe.Sheet.Mana, foe.DamageSum));
+        // Whoever drinks of the damage drinks of all of it, and what answers damage answers all of it.
+        var (thirsty, drained) = (Hero(Kit(new WeaponLifestealPercent { Amount = 10 })), Foe(Kit(new LichManaBarrier())));
+        var fight = Begun(thirsty, drained);
+        Hurt(thirsty, 100);
+        Hurt(drained, 2);
+        drained.Sheet = drained.Sheet with { Mana = 100_000 };
+        var happened = fight.Do(battle => battle.Attack(drained), Lands);
+        Assert.Equal((1, Math.Floor(power / 10)), (drained.Sheet.Hp, happened.OfType<HpRestored>().Single().Amount));
+        var (rebuker, brute) = (Hero(Kit(new LichManaBarrier()), new() { PrimaryHand = "weapon-masterwork-hellish-rebuke-40-hmrub3-hfsta-elred" }), Foe(worn: new() { PrimaryHand = Sword }, speed: 70));
+        fight = Begun(rebuker, brute);
+        rebuker.Sheet = rebuker.Sheet with { Hp = 2, Mana = 100_000 };
+        fight.Do(battle => battle.Attack(rebuker), Lands);
+        Assert.Equal((1, power), (rebuker.Sheet.Hp, fight.Battle.Waiting!.Damage));
         // Without Mana for all of it, it falls.
         foe.Sheet = foe.Sheet with { Mana = 3 };
         table.UntilTurnOf(hero);

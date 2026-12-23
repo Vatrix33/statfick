@@ -33,7 +33,7 @@ public sealed partial class Battle
                 ClassSkill.Enemy => target is null || !OpponentsOf(user).Contains(target),
                 ClassSkill.Ally => target is null || target == user || !AlliesOf(user).Contains(target),
                 _ => IsForSummonsAlone(used) && RecipientsOf(user, null, AppliedEffect.Summons).Count == 0,
-            } || used.TargetRaces.Count > 0 && !IsOfRace(target!, used.TargetRaces))
+            } || used.TargetRaces.Count > 0 && (target is null || !IsOfRace(target, used.TargetRaces)))
             return Refusal.NoTarget;
         if (Foretells(used) && !Foretellable.Contains(foretelling))
             return Refusal.NothingForetold;

@@ -35,12 +35,15 @@ public sealed partial class Battle
                         Give(user, recipient, applied, source);
     }
 
+    // Whom an effect is for. A target is only there if one was picked, struck or fell, an enemy for target, one of the user's side for
+    // friendly-target; what is for one that isn't there is for nobody (ClassTrigger's check refuses it, but a battle goes on with any data).
     List<Fighter> RecipientsOf(Fighter user, Fighter? target, string recipient) => recipient switch
     {
         AppliedEffect.AllAllies => [.. AlliesOf(user)],
         AppliedEffect.AllEnemies => [.. OpponentsOf(user)],
         AppliedEffect.Summons => [.. AlliesOf(user).Where(ally => ally.SummonedBy is not null)],
-        AppliedEffect.Target or AppliedEffect.FriendlyTarget => [target ?? throw new InvalidOperationException("an effect for a target, and nobody was picked")],
+        AppliedEffect.Target => target is { } enemy && enemy.Side != user.Side ? [enemy] : [],
+        AppliedEffect.FriendlyTarget => target is { } friend && friend.Side == user.Side ? [friend] : [],
         _ => [user],
     };
 
@@ -113,8 +116,7 @@ public sealed partial class Battle
                 Mark(user, fighter, mark, source);
                 return true;
             case PredictAction foretelling:
-                Put(fighter, new($"foretold:{user.Id}", cause.Name, new BattleEffect.Foretold(source.Foretelling, foretelling.DefensePercent, foretelling.DamageTakenPercent, foretelling.Turns, foretelling.WrongDefensePercent))
-                    { By = user.Id, Unpreventable = true, Incurable = true });
+                Put(fighter, new($"foretold:{user.Id}", cause.Name, new BattleEffect.Foretold(source.Foretelling, foretelling.DefensePercent, foretelling.DamageTakenPercent, foretelling.Turns, foretelling.WrongDefensePercent)) { By = user.Id });
                 return true;
             case RaiseStandard standard:
                 Raise(user, standard, cause);
@@ -292,7 +294,7 @@ public sealed partial class Battle
 
     void KiReturns(Fighter fighter)
     {
-        if (!fighter.Alive || fighter.Turns <= 1)
+        if (!fighter.Alive)
             return;
         foreach (var (effect, cause, _) in ClassEffects<KiRegenTurns>(fighter).ToList())
             if (fighter.Turns % Math.Max(1, effect.Turns) == 0 && KiMaximumOf(fighter) - fighter.Classes.Ki is > 0 and var missing)
@@ -334,10 +336,12 @@ public sealed partial class Battle
         {
             if (fighter.Classes.Resting.Contains(cause.Id) || !IsWounded(fighter, trigger.ThresholdPercent))
                 continue;
+            // It rests before it does anything: that may hurt its bearer again.
             var before = _events.Count;
-            Fire(fighter, fighter, trigger, cause);
-            if (_events.Count > before)
-                fighter.Classes = fighter.Classes with { Resting = fighter.Classes.Resting.Add(cause.Id) };
+            fighter.Classes = fighter.Classes with { Resting = fighter.Classes.Resting.Add(cause.Id) };
+            Fire(fighter, null, trigger, cause);
+            if (_events.Count == before)
+                fighter.Classes = fighter.Classes with { Resting = fighter.Classes.Resting.Remove(cause.Id) };
         }
     }
 
@@ -354,7 +358,7 @@ public sealed partial class Battle
         if (fallen.SummonedBy is { } caller)
         {
             if (Find(caller) is { Alive: true } summoner)
-                FireAll(summoner, ClassTrigger.SummonFalls, fallen);
+                FireAll(summoner, ClassTrigger.SummonFalls);
             return;
         }
         if (killer is { Alive: true })

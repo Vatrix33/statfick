@@ -152,7 +152,8 @@ public sealed partial class Battle
     }
 
     // What the attacker's classes do as its strike lands, hurt or not: they drink of the damage, then the running skills' and the
-    // passives' triggers, all their poison in one, then the echo of an Echo Knight (GM5-9: the strike's bonuses are in it).
+    // passives' triggers, all their poison in one, then the echo of an Echo Knight (GM5-9: the strike's bonuses are in it). A strike
+    // among those (ClassTrigger's check refuses it) isn't made: it would set itself off without an end.
     void ClassesStrike(Fighter attacker, Fighter target, Hit hit, bool offHand, double dealt, bool critical)
     {
         if (dealt > 0)
@@ -165,7 +166,7 @@ public sealed partial class Battle
             .Where(of => Holds(of.Trigger.While, attacker, hit.Weapon)).ToList();
         var toxins = fired.SelectMany(of => of.Trigger.Effects.Where(IsToxin).Select(applied => (of.Cause, Poison: (ClassPoison)applied.Effect, Turns: applied.DurationTurns ?? 1))).ToList();
         foreach (var (cause, trigger) in fired)
-            Fire(attacker, target, trigger with { Effects = [.. trigger.Effects.Where(applied => !IsToxin(applied))] }, cause);
+            Fire(attacker, target, trigger with { Effects = [.. trigger.Effects.Where(applied => !IsToxin(applied) && applied.Effect is not WeaponStrike)] }, cause);
         if (toxins.Count > 0 && target.Alive)
             Put(target, Lasting(target, $"poison:{attacker.Id}", toxins[0].Cause.Name, PoisonOf(attacker, toxins.Sum(toxin => toxin.Poison.Amount), toxins.Sum(toxin => toxin.Poison.PercentMaxHp)),
                 toxins.Max(toxin => toxin.Turns), attacker));

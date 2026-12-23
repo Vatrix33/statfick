@@ -33,6 +33,9 @@ public sealed record EffectCondition
     [Field(12)] [Help("Where and when: by a river, in a forest, on a travelling quest of the Guild, on a long journey without rest, by day (6 to 18 o'clock) or by night (empty: anywhere, anytime).")]
     [Choices("", River, Forest, TravelQuest, Journey, Day, Night)] public string World { get; init; } = "";
 
-    /// <summary>Whether it asks what is held: a natural weapon can't depend on that.</summary>
+    /// <summary>Whether it asks what is held.</summary>
     internal bool AsksForWeapon => WeaponType.Length > 0 || Fencer;
+
+    /// <summary>Whether it asks whom the bearer can fight.</summary>
+    internal bool AsksForOpponents => EnemiesAtMost > 0;
 }

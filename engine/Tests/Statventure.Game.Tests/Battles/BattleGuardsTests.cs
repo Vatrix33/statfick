@@ -156,5 +156,15 @@ public class BattleGuardsTests
         foe.Effects = [For(9, new BattleEffect.Duel("hero"))];
         table.Use();
         Assert.Equal((2, 0), (foe.Effects.Count, other.Effects.Count));
+        // Nor does what is thrown reach the others.
+        const string vial = "consumable-toxic-vial", bomb = "consumable-plague-bomb";
+        var thrower = Carrying(Hero(), vial, bomb);
+        (foe, other) = (Foe(), Foe(id: "other"));
+        table = Begun(thrower, foe, other);
+        thrower.Effects = [For(9, new BattleEffect.Duel("foe"))];
+        foe.Effects = [For(9, new BattleEffect.Duel("hero"))];
+        Assert.Equal((null, Refusal.NoTarget), (table.Battle.WhyNotUse(vial, foe), table.Battle.WhyNotUse(vial, other)));
+        table.Do(battle => battle.Use(bomb), 0);
+        Assert.Equal((3, 0), (foe.Effects.Count, other.Effects.Count));
     }
 }

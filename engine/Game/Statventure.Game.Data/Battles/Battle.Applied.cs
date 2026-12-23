@@ -33,8 +33,9 @@ public sealed partial class Battle
     {
         if (TrapIn(applied.Effect) is { } trap)
         {
+            if ((applied.Recipient == AppliedEffect.FriendlyTarget ? RecipientsOf(user, target, applied.Recipient).FirstOrDefault() : user) is not { } bearer)
+                return;
             // Two of a kind wait side by side and go off one after the other (GM5-23), so each has a key of its own.
-            var bearer = applied.Recipient == AppliedEffect.FriendlyTarget ? target! : user;
             var key = $"trap:{trap.Kind}";
             for (var number = 2; bearer.Effects.Any(other => other.Key == key); number++)
                 key = $"trap:{trap.Kind}:{number}";

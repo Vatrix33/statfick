@@ -160,6 +160,15 @@ public class BattleClassTriggersTests
         table = Begun(hero, Foe());
         hero.Classes = hero.Classes with { Ki = 3 };
         Assert.Equal(new KiRestored("hero", 1, 4, new(CauseKind.Class, "test:passive", "Passive")), table.UntilTurnOf(hero).OfType<KiRestored>().Single());
+        // None as somebody rises again: that turn began before.
+        var (risen, foe) = (Hero(Kit(new KiPoolPercentLevel { Amount = 25 }, new KiRegenTurns { Turns = 1, Amount = 2 }), new() { Artifact1 = "artifact-phoenix-plume-artifact" }), Foe(worn: new() { PrimaryHand = Sword }));
+        table = Begun(risen, foe, Friend());
+        risen.Classes = risen.Classes with { Ki = 3 };
+        Hurt(risen, 1);
+        table.UntilTurnOf(foe);
+        table.Blow(risen);
+        Assert.Contains(table.UntilTurnOf(risen), told => told is RoseAgain { Fighter: "hero" });
+        Assert.Equal(3, risen.Classes.Ki);
         var little = Hero(Kit(new KiPoolPercentLevel { Amount = 1 }));
         Assert.Equal((1, 0), (Begun(little, Foe()).Battle.KiMaximumOf(little), Begun(Hero(), Foe()).Battle.KiMaximumOf(Hero())));
     }
@@ -220,6 +229,7 @@ public class BattleClassTriggersTests
         Assert.Equal(180, Done(own: Kit(new OutgoingAttackDamagePercent { Amount = 50, AttackKinds = ["spell"] })));
         // A whole number before what the target makes of it.
         Assert.Equal(20, Losses(Doing(Target(new SkillDamage { Power = new() { Base = 10.9 } }), Kit(new IncomingAttackDamagePercent { Amount = 100 })).Happened, "foe").Single().Amount);
+        Assert.Equal(15, Losses(Doing(Target(new SkillDamage { Power = new() { Base = 10.9 } }), own: Kit(new OutgoingAttackDamagePercent { Amount = 50 })).Happened, "foe").Single().Amount);
         // Without an element it is basic; all enemies are struck without a draw for a miss.
         var other = Foe(id: "other");
         var happened = Doing(To(AppliedEffect.AllEnemies, damage with { Elements = [] }), others: other).Happened;
@@ -275,6 +285,8 @@ public class BattleClassTriggersTests
         var half = Math.Floor(hero.MaxMana!.Value / 2);
         Assert.Equal((half, Math.Floor(hero.MaxMana.Value / 2 / 3), Math.Floor(hero.MaxMana.Value / 4)),
             (Smite(), Smite(Kit(new ArmorFlat { Amount = 100 })), Smite(Kit(new ElementResistancePercent { Amount = 50, Element = "holy" }))));
+        // Without an element it is a blow's.
+        Assert.Equal("physical", Losses(Doing(Target(new DamageMaxManaPercent { Amount = 50 })).Happened, "foe").Single().Element);
     }
 
     [Fact]
@@ -367,7 +379,8 @@ public class BattleClassTriggersTests
         Assert.Equal(new HpLost("hero", 95, 0, null, new(CauseKind.Class, "test:skill", "Skill"), null), Doing(Self(new SetResources { Hp = 5.9 }), change: battle => Hurt(battle.Fighters[0], 100)).Happened.OfType<HpLost>().Single());
         // What it has already is nothing to tell of; parts of one don't count.
         Assert.Single(Doing(Self(new SetResources { Hp = 100, Mana = 20 }), change: battle => battle.Fighters[0].Sheet = battle.Fighters[0].Sheet with { Hp = 100, Mana = 20 }).Happened);
-        Assert.Equal((100, 25), Set(null, 25.9));
+        Assert.Equal(((100, 25), (100, 5)), (Set(null, 25.9), Set(null, 5.9)));
+        Assert.Equal(15, Doing(Self(new SetResources { Mana = 5.9 }), change: battle => battle.Fighters[0].Sheet = battle.Fighters[0].Sheet with { Mana = 20 }).Happened.OfType<ManaLost>().Single().Amount);
         // It is no damage taken.
         Assert.Equal(0, Doing(Self(new SetResources { Hp = 5 })).Hero.DamageSum);
     }
@@ -474,6 +487,8 @@ public class BattleClassTriggersTests
         var standard = table.Battle.Find(happened.OfType<Summoned>().Single().Fighter)!;
         Assert.Equal((Math.Floor(hero.MaxHp!.Value / 5), Math.Floor(hero.MaxHp.Value / 5), 0.0, 40, BattleSide.Party, Battle.StandardId, 0.0),
             (standard.MaxHp!.Value, (double)standard.Sheet.Hp, standard.MaxMana!.Value, standard.Sheet.Level, standard.Side, standard.CalledAs, table.Battle.ValuesOf(standard).Armor));
+        // A thing: not in the way of what is thrown at all who can act.
+        Assert.True(standard.Traits.Inert);
         // Its whole side does more as long as it stands, and it never has a turn.
         Assert.Equal(Math.Floor(Power(table.Battle, hero) * 1.5), table.Blow(foe));
         Assert.DoesNotContain(table.UntilTurnOf(hero), one => one is TurnBegan { Fighter: "summon-1" });
@@ -549,7 +564,7 @@ public class BattleClassTriggersTests
         Assert.Equal("wolf", Called(new SummonAnimals { RaceIds = ["wolf"] }, [0.5], out _));
         Assert.Equal("pup", Called(new SummonAnimals { LevelFactor = 0.7 }, [0.99], out _));
         Assert.Equal("wolf", Called(new SummonAnimals { LevelFactor = 0.75 }, [0.99], out _));
-        Assert.Equal("wolf", Called(new SummonAnimals { MinimumLevel = 6 }, [0], out _));
+        Assert.Equal(("wolf", "wolf"), (Called(new SummonAnimals { MinimumLevel = 6 }, [0], out _), Called(new SummonAnimals { MinimumLevel = 30 }, [0], out _)));
         Assert.Equal("wolf", Called(new SummonAnimals { MaximumLevel = 30 }, [0.99], out _));
         Assert.Equal("man", Called(new SummonAnimals { ClassId = "monk" }, [0.99], out _));
         // Where nobody fits there is no draw.
@@ -626,6 +641,10 @@ public class BattleClassTriggersTests
             Assert.True(table.Do(act, foretold is ActionRestriction.Attack ? Lands : foretold is ActionRestriction.Item ? [0] : []).OfType<ForetellingTold>().Single().Right, foretold);
         }
         Assert.Contains(ActionRestriction.Spell, Battle.Foretellable);
+        // Whatever else the skill does.
+        var teller = Hero(Skills(Foretelling with { Triggers = [new() { Effects = [Self(Stronger, 1), .. Foretelling.Triggers[0].Effects] }] }));
+        var seen = Foe();
+        Assert.Equal(Refusal.NothingForetold, Begun(teller, seen).Battle.WhyNotUseSkill("test:skill", seen));
     }
 
     // ---------- Items and traps ----------
@@ -645,6 +664,11 @@ public class BattleClassTriggersTests
         Assert.Equal(0, plain.Left);
         Assert.Equal(plain.Healed * 1.5, Drinks(0, new ConsumablePowerPercent { Amount = 50 }).Healed, 1.0);
         Assert.Equal((1, 0), (Drinks(0.19, new ConsumableRetentionChance { Amount = 20 }).Left, Drinks(0.21, new ConsumableRetentionChance { Amount = 20 }).Left));
+        // A Mana potion's does so too, both of its parts.
+        var drinker = Carrying(Hero(Kit(new ConsumablePowerPercent { Amount = 50 })), Id("Potion of Mana"));
+        var bar = Begun(drinker, Foe());
+        drinker.Sheet = drinker.Sheet with { Mana = 0 };
+        Assert.Equal(CombatRules.Restored(20 * 1.5, drinker.MaxMana!.Value, 10 * 1.5), bar.Do(battle => battle.Use(Id("Potion of Mana"), drinker), 0).OfType<ManaRestored>().Single().Amount);
         // What keeps traps keeps nothing else.
         Assert.Equal(0, Drinks(0, new TrapRetentionChance { Amount = 100 }).Left);
     }

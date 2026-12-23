@@ -62,14 +62,29 @@ public sealed record StandingEffect
         typeof(ConsumableRetentionChance), typeof(ConsumablePowerPercent), typeof(ActionRestriction),
     };
 
-    /// <summary>A kind something reads, and no natural weapon that depends on the weapon held: which one that is would ask for itself.</summary>
+    /// <summary>
+    /// Whether its condition would have to know what it gives before it can be answered: a natural weapon that asks what is held, or
+    /// a hidden one (<see cref="UntargetableWhileOwnSummonAlive"/>) that asks whom its bearer can fight, which is asked of who hides
+    /// from it, and so on without an end. A natural weapon that asks for opponents would come back to itself by way of a hidden one that asks what it
+    /// holds. No other condition asks for anything a class gives. In a battle such an effect never counts.
+    /// </summary>
+    internal bool AsksForItself => Effect switch
+    {
+        NaturalWeapon => While is { AsksForWeapon: true } or { AsksForOpponents: true },
+        UntargetableWhileOwnSummonAlive => While is { AsksForOpponents: true },
+        _ => false,
+    };
+
+    /// <summary>A kind something reads, whose condition doesn't ask for itself (<see cref="AsksForItself"/>).</summary>
     [Check]
     static void Read(StandingEffect standing, CheckContext check)
     {
         var at = RecordPath.Root.Field("effect");
         if (!Kinds.Contains(standing.Effect.GetType()))
             check.Report(at, $"{standing.Effect.Type} does nothing by standing there: a trigger can put it on somebody, or it is an item's or a race's");
-        if (standing is { Effect: NaturalWeapon, While.AsksForWeapon: true })
-            check.Report(RecordPath.Root.Field("while"), "a natural weapon can't depend on the weapon that is held");
+        if (standing.AsksForItself)
+            check.Report(RecordPath.Root.Field("while"), standing.Effect is NaturalWeapon
+                ? "a natural weapon can't depend on the weapon that is held, nor on how many enemies can be fought (enemiesAtMost)"
+                : "who can be fought can't depend on how many can be fought (enemiesAtMost)");
     }
 }

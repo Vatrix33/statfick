@@ -34,7 +34,8 @@ public sealed partial class Battle
     /// <summary>The sum of what the classes' effects of a kind give a fighter.</summary>
     double ClassTotal<T>(Fighter fighter, Func<T, double> amount) where T : Effect => ClassEffects<T>(fighter).Sum(reaching => amount(reaching.Effect));
 
-    // One bearer's effects of a kind that reach the fighter. The kind is asked first: a condition may ask for much.
+    // One bearer's effects of a kind that reach the fighter. The kind is asked first: a condition may ask for much. One that would ask
+    // for itself never counts, whatever let its data in: there would be no end to it.
     IEnumerable<Reaching<T>> From<T>(Fighter bearer, Fighter fighter) where T : Effect
     {
         var state = bearer.Classes;
@@ -42,13 +43,15 @@ public sealed partial class Battle
             yield break;
         foreach (var passive in state.Kit.Passives)
             foreach (var standing in passive.Effects)
-                if (standing.Effect is T effect && Reaches(standing, bearer, fighter) && Holds(standing.While, bearer))
+                if (standing.Effect is T effect && Counts(standing, bearer, fighter))
                     yield return new(effect, Of(passive), bearer);
         foreach (var skill in state.Running)
             foreach (var standing in skill.Effects)
-                if (standing.Effect is T effect && Reaches(standing, bearer, fighter) && Holds(standing.While, bearer))
+                if (standing.Effect is T effect && Counts(standing, bearer, fighter))
                     yield return new(effect, Of(skill), bearer);
     }
+
+    bool Counts(StandingEffect standing, Fighter bearer, Fighter fighter) => Reaches(standing, bearer, fighter) && !standing.AsksForItself && Holds(standing.While, bearer);
 
     bool Reaches(StandingEffect standing, Fighter bearer, Fighter fighter) => standing.Recipient switch
     {
