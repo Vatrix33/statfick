@@ -327,10 +327,12 @@ the user's go, its questions asked first (GP-6).
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
   - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
-    wait for neither GM3 nor GM4), GM5-1 to GM5-15 answered the same day ("Decisions for GM5").
+    wait for neither GM3 nor GM4), GM5-1 to GM5-17 answered the same day ("Decisions for GM5").
   - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
+  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-14 answered the same day
+    ("Decisions for GM6").
   - Blacksmith, Tailor, General Store and Apothecary in every settlement, stock windows, selling, the reforge anvil,
     brewing and recipes, resting and camping; the 71 consumables, 56 ingredients and 62 recipes; the new regions'
     towns' shops with the rest (GP-9).
@@ -1386,7 +1388,7 @@ content.
   feature kinds, canvas tiles), `map-regions.js` (1,062: 17 region specs, field functions), `map-continent.js` (170),
   `map-ink.js` (350); the map blocks of `styles.css`.
 - The clock: `advanceAmbientTime` (`map.js`, every 250 ms), `advanceWorldTime` (`app.js` 5541: 5 % of max HP and Mana a
-  game hour, daily skills reset on a new day, shops restocking in 6-hour windows; GM4 raises the new day and the windows
+  game hour, daily skills reset on a new day, shops restocking in 6-hour windows (12 in the port, GM6-3); GM4 raises the new day and the windows
   as events, the skills are GM8's and the stock GM6's), `WorldRules.lighting`.
 - The zones' level bands, which the zone readout shows, sit in `encounter-engine.js`'s tables (128 profiles): the levels
   move into GM4's zone records, the chances and tables stay GM10's.
@@ -1664,7 +1666,8 @@ and part of `battle-effects.js`; 24 new status and reaction rules; the battle's 
 
 **Decisions for GM5 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM5; GP-6).** The four
 questions of this plan and a detail round on the old battle's faults and the weather. In full, with the options not taken,
-in `Docs/Game/Combat.md`, "Decisions". Twelve of the fifteen are the recommended option.
+in `Docs/Game/Combat.md`, "Decisions". Fourteen of the seventeen are the recommended option (GM5-16 and GM5-17 came
+with GM6's questions, the same day).
 - GM5-1 **The battle views, not the recommendation: the 3D stage only.** The classic card view and its setting aren't
   ported; the written history stays as the stage's log.
 - GM5-2 **A battle on save or close:** saved and resumed.
@@ -1682,6 +1685,8 @@ in `Docs/Game/Combat.md`, "Decisions". Twelve of the fifteen are the recommended
 - GM5-13 **The weather in battle:** as drafted.
 - GM5-14 **The log in correct English.**
 - GM5-15 **Attribute points can't be spent during a battle** either.
+- GM5-16 **"3 turns" are three whole turns** of whoever bears the effect, for poisons, potions, spells and skills alike.
+- GM5-17 **The list of the next turns knows what is certain** (a fall, a stun defied), never what chance may do.
 
 **Open questions for the user.** None.
 
@@ -1697,10 +1702,11 @@ hero's band and below always, plus random potions and poisons, castle 8, town 5;
 3 of the region's rarer ones; Brewing in a cauldron with three ingredient boxes, known recipes only, free but for the
 ingredients; Recipes: three unknown ones at 10× the potion's price; Sell). Selling pays half the price, never more than
 the shop's own; "sell all copies" and "sell all non-favourites". Stock is made per settlement when first opened in a
-6-game-hour window and saved. Reforging: a piece's two secondary parts replaced by any shop-made part up to the main
+12-game-hour window (GM6-3; the old game's 6) and saved. Reforging: a piece's two secondary parts replaced by any shop-made part up to the main
 part's rarity, 3 × the rarity price per changed part, from the pack, equipped or on a companion. Resting in a
 settlement (10 hours; 25 silver in a castle city, 15 in a town) and camping (8 hours, Camping Supplies). Each shop is a
-full-window room lit by its fires, lamps and windows by day, dusk or night, the same room every visit to a settlement.
+full-window room lit by its fires, lamps and windows by day, dusk or night, the same room every visit to a settlement
+(as finished pictures, GM6-1; in the old game the light never changed, by a fault).
 
 **What the old game has.** `shop.js` (562: `Shop`, `ShopLayout`; the shop sizes `SMITH`, `TAILOR`, `GENERAL`, `TOWER`,
 `SHOPS`, `HEARTH` at 11–30; `STOCK_VERSION` 26; `CARRIAGE_ART`), `shop-engine.js` (98, pure, `ShopRules`: the wallet,
@@ -1750,12 +1756,25 @@ the shop window), GM16 (the materials' reforge discount).
 **Weight: XL.** About 2,300 old lines and the shared room kit of `scene-banners.js` (1,418); seven interiors; about 130
 item models from a few script families.
 
-**Open questions for the user.**
-- GM6-1 **How the rooms are shown:** (a) live 3D rooms in the game's look, lit by the time of day and their own fires,
-  each settlement's own (seeded), the people moving [recommended: the old rooms change with the time of day and every
-  settlement has its own]; (b) pictures rendered once per room and time of day, without motion.
-- GM6-2 **Town sounds** (GM1-6): (a) coins on buying and selling, the anvil on reforging, the cauldron
-  brewing, a door or bell on entering [recommended]; (b) only the purchase and the cauldron.
+**Decisions for GM6 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM6: "Take 2 more agents
+and start with GM6 while GM5 works").** This plan's two questions and a detail round on the old towns' faults. In full, with
+the options not taken, in `Docs/Game/Towns.md`, "Decisions". Eleven of the fourteen are the recommended option.
+- GM6-1 **The rooms, not the recommendation: finished pictures** per room and time of day, without motion.
+- GM6-2 **Town sounds:** the full set (coins, anvil, cauldron, door).
+- GM6-3 **New goods, the user's own answer: every 12 hours, not 6, and an open shop changes at once with a message.**
+- GM6-4 **A brewed potion, not the recommendation: straight into the pack.**
+- GM6-5 **A shop never pays more than you would pay** for such a piece at the cheapest place.
+- GM6-6 **Earning by brewing stays.**
+- GM6-7 **One rule for questions before a sale:** a favourite, and "Sell all" with something rare or better in it.
+- GM6-8 **Camping Supplies are always in the General Store.**
+- GM6-9 **Too poor to rest:** the button stays, off, with the reason.
+- GM6-10 **Equal pieces on the anvil:** the worn one and the spare apart.
+- GM6-11 **Every paid reforge counts** as an item reforged.
+- GM6-12 **The three cure potions say "only in battle".**
+- GM6-13 **Potions outside battle follow the battle's rules.**
+- GM6-14 **The Apothecary says the true number** of the region's rarer ingredients.
+
+**Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun.
 
 ## GM7 Spells and magic: the spell book, Spell Augmentation and the Magic Towers
 
@@ -2613,7 +2632,7 @@ double in [0, 1).
 The old clock: `advanceAmbientTime` every 250 ms, 0.5 game minutes a real second idle, 36 travelling at 1× (0.5× to 2×),
 stopped by battles and by a hidden page (`map.js` pauses travel on `visibilitychange` and `pagehide`);
 `advanceWorldTime` regenerates 5 % of HP and Mana a game hour, resets daily skills and restocks shops. GM4 ports the
-clock and the recovery and raises the new day and the 6-hour windows as events (the skills are GM8's, the stock GM6's),
+clock and the recovery and raises the new day and the 12-hour windows (GM6-3) as events (the skills are GM8's, the stock GM6's),
 on the engine's event loop (`SetInterval` with DOMTimer's clamp, `Docs/Scripting.md`), the game listening to the
 `visibilitychange` the engine sends for a minimized window (a hidden document is throttled as Chromium throttles it);
 GM4-5 asks whether time keeps passing off the map (answered: as the old game). Task 15's weather fronts move and ease on
@@ -2958,9 +2977,10 @@ their milestones (GM1-6).
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
 - GM5-4 Battle sounds. Answered: the full set.
-- GM5-5 to GM5-15 GM5's detail round, answered: "Decisions for GM5".
-- GM6-1 The rooms: live 3D / pictures per room and time of day.
-- GM6-2 Town sounds: coins, anvil, cauldron, door / purchase and cauldron only.
+- GM5-5 to GM5-17 GM5's detail round, answered: "Decisions for GM5".
+- GM6-1 The rooms. Answered: finished pictures per room and time of day.
+- GM6-2 Town sounds. Answered: coins, anvil, cauldron, door.
+- GM6-3 to GM6-14 GM6's detail round, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).
 - GM7-1 Spell effects: per element and kind / per spell.
 - GM7-2 Tier 10 animations: short 3D vignettes / full cutscenes.
 - GM7-3 Spell sounds: per element and kind / per spell.

@@ -76,6 +76,18 @@ Node behind a stub page (no Electron; about a second): `load.cjs`, `kit.cjs` (a 
 and `faults.cjs`, which shows 29 of the faults happening (`node Tools/OldGameOracle/shared/battle/faults.cjs`). Drawing,
 sound, waits, clicks and real saves still need the test client.
 
+## Added for GM6: the old towns (2026-12-23)
+
+Two files written the same way for GM6's design (`Docs/Game/Towns.md`), a snapshot of that day; the design wins where they
+differ.
+
+**`towns-trade.md`**: what the save keeps, money, stock with its draws in order, buying and selling, the reforge anvil,
+resting and camping, the shops' window and texts, the rooms, what the port has, hooks for later milestones, the old
+checks, 18 faults, the questions asked.
+
+**`towns-alchemy.md`**: the Apothecary's stock and window, brewing, recipes, potions outside battle, where ingredients come
+from, every consumable's effect kinds, the records proposed, the old checks, 31 faults, the questions asked.
+
 ## Corrections
 
 `Docs/Game-Plan.md`, "Cross-cutting", "Corrections to the survey", records what was found against the repo on

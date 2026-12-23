@@ -1,0 +1,259 @@
+# Towns: the shops, the Apothecary and resting (GM6)
+
+The game's sixth milestone (`Docs/Game-Plan.md`, GM6): the Blacksmith, the Tailor, the General Store and the Apothecary in
+every settlement, the reforge anvil, brewing, resting and camping, the 71 consumables, 56 ingredients and 62 recipes, and
+the rooms the shops are in.
+
+Written on 2026-12-23 (docs only) from two surveys made that day: `Survey/towns-trade.md` (shops, money, stock, the anvil,
+resting, the windows, the rooms) and `Survey/towns-alchemy.md` (the Apothecary, brewing, the data). This document decides;
+those describe. Paths are relative to `engine/`. "T 4" is fault 4 of the trade survey, "A 4" of the alchemy survey.
+
+## Decisions
+
+### The go (the user, 2026-12-23)
+
+"Take 2 more agents and start with GM6 while GM5 works." GM6 starts beside GM3's, GM4's and GM5's open work and in a cloud
+session, so its first steps are the ones that need neither the PC's GPU, nor Blender, nor GM4's unfinished steps.
+
+### The user's decisions (2026-12-23, the question tool)
+
+- **GM6-1 The rooms, not the recommendation: "Finished pictures".** Pictures made in Blender for each room and time of day;
+  nothing in them moves. (Not live 3D rooms.) The user was told that the old rooms never changed with the hour, by a fault.
+- **GM6-2 Sounds: "The full set (Recommended)".** Coins on buying and selling, the anvil, the cauldron, the door; all new,
+  approved by ear. (Not coins and cauldron only; not none.)
+- **GM6-3 New goods, in the user's own words: "Up the goods cycle from 6 hours to 12. Change at once with a message".** Every
+  shop's goods last twelve game hours, and an open shop changes on the spot and says so. (Not kept until the shop is
+  closed, the recommendation.)
+- **GM6-4 A brewed potion, not the recommendation: "Straight into the pack".** Nothing waits on the cauldron. (Not saved
+  there until collected.)
+- **GM6-5 Resale: "Never above your own price (Recommended)".** A shop never pays more than the hero would now pay for such a
+  piece at the cheapest place that sells it, all discounts counted. (Not a fixed 60 %; not left open.)
+- **GM6-6 Earning by brewing: "It stays (Recommended)".** (Not a quarter of the price; not dearer ingredients.)
+- **GM6-7 Questions before a sale: "One rule for all shops (Recommended)".** Asked before a favourite is sold, one or many, and
+  at "Sell all" when something rare or better is among it. (Not at every "Sell all"; favourites can be sold.)
+- **GM6-8 Camping Supplies: "Always have them (Recommended)".** Always on the General Store's shelf, beside the drawn goods.
+- **GM6-9 Too poor to rest: "Button off, with the reason (Recommended)".** "You need 25 Silver to rest here."
+- **GM6-10 Equal pieces on the anvil: "Two entries (Recommended)".** The worn one and the spare apart; exactly the chosen one is
+  reforged.
+- **GM6-11 What counts as an item reforged: "Every paid reforge (Recommended)",** companions' gear included. Counted from the
+  first town on, for GM8's Smith (5), Mastersmith (25) and Fletcher (3 bows or crossbows).
+- **GM6-12 The three cure potions: "Only in battle (Recommended)".** Their text says so, and the pack shows no Use for them.
+- **GM6-13 Potions outside battle: "The same rules (Recommended)".** Every healing bonus counts everywhere, and an undead
+  companion isn't healed by potions anywhere.
+- **GM6-14 The region's rarer ingredients: "Say the true number (Recommended)".** (Not filled up from the neighbours.)
+
+Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
+poisons among them, and GM5-17, the turn list knows what is certain.
+
+### Earlier decisions that bind GM6
+
+- **R1–R29** (port task 3) and **P1–P31** (task 9), in `Docs/Engine-Plan.md`: the shops' sizes, who buys what, the anvil's
+  prices, the recipes' price, the ten Health and Mana Potions always there. GM6-3 replaces P15's six hours.
+- **GM5-6** ("make all true to text"): what the consumables do in battle.
+- **GM4-P2:** resting and camping are GM6's. **GM4-18:** the carriage is used on the map (GM4); GM6 sells it.
+
+### The manager's decisions (GM6-P1–GM6-P13, 2026-12-23)
+
+Internal: no player sees them, or an earlier decision already fixes what is seen.
+
+- **GM6-P1 The rules are a library** without a screen, as GM5-P1: `Game/Statventure.Game.Data/Shops/` (stock, trade, the
+  Apothecary) and `Forge/ForgeRules.Reforge.cs`. Money stays in `Items/ShopRules.cs`.
+- **GM6-P2 The draws stay in the old order** where a rule stays, so whole stocks can be compared draw by draw.
+- **GM6-P3 New goods come at 00:00 and 12:00,** the same moment everywhere: the old window's rule with 720 minutes. GM4's
+  clock raises its event at those times.
+- **GM6-P4 A click buys what was shown.** A purchase names the item, not its place on the shelf. If the goods changed under
+  the click and it isn't there any more, nothing is bought and the shop says so.
+- **GM6-P5 Every settlement keeps its own stock with the window it was made in,** and only that one is made again. A change
+  to one shop's rules never empties another's.
+- **GM6-P6 Records** in the form of `item.key-item`: `item.consumable`, `item.ingredient`, `alchemy.recipe`; a consumable's
+  effects are the `effect` union with who receives them and for how long. One bad record keeps only itself out (A 30).
+- **GM6-P7 Camping Supplies are taken out of the draw** and are one row more, so a castle city has them and 8 of the other
+  8 kinds, a town 5 of them. Their number is drawn as the others' (3–6, 2–4), after them.
+- **GM6-P8 The cheapest place (GM6-5)** is known by the item's kind: Hearth Home's 90 % for weapons and armour, the Institute's
+  85 % for staffs, wands and clothing, else the full price; then the hero's own discounts.
+- **GM6-P9 The region's rarer ingredients come from the data,** never from what happens to be loaded (A 15). Until GM9 and
+  GM10 bring the enemies and forage tables, a table made from the old ones stands in.
+- **GM6-P10 The counts** (items sold, potions brewed, items reforged, bows reforged) are fields of the save from the first
+  version that has a shop.
+- **GM6-P11 The window is one frame** with a room behind it, used again by GM7, GM11 and GM13. Until the pictures exist the
+  room is a plain dark ground.
+- **GM6-P12 A picture's hour** comes from GM4's clock through the one function that names day, dusk and night.
+- **GM6-P13 The Magic Tower draws too.** A castle city's shelves are all made in one go, the Tower's staffs, wands and spells
+  among them, so A3 makes these as well and GM7 shows them; the spells' draws are taken from the old game's list until GM7
+  has the spells.
+
+### Told, not asked
+
+These faults are mended without a question, because the text or an earlier decision already says what is right:
+
+| Fault | In the port |
+|---|---|
+| T 1 every load makes all goods anew | the goods are saved |
+| T 3 anvils add up: masterworks at 15 % off, two paid for one | one anvil, the open shop's |
+| T 5 the anvil's options are squeezed into a narrow column | they have the room's whole width |
+| T 6 two equal swords change for the price of one | GM6-10 |
+| T 7, A 19 Escape stops working after a purchase | it always closes the window |
+| T 8 two prices for one thing | the details show the price you pay or get |
+| T 11 selling doesn't ask for a waiting encounter | the same locks for both |
+| T 12, A 18 a favourite's mark outlives the last copy | it goes with it |
+| T 15, A 20 texts that can't be read on their ground | inks that can (GM1's palette) |
+| T 16 "HP fully restored" to one who can't be healed; "enough coin" for a sold-out piece | texts for each |
+| A 2 (outside battle), A 5 wrong reasons for not drinking | the true reason |
+| A 13 a potion kept is "recovered after placing it" | "kept" |
+| A 17 what lies in the boxes can be sold | it counts as used |
+| A 21, A 22 buttons without a word, panels that jump | a reason on each, a fixed line for messages |
+| A 26 who drinks jumps back to "You" | it stays |
+
+Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A 29 (three zones without forage, GM10).
+
+## Open questions
+
+- **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
+- **GM6-16 Do rest and camp heal a companion whom nothing can heal** (an Undead)? They do in the old game, though the hero of
+  such a race isn't healed. Asked when A7 is built; GM6-13 speaks of potions.
+- For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
+  worse there (A 3).
+
+## What GM6 makes
+
+| | Count |
+|---|---|
+| Records | 71 consumables, 56 ingredients, 62 recipes |
+| Effect kinds the records need | 37, of which 10 exist |
+| Windows | the shop (Buy, Sell, Reforge), the Apothecary (Potions, Ingredients, Brewing, Recipes, Sell) |
+| Rooms | 7: Blacksmith, General Store and Apothecary for castle city and town, the Tailor |
+| Pictures of things | 50 potions, 12 poisons, 56 ingredients, 8 traps, Camping Supplies, the carriage |
+| Settlements | 33: 14 castle cities, 19 towns (GM4's six new ones among them) |
+
+## Steps
+
+Every step ends with its tests, the whole suite, the docs, and shown able to fail. "Cloud" says whether a cloud session can
+do all of it.
+
+### Wave A: the rules
+
+| Step | What | Size | After | Cloud |
+|---|---|---|---|---|
+| A0 | The surveys, this design | M | | yes, done |
+| A1 | The oracle's `town-*` modules: stock, trade, the anvil, the Apothecary, brewing, rest, camp | L | | yes, done |
+| A2 | The records: consumables, ingredients, recipes, their effect kinds; the inventory's and catalogue's tabs filled | L | | yes |
+| A3 | Stock: bands, weights, the sampler, each shop's goods, the twelve hours, Camping Supplies | M | A1, A2 | yes |
+| A4 | Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
+| A5 | The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
+| A6 | The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
+| A7 | Rest and camp | S | GM4's C1 | yes |
+| A8 | Shops, recipes and counts in the save | S | A3, A6; GM4's B3 | yes |
+
+### Wave B: the windows
+
+| Step | What | Size | After | Cloud |
+|---|---|---|---|---|
+| B1 | Captures of the old windows: every shop, tab and state, the rooms masked | M | | yes; the PC's Chromium makes the ones the repo keeps |
+| B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store | L | A4, B1 | yes |
+| B3 | The anvil's tab | M | A5, B2 | yes |
+| B4 | The Apothecary's window | L | A6, B2 | yes |
+| B5 | Use in the pack; the map's buttons, Rest and Camp | M | A6, A7; GM4's D1 | yes |
+
+### Wave C: looks and sounds (each a sample first, approved, then the rest)
+
+| Step | What | Size | After | Cloud |
+|---|---|---|---|---|
+| C1 | One room as a picture by day, dusk and night (GM6-15) | L | | no: Blender |
+| C2 | The other six rooms | XL | C1 approved | no |
+| C3 | The anvil and the cauldron | M | C1 | no |
+| C4 | 62 flasks | L | | no |
+| C5 | 56 ingredients | L | | no |
+| C6 | Traps, Camping Supplies, the carriage, the shops' goods | M | | no |
+| C7 | The sounds: coins, anvil, cauldron, door | M | | made anywhere, heard on the PC |
+
+### Wave D: the end
+
+| Step | What | Size | After | Cloud |
+|---|---|---|---|---|
+| D1 | The old checks rule by rule, the end-to-end run through a town, the user's checks by hand | M | all | partly |
+
+### What waits for others
+
+- **GM4:** real settlements, the clock, the map's buttons (B2, B3, C1). Until then a made-up settlement opens the windows.
+- **GM5:** what a potion, poison or trap does in battle (its step A5, which needs A2's records), ingredients won in battle
+  (its A9).
+- **GM9, GM10:** which enemies and zones give an ingredient. **GM11:** companions' gear on the anvil, companions who drink.
+- **GM7, GM13** use the shop's window and stock again (the Magic Tower, the Institute, Hearth Home, the Storm Reliquary).
+
+## How it is checked
+
+- **Against the old game's rules:** A1's modules, run by the old code itself. Where a decision above changes a rule, the test
+  names the decision and the new result.
+- **Against its look:** Chromium's captures of the old windows (B1), the room behind them masked; the rooms and things
+  have no reference and are approved by the user.
+- **By tests of the new rules:** GM6-3 to GM6-14, each able to fail.
+
+The old checks, function by function, with the step each belongs to: `Survey/towns-trade.md` part 11 and
+`Survey/towns-alchemy.md` part 12.
+
+## How it works
+
+Each step adds its part here.
+
+### Step A1: the oracle's town modules (2026-12-23)
+
+Ten modules of the old game's oracle (`Tools/OldGameOracle/modules/town-*.cjs`), all in plain Node, no Electron, their
+results in `Tests/Statventure.Game.Tests/Reference/old-game/town-*.json` (4.1 MB):
+`Tools/Scripts/make-old-game-references.sh town-wallet …`, all ten in about 10 seconds.
+
+| Module | Cases | What | For |
+| --- | --- | --- | --- |
+| `town-wallet` | 572 | value, change, paying, half price, price texts, level bands, rarity and tier weights, the refresh window; how goods and spells are drawn from a list | shops |
+| `town-stock` | 132 | the Blacksmith's, Tailor's and General Store's shelves: 27 settlements at three levels, every band's ends, masterwork offers, the carriage; which saved shelves are kept | shops |
+| `town-trade` | 106 | buying and selling as visits: exact coins, worn copies, favourites, "sell all" and its question, a Salesman, a Treasure Seeker, Bloody Mary, time passing with the shop open; 48 random | shops |
+| `town-reforge` | 802 | the reforge's rules: which of the four anvils takes a piece, each part's options, the new id and its cost or why not | anvil |
+| `town-anvil` | 71 | reforging as visits: from the pack, worn, on a companion, two equal copies, not enough silver, two anvils in one game; 40 random | anvil |
+| `town-apothecary` | 173 | the Health and Mana Potions by level, each region's own ingredients, the shelves of 27 settlements at three levels, recipes left to offer, which saved shelves are kept | Apothecary |
+| `town-brewing` | 156 | every two and three of the 56 ingredients (30,856 threes, 62 make something, no two do); the cauldron, recipes, buying and selling there as visits; 40 random | Apothecary |
+| `town-potions` | 330 | each of the 71 consumables used outside battle by a hurt, a healthy and an undead hero and on companions, or why not | pack |
+| `town-rest` | 85 | resting and camping, the supplies kept by chance, the 5% an hour, skills back at midnight, shelves emptied; 40 random | resting |
+| `town-data` | 252 | the 71 consumables, 56 ingredients and 62 recipes as loaded, their effects in words, their details' texts; the settlements; the lists stock is drawn from | data |
+
+**A visit** (`shared/town/visit.cjs`, its form in its head comment) is a hero, companions, a place, the clock, what the
+shelves hold and a list of actions, all plain data. Its result has for each action **the draws it took and what took them**
+(weapon, caster, armour, clothing, masterwork, goods, spells, potions, recipes), the status line, whether it was refused, the
+question asked, and only what changed of the purse, pack, favourites, equipped pieces, companions, stock and clock. The
+action `look` gives the window's texts as they read.
+
+- **The draws** are thousandths from the case's own name, so a new case moves no other's. Stock is made in a fixed order:
+  masterwork offers, weapons, the Blacksmith's armour, clothing, goods, the Magic Tower's staffs, wands and spells, then
+  the counts; the Apothecary's: potions, their counts, rarer ingredients, their counts, recipes. A forged piece that is there
+  already is thrown away and made again.
+- **All of a settlement's shelves are filled at once**, so a castle city's results hold the Magic Tower's too (GM7).
+- **The regions' ingredients** are those with the enemies loaded; `"beforeAnyBattle"` gives the shorter list (A 15).
+- **An action can go where the button is off or missing**: then the result is the old function's own refusal, or
+  `"nothing": true` where the window shows nothing to click.
+- `item-helpers` and `inventory` (GM3) hold the wallet over more shapes of number, and an item's details as markup.
+- **Left out:** Hearth Home's stock and its 15% and 10% (GM13); the Magic Tower's window, the Institute's anvil and runes
+  (GM7; both anvils' rules are in `town-reforge`); foraging (GM10); resting or camping refused on a journey or before an
+  encounter, and the route a rest drops (GM4, GM10); eaten ingredients (GM5's A8). Not data: the rooms, the cauldron's
+  animation, focus, Escape, sounds.
+- **Checked:** two runs, the second with the modules in the opposite order, give the same bytes; each module's cases played
+  backwards give the same results; the `battle-*` files, made again over the changed `load.cjs`, are unchanged.
+  `OldGameReferenceTests` fails when an old file they read changes. The rules' own tests come with the steps that build them.
+- `shared/battle/load.cjs` can now load more of the page's scripts (`add`) and run code in each one's closure (`inside`);
+  `shared/town/kit.cjs` adds the map, shops, anvil, Apothecary and companions with it.
+
+**Where the old faults show**, for the tests of the mended rules: T 1 `town-trade` "the save read again"; T 3 `town-anvil`
+"both anvils, the game opened again" and the two before it; T 6 "a copy in each hand", "a companion's copy in each hand",
+"one worn, one in the pack"; T 8 `town-trade` "a Salesman", "a Treasure Seeker, base" beside `town-data`'s details; T 9
+`town-rest` "rest in a town, a silver short"; T 12 `town-trade` "a favourite's last copy sold, then bought again",
+`town-brewing` "favourites brewed away", `town-rest` "camp with a favourite's last"; A 14 `town-brewing` "the game closed
+on a finished potion"; A 15 `town-apothecary` "stoneveil-foothills" with `beforeAnyBattle`; A 16 `town-brewing` "the window
+ends with the Apothecary open"; A 17 "an ingredient sold out of its box"; A 18 "what the Apothecary takes"; A 4, A 5, A 24
+and A 25 `town-potions` by the potion's name with "an undead", "companions" or "a Quartermaster of level 2".
+
+## Checks by hand on Linux
+
+Each step that shows or sounds something adds its part here.
+
+## Status
+
+- **2026-12-23, A0 done (docs only, a cloud session, the branch `claude/eloquent-planck-snimdz`):** the two surveys, GM6-1 to
+  GM6-14 answered the same day (GM6-1, GM6-3 and GM6-4 not the recommendation), this design.
+- **2026-12-23, A1 done** (the same cloud session, plain Node): the old towns' results. Next: A2, A3, A5.

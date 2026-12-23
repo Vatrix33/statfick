@@ -550,7 +550,7 @@ Corrected in `Docs/Game-Plan.md` with this doc:
 | Class bonuses to travel | an input of the rules, 0 until then | the travel classes, the surveyor's outlines: GM8 |
 | Nocturne Keep | closed to every hero | opens with the Vampire class: GM8; its forced fight: GM10 |
 | Hourly HP and Mana | the hero's | companions': GM11 |
-| New day, 6-hour windows | the events and the day count | daily skills GM8; boards and offers GM11; stock GM6 |
+| New day, 12-hour windows (GM6-3) | the events and the day count | daily skills GM8; boards and offers GM11; stock GM6 |
 | Rest, camp, forage | nothing (GM4-P2) | GM6, GM6, GM10 |
 | Paying | `spend`, for the caravan's fare | the shops: GM6 |
 | Defeat carrying the party to a settlement | the nearest settlement, the retreat region in the data | the defeat: GM5 |
@@ -682,7 +682,7 @@ its region's own units, so a region that moves takes the hero along.
 
 One `WorldClock` holds the running world beside the open character, not in the window, because time also passes on the
 sheet (GM4-5). It takes real time from the event loop: every frame while travelling, at most 0.2 s a frame; every 250 ms
-idle, in whole minutes. It raises HourPassed, DayChanged, StockWindow (every 6 hours) and RegionEntered; later milestones
+idle, in whole minutes. It raises HourPassed, DayChanged, StockWindow (every 12 hours, at 00:00 and 12:00: GM6-3; the old game's were 6) and RegionEntered; later milestones
 listen. It writes through `GameSession.Change` at the old pace: every 700 ms while travelling, each idle minute, and at
 once on arrival, a trip and leaving. It stops for a battle and a hidden document. Tests drive it by hand, never by real
 time, which is also what the flaky `map-speed` check lacks (C1 finds its cause).
@@ -1041,7 +1041,7 @@ marsh, 2 in the deepest mud.
 
 - **GM5:** the nearest settlement and the retreat region; the weather a battle starts in, through one function; the place
   where a battle stops the clock.
-- **GM6:** the clock's 6-hour event; `spend`; the carriage's state; the buttons' places in the window.
+- **GM6:** the clock's 12-hour event (GM6-3); `spend`; the carriage's state; the buttons' places in the window.
 - **GM7:** the list of weather overrides. **GM8:** counts of caravan trips, boat trips, regions entered and kilometres;
   the weather at any later minute; the slowdown as a number a class can lessen; each zone's kind of land.
 - **GM9–GM11:** the approved outlines of enemies, forage and guild work (`New-Regions/`, `outline` in the data); zone ids

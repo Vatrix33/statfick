@@ -58,6 +58,14 @@ The detail round, on the old battle's faults ("Faults of the old game"):
 - **GM5-15 Attribute points during a battle (it followed from GM5-11): "Yes, locked too (Recommended)".** The sheet can be
   read during a battle, but nothing on it changed. (Not spent at any time, as today.)
 
+Two that step A3 raised, asked with GM6's questions the same day:
+
+- **GM5-16 How turns are counted: "Full turns, as the text says (Recommended)".** "3 turns" are three whole turns of whoever
+  bears the effect, for poisons, potions, spells and skills alike, on both sides. In the old game most effects from
+  somebody else ended as the third turn began, so they worked in two. (Not the old count with truer texts.)
+- **GM5-17 The list of the next turns: "Show what is certain (Recommended)".** Whoever will surely fall as their turn starts
+  isn't in it, whoever will act in spite of a stun is. Chance is never foretold. (Not Speed, stuns and durations only.)
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
@@ -314,7 +322,7 @@ but for the GPU run.
 | --- | --- | --- | --- | --- |
 | **A1** | **Done 2026-12-23.** The oracle's battle modules: formulas, values, turns, blows, effects and items, rewards, the AI, with scripted draws; every function of the old battle checks read and given to a step | M | | yes |
 | **A2** | **Done 2026-12-23.** `CombatRules`; `Battle`, `Fighter` and the numbers a fighter fights with | M | A1 | yes |
-| A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
+| A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes, done |
 | A4 | Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | A5 | Effects and items: potions, poisons, traps, ingredients, stances, Meditate, Run | L | A4 | yes |
 | A6 | The twelve statuses and twelve reactions, as records | M | A5 | yes |
@@ -444,7 +452,7 @@ results in `Tests/Statventure.Game.Tests/Reference/old-game/battle-*.json`:
 | --- | --- | --- | --- |
 | `battle-formulas` | 1,247 | every formula of `combat-engine.js` over grids and random numbers; the turn meter with rosters | A2, A3 |
 | `battle-values` | 400 | battles of random fighters: attributes, Armor, Evasion, maxima, AP, resistances, each weapon's numbers | A2 |
-| `battle-turns` | 62 | scenes in which turns only pass: effects that run out, stuns, burns, the forecast before each turn | A3 |
+| `battle-turns` | 142 | scenes in which turns only pass: effects that run out, stuns, burns, the forecast before each turn; since A3 also 80 with a turn's start of everything at once | A3 |
 | `battle-blows` | 270 | each weapon, armour, shield, race, stance, artifact and masterwork in a scene of its own; 60 random fights | A4 |
 | `battle-items` | 216 | each consumable used, used twice on another, thrown at a boss; pairs of traps; stances, Meditate, Run; what is refused | A5 |
 | `battle-rewards` | 140 | experience, silver, loot, ingredients, artifacts, Sparkling and Empowered enemies, a lost battle | A9 |
@@ -488,13 +496,47 @@ In `Game/Statventure.Game.Data/Battles/`, a library of plain functions and state
   weapon's from the sheet. Until the classes' auras come (A8), only the Lamia's envy shows the difference.
 
 **Left out, each where it belongs:** auras, party and enemy passives, class totals (A8); the potions' wards by element (A5); a
-blow's several elements and a rune's share, and Banner of Kings (A4); what stuns, roots and traps take off the AP (A3). The
-tests put the Rallying Banner Pin's and the Banner of Kings' start on by hand until A3 and A4 do.
+blow's several elements and a rune's share (A4); what stuns, roots and traps take off the AP, the Rallying Banner Pin's
+and the Banner of Kings' start (A3).
 
 **Checked** (`CombatRulesTests`, `FighterValuesTests`): every formula on the old module's cases; every number of the 1,469 fighters
 in the old game's 400 battles, to the last bit. Where a held weapon now counts more than the old one's, the test takes
 the sheet's attributes to show that nothing else differs. By hand: what those battles don't reach. 105 broken rules tried,
 100 noticed; the other five can't change a result (chances are whole numbers, no item lowers Evasion by a flat amount).
+
+### Step A3: the turn (2026-12-23)
+
+In the same folder. A battle now goes from turn to turn by itself; what a fighter does in its turn comes with A4 and A5.
+
+- **`Battle.Start()`, `EndTurn()`** each return the list of what happened (`BattleEvent`, GM5-P2): turns begun, lost and
+  ended, HP and Mana restored or lost and by what (`Cause`: an item, an effect, a race, nature), barriers, effects begun,
+  ended and cured, falls, summons that go home. The log's sentences are made from it (C2).
+- **`TurnMeter`**: who is next, the old way: the meters fill by Speed, the first at 1,000 acts, 1,000 come off.
+  `PushMeter` moves one forward or back, never past the next turn.
+- **A turn's start, in the old order:** cover ends, Second Wind, the race's own healing, effects that begin now, poison,
+  burns, delayed losses, regeneration, the artifacts' healing, a Cleansing Bead's draw, what is over ends, then the AP
+  and what roots, a stagger or traps take off them. Falling anywhere in it is the end of it (GM5-7).
+- **`TimedEffect`**: a key (the same key replaces), a name, what it does (`BattleEffect`, a closed list in code) and the
+  number of the bearer's own turn at whose start it ends. The data's effects are turned into these where they are applied
+  (A5, GM7, GM8).
+- **How long it lasts (GM5-16): `Battle.EndsAfter`,** the one place that counts. A turn in which it is put on the bearer counts
+  as the first. What strikes, heals, stuns or gives AP as a turn starts does it that many times.
+- **`Put`** refuses what immunity refuses, keeps a longer stun, and asks one question for "is this harmful?" (fault 9).
+- **`Heal`, `RestoreMana`, `Lose`** are the only ways to change HP and Mana. Every healing takes the bonuses and penalties (fault
+  10), nobody fallen is healed (3), whatever kills is the same fall (5). Each barrier has its own end, and the one that ends
+  first is used up first (11, 12).
+- **`Forecast(10)`** (GM5-17) plays the coming turns on a copy with the real rules, every chance held at "no".
+- **A battle can't stand still** (fault 19): if nobody who could act has any Speed, all count as equally quick.
+
+**Left out, each where it belongs:** an Undead's save when it falls, which artifacts count when a blow lands (A4); how an
+effect is made from an item (A5); the weather's end (A7); auras and the classes' turn starts (A8); what a fall earns,
+victory and defeat (A9).
+
+**Checked** (`OldTurnsTests`): the old game's 142 battles in which turns only pass, played again with the same draws, more than
+1,500 turns: after each, every fighter's HP, Mana, meter, effects and barriers, the AP, the number of draws, and the old
+log's lines, rebuilt from the events. Where the port differs on purpose the test names the reason. The old forecast isn't
+the measure: the port's is held to the turns that then really came, which the old one missed in more than 30 cases.
+By hand (`BattleTurnsTests`): each mended rule and the edges. **MUTATIONS**
 
 ## Checks by hand on Linux
 
@@ -506,4 +548,6 @@ Each step that shows or sounds something adds its part here.
   old battle running in Node with 29 of its faults shown, this design. GM5-1 to GM5-15 answered the same day (GM5-1,
   GM5-10 and GM5-11 not the recommendation). **A1 done** the same day.
 - **2026-12-23, A2 done** (the same cloud session; not run on Windows or the user's PC): the formulas and a fighter's
-  numbers. Next: A3 and B1.
+  numbers.
+- **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
+  Next: A4.

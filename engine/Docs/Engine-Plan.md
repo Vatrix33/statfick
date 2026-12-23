@@ -1702,7 +1702,12 @@ the design and the tests):
 - **Decisions for GM5 (2026-12-23, on the user's go):** `Docs/Game/Combat.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM5": the plan's GM5-1 to GM5-4 and the detail round GM5-5 to GM5-15 on the old battle's faults and the
   weather, all answered; not the recommendation: the 3D stage only (GM5-1), actions that do nothing allowed (GM5-10), no
-  change of equipment during a battle (GM5-11). The manager's GM5-P1 to GM5-P16.
+  change of equipment during a battle (GM5-11). The manager's GM5-P1 to GM5-P16. The same day, with GM6's questions: an
+  effect lasts as many whole turns as its text says (GM5-16), the list of the next turns shows what is certain (GM5-17).
+- **Decisions for GM6 (2026-12-23, on the user's go):** `Docs/Game/Towns.md`, "Decisions", in short in `Docs/Game-Plan.md`,
+  "Decisions for GM6": GM6-1 to GM6-14, all answered; not the recommendation: the rooms as finished pictures (GM6-1), new
+  goods every 12 hours instead of 6 and changed at once with a message (GM6-3, the user's own words), brewed potions
+  straight into the pack (GM6-4). The manager's GM6-P1 to GM6-P13. Open: GM6-15, how many pictures of each room.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -5809,6 +5814,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   All 1,469 fighters of the old game's 400 random battles have the old numbers in the port; so do 1,196 cases of the
   formulas.
   One rule is the user's (GM5-5): a held weapon counts every bonus. `Docs/Game/Combat.md`, "How it works", "Step A2".
+- **GM5 step A3: the turn (2026-12-23, the same cloud session).** A battle goes from turn to turn: who is next, a turn's
+  start, stuns, lasting effects, barriers, healing and loss, the list of the next ten turns; each action returns what
+  happened. Held to 142 old battles turn by turn, with the user's GM5-7, GM5-8, GM5-16 and GM5-17 where the port is meant to differ.
+  `Docs/Game/Combat.md`, "How it works", "Step A3".
+- **GM6 started beside GM5 (2026-12-23, docs only, the same cloud session).** The user's go: "Take 2 more agents and start with GM6
+  while GM5 works". `Docs/Game/Towns.md` is the design: the user's GM6-1 to GM6-14, 49 faults of the old towns, 22 steps in
+  four waves. The old rules are in `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. Step A1 done
+  the same day: ten modules of the old towns' results with their draws (2,679 cases).
 
 ## Milestones
 
