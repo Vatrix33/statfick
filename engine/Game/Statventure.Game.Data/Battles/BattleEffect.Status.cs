@@ -39,7 +39,6 @@ public abstract partial record BattleEffect
     public sealed record StatusWard(IReadOnlyList<string> Statuses) : BattleEffect
     {
         public override bool Harmful => false;
-        internal override object Slot => (GetType(), string.Join('+', Statuses));
     }
 
     /// <summary>What it does of one kind: itself if it is one, a status's parts that are.</summary>
