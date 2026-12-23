@@ -95,6 +95,12 @@ Eighteen from step B1 and the review of the rules, asked the same day:
   the offer stays off the shelf. (GM3's Q10, no limits on the forge's numbers, isn't about this.)
 - **GM6-42 The words of an eaten ingredient's healing: "Say both (Recommended)".** "heals 25 HP + 10% of max HP". (Not only the share, as
   the old words.) Seen with GM8.
+- **GM6-43 Why "Sell all non-favorites" can't be pressed: "On the button (Recommended)".** Greyed out, it reads "No non-favorites to sell". (Not a
+  text beside it, nor only the tooltip.)
+- **GM6-44 The line about the goods with one or none left: "Keep them (Recommended)".** "1 weapon or armor piece is on the racks.", "The racks are
+  empty.", and the like in each shop. (Not the old plural with 1 or 0.)
+- **GM6-45 The room above a shop at 820 × 600: "When the rooms exist (Recommended)".** It keeps its 90 px for now, though the list then shows barely
+  one row; asked again with the pictures of the rooms, C1 to C6.
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -205,7 +211,7 @@ do all of it.
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
 | **B1** | **Done 2026-12-23.** Captures of the old windows: every shop, tab and state, the rooms masked ("Step B1") | M | | yes; the PC's Chromium makes the ones the repo keeps |
-| B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
+| **B2** | **Done 2026-12-23.** The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
 | B3 | The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
 | B4 | The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
 | B5 | Use in the pack; the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
@@ -410,8 +416,12 @@ them. In `Game/Statventure.Game.Data/`:
 - **The checks** are the old loader's refusals and what a use means: camping supplies do nothing by themselves, everything else
   has an effect; a poison goes to enemies; turns where an effect lasts and only there.
 - **One bad record keeps only itself out** (GM6-P6): `ItemCatalogue.Read`, which every screen uses, passes it over; `Load`, the
-  tests' and the game's own data's, refuses it. A recipe is out too when its product or an ingredient isn't there, or when
-  an earlier recipe takes the same three.
+  tests' and the game's own data's, refuses it. A recipe is out too when its product or an ingredient isn't there. **Three ingredients are one recipe's** (GM6-38): the mod check
+  refuses a second recipe that takes them, in any order, and names both; a mod that changes a recipe of the game's replaces that
+  recipe's own entry. Two mods can still clash that are each right alone: then the recipe stays whose entry was there first, the
+  game's before any mod's, an earlier mod's before a later one's, whatever their `order` says; of two entries of the game's, each
+  replaced by a mod, the earlier mod's. The catalogue asks the file system for it (`VirtualFileSystem.LayersOf`: which mounts have a
+  path, from the bottom).
 - **GM6-12:** Antidote, Clarity Draught and Purging Elixir aren't drunk outside a battle, and their texts end with "Only in
   battle." Nothing else in them changed but the Purging Elixir's turn (GM5-25). Panacea stays as it was.
 - **For the next steps**, all on `ItemCatalogue`: `GeneralGoods` (Camping Supplies and the 8 traps), `AlchemyGoods` (52),
@@ -421,7 +431,7 @@ them. In `Game/Statventure.Game.Data/`:
 
 The inventory's Consumables and Ingredients tabs show what is owned, with the old details; Dev Mode's catalogue lists both in
 the old order. There is no Use button yet (B5), and a picture's box stays dark until C4 to C6. The details' "Sell price" is
-still half the full price; the hero's own (T 8) comes with B2, by A4's rule (`TradeRules.SalePriceOf`).
+the hero's own since B2 (T 8, GM6-29).
 
 **The converter** (`OldItemFiles`, `STATVENTURE_ITEM_DATA=write`) writes all 279 item and recipe files. `alchemy-data.js` is
 JavaScript, so it takes them from the oracle's `town-data.json`. Races, masterworks and artifacts were written again, because
@@ -492,6 +502,12 @@ Rules only, as A4: a hero, the goods and the boxes in, the same after it out. No
     places, `ItemRules.HealingFactor`;** the battle's own is gone. The Quartermaster's 5 % and 15 % (GM8) are `PotionBonuses`; a draw is
     taken only when there is a chance to keep the potion.
   - Nothing heals an Undead, hero or companion: a Health Potion is refused, Panacea still gives its Mana.
+  - **Each effect goes to whom its recipient names** (GM6-40), as in a battle: `all-allies` the hero and every companion, `self` the
+    hero, any other whoever it is handed to. All of the game's go to the one they are handed to. When the whole party drinks, the
+    line has the sum: "Everyone drinks Round for All: +210 HP." (a hero without companions: "You drink …"). It is drunk when one of
+    them gains something, and "Already at full strength." when nobody does; whom nothing heals isn't healed and keeps nobody from it.
+    `Hp` and `Mana` of a `PotionUse` are the sums. A potion whose effects go to two of several (some to the hero, some to the
+    companion it is handed to) names the companion.
 - **Every refusal is a value and a text** (`CauldronRefusal`, `RecipeRefusal`, `PotionRefusal`), and gives back the very same hero, boxes and
   companions. The old game was silent for a full or an empty box (A 21), and blamed "full strength" for an Undead (A 5).
 - **`IngredientSources.ByRegion`** is the table A3 asked for (GM6-P9): what is foraged in a region and what its ordinary enemies drop,
@@ -651,9 +667,78 @@ missing from the folder, one of another size, a changed source, a box moved by 3
 Of the 27 rules of the layout mended or added for it (letters' widths, line breaks, `ch` and `ex`, scroll ends, cut texts), each broken
 once, 26 were noticed; the other one can make no difference (`ch` read before the text's own font is known).
 
+### A mod's faults in the shops (2026-12-23)
+
+A review of the shops, the anvil and the Apothecary found faults only a mod's data can cause. What happens to each now: a
+**rune of a rarity without a price** (all but rare, epic and legendary) adds nothing to its piece's price (it made the price no
+number, and selling the piece emptied the purse), and `ShopRules.Earn` never takes coins, whatever it is given. **The anvil**
+refuses a part unless the new id gives back exactly the parts chosen ("That part can't go on this piece.", nothing paid): two
+mods, each fine by itself, can bring the same code twice, and the piece became the other's or an unreadable one. **A shelf** takes
+a forged piece only as its id reads (`StockMaker.Made`): one the forge can't make or no rule can read costs a try, never the
+stock, and an offer like that leaves its place to a piece of armour. **An offer** whose cost isn't a whole number, 1 or more,
+isn't made (`ShopOffers.In`); it gave the piece away, and the mod check tells the modder too (GM6-41, `ItemChecks.CostQuantity`, the
+same rule and words as for an artifact's offer). The rest is cured in the forge's own rules and checks (Arms.md, step 3's
+"The checks" and step 7's "Ported as it is"). Held by `ModFaultTests` (made-up entries over the game's data) and
+`ForgeRecordTests`; the game's own goods, prices and draws are the old game's as before (the oracle's tests unchanged).
+
+### Step B2: the shop window (2026-12-23)
+
+Buy and Sell for the Blacksmith, the Tailor and the General Store, in the old window's markup and classes. All in
+`Statventure.Game/Screens/Shops/`; the few rules of its own style are in `Assets/UI/styles/shop.css`.
+
+- **`TownShops`** is what stands behind every shop's window: where the hero is, the hour, the goods, buying and selling for the
+  open character. One for all windows, so that they share the goods. Every change to `Place`, `Minutes` or `Busy` makes an open
+  window look again.
+- **`ShopFrame`** is the window itself (GM6-P11), for the anvil (B3), the Apothecary (B4), GM7 and GM13: `new(ui, prefix, …, tabs)`
+  makes one with its own ids; `Hall`, `Toolbar`, `Workspace`, `Detail` and `List` are open for a shop's own parts. It does what all
+  shops do alike:
+  - a row pointed at or focused shows its details; when that entry is gone, the first one's (GM6-33);
+  - when a click writes the list again, it stays scrolled where it was and the focus stays in the window, so Escape always closes
+    it (T 7): on the same button, else on its row, else on the row now in its place, else on the tab. Never on another
+    row's button, or a second press of the key would sell something else. The focus given back so doesn't change the details;
+  - the line for messages has its room from the start, so no message moves the panels (A 22);
+  - the pictures asked for by `IItemViews` are let go when the list or the details are written again and when the window closes.
+- **`ShopScreen`** is the three shops' own: the command `open-shop <blacksmith|tailor|general>`, on only where `MayTrade` says so (a character,
+  a place, not `Busy`; one lock for buying and selling, T 11). It shuts when that ends or the place changes. A refused purchase
+  plays the refusal's sound; coins are C7's.
+- **`ShopMarkup`** has the rows, the details and all words; the Apothecary's lists can use its rows.
+
+**What a player sees that the old window hadn't:** "New goods in 3 hours" in the heading, in whole hours, readable now (GM6-26, T 15), and
+"New goods have arrived." when they change under an open window (GM6-25); a question before one favourite is sold (GM6-27); what is sold out
+isn't counted in the line about the goods (T 16), which has words for one and for none; an artifact's picture and badge once (GM6-32).
+
+**One price everywhere** (T 8, GM6-29): `InventoryState.Bonuses` are the hero's own, so the pack's, the catalogue's and the shop's details all
+show what a sale really pays (`TradeRules.SalePriceOf`). Without a Treasure Seeker nothing changes: no captured text of the inventory or the
+catalogue is another. A smith's own offer names its place in the shop ("5 × Blood Crystal · Ravenwatch blacksmith").
+
+**The seams** (all on `TownShops`): `Place`, `Minutes` and `Busy` for GM4 and GM5; `Carriage` (`ICarriage`: `Owned`, `Own()`) for GM4's B3, until then
+its row says "Not sold yet"; the goods live as long as the character is open until A8 saves them, and the count of what was sold is
+there in `Sale.Count`; the classes' prices go into `InventoryState.Bonuses` (GM8), the companions' Treasure Seekers too (GM11).
+**Without a map** Dev Mode opens the shops in a made-up castle city, "Nowhere", at 08:00.
+
+**Left out, each where it belongs:** the "Reforge" tab (B3), the room and the pictures of traps, supplies and the carriage (C1 to C6), the coins'
+sounds (C7), the live pictures of forged pieces (GM3 step 20: the boxes show their ground until then).
+
+**What the engine painted differently.** Side by side with the captures, a panel's shadow fell on the wrong panel. The two change places by
+`order`, and Chromium lists the layers of flex and grid items by it too, out of flow ones as order 0
+(`PaintLayerStackingNode::CollectLayers`); the engine took them in the page's order. `UiPainter.ChildrenOf` does it now. Eleven groups of
+overlapping boxes measured in Chromium hold it (`PaintOrderReferenceTests`, `Golden/ui-paint-order@1.png`).
+
+**Checked.** `ShopReferenceTests`: all 23 captured states of Buy and Sell, at 1 and 1.65, brought about in the port's own window with the same hero, goods and
+presses; every element lies within half a pixel of the old one's and every text says the same. What differs on purpose is named there:
+the goods sold out not counted, the price in the General Store's details, the artifact's picture and badge once, "Against monster" (as in the
+pack until GM9); and what is put back as it was before the comparison, so that all around it can be compared: the Reforge tab's place, the old words
+about the next goods, the line for messages without its room. `ShopScreenTests`: the window's own behaviour. `TradeRulesTests` has one more, for what the
+rows ask before a click (`PriceLabelOf`, `CanPay`). I looked at 11 of the states beside their pictures (light and dark, 1440 × 950, 900 × 700,
+820 × 600, two of them also at 1.65). Broken on purpose: 107 places in the
+shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 weren't noticed at first, so tests were added for them; now every one is.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
+
+- **B2, the shop window:** with a character and Dev Mode on in the settings, start the game with `--run continue --run open-shop=blacksmith` (then
+  `tailor`, `general`). Buy with the keyboard until a row says "Sold out": the focus stays, Escape closes. Star something in the pack and sell it: it asks.
 
 ## Status
 
@@ -665,4 +750,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A6 done** (the same cloud session): the Apothecary's recipes, brewing, potions outside battle, rules only. GM6-22 to
   GM6-24 answered.
 - **2026-12-23, B1 done** (the same cloud session): the old windows captured in 58 states; the engine lays each out as Chromium did.
-  Next: B2 (the shop window).
+- **2026-12-23, B2 done** (the same cloud session; not run on Windows or the user's PC): the shop window, Buy and Sell. GM6-43 to GM6-45 answered. What only a mod's
+  data can break in the shops mended ("A mod's faults in the shops"). Next: B3 and B4.

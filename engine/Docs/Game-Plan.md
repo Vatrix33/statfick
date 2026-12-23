@@ -331,7 +331,7 @@ the user's go, its questions asked first (GP-6).
   - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
-  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-14 and GM6-16 to GM6-42 answered the same day
+  - Started 2026-12-23 on the user's go, beside GM5: `Docs/Game/Towns.md`; GM6-1 to GM6-14 and GM6-16 to GM6-45 answered the same day
     ("Decisions for GM6").
   - Blacksmith, Tailor, General Store and Apothecary in every settlement, stock windows, selling, the reforge anvil,
     brewing and recipes, resting and camping; the 71 consumables, 56 ingredients and 62 recipes; the new regions'
@@ -1769,7 +1769,7 @@ item models from a few script families.
 
 **Decisions for GM6 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM6: "Take 2 more agents
 and start with GM6 while GM5 works").** This plan's two questions and a detail round on the old towns' faults. In full, with
-the options not taken, in `Docs/Game/Towns.md`, "Decisions". Of the forty-one all but four are the recommended option (GM6-16 to GM6-42
+the options not taken, in `Docs/Game/Towns.md`, "Decisions". Of the forty-four all but four are the recommended option (GM6-16 to GM6-45
 came from the steps and a review, the same day).
 - GM6-1 **The rooms, not the recommendation: finished pictures** per room and time of day, without motion.
 - GM6-2 **Town sounds:** the full set (coins, anvil, cauldron, door).
@@ -1799,6 +1799,8 @@ came from the steps and a review, the same day).
   reforge names the changed parts, the cauldron keeps its room.
 - GM6-38 to GM6-41 **Mods:** a second recipe of the same ingredients is refused, `lootOnly` works, a potion for the party heals all of it
   outside a battle too, an offer needs an amount. GM6-42 **An eaten ingredient's words name all it heals.**
+- GM6-43 **"Sell all non-favorites" says on the button why it is off.** GM6-44 **The shops' lines for one or no goods left.** GM6-45 **The room above
+  a shop in a tiny window** is decided with its pictures.
 
 **Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun.
 
@@ -3009,7 +3011,7 @@ their milestones (GM1-6).
 - GM5-5 to GM5-44 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
 - GM6-1 The rooms. Answered: finished pictures per room and time of day.
 - GM6-2 Town sounds. Answered: coins, anvil, cauldron, door.
-- GM6-3 to GM6-14 and GM6-16 to GM6-42 GM6's detail round and the steps' questions, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).
+- GM6-3 to GM6-14 and GM6-16 to GM6-45 GM6's detail round and the steps' questions, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).
 - GM7-1 Spell effects: per element and kind / per spell.
 - GM7-2 Tier 10 animations: short 3D vignettes / full cutscenes.
 - GM7-3 Spell sounds: per element and kind / per spell.

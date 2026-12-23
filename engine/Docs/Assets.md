@@ -1001,7 +1001,8 @@ the records are step 2's test types).
   subtype has the subtype as its type), a record that doesn't read ("not a readable test.creature record:
   …", the `RecordFormatException` inside). A type that isn't a record type is an `InvalidOperationException`.
   A loose record file's contents are read when asked for (an edit shows at once); whether it is a record
-  is decided at mount and Reload.
+  is decided at mount and Reload. `LayersOf(path)`: the mounts that have an entry, as numbers from the bottom, the lowest first: the
+  first is where it comes from, the last gives its content (2026-12-23, for two mods' recipes; each mod of a mods mount has its own number).
 - **Packing a folder** (`PackWriter.AddFolder(folder, types, importers)`, `packer pack`; S3-3): files in
   ordinal path order; first each file whose name ends in an importer's ending (and is longer than it)
   goes through that importer, one instance per importer per folder; then every file no importer took or

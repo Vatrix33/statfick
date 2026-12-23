@@ -2966,8 +2966,16 @@ Each step's entry is added here when it lands.
   share one, as Cinder and Cinnabar do); references by the records' marks (a material's makers on its weapon and handle
   sides, a stone's makers, a weapon type's shapes and only maker, an armour type's parts, a masterwork's main maker,
   fixed runes and attack's weapon type); a masterwork's type a weapon or armour type and its shapes the role rule (Q10's
-  note); fixed slots 0 to 4; the elements of a resistance map among the twelve; the words among their choices; no
-  limits on the numbers.
+  note); a weapon type that isn't a staff or wand has the shape of its main part and a secondary scaling, an armour type
+  exactly three parts, and what a masterwork attacks as (`attacksAs`) two scalings and a type that isn't a staff or wand
+  (all 2026-12-23: no piece could be made without them); how many of an item a masterwork's offer costs a whole number,
+  1 or more (GM6-41, the one limit on a number); fixed slots 0 to 4; the elements of a resistance map among the twelve; the words among their choices; no
+  other limits on the numbers.
+  A weapon type's and a masterwork's name is one the ids can hold (2026-12-23): `ForgeWeaponNameRule` one word of small
+  letters a–z ("warscythe"), `ForgeMasterworkNameRule` such words joined by "-" ("bloody-mary"). They are the kinds'
+  name rules, as the artifacts' and consumables' are: the editor makes no entry named otherwise, a reference to one says
+  so, and the tables pass over one. The mod check itself says nothing of a name (it does for no kind). An armour type
+  may have any name.
 - **The data** (`Assets/Data/data/forge/`, 220 files: 11 makers, 50 materials (39 with a weapon side, 48 with an
   armour side, 12 with a handle side), 26 shapes, 9 armour parts, 23 weapon types, 12 armour types, 12 stones, 12 inks,
   24 runes, 37 masterworks, 4 natural weapons) is the converter's (`Tests/Statventure.Game.Tests/Forge/OldForgeTables.cs`)
@@ -2990,7 +2998,7 @@ Each step's entry is added here when it lands.
   role compared only where the shape isn't the place's own: the same shape has the same role).
 - **For step 7:** `ForgeTables` gives the tables in the old orders; a `forge.bonus` keeps no key order but the
   resistances' (the totals add by key); a weapon type's id is read by the forged ids' grammar as small letters only (FE
-  456), which no check holds yet.
+  456), which its name rule holds since 2026-12-23.
 
 ### Step 1: the springs in the engine (2026-12-05)
 
@@ -3201,23 +3209,42 @@ comparison sheets are scratch).
 - **Ported as it is** (the old game's, each held by the oracle; reported, nothing changed):
   1. A regular weapon whose second or third part is by a maker of no weapon part (Institute of Magic, Church of Talos,
      Vampiric) decodes, and its totals throw (FE 500: the maker has no `effect`); the main part by one builds. The port
-     throws too; step 3's `forge.maker` `bonus` Help says "(not set: nothing)", true only for the main part.
+     throws too. A mod's maker who does make weapon parts and has no `bonus` adds nothing (2026-12-23), as the Help of
+     `forge.maker`'s `bonus` says.
   2. A caster masterwork's key in the weapon masterworks' regular grammar with slots 0–3 throws (FE 1485: a caster
      masterwork has no `parts`); with `s4` it is refused.
   3. Decode checks neither that a regular weapon's maker makes the part's shape nor that it works the material (only
      the material's roles); armour decode takes any material of the part's kinds by any maker of the category, Outlaw
      on a fine material and a crude one by another maker included; Mythilium decodes on a regular weapon's head or body;
      a masterwork id may carry a rune of its fixed rune's group (the fixed one isn't in the id).
-  4. A placeholder's `~exotic` is taken as its rarity (only `~masterwork` is refused, FE 1560); FE's `lootOnly` is never
-     read.
+  4. A placeholder's `~exotic` is taken as its rarity (only `~masterwork` is refused, FE 1560). **`lootOnly` works**
+     (2026-12-23; FE never read it and named Outlaw, who alone has it in the game's data): no shop sells a piece with a
+     part by a maker marked so (weapons, armour, staffs and wands), no anvil offers one, no masterwork is made with one
+     but by its own main maker, other makers' loot has none (as it never had Outlaw's), and a piece whose main part is
+     theirs is "Looted only (<the maker's name>)". Outlaw by name stays where it is about him: the crude materials only
+     he works and the fine ones he never gets (`onlyOutlaw`, `noOutlaw`), and a masterwork's id that names him, which
+     isn't read while he has the mark. A masterwork's id that names another marked maker is read, so what a hero had
+     before a mod marked them stays theirs. A masterwork whose own `mainMaker` is marked is offered if it has a
+     `shopOffer`: the offer is the modder's word.
   5. `generate` with a fixed maker that makes none of a fixed type's main part (Boreal Bolt on a longsword) throws (FE
      376–377: `pickPart` finds nothing); a staff or wand with an element no stone has is made and then can't be encoded
      (no maker): the port throws in `generateCaster`.
+     Without an element, a maker of jewels or gems whom no stone lists (only a mod's) isn't drawn (2026-12-23).
   6. Every masterwork has a main maker, so the old rule for one without (`masterworkMainMakerOk`) is unreachable with
      the data; ported.
+     A mod's staff or wand masterwork without a main maker is made by any maker of its jewel or gem who cuts such a
+     stone, and its id read with any maker of that part (2026-12-23); its main maker may be one who makes no staffs.
   7. In `armCharacter`, a two-handed new primary put in the off hand too when another weapon placeholder was there (FE
      1752) is always replaced by that placeholder's own forged piece a few lines later; ported, so the armour loop
      (1766) reads the off hand as it then is, which is never an armour placeholder after a change.
+  8. A masterwork no maker can make (a part whose role nobody works, a type another mod made into something else) is a
+     `ForgeRulesException`, and its template's id is no item; it ended in other errors. A weapon type may have no second
+     part: its masterwork's id has "x" there, which FE's grammar took for the third part alone. An element rune that
+     names no element gives armour no resistance.
+  9. A masterwork that attacks as a weapon without two scalings, or as a staff or wand, keeps its own attacks (its check
+     refuses it).
+  10. A new type of staff or wand by another name than "staff" and "wand" (a mod's "sceptre") still can't be read from
+     an id (the grammar names the two): such pieces stay off the shelves, and nothing tells the modder.
 - **For the later steps:** step 12 builds a forged item's `effect` list (GM3-P54) and is the lookup `armCharacter` takes
   (combat.js 1390 hands it `getItem`); `Item` throws `ForgeRulesException` on the ids of "Ported as it is" 1 and 2,
   where the old `getItem` met a TypeError; `SpellEffectText` labels the casters' effects. Steps 15–17 have the texts

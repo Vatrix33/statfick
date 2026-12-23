@@ -1731,7 +1731,9 @@ the design and the tests):
   anvil two alike are told apart by the hand, a cheaper part shows its saving and the whole price, worn pieces come first. And three
   more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes.
   Eighteen from step B1 and the review of the rules (GM6-25 to GM6-42), all the recommendations but one: the shop's header counts down in
-  whole hours (GM6-26). Open: GM6-15, how many pictures of each room.
+  whole hours (GM6-26). And three from step B2 (GM6-43 to GM6-45, the recommendations): the button "Sell all non-favorites" says itself why it is
+  off, the shops' lines for one or no goods left, the room above a shop in a tiny window decided with its pictures. Open: GM6-15, how many
+  pictures of each room.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -5880,9 +5882,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   more places where the engine laid text out otherwise than Chromium: letters' widths and line breaks to the last 1/64 px, `ch` and
   `ex`, scroll ends, texts cut by "…"; mended after Blink's source, with six new layout fixtures. `Docs/Game/Towns.md`, "Step B1".
 - **GM6's rules reviewed (2026-12-23).** A star goes with the last copy used up in battle; help texts and step list put right. What only a
-  mod's data can trigger is being mended; what is the user's to decide is asked, and answered the same day (GM6-25 to GM6-42).
+  mod's data can trigger is mended the same day (`Towns.md`, "A mod's faults in the shops"); what is the user's to decide is asked, and answered the same day (GM6-25 to GM6-42).
 - **GM5 step A6 (2026-12-23, the same cloud session).** The elements' twelve statuses and twelve reactions, as records a mod can change, and their
   rules, rules only: no spell brings them before GM7. `Docs/Game/Combat.md`, "Step A6".
+
+- **GM6 step B2 (2026-12-23, the same cloud session).** The shop window: Buy and Sell for the Blacksmith, the Tailor and the General Store, held to
+  the old one's 23 captured states within half a pixel. Opened in Dev Mode until GM4's map does. The engine paints the layers of flex and grid
+  items by their CSS `order` now, as Chromium. GM6-43 to GM6-45 answered. `Docs/Game/Towns.md`, "Step B2".
 
 ## Milestones
 

@@ -121,7 +121,7 @@ static class ShopMarkup
     public static (string Text, string Title) BulkSale(IReadOnlyList<ShopEntry> unstarred, ShopState state)
     {
         if (unstarred.Count == 0)
-            return ("Sell all non-favorites", "No eligible non-favorited items to sell here.");
+            return ("No non-favorites to sell", "No eligible non-favorited items to sell here.");
         var price = ShopRules.FormatPrice(unstarred.Sum(entry => entry.Quantity * TradeRules.SalePriceOf(state.Items.GetOrUnavailable(entry.Item), state.Bonuses)));
         return ($"Sell all non-favorites · {price}",
             $"Sell {unstarred.Sum(entry => entry.Quantity)} non-favorited items for {price}. Equipped copies and items this shop cannot buy are kept.");

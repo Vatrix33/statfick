@@ -286,7 +286,7 @@ public class ShopScreenTests
         Assert.Equal([ShopWindow.Forged("longsword", 11), ShopWindow.Forged("full-plate", 11), ShopWindow.Dagger, ShopWindow.Robe], w.Now.GearOrEmpty.Items.Order(Comparer<string>.Create((a, b) => Place(a) - Place(b))));
         // The button is off now, with its reason; the focus it had is on the tab.
         Assert.True(w.Q(Bulk).IsDisabled);
-        Assert.Equal(("Sell all non-favorites", "No eligible non-favorited items to sell here."), (w.Q(Bulk).TextContent, w.Q(Bulk).GetAttribute("title")));
+        Assert.Equal(("No non-favorites to sell", "No eligible non-favorited items to sell here."), (w.Q(Bulk).TextContent, w.Q(Bulk).GetAttribute("title")));
         Focuses(w, "#shop-sell-mode");
 
         static int Place(string id) => id == ShopWindow.Forged("longsword", 11) ? 0 : id == ShopWindow.Forged("full-plate", 11) ? 1 : id == ShopWindow.Dagger ? 2 : 3;
