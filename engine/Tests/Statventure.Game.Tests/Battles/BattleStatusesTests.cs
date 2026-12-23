@@ -253,7 +253,7 @@ public class BattleStatusesTests
         Assert.Equal("frozen", Borne(bearer));
         // A Chill does nothing to a Frozen one.
         Assert.Empty(table.Lay(caster, bearer, "chilled"));
-        // Its next turn is lost, always one, and with it goes the cold: no Chill for its turn after.
+        // Its next turn is lost, always one, and with it goes the cold.
         Assert.Contains(new TurnLost("bearer"), table.UntilNextTurnOf(bearer));
         Assert.Equal(("Thawed", false), (Borne(bearer), bearer.Stunned));
         Assert.Equal(61, table.Battle.AttributesOf(bearer).Speed);
@@ -261,7 +261,12 @@ public class BattleStatusesTests
         Assert.Equal(("bearer", "Chilled", Spell), (refused.Fighter, refused.Effect.Name, refused.Cause));
         // Neither can harm's immunity keep the respite off nor a cure take it.
         Assert.False(bearer.Effects[0].Curable);
+        // The lost turn doesn't count: no Chill through the next one it can act in either (GM5-35).
         Assert.Contains(table.UntilNextTurnOf(bearer), told => told is TurnBegan { Fighter: "bearer" });
+        Assert.IsType<EffectRefused>(Assert.Single(table.Lay(caster, bearer, "chilled")));
+        table.Do(battle => battle.EndTurn());
+        Assert.IsType<EffectRefused>(Assert.Single(table.Lay(caster, bearer, "chilled")));
+        Assert.Equal("Thawed", Assert.Single(table.UntilNextTurnOf(bearer).OfType<EffectEnded>()).Effect.Name);
         Assert.Empty(bearer.Effects);
         table.Lay(caster, bearer, "chilled");
         Assert.Equal("chilled", Borne(bearer));
@@ -277,6 +282,42 @@ public class BattleStatusesTests
         bearer.Effects = [For(99, new BattleEffect.DebuffImmune())];
         table.Lay(caster, bearer, Sure("chilled") with { Stacks = 3, Unpreventable = true });
         Assert.Equal("Test, frozen", Borne(bearer));
+    }
+
+    /// <summary>A thawed one is spared until it has had a turn, however many it loses before; one that loses none is spared for that one. A ward of a spell's counts every turn.</summary>
+    [Theory, InlineData(false), InlineData(true)]
+    public void TheThawedAreSparedThroughATurnTheyCanActIn(bool hero)
+    {
+        var (table, caster, bearer) = Against(hero);
+        void Refused(bool refused)
+        {
+            var before = bearer.Effects;
+            Assert.Equal(refused, Assert.Single(table.Lay(caster, bearer, "chilled")) is EffectRefused);
+            bearer.Effects = before;
+        }
+        table.Lay(caster, bearer, Sure("chilled") with { Stacks = 3 });
+        Assert.Contains(new TurnLost("bearer"), table.UntilNextTurnOf(bearer));
+        // Two more turns lost to a mace; a ward of a spell's is over as the second of them starts.
+        Bear(bearer, For(bearer.Turns + 2, new BattleEffect.Stun()), For(bearer.Turns + 2, new BattleEffect.StatusWard(["dazzled"]), "ward"));
+        foreach (var borne in new[] { "Thawed, Test, Test", "Thawed" })
+        {
+            Refused(true);
+            Assert.Contains(new TurnLost("bearer"), table.UntilNextTurnOf(bearer));
+            Assert.Equal(borne, Borne(bearer));
+        }
+        Refused(true);
+        Assert.Contains(table.UntilNextTurnOf(bearer), told => told is TurnBegan { Fighter: "bearer" });
+        Refused(true);
+        table.UntilNextTurnOf(bearer);
+        Refused(false);
+        // One who stands fast by then loses no turn to the frost: that turn is the one.
+        (table, caster, bearer) = Against(hero);
+        table.Lay(caster, bearer, Sure("chilled") with { Stacks = 3 });
+        Bear(bearer, For(2, new BattleEffect.Steadfast()));
+        Assert.DoesNotContain(new TurnLost("bearer"), table.UntilNextTurnOf(bearer));
+        Refused(true);
+        table.UntilNextTurnOf(bearer);
+        Refused(false);
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -386,6 +427,11 @@ public class BattleStatusesTests
         var left = Share(bearer.MaxHp!.Value, 6) - each;
         Assert.Equal(left, Losses(next, "bearer")[0].Amount);
         Assert.Equal(hero ? Math.Floor(Math.Floor(left / 2) / 5) : Math.Floor(left / 2), Healed(next, "caster"));
+        // The half is whole HP before anything makes the healing larger.
+        Bear(caster, For(99, new BattleEffect.HealingPercent(100)));
+        bearer.Barrier = Share(bearer.MaxHp!.Value, 6) - 105;
+        next = table.UntilNextTurnOf(bearer);
+        Assert.Equal((105, hero ? 104 / 5 : 104.0), (Losses(next, "bearer")[0].Amount, Healed(next, "caster")));
         // A caster who has fallen drinks nothing more; the wound bleeds on.
         var other = One("other", caster.Side, 62);
         table = new(caster = One("caster", caster.Side, 63), other, bearer = One("bearer", bearer.Side, 61));
@@ -393,6 +439,13 @@ public class BattleStatusesTests
         Hurt(caster, 0);
         var last = table.UntilNextTurnOf(bearer, hero ? [NoArtifact] : []);
         Assert.Equal((each, 0), (Losses(last, "bearer")[0].Amount, Healed(last, "caster")));
+        // One that nobody put on feeds nobody.
+        (table, caster, bearer) = Against(hero);
+        Hurt(caster, 1000);
+        table.Lay(caster, bearer, "bleeding");
+        bearer.Effects = [On(bearer, "bleeding")! with { By = null }];
+        last = table.UntilNextTurnOf(bearer);
+        Assert.Equal((each, null, 0), (Losses(last, "bearer")[0].Amount, Losses(last, "bearer")[0].By, Healed(last, "caster")));
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -474,18 +527,20 @@ public class BattleStatusesTests
             Assert.Equal(borne, bearer.Effects);
             return false;
         }
+        // What does good is never kept off by a resistance (GM5-29).
+        var helps = id == "blessed";
         Assert.True(Takes(null, laid));
         Assert.True(Takes(Resisting(element, 99.9), laid));
-        Assert.False(Takes(Resisting(element, 100), laid));
+        Assert.Equal(helps, Takes(Resisting(element, 100), laid));
+        Assert.Equal(helps, Takes(Resisting(element, 250), laid));
         Assert.True(Takes(Resisting("another", 100), laid));
         // An elixir's ward is as good; what makes spells hurt more opens nothing, what makes them hurt less adds up.
-        Assert.False(Takes(null, laid, For(9, new BattleEffect.ResistancePercent([element], 100))));
-        Assert.False(Takes(Resisting(element, 100), laid, For(9, new BattleEffect.SpellDamageTakenPercent(15, null)), For(9, new BattleEffect.SpellDamageTakenPercent(10, element), "own")));
-        Assert.False(Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(-40, element)), For(9, new BattleEffect.SpellDamageTakenPercent(50, "another"), "other")));
+        Assert.Equal(helps, Takes(null, laid, For(9, new BattleEffect.ResistancePercent([element], 100))));
+        Assert.Equal(helps, Takes(Resisting(element, 100), laid, For(9, new BattleEffect.SpellDamageTakenPercent(15, null)), For(9, new BattleEffect.SpellDamageTakenPercent(10, element), "own")));
+        Assert.Equal(helps, Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(-40, element)), For(9, new BattleEffect.SpellDamageTakenPercent(50, "another"), "other")));
         Assert.True(Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(-39, element))));
         Assert.True(Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(50, "another"))));
-        // Whoever nothing harmful holds on: only what does good. A ward keeps off what it names.
-        var helps = id == "blessed";
+        // Whoever nothing harmful holds on: only what does good. A ward keeps off what it names, that too.
         Assert.Equal(helps, Takes(null, laid, For(9, new BattleEffect.DebuffImmune())));
         Assert.False(Takes(null, laid, For(9, new BattleEffect.StatusWard(["dazzled", id]))));
         Assert.True(Takes(null, laid, For(9, new BattleEffect.StatusWard(["dazzled"]))));

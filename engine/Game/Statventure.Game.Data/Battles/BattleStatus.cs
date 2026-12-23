@@ -25,10 +25,10 @@ public sealed record BattleStatus
     public const string Healing = "healing";
 
     [Field(1)] [Help("Its name.")] public string Name { get; init; } = "";
-    [Field(2)] [Help("Its element: whoever resists it by 100 % or more can't have the status, and what it takes is damage of this element.")]
+    [Field(2)] [Help("Its element: whoever resists it by 100 % or more can't have the status unless it does good, and what it takes is damage of this element.")]
     [Choices("basic", "fire", "water", "earth", "wind", "lightning", "ice", "holy", "dark", "nature", "death", "blood")]
     public string Element { get; init; } = "basic";
-    [Field(3)] [Help("It does its bearer good: it is put on allies, no immunity to harm keeps it off and no cure takes it away.")] public bool Helps { get; init; }
+    [Field(3)] [Help("It does its bearer good: it is put on allies, no resistance and no immunity to harm keeps it off and no cure takes it away.")] public bool Helps { get; init; }
     [Field(4)] [Help("How many stacks of it one can have; each does all that is said here once more, and a new one starts its turns again.")] public int MostStacks { get; init; } = 1;
     [Field(5)] [Help("What each stack changes while it lasts, in percent.")] public IReadOnlyList<Effect> Effects { get; init; } = [];
     [Field(6)] [Help("What a spell hands in for each of the bearer's turns' starts: nothing, a share of its hit lost again (damage) or a share of its healing (healing). Of two the larger stays.")]
@@ -92,7 +92,7 @@ public sealed record BattleStatusRespite
 {
     [Field(1)] [Help("What the respite is called, as an effect on the bearer.")] public string Name { get; init; } = "";
     [Field(2)] [Help("The statuses that can't be put on the bearer.")] [References(typeof(BattleStatus))] public IReadOnlyList<string> Statuses { get; init; } = [];
-    [Field(3)] [Help("For how many of the bearer's turns.")] [Unit("turns")] public int Turns { get; init; } = 1;
+    [Field(3)] [Help("For how many of the bearer's turns; one it loses doesn't count.")] [Unit("turns")] public int Turns { get; init; } = 1;
 
     /// <summary>A name, a status at least, for 1 turn or more.</summary>
     [Check]

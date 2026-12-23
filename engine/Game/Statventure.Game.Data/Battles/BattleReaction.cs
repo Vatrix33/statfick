@@ -47,7 +47,7 @@ public sealed record BattleReaction
     [Field(15)] [Help("The statuses spread to every other enemy, as strong and with the turns left.")] public bool Spreads { get; init; }
     [Field(16)] [Help("Every other enemy with one of the statuses is struck for this share of the damage.")] [Unit("%")] public double OthersPercent { get; init; }
     [Field(17)] [Help("A status everybody struck gets for certain, the target too (not set: none).")] [References(typeof(BattleStatus))] public string? StruckGet { get; init; }
-    [Field(18)] [Help("What the statuses would still take in the turns they have left is dealt at once.")] public bool DealsRest { get; init; }
+    [Field(18)] [Help("What the statuses would still take in the turns they have left is dealt at once; nobody is healed by it as they are turn by turn.")] public bool DealsRest { get; init; }
     [Field(19)] [Help("How much of the damage dealt heals the caster.")] [Unit("%")] public double CasterHealPercent { get; init; }
     [Field(20)] [Help("Where it comes among the reactions: lower first, the same number by id. The game's are 10, 20, … in the elements' order.")] public int Order { get; init; }
 

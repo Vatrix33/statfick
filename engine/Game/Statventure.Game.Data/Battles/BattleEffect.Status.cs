@@ -39,6 +39,9 @@ public abstract partial record BattleEffect
     public sealed record StatusWard(IReadOnlyList<string> Statuses) : BattleEffect
     {
         public override bool Harmful => false;
+
+        /// <summary>A turn its bearer loses doesn't count for its time: a respite's, which would else be over before the bearer could act.</summary>
+        public bool LostTurnsDontCount { get; init; }
     }
 
     /// <summary>What it does of one kind: itself if it is one, a status's parts that are.</summary>

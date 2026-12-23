@@ -445,11 +445,13 @@ public class BattleReactionsTests
         field.Table.UntilNextTurnOf(field.Target);
         var fed = field.Ally.Sheet.Hp;
         var happened = field.Strike("death");
-        // The hit, then two turns' blood, by whoever's spell it was; the one who drew it first drinks as from each turn's.
+        // The hit, then two turns' blood, by whoever's spell it was; nobody drinks of it (GM5-41), as the one who drew it did of the
+        // turn's before.
         var losses = Losses(happened, "target");
         Assert.Equal([(1000, "death", Spell, "caster"), (each * 2, "blood", Of("exsanguinate"), "caster")], losses.Select(lost => (lost.Amount, lost.Element!, lost.Cause, lost.By!)));
-        var half = Math.Floor(each * 2 / 2);
-        Assert.Equal((hero ? Math.Floor(half / 5) : half, 0.0), (field.Ally.Sheet.Hp - (double)fed, Healed(happened, "caster")));
+        Assert.True(fed > 1000);
+        Assert.Equal(fed, field.Ally.Sheet.Hp);
+        Assert.Empty(happened.OfType<HpRestored>());
         Assert.Equal(["Bleeding"], happened.OfType<EffectCured>().Select(cured => cured.Effect.Name));
         Assert.Equal("", Borne(field.Target));
         Assert.Empty(Losses(field.Table.UntilNextTurnOf(field.Target), "target"));
