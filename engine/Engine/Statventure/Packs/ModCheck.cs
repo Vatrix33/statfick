@@ -87,6 +87,9 @@ public static class ModCheck
     /// <summary>The folder the music is read from: while a record there has a problem, the music's loading isn't tried.</summary>
     const string MusicFolder = "audio/";
 
+    /// <summary>The folder of the game's tables: each kind's entries directly in a folder of its own.</summary>
+    const string Tables = "data/";
+
     /// <summary>
     /// The mod in <paramref name="file"/> checked alone over <paramref name="game"/> (the mounts the mods go over: the game's
     /// packs and its <c>classes/</c>), its record kinds <paramref name="kinds"/> (the engine's and the data library's). Its
@@ -209,15 +212,31 @@ public static class ModCheck
     /// <summary>
     /// The rules outside the kinds' checks that only the entry's path tells (Docs/Editor.md, "How it works", step 5): a theme
     /// in the music's folder must hold the id its path stores (<see cref="MusicLibrary.Load"/>'s words); a record at
-    /// <c>mod/info</c> must be a mod's info (<see cref="InfoProblem"/>).
+    /// <c>mod/info</c> must be a mod's info (<see cref="InfoProblem"/>); an entry has a name its kind can hold.
     /// </summary>
     public static IEnumerable<RecordProblem> PathRules(string path, object value)
     {
         if (value is ThemeSpec theme && path.StartsWith(MusicNames.Themes + "/", StringComparison.Ordinal)
             && MusicNames.FromPathName(path[(MusicNames.Themes.Length + 1)..]) is { } name && theme.Id != name)
             yield return new(RecordPath.Root.Field(nameof(ThemeSpec.Id)), $"the theme's id is '{theme.Id}', but its path holds '{name}' (a theme's path is made from its id)");
+        if (NameProblem(path, value.GetType()) is { } unnamed)
+            yield return new(RecordPath.Root, unnamed);
         if (path == ModInfo.Path && value is not ModInfo)
             yield return new(RecordPath.Root, InfoProblem(RecordTypes.NameOf(value.GetType())));
+    }
+
+    /// <summary>
+    /// Why a record of <paramref name="type"/> can't be found by its name (the user's answer of 2026-12-23: the game passed over
+    /// such an entry without a word): it lies in its kind's folder, and the kind's rule makes no such path. Asked of the kinds with a
+    /// rule of their own and of the game's tables (<c>data/</c>), whose folders are read as they are; another kind's record
+    /// (a model, a stylesheet) is asked for by its whole path, so it may lie in any folder below.
+    /// </summary>
+    static string? NameProblem(string path, Type type)
+    {
+        var kind = RecordShape.Of(type);
+        return kind.Folder is { } folder && path.StartsWith(folder + "/", StringComparison.Ordinal) && kind.NameOf(path) is null
+            && (kind.Rule != NameRule.Plain || folder.StartsWith(Tables, StringComparison.Ordinal))
+            ? $"\"{path[(folder.Length + 1)..]}\" can't be a name in {folder}, where a name {kind.Rule.Names}" : null;
     }
 
     /// <summary>

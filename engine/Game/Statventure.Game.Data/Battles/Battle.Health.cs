@@ -200,7 +200,7 @@ public sealed partial class Battle
     // A share of a maximum in percent: whole, and 1 at the least.
     static double Share(double maximum, double percent) => Math.Max(1, Math.Floor(maximum * percent / 100));
 
-    internal bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any();
+    bool CantBeHealed(Fighter fighter) => RaceEffects<HealingDisabled>(fighter).Any();
 
     // What the two wear does to it; an inert one wears nothing.
     double HealingFactor(Fighter fighter, Fighter? healer)

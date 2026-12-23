@@ -191,18 +191,22 @@ public sealed partial class Battle
             AddLoot(Pick(Weighted(byRarity, one => StockRules.RarityWeight(one.Rarity, enemy.Sheet.Level)).Ids), enemy);
     }
 
-    // A masterwork is made as it is found, for the hero's level.
+    // A masterwork is made as it is found, for the hero's level. One that can't be made (a mod's) isn't there.
     void AddLoot(string id, Fighter enemy)
     {
         var (items, level) = (Rules.Items, Hero.Sheet.Level);
         if (items.Forge.MasterworkTemplateKey(id) is { } key)
-            id = items.Forge.Encode(items.Forge.GenerateMasterwork(key, level, _random)!);
+        {
+            if (items.Forged(() => items.Forge.GenerateMasterwork(key, level, _random)) is not { } piece)
+                return;
+            id = piece.Id;
+        }
         else if (items.Get(id)?.ArtifactBaseId is { } artifact)
             id = MasterworkArtifacts.IdAt(artifact, level);
         Spoils = Spoils with { Loot = [.. Spoils.Loot, new(id, enemy.Id)] };
     }
 
-    T Pick<T>(IReadOnlyList<T> choices) => choices[_ways?.Pick(choices.Count) ?? (int)(_random() * choices.Count)];
+    T Pick<T>(IReadOnlyList<T> choices) => choices[(int)(_random() * choices.Count)];
 
     // One draw among choices of different weight.
     T Weighted<T>(IReadOnlyList<T> choices, Func<T, double> weightOf)

@@ -66,48 +66,38 @@ public sealed partial class Battle
         (_current, ActionPoints) = (null, 0);
         while (NextFighter() is { } next)
         {
+            // A stun counts as it was before this turn's start took it off, so one of three turns costs three.
+            var stunned = next.Stunned;
+            _starting = next.Id;
+            StartTurn(next);
+            _starting = null;
             // Whoever fell as this turn started may have been the last: then nobody's turn begins, and nothing more hurts
             // anybody (GM5-26; the old game went on to the next one's start).
-            if (Begin(next) is not { } has)
+            if (Verdict() is not null)
                 return;
-            if (!has)
+            stunned |= next.Bears<BattleEffect.Stun>();
+            if (!next.Alive)
                 continue;
+            if (next.Traits.StaysTurns < next.Turns)
+            {
+                SetHp(next, 0);
+                Tell(new WentHome(next.Id));
+                continue;
+            }
+            if (next.Traits.Inert)
+                continue;
+            if (stunned && !next.Bears<BattleEffect.Steadfast>())
+            {
+                next.LastLostTurn = next.Turns;
+                StretchRespites(next);
+                Tell(new TurnLost(next.Id));
+                continue;
+            }
+            _current = next.Id;
+            ActionPoints = StartingActionPoints(next);
             Tell(new TurnBegan(next.Id, ActionPoints));
             return;
         }
-    }
-
-    // A fighter's turn starts. Whether it can act in it, with its Action Points then; none: the battle is over.
-    bool? Begin(Fighter fighter)
-    {
-        // A stun counts as it was before this turn's start took it off, so one of three turns costs three.
-        var stunned = fighter.Stunned;
-        _starting = fighter.Id;
-        StartTurn(fighter);
-        _starting = null;
-        if (Verdict() is not null)
-            return null;
-        stunned |= fighter.Bears<BattleEffect.Stun>();
-        if (!fighter.Alive)
-            return false;
-        if (fighter.Traits.StaysTurns < fighter.Turns)
-        {
-            SetHp(fighter, 0);
-            Tell(new WentHome(fighter.Id));
-            return false;
-        }
-        if (fighter.Traits.Inert)
-            return false;
-        if (stunned && !fighter.Bears<BattleEffect.Steadfast>())
-        {
-            fighter.LastLostTurn = fighter.Turns;
-            StretchRespites(fighter);
-            Tell(new TurnLost(fighter.Id));
-            return false;
-        }
-        _current = fighter.Id;
-        ActionPoints = StartingActionPoints(fighter);
-        return true;
     }
 
     /// <summary>

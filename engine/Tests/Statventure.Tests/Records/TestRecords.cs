@@ -32,6 +32,8 @@ public sealed record Part
 /// <summary>A name rule like the music's (S6-1): a capital letter is stored as '_' and the small letter.</summary>
 public sealed class CapitalNames : NameRule
 {
+    public override string Names => "is one word, a capital stored as \"_\" and its small letter";
+
     public override string? PathOf(string folder, string name)
     {
         var stored = string.Concat(name.Select(c => char.IsAsciiLetterUpper(c) ? "_" + char.ToLowerInvariant(c) : c.ToString()));

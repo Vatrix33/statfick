@@ -154,7 +154,7 @@ public sealed partial class Battle
             }
             var poisons = harmful.Where(timed => timed.Effect is BattleEffect.Poison).ToList();
             var among = poisonFirst && poisons.Count > 0 ? poisons : harmful;
-            Wash(fighter, Pick(among), cause);
+            Wash(fighter, among[(int)Math.Floor(_random() * among.Count)], cause);
         }
     }
 

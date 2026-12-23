@@ -679,7 +679,9 @@ stock, and an offer like that leaves its place to a piece of armour. **An offer*
 isn't made (`ShopOffers.In`); it gave the piece away, and the mod check tells the modder too (GM6-41, `ItemChecks.CostQuantity`, the
 same rule and words as for an artifact's offer). The rest is cured in the forge's own rules and checks (Arms.md, step 3's
 "The checks" and step 7's "Ported as it is"). Held by `ModFaultTests` (made-up entries over the game's data) and
-`ForgeRecordTests`; the game's own goods, prices and draws are the old game's as before (the oracle's tests unchanged).
+`ForgeRecordTests`; the game's own goods, prices and draws are the old game's as before (the oracle's tests unchanged). The same guard, `ItemRules.Forged`, stands
+where a masterwork is found after a battle (one nobody can make isn't there; it stopped the battle's end with an error) and where Dev Mode's
+catalogue forges.
 
 ### Step B2: the shop window (2026-12-23)
 

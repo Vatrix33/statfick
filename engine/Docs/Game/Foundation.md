@@ -2637,7 +2637,11 @@ library's (`GameMods.GameKinds`). In order, each stage ending the check when it 
    `VirtualFileSystem`): every record it shows, the mod's and the game's below them (a game record the data can't give is
    skipped, as the editor shows it unreadable and doesn't check it), each checked as the editor's form shows it: its own
    check first (`ModCheck.Problems(path, value)`: the kind's checks and the marks', then `PathRules`: a theme's id against
-   its path, and a record of another kind at `mod/info`), then what the data adds (`ModCheck.CheckRecords`: the same with
+   its path, a record of another kind at `mod/info`, and a record in its kind's folder under a name the kind can't hold,
+   "“lamp” can't be a name in data/items/artifacts, where a name starts with “artifact-” and has no folder of its own":
+   the game passed over such an entry without a word until 2026-12-23. It is asked of the kinds with a name rule of their
+   own and of the tables under `data/`; a model or a stylesheet, asked for by its whole path, may lie in any folder below
+   its kind's), then what the data adds (`ModCheck.CheckRecords`: the same with
    the data and the references resolved over the records' kinds, the theme against the composer with the mod's
    instruments, G5), then, while no record under `audio/` has a problem, the game's music loading on the data
    (`ModCheck.Music`), its problem on the record it names or the data's. Each record's first problem

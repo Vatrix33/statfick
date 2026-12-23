@@ -154,7 +154,7 @@ static class OldScenes
             Math.Min(mana, ActorRules.MaxMana(fighter.Sheet, Rules.Sheets, ActorRules.CurrentAttributes(fighter.Sheet, Rules.Sheets))));
 
     /// <summary>A lasting effect as the old battle holds it.</summary>
-    public static TimedEffect Timed(JsonElement form)
+    static TimedEffect Timed(JsonElement form)
     {
         var end = Number(form, "expiresTurn", double.PositiveInfinity);
         return new(Text(form, "key") ?? "", Text(form, "name") ?? "", Effect(form))

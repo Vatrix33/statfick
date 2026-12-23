@@ -1722,7 +1722,13 @@ the design and the tests):
   recommendation); immunity holds against Tripwire and Gravity Well; a Purging Elixir protects an ally through their next turn; a
   battle is won the moment the last enemy falls; each hero's true EXP is shown; a first kill's certain drop counts when it is taken.
   Sixteen from step A6 (GM5-29 to GM5-44): the edges of the elements' statuses and reactions, all the recommendations but one: the
-  bleeding Exsanguinate deals at once heals nobody (GM5-41).
+  bleeding Exsanguinate deals at once heals nobody (GM5-41). Ten from step C2 (GM5-45 to GM5-54), the battle's screen; not the recommendation: a window
+  after an escape or a defeat (GM5-49), and the enemies go on while the sheet is open, up to the player's turn (GM5-51).
+- **The mod check and names (2026-12-23, the question tool): "Yes, for all kinds (Recommended)".** An entry whose name its kind can't hold (a weapon
+  type "war-scythe") is reported by the mod check too, at the start and in the editor, with the name and the rule; until now it was silently left
+  out. (Not only the forge's kinds, nor only the editor's rule.) Built the same day (`ModCheck.PathRules`, `NameRule.Names`;
+  `Docs/Game/Foundation.md`, "How it works", step 6): every kind with a name rule of its own and every table under `data/`; a kind
+  asked for by its whole path (a model, a stylesheet) may lie in folders of its own, as the game reads it there.
 - **Decisions for GM6 (2026-12-23, on the user's go):** `Docs/Game/Towns.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM6": GM6-1 to GM6-14, all answered; not the recommendation: the rooms as finished pictures (GM6-1), new
   goods every 12 hours instead of 6 and changed at once with a message (GM6-3, the user's own words), brewed potions
