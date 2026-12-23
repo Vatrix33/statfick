@@ -19,8 +19,8 @@ static class OldScenes
 
     static string? Text(JsonElement parent, string name) => parent.TryGetProperty(name, out var value) ? value.GetString() : null;
 
-    /// <summary>The battle a scene starts: the hero <c>player</c>, companions <c>ally-1</c> …, enemies <c>enemy-1</c> ….</summary>
-    public static Battle Battle(JsonElement scene) => Start(scene).Battle;
+    /// <summary>The battle a scene starts, every draw the middle: the hero <c>player</c>, companions <c>ally-1</c> …, enemies <c>enemy-1</c> ….</summary>
+    public static Battle Battle(JsonElement scene) => Start(scene, () => 0.5).Battle;
 
     /// <summary>The same, with the draws its rules take and what happened as it began.</summary>
     public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null)

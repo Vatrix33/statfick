@@ -322,8 +322,8 @@ but for the GPU run.
 | --- | --- | --- | --- | --- |
 | **A1** | **Done 2026-12-23.** The oracle's battle modules: formulas, values, turns, blows, effects and items, rewards, the AI, with scripted draws; every function of the old battle checks read and given to a step | M | | yes |
 | **A2** | **Done 2026-12-23.** `CombatRules`; `Battle`, `Fighter` and the numbers a fighter fights with | M | A1 | yes |
-| A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes, done |
-| A4 | Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
+| **A3** | **Done 2026-12-23.** The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
+| **A4** | **Done 2026-12-23.** Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | A5 | Effects and items: potions, poisons, traps, ingredients, stances, Meditate, Run | L | A4 | yes |
 | A6 | The twelve statuses and twelve reactions, as records | M | A5 | yes |
 | A7 | The weather in battle, as records | S | A5; the kinds' file is GM4's B10, whichever comes first makes it | yes |
@@ -538,6 +538,50 @@ log's lines, rebuilt from the events. Where the port differs on purpose the test
 the measure: the port's is held to the turns that then really came, which the old one missed in more than 30 cases.
 By hand (`BattleTurnsTests`): each mended rule and the edges. **MUTATIONS**
 
+### Step A4: the blows (2026-12-23)
+
+In the same folder. The one whose turn it is can now attack, and everything a blow sets off happens with it.
+
+- **`Battle.WhyNotAttack(target)`** says why an attack can't be done (a `Refusal`: not its turn, an answer is waited for, no
+  target, too few AP) or nothing. **`Attack(target)`** does it: a strike with the first weapon, then one with the off hand's
+  at a quarter if both stand. A refused one throws and has drawn and changed nothing (fault 18).
+- **`OutlookOf(attacker, target)`**: each strike's chances and its damage, critical or not. It is computed by the same
+  functions as the blow (GM5-P5), so the numbers shown and the AI's are what comes.
+- **A hit** (`Hit`, `Battle.Damage.cs`): its power, elements, kind and striker. `AmountOf` turns it into damage: the
+  striker's bonuses, Armor and resistance, then what makes the target take more or less, at least 1 if anything gets
+  through (fault 13). A rune's element does its share against its own resistance. A splash, an echo and Arrowtip Rain are
+  shares of the blow, with the attacker's bonuses in them once (GM5-9).
+- **`Soak`** (`Battle.Health.cs`) is where all damage arrives: a Connected Balancer's allies take their part, a Warding
+  Cord softens an enemy's first, barriers soak, then what saves a life (Second Chance Locket, Tough-Out, Undying Draught,
+  Phoenix Tonic, in this order), then HP, then what is worn answers. All healing is shared by a Balancer too (fault 27).
+- **`Settle`** (`Battle.Falls.cs`) is the one rule for a fall (GM5-7): an Undead's save, the fall once, the enemies' Battle Hymn
+  Chime and Soulharvest Sickle, a Phoenix Plume. Nothing strikes the fallen, and they strike nobody (faults 7, 20). Who
+  falls in their own turn loses it at once: the next one's begins.
+- **What worn things do by themselves** (`Battle.Gear.cs`): Warden's Bell, Royal Trident, Avalanche, the Seventh Cycle's
+  charges, Titanfall's golem, Rootbark's seasons, and the Greater Hellish Rebuke. A hero's Rebuke asks first:
+  `ReactionOffered` is told, `Battle.Waiting` holds the question, and until `Answer(use)` nobody can act. Others decide by
+  the old rule.
+- **`FighterTally`**: what a fighter counts from blow to blow, immutable, so a copy of the battle has its own.
+- **A marked enemy pays more through its whole next turn** (Kugelblitz, fault 25), and no armour heals an Undead (26).
+
+**Seams for later steps:** `BattleRules.Creature` (who comes when a creature is called: the enemy files are GM9's; until then
+Titanfall's golem doesn't come and isn't used up) and `BattleRules.HasClass` (Bloody Mary against monsters; the classes
+are GM8's).
+
+**Left out, each where it belongs:** traps and potions (A5), classes and guards who step between (A8), what a fall earns,
+victory and defeat (A9), spells (GM7: `SpellPowerPercent` and `SpellCostPercent` are there for them), the bosses' rules
+(GM13), counting attacks for class unlocks (GM8), an exotic item's glow (C2).
+
+**Checked** (`OldBlowsTests`): the old game's 270 fights of the module `battle-blows` with the old draws, about 6,900 actions
+compared one by one: HP, Mana, meter, turns, barriers, damage taken and its elements, the counters, the effects, the AP, the number
+of draws, and the log's lines as far as they are the blows'. 258 fights agree to their end. 12 part from the old game on
+purpose, and the test counts them by reason: GM5-5 (2), GM5-16 (4), a fallen one's spikes (5), the golem (1). In the same fights
+over 3,000 blows did what `OutlookOf` had said just before.
+By hand (`BattleBlowsTests`): each mended rule, and what those fights never show. **MUTATIONSA4**
+
+**A question to ask with the next round:** the Bloodmoon Chalice says "Damage you deal with weapons and spells heals you". As in the
+old game it leaves out a splash and Noble Hero's second strike. Kept until the user says otherwise.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -550,4 +594,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A2 done** (the same cloud session; not run on Windows or the user's PC): the formulas and a fighter's
   numbers.
 - **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
-  Next: A4.
+- **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows. Next: A5, which also needs
+  GM6's item records (`Docs/Game/Towns.md`, step A2).
