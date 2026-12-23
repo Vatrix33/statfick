@@ -143,6 +143,8 @@ public class ScaledLayoutReferenceTests
             var got = (fragments.GetValueOrDefault(texts[i]) ?? []).Select(r => new RectF(r.X / zoom, r.Y / zoom, r.Width / zoom, r.Height / zoom)).ToList();
             var text = texts[i].Text.Replace("\n", "\\n");
             var label = $"text {i} \"{(text.Length > 24 ? text[..24] + "…" : text)}\"";
+            if (got.Count == 0 && want.Count == 1 && LayoutReferenceTests.BehindEllipsis(texts[i], want[0].X, zoom))
+                continue;
             if (want.Count != got.Count)
             {
                 problems.Add($"{label}: {got.Count} lines [{string.Join(", ", got.Select(Format))}], Chromium {want.Count} [{string.Join(", ", want.Select(Format))}]");

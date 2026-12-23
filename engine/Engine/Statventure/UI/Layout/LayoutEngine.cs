@@ -706,8 +706,13 @@ public sealed partial class LayoutEngine
             child.RelativeOffset = RelativeOffset(child.Style, contentWidth, percentHeight);
             if (child.CollapsesThrough)
             {
+                // It stands where its margins but its own bottom one bring it (BlockLayoutAlgorithm's
+                // PositionSelfCollapsingChildWithParentBfc: the end margin strut, to which the bottom margin comes after).
+                var above = strut;
+                above.Append(child.ThroughStrut);
                 strut.Append(child.TopStrut);
-                child.Y = atTop && collapseTop ? y : y + strut.Sum;
+                child.Y = atTop && collapseTop ? y : y + above.Sum;
+                child.ThroughEnd = strut.Sum - above.Sum;
                 if (atTop && collapseTop)
                     box.TopStrut.Append(child.TopStrut);
                 continue;
@@ -733,7 +738,10 @@ public sealed partial class LayoutEngine
             // Nothing in flow: the box may be empty with collapsing margins.
             var empty = EmptyBlock(box, formattingContext);
             if (box.CollapsesThrough)
+            {
                 box.TopStrut.Append(strut);
+                box.ThroughStrut.Append(strut);
+            }
             return empty;
         }
         if (collapseBottom)
@@ -751,6 +759,7 @@ public sealed partial class LayoutEngine
         if (!formattingContext && VerticalEdges(box) == 0 && (s.Height.IsAuto || Resolve(s.Height, 0) == 0) && minHeight <= 0 && s.AspectRatio <= 0)
         {
             box.CollapsesThrough = true;
+            box.ThroughStrut = box.TopStrut;
             box.TopStrut.Append(box.BottomStrut);
             box.BottomStrut = box.TopStrut;
         }
@@ -1086,7 +1095,10 @@ public sealed partial class LayoutEngine
             // The in-flow bounds use the position before relative offsets.
             var position = new Vector2(child.X, child.Y) - origin;
             var endRight = position.X + child.Width + MathF.Max(child.Margin.Right, -child.Width);
-            var endBottom = position.Y + child.Height + MathF.Max(child.Margin.Bottom, -child.Height);
+            // Under a block's block child, the margin its last descendants' margins collapse into (BoxFragmentBuilder::AddChild's
+            // end margin strut).
+            var endMargin = box.Type != BoxType.Block || box.Inline is not null ? child.Margin.Bottom : child.CollapsesThrough ? child.ThroughEnd : child.BottomStrut.Sum;
+            var endBottom = position.Y + child.Height + MathF.Max(endMargin, -child.Height);
             inflowRight = MathF.Max(inflowRight ?? float.MinValue, endRight);
             inflowBottom = MathF.Max(inflowBottom ?? float.MinValue, endBottom);
         }

@@ -170,7 +170,7 @@ internal sealed class IconFaceData(IconGroup group, FontFace? parent)
             return (float)(Math.Round(icon.Advance * size26Dot6 / 64.0 * 65536.0, MidpointRounding.AwayFromZero) / 65536.0);
         }
         if (glyph != 0 && glyph == SpaceGlyph && Parent is { } parent)
-            return TextLayout.Advance(parent, ParentSpace, parent.HbFont.GetHorizontalGlyphAdvance(ParentSpace), size, TextLayout.AdvanceScale(parent, size));
+            return TextLayout.Advance(parent, ParentSpace, parent.HbFont.GetHorizontalGlyphAdvance(ParentSpace), size);
         return 0;
     }
 

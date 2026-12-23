@@ -420,7 +420,7 @@ public sealed partial class TextLayout
                 current = new Cluster { Start = clusterIndex, Run = run, GlyphStart = run.Glyphs.Count };
                 clusters.Add(current);
             }
-            var advance = Advance(face, infos[i].Codepoint, positions[i].XAdvance, style.Size, scale);
+            var advance = Advance(face, infos[i].Codepoint, positions[i].XAdvance, style.Size);
             run.Glyphs.Add(new PositionedGlyph(infos[i].Codepoint, pen + positions[i].XOffset * scale, -positions[i].YOffset * scale, clusterIndex));
             pen += advance;
             current.Width += advance;
@@ -452,9 +452,11 @@ public sealed partial class TextLayout
     /// <summary>
     /// A glyph's advance in pixels as Blink gets it on Linux: Skia's Fontations advance (skrifa
     /// scales the hmtx advance as FreeType does: a 16.16 factor from the size in 26.6 over the em,
-    /// then FT_MulDiv into 1/65536 px), plus what shaping adjusted (kerning), scaled linearly.
+    /// then FT_MulDiv into 1/65536 px), plus what shaping adjusted (kerning), which HarfBuzz scales by the font's size in
+    /// 16.16 and rounds to 1/65536 px (hb_font_t's em_mult; HarfBuzzFace::GetScaledFont). So it is a whole number of 1/65536 px,
+    /// as Blink keeps it (TextRunLayoutUnit).
     /// </summary>
-    internal static float Advance(FontFace face, uint glyph, int xAdvanceUnits, float size, float scale)
+    internal static float Advance(FontFace face, uint glyph, int xAdvanceUnits, float size)
     {
         // An icon's is its box's (no kerning: an icon face has no tables).
         if (face.Icons is { } icons)
@@ -462,8 +464,9 @@ public sealed partial class TextLayout
         var nominal = face.HbFont.GetHorizontalGlyphAdvance(glyph);
         var keyed = (int)(size * 100f) / 100f;
         var fixedScale = Autohint.Fixed.Div((int)(keyed * 64f), face.UnitsPerEm);
-        var advance = Autohint.Fixed.MulDiv(fixedScale, nominal, 64) / 65536f;
-        return advance + (xAdvanceUnits - nominal) * scale;
+        var advance = Autohint.Fixed.MulDiv(fixedScale, nominal, 64);
+        var perUnit = ((long)(int)(keyed * 65536f) << 16) / face.UnitsPerEm;
+        return (advance + (int)((xAdvanceUnits - nominal) * perUnit + 32768 >> 16)) / 65536f;
     }
 
     static GlyphRun ShapeStandalone(ResolvedFont font, TextStyle style, string text)
@@ -480,7 +483,7 @@ public sealed partial class TextLayout
         for (var i = 0; i < infos.Length; i++)
         {
             run.Glyphs.Add(new PositionedGlyph(infos[i].Codepoint, pen + positions[i].XOffset * scale, -positions[i].YOffset * scale, 0));
-            pen += Advance(font.Face, infos[i].Codepoint, positions[i].XAdvance, style.Size, scale) + style.LetterSpacing;
+            pen += Advance(font.Face, infos[i].Codepoint, positions[i].XAdvance, style.Size) + style.LetterSpacing;
         }
         run.Width = pen;
         return run;

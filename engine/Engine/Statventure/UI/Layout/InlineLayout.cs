@@ -64,8 +64,25 @@ internal sealed class InlineLayout
             LineHeightKind.Length => LayoutUnit.Round(style.LineHeight.Value),
             _ => ascent + descent + gap,
         };
-        return new Metrics(ascent, descent, lineHeight, font.Face.XHeight * style.FontSize / font.Face.UnitsPerEm);
+        return new Metrics(ascent, descent, lineHeight, XHeight(font.Face, style.FontSize));
     }
+
+    /// <summary>
+    /// ch and ex in the style's font at its zoomed size: the advance of "0" in the first font that has it (half the size when
+    /// none does) and the font's x-height (<c>SimpleFontData::ZeroInlineSize</c>, <c>PlatformInit</c>).
+    /// </summary>
+    internal static (float Zero, float XHeight) FontUnits(ComputedStyle style, FontLibrary fonts)
+    {
+        var font = FontFor(style, fonts);
+        var digits = fonts.ResolveFor('0', font) is { } found ? found.Face : font.Face;
+        var zero = digits.HbFont.TryGetGlyph('0', out var glyph)
+            ? TextLayout.Advance(digits, glyph, digits.HbFont.GetHorizontalGlyphAdvance(glyph), style.FontSize)
+            : style.FontSize * 0.5f;
+        return (zero, XHeight(font.Face, style.FontSize));
+    }
+
+    // At the size as Blink's fonts have it, whole hundredths of a pixel (FontDescription::EffectiveFontSize).
+    static float XHeight(FontFace face, float size) => face.XHeight * ((int)(size * 100f) / 100f) / face.UnitsPerEm;
 
     (float Ascent, float Descent) PrimaryMetrics(ComputedStyle style)
     {
@@ -92,6 +109,8 @@ internal sealed class InlineLayout
         public int Start, End;
         public float Width;
         public int GlyphStart, GlyphCount;
+        /// <summary>The text before it shapes the same without it, and it without that text (HarfBuzz's unsafe-to-break flag is off).</summary>
+        public bool SafeBefore = true;
     }
 
     internal sealed class ShapedText
@@ -110,9 +129,10 @@ internal sealed class InlineLayout
     static readonly Feature[] SpacedFeatures = [Feature.Parse("liga=0"), Feature.Parse("clig=0"), Feature.Parse("dlig=0"), Feature.Parse("hlig=0"), Feature.Parse("calt=0")];
     static readonly Feature[] SpacedTabularFeatures = [.. SpacedFeatures, Feature.Parse("tnum")];
 
-    ShapedText Shape(string text, ResolvedFont font, ComputedStyle style)
+    ShapedText Shape(string text, ResolvedFont font, ComputedStyle style, bool spacing = true)
     {
-        var key = new ShapeKey(text, font.Face.Id, font.SyntheticBold, font.SyntheticOblique, style.FontSize, style.LetterSpacing, style.WordSpacing, style.TabularNumbers);
+        var (letterSpacing, wordSpacing) = spacing ? (style.LetterSpacing, style.WordSpacing) : (0, 0);
+        var key = new ShapeKey(text, font.Face.Id, font.SyntheticBold, font.SyntheticOblique, style.FontSize, letterSpacing, wordSpacing, style.TabularNumbers);
         if (_shapeCache.TryGetValue(key, out var cached))
             return cached;
         if (_shapeCache.Count > 50000)
@@ -122,7 +142,7 @@ internal sealed class InlineLayout
         using var buffer = new HbBuffer();
         buffer.AddUtf16(text);
         buffer.GuessSegmentProperties();
-        var spaced = style.LetterSpacing != 0;
+        var spaced = letterSpacing != 0;
         if (spaced || style.TabularNumbers)
             face.HbFont.Shape(buffer, spaced ? (style.TabularNumbers ? SpacedTabularFeatures : SpacedFeatures) : TabularFeatures);
         else
@@ -138,24 +158,26 @@ internal sealed class InlineLayout
             var clusterIndex = (int)infos[i].Cluster;
             if (current is null || clusterIndex != current.Start)
             {
-                current = new ShapedCluster { Start = clusterIndex, GlyphStart = glyphs.Count };
+                current = new ShapedCluster { Start = clusterIndex, GlyphStart = glyphs.Count, SafeBefore = (infos[i].GlyphFlags & GlyphFlags.UnsafeToBreak) == 0 };
                 clusters.Add(current);
             }
-            var advance = TextLayout.Advance(face, infos[i].Codepoint, positions[i].XAdvance, style.FontSize, scale);
+            var advance = TextLayout.Advance(face, infos[i].Codepoint, positions[i].XAdvance, style.FontSize);
             glyphs.Add(new PositionedGlyph(infos[i].Codepoint, pen + positions[i].XOffset * scale, -positions[i].YOffset * scale, clusterIndex));
             pen += advance;
             current.Width += advance;
             current.GlyphCount++;
         }
+        // Both in whole 1/65536 px, truncated, as a letter's width (ShapeResultSpacing).
+        static float Spacing(float spacing) => MathF.Truncate(spacing * 65536) / 65536;
         for (var i = 0; i < clusters.Count; i++)
         {
             var cluster = clusters[i];
             cluster.End = i + 1 < clusters.Count ? clusters[i + 1].Start : text.Length;
             // Letter spacing after every character; word spacing after every space.
-            if (style.LetterSpacing != 0)
-                cluster.Width += style.LetterSpacing * Math.Max(1, cluster.End - cluster.Start);
-            if (style.WordSpacing != 0 && text[cluster.Start] is ' ' or ' ')
-                cluster.Width += style.WordSpacing;
+            if (letterSpacing != 0)
+                cluster.Width += Spacing(letterSpacing) * Math.Max(1, cluster.End - cluster.Start);
+            if (wordSpacing != 0 && text[cluster.Start] is ' ' or ' ')
+                cluster.Width += Spacing(wordSpacing);
         }
         var (ascent, descent, _) = TextLayout.Metrics(face, style.FontSize, style.SubpixelPositioning);
         var shaped = new ShapedText { Text = text, Font = font, Glyphs = glyphs, Clusters = clusters, Ascent = ascent, Descent = descent };
@@ -254,6 +276,7 @@ internal sealed class InlineLayout
                         paragraph.Pieces.Add(new Piece { Kind = PieceKind.Close, Box = child, Parent = parent });
                         break;
                     case BoxType.LineBreak:
+                        EndText(paragraph.Pieces);
                         paragraph.Pieces.Add(new Piece { Kind = PieceKind.Break, Box = child, Parent = parent });
                         previousSpace = true;
                         break;
@@ -270,8 +293,30 @@ internal sealed class InlineLayout
             }
         }
         Walk(root);
+        EndText(paragraph.Pieces);
         MarkBreaks(paragraph.Pieces);
         return paragraph;
+    }
+
+    /// <summary>
+    /// The block or, before a forced break, the line ends here: Blink takes a collapsible space there out of the text
+    /// before it shapes it (InlineItemsBuilder's RemoveTrailingCollapsibleSpaceIfExists), so the letter before it isn't
+    /// kerned with it, whatever the line's end needs (<see cref="EndsWithout"/>). The space's own piece stays, removed as at
+    /// any line's end.
+    /// </summary>
+    void EndText(List<Piece> pieces)
+    {
+        var i = pieces.Count - 1;
+        while (i >= 0 && pieces[i].Kind is PieceKind.Open or PieceKind.Close or PieceKind.Placeholder)
+            i--;
+        if (i < 1 || pieces[i] is not { Kind: PieceKind.Cluster, Collapsible: true, Shaped: { } shaped } space || pieces[i - 1].Shaped != shaped)
+            return;
+        var last = pieces[i - 1].Cluster!;
+        pieces[i - 1].Cluster = new ShapedCluster
+        {
+            Start = last.Start, End = last.End, GlyphStart = last.GlyphStart, GlyphCount = last.GlyphCount,
+            Width = Shape(shaped.Text[..space.Cluster!.Start], shaped.Font, space.Style).Clusters[^1].Width,
+        };
     }
 
     static bool Wraps(ComputedStyle style) => style.WhiteSpace is Text.WhiteSpace.Normal or Text.WhiteSpace.PreWrap or Text.WhiteSpace.PreLine;
@@ -349,6 +394,7 @@ internal sealed class InlineLayout
             if (c == '\n' && keepNewlines)
             {
                 Flush(beforeBreak: true);
+                EndText(paragraph.Pieces);
                 paragraph.Pieces.Add(new Piece { Kind = PieceKind.Break, Box = textBox, Parent = parent, TextStart = processed.Length });
                 previousSpace = true;
                 continue;
@@ -586,67 +632,100 @@ internal sealed class InlineLayout
                 first++;
             }
             // The text items before the open one, each rounded up as Blink measures them, and the open one's width so far.
-            var (closed, open) = (0f, 0f);
-            Piece? item = null;
-            var lastBreak = -1;
-            var end = -1;
-            var forced = false;
-            var hasContent = false;
-            for (var i = start; i < pieces.Count; i++)
+            // In an item the line starts inside, both ends are positions in the whole item's shape, each rounded up
+            // (ShapingLineBreaker::ShapeLine over ShapeResult's cached positions): the raw one of its start, and what the
+            // rounded one takes from the room.
+            var started = first < pieces.Count ? StartIn(pieces[first]) : default;
+            // Kerned from its start to its end a line is always shaped by itself, and taken whether it fits so or not.
+            bool Whole(Piece last) => last.Kind == PieceKind.Cluster && last.Shaped == pieces[first].Shaped && last.Cluster!.End <= started.Safe;
+            (int End, bool Forced) Line(double room)
             {
-                var piece = pieces[i];
-                if (piece.Kind == PieceKind.Break)
-                {
-                    end = i + 1;
-                    forced = true;
-                    break;
-                }
-                if (piece.Removed)
-                    continue;
-                if (piece.Kind != PieceKind.Cluster || piece.Box != item?.Box || piece.Shaped != item.Shaped)
+                var (closed, open, end, forced) = (0d, 0d, -1, false);
+                var (begin, taken, _) = started;
+                Piece? item = null;
+                double End(double width) => closed + LayoutUnit.Ceil(begin + width) - taken;
+                void Close()
                 {
                     closed += LayoutUnit.Ceil(open);
-                    open = 0;
-                    item = piece.Kind == PieceKind.Cluster ? piece : null;
+                    (open, begin, taken) = (0, 0, 0);
                 }
-                if (item is null)
-                    closed += piece.Width;
-                else
-                    open += piece.Width;
-                var content = piece.Kind is PieceKind.Atomic || (piece.Kind == PieceKind.Cluster && !piece.Space);
-                if (content && hasContent && closed + open > available)
+                var lastBreak = -1;
+                var hasContent = false;
+                for (var i = start; i < pieces.Count; i++)
                 {
-                    if (lastBreak >= start)
-                        end = lastBreak + 1;
-                    else if (piece.Anywhere && piece.Kind == PieceKind.Cluster)
-                        end = i;
-                    else
+                    var piece = pieces[i];
+                    if (piece.Kind == PieceKind.Break)
                     {
-                        // No opportunity on the line: the content overflows up to the next one.
-                        end = pieces.Count;
-                        for (var j = i; j < pieces.Count; j++)
+                        end = i + 1;
+                        forced = true;
+                        break;
+                    }
+                    if (piece.Removed)
+                        continue;
+                    if (piece.Kind != PieceKind.Cluster || piece.Box != item?.Box || piece.Shaped != item.Shaped)
+                    {
+                        if (item is not null)
+                            Close();
+                        item = piece.Kind == PieceKind.Cluster ? piece : null;
+                    }
+                    if (item is null)
+                        closed += piece.Width;
+                    else
+                        open += piece.Width;
+                    var content = piece.Kind is PieceKind.Atomic || (piece.Kind == PieceKind.Cluster && !piece.Space);
+                    if (content && hasContent && End(open) > room)
+                    {
+                        if (lastBreak >= start)
+                            end = lastBreak + 1;
+                        else if (piece.Anywhere && piece.Kind == PieceKind.Cluster)
+                            end = i;
+                        else
                         {
-                            if (pieces[j].Kind == PieceKind.Break)
+                            // No opportunity on the line: the content overflows up to the next one.
+                            end = pieces.Count;
+                            for (var j = i; j < pieces.Count; j++)
                             {
-                                end = j;
-                                break;
-                            }
-                            if (pieces[j].BreakAfter)
-                            {
-                                end = j + 1;
-                                break;
+                                if (pieces[j].Kind == PieceKind.Break)
+                                {
+                                    end = j;
+                                    break;
+                                }
+                                if (pieces[j].BreakAfter)
+                                {
+                                    end = j + 1;
+                                    break;
+                                }
                             }
                         }
+                        break;
                     }
-                    break;
+                    if (content)
+                        hasContent = true;
+                    // A word whose last letter is wider without the space after it (EndsWithout) must fit so, or the line ends before it.
+                    if (piece.BreakAfter && (lastBreak < start || i == start || !piece.Space || piece.Cluster!.SafeBefore || !EndsWithout(pieces[i - 1], piece, root) || Whole(pieces[i - 1])
+                        || EndFits(pieces[i - 1], room - closed + taken)))
+                        lastBreak = i;
                 }
-                if (content)
-                    hasContent = true;
-                if (piece.BreakAfter)
-                    lastBreak = i;
+                return (end < 0 ? pieces.Count : end, forced);
             }
-            if (end < 0)
-                end = pieces.Count;
+            // The width of a line that begins inside a text item and ends in it.
+            double? LineIn(int first, int end)
+            {
+                var last = end - 1;
+                while (last > first && (pieces[last].Kind != PieceKind.Cluster || pieces[last].Space))
+                    last--;
+                if (started.Position == 0 || last < first || pieces[last].Shaped != pieces[first].Shaped)
+                    return null;
+                var width = 0d;
+                for (var i = first; i < last; i++)
+                    width += pieces[i].Width;
+                return LayoutUnit.Ceil(width + (last + 1 < pieces.Count && EndsWithout(pieces[last], pieces[last + 1], root) || Whole(pieces[last]) ? EndWidth(pieces[last]) : pieces[last].Width));
+            }
+            var (end, forced) = Line(available);
+            // Measured by itself (its own letters' widths, rounded up once) a line can come out wider than by its places in the
+            // whole item; then it is broken again, a pixel narrower than it came out (LineBreaker::HandleOverflow).
+            if (LineIn(first, end) is { } width && width > available && Line(Math.Min(available, width - 1)) is var shorter && shorter.End < end)
+                (end, forced) = shorter;
             if (!forced)
             {
                 // The line keeps the ends of inline boxes that close right after the break.
@@ -674,8 +753,8 @@ internal sealed class InlineLayout
                     space = piece;
                     continue;
                 }
-                if (space is not null)
-                    EndAt(piece, space, root);
+                if (space is not null && (EndsWithout(piece, space, root) || Whole(piece)))
+                    piece.Width = EndWidth(piece);
                 break;
             }
             lines.Add(new LineRange(start, end, forced));
@@ -685,27 +764,75 @@ internal sealed class InlineLayout
     }
 
     /// <summary>
-    /// A line ends with this letter, the space after it is gone: where the exact end shows (NeedsAccurateEndPosition: the text isn't
-    /// aligned to the start, or what holds it has a background, a border or a decoration) the letter gets the width it has
-    /// without that space, which may have been kerned with it (LineBreaker::TruncateLineEndResult). A min-content size keeps
-    /// the kerning (HandleTextForFastMinContent).
+    /// Whether a letter at the end of a line gets the width it has without the space after it, which is gone and may have been kerned
+    /// with it (LineBreaker::TruncateLineEndResult): where the exact end shows (NeedsAccurateEndPosition: the text isn't aligned to
+    /// the start, or what holds it has a background, a border or a decoration). A min-content size keeps the kerning
+    /// (HandleTextForFastMinContent).
     /// </summary>
-    void EndAt(Piece last, Piece space, LayoutBox root)
+    static bool EndsWithout(Piece last, Piece space, LayoutBox root)
     {
         if (last.Kind != PieceKind.Cluster || last.Shaped != space.Shaped)
-            return;
+            return false;
         var holder = last.Parent;
         while (holder is { IsAnonymous: true, Parent: { } above })
             holder = above;
         var s = holder.Style;
-        if (root.Style.TextAlign is TextAlignment.Start or TextAlignment.Left && s.BackgroundColor.A == 0 && s.Backgrounds.Length == 0 && s.BoxShadows.Length == 0
-            && s.BorderLeft + s.BorderTop + s.BorderRight + s.BorderBottom == 0 && last.Style.AppliedDecorations.Length == 0)
-            return;
+        return !(root.Style.TextAlign is TextAlignment.Start or TextAlignment.Left && s.BackgroundColor.A == 0 && s.Backgrounds.Length == 0 && s.BoxShadows.Length == 0
+            && s.BorderLeft + s.BorderTop + s.BorderRight + s.BorderBottom == 0 && last.Style.AppliedDecorations.Length == 0);
+    }
+
+    /// <summary>
+    /// Whether a line may end with this letter when nothing follows: the letters since the last place its text item can be cut,
+    /// shaped again, must fit between that place's rounded-up position and <paramref name="end"/> (ShapingLineBreaker::ShapeLine,
+    /// reshape_line_end).
+    /// </summary>
+    bool EndFits(Piece last, double end)
+    {
+        var (clusters, text) = (last.Shaped!.Clusters, last.Shaped.Text);
+        var i = clusters.FindIndex(c => c.Start == last.Cluster!.Start);
+        while (i > 0 && !clusters[i].SafeBefore)
+            i--;
+        var position = 0d;
+        for (var j = 0; j < i; j++)
+            position += clusters[j].Width;
+        return LayoutUnit.Ceil(position) + Shape(text[clusters[i].Start..last.Cluster!.End], last.Shaped.Font, last.Style).Clusters.Sum(c => (double)c.Width) <= end;
+    }
+
+    /// <summary>A letter's width at the end of a line, its word shaped without what follows.</summary>
+    float EndWidth(Piece last)
+    {
         var (text, end) = (last.Shaped!.Text, last.Cluster!.End);
         var start = last.Cluster.Start;
         while (start > 0 && text[start - 1] != ' ')
             start--;
-        last.Width = Shape(text[start..end], last.Shaped.Font, last.Style).Clusters[^1].Width;
+        return Shape(text[start..end], last.Shaped.Font, last.Style).Clusters[^1].Width;
+    }
+
+    /// <summary>
+    /// Where a line's first letter stands in its text item's shape (0 for anything else), and what its rounded-up position takes
+    /// from the room: where the item was shaped across the line's start, the letters up to the next place it can be cut are
+    /// shaped again, and the difference in their rounded widths counts too (ShapingLineBreaker::ShapeLine). Last, where in the
+    /// text that place is, if the line doesn't start at one.
+    /// </summary>
+    (double Position, double Taken, int Safe) StartIn(Piece first)
+    {
+        if (first is not { Kind: PieceKind.Cluster, Cluster: { Start: > 0 } cluster, Shaped: { } shaped })
+            return default;
+        var clusters = shaped.Clusters;
+        var position = 0d;
+        var i = 0;
+        for (; i < clusters.Count && clusters[i].Start < cluster.Start; i++)
+            position += clusters[i].Width;
+        var taken = LayoutUnit.Ceil(position);
+        if (i == clusters.Count || clusters[i].SafeBefore)
+            return (position, taken, 0);
+        var safe = position;
+        do
+            safe += clusters[i++].Width;
+        while (i < clusters.Count && !clusters[i].SafeBefore);
+        var end = i < clusters.Count ? clusters[i].Start : shaped.Text.Length;
+        var again = Shape(shaped.Text[cluster.Start..end], shaped.Font, first.Style).Clusters.Sum(c => (double)c.Width);
+        return (position, LayoutUnit.Ceil(safe) - LayoutUnit.Ceil(again), end);
     }
 
     // ---------- Layout ----------
@@ -761,11 +888,11 @@ internal sealed class InlineLayout
             var fullWidth = LineWidth(pieces, range);
             GlyphRun? ellipsis = null;
             var limit = range.End;
-            if ((clamped && l == clamp - 1) || (ellipsisOverflow && fullWidth > availableWidth + 0.01f))
+            if ((clamped && l == clamp - 1) || (ellipsisOverflow && fullWidth > availableWidth + LayoutUnit.FromRaw(1)))
             {
                 if (availableWidth > 0)
                     ellipsis = EllipsisRun(s);
-                limit = EllipsisCut(pieces, range, ellipsis is null ? null : availableWidth - ellipsis.Width);
+                limit = EllipsisCut(pieces, range, ellipsis is null ? null : availableWidth - LayoutUnit.Ceil(ellipsis.Width));
             }
             bool Visible(int i) => i < limit || pieces[i].Kind is PieceKind.Close or PieceKind.Placeholder;
 
@@ -828,12 +955,13 @@ internal sealed class InlineLayout
             }
             LineItem? text = null;
             ShapedText? textShape = null;
+            var textWidth = 0d;
             // A text item's advance is its width rounded up to a LayoutUnit (Blink's snapped width).
             void CloseText()
             {
                 if (text is not null && !text.Hanging)
                 {
-                    x = text.X + LayoutUnit.Ceil(x - text.X);
+                    x = text.X + (float)LayoutUnit.Ceil(textWidth);
                     text.Width = x - text.X;
                     text.Run!.Width = text.Width;
                 }
@@ -841,10 +969,22 @@ internal sealed class InlineLayout
             }
             var placeholders = new List<(LayoutBox Box, float X)>();
             var breaks = new List<(LayoutBox Box, float X, BoxState State)>();
+            // What an ellipsis takes the place of still lies on the line, only not seen: the inline boxes around it keep their
+            // extent and the line its height (LineTruncator hides text and atomics where they are, after both are found).
+            var cut = float.NaN;
+            var fullTrailing = limit < range.End ? TrailingStart(pieces, range.Start, range.End) : trailing;
             for (var i = range.Start; i < range.End; i++)
             {
-                if (!Visible(i))
-                    continue;
+                var hidden = i >= limit;
+                if (hidden && float.IsNaN(cut))
+                {
+                    cut = text is null ? x : text.X + (float)LayoutUnit.Ceil(textWidth);
+                    if (text is not null)
+                    {
+                        text.Width = text.Run!.Width = cut - text.X;
+                        text = new LineItem { Kind = LineItemKind.Text, Box = text.Box, X = text.X, Run = new GlyphRun { Font = text.Run.Font, Style = text.Run.Style } };
+                    }
+                }
                 var piece = pieces[i];
                 switch (piece.Kind)
                 {
@@ -880,10 +1020,11 @@ internal sealed class InlineLayout
                     }
                     case PieceKind.Cluster:
                     {
-                        if (piece.Removed || (i >= trailing && piece.Space && piece.Collapsible))
+                        var atEnd = piece.Space && i >= (hidden ? fullTrailing : trailing);
+                        if (piece.Removed || (atEnd && piece.Collapsible))
                             break;
                         // Preserved spaces at the end of a line hang past it, in a fragment of their own.
-                        var hanging = i >= trailing && piece.Space && !piece.Collapsible;
+                        var hanging = atEnd && !piece.Collapsible;
                         var state = StateOf(piece.Parent);
                         MarkContent(state);
                         var shaped = piece.Shaped!;
@@ -904,9 +1045,13 @@ internal sealed class InlineLayout
                                 Hanging = hanging,
                             };
                             text.Run.X = x;
+                            textWidth = 0;
                             textShape = shaped;
-                            items.Add(text);
-                            placed.Add(new Placed(text, state, 0));
+                            if (!hidden)
+                            {
+                                items.Add(text);
+                                placed.Add(new Placed(text, state, 0));
+                            }
                             // Fallback fonts with taller ascents enlarge a line-height: normal box.
                             if (shaped.Font.Face != FontFor(piece.Style).Face && piece.Style.LineHeight.Kind == LineHeightKind.Normal)
                                 state.FallbackAscent = MathF.Max(state.FallbackAscent, shaped.Ascent);
@@ -917,15 +1062,15 @@ internal sealed class InlineLayout
                         for (var g = 0; g < cluster.GlyphCount; g++)
                         {
                             var glyph = shaped.Glyphs[cluster.GlyphStart + g];
-                            text.Run!.Glyphs.Add(glyph with { X = x - text.X + (glyph.X - origin) });
+                            text.Run!.Glyphs.Add(glyph with { X = (float)textWidth + (glyph.X - origin) });
                         }
                         var clusterX = x;
-                        x += piece.Width;
+                        textWidth += piece.Width;
                         if (piece.Space && justifyExtra > 0)
-                            x += justifyExtra;
+                            textWidth += justifyExtra;
+                        x = (float)(text.X + textWidth);
                         (text.Clusters ??= []).Add(new ItemCluster(piece.TextStart, piece.TextEnd, clusterX, x - clusterX, glyphStart, cluster.GlyphCount));
-                        text.Width = x - text.X;
-                        text.Run!.Width = text.Width;
+                        text.Width = text.Run!.Width = (float)textWidth;
                         text.TextEnd = piece.TextEnd;
                         break;
                     }
@@ -937,7 +1082,8 @@ internal sealed class InlineLayout
                         MarkContent(state);
                         box.X = x + box.Margin.Left;
                         var item = new LineItem { Kind = LineItemKind.Atomic, Box = box, X = x, Width = piece.Width };
-                        items.Add(item);
+                        if (!hidden)
+                            items.Add(item);
                         placed.Add(new Placed(item, state, AtomicMetrics(box).Ascent));
                         x += piece.Width;
                         break;
@@ -978,12 +1124,14 @@ internal sealed class InlineLayout
             CloseText();
             if (ellipsis is not null)
             {
-                ellipsis.X = x;
-                var item = new LineItem { Kind = LineItemKind.Generated, Owner = root, Run = ellipsis, X = x, Width = ellipsis.Width, Ascent = rootMetrics.Ascent, Descent = rootMetrics.Descent };
+                if (float.IsNaN(cut))
+                    cut = x;
+                ellipsis.X = cut;
+                var item = new LineItem { Kind = LineItemKind.Generated, Owner = root, Run = ellipsis, X = cut, Width = ellipsis.Width, Ascent = rootMetrics.Ascent, Descent = rootMetrics.Descent };
                 items.Add(item);
                 placed.Add(new Placed(item, rootState, 0));
                 MarkContent(rootState);
-                x += ellipsis.Width;
+                x = MathF.Max(x, cut + ellipsis.Width);
             }
             foreach (var box in open)
                 StateOf(box).FragmentEnd = x;
@@ -1196,7 +1344,7 @@ internal sealed class InlineLayout
     /// </summary>
     static float SnappedWidth(List<Piece> pieces, int start, int end, Func<int, bool> include)
     {
-        float total = 0, group = 0;
+        double total = 0, group = 0;
         LayoutBox? groupBox = null;
         ShapedText? groupShape = null;
         for (var i = start; i < end; i++)
@@ -1221,17 +1369,13 @@ internal sealed class InlineLayout
             groupBox = null;
             groupShape = null;
         }
-        return total + LayoutUnit.Ceil(group);
+        return (float)(total + LayoutUnit.Ceil(group));
     }
 
     static float LineWidth(List<Piece> pieces, LineRange range)
     {
-        var width = 0f;
         var trailing = TrailingStart(pieces, range.Start, range.End);
-        for (var i = range.Start; i < range.End; i++)
-            if (!pieces[i].Removed && (i < trailing || pieces[i].Kind != PieceKind.Cluster))
-                width += pieces[i].Width;
-        return width;
+        return SnappedWidth(pieces, range.Start, range.End, i => !pieces[i].Removed && (i < trailing || pieces[i].Kind != PieceKind.Cluster));
     }
 
     /// <summary>Where the spaces that hang at the end of a line begin (they don't count for its width).</summary>
@@ -1260,19 +1404,30 @@ internal sealed class InlineLayout
     /// </summary>
     static int EllipsisCut(List<Piece> pieces, LineRange range, float? available)
     {
-        var width = 0f;
-        Piece? first = null;
+        // The text items before the open one, each rounded up, and the open one's width so far (LineTruncator::EllipsizeChild:
+        // an item's offset on the line and what of the room is left for it; ShapeResult::OffsetToFit in the item).
+        var (closed, open) = (0d, 0d);
+        Piece? first = null, item = null;
         for (var i = range.Start; i < range.End; i++)
         {
             var piece = pieces[i];
             if (piece.Removed || piece.Kind is PieceKind.Close or PieceKind.Placeholder or PieceKind.Break)
                 continue;
+            if (piece.Kind != PieceKind.Cluster || piece.Box != item?.Box || piece.Shaped != item.Shaped)
+            {
+                closed += LayoutUnit.Ceil(open);
+                open = 0;
+                item = piece.Kind == PieceKind.Cluster ? piece : null;
+            }
             var content = piece.Kind is PieceKind.Cluster or PieceKind.Atomic;
-            if (content && first != null && (available is { } space ? width + piece.Width > space + 0.01f : piece.Box != first.Box))
+            if (content && first != null && (available is { } space ? closed + open + piece.Width > space : piece.Box != first.Box))
                 return i;
             if (content)
                 first ??= piece;
-            width += piece.Width;
+            if (item is null)
+                closed += piece.Width;
+            else
+                open += piece.Width;
         }
         return range.End;
     }
@@ -1280,7 +1435,8 @@ internal sealed class InlineLayout
     GlyphRun EllipsisRun(ComputedStyle style)
     {
         var font = FontFor(style);
-        var shaped = Shape("\u2026", Fonts.ResolveFor(0x2026, font) ?? font, style);
+        // Without letter spacing: Blink adds that to a paragraph's own text only (LineTruncator::SetupEllipsis).
+        var shaped = Shape("\u2026", Fonts.ResolveFor(0x2026, font) ?? font, style, spacing: false);
         var run = new GlyphRun { Font = shaped.Font, Style = TextStyleFor(style) };
         run.Glyphs.AddRange(shaped.Glyphs);
         run.Width = shaped.Clusters.Sum(c => c.Width);
@@ -1320,19 +1476,27 @@ internal sealed class InlineLayout
                     : Fixed(st.MarginRight) + st.BorderRight + Fixed(st.PaddingRight);
             }
         }
-        var best = 0f;
-        var width = 0f;
-        var pendingSpaces = 0f;
+        var best = 0d;
+        var width = 0d;
+        var pendingSpaces = 0d;
         var atLineStart = true;
         // Text items round up to LayoutUnits: the open item's raw width is kept apart from the
         // closed width so that rounding it adds no float error (a 1/64 px short sum wraps the line).
-        var itemWidth = 0f;
+        var itemWidth = 0d;
         LayoutBox? itemBox = null;
         ShapedText? itemShape = null;
+        // The min-content size of text that wraps goes by each word's positions in the item's shape, both rounded up, so a word
+        // inside an item may come out 1/64 px under its own width rounded up (HandleTextForFastMinContent, ShapeResult::CachedWidth).
+        var position = 0d;
+        var itemStart = 0d;
+        // The spaces at the end of the items closed so far: they count once something follows on the line.
+        var trailingSpaces = 0d;
         void CloseItem()
         {
-            width += LayoutUnit.Ceil(itemWidth);
-            itemWidth = 0;
+            var end = LayoutUnit.Ceil(itemStart + itemWidth);
+            width += end - LayoutUnit.Ceil(itemStart);
+            trailingSpaces += LayoutUnit.Ceil(itemStart + itemWidth + pendingSpaces) - end;
+            itemWidth = itemStart = pendingSpaces = 0;
             itemBox = null;
             itemShape = null;
         }
@@ -1340,17 +1504,20 @@ internal sealed class InlineLayout
         {
             if (piece.Kind != PieceKind.Cluster || piece.Box != itemBox || piece.Shaped != itemShape)
                 CloseItem();
+            var from = position;
             if (piece.Kind == PieceKind.Cluster)
             {
                 itemBox = piece.Box;
                 itemShape = piece.Shaped;
+                if (piece.Cluster!.Start == 0)
+                    from = 0;
+                position = from + piece.Width;
             }
             if (piece.Kind == PieceKind.Break)
             {
                 CloseItem();
-                best = MathF.Max(best, width);
-                width = 0;
-                pendingSpaces = 0;
+                best = Math.Max(best, width);
+                width = trailingSpaces = 0;
                 atLineStart = true;
                 continue;
             }
@@ -1365,24 +1532,31 @@ internal sealed class InlineLayout
             else
             {
                 if (piece.Kind == PieceKind.Cluster)
+                {
+                    if (min && piece.Wraps && itemWidth == 0)
+                        itemStart = Math.Max(0, from - pendingSpaces);
                     itemWidth += pendingSpaces + piece.Width;
+                    pendingSpaces = 0;
+                }
                 else
-                    width += pendingSpaces + piece.Width;
-                pendingSpaces = 0;
+                    width += piece.Width;
                 if (piece.Kind is PieceKind.Cluster or PieceKind.Atomic)
+                {
+                    width += trailingSpaces;
+                    trailingSpaces = 0;
                     atLineStart = false;
+                }
             }
             if (min && (piece.BreakAfter || (piece.AnywhereMin && piece.Kind == PieceKind.Cluster)))
             {
                 CloseItem();
-                best = MathF.Max(best, width);
-                width = 0;
-                pendingSpaces = 0;
+                best = Math.Max(best, width);
+                width = trailingSpaces = 0;
                 atLineStart = true;
             }
         }
         CloseItem();
-        return MathF.Max(best, width);
+        return (float)Math.Max(best, width);
     }
 
     static float Fixed(Length length) => length.IsValue && !length.HasPercent ? LayoutUnit.Truncate(length.Pixels) : 0;

@@ -3136,7 +3136,7 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   switches applied at once and kept in `settings.json`; the slots opened, deleted and their damaged saves answered; Save
   and Load Character through the picker (Documents, home, the roots, the recent places; only the rows near the view
   made). Against Chromium: 28 fixtures as the main frame, all within the limits but the picker's eight at 1.65, held
-  with the user's word (Q34). Found: the engine's `ch` and `ex` are half an em (`Docs/Engine-Plan.md`, small tasks)
+  with the user's word (Q34). Found: the engine's `ch` and `ex` are half an em (`Docs/Engine-Plan.md`, small tasks; mended 2026-12-23)
   (`Docs/Game/Foundation.md`, "How it works", step 10).
 - **2026-11-15, GM1 step 9 done (the branch `gm1-step9`):** the start screen, the character's page and its top bar, the
   in-game menu and About (GM1-2, GM1-P12; Q2, Q5–Q8, Q10, Q11, Q16, Q16b, Q20), their looks and wordings approved by the
