@@ -70,9 +70,12 @@ poisons among them, and GM5-17, the turn list knows what is certain.
 ### Earlier decisions that bind GM6
 
 - **R1–R29** (port task 3) and **P1–P31** (task 9), in `Docs/Engine-Plan.md`: the shops' sizes, who buys what, the anvil's
-  prices, the recipes' price, the ten Health and Mana Potions always there. GM6-3 replaces P15's six hours.
+  prices, the recipes' price, the ten Health and Mana Potions always there. GM6-3 replaces P13's and P15's six hours.
+- **DG41** (task 14): GM16's new goods join the General Store's weighted draw. GM6-3 replaces its six hours and GM6-8 its
+  Camping Supplies "sometimes sold out".
 - **GM5-6** ("make all true to text"): what the consumables do in battle.
-- **GM4-P2:** resting and camping are GM6's. **GM4-18:** the carriage is used on the map (GM4); GM6 sells it.
+- **GM4-P2:** resting and camping are GM6's, and with them the arrival's second sentence, "You can rest here." (B5).
+  **GM4-18:** the carriage is used on the map (GM4); GM6 sells it (B2).
 
 ### The manager's decisions (GM6-P1–GM6-P13, 2026-12-23)
 
@@ -94,7 +97,8 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 - **GM6-P8 The cheapest place (GM6-5)** is known by the item's kind: Hearth Home's 90 % for weapons and armour, the Institute's
   85 % for staffs, wands and clothing, else the full price; then the hero's own discounts.
 - **GM6-P9 The region's rarer ingredients come from the data,** never from what happens to be loaded (A 15). Until GM9 and
-  GM10 bring the enemies and forage tables, a table made from the old ones stands in.
+  GM10 bring the enemies and forage tables, a table made from the old ones stands in; the three new regions have no rarer
+  ones of their own until then.
 - **GM6-P10 The counts** (items sold, potions brewed, items reforged, bows reforged) are fields of the save from the first
   version that has a shop.
 - **GM6-P11 The window is one frame** with a room behind it, used again by GM7, GM11 and GM13. Until the pictures exist the
@@ -115,7 +119,7 @@ These faults are mended without a question, because the text or an earlier decis
 | T 5 the anvil's options are squeezed into a narrow column | they have the room's whole width |
 | T 6 two equal swords change for the price of one | GM6-10 |
 | T 7, A 19 Escape stops working after a purchase | it always closes the window |
-| T 8 two prices for one thing | the details show the price you pay or get |
+| T 8 two prices for one thing | the details show the price you pay or get (the rule is A4's, the screens' part B2's and B4's) |
 | T 11 selling doesn't ask for a waiting encounter | the same locks for both |
 | T 12, A 18 a favourite's mark outlives the last copy | it goes with it |
 | T 15, A 20 texts that can't be read on their ground | inks that can (GM1's palette) |
@@ -169,10 +173,10 @@ do all of it.
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
 | B1 | Captures of the old windows: every shop, tab and state, the rooms masked | M | | yes; the PC's Chromium makes the ones the repo keeps |
-| B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store | L | A4, B1 | yes |
-| B3 | The anvil's tab | M | A5, B2 | yes |
-| B4 | The Apothecary's window | L | A6, B2 | yes |
-| B5 | Use in the pack; the map's buttons, Rest and Camp | M | A6, A7; GM4's D1 | yes |
+| B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
+| B3 | The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
+| B4 | The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
+| B5 | Use in the pack; the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
 
 ### Wave C: looks and sounds (each a sample first, approved, then the rest)
 
@@ -275,7 +279,7 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
 
 - **`StockRules`**: the level bands, how likely a rarity and a spell's tier are at a level, the sampler (a rarity first, then a
   good of it: two draws each), and the clock. `Window` is now 720 minutes, so new goods come at 00:00 and 12:00 (GM6-P3);
-  `NextGoodsAt` says when, for the window's "new goods in …"; `GoodsChanged(seen, now)` says that what an open shop shows is
+  `NextGoodsAt` says when, for the window's header; `GoodsChanged(seen, now)` says that what an open shop shows is
   no longer true (GM6-3, GM6-P4). A clock turned back counts as changed too, as in the old game.
 - **`StockMaker.StockUp`** makes all of a settlement's goods in one go: its own offers (which take places of the armour),
   weapons, armour, clothing, the General Store's kinds, a castle city's spells, staffs and wands, then the counts. No two pieces of
@@ -352,7 +356,7 @@ noticed. Two can't show with the game's own data: that a finer part is limited b
 **Later the same day, by the user's answers:** two alike worn at once read "Your pack · main hand" and "Your pack · off hand"
 (a companion's "Alda · main hand"; GM6-19). An `AnvilOption` also knows the whole price with it, and
 `ShopRules.FormatChange` writes a saving with a minus: where a part makes the reforge cheaper, its row shows "−10 Gold · 80
-Silver" and under it what the whole reforge would then cost (GM6-20; how that looks is step B2's). Ten broken rules, all noticed.
+Silver" and under it what the whole reforge would then cost (GM6-20; how that looks is step B3's). Ten broken rules, all noticed.
 
 ### Step A2: the consumables, ingredients and recipes (2026-12-23)
 
@@ -377,7 +381,7 @@ them. In `Game/Statventure.Game.Data/`:
   tests' and the game's own data's, refuses it. A recipe is out too when its product or an ingredient isn't there, or when
   an earlier recipe takes the same three.
 - **GM6-12:** Antidote, Clarity Draught and Purging Elixir aren't drunk outside a battle, and their texts end with "Only in
-  battle." Nothing else in them changed. Panacea stays as it was.
+  battle." Nothing else in them changed but the Purging Elixir's turn (GM5-25). Panacea stays as it was.
 - **For the next steps**, all on `ItemCatalogue`: `GeneralGoods` (Camping Supplies and the 8 traps), `AlchemyGoods` (52),
   `IngredientsOf(rarity)`, `RecipeOf(three ids)` in any order.
 - **Words:** `EffectWords` is the old `describeEffect`. `IngredientSources` says where an ingredient is found; it is **a
@@ -385,7 +389,7 @@ them. In `Game/Statventure.Game.Data/`:
 
 The inventory's Consumables and Ingredients tabs show what is owned, with the old details; Dev Mode's catalogue lists both in
 the old order. There is no Use button yet (B5), and a picture's box stays dark until C4 to C6. The details' "Sell price" is
-still half the full price; the hero's own (T 8) is A4's.
+still half the full price; the hero's own (T 8) comes with B2, by A4's rule (`TradeRules.SalePriceOf`).
 
 **The converter** (`OldItemFiles`, `STATVENTURE_ITEM_DATA=write`) writes all 279 item and recipe files. `alchemy-data.js` is
 JavaScript, so it takes them from the oracle's `town-data.json`. Races, masterworks and artifacts were written again, because
@@ -398,7 +402,7 @@ are the old lists; each recipe is found in all six orders; each check and each w
 
 ### Step A4: buying and selling (2026-12-23)
 
-`Shops/TradeRules.cs`, rules only: a hero and the goods in, the hero and the goods after it out. No screen yet (B1).
+`Shops/TradeRules.cs`, rules only: a hero and the goods in, the hero and the goods after it out. No screen yet (B2).
 
 - **`Buy`** names the thing, not its place on the shelf (GM6-P4). It takes one off the shelf, pays, and puts it at the pack's end;
   nothing is put on. A settlement's own offer takes its items instead of coins (Bloody Mary: five Blood Crystals), the first in the
@@ -413,7 +417,8 @@ are the old lists; each recipe is found in all six orders; each check and each w
   above what the piece would cost the hero at the cheapest place for its kind (GM6-5, GM6-P8): 90 % for weapons and armour, 85 %
   for staffs, wands and clothing, the full price for the rest, less the hero's own discount.
 - **`QuestionBefore`** (GM6-7) gives the question to ask, or none: before a favourite goes, one or many, and before a "Sell all" with
-  something rare or better in it. The questions are the old ones' words.
+  something rare or better in it. The two "Sell all" questions are the old ones' words; the one for a single favourite is new
+  ("This item is favorited. Sell X for Y?"), as the old game didn't ask there.
 - **`TradeBonuses`** holds what changes prices. The classes' parts of it (the Salesman's sale, later discounts) are handed in until GM8.
 
 **The caller's part:** asking `StockUp` for the goods of now before a purchase, and one rule for when the hero may trade at all, the

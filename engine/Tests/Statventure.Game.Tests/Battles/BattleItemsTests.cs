@@ -181,10 +181,11 @@ public class BattleItemsTests
         var happened = table.Use("Draught of Vigor", friend);
         Assert.Equal(new ItemUsed("hero", "friend", CauseOf("Draught of Vigor"), 4), happened[0]);
         Assert.Equal([Id("Tripwire"), Id("Potion of Mana"), Id("Draught of Vigor")], hero.Sheet.Gear!.Items);
-        table.Use("Draught of Vigor", hero);
-        // A star outlasts the last copy, as in the old battle.
-        Assert.Equal([Id("Tripwire"), Id("Potion of Mana")], hero.Sheet.Gear!.Items);
         Assert.Equal([Id("Draught of Vigor")], hero.Sheet.Gear.Favourites);
+        table.Use("Draught of Vigor", hero);
+        // The star goes with the last copy, as everywhere (GM6's faults T 12 and A 18); in the old battle it stayed.
+        Assert.Equal([Id("Tripwire"), Id("Potion of Mana")], hero.Sheet.Gear!.Items);
+        Assert.Empty(hero.Sheet.Gear.Favourites);
         Assert.Equal(Refusal.NotCarried, table.Battle.WhyNotUse(Id("Draught of Vigor"), hero));
         // A trap for oneself names nobody.
         Assert.Equal(new ItemUsed("hero", null, CauseOf("Tripwire"), 2), table.Use("Tripwire", friend)[0]);

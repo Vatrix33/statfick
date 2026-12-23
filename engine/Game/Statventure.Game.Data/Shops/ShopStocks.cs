@@ -72,8 +72,8 @@ public sealed record ApothecaryStock
     [Field(2)] [Help("Its potions and poisons.")] public IReadOnlyList<ShopEntry> Potions { get; init; } = [];
     [Field(3)] [Help("Its ingredients: every common one, then the region's rarer ones.")] public IReadOnlyList<ShopEntry> Ingredients { get; init; } = [];
 
-    /// <summary>The recipes offered, by product. One the hero has learned since stays in the list and isn't offered.</summary>
-    [Field(4)] [Help("The recipes it offers, by the ids of what they make.")] public IReadOnlyList<string> Recipes { get; init; } = [];
+    /// <summary>The recipes offered, by their own ids. One the hero has learned since stays in the list and isn't offered.</summary>
+    [Field(4)] [Help("The recipes it offers, by the recipes' own ids.")] public IReadOnlyList<string> Recipes { get; init; } = [];
 
     public bool Equals(ApothecaryStock? other) =>
         other is not null && Window == other.Window && Potions.SequenceEqual(other.Potions) && Ingredients.SequenceEqual(other.Ingredients)
