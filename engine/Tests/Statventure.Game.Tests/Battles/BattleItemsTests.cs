@@ -1251,7 +1251,7 @@ public class BattleItemsTests
         var table = new Table(hero, foe);
         table.Use("Tripwire");
         table.Use("Tripwire");
-        Assert.Equal(2, table.Battle.TrapsOf(BattleSide.Party));
+        Assert.Equal(["trap:Tripwire", "trap:Tripwire:2"], hero.Effects.Select(timed => timed.Key));
         table.Do(battle => battle.EndTurn());
         foreach (var left in new[] { 1, 0 })
         {
@@ -1284,6 +1284,9 @@ public class BattleItemsTests
                 // Nothing to cure: only where there was nothing at all.
                 Assert.Equal(lifts || poisoned ? 0 : 1, happened.OfType<NothingToCure>().Count());
             }
+        var (idle, other) = (Hero(["Panacea"]), Foe());
+        var told = new Table(idle, other).Use("Panacea", idle);
+        Assert.Equal((1, 0), (told.OfType<NothingToCure>().Count(), told.OfType<LossesLifted>().Count()));
     }
 
     [Fact]

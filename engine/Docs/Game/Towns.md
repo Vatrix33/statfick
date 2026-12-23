@@ -55,6 +55,15 @@ Six that the steps raised, asked the same day:
   the whole reforge costs with it. (Not "0 Silver", as before; not the total alone.)
 - **GM6-21 The anvil's list: "Worn first (Recommended)".** Before the spare ones of the same piece, as A5 built it. (Not after.)
 
+Three from step A6 and beside it, asked the same day:
+
+- **GM6-22 The Apothecary's new texts: "Yes, all of them (Recommended)".** Where the old game was silent or gave a wrong reason, the
+  words A6 wrote stand (full and empty boxes, three that make nothing, an Undead, a potion that can't be drunk).
+- **GM6-23 The Triage Pouch's text: "Drop 'in battle' (Recommended)".** "Healing you receive +10%", as it works everywhere since
+  GM6-13; it still says that resting and camping aren't raised. (Not a longer text; not its old one.)
+- **GM6-24 "Three recipes you don't know yet": "The true number (Recommended)".** The Apothecary says how many she really has, and has
+  her own line when the hero knows all. (Not the old fixed sentence.) For B4.
+
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
 
@@ -111,7 +120,7 @@ These faults are mended without a question, because the text or an earlier decis
 | T 12, A 18 a favourite's mark outlives the last copy | it goes with it |
 | T 15, A 20 texts that can't be read on their ground | inks that can (GM1's palette) |
 | T 16 "HP fully restored" to one who can't be healed; "enough coin" for a sold-out piece | texts for each |
-| A 2 (outside battle), A 5 wrong reasons for not drinking | the true reason |
+| A 4 (outside battle), A 5 wrong reasons for not drinking | the true reason |
 | A 13 a potion kept is "recovered after placing it" | "kept" |
 | A 17 what lies in the boxes can be sold | it counts as used |
 | A 21, A 22 buttons without a word, panels that jump | a reason on each, a fixed line for messages |
@@ -151,7 +160,7 @@ do all of it.
 | **A3** | **Done 2026-12-23.** Stock: bands, weights, the sampler, each shop's goods, the twelve hours, Camping Supplies | M | A1, A2 | yes |
 | **A4** | **Done 2026-12-23.** Buying and selling: `spend`, the bonuses, GM6-5's limit, GM6-7's questions, what each shop takes | M | A3 | yes |
 | **A5** | **Done 2026-12-23.** The anvil: what can be reforged, the options, the price, the new piece, whose piece it is | M | A1 | yes |
-| A6 | The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
+| **A6** | **Done 2026-12-23.** The Apothecary: its stock, recipes, brewing, potions outside battle | M | A2, A3 | yes |
 | A7 | Rest and camp | S | GM4's C1 | yes |
 | A8 | Shops, recipes and counts in the save | S | A3, A6; GM4's B3 | yes |
 
@@ -280,18 +289,19 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
 - **Camping Supplies** (GM6-8, GM6-P7) are out of the draw and one row more, the last one, their count drawn after all the
   others: everything else is what it would be without them.
 - **`RarerIngredients(stock)`**: how many kinds the Apothecary really has (GM6-14), sold-out ones too. A region's ingredients
-  come from a table handed in (GM6-P9); a region that isn't in it has none.
+  come from a table handed in (GM6-P9); a region that isn't in it has none. The table is there since
+  A6 (`IngredientSources.ByRegion`).
 - **`ShopOffers.In`** reads a settlement's own offers from both kinds of record that can have one, `forge.masterwork` and
   `item.artifact`. The game has one: Bloody Mary in Ravenwatch.
 - **`ShopStocks`** (`shop.stocks`, with `shop.settlement`, `shop.apothecary`, `shop.entry`) is what a save will hold (GM6-P10). The
   save's own record doesn't have it yet (A8).
 - **What goes in:** `ShopGoods`, the lists the shops draw from, in the old game's order (the order decides which good a draw hits),
-  made by `ShopGoods.Of(catalogue)` from step A2's records but for the regions' ingredients (GM6-P9) and the spells (GM7);
+  made by `ShopGoods.Of(catalogue)` from step A2's records but for the spells (GM7);
   and `ShopSettlement` (region, castle city or town, whether Vampiric pieces are sold), until GM4's settlements fill it. `StockSettings` has the window's length and what every General Store has; the comparison with the old game
   sets 360 minutes and nothing.
 
 **Left out, each where it belongs:** buying and selling (A4), the anvil and paying (A5), brewing (A6), correcting a
-damaged stock in a save and leaving out goods whose time is over (A8), the table of the regions' ingredients.
+damaged stock in a save and leaving out goods whose time is over (A8).
 
 **Checked** against the old game's results, draw by draw, the same goods, counts and number of draws: the odds and the sampler
 (`StockRulesTests`), 107 settlements' stocks and 109 Apothecaries' at every band's ends (`OldStockTests`). Of 42 saved
@@ -409,7 +419,7 @@ are the old lists; each recipe is found in all six orders; each check and each w
 **The caller's part:** asking `StockUp` for the goods of now before a purchase, and one rule for when the hero may trade at all, the
 same for both (fault T 11: no battle, no encounter waiting, not on the way).
 
-**Left out, each where it belongs:** the Apothecary's shelves and recipes (A6), the save's counts (A8), Hearth Home's shop (GM13), the
+**Left out, each where it belongs:** the save's counts (A8), Hearth Home's shop (GM13), the
 Magic Tower's and the Institute's (GM7), what the carriage's purchase changes (GM4: only its price is here).
 
 **Checked** (`OldTradeTests`): the old game's 106 visits (`town-trade`), each purchase and sale from the state the old game was in: all
@@ -418,6 +428,50 @@ test counts them: three sales with a Treasure Seeker pay less (GM6-5), 63 go wit
 (T 12), 87 refusals name the true reason (T 16). Two sales with a spell's tome wait for GM7. By hand (`TradeRulesTests`): the
 limit for each kind, the questions, the refusals. 56 broken rules tried: 50 noticed; three of
 the rest were code that did nothing and is gone, three now have a test.
+
+### Step A6: the Apothecary (2026-12-23)
+
+Rules only, as A4: a hero, the goods and the boxes in, the same after it out. No screen yet (B4, B5).
+
+- **Her shelves** are bought from and sold to through `TradeRules`, by the rules of every shop (GM6-5, GM6-7, GM6-P4). Two things
+  are hers alone, both handed in: `Buy`'s `always` are the Health and Mana Potions that never run out
+  (`StockMaker.AlwaysAtApothecary(level)`; the goods stay the very same), and the `inUse` of `SellableIn`, `UnstarredIn` and `Sell` is
+  what lies in the boxes (fault A 17): it is still in the pack, but it can't be sold. Too poor, she names the thing.
+- **`AlchemyRules`**, recipes: `Known` (the two from the start and the learned ones, the plainest first, then by name), `Offered` (the
+  stock's, less those learned since), `PriceOf` (ten times the potion's full price; no discount touches it) and `Learn`. What is learned
+  is a list of recipe ids in the order they were bought: that is what the save will hold (A8). One whose mod is gone stays in it
+  and does nothing.
+- **`Cauldron`**: three boxes, each an ingredient's id or empty; not saved. `Put` fills the first empty one, `Take` empties one, `Clear` all,
+  `Fill` lays a known recipe's three there whatever lay there before. `Loose` lists the pack's ingredients less what is in the
+  boxes, for the ingredients' list. A recipe that takes two of one ingredient works (only a mod can have one).
+- **`Brew`**: the three make what the recipe says in any order, and it is in the pack at once, at its end (GM6-4); the first copies of the
+  ingredients go, a favourite's star with the last one (A 18). One potion at a time, no draw, no failure. **Three that make
+  nothing and three whose recipe the hero doesn't know get the same answer**, and nothing is used: nobody finds a recipe by trying.
+- **`PotionRules`** (in `Items/`), potions outside a battle: `DrunkOutside` (which ones have a Use button: the ten Health and Mana
+  Potions and Panacea), `WhyNot` and `Drink`, by the hero or a companion, always out of the hero's pack.
+  - They restore what they do in a battle (GM6-13): what the drinker wears for healing received, times what the hero, who gives
+    it, wears for healing given; of a masterwork that has both, the hero's own potion gets the larger alone. **One rule for both
+    places, `ItemRules.HealingFactor`;** the battle's own is gone. The Quartermaster's 5 % and 15 % (GM8) are `PotionBonuses`; a draw is
+    taken only when there is a chance to keep the potion.
+  - Nothing heals an Undead, hero or companion: a Health Potion is refused, Panacea still gives its Mana.
+- **Every refusal is a value and a text** (`CauldronRefusal`, `RecipeRefusal`, `PotionRefusal`), and gives back the very same hero, boxes and
+  companions. The old game was silent for a full or an empty box (A 21), and blamed "full strength" for an Undead (A 5).
+- **`IngredientSources.ByRegion`** is the table A3 asked for (GM6-P9): what is foraged in a region and what its ordinary enemies drop,
+  in the old order, whether a battle was fought or not (A 15). It is part of that stand-in, until GM9 and GM10. `ShopGoods.Of`
+  puts it in, so an Apothecary has her region's rarer ingredients in the game now, and `RarerIngredients` says how many (GM6-14).
+
+**The caller's part:** the goods of now (`StockUpApothecary`, with `Known` as what isn't offered), one rule for when the hero may trade,
+brew or drink at all, and the counts of GM6-P10: one potion for each `Brewing.Product`, `Sale.Count` items.
+
+**Left out, each where it belongs:** the counts, the learned recipes and the stock in the save (A8), who the companions are (GM11),
+the classes that change a potion (GM8: the Quartermaster; Red Triage of the Sanguine Medic), the window and its words (B4), Use in the pack (B5).
+
+**Checked.** `OldApothecaryTests`: of all the ways to put two or three of the 56 ingredients together the same 62 make something, in all
+six orders; the old game's 92 visits (`town-brewing`), each click from the state the old game was in, with its purse, pack,
+favourites, shelves, recipes, boxes and words. `OldPotionTests`: all 330 cases of `town-potions`, 804 uses alike, 164 otherwise on purpose.
+Both name each difference with its fault or decision and count it. `OldStockTests`: the regions' table is the old one for all 18
+regions. By hand (`AlchemyRulesTests`, `PotionRulesTests`, one in `BattleTurnsTests`): each change above. The last one also closes a gap
+of GM5's: no test noticed when healing gear did nothing in a battle. 117 mutations, all noticed (seven only after new tests).
 
 ## Checks by hand on Linux
 
@@ -430,4 +484,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A1 done** (the same cloud session, plain Node): the old towns' results.
 - **2026-12-23, A3 done** (the same cloud session): the shops' goods, rules only.
 - **2026-12-23, A5, A2 and A4 done** (the same cloud session, in this order): the anvil's rules, the records, buying and selling.
-  Next: A6 (the Apothecary), then B1.
+- **2026-12-23, A6 done** (the same cloud session): the Apothecary's recipes, brewing, potions outside battle, rules only. GM6-22 to
+  GM6-24 answered. Next: B1 (the old windows' captures, being made), then B2.

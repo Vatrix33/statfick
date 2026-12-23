@@ -73,11 +73,12 @@ mannequins since step 18's batch 2a), and step 4's samples and steps 9's and 13'
 machine without a GPU can make; every design doc has its steps with what each needs, its open questions and a Status.
 - **GM4** (`Docs/Game/World.md`): the weather's rules (step A3) and the three new regions' designs (A6) are there. Open:
   GM4-19 to GM4-47.
-- **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn and the blows (A1 to A4), the figures'
+- **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
   battle machine (B1), skinning once a mesh (B2: owed are its times on the PC and 37 broken rules to try), the old
-  screen's captures (C1). **Next:** A5, what the consumables do in battle.
+  screen's captures (C1). **Next:** A6 (statuses and reactions), A8 (the classes' effects), C2 (the screen).
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
-  buying and selling, the anvil (A1 to A5). **Next:** A6, the Apothecary. Open: GM6-15.
+  buying and selling, the anvil, the Apothecary (A1 to A6). **Next:** B1 (captures of the old windows, being made), B2 (the shop window).
+  Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
 word.** GM2 ran from 2026-11-15 (the user's go) to
@@ -1715,13 +1716,17 @@ the design and the tests):
   change of equipment during a battle (GM5-11). The manager's GM5-P1 to GM5-P16. The same day, with GM6's questions: an
   effect lasts as many whole turns as its text says (GM5-16), the list of the next turns shows what is certain (GM5-17). And from
   the steps (GM5-18 to GM5-21, the recommendations): the Bloodmoon Chalice drinks from all damage, a greyed-out action says why in
-  a tooltip, Greater Hellish Rebuke's question looks like the other pickers, a victory without loot has one "Continue".
+  a tooltip, Greater Hellish Rebuke's question looks like the other pickers, a victory without loot has one "Continue". And seven
+  more (GM5-22 to GM5-28): only what cures everything gives waiting Action Points back; two traps of a kind on one bearer both wait (not the
+  recommendation); immunity holds against Tripwire and Gravity Well; a Purging Elixir protects an ally through their next turn; a
+  battle is won the moment the last enemy falls; each hero's true EXP is shown; a first kill's certain drop counts when it is taken.
 - **Decisions for GM6 (2026-12-23, on the user's go):** `Docs/Game/Towns.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM6": GM6-1 to GM6-14, all answered; not the recommendation: the rooms as finished pictures (GM6-1), new
   goods every 12 hours instead of 6 and changed at once with a message (GM6-3, the user's own words), brewed potions
   straight into the pack (GM6-4). The manager's GM6-P1 to GM6-P13. From the steps, the same day (GM6-16 to GM6-21, the recommendations): rest and
   camp don't heal whom nothing can heal, a mod's artifact lies on the Blacksmith's rack, Camping Supplies stand last, and on the
-  anvil two alike are told apart by the hand, a cheaper part shows its saving and the whole price, worn pieces come first. Open:
+  anvil two alike are told apart by the hand, a cheaper part shows its saving and the whole price, worn pieces come first. And three
+  more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes. Open:
   GM6-15, how many pictures of each room.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
@@ -5857,6 +5862,16 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   the game's data and show in the inventory and Dev Mode's catalogue (A2). Buying and selling, rules only, held to the old
   shops' 106 visits (A4), and the anvil's, held to 802 cases of the old forge and 71 visits (A5). `Docs/Game/Towns.md`,
   "How it works".
+- **GM5 step C1 (2026-12-23, the same cloud session).** The old battle screen captured in 40 states at both scales. Its pages showed that
+  the engine laid out some grids, flex boxes and lines otherwise than Chromium; mended after Blink's source, with 280 drawn
+  boxes measured in Chromium beside the hand-made fixtures. `Docs/Game/Combat.md`, "Step C1".
+- **GM5 steps A5 and A9 (2026-12-23, the same cloud session).** A fighter can use every consumable, lay the eight traps, guard, evade,
+  meditate and run (A5, held to 216 old fights action by action); the fallen pay EXP, silver and loot, and a battle ends in victory,
+  defeat or escape (A9, held to 140 old battles). The user's GM5-22 to GM5-28 built in where they are rules. `Docs/Game/Combat.md`,
+  "How it works".
+- **GM6 step A6 (2026-12-23, the same cloud session).** The Apothecary's shelves, recipes and cauldron, and potions outside a battle, rules
+  only: held to 92 old visits and 330 cases of potions, and to every way of putting two or three ingredients together.
+  `Docs/Game/Towns.md`, "Step A6".
 
 ## Milestones
 

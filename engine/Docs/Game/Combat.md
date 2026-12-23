@@ -77,6 +77,23 @@ Four that steps A4 and C1 raised, asked the same day:
 - **GM5-21 A victory without loot: "One 'Continue' (Recommended)".** With loot the two old buttons, without it a single one. (Not
   "Discard items" and "Keep all items" for nothing.)
 
+Seven that steps A5 and A9 raised, asked the same day:
+
+- **GM5-22 Cures and Action Points that wait to be taken off: "Only what removes all (Recommended)".** Panacea, Purging Elixir and
+  the like give them back too; an Antidote and a Clarity Draught don't. (Not any cure; not none, as in the old game.)
+- **GM5-23 A second trap of the same kind on one bearer, not the recommendation: "Both wait".** Two of a kind lie there and go off
+  one after the other. (Not refused; not the second in the first one's place, as in the old game.)
+- **GM5-24 Immunity against Tripwire and Gravity Well: "Immune to them too (Recommended)".** Whoever nothing harmful can hold loses
+  no Action Points to them. (Not as in the old game, which let them through.)
+- **GM5-25 Purging Elixir handed to an ally: "Through their next turn (Recommended)".** One turn, as every other effect of one; the text
+  says so now ("Removes every negative effect, and none can take hold. The protection lasts 1 turn."). (Not only until it begins.)
+- **GM5-26 When a battle ends: "When the last enemy falls (Recommended)".** Won at once; nothing more hurts anybody. In the old game
+  the next turn still began, and its burn or poison could lose the battle.
+- **GM5-27 The EXP shown after a battle: "What each hero got (Recommended)".** The true number, one's own bonus (Studious Quill) in it.
+  (Not the same number for all.)
+- **GM5-28 Drops certain at the first kill: "When you take the loot (Recommended)".** Left behind or lost, such a drop comes again at the
+  next kill. (Not at the kill itself.) For GM13.
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
@@ -228,7 +245,7 @@ are the surveys' own numbers. The last column is the decision on it.
 | 21 | Rewards left open when the game closes lose their potions and key items | B21 | read | told |
 | 22 | The AI counts changes to Mind and Vitality as nothing | B33 | run | GM5-12 |
 | 23 | The AI stuns those who can't be stunned, and values many effects at nothing | B12, B13 | read | GM5-12 |
-| 24 | The AI's forecast leaves out a dozen things the real blow counts, and plans others' turns with the wrong AP | B14, B15 | read | GM5-12, GM5-P5 |
+| 24 | The AI's forecast leaves out a dozen things (a Spell Rune Trap among them) the real blow counts, and plans others' turns with the wrong AP | B14, B15 | read | GM5-12, GM5-P5 |
 | 25 | Kugelblitz's dearer spells end before the marked enemy's next turn | F2 | run | GM5-6 |
 | 26 | Vampiric armor heals an Undead, whom nothing else heals | F5 | run | GM5-6 |
 | 27 | Potions and heal spells go around the Connected Balancer | B3 | run | GM5-6 |
@@ -277,7 +294,7 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
 | Weather | the natural weather's effects | Control Weather GM7; how rain and snow look on the stage GM10 |
 | Stage | formations, figures, camera, effects; a plain ground | the regions' stages GM10 |
 | Way in | Dev Mode's combat test | travel's encounters GM10, guild GM11 |
-| Way out | rewards, defeat to the nearest settlement (needs GM4's B1 and C1) | |
+| Way out | rewards, defeat; the way to the nearest settlement (needs GM4's B1 and C1) | |
 
 ## How the parts fit together
 
@@ -291,8 +308,9 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
 - `TurnOrder`: the meter, the next turn, the forecast of the next ten.
 - `TurnStart` and `TimedEffects`: what happens at a turn's start and in which order; durations.
 - `Blows`: the chances and amounts (computed), then the roll, then the order in which a loss of HP is dealt with.
-- `Falls` and `Rewards`: one place where a fighter dies (GM5-7), then EXP, silver and loot.
-- `Effects/`: one small class for each family of effect kinds; items, poisons, traps, stances, Meditate, Run.
+- `Falls` and `Rewards`: one place where a fighter dies (GM5-7), then EXP, silver and loot; `Bounty`, `BattleSpoils`.
+- `Battle.Applied.cs`: the data's effects turned into the battle's, for items, spells and skills alike; `Battle.Items.cs`,
+  `Battle.Traps.cs`, `Battle.Actions.cs` (Guard, Evade, Meditate, Run).
 - `Statuses` and `Reactions`: read from their records.
 - `Weather`: what the battle's weather changes, read from the kind's record.
 - `Mind/`: the AI: what it may know, its candidates, their scores, its memory.
@@ -336,11 +354,11 @@ but for the GPU run.
 | **A2** | **Done 2026-12-23.** `CombatRules`; `Battle`, `Fighter` and the numbers a fighter fights with | M | A1 | yes |
 | **A3** | **Done 2026-12-23.** The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
 | **A4** | **Done 2026-12-23.** Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
-| A5 | Effects and items: potions, poisons, traps, ingredients, stances, Meditate, Run | L | A4 | yes |
+| **A5** | **Done 2026-12-23.** Effects and items: potions, poisons, traps, stances, Meditate, Run | L | A4 | yes |
 | A6 | The twelve statuses and twelve reactions, as records | M | A5 | yes |
 | A7 | The weather in battle, as records | S | A5; the kinds' file is GM4's B10, whichever comes first makes it | yes |
 | A8 | The classes' old effect kinds (about 116) | L | A5 | yes |
-| A9 | Rewards, defeat, escape | M | A4 | yes |
+| **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
 | A10 | The AI | L | A5, A6 | yes |
 | A11 | The battle in the save | M | A5, GM4's B3 | yes |
 
@@ -392,39 +410,39 @@ The samples (D1), then the statuses, reactions and effects in batches; the sound
 
 `old-game/test-client/tests/` has 52 files; 47 of them touch the battle. Step A1 read the ones with GM5's rules function by
 function (by the functions' names and the messages of their checks) and gave each to a step. A step that has built its
-rules ticks its functions here. A check a decision overrules says so.
+rules ticks (✓) its functions here, where they stand for it. A check a decision overrules says so.
 
 | File | Function | For |
 | --- | --- | --- |
-| `potion-rework` | `checkPotionsInBattle` (36 checks), `checkPoisons` (14) | A5; barrier and debuffs by GM5-6, GM5-8 |
-| | `checkIngredientDrops` | A9 |
+| `potion-rework` | `checkPotionsInBattle` (36 checks), `checkPoisons` (14) | A5 ✓; barrier and debuffs by GM5-6, GM5-8 |
+| | `checkIngredientDrops` | A9 ✓ |
 | | `checkAssimilator`, `checkAlchemyClasses` | A8, GM8 |
 | | `checkAlchemySaves`: the active buff in a saved battle | A11; the rest GM6 |
 | | `checkAlchemyContent`, `checkApothecaryShop`, `checkRecipeOffers`, `checkBrewing`, `checkForaging`, `checkCollectQuests` | GM6, GM11 |
-| `trap` | the whole file | A5; the picker's trap count C2 |
-| `shop-rework` | `checkNewTraps`, `checkDoctorsOrdersHealing` | A5, A4 |
+| `trap` | the whole file | A5 ✓ (what classes add: GM8); the picker's trap count C2 |
+| `shop-rework` | `checkNewTraps`, `checkDoctorsOrdersHealing` | A5 ✓, A4 |
 | | the other seven | GM6 |
-| `enemy-healing` | enemies healed at a fifth, rounding, items, artifacts, life-steal, regeneration | A4, A5; the AI's forecast A10 |
+| `enemy-healing` | enemies healed at a fifth, rounding, items, artifacts, life-steal, regeneration | A4, A5 ✓; the AI's forecast A10 |
 | | class skills | A8, GM8; phases: GM9 |
 | `small-changes` | `runTargetHighlightChecks` | C4; its checks of the classic view fall away (GM5-1) |
 | | `runDragonbloodDropChecks` | GM9; the others done in GM1 to GM3 |
 | `bloody-mary` | the combat part (crits against a kind of foe, the Blood ward) | A4; the forecast A10; the shop GM6 |
-| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9; the mark on the figure C4 |
+| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9 ✓; the mark on the figure C4 |
 | | `checkMoneyshot`, `checkNobleHero`, `checkHexbaneCoat` | A4; a spell's reflection with GM7 |
 | | `checkSparklingChance`, `checkSparklingEncounterScreen` | GM4, GM9 |
 | | `checkLament`, `checkShadowCrystal` | GM7, GM9 |
 | `artifact-rework` | `checkArtifactWeaponHits`, `checkArtifactDamageAndDefense`, `checkArtifactStrikes`, `checkMasterworkArtifacts` (the golem) | A4 |
 | | `checkArtifactTurnsAndBattleStart` | A3 |
-| | `checkArtifactFallsAndRewards`, `checkArtifactDrops` | A4 (falls, by GM5-7), A9 |
+| | `checkArtifactFallsAndRewards`, `checkArtifactDrops` | A4 (falls, by GM5-7), A9 ✓ |
 | | `checkArtifactSpellsAndHealing` | A4 (healing); spells GM7 |
 | | the other four | done in GM3 |
 | `masterwork-elementals` | `runTidepiercerChecks`, `runFirstCometChecks`, `runPeaceAndBalanceChecks`, `runKugelblitzChecks`, `runAvalancheChecks` | A4; the turn meter A3 |
 | | items, runes; drops | done in GM3; GM9 |
-| `party-loot` | `lootTrial`, `strikeDamage` | A9, A4; the two classes that double drops GM8 |
+| `party-loot` | `lootTrial`, `strikeDamage` | A9 ✓, A4; the two classes that double drops GM8 |
 | `new-races` | `checkNaturalClaws` | A4; the rest done in GM2 |
-| `adventure-improvements` | `runCombatRewardChecks` | A9 (rewards paid once, the 5 % floor of an escape), C2 |
+| `adventure-improvements` | `runCombatRewardChecks` | A9 ✓ (rewards paid once), A5 ✓ (the 5 % floor of an escape), C2 |
 | `settings-companions` | the pace's times, animations off, boss phases without animations | C5; GM9; the rest done in GM2, GM3 |
-| `companions` | a companion in a battle, its HP and Mana after it, the save | A9, A11; the rest GM11 |
+| `companions` | a companion in a battle, its HP and Mana after it, the save | A9 ✓, A11; the rest GM11 |
 | `combat-lifecycle` | the forecast changes nothing; death and expiry in it | A3; its cache checks fall away (no such cache) |
 | | a battle saved and opened again | A11 |
 | `combat-performance` | every enemy acts, no preview changes anything, each choice under a second | A10, again in GM9 with the enemies |
@@ -597,6 +615,119 @@ with GM7's spells, and no fighter can have two wards against spells at once.
 **The Bloodmoon Chalice** (GM5-18, built the same day): `Battle.Drink` after every hit of its bearer's on an enemy, a splash, a second
 strike, an Arrowtip Rain's share and Keening's echo among them, each its own sip, rounded down. The old scenes don't mix it with any
 of these, so none parts from the port by it. By hand: `AChaliceDrinksWhateverItsBearerDoes`; six broken rules tried, all noticed.
+
+### Step A5: items, traps, stances (2026-12-23)
+
+In the same folder. The one whose turn it is can now also use what it carries, guard, evade, meditate and try to run.
+
+- **`Battle.WhyNotUse(item, target)`, `Use(item, target)`** (`Battle.Items.cs`): an item by its id, for 1 AP; one copy is used
+  up. New reasons in `Refusal`: not carried, not for a battle (camping supplies, a weapon, an ingredient), too many traps. The
+  first reason in this order is told: an answer is waited for, not its turn, not carried, not for a battle, no target, too many
+  traps, too few AP. A refused one throws and has drawn and changed nothing (fault 18).
+- **`Battle.Applied.cs` turns the data's effects into the battle's** (`BattleEffect`), for whoever each is for, and nowhere
+  else: spells (GM7), class skills (A8) and the Assimilator (GM8) take the same way with their own `Source` (the key, the name
+  shown, whether it does half). What lasts is keyed `item:<id>`, so the same potion again starts its turns anew and another one adds up.
+- **A poison** strikes one enemy, or every one who can act if any part of it is for all. A boss (`FighterTraits.Boss`) gets
+  half of every number, rounded up away from 0, for half the turns, 1 at the least; roots stay 1 AP. (The old game left a few
+  numbers whole that no shipped poison has: a share of healing, of regeneration, what follows an effect. Here all are halved.)
+- **What harms is one question** (`BattleEffect.Harmful`): a cure, an immunity and Panacea ask it (faults 8, 9). Whoever can't have
+  an effect says so (`EffectRefused`, `LossRefused`), Tripwire's and Gravity Well's loss too (GM5-24). What takes everything away
+  (`Cure.Everything`) also gives back the Action Points that wait to be taken off (GM5-22, `LossesLifted`).
+- **Durations are whole turns of the bearer (GM5-16):** a potion handed to an ally, or a poison on an enemy, no longer ends as the
+  last of its turns begins. A Draught of Haste gives its AP three times, not twice.
+- **Traps** (`Battle.Traps.cs`) wait on their bearer as an effect no turn ends. A side has as many as the one who lays one may
+  (`TrapLimitOf`: 1, and what artifacts and races add), two of the same kind on one bearer too (GM5-23: `trap:<kind>`,
+  `trap:<kind>:2`). They go off after a strike, hit or miss, each once and one of a kind at a time:
+
+| Trap | Set off by | Does |
+| --- | --- | --- |
+| Spring | melee on anyone of the side (the target's own first) | damage through Armor |
+| Sentry | any attack or spell on its bearer | damage through Armor |
+| Tripwire | melee on its bearer | 1 AP off the attacker's next turn |
+| Weighted Net | melee on its bearer | a stun of one turn |
+| Smoke | any attack or spell on its bearer | +20 % Evasion for the side until the bearer's next turn |
+| Gravity Well | any attack or spell on its bearer | 2 AP off every enemy's next turn |
+| Frost Glyph | a spell on its bearer, one a barrier soaks too | −25 % Speed for two turns |
+| Spell Rune | a shot or a spell that hurts its bearer, before it lands | a tenth goes back, the rest lands |
+
+- **The fallen's traps stay still** (GM5-7): in the old game a Spring and a Sentry Trap bit for a bearer the blow had just
+  felled. A trap whose attacker has just fallen is used up and does nothing more to them.
+- **`OutlookOf` knows a Spell Rune Trap** (fault 24): the number shown is what lands.
+- **`Guard()`, `Evade()`** (2 AP), **`Meditate()`** (4 AP), **`Run()`** (1 AP), each with its `WhyNot…` (`Battle.Actions.cs`).
+  They may do nothing, and so may a potion (GM5-10). `Run` is one draw against `EscapeChanceOf`, by the quickest living foe;
+  if it succeeds the battle is over, escaped (step A9).
+
+**Seams for later steps:** `WhyNotAct` and `Pay` (`Battle.Blows.cs`) are where every action asks and pays: what a class or a
+spell forbids goes there (A8, GM7). An item kept by chance is `Roll(0)` in `Use`, drawn already (GM8). `WhyNotUse` says "not for a
+battle" to an ingredient until the Assimilator can eat it (GM8). `SpellsMissPercent`, `SpellPowerPercent` and
+`SpellCostPercent` are read by GM7. What classes add to traps (damage, Armor Pierce, going off twice, one more) is GM8's.
+`FighterTraits.Empowered` and `Boss` are set by whoever makes enemies (GM9).
+
+**Checked** (`OldItemsTests`): the old game's 216 fights of the module `battle-items` with the old draws: 4,120 actions, 245 items,
+47 refusals, and 216 looks at a fighter's numbers with what it drank or suffered. Compared are the pack, HP, Mana, meter, turns, barriers, what
+waits to be taken off, every effect with its end, the AP, the number of draws and the log's lines. 193 fights agree to their end. 23
+part from the old game on purpose and are counted by reason: an effect that lasts its whole turns (21), a healing bonus that counts
+for all healing (2).
+By hand (`BattleItemsTests`): each mended rule with the old answer beside it, every trap by blow, shot, miss and spell, every
+kind of effect an item can have, those only a mod brews too. 237 broken rules tried, 234 noticed. The other three can't show
+yet: a trap that would go off for its own side, which nobody can strike before a confusion (A6) or GM7's spells.
+
+**The old checks this covers:** `potion-rework` `checkPotionsInBattle` (its part in battle; outside battle it is GM6's) and
+`checkPoisons`; `trap` whole (what classes add is GM8's, the picker's count C2's); `shop-rework` `checkNewTraps` (prices and stock are
+GM6's); `enemy-healing`: items.
+
+### Step A9: rewards, defeat, escape (2026-12-23)
+
+In the same folder. A battle now ends, and what the fallen are worth reaches the heroes. Rules only: no window and no text.
+
+- **A kill** (`Battle.Credit`, called at the one place where a fighter falls): one for each fall, to whoever caused it, however it
+  came; a summon's goes to who called it. A fallen summon gives none, nor does a fall by nobody's or one's own side's doing.
+  Who rises and falls again counts once. `FighterTally.Kills` counts them, `KillCredited` tells of each. In the old game the
+  kill of a burn, a poison or a delayed loss was nobody's (fault 5).
+- **What a fall pays** (`Battle.Pay`, Battle.Rewards.cs): after every action each fallen enemy pays once, in the order of the
+  list, with the old draws in the old order (GM5-P4): its gear (40 % for a weapon, armour or artifact; everything else and
+  masterworks for certain), its ingredients, its drop table, a Sparkling one's masterworks, then EXP and silver, at last the
+  1 % artifact. EXP and silver are on the sheets at once: every hero gets all of the EXP and their own Quill's part, the first
+  one (the player's) even at 0 HP, companions only standing, nobody at the level cap. `Paid` tells of it. Levels are taken on
+  the sheet, as before.
+- **`FighterTraits.Bounty`** is what an enemy's file adds: factors on EXP and silver, the drop table, what it never leaves, its
+  ingredients (a boss's are certain). `Bounty.OfKind` adds what every goblin, vampire, demon, devil, undead or willed enemy
+  may leave. `FighterTraits.Boss` says whose ingredients are certain, `Empowered` whose EXP is a fifth more.
+- **The end** (`Battle.Outcome`): no hero standing is a defeat, else no enemy standing (summons and things too) a victory; a
+  defeat beats a victory at the same moment and a Phoenix Plume that waits, as in the old game. It is over with the fall itself,
+  also one at a turn's start: nobody else's turn begins, so nothing more hurts anybody (GM5-26). Then nothing can be asked
+  of the battle any more and nobody is next. `BattleEnded` is the last event; before it a victory tells who won alone
+  (`WonAlone`) and who without having lost HP (`WonUnhurt`; a burn counts, which the old game forgot).
+- **What is cleared:** effects, barriers, waiting AP losses, charges and banners, from everybody. Nobody is healed. HP and Mana
+  stay, but at most the sheet's own maxima, as the old game cut them as soon as the sheet was shown. What was counted
+  (kills, damage) can still be read.
+- **A defeat** costs nothing: EXP, silver, items stay; only the loot isn't offered. **An escape** ends the same way.
+- **The rewards wait** (`Battle.Spoils`, GM5-2): the silver and the EXP to be shown, all of the fallen's and what each hero got of it
+  (`Learned`, GM5-27: their own bonus in it, nobody who got none), and the loot, each piece with the enemy that left it. `Take(hero)` puts all of it at the end of the pack; leaving it is letting the value go. It holds ids and asks no data
+  for them, so nothing is lost if an item isn't known (fault 21).
+- **A copy pays nobody** and draws nothing (GM5-P6); the forecast stops where the battle surely ends.
+
+**Seams for later steps:**
+
+| For | What |
+| --- | --- |
+| A11 | `Outcome` and `Spoils` belong in the record, also after the end, until the loot is taken or left; and the tally's `Kills` and marks `credited` and `paid`, or a loaded battle pays twice. A battle made by `Copy` never pays, so a loaded one mustn't be one |
+| C2 | the window: `Spoils`, `Take`; it opens after every victory, also without loot; each hero sees their own EXP (GM5-27), one at the level cap 0 |
+| GM4 | after `Defeat`: the way to the nearest settlement (old `returnDefeatedPartyToTown`, 1322) |
+| GM8 | classes: more EXP or silver, Scavenger's supplies, doubled loot, likelier masterworks, a familiar's growth; the unlock counters from `KillCredited` (its third in a battle), `WonAlone`, `WonUnhurt`, and `Loot.From` for the enemies looted |
+| GM9 | fills `Bounty` from the files and calls `OfKind` |
+| GM11 | a quest's loot and its end; after an escape its place is avoided |
+| GM13 | drops certain at the first kill (only Ornn's file has one; done with when the loot is taken, GM5-28), a lich's phylactery |
+| GM16 | Limitless: doubled chances, the Exotics' own finds. In a drop table an Exotic is found only with it on |
+
+**Checked** (`OldRewardsTests`): the old game's 140 battles of the module `battle-rewards` with the old draws, 597 actions, 442
+falls, 275 pieces of loot, 139 victories and a defeat: after each action HP, Mana, meter, kills, damage and effects of everybody, that
+every draw was taken and none besides, and the log's reward lines, rebuilt from the events, in order; at the end the loot id
+by id, EXP, silver, purse and each hero's EXP. All agree. The scenes of A3 and A4 now go through the rewards too: all their
+draws, the kills and the reward lines are compared. They differ in fault 5 (a burn's kill, and a hero hurt only by an effect) and in
+GM5-26 (counted: a battle that ends sooner than the old one).
+By hand (`BattleRewardsTests`, 16): each mended rule with the old answer beside it, and the edges of every chance.
+165 broken rules tried, all noticed by the tests by hand alone, and 11 more for GM5-22, GM5-23, GM5-26 and GM5-27.
 
 ### Step B2: skinning once per mesh, and the shadow maps (2026-12-23)
 
@@ -793,6 +924,9 @@ lots, `grid-drawn` with 120 grids and `flex-drawn` with 160 flex boxes, whose si
   item's size *before it grows or shrinks* was held to its limits too early; and *`align-items: baseline` in a column* was taken for the
   start, where Blink lines up the left edges past the margins.
 
+50 broken layout rules tried, 47 noticed. Of the other three no example shows a difference: which tracks may grow past their limits in the
+pass for `max-content` minimums, a flexible share 1/64 px larger, and shaping the whole text instead of its last word.
+
 One difference stays, which nobody sees: a text hidden behind an ellipsis has no lines in the engine, in Chromium it has.
 
 **Checked:** I looked at every picture at both scales. `turn` and `setup` made alone, in the other order, are the
@@ -813,14 +947,13 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A2 done** (the same cloud session; not run on Windows or the user's PC): the formulas and a fighter's
   numbers.
 - **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
-- **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows. Next: A5; the item
-  records it needs are there since GM6's step A2.
+- **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows.
+- **2026-12-23, A5 and A9 done** (the same cloud session; not run on Windows or the user's PC): items, traps, stances, Meditate, Run;
+  rewards, defeat, escape. GM5-22 to GM5-28 answered. Next: A6, A8, C2 (after A9), then A7, A10, A11.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").
 - **2026-12-23, B1 done** (the same cloud session; not run on Windows or the user's PC): bone masks, the figures' battle
   machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
-
-  numbers. Next: A3 and B1.
 - **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.
-  Three places where the engine laid text out differently mended with it ("Step C1"). C2 waits for A9.
+  Three places where the engine laid text out differently mended with it ("Step C1"). 

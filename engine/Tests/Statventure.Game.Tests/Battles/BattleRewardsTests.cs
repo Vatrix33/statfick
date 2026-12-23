@@ -309,6 +309,7 @@ public class BattleRewardsTests
         Assert.NotEqual(spoils, spoils with { Silver = 1 });
         Assert.NotEqual(spoils, spoils with { Experience = 1 });
         Assert.NotEqual(spoils, spoils with { Learned = new Dictionary<string, double>() });
+        Assert.NotEqual(spoils with { Learned = new Dictionary<string, double>() }, spoils);
         Assert.NotEqual(spoils, spoils with { Learned = new Dictionary<string, double> { ["hero"] = 1 } });
         Assert.NotEqual(spoils, spoils with { Learned = new Dictionary<string, double> { ["friend"] = Exp } });
         Assert.Equal(spoils, spoils with { Learned = new Dictionary<string, double>(spoils.Learned) });
