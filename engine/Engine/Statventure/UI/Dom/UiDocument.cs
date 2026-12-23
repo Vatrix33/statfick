@@ -117,6 +117,7 @@ public sealed partial class UiDocument
         Root.Attach(this);
         Body = Root.Append("body");
         Styles.Add(UserAgentStyles.Sheet);
+        Styles.MeasureFont = style => InlineLayout.FontUnits(style, fonts);
         Styles.SetEnvironment(new MediaEnvironment(_viewport.X, _viewport.Y, PrefersDark: Platform.PlatformBehaviour.PrefersDarkColorScheme));
         Layout = new LayoutEngine(new LayoutContext { Fonts = fonts, ViewportWidth = _viewport.X, ViewportHeight = _viewport.Y });
         Input = new UiInput(this);

@@ -50,14 +50,16 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
         var weapons = Forged(sizes.Weapons, () => items.Forge.Generate(new() { Level = level, CasterShare = 0 }, random));
         var armour = Forged(sizes.Smith - sizes.Weapons - offers.Count, () => Armour(clothing: false));
         var clothes = Forged(sizes.Clothes, () => Armour(clothing: true));
-        var drawn = StockRules.Goods(goods.General.Where(good => !Settings.AlwaysInGeneralStores.Contains(good.Id)), sizes.Goods, level, random);
+        // What is always there takes places of the General Store's (GM6-28).
+        var always = goods.General.Where(good => Settings.AlwaysInGeneralStores.Contains(good.Id)).ToList();
+        var drawn = StockRules.Goods(goods.General.Except(always), sizes.Goods - always.Count, level, random);
         var spells = DrawSpells(sizes.Spells, level, random);
         var casters = Forged(sizes.Casters, () => items.Forge.Generate(new() { Level = level, AllowVampiric = settlement.Vampiric, CasterShare = 1 }, random));
         return new()
         {
             Blacksmith = Single([.. offers, .. weapons, .. armour]),
             Tailor = Single(clothes),
-            General = [.. drawn.Concat(goods.General.Where(good => Settings.AlwaysInGeneralStores.Contains(good.Id))).Select(good => Several(good, sizes, random))],
+            General = [.. drawn.Concat(always).Select(good => Several(good, sizes, random))],
             Tower = Single(casters),
             Spells = [.. spells.Select(spell => spell.Id)],
         };

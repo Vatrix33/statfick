@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Exsanguinate",
+  "element": "death",
+  "statuses": [
+    "bleeding"
+  ],
+  "damagePercent": 0,
+  "damagePer": "hit",
+  "ends": true,
+  "endsOnAllies": false,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": true,
+  "casterHealPercent": 0,
+  "order": 110
+}

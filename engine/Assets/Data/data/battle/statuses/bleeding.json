@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "battle.status": 1
+  },
+  "name": "Bleeding",
+  "element": "blood",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 3,
+  "casterHealPercent": 50,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 130
+}

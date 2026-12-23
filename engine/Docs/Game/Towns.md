@@ -64,15 +64,50 @@ Three from step A6 and beside it, asked the same day:
 - **GM6-24 "Three recipes you don't know yet": "The true number (Recommended)".** The Apothecary says how many she really has, and has
   her own line when the hero knows all. (Not the old fixed sentence.) For B4.
 
+Eighteen from step B1 and the review of the rules, asked the same day:
+
+- **GM6-25 Goods that change in an open shop: "New goods have arrived." (recommended).** Without the hour. For B2.
+- **GM6-26 The header's line, not the recommendation: "A countdown", in "Hours only".** "New goods in 3 hours", in the last hour "New
+  goods in less than an hour". (Not the old "Stock refreshes at Day 1 · 12:00"; not hours and minutes.) For B2 and B4.
+- **GM6-27 The question before one favourite is sold: "Yes, that sentence (Recommended)".** "This item is favorited. Sell Camping
+  Supplies for 40 Silver?"
+- **GM6-28 The General Store's traps: "7 in a castle, 4 in a town (Recommended)".** The Camping Supplies take one of the shop's places.
+  (Not all eight in every castle city, as A3 had built it by GM6-P7.) The user was told that GM6-3 and GM6-8 replace DG41's six hours and
+  its Camping Supplies.
+- **GM6-29 "Sell price" in the pack: "What you really get (Recommended)".** With the hero's bonuses, in shops and outside. For B2.
+- **GM6-30 Masterworks: "Up to the full price (Recommended)".** GM6-5's limit is for pieces that shops sell. (Not cut like their kind.)
+- **GM6-31 The Silver a Treasure Seeker lost: "Mend it (Recommended)".** 15 % on 100 Silver pays 115, not 114.
+- **GM6-32 An artifact's details in the General Store: "Once each (Recommended)".** Its picture and its badge. For B2.
+- **GM6-33 The Apothecary's details after a sale or a recipe learnt: "Go on to the list's first entry (Recommended)".** For B4.
+- **GM6-34 A part's card on the anvil: "Over the window, whole (Recommended)".** Never cut off. For B3.
+- **GM6-35 A reforge that leaves the name as it was: "Name the changed parts (Recommended)".** "Empowered Lumium Greataxe was reforged:
+  Silver Handle, Iron Pommel." For B3.
+- **GM6-36 The cauldron without room: "The pot keeps its room (Recommended)".** Never lower than a least height; the panel scrolls. For
+  B4.
+- **GM6-37 Shop discounts and recipes: "Yes (Recommended)".** A recipe costs ten times what the potion costs this hero.
+- **GM6-38 A mod's recipe with the same three ingredients as another: "The mod check refuses it (Recommended)".** Naming both. A mod
+  that wants to change a recipe of the game replaces that one.
+- **GM6-39 `lootOnly` on a maker: "It works (Recommended)".** Shops and anvils leave out every maker marked so, not only the Outlaw, and
+  "Looted only" names that maker.
+- **GM6-40 A mod's potion for the whole party, drunk outside a battle: "One line, with the sum (Recommended)".** "Everyone drinks Round
+  for All: +210 HP."
+- **GM6-41 A masterwork offered without a whole amount of 1 or more: "Yes, as for artifacts (Recommended)".** The mod check says so, and
+  the offer stays off the shelf. (GM3's Q10, no limits on the forge's numbers, isn't about this.)
+- **GM6-42 The words of an eaten ingredient's healing: "Say both (Recommended)".** "heals 25 HP + 10% of max HP". (Not only the share, as
+  the old words.) Seen with GM8.
+
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
 
 ### Earlier decisions that bind GM6
 
 - **R1–R29** (port task 3) and **P1–P31** (task 9), in `Docs/Engine-Plan.md`: the shops' sizes, who buys what, the anvil's
-  prices, the recipes' price, the ten Health and Mana Potions always there. GM6-3 replaces P15's six hours.
+  prices, the recipes' price, the ten Health and Mana Potions always there. GM6-3 replaces P13's and P15's six hours.
+- **DG41** (task 14): GM16's new goods join the General Store's weighted draw. GM6-3 replaces its six hours and GM6-8 its
+  Camping Supplies "sometimes sold out".
 - **GM5-6** ("make all true to text"): what the consumables do in battle.
-- **GM4-P2:** resting and camping are GM6's. **GM4-18:** the carriage is used on the map (GM4); GM6 sells it.
+- **GM4-P2:** resting and camping are GM6's, and with them the arrival's second sentence, "You can rest here." (B5).
+  **GM4-18:** the carriage is used on the map (GM4); GM6 sells it (B2).
 
 ### The manager's decisions (GM6-P1–GM6-P13, 2026-12-23)
 
@@ -89,12 +124,13 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   to one shop's rules never empties another's.
 - **GM6-P6 Records** in the form of `item.key-item`: `item.consumable`, `item.ingredient`, `alchemy.recipe`; a consumable's
   effects are the `effect` union with who receives them and for how long. One bad record keeps only itself out (A 30).
-- **GM6-P7 Camping Supplies are taken out of the draw** and are one row more, so a castle city has them and 8 of the other
-  8 kinds, a town 5 of them. Their number is drawn as the others' (3–6, 2–4), after them.
+- **GM6-P7 Camping Supplies are taken out of the draw** and take one of the shop's places (GM6-28), so a castle city has them and 7 of
+  the other 8 kinds, a town 4 of them. Their number is drawn as the others' (3–6, 2–4), after them.
 - **GM6-P8 The cheapest place (GM6-5)** is known by the item's kind: Hearth Home's 90 % for weapons and armour, the Institute's
-  85 % for staffs, wands and clothing, else the full price; then the hero's own discounts.
+  85 % for staffs, wands and clothing, else and for a masterwork (GM6-30) the full price; then the hero's own discounts.
 - **GM6-P9 The region's rarer ingredients come from the data,** never from what happens to be loaded (A 15). Until GM9 and
-  GM10 bring the enemies and forage tables, a table made from the old ones stands in.
+  GM10 bring the enemies and forage tables, a table made from the old ones stands in; the three new regions have no rarer
+  ones of their own until then.
 - **GM6-P10 The counts** (items sold, potions brewed, items reforged, bows reforged) are fields of the save from the first
   version that has a shop.
 - **GM6-P11 The window is one frame** with a room behind it, used again by GM7, GM11 and GM13. Until the pictures exist the
@@ -115,7 +151,7 @@ These faults are mended without a question, because the text or an earlier decis
 | T 5 the anvil's options are squeezed into a narrow column | they have the room's whole width |
 | T 6 two equal swords change for the price of one | GM6-10 |
 | T 7, A 19 Escape stops working after a purchase | it always closes the window |
-| T 8 two prices for one thing | the details show the price you pay or get |
+| T 8 two prices for one thing | the details show the price you pay or get (the rule is A4's, the screens' part B2's and B4's) |
 | T 11 selling doesn't ask for a waiting encounter | the same locks for both |
 | T 12, A 18 a favourite's mark outlives the last copy | it goes with it |
 | T 15, A 20 texts that can't be read on their ground | inks that can (GM1's palette) |
@@ -168,11 +204,11 @@ do all of it.
 
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
-| B1 | Captures of the old windows: every shop, tab and state, the rooms masked | M | | yes; the PC's Chromium makes the ones the repo keeps |
-| B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store | L | A4, B1 | yes |
-| B3 | The anvil's tab | M | A5, B2 | yes |
-| B4 | The Apothecary's window | L | A6, B2 | yes |
-| B5 | Use in the pack; the map's buttons, Rest and Camp | M | A6, A7; GM4's D1 | yes |
+| **B1** | **Done 2026-12-23.** Captures of the old windows: every shop, tab and state, the rooms masked ("Step B1") | M | | yes; the PC's Chromium makes the ones the repo keeps |
+| B2 | The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
+| B3 | The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
+| B4 | The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
+| B5 | Use in the pack; the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
 
 ### Wave C: looks and sounds (each a sample first, approved, then the rest)
 
@@ -275,7 +311,7 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
 
 - **`StockRules`**: the level bands, how likely a rarity and a spell's tier are at a level, the sampler (a rarity first, then a
   good of it: two draws each), and the clock. `Window` is now 720 minutes, so new goods come at 00:00 and 12:00 (GM6-P3);
-  `NextGoodsAt` says when, for the window's "new goods in …"; `GoodsChanged(seen, now)` says that what an open shop shows is
+  `NextGoodsAt` says when, for the window's header; `GoodsChanged(seen, now)` says that what an open shop shows is
   no longer true (GM6-3, GM6-P4). A clock turned back counts as changed too, as in the old game.
 - **`StockMaker.StockUp`** makes all of a settlement's goods in one go: its own offers (which take places of the armour),
   weapons, armour, clothing, the General Store's kinds, a castle city's spells, staffs and wands, then the counts. No two pieces of
@@ -286,8 +322,8 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
   knows that nothing was drawn and nothing needs saving. The Blacksmith, the Tailor, the General Store and the Magic Tower of a
   settlement share one stock, the Apothecary has its own. A shelf that couldn't be filled stays short (fault 18; the old game
   made it anew at every look).
-- **Camping Supplies** (GM6-8, GM6-P7) are out of the draw and one row more, the last one, their count drawn after all the
-  others: everything else is what it would be without them.
+- **Camping Supplies** (GM6-8, GM6-28, GM6-P7) are out of the draw, take one of the shop's places and are the last row, their count drawn
+  after all the others.
 - **`RarerIngredients(stock)`**: how many kinds the Apothecary really has (GM6-14), sold-out ones too. A region's ingredients
   come from a table handed in (GM6-P9); a region that isn't in it has none. The table is there since
   A6 (`IngredientSources.ByRegion`).
@@ -352,7 +388,7 @@ noticed. Two can't show with the game's own data: that a finer part is limited b
 **Later the same day, by the user's answers:** two alike worn at once read "Your pack · main hand" and "Your pack · off hand"
 (a companion's "Alda · main hand"; GM6-19). An `AnvilOption` also knows the whole price with it, and
 `ShopRules.FormatChange` writes a saving with a minus: where a part makes the reforge cheaper, its row shows "−10 Gold · 80
-Silver" and under it what the whole reforge would then cost (GM6-20; how that looks is step B2's). Ten broken rules, all noticed.
+Silver" and under it what the whole reforge would then cost (GM6-20; how that looks is step B3's). Ten broken rules, all noticed.
 
 ### Step A2: the consumables, ingredients and recipes (2026-12-23)
 
@@ -377,7 +413,7 @@ them. In `Game/Statventure.Game.Data/`:
   tests' and the game's own data's, refuses it. A recipe is out too when its product or an ingredient isn't there, or when
   an earlier recipe takes the same three.
 - **GM6-12:** Antidote, Clarity Draught and Purging Elixir aren't drunk outside a battle, and their texts end with "Only in
-  battle." Nothing else in them changed. Panacea stays as it was.
+  battle." Nothing else in them changed but the Purging Elixir's turn (GM5-25). Panacea stays as it was.
 - **For the next steps**, all on `ItemCatalogue`: `GeneralGoods` (Camping Supplies and the 8 traps), `AlchemyGoods` (52),
   `IngredientsOf(rarity)`, `RecipeOf(three ids)` in any order.
 - **Words:** `EffectWords` is the old `describeEffect`. `IngredientSources` says where an ingredient is found; it is **a
@@ -385,7 +421,7 @@ them. In `Game/Statventure.Game.Data/`:
 
 The inventory's Consumables and Ingredients tabs show what is owned, with the old details; Dev Mode's catalogue lists both in
 the old order. There is no Use button yet (B5), and a picture's box stays dark until C4 to C6. The details' "Sell price" is
-still half the full price; the hero's own (T 8) is A4's.
+still half the full price; the hero's own (T 8) comes with B2, by A4's rule (`TradeRules.SalePriceOf`).
 
 **The converter** (`OldItemFiles`, `STATVENTURE_ITEM_DATA=write`) writes all 279 item and recipe files. `alchemy-data.js` is
 JavaScript, so it takes them from the oracle's `town-data.json`. Races, masterworks and artifacts were written again, because
@@ -398,7 +434,7 @@ are the old lists; each recipe is found in all six orders; each check and each w
 
 ### Step A4: buying and selling (2026-12-23)
 
-`Shops/TradeRules.cs`, rules only: a hero and the goods in, the hero and the goods after it out. No screen yet (B1).
+`Shops/TradeRules.cs`, rules only: a hero and the goods in, the hero and the goods after it out. No screen yet (B2).
 
 - **`Buy`** names the thing, not its place on the shelf (GM6-P4). It takes one off the shelf, pays, and puts it at the pack's end;
   nothing is put on. A settlement's own offer takes its items instead of coins (Bloody Mary: five Blood Crystals), the first in the
@@ -411,9 +447,11 @@ are the old lists; each recipe is found in all six orders; each check and each w
   It gives the number sold for the save's count (GM6-P10, A8).
 - **What a shop pays** (`SalePriceOf`): half the price, more by the Salesman's and the party's best Treasure Seeker's percent, never
   above what the piece would cost the hero at the cheapest place for its kind (GM6-5, GM6-P8): 90 % for weapons and armour, 85 %
-  for staffs, wands and clothing, the full price for the rest, less the hero's own discount.
+  for staffs, wands and clothing, the full price for masterworks (GM6-30) and the rest, less the hero's own discount. A percent is rounded
+  down only where a real fraction is left (`More`, GM6-31).
 - **`QuestionBefore`** (GM6-7) gives the question to ask, or none: before a favourite goes, one or many, and before a "Sell all" with
-  something rare or better in it. The questions are the old ones' words.
+  something rare or better in it. The two "Sell all" questions are the old ones' words; the one for a single favourite is new
+  ("This item is favorited. Sell X for Y?"), as the old game didn't ask there.
 - **`TradeBonuses`** holds what changes prices. The classes' parts of it (the Salesman's sale, later discounts) are handed in until GM8.
 
 **The caller's part:** asking `StockUp` for the goods of now before a purchase, and one rule for when the hero may trade at all, the
@@ -438,7 +476,7 @@ Rules only, as A4: a hero, the goods and the boxes in, the same after it out. No
   (`StockMaker.AlwaysAtApothecary(level)`; the goods stay the very same), and the `inUse` of `SellableIn`, `UnstarredIn` and `Sell` is
   what lies in the boxes (fault A 17): it is still in the pack, but it can't be sold. Too poor, she names the thing.
 - **`AlchemyRules`**, recipes: `Known` (the two from the start and the learned ones, the plainest first, then by name), `Offered` (the
-  stock's, less those learned since), `PriceOf` (ten times the potion's full price; no discount touches it) and `Learn`. What is learned
+  stock's, less those learned since), `PriceOf` (ten times what the potion costs this hero, GM6-37) and `Learn`. What is learned
   is a list of recipe ids in the order they were bought: that is what the save will hold (A8). One whose mod is gone stays in it
   and does nothing.
 - **`Cauldron`**: three boxes, each an ingredient's id or empty; not saved. `Put` fills the first empty one, `Take` empties one, `Clear` all,
@@ -473,6 +511,146 @@ Both name each difference with its fault or decision and count it. `OldStockTest
 regions. By hand (`AlchemyRulesTests`, `PotionRulesTests`, one in `BattleTurnsTests`): each change above. The last one also closes a gap
 of GM5's: no test noticed when healing gear did nothing in a battle. 117 mutations, all noticed (seven only after new tests).
 
+### Step B1: captures of the old shops' windows (2026-12-23)
+
+`Tools/Scripts/make-town-references.sh` plays the old game, unchanged, in Chromium and captures the shop window (with its
+anvil) and the Apothecary's in 58 states at the scales 1 and 1.65: `Golden/town-ui[@1.65].json.gz` (every state) and
+`Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`also_large` in the
+script): `smith-bought` (a list with its details, a faded row, a message), `smith-small`, `smith-sell-small` (rows with two
+buttons), `anvil-options-dark`, `anvil-poor` (changed parts), `brewing-known`, `brewing-small`. The others show nothing there
+that these don't, and all of them would be three times the size.
+`Reference/town-capture.js` makes the hero, puts them in a settlement, opens the shop as the map's button does and presses
+the window's own buttons; each state is a line in its `STATES` and checks that it got where it says ("Sold out", "You can't
+afford it."). With a folder, and state names if wanted, the script writes there instead, all of them at both scales, and also
+the pictures as a player saw them (`town-<state>-whole.png`), which aren't committed.
+
+- **The same every run:** the draws are seeded for each state, the clock stands at 10:00 on day 1, animations and transitions
+  are off. The order of the states doesn't matter either: each begins with the lists scrolled back, the window shut and no
+  anvil listening (in the old game every anvil once opened works in every other's tab, T 3).
+- **What the states stand on:** Ser Alrik, a human of Level 30, in Alderkeep (castle city), Millhaven (town, for the short
+  shelves) or Ravenwatch (five rarer ingredients, and a weapon for 5 × Blood Crystal). `smith-*` and the rest are 1440 × 950,
+  `*-small` 820 × 600 (the port's smallest window: the panels one above the other, only Brewing's side by side),
+  `smith-sell-narrow` 900 × 700 (just wide enough for the shop's side by side).
+- **The page has the focus** (`--focused`, new in `Tools/GameReference/main.cjs`; only this script asks for it): the capture
+  window never gets it, and without it nothing matches `:focus-visible` and no `focusin` comes, so a part's card and the
+  details of the row just pressed would be missing. `focus` is the focused element and whether it shows the ring: a press with the pointer, so none,
+  except in `smith-buy-dark` (opened with the key: the ring on "×") and `anvil-card`. A test sets it before it compares.
+- **Masked in the committed pictures:** the room, the anvil, the cauldron and every drawing of goods, the parchment's grain;
+  the window stands on plain brown instead of the blurred page. The style that does it is in the file (`flat`): B2 adds
+  it to the port's page before it compares.
+- **The markup is only what shows,** as in C1 (`Combat.md`): hidden parts and the insides of drawings are out, and the script
+  checks that nothing moves by it.
+- **The question before a sale** is a window of the system's, so it is on no picture: its text is in `asked`.
+- **The reference PC's fonts,** as in C1. New for the tests: ★ comes from Adwaita Sans there (`TestFonts.SymbolFonts`).
+
+`TownReferenceTests` checks that both scales have every state, that each picture the file names is there, that the
+captured files of the old game are today's, and that the engine lays out each state as Chromium did.
+
+**The states.** What changes in every one of them isn't repeated in the table:
+
+- the room is a finished picture and nothing in it moves (GM6-1); until it is there, a plain dark ground (GM6-P11);
+- "every 6 hours" is 12 (GM6-3), and the next time is a countdown in hours (GM6-26);
+- `#shop-refresh`, the potion's name on the pot and the recipes' counts can be read (T 15, A 20);
+- every button that is off says why, and messages have a line of their own that moves nothing (A 21, A 22): in the old
+  windows the first message pushes the panels up by 9.5 px, so compare the panels' places only between states that both have one
+  or both have none;
+- after a click the focus stays in the window and Escape closes it (T 7, A 19): the old states after a click that redraws the list have no focus;
+- the names and the numbers follow the mended rules (GM6-5, GM6-8, GM6-10).
+
+| State | What it shows | What the port changes |
+| --- | --- | --- |
+| `smith-buy`, `smith-buy-dark` | the Blacksmith's nine pieces, the first one's details; the same in the dark theme, opened with the key | |
+| `smith-buy-end` | the list and the details scrolled to their ends | |
+| `smith-poor` | an empty purse, a town's six pieces: "Cannot afford" on each | |
+| `smith-bought` | a piece bought: "Sold out", the row faded, the message | the description's "9 … are on the racks" still counts it (T 16) |
+| `smith-offer`, `smith-offer-bought` | a price in Blood Crystals, too few of them; paid with five | |
+| `smith-sell` | six rows: a favourite's ★, three alike, "Sell one", "Sell all (3)", "Sell all non-favorites · `price`" | the details show the price you get, not the plain half (T 8) |
+| `smith-sell-favorites` | only favourites: the bulk button is off | |
+| `smith-sell-empty` | "You have nothing this shop will buy." | |
+| `smith-sold` | one of three favourites sold, without a question; the details are the sold row's | it is asked (GM6-7; T 13) |
+| `smith-sold-copies` | all three sold, the details go to the list's first row; asked: "This item is favorited. Sell all 3 unequipped copies of … Equipped copies will be kept." | the words are GM6-7's; the ★ goes with the last copy (T 12) |
+| `smith-sold-rest` | "Sell all non-favorites" done, two favourites left; asked: "Sell all 4 non-favorited items to the Blacksmith for …" | asked only if something rare or better is among it (GM6-7), as here |
+| `smith-small`, `smith-sell-small` | Buy and Sell at 820 × 600, the list above the details | |
+| `smith-sell-narrow` | Sell at 900 × 700: names cut by "…" | |
+| `anvil-empty` | the free slot, "Click the anvil's free slot to choose a piece." | |
+| `anvil-pieces` | the pieces of the hero and two companions, worn ones named | equal pieces, one worn and one spare, are two entries (GM6-10) |
+| `anvil-nothing` | "Nothing you or your companions carry can be reforged here." | |
+| `anvil-placed`, `anvil-small` | a bow on the anvil: its three parts, "Reforge" off; the same at 820 × 600 | the reason stands beside the button, not only in its `title` (A 21) |
+| `anvil-card` | the main part's card, opened by the focus: "The main part: it never changes." The panel cuts it off at the bottom and gets a scrollbar, with 190 px empty below | GM6-34 |
+| `anvil-options`, `anvil-options-dark` | part 2's list from its top; part 3's in the dark, at the one chosen ("Keep") | the text has the row's whole width, not 66 px (T 5) |
+| `anvil-chosen` | a changed part (green edge), "Becomes …", the cost | |
+| `anvil-poor` | both parts changed, "You can't afford it." | |
+| `anvil-reforged` | Torvald's axe reforged; the message names the same piece twice, "Empowered Lumium Greataxe was reforged into Empowered Lumium Greataxe" | GM6-35; companions' gear counts too (GM6-11, unseen) |
+| `tailor-buy` | six pieces of clothing | |
+| `tailor-sell-dark` | Sell in the dark; the bow isn't taken here | |
+| `tailor-sold` | two alike sold; asked: "Sell all 2 unequipped copies of …" | asked only if rare or better (GM6-7), as here |
+| `tailor-anvil` | a robe on the anvil, the options of its last part | as `anvil-options` |
+| `general-buy` | eight wares and the carriage: "Cannot afford" | Camping Supplies always, in the last row (GM6-8; the place is GM6-18, open) |
+| `general-bought` | one ware bought to "×0 available" and the carriage: "Owned" | the message is about the carriage, "at the top right of the map": the place is GM4's |
+| `general-poor-dark` | an empty purse in a town, in the dark | |
+| `general-sell` | traps, supplies, two artifacts; an artifact's details have its picture and its badge twice | GM6-32; a Salesman's price also in the details (T 8) |
+| `potions`, `potions-dark` | twelve potions, nothing pointed at; the first pointed at, in the dark | |
+| `potions-end` | the list's end, a poison's details | |
+| `potions-poor` | a purse for some of a town's nine | |
+| `potions-bought` | one bought until "Sold out"; the details still say "Price" | "Sold out" there too, as in the shop window |
+| `ingredients` | the list's end in Ravenwatch, a rarer one's details, "×`N` owned" | "5 … rarer ones" is the true number everywhere (GM6-14) |
+| `ingredients-lore` | an Assimilator's and Alchemist's details, with "Ingredient Lore", scrolled to the end | |
+| `recipes`, `recipes-learned`, `recipes-none` | three recipes; one learnt, its details still open with "Recipe price"; all known | GM6-33 |
+| `apothecary-sell`, `apothecary-sold`, `apothecary-sell-empty` | Sell; three favourites sold without a question; an empty pack | asked (GM6-7; A 18); what lies in the boxes isn't sold (A 17) |
+| `potions-small` | Potions at 820 × 600 | |
+| `brewing-empty` | three empty boxes; "You carry no ingredients.", dark brown on dark green | an ink that can be read (as A 20) |
+| `brewing-one` | one box filled: "Add 2 more" | |
+| `brewing-missing` | "View" on a recipe: "You lack Spirit Dew … for …" | |
+| `brewing-known` | "These make Potion of Lesser Health" | |
+| `brewing-unknown` | an unknown mix, Brew pressed: "Nothing was used." | |
+| `brewing-ready`, `brewing-collected` | a potion waits on the pot, "Collect"; then taken | no Collect, it goes straight into the pack (GM6-4); so no `brewing-ready` in the port |
+| `brewing-full-dark` | every ingredient and all 62 recipes, in the dark: the pot's row is gone, its drawing lies over boxes and buttons | GM6-36 |
+| `brewing-small` | two boxes filled at 820 × 600: the same fault | GM6-36 |
+
+**What the user answered** (faults found here, in neither survey; the same day):
+
+1. *The cauldron gets no room* when the pack is full or the window small: its row shrinks to nothing and its drawing covers what is
+   around it. In `brewing-full-dark` the pointer reaches neither Brew nor Clear nor box 2 (`hits`), in `brewing-small` neither box 2 nor
+   box 3 nor Clear. It keeps a least height and the panel scrolls (GM6-36).
+2. *A part's card on the anvil is cut off* at the end of the panel's contents: the main part's by 4 px, those of the two others all but
+   their top, until one scrolls. It lies over the window, whole (GM6-34).
+3. *The Apothecary's details keep what is gone:* the recipe just learnt with its price, the potions just sold. They go on to the first
+   entry, as the shop window's do (GM6-33).
+4. *An artifact's details in the General Store* have its picture and its badge twice: once each (GM6-32).
+5. *A reforge often leaves the name as it was,* so "X was reforged into X" and "Becomes X" say nothing. The message names the changed
+   parts then (GM6-35).
+
+**Left out:** Hearth Home's forge (GM13), the Magic Tower and the Institute (GM7), the Church's store; the map's buttons, Rest,
+Camp and the pack's Use (B5); "That piece is no longer there." (only by T 3); the shelves changing under an open window (T 14: the
+port says so, the old game doesn't); a shop with no stock (it can't happen); the bubbling brew (its values: `Survey/towns-alchemy.md`
+8.4); larger windows (the dialog ends at 1280 × 900).
+
+**What the engine laid out differently.** 26 of the 116 layout tests failed at first, for five places in the shared layout, all mended
+the same day after Blink's source (Chromium 152); each rule has a layout fixture measured in Chromium at 1, 1.65 and a page zoom:
+
+- *`ch` and `ex`* were half an em. They are the font's "0" and x-height now, at the element's size, for `font-size` itself at its
+  parent's (`StyleEngine.MeasureFont`, asked only where a stylesheet uses them; half an em where there is no font). That closes the
+  small task open since GM1 step 10. The stylesheets' widths in em stay, they are approved looks. Fixture `font-units`.
+- *A space at a block's end or before a break* is taken away before the text is shaped, so the letter before it isn't kerned with it
+  (`InlineLayout.EndText`; `RemoveTrailingCollapsibleSpace`): a list's count stood 0.7 px too far left. Fixture `text-ends`.
+- *The bottom margin at a scrolling box's end* is the one that collapsed out of its last descendants, not only the last child's own;
+  and a box whose margins collapse through it stands above its own bottom margin. Fixture `scroll-ends`.
+- *Letters' widths* are whole 1/65536 px, truncated, kerning rounded as HarfBuzz rounds it, and a text's positions are their exact
+  sums rounded up to 1/64 px (Blink's `TextRunLayoutUnit` and `ToCeil`). By that a line that starts in the middle of a text fits or doesn't, a word's least
+  width is found, and a line whose last letter is wider without the space after it breaks earlier; a line kerned from its start to its
+  end is shaped by itself, and one that comes out too wide by itself is broken again, a pixel narrower (`HandleOverflow`). Until now a text could wrap in the
+  very width it had asked for (`background-clip-text` had begun to). Fixtures `text-fits` (123 phrases in their own width, among others) and `least-widths` (240 columns side by side).
+- *A name cut by "…"*: the "…" is as wide as Blink's (rounded up to 1/64 px, without the text's letter spacing), and what lies behind
+  it still counts for the boxes around it, the line's height and the scroll width. Fixture `text-cuts`.
+
+**Checked:** I looked at every picture, the seven at 1.65 too, and at each whole picture of the first run. The set made again in the
+reversed order has the same layout, markup and texts in all 58 states at both scales, and the same pictures byte for byte but two:
+`brewing-collected`, and `brewing-known` at 1.65, differ by 1 of 255 in a few pixels. `TownReferenceTests`, 185 tests, all pass
+with the places above mended. Seven things broken on purpose (a state missing at 1.65, a picture missing from the list, one
+missing from the folder, one of another size, a changed source, a box moved by 3 px, the focus not written down) were each noticed.
+Of the 27 rules of the layout mended or added for it (letters' widths, line breaks, `ch` and `ex`, scroll ends, cut texts), each broken
+once, 26 were noticed; the other one can make no difference (`ch` read before the text's own font is known).
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -485,4 +663,6 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A3 done** (the same cloud session): the shops' goods, rules only.
 - **2026-12-23, A5, A2 and A4 done** (the same cloud session, in this order): the anvil's rules, the records, buying and selling.
 - **2026-12-23, A6 done** (the same cloud session): the Apothecary's recipes, brewing, potions outside battle, rules only. GM6-22 to
-  GM6-24 answered. Next: B1 (the old windows' captures, being made), then B2.
+  GM6-24 answered.
+- **2026-12-23, B1 done** (the same cloud session): the old windows captured in 58 states; the engine lays each out as Chromium did.
+  Next: B2 (the shop window).

@@ -26,7 +26,7 @@ public sealed partial class Battle
     public Refusal? WhyNotMeditate => WhyNotAct(MeditateCost, ActionRestriction.Meditate);
 
     /// <summary>Why the one whose turn it is can't try to run; none: it can.</summary>
-    public Refusal? WhyNotRun => WhyNotAct(RunCost, ActionRestriction.Run);
+    public Refusal? WhyNotRun => WhyNotAct(0, ActionRestriction.Run) ?? (HeldFast(Current!) ? Refusal.HeldFast : WhyNotAct(RunCost, ActionRestriction.Run));
 
     /// <summary>The one whose turn it is guards until its next turn, in place of any stance before.</summary>
     public IReadOnlyList<BattleEvent> Guard() => Happened(() => Stand(Stance.Guard, WhyNotGuard));

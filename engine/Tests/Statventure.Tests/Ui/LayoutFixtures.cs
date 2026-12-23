@@ -63,6 +63,63 @@ public static class LayoutFixtures
         return html.ToString();
     }
 
+    // Capitals, which Lato kerns with each other and with the space ("OF ", " TALOS").
+    static readonly string[] Capitals = ["CHURCH", "OF", "TALOS", "+5%", "HALF", "LEAFY", "·", "AVATAR", "WATER", "RESISTANCE", "STAFF", "TO", "7"];
+
+    static string DrawnPhrase(Func<string[], string> draw, int words) => string.Join(' ', Enumerable.Range(0, words).Select(_ => draw(Capitals)));
+
+    // A phrase's own width is all a text has that says the phrase over and over among others, give or take 1/64 px.
+    static string DrawnFits(int count)
+    {
+        var draw = Drawer(69621);
+        var html = new System.Text.StringBuilder();
+        for (var i = 0; i < count; i++)
+        {
+            var phrase = DrawnPhrase(draw, int.Parse(draw(["2", "2", "3"])));
+            var text = string.Join(' ', Enumerable.Range(0, 5).Select(_ => draw(["", "", DrawnPhrase(draw, 1) + " "]) + phrase));
+            html.Append($"<div class=\"g\" style=\"{draw(["", "letter-spacing: .04em; ", "letter-spacing: .3px; "])}{draw(["", "font-family: STIX Two Text; ", "text-align: center; ", "text-align: right; "])}font-size: {draw(["11px", "12px", "12.8px", "15px"])}\">")
+                .Append($"<div>{phrase}</div><p style=\"{draw(["", "min-width: calc(100% - .008px); ", "min-width: calc(100% - .008px); ", "min-width: calc(100% - .024px); ", "min-width: calc(100% - .008px); text-decoration: underline; "])}\">{text}</p></div>\n");
+        }
+        // Kerned from the line's start to its end: nowhere to cut the text between.
+        foreach (var (style, phrase, text) in new[]
+        {
+            ("font-size: 15px", "AWAY TAVA", "AWAY TAVA AWAY TAVA AWAY TAVA WATER AWAY TAVA AWAY TAVA AWAY TAVA"),
+            ("font-size: 12px", "AWAY VAT", "AWAY VAT AWAY VAT OF AWAY VAT AWAY VAT AWAY VAT AWAY VAT"),
+            ("font-size: 12.8px; letter-spacing: .3px", "TAVA VAT", "TAVA VAT AWAY TAVA VAT WATER TAVA VAT VAT TAVA VAT WATER TAVA VAT TAVA VAT"),
+        })
+            html.Append($"<div class=\"g\" style=\"text-align: right; {style}\"><div>{phrase}</div><p style=\"min-width: calc(100% - .008px)\">{text}</p></div>\n");
+        return html.ToString();
+    }
+
+    // Many narrow columns side by side: a hair's difference in each adds up.
+    static string DrawnWords(int count)
+    {
+        var draw = Drawer(39373);
+        return string.Concat(Enumerable.Range(0, count).Select(_ => $"<p>{DrawnPhrase(draw, 6)}</p>"));
+    }
+
+    // Texts that come out 1/64 px wider when their kerning (the first two) or their letter spacing isn't a whole 1/65536 px.
+    static readonly (string Style, string Text)[] ExactPhrases =
+    [
+        ("font-size: 12px", "AVATAR AVATAR +5% HALF LEAFY"), ("font-size: 12px", "LEAFY +5% AVATAR AVATAR"),
+        ("font-size: 15px; letter-spacing: .3px", "OF WATER LEAFY CHURCH"), ("font-size: 12px; letter-spacing: .3px", "RESISTANCE LEAFY AVATAR STAFF HALF"),
+    ];
+
+    static string DrawnCuts(int count)
+    {
+        var draw = Drawer(40692);
+        var cuts = string.Concat(Enumerable.Range(0, count).Select(i => $"<p style=\"width: {40 + i * 1.7:0.0}px\"><b>{DrawnPhrase(draw, 1)}</b> {DrawnPhrase(draw, 2)}<i>{DrawnPhrase(draw, 1)}</i>{DrawnPhrase(draw, 3)}</p>\n"));
+        // As wide as the text, or as what is left of it with its "…", and up to three 1/64 px less.
+        string Less(int i) => $"min-width: calc(100% - {(i % 4 == 0 ? 0 : i % 4 * 0.016 - 0.008):0.000}px)";
+        var fits = string.Concat(Enumerable.Range(0, 24).Select(i => { var phrase = DrawnPhrase(draw, 2); return $"<div class=\"g\"><div>{phrase}</div><p style=\"{Less(i)}\">{phrase}</p></div>\n"; }));
+        var ends = string.Concat(Enumerable.Range(0, 48).Select(i =>
+        {
+            var (start, word) = ($"<b>{DrawnPhrase(draw, 2)}</b> ", i % 8 < 4 ? "CHURCH" : "RESISTANCE");
+            return $"<div class=\"g\"><div>{start}{word[..(i % 5 + 1)]}<i>…</i></div><p style=\"{Less(i)}\">{start}{word}</p></div>\n";
+        }));
+        return cuts + fits + ends + "<p style=\"width: 60px\"><b>RESISTANCE AVATAR<br>RESISTANCE TALOS</b></p>";
+    }
+
     public static readonly LayoutFixture[] All =
     [
         new("block-basic", 600, 400, """
@@ -797,6 +854,66 @@ public static class LayoutFixtures
             """, """
             <div class="a"></div><div class="b"></div><div class="c"></div><div class="d"></div><div class="e"></div><div class="f"></div>
             """),
+        // ch is the font's "0" and ex its x-height, at the element's size (font-size's own at its parent's).
+        new("font-units", 800, 700, """
+            div { margin-bottom: 3px; }
+            .serif { font-family: "STIX Two Text"; }
+            .bold { font-weight: 700; }
+            .italic { font-style: italic; }
+            .missing { font-family: Nobody, "STIX Two Text", Lato; }
+            .s { font-size: 11px; } .m { font-size: 1.1em; } .l { font-size: 33.3px; }
+            .ch { width: 21ch; height: 4px; }
+            .ex { width: 31ex; height: 1ex; }
+            .ch-size { font-size: 3ch; width: 9ch; }
+            .ex-size { font-size: 4ex; width: 9ex; }
+            .line { line-height: 5ex; letter-spacing: .4ch; }
+            .sum { width: calc(10ch + 10ex); height: max(1ch, 1ex); }
+            """, string.Concat(new[] { "", "serif", "bold", "italic serif", "missing" }.Select(font => $"<section class=\"{font}\">" + string.Concat(new[] { "s", "m", "l" }.Select(size =>
+                $"<div class=\"{size} ch\"></div><div class=\"{size} ex\"></div><div class=\"{size} sum\"></div>")) + "<div class=\"ch-size\">size</div><div class=\"ex-size\">size</div><div class=\"line\">line</div></section>\n"))),
+        // A space at the end of a block or before a break isn't there when the text is shaped, so nothing is kerned with it.
+        new("text-ends", 900, 900, """
+            .ib { display: inline-block; border: 1px solid; font-size: 64px; line-height: 1; vertical-align: top; }
+            .pre { white-space: pre-line; }
+            .c { width: 300px; text-align: center; font-size: 60px; }
+            """, """
+            <div><div class="ib">HALF </div> <div class="ib">OF <br>T</div> <div class="ib"><b>OF </b><br><i>LEAF </i></div></div>
+            <div><div class="ib">PUFF <span> </span><br> OF<span> </span></div> <div class="ib pre">WHIFF
+            STAFF </div> <div class="ib pre"><b>OF </b>
+            OF</div></div>
+            <div class="c">HALF </div><div class="c">OF OF OF OF </div>
+            """),
+        // The margin a scroll container's end shows is the one that collapsed out of its last descendants.
+        new("scroll-ends", 700, 700, """
+            .s { width: 200px; height: 60px; margin-bottom: 8px; overflow: auto; border: 1px solid; }
+            p { margin: 0 0 17px; height: 40px; }
+            .m { margin-bottom: 5px; }
+            .n { margin-bottom: -9px; }
+            .pad { padding: 7px 0 11px; }
+            .e { margin: 9px 0 21px; }
+            .f { display: flex; flex-direction: column; }
+            .f > * { flex: none; }
+            """, """
+            <div class="s"><div><p></p><p></p></div></div>
+            <div class="s"><div class="m"><p></p><p></p></div></div>
+            <div class="s pad"><div class="m"><div><p></p><p></p></div></div></div>
+            <div class="s"><div class="n"><p></p><p></p></div></div>
+            <div class="s"><p></p><p></p><div class="e"></div></div>
+            <div class="s"><div><p></p><p></p><div class="e"></div></div></div>
+            <div class="s f"><div class="m"><p></p><p></p></div></div>
+            <div class="s"><p></p><p class="n"></p></div>
+            """),
+        new("text-fits", 900, 3000, """
+            .g { display: inline-grid; grid-template-columns: max-content; margin: 0 6px 6px 0; vertical-align: top; }
+            .g > p { width: 0; min-width: 100%; margin: 0; }
+            """, DrawnFits(120)),
+        new("least-widths", 1000, 200, """
+            .f { display: flex; font-size: 9px; }
+            .f > p { flex: none; width: min-content; margin: 0; }
+            .t { letter-spacing: .04em; }
+            .o > p { width: max-content; }
+            """, $"<div class=\"f\">{DrawnWords(120)}</div><div class=\"f t\">{DrawnWords(120)}</div>" + string.Concat(ExactPhrases.Select(phrase =>
+                $"<div class=\"f o\" style=\"{phrase.Style}\">{string.Concat(Enumerable.Repeat($"<p>{phrase.Text}</p>", 40))}</div>"))),
+        new("text-cuts", 600, 1900, "p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .02em; } b, i { background: #ddd; } .g { display: inline-grid; grid-template-columns: max-content; margin-right: 9px; letter-spacing: .02em; } .g p { width: 0; } .g i { font-style: normal; letter-spacing: 0; }", DrawnCuts(55)),
         new("game-like", 900, 600, """
             :root { --line: #b9af9a; --ink: #1c1511; --font-ui: Lato, "Segoe UI", Arial, sans-serif; --font-title: "STIX Two Text", Georgia, serif; }
             body { font-family: var(--font-ui); letter-spacing: -0.01em; color: var(--ink); }

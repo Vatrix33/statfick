@@ -76,18 +76,18 @@ public sealed class AlchemyRules(ItemRules items)
     public IReadOnlyList<string> Offered(ApothecaryStock stock, IReadOnlyCollection<string> learned) =>
         [.. stock.Recipes.Where(recipe => Recipes.ContainsKey(recipe) && !Knows(recipe, learned))];
 
-    /// <summary>What a recipe costs, in silver.</summary>
-    public double PriceOf(string recipe) => Math.Max(0, JsNumbers.Round(ProductOf(recipe).PriceSilver)) * PriceFactor;
+    /// <summary>What a recipe costs the party, in silver: ten times what its potion costs them (GM6-37).</summary>
+    public double PriceOf(string recipe, TradeBonuses bonuses) => TradeRules.PriceOf(items.GetOrUnavailable(Recipes[recipe].Product), bonuses) * PriceFactor;
 
     /// <summary>Buys a recipe the settlement's Apothecary offers: it is the hero's for good. The goods given are those of now, as for <see cref="TradeRules.Buy"/>.</summary>
-    public Lesson Learn(string settlement, string recipe, ActorSheet hero, IReadOnlyList<string> learned, ShopStocks stocks)
+    public Lesson Learn(string settlement, string recipe, ActorSheet hero, IReadOnlyList<string> learned, ShopStocks stocks, TradeBonuses bonuses)
     {
         if (!Recipes.ContainsKey(recipe) || stocks.Apothecaries.GetValueOrDefault(settlement)?.Recipes.Contains(recipe) != true)
             return Refused(RecipeRefusal.NotThere, "That recipe is no longer on offer.");
         var name = ProductOf(recipe).Name;
         if (Knows(recipe, learned))
             return Refused(RecipeRefusal.AlreadyKnown, $"You know how to brew {name} already.");
-        return ShopRules.Spend(hero.Purse, PriceOf(recipe)) is { } purse
+        return ShopRules.Spend(hero.Purse, PriceOf(recipe, bonuses)) is { } purse
             ? new(hero with { Purse = purse }, [.. learned, recipe], $"You learn to brew {name}. It is in your recipe list.")
             : Refused(RecipeRefusal.TooFewCoins, "You do not have enough coin for that recipe.");
 

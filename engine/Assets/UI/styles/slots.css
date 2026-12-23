@@ -17,8 +17,8 @@
 .slot-row .slot-open + .slot-delete { margin-left: -2px; }
 .slots-dialog .slots-list { padding-bottom: 12px; }
 .slots-dialog .slots-empty { min-height: 160px; }
-/* The old empty list's line is 32ch wide (game.css); the engine takes a ch as half an em where Blink measures the font's
-   "0", so the line keeps the width the approved captures show, 16em, in a unit both resolve alike. */
+/* The old empty list's line is 32ch wide (game.css), 18.56em; this one keeps the width of the approved captures, taken when
+   the engine's ch was half an em. */
 .slots-dialog .slots-empty p { max-width: 16em; }
 .slots-dialog .slots-status { margin: 0; padding: 0 30px 20px; }
 

@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.defense-percent": 1
+  },
+  "name": "Cracked",
+  "element": "earth",
+  "helps": false,
+  "mostStacks": 3,
+  "effects": [
+    {
+      "$type": "effect.defense-percent",
+      "target": "armor",
+      "amount": -8
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 40
+}

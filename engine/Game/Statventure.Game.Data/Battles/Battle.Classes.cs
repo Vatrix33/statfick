@@ -140,7 +140,13 @@ public sealed partial class Battle
     double ClassResistance(Fighter fighter, string element, bool spell) =>
         ClassTotal<ElementResistancePercent>(fighter, effect => effect.Elements.Count == 0 ? effect.Element is "" or "all" || effect.Element == element ? effect.Amount : 0
             : effect.Elements.Contains(element, StringComparer.Ordinal) ? effect.Amount : 0)
-        - (spell ? ClassTotal<IncomingSpellDamagePercent>(fighter, effect => effect.Element is "" or "all" || effect.Element == element ? effect.Amount : 0) : 0);
+        - (spell ? ClassTotal<IncomingSpellDamagePercent>(fighter, effect => SpellDamageOf(effect, element)) : 0);
+
+    static double SpellDamageOf(IncomingSpellDamagePercent effect, string element) => effect.Element is "" or "all" || effect.Element == element ? effect.Amount : 0;
+
+    // What of that makes spells of an element hurt the fighter more without being a passive of its own: a skill's, an enemy's.
+    double OpenedTo(Fighter fighter, string element) => ClassEffects<IncomingSpellDamagePercent>(fighter)
+        .Where(open => open.By != fighter || fighter.Classes.Kit.Passives.All(own => own.Id != open.Cause.Id)).Sum(open => Math.Max(0, SpellDamageOf(open.Effect, element)));
 
     static Cause Of(ClassPassive passive) => new(CauseKind.Class, passive.Id, passive.Name);
     static Cause Of(ClassSkill skill) => new(CauseKind.Class, skill.Id, skill.Name);

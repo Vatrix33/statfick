@@ -26,10 +26,13 @@ public sealed partial class Battle
         return true;
     }
 
-    // Whether the fighter can't have an effect: a harmful one that can be kept off, on one immune to those, or a stun on the
-    // steadfast or on one whose class is immune to stuns.
+    // Whether the fighter can't have an effect: a harmful one that can be kept off, on one immune to those, a stun on the
+    // steadfast or one whose class is immune to it, or a status it withstands.
     bool Refuses(Fighter fighter, TimedEffect effect) =>
-        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun && (fighter.Bears<BattleEffect.Steadfast>() || ClassEffects<StunImmunity>(fighter).Any());
+        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun && CannotBeStunned(fighter)
+        || effect.Effect is BattleEffect.Status status && Withstands(fighter, status, effect.Unpreventable);
+
+    bool CannotBeStunned(Fighter fighter) => fighter.Bears<BattleEffect.Steadfast>() || ClassEffects<StunImmunity>(fighter).Any();
 
     // Puts an effect on a fighter; whoever can't have it says so.
     void Afflict(Fighter fighter, TimedEffect effect, Cause cause)
@@ -64,8 +67,8 @@ public sealed partial class Battle
         {
             // A turn's start takes these before it ends them, so the start they end at is the last that counts; the turn that is
             // just starting is a stun's first.
-            BattleEffect.Stun => starting ? -1 : 0,
-            BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss => 0,
+            BattleEffect.Stun or BattleEffect.Status { Kind.Stuns: true } => starting ? -1 : 0,
+            BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss or BattleEffect.Status { ActsEachTurn: true } => 0,
             // Given after a turn's start has ended what is over: a turn that has started gave its own already.
             BattleEffect.TurnActionPoints => starting ? 0 : 1,
             _ => starting || _current == bearer.Id ? 0 : 1,

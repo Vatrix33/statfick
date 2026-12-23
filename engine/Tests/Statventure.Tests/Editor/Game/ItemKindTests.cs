@@ -78,6 +78,8 @@ public class ItemKindTests
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("item.consumable", "Consumable", "data/items/consumables"));
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("item.ingredient", "Ingredient", "data/items/ingredients"));
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("alchemy.recipe", "Recipe", "data/alchemy/recipes"));
+        Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("battle.status", "Status", "data/battle/statuses"));
+        Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("battle.reaction", "Reaction", "data/battle/reactions"));
     }
 
     /// <summary>The game's items (its data.pak) are its entries, each of its kind and named by its id, beside a mod's own artifact.</summary>

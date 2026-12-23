@@ -27,6 +27,7 @@ static class ClassScenes
     {
         Classes = sheet => Kits.TryGetValue(sheet, out var kit) ? kit : ClassKit.None, World = world ?? (_ => false),
         Creatures = () => creatures, Creature = id => creatures.FirstOrDefault(creature => creature.Id == id),
+        Elements = BattleElementsRecordTests.Game,
     };
 
     public static Fighter One(string id, BattleSide side, int speed, ClassKit? kit = null, ActorEquipment? worn = null, string? race = null, int level = 40, string? summonedBy = null, FighterTraits? traits = null, Purse? purse = null)

@@ -26,10 +26,13 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
     /// the time are GM4's, the Guild's quest GM10's; nothing until then).
     /// </summary>
     public Func<string, bool> World { get; init; } = _ => false;
+
+    /// <summary>The elements' statuses and reactions.</summary>
+    public BattleElements Elements { get; init; } = BattleElements.None;
 }
 
 /// <summary>
-/// A battle's state and its rules (GM5 steps A2 to A5 and A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// A battle's state and its rules (GM5 steps A2 to A6, A8 and A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
 /// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
 /// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
 /// kin, in Battle.Values.cs), so none can be out of date.
@@ -149,7 +152,7 @@ public sealed partial class Battle
 
     // Everything an action did, in order: the action, the answers to it, what the fallen pay, and the next turn if whoever had
     // this one fell in it. While a hero's answer is waited for nothing else can be done, and nothing at all once it is over.
-    IReadOnlyList<BattleEvent> Happened(Action action, bool answering = false)
+    internal IReadOnlyList<BattleEvent> Happened(Action action, bool answering = false)
     {
         if (Outcome is not null)
             throw new InvalidOperationException("the battle is over");

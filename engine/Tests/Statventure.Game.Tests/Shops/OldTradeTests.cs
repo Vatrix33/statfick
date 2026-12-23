@@ -169,6 +169,8 @@ public class OldTradeTests
                             Assert.True(now.Bonuses.TreasurePercent > 0, what);
                             capped++;
                         }
+                        // No visit has a sale that lost a Silver by the old game's rounding (GM6-31).
+                        Assert.True(sale.Silver <= full, what);
                         // GM6-7: it asks only for a favourite and before something rare goes with others.
                         var asks = Trade.QuestionBefore(now.Shop, now.Hero, wanted, kind == "sell" ? SaleScope.One : kind == "sell-all" ? SaleScope.Row : SaleScope.Unstarred, now.Bonuses);
                         if (question is not null && asks is null)

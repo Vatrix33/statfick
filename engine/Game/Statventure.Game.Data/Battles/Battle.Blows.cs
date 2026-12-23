@@ -29,6 +29,9 @@ public enum Refusal
     /// <summary>The fighter's side has as many traps laid as it may (<see cref="Battle.TrapsOf"/>, <see cref="Battle.TrapLimitOf"/>).</summary>
     TooManyTraps,
 
+    /// <summary>Something holds the fighter where it is, so it can't flee (<see cref="BattleStatus.HoldsFast"/>).</summary>
+    HeldFast,
+
     /// <summary>A class or a running skill of the fighter's forbids such an action (<see cref="ActionRestriction"/>).</summary>
     Forbidden,
 
@@ -153,8 +156,7 @@ public sealed partial class Battle
             double Damage(bool critical)
             {
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
-                var amount = SplitsLight(hit) ? ExpectedLight(hit, target) : AmountOf(hit, target);
-                return amount - PreventedBy(RuneAgainst(hit, target, amount), amount);
+                return Landing(hit, target);
             }
             return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers),
                 numbers.AlwaysCrits ? 100 : CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));

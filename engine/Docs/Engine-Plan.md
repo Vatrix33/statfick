@@ -77,7 +77,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   battle machine (B1), skinning once a mesh (B2: owed are its times on the PC and 37 broken rules to try), the old
   screen's captures (C1). **Next:** A6 (statuses and reactions), A8 (the classes' effects), C2 (the screen).
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
-  buying and selling, the anvil, the Apothecary (A1 to A6). **Next:** B1 (captures of the old windows, being made), B2 (the shop window).
+  buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1). **Next:** B2 (the shop window).
   Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -673,8 +673,9 @@ what needs the user's machines):**
     the approved look, in a unit both resolve alike; the old game's other empty lists (spells, items, companions) still
     meet it when their milestones build them. The items' list (GM3 step 15, the user's Q92, 2026-12-12): `inventory.css`
     gives it the old width, 18.56em (32 of Lato's "0", 0.58 em each), the item left open.
-  - *Where to start:* a layout fixture with `ch` and `ex` widths in Lato and STIX at a few sizes, Blink's source for how
-    it reads the two from the font, then `UnitContext`.
+  - **Done 2026-12-23** (GM6 step B1, whose captures met it again: the anvil's note, 46ch, 299 px for 346.8;
+    `Docs/Game/Towns.md`, "Step B1"): both come from the font, as in Blink (fixture `font-units`). `slots.css` and
+    `inventory.css` keep their widths in em, the approved looks; the next empty lists can say `32ch`.
 - The backdrop filter over a layer with LCD text (found 2026-11-14 by GM1 step 9, `Docs/Game/Foundation.md`, "How it
   works", step 9; accepted by the manager the same day as a finding, not a fix; open, no go yet; GM6's shop screen will
   meet it).
@@ -1726,8 +1727,9 @@ the design and the tests):
   straight into the pack (GM6-4). The manager's GM6-P1 to GM6-P13. From the steps, the same day (GM6-16 to GM6-21, the recommendations): rest and
   camp don't heal whom nothing can heal, a mod's artifact lies on the Blacksmith's rack, Camping Supplies stand last, and on the
   anvil two alike are told apart by the hand, a cheaper part shows its saving and the whole price, worn pieces come first. And three
-  more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes. Open:
-  GM6-15, how many pictures of each room.
+  more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes.
+  Eighteen from step B1 and the review of the rules (GM6-25 to GM6-42), all the recommendations but one: the shop's header counts down in
+  whole hours (GM6-26). Open: GM6-15, how many pictures of each room.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -2783,11 +2785,11 @@ and 6 were merged; the task is `Docs/Port-Tasks/5_New_Masterworks.txt`).** Asked
   sites, or in the three uncharted regions (empty until the port, W27). (Not also on roads and near towns.)
 - P12 **Ingredient drops:** each enemy has its own fitting ingredients, about a 25% chance a kill drops one (common ones
   more often, rare ones less); bosses and Empowered enemies drop more and rarer ones. (Not 1 in 2, not 1 in 10.)
-- P13 **The Apothecary's ingredient menu:** every common ingredient always, plus a random selection of the region's own
+- P13 (its six hours replaced by GM6-3) **The Apothecary's ingredient menu:** every common ingredient always, plus a random selection of the region's own
   uncommon and rarer ingredients, a few of each, re-rolled with the other shops' stock every 6 game hours. (Not a random
   selection from all, not every ingredient everywhere.)
 - P14 **A recipe's price:** ten times its potion's (Lesser Health's 4,500 silver). (Not 5×, not 20×.)
-- P15 **When an Apothecary's three recipes change:** every 6 game hours, with the rest of the shops' stock; each
+- P15 (its six hours replaced by GM6-3) **When an Apothecary's three recipes change:** every 6 game hours, with the rest of the shops' stock; each
   Apothecary has its own three, the same however often the menu is opened. (Not once a game day, the recommendation; not
   every 3 game days.)
 - P16 **Which recipes are offered:** any recipe not yet known, weighted toward your level band's rarity as the General
@@ -3326,7 +3328,7 @@ The questions (2026-11-12, four at a time, the recommended option first):
   one item each, their names, effects, rarities and prices drafted at port time.
 - DG40 **Sparkling enemies appear in regular dungeon stages** at the normal chance, never in the boss stage (the game
   keeps them out of boss fights already). (Not never in dungeons; not more often.)
-- DG41 **The General Store sells the new items through its random stock:** the eleven (and the four of DG39) join the
+- DG41 (its six hours replaced by GM6-3, its Camping Supplies by GM6-8, 2026-12-23) **The General Store sells the new items through its random stock:** the eleven (and the four of DG39) join the
   rarity-weighted pool with the traps and Camping Supplies (`ShopEngine`: the level band's rarity weighted 60, lower ones
   less, higher ones far less; 3–6 of each in castle cities, 2–4 in towns; restocked every 6 game hours), so the rare
   and epic ones (the Waylight) are scarcer at low levels, and Camping Supplies stay as they are, sometimes sold out.
@@ -5872,6 +5874,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM6 step A6 (2026-12-23, the same cloud session).** The Apothecary's shelves, recipes and cauldron, and potions outside a battle, rules
   only: held to 92 old visits and 330 cases of potions, and to every way of putting two or three ingredients together.
   `Docs/Game/Towns.md`, "Step A6".
+- **GM6 step B1 (2026-12-23, the same cloud session).** The old shops' windows captured in 58 states at both scales. Their pages showed
+  more places where the engine laid text out otherwise than Chromium: letters' widths and line breaks to the last 1/64 px, `ch` and
+  `ex`, scroll ends, texts cut by "…"; mended after Blink's source, with six new layout fixtures. `Docs/Game/Towns.md`, "Step B1".
+- **GM6's rules reviewed (2026-12-23).** A star goes with the last copy used up in battle; help texts and step list put right. What only a
+  mod's data can trigger is being mended; what is the user's to decide is asked.
 
 ## Milestones
 

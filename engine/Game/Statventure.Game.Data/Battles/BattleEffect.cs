@@ -7,7 +7,7 @@ namespace Statventure.Game.Data.Battles;
 /// battle's own list, not a record. The data's effects (a potion's, a spell's, an artifact's) are turned into these where they
 /// are applied, so the rules know one kind for everything that slows, burns or heals.
 /// </summary>
-public abstract record BattleEffect
+public abstract partial record BattleEffect
 {
     BattleEffect()
     {

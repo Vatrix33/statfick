@@ -33,10 +33,11 @@ static class GameTesting
     /// a material's tones (GM3 step 11, GM3-P68); a stone's tones (GM3 step 18); the garment, an armour's pieces on a body
     /// (GM3 step 18, batch 2a); the shops' stocks with a settlement's, an Apothecary's and a good's (GM6 step A3);
     /// the consumable, the ingredient, the recipe, an effect as applied, its aftermath and 27 new effects (GM6 step A2);
+    /// the elements' status with its respite, and the reaction (GM5 step A6);
     /// the classes' 89 effects with a skill's power, and the passive, the skill, the standing effect, the trigger and the condition
     /// (GM5 step A8).
     /// </summary>
-    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 4 + 32 + 95;
+    public const int LibraryKinds = 59 + 103 + 2 + 4 + 2 + 2 + 1 + 1 + 4 + 32 + 3 + 95;
 
     /// <summary>
     /// A game's folder at <paramref name="folder"/> as its download lays it out: <c>packs/</c> with the repo's packs, the

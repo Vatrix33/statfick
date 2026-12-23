@@ -88,14 +88,9 @@ public sealed partial class Battle
         })];
     }
 
-    // One copy leaves the pack, the first.
-    static void TakeOut(Fighter fighter, string item)
-    {
-        var gear = fighter.Sheet.GearOrEmpty;
-        var items = gear.Items.ToList();
-        items.Remove(item);
-        fighter.Sheet = fighter.Sheet with { Gear = gear with { Items = items } };
-    }
+    // One copy leaves the pack, the first, and with the last one its star.
+    static void TakeOut(Fighter fighter, string item) =>
+        fighter.Sheet = fighter.Sheet with { Gear = fighter.Sheet.GearOrEmpty.Without(item) };
 
     // A poison strikes one enemy, or everyone who can act if any part of it is for all; whoever it strikes gets all of it, a
     // boss at half strength.

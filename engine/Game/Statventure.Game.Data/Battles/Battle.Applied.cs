@@ -13,10 +13,13 @@ public sealed partial class Battle
     /// What effects come from: the key of those that last (the same source's same effect replaces the one before), the name a
     /// player sees, and whether they do half (a poison on a boss).
     /// </summary>
-    sealed record Source(string Key, Cause Cause, bool Halved)
+    sealed record Source(string Key, Cause Cause, bool Halved = false)
     {
+        /// <summary>A factor on every number (a status's stacks and strength).</summary>
+        public double Times { get; init; } = 1;
+
         /// <summary>A number of the source's: halves are rounded up, below 0 too, away from it (the old <c>halved</c>).</summary>
-        public double Of(double amount) => Halved ? Math.Sign(amount) * Math.Ceiling(Math.Abs(amount) / 2) : amount;
+        public double Of(double amount) => (Halved ? Math.Sign(amount) * Math.Ceiling(Math.Abs(amount) / 2) : amount) * Times;
 
         /// <summary>What a skill's user foretells (<see cref="Foretellable"/>); empty: nothing.</summary>
         public string Foretelling { get; init; } = "";

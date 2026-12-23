@@ -251,7 +251,7 @@ public sealed partial class Battle
     }
 
     static double Total<T>(Fighter fighter, Func<T, double> amount) where T : BattleEffect =>
-        fighter.Effects.Sum(timed => timed.Effect is T effect ? amount(effect) : 0);
+        fighter.Effects.Sum(timed => timed.Effect.Of<T>().Sum(amount));
 
     /// <summary>The effects of a kind on the armour and shield the fighter wears, each with its item.</summary>
     IEnumerable<(GameItem Item, T Effect)> DefenseEffects<T>(Fighter fighter) where T : Effect => EffectsOn<T>(Rules.Items.WornDefenseItems(fighter.Sheet));

@@ -1,0 +1,21 @@
+battle.reaction 1
+  1 name: string = ""
+  2 element: string = "basic"
+  3 statuses: list<string> = []
+  4 damagePercent: float64 = 0
+  5 damagePer: string = "hit"
+  6 mostDamagePercent: float64? = null
+  7 ends: bool = false
+  8 endsOnAllies: bool = false
+  9 actionPoints: float64 = 0
+  10 effects: list<effect> = []
+  11 turns: int32 = 1
+  12 certain: string? = null
+  13 feeds: string? = null
+  14 moreStacks: int32 = 0
+  15 spreads: bool = false
+  16 othersPercent: float64 = 0
+  17 struckGet: string? = null
+  18 dealsRest: bool = false
+  19 casterHealPercent: float64 = 0
+  20 order: int32 = 0

@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "battle.reaction": 1,
+    "effect": 3,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Steam",
+  "element": "water",
+  "statuses": [
+    "burning"
+  ],
+  "damagePercent": 0,
+  "damagePer": "hit",
+  "ends": true,
+  "endsOnAllies": true,
+  "actionPoints": 0,
+  "effects": [
+    {
+      "$type": "effect.weapon-hit-percent",
+      "amount": -30,
+      "weaponType": ""
+    }
+  ],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 30
+}

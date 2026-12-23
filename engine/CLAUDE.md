@@ -296,12 +296,14 @@ the user and wait for their go-ahead before starting the next one.
   the old game on purpose. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
   Its figures (step B1): the machine `Assets/Models/humanoid/machines/battle.json`, played by `Figures/BattleFigure.cs`.
 - GM6 (Towns), started 2026-12-23 on the user's go, beside GM5: its design doc `Docs/Game/Towns.md` (the user's GM6-1 to
-  GM6-24, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
+  GM6-42, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
   `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. New goods come every 12 game hours, not 6 (GM6-3). The rules are
   `Game/Statventure.Game.Data/Shops/` (step A3: the goods and how long they stay; `StockMaker` is given its lists and draws;
   step A4: buying and selling, `TradeRules`; step A5: the anvil at work, `Anvil`, over `Forge/ForgeRules.Reforge.cs`; step A6: the Apothecary, `AlchemyRules`, `Cauldron`,
   and `Items/PotionRules`) and the
   records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
+  The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 58 states, which
+  `TownReferenceTests` reads (`Golden/town-*`).
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

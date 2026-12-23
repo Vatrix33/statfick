@@ -345,7 +345,7 @@ public partial class OldApothecaryTests
 
         void Learn(string id, ActorSheet hero, JsonElement step)
         {
-            var ours = Alchemy.Learn(_place, id, hero, _learned, _stocks);
+            var ours = Alchemy.Learn(_place, id, hero, _learned, _stocks, TradeBonuses.None);
             var said = Text(step, "said");
             if (step.TryGetProperty("refused", out _) || said is null)
             {
@@ -404,8 +404,8 @@ public partial class OldApothecaryTests
             var ours = _menu switch
             {
                 "potions" or "ingredients" => Goods(),
-                "recipes" => Alchemy.Offered(Shelves, _learned).Select(id => $"{id} | {Rare(Product(id))} {(Product(id).Consumable!.Use == ItemConsumable.Poison ? "Poison" : "Potion")} recipe | {ShopRules.FormatPrice(Alchemy.PriceOf(id))} | "
-                    + (ShopRules.Spend(_hero.Purse, Alchemy.PriceOf(id)) is null ? "Cannot afford" : "Buy")),
+                "recipes" => Alchemy.Offered(Shelves, _learned).Select(id => $"{id} | {Rare(Product(id))} {(Product(id).Consumable!.Use == ItemConsumable.Poison ? "Poison" : "Potion")} recipe | {ShopRules.FormatPrice(Alchemy.PriceOf(id, TradeBonuses.None))} | "
+                    + (ShopRules.Spend(_hero.Purse, Alchemy.PriceOf(id, TradeBonuses.None)) is null ? "Cannot afford" : "Buy")),
                 "brewing" => Alchemy.Known(_learned).Select(id => $"{id} | {Rare(Product(id))} {string.Join(" · ", Items.Catalogue.Recipes[id].Ingredients.Select(one => $"{Items.Get(one)!.Name} ×{_hero.GearOrEmpty.Count(one)}"))} |  | "
                     + (Alchemy.Lacking(id, _hero.GearOrEmpty).Count == 0 ? "Use" : "View")),
                 _ => Sales(),

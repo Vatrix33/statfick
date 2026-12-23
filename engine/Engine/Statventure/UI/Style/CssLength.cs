@@ -31,9 +31,9 @@ namespace Statventure.UI.Style
     /// the element's and the root's specified (unzoomed) font sizes, the viewport in CSS px, the
     /// computed (zoomed) line height, and the zoom (CSSLengthResolver::ZoomedComputedPixels: every
     /// length is its CSS px value times the zoom; em is value × (specified size × zoom); in double,
-    /// as Blink computes them).
+    /// as Blink computes them); ch and ex from the element's font (<see cref="FontUnits"/>; half an em each without one).
     /// </summary>
-    public readonly record struct UnitContext(float FontSize, float RootFontSize, float ViewportWidth, float ViewportHeight, float LineHeight = 0, float Zoom = 1)
+    public readonly record struct UnitContext(float FontSize, float RootFontSize, float ViewportWidth, float ViewportHeight, float LineHeight = 0, float Zoom = 1, FontUnits? Font = null)
     {
         public float Resolve(double value, string unit) => (float)(unit switch
         {
@@ -44,8 +44,8 @@ namespace Statventure.UI.Style
             "vh" or "dvh" or "svh" or "lvh" => value * (ViewportHeight / 100.0) * Zoom,
             "vmin" or "dvmin" or "svmin" or "lvmin" => value * (Math.Min(ViewportWidth, ViewportHeight) / 100.0) * Zoom,
             "vmax" or "dvmax" or "svmax" or "lvmax" => value * (Math.Max(ViewportWidth, ViewportHeight) / 100.0) * Zoom,
-            "ch" => value * (FontSize * Zoom * 0.5f),
-            "ex" => value * (FontSize * Zoom * 0.5f),
+            "ch" => value * (Font is { } font ? font.Zero / font.Zoom * Zoom : FontSize * Zoom * 0.5f),
+            "ex" => value * (Font is { } font ? font.XHeight / font.Zoom * Zoom : FontSize * Zoom * 0.5f),
             "lh" => value * (LineHeight > 0 ? LineHeight : FontSize * Zoom * 1.2f),
             "pt" => value * (96.0 / 72.0) * Zoom,
             "pc" => value * 16.0 * Zoom,
@@ -55,6 +55,21 @@ namespace Statventure.UI.Style
             "q" => value * (96.0 / 101.6) * Zoom,
             _ => double.NaN,
         });
+    }
+
+    /// <summary>
+    /// What ch and ex are in an element's font, in pixels at its zoomed size: the advance of its "0" and its x-height
+    /// (CSSToLengthConversionData::FontSizes::Ch and Ex). Measured only when a value asks.
+    /// </summary>
+    public sealed class FontUnits(ComputedStyle style, Func<ComputedStyle, (float Zero, float XHeight)> measure)
+    {
+        (float Zero, float XHeight)? _measured;
+        (float Zero, float XHeight) Measured => _measured ??= measure(style);
+
+        public float Zero => Measured.Zero;
+        public float XHeight => Measured.XHeight;
+        /// <summary>The zoom the font's size is at.</summary>
+        public float Zoom => style.Zoom;
     }
 
     public enum LengthKind : byte

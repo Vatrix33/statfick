@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Flash Freeze",
+  "element": "ice",
+  "statuses": [
+    "soaked"
+  ],
+  "damagePercent": 0,
+  "damagePer": "hit",
+  "ends": true,
+  "endsOnAllies": false,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "feeds": "chilled",
+  "moreStacks": 1,
+  "spreads": false,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 70
+}

@@ -425,7 +425,7 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   **the settings screen with the mod list, the slot list, the damaged-save question, the file picker**
   (`Game/Statventure.Game/Screens/Settings/`, `Slots/`, `Picker/`; `Docs/Game/Foundation.md`, "How it works", step 10).
   Facts: the engine takes `ch` and `ex` as half an em, Blink from the font (game.css's `32ch` empty lists wrap narrower
-  than Chromium's; Engine-Plan.md, small tasks); at 1.65 a box centred on a half device pixel lies a hair left of
+  than Chromium's; Engine-Plan.md, small tasks; from the font since 2026-12-23); at 1.65 a box centred on a half device pixel lies a hair left of
   Chromium's (148.4937 against 148.5) and its borders snap a column away (Q34, held). Gotchas for screen fixtures:
   PaintReference scrolls first and focuses after, and a focus scrolls its element into view, so a scrolled fixture must
   not keep the focus on an element out of view (blur it first); a script focus right after a mouse press doesn't match
@@ -616,7 +616,7 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
 - Reference sources (Chromium 152 files, Skia, skrifa, read-fonts, cc traces) live in `~/.cache/stat-fick-build/reference-src/` (README there); always save new downloads there, never in a chat temp folder. Chromium source for exact behaviour: fetch from `https://chromium.googlesource.com/chromium/src/+/refs/tags/152.0.7977.89/<path>?format=TEXT` (base64) — the game's Electron is Chromium 152. Used for scrollbars, scroll curves, wheel, sticky, overflow. Wheel: 120 px/notch on Linux, 100 on Windows (not 53⅓).
 - Performance tool: `Tools/Scripts/benchmark.sh [state ...]`. Profiling: `dotnet-trace` is in `~/.cache/stat-fick-build/tools` (`--format speedscope`; self time shows as CPU_TIME frames, use inclusive time).
 - Auto scrollbars keep their state between layouts (Blink-like, history dependent); the incremental test seeds the fresh document's scrollbars through `LayoutContext.ScrollbarHint`.
-- Browser comparison tools: `Tools/Scripts/make-layout-references.sh`, `make-game-references.sh` (drives the old game through its screens) and `make-battle-references.sh` (through the states of its battle).
+- Browser comparison tools: `Tools/Scripts/make-layout-references.sh`, `make-game-references.sh` (drives the old game through its screens) `make-battle-references.sh` (through the states of its battle) and `make-town-references.sh` (through its shops).
 - Probe scripts are in `~/.cache/stat-fick-build/claude-work/ui-probe`.
 - Open question to ask at port time: UI symbols outside the decided icon set (⚙ ✦ ☾ ↓ ＋ ⚔ ♟ …) aren't in Lato or STIX. (Answered: GM1-7, the 28 icons; drawn by the engine since GM1 step 7.)
 - Build and test with `Tools/Scripts/test.sh`.

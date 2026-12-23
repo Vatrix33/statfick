@@ -23,6 +23,9 @@ public static class LayoutUnit
     /// <summary>LayoutUnit::FromFloatCeil.</summary>
     public static float Ceil(float value) => MathF.Ceiling(value * 64) / 64;
 
+    /// <summary>The same of a sum of letters' widths, which a double holds to the last 1/65536 px (Blink's InlineLayoutUnit, <c>ToCeil</c>).</summary>
+    public static double Ceil(double value) => Math.Ceiling(value * 64) / 64;
+
     /// <summary>The raw 1/64 count of a LayoutUnit (<c>RawValue()</c>), the value truncated first if it isn't one.</summary>
     public static int Raw(float value) => (int)(value * 64);
 

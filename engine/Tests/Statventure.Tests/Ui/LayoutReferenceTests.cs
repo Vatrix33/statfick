@@ -155,6 +155,9 @@ public class LayoutReferenceTests
             if (InClosedDetails(texts[i].Parent) || skipText?.Invoke(texts[i]) == true)
                 continue;
             var got = (fragments.GetValueOrDefault(texts[i]) ?? []).Select(r => Unzoom(r, zoom)).ToList();
+            // A text wholly behind an ellipsis has a place in Chromium too, though nothing of it shows.
+            if (got.Count == 0 && want.Count == 1 && BehindEllipsis(texts[i], want[0].X, zoom))
+                continue;
             var label = $"text {i} \"{Short(texts[i].Text)}\"";
             if (want.Count != got.Count)
             {
@@ -166,6 +169,17 @@ public class LayoutReferenceTests
                     problems.Add($"{label} line {j}: {Format(got[j])}, browser {Format(want[j])}");
         }
         return problems;
+    }
+
+    internal static bool BehindEllipsis(UiText text, float x, float zoom)
+    {
+        var block = text.Parent;
+        while (block is { Box.Inline: null })
+            block = block.Parent;
+        if (block?.Box is not { Inline: { Lines: [var line] } } box)
+            return false;
+        return line.Items is [.., { Kind: LineItemKind.Generated, Run: not null } ellipsis]
+            && x >= (box.ViewportPosition.X + ellipsis.X) / zoom - Tolerance;
     }
 
     static bool InClosedDetails(UiElement? element)

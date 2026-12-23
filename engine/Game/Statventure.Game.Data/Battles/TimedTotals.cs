@@ -47,11 +47,11 @@ public sealed record TimedTotals
     public static TimedTotals Of(IEnumerable<TimedEffect> effects)
     {
         var (totals, penalty) = (None, 0.0);
-        foreach (var timed in effects)
+        foreach (var effect in effects.SelectMany(timed => timed.Effect.Of<BattleEffect>()))
         {
-            if (timed.Effect is BattleEffect.Poison poison)
+            if (effect is BattleEffect.Poison poison)
                 penalty = Math.Max(penalty, poison.HealingPenalty);
-            totals = timed.Effect switch
+            totals = effect switch
             {
                 BattleEffect.AttributePercent { Attribute: null, Amount: var amount } => totals with
                 {

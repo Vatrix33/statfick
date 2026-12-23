@@ -305,6 +305,9 @@ public sealed class LayoutBox
     /// <summary>For an empty block whose margins collapse through it (CSS 2 §8.3.1).</summary>
     internal bool CollapsesThrough;
     internal MarginStrut TopStrut, BottomStrut;
+    /// <summary>Of a block its margins collapse through: them all but its own bottom one (it stands below these), and how much further that one reaches.</summary>
+    internal MarginStrut ThroughStrut;
+    internal float ThroughEnd;
     /// <summary>A replaced box's natural size and ratio.</summary>
     public Vector2? NaturalSize;
 

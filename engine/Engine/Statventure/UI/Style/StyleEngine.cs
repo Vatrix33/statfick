@@ -888,9 +888,17 @@ public sealed class StyleEngine
         return style;
     }
 
-    /// <summary>The units at the current zoom: specified (unzoomed) font sizes, the viewport in CSS px, and the zoom.</summary>
-    UnitContext Units(float specifiedFontSize, float rootSpecifiedFontSize, float lineHeight = 0) =>
-        new(specifiedFontSize, rootSpecifiedFontSize, _environment.Width, _environment.Height, lineHeight, _environment.Zoom);
+    /// <summary>
+    /// The units at the current zoom: the specified (unzoomed) font size and the font of <paramref name="fonts"/>, the
+    /// root's font size, the viewport in CSS px, and the zoom.
+    /// </summary>
+    UnitContext Units(ComputedStyle fonts, float rootSpecifiedFontSize, float lineHeight = 0) =>
+        new(fonts.SpecifiedFontSize, rootSpecifiedFontSize, _environment.Width, _environment.Height, lineHeight, _environment.Zoom, FontUnitsOf(fonts));
+
+    /// <summary>Measures a style's font for ch and ex (the document's fonts); without it both are half an em.</summary>
+    internal Func<ComputedStyle, (float Zero, float XHeight)>? MeasureFont;
+
+    FontUnits? FontUnitsOf(ComputedStyle style) => MeasureFont is { } measure ? new FontUnits(style, measure) : null;
 
     /// <summary>
     /// An element's custom properties (StyleCascade with CustomProperty::ApplyValue, ApplyInherit, ApplyInitial): the
@@ -1004,7 +1012,7 @@ public sealed class StyleEngine
 
         var context = new StyleContext
         {
-            Units = Units(parentStyle.SpecifiedFontSize, rootFontSize),
+            Units = Units(parentStyle, rootFontSize),
             Parent = parentStyle,
             Style = style,
             PrefersDark = _environment.PrefersDark,
@@ -1085,8 +1093,8 @@ public sealed class StyleEngine
             }
         }
 
-        // color-scheme first (Blink's priority 2: it decides the colours), font-size (em and the other font-relative units
-        // depend on it), then color (currentColor), then line-height (lh), then everything else.
+        // color-scheme first (Blink's priority 2: it decides the colours), the font (em and the other font-relative units
+        // depend on it; font-size itself on the parent's), then color (currentColor), then line-height (lh), then everything else.
         Apply(Properties.Get("color-scheme")!);
         // The root's colour is the initial colour of its used scheme unless something sets it (StyleResolver's
         // DocumentElementUserAgentDeclarations: an initial colour first in the root's cascade, below every rule).
@@ -1094,14 +1102,17 @@ public sealed class StyleEngine
             style.Color = InitialColor(style);
         if (Properties.Get("font-size") is { } fontSize)
             Apply(fontSize);
-        context.Units = context.Units with { FontSize = style.SpecifiedFontSize };
+        Apply(Properties.Get("font-family")!);
+        Apply(Properties.Get("font-weight")!);
+        Apply(Properties.Get("font-style")!);
+        context.Units = context.Units with { FontSize = style.SpecifiedFontSize, Font = FontUnitsOf(style) };
         if (isRoot)
             context.Units = context.Units with { RootFontSize = style.SpecifiedFontSize };
         Apply(Properties.Get("color")!);
         Apply(Properties.Get("line-height")!);
         context.Units = context.Units with { LineHeight = style.LineHeightForUnits };
         foreach (var property in Properties.Ordered)
-            if (property.Name is not ("color-scheme" or "font-size" or "color" or "line-height") && winners.ContainsKey(property.Name))
+            if (property.Name is not ("color-scheme" or "font-size" or "font-family" or "font-weight" or "font-style" or "color" or "line-height") && winners.ContainsKey(property.Name))
                 Apply(property);
 
         // Blockification (CSS Display 3 §2.7): the root, absolutely positioned boxes and flex/grid items.
@@ -1264,7 +1275,7 @@ public sealed class StyleEngine
         var lineHeight = style.LineHeightForUnits;
         var context = new StyleContext
         {
-            Units = Units(property.Name == "font-size" ? parent.SpecifiedFontSize : style.SpecifiedFontSize, rootFontSize, lineHeight),
+            Units = Units(property.Name == "font-size" ? parent : style, rootFontSize, lineHeight),
             Parent = parent,
             Style = style,
             PrefersDark = _environment.PrefersDark,

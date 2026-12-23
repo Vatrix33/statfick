@@ -1,7 +1,11 @@
 namespace Statventure.Game.Data.Battles;
 
 /// <summary>What an effect leaves behind as it ends (Elixir of Ascendance's toll): it can't be refused.</summary>
-public sealed record Aftermath(BattleEffect Effect, int Turns);
+public sealed record Aftermath(BattleEffect Effect, int Turns)
+{
+    /// <summary>What the player sees it called; none: the toll of what it follows.</summary>
+    public string? Name { get; init; }
+}
 
 /// <summary>
 /// An effect that lasts on a fighter (the old <c>actor.effects</c>' entries; Docs/Game/Survey/combat-rules-a.md, 6). Time is

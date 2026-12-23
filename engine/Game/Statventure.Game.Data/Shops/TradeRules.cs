@@ -64,18 +64,29 @@ public sealed class TradeRules(ItemRules items)
 
     /// <summary>What a piece costs the party at a place that takes a part of the full price (1 but for Hearth Home and the Institute), in silver.</summary>
     public static double PriceOf(GameItem item, TradeBonuses bonuses, double factor = 1) =>
-        Math.Max(0, Math.Floor(JsNumbers.Round(item.PriceSilver * factor) * (1 - bonuses.DiscountPercent / 100)));
+        Math.Max(0, More(JsNumbers.Round(item.PriceSilver * factor), -bonuses.DiscountPercent));
 
-    /// <summary>The least a piece costs the party anywhere, by its kind (GM6-P8).</summary>
+    /// <summary>
+    /// The least a piece costs the party anywhere, by its kind (GM6-P8). No place sells a masterwork for coins but at its full price
+    /// (GM6-30).
+    /// </summary>
     public static double CheapestPriceOf(GameItem item, TradeBonuses bonuses) => PriceOf(item, bonuses,
-        IsClothing(item) || IsCaster(item) ? InstituteFactor : item.Category is "weapon" or "armor" ? HearthHomeFactor : 1);
+        item.ForgedSpec?.Masterwork is { Length: > 0 } ? 1
+        : IsClothing(item) || IsCaster(item) ? InstituteFactor
+        : item.Category is "weapon" or "armor" ? HearthHomeFactor : 1);
 
     /// <summary>
     /// What a shop pays for one: half the price, more by the party's bonuses, never above what the piece would cost the party at
     /// the cheapest place (GM6-5; the old game's sales could pay more).
     /// </summary>
     public static double SalePriceOf(GameItem item, TradeBonuses bonuses) => Math.Min(CheapestPriceOf(item, bonuses),
-        Math.Floor(Math.Floor(ShopRules.SalePrice(item.PriceSilver) * (1 + bonuses.SalePercent / 100)) * (1 + bonuses.TreasurePercent / 100)));
+        More(More(ShopRules.SalePrice(item.PriceSilver), bonuses.SalePercent), bonuses.TreasurePercent));
+
+    /// <summary>
+    /// Silver raised by a percent (or lowered), rounded down where a real fraction is left (GM6-31): as doubles 100 and 15 % are a
+    /// hair less than 115, for which the old game paid 114.
+    /// </summary>
+    internal static double More(double silver, double percent) => Math.Floor(Math.Round(silver * (1 + percent / 100), 6));
 
     static bool IsClothing(GameItem item) => item is { Category: "armor", Type: "clothing" };
     static bool IsCaster(GameItem item) => item is { Category: "weapon", Type: "magic-wand" or "spell-staff" };

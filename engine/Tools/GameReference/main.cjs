@@ -6,9 +6,12 @@
 // its outcome as the client's report (--report: { passed, error, profile }); screenshots the
 // script asks for (statFickDesktop.captureTestScreen) go to the profile directory.
 //
+// With --focused the page takes itself for the one with the focus: the window never gets it (it is off the screens and shown
+// inactive), so without the switch no element matches :focus or :focus-visible.
+//
 // With --layers each captured screen's cc layers (layers.cjs) go to layers-<name>.json beside it.
 //
-// Usage: stat-fick-tests --no-sandbox --ozone-platform=x11 --scale=1.65 --game-folder=/abs/Stats --script=/abs/capture.js --call=uiCapture --report=/abs/report.json [--layers]
+// Usage: stat-fick-tests --no-sandbox --ozone-platform=x11 --scale=1.65 --game-folder=/abs/Stats --script=/abs/capture.js --call=uiCapture --report=/abs/report.json [--focused] [--layers]
 const { app, BrowserWindow, Menu, protocol, session, ipcMain } = require("electron");
 const fs = require("node:fs");
 const os = require("node:os");
@@ -82,6 +85,10 @@ app.whenReady().then(async () => {
     return target;
   });
   await window.loadURL(ORIGIN + "/index.html");
+  if (process.argv.includes("--focused")) {
+    window.webContents.debugger.attach("1.3");
+    await window.webContents.debugger.sendCommand("Emulation.setFocusEmulationEnabled", { enabled: true });
+  }
   const execute = code => window.webContents.executeJavaScript(code, true);
   await execute(`(async () => {
     for (let i = 0; i < 600 && !window.Music; i++) await new Promise(resolve => setTimeout(resolve, 50));

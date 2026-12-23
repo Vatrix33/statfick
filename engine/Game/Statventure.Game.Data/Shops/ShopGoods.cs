@@ -8,7 +8,7 @@ namespace Statventure.Game.Data.Shops;
 /// </summary>
 public sealed record ShopSettlement(string Id, string RegionId, bool CastleCity, bool Vampiric = false);
 
-/// <summary>Something a shop can stock, by its id and rarity; a recipe by its product's.</summary>
+/// <summary>Something a shop can stock, by its id and rarity; a recipe's rarity is its product's.</summary>
 public record ShopGood(string Id, string Rarity);
 
 /// <summary>A potion or poison the Apothecary draws.</summary>
@@ -44,7 +44,7 @@ public sealed record ShopGoods
     /// <summary>The ingredients found in each region, by its id (GM6-P9), the common ones among them or not. A region left out has none of its own.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<string>> RegionIngredients { get; init; } = new Dictionary<string, IReadOnlyList<string>>();
 
-    /// <summary>Every recipe, by its product.</summary>
+    /// <summary>Every recipe, by its own id, with its product's rarity.</summary>
     public IReadOnlyList<ShopGood> Recipes { get; init; } = [];
 
     /// <summary>Every spell that is for sale (GM6-P13: the old game's until GM7 has the spells).</summary>
