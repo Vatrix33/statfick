@@ -536,7 +536,8 @@ victory and defeat (A9).
 1,500 turns: after each, every fighter's HP, Mana, meter, effects and barriers, the AP, the number of draws, and the old
 log's lines, rebuilt from the events. Where the port differs on purpose the test names the reason. The old forecast isn't
 the measure: the port's is held to the turns that then really came, which the old one missed in more than 30 cases.
-By hand (`BattleTurnsTests`): each mended rule and the edges. **MUTATIONS**
+By hand (`BattleTurnsTests`): each mended rule and the edges. 147 broken rules
+tried, 145 noticed; the other two change no result (a list emptied to save memory, and how an empty forecast is given).
 
 ### Step A4: the blows (2026-12-23)
 
@@ -577,7 +578,9 @@ compared one by one: HP, Mana, meter, turns, barriers, damage taken and its elem
 of draws, and the log's lines as far as they are the blows'. 258 fights agree to their end. 12 part from the old game on
 purpose, and the test counts them by reason: GM5-5 (2), GM5-16 (4), a fallen one's spikes (5), the golem (1). In the same fights
 over 3,000 blows did what `OutlookOf` had said just before.
-By hand (`BattleBlowsTests`): each mended rule, and what those fights never show. **MUTATIONSA4**
+By hand (`BattleBlowsTests`): each mended rule, and what those fights never show. 127 broken rules
+tried, 124 noticed. The other three can't show yet: a hit on somebody already down and one on the hitter's own side come only
+with GM7's spells, and no fighter can have two wards against spells at once.
 
 **A question to ask with the next round:** the Bloodmoon Chalice says "Damage you deal with weapons and spells heals you". As in the
 old game it leaves out a splash and Noble Hero's second strike. Kept until the user says otherwise.
