@@ -326,6 +326,8 @@ the user's go, its questions asked first (GP-6).
   - The turn meter, 5 AP, every action, damage, hit and crit, reactions, the old timed effects and task 12's 12
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
+  - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
+    wait for neither GM3 nor GM4), its questions GM5-1 to GM5-14 open.
   - The battle screen (the 3D stage view and the classic view), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
@@ -1658,6 +1660,9 @@ a fight: GM7–GM16.
 **Weight: XL.** About 5,000 of `combat.js`'s lines, `combat-engine.js` 114, `combat-ai.js` 130, `battle-stage.js` 666
 and part of `battle-effects.js`; 24 new status and reaction rules; the battle's effects.
 
+**Design doc:** `Docs/Game/Combat.md` (2026-12-23). It has the detail round GM5-5 to GM5-14 too, and corrects this
+section: the effects are 126 kinds as records by now, not 96, and the rest of `combat.js`'s rules can be run in Node.
+
 **Open questions for the user.**
 - GM5-1 **The battle views:** (a) both, as the old game: the animated 3D stage (the default) and the classic card
   journal [recommended: faithful]; (b) the 3D stage only.
@@ -2943,6 +2948,8 @@ their milestones (GM1-6).
 - GM5-2 A battle on save or quit: resumed / dropped.
 - GM5-3 Statuses and reactions: on the figure, icons and bursts / icons and log only.
 - GM5-4 Battle sounds: the full set / hits, criticals, deaths.
+- GM5-5 to GM5-14 GM5's detail round: the old battle's faults, the weather in battle, the log's English:
+  `Docs/Game/Combat.md`, "Open questions".
 - GM6-1 The rooms: live 3D / pictures per room and time of day.
 - GM6-2 Town sounds: coins, anvil, cauldron, door / purchase and cauldron only.
 - GM7-1 Spell effects: per element and kind / per spell.

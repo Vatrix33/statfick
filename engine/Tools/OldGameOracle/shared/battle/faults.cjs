@@ -1,7 +1,7 @@
 "use strict";
-/* Faults of the old battle, each shown happening in the old game's own code (GM5; Docs/Game/Survey/combat-rules-a.md
-   and combat-rules-b.md, their lists of faults). Run: node faults.cjs. A fault that no longer happens is said and fails
-   the run: the old game changed, or the check is wrong. */
+/* Faults of the old battle, each shown happening in the old game's own code, under the numbers of Docs/Game/Combat.md,
+   "Faults of the old game" (21, 23 and 24 aren't here: a real load of the page, and the AI's inner values). Run: node
+   faults.cjs. A fault that no longer happens is said and fails the run: the old game changed, or the check is wrong. */
 const battle = require("./kit.cjs");
 const { inBattle, run } = battle;
 
@@ -9,6 +9,7 @@ const ORC = "forest-orc-level-8";
 const top = id => run(`classCatalog.find(entry => entry.id === ${JSON.stringify(id)}).maxLevel`);
 const consumable = name => run(`itemCatalog.consumables.find(entry => entry.name === ${JSON.stringify(name)}).id`);
 const use = id => inBattle(`useItem(player(), player(), getItem(${JSON.stringify(id)}))`);
+const masterwork = key => run(`ForgeRules.encode(ForgeRules.generateMasterwork({ key: ${JSON.stringify(key)}, level: 50 }))`);
 const effect = (who, fields) => inBattle(`${who}.effects.push(${JSON.stringify({ key: "test", name: "Test", expiresTurn: 99, ...fields })})`);
 const effects = who => inBattle(`${who}.effects.map(entry => entry.type)`);
 const HERO = "player()", ENEMY = "battle.actors[1]";
@@ -159,6 +160,108 @@ const FAULTS = {
     for (const who of [HERO, ENEMY]) effect(who, { type: "stun", amount: 1, expiresTurn: 4 });
     const next = inBattle("battle.current = null; advance()?.id ?? null");
     return [next === null, `next: ${next}. ${battle.log().join(" ")}`];
+  },
+  "20 the dead are struck again, and an Undead rolls its save anew": () => {
+    fight({ race: "undead" });
+    run("currentHp = 1");
+    battle.next(0.99, 0);
+    inBattle("directDamage(player(), 10, false, \"physical\", battle.actors[1])");
+    const dead = run("currentHp");
+    inBattle("directDamage(player(), 10, false, \"physical\", battle.actors[1])");
+    return [dead === 0 && run("currentHp") === 1, `${dead} HP, struck again: ${run("currentHp")} HP. ${battle.log().join(" ")}`];
+  },
+  "22 the AI counts changes to Mind as nothing, also for a spell that lives on Mind": () => {
+    fight();
+    const spell = run("spells.find(entry => entry.primary?.key === \"mind\").id");
+    run(`knownSpells = [${JSON.stringify(spell)}]`);
+    const worth = stat => inBattle(`timedEffectUtility(player(), player(), { type: "stat-percent", target: "${stat}", durationTurns: 3 }, 20)`);
+    const [mind, intelligence] = [worth("mind"), worth("intelligence")];
+    return [mind === 0 && intelligence > 0, `+20% Mind is worth ${mind}, +20% Intelligence ${intelligence}, knowing ${spell}`];
+  },
+  "25 Kugelblitz's dearer spells end before the marked enemy's next turn": () => {
+    const bow = masterwork("kugelblitz");
+    fight({ equipment: { primaryHand: bow, offHand: bow } });
+    tough(ENEMY);
+    battle.next(0, 0.99);
+    inBattle(`attack(player(), ${ENEMY})`);
+    const marked = effects(ENEMY).includes("spell-cost-percent");
+    inBattle(`battle.current = null; ${ENEMY}.counter = 999; player().counter = 0`);
+    const turn = inBattle("advance()?.id");
+    return [marked && turn === "enemy-1" && !effects(ENEMY).includes("spell-cost-percent"), `marked: ${marked}; on ${turn}'s turn the mark is ${effects(ENEMY).includes("spell-cost-percent") ? "there" : "gone"}`];
+  },
+  "26 Vampiric armor heals an Undead": () => {
+    let armor = null;
+    for (let seed = 1; seed < 4000 && !armor; seed++) {
+      const id = run(`(() => { let state = ${seed * 7919}; const random = () => { state = (state * 1103515245 + 12345) % 2147483648; return state / 2147483648; };`
+        + `return ForgeRules.encode(ForgeRules.generateArmor({ type: "leather-armor", level: 75, source: "loot", allowVampiric: true, random })); })()`);
+      if (run(`getItem(${JSON.stringify(id)}).lifesteal`) > 0) armor = id;
+    }
+    fight({ race: "undead", level: 75, equipment: { armor } });
+    tough(ENEMY);
+    run("currentHp = 20; stats.strength = 400");
+    battle.next(0, 0.99);
+    inBattle(`attack(player(), ${ENEMY})`);
+    const drained = battle.log().find(line => /through Vampiric armor/.test(line)) ?? "";
+    run("currentHp = 20");
+    inBattle(`applyEffects(player(), player(), [{ type: "heal", amount: 40, recipient: "self" }], 0, "blood", "Test")`);
+    return [/drinks [1-9]/.test(drained) && run("currentHp") === 20, `${drained} A heal of 40: 20 -> ${run("currentHp")}`];
+  },
+  "27 a heal goes around the Connected Balancer": () => {
+    fight({ level: 60, equipment: { armor: masterwork("connected-balancer") } });
+    const heal = code => { run("currentHp = 10"); inBattle(code); return run("currentHp") - 10; };
+    const [spell, other] = [heal(`applyEffects(player(), player(), [{ type: "heal", amount: 40, recipient: "self" }], 0, "holy", "Test")`), heal("healHp(player(), 40)")];
+    return [spell === 40 && other === 20, `a heal of 40 gives ${spell}, a regeneration of 40 gives ${other}`];
+  },
+  "28 Peace and Balance doesn't stop the Demon Lord's aura on Speed": () => {
+    const staff = masterwork("peace-and-balance");
+    fight({ equipment: { primaryHand: staff, offHand: staff } });
+    const speed = () => inBattle("values(player()).speed");
+    const free = speed();
+    inBattle(`${ENEMY}.character.classLevels = { "demon-lord": 2 }`);
+    const aura = speed();
+    return [aura < free, `Speed ${free} -> ${aura}`];
+  },
+  "29 the picker checks another Mana cost than the cast": () => {
+    fight();
+    const spell = run("spells.find(entry => entry.manaCost >= 10 || entry.cost >= 10).id");
+    effect(HERO, { type: "spell-cost-percent", amount: 50 });
+    const [picker, cast] = inBattle(`[withActor(player(), () => calculateSpellManaCost(getSpell("${spell}"))), forecastSpellCost(player(), getSpell("${spell}"))]`);
+    return [picker !== cast, `${spell} with half the cost: the picker checks ${picker} Mana, the cast takes ${cast}`];
+  },
+  "30 a skill's own stun lasts a turn longer than it says": () => {
+    const found = run(`(() => { for (const entry of classCatalog) for (const level of entry.levels) for (const skill of [...(level.skills || []), ...(level.effects || [])])`
+      + `for (const backlash of skill.onExpireEffects || []) if (backlash.type === "stun") return { id: entry.id, name: skill.name, turns: backlash.durationTurns || 1 }; return null; })()`);
+    fight({ classes: { [found.id]: top(found.id) } });
+    const key = inBattle(`classSkillKey(skillsOf(player()).find(entry => entry.name === ${JSON.stringify(found.name)}))`);
+    inBattle(`activeSkills = { ${JSON.stringify(key)}: { active: true } }; player().skillExpiry = { ${JSON.stringify(key)}: player().turns + 1 }; battle.current = null; ${ENEMY}.counter = 0`);
+    let lost = 0;
+    for (let turn = 0; turn < 40; turn++) {
+      const next = inBattle("battle.current = null; advance()?.id");
+      lost += battle.log().filter(line => line.startsWith("You is stunned")).length;
+      if (next === "player") break;
+    }
+    return [lost > found.turns, `${found.name}: ${found.turns} said, ${lost} lost`];
+  },
+  "31 a splash counts the attacker's bonuses twice": () => {
+    const bow = masterwork("kugelblitz");
+    const splash = percent => {
+      fight({ equipment: { primaryHand: bow, offHand: bow } }, [ORC, ORC]);
+      inBattle(`for (const foe of battle.actors.slice(1)) { foe.character.currentHp = 5000; foe.resourceMax.hp = 5000; foe.character.equipment = {}; foe.naturalArmor = 0; foe.baseArmor = 0; foe.character.classLevels = {}; }`);
+      inBattle(`battle.kingsBanner = { player: { damage: ${percent}, armor: 0 } }`);
+      battle.next(0, 0.9999);
+      inBattle(`attack(player(), ${ENEMY})`);
+      return inBattle("battle.actors.slice(1).map(foe => 5000 - foe.character.currentHp)");
+    };
+    const [plain, boosted] = [splash(0), splash(50)];
+    const share = ([blow, other]) => other / blow;
+    return [share(boosted) > share(plain) * 1.3, `blow and splash ${plain.join(" and ")}, at +50% ${boosted.join(" and ")}`];
+  },
+  "32 equipment can be changed on an enemy's turn, for nothing": () => {
+    const sword = battle.weapon("longsword", 30);
+    fight({ inventory: [sword] });
+    inBattle(`battle.current = "enemy-1"`);
+    run(`equipItem(getItem(${JSON.stringify(sword)}), "primaryHand")`);
+    return [run("equipment.primaryHand") === sword && inBattle("battle.ap") === 9, `the hand holds ${run("getItem(equipment.primaryHand)?.name")}, AP ${inBattle("battle.ap")} of 9`];
   },
 };
 

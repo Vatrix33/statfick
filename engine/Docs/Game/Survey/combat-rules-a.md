@@ -3,7 +3,7 @@
 A snapshot of 2026-12-23, written for GM5's design by a read-only worker from the old game at its last commit
 `63aeeeda`; `Docs/Game/Combat.md` is the design and wins where they differ. Part B (`combat-rules-b.md`) has the effects,
 items, the AI, the screen, loading, the battle's start and its saving. Its faults (F1–F34) are gathered with part B's in
-`Combat.md`, "Faults of the old game"; `node Tools/OldGameOracle/shared/battle/faults.cjs` shows 19 of them happening.
+`Combat.md`, "Faults of the old game"; `node Tools/OldGameOracle/shared/battle/faults.cjs` shows 29 of both parts' happening.
 
 Source: `old-game/scripts/combat-engine.js` (whole) and `old-game/scripts/combat.js` lines 1–2956, with the helpers they
 need. **A bare number is a line of `combat.js`**; `engine:66` = `combat-engine.js`, `app:1298` = `app.js`,

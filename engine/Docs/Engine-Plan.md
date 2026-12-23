@@ -1699,6 +1699,8 @@ the design and the tests):
   drafts approved, in `Docs/Game/New-Regions/`; Starfall one night in 6 over the Starpit Plain; the Iron Barrens in its
   south; the route planner always the fastest way), the open questions GM4-19 to GM4-47, the manager's GM4-P1 to GM4-P28
   and the steps.
+- **Decisions for GM5:** its design doc `Docs/Game/Combat.md` (2026-12-23), "Decisions" and "Open questions": the plan's
+  GM5-1 to GM5-4 and the detail round GM5-5 to GM5-14, all open; the manager's GM5-P1 to GM5-P16.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built
@@ -5785,6 +5787,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   data: the records are step A5's and the numbers B10's. No screen shows it yet. A second reader's ten findings are fixed.
   What differs from the design, the measurements and what B10 must know: `Docs/Game/World.md`, "How it works", A3.
   The weather's own tests pass and 249 broken rules were tried on them; the full suite is still to run.
+- **GM5 started: the old battle surveyed, the design written (2026-12-23, docs and tools only, a cloud session, on the branch
+  `claude/eloquent-planck-snimdz`).** The user's go: "Do A3, then we can start with GM5". `Docs/Game/Combat.md` is the
+  design: the old battle's 32 faults, 14 open questions, the weather's battle effects as a draft, 24 steps in four
+  waves before the close. The old rules, formula by formula, are in `Docs/Game/Survey/combat-rules-a.md` and
+  `combat-rules-b.md`. The old battle now runs in plain Node, its scripts unchanged
+  (`Tools/OldGameOracle/shared/battle/`); `faults.cjs` there shows 29 of the 32 faults happening. No code of the port yet.
 
 ## Milestones
 

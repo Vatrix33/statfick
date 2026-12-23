@@ -73,7 +73,7 @@ Not covered by either: the bosses' mechanics (`combat.js` 2957–3916; GM13, GM1
 
 **Running the old battle.** `Tools/OldGameOracle/shared/battle/` loads the old game's own scripts, unchanged, in plain
 Node behind a stub page (no Electron; about a second): `load.cjs`, `kit.cjs` (a hero, a battle, scripted draws, the log)
-and `faults.cjs`, which shows 19 of the faults happening (`node Tools/OldGameOracle/shared/battle/faults.cjs`). Drawing,
+and `faults.cjs`, which shows 29 of the faults happening (`node Tools/OldGameOracle/shared/battle/faults.cjs`). Drawing,
 sound, waits, clicks and real saves still need the test client.
 
 ## Corrections
