@@ -184,14 +184,13 @@ public sealed class CatalogueScreen : IGameScreen
         var forge = state.Items.Forge;
         var level = CatalogueMarkup.ForgeLevel(state, masterwork: row.Action == CatalogueAction.ForgeMasterwork);
         Func<double> random = parts.Random.Next;
-        var spec = row.Action switch
+        var item = row.Action == CatalogueAction.Add ? state.Items.Get(row.Key) : state.Items.Forged(() => row.Action switch
         {
             CatalogueAction.ForgeWeapon => forge.Generate(new ForgeWeaponOptions { Type = row.Key, Level = level, Source = "loot", RuneFillChance = 0.3 }, random),
             CatalogueAction.ForgeArmour => forge.GenerateArmor(new ForgeArmorOptions { Type = row.Key, Level = level, Source = "loot", RuneFillChance = 0.3 }, random),
             CatalogueAction.ForgeMasterwork => forge.GenerateMasterwork(row.Key, level, random),
             _ => null,
-        };
-        var item = row.Action == CatalogueAction.Add ? state.Items.Get(row.Key) : spec is not null ? state.Items.Get(forge.Encode(spec)) : null;
+        });
         if (item is null)
             return;
         parts.Session.Change(save =>

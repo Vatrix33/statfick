@@ -232,7 +232,7 @@ public partial class ShopReferenceTests
     /// <summary>
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the Reforge tab (step B3
     /// brings it; one that does nothing holds its place), the words about the next goods (a countdown now, GM6-26, shorter than the
-    /// old line) and the line for messages.
+    /// old line), why nothing can be sold at once, which the button says itself (GM6-43), and the line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, string shop, JsonElement state)
     {
@@ -240,6 +240,8 @@ public partial class ShopReferenceTests
             w.Q("#shop-mode-tabs").Append("button", null, "Reforge");
         Assert.Equal("New goods in 2 hours", w.Q("#shop-refresh").TextContent);
         w.Q("#shop-refresh").TextContent = Refresh().Match(state.GetProperty("markup").GetString()!).Groups[1].Value;
+        if (w.Q("#shop-sell-unfavorited") is { TextContent: "No non-favorites to sell" } nothing)
+            nothing.TextContent = "Sell all non-favorites";
         if (w.Q("#shop-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
     }

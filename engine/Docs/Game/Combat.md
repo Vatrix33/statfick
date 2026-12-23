@@ -115,6 +115,22 @@ Sixteen from step A6, the elements' statuses and reactions, asked the same day. 
 - **GM5-43, Water or Holy on an ally**: the statuses end first, then it heals, so Withered doesn't lower that healing.
 - **GM5-44, the respite after Frozen** is called "Thawed".
 
+Ten from step C2, the battle's screen (the same day), all but two the recommended option:
+
+- **GM5-45 Why an action can't be done, in its tooltip: "Keep them (Recommended)".** "You need 4 AP, you have 3", "Choose an enemy", "It isn't your
+  turn", "Answer the question first", "The battle is over", "You can't flee while Rooted". (Not with the hero's name.)
+- **GM5-46 What a battle locks: "On every control (Recommended)".** Each is grey with "Locked during a battle", and the sheet's status line says it.
+- **GM5-47 The hero is "You" (Recommended)** on the battle's screen, as in the old game. (Not the character's name.)
+- **GM5-48 The EXP of several heroes: "A line for each (Recommended)".**
+- **GM5-49 After an escape or a defeat: "A window", not the recommendation** (the page would have stayed until "Character sheet"): the result and
+  "Continue", like after a victory.
+- **GM5-50 Escape in the rewards: "Nothing with loot (Recommended)";** without loot it continues.
+- **GM5-51 The enemies while the sheet or a window is open: "They go on", not the recommendation** (they would have waited): as far as the
+  battle needs the player. **GM5-53 Then "A sign, then you return (Recommended)":** "Return to combat" says "Your turn", the question or the end, and
+  pulses; the question's and the result's windows open once the player is back. (No screen comes to the front by itself.)
+- **GM5-52 "Retaliate?": "Retaliate focused (Recommended)",** on the right; "Decline" on the left.
+- **GM5-54 The text "Combat rules": "Corrected (Recommended)":** the old one, with the sentences that aren't true any more rewritten.
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers

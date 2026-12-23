@@ -1,5 +1,6 @@
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
@@ -447,6 +448,34 @@ public class ModFaultTests
         Assert.Throws<ForgeRulesException>(() => mod.Rules.Forge.GenerateMasterwork("gift", 40, Draws.From(1).Next));
         Assert.Throws<ForgeRulesException>(() => mod.Rules.Forge.GenerateArmor(new() { Type = "buckler", Level = 40 }, Draws.From(1).Next));
         Assert.DoesNotContain(mod.FullShelves(Town), piece => piece.Type == "shield" || piece.ForgedSpec!.Masterwork is not null);
+    }
+
+    /// <summary>The same masterwork among what a sparkling enemy may leave: a battle ends as ever, without it (it stopped with an error as the last foe fell).</summary>
+    [Fact]
+    public void AFindTheForgeCantMakeIsntThere()
+    {
+        var hematite = Game<ForgeStone>(ForgeNames.StonesFolder, "hematite");
+        using var mod = new Modded((ForgeNames.StonesFolder, "hematite", hematite with { Element = "blood" }),
+            (ForgeNames.MasterworksFolder, "gift", Masterwork("staff-of-the-guild") with { Name = "Gift" }));
+        Assert.Empty(mod.Problems);
+        var rules = new BattleRules(mod.Rules, OldScenes.Rules.Sheets);
+        ActorSheet Sheet(int level) => ActorRules.Settle(new() { Race = "human", Level = level, Hp = int.MaxValue, Mana = int.MaxValue, Purse = new() }, rules.Sheets);
+        var (found, missing) = (0, 0);
+        for (ulong seed = 0; seed < 400; seed++)
+        {
+            var foe = new Fighter("foe", "Foe", BattleSide.Enemies, Sheet(40)) { Traits = new() { Boss = true, Sparkling = true } };
+            var battle = new Battle(rules, [new Fighter("hero", "Hero", BattleSide.Party, Sheet(40)), foe], Draws.From(seed).Next);
+            battle.Start();
+            foe.Sheet = foe.Sheet with { Hp = 0 };
+            battle.EndTurn();
+            Assert.Equal(BattleOutcome.Victory, battle.Outcome);
+            Assert.All(battle.Spoils.Loot, loot => Assert.True(mod.Rules.Get(loot.Item) is { } item && item.ForgedSpec?.Masterwork is not ("gift" or "staff-of-the-guild"), loot.Item));
+            found += battle.Spoils.Loot.Count;
+            // 70 %, so more than half of them left something, but for the two nobody can make.
+            missing += battle.Spoils.Loot.Count == 0 ? 1 : 0;
+        }
+        Assert.InRange(found, 200, 300);
+        Assert.InRange(missing, 100, 160);
     }
 
     /// <summary>A weapon type may leave out its second part (its check asks for the first alone): its masterwork has none there either, and is offered like any.</summary>

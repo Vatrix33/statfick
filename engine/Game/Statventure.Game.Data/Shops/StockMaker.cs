@@ -73,7 +73,7 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
 
     /// <summary>What lies on the shelf for an offer: a masterwork forged at the hero's level, none when it can't be; an artifact as it is found at that level.</summary>
     string? IdOf(ShopOffer offer, double level, Func<double> random) =>
-        offer.Masterwork ? Made(() => items.Forge.GenerateMasterwork(offer.Id, level, random)!)?.Id
+        offer.Masterwork ? items.Forged(() => items.Forge.GenerateMasterwork(offer.Id, level, random))?.Id
         : items.Catalogue.Artifacts[offer.Id].Levelled ? MasterworkArtifacts.IdAt(offer.Id, level)
         : offer.Id;
 
@@ -86,25 +86,9 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
     {
         var made = new List<GameItem>();
         for (var attempt = 0; made.Count < count && attempt < count * 10 + 10; attempt++)
-            if (Made(make) is { } piece && !made.Any(other => other.Name == piece.Name))
+            if (items.Forged(make) is { } piece && !made.Any(other => other.Name == piece.Name))
                 made.Add(piece);
         return [.. made.Select(piece => piece.Id)];
-    }
-
-    /// <summary>
-    /// A forged piece as its id reads, which is what the buyer gets; none when the forge can't make it or no rule can read its id. Only
-    /// a mod's data does that (two mods with one code, a new type of staff), and it costs the shelf that piece alone.
-    /// </summary>
-    GameItem? Made(Func<ForgeSpec> make)
-    {
-        try
-        {
-            return items.Get(items.Forge.Encode(make()));
-        }
-        catch (ForgeRulesException)
-        {
-            return null;
-        }
     }
 
     /// <summary>

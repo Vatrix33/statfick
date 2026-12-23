@@ -226,7 +226,7 @@ sealed class CatalogueSamples(ItemRules items)
     GameItem? Made(char kind, string key, int level, Func<ForgeSpec?> make)
     {
         if (!_made.TryGetValue((kind, key, level), out var item))
-            _made[(kind, key, level)] = item = make() is { } spec ? items.Get(items.Forge.Encode(spec)) : null;
+            _made[(kind, key, level)] = item = items.Forged(make);
         return item;
     }
 

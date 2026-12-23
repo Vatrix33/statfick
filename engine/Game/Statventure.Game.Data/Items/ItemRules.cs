@@ -75,6 +75,22 @@ public sealed partial class ItemRules
     /// <summary><see cref="Get"/>, or the old <c>unavailableItem</c> for an id that names nothing (what the pack shows, Q11).</summary>
     public GameItem GetOrUnavailable(string id) => Get(id) ?? Unavailable(id);
 
+    /// <summary>
+    /// A piece just forged as its id reads, which is what is bought, found or made; none when the forge can't make it or no rule can read
+    /// its id. Only a mod's data does that (two mods with one code, a new type of staff, a part nobody makes), and it costs that piece alone.
+    /// </summary>
+    public GameItem? Forged(Func<ForgeSpec?> make)
+    {
+        try
+        {
+            return make() is { } spec ? Get(Forge.Encode(spec)) : null;
+        }
+        catch (ForgeRulesException)
+        {
+            return null;
+        }
+    }
+
     /// <summary>A beast's natural weapon at its bearer's level as an item (<see cref="ForgeRules.NaturalWeapon"/>; GM5 step A2), or none for a kind the data hasn't. Never carried.</summary>
     public GameItem? NaturalWeapon(string kind, double level) => Forge.NaturalWeapon(kind, level) is { } built ? FromForge(built) : null;
 
