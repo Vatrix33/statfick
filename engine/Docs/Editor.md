@@ -3256,6 +3256,11 @@ a name, a limit), and a moment later what needs the rest of the world (a settlem
 packs now hold `world.pak`, so the tree has a `world` folder: 12 fixtures captured again (only the entry list's pane changed) and
 `list-marks` made 1240 px tall. Nothing of the editor's code changed.
 
+**GM4 step B4 (2026-12-23): the world's eighth kind, Ground cover** (`world.cover`, `world/covers`), in the generic form
+as the others; a region's scatter names covers, so a wrong one says so at its field. The tree has the folder
+`world/covers`: the same 12 fixtures captured again (only the entry list's pane changed) and `list-marks` made 1260 px
+tall. Nothing of the editor's code changed.
+
 **GM2 step 1 (2026-11-15): the game's first real kind, `race`, in place of the stand-in** (`Docs/Game/Hero.md`, "How it
 works", step 1): `stand-in.item` is gone; the editor's game tests, `GameFolderModTests` and the end-to-end mod use races
 (New entry "Race (race)", the nested passive made, an effect of the `effect` union added). The repo's packs now hold

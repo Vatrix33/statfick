@@ -9,7 +9,7 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// The world grows by files alone (GM4-11 and GM4-12, the user, 2026-12-22): a mod with a region far past today's coast on
 /// land of its own, the link that joins it to an old region without that one's file, its climate, a new kind of weather, a
-/// fifth season and one of the game's weathers changed, is checked at the game's start and loaded; the same mod with one thing wrong is
+/// fifth season, a ground cover its trees stand on and one of the game's weathers changed, is checked at the game's start and loaded; the same mod with one thing wrong is
 /// left out with the words that name the entry, the field and what to do.
 /// </summary>
 public class WorldModTests
@@ -27,7 +27,7 @@ public class WorldModTests
             new() { Id = "ember-woods", Name = "Ember Woods", Shapes = [new WorldShape.Ellipse { At = new(600, 400), Rx = 120, Ry = 80 }], Speed = 4, Levels = new(24, 30) },
             new() { Id = "warm-sands", Name = "Warm Sands", Carriage = true, Levels = new(20, 25) },
         ],
-        Lettering = [new() { Text = "EMBER WOODS", At = new(600, 400) }],
+        Lettering = [new() { Text = "EMBER WOODS", At = new(600, 400) }], Scatter = [new() { Feature = "tree-ember", Density = new Dictionary<string, double> { ["ember-ground"] = 0.2, ["ash"] = 0.1 } }],
     };
 
     static WorldLink Causeway => new()
@@ -66,6 +66,7 @@ public class WorldModTests
         Write("world/weather/ember-rain", weather);
         Write("world/climates/ember-isles", climate);
         Write("world/seasons/embertide", Embertide);
+        Write("world/covers/ember-ground", new WorldCover { Name = "Ember Ground", Patterns = ["cracks"], Glow = 0.2 });
         // One of the game's own weathers changed.
         Write("world/weather/fog", WorldDataTests.Committed.Weather["fog"] with { Name = "Sea Fog", RoadSpeed = 0.8 });
         Directory.CreateDirectory(Path.Combine(folder, "world/land"));
@@ -92,7 +93,8 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-isles.pak", "The Ember Isles", "A Modder", "1.0", "Isles in the south.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((21, 16, 24, 18, 5, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Land.Count));
+            Assert.Equal((21, 16, 24, 18, 5, 57, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
+            Assert.Equal("Ember Ground", world.Covers[world.Regions["ember-isles"].Scatter[0].Density.Keys.First()].Name);
             Assert.Equal("ember-isles", world.Regions.Keys.Last());
             Assert.Equal(29, world.Regions["ember-isles"].Roads.Single().Points().Count);
             Assert.Equal("bloodstone-coast--ember-isles", world.Links.Keys.Last());
@@ -124,6 +126,7 @@ public class WorldModTests
         { "weather-loop", "world/weather/ember-rain: it never ends: ember-rain, then ember-rain again (at $.easesTo)" },
         { "missing-step", "world/climates/ember-isles: \"ember-rain\" eases into \"ashfall\", which the climate doesn't have: list \"ashfall\" too (0 if none are born here) (at $.fronts[\"ember-rain\"])" },
         { "no-such-season", "world/climates/ember-isles: no season \"ember-tide\" (world/seasons/ember-tide) (at $.seasons[\"ember-tide\"])" },
+        { "no-such-cover", "world/regions/ember-isles: no ground cover \"ember-grund\" (world/covers/ember-grund) (at $.scatter[0].density[\"ember-grund\"])" },
         { "season-alone", "world/climates/ember-isles: \"sandstorm\" isn't among the climate's own fronts: list it there too (0 if none are born here in the other seasons) (at $.seasons[\"embertide\"].fronts[\"sandstorm\"])" },
     };
 
@@ -137,6 +140,7 @@ public class WorldModTests
             {
                 "last-zone" => Isles with { Zones = [Isles.Zones[0], Isles.Zones[1] with { Shapes = [new WorldShape.Box { Left = 10 }] }] },
                 "over-another" => Isles with { Origin = new(300, 10000), Width = 3000, Height = 3000 },
+                "no-such-cover" => Isles with { Scatter = [new() { Feature = "tree-ember", Density = new Dictionary<string, double> { ["ember-grund"] = 0.2 } }] },
                 _ => Isles,
             },
             how switch { "no-link" => null, "link-to-nowhere" => Causeway with { To = Causeway.To with { Region = "ember-isle" } }, _ => Causeway },

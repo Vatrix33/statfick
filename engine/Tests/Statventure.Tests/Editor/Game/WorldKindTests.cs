@@ -28,6 +28,7 @@ public class WorldKindTests
         ("world.climate", "Climate", "world/climates", 17),
         ("world.weather", "Weather", "world/weather", 23),
         ("world.season", "Season", "world/seasons", 4),
+        ("world.cover", "Ground cover", "world/covers", 56),
     ];
 
     static Type KindType(string name) =>
@@ -183,7 +184,7 @@ public class WorldKindTests
     {
         var types = GameLibraryLoader.Run.Kinds(GameLibrary.Read(GameTesting.BuiltLibrary)).Types;
         var world = types.ByName.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).Select(t => RecordShape.Of(t.Value)).ToList();
-        Assert.Equal(48, world.Count);
+        Assert.Equal(49, world.Count);
         foreach (var shape in world)
             foreach (var field in shape.Fields)
                 Assert.False(string.IsNullOrEmpty(field.Help), $"{shape.Name}.{field.Name} has no help");
@@ -210,6 +211,7 @@ public class WorldKindTests
         Assert.Equal("world/weather", Reference("world.climate-season", "fronts"));
         Assert.Equal("world/seasons", Reference("world.climate", "seasons"));
         Assert.Equal("world/seasons", Reference("world.spell", "seasons"));
+        Assert.Equal("world/covers", Reference("world.scatter", "density"));
         Assert.Equal("world/seasons", Reference("world.weather-source", "seasons"));
     }
 }

@@ -34,7 +34,7 @@ public class WorldDataTests
         using var data = new VirtualFileSystem([Mount.Pack(WorldPak)]);
         var world = WorldTables.Load(data);
         // Read now, while the data is mounted.
-        _ = (world.Regions, world.Links, world.Weather, world.Seasons, world.Climates, world.Land, world.Continent);
+        _ = (world.Covers, world.Regions, world.Links, world.Weather, world.Seasons, world.Climates, world.Land, world.Continent);
         return world;
     });
 
@@ -54,7 +54,7 @@ public class WorldDataTests
     {
         var forms = OldWorldConverter.Forms();
         var folder = OldWorldConverter.SourceFolder;
-        string[] own = [WorldNames.WeatherFolder, WorldNames.ClimatesFolder, WorldNames.SeasonsFolder];
+        string[] own = [WorldNames.WeatherFolder, WorldNames.ClimatesFolder, WorldNames.SeasonsFolder, WorldNames.CoversFolder];
         if (Writing)
         {
             foreach (var (path, bytes) in forms)
@@ -71,11 +71,11 @@ public class WorldDataTests
                 $"Assets/World/{path} isn't the converter's output from the old map's modules: run the game's tests with {WriteVariable}=write, then Tools/Scripts/make-world-pack.sh");
     }
 
-    /// <summary>The weathers', climates' and seasons' files are their own source; they are in the records' form, so a tool that writes one changes only what it means to.</summary>
+    /// <summary>The weathers', climates', seasons' and covers' files are their own source; they are in the records' form, so a tool that writes one changes only what it means to.</summary>
     [Fact]
-    public void TheWeathersClimatesAndSeasonsFilesAreInTheRecordsForm()
+    public void TheWeathersClimatesSeasonsAndCoversFilesAreInTheRecordsForm()
     {
-        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 17), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4) })
+        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 17), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 56) })
         {
             var files = Directory.GetFiles(Path.Combine(OldWorldConverter.SourceFolder, folder));
             Assert.Equal(count, files.Length);
@@ -501,7 +501,7 @@ public class WorldDataTests
         using var pack = PackFile.Open(WorldPak);
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(20 + 15 + 23 + 17 + 4 + 1 + 1, pack.Entries.Count);
+        Assert.Equal(20 + 15 + 23 + 17 + 4 + 56 + 1 + 1, pack.Entries.Count);
     }
 
     /// <summary>The game's packs mounted as the game mounts them: the world is world.pak's, and every record of it passes its checks, its references among them.</summary>
@@ -515,7 +515,7 @@ public class WorldDataTests
         using var data = new VirtualFileSystem(Application.DataMounts(new ApplicationOptions(), folder["game"], _ => null));
         Assert.Equal(folder["game/packs/world.pak"], data.Origin(WorldNames.Continent));
         var world = WorldTables.Load(data);
-        Assert.Equal((20, 15, 23, 17, 4, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Land.Count));
+        Assert.Equal((20, 15, 23, 17, 4, 56, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
         // The kinds of what the world's records name: its own and the music's themes.
         var lookup = new ModCheck.KindLookup(data.List(WorldNames.Folder).Concat(data.List(MusicNames.Themes)).ToDictionary(p => p, p => RecordTypes.NameOf(data.Load(GameMods.GameKinds, p).GetType()), StringComparer.Ordinal));
         foreach (var path in data.List(WorldNames.Folder))

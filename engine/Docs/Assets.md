@@ -1832,6 +1832,8 @@ rules that read the records are later steps' (the continent's, the routes, the w
   - `world.land`, "Land", `world/land/<name>`: a grid of bytes over the continent, (byte − 127) × `unit` above the shore.
   - `world.continent`, "Continent", the one entry `world/continent`: scale, km, what keeps its ground, speeds, start,
     and which weather is the clear sky (`clear`: no code names one).
+  - `world.cover`, "Ground cover", `world/covers/<id>` (GM4 step B4): what the ground of a cell can be: name, its
+    patterns' kinds, its glow, and whether it is water ("The regions' ground", below).
   - `world.climate`, "Climate", `world/climates/<name>`: the fronts born in a region in 30 days, what it lets in, a standing
     share, a fixed rule, spells and sources. An entry of its own, so a mod changes a climate without the region's file. The
     fronts, a spell and a source each have a map `seasons`, by the season's id: plain numbers in the place of the year's, 0 for
@@ -1866,11 +1868,11 @@ rules that read the records are later steps' (the continent's, the routes, the w
   description (`x0`, `y0`, `step`, `unit`, `picture`) and the grey picture beside it, a pixel a point, become one `world.land`.
   Its errors name the description and what is missing, as the terrain's do.
 - **Where the files come from.** The regions, links, the continent and the land are written by the converter
-  (`OldWorldConverter`, `STATVENTURE_WORLD_DATA=write` with the tests of `WorldDataTests`) from the old game's modules, as the oracle's
-  `world-sources` gives them (`Tests/Statventure.Game.Tests/Reference/old-game/world-sources.json`). It keeps the fields the
-  old game has nothing for, so what later steps fill survives another run. The weathers, climates and seasons are files kept by hand;
-  the converter only puts them in the records' form. Then `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod
-  check again.
+  (`OldWorldConverter`, `STATVENTURE_WORLD_DATA=write` with the tests of `WorldDataTests`) from the old game's modules,
+  as the oracle's `world-sources` gives them (`Tests/Statventure.Game.Tests/Reference/old-game/world-sources.json`). It
+  keeps the fields the old game has nothing for, so what later steps fill survives another run. The weathers, climates,
+  seasons and covers are files kept by hand; the converter only puts them in the records' form. Then
+  `make-world-pack.sh`, which also makes `data.pak`'s game side of the mod check again.
 - **Loading.** `WorldTables.Load(data)` is the game's: every kind by id, in order, read when first asked for; an entry in a
   folder that isn't of its kind is a `DataFileException`. `WorldTables.Read` is the checks', which passes over an entry that
   doesn't read (its own problem is reported where it is).
@@ -1904,9 +1906,107 @@ rules that read the records are later steps' (the continent's, the routes, the w
   broken once, and the fixtures of the frozen layouts.
   `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
   with the entry and the field. `WorldKindTests`: the kinds in the editor.
-- **Size and time.** `world.pak` is 170 KB (81 entries). The game's load (`WorldTables.Load`, Release, six in one process): the
-  first 0.15 s with the code compiled on the way, then 3 to 20 ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s
-  longer with it (18.0 s over 29 packs, 17.5 over 28).
+- **Size and time.** `world.pak` is 194 KB (137 entries; 170 and 81 before step B4). The game's load
+  (`WorldTables.Load`, Release, six in one process): the first 0.15 s with the code compiled on the way, then 3 to 20
+  ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s longer with it (18.0 s
+  over 29 packs, 17.5 over 28).
+
+### The regions' ground (GM4 step B4, 2026-12-23)
+
+The ground of the old game's 17 regions as pictures and data, exported from what its map draws from: the finished grids
+of `createWorld` (`old-game/scripts/map-terrain.js`), its second pass over the mountains' slopes included, not the
+functions that fill them. The bake (step B5) reads these sources; the game reads what is baked.
+
+- **Where.** `Assets/Ground/<region>.*`, beside `Assets/World` and not in it: everything below `Assets/World` goes into
+  `world.pak`, and these are sources the player never needs. The region's record names its ground in `terrain`.
+- **The files of a region:**
+
+  | File | What it holds |
+  |---|---|
+  | `<region>.ground.json` | where the grid lies (`x0`, `y0`, `step` 2, in the region's units), what the pictures mean, and `grounds`: a colour, the cover it is and the name of its tone |
+  | `<region>.heights.png` | 16-bit grey: metres = value / `perMetre` (7) + `lowest`. `lowest` is a whole number, 0 but in the Jungle, whose sinks lie down to 36.6 m under the sea |
+  | `<region>.ground.png` | the covers and tones: black where there is no ground, else one of the `grounds`' colours. They are the old map's tones, so the picture looks like the region |
+  | `<region>.water.png` | grey, only for a region with lakes or pools: 128 and more is water, the lighter the deeper. The sea is the land's (`world.land`) and is in no region's file |
+
+  All 17 weigh 10.9 MB (0.33 to 1.33 a region; the heights are four fifths of it).
+- **The colour is a key.** The look can be changed in the region's record (`ground.tones`, found by the tone's name)
+  without touching a picture. A person can open the pictures, change them with a paint program that keeps exact colours,
+  and a tool can compare them.
+- **Covers are records** (`world.cover`, "Ground cover", `world/covers/<id>` in `world.pak`; GM4-11: a mod can add one):
+  a name, the kinds of pattern drawn on it, how strongly it glows, whether it is water. 56 of them. No code names one.
+  How a cover looks is each region's: its tones, and the numbers of its patterns.
+- **The covers' rules** (`Tools/OldGround/covers.cjs`), by the old grid's channels; the first that holds has the cell. A
+  limit is one the old painter or its strewing changes at, or the middle of a step it eases over:
+
+  | Region | Covers, in the order they are asked for |
+  |---|---|
+  | all | `water` where the region's own water is above .5 |
+  | Alder Vale | forest > .7: `old-forest` (pine > .5), `forest`; `farmland` (farm > .525); `woodland` (forest > .3); `open-woodland` (forest > .04); `riverbank` (wet > .5); `grass` |
+  | the three Stoneveil regions | `ice` (snow > .9 and blue more than 4 above red); `snow` (> .6); `rock` (> .45); `pine-woodland` (forest > .04, in the Foothills with pine > .5); in the Foothills `farmland`, `woodland`, `open-woodland`, `riverbank` as above; `scree` (above 2,750 m); `alpine-meadow` (above 1,700 m); `grass` |
+  | Verdant Reach | as the Alder Vale without the riverbank, its closed forest from .64 |
+  | Sunward Coast | `salt-marsh` (wet > .5); `beach` (sand > .95 and blue > 160); `dunes` (sand > .3); `farmland`; the woodlands; `grass` |
+  | Cinder Isle | `lava-lake` (glow > .86); `lava` (glow > .5); `lava-field` (rock > .6); `black-sand` (sand > .5); `ash` (rock > .25); the woodlands; `scrub` |
+  | Stormwake Hills | `rock` (> .4); `marsh` (wet > .4); `farmland`; the woodlands; `bracken` (red above green); `grass` |
+  | Gloamfen Marsh | `rift` (the old field's area of that name); `rock` (> .4); `heath` (wet < .15); `reedbed` (wet > .6); `mire` (pine > .4); the woodlands; `peat` |
+  | Verdigris Jungle | forest > .6: `old-jungle` (pine > .5), `high-jungle` (rock > .5), `jungle`; the woodlands; `grass` |
+  | Mirrormere Basin | `marsh` (wet > .5); `rock` (> .4); `sand` (> .5); `farmland`; the woodlands; `steppe` (red more than 12 above green); `stony-ground` (red above green); `grass` |
+  | Saffron Expanse | `salt` (snow > .5); `glass-sand` (pine > .5); the woodlands; `grass` (the oasis's area); `hardpan` (rock > .4); `sand` |
+  | Deep Desert | `obsidian` (pine > .5); `paving` (wet > .5); `gravel` (rock > .35); `sand` (> .5); `buried-ground` |
+  | Crimson Divide | `bloodglass` (pine > .5); `rock` (> .5); `mesa` (sand < .5); `red-sand` (snow > .5); `sand` |
+  | Bloodstone Coast | `rock` (> .4); `red-shore` (wet > .5); `stony-ground` (sand < .5); `red-sand` |
+  | Ancient Battlefield | `bone-pit` (pine > .4); `trenches` (wet > .5); `graves` (snow > .5); `battleground` (rock > .175); the woodlands; `grass` |
+  | Duskpine Forest | `frozen-bog` (wet > .5); forest > .6: `frosted-forest` (snow > .5), `old-forest` (pine > .5), `forest`; `hollow` (rock > .5); `frosted-woodland` (snow > .5); the woodlands; `grass` |
+
+- **Tones:** at most 32 a region, each a cover's own (`<cover>.<number>`, dark to light), found by dividing the cover's
+  colours again and again where they are farthest apart (`tones.cjs`; no random numbers). They leave the old colours off
+  by 0.47 (Duskpine) to 1.44 (Saffron) of 255 on average over the cells on land, 31.8 at worst in single cells.
+- **The ground goes on past the painted line** by 320 in the measure of the old blend (70): the bake blends heights over
+  about 300. These cells come from the old functions with a wider `cover`, changed in memory only; no cell of the old
+  picture changes by it, but some of the outermost ring's covers and tones in the three Stoneveil regions, whose colours
+  follow a slope that ran into nothing there. Cinder Isle's ground ends as before: round it there is only the sea.
+- **The look in the region's record** (`world.region`, now filled for the 17):
+  - `ground.tones`: the ground's, then `water.shallow`, `water.deep`, `water.foam`, `road`, `road.casing`, `river`,
+    `river.light`, `crops.<n>`, `crops.hedge`, `crowns.<cover>.<n>` and `.gap`, `glow`, and what stands there. Those the
+    old map passes through its ink grading (water, roads, rivers, what stands there) are stored as they were seen.
+  - `ground.patterns`: a kind and its numbers, which stood in code: `hillshade` (one strength, or one easing between two
+    heights), `crops`, `crowns`, `lava-crust`, `cracks`, `grains`, `plates`, `glints`, `paving`, `craters`, `trenches`,
+    `ripples`. `closer` is from how many pixels a unit the old map drew it.
+  - **A name with a cover** ("plates.salt", "tuft.dunes") holds on that cover alone, before the plain name. A name with
+    a number is one of several shades. So no layout of step A5 had to change.
+  - `scatter`: 430,423 things of 43 kinds as densities. A density is the share of a cover's free cells (2 × 2 units)
+    with one on it; free are the cells on the region's side of the painted line that keep `fromRoads` from the roads
+    (from a river half its width more) and `fromPlaces` from the settlements and sites. The old trees kept 3.2 and 23,
+    the small things 2.5 and 22. What the old random numbers put into the sea (but boats and wrecks), past the picture
+    or on its rim is shared out over the kind's covers on land.
+  - `features`: the 165 things the old map puts at places of their own (windmills, towers, camps, piers, the pyramid and
+    its avenue, bridges).
+  - `banks`: 24 of mist, cloud and smoke in six regions.
+- **What the old painter reads of a region, and where it is now:**
+
+  | In the old file | Now |
+  |---|---|
+  | `field`, `prepare`, `colorize` | the pictures; the colours as tones |
+  | `relief` | the pattern `hillshade` |
+  | `paint` | the other patterns |
+  | `fields` | the pattern `crops` and its tones |
+  | `canopyFrom` | the pattern `crowns` (`from`, `to`); no trees strewn on closed forests |
+  | `treeKind`, `cover`, `decorate` | `scatter` and `features` |
+  | `water`, `river`, `road` | tones, and the widths `riverWidth`, `roadWidth` |
+  | `labels` | `lettering` (step A5) |
+  | `over` | `banks` |
+  | `contours`, `micro` | left out, with the hatching, the paper's grain and the waves' strokes: the new map is bright and clear (GM4-33, the user, 2026-12-22) |
+
+- **How they are made.** `Tools/Scripts/make-old-ground.sh [--check] [region …]` (`Tools/OldGround/`; about half a
+  minute and 240 MB a region, with `--check` a minute and 390 MB). The old game is only read. The same old game and the
+  same Node give the same bytes; another Node may pack the same cells otherwise, and `--check` then says so. `--check`
+  makes the files again, compares every byte, and holds them against the old game's own grid cell by cell. The oracle
+  module `world-ground` gives the tests the old grids' digests, 9,031 cells with all their channels, the look and the
+  counts; `OldWorldConverter` puts the look into a region's file that has none.
+- **A region without old ground** (the three new ones, step C8, or a mod's) brings the same four files, made any way at
+  all: `WorldTerrain.FromDescription` reads them and says what is wrong and where.
+- **Tests:** `WorldGroundTests`: every cell of the old pictures (10,356,068) by digest, the borders' cells among them;
+  the samples against the rules above, written a second time in the test; the tones; the look and the table of what the
+  painter reads; the scatter's numbers counted again from the sources.
 
 ### The mod check and the mods' filter (GM1 step 6; `Docs/Game/Foundation.md`, "How it works", step 6)
 

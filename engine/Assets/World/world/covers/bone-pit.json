@@ -1,0 +1,11 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Bone Pit",
+  "patterns": [
+    "craters"
+  ],
+  "glow": 0,
+  "water": false
+}

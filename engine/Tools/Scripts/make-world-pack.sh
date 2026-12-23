@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # The world pack (GM4 step A5; Docs/Assets.md, "The world's records"): packs engine/Assets/World, the world as its entries'
-# JSON forms at their paths (world/regions, links, climates, weather, seasons, continent: written from the old game's modules by the
+# JSON forms at their paths (world/regions, links, climates, weather, seasons, covers, continent: written from the old game's modules by the
 # game's tests' converter, STATVENTURE_WORLD_DATA=write, and filled by hand since) and the land's description with its grey
 # picture (world/land, imported), into engine/Assets/Packs/world.pak with the packer (Release), which knows the game's
 # record kinds. Made anew each time, into a new file put in the old one's place, so the same folder gives the same bytes on

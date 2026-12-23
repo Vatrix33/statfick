@@ -11,7 +11,12 @@
     "world.zone": 1,
     "world.shape": 1,
     "world.ellipse": 1,
-    "world.lettering": 1
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 1,
+    "world.feature": 1
   },
   "name": "The Verdant Reach",
   "order": 50,
@@ -254,7 +259,484 @@
   "theme": "verdant-reach",
   "battleTheme": "combat@verdant-reach",
   "climate": "verdant-reach",
-  "scatter": [],
-  "features": [],
+  "terrain": "verdant-reach",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#6d7873"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#454e4e"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#a69e87"
+      },
+      {
+        "name": "road",
+        "colour": "#a49575"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#524637"
+      },
+      {
+        "name": "crops.1",
+        "colour": "#c4b06a"
+      },
+      {
+        "name": "crops.2",
+        "colour": "#a3ad66"
+      },
+      {
+        "name": "crops.3",
+        "colour": "#b7b87c"
+      },
+      {
+        "name": "crops.4",
+        "colour": "#9c8658"
+      },
+      {
+        "name": "crops.5",
+        "colour": "#b0a272"
+      },
+      {
+        "name": "crops.hedge",
+        "colour": "#5f7448"
+      },
+      {
+        "name": "crowns.forest.1",
+        "colour": "#4f7144"
+      },
+      {
+        "name": "crowns.forest.2",
+        "colour": "#5a7b48"
+      },
+      {
+        "name": "crowns.forest.3",
+        "colour": "#466a40"
+      },
+      {
+        "name": "crowns.forest.4",
+        "colour": "#62804c"
+      },
+      {
+        "name": "crowns.forest.5",
+        "colour": "#56763f"
+      },
+      {
+        "name": "crowns.forest.gap",
+        "colour": "#1f2c1c"
+      },
+      {
+        "name": "crowns.old-forest.1",
+        "colour": "#3c5e3c"
+      },
+      {
+        "name": "crowns.old-forest.2",
+        "colour": "#456840"
+      },
+      {
+        "name": "crowns.old-forest.3",
+        "colour": "#355636"
+      },
+      {
+        "name": "crowns.old-forest.4",
+        "colour": "#4a6a3c"
+      },
+      {
+        "name": "crowns.old-forest.gap",
+        "colour": "#141e14"
+      },
+      {
+        "name": "old-forest.1",
+        "colour": "#3d583c"
+      },
+      {
+        "name": "old-forest.2",
+        "colour": "#486342"
+      },
+      {
+        "name": "forest.1",
+        "colour": "#536e47"
+      },
+      {
+        "name": "forest.2",
+        "colour": "#5a754a"
+      },
+      {
+        "name": "forest.3",
+        "colour": "#617c4d"
+      },
+      {
+        "name": "forest.4",
+        "colour": "#688251"
+      },
+      {
+        "name": "farmland.1",
+        "colour": "#a7b46e"
+      },
+      {
+        "name": "farmland.2",
+        "colour": "#afb772"
+      },
+      {
+        "name": "woodland.1",
+        "colour": "#6d8653"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#728a55"
+      },
+      {
+        "name": "woodland.3",
+        "colour": "#778f58"
+      },
+      {
+        "name": "woodland.4",
+        "colour": "#7d945b"
+      },
+      {
+        "name": "woodland.5",
+        "colour": "#83985d"
+      },
+      {
+        "name": "woodland.6",
+        "colour": "#879d5f"
+      },
+      {
+        "name": "woodland.7",
+        "colour": "#8a9e61"
+      },
+      {
+        "name": "woodland.8",
+        "colour": "#8ea163"
+      },
+      {
+        "name": "woodland.9",
+        "colour": "#94a565"
+      },
+      {
+        "name": "open-woodland.1",
+        "colour": "#647e4e"
+      },
+      {
+        "name": "open-woodland.2",
+        "colour": "#879b5f"
+      },
+      {
+        "name": "open-woodland.3",
+        "colour": "#94a665"
+      },
+      {
+        "name": "open-woodland.4",
+        "colour": "#9aaa68"
+      },
+      {
+        "name": "open-woodland.5",
+        "colour": "#a0ae6b"
+      },
+      {
+        "name": "open-woodland.6",
+        "colour": "#a6b16e"
+      },
+      {
+        "name": "open-woodland.7",
+        "colour": "#afb573"
+      },
+      {
+        "name": "grass.1",
+        "colour": "#637e4e"
+      },
+      {
+        "name": "grass.2",
+        "colour": "#859b5e"
+      },
+      {
+        "name": "grass.3",
+        "colour": "#97a867"
+      },
+      {
+        "name": "grass.4",
+        "colour": "#a9b56f"
+      },
+      {
+        "name": "grass.5",
+        "colour": "#adb671"
+      },
+      {
+        "name": "grass.6",
+        "colour": "#b2b874"
+      },
+      {
+        "name": "grass.7",
+        "colour": "#b7b977"
+      },
+      {
+        "name": "grass.8",
+        "colour": "#bcbb79"
+      },
+      {
+        "name": "tuft",
+        "colour": "#5f6048"
+      },
+      {
+        "name": "flowers",
+        "colour": "#9f8e55"
+      },
+      {
+        "name": "pool",
+        "colour": "#444e46"
+      },
+      {
+        "name": "house",
+        "colour": "#5b3f33"
+      },
+      {
+        "name": "house.2",
+        "colour": "#483c34"
+      },
+      {
+        "name": "farmfield",
+        "colour": "#8a7e59"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 9,
+          "high": 9,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "kind": "crops",
+        "tones": [
+          "crops.1",
+          "crops.2",
+          "crops.3",
+          "crops.4",
+          "crops.5",
+          "crops.hedge"
+        ],
+        "numbers": {
+          "block": 100,
+          "width": 12,
+          "depth": 8,
+          "strength": 0.7
+        }
+      },
+      {
+        "kind": "crowns.forest",
+        "tones": [
+          "crowns.forest.1",
+          "crowns.forest.2",
+          "crowns.forest.3",
+          "crowns.forest.4",
+          "crowns.forest.5",
+          "crowns.forest.gap"
+        ],
+        "numbers": {
+          "size": 2.6,
+          "seed": 11,
+          "pine": 0,
+          "from": 0.5,
+          "to": 0.78,
+          "square": 7,
+          "squareSeed": 5,
+          "ragged": 0.15
+        }
+      },
+      {
+        "kind": "crowns.old-forest",
+        "tones": [
+          "crowns.old-forest.1",
+          "crowns.old-forest.2",
+          "crowns.old-forest.3",
+          "crowns.old-forest.4",
+          "crowns.old-forest.gap"
+        ],
+        "numbers": {
+          "size": 4.4,
+          "seed": 23,
+          "pine": 0,
+          "from": 0.5,
+          "to": 0.78,
+          "square": 7,
+          "squareSeed": 5,
+          "ragged": 0.15
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "tree-broad",
+      "density": {
+        "woodland": 0.2091,
+        "forest": 0.02141,
+        "open-woodland": 0.0302
+      },
+      "spacing": 0,
+      "smallest": 0.84,
+      "largest": 1.53,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "tree-pine",
+      "density": {
+        "woodland": 0.07959,
+        "open-woodland": 0.06854,
+        "forest": 0.003851,
+        "farmland": 0.01081
+      },
+      "spacing": 0,
+      "smallest": 0.81,
+      "largest": 1.52,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "tuft",
+      "density": {
+        "grass": 0.0297,
+        "farmland": 0.02638,
+        "open-woodland": 0.001984
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "flowers",
+      "density": {
+        "grass": 0.01493,
+        "farmland": 0.01252,
+        "open-woodland": 0.001136
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "pool",
+      "density": {
+        "forest": 0.0003682,
+        "old-forest": 0.0002349,
+        "woodland": 3.102E-05
+      },
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 2.17,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "house",
+      "density": {
+        "farmland": 0.0008449,
+        "grass": 2.08E-05
+      },
+      "spacing": 0,
+      "smallest": 0.84,
+      "largest": 1.14,
+      "fromRoads": 4,
+      "fromPlaces": 29
+    },
+    {
+      "feature": "stones",
+      "density": {
+        "old-forest": 0.0003259
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "farmfield",
+      "density": {
+        "farmland": 0.0002236,
+        "grass": 4.166E-06
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 5,
+      "fromPlaces": 35
+    }
+  ],
+  "features": [
+    {
+      "feature": "stones",
+      "at": {
+        "x": 455,
+        "y": 300
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "ruin",
+      "at": {
+        "x": 560,
+        "y": 245
+      },
+      "size": 1.3,
+      "turn": 0
+    },
+    {
+      "feature": "tower",
+      "at": {
+        "x": 1180,
+        "y": 760
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "camp",
+      "at": {
+        "x": 1010,
+        "y": 640
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "windmill",
+      "at": {
+        "x": 1460,
+        "y": 620
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "windmill",
+      "at": {
+        "x": 1130,
+        "y": 900
+      },
+      "size": 1,
+      "turn": 0
+    }
+  ],
   "banks": []
 }

@@ -28,6 +28,7 @@ public static class WorldNames
     public const string ClimatesFolder = Folder + "/climates";
     public const string WeatherFolder = Folder + "/weather";
     public const string SeasonsFolder = Folder + "/seasons";
+    public const string CoversFolder = Folder + "/covers";
 
     /// <summary>The one entry with the continent's numbers (<see cref="WorldContinent"/>).</summary>
     public const string Continent = Folder + "/continent";

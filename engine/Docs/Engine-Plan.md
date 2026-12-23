@@ -6023,6 +6023,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   `Tools/Scripts/make-world-pack.sh`. `Docs/Assets.md`, "The world's records"; `Docs/Game/World.md`, "How it works",
   "A5". 86 new tests (81 of the game, 5 of the editor), 164 mutations, all killed; the full runs' counts follow
   (A5-COUNTS).
+- **GM4 step B4, the ground of the old game's 17 regions exported** (2026-12-23, the branch `gm4-ground`): heights,
+  covers, tones and water as pictures with a description each (`Assets/Ground/`, 10.9 MB, sources for step B5's bake),
+  made and checked cell by cell by `Tools/Scripts/make-old-ground.sh`; 56 ground covers as records a mod can add to
+  (`world.cover`); the patterns' numbers, the scatter's densities, the single things and the banks in the regions'
+  records. `Docs/Assets.md`, "The regions' ground"; `Docs/Game/World.md`, "How it works", "B4". 111 new game tests, the
+  editor's extended by the new kind, 48 mutations, all killed; the full runs' counts follow (B4-COUNTS).
 
 ## Milestones
 

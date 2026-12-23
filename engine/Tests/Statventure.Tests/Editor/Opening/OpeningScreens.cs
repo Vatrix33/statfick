@@ -20,18 +20,18 @@ namespace Statventure.Tests.Editor.Opening;
 /// </summary>
 public sealed class OpeningScreens : IEditorFixtures
 {
-    // list-marks is 1300 px tall since GM4 step A5 (640 until GM2 step 1, then 700, then 760 from step 4a, then 840 from
+    // list-marks is 1320 px tall since GM4 step B4 (640 until GM2 step 1, then 700, then 760 from step 4a, then 840 from
     // step 5, 860 from GM3 step 3, 880 from GM3 step 8, 900 from GM3 step 5, 960 from step 18's batch 1, 1040 from its
-    // batch 2a, 1060 from GM6 step A2, 1100 from GM5 step A6): the repo's data.pak added the data/races folder, its models.pak
+    // batch 2a, 1060 from GM6 step A2, 1100 from GM5 step A6, 1300 from GM4 step A5): the repo's data.pak added the data/races folder, its models.pak
     // the models/humanoid folder, then data.pak the data/looks and render/styles folders and (GM3 steps 3, 8 and 5) data/forge,
     // data/items and data/springs, the part families' packs (GM3 step 18) models/caster-parts and models/weapon-parts, batch
     // 2a's packs models/anime, models/garments, models/shields and data.pak's data/mods, GM6 step A2 data/alchemy, GM5 step A6
-    // data/battle, and world.pak (GM4 step A5) the world with its six folders and the continent; where the tree overflows its
-    // pane Chromium scrolls the focused tree into view and the engine's Focus() doesn't (Docs/Game/Hero.md, "How it works",
-    // step 1). At 1300 the whole tree shows, as it did.
+    // data/battle, and world.pak (GM4 step A5) the world with its six folders and the continent (seven since its step B4:
+    // world/covers); where the tree overflows its pane Chromium scrolls the focused tree into view and the engine's Focus() doesn't (Docs/Game/Hero.md, "How it works",
+    // step 1). At 1320 the whole tree shows, as it did.
     public IEnumerable<EditorFixture> Fixtures =>
     [
-        new("list-marks", 1000, 1300, Marks),
+        new("list-marks", 1000, 1320, Marks),
         new("list-unreadable", 1000, 800, Unreadable),
         new("browser", 1000, 640, Browser),
     ];

@@ -1,0 +1,12 @@
+{
+  "$types": {
+    "world.cover": 1
+  },
+  "name": "Every Field",
+  "patterns": [
+    "cracks",
+    "ripples"
+  ],
+  "glow": 0.5,
+  "water": true
+}

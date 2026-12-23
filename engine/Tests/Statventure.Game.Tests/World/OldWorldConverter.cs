@@ -225,7 +225,7 @@ static class OldWorldConverter
 
     static readonly Lazy<IReadOnlyList<(string Path, object Record)>> All = new(() =>
     [
-        .. Regions.Select((r, i) => (WorldNames.RegionPath(r.Id), (object)Kept<WorldRegion>(WorldNames.RegionPath(r.Id), Region(r.Id, r.Region, OrderAt(i)), KeepOf))),
+        .. Regions.Select((r, i) => (WorldNames.RegionPath(r.Id), (object)Grounded(r.Id, Kept<WorldRegion>(WorldNames.RegionPath(r.Id), Region(r.Id, r.Region, OrderAt(i)), KeepOf)))),
         .. LinkRecords().Select(l => (WorldNames.LinksFolder + "/" + l.Name, (object)l.Link)),
         (WorldNames.Continent, Kept(WorldNames.Continent, ContinentRecord(), (c, f) => c with { Borders = f.Borders, Wind = f.Wind })),
     ]);
@@ -252,6 +252,9 @@ static class OldWorldConverter
         var file = Path.Combine(SourceFolder, path + ".json");
         return File.Exists(file) ? keep(converted, RecordSerializer.FromJson<T>(File.ReadAllBytes(file))) : converted;
     }
+
+    /// <summary>The region with the old map's ground and what stands on it (GM4 step B4), where its file has none yet.</summary>
+    static WorldRegion Grounded(string id, WorldRegion region) => region.Ground is null ? OldGround.On(id, region) : region;
 
     /// <summary>What a region's file keeps: where its name is painted, its land's kinds, its ground and what stands on it.</summary>
     static WorldRegion KeepOf(WorldRegion made, WorldRegion file) => made with

@@ -19,6 +19,7 @@ public sealed class WorldTables
     readonly Lazy<IReadOnlyDictionary<string, WorldSeason>> _seasons;
     readonly Lazy<IReadOnlyDictionary<string, WorldClimate>> _climates;
     readonly Lazy<IReadOnlyDictionary<string, WorldLand>> _land;
+    readonly Lazy<IReadOnlyDictionary<string, WorldCover>> _covers;
     readonly Lazy<WorldContinent?> _continent;
 
     WorldTables(VirtualFileSystem data, bool strict)
@@ -29,6 +30,7 @@ public sealed class WorldTables
         _seasons = new(() => Entries<WorldSeason>(data, WorldNames.SeasonsFolder, strict, s => s.Order));
         _climates = new(() => Entries<WorldClimate>(data, WorldNames.ClimatesFolder, strict, _ => 0));
         _land = new(() => Entries<WorldLand>(data, WorldNames.LandFolder, strict, _ => 0));
+        _covers = new(() => Entries<WorldCover>(data, WorldNames.CoversFolder, strict, _ => 0));
         _continent = new(() => strict ? data.Load<WorldContinent>(WorldNames.Continent) : Entry<WorldContinent>(data, WorldNames.Continent));
     }
 
@@ -49,6 +51,9 @@ public sealed class WorldTables
 
     /// <summary>The lands, by id (ordinal): the continent's and regions' own.</summary>
     public IReadOnlyDictionary<string, WorldLand> Land => _land.Value;
+
+    /// <summary>The kinds of ground, by id (ordinal).</summary>
+    public IReadOnlyDictionary<string, WorldCover> Covers => _covers.Value;
 
     /// <summary>The continent's numbers (from <see cref="Read"/>: null when there are none that read).</summary>
     public WorldContinent? Continent => _continent.Value;

@@ -11,7 +11,13 @@
     "world.shape": 1,
     "world.ellipse": 1,
     "world.box": 1,
-    "world.lettering": 1
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 1,
+    "world.feature": 1,
+    "world.bank": 1
   },
   "name": "Duskpine Forest",
   "order": 170,
@@ -223,7 +229,481 @@
   "theme": "duskpine-forest",
   "battleTheme": "combat@duskpine-forest",
   "climate": "duskpine-forest",
-  "scatter": [],
-  "features": [],
-  "banks": []
+  "terrain": "duskpine-forest",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#747b7b"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#454a4a"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#acb0ad"
+      },
+      {
+        "name": "road",
+        "colour": "#a49575"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#524637"
+      },
+      {
+        "name": "rime",
+        "colour": "#dfe7e6"
+      },
+      {
+        "name": "crowns.forest.1",
+        "colour": "#2a4640"
+      },
+      {
+        "name": "crowns.forest.2",
+        "colour": "#30504a"
+      },
+      {
+        "name": "crowns.forest.3",
+        "colour": "#25403b"
+      },
+      {
+        "name": "crowns.forest.4",
+        "colour": "#36564e"
+      },
+      {
+        "name": "crowns.forest.gap",
+        "colour": "#0c1412"
+      },
+      {
+        "name": "crowns.old-forest.1",
+        "colour": "#1e322e"
+      },
+      {
+        "name": "crowns.old-forest.2",
+        "colour": "#243a34"
+      },
+      {
+        "name": "crowns.old-forest.3",
+        "colour": "#1a2c28"
+      },
+      {
+        "name": "crowns.old-forest.gap",
+        "colour": "#060a09"
+      },
+      {
+        "name": "crowns.frosted-forest.1",
+        "colour": "#6a8480"
+      },
+      {
+        "name": "crowns.frosted-forest.2",
+        "colour": "#7a9490"
+      },
+      {
+        "name": "crowns.frosted-forest.3",
+        "colour": "#5c7672"
+      },
+      {
+        "name": "crowns.frosted-forest.4",
+        "colour": "#8aa4a0"
+      },
+      {
+        "name": "crowns.frosted-forest.gap",
+        "colour": "#2a3634"
+      },
+      {
+        "name": "frozen-bog.1",
+        "colour": "#4d594f"
+      },
+      {
+        "name": "frozen-bog.2",
+        "colour": "#525e54"
+      },
+      {
+        "name": "frozen-bog.3",
+        "colour": "#58645a"
+      },
+      {
+        "name": "frosted-forest.1",
+        "colour": "#4b5550"
+      },
+      {
+        "name": "frosted-forest.2",
+        "colour": "#555f5b"
+      },
+      {
+        "name": "frosted-forest.3",
+        "colour": "#5e6a63"
+      },
+      {
+        "name": "frosted-forest.4",
+        "colour": "#65726c"
+      },
+      {
+        "name": "frosted-forest.5",
+        "colour": "#6e7b75"
+      },
+      {
+        "name": "frosted-forest.6",
+        "colour": "#76837e"
+      },
+      {
+        "name": "old-forest.1",
+        "colour": "#333f36"
+      },
+      {
+        "name": "old-forest.2",
+        "colour": "#374339"
+      },
+      {
+        "name": "forest.1",
+        "colour": "#38433b"
+      },
+      {
+        "name": "forest.2",
+        "colour": "#3b473d"
+      },
+      {
+        "name": "forest.3",
+        "colour": "#3e4a40"
+      },
+      {
+        "name": "forest.4",
+        "colour": "#414d43"
+      },
+      {
+        "name": "forest.5",
+        "colour": "#445046"
+      },
+      {
+        "name": "forest.6",
+        "colour": "#475349"
+      },
+      {
+        "name": "forest.7",
+        "colour": "#4e5a52"
+      },
+      {
+        "name": "forest.8",
+        "colour": "#56635b"
+      },
+      {
+        "name": "hollow.1",
+        "colour": "#2f3632"
+      },
+      {
+        "name": "hollow.2",
+        "colour": "#343b38"
+      },
+      {
+        "name": "hollow.3",
+        "colour": "#3a413e"
+      },
+      {
+        "name": "hollow.4",
+        "colour": "#3f4644"
+      },
+      {
+        "name": "hollow.5",
+        "colour": "#4b5350"
+      },
+      {
+        "name": "frosted-woodland.1",
+        "colour": "#6a756f"
+      },
+      {
+        "name": "frosted-woodland.2",
+        "colour": "#7d8a83"
+      },
+      {
+        "name": "woodland.1",
+        "colour": "#3c483e"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#49554b"
+      },
+      {
+        "name": "woodland.3",
+        "colour": "#515d50"
+      },
+      {
+        "name": "open-woodland.1",
+        "colour": "#3c483f"
+      },
+      {
+        "name": "open-woodland.2",
+        "colour": "#5a6656"
+      },
+      {
+        "name": "grass.1",
+        "colour": "#3c4840"
+      },
+      {
+        "name": "ruin",
+        "colour": "#5d5953"
+      },
+      {
+        "name": "tuft",
+        "colour": "#56584d"
+      },
+      {
+        "name": "tuft.frozen-bog",
+        "colour": "#999b95"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 7,
+          "high": 7,
+          "from": 0,
+          "to": 0
+        }
+      },
+      {
+        "kind": "glints",
+        "tones": [
+          "rime"
+        ],
+        "numbers": {
+          "fine": 2,
+          "seed": 7,
+          "from": 0.72,
+          "strength": 0.45
+        }
+      },
+      {
+        "kind": "crowns.forest",
+        "tones": [
+          "crowns.forest.1",
+          "crowns.forest.2",
+          "crowns.forest.3",
+          "crowns.forest.4",
+          "crowns.forest.gap"
+        ],
+        "numbers": {
+          "size": 2.3,
+          "seed": 29,
+          "pine": 1,
+          "from": 0.45,
+          "to": 0.75,
+          "square": 8,
+          "squareSeed": 3,
+          "ragged": 0.15
+        }
+      },
+      {
+        "kind": "crowns.old-forest",
+        "tones": [
+          "crowns.old-forest.1",
+          "crowns.old-forest.2",
+          "crowns.old-forest.3",
+          "crowns.old-forest.gap"
+        ],
+        "numbers": {
+          "size": 2.6,
+          "seed": 31,
+          "pine": 1,
+          "from": 0.45,
+          "to": 0.75,
+          "square": 8,
+          "squareSeed": 3,
+          "ragged": 0.15
+        }
+      },
+      {
+        "kind": "crowns.frosted-forest",
+        "tones": [
+          "crowns.frosted-forest.1",
+          "crowns.frosted-forest.2",
+          "crowns.frosted-forest.3",
+          "crowns.frosted-forest.4",
+          "crowns.frosted-forest.gap"
+        ],
+        "numbers": {
+          "size": 2.2,
+          "seed": 33,
+          "pine": 1,
+          "from": 0.45,
+          "to": 0.75,
+          "square": 8,
+          "squareSeed": 3,
+          "ragged": 0.15
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "tuft",
+      "density": {
+        "forest": 0.03005,
+        "frozen-bog": 0.1468,
+        "old-forest": 0.03098,
+        "frosted-forest": 0.02838,
+        "woodland": 0.02954,
+        "open-woodland": 0.02529
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "tree-dead",
+      "density": {
+        "hollow": 0.2222,
+        "woodland": 0.05076,
+        "forest": 0.001434,
+        "frozen-bog": 0.01083,
+        "open-woodland": 0.0571,
+        "frosted-forest": 0.002932
+      },
+      "spacing": 0,
+      "smallest": 0.9,
+      "largest": 1.51,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "tree-frost",
+      "density": {
+        "hollow": 0.156,
+        "frozen-bog": 0.07672,
+        "frosted-forest": 0.006523,
+        "frosted-woodland": 0.09179
+      },
+      "spacing": 0,
+      "smallest": 0.92,
+      "largest": 1.5,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "tree-dusk",
+      "density": {
+        "woodland": 0.2578,
+        "frozen-bog": 0.04328,
+        "forest": 0.002761,
+        "open-woodland": 0.03883,
+        "old-forest": 0.0002763
+      },
+      "spacing": 0,
+      "smallest": 0.92,
+      "largest": 1.51,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "bones",
+      "density": {
+        "hollow": 0.003179
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "stones",
+      "density": {
+        "forest": 3.526E-05,
+        "old-forest": 0.0001023,
+        "frozen-bog": 5.968E-05,
+        "hollow": 0.000106
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    }
+  ],
+  "features": [
+    {
+      "feature": "ruin",
+      "at": {
+        "x": 560,
+        "y": 230
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "camp",
+      "at": {
+        "x": 1180,
+        "y": 470
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "house",
+      "at": {
+        "x": 1010,
+        "y": 520
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "tower",
+      "at": {
+        "x": 360,
+        "y": 640
+      },
+      "size": 1,
+      "turn": 0
+    }
+  ],
+  "banks": [
+    {
+      "at": {
+        "x": 620,
+        "y": 300
+      },
+      "radius": 160,
+      "colour": "#96a0a0",
+      "strength": 0.18
+    },
+    {
+      "at": {
+        "x": 1240,
+        "y": 760
+      },
+      "radius": 170,
+      "colour": "#96a0a0",
+      "strength": 0.18
+    },
+    {
+      "at": {
+        "x": 320,
+        "y": 780
+      },
+      "radius": 140,
+      "colour": "#96a0a0",
+      "strength": 0.18
+    },
+    {
+      "at": {
+        "x": 980,
+        "y": 160
+      },
+      "radius": 130,
+      "colour": "#96a0a0",
+      "strength": 0.18
+    }
+  ]
 }

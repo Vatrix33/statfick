@@ -15,7 +15,12 @@
     "world.near-town": 1,
     "world.box": 1,
     "world.ellipse": 1,
-    "world.lettering": 1
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 1,
+    "world.feature": 1
   },
   "name": "Stoneveil Foothills",
   "order": 20,
@@ -398,7 +403,397 @@
   "theme": "stoneveil-foothills",
   "battleTheme": "combat@stoneveil-foothills",
   "climate": "stoneveil-foothills",
-  "scatter": [],
-  "features": [],
+  "terrain": "stoneveil-foothills",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#6d7873"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#454e4e"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#a69e87"
+      },
+      {
+        "name": "road",
+        "colour": "#a49575"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#524637"
+      },
+      {
+        "name": "river",
+        "colour": "#65797c"
+      },
+      {
+        "name": "river.light",
+        "colour": "#98a496"
+      },
+      {
+        "name": "crops.1",
+        "colour": "#cdb86a"
+      },
+      {
+        "name": "crops.2",
+        "colour": "#a2b266"
+      },
+      {
+        "name": "crops.3",
+        "colour": "#bcbe7c"
+      },
+      {
+        "name": "crops.4",
+        "colour": "#ae9462"
+      },
+      {
+        "name": "crops.5",
+        "colour": "#c0b26a"
+      },
+      {
+        "name": "crops.hedge",
+        "colour": "#5f7448"
+      },
+      {
+        "name": "snow.1",
+        "colour": "#d7d6cf"
+      },
+      {
+        "name": "rock.1",
+        "colour": "#aba799"
+      },
+      {
+        "name": "rock.2",
+        "colour": "#c3c1b7"
+      },
+      {
+        "name": "pine-woodland.1",
+        "colour": "#a0a184"
+      },
+      {
+        "name": "pine-woodland.2",
+        "colour": "#a1a57f"
+      },
+      {
+        "name": "pine-woodland.3",
+        "colour": "#a2a87a"
+      },
+      {
+        "name": "pine-woodland.4",
+        "colour": "#a3aa77"
+      },
+      {
+        "name": "pine-woodland.5",
+        "colour": "#a7ac77"
+      },
+      {
+        "name": "farmland.1",
+        "colour": "#a6ab74"
+      },
+      {
+        "name": "farmland.2",
+        "colour": "#b0ae79"
+      },
+      {
+        "name": "woodland.1",
+        "colour": "#a4aa74"
+      },
+      {
+        "name": "woodland.2",
+        "colour": "#aead78"
+      },
+      {
+        "name": "open-woodland.1",
+        "colour": "#a5ab74"
+      },
+      {
+        "name": "open-woodland.2",
+        "colour": "#afae78"
+      },
+      {
+        "name": "riverbank.1",
+        "colour": "#95a270"
+      },
+      {
+        "name": "riverbank.2",
+        "colour": "#9da774"
+      },
+      {
+        "name": "scree.1",
+        "colour": "#a8a492"
+      },
+      {
+        "name": "alpine-meadow.1",
+        "colour": "#a0a185"
+      },
+      {
+        "name": "alpine-meadow.2",
+        "colour": "#a1a47f"
+      },
+      {
+        "name": "alpine-meadow.3",
+        "colour": "#a3a28a"
+      },
+      {
+        "name": "grass.1",
+        "colour": "#a0a772"
+      },
+      {
+        "name": "grass.2",
+        "colour": "#a2a873"
+      },
+      {
+        "name": "grass.3",
+        "colour": "#a2a87b"
+      },
+      {
+        "name": "grass.4",
+        "colour": "#a5a874"
+      },
+      {
+        "name": "grass.5",
+        "colour": "#a4ab76"
+      },
+      {
+        "name": "grass.6",
+        "colour": "#a8a976"
+      },
+      {
+        "name": "grass.7",
+        "colour": "#a6ad74"
+      },
+      {
+        "name": "grass.8",
+        "colour": "#a8ad76"
+      },
+      {
+        "name": "grass.9",
+        "colour": "#abad77"
+      },
+      {
+        "name": "grass.10",
+        "colour": "#aeae78"
+      },
+      {
+        "name": "grass.11",
+        "colour": "#b2af7a"
+      },
+      {
+        "name": "grass.12",
+        "colour": "#b6b07b"
+      },
+      {
+        "name": "tuft",
+        "colour": "#646048"
+      },
+      {
+        "name": "flowers",
+        "colour": "#917a4c"
+      },
+      {
+        "name": "rock",
+        "colour": "#716b63"
+      },
+      {
+        "name": "house",
+        "colour": "#5b3f33"
+      },
+      {
+        "name": "house.2",
+        "colour": "#483c34"
+      },
+      {
+        "name": "house.3",
+        "colour": "#514439"
+      },
+      {
+        "name": "farmfield",
+        "colour": "#8a7e59"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 4.5,
+          "high": 0.8,
+          "from": 900,
+          "to": 2300
+        }
+      },
+      {
+        "kind": "crops",
+        "tones": [
+          "crops.1",
+          "crops.2",
+          "crops.3",
+          "crops.4",
+          "crops.5",
+          "crops.hedge"
+        ],
+        "numbers": {
+          "block": 96,
+          "width": 11,
+          "depth": 7,
+          "strength": 0.7
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "tree-pine",
+      "density": {
+        "pine-woodland": 0.2977
+      },
+      "spacing": 0,
+      "smallest": 0.84,
+      "largest": 1.6,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "tuft",
+      "density": {
+        "grass": 0.03004,
+        "alpine-meadow": 0.02985,
+        "farmland": 0.02862,
+        "scree": 0.02947,
+        "riverbank": 0.02982,
+        "pine-woodland": 0.0008369
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "flowers",
+      "density": {
+        "grass": 0.01492,
+        "alpine-meadow": 0.01586,
+        "farmland": 0.01663,
+        "scree": 0.01435,
+        "riverbank": 0.01423,
+        "pine-woodland": 0.0004421
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "tree-broad",
+      "density": {
+        "woodland": 0.3056,
+        "open-woodland": 0.08574
+      },
+      "spacing": 0,
+      "smallest": 0.85,
+      "largest": 1.53,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "rock",
+      "density": {
+        "rock": 0.03959,
+        "scree": 0.001872,
+        "snow": 0.03754
+      },
+      "spacing": 0,
+      "smallest": 1.29,
+      "largest": 1.3,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "stones",
+      "density": {
+        "grass": 4.974E-05,
+        "farmland": 0.0001441,
+        "riverbank": 0.0001842,
+        "woodland": 7.911E-05
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "house",
+      "density": {
+        "grass": 3.171E-05,
+        "farmland": 0.0001545
+      },
+      "spacing": 0,
+      "smallest": 0.7,
+      "largest": 1.2,
+      "fromRoads": 4,
+      "fromPlaces": 29
+    },
+    {
+      "feature": "farmfield",
+      "density": {
+        "grass": 6.803E-06
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 5,
+      "fromPlaces": 35
+    }
+  ],
+  "features": [
+    {
+      "feature": "tower",
+      "at": {
+        "x": 1225,
+        "y": 690
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "ruin",
+      "at": {
+        "x": 300,
+        "y": 520
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "camp",
+      "at": {
+        "x": 760,
+        "y": 330
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "bridge",
+      "at": {
+        "x": 771.8190608029759,
+        "y": 407.6340661615931
+      },
+      "size": 1,
+      "turn": -143.1
+    }
+  ],
   "banks": []
 }

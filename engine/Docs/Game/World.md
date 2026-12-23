@@ -72,7 +72,8 @@ for each.
   water (W10), but every new region has an open way through besides its roads. This settles W10 against W33's "the
   uncharted land may be crossed". (Not everywhere, rock and shallows included; not on roads only.)
 
-GM4-19 to GM4-47 are the open ones ("Open questions"). The next six came with A6's drafts and were answered at once:
+GM4-19 to GM4-47 are the open ones ("Open questions"), but for GM4-32 to GM4-35, answered below. The next six came with
+A6's drafts and were answered at once:
 - **GM4-48 The Hollow Tors' draft: "Approve (Recommended)".** As drafted: names, zones, Deepgarden and Skywell, roads,
   weather, outlines, music, and the harpy dungeon's place at Featherfall Head, the southern cape
   (`New-Regions/hollow-tors.html`).
@@ -93,6 +94,19 @@ The seasons came with the weather's answers the same day (the records: "How it w
 - **GM4-57 A season's length: "30 days (Recommended)".** A year of 120 game days; every new hero begins in spring.
 - **GM4-63 How the date is shown: "Day of the season (Recommended)".** "Summer 12 · 08:00", from the second year on
   "Summer 12, Year 2 · 08:00", and in shops "Stock refreshes at Summer 13 · 06:00". The count of all days goes.
+
+The look samples (A7) were answered the same day, each chosen from pictures of the choices:
+- **GM4-32 How towns and trees stand: "Upright (Recommended)".** As on an old map, while the ground, distances and clicks
+  stay exact. (Not truly from above, roofs and crowns only.)
+- **GM4-33 How the land looks: "Bright and clear (Recommended)".** Flat colours like the new weapons and armour, soft
+  shading on hills, ink only at coasts, roads and ridges: no hatching and no height lines, so the old map's aren't taken
+  over (B4). (Not dark and hatched, "Ember, hearth"; not bright with the old map's height lines.)
+- **GM4-34 How large towns are: "Grow with the land (Recommended)".** Never smaller than today's picture. (Not always the
+  same size on the screen; not true to the land, a dot when zoomed out.)
+- **GM4-35 How dense the forests are: "Closed crowns (Recommended)".** Single trees at the edge, about as dense as today.
+  (Not fewer, larger trees; not exactly as today, closed crowns in four regions only.)
+- **GM4-60 The four seasons' look: "Approve (Recommended)".** Spring, summer, autumn and winter as shown in the farmland
+  and in the forest.
 
 ### Told to the user, not asked (2026-12-22)
 
@@ -187,7 +201,7 @@ In full in `Docs/Engine-Plan.md` and `Docs/Game-Plan.md`; what each means here:
   examples. WX15: Stormwake's rain. WX17: battles in the open take the weather.
 - **The plan's:** GP-3 (a milestone closes with its final art), GP-4 (every model from its Blender script), GP-8 (a lot
   of effort in the 3D models), GP-9, GP-10, GP-11 (every model after GM2 in the anime style). GM4-1's "Ember, hearth" is
-  older than GP-11: GM4-33 asks which the land takes.
+  older than GP-11: GM4-33 asked which the land takes (bright and clear).
 - **The engine's:** Decisions for M6: the map's camera orthographic and straight down, real-time shadows on the map,
   trees, rocks and ruins as placed Blender models, only scenery receives shadows, hatching in the shadow tone, one
   `surface` a view. M5: image cursors. M8: the music matches the old game's sample for sample; a minimized window pauses
@@ -219,10 +233,6 @@ as a page, not inside an answer (WX7).
 | GM4-29 | **How the header shows the weather.** **Both**, "Dusk · Light Rain", and in clear weather only "Dusk" / the weather in place of the light's word whenever it isn't clear | B8, D6 |
 | GM4-30 | **Which sounds the map gets.** **Eleven**: steps, hooves, the boat's waves, the caravan's wheels, rain, thunder, wind, hail, a destination set, an arrival, a region entered for the first time / eight, without the last three / fifteen, with steps that change on road, grass, sand, marsh and snow. Each approved by ear from two or three candidates | C9, E2 |
 | GM4-31 | **Where rain, hail, thunder and wind are heard.** **Only on the open map** / also on the sheet, softer | E2 |
-| GM4-32 | **How towns and trees stand** (with A7's pictures). **Upright, as on an old map**, the ground, distances and clicks staying exact / truly from above, roofs and crowns only | C4, C6 |
-| GM4-33 | **How the land looks** (A7's pictures). **Bright and clear**, flat colours like the new weapons and armour, soft shading on hills, ink only at coasts, roads and ridges / dark and hatched, "Ember, hearth" / bright with the old map's height lines on the mountains, Cinder Isle and Stormwake | C4, C6 |
-| GM4-34 | **How large towns are** (A7's pictures). **They grow with the land, never smaller than today's picture** / always the same size on the screen / true to the land, a dot when zoomed out | C6, D5 |
-| GM4-35 | **How dense the forests are** (A7's pictures). **Closed crowns, single trees at the edge**, about as dense as today / fewer, larger trees / exactly as today, closed crowns in four regions only, the heaviest to draw | C6, C7, D4 |
 | GM4-36 | **Dusk and night on the land** (pictures). **The old tints and lit windows**, now in every entered region, shadows staying where they are / a real sun, shadows turning with the hour | D5 |
 | GM4-37 | **What moves on the land** (pictures). **Small things when zoomed in**: windmill sails, smoke, the forge's flame, slow water / as today, only the waves on a boat trip / always, at every zoom, which has the whole map drawn again all the time | C3, D5 |
 | GM4-38 | **How unexplored land ends** (pictures). **A soft fade**, as today / a dotted ink border / a burnt or torn edge | C5 |
@@ -1862,7 +1872,44 @@ and compared before and after. C8's test should keep its rules:
 
 ### B4: the 17 regions' ground exported
 
-*Not done yet.*
+Done on 2026-12-23 (the branch `gm4-ground`, on A5). What the files hold, the covers' rules and the old painter's list
+are in `Docs/Assets.md`, "The regions' ground"; here is what the next steps need.
+
+- **Sources, not a pack.** `Assets/Ground/<region>.*`: heights in steps of 1/7 m, covers and tones as one picture, water
+  where a region has its own, and a description. 10.9 MB for all 17. The game never opens them: B5's bake does.
+- **A cover is a record** (`world.cover`, 56 of them, `Assets/World/world/covers/`), so a mod can add one (GM4-11). It
+  says what the ground *is* (its patterns' kinds, its glow, whether it is water); the region says how it looks there.
+- **The look** is in the regions' records, in the kinds A5 made for it; none of their layouts changed. A name followed by
+  "." and a cover's id holds on that cover alone ("plates.salt").
+
+**What the next steps need to know:**
+
+- **B5:** the grid is a sample every 2 local units (2.8 C), as `createWorld`'s, and begins at the description's `x0`,
+  `y0`. It goes 320 past the painted line in the old blend's measure (70), so that heights can be blended over about
+  ±300 C, wherever there is land (round Cinder Isle there is none). Outside it the picture is black: no ground. The sea
+  isn't in the covers: ask the land. In the sources the seabed keeps the cover the old field had there. The Jungle's
+  sinks lie under sea level (`lowest` −37).
+- **B5, D4:** densities count over **free cells on the region's own side of the painted line**: `fromRoads` from the
+  roads, `fromPlaces` from settlements and sites. They give the old counts by thing and cover (within 2 %; in the
+  Foothills 98 rocks instead of 90), not the old places. Trees are strewn only where the old map drew single ones;
+  closed forests have the pattern `crowns` with its `from` and `to`. GM4-35 wants closed crowns with single trees at the
+  edge everywhere, so D4 sets the edge from these numbers.
+- **D4, open:** the old map's hamlets are rows and rings of houses; here they are single houses strewn by cover, in the
+  old number. A kind of scatter that sets groups would be a version 2 of `world.scatter`.
+- **B6, C4:** the patterns' numbers are the old painter's, `closer` the zoom from which it drew one. The tones are the
+  old map's too, to be brightened by the new look (GM4-33). `hillshade` is kept as a number a region: the relief's
+  measure is C4's.
+- **C5:** `banks` hold the mist, cloud and smoke with centre, radius, colour and strength.
+- **C8:** a new region brings the same files, made any way at all; nothing in the reader asks for an old one.
+
+**Tests** (111 new of the game; the editor's take the eighth kind in): `WorldGroundTests` holds the sources against the
+old grids, which the oracle module `world-ground` gives as digests and samples: every cell's height (to the seventh of a
+metre), cover and water, the borders' cells among them; the tones; the look, the banks and the single things; the table
+of what the old painter reads, with nothing left out; the scatter's numbers, counted again. `WorldRecordTests` and
+`WorldModTests`: a cover's own rules, a region that names none, a mod that adds one. 48 mutations, all killed: 23 of the
+code, 25 of the sources and the old results (a height a step off, a cell of another cover, a pattern gone, 3 % more
+trees). `make-old-ground.sh --check` over all 17: no cell wrong, every file the same bytes. Beside the old map's own
+pictures, all 17 painted from the sources alone show the same land.
 
 ### B5: the land that can grow, the bake
 
@@ -2013,3 +2060,7 @@ What only a person at a real window can check, gathered by the steps as they lan
   oracle modules, 2,314 cases) and the old 20 regions frozen for the tests, with the C# side that reads both.
 - **2026-12-22, A5 done (the branch `gm4-records`):** the world's records, their pack `world.pak`, the converter, the
   checks across the data and the editor's seven kinds, the seasons among them. The three empty regions have their final ids.
+- **2026-12-23, B4 done (the branch `gm4-ground`):** the ground of the old game's 17 regions exported into sources
+  (`Assets/Ground/`, 10.9 MB), 56 ground covers as records, and the look, the scatter, the single things and the banks
+  in the regions' records. GM4-32 to GM4-35 and GM4-60 answered and recorded. Next on this ground: B5, the bake. The
+  full runs' counts follow (B4-COUNTS).

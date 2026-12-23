@@ -3647,3 +3647,8 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   too (GM4-55, GM4-57), and so is what a climate has in each and how long a weather lasts (GM4-22, GM4-56). Still neutral, for
   the weather's steps A3 and B10: most of the weathers' easing, what each is elsewhere, fronts, slowdowns, the snow lines,
   winds and the climates' numbers. The full runs' counts follow (A5-COUNTS). `Docs/Game/World.md`, "How it works", "A5".
+- **2026-12-23, GM4 step B4 done: the ground of the 17 regions, exported (the branch `gm4-ground` on step A5's
+  commit):** what the old map draws its land from is in the repo as pictures and records: heights, 56 kinds of ground,
+  colours, patterns, water, mist and clouds, and how thickly trees, rocks and houses stand. The look samples' answers
+  GM4-32 to GM4-35 and GM4-60 recorded (upright, bright and clear, towns that grow with the land, closed crowns, the
+  four seasons). The full runs' counts follow (B4-COUNTS). `Docs/Game/World.md`, "How it works", "B4".

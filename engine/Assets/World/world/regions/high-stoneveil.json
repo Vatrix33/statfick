@@ -11,7 +11,13 @@
     "world.zone": 1,
     "world.shape": 1,
     "world.box": 1,
-    "world.lettering": 1
+    "world.lettering": 1,
+    "world.ground": 1,
+    "world.tone": 1,
+    "world.pattern": 1,
+    "world.scatter": 1,
+    "world.feature": 1,
+    "world.bank": 1
   },
   "name": "The High Stoneveil",
   "order": 30,
@@ -243,7 +249,332 @@
   "theme": "high-stoneveil",
   "battleTheme": "combat@high-stoneveil",
   "climate": "high-stoneveil",
-  "scatter": [],
-  "features": [],
-  "banks": []
+  "terrain": "high-stoneveil",
+  "ground": {
+    "tones": [
+      {
+        "name": "water.shallow",
+        "colour": "#6d7873"
+      },
+      {
+        "name": "water.deep",
+        "colour": "#454e4e"
+      },
+      {
+        "name": "water.foam",
+        "colour": "#a69e87"
+      },
+      {
+        "name": "road",
+        "colour": "#a49575"
+      },
+      {
+        "name": "road.casing",
+        "colour": "#524637"
+      },
+      {
+        "name": "ice.1",
+        "colour": "#dce5e7"
+      },
+      {
+        "name": "ice.2",
+        "colour": "#e3eae9"
+      },
+      {
+        "name": "snow.1",
+        "colour": "#d2d1ca"
+      },
+      {
+        "name": "snow.2",
+        "colour": "#d8d8d1"
+      },
+      {
+        "name": "snow.3",
+        "colour": "#deddd7"
+      },
+      {
+        "name": "snow.4",
+        "colour": "#e3e3de"
+      },
+      {
+        "name": "snow.5",
+        "colour": "#e8e9e4"
+      },
+      {
+        "name": "snow.6",
+        "colour": "#eaedea"
+      },
+      {
+        "name": "snow.7",
+        "colour": "#eef0ec"
+      },
+      {
+        "name": "snow.8",
+        "colour": "#f1f2ee"
+      },
+      {
+        "name": "rock.1",
+        "colour": "#8a857c"
+      },
+      {
+        "name": "rock.2",
+        "colour": "#99958c"
+      },
+      {
+        "name": "rock.3",
+        "colour": "#a4a092"
+      },
+      {
+        "name": "rock.4",
+        "colour": "#a8a395"
+      },
+      {
+        "name": "rock.5",
+        "colour": "#ada89b"
+      },
+      {
+        "name": "rock.6",
+        "colour": "#b2aea3"
+      },
+      {
+        "name": "rock.7",
+        "colour": "#b8b5aa"
+      },
+      {
+        "name": "rock.8",
+        "colour": "#bfbcb2"
+      },
+      {
+        "name": "rock.9",
+        "colour": "#c6c4bb"
+      },
+      {
+        "name": "rock.10",
+        "colour": "#cdcbc3"
+      },
+      {
+        "name": "pine-woodland.1",
+        "colour": "#a0a184"
+      },
+      {
+        "name": "pine-woodland.2",
+        "colour": "#a1a480"
+      },
+      {
+        "name": "pine-woodland.3",
+        "colour": "#a2a87b"
+      },
+      {
+        "name": "pine-woodland.4",
+        "colour": "#a3aa77"
+      },
+      {
+        "name": "scree.1",
+        "colour": "#a6a38f"
+      },
+      {
+        "name": "scree.2",
+        "colour": "#a8a493"
+      },
+      {
+        "name": "scree.3",
+        "colour": "#a9a595"
+      },
+      {
+        "name": "alpine-meadow.1",
+        "colour": "#a0a185"
+      },
+      {
+        "name": "alpine-meadow.2",
+        "colour": "#a1a47f"
+      },
+      {
+        "name": "alpine-meadow.3",
+        "colour": "#a2a288"
+      },
+      {
+        "name": "alpine-meadow.4",
+        "colour": "#a4a38b"
+      },
+      {
+        "name": "grass.1",
+        "colour": "#a3aa78"
+      },
+      {
+        "name": "tuft",
+        "colour": "#656150"
+      },
+      {
+        "name": "flowers",
+        "colour": "#8f859e"
+      },
+      {
+        "name": "rock",
+        "colour": "#6f6962"
+      }
+    ],
+    "patterns": [
+      {
+        "kind": "hillshade",
+        "tones": [],
+        "numbers": {
+          "low": 4.5,
+          "high": 0.8,
+          "from": 900,
+          "to": 2300
+        }
+      }
+    ],
+    "relief": 1,
+    "contourStep": 0,
+    "contourMajor": 5,
+    "roadWidth": 2.6,
+    "riverWidth": 7
+  },
+  "scatter": [
+    {
+      "feature": "tree-pine",
+      "density": {
+        "pine-woodland": 0.3101
+      },
+      "spacing": 0,
+      "smallest": 0.81,
+      "largest": 1.6,
+      "fromRoads": 3.2,
+      "fromPlaces": 23
+    },
+    {
+      "feature": "snowdrift",
+      "density": {
+        "snow": 0.03044,
+        "ice": 0.02827
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "tuft",
+      "density": {
+        "alpine-meadow": 0.02943,
+        "scree": 0.02941,
+        "grass": 0.02942,
+        "pine-woodland": 0.0008914
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "flowers",
+      "density": {
+        "alpine-meadow": 0.01531,
+        "scree": 0.01499,
+        "grass": 0.01537,
+        "pine-woodland": 0.0004263
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "rock",
+      "density": {
+        "rock": 0.02487
+      },
+      "spacing": 0,
+      "smallest": 0.8,
+      "largest": 1.4,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "crevasse",
+      "density": {
+        "snow": 0.0003643,
+        "ice": 0.0001741
+      },
+      "spacing": 0,
+      "smallest": 1,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    },
+    {
+      "feature": "cliff",
+      "density": {
+        "rock": 1.923E-05,
+        "snow": 5.718E-06
+      },
+      "spacing": 0,
+      "smallest": 0.92,
+      "largest": 1,
+      "fromRoads": 2.5,
+      "fromPlaces": 22
+    }
+  ],
+  "features": [
+    {
+      "feature": "camp",
+      "at": {
+        "x": 720,
+        "y": 820
+      },
+      "size": 1,
+      "turn": 0
+    },
+    {
+      "feature": "ruin",
+      "at": {
+        "x": 900,
+        "y": 640
+      },
+      "size": 1,
+      "turn": 0
+    }
+  ],
+  "banks": [
+    {
+      "at": {
+        "x": 300,
+        "y": 760
+      },
+      "radius": 160,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 1230,
+        "y": 880
+      },
+      "radius": 190,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 560,
+        "y": 940
+      },
+      "radius": 120,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    },
+    {
+      "at": {
+        "x": 1420,
+        "y": 640
+      },
+      "radius": 130,
+      "colour": "#f6f4ec",
+      "strength": 0.55
+    }
+  ]
 }

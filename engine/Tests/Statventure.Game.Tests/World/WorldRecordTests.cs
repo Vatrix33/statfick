@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(81, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(137, world.Data.List(WorldNames.Folder).Count);
     }
 
     // ---------------- A region alone ----------------
@@ -730,6 +730,31 @@ public class WorldRecordTests
         Assert.Equal(["\"mist\" isn't a colour (#rrggbb) (at $.banks[0].colour)"], Region(Alder with { Banks = [new() { At = new(1, 1), Radius = 5, Colour = "mist" }] }));
     }
 
+    [Fact]
+    public void APatternUsesTheRegionsColours()
+    {
+        WorldRegion With(params WorldPattern[] patterns) => Alder with { Ground = new() { Tones = [new() { Name = "crops.1", Colour = "#c4b06a" }], Patterns = patterns } };
+        Assert.Empty(Region(With(new() { Kind = "crops", Tones = ["crops.1"] }, new() { Kind = "cracks" })));
+        Assert.Equal(["the region has no colour \"crops.2\" (at $.ground.patterns[1].tones[1])"], Region(With(new() { Kind = "cracks" }, new() { Kind = "crops", Tones = ["crops.1", "crops.2"] })));
+    }
+
+    [Fact]
+    public void WhatIsStrewnLiesOnCoversThatAre()
+    {
+        Assert.Empty(Region(Alder with { Scatter = [new() { Feature = "bones", Density = new Dictionary<string, double> { ["grass"] = 1, ["mesa"] = 0 } }] }));
+        Assert.Equal(["no ground cover \"meadow\" (world/covers/meadow) (at $.scatter[0].density[\"meadow\"])"], Region(Alder with { Scatter = [new() { Feature = "bones", Density = new Dictionary<string, double> { ["meadow"] = 0.5 } }] }));
+        Assert.Equal(["must be 0 or more and at most 1 (it is 1.5) (at $.scatter[0].density[\"grass\"])"], Region(Alder with { Scatter = [new() { Feature = "bones", Density = new Dictionary<string, double> { ["grass"] = 1.5 } }] }));
+    }
+
+    [Fact]
+    public void ACoverHasANameAndNamedPatterns()
+    {
+        Assert.Empty(Problems(Game.Covers["lava"]));
+        Assert.Equal(["the name is empty (at $.name)"], Problems(Game.Covers["lava"] with { Name = " " }));
+        Assert.Equal(["\"Lava Crust\" isn't a pattern's kind (small letters a–z, digits and '-') (at $.patterns[1])"], Problems(Game.Covers["lava"] with { Patterns = ["cracks", "Lava Crust"] }));
+        Assert.Equal(["must be 0 or more and at most 1 (it is 2) (at $.glow)"], Problems(Game.Covers["lava"] with { Glow = 2 }));
+    }
+
     // ---------------- The frozen layouts' fixtures ----------------
 
     /// <summary>A region with every field set, each shape, piece and part in it at least once.</summary>
@@ -790,6 +815,7 @@ public class WorldRecordTests
             Name = "Every Field", Order = 7, Rank = 3, EasesTo = "overcast", Elsewhere = "snowfall", Front = new() { RadiusLow = 40, RadiusHigh = 90, SpeedLow = 8, SpeedHigh = 16, LifeLow = 24, LifeHigh = 60 }, Lasts = new() { Least = 0.5, Usual = 1, Most = 3 },
             RoadSpeed = 0.95, OffRoadSpeed = 0.8, Heights = [new() { Above = 0.6, Becomes = "snowfall" }], Look = "rain", Sound = "rain",
         });
+        LibraryRecords.Ensure("every-field", new WorldCover { Name = "Every Field", Patterns = ["cracks", "ripples"], Glow = 0.5, Water = true });
         LibraryRecords.Ensure("every-field", new WorldSeason { Name = "Every Field", Order = 7, Days = 12, SnowLine = -0.25 });
         LibraryRecords.Ensure("every-field", new WorldClimate
         {
@@ -820,7 +846,7 @@ public class WorldRecordTests
     public void NoWorldLayoutHoldsAnotherRecordsValues()
     {
         var world = LibraryRecords.Types.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(48, world.Count);
+        Assert.Equal(49, world.Count);
         Assert.All(world, t => Assert.DoesNotContain("= {\"", RecordSerializer.LayoutText(t.Value), StringComparison.Ordinal));
     }
 }

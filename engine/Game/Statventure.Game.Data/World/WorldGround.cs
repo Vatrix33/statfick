@@ -3,8 +3,10 @@ using Statventure.Records;
 
 namespace Statventure.Game.Data.World;
 
-// How a region looks from above. The fields are the old painting's (old-game/scripts/map-regions.js, map-terrain.js); their
-// content comes with the map's ground (GM4 steps B5 and D7), and until then every region leaves them unset.
+// How a region looks from above. The fields are the old painting's (old-game/scripts/map-regions.js, map-terrain.js), filled
+// for its 17 regions from what the old painter reads (GM4 step B4; Docs/Assets.md, "The regions' ground"). A name in them may
+// be followed by "." and a cover's id (WorldCover): it then holds on that cover alone, and the plain name everywhere else:
+// the pattern "plates.salt", the colour "tuft.dunes". A colour's name followed by "." and a number is one of several shades.
 
 /// <summary>A name painted on the map (record <c>world.lettering</c>; the old <c>labels</c>), at a fixed size on the screen.</summary>
 [Record("world.lettering", 1)]
@@ -45,6 +47,16 @@ public sealed record WorldGround
             if (!seen.Add(ground.Tones[i].Name))
                 check.Report(RecordPath.Root.Field(nameof(Tones)).Index(i).Field(nameof(WorldTone.Name)), $"the region has another colour \"{ground.Tones[i].Name}\"");
     }
+
+    [Check]
+    static void PatternsUseItsTones(WorldGround ground, CheckContext check)
+    {
+        var tones = ground.Tones.Select(t => t.Name).ToHashSet(StringComparer.Ordinal);
+        for (var i = 0; i < ground.Patterns.Count; i++)
+            for (var k = 0; k < ground.Patterns[i].Tones.Count; k++)
+                if (!tones.Contains(ground.Patterns[i].Tones[k]))
+                    check.Report(RecordPath.Root.Field(nameof(Patterns)).Index(i).Field(nameof(WorldPattern.Tones)).Index(k), $"the region has no colour \"{ground.Patterns[i].Tones[k]}\"");
+    }
 }
 
 /// <summary>A named colour of a region's ground (record <c>world.tone</c>).</summary>
@@ -75,7 +87,7 @@ public sealed record WorldTone
 [Help("A pattern over the region's ground: its kind, the colours it uses and its numbers.")]
 public sealed record WorldPattern
 {
-    [Field(1)] [Help("The kind of pattern.")] public required string Kind { get; init; }
+    [Field(1)] [Help("The kind of pattern; followed by \".\" and a ground cover's id it is that cover's alone (plates.salt).")] public required string Kind { get; init; }
     [Field(2)] [Help("The names of the region's colours it uses, in the kind's order.")] public IReadOnlyList<string> Tones { get; init; } = [];
     [Field(3)] [Help("Its numbers, by the names its kind knows.")] public IReadOnlyDictionary<string, double> Numbers { get; init; } = new Dictionary<string, double>();
 }
@@ -86,7 +98,7 @@ public sealed record WorldPattern
 public sealed record WorldScatter
 {
     [Field(1)] [Help("What is strewn.")] public required string Feature { get; init; }
-    [Field(2)] [Help("How thickly, by the ground's cover: the share of places taken, from 0 to 1.")] [Limits(0, 1)] public IReadOnlyDictionary<string, double> Density { get; init; } = new Dictionary<string, double>();
+    [Field(2)] [Help("How thickly, by the ground's cover: the share of places taken, from 0 to 1.")] [References(typeof(WorldCover), Keys = true)] [Limits(0, 1)] public IReadOnlyDictionary<string, double> Density { get; init; } = new Dictionary<string, double>();
     [Field(3)] [Help("The least distance between two of them, in the region's units.")] [Limits(0, double.PositiveInfinity)] public double Spacing { get; init; }
     [Field(4)] [Help("The smallest one's size, against its model's.")] [Limits(0, double.PositiveInfinity, MinExclusive = true)] public double Smallest { get; init; } = 1;
     [Field(5)] [Help("The largest one's size, against its model's.")] [Limits(0, double.PositiveInfinity, MinExclusive = true)] public double Largest { get; init; } = 1;
