@@ -5792,7 +5792,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM5 started: the old battle surveyed, the design written (2026-12-23, docs and tools only, a cloud session, on the branch
   `claude/eloquent-planck-snimdz`).** The user's go: "Do A3, then we can start with GM5". `Docs/Game/Combat.md` is the
   design: the old battle's 32 faults, the user's GM5-1 to GM5-15, the weather's battle effects, 24 steps in four waves
-  before the close. The old rules, formula by formula, are in `Docs/Game/Survey/combat-rules-a.md` and
+  before the close. **Step A1 done the same day**: eight modules of the old battle's results with their draws (2,796
+  cases), and the old game's battle checks given to steps function by function. The old rules, formula by formula, are in `Docs/Game/Survey/combat-rules-a.md` and
   `combat-rules-b.md`. The old battle now runs in plain Node, its scripts unchanged
   (`Tools/OldGameOracle/shared/battle/`); `faults.cjs` there shows 29 of the 32 faults happening. No code of the port yet.
 

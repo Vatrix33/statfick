@@ -311,7 +311,7 @@ but for the GPU run.
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| A1 | The oracle's battle modules: formulas, values, turns, blows, effects and items, rewards, the AI, with scripted draws; every function of the old battle checks read and given to a step | M | | yes |
+| **A1** | **Done 2026-12-23.** The oracle's battle modules: formulas, values, turns, blows, effects and items, rewards, the AI, with scripted draws; every function of the old battle checks read and given to a step | M | | yes |
 | A2 | `CombatRules`; `Battle`, `Fighter`, `FighterValues` | M | A1 | yes |
 | A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
 | A4 | Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
@@ -356,7 +356,7 @@ but for the GPU run.
 E1 the weather's and the statuses' numbers played through in many simulated fights; E2 the costs, on the PC and a weak
 card; E3 the end-to-end run with a battle in it; E4 the close.
 
-**At once:** A1, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
+**At once:** A2, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
 
 ### Files that take turns
 
@@ -369,17 +369,52 @@ The samples (D1), then the statuses, reactions and effects in batches; the sound
 
 ## The old checks
 
-`old-game/test-client/tests/` has 52 files; 47 of them touch the battle (counted by name: `startRoster`, `Combat.`,
-`CombatRules`, `CombatAI`, `battle.`). By file, most first; A1 reads them function by function and completes this table.
+`old-game/test-client/tests/` has 52 files; 47 of them touch the battle. Step A1 read the ones with GM5's rules function by
+function (by the functions' names and the messages of their checks) and gave each to a step. A step that has built its
+rules ticks its functions here. A check a decision overrules says so.
 
-| Files | For |
+| File | Function | For |
+| --- | --- | --- |
+| `potion-rework` | `checkPotionsInBattle` (36 checks), `checkPoisons` (14) | A5; barrier and debuffs by GM5-6, GM5-8 |
+| | `checkIngredientDrops` | A9 |
+| | `checkAssimilator`, `checkAlchemyClasses` | A8, GM8 |
+| | `checkAlchemySaves`: the active buff in a saved battle | A11; the rest GM6 |
+| | `checkAlchemyContent`, `checkApothecaryShop`, `checkRecipeOffers`, `checkBrewing`, `checkForaging`, `checkCollectQuests` | GM6, GM11 |
+| `trap` | the whole file | A5; the picker's trap count C2 |
+| `shop-rework` | `checkNewTraps`, `checkDoctorsOrdersHealing` | A5, A4 |
+| | the other seven | GM6 |
+| `enemy-healing` | enemies healed at a fifth, rounding, items, artifacts, life-steal, regeneration | A4, A5; the AI's forecast A10 |
+| | class skills | A8, GM8; phases: GM9 |
+| `small-changes` | `runTargetHighlightChecks` | C4; its checks of the classic view fall away (GM5-1) |
+| | `runDragonbloodDropChecks` | GM9; the others done in GM1 to GM3 |
+| `bloody-mary` | the combat part (crits against a kind of foe, the Blood ward) | A4; the forecast A10; the shop GM6 |
+| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9; the mark on the figure C4 |
+| | `checkMoneyshot`, `checkNobleHero`, `checkHexbaneCoat` | A4; a spell's reflection with GM7 |
+| | `checkSparklingChance`, `checkSparklingEncounterScreen` | GM4, GM9 |
+| | `checkLament`, `checkShadowCrystal` | GM7, GM9 |
+| `artifact-rework` | `checkArtifactWeaponHits`, `checkArtifactDamageAndDefense`, `checkArtifactStrikes`, `checkMasterworkArtifacts` (the golem) | A4 |
+| | `checkArtifactTurnsAndBattleStart` | A3 |
+| | `checkArtifactFallsAndRewards`, `checkArtifactDrops` | A4 (falls, by GM5-7), A9 |
+| | `checkArtifactSpellsAndHealing` | A4 (healing); spells GM7 |
+| | the other four | done in GM3 |
+| `masterwork-elementals` | `runTidepiercerChecks`, `runFirstCometChecks`, `runPeaceAndBalanceChecks`, `runKugelblitzChecks`, `runAvalancheChecks` | A4; the turn meter A3 |
+| | items, runes; drops | done in GM3; GM9 |
+| `party-loot` | `lootTrial`, `strikeDamage` | A9, A4; the two classes that double drops GM8 |
+| `new-races` | `checkNaturalClaws` | A4; the rest done in GM2 |
+| `adventure-improvements` | `runCombatRewardChecks` | A9 (rewards paid once, the 5 % floor of an escape), C2 |
+| `settings-companions` | the pace's times, animations off, boss phases without animations | C5; GM9; the rest done in GM2, GM3 |
+| `companions` | a companion in a battle, its HP and Mana after it, the save | A9, A11; the rest GM11 |
+| `combat-lifecycle` | the forecast changes nothing; death and expiry in it | A3; its cache checks fall away (no such cache) |
+| | a battle saved and opened again | A11 |
+| `combat-performance` | every enemy acts, no preview changes anything, each choice under a second | A10, again in GM9 with the enemies |
+| `critical` | the whole file | none: it tests rules the old game replaced |
+| `masterwork-rarity` | the whole file | done in GM3 |
+
+| Files not read by function, whole for a later milestone | For |
 | --- | --- |
-| `potion-rework`, `trap`, `enemy-healing`, `combat-performance.cjs`, `combat-lifecycle`, `small-changes`, `bloody-mary`, `talos-edge` | GM5 |
-| `new-masterworks`, `artifact-rework`, `masterwork-elementals`, `masterwork-rarity`, `party-loot`, `new-races` | GM5 their battle side; the rest done in GM2 and GM3 |
-| `critical` | none: it tests rules the old game replaced |
-| `adventure-improvements`, `settings-companions`, `companions`, `companion-class-features` | GM5 in part, GM8, GM11 |
-| `class-revisions`, `newc` | GM8 |
-| `shop`, `shop-rework` | GM6 |
+| `companion-class-features`, `class-revisions`, `newc` | GM8 (their effect kinds A8) |
+| `talos-edge` | GM8, GM13 |
+| `shop` | GM6 |
 | `map`, `map-rework`, `map-speed`, `new-areas` | GM4, GM10 |
 | `guild`, `guild-rework`, `guild-rematches`, `guild-information`, `regional-guild` | GM11, GM14 |
 | `cinder-bosses`, `cinder-cinematic`, `coast-lich-bosses`, `saffron-boss`, `gaian-boss`, `talos-boss`, `talos-cinematic`, `juila`, `zik-lun`, `nygheir`, `jiruan-rework`, `anatemis`, `anatemis-drops` | GM13, GM14 |
@@ -388,13 +423,47 @@ The samples (D1), then the statuses, reactions and effects in batches; the sound
 
 ## Not verified by anyone
 
-- The faults marked "read" in the table (21, 23, 24); which old checks hold which rule (A1).
+- The faults marked "read" in the table (21, 23, 24).
+- The old checks' table is by function names and messages: a step reads the functions it takes.
+- The scenes of step A1 run the old scripts in Node, not in the old game's Chromium.
 - The weather's numbers: a draft by judgement, not played.
 - The sizes of the steps.
 
 ## How it works
 
 Each step adds its part here.
+
+### Step A1: the oracle's battle modules (2026-12-23)
+
+Eight modules of the old game's oracle (`Tools/OldGameOracle/modules/battle-*.cjs`), all in plain Node, no Electron, their
+results in `Tests/Statventure.Game.Tests/Reference/old-game/battle-*.json`:
+`Tools/Scripts/make-old-game-references.sh battle-values …`, all eight in about 40 seconds.
+
+| Module | Cases | What | For |
+| --- | --- | --- | --- |
+| `battle-formulas` | 1,247 | every formula of `combat-engine.js` over grids and random numbers; the turn meter with rosters | A2, A3 |
+| `battle-values` | 400 | battles of random fighters: attributes, Armor, Evasion, maxima, AP, resistances, each weapon's numbers | A2 |
+| `battle-turns` | 62 | scenes in which turns only pass: effects that run out, stuns, burns, the forecast before each turn | A3 |
+| `battle-blows` | 270 | each weapon, armour, shield, race, stance, artifact and masterwork in a scene of its own; 60 random fights | A4 |
+| `battle-items` | 216 | each consumable used, used twice on another, thrown at a boss; pairs of traps; stances, Meditate, Run; what is refused | A5 |
+| `battle-rewards` | 140 | experience, silver, loot, ingredients, artifacts, Sparkling and Empowered enemies, a lost battle | A9 |
+| `battle-ai-ranking` | 401 | `combat-ai.js`: what a fighter is after, the order of its choices, what it remembers | A10 |
+| `battle-ai-fights` | 60 | whole fights the old judgement plays on both sides, each choice with its score | A10 |
+
+**A scene** (`shared/battle/scene.cjs`, its form in its head comment) is a party, enemies, a seed and a list of actions, all
+plain data. Its result has for each action whether it was allowed, **the draws it took**, whose turn it is and the AP left,
+the log's lines, and of each fighter only the fields that changed. The port plays the same scene, is fed the same draws
+one after another and must take as many. The draws are thousandths, so a file can be read by eye.
+
+- **One thing per scene**, so a mended rule moves only its own scenes. A step that builds a mended rule names in its test the
+  scenes that differ, the fault's number and the new numbers.
+- **No classes and no spells** in any scene: those are A8's and GM7's own modules. The enemies are made up, not the old
+  game's files (GM9).
+- **What a scene leaves out:** the page isn't drawn after each action. The results are the same with it, byte for byte
+  (checked on three modules), eight times as slow.
+- **Checked:** two runs give the same bytes; the scenes played in the opposite order give the same results, so none leaks
+  into the next. `OldGameReferenceTests` fails when an old file they read changes. The rules' own tests come with A2 to A10.
+- `load.cjs` runs the old scripts in a context with a plain global object where Node has it (22.8 on), four times as fast.
 
 ## Checks by hand on Linux
 
@@ -404,4 +473,4 @@ Each step that shows or sounds something adds its part here.
 
 - **2026-12-23, A0 done (docs only, a cloud session, the branch `claude/eloquent-planck-snimdz`):** the two surveys, the
   old battle running in Node with 29 of its faults shown, this design. GM5-1 to GM5-15 answered the same day (GM5-1,
-  GM5-10 and GM5-11 not the recommendation). Nothing of GM5 is built. Next: A1 and B1.
+  GM5-10 and GM5-11 not the recommendation). **A1 done** the same day. No rule of the port is built yet. Next: A2 and B1.

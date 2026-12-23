@@ -105,7 +105,11 @@ const page = {
   },
 };
 page.window = page.self = page.globalThis = page;
-const context = vm.createContext(page);
+/* A context with its own plain global object where Node has it (22.8 on): in the older kind every look at a global passes
+   through Node, and the scenes take several times as long. The results are the same. */
+const own = vm.constants?.DONT_CONTEXTIFY;
+const context = own ? Object.assign(vm.createContext(own), page) : vm.createContext(page);
+if (own) context.window = context.self = context.globalThis = context;
 
 const loaded = [];
 for (const name of SCRIPTS) {
@@ -119,4 +123,4 @@ for (const name of SCRIPTS) {
   loaded.push(name);
 }
 
-module.exports = { context, loaded, storage, run: code => vm.runInContext(code, context), inBattle: code => page.__inBattle(code) };
+module.exports = { context, loaded, storage, run: code => vm.runInContext(code, context), inBattle: code => context.__inBattle(code) };

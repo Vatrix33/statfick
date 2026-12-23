@@ -6,6 +6,7 @@
      battle.hero({ level: 30, classes: { soldier: 4 } });   // full HP and Mana
      battle.start(["forest-orc-level-8"]);                  // the hero is battle.actors[0], the first enemy [1]
      battle.next(0, 0.99);                                  // the next draws; after them every draw is 0.5
+     battle.source(() => 0.25);                             // … or this source's
      battle.inBattle("attack(player(), battle.actors[1])");
      battle.draws();                                        // what was drawn since the last look
      battle.log();                                          // the log's lines since the last look */
@@ -19,8 +20,8 @@ const EMPTY = { primaryHand: null, offHand: null, armor: null, artifact1: null, 
 async function ready() {
   for (let turn = 0; turn < 200; turn++) await new Promise(resolve => setImmediate(resolve));
   await inBattle("ensureEnemiesLoaded()");
-  run("globalThis.__draws = []; globalThis.__next = [];"
-    + "Math.random = () => { const value = __next.length ? __next.shift() : 0.5; __draws.push(value); return value; };");
+  run("globalThis.__draws = []; globalThis.__next = []; globalThis.__source = () => 0.5;"
+    + "Math.random = () => { const value = __next.length ? __next.shift() : __source(); __draws.push(value); return value; };");
 }
 
 /** The hero as given (no attribute points, spells or active skills), its HP and Mana full. */
@@ -47,6 +48,7 @@ module.exports = {
   /** A forged weapon's id: a type and a level, every other draw at half. */
   weapon: (type, level) => run(`ForgeRules.encode(ForgeRules.generate({ type: ${JSON.stringify(type)}, level: ${level}, random: () => 0.5 }))`),
   armor: (type, level) => run(`ForgeRules.encode(ForgeRules.generateArmor({ type: ${JSON.stringify(type)}, level: ${level}, random: () => 0.5 }))`),
+  source: make => { old.context.__source = make; },
   next: (...draws) => run(`__next = ${JSON.stringify(draws)}`),
   draws: () => run("__draws.splice(0)"),
   log: () => inBattle("battle.log.splice(0)"),
