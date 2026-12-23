@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Wildfire",
+  "element": "wind",
+  "statuses": [
+    "burning"
+  ],
+  "damagePercent": 0,
+  "damagePer": "hit",
+  "ends": false,
+  "endsOnAllies": false,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": true,
+  "othersPercent": 0,
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 50
+}

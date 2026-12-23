@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "battle.status": 1
+  },
+  "name": "Shocked",
+  "element": "lightning",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 1,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 60
+}

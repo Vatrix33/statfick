@@ -1,0 +1,143 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.all-stats-percent": 1,
+    "effect.armor-pierce-percent": 1,
+    "effect.crit-chance-percent": 1,
+    "effect.crit-damage-percent": 1,
+    "effect.defense-percent": 1,
+    "effect.defense-permanent-percent": 1,
+    "effect.element-resistance-percent": 2,
+    "effect.elite-damage-percent": 1,
+    "effect.healing-received-percent": 1,
+    "effect.incoming-race-damage-percent": 1,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.incoming-spell-miss-chance": 1,
+    "effect.incoming-weapon-damage-percent": 1,
+    "effect.outgoing-attack-damage-percent": 1,
+    "effect.spell-cost-percent": 2,
+    "effect.spell-power-percent": 2,
+    "effect.stat-percent": 1,
+    "effect.stat-permanent-percent": 1,
+    "effect.weapon-hit-percent": 1,
+    "battle.status.respite": 1
+  },
+  "name": "Every field",
+  "element": "ice",
+  "helps": true,
+  "mostStacks": 4,
+  "effects": [
+    {
+      "$type": "effect.all-stats-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.armor-pierce-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.crit-chance-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.crit-damage-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.defense-percent",
+      "target": "armor",
+      "amount": -8
+    },
+    {
+      "$type": "effect.defense-permanent-percent",
+      "target": "evasion",
+      "amount": 3
+    },
+    {
+      "$type": "effect.element-resistance-percent",
+      "amount": 0,
+      "element": "",
+      "elements": []
+    },
+    {
+      "$type": "effect.elite-damage-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.healing-received-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.incoming-race-damage-percent",
+      "amount": 0,
+      "raceIds": []
+    },
+    {
+      "$type": "effect.incoming-spell-damage-percent",
+      "element": "",
+      "amount": 0
+    },
+    {
+      "$type": "effect.incoming-spell-miss-chance",
+      "amount": 0
+    },
+    {
+      "$type": "effect.incoming-weapon-damage-percent",
+      "amount": 0
+    },
+    {
+      "$type": "effect.outgoing-attack-damage-percent",
+      "amount": 0,
+      "attackKinds": []
+    },
+    {
+      "$type": "effect.spell-cost-percent",
+      "amount": 0,
+      "namePrefix": "",
+      "element": "",
+      "summonOnly": false,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.spell-power-percent",
+      "element": "",
+      "amount": 0,
+      "categories": [],
+      "excludeElement": ""
+    },
+    {
+      "$type": "effect.stat-percent",
+      "target": "speed",
+      "amount": -10
+    },
+    {
+      "$type": "effect.stat-permanent-percent",
+      "target": "luck",
+      "amount": 5
+    },
+    {
+      "$type": "effect.weapon-hit-percent",
+      "amount": 0,
+      "weaponType": ""
+    }
+  ],
+  "eachTurn": "healing",
+  "maxHpLossPercent": 2.5,
+  "casterHealPercent": 50,
+  "actionPoints": 1,
+  "stuns": true,
+  "holdsFast": true,
+  "fixedTurns": 2,
+  "becomes": "frozen",
+  "respite": {
+    "name": "Thawed",
+    "statuses": [
+      "chilled",
+      "frozen"
+    ],
+    "turns": 3
+  },
+  "order": 70
+}

@@ -1,0 +1,4 @@
+battle.status.respite 1
+  1 name: string = ""
+  2 statuses: list<string> = []
+  3 turns: int32 = 1

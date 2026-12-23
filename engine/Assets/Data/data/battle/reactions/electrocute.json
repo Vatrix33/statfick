@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.reaction": 1
+  },
+  "name": "Electrocute",
+  "element": "lightning",
+  "statuses": [
+    "soaked"
+  ],
+  "damagePercent": 0,
+  "damagePer": "hit",
+  "ends": false,
+  "endsOnAllies": false,
+  "actionPoints": 0,
+  "effects": [],
+  "turns": 1,
+  "moreStacks": 0,
+  "spreads": false,
+  "othersPercent": 50,
+  "struckGet": "shocked",
+  "dealsRest": false,
+  "casterHealPercent": 0,
+  "order": 60
+}

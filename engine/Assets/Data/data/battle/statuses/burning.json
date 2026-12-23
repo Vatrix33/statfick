@@ -1,0 +1,17 @@
+{
+  "$types": {
+    "battle.status": 1
+  },
+  "name": "Burning",
+  "element": "fire",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [],
+  "eachTurn": "damage",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 20
+}

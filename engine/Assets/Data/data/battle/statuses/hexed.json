@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.outgoing-attack-damage-percent": 1
+  },
+  "name": "Hexed",
+  "element": "dark",
+  "helps": false,
+  "mostStacks": 3,
+  "effects": [
+    {
+      "$type": "effect.outgoing-attack-damage-percent",
+      "amount": -5,
+      "attackKinds": []
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 100
+}

@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.stat-percent": 1,
+    "battle.status.respite": 1
+  },
+  "name": "Frozen",
+  "element": "ice",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [
+    {
+      "$type": "effect.stat-percent",
+      "target": "speed",
+      "amount": -30
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": true,
+  "holdsFast": false,
+  "fixedTurns": 1,
+  "respite": {
+    "name": "Thawed",
+    "statuses": [
+      "chilled"
+    ],
+    "turns": 1
+  },
+  "order": 80
+}

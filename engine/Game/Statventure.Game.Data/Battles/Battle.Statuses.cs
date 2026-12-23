@@ -1,0 +1,183 @@
+using Statventure.Game.Data.Actors;
+
+namespace Statventure.Game.Data.Battles;
+
+/// <summary>
+/// A status somebody's spell (GM7), skill or blow (GM8) may put on whoever it hits or helps, with what is the spell's own to say
+/// (SP32): how likely, for how many turns, how much.
+/// </summary>
+/// <param name="Status">The status's id.</param>
+/// <param name="Chance">In percent; one draw, at 0 and 100 too.</param>
+/// <param name="Turns">The bearer's whole turns (GM5-16); a status with a time of its own passes them by.</param>
+sealed record StatusChance(string Status, double Chance, double Turns)
+{
+    /// <summary>How many stacks at once.</summary>
+    public int Stacks { get; init; } = 1;
+
+    /// <summary>What it hands in for each turn (<see cref="BattleStatus.EachTurn"/>): a share in percent of the damage the hit did, or of the healing.</summary>
+    public double SharePercent { get; init; }
+
+    /// <summary>HP it hands in for each turn beside that share.</summary>
+    public double Amount { get; init; }
+
+    /// <summary>The factor on the status's numbers (Effect strength, SP14).</summary>
+    public double Strength { get; init; } = 1;
+
+    /// <summary>No immunity keeps it off.</summary>
+    public bool Unpreventable { get; init; }
+
+    /// <summary>No cure takes it away.</summary>
+    public bool Incurable { get; init; }
+}
+
+// The elements' statuses (GM5 step A6; Docs/Port-Tasks/12_Spell_Rework/Element-Statuses.md; Docs/Game/Combat.md, "How it works",
+// step A6): the same for both sides. A status is one lasting effect (BattleEffect.Status), so immunities, cures, durations and the
+// forecast are what they are for every other.
+public sealed partial class Battle
+{
+    static TimedEffect? StatusOn(Fighter fighter, string id) => fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Status status && status.Id == id);
+
+    // Whether a status comes: one draw, whether or not it could take hold (GM5-P4), none for the fallen.
+    bool Comes(Fighter fighter, StatusChance status) => fighter.Alive && Rules.Elements.Statuses.ContainsKey(status.Status) && Roll(status.Chance);
+
+    /// <summary>A status as somebody's spell would put it on a bearer now; <paramref name="of"/>: the damage it did or its healing.</summary>
+    TimedEffect Made(Fighter bearer, StatusChance status, double of, Fighter? by)
+    {
+        var share = of > 0 && status.SharePercent > 0 ? Share(of, status.SharePercent * status.Strength) : 0;
+        return Made(bearer, status.Status, status.Stacks, status.Turns, status.Strength, Math.Floor(status.Amount * status.Strength) + share, by) with
+        {
+            Unpreventable = status.Unpreventable, Incurable = status.Incurable,
+        };
+    }
+
+    TimedEffect Made(Fighter bearer, string id, int stacks, double turns, double strength, double amount, Fighter? by)
+    {
+        var kind = Rules.Elements.Statuses[id];
+        var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, amount, bearer);
+        var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, kind.FixedTurns ?? turns, by);
+        if (kind.Respite is { } respite)
+            timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses), respite.Turns) { Name = respite.Name }] };
+        // It waits for the turn that pays for it, a lost one doesn't.
+        return kind.ActionPoints > 0 ? timed with { Ends = null } : timed;
+    }
+
+    static BattleEffect.Status StatusOf(string id, BattleStatus kind, int stacks, double strength, double amount, Fighter bearer)
+    {
+        var source = new Source($"status:{id}", new(CauseKind.Effect, $"status:{id}", kind.Name)) { Times = stacks * strength };
+        IEnumerable<BattleEffect> parts = kind.Effects.Where(effect => BattleStatus.Kinds.Contains(effect.GetType())).SelectMany(effect => LastingIn(effect, bearer, source));
+        return new(id, kind, stacks, strength, amount, [.. parts, .. kind.Stuns ? [new BattleEffect.Stun()] : Array.Empty<BattleEffect>()]);
+    }
+
+    /// <summary>
+    /// Whether a fighter can't have a status, beside what holds for every harmful effect: it resists its element by 100 or more, is
+    /// warded against it, or is steadfast and would lose Action Points or a turn to it.
+    /// </summary>
+    bool Withstands(Fighter fighter, BattleEffect.Status status, bool unpreventable) =>
+        !unpreventable && (ResistsWholly(fighter, status.Kind.Element) || fighter.Effects.Any(timed => timed.Effect is BattleEffect.StatusWard ward && ward.Statuses.Contains(status.Id)))
+        || (status.Kind.Stuns || status.Kind.ActionPoints > 0) && fighter.Bears<BattleEffect.Steadfast>();
+
+    // By what it is, wears and drank, its race too. What makes spells hurt it more for a while (Exposed) opens no way: a Fire
+    // Elemental never burns.
+    bool ResistsWholly(Fighter fighter, string element) =>
+        ResistanceOf(fighter, element, spell: true)
+            + Total<BattleEffect.SpellDamageTakenPercent>(fighter, open => open.Element is null || open.Element == element ? Math.Max(0, open.Amount) : 0) >= 100;
+
+    // Whether a status put on a fighter now would take hold, or count for one that is there. Not one that has become another
+    // already (no Chill on a Frozen one), nor one that takes or gives nothing.
+    bool TakesHold(Fighter fighter, TimedEffect laid) => fighter.Alive && !Refuses(fighter, laid) && laid.Effect is BattleEffect.Status status
+        && !(status.Kind.Becomes is { } next && StatusOn(fighter, next) is not null) && !(status.Kind.EachTurn != BattleStatus.Nothing && status.Amount <= 0);
+
+    /// <summary>
+    /// Puts a status on a fighter, together with what they bear of it already; at the last stack it may become another. Whoever
+    /// can't have it says so.
+    /// </summary>
+    void Lay(Fighter fighter, TimedEffect laid, Cause cause)
+    {
+        if (!TakesHold(fighter, laid))
+        {
+            if (fighter.Alive && Refuses(fighter, laid))
+                Tell(new EffectRefused(fighter.Id, laid, cause));
+            return;
+        }
+        if (StatusOn(fighter, ((BattleEffect.Status)laid.Effect).Id) is { } there)
+        {
+            if (Joined(fighter, there, laid) is not { } joined)
+                return;
+            laid = joined;
+        }
+        if (!Becomes(fighter, laid, cause))
+            Put(fighter, laid);
+    }
+
+    /// <summary>
+    /// Two of the same status on one fighter, the one there and a new one; none: the one there stays as it is. Stacks add up, with
+    /// the greater strength and the later end (a new one never makes it worse, GM5-8). Of what doesn't stack the larger stays,
+    /// with its own turns; of two alike the one that lasts longer.
+    /// </summary>
+    static TimedEffect? Joined(Fighter fighter, TimedEffect there, TimedEffect laid)
+    {
+        var (old, status) = ((BattleEffect.Status)there.Effect, (BattleEffect.Status)laid.Effect);
+        var longer = there.Ends is { } ends && !(laid.Ends <= ends);
+        if (status.Kind.MostStacks > 1)
+            return laid with
+            {
+                Effect = StatusOf(status.Id, status.Kind, Math.Min(status.Kind.MostStacks, old.Stacks + status.Stacks), Math.Max(old.Strength, status.Strength), 0, fighter),
+                Ends = longer ? laid.Ends : there.Ends,
+            };
+        var larger = (status.Amount, status.Strength).CompareTo((old.Amount, old.Strength));
+        return larger > 0 || larger == 0 && longer ? laid : null;
+    }
+
+    // The last stack of a status that turns into another: that one comes in its place, unless the fighter can't have it.
+    bool Becomes(Fighter fighter, TimedEffect laid, Cause cause)
+    {
+        var status = (BattleEffect.Status)laid.Effect;
+        if (status.Kind.Becomes is not { } next || status.Stacks < status.Kind.MostStacks)
+            return false;
+        var turned = Made(fighter, next, 1, 1, status.Strength, 0, laid.By is { } id ? Find(id) : null) with { Unpreventable = laid.Unpreventable, Incurable = laid.Incurable };
+        if (Refuses(fighter, turned))
+        {
+            Tell(new EffectRefused(fighter.Id, turned, cause));
+            return false;
+        }
+        End(fighter, timed => timed.Effect is BattleEffect.Status other && other.Id == status.Id);
+        return Put(fighter, turned);
+    }
+
+    // A turn starts: first what takes HP, then what gives it.
+    void SufferStatuses(Fighter fighter)
+    {
+        var acting = fighter.Effects.Where(timed => timed.Effect is BattleEffect.Status { ActsEachTurn: true }).ToList();
+        foreach (var timed in acting)
+            TakeToll(fighter, timed, TollOf(fighter, timed), Of(timed), timed.By is { } id ? Find(id) : null);
+        foreach (var timed in acting)
+            if (timed.Effect is BattleEffect.Status { Kind.EachTurn: BattleStatus.Healing } blessing)
+                Heal(fighter, blessing.Amount, Of(timed), timed.By is { } id ? Find(id) : null);
+    }
+
+    /// <summary>What a status takes at one turn's start. A share of a hit has met the resistances in it, so they don't count again (GM5-9).</summary>
+    static double TollOf(Fighter fighter, TimedEffect timed) => timed.Effect is not BattleEffect.Status status ? 0
+        : (status.Kind.EachTurn == BattleStatus.Damage ? status.Amount : 0)
+            + (status.Kind.MaxHpLossPercent > 0 ? Share(MaximaOf(fighter).Hp, status.Kind.MaxHpLossPercent * status.Stacks * status.Strength) : 0);
+
+    // HP lost to a status, a part of which may heal whoever put it on. Gives the HP lost.
+    double TakeToll(Fighter fighter, TimedEffect timed, double amount, Cause cause, Fighter? by)
+    {
+        var kind = ((BattleEffect.Status)timed.Effect).Kind;
+        var lost = Lose(fighter, amount, [kind.Element], cause, by);
+        if (kind.CasterHealPercent > 0 && timed.By is { } id && Find(id) is { } caster)
+            Heal(caster, Math.Floor(lost * kind.CasterHealPercent / 100), Of(timed), caster);
+        return lost;
+    }
+
+    // How many of the bearer's turns a status has left, as a spell would say it.
+    int TurnsLeft(Fighter bearer, TimedEffect timed) =>
+        timed.Ends is { } ends ? Math.Max(1, ends - EndsAfter(bearer, timed.Effect, 1) + 1) : 1;
+
+    // The Action Points a turn starts without by what shocks the fighter, which is over with that.
+    double EndShocks(Fighter fighter) => End(fighter, timed => timed.Effect is BattleEffect.Status { Kind.ActionPoints: > 0 })
+        .Sum(timed => timed.Effect is BattleEffect.Status shock ? Math.Max(1, Math.Floor(shock.Kind.ActionPoints * shock.Stacks * shock.Strength)) : 0);
+
+    /// <summary>Whether a status keeps the fighter from fleeing. It holds nobody else: another of the side can still try for all.</summary>
+    static bool HeldFast(Fighter fighter) => fighter.Effects.Any(timed => timed.Effect is BattleEffect.Status { Kind.HoldsFast: true });
+}

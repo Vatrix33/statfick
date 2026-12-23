@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "battle.reaction": 1,
+    "effect": 3,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Every field",
+  "element": "dark",
+  "statuses": [
+    "exposed",
+    "hexed"
+  ],
+  "damagePercent": 15,
+  "damagePer": "stack",
+  "mostDamagePercent": 40,
+  "ends": true,
+  "endsOnAllies": true,
+  "actionPoints": 1,
+  "effects": [
+    {
+      "$type": "effect.weapon-hit-percent",
+      "amount": -30,
+      "weaponType": ""
+    }
+  ],
+  "turns": 2,
+  "certain": "rooted",
+  "feeds": "chilled",
+  "moreStacks": 1,
+  "spreads": true,
+  "othersPercent": 50,
+  "struckGet": "shocked",
+  "dealsRest": true,
+  "casterHealPercent": 30,
+  "order": 90
+}

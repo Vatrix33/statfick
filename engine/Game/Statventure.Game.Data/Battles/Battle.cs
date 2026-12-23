@@ -14,12 +14,15 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
     /// <summary>The creature a battle can call in by its enemy file's id, or none (GM9's enemies; nobody until then).</summary>
     public Func<string, Creature?> Creature { get; init; } = _ => null;
 
+    /// <summary>The elements' statuses and reactions.</summary>
+    public BattleElements Elements { get; init; } = BattleElements.None;
+
     /// <summary>Whether a sheet has a class, by the class's id (GM8's classes; nobody until then).</summary>
     public Func<ActorSheet, string, bool> HasClass { get; init; } = (_, _) => false;
 }
 
 /// <summary>
-/// A battle's state and its rules (GM5 steps A2 to A5 and A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// A battle's state and its rules (GM5 steps A2 to A6 and A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
 /// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
 /// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
 /// kin, in Battle.Values.cs), so none can be out of date.

@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.stat-percent": 1
+  },
+  "name": "Chilled",
+  "element": "ice",
+  "helps": false,
+  "mostStacks": 3,
+  "effects": [
+    {
+      "$type": "effect.stat-percent",
+      "target": "speed",
+      "amount": -10
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "becomes": "frozen",
+  "order": 70
+}

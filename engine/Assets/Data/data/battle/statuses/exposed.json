@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.incoming-spell-damage-percent": 1
+  },
+  "name": "Exposed",
+  "element": "basic",
+  "helps": false,
+  "mostStacks": 3,
+  "effects": [
+    {
+      "$type": "effect.incoming-spell-damage-percent",
+      "element": "",
+      "amount": 5
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 10
+}

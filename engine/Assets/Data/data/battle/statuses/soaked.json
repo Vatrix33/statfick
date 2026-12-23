@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "battle.status": 1,
+    "effect": 3,
+    "effect.stat-percent": 1,
+    "effect.defense-percent": 1
+  },
+  "name": "Soaked",
+  "element": "water",
+  "helps": false,
+  "mostStacks": 1,
+  "effects": [
+    {
+      "$type": "effect.stat-percent",
+      "target": "speed",
+      "amount": -10
+    },
+    {
+      "$type": "effect.defense-percent",
+      "target": "evasion",
+      "amount": -10
+    }
+  ],
+  "eachTurn": "nothing",
+  "maxHpLossPercent": 0,
+  "casterHealPercent": 0,
+  "actionPoints": 0,
+  "stuns": false,
+  "holdsFast": false,
+  "order": 30
+}

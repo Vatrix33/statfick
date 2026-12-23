@@ -174,10 +174,10 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     public bool Alive => Sheet.Hp > 0;
 
     /// <summary>Whether a stun that isn't over takes its next turn (or did take this one).</summary>
-    public bool Stunned => Effects.Any(timed => timed.Effect is BattleEffect.Stun && timed.Ends > Turns);
+    public bool Stunned => Effects.Any(timed => timed.Effect.Of<BattleEffect.Stun>().Any() && timed.Ends > Turns);
 
     /// <summary>Whether an effect of a kind is on it.</summary>
-    public bool Bears<T>() where T : BattleEffect => Effects.Any(timed => timed.Effect is T);
+    public bool Bears<T>() where T : BattleEffect => Effects.Any(timed => timed.Effect.Of<T>().Any());
 
     /// <summary>A copy that changes apart from this one (GM5-P6): every part of a fighter is a value, so copying the fields is enough.</summary>
     public Fighter Copy() => (Fighter)MemberwiseClone();
