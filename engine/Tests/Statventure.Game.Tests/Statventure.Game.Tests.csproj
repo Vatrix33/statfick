@@ -39,6 +39,7 @@
     <Compile Include="../Statventure.Tests/Infrastructure/SystemFonts.cs" Link="Infrastructure/SystemFonts.cs" />
     <Compile Include="../Statventure.Tests/Infrastructure/GpuFixture.cs" Link="Infrastructure/GpuFixture.cs" />
     <Compile Include="../Statventure.Tests/Infrastructure/Golden.cs" Link="Infrastructure/Golden.cs" />
+    <Compile Include="../Statventure.Tests/Infrastructure/LaidOut.cs" Link="Infrastructure/LaidOut.cs" />
     <Compile Include="../Statventure.Tests/Infrastructure/TestPaths.cs" Link="Infrastructure/TestPaths.cs" />
     <Compile Include="../Statventure.Tests/Canvas/TestFonts.cs" Link="Infrastructure/TestFonts.cs" />
   </ItemGroup>

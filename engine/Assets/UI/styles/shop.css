@@ -1,0 +1,19 @@
+/* The shops' windows (GM6 step B2; Docs/Game/Towns.md, "How it works"): the old windows' markup and classes, so game.css
+   draws them as the old ones (index.html 826–848, styles.css 3891–3957); these rules only add what the port changes. Loaded
+   after the sheets before it. */
+
+/* When the next goods come, in the ink of the line it stands in: game.css gives it one that can't be read on the dark room
+   (fault T 15). */
+#shop-refresh { color: inherit; }
+
+/* Messages have a line of their own, so that none moves the panels (fault A 22): one line of text and the line's padding. */
+:root .shop-hall .shop-status { min-height: calc(1.5em + 16px); }
+
+/* A row's picture in the place and size of the old drawing (3923–3924), on the inventory rows' dark ground with the rarity's
+   glow (inventory.css): a surface the item's view draws in; until the views it shows its ground. */
+.shop-row-view {
+  display: block; box-sizing: border-box; width: 100%; height: 42px;
+  border: 1px solid var(--line); border-radius: 4px;
+  background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--rarity, #8a7a5a) 22%, transparent), transparent 70%), #17110d;
+  box-shadow: inset 0 0 10px #000c;
+}

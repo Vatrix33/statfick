@@ -3,6 +3,7 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Shops;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Screens.Inventory;
@@ -11,7 +12,23 @@ namespace Statventure.Game.Screens.Inventory;
 /// What the inventory needs to write its markup (the item rules, the hero, the sheet's context with the items' totals,
 /// whether Dev Mode is on).
 /// </summary>
-sealed record InventoryState(ItemRules Items, ActorSheet Hero, SheetContext Context, bool DevMode);
+sealed record InventoryState(ItemRules Items, ActorSheet Hero, SheetContext Context, bool DevMode)
+{
+    /// <summary>What changes prices for the hero: the details say what a sale really pays, in a shop and outside (GM6-29).</summary>
+    public TradeBonuses Bonuses { get; init; } = new TradeRules(Items).BonusesOf([Hero]);
+
+    /// <summary>An artifact is called one once in a shop, not by its category and its type both (GM6-32).</summary>
+    public bool ArtifactBadgeOnce { get; init; }
+
+    /// <summary>A settlement's name by its region's id and its own, for a piece only one sells; none known: the piece's details name no place.</summary>
+    public Func<string, string, string?>? SettlementName { get; init; }
+
+    /// <summary>What a shop asks for a piece, in words.</summary>
+    public string ShopPrice(GameItem item) => new TradeRules(Items).PriceLabelOf(item, Bonuses);
+
+    /// <summary>What a shop pays for a piece, in words.</summary>
+    public string SellPrice(GameItem item) => ShopRules.FormatPrice(TradeRules.SalePriceOf(item, Bonuses));
+}
 
 /// <summary>
 /// The inventory's window and the item details as markup (GM3 step 15; Docs/Game/Arms.md, "The screens"): the old
@@ -230,7 +247,7 @@ static class InventoryMarkup
         "<div class=\"spell-detail item-detail " + RarityClass(item, state.Context.Limitless) + "\">" +
         "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">INGREDIENT</p><h3>" + E(item.Name) + "</h3></div></div>" +
         "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>Ingredient</span></div>" +
-        Cost("Apothecary price", ShopRules.FormatPrice(item.PriceSilver)) + Cost("Sell price", ItemRules.SalePriceLabel(item)) +
+        Cost("Apothecary price", state.ShopPrice(item)) + Cost("Sell price", state.SellPrice(item)) +
         "<div class=\"spell-description\"><p>" + E(item.Description) + "</p>" + (IngredientSources.Text(item.Id) is { } found ? "<p>" + E(found) + "</p>" : "") + "</div></div>";
 
     /// <summary>The old details of a consumable (4495–4510): what it is, how it is used, its prices and its description.</summary>
@@ -241,7 +258,7 @@ static class InventoryMarkup
             "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">" + kind.ToUpperInvariant() + "</p><h3>" + E(item.Name) + "</h3></div></div>" +
             "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + kind + "</span></div>" +
             "<p>" + ItemRules.ConsumableUsage(consumable) + "</p>" +
-            Cost("Shop price", ShopRules.FormatPrice(item.PriceSilver)) + Cost("Sell price", ItemRules.SalePriceLabel(item)) +
+            Cost("Shop price", state.ShopPrice(item)) + Cost("Sell price", state.SellPrice(item)) +
             "<div class=\"spell-description\"><p>" + E(item.Description) + "</p></div></div>";
     }
 
@@ -302,8 +319,8 @@ static class InventoryMarkup
             builder.Append("<span>").Append(E(ItemRules.ItemTypeLabel(item.Type))).Append("</span>");
         builder.Append("</div>").Append(LimitlessNote(item, limitless));
         builder.Append("<div class=\"spell-detail-cost\"><span>").Append(item.ShopAvailable ? "Shop price" : "Shop availability").Append("</span><strong>")
-            .Append(E(state.Items.ForgedAvailability(item))).Append("</strong></div>");
-        builder.Append("<div class=\"spell-detail-cost\"><span>Sell price</span><strong>").Append(E(ItemRules.SalePriceLabel(item))).Append("</strong></div>");
+            .Append(E(state.Items.ForgedAvailability(item, state.SettlementName, state.ShopPrice(item)))).Append("</strong></div>");
+        builder.Append("<div class=\"spell-detail-cost\"><span>Sell price</span><strong>").Append(E(state.SellPrice(item))).Append("</strong></div>");
         builder.Append(StatList(rows));
         builder.Append("<h4 class=\"forged-section-title\">Parts</h4>").Append(Parts(spec, makerId, forge));
         if (!caster)
@@ -389,7 +406,7 @@ static class InventoryMarkup
             ArtBox("rune-art", "is-goods") +
             "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>Rune</span><span>" + E(rune.KindName) + "</span></div>" +
             "<div class=\"spell-detail-cost\"><span>Tower price</span><strong>" + E(ShopRules.FormatPrice(item.PriceSilver)) + "</strong></div>" +
-            "<div class=\"spell-detail-cost\"><span>Sell price</span><strong>" + E(ItemRules.SalePriceLabel(item)) + "</strong></div>" +
+            "<div class=\"spell-detail-cost\"><span>Sell price</span><strong>" + E(state.SellPrice(item)) + "</strong></div>" +
             StatList(rows.Select(row => new ItemStatRow(row.Label, row.Value))) +
             "<div class=\"spell-description\"><p>" + E(item.Description) + " Removing a piece's runes returns them to your pack.</p></div></div>";
     }
@@ -419,12 +436,13 @@ static class InventoryMarkup
         var limitless = context.Limitless;
         return "<div class=\"spell-detail item-detail " + RarityClass(item, limitless) + "\">" +
             "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">ITEM DETAIL</p><h3>" + E(item.Name) + "</h3></div><span class=\"spell-detail-symbol\" aria-hidden=\"true\">◫</span></div>" +
-            "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + E(ItemRules.ItemCategoryLabel(item.Category)) + "</span><span>" + E(ItemRules.ItemTypeLabel(item.Type)) + "</span>" +
+            "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + E(ItemRules.ItemCategoryLabel(item.Category)) + "</span>" +
+            (artifact && state.ArtifactBadgeOnce ? "" : "<span>" + E(ItemRules.ItemTypeLabel(item.Type)) + "</span>") +
             (artifact && item.ArtifactBaseId is not null ? "<span>Level " + E(item.ArtifactLevel is { } level ? N(level) : "undefined") + "</span>" : "") + "</div>" + LimitlessNote(item, limitless) +
             (artifact ? ArtBox("artifact-art", "is-goods") : "") +
             "<div class=\"spell-detail-cost\"><span>" + (item.ShopAvailable ? "Shop price" : "Shop availability") + "</span><strong>" +
-            E(item.ShopAvailable ? items.PurchasePriceLabel(item) : "Not sold by shops") + "</strong></div>" +
-            (artifact || !item.ShopAvailable || item.ShopOffer is not null ? "<div class=\"spell-detail-cost\"><span>Sell price</span><strong>" + E(ItemRules.SalePriceLabel(item)) + "</strong></div>" : "") +
+            E(item.ShopAvailable ? state.ShopPrice(item) : "Not sold by shops") + "</strong></div>" +
+            (artifact || !item.ShopAvailable || item.ShopOffer is not null ? "<div class=\"spell-detail-cost\"><span>Sell price</span><strong>" + E(state.SellPrice(item)) + "</strong></div>" : "") +
             "<dl class=\"spell-stat-details item-stat-details\">" + stats + "</dl>" +
             "<div class=\"spell-description\"><p>" + E(items.ItemDescription(item, hero, context)) + "</p></div>" +
             "</div>";

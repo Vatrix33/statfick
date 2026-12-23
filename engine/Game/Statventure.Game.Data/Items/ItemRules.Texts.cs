@@ -101,14 +101,15 @@ public sealed partial class ItemRules
     /// <summary>
     /// The old <c>forgedAvailability</c> (4431–4438): a shop offer's price and its place's blacksmith; a masterwork's
     /// <c>soldAt</c> or "Found only (Masterwork)" ("Found only (Exotic, with Limitless on)" for an Exotic); else its price
-    /// (" · Nocturne Keep only" for Vampiric work) or "Looted only (Outlaw)".
+    /// (" · Nocturne Keep only" for Vampiric work) or "Looted only (Outlaw)". <paramref name="price"/> is what it costs the hero,
+    /// in words, where that is known (a shop's details, fault T 8); else its full price.
     /// </summary>
-    public string ForgedAvailability(GameItem item, Func<string, string, string?>? settlementName = null)
+    public string ForgedAvailability(GameItem item, Func<string, string, string?>? settlementName = null, string? price = null)
     {
         if (item.ShopOffer is { } offer)
         {
             var place = (settlementName ?? SettlementName)?.Invoke(offer.RegionId, offer.SettlementId);
-            return PurchasePriceLabel(item) + (place is not null ? " · " + place + " blacksmith" : "");
+            return (price ?? PurchasePriceLabel(item)) + (place is not null ? " · " + place + " blacksmith" : "");
         }
         if (!string.IsNullOrEmpty(item.ForgedSpec?.Masterwork))
             return !string.IsNullOrEmpty(item.SoldAt) ? item.SoldAt : item.Rarity == "exotic" ? "Found only (Exotic, with Limitless on)" : "Found only (Masterwork)";
@@ -118,7 +119,7 @@ public sealed partial class ItemRules
             ForgeArmorItem { Forged: { } forged } => forged.Vampiric,
             _ => false,
         };
-        return item.ShopAvailable ? ShopRules.FormatPrice(item.PriceSilver) + (vampiric ? " · Nocturne Keep only" : "") : "Looted only (Outlaw)";
+        return item.ShopAvailable ? (price ?? ShopRules.FormatPrice(item.PriceSilver)) + (vampiric ? " · Nocturne Keep only" : "") : "Looted only (Outlaw)";
     }
 
     static readonly Regex StandaloneX = new(@"\bX\b", RegexOptions.ECMAScript | RegexOptions.CultureInvariant);

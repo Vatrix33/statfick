@@ -159,6 +159,25 @@ public class TradeRulesTests
     }
 
     [Fact]
+    public void WhatAPieceCostsTheHeroIsSaidAndPaid()
+    {
+        // The shops' windows ask before a click (step B2): the price in words, and whether the purse or the pack has it.
+        TradeBonuses tenth = new(0, 0, 10);
+        Assert.Equal(("2 Gold · 50 Silver", "2 Gold · 25 Silver"), (Trade.PriceLabelOf(Item(Tripwire), TradeBonuses.None), Trade.PriceLabelOf(Item(Tripwire), tenth)));
+        Assert.Equal("5 × Blood Crystal", Trade.PriceLabelOf(Item(BloodyMary), tenth));
+        Assert.Equal((false, true, false, true), (Trade.CanPay(Item(Tripwire), Hero(249, []), TradeBonuses.None), Trade.CanPay(Item(Tripwire), Hero(250, []), TradeBonuses.None),
+            Trade.CanPay(Item(Tripwire), Hero(224, []), tenth), Trade.CanPay(Item(Tripwire), Hero(225, []), tenth)));
+        string[] five = [Crystal, Crystal, Crystal, Crystal, Crystal];
+        Assert.Equal((false, true, false), (Trade.CanPay(Item(BloodyMary), Hero(1e9, five[1..]), tenth), Trade.CanPay(Item(BloodyMary), Hero(0, five), tenth),
+            Trade.CanPay(Item(BloodyMary), Hero(0, five, new() { Artifact1 = Crystal }), tenth)));
+        // A forged piece's availability names the price it is given, with its place; one that no shop sells for coins has none.
+        Assert.Equal("1 Gold", Items.ForgedAvailability(Item(Sword), price: "1 Gold"));
+        Assert.Equal(ShopRules.FormatPrice(Item(Sword).PriceSilver), Items.ForgedAvailability(Item(Sword)));
+        Assert.Equal("3 × Something · Ravenwatch blacksmith", Items.ForgedAvailability(Item(BloodyMary), (_, _) => "Ravenwatch", "3 × Something"));
+        Assert.DoesNotContain("1 Gold", Items.ForgedAvailability(Item("weapon-masterwork-noble-hero-40-rtmyt-abrei-bbsth-s1"), price: "1 Gold"), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void APurchaseTakesOneOffItsShelfAlone()
     {
         var (hero, stocks) = (Hero(250, [Sword]), Shelf(Of(Supplies, 3), Of(Tripwire, 2)).With("alderkeep", new SettlementStock { General = [Of(Tripwire, 5)] }));

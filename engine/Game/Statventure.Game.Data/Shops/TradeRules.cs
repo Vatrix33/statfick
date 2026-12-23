@@ -88,6 +88,19 @@ public sealed class TradeRules(ItemRules items)
     /// </summary>
     internal static double More(double silver, double percent) => Math.Floor(Math.Round(silver * (1 + percent / 100), 6));
 
+    /// <summary>What a piece costs the party, in words: its coins, or the items a settlement's own offer takes ("5 × Blood Crystal").</summary>
+    public string PriceLabelOf(GameItem item, TradeBonuses bonuses) =>
+        item.ShopOffer is not null ? items.PurchasePriceLabel(item) : ShopRules.FormatPrice(PriceOf(item, bonuses));
+
+    /// <summary>Whether the hero can pay for a piece: its coins, or a settlement's own offer's items, those worn not counted.</summary>
+    public bool CanPay(GameItem item, ActorSheet hero, TradeBonuses bonuses)
+    {
+        if (item.ShopOffer is not { } offer)
+            return ShopRules.WalletValue(hero.Purse) >= PriceOf(item, bonuses);
+        var worn = items.RequiredCounts(hero.GearOrEmpty.Equipment).Where(entry => entry.Id == offer.CostItemId).Sum(entry => entry.Count);
+        return hero.GearOrEmpty.Count(offer.CostItemId) - worn >= (int)offer.CostQuantity;
+    }
+
     static bool IsClothing(GameItem item) => item is { Category: "armor", Type: "clothing" };
     static bool IsCaster(GameItem item) => item is { Category: "weapon", Type: "magic-wand" or "spell-staff" };
 
@@ -181,25 +194,13 @@ public sealed class TradeRules(ItemRules items)
             return Refused(PurchaseRefusal.NotThere, $"{item.Name} is no longer on the shelf.");
         if (!endless && shelf[place].Quantity <= 0)
             return Refused(PurchaseRefusal.SoldOut, $"{item.Name} is sold out.");
-        ActorSheet paid;
-        string price;
-        if (item.ShopOffer is { } offer)
-        {
-            var (cost, needed) = (offer.CostItemId, (int)offer.CostQuantity);
-            price = items.PurchasePriceLabel(item);
-            var worn = items.RequiredCounts(hero.GearOrEmpty.Equipment).Where(entry => entry.Id == cost).Sum(entry => entry.Count);
-            if (hero.GearOrEmpty.Count(cost) - worn < needed)
-                return Refused(PurchaseRefusal.TooFewItems, $"This purchase requires {price}.");
-            paid = hero with { Gear = hero.GearOrEmpty.Without(cost, needed) };
-        }
-        else
-        {
-            var silver = PriceOf(item, bonuses);
-            price = ShopRules.FormatPrice(silver);
-            if (ShopRules.Spend(hero.Purse, silver) is not { } purse)
-                return Refused(PurchaseRefusal.TooFewCoins, $"You do not have enough coin for {(shop == ShopKind.Apothecary ? item.Name : "that purchase")}.");
-            paid = hero with { Purse = purse };
-        }
+        var price = PriceLabelOf(item, bonuses);
+        if (!CanPay(item, hero, bonuses))
+            return item.ShopOffer is not null ? Refused(PurchaseRefusal.TooFewItems, $"This purchase requires {price}.")
+                : Refused(PurchaseRefusal.TooFewCoins, $"You do not have enough coin for {(shop == ShopKind.Apothecary ? item.Name : "that purchase")}.");
+        var paid = item.ShopOffer is { } offer
+            ? hero with { Gear = hero.GearOrEmpty.Without(offer.CostItemId, (int)offer.CostQuantity) }
+            : hero with { Purse = ShopRules.Spend(hero.Purse, PriceOf(item, bonuses))! };
         if (!endless)
             stocks = WithShelf(stocks, settlement, shop, [.. shelf.Select((entry, at) => at == place ? entry with { Quantity = entry.Quantity - 1 } : entry)]);
         return new(paid with { Gear = paid.GearOrEmpty.With(id) }, stocks, $"{item.Name} purchased for {price}.");

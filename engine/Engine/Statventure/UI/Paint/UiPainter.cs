@@ -206,11 +206,15 @@ public sealed partial class UiPainter : IDisposable
     {
         if (box.Marker is { } marker)
             yield return marker;
-        foreach (var child in box.Children)
+        foreach (var child in PaintOrderChildren(box))
             yield return child;
     }
 
-    /// <summary>Gathers a context's layers: child stacking contexts by z-index and positioned boxes in tree order.</summary>
+    /// <summary>
+    /// Gathers a context's layers: child stacking contexts by z-index and positioned boxes in tree order, a flex or grid container's
+    /// items by their <c>order</c> (Blink's PaintLayerStackingNode::CollectLayers, which looks no further up than a layer's
+    /// grandparent for it; here it counts however deep in the item the layer is, as CSS Display 4 says).
+    /// </summary>
     static void Collect(LayoutBox parent, Context context)
     {
         foreach (var child in ChildrenOf(parent))
@@ -500,9 +504,9 @@ public sealed partial class UiPainter : IDisposable
     static bool PaintsAtomically(LayoutBox box) =>
         box.Parent is { Type: BoxType.Flex or BoxType.Grid } && !box.IsOutOfFlow && box.Type is not (BoxType.Text or BoxType.Inline or BoxType.LineBreak);
 
-    /// <summary>A box's children in paint order: a flex or grid container's in order-modified document order.</summary>
+    /// <summary>A box's children in paint order: a flex or grid container's in order-modified document order, out of flow ones as if their order was 0 (OrderLessThan).</summary>
     static IEnumerable<LayoutBox> PaintOrderChildren(LayoutBox box) =>
-        box.Type is BoxType.Flex or BoxType.Grid && box.Children.Any(c => c.Style.Order != 0) ? box.Children.OrderBy(c => c.Style.Order) : box.Children;
+        box.Type is BoxType.Flex or BoxType.Grid && box.Children.Any(c => c.Style.Order != 0) ? box.Children.OrderBy(c => c.IsOutOfFlow ? 0 : c.Style.Order) : box.Children;
 
     // ---------- Clips ----------
 
