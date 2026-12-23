@@ -1721,6 +1721,8 @@ the design and the tests):
   more (GM5-22 to GM5-28): only what cures everything gives waiting Action Points back; two traps of a kind on one bearer both wait (not the
   recommendation); immunity holds against Tripwire and Gravity Well; a Purging Elixir protects an ally through their next turn; a
   battle is won the moment the last enemy falls; each hero's true EXP is shown; a first kill's certain drop counts when it is taken.
+  Sixteen from step A6 (GM5-29 to GM5-44): the edges of the elements' statuses and reactions, all the recommendations but one: the
+  bleeding Exsanguinate deals at once heals nobody (GM5-41).
 - **Decisions for GM6 (2026-12-23, on the user's go):** `Docs/Game/Towns.md`, "Decisions", in short in `Docs/Game-Plan.md`,
   "Decisions for GM6": GM6-1 to GM6-14, all answered; not the recommendation: the rooms as finished pictures (GM6-1), new
   goods every 12 hours instead of 6 and changed at once with a message (GM6-3, the user's own words), brewed potions
@@ -5878,7 +5880,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   more places where the engine laid text out otherwise than Chromium: letters' widths and line breaks to the last 1/64 px, `ch` and
   `ex`, scroll ends, texts cut by "…"; mended after Blink's source, with six new layout fixtures. `Docs/Game/Towns.md`, "Step B1".
 - **GM6's rules reviewed (2026-12-23).** A star goes with the last copy used up in battle; help texts and step list put right. What only a
-  mod's data can trigger is being mended; what is the user's to decide is asked.
+  mod's data can trigger is being mended; what is the user's to decide is asked, and answered the same day (GM6-25 to GM6-42).
+- **GM5 step A6 (2026-12-23, the same cloud session).** The elements' twelve statuses and twelve reactions, as records a mod can change, and their
+  rules, rules only: no spell brings them before GM7. `Docs/Game/Combat.md`, "Step A6".
 
 ## Milestones
 

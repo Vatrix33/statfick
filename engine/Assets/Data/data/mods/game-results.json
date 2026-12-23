@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "4b999b5887e46b16b1c4b91e97fb13e9e7c3cfab201acab56bd7f504d30d5966",
+  "data": "61275c0a99fdc6b8a6657d83149a8ba8668f59e9bf4847c6d100014984461aa2",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -206,6 +206,31 @@
     "data/alchemy/recipes/consumable-viper-flask": "alchemy.recipe",
     "data/alchemy/recipes/consumable-wraithstep-elixir": "alchemy.recipe",
     "data/alchemy/recipes/consumable-wyrmbane-venom": "alchemy.recipe",
+    "data/battle/reactions/blood-harvest": "battle.reaction",
+    "data/battle/reactions/devour": "battle.reaction",
+    "data/battle/reactions/electrocute": "battle.reaction",
+    "data/battle/reactions/exsanguinate": "battle.reaction",
+    "data/battle/reactions/flash-freeze": "battle.reaction",
+    "data/battle/reactions/melt": "battle.reaction",
+    "data/battle/reactions/overgrowth": "battle.reaction",
+    "data/battle/reactions/purify": "battle.reaction",
+    "data/battle/reactions/resonance": "battle.reaction",
+    "data/battle/reactions/steam": "battle.reaction",
+    "data/battle/reactions/topple": "battle.reaction",
+    "data/battle/reactions/wildfire": "battle.reaction",
+    "data/battle/statuses/bleeding": "battle.status",
+    "data/battle/statuses/blessed": "battle.status",
+    "data/battle/statuses/burning": "battle.status",
+    "data/battle/statuses/chilled": "battle.status",
+    "data/battle/statuses/cracked": "battle.status",
+    "data/battle/statuses/exposed": "battle.status",
+    "data/battle/statuses/frozen": "battle.status",
+    "data/battle/statuses/hexed": "battle.status",
+    "data/battle/statuses/off-balance": "battle.status",
+    "data/battle/statuses/rooted": "battle.status",
+    "data/battle/statuses/shocked": "battle.status",
+    "data/battle/statuses/soaked": "battle.status",
+    "data/battle/statuses/withered": "battle.status",
     "data/forge/armor-parts/face": "forge.armor-part",
     "data/forge/armor-parts/fittings": "forge.armor-part",
     "data/forge/armor-parts/grip": "forge.armor-part",
@@ -13980,6 +14005,167 @@
           "data/items/ingredients/ingredient-lamia-venom",
           "data/items/ingredients/ingredient-nightshade",
           "data/items/ingredients/ingredient-wyrm-scale"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/blood-harvest",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/withered"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/devour",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/exposed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/electrocute",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/shocked",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/exsanguinate",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/bleeding"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/flash-freeze",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/soaked"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/melt",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled",
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/overgrowth",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/cracked",
+          "data/battle/statuses/rooted"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/purify",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/hexed",
+          "data/battle/statuses/withered"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/steam",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/topple",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/off-balance"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/reactions/wildfire",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/burning"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/statuses/chilled",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/frozen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/battle/statuses/frozen",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/battle/statuses/chilled"
         ],
         "folders": [],
         "everything": false

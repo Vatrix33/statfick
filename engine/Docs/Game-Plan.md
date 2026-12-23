@@ -327,7 +327,7 @@ the user's go, its questions asked first (GP-6).
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
   - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
-    wait for neither GM3 nor GM4), GM5-1 to GM5-28 answered the same day ("Decisions for GM5").
+    wait for neither GM3 nor GM4), GM5-1 to GM5-44 answered the same day ("Decisions for GM5").
   - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
@@ -1666,7 +1666,7 @@ and part of `battle-effects.js`; 24 new status and reaction rules; the battle's 
 
 **Decisions for GM5 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM5; GP-6).** The four
 questions of this plan and a detail round on the old battle's faults and the weather. In full, with the options not taken,
-in `Docs/Game/Combat.md`, "Decisions". Twenty-four of the twenty-eight are the recommended option (GM5-16 to GM5-28 came
+in `Docs/Game/Combat.md`, "Decisions". Thirty-nine of the forty-four are the recommended option (GM5-16 to GM5-44 came
 from the steps, the same day).
 - GM5-1 **The battle views, not the recommendation: the 3D stage only.** The classic card view and its setting aren't
   ported; the written history stays as the stage's log.
@@ -1695,6 +1695,9 @@ from the steps, the same day).
   Gravity Well too.** GM5-25 **A Purging Elixir given to an ally** protects through their next turn; its text says so.
 - GM5-26 **A battle is won the moment the last enemy falls:** no burn or poison takes effect after it. GM5-27 **Afterwards each hero's true EXP
   is shown,** their own bonus in it. GM5-28 **A drop certain at the first kill** counts as had when you take the loot.
+- GM5-29 to GM5-44 **The elements' statuses and reactions, sixteen edges of the approved list:** blessings are never kept off by a resistance; one Rooted
+  hero doesn't hold the party; a thawed one can't be Chilled through its next real turn; shares count the HP a hit really cost; a felled
+  target's reaction still happens; the bleeding Exsanguinate deals heals nobody (not the recommendation).
 
 **Open questions for the user.** None.
 
@@ -3003,7 +3006,7 @@ their milestones (GM1-6).
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
 - GM5-4 Battle sounds. Answered: the full set.
-- GM5-5 to GM5-28 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
+- GM5-5 to GM5-44 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
 - GM6-1 The rooms. Answered: finished pictures per room and time of day.
 - GM6-2 Town sounds. Answered: coins, anvil, cauldron, door.
 - GM6-3 to GM6-14 and GM6-16 to GM6-42 GM6's detail round and the steps' questions, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).

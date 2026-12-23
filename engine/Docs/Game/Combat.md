@@ -94,6 +94,27 @@ Seven that steps A5 and A9 raised, asked the same day:
 - **GM5-28 Drops certain at the first kill: "When you take the loot (Recommended)".** Left behind or lost, such a drop comes again at the
   next kill. (Not at the kill itself.) For GM13.
 
+Sixteen from step A6, the elements' statuses and reactions, asked the same day. Each is the recommended option but GM5-41:
+
+- **GM5-29, a helpful status and a resistance of 100**: it is never kept off, so an ally can bless whoever resists Holy wholly. A ward
+  that names it still counts.
+- **GM5-30, a Rooted hero**: only their own try to flee is refused; another hero can try for all.
+- **GM5-31, stacks of different strength**: the strongest counts for all of them.
+- **GM5-32, "the hit", "the damage"** of a share: the HP the hit really cost, after resistance and barriers. Burning isn't resisted again.
+- **GM5-33, Shocked and a turn lost to a stun**: it waits for the turn after, as roots do.
+- **GM5-34, the third Chill on one who can't be stunned**: it stays Chilled with 3 stacks.
+- **GM5-35, after Frozen**: no Chill through the next turn the thawed one can act in; the turn it loses doesn't count.
+- **GM5-36, Resonance**: every different status on the target counts, Exposed and Blessed too.
+- **GM5-37, Purify on one both Hexed and Withered**: 30 % more once, and both end.
+- **GM5-38, Devour**: the stacks it uses up still count for that very hit, then they end.
+- **GM5-39, Electrocute**: everybody struck is Shocked, the first target too; Soaked stays.
+- **GM5-40, Overgrowth by a spell that roots nobody itself**: Rooted for 1 turn.
+- **GM5-41, Exsanguinate**: nobody is healed by the bleeding dealt at once (not the recommendation, which was the one who made it
+  bleed). The kill is the Death caster's; a turn's bleeding still heals who caused it by half.
+- **GM5-42, a hit that fells its target**: its reactions still happen, all of them.
+- **GM5-43, Water or Holy on an ally**: the statuses end first, then it heals, so Withered doesn't lower that healing.
+- **GM5-44, the respite after Frozen** is called "Thawed".
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
@@ -158,6 +179,10 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 - **GM5-P16 The old code runs beside the port's tests.** `Tools/OldGameOracle/shared/battle/` loads the old scripts
   unchanged in Node, about a second a start. The oracle's battle modules use it, so a cloud session can make and check
   them. Only screens, waits and real saves still need the headless client.
+- **GM5-P17 Statuses and reactions, from the approved list's words and the repo's form:** of two Burnings the larger replaces the smaller with its own turns,
+  a smaller one does nothing; Flash Freeze only when the spell's own Chill takes hold; the folders `data/battle/statuses|reactions` and
+  the kinds "Status" and "Reaction".
+  A Bloodmoon Chalice drinks from the bleeding Exsanguinate deals, as from all its bearer's spells do (GM5-18).
 
 ### Told, not asked
 
@@ -311,7 +336,8 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
 - `Falls` and `Rewards`: one place where a fighter dies (GM5-7), then EXP, silver and loot; `Bounty`, `BattleSpoils`.
 - `Battle.Applied.cs`: the data's effects turned into the battle's, for items, spells and skills alike; `Battle.Items.cs`,
   `Battle.Traps.cs`, `Battle.Actions.cs` (Guard, Evade, Meditate, Run).
-- `Statuses` and `Reactions`: read from their records.
+- `Battle.Statuses.cs` and `Battle.Reactions.cs`: the elements' statuses and reactions, read from their records
+  (`BattleStatus`, `BattleReaction`; `BattleElements` holds the game's).
 - `Weather`: what the battle's weather changes, read from the kind's record.
 - `Mind/`: the AI: what it may know, its candidates, their scores, its memory.
 - `BattleSave`: the battle as a versioned record.
@@ -355,7 +381,7 @@ but for the GPU run.
 | **A3** | **Done 2026-12-23.** The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
 | **A4** | **Done 2026-12-23.** Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | **A5** | **Done 2026-12-23.** Effects and items: potions, poisons, traps, stances, Meditate, Run | L | A4 | yes |
-| A6 | The twelve statuses and twelve reactions, as records | M | A5 | yes |
+| **A6** | **Done 2026-12-23.** The twelve statuses and twelve reactions, as records | M | A5 | yes |
 | A7 | The weather in battle, as records | S | A5; the kinds' file is GM4's B10, whichever comes first makes it | yes |
 | A8 | The classes' old effect kinds (about 116) | L | A5 | yes |
 | **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
@@ -670,11 +696,75 @@ part from the old game on purpose and are counted by reason: an effect that last
 for all healing (2).
 By hand (`BattleItemsTests`): each mended rule with the old answer beside it, every trap by blow, shot, miss and spell, every
 kind of effect an item can have, those only a mod brews too. 237 broken rules tried, 234 noticed. The other three can't show
-yet: a trap that would go off for its own side, which nobody can strike before a confusion (A6) or GM7's spells.
+yet: a trap that would go off for its own side, which nobody can strike before GM7's spells.
 
 **The old checks this covers:** `potion-rework` `checkPotionsInBattle` (its part in battle; outside battle it is GM6's) and
 `checkPoisons`; `trap` whole (what classes add is GM8's, the picker's count C2's); `shop-rework` `checkNewTraps` (prices and stock are
 GM6's); `enemy-healing`: items.
+
+### Step A6: statuses and reactions (2026-12-23)
+
+In the same folder. New for the port, so no old answer beside it; `Docs/Port-Tasks/12_Spell_Rework/Element-Statuses.md` is the
+rule. No spell brings them yet (GM7): the tests call what a cast will call.
+
+- **Two kinds of record**, each entry's name its id, for mods to change or add as every other: `battle.status`
+  (`data/battle/statuses`, 13: the twelve and Frozen) and `battle.reaction` (`data/battle/reactions`, 12). A record says which
+  of the things the rules know it does, and how much: a status's percentages per stack are the data's own effects (`Effect`; only the
+  19 kinds that do nothing but change a number, `BattleStatus.Kinds`), beside them HP each turn, Action Points, a stun, being held
+  fast, what it becomes, its respite. What each of these means is code. **`BattleElements`** holds both by id, in their order:
+  `Load` refuses an entry that names a status there isn't, `Read` leaves out only that one and what names it.
+  `BattleRules.Elements` hands them to a battle; without them it has none.
+- **A status is one lasting effect** (`BattleEffect.Status`: id, stacks, strength, the HP it takes or gives a turn), so
+  immunity, cures, durations and the forecast hold for it as for every other. What it changes is in its `Parts`, which every rule reads
+  as if they were on the fighter itself (`BattleEffect.Of<T>`). One of a kind per fighter, whoever put it on: `status:<id>`.
+- **What the spell says** (`StatusChance`): chance, turns, stacks, strength (SP14's Effect strength, a factor on every number), its
+  share of the hit or the healing. Frozen lasts 1 turn and Shocked until it is paid, whatever the spell says.
+- **Two of the same** (`Joined`, the one place): stacks add up to the most there can be, the strongest counts for all, and the later
+  end stays. Of what doesn't stack the larger replaces the smaller, with its own turns; of two alike the longer one stays (GM5-8).
+- **Who can't have one** (`Withstands`): whoever resists its element by 100 or more, by race, gear, artifacts or elixir (Exposed
+  doesn't open that), but a status that does good comes all the same (Blessed, GM5-29); whoever nothing harmful holds on; for
+  Shocked and Frozen whoever stands fast; whoever a `StatusWard` that names it guards. They say so (`EffectRefused`). On one who stands fast the third Chill stays a Chill of three stacks.
+- **A turn's start** (`SufferStatuses`), after burns and poisons and before the healing that lasts: Burning and Bleeding in the order
+  they came, then Blessed. What they take meets barriers but no resistance: the hit has met it (GM5-9). The kill is its caster's
+  (GM5-7), and the caster drinks half of what Bleeding took. Shocked goes with the Action Points it costs (`EndShocks`), so
+  it waits through a turn that is lost, as roots do.
+- **Frozen** comes as the third Chill does and takes the Chill's place. The bearer loses its next turn; as that starts, Frozen ends and "Thawed"
+  keeps Chill off through the next turn it can act in (GM5-35): a turn it loses, to another stun too, moves the respite's end on by
+  one (`StretchRespites`, `StatusWard.LostTurnsDontCount`; the event of its coming still has the end before that). Cured or melted before that, it has its turn and no respite.
+- **Rooted**: `WhyNotRun` says `Refusal.HeldFast`. Only the one who is Rooted can't try; another of the side can, for all.
+- **A spell strikes** (`StrikeWith(hit, targets, touch)`), one target after another:
+  1. the reactions of the spell's element with what the target bore **as the spell began** (so a gust doesn't meet the fire it has
+     just spread), each told (`ElementsReacted`);
+  2. the hit, its power larger by their percentages, against the target as it still is; a spell without power hits nobody and sets off
+     no trap;
+  3. what each reaction does, in the reactions' order (`Follow`): the rest is dealt (it heals nobody by half, GM5-41; a Bloodmoon
+     Chalice drinks of it, GM5-18), the statuses spread, then end; Action Points, what
+     it leaves, the certain status, the others struck, the caster healed;
+  4. the spell's own statuses in the order it names them. Flash Freeze comes here, with the Chill that takes hold.
+
+  A caster who falls by their own spell does nothing more.
+- **Draws (GM5-P4):** one for each status the spell names, on each target that still stands, after its hit and reactions, also at 0
+  and 100 % and where it can't take hold; none by a reaction, and none at a turn's start.
+- **"The hit", "the damage", "the damage dealt"** are the HP it cost, as for a splash and a life-steal. All a reaction does is the doing of whoever set
+  it off, the kills too. An arc of Electrocute is a spell's hit on whom it strikes: their resistance counts, the caster's bonuses not
+  again, their traps go off; it sets off no reaction. Neither do blows, what statuses take, or what worn things cast.
+- **A spell helps** (`HelpWith`): it ends what its element ends on allies (Water Burning, Holy Hexed and Withered), then heals, then
+  brings its statuses, one draw each. Blessed's share is of the healing's size, not of what was missing.
+- **`OutlookOf(hit, target, touch)`** (`SpellOutlook`): the damage with its reactions and without what a Spell Rune turns back, the reactions,
+  and each status's chance (0 where the target can't have it), by the same functions, without a draw or a change.
+
+**Seams for later steps:** GM7's casting pays, rolls whether it hits, then calls `StrikeWith` or `HelpWith` from inside its own action
+(`Happened`) and needs a `CauseKind` of its own. `SpellTouch.ReactionStrength` is the factor on what a caster's reactions do (the
+Catalyst's, a doubled Resonance). A ward against single statuses is `BattleEffect.StatusWard`; "certain, and nothing keeps it off" is
+`StatusChance.Unpreventable`. What renews, moves or copies statuses isn't there. Counters read `ElementsReacted` (GM8). A11 saves a
+status as id, stacks, strength, amount, end and who put it on, its `Parts` are made again from the record; a `StatusWard` with
+`LostTurnsDontCount`. C2 hands
+`BattleElements.Load(files)` to `BattleRules`. The records have no words for a tooltip yet (C2, C4). The AI (A10) asks `OutlookOf`.
+
+**Checked** by hand, a hero on an enemy and an enemy on a hero (`BattleStatusesTests`, `BattleReactionsTests`): every number of the list,
+every pair of element and status (156), who can't have what, the order at a turn's start, the draws. `BattleElementsRecordTests` holds the
+25 records to the approved list, line by line. 218 broken rules tried, all noticed. The old scenes answer as before.
+The folder `data/battle` gives the editor's list a row: `list-marks` is 1100 px tall now, and seven more pictures were captured again.
 
 ### Step A9: rewards, defeat, escape (2026-12-23)
 
@@ -949,7 +1039,9 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
 - **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows.
 - **2026-12-23, A5 and A9 done** (the same cloud session; not run on Windows or the user's PC): items, traps, stances, Meditate, Run;
-  rewards, defeat, escape. GM5-22 to GM5-28 answered. Next: A6, A8, C2 (after A9), then A7, A10, A11.
+  rewards, defeat, escape. GM5-22 to GM5-28 answered.
+- **2026-12-23, A6 done** (the same cloud session; not run on Windows or the user's PC): the statuses and reactions, as records.
+  GM5-29 to GM5-44 answered. Next: A8, C2 (both begun), A10, then A7 and A11 (they wait for GM4).
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

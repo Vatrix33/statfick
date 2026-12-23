@@ -63,7 +63,8 @@ the user and wait for their go-ahead before starting the next one.
   (`data/items/artifacts|key-items/<id>.json`, written from the old `objects/artifacts.json` and `key-items.json` with
   `STATVENTURE_ITEM_DATA=write`, `ItemDataTests`; "How it works", step 8), since GM6 step A2 the 71 consumables, 56
   ingredients and 62 recipes (`data/items/consumables|ingredients/<id>.json`, `data/alchemy/recipes/<id>.json`, by the same
-  switch, the ingredients and recipes from the oracle's `town-data.json`; `Docs/Game/Towns.md`, step A2). Since GM3 step 18's batch 2a it also holds the
+  switch, the ingredients and recipes from the oracle's `town-data.json`; `Docs/Game/Towns.md`, step A2), since GM5 step A6 the 13 statuses
+  and 12 reactions of the elements (`data/battle/statuses|reactions/<id>.json`, written by hand; `Docs/Game/Combat.md`, step A6). Since GM3 step 18's batch 2a it also holds the
   mod check's game side (the user's Q196; `Docs/Assets.md`, "The mod check's game side, shipped"):
   `make-data-pack.sh` writes `Assets/Data/data/mods/game-results.json` over every pack in `Assets/Packs` and packs again,
   so **run it after any pack changes** (the game's `GameCheckResultsTests` and `make-data-pack.sh --check` fail when it is
@@ -209,7 +210,9 @@ the user and wait for their go-ahead before starting the next one.
   without `--repo` or `--game` it takes the game's folder it remembers (`editor/game.json`), else asks "Where is Stat
   Fick?". Its screens against Chromium: run the tests once (they write `Reference/editor-fixtures.json`), then
   `Tools/Scripts/make-editor-references.sh [fixture ...]` (PaintReference at 1 and 1.65, an invisible window; only the
-  named fixtures when given; from a headless compositor, make its output large, 2400 × 2400, at both scales).
+  named fixtures when given; from a headless compositor, make its output large, 2400 × 2400, at both scales; in a cloud session with
+  `FONTCONFIG_FILE` on the settings `make-battle-references.sh` writes and `xvfb-run -s "-screen 0 2560x2400x24"`, or letters lose their
+  subpixel antialiasing and tall pictures are cut off).
 - Packaging (M12, `Docs/Packaging.md`): the decisions (two downloads, the game and the editor; the detail round Q1–Q28
   and Q29–Q30, the BRUTAL splash and credits, answered 2026-11-08), what exists, the method, the design and
   the eight steps. `Tools/Scripts/publish.sh [--version <v>]` (Windows: `publish.ps1`) makes the four archives
@@ -284,14 +287,15 @@ the user and wait for their go-ahead before starting the next one.
   save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
   `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
 - GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the user's GM5-1 to
-  GM5-28, the manager's GM5-P1 to GM5-P16, the old battle's 32 faults, the weather in battle, the steps); the old
+  GM5-44, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
   `Tools/OldGameOracle/shared/battle/` (`kit.cjs`: a hero, a battle, scripted draws, the log; `node faults.cjs` there shows
   29 of the faults, about a second); step A1's eight modules `battle-*` play whole scenes in it (`scene.cjs`: fighters and
   actions as data, each action's draws and changes written), for the port's rules to be held to. The port's rules are
   `Game/Statventure.Game.Data/Battles/` (step A2: the formulas, a battle's fighters and their numbers; step A3: the
   turn, lasting effects, healing and loss, each action's list of events; step A4: attacks, what is worn, falls; step A5: items, traps,
-  stances, Run; step A9: rewards and the end), without clock,
+  stances, Run; step A6: the elements' statuses and reactions, `battle.status` and `battle.reaction`, which `BattleElements.Load` gives to
+  `BattleRules`; step A9: rewards and the end), without clock,
   screen or sound; the tests' `OldScenes` turns a scene into a `Battle`, `OldBlowsTests` names each place the port parts from
   the old game on purpose. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
   Its figures (step B1): the machine `Assets/Models/humanoid/machines/battle.json`, played by `Figures/BattleFigure.cs`.
