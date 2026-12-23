@@ -3502,3 +3502,7 @@ to GM4-53 on 2026-12-22), GM5 4, GM6 2, GM7 3, GM8 4 (GM8-4 added by WX11), GM9 
   ("Decisions for GM4"). No old journey by road gets slower; 10 of the 55 caravan trips get shorter. The old route
   planner's faults written down for step B2 (`Docs/Game/World.md`, "Faults of the old game", 9). 65 questions open, 29 of
   them GM4's, as before.
+- **2026-12-23, GM4 step A3 done: the weather's rules (a cloud session, the branch `claude/eloquent-planck-snimdz` from
+  `a331b902`):** a library in the game's data library and its tests, on a small made-up world; no screen and no data yet.
+  GM4-22's "about 3 hours, 2 to 7 changes a day" needs larger, slower fronts than its table says (`Docs/Game/World.md`,
+  "How it works", A3): to be said when GM4-22 is asked.

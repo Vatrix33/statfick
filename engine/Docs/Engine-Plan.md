@@ -5776,6 +5776,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   between old places none by road gets slower, 26 on foot and 24 by carriage get quicker, and 10 of the 55 caravan
   trips. World.md's climates, regions, the planner's rule, B2's and C8's checks and the old planner's faults brought to
   it. No code changed; no build and no tests run.
+- **GM4 step A3: the weather's rules (2026-12-23, a cloud session, on the branch `claude/eloquent-planck-snimdz`, on
+  `a331b902`):** `Game/Statventure.Game.Data/World/Weather/`: the kind of weather at a place and minute, its intensity and
+  source, the fronts for the map and the slowdown, all from the seed and the clock, without sines, powers or logarithms;
+  the checks that refuse data the rules can't use; `SplitMix64` moved into the data library (GM4-P8), `GameRandom`'s
+  numbers unchanged. No step of weather is ever skipped, in time or over a border: the state is a point on a tree of steps
+  and every rule moves it without a jump. The blend over borders tried and kept at 30 km (GM4-P26). The types are plain
+  data: the records are step A5's and the numbers B10's. No screen shows it yet. A second reader's ten findings are fixed.
+  What differs from the design, the measurements and what B10 must know: `Docs/Game/World.md`, "How it works", A3.
+  The weather's own tests pass and 249 broken rules were tried on them; the full suite is still to run.
 
 ## Milestones
 

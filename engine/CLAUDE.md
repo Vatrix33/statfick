@@ -271,6 +271,10 @@ the user and wait for their go-ahead before starting the next one.
   GM4-P1–GM4-P28; what exists, the old game's faults, the design, what GM4 makes with its counts, 44 steps in five
   waves, how each works, the old checks). The three new regions, approved 2026-12-22 (step A6), are in
   `Docs/Game/New-Regions/`: a document with its map and a data file each, for steps C8 and B10.
+  The weather's rules (step A3, done 2026-12-23): `Game/Statventure.Game.Data/World/Weather/` (`WeatherRules`: the kind at
+  a place and minute, the fronts, the slowdown, all from the seed and the clock; no sines, powers or logarithms, so a
+  save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
+  `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

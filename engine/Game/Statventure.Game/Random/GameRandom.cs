@@ -53,14 +53,8 @@ public sealed class GameRandom : IGameRandom
         return new GameRandom(BitConverter.ToUInt64(bytes));
     }
 
-    /// <summary>SplitMix64 (Vigna's <c>splitmix64.c</c>): the state advanced by the golden gamma, then mixed.</summary>
-    internal static ulong SplitMix64(ref ulong state)
-    {
-        var z = state += 0x9E3779B97F4A7C15;
-        z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9;
-        z = (z ^ (z >> 27)) * 0x94D049BB133111EB;
-        return z ^ (z >> 31);
-    }
+    /// <summary>SplitMix64, the data library's (GM4-P8), which the weather hashes with too.</summary>
+    internal static ulong SplitMix64(ref ulong state) => Data.SplitMix64.Next(ref state);
 
     /// <summary>The next 64-bit output of <c>xoshiro256**</c> (Vigna's <c>xoshiro256starstar.c</c>, <c>next()</c>).</summary>
     internal ulong NextBits()
