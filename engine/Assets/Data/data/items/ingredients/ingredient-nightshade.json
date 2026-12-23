@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Nightshade",
+  "rarity": "uncommon",
+  "description": "A dark-berried plant of shadowed woods and graves. Handle with care.",
+  "priceSilver": 200,
+  "order": 270
+}

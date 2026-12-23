@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.control-immune": 1
+  },
+  "name": "Potion of Steadfastness",
+  "rarity": "rare",
+  "description": "Immune to stuns and AP loss. Lasts 4 turns.",
+  "priceSilver": 3000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.control-immune"
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 420
+}

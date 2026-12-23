@@ -7,16 +7,19 @@ using Statventure.Tests.Infrastructure;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The converter of the old item files (GM3 step 8; Docs/Game/Arms.md, "How it works", step 8): each entry of
-/// <c>objects/artifacts.json</c> and <c>objects/key-items.json</c> made into its record at its path
-/// (<c>data/items/artifacts/&lt;id&gt;</c>, <c>data/items/key-items/&lt;id&gt;</c>), each kind's <c>order</c> 10, 20, … in its
-/// file's order, and their JSON forms, which <c>Assets/Data/data/items/</c> holds (written with
-/// <c>STATVENTURE_ITEM_DATA=write</c>, <c>ItemDataTests</c>). The values are the file's as written (the loader's cleaning is
-/// <see cref="ArtifactLoading"/>'s); an artifact effect's <c>ramp</c> and <c>rampDecimals</c> move to the artifact's
-/// <c>ramps</c>. A key the converter doesn't know, a key the old loader required that isn't there, and a value the record
-/// can't hold are refused (<see cref="InvalidDataException"/>), so nothing is dropped unseen: only the artifacts'
-/// <c>look</c> and <c>placeholderArt</c> are left out (Arms.md, "The records"), and the key items' <c>type</c> (the old
-/// loader made every one <c>key-item</c>) and <c>shopAvailable</c> (it refused any but false).
+/// The converter of the old item files (GM3 step 8, Docs/Game/Arms.md, "How it works", step 8; GM6 step A2, Docs/Game/Towns.md):
+/// each entry of <c>objects/artifacts.json</c>, <c>objects/key-items.json</c>, <c>objects/consumables.json</c> and of
+/// <c>alchemy-data.js</c>'s ingredients and recipes (JavaScript: read from the oracle's <c>town-data.json</c>, which has them
+/// as loaded) made into its record at its path (<c>data/items/artifacts/&lt;id&gt;</c>, …, <c>data/alchemy/recipes/&lt;id&gt;</c>),
+/// each kind's <c>order</c> 10, 20, … in its file's order, and their JSON forms, which <c>Assets/Data/data/items/</c> and
+/// <c>data/alchemy/</c> hold (written with <c>STATVENTURE_ITEM_DATA=write</c>, <c>ItemDataTests</c>). The values are the file's as
+/// written (the loader's cleaning is <see cref="ArtifactLoading"/>'s); an artifact effect's <c>ramp</c> and <c>rampDecimals</c>
+/// move to the artifact's <c>ramps</c>. A key the converter doesn't know, a key the old loader required that isn't there, and a
+/// value the record can't hold are refused (<see cref="InvalidDataException"/>), so nothing is dropped unseen: only the
+/// artifacts' <c>look</c> and <c>placeholderArt</c> are left out (Arms.md, "The records"), the key items' <c>type</c> (the old
+/// loader made every one <c>key-item</c>) and <c>shopAvailable</c> (it refused any but false), a consumable's <c>alchemy</c> and a
+/// poison's <c>element</c> (each must be what the record says without it), and the numbers of an effect that the old battle
+/// never read (<see cref="UnreadNumbers"/>). The three cures' texts and use outside a battle are the user's (GM6-12, <see cref="Cures"/>).
 /// </summary>
 static class OldItemFiles
 {
@@ -29,8 +32,38 @@ static class OldItemFiles
     /// <summary>The key items' keys the record leaves out.</summary>
     public static readonly IReadOnlyList<string> KeyItemKeysLeftOut = ["type", "shopAvailable"];
 
+    public static string ConsumablesFile => Path.Combine(TestPaths.OldGame, "objects", "consumables.json");
+
+    /// <summary>
+    /// GM6-12 (the user, 2026-12-21): the three potions that only cure work only in a battle, where alone there is something to
+    /// cure, and say so. The old descriptions as they were; the new ones add <see cref="OnlyInBattle"/> and change nothing else.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, string> Cures = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        ["consumable-antidote"] = "Removes one negative effect (a poison first, if any).",
+        ["consumable-clarity-draught"] = "Removes up to two negative effects.",
+        ["consumable-purging-elixir"] = "Removes every negative effect; none can take hold until your next turn. The protection lasts until your next turn.",
+    };
+
+    public const string OnlyInBattle = " Only in battle.";
+
+    /// <summary>
+    /// The old applied effects' numbers nothing read, by the effect's type: an immunity's, a Weighted Net's and Undying's
+    /// <c>amount: 1</c>, and a turn's restore's <c>amount: 0</c> (its shares are <c>hp</c> and <c>mana</c>).
+    /// </summary>
+    public static readonly IReadOnlyDictionary<string, double> UnreadNumbers = new Dictionary<string, double>(StringComparer.Ordinal)
+    {
+        ["debuff-immune"] = 1, ["control-immune"] = 1, ["undying"] = 1, ["trap-weighted-net"] = 1, ["turn-start-restore-percent"] = 0,
+    };
+
     static readonly Lazy<IReadOnlyList<(string Id, ItemArtifact Record)>> ArtifactList = new(() => Artifacts(File.ReadAllText(ArtifactsFile)));
     static readonly Lazy<IReadOnlyList<(string Id, ItemKeyItem Record)>> KeyItemList = new(() => KeyItems(File.ReadAllText(KeyItemsFile)));
+
+    static readonly Lazy<IReadOnlyList<(string Id, ItemConsumable Record)>> ConsumableList = new(() => Consumables(File.ReadAllText(ConsumablesFile)));
+    static readonly Lazy<IReadOnlyList<(string Id, ItemIngredient Record)>> IngredientList = new(() =>
+        [.. AlchemyOracle.Ingredients.Select((raw, i) => Ingredient(raw, (i + 1) * 10, $"ingredient {i + 1}"))]);
+    static readonly Lazy<IReadOnlyList<(string Id, AlchemyRecipe Record)>> RecipeList = new(() =>
+        [.. AlchemyOracle.Recipes.Select((raw, i) => Recipe(raw, AlchemyOracle.StartingRecipes, (i + 1) * 10, $"recipe {i + 1}"))]);
 
     /// <summary>The 85 artifacts of the old file, in its order.</summary>
     public static IReadOnlyList<(string Id, ItemArtifact Record)> FileArtifacts => ArtifactList.Value;
@@ -38,11 +71,23 @@ static class OldItemFiles
     /// <summary>The 5 key items of the old file, in its order.</summary>
     public static IReadOnlyList<(string Id, ItemKeyItem Record)> FileKeyItems => KeyItemList.Value;
 
+    /// <summary>The 71 consumables of the old file, in its order.</summary>
+    public static IReadOnlyList<(string Id, ItemConsumable Record)> FileConsumables => ConsumableList.Value;
+
+    /// <summary>The 56 ingredients of alchemy-data.js, in its order.</summary>
+    public static IReadOnlyList<(string Id, ItemIngredient Record)> FileIngredients => IngredientList.Value;
+
+    /// <summary>The 62 recipes of alchemy-data.js, in its order.</summary>
+    public static IReadOnlyList<(string Id, AlchemyRecipe Record)> FileRecipes => RecipeList.Value;
+
     /// <summary>Every record the converter makes, at its entry path.</summary>
     public static IReadOnlyList<(string Path, object Record)> Records =>
     [
         .. FileArtifacts.Select(e => (ItemNames.ArtifactPath(e.Id)!, (object)e.Record)),
         .. FileKeyItems.Select(e => (ItemNames.KeyItemPath(e.Id)!, (object)e.Record)),
+        .. FileConsumables.Select(e => (ItemNames.ConsumablePath(e.Id)!, (object)e.Record)),
+        .. FileIngredients.Select(e => (ItemNames.IngredientPath(e.Id)!, (object)e.Record)),
+        .. FileRecipes.Select(e => (ItemNames.RecipePath(e.Id)!, (object)e.Record)),
     ];
 
     /// <summary>Each record's JSON form by its file's path below <c>Assets/Data</c> (<c>data/items/artifacts/artifact-….json</c>).</summary>
@@ -63,6 +108,14 @@ static class OldItemFiles
         if (document.RootElement.ValueKind != JsonValueKind.Array)
             throw new InvalidDataException("key-items.json isn't a list");
         return [.. document.RootElement.EnumerateArray().Select((raw, i) => KeyItem(raw, (i + 1) * 10, $"key item {i + 1}"))];
+    }
+
+    public static IReadOnlyList<(string Id, ItemConsumable Record)> Consumables(string text)
+    {
+        using var document = JsonDocument.Parse(text);
+        if (document.RootElement.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException("consumables.json isn't a list");
+        return [.. document.RootElement.EnumerateArray().Select((raw, i) => Consumable(raw, (i + 1) * 10, $"consumable {i + 1}"))];
     }
 
     /// <summary>An old artifact entry as its id and record.</summary>
@@ -121,6 +174,104 @@ static class OldItemFiles
         };
         return (Text(raw, "id", where), record);
     }
+
+    /// <summary>An old consumable entry as its id and record: its marks as one use, the three cures as GM6-12 has them.</summary>
+    public static (string Id, ItemConsumable Record) Consumable(JsonElement raw, int order, string where)
+    {
+        Known(raw, where, "id", "name", "description", "rarity", "priceSilver", "effects", "alchemy", "potion", "outsideBattle", "poison", "element", "potionResource", "mapAction");
+        var id = Text(raw, "id", where);
+        var (potion, poison, camp) = (Mark(raw, "potion", where), Mark(raw, "poison", where), raw.TryGetProperty("mapAction", out var action));
+        if (camp && action.GetString() != "camp")
+            throw new InvalidDataException($"{where}: a map action the port doesn't have: {action}");
+        if ((potion ? 1 : 0) + (poison ? 1 : 0) + (camp ? 1 : 0) > 1)
+            throw new InvalidDataException($"{where}: more than one use");
+        var resource = raw.TryGetProperty("potionResource", out var which)
+            ? which.GetString() switch
+            {
+                "hp" => ItemConsumable.Health,
+                "mana" => ItemConsumable.Mana,
+                _ => throw new InvalidDataException($"{where}: a potionResource the port doesn't have: {which}"),
+            }
+            : ItemConsumable.NoResource;
+        var list = Required(raw, "effects", where);
+        if (list.ValueKind != JsonValueKind.Array)
+            throw new InvalidDataException($"{where}: effects isn't a list");
+        var record = new ItemConsumable
+        {
+            Name = Text(raw, "name", where), Rarity = Text(raw, "rarity", where), Description = Text(raw, "description", where),
+            PriceSilver = Number(Required(raw, "priceSilver", where), $"{where}'s priceSilver"),
+            Use = potion ? ItemConsumable.Potion : poison ? ItemConsumable.Poison : camp ? ItemConsumable.Camp : ItemConsumable.Trap,
+            Resource = resource, OutsideBattle = Mark(raw, "outsideBattle", where),
+            Effects = [.. list.EnumerateArray().Select((e, i) => Applied(e, $"{where}'s effect {i + 1}"))], Order = order,
+        };
+        if (record.IsAlchemy != Mark(raw, "alchemy", where))
+            throw new InvalidDataException($"{where}: alchemy isn't what its use says");
+        if ((raw.TryGetProperty("element", out var element) ? element.GetString() : null) != (poison ? "nature" : null))
+            throw new InvalidDataException($"{where}: a poison's element, and only a poison's, is nature");
+        if (Cures.TryGetValue(id, out var text))
+        {
+            if (record.Description != text || !record.OutsideBattle)
+                throw new InvalidDataException($"{where}: not the cure GM6-12 was asked about");
+            record = record with { Description = text + OnlyInBattle, OutsideBattle = false };
+        }
+        return (id, record);
+    }
+
+    /// <summary>An old applied effect (keyed <c>type</c>, its receiver, turns and aftermath among its members) as its record.</summary>
+    static AppliedEffect Applied(JsonElement raw, string where) => new()
+    {
+        Effect = Bare(raw, where),
+        Recipient = Text(raw, "recipient", where),
+        DurationTurns = OldEffects.IsLaidWithTurns(raw) ? null : Turns(raw, where),
+        Aftermath = raw.TryGetProperty("aftermath", out var aftermath)
+            ? [.. aftermath.EnumerateArray().Select((e, i) => new EffectAftermath { Effect = Bare(e, $"{where}'s aftermath {i + 1}"), DurationTurns = Turns(e, where) ?? 1 })]
+            : [],
+    };
+
+    static int? Turns(JsonElement raw, string where)
+    {
+        if (!raw.TryGetProperty("durationTurns", out var turns))
+            return null;
+        var number = Number(turns, $"{where}'s durationTurns");
+        return number == Math.Floor(number) ? (int)number : throw new InvalidDataException($"{where}: durationTurns isn't whole");
+    }
+
+    static Effect Bare(JsonElement raw, string where)
+    {
+        var skip = new List<string> { "recipient", "aftermath" };
+        if (!OldEffects.IsLaidWithTurns(raw))
+            skip.Add("durationTurns");
+        if (UnreadNumbers.TryGetValue(Text(raw, "type", where), out var unread))
+            skip.Add(Number(Required(raw, "amount", where), where) == unread ? "amount" : throw new InvalidDataException($"{where}: an amount nothing read isn't {unread}"));
+        return OldEffects.FromOld(raw, where, skip, "type");
+    }
+
+    /// <summary>An ingredient of alchemy-data.js as its id and record (its category and drawing are app.js's).</summary>
+    public static (string Id, ItemIngredient Record) Ingredient(JsonElement raw, int order, string where)
+    {
+        Known(raw, where, "id", "name", "rarity", "priceSilver", "description", "category", "type", "shopAvailable", "catalogueAvailable");
+        return (Text(raw, "id", where), new()
+        {
+            Name = Text(raw, "name", where), Rarity = Text(raw, "rarity", where), Description = Text(raw, "description", where),
+            PriceSilver = Number(Required(raw, "priceSilver", where), $"{where}'s priceSilver"), Order = order,
+        });
+    }
+
+    /// <summary>A recipe of alchemy-data.js as its id (its product's) and record; the product's name, rarity and price are the consumable's.</summary>
+    public static (string Id, AlchemyRecipe Record) Recipe(JsonElement raw, IReadOnlyCollection<string> starting, int order, string where)
+    {
+        Known(raw, where, "id", "ingredients", "name", "rarity", "price");
+        var id = Text(raw, "id", where);
+        return (id, new()
+        {
+            Product = id, Ingredients = [.. Required(raw, "ingredients", where).EnumerateArray().Select(i => i.GetString()!)],
+            KnownFromStart = starting.Contains(id), Order = order,
+        });
+    }
+
+    /// <summary>A mark of the old files: true or not there.</summary>
+    static bool Mark(JsonElement value, string key, string where) => value.TryGetProperty(key, out var mark)
+        && (mark.ValueKind == JsonValueKind.True ? true : throw new InvalidDataException($"{where}: {key} isn't true"));
 
     static ItemShopOffer ShopOffer(JsonElement offer, string where)
     {

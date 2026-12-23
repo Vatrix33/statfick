@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Harpy Feather",
+  "rarity": "common",
+  "description": "A stiff flight feather; harpies shed them on cliffs and ledges.",
+  "priceSilver": 60,
+  "order": 90
+}

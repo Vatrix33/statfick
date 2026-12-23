@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-mindrot-toxin",
+  "ingredients": [
+    "ingredient-vampire-ash",
+    "ingredient-glowcap",
+    "ingredient-nightshade"
+  ],
+  "knownFromStart": false,
+  "order": 600
+}

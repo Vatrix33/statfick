@@ -11,9 +11,8 @@ namespace Statventure.Game.Data.Items;
 /// id names (<see cref="Get"/>, the old <c>getItem</c>, and <see cref="Unavailable"/>) and its <c>effect</c> list (GM3-P54).
 /// The values (power, accuracy, crit, armour, the worn equipment's defence and the sheet's two seams) are in
 /// <c>ItemRules.Values.cs</c>, the equip rules in <c>ItemRules.Equip.cs</c>, the labels and the details' rows in
-/// <c>ItemRules.Texts.cs</c>. The old <c>itemsById</c> also held the catalogue weapons and armour (retired for forged pieces),
-/// the consumables and ingredients (GM6's) and the spells' archived tomes (GM7's): their ids are unavailable items here
-/// until those milestones bring them.
+/// <c>ItemRules.Texts.cs</c>. The old <c>itemsById</c> also held the catalogue weapons and armour (retired for forged pieces)
+/// and the spells' archived tomes (GM7's): their ids are unavailable items here.
 /// </summary>
 public sealed partial class ItemRules
 {
@@ -49,8 +48,8 @@ public sealed partial class ItemRules
     public ForgeRules Forge { get; }
 
     /// <summary>
-    /// The old <c>getItem</c> (3712–3715): the catalogue's artifact or key item (a masterwork artifact's plain id its Level 80
-    /// copy), a masterwork artifact at a level (<c>&lt;base&gt;-lv&lt;N&gt;</c>, 1–200), then what the forge builds of a forged
+    /// The old <c>getItem</c> (3712–3715): the catalogue's artifact, key item, consumable or ingredient (a masterwork artifact's
+    /// plain id its Level 80 copy), a masterwork artifact at a level (<c>&lt;base&gt;-lv&lt;N&gt;</c>, 1–200), then what the forge builds of a forged
     /// piece's, a rune's, a placeholder's or a masterwork template's id; none for any other id. An id the old forge threw on
     /// (<see cref="ForgeRulesException"/>: a maker with no part of that kind, a masterwork's parts in the wrong grammar) is none
     /// here too, an unavailable item where the old page stopped with an error (reported, step 12).
@@ -88,6 +87,10 @@ public sealed partial class ItemRules
         }
         if (Catalogue.KeyItems.TryGetValue(id, out var keyItem))
             return FromKeyItem(id, KeyItemLoading.Load(keyItem));
+        if (Catalogue.Consumables.TryGetValue(id, out var consumable))
+            return FromConsumable(id, consumable);
+        if (Catalogue.Ingredients.TryGetValue(id, out var ingredient))
+            return FromIngredient(id, ingredient);
         if (MasterworkArtifacts.ParseId(id) is var (baseId, level) && Catalogue.Artifacts.TryGetValue(baseId, out var baseArtifact) && baseArtifact.Levelled)
         {
             var levelled = MasterworkArtifacts.At(baseId, ArtifactLoading.Clean(baseArtifact), level);
@@ -153,6 +156,26 @@ public sealed partial class ItemRules
         Id = id, Category = "key-item", Type = "key-item", Name = keyItem.Name, Rarity = keyItem.Rarity, Description = keyItem.Description,
         PriceSilver = keyItem.PriceSilver, CatalogueAvailable = keyItem.CatalogueAvailable, ShopAvailable = false,
         PlayerSellable = keyItem.PlayerSellable, Droppable = keyItem.Droppable, AutomaticDrop = keyItem.AutomaticDrop, KeyItem = keyItem,
+    };
+
+    /// <summary>
+    /// A consumable (combat.js 6357): sold in shops, and with none of the marks that would keep it out of the catalogue, from
+    /// being sold or from dropping (<see cref="GameItem.Effects"/>, what is worn, stays empty: its own are
+    /// <see cref="ItemConsumable.Effects"/>).
+    /// </summary>
+    static GameItem FromConsumable(string id, ItemConsumable consumable) => new()
+    {
+        Id = id, Category = "consumable", Type = "consumable", Name = consumable.Name, Rarity = consumable.Rarity, Description = consumable.Description,
+        PriceSilver = consumable.PriceSilver, CatalogueAvailable = true, ShopAvailable = true, PlayerSellable = true, Droppable = true, AutomaticDrop = true,
+        Consumable = consumable,
+    };
+
+    /// <summary>An ingredient (combat.js 6369): in the catalogue, not a shop's (<c>shopAvailable: false</c>; the Apothecary sells it), else unmarked.</summary>
+    static GameItem FromIngredient(string id, ItemIngredient ingredient) => new()
+    {
+        Id = id, Category = "ingredient", Type = "ingredient", Name = ingredient.Name, Rarity = ingredient.Rarity, Description = ingredient.Description,
+        PriceSilver = ingredient.PriceSilver, CatalogueAvailable = true, ShopAvailable = false, PlayerSellable = true, Droppable = true, AutomaticDrop = true,
+        Ingredient = ingredient,
     };
 
     GameItem FromForge(ForgeItem built)

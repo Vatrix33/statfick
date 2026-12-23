@@ -18,10 +18,10 @@ namespace Statventure.Game.Tests;
 /// </summary>
 static class OldEffects
 {
-    /// <summary>The subtype of an old effect object; <paramref name="skip"/> names members that aren't the effect's (an artifact's <c>ramp</c>).</summary>
-    public static Effect FromOld(JsonElement raw, string where, IReadOnlyCollection<string>? skip = null)
+    /// <summary>The subtype of an old effect object; <paramref name="skip"/> names members that aren't the effect's (an artifact's <c>ramp</c>); <paramref name="key"/> its kind's (an applied effect's <c>type</c>).</summary>
+    public static Effect FromOld(JsonElement raw, string where, IReadOnlyCollection<string>? skip = null, string key = "kind")
     {
-        if (raw.ValueKind != JsonValueKind.Object || !raw.TryGetProperty("kind", out var kind) || kind.ValueKind != JsonValueKind.String)
+        if (raw.ValueKind != JsonValueKind.Object || !raw.TryGetProperty(key, out var kind) || kind.ValueKind != JsonValueKind.String)
             throw new InvalidDataException($"{where}: an effect without a kind");
         if (!Effect.Types.TryGetValue(kind.GetString()!, out var type))
             throw new InvalidDataException($"{where}: an effect kind the port doesn't have: {kind.GetString()}");
@@ -29,7 +29,7 @@ static class OldEffects
         var form = new JsonObject { ["$types"] = Types(shape) };
         foreach (var member in raw.EnumerateObject())
         {
-            if (member.Name == "kind" || skip?.Contains(member.Name) == true || member.Value.ValueKind == JsonValueKind.Null)
+            if (member.Name == key || skip?.Contains(member.Name) == true || member.Value.ValueKind == JsonValueKind.Null)
                 continue;
             if (shape.Field(member.Name) is not { } field || field.JsonName != member.Name)
                 throw new InvalidDataException($"{where}: {kind.GetString()} has no field {member.Name}");
@@ -44,6 +44,9 @@ static class OldEffects
             throw new InvalidDataException($"{where}: {kind.GetString()} can't hold {raw.GetRawText()}: {e.Message}", e);
         }
     }
+
+    /// <summary>Whether an old applied effect's <c>durationTurns</c> are the effect's own: a Frost Glyph's, how long the enemy it catches is slowed.</summary>
+    public static bool IsLaidWithTurns(JsonElement raw) => raw.GetProperty("type").GetString() == "trap-frost-glyph";
 
     /// <summary>An effect as its old object: <c>kind</c>, then each field under its JSON name, those at their defaults left out.</summary>
     public static JsonObject ToOld(Effect effect)
@@ -72,6 +75,23 @@ static class OldEffects
             old.Remove(name);
         var type = Effect.Types[old["kind"]!.GetValue<string>()];
         Strip(old, RecordShape.Of(type));
+        return JsonDocument.Parse(old.ToJsonString()).RootElement.Clone();
+    }
+
+    /// <summary>An old consumable with each of its effects, and what follows them, as <see cref="Comparable"/> does an artifact's: the effect's members at their field's default left out.</summary>
+    public static JsonElement ComparableApplied(JsonElement consumable)
+    {
+        static void Each(JsonArray effects)
+        {
+            foreach (var effect in effects.OfType<JsonObject>())
+            {
+                Strip(effect, RecordShape.Of(Effect.Types[effect["type"]!.GetValue<string>()]));
+                if (effect["aftermath"] is JsonArray aftermath)
+                    Each(aftermath);
+            }
+        }
+        var old = JsonNode.Parse(consumable.GetRawText())!.AsObject();
+        Each(old["effects"]!.AsArray());
         return JsonDocument.Parse(old.ToJsonString()).RootElement.Clone();
     }
 

@@ -1,0 +1,3 @@
+effect.aftermath 1
+  1 effect: effect (required)
+  2 durationTurns: int32 = 1

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Warpaint Clay",
+  "rarity": "uncommon",
+  "description": "The red clay orcs paint themselves with before battle.",
+  "priceSilver": 180,
+  "order": 220
+}

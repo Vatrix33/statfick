@@ -1,0 +1,56 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1,
+    "effect.restore-mana": 1,
+    "effect.cure": 1,
+    "effect.debuff-immune": 1
+  },
+  "name": "Panacea",
+  "rarity": "legendary",
+  "description": "Heals 40% of max HP and Mana, removes every negative effect, and none can take hold. The immunity lasts 2 turns.",
+  "priceSilver": 20000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 0,
+        "maxPercent": 40
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.restore-mana",
+        "amount": 0,
+        "maxPercent": 40
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.cure",
+        "amount": 99,
+        "poisonFirst": false
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.debuff-immune"
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 2,
+      "aftermath": []
+    }
+  ],
+  "order": 580
+}

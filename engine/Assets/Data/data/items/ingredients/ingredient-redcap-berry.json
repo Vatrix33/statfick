@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Redcap Berry",
+  "rarity": "common",
+  "description": "A tart red berry from forest edges; bears gorge on them.",
+  "priceSilver": 40,
+  "order": 20
+}

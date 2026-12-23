@@ -1,0 +1,31 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.element-resistance-percent": 2
+  },
+  "name": "Emberward Tonic",
+  "rarity": "common",
+  "description": "+20% Fire resistance. Lasts 4 turns.",
+  "priceSilver": 400,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.element-resistance-percent",
+        "amount": 20,
+        "element": "",
+        "elements": [
+          "fire"
+        ]
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 270
+}

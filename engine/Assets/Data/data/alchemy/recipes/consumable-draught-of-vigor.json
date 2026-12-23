@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-draught-of-vigor",
+  "ingredients": [
+    "ingredient-wolf-fang",
+    "ingredient-bear-fat",
+    "ingredient-meadowmint"
+  ],
+  "knownFromStart": false,
+  "order": 110
+}

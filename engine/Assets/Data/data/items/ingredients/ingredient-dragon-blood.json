@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Dragon Blood",
+  "rarity": "epic",
+  "description": "Dragon blood, smoking and red-gold; a little goes a long way.",
+  "priceSilver": 2500,
+  "order": 470
+}

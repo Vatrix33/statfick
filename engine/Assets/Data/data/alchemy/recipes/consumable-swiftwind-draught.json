@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-swiftwind-draught",
+  "ingredients": [
+    "ingredient-griffon-down",
+    "ingredient-harpy-feather",
+    "ingredient-meadowmint"
+  ],
+  "knownFromStart": false,
+  "order": 140
+}

@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.stun-chance": 1,
+    "effect.root-ap": 1
+  },
+  "name": "Paralytic Toxin",
+  "rarity": "rare",
+  "description": "Thrown at an enemy: 35% chance to stun it for 1 turn, and it loses 1 AP on its next turn. Lasts 1 turn. Bosses take it at half strength.",
+  "priceSilver": 3500,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.stun-chance",
+        "amount": 35
+      },
+      "recipient": "target",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.root-ap",
+        "amount": 1
+      },
+      "recipient": "target",
+      "aftermath": []
+    }
+  ],
+  "order": 660
+}

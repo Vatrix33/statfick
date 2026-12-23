@@ -1,0 +1,45 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.spell-power-percent": 2,
+    "effect.spell-cost-percent": 2
+  },
+  "name": "Archmage's Elixir",
+  "rarity": "epic",
+  "description": "+30% spell power, and spells cost 25% less Mana. Lasts 3 turns.",
+  "priceSilver": 9000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "",
+        "amount": 30,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.spell-cost-percent",
+        "amount": 25,
+        "namePrefix": "",
+        "element": "",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 550
+}

@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-manaflow-tonic",
+  "ingredients": [
+    "ingredient-clearwater-moss",
+    "ingredient-elemental-essence",
+    "ingredient-jungle-orchid"
+  ],
+  "knownFromStart": false,
+  "order": 290
+}

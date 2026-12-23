@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-phoenix-tonic",
+  "ingredients": [
+    "ingredient-phoenix-ash",
+    "ingredient-ember-moss",
+    "ingredient-sunfruit"
+  ],
+  "knownFromStart": false,
+  "order": 450
+}

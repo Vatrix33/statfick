@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Grubroot",
+  "rarity": "common",
+  "description": "A knobbly root goblins chew; it sharpens the mind more than the teeth.",
+  "priceSilver": 40,
+  "order": 140
+}

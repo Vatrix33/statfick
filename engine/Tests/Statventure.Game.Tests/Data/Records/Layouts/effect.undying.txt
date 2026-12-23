@@ -1,0 +1,2 @@
+effect.undying 1
+  1 healPercent: float64 = 0

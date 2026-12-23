@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-paralytic-toxin",
+  "ingredients": [
+    "ingredient-lamia-venom",
+    "ingredient-glowcap",
+    "ingredient-imp-horn"
+  ],
+  "knownFromStart": false,
+  "order": 570
+}

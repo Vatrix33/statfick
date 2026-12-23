@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.poison-dot": 1
+  },
+  "name": "Toxic Vial",
+  "rarity": "common",
+  "description": "Thrown at an enemy: nature damage of 6 plus 2% of its max HP at the start of each of its turns. Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 350,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.poison-dot",
+        "amount": 6,
+        "percentMaxHp": 2
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 600
+}

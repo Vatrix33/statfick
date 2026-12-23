@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-barkskin-tonic",
+  "ingredients": [
+    "ingredient-oakbark",
+    "ingredient-stonebloom-lichen",
+    "ingredient-bear-fat"
+  ],
+  "knownFromStart": false,
+  "order": 130
+}

@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.restore-mana": 1
+  },
+  "name": "Potion of Superior Mana",
+  "rarity": "epic",
+  "description": "Restores 40 Mana plus 20% of the target's maximum Mana.",
+  "priceSilver": 7000,
+  "use": "potion",
+  "resource": "mana",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.restore-mana",
+        "amount": 40,
+        "maxPercent": 20
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 170
+}

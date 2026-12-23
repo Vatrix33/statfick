@@ -321,14 +321,32 @@ public sealed record DamagePercentVsRace : Effect
     [Field(2)] [Help(EffectHelp.Races)] public IReadOnlyList<string> RaceIds { get; init; } = [];
 }
 
-/// <summary><c>element-resistance-percent</c>: damage of one element taken − amount % (combat.js 1811).</summary>
-[Record("effect.element-resistance-percent", 1)]
+/// <summary>
+/// <c>element-resistance-percent</c>: an element's damage taken − amount %, added to the race's and the armour's resistance
+/// (combat.js 1811). Version 2 (GM6 step A2) adds the wards' list: a consumable's effect is of every element it names, or of
+/// every element there is when it names none (combat.js 1813); an artifact's is of its one element (its check).
+/// </summary>
+[Record("effect.element-resistance-percent", 2)]
 [Kind("Element resistance percent")]
-[Help("Damage of one element hurts the character less.")]
+[Help("Damage of one element, some or all hurts the character less (or more).")]
 public sealed record ElementResistancePercent : Effect
 {
-    [Field(1)] [Help("The percentage taken off damage of the element.")] [Unit("%")] public double Amount { get; init; }
-    [Field(2)] [Help("The element, in small letters (fire, holy …).")] public string Element { get; init; } = "";
+    [Field(1)] [Help("The percentage taken off damage of the element (below 0: more damage).")] [Unit("%")] public double Amount { get; init; }
+    [Field(2)] [Help("An artifact's element, in small letters (fire, holy …); a consumable's elements are the list below.")] public string Element { get; init; } = "";
+    [Field(3)] [Help("A consumable's elements (none: every element). An artifact names one element above and leaves this empty.")]
+    [Choices("basic", "fire", "water", "holy", "lightning", "blood", "dark", "ice", "earth", "wind", "nature", "death")]
+    public IReadOnlyList<string> Elements { get; init; } = [];
+
+    /// <summary>Version 1 (GM3 step 8): the artifacts' fields.</summary>
+    [Record("effect.element-resistance-percent", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public double Amount { get; init; }
+        [Field(2)] public string Element { get; init; } = "";
+
+        /// <summary>Every field kept; no list.</summary>
+        public ElementResistancePercent Upgrade() => new() { Amount = Amount, Element = Element };
+    }
 }
 
 /// <summary><c>healing-received-percent</c>: healing received in battle + amount % (combat.js 503–507; a masterwork's too).</summary>

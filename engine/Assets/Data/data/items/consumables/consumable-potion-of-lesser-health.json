@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1
+  },
+  "name": "Potion of Lesser Health",
+  "rarity": "common",
+  "description": "Heals 25 HP plus 10% of the target's maximum HP.",
+  "priceSilver": 450,
+  "use": "potion",
+  "resource": "health",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 25,
+        "maxPercent": 10
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 100
+}

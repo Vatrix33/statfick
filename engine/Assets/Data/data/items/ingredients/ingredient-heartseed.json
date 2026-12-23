@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Heartseed",
+  "rarity": "legendary",
+  "description": "A seed from the heart of the oldest jungle, warm and beating faintly.",
+  "priceSilver": 7000,
+  "order": 540
+}

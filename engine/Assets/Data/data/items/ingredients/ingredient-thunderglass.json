@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Thunderglass",
+  "rarity": "rare",
+  "description": "Sand fused by lightning into twisting glass, still crackling.",
+  "priceSilver": 800,
+  "order": 400
+}

@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.debuff-immune": 1
+  },
+  "name": "Elixir of the Unbroken",
+  "rarity": "epic",
+  "description": "Immune to every negative effect (those you have stay). Lasts 3 turns.",
+  "priceSilver": 8000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.debuff-immune"
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 510
+}

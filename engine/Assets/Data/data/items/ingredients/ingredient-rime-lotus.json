@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Rime Lotus",
+  "rarity": "rare",
+  "description": "A white lotus that blooms under ice and keeps the cold in its petals.",
+  "priceSilver": 800,
+  "order": 390
+}

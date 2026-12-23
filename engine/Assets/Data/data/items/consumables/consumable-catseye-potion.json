@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.defense-percent": 1
+  },
+  "name": "Catseye Potion",
+  "rarity": "uncommon",
+  "description": "+15% Evasion. Lasts 3 turns.",
+  "priceSilver": 1000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 15
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 320
+}

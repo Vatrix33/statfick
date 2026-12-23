@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-steadfastness",
+  "ingredients": [
+    "ingredient-stonebloom-lichen",
+    "ingredient-treant-heartwood",
+    "ingredient-giant-marrow"
+  ],
+  "knownFromStart": false,
+  "order": 330
+}

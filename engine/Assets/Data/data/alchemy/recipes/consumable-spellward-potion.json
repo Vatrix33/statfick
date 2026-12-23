@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-spellward-potion",
+  "ingredients": [
+    "ingredient-elemental-essence",
+    "ingredient-saltcrust",
+    "ingredient-satyrs-laurel"
+  ],
+  "knownFromStart": false,
+  "order": 220
+}

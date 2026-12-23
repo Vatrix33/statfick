@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-bulwark-potion",
+  "ingredients": [
+    "ingredient-treant-heartwood",
+    "ingredient-obsidian-flake",
+    "ingredient-stonebloom-lichen"
+  ],
+  "knownFromStart": false,
+  "order": 360
+}

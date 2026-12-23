@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Siren Pearl",
+  "rarity": "rare",
+  "description": "A pearl that hums faintly, as a siren's song.",
+  "priceSilver": 900,
+  "order": 380
+}

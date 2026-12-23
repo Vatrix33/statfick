@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-mending-draught",
+  "ingredients": [
+    "ingredient-meadowmint",
+    "ingredient-oakbark",
+    "ingredient-clearwater-moss"
+  ],
+  "knownFromStart": false,
+  "order": 170
+}

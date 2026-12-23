@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Merfolk Scale",
+  "rarity": "uncommon",
+  "description": "A pearly scale from merfolk, cold and slick.",
+  "priceSilver": 220,
+  "order": 210
+}

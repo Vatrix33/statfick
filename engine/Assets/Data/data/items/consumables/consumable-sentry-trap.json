@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-sentry": 1
+  },
+  "name": "Sentry Trap",
+  "rarity": "common",
+  "description": "Place around yourself or an ally. When an enemy attacks them, deal either 25 damage or 10% of that enemy's maximum HP, whichever is lower.",
+  "priceSilver": 200,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-sentry",
+        "amount": 10,
+        "cap": 25
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 40
+}

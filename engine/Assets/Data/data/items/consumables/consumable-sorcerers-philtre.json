@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.spell-power-percent": 2
+  },
+  "name": "Sorcerer's Philtre",
+  "rarity": "rare",
+  "description": "+30% spell power. Lasts 3 turns.",
+  "priceSilver": 3500,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "",
+        "amount": 30,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 410
+}

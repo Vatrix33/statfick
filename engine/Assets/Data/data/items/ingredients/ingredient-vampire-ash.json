@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Vampire Ash",
+  "rarity": "rare",
+  "description": "Grey ash from a slain vampire; it drinks the light around it.",
+  "priceSilver": 800,
+  "order": 430
+}

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.element-resistance-percent": 2
+  },
+  "name": "Hexing Vial",
+  "rarity": "rare",
+  "description": "Thrown at an enemy: -20% resistance to every element. Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 3200,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.element-resistance-percent",
+        "amount": -20,
+        "element": "",
+        "elements": []
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 670
+}

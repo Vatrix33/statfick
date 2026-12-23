@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "2e4a6ea9e033bfadd571fd72cbd3b9ec77843eb81577d6df632b4e53c72328ed",
+  "data": "fe461f63deb7c885056b10b0a608767a6a57df1274076c3d0054e977d1d8414b",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -144,6 +144,68 @@
     "audio/themes/verdant-reach": "audio.theme",
     "audio/themes/verdigris-jungle": "audio.theme",
     "audio/themes/zik-lun-armored-hulk": "audio.theme",
+    "data/alchemy/recipes/consumable-antidote": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-arcane-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-archmages-elixir": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-barkskin-tonic": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-berserkers-brew": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-blinding-powder": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-bloodroot-tonic": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-bulwark-potion": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-catseye-potion": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-clarity-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-corrosive-flask": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-deathcap-essence": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-draught-of-haste": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-draught-of-vigor": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-duelists-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-elixir-of-ascendance": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-elixir-of-kinship": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-elixir-of-might": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-elixir-of-renewal": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-elixir-of-the-unbroken": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-emberward-tonic": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-enfeebling-vial": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-giantsbane-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-grave-ward": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-hawkeye-drops": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-hexing-vial": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-manaflow-tonic": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-mending-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-mindrot-toxin": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-mindspark-tonic": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-panacea": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-paralytic-toxin": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-phoenix-tonic": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-piercing-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-plague-bomb": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-greater-health": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-greater-mana": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-health": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-lesser-health": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-lesser-mana": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-mana": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-precision": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-steadfastness": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-superior-health": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-superior-mana": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-ultimate-health": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-potion-of-ultimate-mana": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-prismatic-ward": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-purging-elixir": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-sluggards-dust": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-sorcerers-philtre": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-spellward-potion": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-stoneskin-potion": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-storm-ward": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-swiftwind-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-tidal-ward": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-titans-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-toxic-vial": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-undying-draught": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-viper-flask": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-wraithstep-elixir": "alchemy.recipe",
+    "data/alchemy/recipes/consumable-wyrmbane-venom": "alchemy.recipe",
     "data/forge/armor-parts/face": "forge.armor-part",
     "data/forge/armor-parts/fittings": "forge.armor-part",
     "data/forge/armor-parts/grip": "forge.armor-part",
@@ -449,6 +511,133 @@
     "data/items/artifacts/artifact-windrunner-anklet-artifact": "item.artifact",
     "data/items/artifacts/artifact-worldtree-acorn-artifact": "item.artifact",
     "data/items/artifacts/artifact-wraithguard-artifact": "item.artifact",
+    "data/items/consumables/consumable-antidote": "item.consumable",
+    "data/items/consumables/consumable-arcane-draught": "item.consumable",
+    "data/items/consumables/consumable-archmages-elixir": "item.consumable",
+    "data/items/consumables/consumable-barkskin-tonic": "item.consumable",
+    "data/items/consumables/consumable-berserkers-brew": "item.consumable",
+    "data/items/consumables/consumable-blinding-powder": "item.consumable",
+    "data/items/consumables/consumable-bloodroot-tonic": "item.consumable",
+    "data/items/consumables/consumable-bulwark-potion": "item.consumable",
+    "data/items/consumables/consumable-camping-supplies": "item.consumable",
+    "data/items/consumables/consumable-catseye-potion": "item.consumable",
+    "data/items/consumables/consumable-clarity-draught": "item.consumable",
+    "data/items/consumables/consumable-corrosive-flask": "item.consumable",
+    "data/items/consumables/consumable-deathcap-essence": "item.consumable",
+    "data/items/consumables/consumable-draught-of-haste": "item.consumable",
+    "data/items/consumables/consumable-draught-of-vigor": "item.consumable",
+    "data/items/consumables/consumable-duelists-draught": "item.consumable",
+    "data/items/consumables/consumable-elixir-of-ascendance": "item.consumable",
+    "data/items/consumables/consumable-elixir-of-kinship": "item.consumable",
+    "data/items/consumables/consumable-elixir-of-might": "item.consumable",
+    "data/items/consumables/consumable-elixir-of-renewal": "item.consumable",
+    "data/items/consumables/consumable-elixir-of-the-unbroken": "item.consumable",
+    "data/items/consumables/consumable-emberward-tonic": "item.consumable",
+    "data/items/consumables/consumable-enfeebling-vial": "item.consumable",
+    "data/items/consumables/consumable-frost-glyph": "item.consumable",
+    "data/items/consumables/consumable-giantsbane-draught": "item.consumable",
+    "data/items/consumables/consumable-grave-ward": "item.consumable",
+    "data/items/consumables/consumable-gravity-well": "item.consumable",
+    "data/items/consumables/consumable-hawkeye-drops": "item.consumable",
+    "data/items/consumables/consumable-hexing-vial": "item.consumable",
+    "data/items/consumables/consumable-manaflow-tonic": "item.consumable",
+    "data/items/consumables/consumable-mending-draught": "item.consumable",
+    "data/items/consumables/consumable-mindrot-toxin": "item.consumable",
+    "data/items/consumables/consumable-mindspark-tonic": "item.consumable",
+    "data/items/consumables/consumable-panacea": "item.consumable",
+    "data/items/consumables/consumable-paralytic-toxin": "item.consumable",
+    "data/items/consumables/consumable-phoenix-tonic": "item.consumable",
+    "data/items/consumables/consumable-piercing-draught": "item.consumable",
+    "data/items/consumables/consumable-plague-bomb": "item.consumable",
+    "data/items/consumables/consumable-potion-of-greater-health": "item.consumable",
+    "data/items/consumables/consumable-potion-of-greater-mana": "item.consumable",
+    "data/items/consumables/consumable-potion-of-health": "item.consumable",
+    "data/items/consumables/consumable-potion-of-lesser-health": "item.consumable",
+    "data/items/consumables/consumable-potion-of-lesser-mana": "item.consumable",
+    "data/items/consumables/consumable-potion-of-mana": "item.consumable",
+    "data/items/consumables/consumable-potion-of-precision": "item.consumable",
+    "data/items/consumables/consumable-potion-of-steadfastness": "item.consumable",
+    "data/items/consumables/consumable-potion-of-superior-health": "item.consumable",
+    "data/items/consumables/consumable-potion-of-superior-mana": "item.consumable",
+    "data/items/consumables/consumable-potion-of-ultimate-health": "item.consumable",
+    "data/items/consumables/consumable-potion-of-ultimate-mana": "item.consumable",
+    "data/items/consumables/consumable-prismatic-ward": "item.consumable",
+    "data/items/consumables/consumable-purging-elixir": "item.consumable",
+    "data/items/consumables/consumable-sentry-trap": "item.consumable",
+    "data/items/consumables/consumable-sluggards-dust": "item.consumable",
+    "data/items/consumables/consumable-smoke-trap": "item.consumable",
+    "data/items/consumables/consumable-sorcerers-philtre": "item.consumable",
+    "data/items/consumables/consumable-spell-rune-trap": "item.consumable",
+    "data/items/consumables/consumable-spellward-potion": "item.consumable",
+    "data/items/consumables/consumable-spring-trap": "item.consumable",
+    "data/items/consumables/consumable-stoneskin-potion": "item.consumable",
+    "data/items/consumables/consumable-storm-ward": "item.consumable",
+    "data/items/consumables/consumable-swiftwind-draught": "item.consumable",
+    "data/items/consumables/consumable-tidal-ward": "item.consumable",
+    "data/items/consumables/consumable-titans-draught": "item.consumable",
+    "data/items/consumables/consumable-toxic-vial": "item.consumable",
+    "data/items/consumables/consumable-tripwire": "item.consumable",
+    "data/items/consumables/consumable-undying-draught": "item.consumable",
+    "data/items/consumables/consumable-viper-flask": "item.consumable",
+    "data/items/consumables/consumable-weighted-net": "item.consumable",
+    "data/items/consumables/consumable-wraithstep-elixir": "item.consumable",
+    "data/items/consumables/consumable-wyrmbane-venom": "item.consumable",
+    "data/items/ingredients/ingredient-abyssal-thorn": "item.ingredient",
+    "data/items/ingredients/ingredient-bear-fat": "item.ingredient",
+    "data/items/ingredients/ingredient-blood-glass": "item.ingredient",
+    "data/items/ingredients/ingredient-bogbean": "item.ingredient",
+    "data/items/ingredients/ingredient-bone-dust": "item.ingredient",
+    "data/items/ingredients/ingredient-brimstone-heart": "item.ingredient",
+    "data/items/ingredients/ingredient-clearwater-moss": "item.ingredient",
+    "data/items/ingredients/ingredient-cloudbreak-edelweiss": "item.ingredient",
+    "data/items/ingredients/ingredient-dragon-blood": "item.ingredient",
+    "data/items/ingredients/ingredient-dryad-sap": "item.ingredient",
+    "data/items/ingredients/ingredient-dune-thistle": "item.ingredient",
+    "data/items/ingredients/ingredient-elemental-essence": "item.ingredient",
+    "data/items/ingredients/ingredient-ember-moss": "item.ingredient",
+    "data/items/ingredients/ingredient-frostpine-needle": "item.ingredient",
+    "data/items/ingredients/ingredient-giant-marrow": "item.ingredient",
+    "data/items/ingredients/ingredient-glass-sand": "item.ingredient",
+    "data/items/ingredients/ingredient-glowcap": "item.ingredient",
+    "data/items/ingredients/ingredient-gravecrown-moss": "item.ingredient",
+    "data/items/ingredients/ingredient-griffon-down": "item.ingredient",
+    "data/items/ingredients/ingredient-grubroot": "item.ingredient",
+    "data/items/ingredients/ingredient-harpy-feather": "item.ingredient",
+    "data/items/ingredients/ingredient-heartseed": "item.ingredient",
+    "data/items/ingredients/ingredient-imp-horn": "item.ingredient",
+    "data/items/ingredients/ingredient-jungle-orchid": "item.ingredient",
+    "data/items/ingredients/ingredient-lamia-venom": "item.ingredient",
+    "data/items/ingredients/ingredient-meadowmint": "item.ingredient",
+    "data/items/ingredients/ingredient-merfolk-scale": "item.ingredient",
+    "data/items/ingredients/ingredient-mire-bulb": "item.ingredient",
+    "data/items/ingredients/ingredient-moonshade-lily": "item.ingredient",
+    "data/items/ingredients/ingredient-nightshade": "item.ingredient",
+    "data/items/ingredients/ingredient-oakbark": "item.ingredient",
+    "data/items/ingredients/ingredient-obsidian-flake": "item.ingredient",
+    "data/items/ingredients/ingredient-old-growth-amber": "item.ingredient",
+    "data/items/ingredients/ingredient-phoenix-ash": "item.ingredient",
+    "data/items/ingredients/ingredient-redcap-berry": "item.ingredient",
+    "data/items/ingredients/ingredient-rime-lotus": "item.ingredient",
+    "data/items/ingredients/ingredient-riverreed": "item.ingredient",
+    "data/items/ingredients/ingredient-saltcrust": "item.ingredient",
+    "data/items/ingredients/ingredient-satyrs-laurel": "item.ingredient",
+    "data/items/ingredients/ingredient-siren-pearl": "item.ingredient",
+    "data/items/ingredients/ingredient-soulglass-shard": "item.ingredient",
+    "data/items/ingredients/ingredient-spirit-dew": "item.ingredient",
+    "data/items/ingredients/ingredient-starfall-dust": "item.ingredient",
+    "data/items/ingredients/ingredient-stonebloom-lichen": "item.ingredient",
+    "data/items/ingredients/ingredient-stormcap": "item.ingredient",
+    "data/items/ingredients/ingredient-stormfeather": "item.ingredient",
+    "data/items/ingredients/ingredient-sunfruit": "item.ingredient",
+    "data/items/ingredients/ingredient-sunheart-ember": "item.ingredient",
+    "data/items/ingredients/ingredient-thunderglass": "item.ingredient",
+    "data/items/ingredients/ingredient-tomb-myrrh": "item.ingredient",
+    "data/items/ingredients/ingredient-treant-heartwood": "item.ingredient",
+    "data/items/ingredients/ingredient-troll-blood": "item.ingredient",
+    "data/items/ingredients/ingredient-vampire-ash": "item.ingredient",
+    "data/items/ingredients/ingredient-warpaint-clay": "item.ingredient",
+    "data/items/ingredients/ingredient-wolf-fang": "item.ingredient",
+    "data/items/ingredients/ingredient-wyrm-scale": "item.ingredient",
     "data/items/key-items/key-item-blood-crystal": "item.key-item",
     "data/items/key-items/key-item-gem-of-false-dreams": "item.key-item",
     "data/items/key-items/key-item-phylactery-core": "item.key-item",
@@ -12860,6 +13049,936 @@
           "audio/percussion/tom",
           "audio/percussion/war",
           "audio/rooms/hall"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-antidote",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-antidote",
+          "data/items/ingredients/ingredient-mire-bulb",
+          "data/items/ingredients/ingredient-riverreed",
+          "data/items/ingredients/ingredient-saltcrust"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-arcane-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-arcane-draught",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-glowcap",
+          "data/items/ingredients/ingredient-spirit-dew"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-archmages-elixir",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-archmages-elixir",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-moonshade-lily",
+          "data/items/ingredients/ingredient-siren-pearl"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-barkskin-tonic",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-barkskin-tonic",
+          "data/items/ingredients/ingredient-bear-fat",
+          "data/items/ingredients/ingredient-oakbark",
+          "data/items/ingredients/ingredient-stonebloom-lichen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-berserkers-brew",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-berserkers-brew",
+          "data/items/ingredients/ingredient-imp-horn",
+          "data/items/ingredients/ingredient-troll-blood",
+          "data/items/ingredients/ingredient-warpaint-clay"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-blinding-powder",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-blinding-powder",
+          "data/items/ingredients/ingredient-dune-thistle",
+          "data/items/ingredients/ingredient-saltcrust",
+          "data/items/ingredients/ingredient-stonebloom-lichen"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-bloodroot-tonic",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-bloodroot-tonic",
+          "data/items/ingredients/ingredient-bogbean",
+          "data/items/ingredients/ingredient-dryad-sap",
+          "data/items/ingredients/ingredient-redcap-berry"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-bulwark-potion",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-bulwark-potion",
+          "data/items/ingredients/ingredient-obsidian-flake",
+          "data/items/ingredients/ingredient-stonebloom-lichen",
+          "data/items/ingredients/ingredient-treant-heartwood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-catseye-potion",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-catseye-potion",
+          "data/items/ingredients/ingredient-griffon-down",
+          "data/items/ingredients/ingredient-harpy-feather",
+          "data/items/ingredients/ingredient-jungle-orchid"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-clarity-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-clarity-draught",
+          "data/items/ingredients/ingredient-riverreed",
+          "data/items/ingredients/ingredient-saltcrust",
+          "data/items/ingredients/ingredient-sunfruit"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-corrosive-flask",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-corrosive-flask",
+          "data/items/ingredients/ingredient-ember-moss",
+          "data/items/ingredients/ingredient-mire-bulb",
+          "data/items/ingredients/ingredient-saltcrust"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-deathcap-essence",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-deathcap-essence",
+          "data/items/ingredients/ingredient-gravecrown-moss",
+          "data/items/ingredients/ingredient-lamia-venom",
+          "data/items/ingredients/ingredient-vampire-ash"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-draught-of-haste",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-draught-of-haste",
+          "data/items/ingredients/ingredient-cloudbreak-edelweiss",
+          "data/items/ingredients/ingredient-stormfeather",
+          "data/items/ingredients/ingredient-thunderglass"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-draught-of-vigor",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-draught-of-vigor",
+          "data/items/ingredients/ingredient-bear-fat",
+          "data/items/ingredients/ingredient-meadowmint",
+          "data/items/ingredients/ingredient-wolf-fang"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-duelists-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-duelists-draught",
+          "data/items/ingredients/ingredient-glass-sand",
+          "data/items/ingredients/ingredient-harpy-feather",
+          "data/items/ingredients/ingredient-stormfeather"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-elixir-of-ascendance",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-elixir-of-ascendance",
+          "data/items/ingredients/ingredient-dragon-blood",
+          "data/items/ingredients/ingredient-giant-marrow",
+          "data/items/ingredients/ingredient-sunheart-ember"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-elixir-of-kinship",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-elixir-of-kinship",
+          "data/items/ingredients/ingredient-cloudbreak-edelweiss",
+          "data/items/ingredients/ingredient-dragon-blood",
+          "data/items/ingredients/ingredient-starfall-dust"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-elixir-of-might",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-elixir-of-might",
+          "data/items/ingredients/ingredient-troll-blood",
+          "data/items/ingredients/ingredient-warpaint-clay",
+          "data/items/ingredients/ingredient-wolf-fang"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-elixir-of-renewal",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-elixir-of-renewal",
+          "data/items/ingredients/ingredient-dryad-sap",
+          "data/items/ingredients/ingredient-old-growth-amber",
+          "data/items/ingredients/ingredient-troll-blood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-elixir-of-the-unbroken",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-elixir-of-the-unbroken",
+          "data/items/ingredients/ingredient-gravecrown-moss",
+          "data/items/ingredients/ingredient-obsidian-flake",
+          "data/items/ingredients/ingredient-tomb-myrrh"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-emberward-tonic",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-emberward-tonic",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-dune-thistle",
+          "data/items/ingredients/ingredient-saltcrust"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-enfeebling-vial",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-enfeebling-vial",
+          "data/items/ingredients/ingredient-bogbean",
+          "data/items/ingredients/ingredient-bone-dust",
+          "data/items/ingredients/ingredient-nightshade"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-giantsbane-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-giantsbane-draught",
+          "data/items/ingredients/ingredient-blood-glass",
+          "data/items/ingredients/ingredient-brimstone-heart",
+          "data/items/ingredients/ingredient-wyrm-scale"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-grave-ward",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-grave-ward",
+          "data/items/ingredients/ingredient-bone-dust",
+          "data/items/ingredients/ingredient-saltcrust",
+          "data/items/ingredients/ingredient-satyrs-laurel"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-hawkeye-drops",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-hawkeye-drops",
+          "data/items/ingredients/ingredient-harpy-feather",
+          "data/items/ingredients/ingredient-redcap-berry",
+          "data/items/ingredients/ingredient-saltcrust"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-hexing-vial",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-hexing-vial",
+          "data/items/ingredients/ingredient-abyssal-thorn",
+          "data/items/ingredients/ingredient-bone-dust",
+          "data/items/ingredients/ingredient-imp-horn"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-manaflow-tonic",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-manaflow-tonic",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-jungle-orchid"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-mending-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-mending-draught",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-meadowmint",
+          "data/items/ingredients/ingredient-oakbark"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-mindrot-toxin",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-mindrot-toxin",
+          "data/items/ingredients/ingredient-glowcap",
+          "data/items/ingredients/ingredient-nightshade",
+          "data/items/ingredients/ingredient-vampire-ash"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-mindspark-tonic",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-mindspark-tonic",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-grubroot",
+          "data/items/ingredients/ingredient-spirit-dew"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-panacea",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-panacea",
+          "data/items/ingredients/ingredient-dryad-sap",
+          "data/items/ingredients/ingredient-heartseed",
+          "data/items/ingredients/ingredient-moonshade-lily"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-paralytic-toxin",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-paralytic-toxin",
+          "data/items/ingredients/ingredient-glowcap",
+          "data/items/ingredients/ingredient-imp-horn",
+          "data/items/ingredients/ingredient-lamia-venom"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-phoenix-tonic",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-phoenix-tonic",
+          "data/items/ingredients/ingredient-ember-moss",
+          "data/items/ingredients/ingredient-phoenix-ash",
+          "data/items/ingredients/ingredient-sunfruit"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-piercing-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-piercing-draught",
+          "data/items/ingredients/ingredient-glass-sand",
+          "data/items/ingredients/ingredient-warpaint-clay",
+          "data/items/ingredients/ingredient-wyrm-scale"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-plague-bomb",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-plague-bomb",
+          "data/items/ingredients/ingredient-abyssal-thorn",
+          "data/items/ingredients/ingredient-gravecrown-moss",
+          "data/items/ingredients/ingredient-mire-bulb"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-greater-health",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-greater-health",
+          "data/items/ingredients/ingredient-old-growth-amber",
+          "data/items/ingredients/ingredient-redcap-berry",
+          "data/items/ingredients/ingredient-troll-blood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-greater-mana",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-greater-mana",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-siren-pearl"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-health",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-health",
+          "data/items/ingredients/ingredient-dryad-sap",
+          "data/items/ingredients/ingredient-meadowmint",
+          "data/items/ingredients/ingredient-redcap-berry"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-lesser-health",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-lesser-health",
+          "data/items/ingredients/ingredient-meadowmint",
+          "data/items/ingredients/ingredient-redcap-berry",
+          "data/items/ingredients/ingredient-riverreed"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-lesser-mana",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-lesser-mana",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-riverreed",
+          "data/items/ingredients/ingredient-spirit-dew"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-mana",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-mana",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-spirit-dew"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-precision",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-precision",
+          "data/items/ingredients/ingredient-glass-sand",
+          "data/items/ingredients/ingredient-harpy-feather",
+          "data/items/ingredients/ingredient-wolf-fang"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-steadfastness",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-steadfastness",
+          "data/items/ingredients/ingredient-giant-marrow",
+          "data/items/ingredients/ingredient-stonebloom-lichen",
+          "data/items/ingredients/ingredient-treant-heartwood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-superior-health",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-superior-health",
+          "data/items/ingredients/ingredient-old-growth-amber",
+          "data/items/ingredients/ingredient-phoenix-ash",
+          "data/items/ingredients/ingredient-troll-blood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-superior-mana",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-superior-mana",
+          "data/items/ingredients/ingredient-cloudbreak-edelweiss",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-siren-pearl"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-ultimate-health",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-ultimate-health",
+          "data/items/ingredients/ingredient-heartseed",
+          "data/items/ingredients/ingredient-phoenix-ash",
+          "data/items/ingredients/ingredient-troll-blood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-potion-of-ultimate-mana",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-potion-of-ultimate-mana",
+          "data/items/ingredients/ingredient-cloudbreak-edelweiss",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-starfall-dust"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-prismatic-ward",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-prismatic-ward",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-ember-moss",
+          "data/items/ingredients/ingredient-rime-lotus"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-purging-elixir",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-purging-elixir",
+          "data/items/ingredients/ingredient-saltcrust",
+          "data/items/ingredients/ingredient-sunfruit",
+          "data/items/ingredients/ingredient-tomb-myrrh"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-sluggards-dust",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-sluggards-dust",
+          "data/items/ingredients/ingredient-bogbean",
+          "data/items/ingredients/ingredient-frostpine-needle",
+          "data/items/ingredients/ingredient-glowcap"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-sorcerers-philtre",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-sorcerers-philtre",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-glowcap",
+          "data/items/ingredients/ingredient-thunderglass"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-spellward-potion",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-spellward-potion",
+          "data/items/ingredients/ingredient-elemental-essence",
+          "data/items/ingredients/ingredient-saltcrust",
+          "data/items/ingredients/ingredient-satyrs-laurel"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-stoneskin-potion",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-stoneskin-potion",
+          "data/items/ingredients/ingredient-bear-fat",
+          "data/items/ingredients/ingredient-stonebloom-lichen",
+          "data/items/ingredients/ingredient-treant-heartwood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-storm-ward",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-storm-ward",
+          "data/items/ingredients/ingredient-griffon-down",
+          "data/items/ingredients/ingredient-stonebloom-lichen",
+          "data/items/ingredients/ingredient-stormcap"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-swiftwind-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-swiftwind-draught",
+          "data/items/ingredients/ingredient-griffon-down",
+          "data/items/ingredients/ingredient-harpy-feather",
+          "data/items/ingredients/ingredient-meadowmint"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-tidal-ward",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-tidal-ward",
+          "data/items/ingredients/ingredient-clearwater-moss",
+          "data/items/ingredients/ingredient-frostpine-needle",
+          "data/items/ingredients/ingredient-merfolk-scale"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-titans-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-titans-draught",
+          "data/items/ingredients/ingredient-dragon-blood",
+          "data/items/ingredients/ingredient-giant-marrow",
+          "data/items/ingredients/ingredient-troll-blood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-toxic-vial",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-toxic-vial",
+          "data/items/ingredients/ingredient-dune-thistle",
+          "data/items/ingredients/ingredient-grubroot",
+          "data/items/ingredients/ingredient-mire-bulb"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-undying-draught",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-undying-draught",
+          "data/items/ingredients/ingredient-phoenix-ash",
+          "data/items/ingredients/ingredient-soulglass-shard",
+          "data/items/ingredients/ingredient-troll-blood"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-viper-flask",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-viper-flask",
+          "data/items/ingredients/ingredient-bogbean",
+          "data/items/ingredients/ingredient-mire-bulb",
+          "data/items/ingredients/ingredient-nightshade"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-wraithstep-elixir",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-wraithstep-elixir",
+          "data/items/ingredients/ingredient-griffon-down",
+          "data/items/ingredients/ingredient-nightshade",
+          "data/items/ingredients/ingredient-vampire-ash"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "data/alchemy/recipes/consumable-wyrmbane-venom",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "data/items/consumables/consumable-wyrmbane-venom",
+          "data/items/ingredients/ingredient-lamia-venom",
+          "data/items/ingredients/ingredient-nightshade",
+          "data/items/ingredients/ingredient-wyrm-scale"
         ],
         "folders": [],
         "everything": false

@@ -1,0 +1,2 @@
+effect.rise-again-percent 1
+  1 amount: float64 = 0

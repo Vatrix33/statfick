@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1
+  },
+  "name": "Potion of Health",
+  "rarity": "uncommon",
+  "description": "Heals 50 HP plus 15% of the target's maximum HP.",
+  "priceSilver": 1200,
+  "use": "potion",
+  "resource": "health",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 50,
+        "maxPercent": 15
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 110
+}

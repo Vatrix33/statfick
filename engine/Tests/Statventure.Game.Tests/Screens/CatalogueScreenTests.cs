@@ -118,7 +118,7 @@ public class CatalogueScreenTests
         t.Open();
         Assert.Null(t.Screen.Slot);
         Assert.Equal("", t.Search.Value);
-        Assert.Equal(186, t.Rows.Count);
+        Assert.Equal(313, t.Rows.Count);
     }
 
     [Fact]
@@ -137,7 +137,7 @@ public class CatalogueScreenTests
         t.H.Key("Escape", "Escape");
         Assert.Empty(t.H.Ui.Windows.Layers);
         t.Open();
-        Assert.Equal(("all", "all", 186), (t.Screen.Filter, t.ActiveFilters, t.Rows.Count));
+        Assert.Equal(("all", "all", 313), (t.Screen.Filter, t.ActiveFilters, t.Rows.Count));
     }
 
     [Fact]
@@ -327,18 +327,18 @@ public class CatalogueScreenTests
         expected.AddRange(forge.Tables.Masterworks.Keys.Select(key => forge.Encode(forge.GenerateMasterwork(key, 30, Half)!)));
         expected.AddRange(CatalogueMarkup.CatalogueItems(Rules(t)).Select(item => item.Id));
         var stills = t.Views.Calls.Where(c => c.StartsWith("still ", StringComparison.Ordinal)).Select(c => c[6..]).ToList();
-        Assert.Equal(expected, stills.TakeLast(186));
-        Assert.Equal(surfaces, t.Views.Shown.TakeLast(186));
+        Assert.Equal(expected, stills.TakeLast(313));
+        Assert.Equal(surfaces, t.Views.Shown.TakeLast(313));
         Assert.All(expected.Take(72), id => Assert.True(Rules(t).Get(id) is not null, id));
 
         // A filter writes the list again: every row's picture let go, the new rows' shown, the samples the same.
         var shown = t.Views.Shown.Count;
         t.Views.Calls.Clear();
         t.Filter("weapon");
-        Assert.Equal(186, t.Views.Calls.Count(c => c == "hide"));
+        Assert.Equal(313, t.Views.Calls.Count(c => c == "hide"));
         Assert.Equal(expected.Take(23).Concat(expected.Skip(35).Take(37).Where(id => id.StartsWith("weapon-", StringComparison.Ordinal))),
             t.Views.Calls.Where(c => c.StartsWith("still ", StringComparison.Ordinal)).Select(c => c[6..]));
-        Assert.Equal(shown - 186 + 48, t.Views.Shown.Count);
+        Assert.Equal(shown - 313 + 48, t.Views.Shown.Count);
 
         // At another level the forge rows' samples are made at it (kept by level as well as by type). At Level 60 a piece has
         // two rune slots, which the draws of 0.5 leave empty with the old forge rows' fill chance of 0.3.

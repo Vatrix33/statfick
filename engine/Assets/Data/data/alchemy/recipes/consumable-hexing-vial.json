@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-hexing-vial",
+  "ingredients": [
+    "ingredient-abyssal-thorn",
+    "ingredient-imp-horn",
+    "ingredient-bone-dust"
+  ],
+  "knownFromStart": false,
+  "order": 580
+}

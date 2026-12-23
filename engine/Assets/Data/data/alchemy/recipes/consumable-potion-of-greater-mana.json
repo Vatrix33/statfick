@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-greater-mana",
+  "ingredients": [
+    "ingredient-clearwater-moss",
+    "ingredient-elemental-essence",
+    "ingredient-siren-pearl"
+  ],
+  "knownFromStart": false,
+  "order": 80
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Saltcrust",
+  "rarity": "common",
+  "description": "A crust of coarse salt scraped from salt flats and shores.",
+  "priceSilver": 40,
+  "order": 120
+}

@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-wyrmbane-venom",
+  "ingredients": [
+    "ingredient-lamia-venom",
+    "ingredient-nightshade",
+    "ingredient-wyrm-scale"
+  ],
+  "knownFromStart": false,
+  "order": 590
+}

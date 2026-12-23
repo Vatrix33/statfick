@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-berserkers-brew",
+  "ingredients": [
+    "ingredient-troll-blood",
+    "ingredient-warpaint-clay",
+    "ingredient-imp-horn"
+  ],
+  "knownFromStart": false,
+  "order": 310
+}

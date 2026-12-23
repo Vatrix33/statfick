@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-superior-mana",
+  "ingredients": [
+    "ingredient-elemental-essence",
+    "ingredient-siren-pearl",
+    "ingredient-cloudbreak-edelweiss"
+  ],
+  "knownFromStart": false,
+  "order": 90
+}

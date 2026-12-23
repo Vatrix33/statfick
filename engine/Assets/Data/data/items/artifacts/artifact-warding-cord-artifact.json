@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.first-hit-guard-percent": 1
   },
   "name": "Warding Cord",

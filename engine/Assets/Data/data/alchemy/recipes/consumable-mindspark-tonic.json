@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-mindspark-tonic",
+  "ingredients": [
+    "ingredient-spirit-dew",
+    "ingredient-clearwater-moss",
+    "ingredient-grubroot"
+  ],
+  "knownFromStart": false,
+  "order": 120
+}

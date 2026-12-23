@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-bloodroot-tonic",
+  "ingredients": [
+    "ingredient-redcap-berry",
+    "ingredient-dryad-sap",
+    "ingredient-bogbean"
+  ],
+  "knownFromStart": false,
+  "order": 300
+}

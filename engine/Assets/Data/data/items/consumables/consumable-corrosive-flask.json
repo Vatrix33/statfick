@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.defense-percent": 1
+  },
+  "name": "Corrosive Flask",
+  "rarity": "uncommon",
+  "description": "Thrown at an enemy: -20% Armor. Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 1000,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": -20
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 620
+}

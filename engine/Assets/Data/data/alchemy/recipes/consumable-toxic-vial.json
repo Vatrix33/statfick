@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-toxic-vial",
+  "ingredients": [
+    "ingredient-mire-bulb",
+    "ingredient-grubroot",
+    "ingredient-dune-thistle"
+  ],
+  "knownFromStart": false,
+  "order": 510
+}

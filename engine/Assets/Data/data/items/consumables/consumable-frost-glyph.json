@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-frost-glyph": 1
+  },
+  "name": "Frost Glyph",
+  "rarity": "rare",
+  "description": "Triggers when an enemy damages you with a spell: its Speed drops by 25% for 2 turns.",
+  "priceSilver": 2800,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-frost-glyph",
+        "amount": 25,
+        "durationTurns": 2
+      },
+      "recipient": "self",
+      "aftermath": []
+    }
+  ],
+  "order": 70
+}

@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.ally-low-hp-barrier": 1
   },
   "name": "Warden's Bell",

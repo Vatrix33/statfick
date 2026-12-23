@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Bogbean",
+  "rarity": "uncommon",
+  "description": "A fat bean of the deep bogs; it slows whatever eats it.",
+  "priceSilver": 180,
+  "order": 240
+}

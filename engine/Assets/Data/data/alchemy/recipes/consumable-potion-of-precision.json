@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-precision",
+  "ingredients": [
+    "ingredient-harpy-feather",
+    "ingredient-glass-sand",
+    "ingredient-wolf-fang"
+  ],
+  "knownFromStart": false,
+  "order": 240
+}

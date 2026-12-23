@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-giantsbane-draught",
+  "ingredients": [
+    "ingredient-wyrm-scale",
+    "ingredient-blood-glass",
+    "ingredient-brimstone-heart"
+  ],
+  "knownFromStart": false,
+  "order": 440
+}

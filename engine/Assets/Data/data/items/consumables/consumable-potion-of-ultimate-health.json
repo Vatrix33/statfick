@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1
+  },
+  "name": "Potion of Ultimate Health",
+  "rarity": "legendary",
+  "description": "Heals 200 HP plus 25% of the target's maximum HP.",
+  "priceSilver": 18000,
+  "use": "potion",
+  "resource": "health",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 200,
+        "maxPercent": 25
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 180
+}

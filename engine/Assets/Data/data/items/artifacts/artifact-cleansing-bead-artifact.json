@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.turn-start-cleanse-chance": 1
   },
   "name": "Cleansing Bead",

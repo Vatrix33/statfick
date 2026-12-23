@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-lesser-mana",
+  "ingredients": [
+    "ingredient-spirit-dew",
+    "ingredient-clearwater-moss",
+    "ingredient-riverreed"
+  ],
+  "knownFromStart": true,
+  "order": 60
+}

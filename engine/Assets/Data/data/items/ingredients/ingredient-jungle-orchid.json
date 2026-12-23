@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Jungle Orchid",
+  "rarity": "uncommon",
+  "description": "A brilliant orchid of the jungle's edge with a heady scent.",
+  "priceSilver": 200,
+  "order": 260
+}

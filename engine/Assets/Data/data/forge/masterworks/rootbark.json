@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.turning-seasons": 1,
     "effect.turning-seasons.season": 1,
     "effect.turning-seasons.timed": 1

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Treant Heartwood",
+  "rarity": "uncommon",
+  "description": "A splinter of a treant's living core, hard as iron.",
+  "priceSilver": 220,
+  "order": 180
+}

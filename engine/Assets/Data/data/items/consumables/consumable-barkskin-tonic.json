@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.defense-percent": 1
+  },
+  "name": "Barkskin Tonic",
+  "rarity": "common",
+  "description": "+15% Armor. Lasts 3 turns.",
+  "priceSilver": 350,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": 15
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 220
+}

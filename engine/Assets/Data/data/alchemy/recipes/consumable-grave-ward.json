@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-grave-ward",
+  "ingredients": [
+    "ingredient-bone-dust",
+    "ingredient-saltcrust",
+    "ingredient-satyrs-laurel"
+  ],
+  "knownFromStart": false,
+  "order": 270
+}

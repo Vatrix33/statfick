@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Troll Blood",
+  "rarity": "uncommon",
+  "description": "Thick, dark troll blood that still tries to heal whatever it touches.",
+  "priceSilver": 250,
+  "order": 170
+}

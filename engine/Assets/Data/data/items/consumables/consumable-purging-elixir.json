@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.cure": 1,
+    "effect.debuff-immune": 1
+  },
+  "name": "Purging Elixir",
+  "rarity": "rare",
+  "description": "Removes every negative effect; none can take hold until your next turn. The protection lasts until your next turn. Only in battle.",
+  "priceSilver": 2800,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.cure",
+        "amount": 99,
+        "poisonFirst": false
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.debuff-immune"
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 1,
+      "aftermath": []
+    }
+  ],
+  "order": 490
+}

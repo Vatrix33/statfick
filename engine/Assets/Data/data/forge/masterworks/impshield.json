@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.incoming-race-damage-percent": 1,
     "effect.absorb-element-spell-chance": 1
   },

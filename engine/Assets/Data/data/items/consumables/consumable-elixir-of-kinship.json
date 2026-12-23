@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1,
+    "effect.all-stats-percent": 1
+  },
+  "name": "Elixir of Kinship",
+  "rarity": "legendary",
+  "description": "Every ally heals 25% of max HP and gains +15% to every attribute. Lasts 3 turns.",
+  "priceSilver": 25000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 0,
+        "maxPercent": 25
+      },
+      "recipient": "all-allies",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.all-stats-percent",
+        "amount": 15
+      },
+      "recipient": "all-allies",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 590
+}

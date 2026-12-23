@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-elixir-of-kinship",
+  "ingredients": [
+    "ingredient-starfall-dust",
+    "ingredient-cloudbreak-edelweiss",
+    "ingredient-dragon-blood"
+  ],
+  "knownFromStart": false,
+  "order": 500
+}

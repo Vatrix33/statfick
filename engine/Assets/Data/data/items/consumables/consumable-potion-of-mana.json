@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.restore-mana": 1
+  },
+  "name": "Potion of Mana",
+  "rarity": "uncommon",
+  "description": "Restores 20 Mana plus 10% of the target's maximum Mana.",
+  "priceSilver": 1000,
+  "use": "potion",
+  "resource": "mana",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.restore-mana",
+        "amount": 20,
+        "maxPercent": 10
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 130
+}

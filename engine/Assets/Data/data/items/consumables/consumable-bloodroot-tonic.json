@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.healing-received-percent": 1
+  },
+  "name": "Bloodroot Tonic",
+  "rarity": "uncommon",
+  "description": "+20% healing received. Lasts 4 turns.",
+  "priceSilver": 1000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.healing-received-percent",
+        "amount": 20
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 390
+}

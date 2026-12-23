@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-plague-bomb",
+  "ingredients": [
+    "ingredient-abyssal-thorn",
+    "ingredient-gravecrown-moss",
+    "ingredient-mire-bulb"
+  ],
+  "knownFromStart": false,
+  "order": 610
+}

@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-storm-ward",
+  "ingredients": [
+    "ingredient-stormcap",
+    "ingredient-griffon-down",
+    "ingredient-stonebloom-lichen"
+  ],
+  "knownFromStart": false,
+  "order": 260
+}

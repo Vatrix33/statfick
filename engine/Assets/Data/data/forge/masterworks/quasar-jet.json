@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.always-hit": 1,
     "effect.critical-chain-damage-percent": 1
   },

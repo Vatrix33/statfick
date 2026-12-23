@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Abyssal Thorn",
+  "rarity": "rare",
+  "description": "A black thorn from the Abyssal Rift that festers in whatever it pricks.",
+  "priceSilver": 700,
+  "order": 440
+}

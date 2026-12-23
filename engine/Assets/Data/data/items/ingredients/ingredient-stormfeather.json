@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Stormfeather",
+  "rarity": "rare",
+  "description": "A great flight feather from high griffons and wind-born things, stiff as a blade.",
+  "priceSilver": 700,
+  "order": 460
+}

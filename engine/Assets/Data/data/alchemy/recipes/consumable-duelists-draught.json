@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-duelists-draught",
+  "ingredients": [
+    "ingredient-harpy-feather",
+    "ingredient-glass-sand",
+    "ingredient-stormfeather"
+  ],
+  "knownFromStart": false,
+  "order": 340
+}

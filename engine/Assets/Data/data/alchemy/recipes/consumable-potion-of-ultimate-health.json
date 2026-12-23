@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-ultimate-health",
+  "ingredients": [
+    "ingredient-troll-blood",
+    "ingredient-phoenix-ash",
+    "ingredient-heartseed"
+  ],
+  "knownFromStart": false,
+  "order": 50
+}

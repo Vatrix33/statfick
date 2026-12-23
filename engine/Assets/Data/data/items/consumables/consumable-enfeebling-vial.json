@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.outgoing-attack-damage-percent": 1,
+    "effect.spell-power-percent": 2
+  },
+  "name": "Enfeebling Vial",
+  "rarity": "uncommon",
+  "description": "Thrown at an enemy: -15% damage dealt (attacks and spells). Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 1100,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.outgoing-attack-damage-percent",
+        "amount": -15,
+        "attackKinds": []
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "",
+        "amount": -15,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 630
+}

@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-arcane-draught",
+  "ingredients": [
+    "ingredient-spirit-dew",
+    "ingredient-elemental-essence",
+    "ingredient-glowcap"
+  ],
+  "knownFromStart": false,
+  "order": 200
+}

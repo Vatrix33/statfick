@@ -1,0 +1,32 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.element-resistance-percent": 2
+  },
+  "name": "Storm Ward",
+  "rarity": "uncommon",
+  "description": "+25% Lightning and Wind resistance. Lasts 4 turns.",
+  "priceSilver": 1000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.element-resistance-percent",
+        "amount": 25,
+        "element": "",
+        "elements": [
+          "lightning",
+          "wind"
+        ]
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 350
+}

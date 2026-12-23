@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-clarity-draught",
+  "ingredients": [
+    "ingredient-riverreed",
+    "ingredient-saltcrust",
+    "ingredient-sunfruit"
+  ],
+  "knownFromStart": false,
+  "order": 280
+}

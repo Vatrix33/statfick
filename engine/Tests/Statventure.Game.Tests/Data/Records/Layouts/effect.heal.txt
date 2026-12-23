@@ -1,0 +1,3 @@
+effect.heal 1
+  1 amount: float64 = 0
+  2 maxPercent: float64 = 0

@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-health",
+  "ingredients": [
+    "ingredient-meadowmint",
+    "ingredient-redcap-berry",
+    "ingredient-dryad-sap"
+  ],
+  "knownFromStart": false,
+  "order": 20
+}

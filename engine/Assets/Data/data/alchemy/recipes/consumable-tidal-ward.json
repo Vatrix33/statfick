@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-tidal-ward",
+  "ingredients": [
+    "ingredient-merfolk-scale",
+    "ingredient-frostpine-needle",
+    "ingredient-clearwater-moss"
+  ],
+  "knownFromStart": false,
+  "order": 250
+}

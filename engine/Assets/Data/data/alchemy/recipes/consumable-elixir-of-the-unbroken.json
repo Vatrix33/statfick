@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-elixir-of-the-unbroken",
+  "ingredients": [
+    "ingredient-tomb-myrrh",
+    "ingredient-obsidian-flake",
+    "ingredient-gravecrown-moss"
+  ],
+  "knownFromStart": false,
+  "order": 420
+}

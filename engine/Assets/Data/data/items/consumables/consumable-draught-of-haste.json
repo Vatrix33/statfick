@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.turn-start-ap": 1
+  },
+  "name": "Draught of Haste",
+  "rarity": "epic",
+  "description": "+1 AP at the start of each of your turns. Lasts 3 turns.",
+  "priceSilver": 9000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.turn-start-ap",
+        "amount": 1
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 520
+}

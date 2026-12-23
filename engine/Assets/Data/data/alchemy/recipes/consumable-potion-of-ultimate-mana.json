@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-ultimate-mana",
+  "ingredients": [
+    "ingredient-elemental-essence",
+    "ingredient-cloudbreak-edelweiss",
+    "ingredient-starfall-dust"
+  ],
+  "knownFromStart": false,
+  "order": 100
+}

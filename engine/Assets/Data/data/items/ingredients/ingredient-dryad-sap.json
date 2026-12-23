@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Dryad Sap",
+  "rarity": "uncommon",
+  "description": "Golden sap from the heartwood of a dryad's grove; it closes wounds.",
+  "priceSilver": 200,
+  "order": 160
+}

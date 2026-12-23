@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-wraithstep-elixir",
+  "ingredients": [
+    "ingredient-nightshade",
+    "ingredient-vampire-ash",
+    "ingredient-griffon-down"
+  ],
+  "knownFromStart": false,
+  "order": 350
+}

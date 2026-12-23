@@ -10,25 +10,28 @@ public sealed record ItemOffer(string RegionId, string SettlementId, string Cost
 /// An item as the old <c>getItem</c> gave it (GM3 step 12; old-game/scripts/app.js 3712–3733): the fields every item has,
 /// its <c>effect</c> list (GM3-P54: a forged piece's masterwork's effects, then its own forge effects as v2 subtypes), and
 /// what it was made from: a forged piece, rune, template or placeholder (<see cref="Forge"/>, built by <see cref="ForgeRules"/>),
-/// a catalogue artifact (<see cref="Artifact"/>, a masterwork one at its level), a key item (<see cref="KeyItem"/>), or
-/// none: the old <c>unavailableItem</c> for an id that resolves to nothing (Q11), which shows and stays in the pack but is
-/// never worn. Made by <see cref="ItemRules.Get"/>; a runtime value, never saved (the gear holds ids, GM3-P27).
+/// a catalogue artifact (<see cref="Artifact"/>, a masterwork one at its level), a key item (<see cref="KeyItem"/>), a
+/// consumable (<see cref="Consumable"/>), an ingredient (<see cref="Ingredient"/>), or none: the old <c>unavailableItem</c>
+/// for an id that resolves to nothing (Q11), which shows and stays in the pack but is never worn. Made by
+/// <see cref="ItemRules.Get"/>; a runtime value, never saved (the gear holds ids, GM3-P27).
 /// </summary>
 public sealed record GameItem
 {
     public string Id { get; init; } = "";
 
-    /// <summary><c>weapon</c>, <c>armor</c>, <c>artifact</c>, <c>key-item</c>, <c>rune</c>, or an unavailable item's from its id's prefix.</summary>
+    /// <summary><c>weapon</c>, <c>armor</c>, <c>artifact</c>, <c>key-item</c>, <c>consumable</c>, <c>ingredient</c>, <c>rune</c>, or an unavailable item's from its id's prefix.</summary>
     public string Category { get; init; } = "";
 
     public string Name { get; init; } = "";
 
-    /// <summary>The old <c>type</c>: a weapon's (<c>meele</c>, <c>ranged</c>, a caster's), armour's category, <c>artifact</c>, <c>key-item</c>, <c>rune</c>, "Unavailable".</summary>
+    /// <summary>The old <c>type</c>: a weapon's (<c>meele</c>, <c>ranged</c>, a caster's), armour's category, <c>artifact</c>, <c>key-item</c>, <c>consumable</c>, <c>ingredient</c>, <c>rune</c>, "Unavailable".</summary>
     public string Type { get; init; } = "";
 
     public string Rarity { get; init; } = "common";
     public string Description { get; init; } = "";
     public double PriceSilver { get; init; }
+
+    /// <summary>What it does while it is worn (a consumable's effects are <see cref="ItemConsumable.Effects"/>).</summary>
     public IReadOnlyList<Effect> Effects { get; init; } = [];
 
     /// <summary>The old <c>unavailable</c>: an id nothing resolves (Q11).</summary>
@@ -58,6 +61,12 @@ public sealed record GameItem
 
     /// <summary>The key item (as loaded), or none.</summary>
     public ItemKeyItem? KeyItem { get; init; }
+
+    /// <summary>The consumable, or none.</summary>
+    public ItemConsumable? Consumable { get; init; }
+
+    /// <summary>The ingredient, or none.</summary>
+    public ItemIngredient? Ingredient { get; init; }
 
     /// <summary>A forged piece's spec (the old <c>forged</c>'s; none on a template, a placeholder or a rune).</summary>
     public ForgeSpec? ForgedSpec => Forge switch

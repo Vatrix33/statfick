@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Clearwater Moss",
+  "rarity": "common",
+  "description": "Soft green moss that only grows where the water runs clear.",
+  "priceSilver": 50,
+  "order": 40
+}

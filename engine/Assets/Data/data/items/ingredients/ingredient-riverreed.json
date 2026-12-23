@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Riverreed",
+  "rarity": "common",
+  "description": "A hollow reed from riverbanks and lake shallows, bitter and clean.",
+  "priceSilver": 40,
+  "order": 30
+}

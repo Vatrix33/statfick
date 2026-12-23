@@ -1,0 +1,447 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1,
+    "effect.restore-mana": 1,
+    "effect.cure": 1,
+    "effect.root-ap": 1,
+    "effect.poison-dot": 1,
+    "effect.stun-chance": 1,
+    "effect.all-stats-percent": 1,
+    "effect.aftermath": 1,
+    "effect.defense-percent": 1,
+    "effect.crit-chance-percent": 1,
+    "effect.armor-pierce-percent": 1,
+    "effect.outgoing-attack-damage-percent": 1,
+    "effect.elite-damage-percent": 1,
+    "effect.incoming-weapon-damage-percent": 1,
+    "effect.turn-start-ap": 1,
+    "effect.control-immune": 1,
+    "effect.debuff-immune": 1,
+    "effect.barrier-percent": 1,
+    "effect.rise-again-percent": 1,
+    "effect.undying": 1,
+    "effect.trap-spring": 1,
+    "effect.trap-spell-rune": 1,
+    "effect.trap-sentry": 1,
+    "effect.trap-tripwire": 1,
+    "effect.trap-smoke": 1,
+    "effect.trap-frost-glyph": 1,
+    "effect.trap-weighted-net": 1,
+    "effect.trap-gravity-well": 1,
+    "effect.stat-percent": 1,
+    "effect.stat-permanent-percent": 1,
+    "effect.defense-permanent-percent": 1,
+    "effect.spell-power-percent": 2,
+    "effect.spell-cost-percent": 2,
+    "effect.weapon-hit-percent": 1,
+    "effect.crit-damage-percent": 1,
+    "effect.incoming-spell-damage-percent": 1,
+    "effect.incoming-spell-miss-chance": 1,
+    "effect.incoming-race-damage-percent": 1,
+    "effect.element-resistance-percent": 2,
+    "effect.healing-received-percent": 1,
+    "effect.turn-start-restore-percent": 2
+  },
+  "name": "every applied effect",
+  "rarity": "exotic",
+  "description": "All of it.",
+  "priceSilver": 125000,
+  "use": "potion",
+  "resource": "mana",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 40,
+        "maxPercent": 15
+      },
+      "recipient": "self",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.restore-mana",
+        "amount": 15,
+        "maxPercent": 12.5
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.cure",
+        "amount": 2,
+        "poisonFirst": true
+      },
+      "recipient": "target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.root-ap",
+        "amount": 1
+      },
+      "recipient": "all-allies",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.poison-dot",
+        "amount": 35,
+        "percentMaxHp": 5
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stun-chance",
+        "amount": 40
+      },
+      "recipient": "self",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.all-stats-percent",
+        "amount": -15
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": [
+        {
+          "effect": {
+            "$type": "effect.all-stats-percent",
+            "amount": -15
+          },
+          "durationTurns": 2
+        }
+      ]
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 25
+      },
+      "recipient": "target",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.crit-chance-percent",
+        "amount": 20
+      },
+      "recipient": "all-allies",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.armor-pierce-percent",
+        "amount": 30
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.outgoing-attack-damage-percent",
+        "amount": -20,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ]
+      },
+      "recipient": "self",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.elite-damage-percent",
+        "amount": 25
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-weapon-damage-percent",
+        "amount": -20
+      },
+      "recipient": "target",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.turn-start-ap",
+        "amount": 1
+      },
+      "recipient": "all-allies",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.control-immune"
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.debuff-immune"
+      },
+      "recipient": "self",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.barrier-percent",
+        "amount": 25
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.rise-again-percent",
+        "amount": 30
+      },
+      "recipient": "target",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.undying",
+        "healPercent": 20
+      },
+      "recipient": "all-allies",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-spring",
+        "amount": 10,
+        "cap": 400
+      },
+      "recipient": "all-enemies",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-spell-rune",
+        "amount": 30
+      },
+      "recipient": "self",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-sentry",
+        "amount": 5,
+        "cap": 150
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-tripwire",
+        "amount": 1
+      },
+      "recipient": "target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-smoke",
+        "amount": 30
+      },
+      "recipient": "all-allies",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-frost-glyph",
+        "amount": 50,
+        "durationTurns": 3
+      },
+      "recipient": "all-enemies",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-weighted-net"
+      },
+      "recipient": "self",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.trap-gravity-well",
+        "amount": 25
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "luck",
+        "amount": 10
+      },
+      "recipient": "target",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stat-permanent-percent",
+        "target": "speed",
+        "amount": 5
+      },
+      "recipient": "all-allies",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-permanent-percent",
+        "target": "armor",
+        "amount": 5
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.spell-power-percent",
+        "element": "",
+        "amount": 12,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "recipient": "self",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.spell-cost-percent",
+        "amount": 50,
+        "namePrefix": "",
+        "element": "",
+        "summonOnly": false,
+        "categories": [],
+        "excludeElement": ""
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -20,
+        "weaponType": ""
+      },
+      "recipient": "target",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.crit-damage-percent",
+        "amount": 30
+      },
+      "recipient": "all-allies",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-spell-damage-percent",
+        "element": "",
+        "amount": -20
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-spell-miss-chance",
+        "amount": 25
+      },
+      "recipient": "self",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-race-damage-percent",
+        "amount": -10,
+        "raceIds": [
+          "dragonborn"
+        ]
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 1,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.element-resistance-percent",
+        "amount": 25,
+        "element": "",
+        "elements": [
+          "dark",
+          "death"
+        ]
+      },
+      "recipient": "target",
+      "durationTurns": 2,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.healing-received-percent",
+        "amount": -50
+      },
+      "recipient": "all-allies",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.turn-start-restore-percent",
+        "hp": 8,
+        "unlessDamagedByElement": "",
+        "lookbackTurns": 0,
+        "mana": 6
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 720
+}

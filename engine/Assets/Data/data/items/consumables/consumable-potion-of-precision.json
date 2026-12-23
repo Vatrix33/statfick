@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.crit-chance-percent": 1
+  },
+  "name": "Potion of Precision",
+  "rarity": "uncommon",
+  "description": "+10% critical hit chance. Lasts 3 turns.",
+  "priceSilver": 1300,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.crit-chance-percent",
+        "amount": 10
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 330
+}

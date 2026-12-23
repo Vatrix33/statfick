@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.armor-pierce-percent": 1
+  },
+  "name": "Piercing Draught",
+  "rarity": "rare",
+  "description": "Weapon attacks ignore 20% of the target's Armor. Lasts 3 turns.",
+  "priceSilver": 3000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.armor-pierce-percent",
+        "amount": 20
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 480
+}

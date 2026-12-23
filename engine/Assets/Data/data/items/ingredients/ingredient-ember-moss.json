@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Ember Moss",
+  "rarity": "uncommon",
+  "description": "A moss that grows warm on volcanic rock and never quite cools.",
+  "priceSilver": 220,
+  "order": 310
+}

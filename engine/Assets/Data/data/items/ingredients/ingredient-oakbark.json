@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Oakbark",
+  "rarity": "common",
+  "description": "Thick bark from old oaks, slow to rot and hard to break.",
+  "priceSilver": 50,
+  "order": 150
+}

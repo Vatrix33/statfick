@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Griffon Down",
+  "rarity": "common",
+  "description": "Feather-light down from a griffon's breast.",
+  "priceSilver": 60,
+  "order": 80
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Soulglass Shard",
+  "rarity": "legendary",
+  "description": "A shard of glass that holds a cold, faint light like a captured soul.",
+  "priceSilver": 7000,
+  "order": 550
+}

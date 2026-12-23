@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Brimstone Heart",
+  "rarity": "epic",
+  "description": "A smouldering lump of brimstone from a devil's chest.",
+  "priceSilver": 2500,
+  "order": 500
+}

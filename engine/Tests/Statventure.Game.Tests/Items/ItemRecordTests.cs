@@ -19,7 +19,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class ItemRecordTests
 {
-    /// <summary>One effect of each of the 126 kinds, each field set (the oracle's first crafted label effect of each kind).</summary>
+    /// <summary>One effect of each of the 126 kinds a race or an artifact can have (the union's version 2; the consumables' 27 are <see cref="ConsumableRecordTests"/>'), each field set (the oracle's first crafted label effect of each kind).</summary>
     internal static IReadOnlyList<Effect> OneOfEach() =>
         [.. ArtifactOracle.Cases("labels").EnumerateArray()
             .GroupBy(e => e.GetProperty("kind").GetString()!)
@@ -53,11 +53,11 @@ public class ItemRecordTests
     public void TheItemsFixturesExist()
     {
         var every = EveryEffect();
-        Assert.Equal(Effect.Types.Values, every.Effects.Select(e => e.GetType()));
+        Assert.Equal(Effect.Types.Values.Take(126), every.Effects.Select(e => e.GetType()));
         Assert.IsType<LowHpSummon>(every.Effects[40]);
         LibraryRecords.Ensure("every-effect", every);
         var table = LibraryRecords.Table("item.artifact", "every-effect", ".json").Select(e => e.Name).ToHashSet();
-        Assert.Superset(Effect.Types.Keys.Select(k => Effect.Prefix + k).Concat(["effect", "effect.turning-seasons.season", "effect.turning-seasons.timed", "item.artifact.ramp", "item.shop-offer"]).ToHashSet(), table);
+        Assert.Superset(Effect.Types.Keys.Take(126).Select(k => Effect.Prefix + k).Concat(["effect", "effect.turning-seasons.season", "effect.turning-seasons.timed", "item.artifact.ramp", "item.shop-offer"]).ToHashSet(), table);
         // The game's own: a masterwork artifact with its ramps, and a key item.
         var items = ItemDataTests.Committed();
         LibraryRecords.Ensure("second-wind-artifact", items.Artifacts["artifact-second-wind-artifact"]);
@@ -68,7 +68,7 @@ public class ItemRecordTests
     /// <summary>
     /// GM2's races, written with the union at version 1 (the 23 types; <c>spell-cost-percent</c> and <c>spell-power-percent</c>
     /// at their version 1), read today as version 2 with every effect kept and the two grown kinds' new fields at their
-    /// defaults (not limited by tier, summons, category or an excluded element), in both forms; written again, at version 2.
+    /// defaults (not limited by tier, summons, category or an excluded element), in both forms; written again, at the current version, 3.
     /// </summary>
     [Fact]
     public void TheVersion1EffectsReadAsVersion2()
@@ -91,7 +91,7 @@ public class ItemRecordTests
         var power = everyEffect.Passive.Effects.OfType<SpellPowerPercent>().Single();
         Assert.Equal((20.0, "nature", (double?)null, 0, ""), (power.Amount, power.Element, power.MaxTier, power.Categories.Count, power.ExcludeElement));
         var again = RecordSerializer.ToJson(typeof(Race), everyEffect);
-        Assert.Contains("\"effect\": 2", again);
+        Assert.Contains("\"effect\": 3", again);
         Assert.Contains("\"effect.spell-cost-percent\": 2", again);
         Assert.Contains("\"effect.spell-power-percent\": 2", again);
         // The goliath as converted reads as the race converted today (its effects the same in either version).

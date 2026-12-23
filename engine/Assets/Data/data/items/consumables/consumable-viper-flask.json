@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.poison-dot": 1,
+    "effect.healing-received-percent": 1
+  },
+  "name": "Viper Flask",
+  "rarity": "uncommon",
+  "description": "Thrown at an enemy: nature damage of 12 plus 3% of its max HP each turn, and -25% healing received. Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 1300,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.poison-dot",
+        "amount": 12,
+        "percentMaxHp": 3
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.healing-received-percent",
+        "amount": -25
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 640
+}

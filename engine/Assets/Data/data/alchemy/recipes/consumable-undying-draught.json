@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-undying-draught",
+  "ingredients": [
+    "ingredient-phoenix-ash",
+    "ingredient-troll-blood",
+    "ingredient-soulglass-shard"
+  ],
+  "knownFromStart": false,
+  "order": 480
+}

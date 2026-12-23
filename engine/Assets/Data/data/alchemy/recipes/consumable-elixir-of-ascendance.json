@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-elixir-of-ascendance",
+  "ingredients": [
+    "ingredient-dragon-blood",
+    "ingredient-giant-marrow",
+    "ingredient-sunheart-ember"
+  ],
+  "knownFromStart": false,
+  "order": 470
+}

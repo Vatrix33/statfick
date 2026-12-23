@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.incoming-spell-damage-percent": 1
   },
   "name": "Spellward Mirror",

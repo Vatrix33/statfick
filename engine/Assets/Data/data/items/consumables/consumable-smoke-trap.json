@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-smoke": 1
+  },
+  "name": "Smoke Trap",
+  "rarity": "uncommon",
+  "description": "Triggers when an enemy attacks you: you and your allies gain +20% Evasion until your next turn.",
+  "priceSilver": 900,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-smoke",
+        "amount": 20
+      },
+      "recipient": "self",
+      "aftermath": []
+    }
+  ],
+  "order": 60
+}

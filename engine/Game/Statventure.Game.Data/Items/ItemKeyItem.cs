@@ -29,11 +29,5 @@ public sealed record ItemKeyItem
 
     /// <summary>The name has text and the price is a whole number of 0 or more (combat.js 6362).</summary>
     [Check]
-    static void NamedAndPriced(ItemKeyItem item, CheckContext check)
-    {
-        if (JsValues.Trim(item.Name).Length == 0)
-            check.Report(RecordPath.Root.Field("name"), "the key item has no name");
-        if (!ItemChecks.IsWholeAtLeast(item.PriceSilver, 0))
-            check.Report(RecordPath.Root.Field("priceSilver"), $"the price is a whole number of silver, 0 or more, not {JsValues.ToJsString(item.PriceSilver)}");
-    }
+    static void NamedAndPriced(ItemKeyItem item, CheckContext check) => ItemChecks.NamedAndPriced(item.Name, item.PriceSilver, "key item", check);
 }

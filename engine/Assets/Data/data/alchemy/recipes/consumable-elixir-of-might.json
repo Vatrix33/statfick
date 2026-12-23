@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-elixir-of-might",
+  "ingredients": [
+    "ingredient-wolf-fang",
+    "ingredient-troll-blood",
+    "ingredient-warpaint-clay"
+  ],
+  "knownFromStart": false,
+  "order": 190
+}

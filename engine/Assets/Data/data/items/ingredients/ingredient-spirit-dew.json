@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Spirit Dew",
+  "rarity": "common",
+  "description": "Dew gathered at dawn in old forests, faintly glowing; spirits leave it behind.",
+  "priceSilver": 60,
+  "order": 50
+}

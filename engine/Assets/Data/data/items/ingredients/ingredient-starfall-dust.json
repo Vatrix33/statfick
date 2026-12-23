@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Starfall Dust",
+  "rarity": "legendary",
+  "description": "Dust of fallen stars from the highest peaks; it shines in the dark.",
+  "priceSilver": 8000,
+  "order": 530
+}

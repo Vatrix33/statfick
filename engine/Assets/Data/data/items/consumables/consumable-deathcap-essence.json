@@ -1,0 +1,48 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.poison-dot": 1,
+    "effect.healing-received-percent": 1,
+    "effect.all-stats-percent": 1
+  },
+  "name": "Deathcap Essence",
+  "rarity": "epic",
+  "description": "Thrown at an enemy: nature damage of 35 plus 5% of its max HP each turn, -50% healing received, -15% to every attribute. Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 9000,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.poison-dot",
+        "amount": 35,
+        "percentMaxHp": 5
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.healing-received-percent",
+        "amount": -50
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.all-stats-percent",
+        "amount": -15
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 710
+}

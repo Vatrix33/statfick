@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Bear Fat",
+  "rarity": "common",
+  "description": "Rendered bear fat, the base of many salves and draughts.",
+  "priceSilver": 50,
+  "order": 70
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Stormcap",
+  "rarity": "uncommon",
+  "description": "A mushroom that only fruits after thunderstorms; it tingles in the hand.",
+  "priceSilver": 200,
+  "order": 200
+}

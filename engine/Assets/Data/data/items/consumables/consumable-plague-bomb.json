@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.poison-dot": 1,
+    "effect.defense-percent": 1
+  },
+  "name": "Plague Bomb",
+  "rarity": "epic",
+  "description": "Thrown at every enemy: nature damage of 15 plus 2% of max HP each turn, and -15% Armor. Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 8500,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.poison-dot",
+        "amount": 15,
+        "percentMaxHp": 2
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": -15
+      },
+      "recipient": "all-enemies",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 700
+}

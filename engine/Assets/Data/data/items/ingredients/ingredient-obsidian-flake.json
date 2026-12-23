@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Obsidian Flake",
+  "rarity": "rare",
+  "description": "A razor-sharp flake of volcanic glass.",
+  "priceSilver": 600,
+  "order": 370
+}

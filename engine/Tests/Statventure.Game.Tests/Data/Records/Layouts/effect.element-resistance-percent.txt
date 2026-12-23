@@ -1,3 +1,8 @@
 effect.element-resistance-percent 1
   1 amount: float64 = 0
   2 element: string = ""
+
+effect.element-resistance-percent 2
+  1 amount: float64 = 0
+  2 element: string = ""
+  3 elements: list<string> = []

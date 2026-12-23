@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Imp Horn",
+  "rarity": "uncommon",
+  "description": "A small curled imp horn that smells of brimstone.",
+  "priceSilver": 220,
+  "order": 330
+}

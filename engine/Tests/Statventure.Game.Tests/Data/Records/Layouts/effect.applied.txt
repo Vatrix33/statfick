@@ -1,0 +1,5 @@
+effect.applied 1
+  1 effect: effect (required)
+  2 recipient: string = "self"
+  3 durationTurns: int32? = null
+  4 aftermath: list<effect.aftermath> = []

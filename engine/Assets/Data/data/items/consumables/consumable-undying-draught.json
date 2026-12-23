@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.undying": 1
+  },
+  "name": "Undying Draught",
+  "rarity": "legendary",
+  "description": "You can't fall below 1 HP; when it ends you heal 20% of max HP. Lasts 2 turns.",
+  "priceSilver": 22000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.undying",
+        "healPercent": 20
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 2,
+      "aftermath": []
+    }
+  ],
+  "order": 570
+}

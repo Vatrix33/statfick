@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Old-Growth Amber",
+  "rarity": "rare",
+  "description": "Amber from the jungle's oldest trees, holding something still alive.",
+  "priceSilver": 800,
+  "order": 420
+}

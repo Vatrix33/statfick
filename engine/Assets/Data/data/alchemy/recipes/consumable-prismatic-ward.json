@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-prismatic-ward",
+  "ingredients": [
+    "ingredient-elemental-essence",
+    "ingredient-ember-moss",
+    "ingredient-rime-lotus"
+  ],
+  "knownFromStart": false,
+  "order": 380
+}

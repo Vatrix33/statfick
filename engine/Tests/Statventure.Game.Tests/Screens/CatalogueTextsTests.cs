@@ -38,8 +38,9 @@ sealed class DrawList : IGameRandom
 /// The catalogue's texts and actions against the old functions' (GM3 step 17; Docs/Game/Arms.md, "How it works", step 17),
 /// as the <c>item-catalogue</c> oracle wrote them in the old page, the markup as a canonical text
 /// (<see cref="InventoryTextsTests.Canon"/>): the list through the screen itself for each case's sheet, filter, slot and
-/// search, against the old functions' words in the list Q5 asks for (the oracle's <c>q5</c>), which keeps the old
-/// renderAvailableItems' own rows as they are (<c>old</c>); each Forge with the case's draws (the piece, the status line,
+/// search, against the old functions' words in the list Q5 asks for (the oracle's <c>q5</c>, made before the port had
+/// consumables and ingredients: without them) and against the old renderAvailableItems' own rows (<c>old</c>), those of the
+/// consumables and ingredients among them (GM6 step A2); each Forge with the case's draws (the piece, the status line,
 /// the pack, the draws taken); Add's words. The rows' picture boxes (Q6) are left out of the port's side.
 /// </summary>
 public class CatalogueTextsTests
@@ -126,6 +127,14 @@ public class CatalogueTextsTests
         public void Dispose() => S.Dispose();
     }
 
+    static bool IsConsumable(string row) => row.Contains("\n\" Consumable · ", StringComparison.Ordinal);
+    static bool IsIngredient(string row) => row.Contains("\n\" Ingredient · ", StringComparison.Ordinal);
+    static bool IsRune(string row) => row.Contains("\n\" Rune · ", StringComparison.Ordinal);
+
+    /// <summary>A row of Q5's that the old list hadn't: an armour type's forge row, a masterwork's, a rune's.</summary>
+    static bool IsAddedByQ5(string row) => row.Contains("data-forge-masterwork=", StringComparison.Ordinal) || IsRune(row)
+        || ForgeItemForms.Rules.ArmorIds.Any(id => row.Contains($"data-forge-type=\"{id}\"", StringComparison.Ordinal));
+
     [Fact]
     public void TheListIsTheOldFunctionsInQ5sForm()
     {
@@ -133,29 +142,43 @@ public class CatalogueTextsTests
         Assert.Equal(69, cases.Count);
         using var window = new Window();
         var problems = new List<string>();
+        var (consumables, ingredients) = (0, 0);
         foreach (var (input, output) in cases)
         {
             window.Open(input);
-            if (Difference(output.GetProperty("q5").GetString()!, InventoryTextsTests.Canon(window.List.Children)) is { } difference)
+            var port = InventoryTextsTests.Canon(window.List.Children);
+            var (rows, q5, old) = (Rows(port), output.GetProperty("q5").GetString()!, Rows(output.GetProperty("old").GetString()!));
+            var goods = rows.Where(row => IsConsumable(row) || IsIngredient(row)).ToList();
+            consumables += goods.Count(IsConsumable);
+            ingredients += goods.Count(IsIngredient);
+            // Without the consumables and ingredients it is Q5's list; where only those are shown, Q5's was empty.
+            var rest = string.Join("\n", rows.Except(goods));
+            var difference = goods.Count == 0 ? Difference(q5, port)
+                : port != string.Join("\n", rows) ? "there is more than rows"
+                : rest.Length == 0 && Rows(q5).Count == 0 ? null
+                : Difference(q5, rest);
+            // Without what Q5 added it is the old list, the consumables and ingredients in their places; the runes come last.
+            difference ??= Difference(string.Join("\n", old), string.Join("\n", rows.Where(row => !IsAddedByQ5(row))));
+            if (difference is null && rows.SkipWhile(row => !IsRune(row)).Any(row => !IsRune(row)))
+                difference = "a rune before another item";
+            if (difference is not null)
                 problems.Add($"{input.GetProperty("filter")} {input.GetProperty("slot")} \"{input.GetProperty("search")}\" level {input.GetProperty("sheet").GetProperty("level")}: {difference}");
         }
+        Assert.True(consumables >= 71 && ingredients >= 56, $"only {consumables} consumables' and {ingredients} ingredients' rows compared");
         Assert.True(problems.Count == 0, $"{problems.Count} of {cases.Count} lists differ:\n" + string.Join("\n\n", problems.Take(5)));
     }
 
     [Fact]
     public void Q5sListKeepsTheOldRowsAsTheyAre()
     {
-        // The old list's rows but the consumables' and ingredients' (GM5's and GM6's) are the Q5 list's rows but its additions
-        // (the armour types' forge rows, the masterworks', the runes'), in the same order and words. Shown here on the
-        // oracle's two lists, so the port's (held to the Q5 list above) keeps the old rows too.
-        var armour = new HashSet<string>(ForgeItemForms.Rules.ArmorIds.Select(id => $"data-forge-type=\"{id}\""), StringComparer.Ordinal);
+        // The old list's rows but the consumables' and ingredients' (the port had none when the oracle made its Q5 list) are
+        // the Q5 list's rows but its additions (the armour types' forge rows, the masterworks', the runes'), in the same order
+        // and words: the oracle's two lists, which the port's is held to above, agree.
         var compared = 0;
-        foreach (var (input, output) in Part("list"))
+        foreach (var (_, output) in Part("list"))
         {
-            var old = Rows(output.GetProperty("old").GetString()!).Where(row => !row.Contains("\n\" Consumable · ", StringComparison.Ordinal)
-                && !row.Contains("\n\" Ingredient · ", StringComparison.Ordinal)).ToList();
-            var q5 = Rows(output.GetProperty("q5").GetString()!).Where(row => !row.Contains("data-forge-masterwork=", StringComparison.Ordinal)
-                && !armour.Any(a => row.Contains(a, StringComparison.Ordinal)) && !row.Contains("\n\" Rune · ", StringComparison.Ordinal)).ToList();
+            var old = Rows(output.GetProperty("old").GetString()!).Where(row => !IsConsumable(row) && !IsIngredient(row)).ToList();
+            var q5 = Rows(output.GetProperty("q5").GetString()!).Where(row => !IsAddedByQ5(row)).ToList();
             Assert.Equal(old, q5);
             compared += old.Count;
         }

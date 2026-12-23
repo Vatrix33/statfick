@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.cure": 1
+  },
+  "name": "Clarity Draught",
+  "rarity": "uncommon",
+  "description": "Removes up to two negative effects. Only in battle.",
+  "priceSilver": 900,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.cure",
+        "amount": 2,
+        "poisonFirst": false
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 370
+}

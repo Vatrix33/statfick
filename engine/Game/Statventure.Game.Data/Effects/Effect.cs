@@ -10,22 +10,25 @@ namespace Statventure.Game.Data.Effects;
 // records" and "How it works", step 8) made version 2: the kinds the items' effects name (the old artifacts' and
 // masterworks' `kind`, the same strings as the races' `type` where both use one), each a subtype with the fields the old
 // loaders and rules read (ArtifactEffects.cs, EquipmentEffects.cs), and `spell-cost-percent` grown to its version 2 with
-// the fields items give it. The sheet side (what a race's effects add up to on the character sheet) is RaceTotals' fold,
-// an artifact's the artifact fold's (Items/ArtifactFold.cs); the battle side of every type is GM5's, so the battle-only
-// types are records only, read by nothing yet. A later milestone that adds types makes a new version of the union (M9's
-// rule); none changes what an existing type means. Numbers are the old game's JavaScript numbers (doubles); where the old
-// code reads a number with toNumber or toInteger, the rules do the same with the field (JsValues), so a value the old
+// the fields items give it. GM6 step A2 (GM6-P6; Docs/Game/Towns.md, "How it works", step A2) made version 3: the 27 kinds
+// only the consumables' effects name (ConsumableEffects.cs), `turn-start-restore-percent` grown by Mana and
+// `element-resistance-percent` by a list of elements; who receives a consumable's effect and for how long is the record
+// around it (AppliedEffect.cs), so every kind stays the same whether an item is worn or drunk. The sheet side (what a
+// race's effects add up to on the character sheet) is RaceTotals' fold, an artifact's the artifact fold's
+// (Items/ArtifactFold.cs); the battle side of every type is GM5's. A later milestone that adds types makes a new version of
+// the union (M9's rule); none changes what an existing type means. Numbers are the old game's JavaScript numbers (doubles);
+// where the old code reads a number with toNumber or toInteger, the rules do the same with the field (JsValues), so a value the old
 // code would have passed by (not finite) counts as the same default. No field has limits or choices the old loader didn't
 // have (G4): a target the old code doesn't know is passed by, as there; what the artifacts' loader refused is the
 // artifact's check (Items/ItemArtifact.cs), not the effect's, since the forge's masterworks hold effects with no loader.
 
 /// <summary>
-/// An effect of a passive or an item (the old game's <c>{ type, … }</c> objects of the races, <c>{ kind, … }</c> of the
-/// artifacts and the masterworks), one subtype per effect type.
+/// An effect of a passive or an item (the old game's <c>{ type, … }</c> objects of the races and the consumables,
+/// <c>{ kind, … }</c> of the artifacts and the masterworks), one subtype per effect type.
 /// </summary>
-[Record("effect", 2)]
+[Record("effect", 3)]
 [Kind("Effect")]
-[Help("What a passive or an item does: one effect type with its own values. A race's passive, an artifact and a masterwork can hold several.")]
+[Help("What a passive or an item does: one effect type with its own values. A race's passive, an artifact, a masterwork and a consumable can hold several.")]
 [Subtype(1, typeof(MaxHpPerLevels))]
 [Subtype(2, typeof(MaxManaPerLevels))]
 [Subtype(3, typeof(MaxHpPercent))]
@@ -152,6 +155,33 @@ namespace Statventure.Game.Data.Effects;
 [Subtype(124, typeof(DamagePerEvasion))]
 [Subtype(125, typeof(PerRuneDamagePierce))]
 [Subtype(126, typeof(SharedBurden))]
+[Subtype(127, typeof(Heal))]
+[Subtype(128, typeof(RestoreMana))]
+[Subtype(129, typeof(Cure))]
+[Subtype(130, typeof(RootAp))]
+[Subtype(131, typeof(PoisonDot))]
+[Subtype(132, typeof(StunChance))]
+[Subtype(133, typeof(AllStatsPercent))]
+[Subtype(134, typeof(DefensePercent))]
+[Subtype(135, typeof(CritChancePercent))]
+[Subtype(136, typeof(ArmorPiercePercent))]
+[Subtype(137, typeof(OutgoingAttackDamagePercent))]
+[Subtype(138, typeof(EliteDamagePercent))]
+[Subtype(139, typeof(IncomingWeaponDamagePercent))]
+[Subtype(140, typeof(TurnStartAp))]
+[Subtype(141, typeof(ControlImmune))]
+[Subtype(142, typeof(DebuffImmune))]
+[Subtype(143, typeof(BarrierPercent))]
+[Subtype(144, typeof(RiseAgainPercent))]
+[Subtype(145, typeof(Undying))]
+[Subtype(146, typeof(TrapSpring))]
+[Subtype(147, typeof(TrapSpellRune))]
+[Subtype(148, typeof(TrapSentry))]
+[Subtype(149, typeof(TrapTripwire))]
+[Subtype(150, typeof(TrapSmoke))]
+[Subtype(151, typeof(TrapFrostGlyph))]
+[Subtype(152, typeof(TrapWeightedNet))]
+[Subtype(153, typeof(TrapGravityWell))]
 public abstract record Effect
 {
     /// <summary>The record names' common start: a subtype is <c>effect.&lt;the old type&gt;</c>.</summary>
@@ -167,7 +197,7 @@ public abstract record Effect
     public static IReadOnlyDictionary<string, Type> Types { get; } =
         typeof(Effect).GetCustomAttributes<SubtypeAttribute>(false).OrderBy(s => s.Tag).ToDictionary(s => TypeOf(s.Type), s => s.Type);
 
-    /// <summary>The union's version 1 (GM2 step 1): the 22 types the races use and <c>trap-limit-flat</c>, tags 1–23 as version 2 keeps them.</summary>
+    /// <summary>The union's version 1 (GM2 step 1): the 22 types the races use and <c>trap-limit-flat</c>, tags 1–23 as every later version keeps them.</summary>
     [Record("effect", 1)]
     [Subtype(1, typeof(MaxHpPerLevels))]
     [Subtype(2, typeof(MaxManaPerLevels))]
@@ -193,6 +223,136 @@ public abstract record Effect
     [Subtype(22, typeof(DeathSaveDecay))]
     [Subtype(23, typeof(SpellPowerPercent))]
     public abstract record V1;
+
+    /// <summary>The union's version 2 (GM3 step 8): version 1's and the kinds the artifacts, weapons and armour hold, tags 1–126 as version 3 keeps them.</summary>
+    [Record("effect", 2)]
+    [Subtype(1, typeof(MaxHpPerLevels))]
+    [Subtype(2, typeof(MaxManaPerLevels))]
+    [Subtype(3, typeof(MaxHpPercent))]
+    [Subtype(4, typeof(UnarmedPowerPerLevels))]
+    [Subtype(5, typeof(UnarmedName))]
+    [Subtype(6, typeof(SpellCostPercent))]
+    [Subtype(7, typeof(TrapLimitFlat))]
+    [Subtype(8, typeof(HealingDisabled))]
+    [Subtype(9, typeof(SpellcastingDisabled))]
+    [Subtype(10, typeof(DebuffImmunity))]
+    [Subtype(11, typeof(StatPermanentPercent))]
+    [Subtype(12, typeof(DefensePermanentPercent))]
+    [Subtype(13, typeof(DefenseFlatPerEnemy))]
+    [Subtype(14, typeof(DefenseCap))]
+    [Subtype(15, typeof(EquipmentRestriction))]
+    [Subtype(16, typeof(AllStatsFlatPerLevelUp))]
+    [Subtype(17, typeof(IncomingSpellDamagePercent))]
+    [Subtype(18, typeof(TurnStartRestorePercent))]
+    [Subtype(19, typeof(SpellDamageManaBurnPercent))]
+    [Subtype(20, typeof(IncomingSpellMissChance))]
+    [Subtype(21, typeof(ConditionalStatsPercentVsHigherMaxHp))]
+    [Subtype(22, typeof(DeathSaveDecay))]
+    [Subtype(23, typeof(SpellPowerPercent))]
+    [Subtype(24, typeof(StatFlat))]
+    [Subtype(25, typeof(StatPercent))]
+    [Subtype(26, typeof(MaxHpFlat))]
+    [Subtype(27, typeof(MaxManaFlat))]
+    [Subtype(28, typeof(MaxManaPercent))]
+    [Subtype(29, typeof(WeaponPowerFlat))]
+    [Subtype(30, typeof(WeaponPowerPercent))]
+    [Subtype(31, typeof(ArmorFlat))]
+    [Subtype(32, typeof(ArmorPercent))]
+    [Subtype(33, typeof(EvasionFlat))]
+    [Subtype(34, typeof(EvasionPercent))]
+    [Subtype(35, typeof(WeaponHitFlat))]
+    [Subtype(36, typeof(WeaponHitPercent))]
+    [Subtype(37, typeof(WeaponCritFlat))]
+    [Subtype(38, typeof(SpellCostFlat))]
+    [Subtype(39, typeof(SpellPowerFlat))]
+    [Subtype(40, typeof(LowHpTurnStartHealPercent))]
+    [Subtype(41, typeof(LowHpSummon))]
+    [Subtype(42, typeof(MeleeHitGuardPerRarity))]
+    [Subtype(43, typeof(RangedSplashPercent))]
+    [Subtype(44, typeof(MoneyPercent))]
+    [Subtype(45, typeof(ExpPercent))]
+    [Subtype(46, typeof(WeaponLifestealPercent))]
+    [Subtype(47, typeof(DamageLifestealPercent))]
+    [Subtype(48, typeof(MeleeThornsPercent))]
+    [Subtype(49, typeof(TurnStartHealPercent))]
+    [Subtype(50, typeof(TurnStartManaPercent))]
+    [Subtype(51, typeof(FirstHitGuardPercent))]
+    [Subtype(52, typeof(FirstStrikeDamagePercent))]
+    [Subtype(53, typeof(DamagePercentVsRace))]
+    [Subtype(54, typeof(ElementResistancePercent))]
+    [Subtype(55, typeof(HealingReceivedPercent))]
+    [Subtype(56, typeof(HealingGivenPercent))]
+    [Subtype(57, typeof(SpellHitManaPercent))]
+    [Subtype(58, typeof(DamagePercentVsLowHp))]
+    [Subtype(59, typeof(DamagePercentVsLargerMaxHp))]
+    [Subtype(60, typeof(BattleStartWeaponPowerPercent))]
+    [Subtype(61, typeof(FreeSpellChance))]
+    [Subtype(62, typeof(BattleStartBarrierPercent))]
+    [Subtype(63, typeof(BattleStartPartyStatsPercent))]
+    [Subtype(64, typeof(OnHitBurn))]
+    [Subtype(65, typeof(OnHitSlow))]
+    [Subtype(66, typeof(OnHitArmorShred))]
+    [Subtype(67, typeof(TurnStartCleanseChance))]
+    [Subtype(68, typeof(KillRestorePercent))]
+    [Subtype(69, typeof(EvadeNextAttackPercent))]
+    [Subtype(70, typeof(DeathSave))]
+    [Subtype(71, typeof(SpellChainPercent))]
+    [Subtype(72, typeof(FirstTurnAp))]
+    [Subtype(73, typeof(AllyLowHpBarrier))]
+    [Subtype(74, typeof(OnHitStunChance))]
+    [Subtype(75, typeof(OnHitPoison))]
+    [Subtype(76, typeof(LowHpFury))]
+    [Subtype(77, typeof(PartyRevive))]
+    [Subtype(78, typeof(TurnStartStar))]
+    [Subtype(79, typeof(PartyDamageArmorPercent))]
+    [Subtype(80, typeof(CritDamagePercent))]
+    [Subtype(81, typeof(AllMoneyPercent))]
+    [Subtype(82, typeof(LuckPerPlatinum))]
+    [Subtype(83, typeof(SpellAddElement))]
+    [Subtype(84, typeof(DamagePercentVsSlower))]
+    [Subtype(85, typeof(DamageAndPierceVsLargerMaxHp))]
+    [Subtype(86, typeof(BonusBasicAttackPercent))]
+    [Subtype(87, typeof(GoldenApexChoice))]
+    [Subtype(88, typeof(UnreducibleCleavePercent))]
+    [Subtype(89, typeof(CleavePercent))]
+    [Subtype(90, typeof(WeaponPowerFromArmorPercent))]
+    [Subtype(91, typeof(PartyManaDrainOnHitPercent))]
+    [Subtype(92, typeof(BonusDamageFromArmorPercent))]
+    [Subtype(93, typeof(MarkOnHit))]
+    [Subtype(94, typeof(AllStatsOnDamage))]
+    [Subtype(95, typeof(SummonEmpowerment))]
+    [Subtype(96, typeof(OffhandArmorPiercePercent))]
+    [Subtype(97, typeof(WeaponCritPercentVsClass))]
+    [Subtype(98, typeof(ManaRetaliation))]
+    [Subtype(99, typeof(IncomingRaceDamagePercent))]
+    [Subtype(100, typeof(RestoreManaOnElementalHitPercent))]
+    [Subtype(101, typeof(AllStatsOnNonbasicSpellDamagePerTier))]
+    [Subtype(102, typeof(DamageCharge))]
+    [Subtype(103, typeof(ArmorFromMaxHpPercent))]
+    [Subtype(104, typeof(MissingHpSpellWard))]
+    [Subtype(105, typeof(DamagePercentVsWounded))]
+    [Subtype(106, typeof(ElementResistance))]
+    [Subtype(107, typeof(CritVsTargets))]
+    [Subtype(108, typeof(AlwaysHit))]
+    [Subtype(109, typeof(CriticalChainDamagePercent))]
+    [Subtype(110, typeof(PrismBasicDamage))]
+    [Subtype(111, typeof(AbsorbElementSpellChance))]
+    [Subtype(112, typeof(TurningSeasons))]
+    [Subtype(113, typeof(ArmorPierceBonus))]
+    [Subtype(114, typeof(StunOnHitChance))]
+    [Subtype(115, typeof(TurnAndSpeedLock))]
+    [Subtype(116, typeof(SpellReflectPercent))]
+    [Subtype(117, typeof(ExtraTargetSpell))]
+    [Subtype(118, typeof(SecondStrike))]
+    [Subtype(119, typeof(FifthAttackBoost))]
+    [Subtype(120, typeof(SpellCostMarkOnDamage))]
+    [Subtype(121, typeof(AvalancheCounters))]
+    [Subtype(122, typeof(ArmorBreakOnHit))]
+    [Subtype(123, typeof(LethalSurviveChance))]
+    [Subtype(124, typeof(DamagePerEvasion))]
+    [Subtype(125, typeof(PerRuneDamagePierce))]
+    [Subtype(126, typeof(SharedBurden))]
+    public abstract record V2;
 }
 
 /// <summary>Help texts the effects share.</summary>
@@ -208,6 +368,8 @@ static class EffectHelp
     public const string Chance = "The chance on each hit.";
     public const string Races = "The races, by id (goblin, undead …).";
     public const string Classes = "The classes, by id (monster …).";
+    public const string TrapShare = "The share of the enemy's maximum HP the trap deals.";
+    public const string TrapCap = "The most damage it deals.";
 }
 
 // ---------- The sheet side: what the old race fold reads (calculateRaceEffectsUncached, app.js 1101–1164) ----------
@@ -393,15 +555,32 @@ public sealed record IncomingSpellDamagePercent : Effect
     [Field(2)] [Help("The percentage added to spell damage taken (below 0: less damage).")] [Unit("%")] public double Amount { get; init; }
 }
 
-/// <summary><c>turn-start-restore-percent</c>: HP restored at each turn's start unless recently hurt by an element (Creature of Gluttony); read in battle (combat.js 978–987).</summary>
-[Record("effect.turn-start-restore-percent", 1)]
+/// <summary>
+/// <c>turn-start-restore-percent</c>: HP or Mana restored at each turn's start, HP unless recently hurt by an element (Creature
+/// of Gluttony; the Mending Draught, the Manaflow Tonic); read in battle (combat.js 978–987, 1033). Version 2 (GM6 step
+/// A2) adds the Mana the potions restore.
+/// </summary>
+[Record("effect.turn-start-restore-percent", 2)]
 [Kind("Turn start restore percent")]
-[Help("At the start of each of its turns in battle the character regains a share of its maximum HP, unless an element hurt it lately.")]
+[Help("At the start of each of its turns in battle the character regains a share of its maximum HP or Mana; its HP not while an element hurt it lately.")]
 public sealed record TurnStartRestorePercent : Effect
 {
     [Field(1)] [Help("The share of maximum HP regained.")] [Unit("%")] public double Hp { get; init; }
     [Field(2)] [Help("Damage of this element stops it for a while (empty: nothing stops it).")] public string UnlessDamagedByElement { get; init; } = "";
     [Field(3)] [Help("How many turns that damage stops it.")] [Unit("turns")] public double LookbackTurns { get; init; }
+    [Field(4)] [Help("The share of maximum Mana regained (a potion's; a race's passive restores HP only).")] [Unit("%")] public double Mana { get; init; }
+
+    /// <summary>Version 1 (GM2 step 1): the races' fields, no Mana.</summary>
+    [Record("effect.turn-start-restore-percent", 1)]
+    public new sealed record V1
+    {
+        [Field(1)] public double Hp { get; init; }
+        [Field(2)] public string UnlessDamagedByElement { get; init; } = "";
+        [Field(3)] public double LookbackTurns { get; init; }
+
+        /// <summary>Every field kept; no Mana.</summary>
+        public TurnStartRestorePercent Upgrade() => new() { Hp = Hp, UnlessDamagedByElement = UnlessDamagedByElement, LookbackTurns = LookbackTurns };
+    }
 }
 
 /// <summary><c>spell-damage-mana-burn-percent</c>: the target loses Mana as a share of the character's spell damage (Creature of Lust); read in battle (combat.js 4136).</summary>

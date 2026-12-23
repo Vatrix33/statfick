@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-enfeebling-vial",
+  "ingredients": [
+    "ingredient-nightshade",
+    "ingredient-bogbean",
+    "ingredient-bone-dust"
+  ],
+  "knownFromStart": false,
+  "order": 540
+}

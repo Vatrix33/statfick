@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Frostpine Needle",
+  "rarity": "uncommon",
+  "description": "A needle of the frostpines, bitter and cold to the tongue.",
+  "priceSilver": 220,
+  "order": 300
+}

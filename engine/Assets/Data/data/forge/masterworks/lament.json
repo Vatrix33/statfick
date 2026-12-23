@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.extra-target-spell": 1
   },
   "name": "Lament",

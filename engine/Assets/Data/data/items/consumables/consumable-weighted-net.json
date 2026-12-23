@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-weighted-net": 1
+  },
+  "name": "Weighted Net",
+  "rarity": "epic",
+  "description": "Triggers when an enemy uses a melee attack on you: it is stunned for 1 turn.",
+  "priceSilver": 6500,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-weighted-net"
+      },
+      "recipient": "self",
+      "aftermath": []
+    }
+  ],
+  "order": 80
+}

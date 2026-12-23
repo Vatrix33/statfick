@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-archmages-elixir",
+  "ingredients": [
+    "ingredient-elemental-essence",
+    "ingredient-siren-pearl",
+    "ingredient-moonshade-lily"
+  ],
+  "knownFromStart": false,
+  "order": 460
+}

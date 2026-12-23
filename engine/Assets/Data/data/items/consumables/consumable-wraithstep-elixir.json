@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.defense-percent": 1,
+    "effect.incoming-spell-miss-chance": 1
+  },
+  "name": "Wraithstep Elixir",
+  "rarity": "rare",
+  "description": "+25% Evasion, and spells aimed at you miss 15% of the time. Lasts 3 turns.",
+  "priceSilver": 3500,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 25
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.incoming-spell-miss-chance",
+        "amount": 15
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 440
+}

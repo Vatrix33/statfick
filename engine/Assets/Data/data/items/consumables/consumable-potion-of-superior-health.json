@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.heal": 1
+  },
+  "name": "Potion of Superior Health",
+  "rarity": "epic",
+  "description": "Heals 100 HP plus 20% of the target's maximum HP.",
+  "priceSilver": 8000,
+  "use": "potion",
+  "resource": "health",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.heal",
+        "amount": 100,
+        "maxPercent": 20
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 160
+}

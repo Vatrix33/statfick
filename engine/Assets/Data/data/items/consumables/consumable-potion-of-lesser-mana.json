@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.restore-mana": 1
+  },
+  "name": "Potion of Lesser Mana",
+  "rarity": "common",
+  "description": "Restores 10 Mana plus 5% of the target's maximum Mana.",
+  "priceSilver": 400,
+  "use": "potion",
+  "resource": "mana",
+  "outsideBattle": true,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.restore-mana",
+        "amount": 10,
+        "maxPercent": 5
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 120
+}

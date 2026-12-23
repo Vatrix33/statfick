@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Stonebloom Lichen",
+  "rarity": "common",
+  "description": "A grey lichen that crusts the rocks of the mountains' feet.",
+  "priceSilver": 50,
+  "order": 100
+}

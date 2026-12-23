@@ -144,7 +144,7 @@ static class InventoryMarkup
 
     /// <summary>
     /// The old <c>ownedItemActions</c> (4220–4231) for equipment: a button for each slot the item goes in (only the slot
-    /// filtered for), disabled where the rule says no. (Its potion branch is GM6's: no consumable is loaded before it.)
+    /// filtered for), disabled where the rule says no. (Its potion branch, Use, is GM6 step B5's.)
     /// </summary>
     public static string Actions(GameItem item, EquipmentSlot? slotFilter, InventoryState state)
     {
@@ -194,8 +194,8 @@ static class InventoryMarkup
     // ---------- The details (itemDetailMarkup, 4490–4537) ----------
 
     /// <summary>
-    /// The old <c>itemDetailMarkup</c>: a forged piece's, a rune's, a key item's, an unavailable item's (Q11's text; before
-    /// the consumables' and ingredients', which are GM6's), or an artifact's, a weapon's or armour's.
+    /// The old <c>itemDetailMarkup</c>: a forged piece's, a rune's, an ingredient's, a consumable's, a key item's, an unavailable
+    /// item's (Q11's text), or an artifact's, a weapon's or armour's.
     /// </summary>
     public static string Details(GameItem item, InventoryState state)
     {
@@ -206,6 +206,10 @@ static class InventoryMarkup
             return Forged(item, state);
         if (item.Category == "rune" && item.Forge is ForgeRuneItem rune)
             return Rune(item, rune, state);
+        if (item.Ingredient is not null)
+            return Ingredient(item, state);
+        if (item.Consumable is { } consumable)
+            return Consumable(item, consumable, state);
         var limitless = state.Context.Limitless;
         if (item.Category == "key-item")
             return "<div class=\"spell-detail item-detail " + RarityClass(item, limitless) + "\">" +
@@ -217,6 +221,32 @@ static class InventoryMarkup
                 "</div>";
         return Plain(item, state);
     }
+
+    /// <summary>
+    /// The old <c>ingredientDetailMarkup</c> (4465–4488; its lines for an Alchemist and an Assimilator are GM8's): its prices, its
+    /// description and where it is found.
+    /// </summary>
+    static string Ingredient(GameItem item, InventoryState state) =>
+        "<div class=\"spell-detail item-detail " + RarityClass(item, state.Context.Limitless) + "\">" +
+        "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">INGREDIENT</p><h3>" + E(item.Name) + "</h3></div></div>" +
+        "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>Ingredient</span></div>" +
+        Cost("Apothecary price", ShopRules.FormatPrice(item.PriceSilver)) + Cost("Sell price", ItemRules.SalePriceLabel(item)) +
+        "<div class=\"spell-description\"><p>" + E(item.Description) + "</p>" + (IngredientSources.Text(item.Id) is { } found ? "<p>" + E(found) + "</p>" : "") + "</div></div>";
+
+    /// <summary>The old details of a consumable (4495–4510): what it is, how it is used, its prices and its description.</summary>
+    static string Consumable(GameItem item, ItemConsumable consumable, InventoryState state)
+    {
+        var kind = ItemRules.ConsumableKind(consumable);
+        return "<div class=\"spell-detail item-detail " + RarityClass(item, state.Context.Limitless) + "\">" +
+            "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">" + kind.ToUpperInvariant() + "</p><h3>" + E(item.Name) + "</h3></div></div>" +
+            "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + kind + "</span></div>" +
+            "<p>" + ItemRules.ConsumableUsage(consumable) + "</p>" +
+            Cost("Shop price", ShopRules.FormatPrice(item.PriceSilver)) + Cost("Sell price", ItemRules.SalePriceLabel(item)) +
+            "<div class=\"spell-description\"><p>" + E(item.Description) + "</p></div></div>";
+    }
+
+    static string Cost(string label, string price) =>
+        "<div class=\"spell-detail-cost\"><span>" + label + "</span><strong>" + E(price) + "</strong></div>";
 
     /// <summary>A picture box in the old art's place (<c>.forged-art</c>, its dark ground and the rarity's glow) with the item's view in it.</summary>
     static string ArtBox(string boxClass, string viewClass) =>

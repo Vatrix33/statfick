@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-gravity-well": 1
+  },
+  "name": "Gravity Well",
+  "rarity": "legendary",
+  "description": "Triggers when an enemy attacks you: every enemy loses 2 AP on its next turn.",
+  "priceSilver": 16000,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-gravity-well",
+        "amount": 2
+      },
+      "recipient": "self",
+      "aftermath": []
+    }
+  ],
+  "order": 90
+}

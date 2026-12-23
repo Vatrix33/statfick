@@ -1,0 +1,37 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.crit-damage-percent": 1,
+    "effect.crit-chance-percent": 1
+  },
+  "name": "Duelist's Draught",
+  "rarity": "rare",
+  "description": "+30% critical damage and +5% critical hit chance. Lasts 3 turns.",
+  "priceSilver": 3500,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.crit-damage-percent",
+        "amount": 30
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.crit-chance-percent",
+        "amount": 5
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 430
+}

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.element-resistance-percent": 2
+  },
+  "name": "Prismatic Ward",
+  "rarity": "rare",
+  "description": "+20% resistance to every element. Lasts 3 turns.",
+  "priceSilver": 4000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.element-resistance-percent",
+        "amount": 20,
+        "element": "",
+        "elements": []
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 470
+}

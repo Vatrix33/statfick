@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Meadowmint",
+  "rarity": "common",
+  "description": "A cool, sweet mint that grows thick in open meadows.",
+  "priceSilver": 40,
+  "order": 10
+}

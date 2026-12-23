@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-purging-elixir",
+  "ingredients": [
+    "ingredient-saltcrust",
+    "ingredient-sunfruit",
+    "ingredient-tomb-myrrh"
+  ],
+  "knownFromStart": false,
+  "order": 400
+}

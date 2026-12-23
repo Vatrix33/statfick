@@ -28,7 +28,7 @@ sealed record CatalogueRow(CatalogueAction Action, string Key, GameItem? Picture
 /// old window <c>#item-picker</c> (<c>old-game/index.html</c> 438–462) with the intro GM3-P38 gives it and a sixth filter,
 /// Runes (Q136), and the old <c>renderAvailableItems</c> (<c>old-game/scripts/app.js</c> 4295–4346) with Q5's additions:
 /// the old "Forge: &lt;type&gt;" rows of the weapon types, then the armour types' (Q133), the masterworks and Exotics as
-/// items (Q134), the catalogue's artifacts and key items, then the runes (Q135). What the port adds to each row: a square
+/// items (Q134), the catalogue's artifacts, consumables, key items and ingredients, then the runes (Q135). What the port adds to each row: a square
 /// picture box at its start (Q6, about 44 px), a <c>surface</c> the row's item's view draws in (<see cref="IItemViews"/>).
 /// </summary>
 static class CatalogueMarkup
@@ -167,8 +167,8 @@ static class CatalogueMarkup
                 .Append("<button class=\"available-spell-add\" type=\"button\" data-forge-masterwork=\"").Append(E(key)).Append("\">Forge</button></article>");
             rows.Add(new CatalogueRow(CatalogueAction.ForgeMasterwork, key, item));
         }
-        // The old item rows (4317–4322): the catalogue's artifacts and key items in its order (the old list's consumables
-        // are GM5's and GM6's), then Q135's runes, as the inventory words them (a rune's kind, "Not sold by shops").
+        // The old item rows (4317–4322): the catalogue's items in its order, then Q135's runes, as the inventory words them (a
+        // rune's kind, "Not sold by shops").
         var any = false;
         foreach (var item in CatalogueItems(items))
         {
@@ -199,15 +199,13 @@ static class CatalogueMarkup
             .Append("<div><strong>").Append(E(title)).Append("</strong><span>Random parts and materials · Level ").Append(N(level)).Append(" · ").Append(kind)
             .Append("</span></div><button class=\"available-spell-add\" type=\"button\" data-forge-type=\"").Append(E(type)).Append("\">Forge</button></article>");
 
-    /// <summary>The catalogue's items in their order: its artifacts, its key items, then the runes as items (Q135).</summary>
+    /// <summary>The catalogue's items in the old order (<c>rebuildItems</c>, 3587): its artifacts, consumables, key items and ingredients, then the runes as items (Q135).</summary>
     public static IEnumerable<GameItem> CatalogueItems(ItemRules items)
     {
-        foreach (var id in items.Catalogue.Artifacts.Keys)
-            if (items.Get(id) is { } artifact)
-                yield return artifact;
-        foreach (var id in items.Catalogue.KeyItems.Keys)
-            if (items.Get(id) is { } keyItem)
-                yield return keyItem;
+        var catalogue = items.Catalogue;
+        foreach (var id in catalogue.Artifacts.Keys.Concat(catalogue.Consumables.Keys).Concat(catalogue.KeyItems.Keys).Concat(catalogue.Ingredients.Keys))
+            if (items.Get(id) is { } item)
+                yield return item;
         foreach (var rune in items.Forge.RuneIds)
             if (items.Forge.RuneItemId(rune) is { } id && items.Get(id) is { } item)
                 yield return item;

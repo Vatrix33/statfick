@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Mire Bulb",
+  "rarity": "common",
+  "description": "A swollen marsh bulb with a sour, stinging sap.",
+  "priceSilver": 40,
+  "order": 110
+}

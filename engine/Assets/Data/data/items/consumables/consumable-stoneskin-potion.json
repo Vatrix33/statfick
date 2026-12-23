@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.incoming-weapon-damage-percent": 1
+  },
+  "name": "Stoneskin Potion",
+  "rarity": "uncommon",
+  "description": "-15% weapon damage taken. Lasts 3 turns.",
+  "priceSilver": 1200,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.incoming-weapon-damage-percent",
+        "amount": -15
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 300
+}

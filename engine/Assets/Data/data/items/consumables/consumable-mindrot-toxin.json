@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.stat-percent": 1
+  },
+  "name": "Mindrot Toxin",
+  "rarity": "rare",
+  "description": "Thrown at an enemy: -20% Intelligence and Wisdom (its spells weaken). Lasts 3 turns. Bosses take it at half strength.",
+  "priceSilver": 3000,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "intelligence",
+        "amount": -20
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "wisdom",
+        "amount": -20
+      },
+      "recipient": "target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 690
+}

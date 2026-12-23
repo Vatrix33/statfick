@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Sunfruit",
+  "rarity": "uncommon",
+  "description": "A golden oasis fruit whose juice cleanses the blood.",
+  "priceSilver": 200,
+  "order": 280
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Moonshade Lily",
+  "rarity": "epic",
+  "description": "A lily that opens only under the moon in the darkest forests.",
+  "priceSilver": 2200,
+  "order": 520
+}

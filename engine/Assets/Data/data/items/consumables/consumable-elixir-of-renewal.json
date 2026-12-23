@@ -1,0 +1,40 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.turn-start-restore-percent": 2,
+    "effect.healing-received-percent": 1
+  },
+  "name": "Elixir of Renewal",
+  "rarity": "rare",
+  "description": "Heals 7% of max HP at the start of each of your turns, and +15% healing received. Lasts 4 turns.",
+  "priceSilver": 3500,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.turn-start-restore-percent",
+        "hp": 7,
+        "unlessDamagedByElement": "",
+        "lookbackTurns": 0,
+        "mana": 0
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.healing-received-percent",
+        "amount": 15
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 460
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Elemental Essence",
+  "rarity": "uncommon",
+  "description": "The bright residue a spirit or elemental leaves when it falls.",
+  "priceSilver": 250,
+  "order": 190
+}

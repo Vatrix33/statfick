@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Dune Thistle",
+  "rarity": "common",
+  "description": "A tough desert thistle with a cooling milk in its stem.",
+  "priceSilver": 50,
+  "order": 130
+}

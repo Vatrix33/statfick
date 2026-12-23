@@ -1,0 +1,2 @@
+effect.turn-start-ap 1
+  1 amount: float64 = 0

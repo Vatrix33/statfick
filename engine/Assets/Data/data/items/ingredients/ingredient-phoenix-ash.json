@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Phoenix Ash",
+  "rarity": "epic",
+  "description": "Warm ash that glows when stirred, from the hottest fires of the world.",
+  "priceSilver": 2500,
+  "order": 480
+}

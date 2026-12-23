@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "item.consumable": 1
+  },
+  "name": "Camping Supplies",
+  "rarity": "common",
+  "description": "Allows you to camp anywhere.",
+  "priceSilver": 80,
+  "use": "camp",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [],
+  "order": 10
+}

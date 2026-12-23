@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-antidote",
+  "ingredients": [
+    "ingredient-riverreed",
+    "ingredient-saltcrust",
+    "ingredient-mire-bulb"
+  ],
+  "knownFromStart": false,
+  "order": 160
+}

@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.spell-chain-percent": 1
   },
   "name": "Forked Lightning Rod",

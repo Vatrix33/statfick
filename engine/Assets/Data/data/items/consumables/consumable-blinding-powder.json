@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.weapon-hit-percent": 1
+  },
+  "name": "Blinding Powder",
+  "rarity": "common",
+  "description": "Thrown at an enemy: -15% hit chance. Lasts 2 turns. Bosses take it at half strength.",
+  "priceSilver": 300,
+  "use": "poison",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.weapon-hit-percent",
+        "amount": -15,
+        "weaponType": ""
+      },
+      "recipient": "target",
+      "durationTurns": 2,
+      "aftermath": []
+    }
+  ],
+  "order": 610
+}

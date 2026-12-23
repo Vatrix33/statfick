@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-corrosive-flask",
+  "ingredients": [
+    "ingredient-mire-bulb",
+    "ingredient-saltcrust",
+    "ingredient-ember-moss"
+  ],
+  "knownFromStart": false,
+  "order": 530
+}

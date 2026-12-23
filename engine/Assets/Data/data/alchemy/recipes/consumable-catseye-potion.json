@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-catseye-potion",
+  "ingredients": [
+    "ingredient-griffon-down",
+    "ingredient-harpy-feather",
+    "ingredient-jungle-orchid"
+  ],
+  "knownFromStart": false,
+  "order": 230
+}

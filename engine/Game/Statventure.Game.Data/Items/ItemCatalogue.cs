@@ -4,20 +4,26 @@ using Statventure.Records;
 namespace Statventure.Game.Data.Items;
 
 /// <summary>
-/// The catalogue's artifacts and key items from the game's data (GM3 step 8): each kind's entries directly in its folder
-/// whose names its name rule reads (<see cref="ArtifactNameRule"/>, <see cref="KeyItemNameRule"/>: an entry named otherwise is
-/// passed over, as the old loader refused an id without its start), by id, in the old files' order (<c>order</c>, the same
-/// number by id). <see cref="Load"/> is the game's (an entry there of another kind is the data's
-/// <see cref="DataFileException"/>, as for the races and the forge); <see cref="Read"/> the checks' (it passes over an entry
-/// that doesn't read). The records are the files' as written; <see cref="ArtifactLoading.Load"/> gives an artifact as the old
-/// loader gave it.
+/// The catalogue's items from the game's data (GM3 step 8; the consumables, ingredients and recipes GM6 step A2): each kind's
+/// entries directly in its folder whose names its name rule reads (<see cref="ArtifactNameRule"/>, <see cref="KeyItemNameRule"/>,
+/// <see cref="ConsumableNameRule"/>, <see cref="IngredientNameRule"/>: an entry named otherwise is passed over, as the old
+/// loader refused an id without its start), by id, in the old files' order (<c>order</c>, the same number by id).
+/// <see cref="Load"/> is the game's (an entry there of another kind is the data's <see cref="DataFileException"/>, as for the
+/// races and the forge); <see cref="Read"/> the checks' and the screens' (it passes over an entry that doesn't read, so one bad
+/// entry keeps only itself out, GM6-P6). The records are the files' as written; <see cref="ArtifactLoading.Load"/> gives an
+/// artifact as the old loader gave it.
 /// </summary>
 public sealed class ItemCatalogue
 {
-    ItemCatalogue(IReadOnlyDictionary<string, ItemArtifact> artifacts, IReadOnlyDictionary<string, ItemKeyItem> keyItems)
+    readonly Dictionary<string, string> _byIngredients = new(StringComparer.Ordinal);
+
+    ItemCatalogue(VirtualFileSystem data, bool strict)
     {
-        Artifacts = artifacts;
-        KeyItems = keyItems;
+        Artifacts = Entries<ItemArtifact>(data, ItemNames.ArtifactsFolder, ArtifactNameRule.Instance, strict, a => a.Order);
+        KeyItems = Entries<ItemKeyItem>(data, ItemNames.KeyItemsFolder, KeyItemNameRule.Instance, strict, k => k.Order);
+        Consumables = Entries<ItemConsumable>(data, ItemNames.ConsumablesFolder, ConsumableNameRule.Instance, strict, c => c.Order);
+        Ingredients = Entries<ItemIngredient>(data, ItemNames.IngredientsFolder, IngredientNameRule.Instance, strict, i => i.Order);
+        Recipes = Brewable(data, Entries<AlchemyRecipe>(data, ItemNames.RecipesFolder, NameRule.Plain, strict, r => r.Order), strict);
     }
 
     /// <summary>The artifacts by id, in their order.</summary>
@@ -26,15 +32,65 @@ public sealed class ItemCatalogue
     /// <summary>The key items by id, in their order.</summary>
     public IReadOnlyDictionary<string, ItemKeyItem> KeyItems { get; }
 
+    /// <summary>The consumables by id, in their order.</summary>
+    public IReadOnlyDictionary<string, ItemConsumable> Consumables { get; }
+
+    /// <summary>The ingredients by id, in their order.</summary>
+    public IReadOnlyDictionary<string, ItemIngredient> Ingredients { get; }
+
+    /// <summary>
+    /// The recipes by id, in their order: those that can be brewed. One whose product or ingredients the catalogue hasn't, and one
+    /// that takes the same three ingredients as a recipe before it, is left out by <see cref="Read"/> and the data's
+    /// <see cref="DataFileException"/> for <see cref="Load"/> (across entries, so no check of the record's: two mods can each
+    /// be right alone).
+    /// </summary>
+    public IReadOnlyDictionary<string, AlchemyRecipe> Recipes { get; }
+
+    /// <summary>The id of the recipe that these three ingredients make, in any order (the old <c>matchRecipe</c>, alchemy-engine.js 44–48), or none.</summary>
+    public string? RecipeOf(IEnumerable<string> ingredients) => _byIngredients.GetValueOrDefault(Three(ingredients));
+
+    /// <summary>The ingredients of a rarity, in their order (the Apothecary has every common one).</summary>
+    public IEnumerable<KeyValuePair<string, ItemIngredient>> IngredientsOf(string rarity) => Ingredients.Where(entry => entry.Value.Rarity == rarity);
+
+    /// <summary>
+    /// What a General Store can sell, in the catalogue's order (the old <c>purchasableItem</c> without weapons and armour, shop.js
+    /// 153–157): the camping supplies and the traps; potions and poisons are the Apothecary's alone.
+    /// </summary>
+    public IEnumerable<KeyValuePair<string, ItemConsumable>> GeneralGoods =>
+        Consumables.Where(entry => entry.Value.Use is not (ItemConsumable.Potion or ItemConsumable.Poison));
+
+    /// <summary>
+    /// What the Apothecary's changing shelf is drawn from, in the catalogue's order (the old <c>alchemyPool</c>, apothecary.js
+    /// 134): the poisons and the potions that aren't one of the ten Health and Mana Potions, which she always has.
+    /// </summary>
+    public IEnumerable<KeyValuePair<string, ItemConsumable>> AlchemyGoods => Consumables.Where(entry => entry.Value.IsAlchemy);
+
     /// <summary>The items in <paramref name="data"/>; an entry in their folders that isn't of its folder's kind is the data's <see cref="DataFileException"/>.</summary>
-    public static ItemCatalogue Load(VirtualFileSystem data) => new(
-        Entries<ItemArtifact>(data, ItemNames.ArtifactsFolder, ArtifactNameRule.Instance, strict: true, a => a.Order),
-        Entries<ItemKeyItem>(data, ItemNames.KeyItemsFolder, KeyItemNameRule.Instance, strict: true, k => k.Order));
+    public static ItemCatalogue Load(VirtualFileSystem data) => new(data, strict: true);
 
     /// <summary>The items in <paramref name="data"/> as the checks read them: an entry that doesn't read as its folder's kind passed over.</summary>
-    public static ItemCatalogue Read(VirtualFileSystem data) => new(
-        Entries<ItemArtifact>(data, ItemNames.ArtifactsFolder, ArtifactNameRule.Instance, strict: false, a => a.Order),
-        Entries<ItemKeyItem>(data, ItemNames.KeyItemsFolder, KeyItemNameRule.Instance, strict: false, k => k.Order));
+    public static ItemCatalogue Read(VirtualFileSystem data) => new(data, strict: false);
+
+    /// <summary>Three ingredients whatever their order (the old <c>[...ids].sort().join("|")</c>).</summary>
+    static string Three(IEnumerable<string> ingredients) => string.Join('|', ingredients.Order(StringComparer.Ordinal));
+
+    IReadOnlyDictionary<string, AlchemyRecipe> Brewable(VirtualFileSystem data, IReadOnlyDictionary<string, AlchemyRecipe> recipes, bool strict)
+    {
+        var brewable = new OrderedDictionary<string, AlchemyRecipe>(StringComparer.Ordinal);
+        foreach (var (id, recipe) in recipes)
+        {
+            var problem = !Consumables.ContainsKey(recipe.Product) ? $"no consumable \"{recipe.Product}\" to brew"
+                : recipe.Ingredients.FirstOrDefault(ingredient => !Ingredients.ContainsKey(ingredient)) is { } unknown ? $"no ingredient \"{unknown}\""
+                : recipe.Ingredients.Count != AlchemyRecipe.Boxes ? $"{recipe.Ingredients.Count} ingredients: a recipe takes {AlchemyRecipe.Boxes}"
+                : !_byIngredients.TryAdd(Three(recipe.Ingredients), id) ? "another recipe before it takes the same three ingredients"
+                : null;
+            if (problem is null)
+                brewable.Add(id, recipe);
+            else if (strict)
+                throw data.Problem(ItemNames.RecipePath(id), problem);
+        }
+        return brewable;
+    }
 
     static IReadOnlyDictionary<string, T> Entries<T>(VirtualFileSystem data, string folder, NameRule rule, bool strict, Func<T, int> order) where T : class
     {

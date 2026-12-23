@@ -1,0 +1,26 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-spell-rune": 1
+  },
+  "name": "Spell Rune Trap",
+  "rarity": "uncommon",
+  "description": "Triggers when an enemy damages you with a ranged attack or spell, reducing that damage by 10% and dealing the prevented damage to the attacker.",
+  "priceSilver": 800,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-spell-rune",
+        "amount": 10
+      },
+      "recipient": "self",
+      "aftermath": []
+    }
+  ],
+  "order": 30
+}

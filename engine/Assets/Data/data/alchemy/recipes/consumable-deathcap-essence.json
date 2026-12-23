@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-deathcap-essence",
+  "ingredients": [
+    "ingredient-lamia-venom",
+    "ingredient-vampire-ash",
+    "ingredient-gravecrown-moss"
+  ],
+  "knownFromStart": false,
+  "order": 620
+}

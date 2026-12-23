@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Glowcap",
+  "rarity": "uncommon",
+  "description": "A pale mushroom that glows in damp darkness.",
+  "priceSilver": 220,
+  "order": 250
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Giant Marrow",
+  "rarity": "rare",
+  "description": "Marrow from a giant's bones, rich with their great strength.",
+  "priceSilver": 700,
+  "order": 350
+}

@@ -1,0 +1,134 @@
+using System.Net;
+using System.Text.RegularExpressions;
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
+using Statventure.Game.Screens.Inventory;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>
+/// The consumables' and ingredients' words and what the shops draw from them (GM6 step A2; Docs/Game/Towns.md, "How it
+/// works", step A2) against the old game's (<c>town-data.json</c>, <see cref="AlchemyOracle"/>): each one as an item, its
+/// effects in words, its details, where an ingredient is found, the General Store's and the Apothecary's pools, and the
+/// recipe three ingredients make.
+/// </summary>
+public class ConsumableTextsTests
+{
+    static ItemRules Rules => ItemRulesTests.Rules;
+
+    static string[] Details(string id)
+    {
+        var hero = new ActorSheet { Race = "human", Level = 40, Attributes = AttributeSet.All(50) };
+        var state = new InventoryState(Rules, hero, Rules.Context(SheetContext.Plain.WithRaces(SheetCases.ShippedRaces)), DevMode: false);
+        var markup = InventoryMarkup.Details(Rules.GetOrUnavailable(id), state);
+        return [.. Regex.Split(markup, "<[^>]*>").Select(text => WebUtility.HtmlDecode(text).Trim()).Where(text => text.Length > 0)];
+    }
+
+    /// <summary>
+    /// Every consumable is the old game's item (its name, rarity, price, category and labels; in the shops, sold by the hero for
+    /// half) with the old details; the three cures' with GM6-12's description and without "also outside battle, from your pack".
+    /// </summary>
+    [Fact]
+    public void EveryConsumableIsTheOldItemWithItsDetails()
+    {
+        foreach (var shown in AlchemyOracle.ShownConsumables)
+        {
+            var id = shown.GetProperty("id").GetString()!;
+            var item = Rules.Get(id);
+            Assert.NotNull(item);
+            Assert.False(item.Unavailable);
+            Assert.Equal((shown.GetProperty("name").GetString(), shown.GetProperty("rarity").GetString(), shown.GetProperty("priceSilver").GetDouble(), "consumable", "consumable"),
+                (item.Name, item.Rarity, item.PriceSilver, item.Category, item.Type));
+            Assert.True(item.ShopAvailable && item.CatalogueAvailable && item.PlayerSellable && item.Droppable);
+            var expected = AlchemyOracle.Details(shown);
+            if (OldItemFiles.Cures.TryGetValue(id, out var old))
+                expected = [.. expected.Select(text => text == old ? old + " Only in battle." : text.Replace(" · also outside battle, from your pack", ""))];
+            Assert.Equal(expected, Details(id));
+        }
+        Assert.Equal(71, AlchemyOracle.ShownConsumables.Count);
+    }
+
+    /// <summary>Every ingredient is the old game's item with the old details, where it is found among them; no shop's general goods, but in Dev Mode's catalogue.</summary>
+    [Fact]
+    public void EveryIngredientIsTheOldItemWithItsDetails()
+    {
+        foreach (var shown in AlchemyOracle.ShownIngredients)
+        {
+            var id = shown.GetProperty("id").GetString()!;
+            var item = Rules.Get(id);
+            Assert.NotNull(item);
+            Assert.Equal((shown.GetProperty("name").GetString(), shown.GetProperty("rarity").GetString(), shown.GetProperty("priceSilver").GetDouble(), "ingredient", "ingredient"),
+                (item.Name, item.Rarity, item.PriceSilver, item.Category, item.Type));
+            Assert.False(item.ShopAvailable);
+            Assert.True(item.CatalogueAvailable && item.PlayerSellable);
+            Assert.Equal(AlchemyOracle.Details(shown), Details(id));
+        }
+        Assert.Equal(56, AlchemyOracle.ShownIngredients.Count);
+        // One the old tables don't know (a mod's) has no such line.
+        Assert.Null(IngredientSources.Text("ingredient-of-a-mod"));
+    }
+
+    /// <summary>What a consumable's effects say in words is what the old <c>describeEffects</c> said, for all 71.</summary>
+    [Fact]
+    public void TheEffectsAreTheOldWords()
+    {
+        foreach (var shown in AlchemyOracle.ShownConsumables)
+        {
+            var consumable = Rules.Catalogue.Consumables[shown.GetProperty("id").GetString()!];
+            Assert.Equal(shown.GetProperty("inWords").GetString(), EffectWords.Of(consumable.Effects.Select(e => e.Effect)));
+        }
+    }
+
+    /// <summary>The old <c>describeEffect</c>'s branches that no consumable of the game reaches (a mod's can, and an Assimilator's meals).</summary>
+    [Theory]
+    [MemberData(nameof(OtherWords))]
+    public void TheWordsNoConsumableHasAreTheOldOnesToo(Effect effect, string words) => Assert.Equal(words, EffectWords.Of(effect));
+
+    public static TheoryData<Effect, string> OtherWords => new()
+    {
+        { new StatPercent { Target = "strength", Amount = -10 }, "−10% Strength" },
+        { new ElementResistancePercent { Amount = 20 }, "+20% every element's resistance" },
+        { new ElementResistancePercent { Amount = -20, Elements = ["fire"] }, "−20% Fire resistance" },
+        { new TurnStartRestorePercent { Hp = 5, Mana = 5 }, "heals 5% of max HP each turn" },
+        { new Cure { Amount = 1 }, "removes 1 negative effect" },
+        { new Cure { Amount = 98 }, "removes 98 negative effects" },
+        { new Cure { Amount = 99 }, "removes every negative effect" },
+        { new DefensePercent { Target = "armor", Amount = -12.5 }, "−12.5% Armor" },
+        { new TrapWeightedNet(), "trap-weighted-net" },
+    };
+
+    static string[] Ids<T>(IEnumerable<KeyValuePair<string, T>> entries) => [.. entries.Select(e => e.Key)];
+
+    /// <summary>What a General Store can sell beside weapons and armour, and what the Apothecary draws her shelf from, are the old pools in their order; the ten Health and Mana Potions are in neither.</summary>
+    [Fact]
+    public void TheShopsPoolsAreTheOldOnes()
+    {
+        var items = Rules.Catalogue;
+        Assert.Equal(AlchemyOracle.List("General Store"), Ids(items.GeneralGoods));
+        Assert.Equal(9, items.GeneralGoods.Count());
+        Assert.Equal(AlchemyOracle.List("Apothecary's potions"), Ids(items.AlchemyGoods));
+        Assert.Equal(52, items.AlchemyGoods.Count());
+        Assert.Equal(AlchemyOracle.List("always at the Apothecary's").Order(StringComparer.Ordinal), Ids(items.Consumables.Where(c => c.Value.Resource != "none")).Order(StringComparer.Ordinal));
+        Assert.Equal(AlchemyOracle.List("Apothecary's ingredients"), Ids(items.IngredientsOf("common")));
+        foreach (var rarity in ItemNames.Rarities)
+            Assert.Equal(AlchemyOracle.Ingredients.Where(i => i.GetProperty("rarity").GetString() == rarity).Select(i => i.GetProperty("id").GetString()!), Ids(items.IngredientsOf(rarity)));
+    }
+
+    /// <summary>Every recipe is found by its three ingredients in each of their six orders; two of them, four, or three of no recipe find none.</summary>
+    [Fact]
+    public void ThreeIngredientsMakeTheirRecipeInAnyOrder()
+    {
+        var items = Rules.Catalogue;
+        int[][] orders = [[0, 1, 2], [0, 2, 1], [1, 0, 2], [1, 2, 0], [2, 0, 1], [2, 1, 0]];
+        foreach (var (id, recipe) in items.Recipes)
+            foreach (var order in orders)
+                Assert.Equal(id, items.RecipeOf(order.Select(i => recipe.Ingredients[i])));
+        Assert.Equal(62, items.Recipes.Count);
+        var three = items.Recipes.Values.First().Ingredients;
+        Assert.Null(items.RecipeOf(three.Take(2)));
+        Assert.Null(items.RecipeOf([.. three, three[0]]));
+        Assert.Null(items.RecipeOf([three[0], three[0], three[0]]));
+        Assert.Null(items.RecipeOf([]));
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Cloudbreak Edelweiss",
+  "rarity": "epic",
+  "description": "A small white star of a flower from above the clouds.",
+  "priceSilver": 2200,
+  "order": 490
+}

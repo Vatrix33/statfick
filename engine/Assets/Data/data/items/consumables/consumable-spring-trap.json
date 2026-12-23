@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.trap-spring": 1
+  },
+  "name": "Spring Trap",
+  "rarity": "common",
+  "description": "Triggers when an enemy uses a melee attack, dealing either 20 damage or 10% of that enemy's maximum HP, whichever is lower.",
+  "priceSilver": 150,
+  "use": "trap",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.trap-spring",
+        "amount": 10,
+        "cap": 20
+      },
+      "recipient": "self",
+      "aftermath": []
+    }
+  ],
+  "order": 20
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Tomb Myrrh",
+  "rarity": "rare",
+  "description": "Embalmers' myrrh from the desert tombs; it keeps corruption away.",
+  "priceSilver": 700,
+  "order": 410
+}

@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.stat-percent": 1
+  },
+  "name": "Elixir of Might",
+  "rarity": "uncommon",
+  "description": "+20% Strength. Lasts 3 turns.",
+  "priceSilver": 1100,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.stat-percent",
+        "target": "strength",
+        "amount": 20
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 280
+}

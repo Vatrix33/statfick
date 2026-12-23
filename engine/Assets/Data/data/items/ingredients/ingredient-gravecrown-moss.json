@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Gravecrown Moss",
+  "rarity": "epic",
+  "description": "A pale moss that grows only on the graves of the battle-slain.",
+  "priceSilver": 2000,
+  "order": 510
+}

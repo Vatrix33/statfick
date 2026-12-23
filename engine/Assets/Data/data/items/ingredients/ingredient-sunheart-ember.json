@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Sunheart Ember",
+  "rarity": "legendary",
+  "description": "An ember from the heart of the Red Waste that never goes out.",
+  "priceSilver": 7500,
+  "order": 560
+}

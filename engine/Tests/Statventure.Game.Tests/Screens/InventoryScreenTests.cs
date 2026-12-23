@@ -125,6 +125,35 @@ public class InventoryScreenTests
         Assert.Equal(InventoryScreen.OpenCommand, SheetScreen.InventoryCommand);
     }
 
+    /// <summary>
+    /// A pack with consumables and ingredients (GM6 step A2): each under its filter with its name and details, none of them
+    /// "unavailable" as before the data had them; no button but ★/☆ yet (Use is step B5's).
+    /// </summary>
+    [Fact]
+    public void TheConsumablesAndIngredientsAreUnderTheirFilters()
+    {
+        using var t = new Inventory();
+        t.S.Session.Change(save => save with
+        {
+            Hero = save.Hero with { Gear = save.Hero.GearOrEmpty with { Items = [.. save.Hero.GearOrEmpty.Items, "consumable-antidote", "ingredient-meadowmint", "consumable-antidote", "consumable-spring-trap"] } },
+        });
+        t.Open();
+        t.Filter("consumable");
+        Assert.Equal(["consumable-antidote", "consumable-spring-trap"], t.RowIds);
+        Assert.Equal("×2", t.Row("consumable-antidote").Descendants().Single(e => e.HasClass("item-quantity")).TextContent);
+        Assert.Contains("Antidote", t.Row("consumable-antidote").TextContent);
+        Assert.Contains("still consumable-antidote", t.Views.Calls);
+        Assert.Equal(["item-favorite-button"], t.Row("consumable-antidote").Descendants().Where(e => e.Tag == "button" && !e.HasClass("item-select-button")).Select(e => e.GetAttribute("class")));
+        t.H.Click(t.Row("consumable-spring-trap").Descendants().First(e => e.HasClass("item-select-button")));
+        Assert.Contains("CONSUMABLE", t.Details);
+        Assert.Contains("1 AP in combat", t.Details);
+        t.Filter("ingredient");
+        Assert.Equal(["ingredient-meadowmint"], t.RowIds);
+        t.H.Click(t.Row("ingredient-meadowmint").Descendants().First(e => e.HasClass("item-select-button")));
+        Assert.Contains("Dropped by 5 kinds of enemy.", t.Details);
+        Assert.DoesNotContain(InventoryMarkup.UnavailableText, t.Details);
+    }
+
     [Fact]
     public void TheFiltersShowTheirCategoryAndASlotTakesTheFilterBackToAll()
     {

@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-sorcerers-philtre",
+  "ingredients": [
+    "ingredient-elemental-essence",
+    "ingredient-glowcap",
+    "ingredient-thunderglass"
+  ],
+  "knownFromStart": false,
+  "order": 320
+}

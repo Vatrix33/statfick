@@ -182,14 +182,14 @@ public class ArtifactRulesTests
         Assert.Equal("Fewer spells cost more", EffectLabels.Label(new SpellPowerPercent { Amount = 5, Categories = ["damage"] }, names));
     }
 
-    /// <summary>110 kinds have a label of their own (all the items'), the races' other 16 their type string, as the old function's table.</summary>
+    /// <summary>110 kinds have a label of their own (all the items'), the races' other 16 their type string, as the old function's table (the consumables' 27 are never on what is worn: their words are EffectWords').</summary>
     [Fact]
     public void A110KindsHaveALabelOfTheirOwn()
     {
         var bases = ArtifactOracle.Part("labels").EnumerateArray()
             .GroupBy(e => e.GetProperty("effect").GetProperty("kind").GetString()!)
             .ToDictionary(g => g.Key, g => g.First().GetProperty("label").GetString()!, StringComparer.Ordinal);
-        Assert.Equal(Effect.Types.Keys.Order(StringComparer.Ordinal), bases.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(Effect.Types.Keys.Take(126).Order(StringComparer.Ordinal), bases.Keys.Order(StringComparer.Ordinal));
         var own = bases.Where(b => b.Value != b.Key).Select(b => b.Key).ToHashSet();
         Assert.Equal(110, own.Count);
         var v1 = RaceRecordTests.Version1Types.Select(Effect.TypeOf).ToHashSet();

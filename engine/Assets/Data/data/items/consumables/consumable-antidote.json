@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.cure": 1
+  },
+  "name": "Antidote",
+  "rarity": "common",
+  "description": "Removes one negative effect (a poison first, if any). Only in battle.",
+  "priceSilver": 300,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.cure",
+        "amount": 1,
+        "poisonFirst": true
+      },
+      "recipient": "friendly-target",
+      "aftermath": []
+    }
+  ],
+  "order": 250
+}

@@ -1,0 +1,42 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.outgoing-attack-damage-percent": 1,
+    "effect.defense-percent": 1
+  },
+  "name": "Berserker's Brew",
+  "rarity": "rare",
+  "description": "+25% weapon damage dealt, but -10% Armor. Lasts 3 turns.",
+  "priceSilver": 3000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.outgoing-attack-damage-percent",
+        "amount": 25,
+        "attackKinds": [
+          "melee",
+          "ranged"
+        ]
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    },
+    {
+      "effect": {
+        "$type": "effect.defense-percent",
+        "target": "armor",
+        "amount": -10
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 400
+}

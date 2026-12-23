@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.turn-start-restore-percent": 2
+  },
+  "name": "Mending Draught",
+  "rarity": "common",
+  "description": "Heals 4% of max HP at the start of each of your turns. Lasts 4 turns.",
+  "priceSilver": 450,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.turn-start-restore-percent",
+        "hp": 4,
+        "unlessDamagedByElement": "",
+        "lookbackTurns": 0,
+        "mana": 0
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 260
+}

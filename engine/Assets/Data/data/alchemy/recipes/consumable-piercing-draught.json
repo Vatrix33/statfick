@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-piercing-draught",
+  "ingredients": [
+    "ingredient-wyrm-scale",
+    "ingredient-glass-sand",
+    "ingredient-warpaint-clay"
+  ],
+  "knownFromStart": false,
+  "order": 390
+}

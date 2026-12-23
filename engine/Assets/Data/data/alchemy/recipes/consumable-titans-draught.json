@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-titans-draught",
+  "ingredients": [
+    "ingredient-giant-marrow",
+    "ingredient-troll-blood",
+    "ingredient-dragon-blood"
+  ],
+  "knownFromStart": false,
+  "order": 410
+}

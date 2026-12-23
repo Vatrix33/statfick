@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.rise-again-percent": 1
+  },
+  "name": "Phoenix Tonic",
+  "rarity": "epic",
+  "description": "If you fall, you rise again once with 30% of max HP. Lasts 4 turns.",
+  "priceSilver": 9500,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.rise-again-percent",
+        "amount": 30
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 540
+}

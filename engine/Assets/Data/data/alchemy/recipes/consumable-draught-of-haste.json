@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-draught-of-haste",
+  "ingredients": [
+    "ingredient-stormfeather",
+    "ingredient-thunderglass",
+    "ingredient-cloudbreak-edelweiss"
+  ],
+  "knownFromStart": false,
+  "order": 430
+}

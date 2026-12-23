@@ -1,8 +1,8 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
-    "effect.element-resistance-percent": 1
+    "effect": 3,
+    "effect.element-resistance-percent": 2
   },
   "name": "Thunderstone Earring",
   "rarity": "uncommon",
@@ -12,7 +12,8 @@
     {
       "$type": "effect.element-resistance-percent",
       "amount": 12,
-      "element": "lightning"
+      "element": "lightning",
+      "elements": []
     }
   ],
   "ramps": [],

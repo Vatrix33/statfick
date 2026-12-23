@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.turn-start-restore-percent": 2
+  },
+  "name": "Manaflow Tonic",
+  "rarity": "uncommon",
+  "description": "Restores 5% of max Mana at the start of each of your turns. Lasts 4 turns.",
+  "priceSilver": 1100,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.turn-start-restore-percent",
+        "hp": 0,
+        "unlessDamagedByElement": "",
+        "lookbackTurns": 0,
+        "mana": 5
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 380
+}

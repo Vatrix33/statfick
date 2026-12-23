@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-hawkeye-drops",
+  "ingredients": [
+    "ingredient-harpy-feather",
+    "ingredient-saltcrust",
+    "ingredient-redcap-berry"
+  ],
+  "knownFromStart": false,
+  "order": 150
+}

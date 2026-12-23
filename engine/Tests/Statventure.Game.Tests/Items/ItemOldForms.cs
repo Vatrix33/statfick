@@ -59,6 +59,57 @@ static class ItemOldForms
         return o;
     }
 
+    /// <summary>A consumable's old entry: its use as its marks, <c>alchemy</c> and a poison's <c>element</c> as they follow from it, a flag only when true.</summary>
+    public static JsonObject Consumable(string id, ItemConsumable c)
+    {
+        var o = new JsonObject { ["id"] = id, ["name"] = c.Name, ["description"] = c.Description, ["rarity"] = c.Rarity, ["priceSilver"] = c.PriceSilver };
+        if (c.Use == "potion")
+            o["potion"] = true;
+        if (c.Use == "poison")
+            (o["poison"], o["element"]) = (true, "nature");
+        if (c.Use == "camp")
+            o["mapAction"] = "camp";
+        if (c.Resource != "none")
+            o["potionResource"] = c.Resource == "health" ? "hp" : c.Resource;
+        if (c.IsAlchemy)
+            o["alchemy"] = true;
+        if (c.OutsideBattle)
+            o["outsideBattle"] = true;
+        o["effects"] = new JsonArray([.. c.Effects.Select(applied =>
+        {
+            var effect = Applied(applied.Effect);
+            effect["recipient"] = applied.Recipient;
+            if (applied.DurationTurns is { } turns)
+                effect["durationTurns"] = turns;
+            if (applied.Aftermath.Count > 0)
+                effect["aftermath"] = new JsonArray([.. applied.Aftermath.Select(after =>
+                {
+                    var toll = Applied(after.Effect);
+                    toll["durationTurns"] = after.DurationTurns;
+                    return (JsonNode)toll;
+                })]);
+            return (JsonNode)effect;
+        })]);
+        return o;
+    }
+
+    /// <summary>An applied effect's old object, keyed <c>type</c>, with the number nothing read (<see cref="OldItemFiles.UnreadNumbers"/>) back in its place.</summary>
+    static JsonObject Applied(Statventure.Game.Data.Effects.Effect effect)
+    {
+        var old = OldEffects.ToOld(effect);
+        old.Remove("kind");
+        old["type"] = effect.Type;
+        if (OldItemFiles.UnreadNumbers.TryGetValue(effect.Type, out var unread))
+            old["amount"] = unread;
+        return old;
+    }
+
+    public static JsonObject Ingredient(string id, ItemIngredient i) => new()
+    {
+        ["id"] = id, ["name"] = i.Name, ["rarity"] = i.Rarity, ["priceSilver"] = i.PriceSilver, ["description"] = i.Description,
+        ["category"] = "ingredient", ["type"] = "ingredient", ["catalogueAvailable"] = true, ["shopAvailable"] = false,
+    };
+
     static void Flag(JsonObject o, string key, bool value)
     {
         if (!value)

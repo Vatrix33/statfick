@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-potion-of-greater-health",
+  "ingredients": [
+    "ingredient-redcap-berry",
+    "ingredient-troll-blood",
+    "ingredient-old-growth-amber"
+  ],
+  "knownFromStart": false,
+  "order": 30
+}

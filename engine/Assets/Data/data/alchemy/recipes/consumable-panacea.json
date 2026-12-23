@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-panacea",
+  "ingredients": [
+    "ingredient-heartseed",
+    "ingredient-dryad-sap",
+    "ingredient-moonshade-lily"
+  ],
+  "knownFromStart": false,
+  "order": 490
+}

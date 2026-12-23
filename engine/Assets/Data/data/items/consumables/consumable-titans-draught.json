@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.all-stats-percent": 1
+  },
+  "name": "Titan's Draught",
+  "rarity": "epic",
+  "description": "+20% to every attribute. Lasts 3 turns.",
+  "priceSilver": 9000,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.all-stats-percent",
+        "amount": 20
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 3,
+      "aftermath": []
+    }
+  ],
+  "order": 500
+}

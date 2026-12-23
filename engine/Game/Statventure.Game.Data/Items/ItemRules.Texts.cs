@@ -60,6 +60,23 @@ public sealed partial class ItemRules
         _ => "Armor",
     };
 
+    /// <summary>What a consumable is called in its details (4501): "Poison", "Potion", else "Consumable" (a trap, camping supplies).</summary>
+    public static string ConsumableKind(ItemConsumable consumable) => consumable.Use switch
+    {
+        ItemConsumable.Poison => "Poison",
+        ItemConsumable.Potion => "Potion",
+        _ => "Consumable",
+    };
+
+    /// <summary>How a consumable is used, its details' first line (4497–4500).</summary>
+    public static string ConsumableUsage(ItemConsumable consumable) => consumable.Use switch
+    {
+        ItemConsumable.Camp => "Travel consumable · Used from the regional map",
+        ItemConsumable.Poison => $"Poison · thrown at {(consumable.Effects.Any(e => e.Recipient == AppliedEffect.AllEnemies) ? "every enemy" : "an enemy")} · 1 AP in battle · half strength on bosses",
+        ItemConsumable.Potion => "Potion · drink it or hand it to an ally · 1 AP in battle" + (consumable.OutsideBattle ? " · also outside battle, from your pack" : ""),
+        _ => "Consumable · 1 AP in combat",
+    };
+
     /// <summary>The old <c>isMasterworkEquipment</c> (3754–3756): a masterwork weapon, armour or artifact.</summary>
     public static bool IsMasterworkEquipment(GameItem? item) => item is { Rarity: "masterwork", Category: "weapon" or "armor" or "artifact" };
 

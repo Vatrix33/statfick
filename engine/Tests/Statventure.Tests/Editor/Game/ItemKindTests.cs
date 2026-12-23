@@ -11,10 +11,11 @@ using Statventure.Tests.Storage;
 namespace Statventure.Tests.Editor.Game;
 
 /// <summary>
-/// The items' kinds from the game's data library (GM3 step 8; Docs/Game/Arms.md, "How it works", step 8), as the forge's
-/// are (ForgeKindTests): the game's 85 artifacts and 5 key items in its data.pak are entries of their two kinds, named by
-/// their ids; a mod's artifact opens in the generic form, its rarity a select, its effects the union's, its checks at their
-/// fields; New entry offers the two kinds in their folders.
+/// The items' kinds from the game's data library (GM3 step 8, Docs/Game/Arms.md, "How it works", step 8; GM6 step A2,
+/// Docs/Game/Towns.md), as the forge's are (ForgeKindTests): the game's 85 artifacts, 5 key items, 71 consumables, 56
+/// ingredients and 62 recipes in its data.pak are entries of their kinds, named by their ids; a mod's artifact opens in the
+/// generic form, its rarity a select, its effects the union's, its checks at their fields; New entry offers the kinds in
+/// their folders.
 /// </summary>
 public class ItemKindTests
 {
@@ -71,9 +72,12 @@ public class ItemKindTests
         Assert.Equal(["the artifact has no name"], editor.Row("$.name").Problems());
         editor.Enter(editor.Row("$.priceSilver").Control("input", "number"), "2.5");
         Assert.Equal(["the price is a whole number of silver, 0 or more, not 2.5"], editor.Row("$.priceSilver").Problems());
-        // New entry offers the two kinds, each in its folder.
+        // New entry offers the kinds, each in its folder.
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("item.artifact", "Artifact", "data/items/artifacts"));
         Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("item.key-item", "Key item", "data/items/key-items"));
+        Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("item.consumable", "Consumable", "data/items/consumables"));
+        Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("item.ingredient", "Ingredient", "data/items/ingredients"));
+        Assert.Contains(editor.Session.NewKinds(), k => (k.Name, k.DisplayName, k.Folder) == ("alchemy.recipe", "Recipe", "data/alchemy/recipes"));
     }
 
     /// <summary>The game's items (its data.pak) are its entries, each of its kind and named by its id, beside a mod's own artifact.</summary>
@@ -88,7 +92,17 @@ public class ItemKindTests
         Assert.Equal([Charm], items.Where(e => e.Source != EntrySource.Game).Select(e => e.Path));
         var artifacts = items.Where(e => e.Path.StartsWith("data/items/artifacts/", StringComparison.Ordinal) && e.Source == EntrySource.Game).ToList();
         var keyItems = items.Where(e => e.Path.StartsWith("data/items/key-items/", StringComparison.Ordinal) && e.Source == EntrySource.Game).ToList();
-        Assert.Equal((85, 5, 90), (artifacts.Count, keyItems.Count, items.Count(e => e.Source == EntrySource.Game)));
+        Assert.Equal((85, 5, 90 + 71 + 56), (artifacts.Count, keyItems.Count, items.Count(e => e.Source == EntrySource.Game)));
+        void Kind(string folder, string kind, string start, int count)
+        {
+            var entries = session.Entries.Where(e => e.Path.StartsWith(folder + "/", StringComparison.Ordinal)).ToList();
+            Assert.Equal(count, entries.Count);
+            Assert.All(entries, e => Assert.Equal((kind, null, EntrySource.Game), (e.KindName, e.Reason, e.Source)));
+            Assert.All(entries, e => Assert.StartsWith(start, e.Name, StringComparison.Ordinal));
+        }
+        Kind("data/items/consumables", "Consumable", "consumable-", 71);
+        Kind("data/items/ingredients", "Ingredient", "ingredient-", 56);
+        Kind("data/alchemy/recipes", "Recipe", "consumable-", 62);
         Assert.All(artifacts, e => Assert.Equal(("Artifact", null), (e.KindName, e.Reason)));
         Assert.All(keyItems, e => Assert.Equal(("Key item", null), (e.KindName, e.Reason)));
         Assert.All(artifacts, e => Assert.StartsWith("artifact-", e.Name, StringComparison.Ordinal));

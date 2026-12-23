@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-stoneskin-potion",
+  "ingredients": [
+    "ingredient-stonebloom-lichen",
+    "ingredient-treant-heartwood",
+    "ingredient-bear-fat"
+  ],
+  "knownFromStart": false,
+  "order": 210
+}

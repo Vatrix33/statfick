@@ -3,8 +3,8 @@
     "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 2,
-    "effect.turn-start-restore-percent": 1
+    "effect": 3,
+    "effect.turn-start-restore-percent": 2
   },
   "name": "Troll",
   "playable": false,
@@ -28,7 +28,8 @@
         "$type": "effect.turn-start-restore-percent",
         "hp": 5,
         "unlessDamagedByElement": "fire",
-        "lookbackTurns": 5
+        "lookbackTurns": 5,
+        "mana": 0
       }
     ]
   },

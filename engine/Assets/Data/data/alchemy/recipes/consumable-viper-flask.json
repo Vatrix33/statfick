@@ -1,0 +1,13 @@
+{
+  "$types": {
+    "alchemy.recipe": 1
+  },
+  "product": "consumable-viper-flask",
+  "ingredients": [
+    "ingredient-nightshade",
+    "ingredient-mire-bulb",
+    "ingredient-bogbean"
+  ],
+  "knownFromStart": false,
+  "order": 550
+}

@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Glass Sand",
+  "rarity": "uncommon",
+  "description": "Sand fused into tiny glass beads by the desert sun.",
+  "priceSilver": 200,
+  "order": 290
+}

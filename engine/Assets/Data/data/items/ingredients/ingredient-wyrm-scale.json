@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Wyrm Scale",
+  "rarity": "rare",
+  "description": "A wyrm's scale, hard and slightly warm.",
+  "priceSilver": 800,
+  "order": 340
+}

@@ -1,0 +1,3 @@
+effect.trap-spring 1
+  1 amount: float64 = 0
+  2 cap: float64 = 0

@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 2,
+    "effect": 3,
     "effect.weapon-power-percent": 1,
     "effect.weapon-crit-flat": 1
   },

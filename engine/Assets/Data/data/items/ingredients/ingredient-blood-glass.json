@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Blood Glass",
+  "rarity": "rare",
+  "description": "Red glass from the Crimson Divide's sands, said to be old blood made stone.",
+  "priceSilver": 800,
+  "order": 450
+}

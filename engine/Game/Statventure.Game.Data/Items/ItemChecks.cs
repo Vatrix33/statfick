@@ -17,6 +17,15 @@ static class ItemChecks
     /// <summary>Whether <paramref name="value"/> is a whole number of at least <paramref name="min"/> (JavaScript's <c>Number.isInteger</c>).</summary>
     public static bool IsWholeAtLeast(double value, double min) => double.IsFinite(value) && value == Math.Floor(value) && value >= min;
 
+    /// <summary>A name with text and a price of whole silver, 0 or more: what the old loader asked of a key item and a consumable (combat.js 6355, 6362).</summary>
+    public static void NamedAndPriced(string name, double priceSilver, string kind, CheckContext check)
+    {
+        if (JsValues.Trim(name).Length == 0)
+            check.Report(RecordPath.Root.Field("name"), $"the {kind} has no name");
+        if (!IsWholeAtLeast(priceSilver, 0))
+            check.Report(RecordPath.Root.Field("priceSilver"), $"the price is a whole number of silver, 0 or more, not {JsValues.ToJsString(priceSilver)}");
+    }
+
     /// <summary>Whether <paramref name="id"/> is an id of small letters and digits in words joined by "-".</summary>
     public static bool IsSlug(string id) => Slug.IsMatch(id);
 
@@ -119,6 +128,8 @@ static class ItemChecks
             else if (element.Length == 0 && ElementKinds.Contains(type))
                 check.Report(at.Field("element"), $"{effect.Type} needs an element");
         }
+        if (effect is ElementResistancePercent { Elements.Count: > 0 })
+            check.Report(at.Field("elements"), "an artifact's resistance is to one element, its element field; the list is a consumable's");
         if (effect is DamagePercentVsRace race && (race.RaceIds.Count == 0 || race.RaceIds.Any(id => JsValues.Trim(id).Length == 0)))
             check.Report(at.Field("raceIds"), "damage-percent-vs-race needs races, each an id");
         foreach (var (field, rule) in Fields.GetValueOrDefault(type) ?? [])

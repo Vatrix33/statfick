@@ -1,0 +1,27 @@
+{
+  "$types": {
+    "item.consumable": 1,
+    "effect.applied": 1,
+    "effect": 3,
+    "effect.elite-damage-percent": 1
+  },
+  "name": "Giantsbane Draught",
+  "rarity": "epic",
+  "description": "+30% damage dealt to bosses and Empowered or Sparkling enemies. Lasts 4 turns.",
+  "priceSilver": 8500,
+  "use": "potion",
+  "resource": "none",
+  "outsideBattle": false,
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.elite-damage-percent",
+        "amount": 30
+      },
+      "recipient": "friendly-target",
+      "durationTurns": 4,
+      "aftermath": []
+    }
+  ],
+  "order": 530
+}

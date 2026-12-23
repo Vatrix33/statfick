@@ -1,0 +1,10 @@
+{
+  "$types": {
+    "item.ingredient": 1
+  },
+  "name": "Lamia Venom",
+  "rarity": "rare",
+  "description": "A vial's worth of lamia venom; a drop numbs a hand.",
+  "priceSilver": 700,
+  "order": 360
+}
