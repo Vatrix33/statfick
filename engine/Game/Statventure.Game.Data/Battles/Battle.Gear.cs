@@ -36,7 +36,7 @@ public sealed partial class Battle
                     Charge(fighter, item, charge, JsNumbers.ToInt(Math.Min(charge.Maximum, fighter.Tally.ChargesOf(item, charge) + 1)), charge.Maximum);
         CallAid(fighter);
         if (by is { Alive: true } && by.Side != fighter.Side && !_reacting && _reactions.Count < MostReactions
-            && WeaponEffects<ManaRetaliation>(fighter).FirstOrDefault() is { Effect: { } rebuke } held && fighter.Sheet.Mana >= rebuke.ManaCost)
+            && WeaponEffects<ManaRetaliation>(fighter).FirstOrDefault() is { Effect: { } rebuke } held)
             _reactions.Add(new(fighter.Id, by.Id, Of(held.Item), lost, lost * rebuke.Amount / 100, rebuke.Element, rebuke.ManaCost));
         // The strongest of the armour's gifts for damage of its element.
         if (DefenseEffects<RestoreManaOnElementalHitPercent>(fighter).Where(worn => elements.Contains(worn.Effect.Element)).OrderByDescending(worn => worn.Effect.Amount).FirstOrDefault() is { Effect: { } gift } spring)

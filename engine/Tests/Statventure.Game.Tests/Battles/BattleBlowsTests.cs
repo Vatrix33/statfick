@@ -1,6 +1,8 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
+using Statventure.Packs;
 
 namespace Statventure.Game.Tests;
 
@@ -111,6 +113,12 @@ public class BattleBlowsTests
         Hurt(hero, 1);
         Assert.IsType<Fell>(battle.Attack(foe)[^1]);
         Assert.Null(battle.Current);
+        // A thing without a will is no side.
+        (hero, foe) = (Hero(strength: 300), Foe(brooch));
+        battle = New(Hits(), hero, One("crystal", BattleSide.Party, 10, traits: new() { Inert = true }), foe);
+        Hurt(hero, 1);
+        Assert.IsType<Fell>(battle.Attack(foe)[^1]);
+        Assert.Null(battle.Current);
     }
 
     [Fact]
@@ -135,8 +143,10 @@ public class BattleBlowsTests
         // Kugelblitz: 15 % to every other enemy, through its own Armor (GM5-9, fault 31).
         (double Blow, double Splash) Shot(double bonus, double armor)
         {
-            var (hero, foe, other) = (Hero(new() { PrimaryHand = Kugelblitz }, strength: 200), Foe(), Foe(id: "other"));
+            // An Executioner's Mark would strike the hurt one harder; the blow it splashes from struck one who isn't.
+            var (hero, foe, other) = (Hero(new() { PrimaryHand = Kugelblitz, Artifact1 = Artifact("executioners-mark") }, strength: 200), Foe(), Foe(id: "other"));
             var battle = New(Hits(), hero, foe, other);
+            Hurt(other, 200);
             hero.Effects = [For(9, new BattleEffect.DamagePercent(bonus))];
             other.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, armor))];
             var happened = battle.Attack(foe);
@@ -161,6 +171,10 @@ public class BattleBlowsTests
         var happened = battle.Attack(foe);
         Assert.Equal((Math.Floor(Losses(happened, "foe").Single().Amount * 0.4), 0.0), (Losses(happened, "other").Single().Amount, Losses(happened, "other").Single().Absorbed));
         Assert.Equal(500, other.Barrier);
+        // A Balancer passes no part of it on.
+        var bearer = Foe(new() { Armor = Balancer });
+        Assert.Empty(New(Hits(), Hero(new() { PrimaryHand = Keening }, strength: 200), foe = Foe(id: "first"), bearer) is var third ? third.Attack(foe).OfType<BurdenShared>() : []);
+        foe = battle.Find("foe")!;
         Hurt(other, 5);
         Assert.Equal(new Saved("other", 1, new(CauseKind.Item, Artifact("second-chance-locket"), "Second Chance Locket")), battle.Attack(foe).OfType<Saved>().Single());
         Assert.Equal(1, other.Sheet.Hp);
@@ -169,8 +183,10 @@ public class BattleBlowsTests
     [Fact]
     public void AnArrowtipRainFallsOnAllOthers()
     {
-        var (hero, foe, other) = (Hero(new() { PrimaryHand = Kugelblitz, Artifact1 = Artifact("arrowtip-rain"), Artifact2 = Artifact("sunforged-sigil") }), Foe(), Foe(id: "other"));
+        var (hero, foe, other) = (Hero(new() { PrimaryHand = Kugelblitz, Artifact1 = Artifact("arrowtip-rain"), Artifact2 = Artifact("executioners-mark") }), Foe(), Foe(id: "other"));
         var battle = New(Hits(), hero, foe, other);
+        // Nor what the shooter adds against somebody so hurt: the blow has its bonuses in it.
+        Hurt(other, 200);
         other.Effects = [For(9, new BattleEffect.DamageTakenPercent(-50))];
         var happened = battle.Attack(foe);
         var blow = Losses(happened, "foe").Single().Amount;
@@ -216,6 +232,19 @@ public class BattleBlowsTests
         hero.Effects = [For(9, new BattleEffect.DefenseFlat(DefenseKeys.Evasion, 200))];
         Assert.InRange(battle.OutlookOf(hero, foe)[0].Damage, Expected() - 1, Expected() + 1);
         Assert.True(battle.OutlookOf(hero, foe)[0].Damage >= Math.Floor(plain * 1.35), "50 % more points of percent at 200 more Evasion");
+        // Whole fours count: four in a row strike alike.
+        hero = Hero(new() { PrimaryHand = WingedHussar }, strength: 4000);
+        battle = New([], hero, foe = Foe());
+        double At(double evasion)
+        {
+            hero.Effects = [];
+            hero.Effects = [For(9, new BattleEffect.DefenseFlat(DefenseKeys.Evasion, evasion - battle.ValuesOf(hero).Evasion))];
+            Assert.Equal(evasion, battle.ValuesOf(hero).Evasion);
+            return battle.OutlookOf(hero, foe)[0].Damage;
+        }
+
+        Assert.Equal((At(400), At(400)), (At(401), At(403)));
+        Assert.True(At(404) > At(403));
     }
 
     [Fact]
@@ -247,11 +276,25 @@ public class BattleBlowsTests
         Assert.Equal("Draught", battle.Attack(foe).OfType<Saved>().Single().Cause.Name);
         Assert.Equal((1, 2), (foe.Sheet.Hp, foe.Effects.Count));
         foe.Effects = [.. foe.Effects.Where(timed => timed.Name == "Tonic")];
+        // The Locket is for an enemy's damage, not for its own side's.
+        var cursed = Foe(new() { Artifact1 = Artifact("second-chance-locket") });
+        var own = New([], Hero(), cursed);
+        cursed.Effects = [For(9, new BattleEffect.Poison(9999)) with { By = "foe" }];
+        Assert.Contains(new Fell("foe", "foe"), own.EndTurn());
         // Any damage: a poison too.
         foe.Effects = [.. foe.Effects, For(2, new BattleEffect.Poison(50))];
         var rise = Math.Floor(foe.MaxHp!.Value * 0.3);
         Assert.Contains(new RoseAgain("foe", rise, new(CauseKind.Effect, "tonic", "Tonic")), battle.EndTurn());
         Assert.Equal((rise, 1), (foe.Sheet.Hp, foe.Effects.Count));
+        // Who has risen answers the blow with nothing worn.
+        (hero, foe) = (Hero(new() { PrimaryHand = Sword }, strength: 300), Foe(new() { PrimaryHand = "weapon-masterwork-royal-trident-40-hmmyt-abrei-hmbir-s1" }));
+        battle = New(Hits(2), hero, foe);
+        foe.Effects = [For(9, new BattleEffect.RiseAgain(90), "tonic", "Tonic")];
+        Hurt(foe, 5);
+        battle.Attack(foe);
+        Assert.Empty(foe.Effects);
+        battle.Attack(foe);
+        Assert.Single(foe.Effects);
     }
 
     [Fact]
@@ -341,6 +384,16 @@ public class BattleBlowsTests
         Assert.Equal(("hero", hp), (battle.Current!.Id, hero.Sheet.Hp));
         while (battle.Current != foe)
             battle.EndTurn();
+        // Somebody else has raised the one it claimed: it has nothing to do.
+        var early = New(Hits(), hero = Hero(new() { Artifact1 = Artifact("phoenix-plume") }), friend = Friend(), foe = Foe(new() { PrimaryHand = Sword }, strength: 900));
+        early.EndTurn();
+        Hurt(friend, 1);
+        Assert.Contains(early.Attack(friend), one => one is PlumeKindled { Fighter: "friend", Wearer: "hero" });
+        Hurt(friend, 7);
+        while (early.Current != hero)
+            Assert.DoesNotContain(early.EndTurn(), one => one is RoseAgain);
+        Assert.Equal(7, friend.Sheet.Hp);
+        (hero, foe) = (battle.Find("hero")!, battle.Find("foe")!);
         Hurt(hero, 1);
         Assert.DoesNotContain(battle.Attack(hero), one => one is PlumeKindled);
         // A summon is no hero.
@@ -412,6 +465,26 @@ public class BattleBlowsTests
         Assert.Equal((mana - 50, Math.Floor(power)), (hero.Sheet.Mana, Losses(happened, "foe").Single().Amount));
         Assert.Null(battle.Waiting);
 
+        // An answer is never answered.
+        (hero, foe) = (Hero(new() { PrimaryHand = HellishRebuke }), Foe(new() { PrimaryHand = HellishRebuke }));
+        battle = New(Hits(), hero, foe);
+        foe.MaxMana = 1000;
+        foe.Sheet = foe.Sheet with { Mana = 1000 };
+        Hurt(hero, 1);
+        hero.Effects = [For(9, new BattleEffect.Undying(0))];
+        happened = battle.Attack(foe);
+        Assert.Single(happened.OfType<Reacted>());
+        Assert.Empty(happened.OfType<ReactionOffered>());
+
+        // It answers enemies alone, not what lasts on its bearer by its own side's doing.
+        (hero, foe) = (Hero(new() { PrimaryHand = HellishRebuke }), Foe());
+        battle = New([], hero, foe);
+        hero.Effects = [For(9, new BattleEffect.Poison(5)) with { By = "hero" }];
+        battle.EndTurn();
+        while (battle.Current != hero)
+            battle.EndTurn();
+        Assert.Equal((5, null), (hero.DamageSum, battle.Waiting));
+
         // An enemy decides by itself: not for less than a tenth of the price, unless it kills, nor into its last tenth of Mana.
         foreach (var (foesMana, herosHp, answers) in new[] { (1000, 1000, true), (55, 1000, false), (55, 1, true), (49, 1, false) })
         {
@@ -422,6 +495,11 @@ public class BattleBlowsTests
             Hurt(hero, herosHp);
             Assert.Equal(answers, battle.Attack(foe).Any(one => one is Reacted));
         }
+        // Nor against a barrier that would take it all.
+        (hero, foe) = (Hero(new() { PrimaryHand = Sword }, strength: 300), Foe(new() { PrimaryHand = HellishRebuke }));
+        battle = New(Hits(), hero, foe);
+        (foe.MaxMana, foe.Sheet, hero.Barrier) = (1000, foe.Sheet with { Mana = 1000 }, 1000);
+        Assert.DoesNotContain(battle.Attack(foe), one => one is Reacted);
     }
 
     [Fact]
@@ -474,6 +552,385 @@ public class BattleBlowsTests
         Assert.Equal((Against(hero, star.Amount * 0.25), "foe", "holy"), (back.Amount, back.By, back.Element));
         // Both spells feed the coils of those they hurt.
         Assert.Equal((Math.Floor(hero.MaxMana.Value * 0.04), foe.MaxMana), (hero.Sheet.Mana, foe.Sheet.Mana));
+    }
+
+    [Fact]
+    public void ARunesElementDoesHalfTheDamage()
+    {
+        // Half of it the blade's, half the rune's, each against its own resistance: a full one to one of them halves the blow.
+        const string Runed = "weapon-forged-longsword-60-rtiro-rtiro-rtoak-s1cin";
+        double Against(params string[] immune)
+        {
+            var foe = Foe(traits: new() { Resistances = immune.ToDictionary(element => element, _ => 100.0) });
+            foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+            var hero = Hero(new() { PrimaryHand = Runed }, strength: 200);
+            return New([], hero, foe).OutlookOf(hero, foe)[0].Damage;
+        }
+
+        var whole = Against();
+        Assert.InRange(Against("fire"), whole / 2 - 1, whole / 2);
+        Assert.Equal(Against("fire"), Against("physical"));
+        Assert.Equal(0, Against("fire", "physical"));
+    }
+
+    [Fact]
+    public void ATridentsWrathGrowsThreefoldAndABellNeverShrinksABarrier()
+    {
+        var (hero, foe) = (Hero(new() { PrimaryHand = "weapon-masterwork-royal-trident-40-hmmyt-abrei-hmbir-s1" }), Foe());
+        var battle = New(Hits(5), hero, foe);
+        battle.EndTurn();
+        var grown = new List<double>();
+        for (var blow = 0; blow < 4; blow++)
+        {
+            battle.Attack(hero);
+            grown.Add(((BattleEffect.AttributePercent)hero.Effects.Single().Effect).Amount);
+        }
+        Assert.Equal([5.0, 10, 15, 15], grown);
+
+        // Keening's echo goes past a barrier: the bell rings, and the bigger barrier stays.
+        foreach (var barrier in new[] { 0.0, 1000 })
+        {
+            var friend = Friend(new() { Artifact1 = Artifact("wardens-bell") });
+            battle = New(Hits(), hero = Hero(), friend, foe = Foe(new() { PrimaryHand = Keening }));
+            battle.EndTurn();
+            Hurt(hero, Math.Floor(hero.MaxHp!.Value * 0.29));
+            hero.Barrier = barrier;
+            var raised = battle.Attack(friend).OfType<BarrierRaised>().Single();
+            Assert.Equal(("hero", Math.Max(barrier, Math.Floor(hero.MaxHp!.Value * 0.15)), "Warden's Bell"), (raised.Fighter, raised.Barrier, raised.Cause.Name));
+            Assert.Equal(raised.Barrier, hero.Barrier);
+        }
+    }
+
+    [Fact]
+    public void WhatHealsByDamageAndByFalls()
+    {
+        // The Chalice: of the shot, not of its splash; and of a falling star, which is a spell.
+        var chalice = Artifact("bloodmoon-chalice");
+        var (hero, foe) = (Hero(new() { PrimaryHand = Kugelblitz, Artifact1 = chalice, Artifact2 = Artifact("battle-hymn-chime") }, strength: 200), Foe());
+        var battle = New(Hits(2), hero, foe, Foe(id: "other"));
+        Hurt(hero, 1);
+        hero.Sheet = hero.Sheet with { Mana = 0 };
+        var happened = battle.Attack(foe);
+        Assert.Equal(Math.Floor(Losses(happened, "foe").Single().Amount * 0.1), happened.OfType<HpRestored>().Single().Amount);
+        // The Chime: a share of HP and of Mana for each enemy that falls.
+        Hurt(foe, 1);
+        happened = battle.Attack(foe);
+        Assert.Contains(happened, one => one is HpRestored { Cause.Name: "Battle Hymn Chime" } healed && healed.Amount == Math.Floor(hero.MaxHp!.Value * 0.05));
+        Assert.Equal(Math.Floor(hero.MaxMana!.Value * 0.05), hero.Sheet.Mana);
+
+        (hero, foe) = (Hero(new() { Artifact1 = Artifact("starfall-orb"), Artifact2 = chalice }), Foe());
+        battle = New([0, 0, 0], hero, foe);
+        Hurt(hero, 1);
+        List<BattleEvent> NextStar()
+        {
+            var turn = battle.EndTurn();
+            while (battle.Current != hero)
+                turn = battle.EndTurn();
+            return [.. turn];
+        }
+
+        // A mark against weapons is nothing to it.
+        var star = Losses(NextStar(), "foe").Single().Amount;
+        foe.Effects = [For(9, new BattleEffect.WeaponDamageTakenPercent(100))];
+        Hurt(hero, 1);
+        happened = NextStar();
+        Assert.Equal(star, Losses(happened, "foe").Single().Amount);
+        Assert.Equal(Math.Floor(Losses(happened, "foe").Single().Amount * 0.1), happened.OfType<HpRestored>().Single().Amount);
+    }
+
+    [Fact]
+    public void AnAvalancheBeginsAnewAfterItsLastCounter()
+    {
+        var (hero, foe) = (Hero(new() { Armor = "armor-masterwork-avalanche-40-rtmyt-abslk-abbor-s1" }), Foe());
+        var battle = New(Hits(10), hero, foe);
+        var counters = new List<int>();
+        var slowed = 0;
+        for (var turn = 0; turn < 2; turn++)
+        {
+            while (battle.Current != foe)
+                battle.EndTurn();
+            for (var blow = 0; blow < 5; blow++)
+            {
+                var happened = battle.Attack(hero);
+                counters.AddRange(happened.OfType<Charged>().Select(charged => charged.Charges));
+                slowed += happened.OfType<EffectBegan>().Count(began => began.Effect.Effect == new BattleEffect.AttributePercent(AttributeKeys.Speed, -30));
+            }
+            battle.EndTurn();
+        }
+        Assert.Equal([1, 2, 3, 4, 5, 6, 0, 1, 2, 3], counters);
+        Assert.Equal(1, slowed);
+    }
+
+    [Fact]
+    public void EnoughCritDefenseRulesOutACriticalHit()
+    {
+        // Bloody Mary adds 30 points against an Undead, but only where a critical hit is possible at all.
+        const string Vital = "armor-forged-splint-mail-60-rtiro-rtlin-rtiro-s1vit", VitalShield = "armor-forged-tower-shield-60-rtiro-rtiro-rtoak-s1vit";
+        double Chance(int luck, ActorEquipment? worn, string race)
+        {
+            var hero = Hero(new() { PrimaryHand = "weapon-masterwork-bloody-mary-1-bbmyt-abrei-rtrei-s0" });
+            hero.Sheet = hero.Sheet with { Attributes = AttributeSet.From(key => key == AttributeKeys.Luck ? luck : key == AttributeKeys.Speed ? 60 : 0) };
+            var foe = Foe(worn, race);
+            var battle = New(Hits(), hero, foe);
+            var rating = battle.NumbersOf(hero, battle.LoadoutOf(hero).Primary).CritRating;
+            Assert.True(luck > 100 || rating is > 0 and <= 16, $"a rating of {rating}");
+            battle.Attack(foe);
+            // A blow that couldn't be critical makes the next one no likelier.
+            Assert.Equal(battle.OutlookOf(hero, foe)[0].CriticalPercent > 0 ? 1 : 0, hero.Tally.HitsWithoutCrit);
+            hero.Tally = FighterTally.None;
+            return battle.OutlookOf(hero, foe)[0].CriticalPercent;
+        }
+
+        var worn = new ActorEquipment { Armor = Vital, OffHand = VitalShield };
+        Assert.True(Chance(0, null, "undead") > Chance(0, null, "human") + 10);
+        Assert.Equal((0, 0), (Chance(0, worn, "undead"), Chance(0, worn, "human")));
+        Assert.True(Chance(200, worn, "human") is > 0 and var less && less < Chance(200, null, "human"));
+    }
+
+    [Fact]
+    public void AFirstStrikesBonusIsTheWholeActionsAndASeventhCycleTriples()
+    {
+        var (hero, foe) = (Hero(new() { PrimaryHand = Dagger, OffHand = Dagger, Artifact1 = Artifact("first-light-pin") }, strength: 400), Foe());
+        var battle = New(Hits(4), hero, foe);
+        double[] Said() => [.. battle.OutlookOf(hero, foe).Select(strike => strike.Damage)];
+        var first = Said();
+        Assert.Equal(first, Losses(battle.Attack(foe), "foe").Select(lost => lost.Amount));
+        var second = Said();
+        Assert.True(first[0] > second[0] && first[1] > second[1], $"{first[0]}, {first[1]}; then {second[0]}, {second[1]}");
+        Assert.Equal(second, Losses(battle.Attack(foe), "foe").Select(lost => lost.Amount));
+
+        // A tenth more for each wound since its last blow; at seven, thrice the damage.
+        (hero, foe) = (Hero(new() { PrimaryHand = Sword, Armor = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1" }, strength: 200), Foe(speed: 70));
+        battle = New(Hits(9), hero, foe);
+        foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+        var plain = Said()[0];
+        for (var wounds = 1; wounds <= 8; wounds++)
+        {
+            while (battle.Current != foe || battle.ActionPoints < 1)
+                battle.EndTurn();
+            battle.Attack(hero);
+            var more = wounds >= 7 ? 3 : 1 + wounds / 10.0;
+            Assert.InRange(Said()[0], plain * more - 2, plain * more + 2);
+        }
+        while (battle.Current != hero)
+            battle.EndTurn();
+        Assert.Equal(200, battle.Attack(foe).OfType<PowerReleased>().Single().Percent);
+        Assert.InRange(Said()[0], plain - 1, plain + 1);
+    }
+
+    [Fact]
+    public void AShatterStoneCracksThreeTimes()
+    {
+        var (hero, foe) = (Hero(new() { Artifact1 = Artifact("shatter-stone") }), Foe());
+        var battle = New(Hits(5), hero, foe);
+        var cracks = new List<double>();
+        for (var blow = 0; blow < 5; blow++)
+        {
+            battle.Attack(foe);
+            cracks.Add(((BattleEffect.DefensePercent)foe.Effects.Single().Effect).Amount);
+        }
+        Assert.Equal([1.0, 2, 3, 3, 3], cracks.Select(crack => crack / cracks[0]));
+    }
+
+    [Fact]
+    public void WhatCantTakeHoldIsNotDrawnFor()
+    {
+        var satyr = Foe(race: "satyr");
+        var happened = New(Hits(), Hero(new() { PrimaryHand = Sword, Artifact1 = Artifact("burning-brand"), Artifact2 = Artifact("frostbite-charm") }), satyr).Attack(satyr);
+        Assert.Empty(happened.OfType<EffectBegan>());
+    }
+
+    [Fact]
+    public void AnImpshieldHoldsOffItsRaces()
+    {
+        double By(string race, ActorEquipment? worn)
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = Sword }, race, strength: 300), Foe(worn));
+            var battle = New([], hero, foe);
+            foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+            return battle.OutlookOf(hero, foe)[0].Damage;
+        }
+
+        var shield = new ActorEquipment { OffHand = "armor-masterwork-impshield-40-abmyt-hmdws-hmsca-s1" };
+        Assert.Equal(By("human", null), By("human", shield));
+        Assert.InRange(By("impid", shield), By("impid", null) * 0.85 - 1, By("impid", null) * 0.85);
+    }
+
+    [Fact]
+    public void AMoneyshotsFifthAttackPaysOut()
+    {
+        var (hero, foe) = (Hero(new() { PrimaryHand = "weapon-masterwork-moneyshot-40-olmyt-abrei-hmsth-s1" }, strength: 200), Foe());
+        var battle = New([], hero, foe);
+        foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+        var plain = battle.OutlookOf(hero, foe)[0];
+        hero.Tally = hero.Tally with { CountedAttacks = 4 };
+        var fifth = battle.OutlookOf(hero, foe)[0];
+        Assert.InRange(fifth.Damage, plain.Damage * 1.5 - 1, plain.Damage * 1.5 + 1);
+        Assert.InRange(fifth.CriticalDamage, plain.CriticalDamage * 3 - 3, plain.CriticalDamage * 3 + 3);
+    }
+
+    [Fact]
+    public void AGiantslayerGrowsWithItsPreyUpToAMost()
+    {
+        double Against(double times, bool armored = false)
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = "weapon-masterwork-giantslayer-40-rtmyt-abrei-rtrei-s1" }, strength: 200), Foe(traits: new() { BaseArmor = 100 }));
+            var battle = New([], hero, foe);
+            foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, armored ? 200 : -100))];
+            foe.MaxHp = hero.MaxHp * times;
+            return battle.OutlookOf(hero, foe)[0].Damage;
+        }
+
+        // A tenth for each 20 % its prey is larger, six at the most.
+        var same = Against(1);
+        foreach (var (times, percent) in new[] { (1.1, 0), (1.2, 10), (1.5, 20), (2.2, 60), (20, 60) })
+            Assert.InRange(Against(times), same * (1 + percent / 100.0) - 2, same * (1 + percent / 100.0) + 2);
+        // And a fifth of its Armor doesn't count.
+        Assert.True(Against(2.2, armored: true) > Against(1, armored: true) * 1.65);
+    }
+
+    [Fact]
+    public void WhatIsForMeleeIsNotForAShot()
+    {
+        // Wraithguard guards its wearer for a melee hit, the more the rarer the weapon; Rootbark's autumn strikes back at one.
+        foreach (var (weapon, melee) in new[] { (Sword, true), (Kugelblitz, false) })
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = weapon, Artifact1 = Artifact("wraithguard") }), Foe());
+            var battle = New(Hits(), hero, foe);
+            foe.Effects = [For(9, new BattleEffect.MeleeRetaliation(50, "nature"))];
+            battle.Attack(foe);
+            var rank = ItemNames.Rarities.ToList().IndexOf(OldScenes.Rules.Items.Get(weapon)!.Rarity) + 1;
+            Assert.Equal(melee ? [-10.0 * rank] : [], hero.Effects.Select(timed => ((BattleEffect.DamageTakenPercent)timed.Effect).Amount));
+            Assert.Equal(melee, hero.DamageHistory.Any(damage => damage.Element == "nature"));
+        }
+    }
+
+    [Fact]
+    public void AWardingCordWaitsForAnEnemy()
+    {
+        var hero = Hero(new() { Artifact1 = Artifact("warding-cord") });
+        var foe = Foe(new() { PrimaryHand = Sword }, strength: 300);
+        var battle = New(Hits(2), hero, foe);
+        hero.Effects = [For(2, new BattleEffect.Poison(100)) with { By = "hero" }];
+        battle.EndTurn();
+        while (battle.Current != hero)
+            battle.EndTurn();
+        Assert.Equal(100, hero.DamageSum);
+        while (battle.Current != foe)
+            battle.EndTurn();
+        // A quarter less, once.
+        var said = battle.OutlookOf(foe, hero)[0].Damage;
+        var softened = battle.Attack(hero);
+        Assert.Equal(Math.Floor(said * 0.75), Losses(softened, "hero").Single().Amount);
+        Assert.Equal(said - Math.Floor(said * 0.75), softened.OfType<DamageSoftened>().Single().Amount);
+        Assert.Equal(said, Losses(battle.Attack(hero), "hero").Single().Amount);
+    }
+
+    [Fact]
+    public void ANobleHeroStrikesTheStandingAgain()
+    {
+        var bow = new ActorEquipment { PrimaryHand = "weapon-masterwork-noble-hero-40-rtmyt-abrei-bbsth-s1" };
+        var (hero, foe) = (Hero(bow, strength: 200), Foe());
+        var battle = New(Hits(2), hero, foe, Foe(id: "other"));
+        var twice = battle.Attack(foe);
+        Assert.Equal(2, Losses(twice, "foe").Count);
+        Assert.Equal(Losses(twice, "foe")[0].Amount, Losses(twice, "foe")[1].Amount);
+        Hurt(foe, 1);
+        var once = battle.Attack(foe);
+        Assert.Empty(once.OfType<StruckAgain>());
+        Assert.Single(once.OfType<Fell>());
+    }
+
+    [Fact]
+    public void AnAnvilHammersArmorStrikesByTheAttacksFactor()
+    {
+        double Extra(double evaded)
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = "weapon-masterwork-anvil-hammer-40-hfmyt-abrei-rtrei-s1", Armor = "armor-masterwork-godforged-plate-40-hfmyt-hmslk-hmbor-s1" }), Foe());
+            var battle = New(Hits(), hero, foe);
+            foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+            foe.MaxHp = 1e6;
+            Hurt(foe, 1e6);
+            hero.Tally = hero.Tally with { EvadedPercent = evaded };
+            var losses = Losses(battle.Attack(foe), "foe");
+            Assert.Equal((2, 0), (losses.Count, hero.Tally.EvadedPercent));
+            return losses[1].Amount;
+        }
+
+        Assert.InRange(Extra(100), Extra(0) * 2, Extra(0) * 2 + 1);
+    }
+
+    [Fact]
+    public void ASoulboundBarrierIsStrongestAtFullHp()
+    {
+        double Star(double hpPercent)
+        {
+            var (hero, foe) = (Hero(), Foe(new() { Armor = "armor-masterwork-soulbound-barrier-40-immyt-hmslk-hmsth-s1" }));
+            hero.Sheet = hero.Sheet with { Gear = Hero(new() { Artifact1 = Artifact("starfall-orb") }).Sheet.Gear };
+            var battle = New([0, 0], hero, foe);
+            var before = foe.DamageSum;
+            Hurt(foe, Math.Floor(foe.MaxHp!.Value * hpPercent / 100));
+            battle.EndTurn();
+            while (battle.Current != hero)
+                battle.EndTurn();
+            return foe.DamageSum - before;
+        }
+
+        // Half at full HP, a point less for every 2 % missing.
+        Assert.InRange(Star(50), Star(100) * 1.5 - 1.5, Star(100) * 1.5 + 1.5);
+    }
+
+    [Fact]
+    public void AStuntedSwordHatesGoblins()
+    {
+        double Against(string race, double hpPercent)
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = "weapon-masterwork-stunted-sword-40-olmyt-abrei-rtrei-s1" }, strength: 300), Foe(race: race));
+            var battle = New([], hero, foe);
+            foe.Effects = [For(9, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100))];
+            Hurt(foe, Math.Floor(foe.MaxHp!.Value * hpPercent / 100));
+            return battle.OutlookOf(hero, foe)[0].Damage;
+        }
+
+        // A quarter more against anyone below 30 %, half as much again against a goblin.
+        var (goblin, human) = (Against("goblin", 100), Against("human", 100));
+        Assert.InRange(Against("human", 30), human * 1.25 - 1, human * 1.25 + 1);
+        Assert.InRange(Against("goblin", 30), goblin * 1.5 - 1, goblin * 1.5 + 1);
+        Assert.Equal(goblin, Against("goblin", 31));
+    }
+
+    [Fact]
+    public void AnArmourOfAModMayGiveManaForAnElementsDamage()
+    {
+        // No item of the game's has it any more (RestoreManaOnElementalHitPercent).
+        var folder = Directory.CreateTempSubdirectory("statventure-battle-");
+        try
+        {
+            const string Path = "data/forge/masterworks/doctors-orders.json";
+            var record = File.ReadAllText(System.IO.Path.Combine(RaceOracle.Engine, "Assets", "Data", Path));
+            var changed = record.Replace("\"$type\": \"effect.healing-given-percent\",", "\"$type\": \"effect.restore-mana-on-elemental-hit-percent\", \"element\": \"fire\",")
+                .Replace("\"effect.healing-given-percent\": 1", "\"effect.restore-mana-on-elemental-hit-percent\": 1");
+            Assert.NotEqual(record, changed);
+            Directory.CreateDirectory(System.IO.Path.GetDirectoryName(System.IO.Path.Combine(folder.FullName, Path))!);
+            File.WriteAllText(System.IO.Path.Combine(folder.FullName, Path), changed);
+            using var data = new VirtualFileSystem([Mount.Folder(System.IO.Path.Combine(RaceOracle.Engine, "Assets", "Data")), Mount.Folder(folder.FullName)]);
+            var rules = new BattleRules(ItemRules.Load(data), OldScenes.Rules.Sheets);
+            foreach (var (element, share) in new[] { ("fire", 0.5), ("ice", 0) })
+            {
+                var hero = Hero(new() { Armor = "armor-masterwork-doctors-orders-40-immyt-hmslk-hmsth-s1" });
+                var battle = New(rules, [], hero, Foe());
+                hero.Sheet = hero.Sheet with { Mana = 0 };
+                hero.Effects = [For(3, new BattleEffect.Burn(1, element))];
+                battle.EndTurn();
+                while (battle.Current != hero)
+                    battle.EndTurn();
+                Assert.Equal(Math.Floor(hero.MaxMana!.Value * share), hero.Sheet.Mana);
+            }
+        }
+        finally
+        {
+            folder.Delete(recursive: true);
+        }
     }
 
     [Fact]
