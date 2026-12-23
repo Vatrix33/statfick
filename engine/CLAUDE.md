@@ -82,7 +82,10 @@ the user and wait for their go-ahead before starting the next one.
   the inventory's texts (`inventory`, in the test client: the list, the details and the favourites as canonical texts of
   their markup; GM3 step 15), the paper doll's slots (`equipment-slots`, GM3 step 16) and Dev Mode's item catalogue
   (`item-catalogue`, in the test client: the list and Q5's form of it, the forges with the same draws, the Adds; GM3 step
-  17). A later milestone adds a module (a case list and a small `run`) and its test.
+  17), and the towns' (GM6 step A1, Node over the old game's own page scripts, `shared/town/`, with the draws each result
+  took: `town-wallet`, `town-stock`, `town-trade`, `town-reforge`, `town-anvil`, `town-apothecary`, `town-brewing`,
+  `town-potions`, `town-rest`, `town-data`; a whole visit to a town as plain data in `shared/town/visit.cjs`). A later
+  milestone adds a module (a case list and a small `run`) and its test.
 - Chromium 152 for references: `Tools/Scripts/chromium.sh` (Electron 44.5.0 from npm). `Tools/PaintReference` renders a
   fixture in an iframe; a fixture with `mainFrame: true` is rendered as a page's own document, as the game's and the
   editor's documents are. Use it where a fixed box or a box composited apart sits over the page (the top layer's

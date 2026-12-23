@@ -2,13 +2,16 @@
 /* The old battle in plain Node (GM5; Docs/Game/Combat.md, "How it is checked"): loads the old game's own scripts,
    unchanged, in the page's order into one context whose browser is a stub, so its rules (combat.js, app.js and the
    engines) run without Electron, about a second a start. The old game is only read; combat.js gets one line added in
-   memory, inside its closure, so its private functions can be called.
+   memory, inside its closure, so its private functions can be called. Other screens' scripts can be added with add (the
+   towns' are, by ../town/kit.cjs), before the page's start settles, as the page itself loads them.
 
    Nothing is drawn, played, timed or clicked here: every element is a permissive stand-in, timers never fire. What
    needs the page (screens, waits, real saves) runs in the headless test client as before (modules with where "client").
 
    exports  run(code)   evaluates code in the page's global scope
             inBattle(code)   evaluates code inside combat.js's closure
+            add(name)   loads one more of the page's scripts, its closure open as combat.js's is
+            inside(name, code)   evaluates code inside that script's closure
             context, loaded (the scripts that loaded), storage (the stand-in localStorage)
    env      ORACLE_VERBOSE=1 lets the old game's console through */
 const fs = require("node:fs");
@@ -24,7 +27,7 @@ const SCRIPTS = ["settings", "world-region-data", "continent-shape", "continent-
 // An element that accepts whatever the page does to it: what is set can be read back, everything else is empty.
 function element() {
   const store = {
-    hidden: true, value: "", textContent: "", innerHTML: "", dataset: {}, children: [], childNodes: [], checked: false,
+    hidden: true, title: "", value: "", textContent: "", innerHTML: "", dataset: {}, children: [], childNodes: [], checked: false,
     disabled: false, files: [], options: [], offsetWidth: 0, offsetHeight: 0,
     classList: { add() {}, remove() {}, toggle() {}, contains: () => false },
     style: new Proxy({ setProperty() {}, removeProperty() {} },
@@ -112,15 +115,19 @@ const context = own ? Object.assign(vm.createContext(own), page) : vm.createCont
 if (own) context.window = context.self = context.globalThis = context;
 
 const loaded = [];
-for (const name of SCRIPTS) {
+context.__inside = {};
+// Loads a script of the page; open adds the line that evaluates code inside its closure, the last thing in it.
+function add(name, open = true) {
   let source = fs.readFileSync(path.join(ROOT, "scripts", name + ".js"), "utf8");
-  if (name === "combat") {
+  if (open) {
     const end = source.lastIndexOf("})();");
-    if (end < 0) throw new Error("combat.js no longer ends with its closure's call");
-    source = source.slice(0, end) + "\nwindow.__inBattle = code => eval(code);\n" + source.slice(end);
+    if (end < 0) throw new Error(name + ".js no longer ends with its closure's call");
+    source = source.slice(0, end) + `\nwindow.__inside[${JSON.stringify(name)}] = code => eval(code);\n` + source.slice(end);
   }
   vm.runInContext(source, context, { filename: name + ".js" });
   loaded.push(name);
 }
+for (const name of SCRIPTS) add(name, name === "combat");
+const inside = (name, code) => context.__inside[name](code);
 
-module.exports = { context, loaded, storage, run: code => vm.runInContext(code, context), inBattle: code => context.__inBattle(code) };
+module.exports = { context, loaded, storage, add, inside, run: code => vm.runInContext(code, context), inBattle: code => inside("combat", code) };
