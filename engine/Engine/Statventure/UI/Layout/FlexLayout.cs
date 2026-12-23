@@ -139,7 +139,7 @@ internal sealed class FlexLayout
                     size = row ? LayoutEngine.RatioWidth(child, crossSize) : LayoutEngine.RatioHeight(child, crossSize);
             }
             if (float.IsNaN(size))
-                size = row ? _engine.IntrinsicWidth(child, min: false) : ContentHeight(child, box, item, contentWidth, contentHeight);
+                size = row ? _engine.IntrinsicWidth(child, min: false, ignoreSpecified: true) : ContentHeight(child, box, item, contentWidth, contentHeight);
             item.Base = MathF.Max(size, edges);
             item.BaseContent = MathF.Max(0, item.Base - edges);
 
@@ -225,9 +225,10 @@ internal sealed class FlexLayout
             foreach (var item in line.Items)
             {
                 var outer = item.Cross + item.CrossMargins;
-                if (item.Align is Alignment.Baseline or Alignment.LastBaseline && row && !AutoCrossMargins(item, row))
+                if (item.Align is Alignment.Baseline or Alignment.LastBaseline && !AutoCrossMargins(item, row))
                 {
-                    var ascent = item.Ascent + (row ? item.Box.Margin.Top : item.Box.Margin.Left);
+                    // (In a column the items' left edges are what lines up.)
+                    var ascent = row ? item.Ascent + item.Box.Margin.Top : item.Box.Margin.Left;
                     maxAscent = MathF.Max(maxAscent, ascent);
                     maxDescent = MathF.Max(maxDescent, outer - ascent);
                 }
@@ -323,7 +324,7 @@ internal sealed class FlexLayout
                     Alignment.End or Alignment.SelfEnd => free,
                     Alignment.Start or Alignment.SelfStart => 0,
                     Alignment.Center => LayoutUnit.Divide(free, 2),
-                    Alignment.Baseline or Alignment.LastBaseline when row && !wrapReverse => line.MaxAscent - (item.Ascent + item.Box.Margin.Top),
+                    Alignment.Baseline or Alignment.LastBaseline when !wrapReverse => line.MaxAscent - (row ? item.Ascent + item.Box.Margin.Top : item.Box.Margin.Left),
                     _ => wrapReverse ? free : 0,
                 };
             }
@@ -469,11 +470,15 @@ internal sealed class FlexLayout
         space.ContentHeightOnly = true;
         var align = item.Box.Style.AlignSelf is Alignment.Auto ? container.Style.AlignItems : item.Box.Style.AlignSelf;
         if (child.Style.Width.IsAuto && align is Alignment.Normal or Alignment.Stretch && !(child.Style.MarginLeft.IsAuto || child.Style.MarginRight.IsAuto))
-            space.FixedWidth = MathF.Max(0, contentWidth - child.Margin.Horizontal);
+            space.FixedWidth = StretchedWidth(child, contentWidth);
         else
             space.ShrinkToFit = true;
         return _engine.Measure(child, space).Height;
     }
+
+    // A column's item stretched over it, within the item's own minimum and maximum.
+    float StretchedWidth(LayoutBox child, float contentWidth) =>
+        _engine.ClampWidth(child, contentWidth - child.Margin.Horizontal, contentWidth, contentWidth - child.Margin.Horizontal);
 
     static Space ItemSpace(LayoutBox container, float contentWidth, float contentHeight)
     {
@@ -504,7 +509,7 @@ internal sealed class FlexLayout
             if (!float.IsNaN(fixedCross))
                 space.FixedWidth = fixedCross;
             else if (child.Style.Width.IsAuto && item.Align == Alignment.Stretch && !AutoCrossMargins(item, row))
-                space.FixedWidth = MathF.Max(0, contentWidth - child.Margin.Horizontal);
+                space.FixedWidth = StretchedWidth(child, contentWidth);
             else
                 space.ShrinkToFit = true;
         }

@@ -13,6 +13,56 @@ public static class LayoutFixtures
     /// <summary>Styles every fixture starts from (the fonts are the game's own).</summary>
     public const string BaseCss = "body { margin: 0; font-family: Lato; font-size: 16px; }\n";
 
+    // Lehmer's generator (minstd): the same draws everywhere and always.
+    static Func<string[], string> Drawer(long state) => of => of[(int)((state = state * 48271 % 2147483647) >> 8) % of.Length];
+
+    static readonly string[] Words = ["7", "Wolf", "Highwayman", "Highway Bandit Archer", "Wolf pack", "Averyverylongword"];
+
+    static string DrawnGrids(int count)
+    {
+        var draw = Drawer(48271);
+        int Draw(int sides) => int.Parse(draw([.. Enumerable.Range(0, sides).Select(n => n.ToString())]));
+        var html = new System.Text.StringBuilder();
+        for (var i = 0; i < count; i++)
+        {
+            var columns = 2 + Draw(3);
+            var width = draw(["width: 90px", "width: 160px", "width: 260px", "width: 420px", "width: max-content", "width: min-content"]);
+            var tracks = string.Join(' ', Enumerable.Range(0, columns).Select(_ => draw(["auto", "auto", "min-content", "max-content", "1fr", "0.4fr", "35px",
+                "fit-content(60px)", "minmax(auto, 45px)", "minmax(auto, min-content)", "minmax(auto, max-content)", "minmax(min-content, 50px)",
+                "minmax(max-content, 30px)", "minmax(20px, auto)", "minmax(0, max-content)", "minmax(min-content, 1fr)", "minmax(auto, 2fr)", "minmax(0, min-content)"])));
+            html.Append($"<div class=\"g\" style=\"{width}; grid-template-columns: {tracks}\">");
+            for (var items = 2 + Draw(4); items > 0; items--)
+            {
+                var span = 1 + Draw(columns);
+                var style = draw(["", "", "", "white-space: nowrap; ", "min-width: 0; ", "min-width: 120px; ", "padding: 0 30px; ", "overflow: hidden; ", "margin: 0 7px; ", "width: 80px; ", "max-width: 40px; "]);
+                html.Append($"<div style=\"{style}grid-column: {1 + Draw(columns - span + 1)} / span {span}\">{draw(Words)}</div>");
+            }
+            html.Append("</div>\n");
+        }
+        return html.ToString();
+    }
+
+    static string DrawnFlexes(int count)
+    {
+        var draw = Drawer(16807);
+        var html = new System.Text.StringBuilder();
+        for (var i = 0; i < count; i++)
+        {
+            var box = draw(["", "", "", "flex-wrap: wrap; ", "flex-direction: column; ", "flex-direction: column; ", "flex-direction: row-reverse; "])
+                + draw(["", "", "", "align-items: center; ", "align-items: flex-start; ", "align-items: baseline; "])
+                + draw(["", "", "", "justify-content: center; ", "justify-content: space-between; ", "justify-content: flex-end; "])
+                + draw(["", "", "", "height: 70px; ", "height: 30px; ", "min-height: 80px; "])
+                + draw(["width: 90px", "width: 160px", "width: 260px", "width: 420px", "width: max-content", "width: min-content"]);
+            html.Append($"<div class=\"f\" style=\"{box}\">");
+            for (var items = 2 + int.Parse(draw(["0", "1", "2"])); items > 0; items--)
+                html.Append("<div style=\"" + draw(["", "", "", "flex: 1; ", "flex: 2 1 0; ", "flex: 0 0 auto; ", "flex: 1 1 auto; ", "flex: 0 1 100px; ", "flex-shrink: 3; ", "flex-grow: 0.4; "])
+                    + draw(["", "", "", "white-space: nowrap; ", "min-width: 0; ", "min-width: 120px; ", "max-width: 40px; ", "padding: 3px 30px; ", "overflow: hidden; ", "margin: 0 7px; ", "width: 80px; ", "margin-left: auto; "])
+                    + draw(["", "", "", "min-height: 50px; ", "max-height: 25px; ", "height: 40px; ", "align-self: center; ", "align-self: stretch; ", "line-height: 30px; "]) + $"\">{draw(Words)}</div>");
+            html.Append("</div>\n");
+        }
+        return html.ToString();
+    }
+
     public static readonly LayoutFixture[] All =
     [
         new("block-basic", 600, 400, """
@@ -194,6 +244,27 @@ public static class LayoutFixtures
             <div class="clamp">Short clamp.</div>
             <div class="fits">Fits fine</div>
             """),
+        // A wrapped line's last letter keeps its kerning with the space after it, unless the line's exact end shows.
+        new("line-end", 600, 700, """
+            .w > * { width: 100px; margin: 0 0 4px; }
+            .center { text-align: center; } .right { text-align: right; } .end { text-align: end; } .justify { text-align: justify; } .left { text-align: left; }
+            .back { background: #ddd; } .picture { background-image: linear-gradient(#ddd, #bbb); } .shadow { box-shadow: 0 0 2px #000; }
+            .edge { border-top: 1px solid; } .under { text-decoration: underline; } .padded { padding: 2px; }
+            .back p { margin: 0; }
+            .scroll { height: 44px; overflow: auto; text-align: center; }
+            .shrink { width: max-content; }
+            .shrink > :first-child { white-space: nowrap; }
+            .k0 { width: 100%; } .k1 { width: calc(100% - 0.015625px); } .k2 { width: calc(100% - 0.03125px); } .k3 { width: calc(100% - 0.046875px); } .k4 { width: calc(100% - 0.0625px); }
+            """, """
+            <div class="w"><div>Highway Highway</div><div class="left">Highway Highway</div><div class="center">Highway Highway</div>
+            <div class="right">Highway Highway</div><div class="end">Highway Highway</div><div class="justify">Highway Highway</div>
+            <div class="back">Highway Highway</div><div class="picture">Highway Highway</div><div class="shadow">Highway Highway</div>
+            <div class="edge">Highway Highway</div><div class="under">Highway Highway</div><div class="padded">Highway Highway</div>
+            <div class="back">Highway Highway<p>Highway Highway</p></div>
+            <div><span class="back">Highway Highway</span></div><div><b>Highway</b> Highway</div><div class="back"><b>Highway</b> Highway</div>
+            <div class="scroll">to the Highway 7 to the Highway 7 to the Highway 7</div></div>
+            """ + "<div class=\"shrink\">" + string.Concat(new[] { "", "k0", "k1", "k2", "k3", "k4" }.Select(width =>
+                $"<div class=\"{width}\">Wolf <b>Wol</b>ve<b>sar</b>eve<b>ryw</b>he<b>re</b></div>")) + "</div>\n"),
         // In a box too narrow for anything the first letter (or box) stays before the ellipsis; with no width there is none.
         // (One text a line: a text hidden behind the ellipsis has no lines in the engine, in Chromium it still has.)
         new("ellipsis-narrow", 600, 700, """
@@ -450,6 +521,8 @@ public static class LayoutFixtures
             .two { grid-template-columns: auto 40px; }
             .flex { grid-template-columns: 1fr auto; }
             .low { grid-template-columns: minmax(auto, 60px) minmax(auto, min-content); }
+            .lowest { grid-template-columns: minmax(auto, min-content) minmax(auto, min-content); }
+            .g > .wrap { white-space: normal; }
             .clip { overflow: hidden; text-overflow: ellipsis; }
             .none { min-width: 0; }
             .least { min-width: 30px; }
@@ -467,11 +540,65 @@ public static class LayoutFixtures
             <div class="g max auto"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
             <div class="g max low"><div class="clip">Highway Bandit Archer</div><div class="none">Wolf pack</div></div>
             <div class="g max low"><div class="all clip">Highway Bandit Archer spanning</div><div>W</div><div>2</div></div>
+            <div class="g max low"><div>Wolf</div><div class="wrap">Highway Bandit Archer</div></div>
+            <div class="g max lowest"><div class="all wrap">Highway Bandit Archer spanning</div></div>
             <div class="g max flex"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
             <div class="g fit two"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div>
             <div class="row"><div class="g auto"><div class="clip">Highway Bandit Archer</div><div>Wolf</div></div><div class="g auto"><div>Wolves</div></div></div>
             <div class="g panel"><div><span class="clip">Highway Bandit Archer</span></div><div class="clip"><span>Highway Bandit Archer</span></div></div>
             """),
+        // Items over more than one track: what each kind of track takes of them.
+        new("grid-spans", 700, 900, """
+            .g { display: grid; gap: 4px; width: 300px; margin-bottom: 6px; background: #ddd; justify-content: start; }
+            .g > div { background: #aaa; }
+            .all { grid-column: 1 / -1; }
+            .first { grid-column: 1 / 3; }
+            .last { grid-column: 2 / 4; }
+            .nowrap { white-space: nowrap; }
+            .wide { min-width: 330px; }
+            .mid { min-width: 90px; }
+            .small { width: 60px; }
+            .low { grid-template-columns: minmax(auto, min-content) minmax(auto, min-content) auto; }
+            .mixed { grid-template-columns: min-content auto max-content; }
+            .fixed { grid-template-columns: minmax(auto, 30px) minmax(auto, 50px) auto; }
+            .fit { grid-template-columns: fit-content(40px) fit-content(90px) auto; }
+            .flex { grid-template-columns: 1fr 2fr auto; }
+            .flex2 { grid-template-columns: 0fr 1fr 0.5fr; }
+            .least { grid-template-columns: minmax(20px, auto) minmax(0, max-content) minmax(min-content, 1fr); }
+            .most { grid-template-columns: minmax(max-content, 40px) minmax(max-content, auto) minmax(min-content, 10px); }
+            .rows { grid-template-columns: 90px 90px; grid-template-rows: auto minmax(10px, min-content) auto; }
+            .tall { grid-row: 1 / 3; }
+            .tall2 { grid-row: 2 / 4; grid-column: 2; }
+            .max { width: max-content; }
+            .min { width: min-content; }
+            .narrow { width: 20px; grid-template-columns: minmax(auto, 10px) 20px; }
+            .padded { padding: 5px 15px; }
+            .upside { width: 60px; grid-template-columns: minmax(max-content, min-content) max-content; }
+            .low-rows { grid-template-columns: 60px 60px; grid-template-rows: 20px minmax(auto, 12px); }
+            .high { min-height: 50px; }
+            """, string.Concat(new[] { "", " max", " min" }.Select(width => string.Concat(new[] { "low", "mixed", "fixed", "fit", "flex", "flex2", "least", "most" }.Select(columns =>
+                $"<div class=\"g {columns}{width}\"><div class=\"first\">Highway Bandit Archer</div><div>7</div><div class=\"last nowrap\">Wolf pack leader</div></div>\n")))) + """
+            <div class="g low"><div class="first mid">Wolf</div><div class="all wide">Bandit</div></div>
+            <div class="g fixed"><div class="mid">Wolf</div><div>Highwayman</div><div>1</div><div class="first">Highwayman Archer</div><div class="first mid">2</div></div>
+            <div class="g fit"><div class="mid">Wolf</div><div>Highwayman</div><div>1</div><div class="all nowrap">Highwayman Archer spanning everything</div></div>
+            <div class="g flex"><div class="all wide">Wolf</div><div class="nowrap">Highwayman</div><div>1</div><div>2</div></div>
+            <div class="g flex"><div class="first small">Wolf</div><div>1</div><div class="last nowrap">Highwayman Archer spanning everything</div></div>
+            <div class="g flex2"><div class="first wide">Wolf</div><div>1</div><div class="first mid">Highwayman</div></div>
+            <div class="g most"><div class="all wide">Wolf</div><div class="first">Bandit Archer</div><div>Highwayman</div></div>
+            <div class="g narrow"><div class="padded">Wolf</div><div class="padded">Wolf</div></div>
+            <div class="g upside"><div class="all nowrap">Highwayman Archer spanning everything</div><div>Wolf pack</div><div>Wolf</div></div>
+            <div class="g low-rows"><div class="high">Wolf</div><div>Wolf</div><div class="padded">Wolf</div><div class="high">Bandit</div></div>
+            <div class="g rows"><div class="tall">Highway Bandit Archer waiting</div><div>1</div><div class="tall2">Wolves come in packs of four</div><div>3</div></div>
+            """),
+        new("flex-drawn", 900, 4000, """
+            .f { display: flex; gap: 3px; margin-bottom: 4px; background: #ddd; }
+            .f > div { background: #aaa; }
+            """, DrawnFlexes(160)),
+        // Grids by a fixed row of draws, for the meetings of track sizes, spans and minimums nobody would write down.
+        new("grid-drawn", 900, 4000, """
+            .g { display: grid; gap: 3px; margin-bottom: 4px; background: #ddd; justify-content: start; }
+            .g > div { background: #aaa; }
+            """, DrawnGrids(120)),
         new("grid-align", 600, 600, """
             .g { display: grid; width: 400px; height: 120px; grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; margin-bottom: 10px; background: #ddd; }
             .g > div { background: #aaa; }

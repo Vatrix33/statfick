@@ -96,6 +96,7 @@ internal sealed class InlineLayout
 
     internal sealed class ShapedText
     {
+        public required string Text;
         public required ResolvedFont Font;
         public required List<PositionedGlyph> Glyphs;
         public required List<ShapedCluster> Clusters;
@@ -157,7 +158,7 @@ internal sealed class InlineLayout
                 cluster.Width += style.WordSpacing;
         }
         var (ascent, descent, _) = TextLayout.Metrics(face, style.FontSize, style.SubpixelPositioning);
-        var shaped = new ShapedText { Font = font, Glyphs = glyphs, Clusters = clusters, Ascent = ascent, Descent = descent };
+        var shaped = new ShapedText { Text = text, Font = font, Glyphs = glyphs, Clusters = clusters, Ascent = ascent, Descent = descent };
         _shapeCache[key] = shaped;
         return shaped;
     }
@@ -209,7 +210,7 @@ internal sealed class InlineLayout
     /// <summary>
     /// The block's inline content as pieces (shaped clusters, inline box edges, atomics ...). Kept on
     /// the box until something in it changes; the parts that depend on the layout (inline box edges,
-    /// removed spaces; atomics are sized by their users) are set again each time.
+    /// removed spaces, letters at a line's end; atomics are sized by their users) are set again each time.
     /// </summary>
     Paragraph Collect(LayoutBox root, bool intrinsic)
     {
@@ -228,6 +229,8 @@ internal sealed class InlineLayout
             }
             else if (piece.Kind == PieceKind.Close)
                 piece.Width = piece.Box.Margin.Right + piece.Box.Border.Right + piece.Box.Padding.Right;
+            else if (piece.Cluster is { } cluster)
+                piece.Width = cluster.Width;
         }
         return paragraph;
     }
@@ -566,8 +569,10 @@ internal sealed class InlineLayout
 
     readonly record struct LineRange(int Start, int End, bool Forced);
 
-    static List<LineRange> BreakLines(List<Piece> pieces, float available)
+    List<LineRange> BreakLines(List<Piece> pieces, float available, LayoutBox root)
     {
+        // One 1/64 more than there is still fits (LineBreaker's AvailableWidthToFit).
+        available += LayoutUnit.FromRaw(1);
         var lines = new List<LineRange>();
         var start = 0;
         while (start < pieces.Count)
@@ -580,7 +585,9 @@ internal sealed class InlineLayout
                     pieces[first].Removed = true;
                 first++;
             }
-            var width = 0f;
+            // The text items before the open one, each rounded up as Blink measures them, and the open one's width so far.
+            var (closed, open) = (0f, 0f);
+            Piece? item = null;
             var lastBreak = -1;
             var end = -1;
             var forced = false;
@@ -596,9 +603,18 @@ internal sealed class InlineLayout
                 }
                 if (piece.Removed)
                     continue;
-                width += piece.Width;
+                if (piece.Kind != PieceKind.Cluster || piece.Box != item?.Box || piece.Shaped != item.Shaped)
+                {
+                    closed += LayoutUnit.Ceil(open);
+                    open = 0;
+                    item = piece.Kind == PieceKind.Cluster ? piece : null;
+                }
+                if (item is null)
+                    closed += piece.Width;
+                else
+                    open += piece.Width;
                 var content = piece.Kind is PieceKind.Atomic || (piece.Kind == PieceKind.Cluster && !piece.Space);
-                if (content && hasContent && width > available + 0.01f)
+                if (content && hasContent && closed + open > available)
                 {
                     if (lastBreak >= start)
                         end = lastBreak + 1;
@@ -646,6 +662,7 @@ internal sealed class InlineLayout
             if (end <= start)
                 end = start + 1;
             // Collapsible spaces at the end of the line are removed.
+            Piece? space = null;
             for (var i = end - 1; i >= start; i--)
             {
                 var piece = pieces[i];
@@ -654,14 +671,41 @@ internal sealed class InlineLayout
                 if (piece.Collapsible)
                 {
                     piece.Removed = true;
+                    space = piece;
                     continue;
                 }
+                if (space is not null)
+                    EndAt(piece, space, root);
                 break;
             }
             lines.Add(new LineRange(start, end, forced));
             start = end;
         }
         return lines;
+    }
+
+    /// <summary>
+    /// A line ends with this letter, the space after it is gone: where the exact end shows (NeedsAccurateEndPosition: the text isn't
+    /// aligned to the start, or what holds it has a background, a border or a decoration) the letter gets the width it has
+    /// without that space, which may have been kerned with it (LineBreaker::TruncateLineEndResult). A min-content size keeps
+    /// the kerning (HandleTextForFastMinContent).
+    /// </summary>
+    void EndAt(Piece last, Piece space, LayoutBox root)
+    {
+        if (last.Kind != PieceKind.Cluster || last.Shaped != space.Shaped)
+            return;
+        var holder = last.Parent;
+        while (holder is { IsAnonymous: true, Parent: { } above })
+            holder = above;
+        var s = holder.Style;
+        if (root.Style.TextAlign is TextAlignment.Start or TextAlignment.Left && s.BackgroundColor.A == 0 && s.Backgrounds.Length == 0 && s.BoxShadows.Length == 0
+            && s.BorderLeft + s.BorderTop + s.BorderRight + s.BorderBottom == 0 && last.Style.AppliedDecorations.Length == 0)
+            return;
+        var (text, end) = (last.Shaped!.Text, last.Cluster!.End);
+        var start = last.Cluster.Start;
+        while (start > 0 && text[start - 1] != ' ')
+            start--;
+        last.Width = Shape(text[start..end], last.Shaped.Font, last.Style).Clusters[^1].Width;
     }
 
     // ---------- Layout ----------
@@ -698,7 +742,7 @@ internal sealed class InlineLayout
             if (piece.Kind == PieceKind.Open)
                 piece.Box.Fragments = [];
 
-        var ranges = BreakLines(pieces, availableWidth);
+        var ranges = BreakLines(pieces, availableWidth, root);
         // -webkit-line-clamp: lines after the clamp are laid out but hidden, and don't count for the height.
         var clamp = s.Display == Display.WebkitBox && s.LineClamp > 0 ? s.LineClamp : int.MaxValue;
         var clamped = ranges.Count > clamp;

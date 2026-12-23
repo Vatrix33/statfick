@@ -17,10 +17,10 @@ public sealed partial class LayoutEngine
     /// </summary>
     internal float IntrinsicWidth(LayoutBox box, bool min) => IntrinsicWidth(box, min, ignoreSpecified: false);
 
-    /// <param name="ignoreSpecified">Size the content only, as if width were auto (a flex item's content size suggestion).</param>
+    /// <param name="ignoreSpecified">Size the content only, as if width were auto and had no minimum or maximum (a flex item's content size suggestion and base size).</param>
     internal float IntrinsicWidth(LayoutBox box, bool min, bool ignoreSpecified)
     {
-        if (ignoreSpecified && min && box.CachedContentMin is { } contentCached)
+        if (ignoreSpecified && (min ? box.CachedContentMin : box.CachedContentMax) is { } contentCached)
             return contentCached;
         if (!ignoreSpecified && (min ? box.CachedMinContent : box.CachedMaxContent) is { } cached)
             return cached;
@@ -40,11 +40,10 @@ public sealed partial class LayoutEngine
                 _ => BlockIntrinsicWidth(box, min),
             };
             result = content + edges;
-            if (s.MaxWidth.IsValue && !s.MaxWidth.HasPercent)
-                result = MathF.Min(result, s.BoxSizing == BoxSizing.BorderBox ? FixedPixels(s.MaxWidth) : FixedPixels(s.MaxWidth) + edges);
-            result = MathF.Max(result, edges);
             if (min)
                 box.CachedContentMin = result;
+            else
+                box.CachedContentMax = result;
             return result;
         }
         if (s.Width.IsValue && !s.Width.HasPercent)

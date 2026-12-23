@@ -29,13 +29,28 @@ internal sealed class GridLayout
         public SizingKind MinKind, MaxKind;
         public float MinFixed, MaxFixed, Flex, FitLimit;
         public float Base, Limit;
+        /// <summary>What the pass at work adds (NaN: no item reached it), and whether its limit became finite in the pass before (IncreaseTrackSizesToAccommodateGridItems).</summary>
+        public float Planned;
+        public bool InfinitelyGrowable;
         public bool FromAutoFit;
         public bool Collapsed;
         public float Offset;
         public bool IsFlexible => MaxKind == SizingKind.Flex;
         public bool HasIntrinsicMin => MinKind is SizingKind.Auto or SizingKind.MinContent or SizingKind.MaxContent;
         public bool HasIntrinsicMax => MaxKind is SizingKind.Auto or SizingKind.MinContent or SizingKind.MaxContent or SizingKind.FitContent;
+        public bool HasMaxContentMax => MaxKind is SizingKind.Auto or SizingKind.MaxContent or SizingKind.FitContent;
+        public float DefiniteLimit => float.IsInfinity(Limit) ? Base : Limit;
     }
+
+    /// <summary>
+    /// What an item asks of its tracks in one axis: its min- and max-content sizes, and its minimum: an explicit one, nothing but
+    /// its edges for a scroll container (<paramref name="Least"/>), or automatic, its content's size where the tracks allow it
+    /// (CSS Grid, "Automatic minimum size").
+    /// </summary>
+    readonly record struct Contribution(float Min, float Max, float Least, bool Automatic);
+
+    /// <summary>The passes that fit tracks to their items, in their order (Blink's GridItemContributionType).</summary>
+    enum Pass { IntrinsicMinimums, ContentMinimums, MaxContentMinimums, IntrinsicMaximums, MaxContentMaximums }
 
     sealed class Item
     {
@@ -468,8 +483,8 @@ internal sealed class GridLayout
 
     static float TotalGaps(List<Track> tracks, float gap) => gap * Math.Max(0, tracks.Count(t => !t.Collapsed) - 1);
 
-    /// <summary>Sizes one axis' tracks. <paramref name="contribution"/> gives an item's (min, max, minimum) contributions in this axis.</summary>
-    void SizeTracks(List<Track> tracks, List<Item> items, bool rows, float available, float gap, Func<Item, (float Min, float Max, float Minimum)> contribution, Alignment distribution, Sizing sizing)
+    /// <summary>Sizes one axis' tracks. <paramref name="contribution"/> gives an item's contributions in this axis.</summary>
+    void SizeTracks(List<Track> tracks, List<Item> items, bool rows, float available, float gap, Func<Item, Contribution> contribution, Alignment distribution, Sizing sizing)
     {
         if (sizing == Sizing.Definite && (float.IsNaN(available) || float.IsInfinity(available)))
             sizing = Sizing.Indefinite;
@@ -483,14 +498,8 @@ internal sealed class GridLayout
                 continue;
             }
             track.Base = track.MinKind == SizingKind.Fixed ? track.MinFixed : 0;
-            track.Limit = track.MaxKind switch
-            {
-                SizingKind.Fixed => track.MaxFixed,
-                SizingKind.Flex => track.Base,
-                _ => float.PositiveInfinity,
-            };
-            if (track.Limit < track.Base)
-                track.Limit = track.Base;
+            track.Limit = track.MaxKind == SizingKind.Fixed ? MathF.Max(track.MaxFixed, track.Base) : float.PositiveInfinity;
+            track.InfinitelyGrowable = false;
         }
 
         int Start(Item i) => rows ? i.RowStart : i.ColumnStart;
@@ -503,87 +512,107 @@ internal sealed class GridLayout
             return false;
         }
 
-        // Resolve intrinsic track sizes (§11.5): single-span items first, then by span.
-        var contributions = new Dictionary<Item, (float Min, float Max, float Minimum)>();
+        // Resolve intrinsic track sizes (§11.5; ResolveIntrinsicTrackSizes): the items in one track first, then by how many they
+        // span, those that span a flexible one last, all together and for the minimums only.
+        var contributions = new Dictionary<Item, Contribution>();
+        var minimums = new Dictionary<Item, float>();
         foreach (var item in items)
+        {
             contributions[item] = contribution(item);
-        foreach (var item in items.Where(i => End(i) - Start(i) == 1))
-        {
-            var track = tracks[Start(item)];
-            if (track.Collapsed)
-                continue;
-            var (min, max, minimum) = contributions[item];
-            switch (track.MinKind)
-            {
-                case SizingKind.Auto:
-                    // The minimum contribution, limited by a fixed max track size; also when the grid is measured for its min- or
-                    // max-content size, where the CSS text would have that content size: Blink's kForIntrinsicMinimums step knows
-                    // no such constraint (grid_track_sizing_algorithm.cc, IsContributionAppliedToSet, its TODO).
-                    var automatic = minimum;
-                    if (track.MaxKind == SizingKind.Fixed)
-                        automatic = MathF.Min(automatic, MathF.Max(track.MaxFixed, track.MinFixed));
-                    track.Base = MathF.Max(track.Base, automatic);
-                    break;
-                case SizingKind.MinContent:
-                    track.Base = MathF.Max(track.Base, min);
-                    break;
-                case SizingKind.MaxContent:
-                    track.Base = MathF.Max(track.Base, max);
-                    break;
-            }
-            switch (track.MaxKind)
-            {
-                case SizingKind.MinContent:
-                    track.Limit = Grow(track.Limit, min);
-                    break;
-                case SizingKind.MaxContent:
-                case SizingKind.Auto:
-                    track.Limit = Grow(track.Limit, max);
-                    break;
-                case SizingKind.FitContent:
-                    track.Limit = Grow(track.Limit, MathF.Max(min, MathF.Min(max, track.FitLimit)));
-                    break;
-            }
-            if (track.Limit < track.Base)
-                track.Limit = track.Base;
+            minimums[item] = Minimum(item);
         }
-        foreach (var group in items.Where(i => End(i) - Start(i) > 1 && !SpansFlexible(i)).GroupBy(i => End(i) - Start(i)).OrderBy(g => g.Key))
+        foreach (var group in items.Where(i => !SpansFlexible(i)).GroupBy(i => End(i) - Start(i)).OrderBy(g => g.Key))
+            foreach (var pass in Enum.GetValues<Pass>())
+                Accommodate([.. group], pass, flexible: false);
+        var flexing = items.Where(SpansFlexible).ToList();
+        if (flexing.Count > 0)
+            foreach (var pass in new[] { Pass.IntrinsicMinimums, Pass.ContentMinimums, Pass.MaxContentMinimums })
+                Accommodate(flexing, pass, flexible: true);
+
+        List<Track> Spanned(Item item) => [.. tracks.Take(Start(item)..End(item)).Where(t => !t.Collapsed)];
+
+        // The minimum contribution (ContributionSizeForGridItem, kForIntrinsicMinimums): an automatic minimum is the content's
+        // only over a track with an automatic minimum and, over more than one, no flexible one; and no more than the tracks' own
+        // maximums where all are fixed.
+        float Minimum(Item item)
         {
+            var asked = contributions[item];
+            var spanned = Spanned(item);
+            if (!asked.Automatic || !spanned.Any(t => t.MinKind == SizingKind.Auto) || SpansFlexible(item) && End(item) - Start(item) > 1)
+                return asked.Least;
+            if (spanned.Any(t => float.IsInfinity(t.Limit)))
+                return asked.Min;
+            return MathF.Min(asked.Min, MathF.Max(spanned.Sum(t => t.Limit) + Gaps(tracks, gap, Start(item), End(item)), asked.Least));
+        }
+
+        // IncreaseTrackSizesToAccommodateGridItems: every item of the group finds the tracks as they were before the pass; the
+        // largest increase one asks of a track is the track's. (The grid measured for its max-content size isn't asked for its
+        // automatic minimums' content, as the CSS text would have it: IsContributionAppliedToSet, its TODO.)
+        void Accommodate(List<Item> group, Pass pass, bool flexible)
+        {
+            foreach (var track in tracks)
+                track.Planned = float.NaN;
+            var limits = pass is Pass.IntrinsicMaximums or Pass.MaxContentMaximums;
             foreach (var item in group)
             {
-                var spanned = Enumerable.Range(Start(item), End(item) - Start(item)).Select(t => tracks[t]).Where(t => !t.Collapsed).ToList();
-                if (spanned.Count == 0)
+                var asked = contributions[item];
+                var spanned = Spanned(item);
+                var growing = spanned.Where(t => (!flexible || t.IsFlexible) && pass switch
+                {
+                    Pass.IntrinsicMinimums => t.HasIntrinsicMin,
+                    Pass.ContentMinimums => t.MinKind is SizingKind.MinContent or SizingKind.MaxContent,
+                    Pass.MaxContentMinimums => t.MinKind == SizingKind.MaxContent,
+                    Pass.IntrinsicMaximums => t.HasIntrinsicMax,
+                    _ => t.HasMaxContentMax,
+                }).ToList();
+                foreach (var track in growing)
+                    track.Planned = float.IsNaN(track.Planned) ? 0 : track.Planned;
+                var extra = pass switch
+                {
+                    Pass.IntrinsicMinimums => minimums[item],
+                    Pass.ContentMinimums or Pass.IntrinsicMaximums => asked.Min,
+                    _ => asked.Max,
+                } - Gaps(tracks, gap, Start(item), End(item)) - spanned.Sum(t => limits ? t.DefiniteLimit : t.Base);
+                if (growing.Count == 0 || extra <= 0)
                     continue;
-                var (min, max, minimum) = contributions[item];
-                var gaps = Gaps(tracks, gap, Start(item), End(item));
-                // Base sizes of tracks with intrinsic minimums.
-                var intrinsic = spanned.Where(t => t.HasIntrinsicMin).ToList();
-                var needed = minimum - spanned.Sum(t => t.Base) - gaps;
-                if (needed > 0 && intrinsic.Count > 0)
+                var flex = flexible ? growing.Sum(t => t.Flex) : 0;
+                float[] increases;
+                if (limits)
                 {
-                    var increases = DistributeEqually(needed, intrinsic, _ => float.PositiveInfinity, beyondLimits: false);
-                    for (var k = 0; k < intrinsic.Count; k++)
-                        intrinsic[k].Base += increases[k];
+                    // A limit grows only while it is infinite or was until the pass before; fit-content()'s up to its argument, then
+                    // so do the others.
+                    float Room(Track t) => t.MaxKind == SizingKind.FitContent ? MathF.Max(0, t.FitLimit - t.DefiniteLimit) : float.PositiveInfinity;
+                    increases = DistributeEqually(extra, growing, Room, first: t => float.IsInfinity(t.Limit) || t.InfinitelyGrowable, beyond: growing, Room);
                 }
-                foreach (var t in spanned)
-                    if (t.Limit < t.Base)
-                        t.Limit = t.Base;
-                // Growth limits of tracks with intrinsic maximums.
-                var growable = spanned.Where(t => t.HasIntrinsicMax).ToList();
-                var limitSum = spanned.Sum(t => float.IsInfinity(t.Limit) ? t.Base : t.Limit);
-                var neededLimit = max - limitSum - gaps;
-                if (growable.Count > 0)
+                else if (flex >= FloatEpsilon)
+                    increases = DistributeByFlex(extra, growing, flex);
+                else
                 {
-                    var increases = neededLimit > 0 ? DistributeEqually(neededLimit, growable, _ => float.PositiveInfinity, beyondLimits: false) : null;
-                    for (var k = 0; k < growable.Count; k++)
-                    {
-                        var t = growable[k];
-                        var current = float.IsInfinity(t.Limit) ? t.Base : t.Limit;
-                        t.Limit = current + (increases?[k] ?? 0);
-                    }
+                    // Beyond the limits those with an intrinsic maximum grow, or all where there is none.
+                    var beyond = growing.Where(t => pass == Pass.MaxContentMinimums ? t.HasMaxContentMax : t.HasIntrinsicMax).ToList();
+                    increases = DistributeEqually(extra, growing, t => t.Limit - t.Base, beyond: beyond.Count > 0 ? beyond : growing);
+                }
+                for (var k = 0; k < growing.Count; k++)
+                    growing[k].Planned = MathF.Max(growing[k].Planned, increases[k]);
+            }
+            foreach (var track in tracks)
+            {
+                track.InfinitelyGrowable = false;
+                if (float.IsNaN(track.Planned))
+                    continue;
+                if (limits)
+                {
+                    track.InfinitelyGrowable = pass == Pass.IntrinsicMaximums && float.IsInfinity(track.Limit);
+                    track.Limit = track.DefiniteLimit + track.Planned;
+                }
+                else
+                {
+                    track.Base += track.Planned;
+                    track.Limit = MathF.Max(track.Limit, track.Base);
                 }
             }
         }
+
         foreach (var track in tracks)
             if (float.IsInfinity(track.Limit))
                 track.Limit = track.Base;
@@ -604,7 +633,7 @@ internal sealed class GridLayout
             var sets = tracks.Where(t => !t.Collapsed).ToList();
             if (free > 0 && sets.Count > 0)
             {
-                var increases = DistributeEqually(free, sets, t => t.IsFlexible ? 0 : t.Limit - t.Base, beyondLimits: false);
+                var increases = DistributeEqually(free, sets, t => t.IsFlexible ? 0 : t.Limit - t.Base);
                 for (var k = 0; k < sets.Count; k++)
                     sets[k].Base += increases[k];
             }
@@ -660,14 +689,12 @@ internal sealed class GridLayout
             if (free > 0 && autos.Count > 0 && flexible.Count == 0)
             {
                 // StretchAutoTracks: shared out equally, each up to its limit and then beyond it.
-                var increases = DistributeEqually(free, autos, t => t.Limit - t.Base, beyondLimits: true);
+                var increases = DistributeEqually(free, autos, t => t.Limit - t.Base, beyond: autos);
                 for (var k = 0; k < autos.Count; k++)
                     autos[k].Base += increases[k];
             }
         }
     }
-
-    static float Grow(float limit, float value) => float.IsInfinity(limit) ? value : MathF.Max(limit, value);
 
     /// <summary>std::numeric_limits&lt;float&gt;::epsilon (kFloatEpsilon of grid_track_sizing_algorithm.cc).</summary>
     const float FloatEpsilon = 1.1920929e-7f;
@@ -676,39 +703,48 @@ internal sealed class GridLayout
     /// Blink's DistributeExtraSpaceToSetsEqually (<c>grid_track_sizing_algorithm.cc</c>, DistributeExtraSpaceToSets) for
     /// tracks that are sets of one: the tracks taken in the order of their growth potential (the smallest first, the
     /// unlimited ones last; those with none skipped), each getting the space left over the tracks left as raw 1/64 units
-    /// in integers (the last one all of it) up to its potential; with <paramref name="beyondLimits"/> what is left after
-    /// that is shared the same way over all of them without limits. A potential of +∞ is an unlimited one.
+    /// in integers (the last one all of it) up to its potential. What is left after that is shared the same way over
+    /// <paramref name="beyond"/>, up to <paramref name="farther"/> or without limits. A potential of +∞ is an unlimited one.
     /// </summary>
-    static float[] DistributeEqually(float extra, List<Track> sets, Func<Track, float> potential, bool beyondLimits)
+    /// <param name="first">The tracks that take part before the ones beyond (all when null).</param>
+    static float[] DistributeEqually(float extra, List<Track> sets, Func<Track, float> potential, Func<Track, bool>? first = null, List<Track>? beyond = null, Func<Track, float>? farther = null)
     {
         var increases = new float[sets.Count];
-        var potentials = sets.Select(potential).ToArray();
-        var order = Enumerable.Range(0, sets.Count).OrderBy(i => potentials[i]).ToList();
+        var order = Enumerable.Range(0, sets.Count).OrderBy(i => potential(sets[i])).ToList();
         long remaining = LayoutUnit.Raw(extra);
-        var growable = potentials.Count(p => p != 0);
-        foreach (var i in order)
+        void Share(IEnumerable<(int Set, float Potential)> takers)
         {
-            if (growable == 0)
-                break;
-            if (potentials[i] == 0)
-                continue;
-            var share = growable == 1 ? remaining : remaining / growable;
-            if (!float.IsPositiveInfinity(potentials[i]))
-                share = Math.Min(share, LayoutUnit.Raw(potentials[i]));
-            growable--;
-            remaining -= share;
-            increases[i] = LayoutUnit.FromRaw(share);
-        }
-        if (beyondLimits && remaining != 0)
-        {
-            growable = sets.Count;
-            foreach (var i in order)
+            var growable = takers.ToList();
+            for (var k = 0; k < growable.Count; k++)
             {
-                var share = growable == 1 ? remaining : remaining / growable;
-                growable--;
+                var (i, most) = growable[k];
+                var share = remaining / (growable.Count - k);
+                if (!float.IsPositiveInfinity(most))
+                    share = Math.Min(share, LayoutUnit.Raw(most));
                 remaining -= share;
                 increases[i] += LayoutUnit.FromRaw(share);
             }
+        }
+
+        Share(order.Where(i => first is null || first(sets[i])).Select(i => (i, potential(sets[i]))).Where(one => one.Item2 != 0));
+        if (beyond is not null && remaining != 0)
+            Share((beyond == sets ? order : Enumerable.Range(0, sets.Count).Where(i => beyond.Contains(sets[i])))
+                .Select(i => (i, farther is null ? float.PositiveInfinity : farther(sets[i]) - increases[i])).Where(one => one.Item2 > 0));
+        return increases;
+    }
+
+    /// <summary>Blink's DistributeExtraSpaceToWeightedSets: by the flex factors, whose sum is given, the last one what is left; no limits.</summary>
+    static float[] DistributeByFlex(float extra, List<Track> sets, float flex)
+    {
+        var increases = new float[sets.Count];
+        long remaining = LayoutUnit.Raw(extra);
+        for (var i = 0; i < sets.Count && remaining > 0; i++)
+        {
+            var part = MathF.Min(sets[i].Flex, flex);
+            var share = MathF.Abs(part - flex) < FloatEpsilon ? remaining : (long)(remaining * part / flex);
+            flex -= part;
+            remaining -= share;
+            increases[i] = LayoutUnit.FromRaw(share);
         }
         return increases;
     }
@@ -770,7 +806,7 @@ internal sealed class GridLayout
         {
             var min = _engine.Contribution(item.Box, true);
             var max = _engine.Contribution(item.Box, false);
-            return (min, max, Minimum(item.Box, min, horizontal: true, contentWidth));
+            return WidthContribution(item.Box, min, max);
         }, s.JustifyContent, Sizing.Definite);
         PositionTracks(grid.Columns, grid.ColumnGap, contentWidth, s.JustifyContent);
 
@@ -783,7 +819,7 @@ internal sealed class GridLayout
         SizeTracks(grid.Rows, grid.Items, rows: true, definiteContentHeight, grid.RowGap, item =>
         {
             var h = item.Height + item.Box.Margin.Vertical;
-            return (h, h, MinimumHeight(item.Box, h));
+            return HeightContribution(item.Box, h);
         }, s.AlignContent, Sizing.Definite);
 
         // The content height: the rows (when the container's height is auto).
@@ -805,7 +841,7 @@ internal sealed class GridLayout
                 SizeTracks(grid.Rows, grid.Items, rows: true, contentHeight, grid.RowGap, item =>
                 {
                     var h = item.Height + item.Box.Margin.Vertical;
-                    return (h, h, MinimumHeight(item.Box, h));
+                    return HeightContribution(item.Box, h);
                 }, s.AlignContent, Sizing.Definite);
         }
         PositionTracks(grid.Rows, grid.RowGap, contentHeight, s.AlignContent);
@@ -858,46 +894,43 @@ internal sealed class GridLayout
         _ => 0,
     };
 
-    /// <summary>The minimum contribution: the automatic minimum (min-content, unless the item scrolls) or an explicit min-width.</summary>
-    float Minimum(LayoutBox child, float minContent, bool horizontal, float basis)
+    /// <summary>An item's contributions to its columns (CalculateIntrinsicMinimumContribution for its minimum).</summary>
+    Contribution WidthContribution(LayoutBox child, float minContent, float maxContent)
     {
         var cs = child.Style;
-        var margins = (cs.MarginLeft.IsValue && !cs.MarginLeft.HasPercent ? LayoutUnit.Truncate(cs.MarginLeft.Pixels) : 0) + (cs.MarginRight.IsValue && !cs.MarginRight.HasPercent ? LayoutUnit.Truncate(cs.MarginRight.Pixels) : 0);
         if (cs.Width.IsDefinite && !cs.Width.HasPercent)
-            return minContent;
+            return new(minContent, maxContent, minContent, false);
+        var margins = (cs.MarginLeft.IsValue && !cs.MarginLeft.HasPercent ? LayoutUnit.Truncate(cs.MarginLeft.Pixels) : 0) + (cs.MarginRight.IsValue && !cs.MarginRight.HasPercent ? LayoutUnit.Truncate(cs.MarginRight.Pixels) : 0);
         if (!cs.MinWidth.IsAuto)
         {
             var min = _engine.SpecifiedWidth(child, cs.MinWidth, float.NaN, 0);
-            return (float.IsNaN(min) ? 0 : min) + margins;
+            return new(minContent, maxContent, (float.IsNaN(min) ? 0 : min) + margins, false);
         }
-        // (CalculateIntrinsicMinimumContribution: the axis's computed overflow, not whether the item scrolls.)
-        if (cs.IsOverflowValueScrollableX)
-            return margins + cs.BorderLeft + cs.BorderRight + Fixed(cs.PaddingLeft) + Fixed(cs.PaddingRight);
-        return minContent;
+        // (The axis's computed overflow, not whether the item scrolls.)
+        var edges = margins + cs.BorderLeft + cs.BorderRight + Fixed(cs.PaddingLeft) + Fixed(cs.PaddingRight);
+        return new(minContent, maxContent, edges, !cs.IsOverflowValueScrollableX);
     }
 
     static float Fixed(Length length) => length.IsValue && !length.HasPercent ? MathF.Max(0, LayoutUnit.Truncate(length.Pixels)) : 0;
 
     /// <summary>
-    /// An item's minimum contribution to its rows: an explicit min-height, nothing for a scroll
-    /// container (its automatic minimum is zero), else its content height.
+    /// An item's contributions to its rows, its content's height; the minimum by an explicit min-height, or nothing but its
+    /// edges for a scroll container.
     /// </summary>
-    float MinimumHeight(LayoutBox child, float outerHeight)
+    Contribution HeightContribution(LayoutBox child, float outerHeight)
     {
         var cs = child.Style;
         // An item with its own definite height contributes that (its min-content contribution).
         if (cs.Height.IsDefinite && !cs.Height.HasPercent)
-            return outerHeight;
+            return new(outerHeight, outerHeight, outerHeight, false);
         var margins = child.Margin.Vertical;
         var edges = child.Border.Vertical + child.Padding.Vertical;
         if (!cs.MinHeight.IsAuto)
         {
             var min = cs.MinHeight.HasPercent ? float.NaN : _engine.SpecifiedHeight(child, cs.MinHeight, float.NaN);
-            return (float.IsNaN(min) ? edges : min) + margins;
+            return new(outerHeight, outerHeight, (float.IsNaN(min) ? edges : min) + margins, false);
         }
-        if (cs.IsOverflowValueScrollableY)
-            return edges + margins;
-        return outerHeight;
+        return new(outerHeight, outerHeight, edges + margins, !cs.IsOverflowValueScrollableY);
     }
 
     static float AreaSize(List<Track> tracks, float gap, int start, int end)
@@ -958,7 +991,7 @@ internal sealed class GridLayout
         }
     }
 
-    /// <summary>Lays out an item in its area: stretched (auto size, no auto margins) or fit-content.</summary>
+    /// <summary>Lays out an item in its area: stretched (auto size, no auto margins; within its own minimum and maximum) or fit-content.</summary>
     void LayoutItem(Item item, LayoutBox container, float areaWidth, float areaHeight, float contentWidth, float contentHeight, bool finalPass)
     {
         var child = item.Box;
@@ -971,19 +1004,13 @@ internal sealed class GridLayout
         var stretchX = justify is Alignment.Normal or Alignment.Stretch && cs.Width.IsAuto && !cs.MarginLeft.IsAuto && !cs.MarginRight.IsAuto
             && !(child.Type == BoxType.Replaced && justify == Alignment.Normal) && !(cs.AspectRatio > 0 && justify == Alignment.Normal && !cs.Height.IsAuto);
         if (stretchX)
-            space.FixedWidth = MathF.Max(0, areaWidth - child.Margin.Horizontal);
+            space.FixedWidth = _engine.ClampWidth(child, areaWidth - child.Margin.Horizontal, areaWidth, areaWidth - child.Margin.Horizontal);
         else
             space.ShrinkToFit = true;
         var stretchY = finalPass && align is Alignment.Normal or Alignment.Stretch && cs.Height.IsAuto && !cs.MarginTop.IsAuto && !cs.MarginBottom.IsAuto
             && !(child.Type == BoxType.Replaced && align == Alignment.Normal) && !(cs.AspectRatio > 0 && align == Alignment.Normal);
         if (stretchY)
-        {
-            var target = MathF.Max(0, areaHeight - child.Margin.Vertical);
-            var max = cs.MaxHeight.IsNone ? float.NaN : _engine.SpecifiedHeight(child, cs.MaxHeight, areaHeight);
-            if (!float.IsNaN(max))
-                target = MathF.Min(target, max);
-            space.FixedHeight = target;
-        }
+            space.FixedHeight = _engine.ClampHeight(child, areaHeight - child.Margin.Vertical, areaHeight);
         if (finalPass)
         {
             _engine.LayoutAtomic(child, space);
@@ -1008,7 +1035,7 @@ internal sealed class GridLayout
         {
             var minContent = _engine.Contribution(item.Box, true);
             var maxContent = _engine.Contribution(item.Box, false);
-            return (minContent, maxContent, Minimum(item.Box, minContent, true, 0));
+            return WidthContribution(item.Box, minContent, maxContent);
         }, Alignment.Start, min ? Sizing.MinContent : Sizing.MaxContent);
         return grid.Columns.Sum(t => t.Base) + TotalGaps(grid.Columns, grid.ColumnGap);
     }

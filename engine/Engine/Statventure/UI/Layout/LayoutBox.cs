@@ -272,7 +272,7 @@ public sealed class LayoutBox
     /// <summary>Results of measuring layouts in other spaces (flex and grid measure items before placing them).</summary>
     internal List<(Space Space, LayoutEngine.Measured Result)>? Measures;
     // Intrinsic sizes and the collected inline content (kept until something in the box changes).
-    internal float? CachedMinContent, CachedMaxContent, CachedContentMin;
+    internal float? CachedMinContent, CachedMaxContent, CachedContentMin, CachedContentMax;
     internal object? Paragraph;
 
     internal bool IsClean => !NeedsLayout && !ChildNeedsLayout;
@@ -298,7 +298,7 @@ public sealed class LayoutBox
 
     void ForgetSizes()
     {
-        CachedMinContent = CachedMaxContent = CachedContentMin = null;
+        CachedMinContent = CachedMaxContent = CachedContentMin = CachedContentMax = null;
         Measures?.Clear();
         Paragraph = null;
     }

@@ -66,6 +66,17 @@ Two that step A3 raised, asked with GM6's questions the same day:
 - **GM5-17 The list of the next turns: "Show what is certain (Recommended)".** Whoever will surely fall as their turn starts
   isn't in it, whoever will act in spite of a stun is. Chance is never foretold. (Not Speed, stuns and durations only.)
 
+Four that steps A4 and C1 raised, asked the same day:
+
+- **GM5-18 The Bloodmoon Chalice: "All your damage heals (Recommended)".** Splash, second strike, arrows that rain and echoes
+  count, as its text says; thorns are neither weapon nor spell. (Not the main hit alone, with a truer text.)
+- **GM5-19 Greyed-out actions: "Reason in a tooltip (Recommended)".** Pointing at one says why ("You need 2 AP, you have 1").
+  (Not only grey, as in the old game; not under the bar on a press.)
+- **GM5-20 Greater Hellish Rebuke's question: "Like the other pickers (Recommended)".** Their frame, spacing and buttons. (Not the
+  old window's plain browser buttons and the text at its edge.)
+- **GM5-21 A victory without loot: "One 'Continue' (Recommended)".** With loot the two old buttons, without it a single one. (Not
+  "Discard items" and "Keep all items" for nothing.)
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
@@ -583,8 +594,9 @@ By hand (`BattleBlowsTests`): each mended rule, and what those fights never show
 tried, 124 noticed. The other three can't show yet: a hit on somebody already down and one on the hitter's own side come only
 with GM7's spells, and no fighter can have two wards against spells at once.
 
-**A question to ask with the next round:** the Bloodmoon Chalice says "Damage you deal with weapons and spells heals you". As in the
-old game it leaves out a splash and Noble Hero's second strike. Kept until the user says otherwise.
+**The Bloodmoon Chalice** (GM5-18, built the same day): `Battle.Drink` after every hit of its bearer's on an enemy, a splash, a second
+strike, an Arrowtip Rain's share and Keening's echo among them, each its own sip, rounded down. The old scenes don't mix it with any
+of these, so none parts from the port by it. By hand: `AChaliceDrinksWhateverItsBearerDoes`; six broken rules tried, all noticed.
 
 ### Step B2: skinning once per mesh, and the shadow maps (2026-12-23)
 
@@ -670,6 +682,10 @@ frame of every clip a hold lies over, and of the fades between them, the arms ar
 what the same figure shows without a hold, to the bit; each action is its clip's alone while it is fully in; each move's
 markers and end at their frames; the leap at even, uneven and very long frames; what breaks into what. Not checked: how any
 of it looks (the fades, a hold over a guard, a flight's turn), and Blender's own picture of a masked layer.
+Broken rules tried: 41 of the figure's and the weapons' (all noticed but one that could change nothing, whose line is gone), 11 of
+the masks' (10; a fade's sides blended without the mask can't show, the mix after it is masked), and each of the 48 transitions of
+`battle.json` left out (all noticed, three of them by tests written for them: an evade that ends goes straight into the way
+forward, a weapon's hold goes with the weapon).
 
 **For later steps.** *C4:* a figure told a stance in the middle of something else goes straight into the held one, so tell `Evade`
 and `Guard` when it stands idle; no clip gets a fallen figure up again; `flee` turns the figure about by itself (160° at the
@@ -756,16 +772,26 @@ in hand), a picker for skills (they stand in the bar, each with its description)
 places (GM10); Golden Apex's choice of a form (no item has it any more, the code is left over); the icons' tooltips (the
 system draws them; their text is in the markup's `title`); what moves (beats, poses, effects: C4, D).
 
-**What the engine laid out differently** (mended the same day; each with a layout fixture measured in Chromium at 1, 1.65 and a page
-zoom, `grid-content-size` and `ellipsis-narrow` in `LayoutFixtures.cs`):
+**What the engine laid out differently**, mended the same day after Blink's source, each with a layout fixture measured in Chromium
+at 1, 1.65 and a page zoom (`ellipsis-narrow`, `grid-content-size`, `grid-spans` and `line-end` in `LayoutFixtures.cs`, and two of drawn
+lots, `grid-drawn` with 120 grids and `flex-drawn` with 160 flex boxes, whose sizes, minimums, limits and texts are drawn from a fixed seed):
 
-- *A turn list with a name too long for it* became as wide as the name (170 px instead of 138 with "…"). A grid measured for its min-
-  or max-content size gave a track with an automatic minimum its items' whole content, as the CSS text says; Chromium 152 always takes
-  the minimum contribution, nothing for a box that clips (`grid_track_sizing_algorithm.cc`, `IsContributionAppliedToSet`, its TODO).
+- *A turn list with a name too long for it* became as wide as the name (170 px instead of 138 with "…"). The grid's track sizing now
+  goes through Blink's own passes (`GridLayout.Accommodate`; `ResolveIntrinsicTrackSizes`): each group of items finds the tracks as
+  they were before it, minimums, content minimums and the two kinds of limits apart. So items over several tracks, `fit-content()`,
+  `minmax(auto, min-content)` and flexible tracks come out as in Chromium too, which they didn't.
 - *A centred name cut by "…"* stood half a pixel too far right: Blink aligns the whole line before it cuts it, so one too long starts
   at the edge.
 - *In a box too narrow for anything* the first letter stays before the "…", and with no width there is no "…" at all (Blink's
   `LineTruncator`).
+- *A wrapped line's last letter* kept its kerning with the space that is gone. Where the end shows (centred, right-aligned or
+  justified text, a background, a border, a decoration) it now has its own width (`InlineLayout.EndAt`): up to 0.6 px.
+- *A line 1/64 px too long* still fits (`AvailableWidthToFit`).
+- The drawn grids showed that *an item stretched to its cell* ignored its own `min-width`, `max-width`, `min-height`, `max-height` and
+  its padding where the cell is smaller: it keeps to them now, and stands past its cell as in Chromium.
+- The drawn flex boxes showed three more: in a column *a stretched item* ignored its own limits of width when its height was found; an
+  item's size *before it grows or shrinks* was held to its limits too early; and *`align-items: baseline` in a column* was taken for the
+  start, where Blink lines up the left edges past the margins.
 
 One difference stays, which nobody sees: a text hidden behind an ellipsis has no lines in the engine, in Chromium it has.
 
