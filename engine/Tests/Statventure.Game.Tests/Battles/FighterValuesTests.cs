@@ -98,8 +98,10 @@ public class FighterValuesTests
     static ActorSheet Wearing(ActorSheet sheet, ActorEquipment equipment) =>
         sheet with { Gear = new() { Equipment = equipment, Items = [.. EquipmentSlots.All.Select(slot => equipment[slot]).OfType<string>().Distinct()] } };
 
-    static TimedTotals Percent(string attribute, double amount) =>
-        TimedTotals.None with { StatPercent = AttributeValues.Zero.With(attribute, amount), SpeedPercentRaised = attribute == AttributeKeys.Speed ? Math.Max(0, amount) : 0 };
+    // Lasting effects, each from a source of its own.
+    static TimedEffect[] Bearing(params BattleEffect[] effects) => [.. effects.Select((effect, i) => new TimedEffect($"test:{i}", "Test", effect))];
+
+    static TimedEffect[] Percent(string attribute, double amount) => Bearing(new BattleEffect.AttributePercent(attribute, amount));
 
     [Fact]
     public void AHeldWeaponCountsEveryBonus()
@@ -140,7 +142,7 @@ public class FighterValuesTests
         Assert.Equal((enemy.MaxHp, enemy.MaxMana), ((double)enemy.Sheet.Hp, (double)enemy.Sheet.Mana));
         var before = battle.ValuesOf(hero);
         Assert.Equal((hero.MaxHp, hero.MaxMana), (before.MaxHp, before.MaxMana));
-        hero.Timed = TimedTotals.None with { StatPercent = AttributeValues.Zero with { Vitality = 50, Mind = 50 } };
+        hero.Effects = Bearing(new BattleEffect.AttributePercent(AttributeKeys.Vitality, 50), new BattleEffect.AttributePercent(AttributeKeys.Mind, 50));
         var after = battle.ValuesOf(hero);
         Assert.True(after.Attributes.Vitality > before.Attributes.Vitality);
         Assert.Equal((before.MaxHp, before.MaxMana), (after.MaxHp, after.MaxMana));
@@ -181,10 +183,9 @@ public class FighterValuesTests
         var enemy = Enemy();
         var battle = New(Hero(), enemy);
         var evasion = battle.ValuesOf(enemy).Evasion;
-        enemy.Timed = TimedTotals.None with { DefenseFlat = new(10, 4) };
-        (double, double) Of(Stance stance)
+        (double, double) Of(Stance stance, double armorFlat = 10, double evasionFlat = 4)
         {
-            enemy.Stance = stance;
+            enemy.Effects = Bearing(new BattleEffect.DefenseFlat(DefenseKeys.Armor, armorFlat), new BattleEffect.DefenseFlat(DefenseKeys.Evasion, evasionFlat), new BattleEffect.Stanced(stance));
             var values = battle.ValuesOf(enemy);
             return (values.Armor, values.Evasion);
         }
@@ -192,8 +193,7 @@ public class FighterValuesTests
         Assert.Equal((35, evasion + 4), Of(Stance.None));
         Assert.Equal((37 + 10, Math.Floor(evasion * 0.5) + 4), Of(Stance.Guard));
         Assert.Equal((12 + 10, Math.Floor(evasion * 1.5) + 4), Of(Stance.Evade));
-        enemy.Timed = TimedTotals.None with { DefenseFlat = new(-500, -500) };
-        Assert.Equal((0, 0), Of(Stance.None));
+        Assert.Equal((0, 0), Of(Stance.None, -500, -500));
     }
 
     [Fact]
@@ -204,13 +204,13 @@ public class FighterValuesTests
         var battle = New(hero, Enemy());
         double Strength(double percent)
         {
-            hero.Timed = Percent(AttributeKeys.Strength, percent);
+            hero.Effects = Percent(AttributeKeys.Strength, percent);
             return battle.ValuesOf(hero).Attributes.Strength;
         }
         Assert.Equal((50, 56, 51, 49, 0), (Strength(0), Strength(10), Strength(1), Strength(-1), Strength(-140)));
         double Armor(double percent)
         {
-            hero.Timed = TimedTotals.None with { DefensePercent = new(percent, 0) };
+            hero.Effects = Bearing(new BattleEffect.DefensePercent(DefenseKeys.Armor, percent));
             return battle.ValuesOf(hero).Armor;
         }
         Assert.Equal((5, 6, 4, 0), (Armor(0), Armor(1), Armor(-1), Armor(-140)));
@@ -221,19 +221,19 @@ public class FighterValuesTests
     {
         var hero = Hero(Wearing(Sheet(level: 40, each: 50), new() { PrimaryHand = PeaceAndBalance, OffHand = PeaceAndBalance }));
         var other = Hero(Sheet(level: 40, each: 50));
-        double Speed(Fighter fighter, TimedTotals timed)
+        double Speed(Fighter fighter, params TimedEffect[] effects)
         {
             var battle = New(fighter, Enemy());
-            fighter.Timed = timed;
+            fighter.Effects = effects;
             return battle.ValuesOf(fighter).Attributes.Speed;
         }
-        var slowed = TimedTotals.None with { StatPercent = AttributeValues.Zero with { Speed = -20 }, SpeedPercentRaised = 10 };
-        var (own, plain) = (Speed(hero, TimedTotals.None), Speed(other, TimedTotals.None));
+        var slowed = Bearing(new BattleEffect.AttributePercent(AttributeKeys.Speed, 10), new BattleEffect.AttributePercent(AttributeKeys.Speed, -30));
+        var (own, plain) = (Speed(hero), Speed(other));
         Assert.Equal(Math.Ceiling(own * 1.1), Speed(hero, slowed));
         Assert.Equal(Math.Floor(plain * 0.8), Speed(other, slowed));
         // Only Speed is safe.
         var weaker = New(hero, Enemy());
-        hero.Timed = Percent(AttributeKeys.Dexterity, -20);
+        hero.Effects = Percent(AttributeKeys.Dexterity, -20);
         Assert.True(weaker.ValuesOf(hero).Attributes.Dexterity < ActorRules.CurrentAttributes(hero.Sheet, OldScenes.Rules.Sheets).Dexterity);
     }
 
@@ -288,8 +288,7 @@ public class FighterValuesTests
     {
         var hero = Hero(Wearing(Sheet(level: 40), new() { Armor = "armor-masterwork-godforged-plate-40-hfmyt-hmslk-hmbor-s1" }));
         var battle = New(hero, Enemy());
-        hero.Timed = TimedTotals.None with { DefenseFlat = new(0, 30) };
-        hero.Stance = Stance.Evade;
+        hero.Effects = Bearing(new BattleEffect.DefenseFlat(DefenseKeys.Evasion, 30), new BattleEffect.Stanced(Stance.Evade));
         Assert.Equal(0, battle.ValuesOf(hero).Evasion);
     }
 
@@ -345,8 +344,7 @@ public class FighterValuesTests
         var twin = copy.Find("player")!;
         Assert.Equal(before, copy.ValuesOf(twin));
         twin.Sheet = twin.Sheet with { Hp = 1 };
-        twin.Timed = Percent(AttributeKeys.Strength, 50);
-        twin.Stance = Stance.Guard;
+        twin.Effects = Bearing(new BattleEffect.AttributePercent(AttributeKeys.Strength, 50), new BattleEffect.Stanced(Stance.Guard));
         copy.Find("enemy-1")!.Sheet = Sheet() with { Hp = 0 };
         Assert.NotEqual(before, copy.ValuesOf(twin));
         Assert.Equal(before, battle.ValuesOf(hero));

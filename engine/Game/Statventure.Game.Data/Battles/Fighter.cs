@@ -49,7 +49,25 @@ public sealed record FighterTraits
 
     /// <summary>A Sparkling enemy: twice the maximum HP (its attributes are raised in its sheet).</summary>
     public bool Sparkling { get; init; }
+
+    /// <summary>The share of its maximum Mana it gets back as each of its turns starts (<c>turnStartManaPercent</c>).</summary>
+    public double TurnStartManaPercent { get; init; }
+
+    /// <summary>It never acts and its artifacts do nothing: its turns only pass (a lich's phylactery).</summary>
+    public bool Inert { get; init; }
+
+    /// <summary>How many turns of its own a summon stays; none: for the whole battle.</summary>
+    public int? StaysTurns { get; init; }
 }
+
+/// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken.</summary>
+public sealed record WaitingLosses(double Roots = 0, double Stagger = 0, double Traps = 0)
+{
+    public static WaitingLosses None { get; } = new();
+}
+
+/// <summary>Damage a fighter took: its element and the number of the fighter's own turn then.</summary>
+public readonly record struct DamageTaken(string Element, int Turn);
 
 /// <summary>
 /// One of those who fight (GM5 step A2; Docs/Game/Combat.md): its sheet, its side and what the battle has done to it. The
@@ -80,13 +98,59 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// </summary>
     public double NaturalArmor { get; internal set; }
 
-    public Stance Stance { get; set; }
+    /// <summary>Its turn meter: the turn is its as it reaches 1000 (<see cref="TurnMeter"/>).</summary>
+    public double Meter { get; set; }
 
-    /// <summary>What the timed effects on it add up to (their durations are step A3's).</summary>
-    public TimedTotals Timed { get; set; } = TimedTotals.None;
+    /// <summary>How many turns of its own have started, lost ones too: 0 before the first.</summary>
+    public int Turns { get; set; }
+
+    /// <summary>The number of the last turn it lost to a stun, 0 if none.</summary>
+    public int LastLostTurn { get; set; }
+
+    /// <summary>
+    /// What lasts on it, in the order it came (<see cref="Battle.Put"/> adds to it by the rules). Always replaced as a
+    /// whole, never changed.
+    /// </summary>
+    public IReadOnlyList<TimedEffect> Effects
+    {
+        get;
+        set
+        {
+            field = value;
+            _timed = null;
+        }
+    } = [];
+
+    TimedTotals? _timed;
+
+    /// <summary>What the timed effects on it add up to.</summary>
+    public TimedTotals Timed => _timed ??= TimedTotals.Of(Effects);
+
+    public Stance Stance => Timed.Stance;
+
+    /// <summary>A barrier that lasts until it is used up: it soaks damage before HP does.</summary>
+    public double Barrier { get; set; }
+
+    /// <summary>Everything that soaks damage before HP does: <see cref="Barrier"/> and what is left of those that end.</summary>
+    public double BarrierTotal => Barrier + Effects.Sum(timed => timed.Effect is BattleEffect.TimedBarrier barrier ? barrier.Amount : 0);
+
+    /// <summary>Action Points its next turn starts without.</summary>
+    public WaitingLosses Waiting { get; set; } = WaitingLosses.None;
+
+    /// <summary>The HP it has lost to damage in this battle.</summary>
+    public double DamageSum { get; internal set; }
+
+    /// <summary>The last damage it took, at most thirty, the latest last.</summary>
+    public IReadOnlyList<DamageTaken> DamageHistory { get; internal set; } = [];
 
     /// <summary>Whether it stands: HP above 0.</summary>
     public bool Alive => Sheet.Hp > 0;
+
+    /// <summary>Whether a stun that isn't over takes its next turn (or did take this one).</summary>
+    public bool Stunned => Effects.Any(timed => timed.Effect is BattleEffect.Stun && timed.Ends > Turns);
+
+    /// <summary>Whether an effect of a kind is on it.</summary>
+    public bool Bears<T>() where T : BattleEffect => Effects.Any(timed => timed.Effect is T);
 
     /// <summary>A copy that changes apart from this one (GM5-P6): every part of a fighter is a value, so copying the fields is enough.</summary>
     public Fighter Copy() => (Fighter)MemberwiseClone();

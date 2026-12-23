@@ -1,7 +1,6 @@
 using System.Text.Json;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
-using Statventure.Game.Data.Effects;
 
 namespace Statventure.Game.Tests;
 
@@ -21,41 +20,41 @@ static class OldScenes
     static string? Text(JsonElement parent, string name) => parent.TryGetProperty(name, out var value) ? value.GetString() : null;
 
     /// <summary>The battle a scene starts: the hero <c>player</c>, companions <c>ally-1</c> …, enemies <c>enemy-1</c> ….</summary>
-    public static Battle Battle(JsonElement scene)
+    public static Battle Battle(JsonElement scene) => Start(scene).Battle;
+
+    /// <summary>The same, with the draws its rules take and what happened as it began.</summary>
+    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null)
     {
-        var party = scene.GetProperty("party").EnumerateArray().Select((f, i) => Fighter(f, i == 0 ? "player" : $"ally-{i}", BattleSide.Party));
-        var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) => Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies));
+        var party = scene.GetProperty("party").EnumerateArray().Select((f, i) => Fighter(f, i == 0 ? "player" : $"ally-{i}", BattleSide.Party, i == 0 ? "You" : $"Ally {i}"));
+        var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) => Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, $"Enemy {i + 1}"));
         var fighters = party.Concat(enemies).ToList();
-        // The old scenes put the timed effects on once the battle stands, so the maxima don't know them.
-        var battle = new Battle(Rules, fighters.Select(f => f.Fighter));
-        foreach (var fighter in battle.Fighters)
-            StartArtifacts(battle, fighter);
+        var battle = new Battle(Rules, fighters.Select(f => f.Fighter), random);
+        // A scene's companions come with more HP and Mana than they can have, so they are full by the battle's own maxima.
+        foreach (var ally in battle.Fighters.Where(fighter => fighter.Side == BattleSide.Party).Skip(1))
+            ally.Sheet = ally.Sheet with { Hp = (int)ally.MaxHp!.Value, Mana = (int)ally.MaxMana!.Value };
+        var began = battle.Start();
+        // The old scenes set these once the battle runs, the first turn begun.
         foreach (var (fighter, form) in fighters)
-            Affect(fighter, form);
-        return battle;
+            Set(fighter, form);
+        return (battle, began);
     }
 
-    // What two artifacts do for their wearer's side as a battle starts (combat.js 669–678): the Rallying Banner Pin's
-    // attributes, the Banner of Kings' Armor. The rules' own start is step A3's, which takes this over.
-    static void StartArtifacts(Battle battle, Fighter wearer)
+    static void Set(Fighter fighter, JsonElement form)
     {
-        foreach (var effect in Rules.Items.WornArtifacts(wearer.Sheet).SelectMany(item => item.Effects))
-            foreach (var ally in battle.Fighters.Where(other => other.Side == wearer.Side))
-                ally.Timed = effect switch
-                {
-                    BattleStartPartyStatsPercent rally => AllStats(ally.Timed, rally.Amount),
-                    PartyDamageArmorPercent banner => ally.Timed with { DefensePercent = ally.Timed.DefensePercent.With(DefenseKeys.Armor, ally.Timed.DefensePercent.Armor + (banner.Armor ?? 0)) },
-                    _ => ally.Timed,
-                };
+        if (form.TryGetProperty("hp", out var hp))
+            fighter.Sheet = fighter.Sheet with { Hp = (int)Math.Min(hp.GetDouble(), fighter.MaxHp!.Value) };
+        if (form.TryGetProperty("mana", out var mana))
+            fighter.Sheet = fighter.Sheet with { Mana = (int)Math.Min(mana.GetDouble(), fighter.MaxMana!.Value) };
+        if (form.TryGetProperty("effects", out var effects))
+            fighter.Effects = [.. fighter.Effects, .. effects.EnumerateArray().Select(Timed)];
+        if (!form.TryGetProperty("state", out var state))
+            return;
+        fighter.Waiting = new(Number(state, "rootedAp"), Number(state, "staggerAp"), Number(state, "trapApLoss"));
+        // The old barrier holds a potion's as well; here that is its effect's.
+        fighter.Barrier = state.TryGetProperty("barrierHp", out var barrier) ? barrier.GetDouble() - (fighter.BarrierTotal - fighter.Barrier) : fighter.Barrier;
     }
 
-    static TimedTotals AllStats(TimedTotals timed, double amount) => timed with
-    {
-        StatPercent = AttributeKeys.All.Aggregate(timed.StatPercent, (sum, key) => sum.With(key, sum[key] + amount)),
-        SpeedPercentRaised = timed.SpeedPercentRaised + Math.Max(0, amount),
-    };
-
-    static (Fighter Fighter, JsonElement Form) Fighter(JsonElement form, string id, BattleSide side)
+    static (Fighter Fighter, JsonElement Form) Fighter(JsonElement form, string id, BattleSide side, string name)
     {
         var sheet = Sheet(form);
         if (side == BattleSide.Party)
@@ -64,7 +63,7 @@ static class OldScenes
             sheet = sheet with { Hp = int.MaxValue, Mana = int.MaxValue };
             sheet = ActorRules.Settle(sheet, Rules.Sheets);
         }
-        return (new(id, Text(form, "name") ?? id, side, sheet) { Traits = Traits(form) }, form);
+        return (new(id, Text(form, "name") ?? name, side, sheet) { Traits = Traits(form) }, form);
     }
 
     public static ActorSheet Sheet(JsonElement form)
@@ -94,56 +93,50 @@ static class OldScenes
         Resistances = form.TryGetProperty("resistances", out var own) ? own.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetDouble()) : new Dictionary<string, double>(),
         MaxHpPercent = Number(form, "maxHpPercent"),
         MaxManaPercent = Number(form, "maxManaPercent"),
+        TurnStartManaPercent = Number(form, "turnStartManaPercent"),
+        Inert = form.TryGetProperty("inert", out var inert) && inert.GetBoolean(),
+        StaysTurns = form.TryGetProperty("state", out var state) && state.TryGetProperty("summonDurationTurns", out var stays) ? stays.GetInt32() : null,
     };
 
-    /// <summary>The timed effects a scene puts on a fighter, summed as the old rules sum them, and its stance.</summary>
-    static void Affect(Fighter fighter, JsonElement form)
+    /// <summary>A lasting effect as the old battle holds it.</summary>
+    static TimedEffect Timed(JsonElement form)
     {
-        if (!form.TryGetProperty("effects", out var effects))
-            return;
-        foreach (var effect in effects.EnumerateArray())
+        var end = Number(form, "expiresTurn", double.PositiveInfinity);
+        return new(Text(form, "key") ?? "", Text(form, "name") ?? "", Effect(form))
         {
-            var timed = fighter.Timed;
-            var amount = Number(effect, "amount");
-            var target = Text(effect, "target") ?? "";
-            switch (effect.GetProperty("type").GetString())
-            {
-                case "stat-percent":
-                    fighter.Timed = timed with
-                    {
-                        StatPercent = timed.StatPercent.With(target, timed.StatPercent[target] + amount),
-                        SpeedPercentRaised = timed.SpeedPercentRaised + (target == AttributeKeys.Speed ? Math.Max(0, amount) : 0),
-                    };
-                    break;
-                case "all-stats-percent":
-                    fighter.Timed = AllStats(timed, amount);
-                    break;
-                case "stat-permanent-percent":
-                    fighter.Timed = timed with { StatPermanentPercent = timed.StatPermanentPercent.With(target, timed.StatPermanentPercent[target] + amount) };
-                    break;
-                case "defense-percent":
-                    fighter.Timed = timed with { DefensePercent = timed.DefensePercent.With(target, timed.DefensePercent[target] + amount) };
-                    break;
-                case "defense-flat":
-                    fighter.Timed = timed with { DefenseFlat = timed.DefenseFlat.With(target, timed.DefenseFlat[target] + amount) };
-                    break;
-                case "defense-permanent-percent":
-                    fighter.Timed = timed with { DefensePermanentPercent = timed.DefensePermanentPercent.With(target, timed.DefensePermanentPercent[target] + amount) };
-                    break;
-                case "weapon-hit-flat":
-                    fighter.Timed = timed with { Accuracy = timed.Accuracy + amount };
-                    break;
-                case "turn-start-ap":
-                    fighter.Timed = timed with { ActionPoints = timed.ActionPoints + amount };
-                    break;
-                case "stance":
-                    // The first one counts, as the old game finds it.
-                    if (fighter.Stance == Stance.None)
-                        fighter.Stance = Enum.Parse<Stance>(Text(effect, "name")!);
-                    break;
-                case var type:
-                    throw new InvalidOperationException($"a scene's effect the port's tests don't know: {type}");
-            }
-        }
+            Ends = double.IsFinite(end) ? (int)end : null,
+            Begins = (int)Number(form, "startsTurn"),
+            By = Text(form, "ownerId") ?? Text(form, "healerId"),
+            UntilTurnOf = Text(form, "smokeOwnerId"),
+            Aftermath = form.TryGetProperty("aftermath", out var after) ? [.. after.EnumerateArray().Select(one => new Aftermath(Effect(one), (int)Number(one, "durationTurns")))] : [],
+        };
+    }
+
+    static BattleEffect Effect(JsonElement form)
+    {
+        var amount = Number(form, "amount");
+        var target = Text(form, "target") ?? "";
+        return form.GetProperty("type").GetString() switch
+        {
+            "stat-percent" => new BattleEffect.AttributePercent(target, amount),
+            "all-stats-percent" => new BattleEffect.AttributePercent(null, amount),
+            "stat-permanent-percent" => new BattleEffect.PermanentAttributePercent(target, amount),
+            "defense-percent" => new BattleEffect.DefensePercent(target, amount),
+            "defense-permanent-percent" => new BattleEffect.PermanentDefensePercent(target, amount),
+            "defense-flat" => new BattleEffect.DefenseFlat(target, amount),
+            "weapon-hit-flat" => new BattleEffect.AccuracyFlat(amount),
+            "turn-start-ap" => new BattleEffect.TurnActionPoints(amount),
+            "stance" => new BattleEffect.Stanced(Enum.Parse<Stance>(Text(form, "name")!)),
+            "stun" => new BattleEffect.Stun(),
+            "control-immune" => new BattleEffect.Steadfast(),
+            "debuff-immune" => new BattleEffect.DebuffImmune(),
+            "turn-start-restore-percent" => new BattleEffect.Regeneration(Number(form, "hp"), Number(form, "mana")),
+            "turn-start-max-hp-loss-percent" => new BattleEffect.Burn(amount, null),
+            "class-poison" => new BattleEffect.Poison(amount, Number(form, "percentMaxHp"), form.TryGetProperty("itemPoison", out var thrown) && thrown.GetBoolean()),
+            "delayed-hp-loss-percent" => new BattleEffect.DelayedLoss(amount),
+            "undying" => new BattleEffect.Undying(Number(form, "healPercent")),
+            "potion-barrier" => new BattleEffect.TimedBarrier(amount),
+            var type => throw new InvalidOperationException($"a scene's effect the port's tests don't know: {type}"),
+        };
     }
 }

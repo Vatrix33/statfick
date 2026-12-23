@@ -1,0 +1,258 @@
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Effects;
+
+namespace Statventure.Game.Data.Battles;
+
+// The turns (GM5 step A3; the old advance, expire, endTurn and predict, combat.js 930–1073, 1231–1321 and 1741–1751;
+// Docs/Game/Survey/combat-rules-a.md, 3). What classes do as a turn starts comes with step A8, the bosses' part with GM13, a
+// fallen fighter who waits for a Phoenix Plume, the Starfall Orb's star and what saves a life with A4.
+public sealed partial class Battle
+{
+    /// <summary>
+    /// The battle begins: what artifacts do at its start, one wearer after another, then the first turn. Once only.
+    /// </summary>
+    public IReadOnlyList<BattleEvent> Start() => Happened(() =>
+    {
+        if (_fighters.Any(fighter => fighter.Turns > 0))
+            throw new InvalidOperationException("the battle has started already");
+        foreach (var fighter in _fighters)
+            StartArtifacts(fighter);
+        Tell(new BattleBegan());
+        Advance();
+    });
+
+    /// <summary>Whose turn it is ends it, and the next one's starts. What is left of its Action Points is lost.</summary>
+    public IReadOnlyList<BattleEvent> EndTurn() => Happened(() =>
+    {
+        Tell(new TurnEnded((Current ?? throw new InvalidOperationException("it is nobody's turn")).Id));
+        Advance();
+    });
+
+    /// <summary>
+    /// The ids of the next fighters to have a turn, in order: the meters run on as they are, with effects ending, stunned
+    /// turns lost and summons going home, and nothing else foreseen (no damage at a turn's start, no Potion of Steadfastness: as
+    /// the old game's list, fault F28 of the survey). Shorter when nobody is left who could act.
+    /// </summary>
+    public IReadOnlyList<string> Forecast(int turns = 10)
+    {
+        var ahead = Copy();
+        var order = new List<string>();
+        while (order.Count < turns && ahead.NextFighter() is { } next)
+        {
+            var stunned = next.Stunned;
+            next.Turns++;
+            next.Effects = [.. next.Effects.Where(timed => !(timed.Ends <= next.Turns))];
+            if (next.Traits.StaysTurns < next.Turns)
+                SetHp(next, 0);
+            else if (!stunned && !next.Traits.Inert)
+                order.Add(next.Id);
+        }
+        return order;
+    }
+
+    /// <summary>
+    /// Pushes the fighter's turn meter on, or back below 0 (<c>shiftTurnMeter</c>): never to a turn by itself, and never back
+    /// for one whose turn and Speed are locked (Peace and Balance).
+    /// </summary>
+    internal void PushMeter(Fighter fighter, double amount)
+    {
+        if (amount >= 0 || !SpeedLocked(fighter))
+            fighter.Meter = Math.Min(TurnMeter.Pushed, Math.Max(0, fighter.Meter + amount));
+    }
+
+    bool SpeedLocked(Fighter fighter) => Rules.Sheets.Equipment(fighter.Sheet).SpeedLock;
+
+    // The next one able to act gets the turn. Every turn lost brings a stun nearer its end, so somebody does in the end, as
+    // long as one stands who can.
+    void Advance()
+    {
+        (_current, ActionPoints) = (null, 0);
+        while (NextFighter() is { } next)
+        {
+            // A stun counts as it was before this turn's start took it off, so one of three turns costs three.
+            var stunned = next.Stunned;
+            StartTurn(next);
+            stunned |= next.Stunned;
+            if (!next.Alive)
+                continue;
+            if (next.Traits.StaysTurns < next.Turns)
+            {
+                SetHp(next, 0);
+                Tell(new WentHome(next.Id));
+                continue;
+            }
+            if (next.Traits.Inert)
+                continue;
+            if (stunned && !next.Bears<BattleEffect.Steadfast>())
+            {
+                next.LastLostTurn = next.Turns;
+                Tell(new TurnLost(next.Id));
+                continue;
+            }
+            _current = next.Id;
+            ActionPoints = StartingActionPoints(next);
+            Tell(new TurnBegan(next.Id, ActionPoints));
+            return;
+        }
+    }
+
+    /// <summary>
+    /// The one whose turn comes next, everybody's meter run on to it; none when nobody stands who could act. If all of those
+    /// have lost all their Speed they are taken as equally quick, so a battle can't stand still.
+    /// </summary>
+    Fighter? NextFighter()
+    {
+        var standing = _fighters.Where(fighter => fighter.Alive).ToList();
+        if (standing.All(fighter => fighter.Traits.Inert))
+            return null;
+        var speeds = standing.Select(fighter => AttributesOf(fighter).Speed).ToArray();
+        if (!standing.Where((fighter, i) => !fighter.Traits.Inert && speeds[i] > 0).Any())
+            for (var i = 0; i < speeds.Length; i++)
+                speeds[i] = standing[i].Traits.Inert ? speeds[i] : 1;
+        var meters = standing.Select(fighter => fighter.Meter).ToArray();
+        var next = TurnMeter.Next(meters, speeds);
+        for (var i = 0; i < meters.Length; i++)
+            standing[i].Meter = meters[i];
+        return standing[next];
+    }
+
+    // The Action Points a turn starts with: what waits to be taken off is taken now, in its order, and an Hourglass of Haste
+    // adds to the first turn after it, above the usual number too.
+    double StartingActionPoints(Fighter fighter)
+    {
+        var points = ActionPointsOf(fighter);
+        var waiting = fighter.Waiting;
+        if (waiting != WaitingLosses.None && fighter.Bears<BattleEffect.Steadfast>())
+            Tell(new FootingKept(fighter.Id));
+        else
+            foreach (var (loss, amount) in new[] { (ActionPointLoss.Roots, waiting.Roots), (ActionPointLoss.Stagger, waiting.Stagger), (ActionPointLoss.Traps, waiting.Traps) })
+                if (amount > 0)
+                {
+                    points = Math.Max(0, points - amount);
+                    Tell(new ActionPointsLost(fighter.Id, amount, loss));
+                }
+        fighter.Waiting = WaitingLosses.None;
+        if (fighter.Turns == 1)
+            foreach (var (item, haste) in ArtifactEffects<FirstTurnAp>(fighter))
+            {
+                points += haste.Amount;
+                Tell(new ActionPointsGained(fighter.Id, haste.Amount, Of(item)));
+            }
+        return points;
+    }
+
+    // What happens as a fighter's turn starts, in the old order. Once it has fallen nothing more does (GM5-7).
+    void StartTurn(Fighter fighter)
+    {
+        LiftCover(fighter);
+        fighter.Turns++;
+        SecondWind(fighter);
+        if (fighter.Traits.TurnStartManaPercent > 0)
+            RestoreMana(fighter, MaximaOf(fighter).Mana * fighter.Traits.TurnStartManaPercent / 100, new(CauseKind.Nature, fighter.Id, fighter.Name));
+        RaceRestores(fighter);
+        foreach (var timed in On<BattleEffect.Burn>(fighter))
+            if (fighter.Turns >= timed.Begins)
+                Lose(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), timed.Effect.Element, timed.Cause, timed.By);
+        foreach (var timed in On<BattleEffect.Poison>(fighter))
+            Lose(fighter, PoisonDamage(fighter, timed.Effect, timed.By), "nature", timed.Cause, timed.By);
+        foreach (var timed in On<BattleEffect.Regeneration>(fighter))
+        {
+            if (timed.Effect.Hp > 0)
+                Heal(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Hp), timed.Cause, timed.By);
+            if (timed.Effect.Mana > 0)
+                RestoreMana(fighter, Share(MaximaOf(fighter).Mana, timed.Effect.Mana), timed.Cause);
+        }
+        foreach (var timed in On<BattleEffect.DelayedLoss>(fighter))
+            if (timed.Ends <= fighter.Turns)
+                Lose(fighter, Share(fighter.Sheet.Hp, timed.Effect.Percent), null, timed.Cause, timed.By);
+        Artifacts(fighter);
+        EndEffects(fighter);
+    }
+
+    // The effects of a kind on the fighter as they are now, each with who caused it.
+    List<(T Effect, int Begins, int? Ends, Cause Cause, Fighter? By)> On<T>(Fighter fighter) where T : BattleEffect =>
+        [.. fighter.Effects.Where(timed => timed.Effect is T).Select(timed => ((T)timed.Effect, timed.Begins, timed.Ends, Of(timed), timed.By is { } id ? Find(id) : null))];
+
+    // A cover ends as its owner's turn starts; one whose owner has fallen, as its bearer's does.
+    void LiftCover(Fighter fighter)
+    {
+        foreach (var other in _fighters)
+            End(other, timed => timed.UntilTurnOf is { } owner && (owner == fighter.Id || other == fighter && Find(owner) is not { Alive: true }));
+    }
+
+    void SecondWind(Fighter fighter)
+    {
+        var maximum = MaximaOf(fighter).Hp;
+        foreach (var (item, wind) in ArtifactEffects<LowHpTurnStartHealPercent>(fighter))
+            if (fighter.Sheet.Hp < maximum * wind.ThresholdPercent / 100)
+                Heal(fighter, Share(maximum, wind.Amount), Of(item), fighter);
+    }
+
+    // The Troll's Creature of Gluttony: not while the damage it can't bear is a few turns old.
+    void RaceRestores(Fighter fighter)
+    {
+        if (ActorRules.RaceOf(fighter.Sheet, Rules.Sheets) is not { } race)
+            return;
+        foreach (var effect in race.Passive.Effects.OfType<TurnStartRestorePercent>().Where(effect => effect.Hp > 0))
+        {
+            var stopping = JsValues.ToLowerCase(effect.UnlessDamagedByElement);
+            var turns = Math.Max(0, JsValues.ToInteger(effect.LookbackTurns));
+            if (stopping.Length == 0 || !fighter.DamageHistory.Any(damage => damage.Element == stopping && fighter.Turns - damage.Turn <= turns))
+                Heal(fighter, Share(MaximaOf(fighter).Hp, effect.Hp), new(CauseKind.Race, fighter.Sheet.Race!, race.Passive.Name), fighter);
+        }
+    }
+
+    // A poison with a share of the maximum always does something, a resisted one too; its owner's artifacts strengthen it.
+    double PoisonDamage(Fighter fighter, BattleEffect.Poison poison, Fighter? owner)
+    {
+        var damage = Math.Max(0, poison.Amount) + Math.Floor(MaximaOf(fighter).Hp * Math.Max(0, poison.PercentMaxHp) / 100);
+        if (poison.Resisted)
+            damage = Math.Floor(damage * Math.Clamp(1 - ResistanceOf(fighter, "nature", false) / 100, 0, 2));
+        if (poison.PercentMaxHp > 0 && damage == 0)
+            damage = 1;
+        return damage * (1 + ArtifactDamagePercent(owner, fighter) / 100);
+    }
+
+    // The worn artifacts' part (artifactTurnStart, 629–656).
+    void Artifacts(Fighter fighter)
+    {
+        var vials = ArtifactEffects<TurnStartHealPercent>(fighter).ToList();
+        if (vials.Count > 0)
+            Heal(fighter, Share(MaximaOf(fighter).Hp, vials.Sum(vial => vial.Effect.Amount)), Of(vials[0].Item), fighter);
+        var stones = ArtifactEffects<TurnStartManaPercent>(fighter).ToList();
+        if (stones.Count > 0)
+            RestoreMana(fighter, Share(MaximaOf(fighter).Mana, stones.Sum(stone => stone.Effect.Amount)), Of(stones[0].Item));
+        foreach (var (item, bead) in ArtifactEffects<TurnStartCleanseChance>(fighter))
+        {
+            var harmful = fighter.Effects.Where(timed => timed.Curable).ToList();
+            if (!fighter.Alive || harmful.Count == 0 || !Roll(bead.Amount))
+                continue;
+            var washed = harmful[(int)Math.Floor(_random() * harmful.Count)];
+            fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, washed))];
+            Tell(new EffectCured(fighter.Id, washed, Of(item)));
+            break;
+        }
+    }
+
+    // What is over ends: an Undying Draught heals as it goes, an elixir takes its toll.
+    void EndEffects(Fighter fighter)
+    {
+        foreach (var timed in End(fighter, timed => timed.Ends <= fighter.Turns))
+        {
+            if (timed.Effect is BattleEffect.Undying { HealPercent: > 0 } draught)
+                Heal(fighter, Share(MaximaOf(fighter).Hp, draught.HealPercent), Of(timed), fighter);
+            foreach (var after in timed.Aftermath)
+                Put(fighter, new($"{timed.Name}:aftermath", $"{timed.Name} (toll)", after.Effect) { Ends = EndsAfter(fighter, after.Turns), By = timed.By, Unpreventable = true });
+        }
+    }
+
+    List<TimedEffect> End(Fighter fighter, Func<TimedEffect, bool> over)
+    {
+        var ended = fighter.Effects.Where(over).ToList();
+        if (ended.Count > 0)
+            fighter.Effects = [.. fighter.Effects.Where(timed => !over(timed))];
+        foreach (var timed in ended.Where(_ => fighter.Alive))
+            Tell(new EffectEnded(fighter.Id, timed));
+        return ended;
+    }
+}

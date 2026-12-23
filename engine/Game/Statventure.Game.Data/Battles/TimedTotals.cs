@@ -36,4 +36,44 @@ public sealed record TimedTotals
 
     /// <summary>Action Points more (or fewer) at each turn's start (<c>turn-start-ap</c>).</summary>
     public double ActionPoints { get; init; }
+
+    /// <summary>Percent for every healing received (<c>healing-received-percent</c>).</summary>
+    public double HealingPercent { get; init; }
+
+    /// <summary>The stance: the first one found, as the old game looks for it.</summary>
+    public Stance Stance { get; init; }
+
+    /// <summary>What <paramref name="effects"/> add up to. A target nobody knows counts for nothing.</summary>
+    public static TimedTotals Of(IEnumerable<TimedEffect> effects)
+    {
+        var totals = None;
+        foreach (var timed in effects)
+            totals = timed.Effect switch
+            {
+                BattleEffect.AttributePercent { Attribute: null, Amount: var amount } => totals with
+                {
+                    StatPercent = AttributeKeys.All.Aggregate(totals.StatPercent, (sum, key) => sum.With(key, sum[key] + amount)),
+                    SpeedPercentRaised = totals.SpeedPercentRaised + Math.Max(0, amount),
+                },
+                BattleEffect.AttributePercent { Attribute: { } key, Amount: var amount } when AttributeValues.Has(key) => totals with
+                {
+                    StatPercent = totals.StatPercent.With(key, totals.StatPercent[key] + amount),
+                    SpeedPercentRaised = totals.SpeedPercentRaised + (key == AttributeKeys.Speed ? Math.Max(0, amount) : 0),
+                },
+                BattleEffect.PermanentAttributePercent { Attribute: var key, Amount: var amount } when AttributeValues.Has(key) =>
+                    totals with { StatPermanentPercent = totals.StatPermanentPercent.With(key, totals.StatPermanentPercent[key] + amount) },
+                BattleEffect.DefensePercent { Defense: var key, Amount: var amount } when DefenseValues.Has(key) =>
+                    totals with { DefensePercent = totals.DefensePercent.With(key, totals.DefensePercent[key] + amount) },
+                BattleEffect.PermanentDefensePercent { Defense: var key, Amount: var amount } when DefenseValues.Has(key) =>
+                    totals with { DefensePermanentPercent = totals.DefensePermanentPercent.With(key, totals.DefensePermanentPercent[key] + amount) },
+                BattleEffect.DefenseFlat { Defense: var key, Amount: var amount } when DefenseValues.Has(key) =>
+                    totals with { DefenseFlat = totals.DefenseFlat.With(key, totals.DefenseFlat[key] + amount) },
+                BattleEffect.AccuracyFlat { Amount: var amount } => totals with { Accuracy = totals.Accuracy + amount },
+                BattleEffect.TurnActionPoints { Amount: var amount } => totals with { ActionPoints = totals.ActionPoints + amount },
+                BattleEffect.HealingPercent { Amount: var amount } => totals with { HealingPercent = totals.HealingPercent + amount },
+                BattleEffect.Stanced { Stance: var stance } when totals.Stance == Stance.None => totals with { Stance = stance },
+                _ => totals,
+            };
+        return totals;
+    }
 }

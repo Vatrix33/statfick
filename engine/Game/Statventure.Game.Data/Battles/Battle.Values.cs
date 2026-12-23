@@ -7,9 +7,17 @@ namespace Statventure.Game.Data.Battles;
 // A fighter's numbers (GM5 step A2; the old values, resistance, attackLoadout, weaponAttackValues and actionPointMaximum,
 // combat.js 187–278, 319, 391–429, 1808–1836, 2279–2307; Docs/Game/Survey/combat-rules-a.md, 2). Every step rounds as the old
 // one did, on doubles in its order (GM5-P8). The classes' part of each comes with step A8 (the auras, the party's and the
-// enemies' passives, their totals), the elements' timed wards with A5, Banner of Kings with A4.
+// enemies' passives, their totals), the elements' timed wards with A5.
 public sealed partial class Battle
 {
+    /// <summary>
+    /// The fighter's attributes now: the sheet's with the timed percentages, then the Lamia's envy (the first step of
+    /// <see cref="ValuesOf"/>).
+    /// </summary>
+    public AttributeValues AttributesOf(Fighter fighter) => AttributesOf(fighter, ContextOf(fighter));
+
+    AttributeValues AttributesOf(Fighter fighter, SheetContext context) => Envious(fighter, context, ActorRules.CurrentAttributes(fighter.Sheet, context));
+
     /// <summary>The Action Points a turn starts with, before anything on the fighter.</summary>
     public const double TurnActionPoints = 5;
 
@@ -25,7 +33,7 @@ public sealed partial class Battle
     {
         var context = ContextOf(fighter);
         var sheet = fighter.Sheet;
-        var attributes = Envious(fighter, context, ActorRules.CurrentAttributes(sheet, context));
+        var attributes = AttributesOf(fighter, context);
         var traits = fighter.Traits;
         var maxHp = fighter.MaxHp ?? Math.Floor(ActorRules.MaxHp(sheet, context, attributes) * (1 + Math.Max(0, traits.MaxHpPercent) / 100) * (traits.Sparkling ? 2 : 1));
         var maxMana = fighter.MaxMana ?? Math.Floor(ActorRules.MaxMana(sheet, context, attributes) * (1 + Math.Max(0, traits.MaxManaPercent) / 100));
@@ -58,7 +66,7 @@ public sealed partial class Battle
         return attributes;
     }
 
-    /// <summary>The Action Points the fighter's turn starts with, never below 0 (what stuns, roots and traps take off is step A3's).</summary>
+    /// <summary>The Action Points the fighter's turn starts with, never below 0 (<see cref="EndTurn"/> takes off what roots, staggering and traps do).</summary>
     public double ActionPointsOf(Fighter fighter) => Math.Max(0, TurnActionPoints + Math.Floor(fighter.Timed.ActionPoints));
 
     /// <summary>
@@ -145,7 +153,7 @@ public sealed partial class Battle
         /// <summary>The attribute with the timed percentage: up rounds up, down rounds down.</summary>
         public double StatValue(string attribute, double value)
         {
-            var speedLock = attribute == AttributeKeys.Speed && battle.Rules.Sheets.Equipment(fighter.Sheet).SpeedLock;
+            var speedLock = attribute == AttributeKeys.Speed && battle.SpeedLocked(fighter);
             return Changed(value, speedLock ? Timed.SpeedPercentRaised : Timed.StatPercent[attribute], floorAtZero: true);
         }
 
@@ -156,7 +164,8 @@ public sealed partial class Battle
         public double Defense(string defense, double value)
         {
             var flat = Timed.DefenseFlat[defense] + (defense == DefenseKeys.Evasion ? FuryEvasion() : 0);
-            var changed = Changed(value, Timed.DefensePercent[defense], floorAtZero: false);
+            var banner = defense == DefenseKeys.Armor ? battle._banners.GetValueOrDefault(fighter.Side).Armor : 0;
+            var changed = Changed(value, Timed.DefensePercent[defense] + banner, floorAtZero: false);
             return Math.Max(0, Math.Floor(changed * StanceFactor(defense)) + flat);
         }
 

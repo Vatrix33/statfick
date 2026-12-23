@@ -10,7 +10,8 @@
                                    with "pick": n in place of a target, the n-th foe still standing (counted round)
 
    A fighter: { race, level, attributes, equipment: { primaryHand, offHand, armor, artifact1, artifact2 }, items: [id, …],
-   bonuses, hp, mana (as they start; full without them), effects (timed effects put on it once the battle runs) }; an enemy
+   bonuses, hp, mana (as they start, at most the maximum; full without them), effects (timed effects put on it once the battle runs), state
+   (fields of FIELDS set then too: a barrier, AP that wait to be lost) }; an enemy
    also: name, id, element, attackElement, resistances, naturalWeapon, baseArmor, maxHpPercent, maxManaPercent,
    turnStartManaPercent, unique, inert, drops, noDropItems, spells.
 
@@ -35,7 +36,7 @@ const SLOTS = { primaryHand: null, offHand: null, armor: null, artifact1: null, 
 const FIELDS = ["counter", "turns", "alive", "effects", "barrierHp", "firstHitGuarded", "deathSaveUsed", "fallNoted", "wardensBellRung",
   "raceState", "equipmentCharges", "avalancheCounters", "equipmentSummons", "damageTaken", "damageHistory", "lastDamageElement",
   "critMisses", "critChain", "fifthAttackCount", "firstStrikeUsed", "phantomStepBonus", "riposteTurn", "echoTurn", "firstLightSpent",
-  "currentTurnAttackTargetIds", "previousTurnAttackTargetIds", "trapApLoss", "rootedAp", "lastStunnedTurn", "combatKills", "turnActionCount",
+  "currentTurnAttackTargetIds", "previousTurnAttackTargetIds", "trapApLoss", "rootedAp", "staggerAp", "lastStunnedTurn", "combatKills", "turnActionCount",
   "resourceMax", "summoned", "summonerId", "summonDurationTurns", "naturalArmor"];
 
 let ready = null;
@@ -112,9 +113,10 @@ function start(scene) {
   if (!started) throw new Error("the old game refused the scene");
   heroes.concat(enemies).forEach((fighter, index) => {
     const id = index === 0 ? "player" : index < heroes.length ? "ally-" + index : "enemy-" + (index - heroes.length + 1);
-    if (fighter.hp !== undefined) inBattle(`setHp(actorById(${json(id)}), ${fighter.hp})`);
-    if (fighter.mana !== undefined) inBattle(`setMana(actorById(${json(id)}), ${fighter.mana})`);
+    if (fighter.hp !== undefined) inBattle(`setHp(actorById(${json(id)}), Math.min(${fighter.hp}, values(actorById(${json(id)})).maxHp))`);
+    if (fighter.mana !== undefined) inBattle(`setMana(actorById(${json(id)}), Math.min(${fighter.mana}, values(actorById(${json(id)})).maxMana))`);
     for (const effect of fighter.effects || []) inBattle(`actorById(${json(id)}).effects.push(${json(effect)})`);
+    if (fighter.state) inBattle(`Object.assign(actorById(${json(id)}), ${json(fighter.state)})`);
   });
 }
 

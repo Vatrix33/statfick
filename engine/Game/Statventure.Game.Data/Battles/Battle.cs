@@ -13,22 +13,32 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 }
 
 /// <summary>
-/// A battle's state (GM5 step A2; Docs/Game/Combat.md, "How the parts fit together"): who fights, and from A3 on whose turn
-/// it is. It has no clock, no screen and no sound (GM5-P1). A fighter's numbers are computed when asked
-/// (<see cref="ValuesOf"/> and its kin, in Battle.Values.cs), so none can be out of date.
+/// A battle's state and its rules (GM5 steps A2 and A3; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
+/// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
+/// kin, in Battle.Values.cs), so none can be out of date.
 /// </summary>
 public sealed partial class Battle
 {
     readonly List<Fighter> _fighters;
+    readonly Func<double> _random;
+    readonly List<BattleEvent> _events = [];
+    readonly Dictionary<BattleSide, DefenseBanner> _banners = [];
+    string? _current;
+
+    // Banner of Kings' for a side: percent for its damage (step A4's) and its Armor.
+    readonly record struct DefenseBanner(double Damage, double Armor);
 
     /// <summary>
     /// A battle that starts now, everybody standing in the order given (the hero first, companions, enemies). The maxima of
     /// HP and Mana are fixed here for the whole battle, one fighter after another (the old <c>startRoster</c>, combat.js
-    /// 6634–6641), and enemies start full; the others keep what they have.
+    /// 6634–6641), and enemies start full; the others keep what they have. Nobody has the turn before <see cref="Start"/>.
     /// </summary>
-    public Battle(BattleRules rules, IEnumerable<Fighter> fighters)
+    /// <param name="random">Every draw of the rules, 0 up to 1 (GM5-P3). Without it, a rule that draws throws.</param>
+    public Battle(BattleRules rules, IEnumerable<Fighter> fighters, Func<double>? random = null)
     {
         Rules = rules;
+        _random = random ?? NoDraws;
         _fighters = [.. fighters];
         if (_fighters.GroupBy(fighter => fighter.Id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice)
             throw new ArgumentException($"two fighters have the id \"{twice.Key}\"", nameof(fighters));
@@ -47,13 +57,24 @@ public sealed partial class Battle
     Battle(Battle other)
     {
         Rules = other.Rules;
+        _random = NoDraws;
         _fighters = [.. other._fighters.Select(fighter => fighter.Copy())];
+        _banners = new(other._banners);
+        (_current, ActionPoints) = (other._current, other.ActionPoints);
     }
+
+    static double NoDraws() => throw new InvalidOperationException("this battle has no random numbers: a preview, or a battle made without them, drew one");
 
     public BattleRules Rules { get; }
 
     /// <summary>Everybody, the fallen too, in the order they came.</summary>
     public IReadOnlyList<Fighter> Fighters => _fighters;
+
+    /// <summary>Whose turn it is, or nobody's.</summary>
+    public Fighter? Current => _current is { } id ? Find(id) : null;
+
+    /// <summary>The Action Points <see cref="Current"/> has left.</summary>
+    public double ActionPoints { get; private set; }
 
     /// <summary>The fighter with the id <paramref name="id"/>, or none.</summary>
     public Fighter? Find(string id) => _fighters.Find(fighter => fighter.Id == id);
@@ -61,6 +82,19 @@ public sealed partial class Battle
     /// <summary>The living of the other side (the old <c>hostiles</c>).</summary>
     public IEnumerable<Fighter> FoesOf(Fighter fighter) => _fighters.Where(other => other.Alive && other.Side != fighter.Side);
 
-    /// <summary>A copy to try something on (GM5-P6): nothing done to it reaches this battle.</summary>
+    /// <summary>A copy to try something on (GM5-P6): nothing done to it reaches this battle, and it has no random numbers.</summary>
     public Battle Copy() => new(this);
+
+    // Everything an action did, in order.
+    IReadOnlyList<BattleEvent> Happened(Action action)
+    {
+        _events.Clear();
+        action();
+        return [.. _events];
+    }
+
+    void Tell(BattleEvent happened) => _events.Add(happened);
+
+    // A draw against a chance in percent, taken at 0 and 100 too (GM5-P4).
+    bool Roll(double percent) => _random() * 100 < CombatRules.Chance(percent);
 }
