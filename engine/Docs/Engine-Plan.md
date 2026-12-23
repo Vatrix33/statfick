@@ -6093,6 +6093,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   GM4-72), stored as data. `Docs/Game/World.md`, "How it works", "C7"; `Docs/Assets.md`, "The world's records". 76 new tests (all of the game),
   62 mutations, all killed;
   the full runs' counts follow (C7-COUNTS).
+- **GM4 step B9a: the old themes' chords in their own key (2026-12-24, a worker on the branch `gm4-music`, on A8,
+  B9A-COUNTS):** the user's GM4-78, "Correct them everywhere": in 46 of the 55 old themes the pads counted their chords
+  from C and not from the theme's key. One term in `Performance.VoiceLead`; the same term in the old composer as the
+  reference harness loads it (`Tools/AudioReference/old-composer.cjs`), `old-game/` untouched. `music-logs.json` made
+  again (51 of 61 performances, only the steps where a pad begins); `music-scores.json` and the ten rendered fixtures
+  with pads, all in C, unchanged. 55 new test cases (one a theme): each pad note a tone of its chord. Eight mutations,
+  two of them in the harness, all noticed. All 55 levels measured: one moves by more than 0.3 LU,
+  `combat@ancient-battlefield`, 0.48 louder; nothing trimmed. `test-themes.sh` needs 46 of its references made again
+  first. `Docs/Audio.md`, "The old themes' chords"; `Docs/Game/World.md`, "How it works", B9a.
 
 ## Milestones
 

@@ -398,8 +398,9 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   mallet partials below the clamped Nyquist; glass with tremolo; a sine sub), the percussion
   (pitch sweeps, noise bursts, metal partials, swells, thunder), the textures, and the sequencer
   (`step`: the form looping after its end, swing, dynamics across a section, bar filters, voice-led
-  pads, drones, arpeggio/bass/pulse patterns with held steps, strums, melodies and lines with
-  doublings and harmonies, drums with rolls and flams, hits tuned to degrees or chords, drips).
+  pads (in the theme's own key: "The old themes' chords" below), drones, arpeggio/bass/pulse
+  patterns with held steps, strums, melodies and lines with doublings and harmonies, drums with
+  rolls and flams, hits tuned to degrees or chords, drips).
   Every random draw (mulberry32 seeded with the theme id's FNV hash), double computation and Web
   Audio call is in the script's order, through `GraphBuilder`: one call each for node creation,
   `param.value =`, the automation calls, connections, starts and stops, types, buffers, loops,
@@ -423,7 +424,8 @@ fixed time; the engine has no such step (the game's nodes are let go explicitly)
   (random doubles, near 1 with large exponents, negative bases, specials, the composer's own
   arguments; for exp also every room response's arguments at 44.1 and 48 kHz), plus exp's slow
   passes on their own. Beside them stands `Math.hypot` of two numbers (`JsMath.Hypot`, GM4 step B1: the world's distances),
-  in three families. The score and composer against the old composer in Chromium
+  in three families. The score and composer against the old composer in Chromium (its
+  pads put into the theme's key since GM4's step B9a, `Tools/AudioReference/old-composer.cjs`)
   (`Reference/music-scores.json`, `music-logs.json`, `make-music-references.sh`): every theme's
   compiled score as a digest, lint's findings (none in the themes; small specs with clashes in
   `Reference/lint-specs.json`), and the whole performance of every theme (renderOffline's steps
@@ -892,18 +894,19 @@ change is a border's, is the game's (GM4's step D3).
 - **With nothing playing** a crossfade is the plain start (0.8 s), as in the old game: the game may ask for one at every change of
   region without checking first. After a reload of the data the theme playing restarts by the plain switch if its
   music changed; the fading ones go on as they were.
-- **A switch inside a fade** always fades from where the theme is (the user's GM4-19, 2026-12-22, "Both": the port's one
-  departure from the old game's music; GM4 step A8). *In the old game* (found in M10 step 6; measured in Chromium 152 with
-  music.js itself, its buses fed a constant and switched at every quantum of a fade-in) the old theme normally fades from where it
-  is, but at some quanta it falls silent at once, with a click. A switch happens at a quantum's start, whose time is its frame
-  divided by the rate; where that time multiplied by the rate rounds below the frame, Blink takes the hold for past and drops
-  the value it held (`IsEventCurrent`). Counted: a battle in the
-  0.8 s fade-in, 19 of 297 quanta at 48 kHz and 18 of 272 at 44.1 kHz; back over a border in the 4 s one, 78 of 1,497 and
-  82 of 1,375; about 1 in 14 in a longer session. The same held for a stop or a border while a theme still faded out.
-  *The repair* is `AudioParam.Hold`, which `Soundtrack.Fade`, the one place where a bus is held, uses for the plain switch, the
-  crossfade and the stop: where the time rounds below, the hold is made one rounding step later, still at that frame. And two
-  changes before the same quantum (two borders in one frame) no longer cut either: a second hold at one time, with which
-  Blink loses the value at twice as many quanta, takes back the line begun there. Every other render stays as it is.
+- **A switch inside a fade** always fades from where the theme is (the user's GM4-19, 2026-12-22, "Both": one of the
+  port's two departures from the old game's music, the other being the pads' key, "The old themes' chords"; GM4 step
+  A8). *In the old game* (found in M10 step 6; measured in Chromium 152 with music.js itself, its buses fed a constant
+  and switched at every quantum of a fade-in) the old theme normally fades from where it is, but at some quanta it falls
+  silent at once, with a click. A switch happens at a quantum's start, whose time is its frame divided by the rate;
+  where that time multiplied by the rate rounds below the frame, Blink takes the hold for past and drops the value it
+  held (`IsEventCurrent`). Counted: a battle in the 0.8 s fade-in, 19 of 297 quanta at 48 kHz and 18 of 272 at 44.1 kHz;
+  back over a border in the 4 s one, 78 of 1,497 and 82 of 1,375; about 1 in 14 in a longer session. The same held for a
+  stop or a border while a theme still faded out. *The repair* is `AudioParam.Hold`, which `Soundtrack.Fade`, the one
+  place where a bus is held, uses for the plain switch, the crossfade and the stop: where the time rounds below, the
+  hold is made one rounding step later, still at that frame. And two changes before the same quantum (two borders in one
+  frame) no longer cut either: a second hold at one time, with which Blink loses the value at twice as many quanta,
+  takes back the line begun there. Every other render stays as it is.
 - **Cost** (`Tools/Scripts/audio-benchmark.sh --crossfade`, Release, 48 kHz, the 17 regions' themes one after the other;
   a quantum lasts 2.67 ms). Measured on 2026-12-22 with other work running on the PC, so these are the audio thread's own processor
   time a quantum (a scratch copy of the benchmark; the benchmark itself prints the time passed, not yet run on a quiet PC):
@@ -971,6 +974,57 @@ renders byte for byte.
   packer as it was then). The 20 game sounds, the 12 older effect fixtures and the proof cutscene's three render byte for byte as
   before the step, from version 1 data and from version 2.
 - **Listening:** `play-sounds.sh` plays a held patch for eight seconds and lets it go.
+
+### The old themes' chords (GM4 step B9a, 2026-12-24)
+
+A deliberate difference from the old game. The user, on 2026-12-24 (GM4-78, asked whether the old themes' background
+chords should be corrected, with three themes both ways to compare by ear): **"Correct them everywhere"**.
+
+- **The fault:** music-composer.js's `voiceLead`, which spreads a chord over the voices of a `pad` layer (strings,
+  choir, organ), lays the chord's tones on `tonic - tonic % 12`, the C below the key, where everything else counts from
+  the tonic. In a theme in C that is the same; in any other key the pads play the right chords in the wrong key. Counted
+  over the 55 themes, one pass each: 3,305 of the pads' 4,590 notes aren't in the chord the rest is playing. 46 themes
+  have it. The eight in C never had it (`stormwake-hills`, `deep-desert`, `cinder-isle`, their three battle
+  arrangements, `ornn-god-of-the-forge`, `ornn-forge-erupts`), and `gaian-severed` has no pads.
+- **The correction** is one term in one place: `Performance.VoiceLead` (`Audio/Music/Composer.cs`) lays the tones on the
+  tonic. Which inversion is nearest is chosen by the same rule as before, so a pad may also lie a little higher or lower
+  than it did. No random draw is added or dropped: every other note keeps its time, loudness and place, bit for bit.
+- **The references** still are the old composer's own output. `old-game/` is as it was;
+  `Tools/AudioReference/old-composer.cjs`, through which the harness reads music-composer.js for every reference
+  (`main.cjs`, `music.cjs`, `themes.cjs`), changes the same term as it loads the script, and stops with a message if
+  that place isn't there exactly once, word for word. No limit and no tolerance was touched.
+- **Every reference that holds music,** made again with the correction in it:
+  - `Reference/music-logs.json`: 51 of its 61 performances changed (46 themes at 44.1 kHz, five of the six that are also
+    at 48 kHz), in 1,582 of all 25,329 steps, those on which a pad starts a chord, and with as many calls as before. The
+    other ten, the themes in C and the one without pads, are as before.
+  - `Reference/music-scores.json`: byte for byte as before (the compiled scores hold the chords, not the pads' voices).
+  - The rendered fixtures (`Golden/audio/`): ten have a pad, all of them in C (`synth-ensemble`, `synth-master`,
+    `synth-fades`, `output-buses`, the six `crossfade-…`), so the committed files stay. Rendered again, 129 of all 166
+    come out byte for byte. The other 37 differ by at most 7.1e-6, as they do rendered again without the correction (40
+    files, at most 6.4e-6): it is Chromium's summing order, which changes from run to run where three or more sounds
+    meet.
+  - The full themes' renders in the build cache (`make-theme-references.sh`): 46 of the 55 had to be made again (two minutes
+    a theme beside other work; the script takes their names). Against its old renders `nygheir-the-wounded` fails the check, by
+    up to 0.31 at 10.7 million samples.
+  - **The check of all 55 against them (2026-12-24, B9A-COUNTS; 39 minutes beside other work): 54 pass.** The one that doesn't,
+    `combat@verdant-reach`, misses at 11 of its 5.7 million samples, by up to 0.000157 where 0.000137 is allowed, all at
+    27.318 s. It is Chromium's summing order: one stretch of 18 ms there comes out in one of two ways, up to 0.00016 apart, and
+    the four renders of the reference all have the one, the engine's four the other. Rendered 24 more times in Chromium and
+    in 24 orders in the engine, and compared four against four by the check's own rule: Chromium fails against itself at the
+    same samples (2 of 21 pairs, both with this reference), the engine passes 41 of its 42 pairs with Chromium, and outside
+    the 18 ms the pairs that fail are less than 0.00002 apart. No tolerance was changed. Open: whether all 28 renders become
+    this theme's reference; until then the check gives 54 of 55.
+  - The math references hold no music.
+- **The levels** (the whole of each theme once, as `RenderOffline` plays it, integrated loudness before and after): it
+  moves by 0.22 LU at most in 54 of the 55, by 0.0 in the mean. One moves by more than 0.3: `combat@ancient-battlefield`
+  is 0.48 LU louder, −16.9 LUFS where it was −17.4 (battles are trimmed to about −17). No trim was changed. The highest
+  true peak, −0.95 dBFS in `stormwake-hills`, is as before.
+- **How it is checked:** `MusicTests`: every call of every theme against the corrected old composer's, and, without any
+  reference, that each note of each pad is a tone of its chord in the theme's key
+  (`ThePadsPlayTheirChordsInTheThemesKey`). Broken on purpose and noticed each time: the correction taken out of the
+  port, taken out of the harness (which then gives the old references again, byte for byte), applied to the themes in C
+  too, the tonic counted twice, the middle of the voices' range laid on C; and the harness stops at a changed
+  music-composer.js in all four of its uses.
 
 ## Status
 

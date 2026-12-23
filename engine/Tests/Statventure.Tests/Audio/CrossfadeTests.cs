@@ -255,7 +255,7 @@ public class CrossfadeTests
 
     /// <summary>
     /// A theme switched away from while it still fades in fades from where it is at every quantum: the port's one departure from
-    /// the old game (the user's GM4-19, 2026-12-22). In the old game's music.js in Chromium 152, whose buses were fed a constant
+    /// music.js (the user's GM4-19, 2026-12-22). In the old game's music.js in Chromium 152, whose buses were fed a constant
     /// and switched at every quantum of a fade-in (GM4 step A2), it falls silent at once at the quanta whose time, read back as
     /// frames, rounds below their first frame: at a battle's switch in the 0.8 s fade-in (the lists), at a border's in the 4 s
     /// one, begun a quantum after the start (their count). Blink's own hold, ported line for line, loses the value at the

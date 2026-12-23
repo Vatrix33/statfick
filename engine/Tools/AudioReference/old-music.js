@@ -4,7 +4,7 @@
 // render is suspended whenever the script runs); its timers run on the context's clock, each through `at`, at the first
 // quantum at or after its time; its themes are `specs`, those marked `battle` played as battles, the others as regions.
 // region(id) is a border crossed (or the page shown again), battle(id) a battle's start, hide() the page hidden; each calls
-// music.js's own sync, as the old game's map and combat do. `alwaysFades` is the port's one departure (the user's GM4-19):
+// music.js's own sync, as the old game's map and combat do. `alwaysFades` is the port's one departure from it (the user's GM4-19):
 // every cancelAndHoldAtTime at a quantum's start whose time, times the rate, rounds below its frame is made one rounding
 // step later, as AudioParam.Hold does, where Blink would lose the held value and the theme fall silent at once.
 window.oldMusic = (ctx, at, specs, { alwaysFades = false } = {}) => {

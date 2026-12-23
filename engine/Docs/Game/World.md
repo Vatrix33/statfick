@@ -127,6 +127,11 @@ The weather's answers and those about the start screen, Dev Mode, the sheet and 
   before a sandstorm and drops after it: Gale about 6 % of the time in spring and summer, 1 to 3 % in autumn and winter,
   though the table has none.
 
+One about the old music, asked during B9 with three old themes to compare by ear:
+- **GM4-78 The old themes' background chords: "Correct them everywhere (Recommended)"** (2026-12-24). In 46 of the 55
+  old themes they play in a different key from the rest, a fault in the old game's code. (Not left as they are.) Built
+  by B9a.
+
 GM4-32 to GM4-35 are answered below; GM4-36 to GM4-38, GM4-40 to GM4-44 and GM4-61 are answered too, the last of them on
 2026-12-23; the steps that carry them out record them. No question of GM4 is open. Six more came with A6's drafts and were answered
 at once:
@@ -2048,7 +2053,8 @@ and compared before and after. C8's test should keep its rules:
 ### A8: the switch inside a fade-in, held sounds
 
 **The music always fades** (GM4-19): a switch, a border or a stop inside another fade goes on from where the theme is, also when
-two changes fall into one frame. The one place where the port's music departs from the old game's.
+two changes fall into one frame. One of the two places where the port's music departs from the old game's (the other:
+B9a).
 
 **A sound can be held, faded and stopped:** `Effects.Start(id, volume, pan, pitch)` gives a handle with `FadeTo(volume,
 seconds)`, `Release()` and `Stop(seconds)`. A patch with `"held": true` goes on until then (`audio.effect` version 2; older
@@ -2306,6 +2312,22 @@ pictures, all 17 painted from the sources alone show the same land.
 
 *Not done yet.*
 
+### B9a: the old themes' chords in their own key
+
+**A deliberate difference from the old game** (the user, 2026-12-24, GM4-78): **"Correct them everywhere"**. In 46 of
+the 55 old themes the background chords (strings, choir, organ) played in another key than the rest: the old composer
+counts them from C, whatever key the theme is in. They now lie on the theme's own key, in every region's theme, every
+battle's and every boss's. Melodies, basses, drums and tempo are as they were, the loudness within half a decibel.
+`old-game/` still has the fault; the references take it out as they load the old composer, so the port is held to the
+old game's music with this one place put right.
+
+**For the merge:** the full themes' renders in the build cache (`audio-themes`, not in the repo) still hold the old chords. For the
+46 corrected themes they have to be replaced by ones made with this step's harness (`make-theme-references.sh`, about an
+hour), or `test-themes.sh` fails on `main` for those 46.
+
+Differs from the design above in nothing: the question came up in B9, whose new pieces don't use such chords.
+`Docs/Audio.md`, "The old themes' chords", has the rest.
+
 ### B9: six pieces of music
 
 *Not done yet.*
@@ -2545,3 +2567,5 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-23, C6 done and C7's first part (the branch `gm4-models` on B1's commit):** the 55 approved models at three levels
   in `models-map.pak`, their colours by region and season as records (GM4-71 and GM4-72 answered), and what stands on the map
   with the openings in the ground. The small scripted models follow, looks first. C7-COUNTS
+- **2026-12-24, B9a done (the branch `gm4-music`, B9A-COUNTS):** the old themes' background chords in their own key
+  (GM4-78), in the port and in what its references play; a deliberate difference from the old game.

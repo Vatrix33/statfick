@@ -348,7 +348,7 @@ public sealed class Soundtrack
 
     /// <summary>
     /// The one way a bus fades out, music.js's retire and fadeOut at <paramref name="now"/>: held where it is, ramped to 0 over
-    /// <paramref name="seconds"/>, disconnected <paramref name="letGo"/> seconds from now. The one departure from the old game: a
+    /// <paramref name="seconds"/>, disconnected <paramref name="letGo"/> seconds from now. The one departure from music.js: a
     /// bus still fading in (or out) always fades from where it is, where the old game's fell silent at once about one time in
     /// 14 (the user's GM4-19; <see cref="AudioParam.Hold"/>).
     /// </summary>

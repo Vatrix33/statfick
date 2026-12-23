@@ -1,6 +1,6 @@
 "use strict";
 // The full themes' references (Docs/Audio.md, step 6: opt-in, kept in the build cache): every theme
-// rendered by the old game's own music.js renderOffline in Chromium 152, at 44.1 kHz, `runs` times
+// rendered by the old game's own music.js renderOffline (over old-composer.cjs) in Chromium 152, at 44.1 kHz, `runs` times
 // (Chromium's summing order differs each time), with a suspend every render quantum so the notes'
 // onended cleanups land where the engine's do. Writes <out>/<id>.min.f32.gz and <id>.max.f32.gz
 // (planar float32, the per-sample minimum and maximum over the runs) and <out>/themes.json (each
@@ -8,12 +8,14 @@
 const fs = require("fs");
 const path = require("path");
 const zlib = require("zlib");
+const oldComposer = require("./old-composer.cjs");
 
 async function run(window, argument) {
   const scripts = argument("--old-game"), out = argument("--themes-out"), runs = Number(argument("--runs") || 4);
   const only = argument("--only")?.split(",");
   fs.mkdirSync(out, { recursive: true });
-  for (const file of ["music-composer.js", "music-themes.js", "music.js"])
+  await window.webContents.executeJavaScript(oldComposer.read(scripts) + "\n;0");
+  for (const file of ["music-themes.js", "music.js"])
     await window.webContents.executeJavaScript(fs.readFileSync(path.join(scripts, file), "utf8") + "\n;0");
   await window.webContents.executeJavaScript(`(() => {
     const Base = window.OfflineAudioContext;

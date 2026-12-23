@@ -1,6 +1,6 @@
 "use strict";
 // The music side of the audio harness (Docs/Audio.md, step 6). In the harness's Chromium page it loads
-// the old game's music-composer.js and music-themes.js and
+// the old game's music-composer.js (as old-composer.cjs reads it) and music-themes.js and
 //  - with --music-data=<folder>: writes the theme specs (MusicThemes.all()) and the composer's
 //    instrument, percussion and room tables as their records' JSON forms, one file each, plus the
 //    theme order (audio/themes/<name>.json …, audio/theme-order.json), which make-music-data.sh packs
@@ -14,6 +14,7 @@
 //    themes have none) and the chord forms no theme uses.
 const fs = require("fs");
 const path = require("path");
+const oldComposer = require("./old-composer.cjs");
 
 // ---------------- Runs in the page ----------------
 function pageMain(options) {
@@ -335,8 +336,8 @@ function writeData(data, folder) {
 
 async function run(window, argument) {
   const scripts = argument("--old-game");
-  for (const file of ["music-composer.js", "music-themes.js"])
-    await window.webContents.executeJavaScript(fs.readFileSync(path.join(scripts, file), "utf8") + "\n;0");
+  await window.webContents.executeJavaScript(oldComposer.read(scripts) + "\n;0");
+  await window.webContents.executeJavaScript(fs.readFileSync(path.join(scripts, "music-themes.js"), "utf8") + "\n;0");
   const dataOut = argument("--music-data"), referencesOut = argument("--music-references");
   const lintSpecs = referencesOut ? JSON.parse(fs.readFileSync(path.join(referencesOut, "lint-specs.json"), "utf8")) : [];
   const options = { data: Boolean(dataOut), references: Boolean(referencesOut), rates: [44100, 48000], lintSpecs,

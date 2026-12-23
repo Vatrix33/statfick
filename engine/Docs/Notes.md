@@ -1594,6 +1594,19 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     not only against Blender's render of the exported file.
   - A simpler level that keeps every second point of a line has another rim: the opening in the ground must follow it, or a gap
     shows at that level alone.
+- 2026-12-24 (the PC, GM4 step B9a's worker, the branch `gm4-music`, B9A-COUNTS): **the old themes' chords in their own
+  key** (`Docs/Audio.md`, "The old themes' chords"; `Docs/Game/World.md`, "How it works", B9a).
+  - Where the port is to differ from the old game, the old script is put right at that one place as the reference
+    harness loads it, with a stop if the place reads differently (`Tools/AudioReference/old-composer.cjs`). The port
+    stays held to a reference, and no tolerance has to give.
+  - Gotcha: a fault that the port reproduces faithfully passes every comparison with the old game. This one was found by
+    reading the notes back as chords; a test that states what the music should be needs no reference and would have
+    found it.
+  - Gotcha: rendering the audio fixtures again changes about 40 of the 166 files by up to 7e-6 with no change in the
+    code (Chromium's summing order). To show that a change touches none, render once more without it and compare how far
+    both runs are from the committed files.
+  - An unhandled rejection leaves Electron open until the script's timeout; `AudioReference/main.cjs` now ends with code
+    1.
 
 ## Found elsewhere (not fixed)
 

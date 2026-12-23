@@ -205,7 +205,7 @@ internal static partial class AudioFixtures
     static AudioFixture Crossings(string name, double seconds, params (double Time, string? Theme, double Crossfade)[] steps) => Crossings(name, seconds, false, steps);
 
     /// <summary>
-    /// With <paramref name="alwaysFades"/> music.js runs with the port's one departure (the user's GM4-19): its holds never lose
+    /// With <paramref name="alwaysFades"/> music.js runs with the port's one departure from it (the user's GM4-19): its holds never lose
     /// their value, where in the old game a bus still fading fell silent at once at some quanta (CrossfadeTests has which).
     /// </summary>
     static AudioFixture Crossings(string name, double seconds, bool alwaysFades, params (double Time, string? Theme, double Crossfade)[] steps)
