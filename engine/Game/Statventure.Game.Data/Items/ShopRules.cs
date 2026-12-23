@@ -5,9 +5,10 @@ namespace Statventure.Game.Data.Items;
 
 /// <summary>
 /// The old shop rules the items need now (GM3-P34; old-game/scripts/shop-engine.js 3–39, a pure module): a purse's worth in
-/// silver (<c>walletValue</c>), the coins of a worth (<c>walletFromValue</c>), what a shop pays for an item
-/// (<c>salePrice</c>) and a price in words (<c>formatPrice</c>). The stock, buying and selling are GM6's. Held to the
-/// oracle's <c>item-helpers</c> cases. A number argument is the old <c>Number(x) || 0</c> of a number: NaN counts 0.
+/// silver (<c>walletValue</c>), the coins of a worth (<c>walletFromValue</c>), paying (<c>spend</c>, GM6 step A5), what a shop
+/// pays for an item (<c>salePrice</c>) and a price in words (<c>formatPrice</c>). The stock, buying and selling are GM6's. Held
+/// to the oracle's <c>item-helpers</c> cases and, paying, to <c>town-wallet</c>'s. A number argument is the old
+/// <c>Number(x) || 0</c> of a number: NaN counts 0.
 /// </summary>
 public static class ShopRules
 {
@@ -32,6 +33,19 @@ public static class ShopRules
         remaining -= platinum * SilverPerPlatinum;
         var gold = Math.Floor(remaining / SilverPerGold);
         return (remaining - gold * SilverPerGold, gold, platinum);
+    }
+
+    /// <summary>
+    /// The old <c>spend</c>: the purse after paying <paramref name="price"/> (floored, held at 0 or more) in Silver, what is left as
+    /// the most Platinum, then Gold, then Silver; none when it holds less.
+    /// </summary>
+    public static Purse? Spend(Purse purse, double price)
+    {
+        var (worth, cost) = (WalletValue(purse), Whole(price));
+        if (worth < cost)
+            return null;
+        var (silver, gold, platinum) = WalletFromValue(worth - cost);
+        return new Purse { Silver = JsNumbers.ToInt(silver), Gold = JsNumbers.ToInt(gold), Platinum = JsNumbers.ToInt(platinum) };
     }
 
     /// <summary>The old <c>salePrice</c>: half the price held at 0 or more, floored.</summary>

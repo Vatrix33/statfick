@@ -56,6 +56,23 @@ public class ItemHelpersTests
         Assert.Equal(["critChanceFromRating", "criticalMultiplier", "formatPrice", "salePrice", "walletFromValue", "walletValue"], helpers.Order(StringComparer.Ordinal));
     }
 
+    /// <summary>Paying (GM6 step A5): the old <c>spend</c> on <c>town-wallet</c>'s cases.</summary>
+    [Fact]
+    public void PayingIsTheOldShops()
+    {
+        var paid = 0;
+        var cases = OldGameReference.Load("town-wallet").Cases.Where(one => one.Input.GetProperty("rule").GetString() == "spend").ToList();
+        foreach (var (input, output) in cases)
+        {
+            static Data.Actors.Purse Purse(JsonElement coins) => new() { Silver = (int)N(coins, "silver"), Gold = (int)N(coins, "gold"), Platinum = (int)N(coins, "platinum") };
+            var args = input.GetProperty("args");
+            var left = ShopRules.Spend(Purse(args[0]), N(args[1]));
+            Assert.Equal((input.GetRawText(), output.ValueKind == JsonValueKind.Null ? null : Purse(output)), (input.GetRawText(), left));
+            paid += left is null ? 0 : 1;
+        }
+        Assert.True(cases.Count >= 50 && paid >= 40 && paid < cases.Count, $"{cases.Count} cases, {paid} paid");
+    }
+
     [Fact]
     public void ThePursesWorthCountsEachCoin()
     {

@@ -6,7 +6,7 @@ namespace Statventure.Game.Data.Forge;
 
 /// <summary>
 /// The old game's forge rules (GM3 step 7; GM3-P27, GM3-P29, GM3-P54; Docs/Game/Arms.md, "`ForgeRules` and `ItemRules`"
-/// and "How it works", step 7): <c>old-game/scripts/forge-engine.js</c> (FE) without reforging, the legacy items and the
+/// and "How it works", step 7): <c>old-game/scripts/forge-engine.js</c> (FE) without the legacy items and the
 /// tower's id edits, as functions of the forge's records (<see cref="ForgeTables"/>, in the old tables' orders) and a draw
 /// source (FE's <c>random</c>: a function giving a number in [0, 1), each call one draw, in FE's order). Each function is
 /// the old one's arithmetic on doubles in its order, its words and its refusals, held to the old game's own code by the

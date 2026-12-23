@@ -244,6 +244,49 @@ public sealed record ForgeBearer
 /// <summary>The equipment slots <c>armCharacter</c> reads and fills.</summary>
 public sealed record ForgeEquipment(string? PrimaryHand, string? OffHand, string? Armor);
 
+/// <summary>The four kinds of anvil (FE's <c>REFORGE_ANVILS</c>): the Blacksmith's, the Tailor's, the Institute of Magic's and Hearth Home's.</summary>
+public enum ForgeAnvil
+{
+    Smith,
+    Tailor,
+    Institute,
+    Hearth,
+}
+
+/// <summary>What a piece is to an anvil (FE's <c>reforgeKind</c>): a weapon of parts, armour or a shield, clothing, a staff or wand.</summary>
+public enum ReforgeKind
+{
+    Weapon,
+    Armor,
+    Clothing,
+    Caster,
+}
+
+/// <summary>The parts chosen for a piece's second and third places, none where the part stays. The main part can't be chosen.</summary>
+public readonly record struct ReforgeParts(ForgePartOption? Second = null, ForgePartOption? Third = null)
+{
+    /// <summary>The choice for part <paramref name="index"/>, counted as a spec's parts: 1 the second, 2 the third.</summary>
+    public ForgePartOption? this[int index] => index switch
+    {
+        1 => Second,
+        2 => Third,
+        _ => throw new ArgumentOutOfRangeException(nameof(index)),
+    };
+
+    public ReforgeParts With(int index, ForgePartOption? part) => index switch
+    {
+        1 => this with { Second = part },
+        2 => this with { Third = part },
+        _ => throw new ArgumentOutOfRangeException(nameof(index)),
+    };
+}
+
+/// <summary>
+/// What reforging a piece gives (FE's <c>reforge</c>): the new piece's id, its cost in Silver and whether anything changes; or
+/// no id and why it can't be done.
+/// </summary>
+public sealed record ForgeReforge(string? Id, double Cost, bool Changed, string Reason);
+
 /// <summary>
 /// Where the old forge throws on an id it decoded (a JavaScript TypeError there; the port throws this, Docs/Game/Arms.md,
 /// "How it works", step 7): a regular weapon's other part by a maker who makes no weapon parts, a staff's or wand's
