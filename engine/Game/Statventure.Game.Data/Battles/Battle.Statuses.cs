@@ -84,7 +84,7 @@ public sealed partial class Battle
 
     // Whether a status put on a fighter now would take hold, or count for one that is there. Not one that has become another
     // already (no Chill on a Frozen one), nor one that takes or gives nothing.
-    bool TakesHold(Fighter fighter, TimedEffect laid) => fighter.Alive && !Refuses(fighter, laid) && laid.Effect is BattleEffect.Status status
+    bool TakesHold(Fighter fighter, TimedEffect laid) => !Refuses(fighter, laid) && laid.Effect is BattleEffect.Status status
         && !(status.Kind.Becomes is { } next && StatusOn(fighter, next) is not null) && !(status.Kind.EachTurn != BattleStatus.Nothing && status.Amount <= 0);
 
     /// <summary>
@@ -93,9 +93,11 @@ public sealed partial class Battle
     /// </summary>
     void Lay(Fighter fighter, TimedEffect laid, Cause cause)
     {
+        if (!fighter.Alive)
+            return;
         if (!TakesHold(fighter, laid))
         {
-            if (fighter.Alive && Refuses(fighter, laid))
+            if (Refuses(fighter, laid))
                 Tell(new EffectRefused(fighter.Id, laid, cause));
             return;
         }
@@ -170,9 +172,8 @@ public sealed partial class Battle
         return lost;
     }
 
-    // How many of the bearer's turns a status has left, as a spell would say it.
-    int TurnsLeft(Fighter bearer, TimedEffect timed) =>
-        timed.Ends is { } ends ? Math.Max(1, ends - EndsAfter(bearer, timed.Effect, 1) + 1) : 1;
+    // How many of the bearer's turns a status has left, as a spell would say it; 1 for one that no turn ends.
+    int TurnsLeft(Fighter bearer, TimedEffect timed) => timed.Ends is { } ends ? ends - EndsAfter(bearer, timed.Effect, 1) + 1 : 1;
 
     // The Action Points a turn starts without by what shocks the fighter, which is over with that.
     double EndShocks(Fighter fighter) => End(fighter, timed => timed.Effect is BattleEffect.Status { Kind.ActionPoints: > 0 })

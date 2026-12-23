@@ -157,9 +157,13 @@ public class BattleReactionsTests
         Assert.Equal("Steam", Borne(field.Target));
         field.Table.UntilNextTurnOf(field.Target);
         Assert.Equal(("", usual), (Borne(field.Target), Hits()));
-        // A spell without damage does the same; one who can't be weakened only stops burning.
+        // A spell without damage does the same, and no trap goes off for it; one who can't be weakened only stops burning.
         field.Lay(field.Target, "burning");
-        Assert.Empty(field.Strike("water", power: 0).OfType<HpLost>());
+        var glyph = new TimedEffect("trap", "Glyph", new BattleEffect.Trap(TrapKind.FrostGlyph, 25, 0, 2));
+        Bear(field.Second, glyph);
+        field.Target.Effects = [.. field.Target.Effects, glyph];
+        Assert.DoesNotContain(field.Strike("water", power: 0), told => told is HpLost or TrapSprung);
+        field.Target.Effects = [.. field.Target.Effects.Where(timed => timed != glyph)];
         Assert.Equal("Steam", Borne(field.Target));
         field.Target.Effects = [];
         field.Lay(field.Target, "burning");
@@ -195,6 +199,7 @@ public class BattleReactionsTests
         ally.Effects = [.. ally.Effects.Select(timed => timed with { Incurable = true })];
         Assert.Empty(field.Table.Help(caster, ally, "holy", 0, new()));
         Assert.Equal("burning, hexed x2, withered, soaked", Borne(ally));
+        ally.Effects = [.. ally.Effects.Select(timed => timed with { Incurable = false })];
         Hurt(ally, 0);
         Assert.DoesNotContain(field.Table.Help(caster, ally, "holy", 1000, new(Sure("blessed") with { Amount = 5 }), hero ? [NoArtifact] : []), told => told is HpRestored or EffectCured or EffectBegan);
     }
@@ -209,6 +214,11 @@ public class BattleReactionsTests
         Assert.Equal("", Borne(field.Target));
         var turn = field.Table.UntilNextTurnOf(field.Target);
         Assert.Equal([new ActionPointsLost("target", 1, ActionPointLoss.Stagger), new TurnBegan("target", 4)], turn.TakeLast(2));
+        // None of one the hit has felled, who also ends nothing more.
+        var fallen = new Field(hero);
+        fallen.Lay(fallen.Target, "off-balance");
+        Hurt(fallen.Target, 1300);
+        Assert.DoesNotContain(fallen.Strike("earth", draws: hero ? [] : [NoArtifact]), told => told is LossAwaits or EffectCured);
         // Of two staggers the larger counts.
         field.Target.Waiting = new(Stagger: 2);
         field.Lay(field.Target, "off-balance");
@@ -309,10 +319,18 @@ public class BattleReactionsTests
         happened = field.Table.Strike(HitOf(field.Caster, "lightning"), all, new());
         Assert.Equal(3, happened.OfType<ElementsReacted>().Count());
         Assert.All(all, each => Assert.Equal((2000, "soaked, shocked"), (Lost(happened, each.Id), Borne(each))));
+        // One an arc has felled isn't struck when its turn comes, and reacts no more.
+        field = new(hero);
+        field.Lay(field.Target, "soaked");
+        field.Lay(field.Second, "soaked");
+        Hurt(field.Second, 500);
+        happened = field.Table.Strike(HitOf(field.Caster, "lightning"), [field.Target, field.Second], new(), hero ? [] : [NoArtifact]);
+        Assert.Equal("target", Assert.Single(happened.OfType<ElementsReacted>()).Target);
         // It arcs from one the hit fells too; whom an arc fells, the caster has.
         field = new(hero);
         field.Lay(field.Target, "soaked");
         field.Lay(field.Second, "soaked");
+        Bear(field.Target, For(99, new BattleEffect.DebuffImmune()));
         Hurt(field.Target, 1000);
         Hurt(field.Second, 500);
         happened = field.Strike("lightning", draws: hero ? [] : [NoArtifact, NoArtifact]);
@@ -355,6 +373,13 @@ public class BattleReactionsTests
         field.Lay(field.Target, "soaked");
         happened = field.Strike("ice", chill, draws: 0);
         Assert.Equal("Chilled", Assert.IsType<EffectRefused>(Assert.Single(happened)).Effect.Name);
+        // It comes with the Chill, whatever else the spell brings before it.
+        field = new(hero);
+        field.Lay(field.Target, "soaked");
+        happened = field.Strike("ice", new(Sure("hexed"), Sure("chilled")), draws: [0, 0]);
+        Assert.Equal(["Hexed", "Chilled"], happened.OfType<EffectBegan>().Select(began => began.Effect.Name));
+        Assert.Equal("hexed, chilled x2", Borne(field.Target));
+        Assert.True(happened.ToList().FindIndex(told => told is ElementsReacted) > happened.ToList().FindIndex(told => told is EffectBegan));
         // Of two chances in one spell the first that comes takes the water.
         field = new(hero);
         field.Lay(field.Target, "soaked");
@@ -362,7 +387,7 @@ public class BattleReactionsTests
         Assert.Equal("chilled x2", Borne(field.Target));
         field = new(hero);
         field.Lay(field.Target, "soaked");
-        field.Strike("ice", new(new("chilled", 40, 3), new("chilled", 40, 3)), draws: [0, 0]);
+        Assert.Single(field.Strike("ice", new(new("chilled", 40, 3), new("chilled", 40, 3)), draws: [0, 0]).OfType<ElementsReacted>());
         Assert.Equal("frozen", Borne(field.Target));
     }
 
@@ -389,6 +414,10 @@ public class BattleReactionsTests
         // Whatever the spell's chance, whose draw is taken; for the spell's turns.
         field.Strike("nature", new(new("rooted", 5, 4), new("withered", 5, 4)), draws: [0.99, 0.99]);
         Assert.Equal(("cracked x2, rooted", 5), (Borne(field.Target), On(field.Target, "rooted")!.Ends));
+        // (Once: not for a turn first.)
+        field.Target.Effects = [];
+        field.Lay(field.Target, "cracked");
+        Assert.Single(field.Strike("nature", new(new StatusChance("rooted", 5, 4)), draws: 0.99).OfType<EffectBegan>());
         // By a spell that roots nobody itself, for a turn.
         field.Target.Effects = [];
         field.Lay(field.Target, "cracked");
@@ -580,5 +609,51 @@ public class BattleReactionsTests
         var split = new Field(hero, Resisting("fire", 100), held: GoldenApex);
         split.Lay(split.Target, "soaked");
         Assert.Equal(1100 - 275 * 3 / 11.0, split.Battle.OutlookOf(HitOf(split.Caster, "basic"), split.Target, new()).Damage, 9);
+    }
+
+    /// <summary>What the game's own don't show but a mod's records can say: stacks of what takes HP or Action Points, stacks that spread, two reactions that end the same, one that ends what does good.</summary>
+    [Fact]
+    public void AModsRecordsDoAsTheySay()
+    {
+        using var folder = new ScratchFolder();
+        void Write(string path, object record)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(folder[$"data/battle/{path}"])!);
+            File.WriteAllText(folder[$"data/battle/{path}.json"], Records.RecordSerializer.ToJson(record.GetType(), record));
+        }
+        Write("statuses/gash", new BattleStatus { Name = "Gash", Element = "blood", MostStacks = 3, MaxHpLossPercent = 1 });
+        Write("statuses/jolt", new BattleStatus { Name = "Jolt", Element = "lightning", MostStacks = 3, ActionPoints = 1 });
+        Write("statuses/grace", new BattleStatus { Name = "Grace", Element = "holy", Helps = true });
+        Write("reactions/rip", new BattleReaction { Name = "Rip", Element = "wind", Statuses = ["gash"], Spreads = true });
+        Write("reactions/seal", new BattleReaction { Name = "Seal", Element = "fire", Statuses = ["gash"], Ends = true, Order = 1 });
+        Write("reactions/sear", new BattleReaction { Name = "Sear", Element = "fire", Statuses = ["gash", "grace"], Ends = true, DamagePercent = 10, Order = 2 });
+        // (The check says no to this one: the hit is over.)
+        Write("reactions/feed", new BattleReaction { Name = "Feed", Element = "ice", Statuses = ["gash"], Feeds = "jolt", MoreStacks = 1, DamagePercent = 50 });
+        using var data = new Packs.VirtualFileSystem([Packs.Mount.Folder(folder.Root)]);
+        var rules = new BattleRules(OldScenes.Rules.Items, OldScenes.Rules.Sheets) { Elements = BattleElements.Load(data) };
+        (Fighter hero, Fighter foe, Fighter other) = (Hero(), Foe(), Foe(id: "other"));
+        var table = new Table(rules, hero, foe, other);
+        var each = Math.Floor(foe.MaxHp!.Value / 100);
+
+        table.Lay(hero, foe, Sure("gash", 4) with { Stacks = 2, Strength = 1.5 });
+        table.Strike(HitOf(hero, "wind"), foe);
+        // As strong, as many stacks and as long as it was; the one it came from has no more than before.
+        Assert.Equal(("gash x2", "gash x2", 1.5, 4), (Borne(foe), Borne(other), Status(other, "gash").Strength, On(other, "gash")!.Ends!.Value));
+        table.Lay(hero, foe, Sure("jolt") with { Stacks = 3 });
+        var turn = table.UntilNextTurnOf(foe);
+        Assert.Equal(Math.Floor(foe.MaxHp.Value * 3 / 100), Losses(turn, "foe")[0].Amount);
+        Assert.True(Losses(turn, "foe")[0].Amount > each * 2);
+        Assert.Contains(new TurnBegan("foe", 2), turn);
+
+        var outlook = table.Battle.OutlookOf(HitOf(hero, "ice"), foe, new(Sure("jolt")));
+        var happened = table.Strike(HitOf(hero, "ice"), [foe], new(Sure("jolt")), 0);
+        Assert.Equal((1000, 1000, 0, 2), (outlook.Damage, Losses(happened, "foe")[0].Amount, Assert.Single(happened.OfType<ElementsReacted>()).DamagePercent, Status(foe, "jolt").Stacks));
+
+        // Two that react to one hit: both told before it, what each ends ends once.
+        table.Lay(hero, foe, "grace");
+        happened = table.Strike(HitOf(hero, "fire"), foe);
+        Assert.Equal(["Seal", "Sear"], happened.Take(2).Select(told => Assert.IsType<ElementsReacted>(told).Reaction.Name));
+        Assert.Equal(["Gash", "Grace"], happened.OfType<EffectCured>().Select(cured => cured.Effect.Name));
+        Assert.Equal((1100, "jolt x2"), (Losses(happened, "foe")[0].Amount, Borne(foe)));
     }
 }

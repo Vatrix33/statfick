@@ -134,11 +134,11 @@ public class BattleStatusesTests
     [Theory, InlineData(false), InlineData(true)]
     public void BurningIsAsLargeAsWhatTheHitCost(bool hero)
     {
-        double? Burns(Action<Fighter> ready, double power = 1000, double share = 30, double resisting = 0, double amount = 0)
+        double? Burns(Action<Fighter> ready, double power = 1000, double share = 30, double resisting = 0, double amount = 0, double strength = 1)
         {
             var (table, caster, bearer) = Against(hero, Resisting("fire", resisting));
             ready(bearer);
-            table.Strike(HitOf(caster, "fire", power), [bearer], new(new StatusChance("burning", 100, 2) { SharePercent = share, Amount = amount }), 0);
+            table.Strike(HitOf(caster, "fire", power), [bearer], new(new StatusChance("burning", 100, 2) { SharePercent = share, Amount = amount, Strength = strength }), 0);
             bearer.Barrier = 0;
             if (On(bearer, "burning") is null)
                 return null;
@@ -156,6 +156,9 @@ public class BattleStatusesTests
         // HP a spell names beside a share are there without a hit.
         Assert.Equal(325, Burns(_ => { }, amount: 25));
         Assert.Equal(25, Burns(_ => { }, power: 0, amount: 25));
+        // Effect strength raises both, each to whole HP: 7 of 7.5, and 451 of 451.5.
+        Assert.Equal(450, Burns(_ => { }, strength: 1.5));
+        Assert.Equal(458, Burns(_ => { }, power: 1004, amount: 5, strength: 1.5));
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -216,6 +219,12 @@ public class BattleStatusesTests
         Assert.Equal((2, 4, 1.5), After(3, 1.5, stacks: 2));
         Assert.Equal(Math.Floor(armor * (1 - 0.08 * 2 * 1.5)), table.Battle.ValuesOf(bearer).Armor);
         Assert.Equal((3, 4, 1.5), After(3, 1, stacks: 9));
+        // Two at once on one that is there; more at once than there can be.
+        bearer.Effects = [];
+        After(3);
+        Assert.Equal((3, 4, 1), After(3, stacks: 2));
+        bearer.Effects = [];
+        Assert.Equal((3, 4, 1), After(3, stacks: 9));
         // Three turns whole, then nothing of it.
         for (var turn = 1; turn <= 3; turn++)
         {
@@ -238,6 +247,7 @@ public class BattleStatusesTests
         Assert.Equal(["Chilled", "Frozen"], [Assert.IsType<EffectEnded>(happened[0]).Effect.Name, Assert.IsType<EffectBegan>(happened[1]).Effect.Name]);
         Assert.Equal(2, happened.Count);
         Assert.Equal(("frozen", true, "caster"), (Borne(bearer), bearer.Stunned, On(bearer, "frozen")!.By));
+        Assert.True(bearer.Bears<BattleEffect.Stun>());
         // The forecast passes the turn it loses by; looking ahead changes and draws nothing.
         Assert.Equal(["caster", "bearer"], table.Battle.Forecast(2));
         Assert.Equal("frozen", Borne(bearer));
@@ -259,6 +269,14 @@ public class BattleStatusesTests
         table = new(caster = One("caster", caster.Side, 63), bearer = One("bearer", bearer.Side, 61));
         table.Lay(caster, bearer, Sure("chilled", 9) with { Stacks = 3, Strength = 1.5, Incurable = true });
         Assert.Equal(("frozen", 1, 33.0, false), (Borne(bearer), On(bearer, "frozen")!.Ends, table.Battle.AttributesOf(bearer).Speed, On(bearer, "frozen")!.Curable));
+        // Frozen by a spell itself: one turn too.
+        bearer.Effects = [];
+        table.Lay(caster, bearer, Sure("frozen", 9));
+        Assert.Equal(1, On(bearer, "frozen")!.Ends);
+        // A cold nothing keeps off is a frost nothing keeps off.
+        bearer.Effects = [For(99, new BattleEffect.DebuffImmune())];
+        table.Lay(caster, bearer, Sure("chilled") with { Stacks = 3, Unpreventable = true });
+        Assert.Equal("Test, frozen", Borne(bearer));
     }
 
     [Theory, InlineData(false), InlineData(true)]
@@ -430,24 +448,15 @@ public class BattleStatusesTests
         Assert.Equal(hero ? BattleOutcome.Defeat : BattleOutcome.Victory, table.Battle.Outcome);
     }
 
-    public static TheoryData<string, bool> EveryStatus
+    [Theory, InlineData(false), InlineData(true)]
+    public void WhoResistsAnElementWhollyHasNotItsStatus(bool hero)
     {
-        get
-        {
-            var data = new TheoryData<string, bool>();
-            foreach (var id in BattleElementsRecordTests.Game.Statuses.Keys)
-            {
-                data.Add(id, false);
-                data.Add(id, true);
-            }
-            return data;
-        }
+        foreach (var (id, status) in Rules.Elements.Statuses)
+            Resists(id, status.Element, hero);
     }
 
-    [Theory, MemberData(nameof(EveryStatus))]
-    public void WhoResistsAnElementWhollyHasNotItsStatus(string id, bool hero)
+    static void Resists(string id, string element, bool hero)
     {
-        var element = Rules.Elements.Statuses[id].Element;
         var laid = Sure(id) with { Amount = 10 };
         bool Takes(FighterTraits? traits, StatusChance status, params TimedEffect[] borne)
         {
@@ -474,6 +483,7 @@ public class BattleStatusesTests
         Assert.False(Takes(Resisting(element, 100), laid, For(9, new BattleEffect.SpellDamageTakenPercent(15, null)), For(9, new BattleEffect.SpellDamageTakenPercent(10, element), "own")));
         Assert.False(Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(-40, element)), For(9, new BattleEffect.SpellDamageTakenPercent(50, "another"), "other")));
         Assert.True(Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(-39, element))));
+        Assert.True(Takes(Resisting(element, 60), laid, For(9, new BattleEffect.SpellDamageTakenPercent(50, "another"))));
         // Whoever nothing harmful holds on: only what does good. A ward keeps off what it names.
         var helps = id == "blessed";
         Assert.Equal(helps, Takes(null, laid, For(9, new BattleEffect.DebuffImmune())));

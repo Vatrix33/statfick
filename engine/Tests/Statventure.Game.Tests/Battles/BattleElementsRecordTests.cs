@@ -13,7 +13,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class BattleElementsRecordTests
 {
-    static VirtualFileSystem Shipped() => new([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
+    internal static VirtualFileSystem Shipped() => new([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data"))]);
 
     /// <summary>The game's own statuses and reactions, from the repo's data.</summary>
     internal static BattleElements Game => LazyGame.Value;
@@ -142,8 +142,7 @@ public class BattleElementsRecordTests
     }
 
     /// <summary>
-    /// The approved list, field by field: what each status and reaction is, and that each file passes the checks (the statuses
-    /// they name are there) and is written as the editor writes it.
+    /// The approved list, field by field: what each status and reaction is.
     /// </summary>
     [Fact]
     public void TheGamesAreTheApprovedOnes()
@@ -204,19 +203,6 @@ public class BattleElementsRecordTests
         Assert.Equal(ForgeNames.Elements, Game.Reactions.Values.Select(reaction => reaction.Element));
         Assert.Equal(Enumerable.Range(1, 13).Select(i => i * 10), Game.Statuses.Values.Select(status => status.Order));
         Assert.Equal(Enumerable.Range(1, 12).Select(i => i * 10), Game.Reactions.Values.Select(reaction => reaction.Order));
-
-        using var data = Shipped();
-        var lookup = TestLooks.Lookup(data);
-        void File<T>(string folder, string id, T entry) where T : notnull
-        {
-            Assert.Empty(RecordChecks.Check(entry, data, lookup));
-            var path = Path.Combine(RaceOracle.Engine, "Assets", "Data", folder, id + ".json");
-            Assert.Equal(RecordSerializer.ToJson(typeof(T), entry), System.IO.File.ReadAllText(path));
-        }
-        foreach (var (id, status) in Game.Statuses)
-            File(BattleStatus.Folder, id, status);
-        foreach (var (id, reaction) in Game.Reactions)
-            File(BattleReaction.Folder, id, reaction);
     }
 
     /// <summary>
@@ -280,5 +266,27 @@ public class BattleElementsRecordTests
         using (var data = new VirtualFileSystem([Mount.Folder(empty.Root)]))
             Assert.Empty(BattleElements.Load(data).Statuses);
         Assert.Empty(BattleElements.None.Reactions);
+    }
+}
+
+/// <summary>The game's own statuses' and reactions' files.</summary>
+public class BattleElementsFilesTests
+{
+    /// <summary>Each passes the checks, the statuses it names are there, and it is written as the editor writes it.</summary>
+    [Fact]
+    public void EachIsSoundAndWrittenAsTheEditorDoes()
+    {
+        using var data = BattleElementsRecordTests.Shipped();
+        var lookup = TestLooks.Lookup(data);
+        void File<T>(string folder, string id, T entry) where T : notnull
+        {
+            Assert.Empty(RecordChecks.Check(entry, data, lookup));
+            var path = Path.Combine(RaceOracle.Engine, "Assets", "Data", folder, id + ".json");
+            Assert.Equal(RecordSerializer.ToJson(typeof(T), entry), System.IO.File.ReadAllText(path));
+        }
+        foreach (var (id, status) in BattleElementsRecordTests.Game.Statuses)
+            File(BattleStatus.Folder, id, status);
+        foreach (var (id, reaction) in BattleElementsRecordTests.Game.Reactions)
+            File(BattleReaction.Folder, id, reaction);
     }
 }
