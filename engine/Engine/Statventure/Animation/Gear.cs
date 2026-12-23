@@ -94,9 +94,10 @@ public sealed record ItemFollow(int Part, string Node, Socket Target, IReadOnlyD
     /// <summary>
     /// The weight at <paramref name="time"/> of the wearer's stack: 1 where its acting strip follows (<see cref="Follows"/>),
     /// 0 where it doesn't, mixed over the layers as the clips' channels mix (<see cref="AnimationStack.MixAt"/>): a fade
-    /// from <c>bow</c> into <c>idle</c> lets go as the fade goes.
+    /// from <c>bow</c> into <c>idle</c> lets go as the fade goes. A layer whose mask leaves the followed socket out has no say.
     /// </summary>
-    public double WeightAt(AnimationStack wearer, double time) => wearer.MixAt(time, (strip, clipTime) => Follows(strip.Clip.Clip, clipTime) ? 1 : 0);
+    public double WeightAt(AnimationStack wearer, double time) =>
+        wearer.MixAt(time, (strip, clipTime) => Follows(strip.Clip.Clip, clipTime) ? 1 : 0, Target.Node);
 }
 
 /// <summary>

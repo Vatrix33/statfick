@@ -39,8 +39,15 @@ public sealed class Animator(AnimationStack stack, StateMachine? machine = null)
     public event Action<StateNotice>? StateChanged;
 
     /// <summary>
+    /// The clock has moved on, its machine's states and its strips are this frame's, and nothing is posed or drawn from them
+    /// yet: where what goes with a clip's time rather than with its events is set (a figure's node carried through a leap, at
+    /// the very place its clip has reached). Events come later, in the frame's events step.
+    /// </summary>
+    public event Action? Advanced;
+
+    /// <summary>
     /// Moves the clock on by <paramref name="seconds"/> of real time (times the rate): the machine's
-    /// transitions due, then the clip events passed, then the states its fades left behind.
+    /// transitions due, then the clip events passed, then the states its fades left behind; then <see cref="Advanced"/>.
     /// </summary>
     public void Advance(double seconds)
     {
@@ -72,6 +79,7 @@ public sealed class Animator(AnimationStack stack, StateMachine? machine = null)
             _queued.AddRange(byTime.GetRange(run, end - run).Select((item, index) => (item, index)).OrderBy(x => x.item.Order).ThenBy(x => x.index).Select(x => x.item));
             run = end;
         }
+        Advanced?.Invoke();
     }
 
     /// <summary>Sets the clock (a jump: seeking, restarting) without firing the events between.</summary>

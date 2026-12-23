@@ -2795,6 +2795,7 @@ and waits for the user's go, asked when its milestone reaches it:
     not over the weapon's own attack: laying one over another clip by a bone mask is the battle's, GM5. What exists: the
     engine's NLA layering (a Replace layer changes only the channels its clip keys) lays a stance over the idle with no
     engine code, as GM2 step 4b's figure mode shows (`--play idle+hold-bow`, held to the two clips bone by bone).
+    **Done** by GM5 step B1 (2026-12-23; `Docs/Animation.md`, "Bone masks"; `Docs/Game/Combat.md`, "How it works", step B1).
   - **A posed mesh's normals the whole object's (GM2-P24, the manager, 2026-11-18):** as Blender's evaluated mesh has
     them, across its primitives (the engine's `normals.comp` recomputes them per primitive). Two posed samples of step 4b,
     the geared man and woman at the swing's hit, pass `DetailedFigure` in every measure but the edge pixels' (178 / 179

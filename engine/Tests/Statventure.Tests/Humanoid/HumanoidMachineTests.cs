@@ -53,6 +53,8 @@ public class HumanoidMachineTests
         foreach (var name in HumanoidFiles.MachineNames())
         {
             var each = StateMachineDefinition.Load(data, "models/humanoid/machines/" + name);
+            // The pack holds the file as it is now.
+            Assert.Equal(File.ReadAllText(Path.Combine(HumanoidFiles.Machines, name + ".json")).TrimEnd('\n'), RecordSerializer.ToJson(each).TrimEnd('\n'));
             Assert.All(each.Layers.SelectMany(l => l.States).Where(s => s.Clip != null), s => Assert.True(clips.Contains(s.Clip!), $"{name}: {s.Name} plays {s.Clip}, which the library hasn't"));
         }
     }

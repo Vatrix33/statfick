@@ -68,7 +68,7 @@ static class HumanoidFiles
 
     /// <summary>
     /// The family's state machines' JSON forms (GM2 step 4b), Assets/Models/humanoid/machines/&lt;name&gt;.json, so models.pak's
-    /// records models/humanoid/machines/&lt;name&gt;: the figures' small one, "figure".
+    /// records models/humanoid/machines/&lt;name&gt;: the figures' small one, "figure", and the battle's, "battle" (GM5 step B1).
     /// </summary>
     public static string Machines => Path.Combine(Family, "machines");
 
@@ -144,7 +144,7 @@ public class HumanoidModelTests
             .Select(f => Path.GetRelativePath(HumanoidFiles.Family, f).Replace('\\', '/')).Order(StringComparer.Ordinal);
         Assert.Equal(HumanoidFiles.Names().Select(n => n + ".glb").Concat(HumanoidFiles.MachineNames().Select(m => $"machines/{m}.json"))
             .Order(StringComparer.Ordinal), committed);
-        Assert.Equal(["figure"], HumanoidFiles.MachineNames());
+        Assert.Equal(["battle", "figure"], HumanoidFiles.MachineNames());
         Assert.Contains("clips", HumanoidFiles.Names());
         Assert.All(HumanoidFiles.Names(), n => Assert.Equal(Path.Combine(HumanoidFiles.Family, n + ".glb"), HumanoidFiles.Glb(n)));
         // Each race's six bodies (GM2 step 9a the human's: the slender and strong builds beside step 4a's average ones; steps

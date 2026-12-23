@@ -33,20 +33,51 @@ public class StateMachineRecordTests
             .TransitionAfter("swing", "none", 1, 0.15))
         .Build();
 
+    /// <summary>A machine with a layer on two arms' bones (version 2's fixture, GM5 step B1; the one above it without a mask).</summary>
+    static StateMachineDefinition Masked() => new StateMachineBuilder("masked").Bool("armed")
+        .Layer("base", BlendMode.Replace, "idle", l => l.State("idle", "idle", loop: true))
+        .Layer("arms", BlendMode.Replace, "none", l => l
+            .Empty("none")
+            .State("hold", "swing", loop: true)
+            .Transition("none", "hold", 0.2, Is("armed"))
+            .Transition("hold", "none", 0.2, IsNot("armed")), ["upper_arm.L", "upper_arm.R"])
+        .Build();
+
     /// <summary>A machine of defaults: no parameters, one empty state, no transitions.</summary>
     static StateMachineDefinition Still() => new StateMachineBuilder("still").Layer("base", BlendMode.Replace, "rest", l => l.Empty("rest")).Build();
 
-    public static TheoryData<string> MachineNames => ["humanoid", "full", "still"];
+    public static TheoryData<string> MachineNames => ["humanoid", "full", "masked", "still"];
 
     static StateMachineDefinition Machine(string name) => name switch
     {
         "humanoid" => StateMachineTests.Humanoid(),
         "full" => Full(),
+        "masked" => Masked(),
         _ => Still(),
     };
 
     [Fact]
     public void TheStateMachineRecordFixtureIsRecorded() => RecordFixtures.Ensure("state-machine", Full());
+
+    [Fact]
+    public void TheMaskedMachinesFixtureIsRecorded() => RecordFixtures.Ensure("masked", Masked());
+
+    /// <summary>
+    /// A machine from before the masks (the fixture "state-machine", its layers version 1) has none: its layers play on every
+    /// bone their clips key, as they did.
+    /// </summary>
+    [Theory]
+    [InlineData(".rec")]
+    [InlineData(".json")]
+    public void AMachineOfVersion1HasNoMask(string extension)
+    {
+        var (value, table) = RecordFixtures.Load("animation.state-machine", "state-machine", extension);
+        Assert.Contains(("animation.layer", 1, true), table);
+        var machine = Assert.IsType<StateMachineDefinition>(value);
+        Assert.All(machine.Layers, l => Assert.Null(l.Mask));
+        RecordAssert.Equal(Full(), machine);
+        Assert.Contains(("animation.layer", 2, true), RecordFixtures.Load("animation.state-machine", "masked", extension).Table);
+    }
 
     [Theory]
     [MemberData(nameof(MachineNames))]
@@ -108,6 +139,29 @@ public class StateMachineRecordTests
         var read = RecordSerializer.FromJson<StateMachineDefinition>(json);
         RecordAssert.Equal(built, read);
         read.Validate();
+    }
+
+    /// <summary>A layer's mask as a person writes it: a list of names.</summary>
+    [Fact]
+    public void AMaskWrittenByHandIsTheBuiltOne()
+    {
+        const string json = """
+            {
+              "$types": { "animation.state-machine": 1, "animation.layer": 2, "animation.state": 1 },
+              "name": "arms",
+              "parameters": [],
+              "layers": [
+                {
+                  "name": "arms", "mode": "replace", "entry": "hold",
+                  "states": [ { "name": "hold", "clip": "swing", "loop": true } ],
+                  "transitions": [],
+                  "mask": [ "upper_arm.L", "upper_arm.R" ]
+                }
+              ]
+            }
+            """;
+        RecordAssert.Equal(new StateMachineBuilder("arms").Layer("arms", BlendMode.Replace, "hold", l => l.State("hold", "swing", loop: true), ["upper_arm.L", "upper_arm.R"]).Build(),
+            RecordSerializer.FromJson<StateMachineDefinition>(json));
     }
 
     /// <summary>A state's clip and a transition's source state must be given (null for none and for any).</summary>

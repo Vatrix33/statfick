@@ -231,7 +231,7 @@ public class HumanoidClipTests(ITestOutputHelper output)
     /// A stance loop laid over the idle (GM2-P21; the figure mode's "idle+hold-…", a layer above replacing only the
     /// channels its clip keys, Blender's NLA rule, no engine code of its own) turns the arms as the stance does and leaves
     /// the rest of the body to the idle, on both bodies, each of the five stances at times through its round. (Over clips
-    /// that key the arms themselves the battle needs a bone mask: GM5's.)
+    /// that key the arms themselves the battle's machine lays it by a bone mask: BattleMachineTests.)
     /// </summary>
     [Theory]
     [InlineData("male")]

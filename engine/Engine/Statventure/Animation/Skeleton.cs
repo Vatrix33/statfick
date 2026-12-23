@@ -165,14 +165,15 @@ public sealed class PoseBuffer
     /// <summary>
     /// Mixes toward <paramref name="other"/> by <paramref name="weight"/> on every channel either has
     /// set, component by component as Replace mixes (Blender's transitions blend all channels); the
-    /// unset side holds its default (both sides of a fade start from the same lower values).
+    /// unset side holds its default (both sides of a fade start from the same lower values). A node
+    /// outside <paramref name="mask"/> is left as it is.
     /// </summary>
-    public void MixToward(PoseBuffer other, double weight)
+    public void MixToward(PoseBuffer other, double weight, BoneMask? mask = null)
     {
         for (var node = 0; node < Set.Length; node++)
         {
             var set = Set[node] | other.Set[node];
-            if (set == ChannelSet.None)
+            if (set == ChannelSet.None || mask?.Covers(node) == false)
                 continue;
             if (other.Set[node] != ChannelSet.None)
                 Relative[node] = other.Relative[node];

@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "fe461f63deb7c885056b10b0a608767a6a57df1274076c3d0054e977d1d8414b",
+  "data": "8043b228d1b64d93ba2c225133dddad60671f571bfdf274344723da6b7234e75",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -7894,6 +7894,7 @@
     "models/humanoid/gear/chain-shirt/human-male-average": "model",
     "models/humanoid/gear/shield": "model",
     "models/humanoid/gear/sword": "model",
+    "models/humanoid/machines/battle": "animation.state-machine",
     "models/humanoid/machines/figure": "animation.state-machine",
     "models/humanoid/parts/beard/braided/dark-elf-male-average": "model",
     "models/humanoid/parts/beard/braided/dwarf-male-average": "model",

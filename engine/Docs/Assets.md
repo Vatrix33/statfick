@@ -1273,6 +1273,11 @@ No pack is committed (Q1).
   `files.Load<StateMachineDefinition>(path)` and runs `Validate()` (M7's rules); a machine that doesn't validate is
   a `DataFileException` naming the pack and entry or the loose file ("not a valid state machine: broken/base: a
   transition shut → nowhere names a state that doesn't exist"), the `ArgumentException` inside.
+- **`animation.layer`, version 2** (GM5 step B1, 2026-12-23; `Docs/Animation.md`, "Bone masks"): adds `mask` (field 6, a list
+  of bone names, each with everything under it; null by default: every bone the layer's clips key). The rules add: a mask
+  names at least one bone, none empty. Version 1 is a frozen copy (`LayerDefinition.V1`) whose upgrade gives no mask; the
+  fixture `animation.state-machine/state-machine` holds version 1, `animation.state-machine/masked` version 2. `models.pak`
+  was made again for it (the figures' machine, `animation.layer` 2 in its type table, and the battle's beside it).
 - **Which pack a model goes in** (GM2, the user's Q77 of 2026-11-22, a pack per race; `Tools/Scripts/make-models-pack.sh`,
   held by the engine's `Humanoid/HumanoidPackTests`): the game's models are `models.pak` and, beside it in `packs/`, one
   `models-<race>.pak` for each race with models of its own. A model's file under `Assets/Models` named

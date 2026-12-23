@@ -97,9 +97,11 @@ public class HumanoidPackTests
         // stays out of a pack a player gets (the manager, 2026-11-16).
         Assert.Contains(("models", "models/humanoid/clips"), entries);
         Assert.Contains(("models", "models/humanoid/machines/figure"), entries);
+        Assert.Contains(("models", "models/humanoid/machines/battle"), entries);
         Assert.DoesNotContain(entries, e => e.Path.Contains("test-clips", StringComparison.Ordinal));
         // The game ships the full level alone (GM2-P20): the battle's models are the tests' data until the battle comes.
-        Assert.DoesNotContain(entries, e => e.Path.Contains("battle", StringComparison.Ordinal));
+        // (Its state machine is no model.)
+        Assert.DoesNotContain(entries, e => e.Path.Contains("battle", StringComparison.Ordinal) && !e.Path.StartsWith("models/humanoid/machines/", StringComparison.Ordinal));
     }
 
     /// <summary>

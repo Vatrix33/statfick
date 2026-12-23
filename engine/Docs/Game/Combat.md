@@ -244,7 +244,7 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
 
 ### What the engine lacks for the battle
 
-1. A clip laid over another through a bone mask (GM2-P21).
+1. A clip laid over another through a bone mask (GM2-P21). **Done** (step B1).
 2. Skinning once per mesh instead of once per part. **Done** (step B2).
 3. Many figures in the sun's shadow maps: sixteen take 1.99 ms without a stage and 5.60 ms with one. **Done as far as it goes
    without changing a picture** (step B2): a third of the draws, but the same triangles, which seem to be the GPU's cost.
@@ -337,7 +337,7 @@ but for the GPU run.
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| B1 | Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
+| **B1** | **Done 2026-12-23.** Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
 | B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC and 37 broken rules to try | M | | in part: its times need the PC |
 | B3 | The bodies' "battle" detail level (GM2-P20) | M | | no: Blender on the PC |
 
@@ -600,8 +600,8 @@ How it works and what it costs: `Docs/Renderer-3D.md`, "GPU skinning, how it's d
 - **The cost lies elsewhere than items 2 and 3 above think.** GM2's times say the GPU's shadow time follows the triangles, and
   those in view can't be left out without changing the picture. The battle level (B3: 29 % of the triangles) is what brings it
   down; this step saves mostly the CPU's time.
-- **No picture changed:** the engine's tests' 344 pictures are the same before and after, byte for byte (lavapipe). No
-  shader and no limit was touched.
+- **No picture changed:** the engine's tests' 344 pictures are the same before and after, byte for byte (lavapipe). The
+  game's own figure pictures weren't compared yet. No shader and no limit was touched.
 - **Owed:** the times on the PC, `Tools/Scripts/figure-benchmark.sh`; how to time the code before this step stands with the
   counts.
 
@@ -617,6 +617,65 @@ but those five weren't tried again. **Still to do** (`mutate.py`): those five, a
 | What a map leaves out goes without its shear, or with the shear turned round | The own shadow map part by part; posed meshes overlapping in memory; one skinning job for each node, or for all skins; rest bounds for a posed mesh |
 | | A mesh's shared buffers: a part without joints skinned, or given no place among the fans, normals, vertices or triangles; fans, influences, indices, bounds and ink edges counted from the part's own start; the main and both glow passes drawing from the first triangle |
 
+### Step B1: the figures' battle machine (2026-12-23)
+
+**The mask** is the engine's (`Docs/Animation.md`, "Bone masks"): a layer that plays on the bones it names and what is under
+them. The holds key the arms alone, so today they would lie right without it; the mask makes that a rule.
+
+**The machine,** `Assets/Models/humanoid/machines/battle.json` (`models/humanoid/machines/battle` in `models.pak`), beside the
+figures' `figure`, on the same clips. Three layers, each replacing what is below:
+
+| Layer | Bones | States |
+| --- | --- | --- |
+| `base` | all | `idle`, `stunned`, `flee`, `guard` → `guard-hold`, `evade` → `evade-hold`, `evade-return`; once each: `advance`, `return`, `hurt`, `critical-hurt`, `stumble` |
+| `stance` | the shoulders and all under them | `none` (one-handed, dazed), `hold-two-handed`, `hold-staff`, `hold-unarmed`, `hold-bow`, `hold-crossbow` |
+| `action` | all | `none`; the seven blows, `bow`, `crossbow`, `cast`, `skill`, `item`, `drink`, `meditate`, `victory`; `death` |
+
+- **Parameters:** `stance` (0 to 5, in the table's order); `guard`, `evade`, `away`, `stunned`, `flee`, `dead` (true as long as
+  it is so); a trigger for each clip played once, by its name; `stop`, which ends an action.
+- **A state is named as its clip,** but `evade-return`, which plays `advance`. To try another way forward, change that one clip.
+- **A hold runs on under an action,** so the arms go straight back into it. With only two layers they would dip through the
+  idle's one-handed arms at the end of each blow.
+- **After a clip played once** the figure is again what it is told to be: dazed, else fleeing, else evading, else on its way
+  back (`away`), else guarding, else idle. A guard or an evade is held then, not taken up from its beginning.
+- **Dazed, the arms are the clip's own:** GM2-P21's list of what a hold lies over doesn't have `stunned`.
+- **The fades:** 0.05 s into a reaction, 0.1 s into an action, 0.15 s out of either, 0.2 s between ways of standing.
+  Nobody has approved them; they are to be looked at with step D1's sample.
+
+**`BattleFigure`** (`Game/Statventure.Game/Figures/`) is what the stage (C4) talks to:
+
+- `new BattleFigure(BattleFigure.AnimatorOf(stack, machine, clips, itemSize), node, weapon)`. `node` hangs under the one the stage
+  places and turns; its own place belongs to the class. The actor takes the same animator (as `LiveFigure.Use` does).
+- `Play(move, marker)`: the marker's name at each marker of the clip, and a task that completes when the clip has ended or
+  another move has taken its place. `Attack` is the weapon's own blow, `OffHandAttack` that of the weapon in the left hand.
+- `Take(stance, marker)` for Guard, Evade and neither. The task completes when the figure holds it, or is back. Wait for it
+  before an `Advance`: a move told on the way forward breaks it off, and the figure goes on to its place afterwards.
+- `Stunned`, `Fleeing`, `Fall(marker)` (done at `down`; nothing plays after it), `Weapon`, `Busy`, `Back`.
+- The lunge, the way back and a flight move the stage's node: those clips have no movement of their own, and only `evade`'s
+  is decided.
+
+**The leap:** 0.85 m straight back, evenly between `leap` (frame 6) and `land` (15), as in the approved pictures
+(`Tools/Models/humanoid/clips/kit/moving.py`, `travel`); forward evenly from the start of `evade-return` to its clip's last
+marker (`step2`, frame 18). It is worked out from the clip's own time in the frame that is drawn (`Animator.Advanced`), not
+from the markers' events, which come after it, so frames of any length give the same way.
+
+**A weapon's moves** (`WeaponMoves`) follow Hero.md's clip table. It doesn't name these, which go by likeness until the user
+says otherwise: quarterstaff as a staff; lance, great hammer and zweihander as the greatsword; flail and greatclub (one-handed
+in the data) as the mace; horns and antlers as claws (`punch`); any other weapon by the hands it takes. A spear is
+swung in both hands while the off hand is empty, as its bonus has it, and else thrust. Plasma Blade, a wand that attacks as a
+longsword, is held and swung as one.
+
+**Checked** without Blender or a picture (`BoneMaskTests`, `BattleMachineTests`, `BattleFigureTests`): on both bodies, at every
+frame of every clip a hold lies over, and of the fades between them, the arms are the hold's alone and every other bone is
+what the same figure shows without a hold, to the bit; each action is its clip's alone while it is fully in; each move's
+markers and end at their frames; the leap at even, uneven and very long frames; what breaks into what. Not checked: how any
+of it looks (the fades, a hold over a guard, a flight's turn), and Blender's own picture of a masked layer.
+
+**For later steps.** *C4:* a figure told a stance in the middle of something else goes straight into the held one, so tell `Evade`
+and `Guard` when it stands idle; no clip gets a fallen figure up again; `flee` turns the figure about by itself (160° at the
+hips); figures made in the same frame idle in step until their clocks are set apart. *D1:* the fades, and the weapons the clip
+table doesn't name.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -629,8 +688,10 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A2 done** (the same cloud session; not run on Windows or the user's PC): the formulas and a fighter's
   numbers.
 - **2026-12-23, A3 done** (the same cloud session; not run on Windows or the user's PC): the turn. GM5-16 and GM5-17 answered.
-- **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows. Next: A5, which also needs
-  GM6's item records (`Docs/Game/Towns.md`, step A2).
+- **2026-12-23, A4 done** (the same cloud session; not run on Windows or the user's PC): the blows. Next: A5; the item
+  records it needs are there since GM6's step A2.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").
+- **2026-12-23, B1 done** (the same cloud session; not run on Windows or the user's PC): bone masks, the figures' battle
+  machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").

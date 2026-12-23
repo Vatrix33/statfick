@@ -1,0 +1,1705 @@
+{
+  "$types": {
+    "animation.state-machine": 1,
+    "animation.parameter": 1,
+    "animation.layer": 2,
+    "animation.state": 1,
+    "animation.transition": 1,
+    "animation.condition": 1
+  },
+  "name": "battle",
+  "parameters": [
+    {
+      "name": "stance",
+      "kind": "int",
+      "default": 0
+    },
+    {
+      "name": "guard",
+      "kind": "bool",
+      "default": 0
+    },
+    {
+      "name": "evade",
+      "kind": "bool",
+      "default": 0
+    },
+    {
+      "name": "away",
+      "kind": "bool",
+      "default": 0
+    },
+    {
+      "name": "stunned",
+      "kind": "bool",
+      "default": 0
+    },
+    {
+      "name": "flee",
+      "kind": "bool",
+      "default": 0
+    },
+    {
+      "name": "dead",
+      "kind": "bool",
+      "default": 0
+    },
+    {
+      "name": "advance",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "return",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "hurt",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "critical-hurt",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "stumble",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "swing",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "thrust",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "stab",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "strike",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "punch",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "swing-off-hand",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "swing-two-handed",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "bow",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "crossbow",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "cast",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "skill",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "item",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "drink",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "meditate",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "victory",
+      "kind": "trigger",
+      "default": 0
+    },
+    {
+      "name": "stop",
+      "kind": "trigger",
+      "default": 0
+    }
+  ],
+  "layers": [
+    {
+      "name": "base",
+      "mode": "replace",
+      "entry": "idle",
+      "states": [
+        {
+          "name": "idle",
+          "clip": "idle",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "stunned",
+          "clip": "stunned",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "flee",
+          "clip": "flee",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "guard",
+          "clip": "guard",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "guard-hold",
+          "clip": "guard-hold",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "evade",
+          "clip": "evade",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "evade-hold",
+          "clip": "evade-hold",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "advance",
+          "clip": "advance",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "return",
+          "clip": "return",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "hurt",
+          "clip": "hurt",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "critical-hurt",
+          "clip": "critical-hurt",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "stumble",
+          "clip": "stumble",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "evade-return",
+          "clip": "advance",
+          "speed": 1,
+          "loop": false
+        }
+      ],
+      "transitions": [
+        {
+          "from": null,
+          "to": "advance",
+          "conditions": [
+            {
+              "parameter": "advance",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "return",
+          "conditions": [
+            {
+              "parameter": "return",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "hurt",
+          "conditions": [
+            {
+              "parameter": "hurt",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.05,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "critical-hurt",
+          "conditions": [
+            {
+              "parameter": "critical-hurt",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.05,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "stumble",
+          "conditions": [
+            {
+              "parameter": "stumble",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.05,
+          "mayRestart": true
+        },
+        {
+          "from": "idle",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "idle",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "idle",
+          "to": "evade",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "idle",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "idle",
+          "to": "guard",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "guard",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "guard",
+          "to": "idle",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "guard",
+          "to": "guard-hold",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "guard-hold",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "guard-hold",
+          "to": "idle",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "evade",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "evade",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 0
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "evade",
+          "to": "idle",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "evade",
+          "to": "evade-hold",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-hold",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-hold",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 0
+            },
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-hold",
+          "to": "idle",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "stunned",
+          "to": "idle",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "flee",
+          "to": "idle",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
+          "to": "evade-hold",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
+          "to": "guard-hold",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "advance",
+          "to": "idle",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
+          "to": "evade-hold",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
+          "to": "guard-hold",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "return",
+          "to": "idle",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "evade-hold",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "guard-hold",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "hurt",
+          "to": "idle",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "evade-hold",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "guard-hold",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "critical-hurt",
+          "to": "idle",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "evade-hold",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "evade-return",
+          "conditions": [
+            {
+              "parameter": "away",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "guard-hold",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stumble",
+          "to": "idle",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-return",
+          "to": "stunned",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-return",
+          "to": "flee",
+          "conditions": [
+            {
+              "parameter": "flee",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-return",
+          "to": "evade-hold",
+          "conditions": [
+            {
+              "parameter": "evade",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-return",
+          "to": "guard-hold",
+          "conditions": [
+            {
+              "parameter": "guard",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "evade-return",
+          "to": "idle",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        }
+      ]
+    },
+    {
+      "name": "stance",
+      "mode": "replace",
+      "entry": "none",
+      "states": [
+        {
+          "name": "none",
+          "clip": null,
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "hold-two-handed",
+          "clip": "hold-two-handed",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "hold-staff",
+          "clip": "hold-staff",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "hold-unarmed",
+          "clip": "hold-unarmed",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "hold-bow",
+          "clip": "hold-bow",
+          "speed": 1,
+          "loop": true
+        },
+        {
+          "name": "hold-crossbow",
+          "clip": "hold-crossbow",
+          "speed": 1,
+          "loop": true
+        }
+      ],
+      "transitions": [
+        {
+          "from": null,
+          "to": "none",
+          "conditions": [
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "none",
+          "conditions": [
+            {
+              "parameter": "stance",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "hold-two-handed",
+          "conditions": [
+            {
+              "parameter": "stance",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "hold-staff",
+          "conditions": [
+            {
+              "parameter": "stance",
+              "compare": "equal",
+              "value": 2
+            },
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "hold-unarmed",
+          "conditions": [
+            {
+              "parameter": "stance",
+              "compare": "equal",
+              "value": 3
+            },
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "hold-bow",
+          "conditions": [
+            {
+              "parameter": "stance",
+              "compare": "equal",
+              "value": 4
+            },
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "hold-crossbow",
+          "conditions": [
+            {
+              "parameter": "stance",
+              "compare": "equal",
+              "value": 5
+            },
+            {
+              "parameter": "stunned",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        }
+      ],
+      "mask": [
+        "shoulder.L",
+        "shoulder.R"
+      ]
+    },
+    {
+      "name": "action",
+      "mode": "replace",
+      "entry": "none",
+      "states": [
+        {
+          "name": "none",
+          "clip": null,
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "death",
+          "clip": "death",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "swing",
+          "clip": "swing",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "thrust",
+          "clip": "thrust",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "stab",
+          "clip": "stab",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "strike",
+          "clip": "strike",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "punch",
+          "clip": "punch",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "swing-off-hand",
+          "clip": "swing-off-hand",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "swing-two-handed",
+          "clip": "swing-two-handed",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "bow",
+          "clip": "bow",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "crossbow",
+          "clip": "crossbow",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "cast",
+          "clip": "cast",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "skill",
+          "clip": "skill",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "item",
+          "clip": "item",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "drink",
+          "clip": "drink",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "meditate",
+          "clip": "meditate",
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "victory",
+          "clip": "victory",
+          "speed": 1,
+          "loop": false
+        }
+      ],
+      "transitions": [
+        {
+          "from": null,
+          "to": "death",
+          "conditions": [
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "none",
+          "conditions": [
+            {
+              "parameter": "stop",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": false
+        },
+        {
+          "from": null,
+          "to": "swing",
+          "conditions": [
+            {
+              "parameter": "swing",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "thrust",
+          "conditions": [
+            {
+              "parameter": "thrust",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "stab",
+          "conditions": [
+            {
+              "parameter": "stab",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "strike",
+          "conditions": [
+            {
+              "parameter": "strike",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "punch",
+          "conditions": [
+            {
+              "parameter": "punch",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "swing-off-hand",
+          "conditions": [
+            {
+              "parameter": "swing-off-hand",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "swing-two-handed",
+          "conditions": [
+            {
+              "parameter": "swing-two-handed",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "bow",
+          "conditions": [
+            {
+              "parameter": "bow",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "crossbow",
+          "conditions": [
+            {
+              "parameter": "crossbow",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "cast",
+          "conditions": [
+            {
+              "parameter": "cast",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "skill",
+          "conditions": [
+            {
+              "parameter": "skill",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "item",
+          "conditions": [
+            {
+              "parameter": "item",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "drink",
+          "conditions": [
+            {
+              "parameter": "drink",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "meditate",
+          "conditions": [
+            {
+              "parameter": "meditate",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": null,
+          "to": "victory",
+          "conditions": [
+            {
+              "parameter": "victory",
+              "compare": "equal",
+              "value": 1
+            },
+            {
+              "parameter": "dead",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.1,
+          "mayRestart": true
+        },
+        {
+          "from": "swing",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "thrust",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "stab",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "strike",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "punch",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "swing-off-hand",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "swing-two-handed",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "bow",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "crossbow",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "cast",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "skill",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "item",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "drink",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "meditate",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        },
+        {
+          "from": "victory",
+          "to": "none",
+          "conditions": [],
+          "exitTime": 1,
+          "duration": 0.15,
+          "mayRestart": false
+        }
+      ]
+    }
+  ]
+}

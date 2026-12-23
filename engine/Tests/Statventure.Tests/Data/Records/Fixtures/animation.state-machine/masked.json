@@ -1,0 +1,85 @@
+{
+  "$types": {
+    "animation.state-machine": 1,
+    "animation.parameter": 1,
+    "animation.layer": 2,
+    "animation.state": 1,
+    "animation.transition": 1,
+    "animation.condition": 1
+  },
+  "name": "masked",
+  "parameters": [
+    {
+      "name": "armed",
+      "kind": "bool",
+      "default": 0
+    }
+  ],
+  "layers": [
+    {
+      "name": "base",
+      "mode": "replace",
+      "entry": "idle",
+      "states": [
+        {
+          "name": "idle",
+          "clip": "idle",
+          "speed": 1,
+          "loop": true
+        }
+      ],
+      "transitions": []
+    },
+    {
+      "name": "arms",
+      "mode": "replace",
+      "entry": "none",
+      "states": [
+        {
+          "name": "none",
+          "clip": null,
+          "speed": 1,
+          "loop": false
+        },
+        {
+          "name": "hold",
+          "clip": "swing",
+          "speed": 1,
+          "loop": true
+        }
+      ],
+      "transitions": [
+        {
+          "from": "none",
+          "to": "hold",
+          "conditions": [
+            {
+              "parameter": "armed",
+              "compare": "equal",
+              "value": 1
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        },
+        {
+          "from": "hold",
+          "to": "none",
+          "conditions": [
+            {
+              "parameter": "armed",
+              "compare": "equal",
+              "value": 0
+            }
+          ],
+          "duration": 0.2,
+          "mayRestart": false
+        }
+      ],
+      "mask": [
+        "upper_arm.L",
+        "upper_arm.R"
+      ]
+    }
+  ]
+}

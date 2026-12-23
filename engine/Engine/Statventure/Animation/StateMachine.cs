@@ -37,7 +37,7 @@ public sealed class StateMachine
             _parameters[p.Name] = (p.Kind, p.Default);
         _layers = definition.Layers.Select(l =>
         {
-            var layer = new Layer(l, new FadeLayer());
+            var layer = new Layer(l, new FadeLayer { Mask = l.Mask is { } bones ? new BoneMask(stack.Skeleton, bones) : null });
             stack.Layers.Add(layer.Fades);
             Enter(layer, l.States.Single(s => s.Name == l.Entry), time, double.NegativeInfinity, 0);
             return layer;

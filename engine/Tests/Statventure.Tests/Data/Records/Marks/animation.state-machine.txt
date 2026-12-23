@@ -13,6 +13,8 @@ animation.layer "Layer definition"
   entry "Entry"
   states "States"
   transitions "Transitions"
+  mask "Mask"
+    help: The bones this layer plays on, each with everything under it. None: every bone its clips move.
 animation.state "State definition"
   name "Name"
   clip "Clip"

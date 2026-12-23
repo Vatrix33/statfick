@@ -110,6 +110,12 @@ public abstract class StackLayer
 {
     public bool Muted { get; set; }
 
+    /// <summary>
+    /// The bones the layer plays on (of the stack's skeleton); null: all its clips key. Every other node keeps what the layers
+    /// below give, to the bit, through the layer's fades too. Its clips' events come whatever it covers.
+    /// </summary>
+    public BoneMask? Mask { get; set; }
+
     /// <summary>Puts the layer's channels at <paramref name="time"/> onto <paramref name="accumulated"/> (what the layers below give).</summary>
     internal abstract void Apply(double time, PoseBuffer accumulated, AnimationStack stack);
 
@@ -190,7 +196,7 @@ public sealed class AnimationLayer : StackLayer
             return;
         var upper = stack.Rent();
         strip.Clip.Sample(strip.ClipTimeAt(at), upper);
-        AnimationStack.Blend(accumulated, upper, strip.Mode, influence);
+        AnimationStack.Blend(accumulated, upper, strip.Mode, influence, Mask);
         stack.Return(upper);
     }
 
@@ -258,7 +264,7 @@ public sealed class FadeLayer : StackLayer
             {
                 var upper = stack.Rent();
                 strip.Clip.Sample(strip.ClipTimeAt(Math.Clamp(time, strip.Start, strip.End)), upper);
-                AnimationStack.Blend(side, upper, strip.Mode, strip.Influence ?? 1);
+                AnimationStack.Blend(side, upper, strip.Mode, strip.Influence ?? 1, Mask);
                 stack.Return(upper);
             }
             if (mix == null)
@@ -266,7 +272,7 @@ public sealed class FadeLayer : StackLayer
                 mix = stack.Rent();
                 mix.CopyFrom(accumulated);
             }
-            mix.MixToward(side, weight);
+            mix.MixToward(side, weight, Mask);
             stack.Return(side);
         }
         if (mix != null)
@@ -320,7 +326,8 @@ public sealed class FadeLayer : StackLayer
 /// Layers evaluated as Blender evaluates an NLA stack (Docs/Animation.md): bottom first, every
 /// channel starting from its default (the rest pose); each NLA layer's acting strip changes only the
 /// channels its clip keys, by its influence and blend mode (anim_sys.cc); a state machine's layers
-/// cross-fade their states (<see cref="FadeLayer"/>).
+/// cross-fade their states (<see cref="FadeLayer"/>). A layer with a mask does so on its mask's bones alone (the engine's
+/// own: Blender would play a copy of the clip with those bones' channels only).
 /// </summary>
 public sealed class AnimationStack(Skeleton skeleton)
 {
@@ -396,13 +403,14 @@ public sealed class AnimationStack(Skeleton skeleton)
     /// finds it: an NLA layer's strip with its influence, a fade layer's entries by their fades and influences) gives
     /// <paramref name="value"/> of itself at its clip's time there, mixed over what the layers below give as Replace mixes a
     /// channel; a Combine strip (added over the layers below, a state's additions) leaves it as they give it. Muted layers
-    /// are skipped.
+    /// are skipped, and so are those whose mask leaves out <paramref name="node"/>, the node the number is about (null: about
+    /// none, every layer counts).
     /// </summary>
-    public double MixAt(double time, Func<AnimationStrip, double, double> value)
+    public double MixAt(double time, Func<AnimationStrip, double, double> value, int? node = null)
     {
         var mixed = 0.0;
         foreach (var layer in Layers)
-            if (!layer.Muted)
+            if (!layer.Muted && !(node is { } n && layer.Mask?.Covers(n) == false))
                 mixed = layer.Mix(time, mixed, value);
         return mixed;
     }
@@ -419,14 +427,14 @@ public sealed class AnimationStack(Skeleton skeleton)
     /// Replace mixes every component by the influence (quaternions too, normalised only when the pose
     /// is built: nla_blend_value); Combine adds locations, multiplies scales by (upper / 1)^influence
     /// and multiplies normalised quaternions, lower · upper^influence (nla_combine_value,
-    /// nla_combine_quaternion).
+    /// nla_combine_quaternion). A node outside <paramref name="mask"/> keeps the lower values.
     /// </summary>
-    internal static void Blend(PoseBuffer lower, PoseBuffer upper, BlendMode mode, double influence)
+    internal static void Blend(PoseBuffer lower, PoseBuffer upper, BlendMode mode, double influence, BoneMask? mask = null)
     {
         for (var node = 0; node < upper.Set.Length; node++)
         {
             var set = upper.Set[node];
-            if (set == ChannelSet.None)
+            if (set == ChannelSet.None || mask?.Covers(node) == false)
                 continue;
             lower.Relative[node] = upper.Relative[node];
             lower.Set[node] |= set;

@@ -1,7 +1,7 @@
 {
   "$types": {
     "animation.state-machine": 1,
-    "animation.layer": 1,
+    "animation.layer": 2,
     "animation.state": 1
   },
   "name": "figure",

@@ -301,6 +301,16 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   Replace's component mix). Strips are held outside their ranges both ways and play through the
   fade. An entry's share is its weight times what each later entry hasn't covered (`ShareAt`); its
   markers fire while the share is above 0.
+- **Bone masks** (GM5 step B1; `BoneMask.cs`, `StackLayer.Mask`): a layer of either kind may name bones, each with
+  everything under it (`shoulder.L`: the arm, the hand, the fingers, the sockets there); it then plays on those nodes
+  alone. Every other node keeps what the layers below give, to the bit, whatever the layer's clips key there, in its fades
+  too. Its markers fire whatever it covers. A bone the skeleton lacks is left out, as a clip's track for it is. A number
+  mixed over the layers for a node (`MixAt`, an item's follow of a hand) skips a layer whose mask leaves that node out. An
+  item's own clips (`ItemAnimation`) follow the wearer's layers without their masks: those name the wearer's bones. Where
+  a layer's clips key nothing but the mask's bones (the humanoids' stance loops), the picture is the same without one; the
+  mask makes it a rule for any clip. **Blender's NLA has no masks:** `BoneMaskTests` holds a masked layer to the engine's
+  own evaluation with and without the layer, which is held to Blender's. A reference of its own would be a scene whose
+  upper action has the other bones' F-curves removed (`evaluate_animations.py`, on the user's PC; not made).
 - **State machines** (`StateMachineDefinition.cs`: records and `StateMachineBuilder`;
   `StateMachine.cs`): the definition is validated (names resolve, conditions fit their parameters,
   every transition has conditions or an exit time, exit times only from states with clips). The
@@ -318,7 +328,9 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   fade end). The `Animator` takes a machine: each `Advance` runs `Update`, collects clip events,
   then `Prune`, and queues notices and events together (at one moment: left, entered, clip events);
   `StateChanged`, `Entered(layer, state)` and `Left(layer, state)` deliver and await them like clip
-  events.
+  events. A machine's layer takes its mask from its data (`animation.layer` 2, `mask`; GM5 step B1).
+  `Animator.Advanced` comes at the end of each `Advance` that moved the clock, before the frame is posed: for what goes
+  with a clip's time rather than its events (a battle figure's leap).
 - **Gear** (`Animation/Gear.cs`): `Socket` finds a `socket.<slot>` node; an item's transform is
   C⁻¹ (glTF object axes back to Blender's, (x, y, z) → (x, −z, y)), then the socket's posed world,
   then the wearer's transform: Blender's exporter keeps a bone's axes in its joint node but converts
@@ -476,7 +488,7 @@ As in M6 (`Docs/Renderer-3D.md`, "Method"), Blender 5.2 is the reference:
   engine's (the manager's choice, 2026-11-18: every clip keyed at every frame is `"ease": "linear"`, the sparse ones
   Bézier). **Layering over the arms:** a stance loop keys the arms alone, so a Replace layer above the idle changes the
   arms and leaves the rest to it, Blender's blend domain, with no engine code (the figure mode's `--play idle+hold-bow`);
-  laying a stance over clips by a bone mask is GM5's (GM2-P21).
+  the battle's machine lays them over the arms of every clip (GM5 step B1; "Bone masks" above).
 - **The figure mode's play list** (GM2 step 4b; `Samples/Statventure.Sandbox/Figure/`): `--play <clip>[+<clip>][:times],…`
   plays the named clips in turn, each `times` in a row (one strip with that many repeats, its time round the clip as
   Blender's strip counts it, its very end the clip's end), a `+<clip>` laid over it on a layer above for the turn's length

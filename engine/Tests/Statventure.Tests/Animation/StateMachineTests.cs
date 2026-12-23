@@ -92,6 +92,9 @@ public class StateMachineTests
     static StateMachineDefinition Machine(StateDefinition[] states, params TransitionDefinition[] transitions) =>
         new("m", Parameters, [new LayerDefinition("l", BlendMode.Replace, "a", states, transitions)]);
 
+    /// <summary>The same machine of one state, its layer's mask naming <paramref name="bones"/>.</summary>
+    static StateMachineDefinition Masked(params string[] bones) => Machine([new("a", "idle")]) is var m ? m with { Layers = [m.Layers[0] with { Mask = bones }] } : null!;
+
     static readonly StateDefinition[] AB = [new("a", "idle"), new("b", "swing")];
 
     static readonly Dictionary<string, (Func<StateMachineDefinition> Machine, string Problem, string Path)> Broken = new()
@@ -102,6 +105,8 @@ public class StateMachineTests
         ["speed parameter"] = (() => Machine([new("a", "idle", SpeedParameter: "on")]), "m/l/a: the speed parameter on isn't a float parameter", "$.layers[0].states[0].speedParameter"),
         ["no speed parameter"] = (() => Machine([new("a", "idle", SpeedParameter: "nope")]), "m/l/a: the speed parameter nope isn't a float parameter", "$.layers[0].states[0].speedParameter"),
         ["no entry"] = (() => Machine([new("b", "idle")]), "m/l: no entry state a", "$.layers[0].entry"),
+        ["empty mask"] = (() => Masked(), "m/l: its mask names no bone", "$.layers[0].mask"),
+        ["mask without a name"] = (() => Masked("hand.L", ""), "m/l: its mask has a bone without a name", "$.layers[0].mask[1]"),
         ["no target"] = (() => Machine([new("a", "idle")], new TransitionDefinition("a", "b", [ConditionDefinition.Trigger("go")])),
             "m/l: a transition a → b names a state that doesn't exist", "$.layers[0].transitions[0].to"),
         ["no source"] = (() => Machine(AB, new TransitionDefinition("x", "b", [ConditionDefinition.Trigger("go")])),

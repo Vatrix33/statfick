@@ -57,10 +57,29 @@ public sealed record TransitionDefinition([property: Field(1)] string? From, [pr
     [property: Field(3)] IReadOnlyList<ConditionDefinition> Conditions, [property: Field(4)] double? ExitTime = null, [property: Field(5)] double Duration = 0,
     [property: Field(6)] bool MayRestart = false);
 
-/// <summary>A layer of states: its blend mode over the layers below, its entry state, states and transitions (in priority order).</summary>
-[Record("animation.layer", 1)]
+/// <summary>
+/// A layer of states: its blend mode over the layers below, its entry state, states and transitions (in priority order).
+/// Since version 2 (GM5 step B1) its <see cref="Mask"/>.
+/// </summary>
+[Record("animation.layer", 2)]
 public sealed record LayerDefinition([property: Field(1)] string Name, [property: Field(2)] BlendMode Mode, [property: Field(3)] string Entry,
-    [property: Field(4)] IReadOnlyList<StateDefinition> States, [property: Field(5)] IReadOnlyList<TransitionDefinition> Transitions);
+    [property: Field(4)] IReadOnlyList<StateDefinition> States, [property: Field(5)] IReadOnlyList<TransitionDefinition> Transitions)
+{
+    /// <summary>
+    /// The bones the layer plays on by name, each with everything under it (<see cref="BoneMask"/>): the humanoids' two
+    /// shoulders are their arms. Null: every bone its clips key.
+    /// </summary>
+    [Field(6), Help("The bones this layer plays on, each with everything under it. None: every bone its clips move.")]
+    public IReadOnlyList<string>? Mask { get; init; }
+
+    /// <summary>Version 1 (M9): no mask.</summary>
+    [Record("animation.layer", 1)]
+    public sealed record V1([property: Field(1)] string Name, [property: Field(2)] BlendMode Mode, [property: Field(3)] string Entry,
+        [property: Field(4)] IReadOnlyList<StateDefinition> States, [property: Field(5)] IReadOnlyList<TransitionDefinition> Transitions)
+    {
+        public LayerDefinition Upgrade() => new(Name, Mode, Entry, States, Transitions);
+    }
+}
 
 /// <summary>
 /// A state machine: its parameters and layers (bottom first). In the game's data it is a record entry of
@@ -105,7 +124,7 @@ public sealed record StateMachineDefinition([property: Field(1)] string Name, [p
     /// <summary>
     /// The machine's own check (P20): <see cref="Validate"/>'s rules, in their order and with their words, at
     /// the path of what they name (a parameter's or state's name defined twice, the layers, a speed
-    /// parameter, a layer's entry, a transition's states, duration, exit time, a condition's parameter,
+    /// parameter, a layer's entry, its mask, a transition's states, duration, exit time, a condition's parameter,
     /// comparison or value, a transition with neither conditions nor an exit time). A rule that needs what
     /// an earlier one found broken skips it.
     /// </summary>
@@ -138,6 +157,12 @@ public sealed record StateMachineDefinition([property: Field(1)] string Name, [p
             }
             if (!states.Contains(layer.Entry))
                 check.Report(at.Field("entry"), $"{name}/{layer.Name}: no entry state {layer.Entry}");
+            // A mask of no bones would be a layer that plays nowhere: a layer that plays everywhere has none.
+            if (layer.Mask is { Count: 0 })
+                check.Report(at.Field("mask"), $"{name}/{layer.Name}: its mask names no bone");
+            for (var b = 0; b < layer.Mask?.Count; b++)
+                if (layer.Mask[b].Length == 0)
+                    check.Report(at.Field("mask").Index(b), $"{name}/{layer.Name}: its mask has a bone without a name");
             for (var n = 0; n < layer.Transitions.Count; n++)
             {
                 var t = layer.Transitions[n];
@@ -207,12 +232,12 @@ public sealed class StateMachineBuilder(string name)
         return this;
     }
 
-    /// <summary>A layer of states, built by <paramref name="build"/>.</summary>
-    public StateMachineBuilder Layer(string layer, BlendMode mode, string entry, Action<LayerBuilder> build)
+    /// <summary>A layer of states, built by <paramref name="build"/>, on the bones of <paramref name="mask"/> alone (null: on every one its clips key).</summary>
+    public StateMachineBuilder Layer(string layer, BlendMode mode, string entry, Action<LayerBuilder> build, IReadOnlyList<string>? mask = null)
     {
         var builder = new LayerBuilder();
         build(builder);
-        _layers.Add(new LayerDefinition(layer, mode, entry, builder.States, builder.Transitions));
+        _layers.Add(new LayerDefinition(layer, mode, entry, builder.States, builder.Transitions) { Mask = mask });
         return this;
     }
 

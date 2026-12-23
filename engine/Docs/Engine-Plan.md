@@ -5834,6 +5834,10 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM6 step A3: the shops' goods (2026-12-23, the same cloud session).** What lies in a settlement's shops and an Apothecary,
   made anew every 12 game hours and kept until then, rules only: 107 settlements' and 109 Apothecaries' goods are the old
   game's, draw by draw. Built before A2, whose records will fill the lists it draws from. `Docs/Game/Towns.md`, "Step A3".
+- **GM5 step B1 (2026-12-23, the same cloud session).** A clip's layer can be told which bones it plays on (`BoneMask`,
+  `animation.layer` 2), a fighter's figure has its machine (`models/humanoid/machines/battle`) and its class (`BattleFigure`),
+  and `evade` leaps 0.85 m back. No stage shows it yet. How the changes from one move to the next look, and the moves of the
+  weapons the clip table doesn't name, are for step D1's sample. `Docs/Animation.md`, "Bone masks"; `Docs/Game/Combat.md`, "Step B1".
 - **GM6 steps A2, A4 and A5 (2026-12-23, the same cloud session).** The 71 consumables, 56 ingredients and 62 recipes are records of
   the game's data and show in the inventory and Dev Mode's catalogue (A2). Buying and selling, rules only, held to the old
   shops' 106 visits (A4), and the anvil's, held to 802 cases of the old forge and 71 visits (A5). `Docs/Game/Towns.md`,

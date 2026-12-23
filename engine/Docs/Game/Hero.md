@@ -4368,7 +4368,7 @@ row (one strip of that many repeats, its time round the clip as Blender's strip 
 name the clip, its time and the view in the caption (`FigureSandbox.Label`; without it a dump stays the view's picture
 alone). **A stance over the idle needs no engine code:** a stance loop keys the arms alone, so the layer above changes the
 arms and leaves the rest to the idle (Blender's blend domain); held bone by bone to the two clips on both bodies
-(`AStanceLaidOverTheIdleTurnsTheArmsAlone`); laying one over clips by a bone mask is GM5's (GM2-P21). Tests in
+(`AStanceLaidOverTheIdleTurnsTheArmsAlone`); laying one over clips by a bone mask came with GM5 step B1 (GM2-P21). Tests in
 `FigureModeTests`: the play list's turns, repeats and laid-over clip on the sample against the stack, the view playing
 it, the command line, the label's dump (the caption's box alone differs from the plain dump, its words there) and a play
 list's dump index.
@@ -4426,7 +4426,7 @@ frame is a meeting; `--play`'s syntax (`:` for the times, `+` for the clip laid 
 (GM2-P22: until that task, the soles are 24 mm under a figure's origin). *GM2-P22's task:* the woman's numbers above (her
 fallen body 24 mm under); then Q59's check on the hobbit's and the Goliath's bodies in step 9. *GM2-P24's task:* the two
 owed samples (done 2026-11-22). *GM5:* the stance loops' mask (GM2-P21), `evade`'s move between `leap` and `land`, the battle's machine
-beside `figure` in `machines/`. *GM3:* the bow's string and arrow; the weapons the clips were shown with.
+beside `figure` in `machines/` (done, `Docs/Game/Combat.md`, "How it works", step B1). *GM3:* the bow's string and arrow; the weapons the clips were shown with.
 
 ### The figure's ground: a clip's hips by the body's legs, a figure by its soles (2026-11-20, the branch `gm2-figure-ground`)
 
