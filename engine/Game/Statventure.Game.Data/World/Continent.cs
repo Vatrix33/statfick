@@ -38,18 +38,20 @@ public sealed class Continent
     /// <summary>The region a point belongs to, on land or water: the one whose map is nearest, the first in the regions' order where two are as near.</summary>
     public ContinentRegion RegionAt(WorldPoint point)
     {
+        // Nearly always on a map, which needs no distances.
+        foreach (var region in _regions)
+            if (region.Holds(point))
+                return region;
         var best = _regions[0];
         var distance = double.PositiveInfinity;
         foreach (var region in _regions)
-        {
-            var own = region.Outside(point);
-            if (own < distance)
+            if (region.Outside(point) is var own && own < distance)
                 (best, distance) = (region, own);
-            if (own == 0)
-                break;
-        }
         return best;
     }
+
+    /// <summary>The boxes there can be land in, a picture's each, in the continent's units.</summary>
+    internal IEnumerable<(double X0, double Y0, double X1, double Y1)> Lands => _land.Boxes;
 
     /// <summary>The continent's land at a point, before the regions' lakes: above 0 on land, about the distance to the shore in the continent's units.</summary>
     public double LandAt(WorldPoint point) => _land.At(point.X, point.Y);
@@ -166,19 +168,9 @@ public sealed class Continent
             foreach (var path in paths)
                 for (var k = 1; k < path.Length; k++)
                     _land.Keep(path[k - 1], path[k], keep.Road);
-            for (var i = 0; i < paths.Length; i++)
-                foreach (var end in new[] { paths[i][0], paths[i][^1] })
-                {
-                    WorldPoint? best = null;
-                    var nearest = gap;
-                    for (var other = 0; other < paths.Length; other++)
-                        if (other != i)
-                            foreach (var point in paths[other])
-                                if (JsMath.Hypot(point.X - end.X, point.Y - end.Y) is var distance && distance < nearest && distance > 1e-7)
-                                    (best, nearest) = (point, distance);
-                    if (best is { } across)
-                        _land.Keep(end, across, keep.Road);
-                }
+            region.Gaps = GapsOf(paths, gap);
+            foreach (var (from, to) in region.Gaps)
+                _land.Keep(paths[from.Road][from.Point], paths[to.Road][to.Point], keep.Road);
             void Round(WorldPoint local, double radius)
             {
                 var at = region.ToContinent(local);
@@ -193,5 +185,30 @@ public sealed class Continent
             if (!record.Uncharted)
                 Round(record.Start, keep.Start);
         }
+    }
+
+    // Where one walks from a road's end to another road of the region: to its nearest point within the gap, the northernmost
+    // where two are as near, then the westernmost.
+    static List<((int Road, int Point) From, (int Road, int Point) To)> GapsOf(WorldPoint[][] paths, double gap)
+    {
+        List<((int, int), (int, int))> gaps = [];
+        for (var i = 0; i < paths.Length; i++)
+            foreach (var end in new[] { 0, paths[i].Length - 1 })
+            {
+                (int Road, int Point)? best = null;
+                var nearest = (Distance: gap, Y: double.NegativeInfinity, X: double.NegativeInfinity);
+                for (var other = 0; other < paths.Length; other++)
+                    if (other != i)
+                        for (var k = 0; k < paths[other].Length; k++)
+                        {
+                            var point = paths[other][k];
+                            var key = (JsMath.Hypot(point.X - paths[i][end].X, point.Y - paths[i][end].Y), point.Y, point.X);
+                            if (key.Item1 > 1e-7 && key.CompareTo(nearest) < 0)
+                                (best, nearest) = ((other, k), key);
+                        }
+                if (best is { } to)
+                    gaps.Add(((i, end), to));
+            }
+        return gaps;
     }
 }

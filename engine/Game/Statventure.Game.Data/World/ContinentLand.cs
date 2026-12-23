@@ -19,6 +19,9 @@ sealed class ContinentLand
     /// <param name="lands">The continent's land, then the regions' own, each once.</param>
     public ContinentLand(IEnumerable<WorldLand> lands) => _pictures = [.. lands.Select(l => new Picture(l))];
 
+    /// <summary>The pictures' edges.</summary>
+    public IEnumerable<(double X0, double Y0, double X1, double Y1)> Boxes => _pictures.Select(p => p.Box);
+
     /// <summary>Keeps the ground within <paramref name="radius"/> of the line from <paramref name="a"/> to <paramref name="b"/>, in the continent's units.</summary>
     public void Keep(WorldPoint a, WorldPoint b, double radius)
     {
@@ -71,6 +74,8 @@ sealed class ContinentLand
             for (var i = 0; i < _values.Length; i++)
                 _values[i] = (float)((land.Cells[i] - WorldLand.Shore) * land.Unit);
         }
+
+        public (double, double, double, double) Box => (_x0, _y0, _x0 + (_columns - 1) * _step, _y0 + (_rows - 1) * _step);
 
         public bool Covers(double x, double y) => x >= _x0 && y >= _y0 && x <= _x0 + (_columns - 1) * _step && y <= _y0 + (_rows - 1) * _step;
 

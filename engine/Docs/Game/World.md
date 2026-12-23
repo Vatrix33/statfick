@@ -736,16 +736,17 @@ nearest settlement. `WorldRoutes`: the graph, the planner, the land path, the ca
 `WorldTime`: day, time, light, the hours and days crossed. All pure, on doubles, in the old order of operations, with
 one `Hypot` written out as V8's and `JsMath.Pow` (GM4-P19), so a way's minutes can match to the last bit.
 
-- Ties in the planner's queue and sort decide between equal ways, so the heap and the order of the graph's nodes are
-  copied.
+- Ties: the planner looks at the more northern, then the more western of two points as good first and keeps the first of
+  two ways as fast, so its answer is the same for any order of the records. Only the old search across country, which the
+  caravans' trips to and from Nocturne Keep go by, keeps the old game's queue, whose order decides there (B2).
 - The travel bonus is a small value (flat km/h, river, carriage); the weather comes as a function (GM4-P11).
-- **The planner finds the fastest way (GM4-53),** on foot and by carriage. The carriage takes the repaired bound ("Faults
-  of the old game", 1); the search across country weighs the ground's minutes instead of the distance, refuses every step
-  that can't be walked or driven, has no limit of distance, and is weighed against the roads at both ends of a trip, not
-  only when they fail (9). The old planner's ways are then an upper bound: on the same land no journey takes longer. The
-  caravans keep to the roads, so theirs stay equal to the old ones.
-- The edges' minutes for the current bonus are filled off the game's thread when a character opens, so the first click
-  doesn't pay for them.
+- **The planner finds the fastest way (GM4-53),** on foot and by carriage. One search goes over the whole land and the
+  roads together, by the ground's minutes instead of the distance, refuses every step that can't be walked or driven,
+  has no limit of distance and may leave and join the roads anywhere ("Faults of the old game", 1 and 9). The old
+  planner's own ways are weighed against what it finds, so no journey takes longer than in the old game. The caravans
+  keep to the roads, so theirs stay equal to the old ones.
+- The land's net the search goes over is made once, off the game's thread, when the world's data is loaded (B2: about
+  half a second); a road's minutes for a new bonus are worked out as they are asked for.
 
 ### The save (B3)
 
@@ -1329,7 +1330,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   fastest way (GM4-53; "The rules"). *Checked by:* every journey of the oracle, both ways, on foot and by carriage, at
   most as long as the oracle's and over allowed ground all the way; Dunecross, Miragehold and Amberpost to Nocturne Keep
   no longer than their ways back; the caravans' trips equal; the planning time measured in C#, now that a search has no
-  limit of distance.
+  limit of distance. **Done 2026-12-23.**
 - **B3 The world in the save** (a worker, M): `world.state` and `save.game` version 3 with the seed. *After:* A5, B1.
   *Checked by:* the broken worlds; GM1–GM3's fixtures open; an older save draws a seed once; a reload shows the same
   weather.
@@ -1580,9 +1581,9 @@ rules are *later*.
 - Every speed in C# and every cost on a weak card. The rendering costs are arithmetic or from one fast card.
 - That shading in two tones shows anything on land this flat, and that models can stand upright under a camera from above
   in every pass (ink, edges, shadows). A7 and C4 show it.
-- That .NET gives the old routes to the last bit, as it does the ground's rules (B1; `Hypot` is held to Chromium 152's
-  own V8); dusk's warmth is a sine and may differ in the last bit. That Node's V8 and Chromium 152's agree on every other
-  number used here.
+- That dusk's warmth, a sine, is the old one to the last bit, as the ground's rules (B1; `Hypot` is held to Chromium
+  152's own V8) and a given way's minutes (B2) are. That Node's V8 and Chromium 152's agree on every other number used
+  here.
 - How land grown past today's coast looks at the seam. Nothing was tried.
 - Weather names flashing by in the header at double speed: every change of a 3-hour weather is 5 seconds of travel, and
   every step on a weather's way in and out is a change (at a standing place 7.8 a day; half of the stretches are under
@@ -2134,7 +2135,114 @@ land hides, because it is land there anyway. The full runs' counts follow (B1-CO
 
 ### B2: routes, the carriage's planner, caravans
 
-*Not done yet.*
+Done 2026-12-23. The fastest way between any two points, on foot and by carriage (GM4-53), from the records alone: a
+region, road or link a mod adds joins by itself.
+
+**Where:** `Game/Statventure.Game.Data/World/`: `WorldRoutes` (the planner, made once from the `Continent`; the
+caravans), `WorldRoutesWay` (`WorldRoute`, a way with its times; `WorldTraveller`), `WorldRoutesCaravan` (a trip).
+Inside the library: `WorldRoutesRoads` (the roads' graph), `WorldRoutesNet` (the points and steps a search goes over),
+`WorldRoutesSearch`, `WorldRoutesGoing` (a traveller's minutes), `WorldRoutesLines` (pulling a way straight) and
+`WorldRoutesShortest` (the old game's search across country).
+
+**Asking it:**
+
+- `Plan(start, end, traveller)`: the fastest way, null when there is none. A `WorldTraveller` is a travel bonus (the
+  carriage is one), the hero's classes (Nocturne Keep) and the regions entered; null for those is every region.
+- `Replan(way, minutes, traveller)`: on from where the hero is on a way, for the carriage taken or left, a new bonus or
+  a region entered. It begins at the very point they stand on, in the middle of a road too, and keeps the rest of the way
+  unless another is faster by a hundredth or more, which is about what the planner can err by; so the line on the map
+  doesn't change for nothing.
+- `Along(start, points, traveller)`: a way whose points are known (from a save); null when it can't be gone any more.
+- A `WorldRoute` never changes. `Points` (its start isn't one), `Km`, `Minutes`; `At(minutes)`: where the hero is after
+  so many minutes, the point they walk to next and the km so far; `PieceAt(minutes)`: the 5-unit piece they are on, its
+  middle, whether it is a road, and its first and last minute.
+- `Caravan(from, to)`: a trip with its way, km, minutes and fare. `Caravans(open, from, classes)`: what the caravan
+  offers at a castle city, nearest first.
+
+**How a way is found.** The planner weighs up to four ways in exact minutes and takes the fastest:
+
+1. the straight line;
+2. where that is blocked and the two are at most 4,800 C apart, the old game's shortest way across country;
+3. the fastest along the roads alone, on and off them at one of the 24 nearest points of the start's and the end's
+   region, as the old game did but with nothing left out;
+4. the fastest over land and roads together. The land is cells of 32 C (2.4 km), each with steps to 16 others, about
+   75,000 of them; every step was walked both ways when the net was made, so none leads over water, and those the
+   carriage can drive are marked. A road's points are joined to the cells beside them, so a way leaves and joins a road
+   wherever that is faster. The way found is then pulled straight, and its corners are moved off the cells' middles
+   where that is faster.
+
+Of two ways as fast it keeps the one it finds first, and of two points as good it looks at the more northern, then the
+more western first, so the answer doesn't hang on the records' order. The first three are the old planner's own, so no
+journey can be slower than its. Where the ground round the two points
+doesn't hang together (an island; the carriage and a wood) the answer is "no way" at once, without a search. Off the
+roads a way crosses only regions entered and the two ends' own (W30), along the roads any.
+
+**Held to the old game:** the road graph (1,844 points, 1,904 lines), the minutes of 146 straight lines and 33 whole
+ways and all 110 caravan trips with their points, km, hours and fares, to the last bit. All 870 journeys between the 30
+places, on foot and by carriage, with every region entered and with the two ends' alone, and 335 more over the country:
+**none slower, every piece over allowed ground,** a way wherever the old game had one. With every region entered:
+
+| | on foot | by carriage |
+| --- | --- | --- |
+| Pairs with a way, of 870 | 758 | 552 |
+| Shorter than the old planner's, on average (the median; at most) | 7.9 % (6.2 %; 44 %) | 4.8 % (2.7 %; 33 %) |
+| Slower than back, at most | 1.0 % | 1.1 % |
+| Slower than with cells half the size, on average (at most) | 0.12 % (0.8 %) | 0.17 % (1.2 %) |
+
+(The carriage's are against the old planner with the right bound; the table's first row counts both directions.)
+
+- Dunecross–Nocturne Keep takes 2,895 minutes (4,234 before), Miragehold 3,269 (4,353), Amberpost 2,031 (2,767), none
+  longer than its way back. With the three new regions as drafted Canopyhold–Lastlight takes the carriage at most 49.7
+  hours again and Southwatch–Lastlight 49.8.
+- 27 of the 300 random journeys had no way in the old game and have one now: it searched only so far. One had a way the
+  carriage can't drive; it has none.
+- There and back differ a little because a line is walked in pieces of 5 C from where it begins, as in the old game, each
+  with the ground of its middle, and because the way is pulled straight from its start. For the same reasons a bonus can
+  bring a way that is a hair longer (0.02 % at a river's, in the tests). Looking for every way from its northern end was
+  tried: there and back came closer together by carriage, all ways together grew 0.1 % longer and the slowest plan
+  took half as long again.
+- The old search across country is the old game's point for point: 1,500 random ways, asked of its own code, are the same.
+
+**Measured** (Release, this PC, one thread's own time while other work ran beside it), over all 870 pairs:
+
+| A plan | Median | 95 % under | Worst | Memory, median (worst) |
+| --- | --- | --- | --- | --- |
+| On foot, every region entered | 3.9 ms | 11.6 ms | 20 ms (Cairnrest–Nocturne Keep) | 0.15 MB (1.3 MB) |
+| By carriage, every region entered | 2.2 ms | 9.3 ms | 15 ms (Amberpost–Canopyhold) | 0.23 MB (1.2 MB) |
+| On foot, the two ends' regions alone | 2.4 ms | 3.7 ms | 5.5 ms | 0.53 MB (1.5 MB) |
+| By carriage, the two ends' regions alone | 1.6 ms | 3.0 ms | 5.4 ms | 0.48 MB (1.4 MB) |
+
+The worst are the median of 21 plans of that pair. The 335 journeys over the country take 21 ms at worst, all 110
+caravan trips together 33 ms, once. The planner is made in about half a second (on eight threads) and keeps 15 MB. Cells
+of 16 C would take 64 ms at worst for the 0.1 % they save.
+
+**What the next steps need to know:**
+
+- **C1:** walk a `WorldRoute` by its own minutes instead of stepping from where the hero stands: `At` gives the place,
+  so nothing is lost or gained at a frame's edge, and a check holds it to the old steps. For the weather's slowdown
+  (GM4-P11) go piece by piece: `PieceAt` gives the middle to ask the weather for and whether it is a road; a piece takes
+  its minutes divided by the share of the speed the weather leaves. `ShopRules.Spend` and its 16 oracle cases are C1's.
+- **C2:** a click plans at once, on the game's thread. The end's `GroundAt(…).CarriageRefusal` says why there is no way
+  by carriage; a way that is null though the ground is open has none for another reason.
+- **B3:** a way is saved as its points; `Along` gives it back, or null when the ground has changed. The planner isn't
+  asked for that.
+- **Whoever wires the map:** make one `WorldRoutes` beside the `Continent`, on a thread of its own; it keeps 15 MB. It
+  may be asked from any thread; two questions at once wait for each other.
+- **C8:** the roads' ends join another road of their region within 280 C. A road's end farther from any other is reached
+  only across country, so only once its region is entered. When a region's ground or roads change, the four sums in
+  `WorldRoutesOracleTests.NoJourneyBetweenPlacesIsSlower` (all ways together) are measured again.
+
+**Changed in step B1's files,** with the same answers: `Continent.RegionAt` looks at the maps' boxes first, and
+`ContinentRegion` passes over a road or river whose box is far off, which brings a point's ground down to about 0.12 µs;
+the gaps in the roads are worked out once and kept for the graph, and of two points as near the more northern, then the
+more western is taken instead of the first; the speed on a ground is one function that the planner shares.
+
+**Tests:** `World/WorldRoutesOracleTests` (14: the graph, the lines, the ways, the trips and lists to the last bit; every
+journey) and `World/WorldRoutesTests` (41: along a way, planning again, who may go where, the same answer in any order,
+regions added, the net step by step against the ground, the search against the plainest one there is, pulling straight,
+the old search). Some rules show only on ground made for them: a test region with its own land and roads far out at sea.
+149 mutations, 144 noticed (one by never ending). The other five change no answer: three only save time, one asks again
+which regions a line crosses that its parts were asked for, one is a first look a slower rule repeats.
 
 ### B3: the world in the save
 
@@ -2354,3 +2462,5 @@ What only a person at a real window can check, gathered by the steps as they lan
   cloud session's A3, whose tests were run on these rules. GM4-20 to GM4-23, GM4-26, GM4-39, GM4-45 to GM4-47, GM4-54,
   GM4-56, GM4-58 to GM4-60, GM4-62, GM4-73 and GM4-74 answered; none of GM4's is open. The full runs' counts follow
   (A3-COUNTS).
+- **2026-12-23, B2 done (the branch `gm4-routes`):** the planner and the caravans. No journey of the oracle's is slower
+  than in the old game, on foot they are 8 % shorter on average; faults 1 and 9 of the old game are repaired.

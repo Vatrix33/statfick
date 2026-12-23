@@ -3724,3 +3724,9 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   held to it by a test. Nothing to see yet. A cloud session had built A3 as well; this one stays, with that one's better
   ideas taken over. GM4's answers above recorded; 36 questions open, none of them GM4's. The full runs' counts follow
   (A3-COUNTS). `Docs/Game/World.md`, "How it works", A3.
+- **2026-12-23, GM4 step B2 done: routes, the carriage's planner, caravans (the branch `gm4-routes` on step B1's
+  commit):** the planner always looks for the fastest way (GM4-53), on foot and by carriage. On foot a journey is 8 %
+  shorter than in the old game on average, by carriage 5 %, and none is slower; Dunecross to Nocturne Keep takes 2,895
+  minutes instead of 4,234, as long as the way back. The caravans' ways, hours and fares are the old ones. Off the roads a
+  way crosses only regions the hero has entered, as before (W30). The full runs' counts follow (B2-COUNTS).
+  `Docs/Game/World.md`, "How it works", "B2".

@@ -1573,6 +1573,19 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     the same rule, not "mine, moved towards theirs".
   - What drifts needs a wind in the data: the fit had one, the continent's record none, and the climates came out plausible
     all the same. Compare the fitted world and the game's field by field before believing the shares.
+- 2026-12-23 (the PC, a worker on the branch `gm4-routes`): **GM4 step B2, routes, the carriage's planner, caravans**
+  (`Docs/Game/World.md`, "How it works", "B2"). Gotchas:
+  - A line's minutes hang on the end it is walked from: it is cut into pieces of 5 C from there, each with the ground of its
+    middle. So there and back differ a little, and a line that just misses water one way can touch it the other way.
+  - Ways compared by sums of doubles need a hair's width (1e-7 minutes) before one counts as faster, or the answer hangs on
+    the order of the additions.
+  - On a PC other work runs on, wall time says little: `clock_gettime` with a thread's own clock (3) gave the same numbers
+    each time where the wall clock's had doubled.
+  - In the tests of `Statventure.Game.Tests` `Random` is a namespace: write `new System.Random(…)`.
+  - Code that isn't exported by the old game can still be asked in Node: `Module._extensions[".js"]` wrapped to add the name
+    to the file's exports in memory; no old file is changed.
+  - What only makes a search good, not right (pulling a way straight, moving its corners), no rule's test notices when it
+    breaks: the tests hold the sum of all ways' minutes to what it was.
 
 ## Found elsewhere (not fixed)
 

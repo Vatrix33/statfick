@@ -6075,6 +6075,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   `GameRandom` on it is that session's too. 93 tests of the weather; 281 deliberate breaks: 279 found, and two that
   change no answer (they only save work). `world.pak` and `data.pak` made again. The full runs' counts follow
   (A3-COUNTS). `Docs/Game/World.md`, "How it works", A3.
+- **GM4 step B2: routes, the carriage's planner, caravans (2026-12-23, on the branch `gm4-routes`, on step B1's
+  `7e012964`):** the fastest way between any two points on foot and by carriage (GM4-53), from the records alone
+  (`WorldRoutes` and its parts in `Game/Statventure.Game.Data/World/`): one search over land and roads together, the old
+  planner's own ways weighed against it. No journey of the oracle's is slower than in the old game, every piece of each
+  is over allowed ground, and the 110 caravan trips are equal to the last bit. A `WorldRoute` tells where the hero is
+  after so many minutes and which piece of ground they are on; planning again from the middle of a way begins exactly
+  there. A plan takes 4 ms (median) and 20 ms at worst on foot, 2 and 15 by carriage. `Docs/Game/World.md`, "How it
+  works", "B2". 55 new game tests, 149 mutations, 144 noticed, the other five without an effect; the full runs' counts
+  follow (B2-COUNTS).
 
 ## Milestones
 

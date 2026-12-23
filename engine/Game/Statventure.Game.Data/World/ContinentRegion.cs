@@ -9,9 +9,9 @@ namespace Statventure.Game.Data.World;
 public sealed class ContinentRegion
 {
     readonly double _scale, _reach;
-    readonly Line[] _rivers, _bridges;
+    readonly Lines _rivers, _bridges;
     readonly List<IReadOnlyList<WorldPoint>> _paths;
-    Line[] _roads;
+    Lines _roads;
     readonly ContinentZone _water, _road, _town;
     readonly ContinentZone?[] _closed;
     readonly ContinentZone[] _sites, _zones;
@@ -23,8 +23,8 @@ public sealed class ContinentRegion
         (X0, Y0, X1, Y1) = (record.Origin.X, record.Origin.Y, record.Origin.X + record.Width * _scale, record.Origin.Y + record.Height * _scale);
         _paths = [.. record.Roads.Select(r => r.Points())];
         _roads = RoadLines();
-        _rivers = Lines(record.Rivers.Select(r => (r.Points(), (string?)r.Name, 0.0)));
-        _bridges = Lines(record.Roads.Where(r => r.Bridge > 0).Select(r => (r.Points(), (string?)null, r.Bridge)));
+        _rivers = new(record.Rivers.Select(r => (r.Points(), (string?)r.Name, 0.0)));
+        _bridges = new(record.Roads.Where(r => r.Bridge > 0).Select(r => (r.Points(), (string?)null, r.Bridge)));
 
         // What the zone says of the carriage; the region's and the water's words come before it (Refusal).
         static string Rough(string zone) => $"Rough ground for a carriage: {zone}.";
@@ -63,6 +63,9 @@ public sealed class ContinentRegion
     /// </summary>
     public IReadOnlyList<IReadOnlyList<WorldPoint>> Roads => _paths;
 
+    /// <summary>Where one walks from a road's end to a point of another road near it, each by its road's and its point's number (<see cref="WorldContinent.RoadGap"/>).</summary>
+    internal IReadOnlyList<((int Road, int Point) From, (int Road, int Point) To)> Gaps { get; set; } = [];
+
     /// <summary>One more part of a road between regions (while the continent is made).</summary>
     internal void AddCrossing(IReadOnlyList<WorldPoint> part)
     {
@@ -70,13 +73,16 @@ public sealed class ContinentRegion
         _roads = RoadLines();
     }
 
-    Line[] RoadLines() => Lines(_paths.Select(points => (points, (string?)null, 0.0)));
+    Lines RoadLines() => new(_paths.Select(points => (points, (string?)null, 0.0)));
 
     /// <summary>A point of the region on the continent.</summary>
     public WorldPoint ToContinent(WorldPoint local) => Record.ToContinent(local, _scale);
 
     /// <summary>A point of the continent in the region's own units, wherever it lies.</summary>
     public WorldPoint ToLocal(WorldPoint point) => new((point.X - X0) / _scale, (point.Y - Y0) / _scale);
+
+    /// <summary>Whether a point of the continent is on the region's map, its edges too.</summary>
+    internal bool Holds(WorldPoint point) => point.X >= X0 && point.X <= X1 && point.Y >= Y0 && point.Y <= Y1;
 
     /// <summary>How far a point of the continent lies outside the region's map, in the continent's units; 0 on it (the old <c>rectDistance</c>).</summary>
     public double Outside(WorldPoint point) => JsMath.Hypot(Math.Max(Math.Max(X0 - point.X, 0), point.X - X1), Math.Max(Math.Max(Y0 - point.Y, 0), point.Y - Y1));
@@ -140,7 +146,7 @@ public sealed class ContinentRegion
         if (Near(_roads, local, Record.RoadReach) >= 0)
             terrain = ContinentTerrain.Road;
         else if (Near(_rivers, local, Record.RiverReach) is >= 0 and var line)
-            (terrain, river) = (ContinentTerrain.River, _rivers[line].Name);
+            (terrain, river) = (ContinentTerrain.River, _rivers.All[line].Name);
 
         WorldPlace? place = null;
         WorldSite? site = null;
@@ -171,14 +177,16 @@ public sealed class ContinentRegion
             ContinentTerrain.River => "The carriage cannot ford a river.",
             _ => zone.CarriageRefusal,
         };
-        var speed = terrain switch
-        {
-            ContinentTerrain.Road => SpeedOf(continent.RoadSpeed, bonus, 0, continent.CarriageRoad),
-            ContinentTerrain.River => SpeedOf(continent.RiverSpeed, bonus, bonus.River, continent.CarriageOffRoad),
-            _ => SpeedOf(zone.Speed, bonus, 0, continent.CarriageOffRoad),
-        };
-        return new(this, local, terrain, zone, place, site, shape, river, speed, refusal);
+        return new(this, local, terrain, zone, place, site, shape, river, SpeedOn(terrain, zone.Speed, bonus, continent), refusal);
     }
+
+    /// <summary>How fast one goes on a ground that can be walked, in km/h: on roads and rivers the continent's speed, elsewhere the zone's.</summary>
+    internal static double SpeedOn(ContinentTerrain terrain, double zone, TravelBonus bonus, WorldContinent continent) => terrain switch
+    {
+        ContinentTerrain.Road => SpeedOf(continent.RoadSpeed, bonus, 0, continent.CarriageRoad),
+        ContinentTerrain.River => SpeedOf(continent.RiverSpeed, bonus, bonus.River, continent.CarriageOffRoad),
+        _ => SpeedOf(zone, bonus, 0, continent.CarriageOffRoad),
+    };
 
     // The old speedAt: the bonuses first, one after the other, then the carriage's factor; never slower than the least.
     static double SpeedOf(double ground, TravelBonus bonus, double river, double carriage) =>
@@ -252,7 +260,7 @@ public sealed class ContinentRegion
 
     bool OnBridge(WorldPoint local)
     {
-        foreach (ref readonly var line in _bridges.AsSpan())
+        foreach (ref readonly var line in _bridges.All.AsSpan())
         {
             var t = line.ShareOf(local);
             if (JsMath.Hypot(local.X - (line.X + line.Dx * t), local.Y - (line.Y + line.Dy * t)) <= line.Reach)
@@ -264,30 +272,60 @@ public sealed class ContinentRegion
     static double Distance(WorldPoint a, WorldPoint b) => JsMath.Hypot(b.X - a.X, b.Y - a.Y);
 
     // The first line within reach of a point, or -1 (the old nearSegments).
-    static int Near(Line[] lines, WorldPoint at, double reach)
+    static int Near(Lines all, WorldPoint at, double reach)
     {
         var limit = reach * reach;
-        for (var i = 0; i < lines.Length; i++)
+        var lines = all.All;
+        foreach (ref readonly var path in all.Paths.AsSpan())
         {
-            ref readonly var line = ref lines[i];
-            if (at.X < line.Left - reach || at.X > line.Right + reach || at.Y < line.Top - reach || at.Y > line.Bottom + reach)
+            if (!path.Box.Near(at, reach))
                 continue;
-            var t = line.ShareOf(at);
-            double dx = at.X - (line.X + line.Dx * t), dy = at.Y - (line.Y + line.Dy * t);
-            if (dx * dx + dy * dy <= limit)
-                return i;
+            for (var i = path.First; i < path.End; i++)
+            {
+                ref readonly var line = ref lines[i];
+                if (!line.Box.Near(at, reach))
+                    continue;
+                var t = line.ShareOf(at);
+                double dx = at.X - (line.X + line.Dx * t), dy = at.Y - (line.Y + line.Dy * t);
+                if (dx * dx + dy * dy <= limit)
+                    return i;
+            }
         }
         return -1;
     }
 
-    static Line[] Lines(IEnumerable<(IReadOnlyList<WorldPoint> Points, string? Name, double Reach)> paths) =>
-        [.. paths.SelectMany(p => p.Points.Skip(1).Select((to, i) => new Line(p.Points[i], to, p.Name, p.Reach)))];
+    /// <summary>The lines of roads or rivers, path after path, and each path's box, which most points are far from.</summary>
+    sealed class Lines
+    {
+        public readonly Line[] All;
+        public readonly (Box Box, int First, int End)[] Paths;
+
+        public Lines(IEnumerable<(IReadOnlyList<WorldPoint> Points, string? Name, double Reach)> paths)
+        {
+            List<Line> all = [];
+            List<(Box, int, int)> boxes = [];
+            foreach (var (points, name, reach) in paths)
+            {
+                var first = all.Count;
+                for (var i = 1; i < points.Count; i++)
+                    all.Add(new(points[i - 1], points[i], name, reach));
+                boxes.Add((new(points.Min(p => p.X), points.Min(p => p.Y), points.Max(p => p.X), points.Max(p => p.Y)), first, all.Count));
+            }
+            (All, Paths) = ([.. all], [.. boxes]);
+        }
+    }
+
+    readonly record struct Box(double Left, double Top, double Right, double Bottom)
+    {
+        /// <summary>Whether a point is no farther from the box than <paramref name="reach"/> on either axis.</summary>
+        public bool Near(WorldPoint at, double reach) => !(at.X < Left - reach || at.X > Right + reach || at.Y < Top - reach || at.Y > Bottom + reach);
+    }
 
     /// <summary>A straight part of a road or river, with its box.</summary>
     readonly struct Line(WorldPoint from, WorldPoint to, string? name, double reach)
     {
         public readonly double X = from.X, Y = from.Y, Dx = to.X - from.X, Dy = to.Y - from.Y;
-        public readonly double Left = Math.Min(from.X, to.X), Right = Math.Max(from.X, to.X), Top = Math.Min(from.Y, to.Y), Bottom = Math.Max(from.Y, to.Y);
+        public readonly Box Box = new(Math.Min(from.X, to.X), Math.Min(from.Y, to.Y), Math.Max(from.X, to.X), Math.Max(from.Y, to.Y));
         readonly double _length = (to.X - from.X) * (to.X - from.X) + (to.Y - from.Y) * (to.Y - from.Y);
         public readonly string? Name = name;
         public readonly double Reach = reach;

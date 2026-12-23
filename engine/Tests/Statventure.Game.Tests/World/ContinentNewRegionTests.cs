@@ -19,6 +19,9 @@ public class ContinentNewRegionTests
         return (drafts, new(WorldTables.Load(world.Data)));
     });
 
+    /// <summary>The continent with the three regions as drafted.</summary>
+    internal static Continent Drafted => Made.Value.World;
+
     static string Text(JsonElement e, string name) => e.GetProperty(name).GetString()!;
     static double Number(JsonElement e, string name) => e.GetProperty(name).GetDouble();
     static WorldPoint At(JsonElement e) => new(Number(e, "x"), Number(e, "y"));

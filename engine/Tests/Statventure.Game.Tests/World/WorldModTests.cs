@@ -16,7 +16,7 @@ public class WorldModTests
 {
     static readonly ModInfo Info = new() { Name = "The Ember Isles", Author = "A Modder", Version = "1.0", Description = "Isles in the south." };
 
-    static WorldRegion Isles => new()
+    internal static WorldRegion Isles => new()
     {
         Name = "Ember Isles", Order = 500, Origin = new(3000, 14000), Width = 800, Height = 600, Title = "Where embers fall", TitleEmphasis = "embers",
         Description = "A chain of warm isles.", Levels = new(20, 30), Start = new(400, 60), Climate = "ember-isles", Land = "ember-isles", Theme = "cinder-isle",
