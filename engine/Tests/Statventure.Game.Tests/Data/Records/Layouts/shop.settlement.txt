@@ -1,0 +1,7 @@
+shop.settlement 1
+  1 window: int32 = 0
+  2 blacksmith: list<shop.entry> = []
+  3 tailor: list<shop.entry> = []
+  4 general: list<shop.entry> = []
+  5 tower: list<shop.entry> = []
+  6 spells: list<string> = []

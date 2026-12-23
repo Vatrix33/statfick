@@ -2,7 +2,8 @@
    GM6 step A1), with the draws it took: every settlement at three levels, a castle city and a town at every level band's
    ends, forges that repeat a piece and are asked again. All of a settlement's shelves are filled at once, so a castle
    city's have its Magic Tower's staffs, wands and spells among them (GM7's), and the counts of the General Store's goods are
-   drawn last. And which saved shelves are kept, and which are filled anew. */
+   drawn last. Which saved shelves are kept, and which are filled anew. And the spells a Magic Tower's are drawn from, each
+   with its tier, in the order the draws pick by. */
 const goods = require("../shared/town/goods.cjs");
 module.exports = {
   where: "node",
@@ -40,11 +41,13 @@ module.exports = {
     keep("another region's offer", { blacksmith: swap(5, mary) }); keep("a sword at the Tailor's", { tailor: swap(0, sword) }); keep("no Tailor's shelf", { tailor: () => null });
     keep("a potion at the General Store", { general: swap(0, "consumable-antidote") }); keep("an item nobody knows", { general: swap(0, "consumable-nothing") });
     keep("no spells", { spells: () => [] }, { castle: true });
+    list.push({ list: "spells" });
     return list;
   },
   async run(input) {
     const town = require("../shared/town/visit.cjs");
     await town.ready();
+    if (input.list) return town.json("spells.filter(spell => spell.shopAvailable !== false && Number.isFinite(spell.priceSilver)).map(spell => [spell.id, spell.tier])");
     const vampire = input.place[1] === "nocturne-keep" ? { vampire: 1 } : {};
     const stock = input.stock && Object.fromEntries(Object.entries(input.stock).filter(([, shelf]) => shelf));
     town.begin({ hero: { level: input.level, classes: vampire }, place: input.place, seed: input.seed, ...(stock ? { stock } : {}) });

@@ -1,0 +1,3 @@
+shop.entry 1
+  1 item: string = ""
+  2 quantity: int32 = 0

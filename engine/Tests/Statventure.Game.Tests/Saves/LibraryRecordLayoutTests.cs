@@ -24,7 +24,8 @@ public class LibraryRecordLayoutTests
     /// part and its model, the preset); since GM3 step 3 the forge's eleven kinds with their parts and helpers (21 types);
     /// since GM3 step 8 the union's 103 new subtypes (126) with Turning Seasons' two helpers, the artifact with its ramp and
     /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
-    /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body).
+    /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body);
+    /// since GM6 step A3 the shops' goods.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -38,7 +39,8 @@ public class LibraryRecordLayoutTests
              "forge.stone", "forge.stone.tones", "forge.tone", "forge.weapon",
              "item.artifact", "item.artifact.ramp", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
-             "race", "race.modifiers", "race.passive", "race.swatch", "save.game"],
+             "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
+             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
             LibraryRecords.Types.Keys);
         Assert.Equal(126, Data.Effects.Effect.Types.Count);
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
@@ -110,6 +112,8 @@ public class LibraryRecordLayoutTests
         LibraryRecords.Ensure("ser-alrik-played", Played);
         // And GM3 step 12's: the played hero with gear (save.game 2 holding actor.sheet 2).
         LibraryRecords.Ensure("ser-alrik-geared", Played with { Hero = ActorSheetTests.Geared with { Race = "human" } });
+        // GM6 step A3's: a castle city's and a town's goods and an Apothecary's.
+        LibraryRecords.Ensure("two-settlements", StockMakerTests.Stocked);
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {

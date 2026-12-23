@@ -1,0 +1,5 @@
+shop.apothecary 1
+  1 window: int32 = 0
+  2 potions: list<shop.entry> = []
+  3 ingredients: list<shop.entry> = []
+  4 recipes: list<string> = []

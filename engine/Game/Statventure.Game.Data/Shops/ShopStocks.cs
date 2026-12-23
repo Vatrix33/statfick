@@ -1,0 +1,93 @@
+using Statventure.Records;
+
+namespace Statventure.Game.Data.Shops;
+
+/// <summary>
+/// The goods of every shop that was looked into (<c>shop.stocks</c>; GM6 step A3; the old <c>shopState</c>), for the save to
+/// hold (GM6-P10): each settlement's by its id, the Apothecary's apart from the others', each with the window it was made
+/// in (GM6-P5). Made and renewed by <see cref="StockMaker"/>.
+/// </summary>
+[NotAPackKind]
+[Help("The goods of every shop that was looked into.")]
+[Record("shop.stocks", 1)]
+public sealed record ShopStocks
+{
+    [Field(1)] [Help("Each settlement's shelves but its Apothecary's, by the settlement's id.")]
+    public IReadOnlyDictionary<string, SettlementStock> Settlements { get; init; } = new Dictionary<string, SettlementStock>();
+
+    [Field(2)] [Help("Each settlement's Apothecary's shelves, by the settlement's id.")]
+    public IReadOnlyDictionary<string, ApothecaryStock> Apothecaries { get; init; } = new Dictionary<string, ApothecaryStock>();
+
+    /// <summary>These with a settlement's shelves in place of the ones it had.</summary>
+    public ShopStocks With(string settlement, SettlementStock stock) => this with { Settlements = With(Settlements, settlement, stock) };
+
+    /// <summary>These with an Apothecary's shelves in place of the ones it had.</summary>
+    public ShopStocks With(string settlement, ApothecaryStock stock) => this with { Apothecaries = With(Apothecaries, settlement, stock) };
+
+    static Dictionary<string, T> With<T>(IReadOnlyDictionary<string, T> stocks, string settlement, T stock) => new(stocks) { [settlement] = stock };
+
+    public bool Equals(ShopStocks? other) => other is not null && Same(Settlements, other.Settlements) && Same(Apothecaries, other.Apothecaries);
+
+    public override int GetHashCode() => HashCode.Combine(Settlements.Count, Apothecaries.Count);
+
+    static bool Same<T>(IReadOnlyDictionary<string, T> a, IReadOnlyDictionary<string, T> b) where T : class =>
+        a.Count == b.Count && a.All(pair => b.TryGetValue(pair.Key, out var value) && pair.Value.Equals(value));
+}
+
+/// <summary>
+/// What the Blacksmith, the Tailor, the General Store and the Magic Tower of one settlement have (<c>shop.settlement</c>), all
+/// made in one go. A sold-out good stays on its shelf with 0 left.
+/// </summary>
+[NotAPackKind]
+[Help("What a settlement's shops have.")]
+[Record("shop.settlement", 1)]
+public sealed record SettlementStock
+{
+    /// <summary>The window these goods were made in (<see cref="StockRules.Window"/>): when it is over they are gone.</summary>
+    [Field(1)] [Help("The window of the game's clock the goods were made in, counted from the start of day 1.")] public int Window { get; init; }
+    [Field(2)] [Help("The Blacksmith's weapons and armour.")] public IReadOnlyList<ShopEntry> Blacksmith { get; init; } = [];
+    [Field(3)] [Help("The Tailor's clothing.")] public IReadOnlyList<ShopEntry> Tailor { get; init; } = [];
+    [Field(4)] [Help("The General Store's goods.")] public IReadOnlyList<ShopEntry> General { get; init; } = [];
+    [Field(5)] [Help("The Magic Tower's staffs and wands (a castle city's).")] public IReadOnlyList<ShopEntry> Tower { get; init; } = [];
+    [Field(6)] [Help("The spells the Magic Tower teaches, by id (a castle city's).")] public IReadOnlyList<string> Spells { get; init; } = [];
+
+    public bool Equals(SettlementStock? other) =>
+        other is not null && Window == other.Window && Blacksmith.SequenceEqual(other.Blacksmith) && Tailor.SequenceEqual(other.Tailor)
+            && General.SequenceEqual(other.General) && Tower.SequenceEqual(other.Tower) && Spells.SequenceEqual(other.Spells, StringComparer.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(Window, Blacksmith.Count, Tailor.Count, General.Count, Tower.Count, Spells.Count);
+}
+
+/// <summary>
+/// What a settlement's Apothecary has (<c>shop.apothecary</c>) besides the Health and Mana Potions, which are always there and
+/// never run out (<see cref="StockMaker.AlwaysAtApothecary"/>).
+/// </summary>
+[NotAPackKind]
+[Help("What a settlement's Apothecary has besides the Health and Mana Potions.")]
+[Record("shop.apothecary", 1)]
+public sealed record ApothecaryStock
+{
+    /// <summary>The window these goods were made in, as <see cref="SettlementStock.Window"/>.</summary>
+    [Field(1)] [Help("The window of the game's clock the goods were made in, counted from the start of day 1.")] public int Window { get; init; }
+    [Field(2)] [Help("Its potions and poisons.")] public IReadOnlyList<ShopEntry> Potions { get; init; } = [];
+    [Field(3)] [Help("Its ingredients: every common one, then the region's rarer ones.")] public IReadOnlyList<ShopEntry> Ingredients { get; init; } = [];
+
+    /// <summary>The recipes offered, by product. One the hero has learned since stays in the list and isn't offered.</summary>
+    [Field(4)] [Help("The recipes it offers, by the ids of what they make.")] public IReadOnlyList<string> Recipes { get; init; } = [];
+
+    public bool Equals(ApothecaryStock? other) =>
+        other is not null && Window == other.Window && Potions.SequenceEqual(other.Potions) && Ingredients.SequenceEqual(other.Ingredients)
+            && Recipes.SequenceEqual(other.Recipes, StringComparer.Ordinal);
+
+    public override int GetHashCode() => HashCode.Combine(Window, Potions.Count, Ingredients.Count, Recipes.Count);
+}
+
+/// <summary>One good on a shelf (<c>shop.entry</c>): an item and how many are left.</summary>
+[NotAPackKind]
+[Help("One good on a shelf.")]
+[Record("shop.entry", 1)]
+public sealed record ShopEntry
+{
+    [Field(1)] [Help("The item, by its id.")] public string Item { get; init; } = "";
+    [Field(2)] [Help("How many are left; 0: sold out.")] public int Quantity { get; init; }
+}
