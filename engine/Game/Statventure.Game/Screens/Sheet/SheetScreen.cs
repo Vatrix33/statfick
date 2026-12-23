@@ -6,6 +6,7 @@ using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Figures;
+using Statventure.Game.Screens.Battle;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Races;
 using Statventure.Game.Settings;
@@ -115,6 +116,9 @@ public sealed class SheetScreen : IGameScreen
         Q("#menu-button").AddEventListener("click", _ => ui.Commands.Run(GameUi.MenuCommand));
         // The rail's tools enabled so far (Q34): the Inventory (GM3 step 15).
         Q("#inventory-open-button").AddEventListener("click", _ => ui.Commands.Run(InventoryCommand));
+        // The battle's two (GM5 step C2): back to the one that waits, and Dev Mode's combat test.
+        Q("#combat-view-toggle").AddEventListener("click", _ => ui.Commands.Run(BattleScreen.OpenCommand));
+        Q("#combat-open-button").AddEventListener("click", _ => ui.Commands.Run(BattleScreen.SetupCommand));
         Wire();
         ui.Commands.Register(OpenCommand, _ => OpenSheet(), () => parts.Session.Current is not null);
         ui.Commands.Register(EquipCommand, Equip, () => parts.Session.Current is not null);
@@ -122,6 +126,11 @@ public sealed class SheetScreen : IGameScreen
         parts.Session.Opened += Opened;
         parts.Session.Closed += Closed;
         parts.Session.Saved += Saved;
+        parts.Session.BattleChanged += () =>
+        {
+            if (_showing)
+                Render();
+        };
         parts.Settings.Changed += SettingChanged;
         ui.StatusShown += StatusShown;
     }
@@ -259,6 +268,21 @@ public sealed class SheetScreen : IGameScreen
 
     bool DevMode => _parts!.Settings.DevMode;
 
+    /// <summary>Whether the sheet can only be read: a battle is being fought (GM5-11, GM5-15).</summary>
+    bool Locked => _parts!.Session.InBattle;
+
+    const string HandControls = "#exp-form input, #exp-form button, .resource-adjust-button, #hp-adjust, #mana-adjust, .resource-restore-button, #restore-button";
+
+    /// <summary>A control's state by its own rule; during a battle every one is locked, and its tooltip says so.</summary>
+    void Allow(UiElement control, bool allowed)
+    {
+        control.ToggleAttribute("disabled", !allowed || Locked);
+        if (Locked)
+            control.SetAttribute("title", BattleTexts.Locked);
+        else if (control.GetAttribute("title") == BattleTexts.Locked)
+            control.RemoveAttribute("title");
+    }
+
     /// <summary>
     /// The open hero shown (the old <c>updateDerivedValues</c>, <c>updateBonusInputs</c>, <c>updateEditingControls</c> and
     /// <c>updateRaceHero</c>): every number from <see cref="ActorRules.Evaluate"/>, written as the old page writes it
@@ -277,10 +301,10 @@ public sealed class SheetScreen : IGameScreen
         Text("#page-title", save.Name);
         Text("#hero-standing", SheetTexts.Standing(race, hero));
         var seal = Q("#race-select-button");
-        var title = SheetTexts.SealTitle(race, dev);
+        var title = Locked ? BattleTexts.Locked : SheetTexts.SealTitle(race, dev);
         seal.SetAttribute("title", title);
         seal.SetAttribute("aria-label", title);
-        seal.ToggleAttribute("disabled", !dev);
+        seal.ToggleAttribute("disabled", !dev || Locked);
         seal.SetStyle("--race-accent", race?.Accent ?? "var(--ember)");
         // The race's emblem picture (Q36, GM2 step 10), else the ✦.
         Q(".hero-sigil-fallback").Hidden = _pictures!.Show(Q("#race-icon"), race?.Emblem);
@@ -306,7 +330,7 @@ public sealed class SheetScreen : IGameScreen
         // Level, HP and Mana.
         Text("#level-value", SheetTexts.Value(hero.Level));
         Text(".level-card .level-cap", SheetTexts.Cap(values));
-        Q("#level-up-button").ToggleAttribute("disabled", !values.LevelUpEnabled);
+        Allow(Q("#level-up-button"), values.LevelUpEnabled);
         Q("#level-icon").ToggleClass("has-level-up", values.LevelUpAlert);
         Text("#hp-current", SheetTexts.Value(values.Hp));
         Text("#hp-max", SheetTexts.Value(values.MaxHp));
@@ -325,7 +349,7 @@ public sealed class SheetScreen : IGameScreen
         foreach (var input in All(".defense-bonus-input"))
         {
             Field(input, SheetTexts.Number(values.ShownDefenseBonuses[input.GetAttribute("data-defense")!]));
-            input.ToggleAttribute("disabled", !dev);
+            Allow(input, dev);
         }
 
         // The eight attributes, the free points and the respec.
@@ -333,29 +357,43 @@ public sealed class SheetScreen : IGameScreen
         {
             var input = Q($"#stat-{key}");
             Field(input, SheetTexts.Number(values.BaseAttributes[key]));
-            input.ToggleAttribute("disabled", !dev);
+            Allow(input, dev);
             var bonus = Q($"#stat-permanent-bonus-{key}");
             Field(bonus, SheetTexts.Number(values.ShownBonuses[key]));
-            bonus.ToggleAttribute("disabled", !dev);
+            Allow(bonus, dev);
             var current = values.CurrentAttributes[key];
             Text($"#stat-current-{key}", SheetTexts.Number(current));
             var card = input.Ancestors().First(e => e.HasClass("stat-card"));
             card.Descendants().First(e => e.Matches(".stat-bar span")).SetStyle("width", SheetTexts.StatBar(current));
         }
         foreach (var stepper in All(".stat-stepper"))
-            stepper.ToggleAttribute("disabled", stepper.GetAttribute("data-action") == "decrease" ? !dev : !values.RaiseEnabled);
+            Allow(stepper, stepper.GetAttribute("data-action") == "decrease" ? dev : values.RaiseEnabled);
         Text("#points-value", SheetTexts.Number(hero.FreePoints));
-        Q("#respec-button").ToggleAttribute("disabled", !values.RespecEnabled);
+        Allow(Q("#respec-button"), values.RespecEnabled);
         Q("#stats-grid").ToggleClass("is-locked", !dev);
 
         // The purse: only Dev Mode edits it by hand.
         foreach (var input in All(".currency-input"))
         {
             Field(input, SheetTexts.Number(hero.Purse[Coin(input)]));
-            input.ToggleAttribute("disabled", !dev);
+            Allow(input, dev);
             input.Ancestors().First(e => e.HasClass("sidebar-currency")).SetAttribute("title", dev ? "" : "Enable Dev Mode to edit money");
         }
         Q(".sidebar-purse").ToggleClass("is-locked", !dev);
+
+        // What everyone may do outside a battle: HP and Mana by hand, and Dev Mode's EXP.
+        foreach (var control in All(HandControls))
+            Allow(control, true);
+
+        // The battle's two buttons (GM5 step C2; combat.js 6220–6222). The way back says when the battle needs the player, and
+        // pulses then (GM5-53; the old one did all the time: game.css's is-active, still with reduced motion).
+        var battle = _parts.Session.Battle;
+        var (call, calls) = BattleTexts.Call(battle);
+        var back = Q("#combat-view-toggle");
+        Text("#combat-view-toggle", call);
+        back.ToggleAttribute("disabled", battle is null);
+        back.ToggleClass("is-active", calls);
+        Q("#combat-open-button").ToggleAttribute("disabled", battle is not null);
 
         // Dev Mode's own controls.
         foreach (var control in All("[data-dev-only]"))
@@ -373,13 +411,14 @@ public sealed class SheetScreen : IGameScreen
         foreach (var slot in Data.Actors.EquipmentSlots.All)
         {
             var content = Q($"#{DollSlots.ContentId(slot)}");
-            var (markup, blocked, item) = Items is { } items ? DollSlots.Content(slot, hero, items, _context) : (DollSlots.Empty, false, null);
+            var (markup, blocked, item) = Items is { } items ? DollSlots.Content(slot, hero, items, _context, Locked) : (DollSlots.Empty, false, null);
             content.Ancestors().First(e => e.HasClass("equipment-slot")).ToggleClass("is-blocked", blocked);
             if (_slotMarkup.GetValueOrDefault(slot) == markup)
                 continue;
             HideSlotPicture(slot);
             _slotMarkup[slot] = markup;
-            Statventure.UI.Dom.Markup.SetInnerHtml(content, markup);
+            // The locks end while the player may be in a slot (GM5-51).
+            FocusKept.Over(content, () => Statventure.UI.Dom.Markup.SetInnerHtml(content, markup));
             if (item is not null && content.Descendants().FirstOrDefault(e => e.HasClass("equipment-slot-picture")) is { } picture)
                 ItemViews.ShowStill(picture, item);
             // A forged piece's tooltip placed beside the slot when the pointer enters it or it takes the focus (4161).
@@ -454,11 +493,28 @@ public sealed class SheetScreen : IGameScreen
     {
         if (action.Message is not { } message)
             return;
+        if (Refused())
+            return;
         InventoryStatus(message, action.Success);
         if (action.Success)
             Act(message, _ => action.Sheet, sound);
         else
             _parts!.Ui.Sound(SoundNames.Refused);
+    }
+
+    /// <summary>
+    /// Whether a battle forbids it: then it sounds <c>ui-refused</c> and says so where it was tried, on the sheet's status line
+    /// or the inventory's (GM5-11, GM5-15). Every change of the hero by the sheet goes through <see cref="Act"/> or
+    /// <see cref="Gear"/>, which ask here, whatever the controls show.
+    /// </summary>
+    bool Refused()
+    {
+        if (!Locked)
+            return false;
+        InventoryStatus(BattleTexts.Locked, success: false);
+        StatusShown(BattleTexts.Locked, StatusKind.Problem);
+        _parts!.Ui.Sound(SoundNames.Refused);
+        return true;
     }
 
     /// <summary>An equip's sound by the item's category (GM3 step 17): a weapon's, an artifact's, else armour's (a shield's too).</summary>
@@ -521,7 +577,7 @@ public sealed class SheetScreen : IGameScreen
         if (session.Current is not { } save)
             return false;
         var next = act(save.Hero);
-        if (ReferenceEquals(next, save.Hero))
+        if (ReferenceEquals(next, save.Hero) || Refused())
             return false;
         session.Change(current => current with { Hero = next });
         if (sound is not null)

@@ -5,6 +5,7 @@ using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Sounds;
+using Statventure.Game.Ui;
 using Statventure.Packs;
 using Statventure.UI.Dom;
 
@@ -33,6 +34,7 @@ public sealed class CatalogueScreen : IGameScreen
     UiElement? _layer, _list, _search;
     (VirtualFileSystem Data, ItemRules Items, SheetContext Context, CatalogueSamples Samples)? _rules;
     string _filter = "all";
+    bool _locked;
     EquipmentSlot? _slot;
 
     /// <summary>The item pictures (GM3-P36): none until the live views (step 20); a test's own.</summary>
@@ -74,6 +76,12 @@ public sealed class CatalogueScreen : IGameScreen
                 _filter = "all";
                 ShowFilter();
             }
+        };
+        // Open while a battle goes on (GM5-51), its buttons are free again as soon as that is decided.
+        parts.Session.Saved += () =>
+        {
+            if (IsOpen && _locked != parts.Session.InBattle)
+                Render();
         };
         parts.Session.Closed += () => ui.Windows.Close(layer);
     }
@@ -142,7 +150,7 @@ public sealed class CatalogueScreen : IGameScreen
     {
         if (_parts!.Session.Current is not { } save || Rules() is not { } rules)
             return null;
-        return new InventoryState(rules.Items, save.Hero, rules.Context, _parts.Settings.DevMode);
+        return new InventoryState(rules.Items, save.Hero, rules.Context, _parts.Settings.DevMode, _parts.Session.InBattle);
     }
 
     /// <summary>The old <c>renderAvailableItems</c>: the list (<see cref="CatalogueMarkup.List"/>), each row's picture and button.</summary>
@@ -153,7 +161,8 @@ public sealed class CatalogueScreen : IGameScreen
         var (html, rows) = CatalogueMarkup.List(state, Rules()!.Value.Samples, _filter, _slot, _search!.Value);
         foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
             Views.Hide(surface);
-        Markup.SetInnerHtml(_list, html);
+        _locked = state.InBattle;
+        FocusKept.Over(_list, () => Markup.SetInnerHtml(_list, html));
         var articles = _list.ElementChildren.Where(e => e.HasClass("available-item")).ToList();
         for (var i = 0; i < articles.Count; i++)
             Wire(articles[i], rows[i]);
@@ -179,7 +188,8 @@ public sealed class CatalogueScreen : IGameScreen
     void Take(CatalogueRow row)
     {
         var parts = _parts!;
-        if (parts.Session.Current is null || State() is not { } state)
+        // Nothing comes into the pack during a battle (GM5 step C2): the row's button is grey and says so.
+        if (parts.Session.Current is null || parts.Session.InBattle || State() is not { } state)
             return;
         var forge = state.Items.Forge;
         var level = CatalogueMarkup.ForgeLevel(state, masterwork: row.Action == CatalogueAction.ForgeMasterwork);

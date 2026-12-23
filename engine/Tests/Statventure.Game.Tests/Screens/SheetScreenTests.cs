@@ -241,9 +241,9 @@ public class SheetScreenTests
         Assert.False(s.Q("#level-up-button").IsDisabled);
         var seal = s.Q("#race-select-button");
         Assert.Equal(("Human · Change race", false), (seal.GetAttribute("title"), seal.IsDisabled));
-        // The Combat tool shows in Dev Mode, still disabled until GM5.
+        // The Combat tool shows in Dev Mode: it opens the combat test (GM5 step C2: BattleScreenTests).
         Assert.False(s.Q("#combat-open-button").Hidden);
-        Assert.True(s.Q("#combat-open-button").IsDisabled);
+        Assert.False(s.Q("#combat-open-button").IsDisabled);
         s.Parts.Settings.DevMode = false;
         Assert.All(s.Document.QuerySelectorAll("[data-dev-only]"), c => Assert.True(c.Hidden));
         Assert.True(seal.IsDisabled);
@@ -608,9 +608,10 @@ public class SheetScreenTests
         var tools = s.Document.QuerySelectorAll(".main-tools-actions .spellbook-button").ToList();
         Assert.Equal(["map-open-button", "combat-open-button", "spellbook-open-button", "inventory-open-button", "companions-open-button", "classes-open-button", "skills-open-button", "passives-open-button"], tools.Select(t => t.Id));
         Assert.Equal(["Map", "Combat", "Spell book", "Inventory", "Companions", "Classes", "Skills", "Passives"], tools.Select(t => t.Descendants().First(e => e.Tag == "strong").TextContent));
-        // The Inventory's milestone came with GM3 step 15 (Q34's rule): it opens the inventory (InventoryScreenTests).
-        Assert.All(tools.Where(t => t.Id != "inventory-open-button"), t => Assert.True(t.IsDisabled));
-        Assert.False(s.Q("#inventory-open-button").IsDisabled);
+        // The Inventory's milestone came with GM3 step 15 (Q34's rule): it opens the inventory (InventoryScreenTests). The
+        // combat test's came with GM5 step C2; it is hidden outside Dev Mode.
+        Assert.All(tools, t => Assert.Equal(t.Id is not ("inventory-open-button" or "combat-open-button"), t.IsDisabled));
+        Assert.True(s.Q("#combat-open-button").Hidden);
         Assert.True(s.Q("#combat-open-button").HasAttribute("data-dev-only"));
         Assert.Equal(("0 / 3", "No companions recruited yet."), (s.Q("#companion-count").TextContent, s.Q(".companion-empty").TextContent));
         Assert.Equal(["Silver", "Gold", "Platinum"], s.Document.QuerySelectorAll(".currency-name").Select(e => e.TextContent));
