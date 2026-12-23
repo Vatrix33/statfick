@@ -124,7 +124,10 @@ public readonly record struct Border(Vector4 Widths, Color Color, BorderStyle St
 /// <summary>One side of a border.</summary>
 public readonly record struct BorderSide(float Width, Color Color, BorderStyle Style = BorderStyle.Solid)
 {
-    public bool IsVisible => Width > 0 && Style != BorderStyle.None && Color.A > 0;
+    public bool IsVisible => IsPresent && Color.A > 0;
+
+    /// <summary>It has a width and a style, whatever its colour: a transparent one still takes its room (Blink's BorderEdge::PresentButInvisible).</summary>
+    public bool IsPresent => Width > 0 && Style != BorderStyle.None;
 }
 
 /// <summary>A border whose sides can differ in width, colour and style (they meet on the corners' diagonals, as in browsers).</summary>
@@ -132,23 +135,29 @@ public readonly record struct BorderSides(BorderSide Top, BorderSide Right, Bord
 {
     public bool IsVisible => Top.IsVisible || Right.IsVisible || Bottom.IsVisible || Left.IsVisible;
 
-    /// <summary>The sides as one colour and style, when every visible side agrees.</summary>
+    /// <summary>
+    /// The sides as one colour and style, when every visible side agrees and none is there but transparent (then the
+    /// visible ones end on the corners' diagonals: BoxBorderPainter::ComputeBorderProperties, Chromium 152).
+    /// </summary>
     public Border? Uniform
     {
         get
         {
+            if (!IsVisible)
+                return Border.None;
             BorderSide? first = null;
             foreach (var side in new[] { Top, Right, Bottom, Left })
             {
-                if (!side.IsVisible)
+                if (!side.IsPresent)
                     continue;
+                // A transparent one never agrees with a visible one, whose colour has an alpha.
                 if (first is { } f && (f.Color != side.Color || f.Style != side.Style))
                     return null;
                 first ??= side;
             }
             if (first is not { } uniform)
                 return Border.None;
-            float W(BorderSide s) => s.IsVisible ? s.Width : 0;
+            static float W(BorderSide s) => s.IsPresent ? s.Width : 0;
             return new Border(new Vector4(W(Top), W(Right), W(Bottom), W(Left)), uniform.Color, uniform.Style);
         }
     }

@@ -425,7 +425,8 @@ public sealed partial class Canvas : IDisposable
         }
         else
             primitive.Color = background.Color.Premultiplied;
-        float W(BorderSide side) => side.IsVisible ? side.Width : 0;
+        // A side that is there but not to be seen (a transparent colour) keeps its width: the others end on its corners.
+        float W(BorderSide side) => side.IsPresent ? side.Width : 0;
         primitive.Border = new Vector4(W(sides.Top), W(sides.Right), W(sides.Bottom), W(sides.Left));
         primitive.BorderColor = Vector4.One;
         // The side colours ride in the gradient buffer (kind 2): colours 0-3 are top, right, bottom,
@@ -441,7 +442,7 @@ public sealed partial class Canvas : IDisposable
             gradient.Colors[i * 4 + 1] = color.Y;
             gradient.Colors[i * 4 + 2] = color.Z;
             gradient.Colors[i * 4 + 3] = color.W;
-            if (all[i].Style == BorderStyle.Dashed)
+            if (all[i].IsVisible && all[i].Style == BorderStyle.Dashed)
                 dashed |= 1u << i;
             widest = MathF.Max(widest, W(all[i]));
         }
