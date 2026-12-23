@@ -112,16 +112,16 @@ public partial class ShopReferenceTests
         },
     };
 
-    static void ToEnd(ShopWindow w, string selector)
+    internal static void ToEnd(ShopWindow w, string selector)
     {
         w.Q(selector).ScrollTop = 100000;
         w.H.Frame();
     }
 
-    static void Point(ShopWindow w, UiElement row) => w.H.Move(w.H.Middle(row));
+    internal static void Point(ShopWindow w, UiElement row) => w.H.Move(w.H.Middle(row));
 
     /// <summary>A press takes the focus, so the details are the pressed row's; then "Sell".</summary>
-    static void PressAndAgree(ShopWindow w, string selector)
+    internal static void PressAndAgree(ShopWindow w, string selector)
     {
         w.Q(selector).Focus();
         w.Press(selector);
@@ -132,17 +132,17 @@ public partial class ShopReferenceTests
 
     // ---------- The captures ----------
 
-    static readonly Dictionary<float, Lazy<JsonElement>> Captures = new[] { 1f, 1.65f }.ToDictionary(scale => scale, scale => new Lazy<JsonElement>(() =>
+    internal static readonly Dictionary<float, Lazy<JsonElement>> Captures = new[] { 1f, 1.65f }.ToDictionary(scale => scale, scale => new Lazy<JsonElement>(() =>
     {
         var path = Path.Combine(Path.GetDirectoryName(Golden.GoldenPath("x"))!, $"town-ui{(scale == 1 ? "" : "@" + scale.ToString(CultureInfo.InvariantCulture))}.json.gz");
         using var stream = new GZipStream(File.OpenRead(path), CompressionMode.Decompress);
         return JsonDocument.Parse(stream).RootElement;
     }));
 
-    static JsonElement Captured(float scale, string name) => Captures[scale].Value.GetProperty("states").EnumerateArray().Single(state => state.GetProperty("name").GetString() == name);
+    internal static JsonElement Captured(float scale, string name) => Captures[scale].Value.GetProperty("states").EnumerateArray().Single(state => state.GetProperty("name").GetString() == name);
 
     /// <summary>A captured page as elements, each with where it lay, each text with where its lines lay (CSS px).</summary>
-    sealed class OldPage
+    internal sealed class OldPage
     {
         readonly Dictionary<UiNode, IReadOnlyList<RectF>> _places = [];
 
@@ -150,7 +150,7 @@ public partial class ShopReferenceTests
         {
             var document = new UiDocument(NoFonts);
             Markup.SetInnerHtml(document.Body, state.GetProperty("markup").GetString()!);
-            Window = document.QuerySelector("#shop-modal")!;
+            Window = document.QuerySelector(".modal-layer")!;
             List<UiElement> elements = [document.Root, document.Body, .. document.Body.Descendants()];
             var boxes = state.GetProperty("elements").EnumerateArray().ToList();
             Assert.Equal(boxes.Count, elements.Count);
@@ -200,7 +200,7 @@ public partial class ShopReferenceTests
     /// In the old window the line for messages was lower while it was empty, and the first message pushed the panels up by 9.5 px;
     /// the port keeps its room free (fault A 22). For a state without a message the page gets the old line back.
     /// </summary>
-    const string OldMessageLine = ":root .shop-hall .shop-status { min-height: 26px; }";
+    internal const string OldMessageLine = ":root .shop-hall .shop-status { min-height: 26px; }";
 
     internal static ShopWindow Show(float scale, string name, bool likeTheOld = true)
     {
@@ -251,7 +251,7 @@ public partial class ShopReferenceTests
     private static partial Regex Count();
 
     /// <summary>The goods a captured list shows, with how many are left.</summary>
-    static (string, int)[] GoodsOf(JsonElement state) =>
+    internal static (string, int)[] GoodsOf(JsonElement state) =>
         [.. new OldPage(state).Window.Descendants().Where(e => e.HasAttribute("data-shop-entry")).Select(row => (row.GetAttribute("data-shop-entry")!,
             Available().Match(row.TextContent) is { Success: true } several ? int.Parse(several.Groups[1].Value, CultureInfo.InvariantCulture) : 1))];
 
@@ -261,16 +261,16 @@ public partial class ShopReferenceTests
     // ---------- The comparison ----------
 
     /// <summary>
-    /// The differences between the old window and the port's: elements in their order, where they lie (within half a CSS px, as
+    /// The differences between the old window and the port's (<paramref name="mine"/>, the open window's layer): elements in their order, where they lie (within half a CSS px, as
     /// the layout's own reference tests), and the texts; those that say something else go to <paramref name="says"/>. What the
     /// port has otherwise in every state: a picture box where the old window had a drawing, and an artifact's picture and its badge
     /// once (GM6-32).
     /// </summary>
-    static List<string> Compare(OldPage old, ShopWindow w, List<string> says)
+    internal static List<string> Compare(OldPage old, UiElement mine, List<string> says)
     {
         var problems = new List<string>();
-        var lines = LaidOut.TextFragments(w.Document);
-        Elements(old.Window, w.Q("#shop-modal"), 0);
+        var lines = LaidOut.TextFragments(mine.Document!);
+        Elements(old.Window, mine, 0);
         return problems;
 
         void Elements(UiElement was, UiElement now, float up)
@@ -311,8 +311,8 @@ public partial class ShopReferenceTests
             }
             if (kept.Count != after.Count)
                 problems.Add($"{name}: {kept.Count} elements, here {after.Count}");
-            foreach (var (child, mine) in kept.Zip(after))
-                Elements(child.Element, mine, child.Up);
+            foreach (var (child, here) in kept.Zip(after))
+                Elements(child.Element, here, child.Up);
         }
 
         // A sign is one of the game's own icons, whose line has another height than the old font's: its middle is compared.
@@ -324,12 +324,12 @@ public partial class ShopReferenceTests
             for (var i = were.Count - 2; i >= 0; i--)
                 if (were[i].X == were[i + 1].X && were[i].Y == were[i + 1].Y && were[i].Width > were[i + 1].Width)
                     were.RemoveAt(i);
-            var zoom = w.Document.Zoom;
-            var mine = are.Select(rect => new RectF(rect.X / zoom, rect.Y / zoom + up, rect.Width / zoom, rect.Height / zoom)).ToList();
-            if (sign && were.Count == mine.Count)
-                mine = [.. mine.Zip(were, (rect, sized) => new RectF(rect.X, rect.Center.Y - sized.Height / 2, rect.Width, sized.Height))];
-            if (were.Count != mine.Count || were.Zip(mine).Any(pair => Off(pair.First, pair.Second) > 0.5f))
-                problems.Add($"{name}: [{string.Join(", ", mine.Select(Says))}], was [{string.Join(", ", were.Select(Says))}]");
+            var zoom = mine.Document!.Zoom;
+            var places = are.Select(rect => new RectF(rect.X / zoom, rect.Y / zoom + up, rect.Width / zoom, rect.Height / zoom)).ToList();
+            if (sign && were.Count == places.Count)
+                places = [.. places.Zip(were, (rect, sized) => new RectF(rect.X, rect.Center.Y - sized.Height / 2, rect.Width, sized.Height))];
+            if (were.Count != places.Count || were.Zip(places).Any(pair => Off(pair.First, pair.Second) > 0.5f))
+                problems.Add($"{name}: [{string.Join(", ", places.Select(Says))}], was [{string.Join(", ", were.Select(Says))}]");
         }
 
         static string Says(RectF r) => string.Create(CultureInfo.InvariantCulture, $"{r.X:0.##} {r.Y:0.##} {r.Width:0.##} × {r.Height:0.##}");
@@ -345,7 +345,7 @@ public partial class ShopReferenceTests
     {
         using var w = Show(scale, name);
         var says = new List<string>();
-        var problems = Compare(new OldPage(Captured(scale, name)), w, says);
+        var problems = Compare(new OldPage(Captured(scale, name)), w.Q("#shop-modal"), says);
         Assert.True(problems.Count == 0, $"{name}: {problems.Count} differences\n" + string.Join("\n", problems.Take(20)) + "\nsays: " + string.Join("\n", says));
         Assert.Equal(Scenes[name].Says, says);
     }

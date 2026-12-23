@@ -1,0 +1,30 @@
+/* The Apothecary's window (GM6 step B4; Docs/Game/Towns.md, "How it works"): the shops' window (shop.css) with the old
+   cauldron's markup and classes, so game.css draws it as the old one (styles.css 4148–4184); these rules only add what the port
+   changes. Loaded after shop.css. */
+
+/* The cauldron keeps a height its boxes, the pot with its field, and the buttons fit in, and the panel scrolls to what lies
+   below (GM6-36: with many ingredients the old pot shrank to nothing, and its field covered Brew and the boxes). */
+:root .cauldron-panel { grid-template-rows: auto minmax(160px, 1fr) auto auto; }
+
+/* The pot is drawn into the height its row has, up to the old 210 px, instead of past it. */
+.cauldron-pot { position: absolute; inset: 0; height: min(100%, 210px); margin: auto; }
+
+/* An ingredient or a potion in the size of the old drawing: a surface the item's view draws in; until the views it shows its
+   ground, with the rarity's glow. */
+.cauldron-view { display: block; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 34%, transparent), transparent 70%); }
+
+/* What is off can still be pressed and then says why (fault A 21), so it isn't disabled but looks as it was: an ingredient as
+   in game.css, a button in the browser's greys. */
+.cauldron-chip[aria-disabled="true"] { opacity: .45; cursor: default; }
+.cauldron-actions button[aria-disabled="true"] {
+  border-color: light-dark(#7676764d, #c3c3c34d); border-style: outset;
+  color: light-dark(#1010104d, #ffffff4d); background: light-dark(#efefef4d, #1301014d);
+}
+
+/* The panel is dark in both themes: the light theme's inks can't be read on it. */
+.cauldron-result { --ri-common: #c4c7c0; --ri-uncommon: #7fcf90; --ri-rare: #74b4f0; --ri-epic: #c992ea; --ri-legendary: #ecc767; --ri-masterwork: #f29a5e; }
+.cauldron-pack .shop-empty { color: #b8d8c0; }
+
+/* And the other way round: how many of a recipe's ingredients the pack has stands on parchment in the light theme. */
+:root:not(.dark-mode) .recipe-have { color: var(--sage); }
+:root:not(.dark-mode) .recipe-missing { color: var(--blood); }

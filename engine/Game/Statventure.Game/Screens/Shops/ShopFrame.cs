@@ -7,8 +7,14 @@ using static Statventure.Game.Screens.Inventory.InventoryMarkup;
 
 namespace Statventure.Game.Screens.Shops;
 
-/// <summary>A tab of a shop's window: its key, which is also the workspace's <c>data-mode</c>, and its word.</summary>
-sealed record ShopTab(string Key, string Text);
+/// <summary>
+/// A tab of a shop's window: its key, its word, and the workspace's <c>data-mode</c> while it is shown, by which the stylesheets lay
+/// out the panels ("buy", "sell" …; the key itself where none is given).
+/// </summary>
+sealed record ShopTab(string Key, string Text, string? Layout = null)
+{
+    public string Layout { get; } = Layout ?? Key;
+}
 
 /// <summary>
 /// The window every shop has (GM6-P11; step B2; the old <c>#shop-modal</c>, <c>old-game/index.html</c> 826–848, and its
@@ -53,11 +59,9 @@ sealed class ShopFrame
         {
             if (closed != Layer)
                 return;
-            foreach (var panel in new[] { List, Detail })
-            {
-                LetPicturesGo(panel);
-                panel.ClearChildren();
-            }
+            LetPicturesGo(Layer);
+            List.ClearChildren();
+            Detail.ClearChildren();
         };
         Mode = tabs[0].Key;
     }
@@ -78,7 +82,7 @@ sealed class ShopFrame
               </div>
               <div class="shop-meta"><p id="{prefix}-description"></p><p id="{prefix}-refresh"></p></div>
             </div>
-            <div class="shop-workspace" id="{prefix}-workspace" data-mode="{tabs[0].Key}">
+            <div class="shop-workspace" id="{prefix}-workspace" data-mode="{tabs[0].Layout}">
               <section class="shop-detail-panel" aria-label="Item details"><div class="shop-detail" id="{prefix}-detail"></div></section>
               <section class="shop-list-panel" aria-labelledby="{prefix}-list-title"><h3 class="shop-list-title" id="{prefix}-list-title"></h3><div class="shop-stock-list" id="{prefix}-stock-list"></div></section>
             </div>
@@ -136,7 +140,7 @@ sealed class ShopFrame
     public void ShowTab(string key)
     {
         (Mode, Previewed) = (key, null);
-        Workspace.SetAttribute("data-mode", key);
+        Workspace.SetAttribute("data-mode", _tabs.First(tab => tab.Key == key).Layout);
         foreach (var tab in _tabs)
         {
             TabOf(tab.Key).ToggleClass("is-active", tab.Key == key);
@@ -201,6 +205,19 @@ sealed class ShopFrame
             return;
         foreach (var surface in Surfaces(Detail).Where(_pictured.Add))
             Views.ShowLarge(surface, item, wearer);
+    }
+
+    /// <summary>
+    /// Writes a part of a shop's own again (a box before the cauldron): the pictures it had are let go, and each <c>surface</c> that
+    /// names an item (<c>data-item</c>) shows it, still, until the part is written again or the window closes.
+    /// </summary>
+    public void ShowPart(UiElement part, string html, Func<string, GameItem?> itemOf)
+    {
+        LetPicturesGo(part);
+        Markup.SetInnerHtml(part, html);
+        foreach (var surface in Surfaces(part))
+            if (surface.GetAttribute("data-item") is { } id && itemOf(id) is { } item && _pictured.Add(surface))
+                Views.ShowStill(surface, item);
     }
 
     /// <summary>The message under the panels (<paramref name="state"/>: <c>success</c>, <c>error</c> or none); an empty one leaves its line free.</summary>

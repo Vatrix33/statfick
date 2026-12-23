@@ -101,8 +101,12 @@ public sealed class StatFickGame : Application
     };
 
     /// <summary>One of each screen, in the order they attach (Docs/Game/Foundation.md, "The seams").</summary>
-    internal static IReadOnlyList<IGameScreen> NewScreens() =>
-        [new StartScreen(), new SheetScreen(), new MenuScreen(), new AboutScreen(), new SettingsScreen(), new SlotsScreen(), new PickerScreen(), new Screens.Races.RacesScreen(), new Screens.Maker.MakerScreen(), new Screens.Inventory.InventoryScreen(), new Screens.Catalogue.CatalogueScreen(), new Screens.Shops.ShopScreen()];
+    internal static IReadOnlyList<IGameScreen> NewScreens()
+    {
+        // One town for all its shops' windows: where the hero is, its goods, the recipes learned.
+        var towns = new Screens.Shops.TownShops();
+        return [new StartScreen(), new SheetScreen(), new MenuScreen(), new AboutScreen(), new SettingsScreen(), new SlotsScreen(), new PickerScreen(), new Screens.Races.RacesScreen(), new Screens.Maker.MakerScreen(), new Screens.Inventory.InventoryScreen(), new Screens.Catalogue.CatalogueScreen(), new Screens.Shops.ShopScreen(towns), new Screens.Shops.ApothecaryScreen(towns)];
+    }
 
     /// <summary>What the settings said before <c>Run</c>.</summary>
     public SettingsSnapshot Snapshot { get; }

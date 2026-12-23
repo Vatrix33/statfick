@@ -29,6 +29,9 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
     public ItemRules Items => Pack.Items;
     public ActorSheet Hero => Pack.Hero;
     public TradeBonuses Bonuses => Pack.Bonuses;
+
+    /// <summary>The Apothecary's own rules: recipes and brewing.</summary>
+    public AlchemyRules Alchemy { get; } = new(Pack.Items);
 }
 
 /// <summary>
@@ -37,8 +40,8 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
 /// <see cref="TradeRules"/> and <see cref="StockMaker"/>. One for all the windows, so that they share the goods.
 /// <para>
 /// What later milestones give: the place, the clock, the carriage and whether something keeps the hero from trading
-/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); the goods and the count of
-/// what was sold in the save (step A8: until then the goods last as long as the character is open). The classes' prices (GM8) and
+/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); the goods, the learned recipes
+/// and the counts of what was sold and brewed in the save (step A8: until then goods and recipes last as long as the character is open). The classes' prices (GM8) and
 /// the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>, for the pack's details too.
 /// </para>
 /// </summary>
@@ -95,6 +98,9 @@ public sealed class TownShops
     /// <summary>The goods of the shops looked into since the character was opened.</summary>
     public ShopStocks Stocks { get; internal set; } = new();
 
+    /// <summary>The recipes the hero learned since the character was opened, in the order they were bought (those known from the start aren't among them).</summary>
+    public IReadOnlyList<string> Learned { get; internal set; } = [];
+
     /// <summary>What changes prices, for a test that wants a class's before there are any (GM8); none: the hero's own.</summary>
     internal TradeBonuses? Bonuses { get; set; }
 
@@ -110,7 +116,7 @@ public sealed class TownShops
         if (_parts is not null)
             return;
         _parts = parts;
-        parts.Session.Opened += () => Stocks = new();
+        parts.Session.Opened += () => (Stocks, Learned) = (new(), []);
         parts.Settings.Changed += key =>
         {
             if (key == SettingKey.DevMode)
@@ -160,6 +166,25 @@ public sealed class TownShops
         return !ReferenceEquals(before, Stocks);
     }
 
+    /// <summary>The same for the Apothecary here, whose goods are made apart from the other shops'; her recipes are ones the hero doesn't know.</summary>
+    internal bool StockUpApothecary()
+    {
+        if (Look() is not { } state || Rules() is not { } rules)
+            return false;
+        var before = Stocks;
+        Stocks = rules.Stock.StockUpApothecary(Stocks, Place!.Settlement, state.Hero.Level, state.Alchemy.Known(Learned), Minutes, _parts!.Random.Next);
+        return !ReferenceEquals(before, Stocks);
+    }
+
+    /// <summary>What the Apothecary here has besides <see cref="AlwaysAtApothecary"/>, as it was last stocked up.</summary>
+    internal ApothecaryStock Herbs => Place is { } place && Stocks.Apothecaries.TryGetValue(place.Settlement.Id, out var stock) ? stock : new();
+
+    /// <summary>The Health and Mana Potions she always has for this hero.</summary>
+    internal IReadOnlyList<string> AlwaysAtApothecary => Look() is { } state && Rules() is { } rules ? rules.Stock.AlwaysAtApothecary(state.Hero.Level) : [];
+
+    /// <summary>How many kinds of the region's rarer ingredients she has (GM6-14).</summary>
+    internal int RarerIngredients => Rules()?.Stock.RarerIngredients(Herbs) ?? 0;
+
     /// <summary>What lies on the shelf of a shop here, as it was last stocked up.</summary>
     internal IReadOnlyList<ShopEntry> ShelfOf(ShopKind shop)
     {
@@ -179,10 +204,14 @@ public sealed class TownShops
     /// <summary>Buys one piece, of the goods of now (GM6-P4); null when the hero can't trade.</summary>
     internal Purchase? Buy(ShopKind shop, string id)
     {
-        StockUp();
+        var hers = shop == ShopKind.Apothecary;
+        if (hers)
+            StockUpApothecary();
+        else
+            StockUp();
         if (Look() is not { } state)
             return null;
-        var purchase = state.Rules.Buy(shop, Place!.Settlement.Id, id, state.Hero, Stocks, state.Bonuses);
+        var purchase = state.Rules.Buy(shop, Place!.Settlement.Id, id, state.Hero, Stocks, state.Bonuses, hers ? AlwaysAtApothecary : null);
         if (purchase.Refusal is null)
         {
             Stocks = purchase.Stocks;
@@ -191,15 +220,30 @@ public sealed class TownShops
         return purchase;
     }
 
-    /// <summary>Sells what is asked for, as much of it as is there; null when the hero can't trade.</summary>
-    internal Sale? Sell(ShopKind shop, IReadOnlyList<ShopEntry> wanted)
+    /// <summary>Sells what is asked for, as much of it as is there but for what is <paramref name="inUse"/> (it lies before the cauldron); null when the hero can't trade.</summary>
+    internal Sale? Sell(ShopKind shop, IReadOnlyList<ShopEntry> wanted, IReadOnlyCollection<string>? inUse = null)
     {
         if (Look() is not { } state)
             return null;
-        var sale = state.Rules.Sell(shop, state.Hero, wanted, state.Bonuses);
+        var sale = state.Rules.Sell(shop, state.Hero, wanted, state.Bonuses, inUse);
         if (sale.Count > 0)
             Keep(sale.Hero);
         return sale;
+    }
+
+    /// <summary>Buys a recipe the Apothecary offers now; null when the hero can't trade.</summary>
+    internal Lesson? Learn(string recipe)
+    {
+        StockUpApothecary();
+        if (Look() is not { } state)
+            return null;
+        var lesson = state.Alchemy.Learn(Place!.Settlement.Id, recipe, state.Hero, Learned, Stocks, state.Bonuses);
+        if (lesson.Refusal is null)
+        {
+            Learned = lesson.Learned;
+            Keep(lesson.Hero);
+        }
+        return lesson;
     }
 
     /// <summary>Whether the carriage can be bought here and now, and whether the hero has the coins for it.</summary>
@@ -219,7 +263,8 @@ public sealed class TownShops
         return true;
     }
 
-    void Keep(ActorSheet hero) => _parts!.Session.Change(save => save with { Hero = hero });
+    /// <summary>The hero after a purchase, a sale or a brew, saved.</summary>
+    internal void Keep(ActorSheet hero) => _parts!.Session.Change(save => save with { Hero = hero });
 }
 
 /// <summary>What the General Store's carriage row says.</summary>
