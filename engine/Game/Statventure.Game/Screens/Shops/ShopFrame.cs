@@ -22,6 +22,7 @@ sealed class ShopFrame
     readonly GameUi _ui;
     readonly IReadOnlyList<ShopTab> _tabs;
     readonly HashSet<UiElement> _pictured = [];
+    bool _givingFocusBack;
     readonly UiElement _eyebrow, _title, _purse, _description, _refresh, _listTitle, _status;
 
     /// <param name="prefix">What the window's ids begin with: "shop" gives <c>shop-modal</c>, <c>shop-title</c> …</param>
@@ -157,7 +158,8 @@ sealed class ShopFrame
     /// <summary>
     /// Writes the list again. What was previewed and is gone gives way to the first entry (GM6-33). The list stays scrolled where it
     /// was, and the focus, if it was in it, goes to the same button of the same row, else to the row, else to the row now in its
-    /// place (not to its button: a second press of the key must not sell something else), else to the tab.
+    /// place (not to its button: a second press of the key must not sell something else), else to the tab. The focus given back this
+    /// way doesn't change whose details are shown.
     /// </summary>
     /// <param name="itemOf">The item an entry is, for its picture.</param>
     public void ShowList(string title, string html, Func<string, GameItem?> itemOf)
@@ -181,7 +183,9 @@ sealed class ShopFrame
             var same = index < Rows.Count && EntryOf(Rows[index]) == EntryOf(row) ? Rows[index] : Rows.Find(written => EntryOf(written) == EntryOf(row));
             var target = same is not null && button >= 0 && ButtonsOf(same) is var buttons && button < buttons.Count && buttons[button].IsFocusable ? buttons[button]
                 : same ?? (Rows.Count > 0 ? Rows[Math.Min(index, Rows.Count - 1)] : TabOf(Mode));
+            _givingFocusBack = true;
             target.Focus();
+            _givingFocusBack = false;
         }
     }
 
@@ -208,7 +212,7 @@ sealed class ShopFrame
 
     void Point(UiEvent e)
     {
-        if (RowOf(e.Target) is not { } row || row.GetAttribute("data-shop-entry") is not { } entry || entry == Previewed)
+        if (_givingFocusBack || RowOf(e.Target) is not { } row || row.GetAttribute("data-shop-entry") is not { } entry || entry == Previewed)
             return;
         Previewed = entry;
         RowPointedAt?.Invoke(entry);

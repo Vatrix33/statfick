@@ -29,7 +29,7 @@ public class PaintOrderReferenceTests(GpuFixture gpu)
         .in > .a > * { background: #e0a030; }
         .in > .b > * { background: #7a3a9a; }
         .in > .c > * { background: #30b0c0; }
-        .out { position: absolute; left: 30px; top: 24px; background: #444; order: 5; }
+        .out { position: absolute; left: 60px; top: 24px; background: #444; order: 5; }
         """;
 
     static string Items(string kind, int left, int top, string inside = "", string more = "") =>

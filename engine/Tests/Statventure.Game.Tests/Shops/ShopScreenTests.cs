@@ -207,6 +207,22 @@ public class ShopScreenTests
     }
 
     [Fact]
+    public void WhenAPieceIsGoneTheDetailsAreTheFirstEntrys()
+    {
+        // GM6-33, as in the old window; the focus is on the row now in its place, and its button shows that one's again.
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, Tripwire, Camp]));
+        w.Open("general", "sell");
+        w.Q(SellOne(Tripwire)).Focus();
+        Assert.StartsWith("Tripwire: ", w.Shown, StringComparison.Ordinal);
+        w.H.Key("Enter", "Enter");
+        Focuses(w, Row(Camp));
+        Assert.StartsWith("Spring Trap: ", w.Shown, StringComparison.Ordinal);
+        Assert.Equal([Trap], w.Rows.Where(row => row.HasClass("is-previewed")).Select(row => row.GetAttribute("data-shop-entry")));
+        w.Q(SellOne(Camp)).Focus();
+        Assert.StartsWith("Camping Supplies: ", w.Shown, StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void AFavouriteIsAskedForAndKeptOnCancel()
     {
         using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, Trap, Tripwire], [Trap]));
@@ -242,8 +258,8 @@ public class ShopScreenTests
         Assert.Equal($"Sell 2 non-favorited items for {price}. Equipped copies and items this shop cannot buy are kept.", w.Q(Bulk).GetAttribute("title"));
         var worth = ShopRules.WalletValue(w.Now.Purse);
         w.Click(Bulk);
-        if (w.Asks)
-            w.Answer();
+        // Neither is rare or better: they go without a question (GM6-7).
+        Assert.False(w.Asks);
         Assert.Equal($"is-success: Sold 2 items for {price}.", w.Said);
         Assert.Equal(worth + gain, ShopRules.WalletValue(w.Now.Purse));
         Assert.Equal([ShopWindow.Forged("longsword", 11), ShopWindow.Forged("full-plate", 11), ShopWindow.Dagger, ShopWindow.Robe], w.Now.GearOrEmpty.Items.Order(Comparer<string>.Create((a, b) => Place(a) - Place(b))));
