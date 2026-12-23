@@ -15,6 +15,8 @@ public static partial class WeaponFit
     public const string OneHandedOrBow = "one-handed-or-bow";
     /// <summary>A bow; also a ranged weapon called one.</summary>
     public const string Bow = "bow";
+    /// <summary>What a beast has of its own: claws, horns.</summary>
+    public const string Natural = "natural";
 
     /// <summary>Whether <paramref name="weapon"/> (none: bare hands) is of the type <paramref name="wanted"/> (empty or <c>all</c>: every weapon, bare hands too).</summary>
     public static bool Fits(string wanted, GameItem? weapon)
@@ -30,6 +32,7 @@ public static partial class WeaponFit
             OneHanded => InOneHand(weapon),
             OneHandedOrBow => InOneHand(weapon) || IsBow(weapon),
             Bow => IsBow(weapon),
+            Natural => weapon.Forge is ForgeNaturalWeaponItem,
             "ranged" => IsBow(weapon) || TypeOf(weapon) == wanted,
             _ => TypeOf(weapon) == wanted,
         };

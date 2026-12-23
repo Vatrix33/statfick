@@ -25,7 +25,7 @@ public sealed record EffectCondition
     [Field(4)] [Help("Fights with one sword or rapier in one hand and nothing in the other.")] public bool Fencer { get; init; }
     [Field(5)] [Help("An enemy of one of these races stands: " + "races by id (none: whoever it is).")] public IReadOnlyList<string> EnemyRaces { get; init; } = [];
     [Field(6)] [Help("At least so many enemies stand (0: any number).")] public int EnemiesAtLeast { get; init; }
-    [Field(7)] [Help("At most so many enemies stand (0: any number).")] public int EnemiesAtMost { get; init; }
+    [Field(7)] [Help("At most so many enemies can fight it (0: any number); a duel leaves one.")] public int EnemiesAtMost { get; init; }
     [Field(8)] [Help("No ally stands beside it but what was summoned.")] public bool Alone { get; init; }
     [Field(9)] [Help("Its HP are below this share of the maximum (0: whatever they are).")] [Unit("%")] public double HpBelowPercent { get; init; }
     [Field(10)] [Help("It guards, evades, or either (empty: whatever it does).")] [Choices("", Guard, Evade, AnyStance)] public string Stance { get; init; } = "";

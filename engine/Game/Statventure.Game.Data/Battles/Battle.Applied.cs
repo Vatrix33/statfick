@@ -69,7 +69,9 @@ public sealed partial class Battle
         var after = applied.Aftermath.SelectMany(toll => LastingIn(toll.Effect, fighter, source).Select(effect => new Aftermath(effect, JsNumbers.ToInt(source.Of(toll.DurationTurns))))).ToList();
         foreach (var effect in LastingIn(applied.Effect, fighter, source))
         {
-            Afflict(fighter, Lasting(fighter, source.Key, source.Cause.Name, effect, turns, user) with { Aftermath = after }, source.Cause);
+            var timed = Lasting(fighter, source.Key, source.Cause.Name, effect, turns, user) with { Aftermath = after };
+            // Without a duration only hits end it (IncomingAttackDamagePercent).
+            Afflict(fighter, applied.DurationTurns is null ? timed with { Ends = null } : timed, source.Cause);
             // What follows, follows once.
             after = [];
         }

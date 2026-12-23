@@ -82,7 +82,7 @@ static class OldClasses
     static bool Flag(JsonObject of, string name) => of[name] is JsonValue value && value.GetValue<bool>();
     static IEnumerable<JsonObject> List(JsonObject of, string name) => of[name] is JsonArray list ? list.Select(one => one!.AsObject()) : [];
     static string[] Texts(JsonObject of, string name, string? orOne = null) => of[name] is JsonArray list ? [.. list.Select(one => one!.GetValue<string>())] : orOne is not null && Text(of, orOne) is { Length: > 0 } one ? [one] : [];
-    static string TypeOfWeapon(JsonObject of) => Text(of, "weaponType") is "all" ? "" : Text(of, "weaponType");
+    static string TypeOfWeapon(JsonObject of) => Text(of, "itemId") is "natural-beast-claws" ? WeaponFit.Natural : Text(of, "weaponType") is "all" ? "" : Text(of, "weaponType");
     static int? Turns(JsonObject of) => of["durationTurns"] is JsonValue turns ? turns.GetValue<int>() : null;
 
     // ---------- What makes something stronger ----------
@@ -150,6 +150,11 @@ static class OldClasses
         Effects = [.. effects.SelectMany(effect => Standing(effect, "")), .. onWeaker.SelectMany(effect => Standing(effect, "")).Select(standing => standing with { Recipient = StandingEffect.WeakerEnemies })],
         Triggers = [.. effects.SelectMany(effect => Triggers(effect, levels))],
     };
+
+    /// <summary>The percentage a fighter's classes add to the damage of spells of an element: GM7's, which the old game gave some skills too.</summary>
+    public static double SpellDamagePercent(ClassKit kit, string element) => kit.Levels.SelectMany(one => EffectsOf(one.Key, one.Value))
+        .SelectMany(effect => Text(effect, "type") == "passive" ? List(effect, "effects") : [effect])
+        .Where(effect => Text(effect, "type") == "spell-damage-percent" && (Text(effect, "element") is "" or "all" || Text(effect, "element") == element)).Sum(effect => Number(effect, "amount"));
 
     static readonly string[] Animals = ["wolf", "bear", "griffon"];
 
@@ -318,7 +323,8 @@ static class OldClasses
             "spread-affliction-on-kill" => On(ClassTrigger.EnemyFalls, Put(new SpreadAffliction(), AppliedEffect.Target)),
             "summon-death-resource-percent" => On(ClassTrigger.SummonFalls, Put(new Heal { MaxPercent = Number(e, "hp") }), Put(new RestoreMana { MaxPercent = Number(e, "mana") })),
             "combat-start-random-animal" => On(ClassTrigger.BattleStart, Put(new SummonAnimals { RaceIds = Texts(e, "raceIds"), LevelFactor = Number(e, "maxLevelFactor", 0.5), Count = (int)Number(e, "count", 1) })),
-            "low-health-random-summon" => [new() { When = ClassTrigger.LowHp, ThresholdPercent = Number(e, "hpThresholdPercent", 10), Effects = [Put(new SummonAnimals { ClassId = Text(e, "classId"), LevelFactor = Number(e, "maxLevelFactor", 0.5) })] }],
+            // Strictly below that share of the level.
+            "low-health-random-summon" => [new() { When = ClassTrigger.LowHp, ThresholdPercent = Number(e, "hpThresholdPercent", 10), Effects = [Put(new SummonAnimals { ClassId = Text(e, "classId"), LevelFactor = Number(e, "maxLevelFactor", 0.5) - 1e-6 })] }],
             _ => [],
         };
     }
@@ -408,12 +414,9 @@ static class OldClasses
                 return Restored(e, Text(e, "recipient") == "all-allies" ? AppliedEffect.AllAllies : whole, Number(e, "hp"), Number(e, "mana"));
             case "ki-restore-mana":
                 return [Put(new SkillMana { MaxPercent = Number(e, "percent"), Power = new() { Primary = AttributeKeys.Mind, PrimaryRatio = Number(e, "mindRatio") } })];
+            // The Botanomancer's names a lowest and a highest level, which the old game never read.
             case "random-animal-summon":
-                return [Put(new SummonAnimals
-                {
-                    RaceIds = Texts(e, "raceIds") is { Length: > 0 } races ? races : Animals, LevelFactor = Number(e, "maxLevelFactor"), Count = (int)Number(e, "count", 1),
-                    MinimumLevel = (int)Number(e, "minimumLevel", 1), MaximumLevel = e["maximumLevel"] is null ? null : (int)Number(e, "maximumLevel"),
-                })];
+                return [Put(new SummonAnimals { RaceIds = Texts(e, "raceIds") is { Length: > 0 } races ? races : Animals, LevelFactor = Number(e, "maxLevelFactor", 0.5), Count = (int)Number(e, "count", 1) })];
             case "weapon-attack-all-enemies":
                 return [Put(new WeaponStrike { PowerPercent = (Number(e, "damageMultiplier", 1) - 1) * 100 }, AppliedEffect.AllEnemies)];
             case "gambit-strike":
@@ -511,6 +514,6 @@ static class OldClasses
             _ when Later.ContainsKey(type) => null,
             _ => throw new InvalidOperationException($"no kind of the port's for {e.ToJsonString()} on somebody"),
         };
-        return effect is null ? [] : [Put(effect, recipient, effect is SetResources ? null : turns ?? 99)];
+        return effect is null ? [] : [Put(effect, recipient, effect is SetResources ? null : turns)];
     }
 }

@@ -520,7 +520,7 @@ static class EffectHelp
     public const string Interval = "How many character levels each step takes: the amount is added once for every full interval of the level (below 1: 1; a fraction rounded down).";
     public const string Element = "A spell element in small letters (fire, water, holy …); empty: every element.";
     public const string Attribute = "The attribute: strength, vitality, mind, dexterity, intelligence, wisdom, speed or luck (any other counts for nothing).";
-    public const string WeaponType = "Only weapons of this type: melee, ranged, bow, magic-wand or spell-staff (empty: every weapon); a class's also one-handed, one-handed-or-bow or unarmed.";
+    public const string WeaponType = "Only weapons of this type: melee, ranged, bow, magic-wand or spell-staff (empty: every weapon); a class's also one-handed, one-handed-or-bow, unarmed or natural (claws, horns).";
     public const string MaxTier = "Only spells of this tier or lower (not set: every tier).";
     public const string Threshold = "Below this share of maximum HP.";
     public const string Turns = "How many turns it lasts.";

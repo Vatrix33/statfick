@@ -30,7 +30,7 @@ public sealed record AppliedEffect
     [Field(2)] [Help("recipient: who receives it: the user (self), the user or a chosen ally (friendly-target), a chosen enemy (target), the whole party (all-allies), every enemy (all-enemies) or whoever was summoned to the user's side (summons).")]
     [Choices(Self, FriendlyTarget, Target, AllAllies, AllEnemies, Summons)]
     public string Recipient { get; init; } = Self;
-    [Field(3)] [Help("durationTurns: how many of its own turns the receiver has it (not set for what acts at once: healing, restoring, curing, a loss of Action Points, a trap).")] [Unit("turns")]
+    [Field(3)] [Help("durationTurns: how many of its own turns the receiver has it (not set for what acts at once: healing, restoring, curing, a loss of Action Points, a trap; and for what only hits end).")] [Unit("turns")]
     public int? DurationTurns { get; init; }
     [Field(4)] [Help("aftermath: what follows as it ends (nothing keeps it off).")] public IReadOnlyList<EffectAftermath> Aftermath { get; init; } = [];
 
@@ -69,7 +69,7 @@ public sealed record AppliedEffect
         if (Values(applied.Effect, at, check) is not { } lasts)
             return;
         var turns = RecordPath.Root.Field("durationTurns");
-        if (lasts && applied.DurationTurns is not >= 1)
+        if (lasts && applied.DurationTurns is not >= 1 && !(applied is { DurationTurns: null, Effect: IncomingAttackDamagePercent { Hits: > 0 } }))
             check.Report(turns, $"{applied.Effect.Type} lasts: give it 1 turn or more");
         if (!lasts && applied.DurationTurns is not null)
             check.Report(turns, $"{applied.Effect.Type} acts at once: it has no turns");

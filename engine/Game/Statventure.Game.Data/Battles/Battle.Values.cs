@@ -141,7 +141,7 @@ public sealed partial class Battle
         {
             var rating = items.CritRatingOf(item, sheet, context, attributes).Total;
             return new(items.HitChance(item, sheet, context, attributes) + fighter.Timed.Accuracy, items.CritChance(item, sheet, context, attributes), rating,
-                Math.Floor(items.ItemPower(item, sheet, context, attributes, values.Armor)), item.Effects.Any(effect => effect is AlwaysHit) || ClassFold.AlwaysHits(classes, item));
+                Math.Floor(items.ItemPower(item, sheet, context, attributes, values.Armor)), item.Effects.Any(effect => effect is AlwaysHit) || ClassFold.AlwaysHits(classes, item)) { AlwaysCrits = ClassFold.AlwaysCritical(classes, item) };
         }
         var unarmedRating = 5 + Math.Max(0, attributes.Luck) * 0.15 + ClassFold.CritRating(classes, null) + context.Artifacts(sheet).WeaponCritFlat;
         var power = (1 + ClassFold.PowerFlat(classes, null, key => attributes[key]) + ActorRules.RaceTotalsOf(sheet, context).UnarmedPowerFlat + 0.3 * attributes.Strength)
@@ -149,7 +149,7 @@ public sealed partial class Battle
         var (hitFlat, hitPercent) = ClassFold.Accuracy(classes, null);
         var always = ClassFold.AlwaysHits(classes, null);
         return new(always ? 100 : Math.Floor(Math.Max(70, 30 + attributes.Strength + hitFlat + fighter.Timed.Accuracy) * (1 + hitPercent / 100)),
-            ClassFold.NeverCritical(classes) ? 0 : CritRules.CritChanceFromRating(unarmedRating), unarmedRating, Math.Max(1, Math.Floor(power)), always);
+            ClassFold.NeverCritical(classes) ? 0 : CritRules.CritChanceFromRating(unarmedRating), unarmedRating, Math.Max(1, Math.Floor(power)), always) { AlwaysCrits = ClassFold.AlwaysCritical(classes, null) };
     }
 
     /// <summary>One fighter's part of the sheet's rules in this battle (the old <c>window.Combat</c>'s, combat.js 94–140).</summary>

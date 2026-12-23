@@ -95,6 +95,9 @@ static class OldScenes
     static (Fighter Fighter, JsonElement Form) Fighter(JsonElement form, string id, BattleSide side, string name, bool sparkling = false, bool empowered = false)
     {
         var sheet = Sheet(form);
+        // Whoever isn't You and has classes and no purse has what the old game gives a sheet that names none: 5 gold, which a Salesman counts.
+        if (id != "player" && form.TryGetProperty("classes", out _) && !form.TryGetProperty("purse", out _))
+            sheet = sheet with { Purse = new() { Gold = 5 } };
         name = Text(form, "name") ?? name;
         // A hunt's raise comes first; its word stands first too.
         if (empowered)
@@ -131,7 +134,6 @@ static class OldScenes
         return new ActorSheet
         {
             Race = Text(form, "race"), Level = form.GetProperty("level").GetInt32(), Attributes = AttributeSet.From(key => attributes.GetProperty(key).GetInt32()), Bonuses = bonuses,
-            // An enemy with classes has what the old game gives a sheet that names no purse: 5 gold, which a Salesman counts.
             Purse = form.TryGetProperty("purse", out var purse) ? new() { Silver = (int)Number(purse, "silver"), Gold = (int)Number(purse, "gold"), Platinum = (int)Number(purse, "platinum") } : new(),
             FreePoints = NumberOfClasses(form),
             // The pack in the old order, which is the loot's: what is carried, then what is worn as the scene lists it.
@@ -244,7 +246,7 @@ static class OldScenes
             "healing-received-percent" => new BattleEffect.HealingPercent(amount),
             "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount),
             "incoming-spell-miss-chance" => new BattleEffect.SpellsMissPercent(amount),
-            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount),
+            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount, Text(form, "element")),
             "spell-cost-percent" => new BattleEffect.SpellCostPercent(amount),
             "hunter-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), Number(form, "hitPercent"), false, 0, Text(form, "skillKey")),
             "tactical-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), 0, true, Number(form, "turnAdvance"), null),

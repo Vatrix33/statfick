@@ -41,7 +41,7 @@ public sealed record ClassSkill
     [Field(19)] [Help("The attribute that makes it run longer (empty: none).")] public string TurnsAttribute { get; init; } = "";
     [Field(20)] [Help("How many points of it add a turn.")] public double PointsPerTurn { get; init; } = 1;
     [Field(21)] [Help("For how many attacks it runs (0: attacks don't end it).")] [Unit("attacks")] public int Attacks { get; init; }
-    [Field(22)] [Help("Only attacks with weapons of this type count for that, and only their hits do what it does with a hit: melee, ranged, bow, one-handed, one-handed-or-bow or unarmed (empty: every weapon).")] public string WeaponType { get; init; } = "";
+    [Field(22)] [Help("Only attacks with weapons of this type count for that, and only their hits do what it does with a hit: melee, ranged, bow, one-handed, one-handed-or-bow, unarmed or natural (empty: every weapon).")] public string WeaponType { get; init; } = "";
 
     [Field(23)] [Help("What stands while it runs.")] public IReadOnlyList<StandingEffect> Effects { get; init; } = [];
     [Field(24)] [Help("What it does as it is used, and when something happens while it runs.")] public IReadOnlyList<ClassTrigger> Triggers { get; init; } = [];
