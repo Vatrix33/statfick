@@ -12,7 +12,10 @@ public sealed record ShopOffer(string Id, bool Masterwork, ItemOffer Terms);
 /// </summary>
 public static class ShopOffers
 {
-    /// <summary>What a settlement offers: the artifacts, then the masterworks (the old <c>masterworkOffers</c>), each in its data's order.</summary>
+    /// <summary>
+    /// What a settlement offers: the artifacts, then the masterworks (the old <c>masterworkOffers</c>), each in its data's order.
+    /// One whose cost isn't a whole number of its item, 1 or more, is left out: it would give the piece away (only a mod's can be so).
+    /// </summary>
     public static IReadOnlyList<ShopOffer> In(ItemRules items, ShopSettlement settlement)
     {
         var artifacts = from artifact in items.Catalogue.Artifacts
@@ -23,6 +26,7 @@ public static class ShopOffers
                           where masterwork.Value.ShopOffer is not null
                           let offer = masterwork.Value.ShopOffer
                           select new ShopOffer(masterwork.Key, true, new(offer.RegionId, offer.SettlementId, offer.CostItemId, offer.CostQuantity));
-        return [.. artifacts.Concat(masterworks).Where(offer => offer.Terms.RegionId == settlement.RegionId && offer.Terms.SettlementId == settlement.Id)];
+        return [.. artifacts.Concat(masterworks).Where(offer => offer.Terms.RegionId == settlement.RegionId && offer.Terms.SettlementId == settlement.Id
+            && ItemChecks.IsWholeAtLeast(offer.Terms.CostQuantity, 1))];
     }
 }

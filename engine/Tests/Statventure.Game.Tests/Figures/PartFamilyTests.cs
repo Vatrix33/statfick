@@ -170,7 +170,7 @@ public class PartFamilyTests
                 if (weapon.Shapes[index] is not { } shape)
                     continue;
                 for (var r = 0; r < 5; r++)
-                    foreach (var option in rules.PartOptions(shape, r, allowOutlaw: true, weapon.OnlyMaker))
+                    foreach (var option in rules.PartOptions(shape, r, allowLootOnly: true, weapon.OnlyMaker))
                         foreach (var rarity in PartModelPaths.Rarities)
                         {
                             var kind = index == 0 && PartModelPaths.ByKind.Contains(type) ? t.Materials[option.Material].Tones!.Kind : null;

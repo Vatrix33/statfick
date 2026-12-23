@@ -23,7 +23,7 @@ public sealed class ItemCatalogue
         KeyItems = Entries<ItemKeyItem>(data, ItemNames.KeyItemsFolder, KeyItemNameRule.Instance, strict, k => k.Order);
         Consumables = Entries<ItemConsumable>(data, ItemNames.ConsumablesFolder, ConsumableNameRule.Instance, strict, c => c.Order);
         Ingredients = Entries<ItemIngredient>(data, ItemNames.IngredientsFolder, IngredientNameRule.Instance, strict, i => i.Order);
-        Recipes = Brewable(data, Entries<AlchemyRecipe>(data, ItemNames.RecipesFolder, NameRule.Plain, strict, r => r.Order), strict);
+        Recipes = Brewable(data, AllRecipes(data, strict), strict);
     }
 
     /// <summary>The artifacts by id, in their order.</summary>
@@ -40,9 +40,10 @@ public sealed class ItemCatalogue
 
     /// <summary>
     /// The recipes by id, in their order: those that can be brewed. One whose product or ingredients the catalogue hasn't, and one
-    /// that takes the same three ingredients as a recipe before it, is left out by <see cref="Read"/> and the data's
-    /// <see cref="DataFileException"/> for <see cref="Load"/> (across entries, so no check of the record's: two mods can each
-    /// be right alone).
+    /// that takes the same three ingredients as another, is left out by <see cref="Read"/> and the data's
+    /// <see cref="DataFileException"/> for <see cref="Load"/>. The mod check refuses both; two mods can still each be right alone.
+    /// Of two recipes with the same three the one stays whose entry was there first, the game's before any mod's (GM6-38),
+    /// then the one an earlier mod gives, then the one before in their order.
     /// </summary>
     public IReadOnlyDictionary<string, AlchemyRecipe> Recipes { get; }
 
@@ -72,12 +73,19 @@ public sealed class ItemCatalogue
     public static ItemCatalogue Read(VirtualFileSystem data) => new(data, strict: false);
 
     /// <summary>Three ingredients whatever their order (the old <c>[...ids].sort().join("|")</c>).</summary>
-    static string Three(IEnumerable<string> ingredients) => string.Join('|', ingredients.Order(StringComparer.Ordinal));
+    internal static string Three(IEnumerable<string> ingredients) => string.Join('|', ingredients.Order(StringComparer.Ordinal));
+
+    /// <summary>Every recipe that reads, whether it can be brewed or not, in their order (the recipes' own check).</summary>
+    internal static IReadOnlyDictionary<string, AlchemyRecipe> ReadRecipes(VirtualFileSystem data) => AllRecipes(data, strict: false);
+
+    static IReadOnlyDictionary<string, AlchemyRecipe> AllRecipes(VirtualFileSystem data, bool strict) =>
+        Entries<AlchemyRecipe>(data, ItemNames.RecipesFolder, NameRule.Plain, strict, r => r.Order);
 
     IReadOnlyDictionary<string, AlchemyRecipe> Brewable(VirtualFileSystem data, IReadOnlyDictionary<string, AlchemyRecipe> recipes, bool strict)
     {
-        var brewable = new OrderedDictionary<string, AlchemyRecipe>(StringComparer.Ordinal);
-        foreach (var (id, recipe) in recipes)
+        var leftOut = new HashSet<string>(StringComparer.Ordinal);
+        var byAge = recipes.Select(entry => (entry.Key, entry.Value, Layers: data.LayersOf(ItemNames.RecipePath(entry.Key))));
+        foreach (var (id, recipe, _) in byAge.OrderBy(entry => entry.Layers[0]).ThenBy(entry => entry.Layers[^1]))
         {
             var problem = !Consumables.ContainsKey(recipe.Product) ? $"no consumable \"{recipe.Product}\" to brew"
                 : recipe.Ingredients.FirstOrDefault(ingredient => !Ingredients.ContainsKey(ingredient)) is { } unknown ? $"no ingredient \"{unknown}\""
@@ -85,11 +93,12 @@ public sealed class ItemCatalogue
                 : !_byIngredients.TryAdd(Three(recipe.Ingredients), id) ? "another recipe before it takes the same three ingredients"
                 : null;
             if (problem is null)
-                brewable.Add(id, recipe);
-            else if (strict)
+                continue;
+            if (strict)
                 throw data.Problem(ItemNames.RecipePath(id), problem);
+            leftOut.Add(id);
         }
-        return brewable;
+        return new OrderedDictionary<string, AlchemyRecipe>(recipes.Where(entry => !leftOut.Contains(entry.Key)), StringComparer.Ordinal);
     }
 
     /// <summary>

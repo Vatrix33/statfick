@@ -19,6 +19,7 @@ public class VirtualFileSystemTests
         {
             Assert.Equal(["a", "b", "b"], new[] { "x", "y", "z" }.Select(data.ReadText));
             Assert.Equal([a, b, b], new[] { "x", "y", "z" }.Select(data.Origin));
+            Assert.Equal([[0], [0, 1], [1], []], new[] { "x", "y", "z", "nothing" }.Select(data.LayersOf));
             Assert.Equal(["x", "y", "z"], data.List());
             Assert.Equal(2, data.Mounts.Count);
         }
@@ -57,6 +58,7 @@ public class VirtualFileSystemTests
         using var data = new VirtualFileSystem([Mount.Pack(game), Mount.Mods(folder["mods"])]);
         Assert.Equal("d.Pak", data.ReadText("who"));
         Assert.Equal("game", data.ReadText("game-only"));
+        Assert.Equal([[0, 1, 2, 3, 4], [0], [2]], new[] { "who", "game-only", "only/a.pak" }.Select(data.LayersOf));
         Assert.Equal(["only/a.pak", "only/b.pak", "only/c.pak", "only/d.pak"], data.List("only"));
 
         File.Delete(folder["mods/d.Pak"]);
@@ -95,6 +97,7 @@ public class VirtualFileSystemTests
         Assert.Equal("dev", data.ReadText("audio/a"));
         Assert.Equal("mod", data.ReadText("audio/b"));
         Assert.Equal(loose, data.Origin("audio/a"));
+        Assert.Equal([[0, 1, 2], [0, 1]], new[] { "audio/a", "audio/b" }.Select(data.LayersOf));
 
         File.WriteAllText(loose, "edited");
         Assert.Equal("edited", data.ReadText("audio/a"));

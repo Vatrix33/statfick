@@ -35,8 +35,14 @@ static class ItemChecks
         foreach (var (id, field) in new[] { (offer.RegionId, "regionId"), (offer.SettlementId, "settlementId"), (offer.CostItemId, "costItemId") })
             if (!IsSlug(id))
                 check.Report(at.Field(field), $"\"{id}\" isn't an id: small letters and digits in words joined by \"-\"");
-        if (!IsWholeAtLeast(offer.CostQuantity, 1))
-            check.Report(at.Field("costQuantity"), $"the cost is a whole number of the item, 1 or more, not {JsValues.ToJsString(offer.CostQuantity)}");
+        CostQuantity(offer.CostQuantity, at, check);
+    }
+
+    /// <summary>How many of its item an offer costs: an artifact's (app.js 3387), and a masterwork's (GM6-41), which the shops leave out otherwise.</summary>
+    public static void CostQuantity(double quantity, RecordPath at, CheckContext check)
+    {
+        if (!IsWholeAtLeast(quantity, 1))
+            check.Report(at.Field("costQuantity"), $"the cost is a whole number of the item, 1 or more, not {JsValues.ToJsString(quantity)}");
     }
 
     /// <summary>The kinds whose <c>target</c> is an attribute (app.js 3472).</summary>

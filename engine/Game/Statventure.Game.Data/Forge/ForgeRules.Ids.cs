@@ -12,7 +12,8 @@ public sealed partial class ForgeRules
     static readonly Regex ArmorMasterworkPattern = new(@"^([a-z]+(?:-[a-z]+)*)-([0-9]{1,3})-([a-z]{5})-([a-z]{5})-([a-z]{5})-s([0-2])((?:[a-z]{3})*)\z", RegexOptions.CultureInvariant);
     static readonly Regex CasterMasterworkPattern = new(
         @"^([a-z]+(?:-[a-z]+)*)-([0-9]{1,3})-([a-z]{2})([a-z]{3})([1-3])-([a-z]{2})([a-z]{3})-([a-z]{2})([a-z]{3})\z", RegexOptions.CultureInvariant);
-    static readonly Regex MasterworkPattern = new(@"^([a-z]+(?:-[a-z]+)*)-([0-9]{1,3})-([a-z]{5})-([a-z]{5})-([a-z]{5}|x)-s([0-4])((?:[a-z]{3})*)\z", RegexOptions.CultureInvariant);
+    // FE's takes "x" for the third part alone; a mod's type may have no second, as a regular weapon's id allows.
+    static readonly Regex MasterworkPattern = new(@"^([a-z]+(?:-[a-z]+)*)-([0-9]{1,3})-([a-z]{5})-([a-z]{5}|x)-([a-z]{5}|x)-s([0-4])((?:[a-z]{3})*)\z", RegexOptions.CultureInvariant);
     static readonly Regex TemplatePattern = new(@"^forge-(weapon|armor)-(?:([12])-)?([a-z-]+(?:\+[a-z-]+)*)(?:~([a-z]+))?(?:@([a-z]+))?\z", RegexOptions.CultureInvariant);
 
     /// <summary>
@@ -204,8 +205,8 @@ public sealed partial class ForgeRules
     /// </summary>
     bool MasterworkMainMakerOk(ForgeMasterwork def, string? maker) =>
         !string.IsNullOrEmpty(def.MainMaker) ? maker == def.MainMaker
-        : IsArmorMasterwork(def) ? maker is not null && ArmorMasterworkMakers(Armors[def.Type].Category).Contains(maker)
-        : maker != Outlaw && MakerFits(maker, def.Shapes[0]);
+        : IsArmorMasterwork(def) ? ReadInMasterworks(maker) && ArmorMasterworkMaker(maker, Armors[def.Type].Category)
+        : ReadInMasterworks(maker) && MakerFits(maker, def.Shapes[0]);
 
     /// <summary>
     /// FE's <c>decodeArmorMasterwork</c> (1447–1464): its main part Mythilium by its main maker, the others Mythilium or a
@@ -229,7 +230,7 @@ public sealed partial class ForgeRules
             var role = def.Shapes[index]!;
             var maker = _makerByCode.GetValueOrDefault(token[..2]);
             var material = _armorMaterialByCode.GetValueOrDefault(token[2..]);
-            var makerOk = index == 0 ? MasterworkMainMakerOk(def, maker) : maker is not null && ArmorMasterworkMakers(category).Contains(maker);
+            var makerOk = index == 0 ? MasterworkMainMakerOk(def, maker) : ReadInMasterworks(maker) && ArmorMasterworkMaker(maker, category);
             if (maker is null || material is null || !makerOk || material != Mythilium && (index == 0 || !ArmorParts[role].Kinds.Contains(Materials[material].Armor!.Kind)))
                 return null;
             parts[index] = new ForgePart(role, maker, material);
@@ -241,10 +242,10 @@ public sealed partial class ForgeRules
     }
 
     /// <summary>
-    /// FE's <c>decodeMasterwork</c> (1465–1499). A staff's or wand's masterwork: its main maker's stone (of its element),
-    /// any tier, handle and inscription by their makers. A weapon's: its slots at most 3 (or exactly its fixed number), its
-    /// main part its metal by its main maker, the others the metal or a material that fits, by any maker of the shape but
-    /// Outlaw, "x" exactly where it has no part.
+    /// FE's <c>decodeMasterwork</c> (1465–1499). A staff's or wand's masterwork: its main maker's stone (of its element;
+    /// without a main maker, any maker of its jewel or gem), any tier, handle and inscription by their makers. A weapon's:
+    /// its slots at most 3 (or exactly its fixed number), its main part its metal by its main maker, the others the metal or
+    /// a material that fits, by any maker of the shape but Outlaw, "x" exactly where it has no part.
     /// </summary>
     /// <exception cref="ForgeRulesException">A staff's or wand's masterwork in the weapons' grammar: the old reads its parts, which it hasn't (a TypeError).</exception>
     ForgeSpec? DecodeMasterwork(string rest)
@@ -258,16 +259,18 @@ public sealed partial class ForgeRules
             var stone = _stoneByCode.GetValueOrDefault(g[4].Value);
             var handle = _handleByCode.GetValueOrDefault(g[7].Value);
             var ink = _inkByCode.GetValueOrDefault(g[9].Value);
+            var mainMaker = _makerByCode.GetValueOrDefault(g[3].Value);
             var handleMaker = _makerByCode.GetValueOrDefault(g[6].Value);
             var inkMaker = _makerByCode.GetValueOrDefault(g[8].Value);
-            if (level < 1 || level > MaxLevel || _makerByCode.GetValueOrDefault(g[3].Value) != casterDef.MainMaker || stone is null
+            var mainOk = string.IsNullOrEmpty(casterDef.MainMaker) ? Makes(mainMaker, weapon.Caster) : mainMaker == casterDef.MainMaker;
+            if (level < 1 || level > MaxLevel || !mainOk || stone is null
                 || !string.IsNullOrEmpty(casterDef.Element) && Stones[stone].Element != casterDef.Element || handle is null || ink is null
                 || !Makes(handleMaker, "handle") || !Makes(inkMaker, "inscription"))
                 return null;
             return new ForgeSpec
             {
                 Type = casterDef.Type, Masterwork = g[1].Value, Level = level,
-                Parts = [new ForgePart(weapon.Caster!, casterDef.MainMaker!, stone, int.Parse(g[5].Value)), new ForgePart(ShapeAt(weapon, 1)!, handleMaker!, handle),
+                Parts = [new ForgePart(weapon.Caster!, mainMaker!, stone, int.Parse(g[5].Value)), new ForgePart(ShapeAt(weapon, 1)!, handleMaker!, handle),
                     new ForgePart("inscription", inkMaker!, ink)],
             };
         }
@@ -298,7 +301,7 @@ public sealed partial class ForgeRules
             }
             var maker = _makerByCode.GetValueOrDefault(token[..2]);
             var material = _materialByCode.GetValueOrDefault(token[2..]);
-            var makerOk = index == 0 ? MasterworkMainMakerOk(def, maker) : maker != Outlaw && MakerFits(maker, shape);
+            var makerOk = index == 0 ? MasterworkMainMakerOk(def, maker) : ReadInMasterworks(maker) && MakerFits(maker, shape);
             if (maker is null || material is null || !makerOk || material != metal && (index == 0 || !MaterialFits(material, shape)))
                 return null;
             parts[index] = new ForgePart(shape, maker, material);

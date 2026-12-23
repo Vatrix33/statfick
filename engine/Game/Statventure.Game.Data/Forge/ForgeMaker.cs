@@ -25,7 +25,7 @@ public sealed record ForgeMaker
 
     [Field(7)] [Help("effect: what the maker adds through a weapon's secondary parts (not set: nothing).")] public ForgeBonus? Bonus { get; init; }
     [Field(8)] [Help("The matching bonus (MATCHING_BONUS): what a weapon whose parts are all the maker's adds (not set: nothing).")] public ForgeBonus? Matching { get; init; }
-    [Field(9)] [Help("lootOnly: found only as loot, never sold (Outlaw).")] public bool LootOnly { get; init; }
+    [Field(9)] [Help("lootOnly: found only as loot: no shop sells what it makes and no anvil fits its parts (Outlaw).")] public bool LootOnly { get; init; }
 
     [Field(10)] [Help("Where the maker comes in the makers' list (MAKERS' and ARMOR_MAKERS' order): lower first, the same number by id. The forge reads the makers in this order when it picks one. The game's are 10, 20, … in the old order.")]
     public int Order { get; init; }

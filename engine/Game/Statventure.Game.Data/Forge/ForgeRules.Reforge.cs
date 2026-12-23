@@ -46,9 +46,10 @@ public sealed partial class ForgeRules
 
     /// <summary>
     /// FE's <c>reforgeOptions</c>: the parts that may take the place of part <paramref name="index"/> (1 or 2), the current one
-    /// among them unless no anvil makes it (Outlaw's, Vampiric's); none where the piece has no such part. A weapon's or armour's: every
-    /// natural part by rarity up to the main part's, a masterwork's in its own metal after them. A staff's or wand's handle: up to
-    /// what its jewel's or gem's tier carries, a masterwork's of any material; its inscription: every ink by every maker.
+    /// among them unless no anvil makes it (Vampiric's, that of a maker found only as loot); none where the piece has no such part.
+    /// A weapon's or armour's: every natural part by rarity up to the main part's, a masterwork's in its own metal after them. A
+    /// staff's or wand's handle: up to what its jewel's or gem's tier carries, a masterwork's of any material; its inscription: every
+    /// ink by every maker.
     /// </summary>
     /// <param name="rarityAbove">How many rarities above the main part's the others may be (a Mastersmith's 1, GM8), never past legendary. A tier's handles stay as they are.</param>
     public IReadOnlyList<ForgePartOption> ReforgeOptions(ForgeSpec spec, int index, int rarityAbove = 0)
@@ -58,15 +59,15 @@ public sealed partial class ForgeRules
         var masterwork = string.IsNullOrEmpty(spec.Masterwork) ? null : Masterworks[spec.Masterwork];
         if (IsCasterSpec(spec))
             return index == 2
-                ? [.. from ink in InkIds from maker in CasterMakers("inscription", allowVampiric: false) select new ForgePartOption(maker, ink)]
+                ? [.. from ink in InkIds from maker in CasterMakers("inscription", allowVampiric: false, allowLootOnly: false) select new ForgePartOption(maker, ink)]
                 : [.. from id in HandleIds
                       where Materials[id].Natural ? RarityIndex(Materials[id].Rarity) <= TierHandleCap[spec.Parts[0]!.Tier!.Value] : masterwork is not null
                       from maker in Materials[id].Handle!.Makers
-                      where Makes(maker, "handle") && !Makers[maker].Caster!.Restricted
+                      where Makes(maker, "handle") && !Makers[maker].Caster!.Restricted && !LootOnly(maker)
                       select new ForgePartOption(maker, id)];
         var rarities = Enumerable.Range(0, Math.Min(TopNaturalRarity, RarityIndex(Materials[spec.Parts[0]!.Material].Rarity) + rarityAbove) + 1);
         if (!IsArmorSpec(spec))
-            return [.. rarities.SelectMany(rarity => PartOptions(current.Shape, rarity, allowOutlaw: false)),
+            return [.. rarities.SelectMany(rarity => PartOptions(current.Shape, rarity, allowLootOnly: false)),
                 .. masterwork is null ? [] : MasterworkMakers(current.Shape).Select(maker => new ForgePartOption(maker, UniqueMaterial(masterwork)))];
         var category = Armors[spec.Type].Category;
         return [.. rarities.SelectMany(rarity => ArmorPartOptions(current.Shape, category, rarity)),
@@ -93,7 +94,8 @@ public sealed partial class ForgeRules
 
     /// <summary>
     /// FE's <c>reforge</c>: the piece with these parts, its main part, level, slots and runes kept, or why not. FE's check that
-    /// the new id can be read is left out: every option fits what <see cref="Decode"/> asks.
+    /// the new id can be read asks more here: that it gives back these very parts. Two mods that each hold by themselves can
+    /// bring one code twice, and the id then names the other's part, or none.
     /// </summary>
     public ForgeReforge Reforge(ForgeSpec? spec, ReforgeParts parts, ForgeAnvil? anvil, int rarityAbove = 0)
     {
@@ -109,6 +111,8 @@ public sealed partial class ForgeRules
             next[index] = old with { Maker = part.Maker, Material = part.Material };
         }
         var id = Encode(spec with { Parts = next });
+        if (Decode(id)?.Parts.SequenceEqual(next) != true)
+            return new(null, 0, false, "That part can't go on this piece.");
         return new(id, ReforgeCost(spec, parts), id != Encode(spec), "");
     }
 }

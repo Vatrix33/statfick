@@ -150,7 +150,7 @@ public class PartReferenceTests(GpuFixture gpu)
     static string MaterialOf(ForgeRules rules, ForgeTables t, string shape, string maker, int step, string? onlyMaker)
     {
         foreach (var r in Enumerable.Range(0, step + 1).Reverse().Concat(Enumerable.Range(step + 1, 4 - step)))
-            if (rules.PartOptions(shape, r, allowOutlaw: true, onlyMaker).Where(o => o.Maker == maker).Select(o => o.Material).FirstOrDefault() is { } material)
+            if (rules.PartOptions(shape, r, allowLootOnly: true, onlyMaker).Where(o => o.Maker == maker).Select(o => o.Material).FirstOrDefault() is { } material)
                 return material;
         var roles = t.Shapes[shape].AlsoRole is { } also ? new[] { t.Shapes[shape].Role, also } : [t.Shapes[shape].Role];
         return t.Materials.Where(m => m.Value.Weapon is { } w && w.Makers.Contains(maker) && w.Roles.Intersect(roles).Any()).Select(m => m.Key).Order(StringComparer.Ordinal).First();

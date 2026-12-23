@@ -47,8 +47,8 @@ public static class ShopRules
         return PurseOf(worth - cost);
     }
 
-    /// <summary>The purse after being paid, changed into the largest coins too (shop.js 304).</summary>
-    public static Purse Earn(Purse purse, double price) => PurseOf(WalletValue(purse) + price);
+    /// <summary>The purse after being paid, changed into the largest coins too (shop.js 304). The pay is held at 0 or more as a price is: being paid never costs.</summary>
+    public static Purse Earn(Purse purse, double price) => PurseOf(WalletValue(purse) + Whole(price));
 
     static Purse PurseOf(double worth)
     {

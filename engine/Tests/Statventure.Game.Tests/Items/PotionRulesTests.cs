@@ -1,8 +1,10 @@
 using System.Text.Json.Nodes;
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Packs;
+using Statventure.Records;
 
 namespace Statventure.Game.Tests;
 
@@ -110,6 +112,81 @@ public class PotionRulesTests
     }
 
     static (PotionRefusal?, string) Said(PotionUse use) => (use.Refusal, use.Message);
+
+    /// <summary>
+    /// GM6-40: each effect goes to whom its recipient names, as in a battle. Only a mod's potions name anybody but the one it is handed
+    /// to: for the whole party the line says the sum, and the refusal is right when nobody gains anything.
+    /// </summary>
+    [Fact]
+    public void EachEffectGoesToWhomItNames()
+    {
+        const string Round = "consumable-round-for-all", Selfish = "consumable-nip", Mixed = "consumable-toast", Kiss = "consumable-kiss";
+        using var scratch = new ScratchFolder();
+        var assets = Path.Combine(RaceOracle.Engine, "Assets", "Data");
+        const string folder = "data/items/consumables";
+        Directory.CreateDirectory(scratch[folder]);
+        void Potion(string id, string name, params (Effect Effect, string Recipient)[] effects) =>
+            File.WriteAllBytes(scratch[$"{folder}/{id}.json"], RecordSerializer.ToJsonUtf8(typeof(ItemConsumable), Items.Catalogue.Consumables[Health] with
+            {
+                Name = name, OutsideBattle = true, Effects = [.. effects.Select(e => new AppliedEffect { Effect = e.Effect, Recipient = e.Recipient })],
+            }));
+        var heal = new Heal { Amount = 50, MaxPercent = 10 };
+        Potion(Round, "Round for All", (heal, AppliedEffect.AllAllies));
+        Potion(Selfish, "Nip", (heal, AppliedEffect.Self));
+        Potion(Mixed, "Toast", (heal, AppliedEffect.FriendlyTarget), (new RestoreMana { Amount = 7 }, AppliedEffect.Self));
+        Potion(Kiss, "Kiss", (heal, AppliedEffect.Target), (new RestoreMana { Amount = 7 }, AppliedEffect.AllEnemies));
+        using var data = new VirtualFileSystem([Mount.Folder(assets), Mount.Folder(scratch.Root)]);
+        var potions = new PotionRules(ItemRules.Load(data), Sheets);
+
+        string[] pack = [Round, Selfish, Mixed, Kiss];
+        var hero = Person(pack: pack, robe: DoctorsOrders);
+        Drinker bo = new("bo", "Bo", Person(vitality: 90)), mira = new("mira", "Mira", Person(vitality: 250));
+        double Base(ActorSheet sheet) => Math.Floor(50 + Full(sheet) * 0.1);
+        // The robe: half more on oneself, on others too, as in EveryHealingBonusCounts.
+        var (his, bos, miras) = (Math.Floor(Base(hero) * 1.5), Math.Floor(Base(bo.Sheet) * 1.5), Math.Floor(Base(mira.Sheet) * 1.5));
+        Assert.Equal(3, new[] { his, bos, miras }.Distinct().Count());
+        (double, double, double) Hp(PotionUse use) => (use.Hero.Hp, use.Companions[0].Sheet.Hp, use.Companions[1].Sheet.Hp);
+        PotionUse Drink(string id, string? to, ActorSheet hero, Drinker bo, Drinker mira) => potions.Drink(id, to, hero, [bo, mira], PotionBonuses.None, NoDraw);
+
+        foreach (var to in new[] { null, "bo", "mira" })
+        {
+            var all = Drink(Round, to, hero, bo, mira);
+            Assert.Equal(((1 + his, 1 + bos, 1 + miras), his + bos + miras, $"Everyone drinks Round for All: +{his + bos + miras} HP."), (Hp(all), all.Hp, all.Message));
+            Assert.Equal([Selfish, Mixed, Kiss], all.Hero.GearOrEmpty.Items);
+            // What is for the user is the hero's, whoever it is handed to.
+            var own = Drink(Selfish, to, hero, bo, mira);
+            Assert.Equal(((1 + his, 1.0, 1.0), $"You drink Nip: +{his} HP."), (Hp(own), own.Message));
+            Assert.Equal((PotionRefusal.CantBeHealed, "Potions can't heal you."), Said(Drink(Selfish, to, hero with { Race = "undead" }, bo, mira)));
+        }
+        // Alone the hero is everybody.
+        Assert.Equal($"You drink Round for All: +{his} HP.", potions.Drink(Round, null, hero, [], PotionBonuses.None, NoDraw).Message);
+        // One draw for all, and one bonus.
+        var draws = Draws.Of([0.1]);
+        var kept = potions.Drink(Round, null, hero, [bo, mira], new(0, 15), draws.Next);
+        Assert.Equal(($"Everyone drinks Round for All: +{his + bos + miras} HP. The potion is kept.", 1, true), (kept.Message, draws.Taken.Count, kept.Hero.GearOrEmpty.Items.Contains(Round)));
+
+        // One who gains is enough. Whom nothing heals isn't healed, and doesn't keep the others from it.
+        ActorSheet Whole(ActorSheet sheet) => sheet with { Hp = (int)Full(sheet), Mana = 999 };
+        var (well, dead) = (bo with { Sheet = Whole(bo.Sheet) }, mira with { Sheet = mira.Sheet with { Race = "undead" } });
+        var one = Drink(Round, null, hero, well, dead);
+        Assert.Equal(((1 + his, (double)well.Sheet.Hp, 1.0), $"Everyone drinks Round for All: +{his} HP."), (Hp(one), one.Message));
+        var last = Drink(Round, null, Whole(hero), well, mira);
+        Assert.Equal($"Everyone drinks Round for All: +{miras} HP.", last.Message);
+        foreach (var to in new[] { null, "bo", "mira" })
+        {
+            Assert.Equal((PotionRefusal.FullStrength, "Already at full strength."), Said(Drink(Round, to, Whole(hero), well, mira with { Sheet = Whole(mira.Sheet) })));
+            Assert.Equal((PotionRefusal.FullStrength, "Already at full strength."), Said(Drink(Round, to, Whole(hero), well, dead)));
+        }
+
+        // Two of three: the one it is handed to is named; two of two are everyone.
+        var toast = Drink(Mixed, "mira", hero, bo, mira);
+        Assert.Equal(((1.0, 1.0, 1 + miras), 8, 1, $"Mira drinks Toast: +{miras} HP, +7 Mana."), (Hp(toast), toast.Hero.Mana, toast.Companions[1].Sheet.Mana, toast.Message));
+        Assert.Equal($"Everyone drinks Toast: +{miras} HP, +7 Mana.", potions.Drink(Mixed, "mira", hero, [mira], PotionBonuses.None, NoDraw).Message);
+        Assert.Equal($"You drink Toast: +{his} HP, +7 Mana.", Drink(Mixed, null, hero, bo, mira).Message);
+        // An enemy's outside a battle, where there is none: it is for whoever it is handed to.
+        var kiss = Drink(Kiss, "mira", hero, bo, mira);
+        Assert.Equal(((1.0, 1.0, 1 + miras), 8, $"Mira drinks Kiss: +{miras} HP, +7 Mana."), (Hp(kiss), kiss.Companions[1].Sheet.Mana, kiss.Message));
+    }
 
     [Fact]
     public void ARefusalSaysTheTrueReasonAndChangesNothing()

@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Forge;
@@ -8,9 +9,10 @@ namespace Statventure.Game.Data.Forge;
 /// <c>MASTERWORKS</c>, 1101–1383, by its key): a named weapon, staff, wand or piece of armour of a type, its shapes, main
 /// maker, effects and story, and its own additions. Left out: <c>placeholderArt</c> and <c>color</c> (the models replace
 /// them). Its <c>effects</c> came with the <c>effect</c> union's new kinds in GM3 step 8, added to this version in place
-/// in the old order (GM3-P44: field 5, the fields after it one number on).
+/// in the old order (GM3-P44: field 5, the fields after it one number on). Its key is part of its pieces' ids:
+/// <see cref="ForgeMasterworkNameRule"/>.
 /// </summary>
-[Kind("Forge masterwork", ForgeNames.MasterworksFolder)]
+[Kind("Forge masterwork", ForgeNames.MasterworksFolder, Rule = typeof(ForgeMasterworkNameRule))]
 [Help("A masterwork or an Exotic: a named item of a weapon or armour type with its own shapes, main maker, story and additions, forged at the level of whoever gets it.")]
 [Record("forge.masterwork", 1)]
 public sealed record ForgeMasterwork
@@ -138,7 +140,11 @@ public sealed record ForgeShopOffer
     [Field(1)] [Help("regionId: the region of the settlement.")] public string RegionId { get; init; } = "";
     [Field(2)] [Help("settlementId: the settlement whose shop offers it.")] public string SettlementId { get; init; } = "";
     [Field(3)] [Help("costItemId: the item it costs.")] public string CostItemId { get; init; } = "";
-    [Field(4)] [Help("costQuantity: how many of the item.")] public double CostQuantity { get; init; }
+    [Field(4)] [Help("costQuantity: how many of the item, 1 or more.")] public double CostQuantity { get; init; }
+
+    /// <summary>GM6-41: it costs a whole number of its item, as an artifact's offer does.</summary>
+    [Check]
+    static void CostsAtLeastOne(ForgeShopOffer offer, CheckContext check) => ItemChecks.CostQuantity(offer.CostQuantity, RecordPath.Root, check);
 }
 
 /// <summary>The weapon a staff's or wand's masterwork attacks as (record <c>forge.masterwork.attacks-as</c>; the old <c>attacksAs</c>, Plasma Blade's).</summary>
@@ -152,4 +158,14 @@ public sealed record ForgeAttacksAs
     [Field(3)] [Help("element: the element its attacks deal.")]
     [Choices("basic", "fire", "water", "earth", "wind", "lightning", "ice", "holy", "dark", "nature", "death", "blood")]
     public string? Element { get; init; }
+
+    /// <summary>It attacks with a weapon's power and both its scalings' ratios, which only a weapon of parts has: a staff's or wand's has one.</summary>
+    [Check]
+    static void AWeaponsTwoScalings(ForgeAttacksAs attacks, CheckContext check)
+    {
+        if (attacks.Scaling.Count != 2)
+            check.Report(RecordPath.Root.Field(nameof(Scaling)), $"it scales with two attributes, the primary and the secondary, not {attacks.Scaling.Count}");
+        if (check.Data is { } data && ForgeTables.Read(data).Weapons.TryGetValue(attacks.Type, out var weapon) && weapon.Caster is not null)
+            check.Report(RecordPath.Root.Field(nameof(Type)), $"a {weapon.Name.ToLowerInvariant()} has no secondary scaling to attack with: name a weapon of parts");
+    }
 }

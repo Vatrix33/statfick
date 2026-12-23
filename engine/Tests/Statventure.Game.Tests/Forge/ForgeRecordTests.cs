@@ -1,3 +1,4 @@
+using System.Reflection;
 using Statventure.Game.Data.Forge;
 using Statventure.Packs;
 using Statventure.Records;
@@ -8,8 +9,8 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// The forge's records' checks (Q10, "only what the ids need", GM3 step 3; Docs/Game/Arms.md, "How it works", step 3): a
 /// maker's code two small letters, a material's, a stone's, an ink's and a rune's three, none the same as another of its
-/// kind's; references that exist; a masterwork's shapes in its type's places (the role rule, corrected 2026-12-04); at most
-/// four fixed slots; no limits on the numbers. Each against a copy of the game's forge data in a scratch folder, mounted as
+/// kind's; names an id can hold; references that exist; the parts and scalings a type's pieces are made with; a masterwork's
+/// shapes in its type's places (the role rule, corrected 2026-12-04); at most four fixed slots; no limits on the numbers. Each against a copy of the game's forge data in a scratch folder, mounted as
 /// the game's data with the references' lookup over it, as the editor and the mod check give them. And the kinds' order
 /// rule (GM3-P45) and their layout fixtures.
 /// </summary>
@@ -158,7 +159,10 @@ public class ForgeRecordTests
             forge.Problems(Game<ForgeArmor>(ForgeNames.ArmorsFolder, "robe") with { Parts = ["weave", "lining", "skin"] }));
         Assert.Equal(["no forge maker \"nobody\" (data/forge/makers/nobody) (at $.mainMaker)", "no forge rune \"nothing\" (data/forge/runes/nothing) (at $.fixedRunes[0])"],
             forge.Problems(Masterwork("tidepiercer") with { MainMaker = "nobody", FixedRunes = ["nothing"] }));
-        Assert.Equal(["no forge weapon type \"club-of-ages\" (data/forge/weapons/club-of-ages) (at $.attacksAs.type)"],
+        Assert.Equal(["no forge weapon type \"glaive\" (data/forge/weapons/glaive) (at $.attacksAs.type)"],
+            forge.Problems(Masterwork("plasma-blade") with { AttacksAs = Masterwork("plasma-blade").AttacksAs! with { Type = "glaive" } }));
+        // A name no weapon type can have.
+        Assert.Equal(["\"club-of-ages\" can't name a forge weapon type in data/forge/weapons (at $.attacksAs.type)"],
             forge.Problems(Masterwork("plasma-blade") with { AttacksAs = Masterwork("plasma-blade").AttacksAs! with { Type = "club-of-ages" } }));
         // A masterwork's type: a weapon type or an armour type.
         Assert.Equal(["no forge weapon type or armour type \"glaive\" (data/forge/weapons/glaive, data/forge/armors/glaive) (at $.type)"],
@@ -222,6 +226,91 @@ public class ForgeRecordTests
             forge.Problems(rootbark with { Shapes = [] }));
         // Checked alone (no data): nothing to check them against.
         Assert.Empty(RecordChecks.Check(keening with { Shapes = ["pommel"] }));
+    }
+
+    /// <summary>A weapon of parts needs its main part's shape and a secondary scaling, an armour type three parts; without them no piece of the type can be made.</summary>
+    [Fact]
+    public void ATypeHasWhatItsPiecesAreMadeWith()
+    {
+        const string shape = "a weapon needs the shape of its main part, the first (only a staff or wand has a jewel or gem instead) (at $.shapes)";
+        const string scaling = "a weapon needs a secondary scaling (only a staff or wand has none) (at $.secondary)";
+        static string[] Problems(object record) => [.. RecordChecks.Check(record).Select(p => p.ToString())];
+        var longsword = Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "longsword");
+        Assert.Equal([shape], Problems(longsword with { Shapes = [] }));
+        Assert.Equal([shape], Problems(longsword with { Shapes = [null, "crossguard", "short-handle"] }));
+        Assert.Equal([scaling], Problems(longsword with { Secondary = null }));
+        Assert.Equal([shape, scaling], Problems(new ForgeWeapon { Name = "Nothing yet" }));
+        // Its other parts may be left out (the quarterstaff's third); a staff or wand needs neither.
+        Assert.Empty(Problems(longsword with { Shapes = ["long-blade"] }));
+        Assert.Empty(Problems(longsword with { Caster = "gem", Shapes = [], Secondary = null }));
+
+        var robe = Game<ForgeArmor>(ForgeNames.ArmorsFolder, "robe");
+        Assert.Equal(["a piece of armour has three parts (its id names three), not 2 (at $.parts)"], Problems(robe with { Parts = ["weave", "lining"] }));
+        Assert.Equal(["a piece of armour has three parts (its id names three), not 4 (at $.parts)"], Problems(robe with { Parts = ["weave", "lining", "trim", "trim"] }));
+        foreach (var (path, record) in OldForgeTables.Records.Where(r => r.Record is ForgeWeapon or ForgeArmor))
+            Assert.Empty(Problems(record).Select(p => $"{path}: {p}"));
+    }
+
+    /// <summary>What a staff's or wand's masterwork attacks as: a weapon of parts, by two scalings.</summary>
+    [Fact]
+    public void AMasterworkAttacksAsAWeaponWithTwoScalings()
+    {
+        using var forge = new TestForge();
+        var plasma = Masterwork("plasma-blade");
+        IReadOnlyList<string> Problems(Func<ForgeAttacksAs, ForgeAttacksAs> change) => forge.Problems(plasma with { AttacksAs = change(plasma.AttacksAs!) });
+        Assert.Empty(Problems(attacks => attacks));
+        foreach (var scaling in new string[][] { [], ["mind"], ["mind", "luck", "mind"] })
+            Assert.Equal([$"it scales with two attributes, the primary and the secondary, not {scaling.Length} (at $.attacksAs.scaling)"], Problems(attacks => attacks with { Scaling = scaling }));
+        foreach (var type in new[] { "staff", "wand" })
+            Assert.Equal([$"a {type} has no secondary scaling to attack with: name a weapon of parts (at $.attacksAs.type)"], Problems(attacks => attacks with { Type = type }));
+        // Checked alone (no data), only the scalings are known.
+        Assert.Empty(RecordChecks.Check(plasma.AttacksAs! with { Type = "staff" }));
+    }
+
+    /// <summary>
+    /// A weapon type's and a masterwork's name is part of the forged ids, which read one word of small letters and such words joined by
+    /// "-"; the tables pass over an entry named otherwise, and the editor doesn't make one. An armour type may have any name.
+    /// </summary>
+    [Fact]
+    public void ATypesAndAMasterworksNameIsOneAnIdCanHold()
+    {
+        static bool Named(NameRule rule, string folder, string name)
+        {
+            Assert.Equal(rule.PathOf(folder, name), rule.NameOf(folder, folder + "/" + name) is { } read ? folder + "/" + read : null);
+            return rule.PathOf(folder, name) is not null;
+        }
+        foreach (var (name, weapon, masterwork) in new[]
+        {
+            ("warscythe", true, true), ("war-scythe", false, true), ("bloody-mary-of-old", false, true), ("scythe2", false, false), ("blade-2", false, false),
+            ("war_scythe", false, false), ("war-", false, false), ("-war", false, false), ("war--scythe", false, false), ("sense", true, true), ("s\u00e9ance", false, false),
+        })
+        {
+            Assert.Equal((name, weapon), (name, Named(ForgeWeaponNameRule.Instance, ForgeNames.WeaponsFolder, name)));
+            Assert.Equal((name, masterwork), (name, Named(ForgeMasterworkNameRule.Instance, ForgeNames.MasterworksFolder, name)));
+        }
+        Assert.Null(ForgeMasterworkNameRule.Instance.PathOf(ForgeNames.MasterworksFolder, "blades/keening"));
+        // The kinds' own rules, which the editor names an entry by.
+        Assert.Equal((typeof(ForgeWeaponNameRule), typeof(ForgeMasterworkNameRule)),
+            (typeof(ForgeWeapon).GetCustomAttribute<KindAttribute>()!.Rule, typeof(ForgeMasterwork).GetCustomAttribute<KindAttribute>()!.Rule));
+
+        using var forge = new TestForge();
+        forge.Write(ForgeNames.WeaponsFolder + "/war-scythe", Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "longsword"));
+        forge.Write(ForgeNames.WeaponsFolder + "/warscythe", Game<ForgeWeapon>(ForgeNames.WeaponsFolder, "longsword"));
+        forge.Write(ForgeNames.MasterworksFolder + "/blade-2", Masterwork("keening"));
+        forge.Write(ForgeNames.MasterworksFolder + "/blade-two", Masterwork("keening"));
+        forge.Write(ForgeNames.ArmorsFolder + "/long-cape-2", Game<ForgeArmor>(ForgeNames.ArmorsFolder, "robe"));
+        foreach (var tables in new[] { ForgeTables.Load(forge.Data), ForgeTables.Read(forge.Data) })
+        {
+            Assert.Equal(["warscythe"], tables.Weapons.Keys.Where(id => id.Contains("scythe")));
+            Assert.Equal(["blade-two"], tables.Masterworks.Keys.Where(id => id.StartsWith("blade-", StringComparison.Ordinal)));
+            Assert.Contains("long-cape-2", tables.Armors.Keys);
+        }
+        // The game's own all hold to it.
+        Assert.Equal(OldForgeTables.Records.Count(r => r.Record is ForgeWeapon) + 1, ForgeTables.Load(forge.Data).Weapons.Count);
+        Assert.Equal(OldForgeTables.Masterworks().Count + 1, ForgeTables.Load(forge.Data).Masterworks.Count);
+        // An armour's name in its ids: the pattern is made of the types' own.
+        var rules = new ForgeRules(ForgeTables.Load(forge.Data));
+        Assert.Equal("long-cape-2", rules.Decode("armor-forged-long-cape-2-20-olsth-olraw-bblin-s0")!.Type);
     }
 
     /// <summary>At most four fixed slots, and none below 0 (a masterwork's id says s0 to s4).</summary>

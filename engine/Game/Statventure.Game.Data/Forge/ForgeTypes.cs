@@ -35,9 +35,9 @@ public sealed record ForgeArmorPart
 /// <summary>
 /// A weapon type (record <c>forge.weapon</c>, the kind at <c>data/forge/weapons</c>; FE's <c>WEAPONS</c>, 196–221, with its
 /// critical numbers from <c>CRIT</c>, 189–194): its numbers at Levels 1 and 100, its scalings and its three part shapes.
-/// The forged ids' grammar names a type by its id, letters only (FE 456).
+/// The forged ids' grammar names a type by its id, letters only (FE 456): <see cref="ForgeWeaponNameRule"/>.
 /// </summary>
-[Kind("Forge weapon type", ForgeNames.WeaponsFolder)]
+[Kind("Forge weapon type", ForgeNames.WeaponsFolder, Rule = typeof(ForgeWeaponNameRule))]
 [Help("A kind of forged weapon (a longsword, a staff …): its hands, power and scalings at Level 1 and Level 100, its crit and the shapes of its three parts.")]
 [Record("forge.weapon", 1)]
 public sealed record ForgeWeapon
@@ -64,6 +64,18 @@ public sealed record ForgeWeapon
     [Field(16)] [Help("itemType: the staff's or wand's item type (spell-staff, magic-wand).")] public string? ItemType { get; init; }
     [Field(17)] [Help("Where the type comes in the weapon types' list (WEAPONS' order): lower first, the same number by id. The game's are 10, 20, … in the old order.")]
     public int Order { get; init; }
+
+    /// <summary>A weapon of parts has what every piece of it is made with: the shape of its main part and a secondary scaling. A staff or wand has its jewel or gem and one scaling.</summary>
+    [Check]
+    static void PartsAndScalings(ForgeWeapon weapon, CheckContext check)
+    {
+        if (weapon.Caster is not null)
+            return;
+        if (weapon.Shapes.Count == 0 || weapon.Shapes[0] is null)
+            check.Report(RecordPath.Root.Field(nameof(Shapes)), "a weapon needs the shape of its main part, the first (only a staff or wand has a jewel or gem instead)");
+        if (weapon.Secondary is null)
+            check.Report(RecordPath.Root.Field(nameof(Secondary)), "a weapon needs a secondary scaling (only a staff or wand has none)");
+    }
 }
 
 /// <summary>An armour type (record <c>forge.armor</c>, the kind at <c>data/forge/armors</c>; FE's <c>ARMORS</c>, 800–813): its category, armour at Levels 1 and 100, scaling, evasion and part roles.</summary>
@@ -83,6 +95,14 @@ public sealed record ForgeArmor
     public IReadOnlyList<string> Parts { get; init; } = [];
     [Field(8)] [Help("Where the type comes in the armour types' list (ARMORS' order): lower first, the same number by id. The game's are 10, 20, … in the old order.")]
     public int Order { get; init; }
+
+    /// <summary>The forged ids name an armour's three parts, each with a maker and a material.</summary>
+    [Check]
+    static void ThreeParts(ForgeArmor armor, CheckContext check)
+    {
+        if (armor.Parts.Count != 3)
+            check.Report(RecordPath.Root.Field(nameof(Parts)), $"a piece of armour has three parts (its id names three), not {armor.Parts.Count}");
+    }
 }
 
 /// <summary>A beast's natural weapon (record <c>forge.natural-weapon</c>, the kind at <c>data/forge/natural-weapons</c>; FE's <c>NATURAL_WEAPONS</c>, 1524–1529). Its curves are code (Q9).</summary>

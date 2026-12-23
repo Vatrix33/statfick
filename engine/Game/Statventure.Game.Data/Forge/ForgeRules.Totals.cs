@@ -67,9 +67,13 @@ public sealed partial class ForgeRules
             Add(material, index == 0 ? 2 : 1);
             if (!string.IsNullOrEmpty(material.Element))
                 element = material.Element;
-            if (index > 0)
-                Add(Makers[part.Maker].Bonus
-                    ?? throw new ForgeRulesException($"{part.Maker} makes no weapon parts and has no bonus for a {spec.Type}'s part {index + 1} (the old game throws here)"), 1);
+            if (index == 0)
+                continue;
+            var maker = Makers[part.Maker];
+            if (maker.Bonus is { } own)
+                Add(own, 1);
+            else if (maker.Roles.Count == 0)
+                throw new ForgeRulesException($"{part.Maker} makes no weapon parts and has no bonus for a {spec.Type}'s part {index + 1} (the old game throws here)");
         }
         if (MatchingBonus(spec) is { } matching)
             Add(matching, 1);
@@ -107,6 +111,7 @@ public sealed partial class ForgeRules
         var weapon = Weapons[spec.Type];
         var t = LevelCurve(spec.Level);
         var sum = Totals(spec);
+        // The check asks every weapon of parts for one.
         var secondary = weapon.Secondary!;
         var basePower = Math.Max(1, Round(Lerp(weapon.PowerAtLevel1, weapon.PowerAtLevel100, t) * (1 + sum.BasePowerPct / 100)));
         var primaryRatio = Lerp(weapon.Primary.AtLevel1, weapon.Primary.AtLevel100, t) * (1 + sum.PrimaryPct / 100);
@@ -132,7 +137,7 @@ public sealed partial class ForgeRules
         var weapon = Weapons[spec.Type];
         var partValue = PriceOf(RarityPrice, Materials[spec.Parts[0]!.Material].Rarity)
             + spec.Parts.Skip(1).Where(part => part is not null).Aggregate(0.0, (total, part) => total + PriceOf(RarityPrice, Materials[part!.Material].Rarity) * 0.2);
-        var runeValue = spec.Runes.Aggregate(0.0, (total, id) => total + PriceOf(RunePrice, Runes[id].Rarity) * 0.4);
+        var runeValue = spec.Runes.Aggregate(0.0, (total, id) => total + RunePriceOf(id) * 0.4);
         var value = (partValue * (1 + (ClampLevel(spec.Level) - 1) * 0.01) * (weapon.Handed == 2 ? 1.2 : 1) * (1 + 0.12 * spec.Slots) + runeValue)
             * (1 + Clamp(sum.PricePct, -75, 100) / 100);
         return Math.Max(10, Round(value / 10) * 10);
@@ -178,7 +183,11 @@ public sealed partial class ForgeRules
         {
             var rune = Runes[runeId];
             if (rune.Group == "element")
-                AddResist(rune.Effect.Element!, ArmorRuneResist);
+            {
+                // One that names no element (only a mod's) gives no resistance, as it gives a weapon no element.
+                if (!string.IsNullOrEmpty(rune.Effect.Element))
+                    AddResist(rune.Effect.Element, ArmorRuneResist);
+            }
             else if (rune.Group == "scaling")
                 scalingStat = rune.Effect.SecondaryStat;
             else
@@ -197,7 +206,7 @@ public sealed partial class ForgeRules
         var armor = Armors[spec.Type];
         var partValue = PriceOf(RarityPrice, Materials[spec.Parts[0]!.Material].Rarity)
             + spec.Parts.Skip(1).Aggregate(0.0, (total, part) => total + PriceOf(RarityPrice, Materials[part!.Material].Rarity) * 0.2);
-        var runeValue = spec.Runes.Aggregate(0.0, (total, id) => total + PriceOf(RunePrice, Runes[id].Rarity) * 0.4);
+        var runeValue = spec.Runes.Aggregate(0.0, (total, id) => total + RunePriceOf(id) * 0.4);
         var value = (partValue * (1 + (ClampLevel(spec.Level) - 1) * 0.01) * PriceOf(ArmorCategoryPrice, armor.Category) * (1 + 0.12 * spec.Slots) + runeValue)
             * (1 + Clamp(sum.PricePct, -75, 100) / 100);
         return Math.Max(10, Round(value / 10) * 10);

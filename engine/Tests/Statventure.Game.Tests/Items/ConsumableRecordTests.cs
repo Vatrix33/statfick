@@ -244,6 +244,80 @@ public class ConsumableRecordTests
     }
 
     /// <summary>
+    /// GM6-38: a mod's recipe of three ingredients another recipe takes is refused, both named, in whatever order they stand; one that
+    /// changes a recipe of the game's replaces its entry. Of what is there all the same (two mods, each right alone) the recipe that was
+    /// there first stays: a mod's never pushes out the game's, whatever its place in the list says.
+    /// </summary>
+    [Fact]
+    public void ThreeIngredientsAreOneRecipes()
+    {
+        const string Health = "consumable-potion-of-lesser-health", Mana = "consumable-potion-of-lesser-mana", Tea = "moon-tea";
+        var game = ItemDataTests.Committed();
+        var (health, mana) = (game.Recipes[Health], game.Recipes[Mana]);
+        IReadOnlyList<string> three = ["ingredient-saltcrust", "ingredient-saltcrust", "ingredient-riverreed"];
+        var tea = new AlchemyRecipe { Product = "consumable-antidote", Ingredients = [.. health.Ingredients.Reverse()] };
+
+        void With((string Name, AlchemyRecipe Recipe)[][] mods, Action<ItemCatalogue, Func<string, string[]>> check)
+        {
+            using var folder = new ScratchFolder();
+            for (var i = 0; i < mods.Length; i++)
+                foreach (var (name, recipe) in mods[i])
+                {
+                    var file = folder[$"{i}/{ItemNames.RecipePath(name)}.json"];
+                    Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                    File.WriteAllBytes(file, RecordSerializer.ToJsonUtf8(typeof(AlchemyRecipe), recipe));
+                }
+            using var data = new VirtualFileSystem([Mount.Folder(Path.Combine(RaceOracle.Engine, "Assets", "Data")), .. mods.Select((_, i) => Mount.Folder(folder[$"{i}"]))]);
+            var lookup = TestLooks.Lookup(data);
+            check(ItemCatalogue.Read(data), name => [.. RecordChecks.Check(data.Load<AlchemyRecipe>(ItemNames.RecipePath(name)), data, lookup).Select(p => p.ToString())]);
+        }
+        void Stays(ItemCatalogue items, string kept, string gone, IReadOnlyList<string> ingredients)
+        {
+            Assert.Equal(kept, items.RecipeOf(ingredients));
+            Assert.True(items.Recipes.ContainsKey(kept));
+            Assert.False(items.Recipes.ContainsKey(gone));
+        }
+
+        foreach (var order in new[] { 0, 5000 })
+            With([[(Tea, tea with { Order = order })]], (items, problems) =>
+            {
+                var said = $"2 recipes take these three ingredients ({(order == 0 ? $"{Tea}, {Health}" : $"{Health}, {Tea}")}): they brew one thing, so each recipe needs its own three (at $.ingredients)";
+                Assert.Equal([said], problems(Tea));
+                Assert.Equal([said], problems(Health));
+                Assert.Empty(problems(Mana));
+                Stays(items, Health, Tea, health.Ingredients);
+                Assert.Equal(game.Recipes.Keys, items.Recipes.Keys);
+            });
+        // Two of too few: that is what is wrong with them.
+        var two = tea with { Ingredients = [.. three.Take(2)] };
+        With([[(Tea, two), ("sun-tea", two)]], (_, problems) => Assert.Equal(["a recipe takes 3 ingredients, not 2 (at $.ingredients)"], problems(Tea)));
+        // Its own three: in its place in the list.
+        With([[(Tea, tea with { Ingredients = three })]], (items, problems) =>
+        {
+            Assert.Empty(problems(Tea));
+            Assert.Equal([Tea, .. game.Recipes.Keys], items.Recipes.Keys);
+        });
+        // The game's recipe changed: another product of the same three, or other ingredients, which sets its three free.
+        With([[(Health, health with { Product = "consumable-antidote" })]], (items, problems) =>
+        {
+            Assert.Empty(problems(Health));
+            Assert.Equal(("consumable-antidote", Health), (items.Recipes[Health].Product, items.RecipeOf(health.Ingredients)));
+        });
+        With([[(Health, health with { Ingredients = three }), (Tea, tea)]], (items, problems) =>
+        {
+            Assert.Empty(problems(Health).Concat(problems(Tea)));
+            Assert.Equal((Health, Tea), (items.RecipeOf(three), items.RecipeOf(health.Ingredients)));
+        });
+        // Two mods: the later one's is left out, though it stands first in the list.
+        With([[("b", tea with { Ingredients = three, Order = 5000 })], [("a", tea with { Ingredients = three })]], (items, _) => Stays(items, "b", "a", three));
+        // But the game's stays, the later mod's change with it.
+        With([[(Tea, tea with { Ingredients = three })], [(Health, health with { Ingredients = three })]], (items, _) => Stays(items, Health, Tea, three));
+        // Two of the game's, each changed by a mod: the earlier mod's.
+        With([[(Mana, mana with { Ingredients = three })], [(Health, health with { Ingredients = three })]], (items, _) => Stays(items, Mana, Health, three));
+        With([[(Health, health with { Ingredients = three })], [(Mana, mana with { Ingredients = three })]], (items, _) => Stays(items, Health, Mana, three));
+    }
+
+    /// <summary>
     /// The catalogue over the new kinds: in their order, then by id; an entry that doesn't read keeps only itself out (GM6-P6;
     /// the game's own loading refuses it); a recipe of something the catalogue hasn't, and one of the same three ingredients as a
     /// recipe before it, whatever their order, likewise.

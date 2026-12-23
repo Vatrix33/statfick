@@ -8,7 +8,8 @@ namespace Statventure.Game.Data.Forge;
 /// directly in its folder, by id (the entry's name), in the old table's order (GM3-P45: by <c>order</c>, the same number by
 /// id; the materials' three tables and the casters' makers by their sides' own orders). <see cref="Load"/> is the game's
 /// (an entry there of another kind is the data's <see cref="DataFileException"/>, as for the races); <see cref="Read"/>
-/// the checks' (it passes over an entry that doesn't read, whose own problem is reported where it is).
+/// the checks' (it passes over an entry that doesn't read, whose own problem is reported where it is). Both pass over a weapon
+/// type or masterwork whose name the forged ids can't hold (<see cref="ForgeIdNameRule"/>), as the catalogue does an item's.
 /// </summary>
 public sealed class ForgeTables
 {
@@ -31,12 +32,12 @@ public sealed class ForgeTables
         _materials = new(() => Entries<ForgeMaterial>(data, ForgeNames.MaterialsFolder, strict, _ => 0));
         _shapes = new(() => Entries<ForgeShape>(data, ForgeNames.ShapesFolder, strict, s => s.Order));
         _armorParts = new(() => Entries<ForgeArmorPart>(data, ForgeNames.ArmorPartsFolder, strict, p => p.Order));
-        _weapons = new(() => Entries<ForgeWeapon>(data, ForgeNames.WeaponsFolder, strict, w => w.Order));
+        _weapons = new(() => Entries<ForgeWeapon>(data, ForgeNames.WeaponsFolder, strict, w => w.Order, ForgeWeaponNameRule.Instance));
         _armors = new(() => Entries<ForgeArmor>(data, ForgeNames.ArmorsFolder, strict, a => a.Order));
         _stones = new(() => Entries<ForgeStone>(data, ForgeNames.StonesFolder, strict, s => s.Order));
         _inks = new(() => Entries<ForgeInk>(data, ForgeNames.InksFolder, strict, i => i.Order));
         _runes = new(() => Entries<ForgeRune>(data, ForgeNames.RunesFolder, strict, r => r.Order));
-        _masterworks = new(() => Entries<ForgeMasterwork>(data, ForgeNames.MasterworksFolder, strict, m => m.Order));
+        _masterworks = new(() => Entries<ForgeMasterwork>(data, ForgeNames.MasterworksFolder, strict, m => m.Order, ForgeMasterworkNameRule.Instance));
         _naturalWeapons = new(() => Entries<ForgeNaturalWeapon>(data, ForgeNames.NaturalWeaponsFolder, strict, n => n.Order));
     }
 
@@ -94,12 +95,12 @@ public sealed class ForgeTables
     static IReadOnlyList<string> Side<T>(IReadOnlyDictionary<string, T> entries, Func<T, int?> order) =>
         [.. entries.Where(e => order(e.Value) is not null).OrderBy(e => order(e.Value)).ThenBy(e => e.Key, StringComparer.Ordinal).Select(e => e.Key)];
 
-    static IReadOnlyDictionary<string, T> Entries<T>(VirtualFileSystem data, string folder, bool strict, Func<T, int> order) where T : class
+    static IReadOnlyDictionary<string, T> Entries<T>(VirtualFileSystem data, string folder, bool strict, Func<T, int> order, NameRule? names = null) where T : class
     {
         var entries = new List<(string Name, T Value)>();
         foreach (var path in data.List(folder))
         {
-            if (NameRule.Plain.NameOf(folder, path) is not { } name)
+            if ((names ?? NameRule.Plain).NameOf(folder, path) is not { } name)
                 continue;
             if (strict)
                 entries.Add((name, data.Load<T>(path)));

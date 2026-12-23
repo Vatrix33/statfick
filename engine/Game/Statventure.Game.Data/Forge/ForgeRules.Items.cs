@@ -54,10 +54,10 @@ public sealed partial class ForgeRules
                 PriceSilver = Math.Max(item.PriceSilver, Round(RarityPrice["masterwork"] * (1 + (ClampLevel(spec.Level) - 1) * 0.01) / 10) * 10),
                 ShopAvailable = false, Forged = item.Forged! with { MasterworkName = masterwork.Name },
             };
-            if (masterwork.AttacksAs is { } attacks && Weapons.TryGetValue(attacks.Type, out var melee))
+            // One that doesn't name a weapon of parts and its two scalings keeps its own attacks (the check tells the modder).
+            if (masterwork.AttacksAs is { Scaling.Count: 2 } attacks && Weapons.TryGetValue(attacks.Type, out var melee) && melee.Secondary is { } meleeSecondary)
             {
                 var t = LevelCurve(spec.Level);
-                var meleeSecondary = melee.Secondary!;
                 item = item with
                 {
                     BasePower = Math.Max(1, Round(Lerp(melee.PowerAtLevel1, melee.PowerAtLevel100, t))), Handed = melee.Handed,
@@ -71,7 +71,6 @@ public sealed partial class ForgeRules
         }
         var derived = Stats(spec);
         var mainMaterial = Materials[spec.Parts[0]!.Material];
-        var outlaw = spec.Parts[0]!.Maker == Outlaw;
         return new ForgeWeaponItem
         {
             Id = id, Category = "weapon", Name = Name(spec, derived.Totals), Rarity = masterwork?.Exotic == true ? "exotic" : mainMaterial.Rarity, Description = Description(spec),
@@ -79,7 +78,7 @@ public sealed partial class ForgeRules
             MinimumStrength = 0, Masterwork = masterwork is null ? null : spec.Masterwork,
             OwnEffects = derived.SpellCost > 0 ? [new ForgeCasterEffect { Stat = "cost", Amount = derived.SpellCost }] : [],
             PriceSilver = Price(spec, derived.Totals),
-            CatalogueAvailable = false, ShopAvailable = masterwork is not null ? masterwork.ShopOffer is not null : !outlaw && string.IsNullOrEmpty(weapon.OnlyMaker),
+            CatalogueAvailable = false, ShopAvailable = masterwork is not null ? masterwork.ShopOffer is not null : !LootOnly(spec.Parts[0]!.Maker) && string.IsNullOrEmpty(weapon.OnlyMaker),
             PlayerSellable = true, Droppable = true, AutomaticDrop = true, ShopOffer = masterwork?.ShopOffer,
             Element = derived.Element, ElementShare = derived.ElementShare, HitBonus = derived.HitBonus, CritBonus = derived.CritBonus, ArmorPierce = derived.ArmorPierce,
             FinalPowerPercent = derived.FinalPowerPercent, IsBow = weapon.Ranged, UnarmedBonuses = weapon.UnarmedBonuses,
@@ -90,7 +89,8 @@ public sealed partial class ForgeRules
 
     /// <summary>
     /// FE's <c>buildCasterItem</c> (722–734): a staff's or wand's item: rarity its handle's, its fixed melee power and
-    /// primary ratio (Level 1's), no secondary, its spell effects merged as its own (GM3-P54), sold in shops.
+    /// primary ratio (Level 1's), no secondary, its spell effects merged as its own (GM3-P54), sold in shops unless its jewel's or
+    /// gem's maker is found only as loot.
     /// </summary>
     ForgeWeaponItem BuildCasterItem(ForgeSpec spec, string id)
     {
@@ -103,7 +103,7 @@ public sealed partial class ForgeRules
             Type = weapon.ItemType ?? "", Handed = weapon.Handed, BasePower = weapon.PowerAtLevel1, Primary = Component(weapon.Primary.Stat, weapon.Primary.AtLevel1),
             Secondary = new ForgeComponent(0, "N", null, None: true), MinimumStrength = 0,
             OwnEffects = MergeSpellEffects(CasterEffects(spec).Select(e => e.Effect)), PriceSilver = CasterPrice(spec),
-            CatalogueAvailable = false, ShopAvailable = true, PlayerSellable = true, Droppable = true, AutomaticDrop = true,
+            CatalogueAvailable = false, ShopAvailable = !LootOnly(main.Maker), PlayerSellable = true, Droppable = true, AutomaticDrop = true,
             ElementShare = null, HitBonus = 0, CritBonus = 0, ArmorPierce = 0, FinalPowerPercent = 0, IsBow = false, UnarmedBonuses = false, TwoHandedPrimaryBonus = 0,
             CritBase = weapon.CritBase, CritDamage = weapon.CritDamage,
             Forged = new ForgeWeaponForged(spec, weapon.KindName ?? "", main.Maker, null, null, weapon.Caster, Tiers[main.Tier ?? 0].Name, main.Maker == Vampiric),
@@ -134,7 +134,7 @@ public sealed partial class ForgeRules
             Scaling = Component(string.IsNullOrEmpty(sum.ScalingStat) ? armor.Scaling.Stat : sum.ScalingStat,Lerp(armor.Scaling.AtLevel1, armor.Scaling.AtLevel100, t)),
             OwnEffects = sum.SpellCost > 0 ? [new ForgeCasterEffect { Stat = "cost", Amount = sum.SpellCost }] : [],
             PriceSilver = ArmorPrice(spec, sum),
-            CatalogueAvailable = false, ShopAvailable = masterwork is not null ? masterwork.ShopOffer is not null : main.Maker != Outlaw,
+            CatalogueAvailable = false, ShopAvailable = masterwork is not null ? masterwork.ShopOffer is not null : !LootOnly(main.Maker),
             PlayerSellable = true, Droppable = true, AutomaticDrop = true, ShopOffer = masterwork?.ShopOffer, SoldAt = string.IsNullOrEmpty(masterwork?.SoldAt) ? null : masterwork.SoldAt,
             Masterwork = masterwork is null ? null : spec.Masterwork,
             ArmorPercent = sum.ArmorPct, EvasionPercent = armor.EvasionPercent, EvasionFlat = sum.Evasion, HpPercent = sum.HpPct, Resistances = resistances,
@@ -162,11 +162,12 @@ public sealed partial class ForgeRules
     /// Level 50 with every draw 0.5, under the masterwork's name, never in shops, no forged details, no effects of its own
     /// (the masterwork's are all its <c>effect</c> list), described as forged to the level of whoever finds (or buys) it.
     /// </summary>
+    /// <exception cref="ForgeRulesException">No piece of it can be forged that its id gives back, which only a mod's data can do.</exception>
     public ForgeItem BuildMasterworkTemplate(string key)
     {
         var def = Masterworks[key];
         var kindName = Weapons.TryGetValue(def.Type, out var weapon) ? weapon.Name : Armors[def.Type].Name;
-        var sample = BuildItem(GenerateMasterwork(key, 50, () => 0.5)!);
+        var sample = BuildItem(Decode(Encode(GenerateMasterwork(key, 50, () => 0.5)!)) ?? throw new ForgeRulesException($"no piece of {key} can be forged"));
         var description = $"{UniqueNoun(def)} {Lower(kindName)} whose {Materials[UniqueMaterial(def)].Name} is forged to the level of whoever "
             + $"{(string.IsNullOrEmpty(def.SoldAt) ? "finds" : "buys")} it. {def.Story}";
         ForgeItem template = sample switch

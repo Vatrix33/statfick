@@ -329,6 +329,7 @@ public class ModCheckerTests
             _ = data.ReadAllBytes("notes/a.txt");
             _ = data.Origin("notes/b.txt");
             _ = data.Problem("notes/c.txt", "a problem");
+            _ = data.LayersOf("notes/d.txt");
             return DataReads.During(() =>
             {
                 _ = data.Exists("inner/p");
@@ -336,7 +337,7 @@ public class ModCheckerTests
             }, out inner);
         }, out var outer);
         // Each question in the recordings running: the inner one's in the outer one too.
-        Assert.Equal(["audio/effects/a", "audio/effects/b", "audio/effects/c", "inner/p", "notes/a.txt", "notes/b.txt", "notes/c.txt", "x/y"],
+        Assert.Equal(["audio/effects/a", "audio/effects/b", "audio/effects/c", "inner/p", "notes/a.txt", "notes/b.txt", "notes/c.txt", "notes/d.txt", "x/y"],
             outer.Paths.Order(StringComparer.Ordinal));
         Assert.Equal(["notes"], outer.Folders);
         Assert.Equal(["notes"], inner.Folders);

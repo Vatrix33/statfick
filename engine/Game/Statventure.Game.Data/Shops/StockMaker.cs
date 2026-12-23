@@ -44,8 +44,8 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
     SettlementStock Make(ShopSettlement settlement, double level, Func<double> random)
     {
         var sizes = SizesOf(settlement);
-        // The settlement's own offers take places of the armour.
-        List<string> offers = [.. ShopOffers.In(items, settlement).Select(offer => IdOf(offer, level, random))];
+        // The settlement's own offers take places of the armour; one that can't be made leaves its place to it.
+        List<string> offers = [.. ShopOffers.In(items, settlement).Select(offer => IdOf(offer, level, random)).OfType<string>()];
         // Of the weapons only staffs and wands can be Vampiric.
         var weapons = Forged(sizes.Weapons, () => items.Forge.Generate(new() { Level = level, CasterShare = 0 }, random));
         var armour = Forged(sizes.Smith - sizes.Weapons - offers.Count, () => Armour(clothing: false));
@@ -71,27 +71,40 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
         }, random);
     }
 
-    /// <summary>What lies on the shelf for an offer: a masterwork forged at the hero's level, an artifact as it is found at that level.</summary>
-    string IdOf(ShopOffer offer, double level, Func<double> random) =>
-        offer.Masterwork ? items.Forge.Encode(items.Forge.GenerateMasterwork(offer.Id, level, random)!)
+    /// <summary>What lies on the shelf for an offer: a masterwork forged at the hero's level, none when it can't be; an artifact as it is found at that level.</summary>
+    string? IdOf(ShopOffer offer, double level, Func<double> random) =>
+        offer.Masterwork ? Made(() => items.Forge.GenerateMasterwork(offer.Id, level, random)!)?.Id
         : items.Catalogue.Artifacts[offer.Id].Levelled ? MasterworkArtifacts.IdAt(offer.Id, level)
         : offer.Id;
 
     /// <summary>
     /// Forges <paramref name="count"/> pieces no two of which have the same name (two that differ only in a hidden part would read as
-    /// the same). A piece that is there already is thrown away, its draws spent; after ten tries a piece and
+    /// the same). A piece that is there already, or that can't be made, is thrown away, its draws spent; after ten tries a piece and
     /// ten more the shelf stays short (<c>forgeDistinct</c>).
     /// </summary>
     List<string> Forged(int count, Func<ForgeSpec> make)
     {
-        var made = new List<ForgeItem>();
+        var made = new List<GameItem>();
         for (var attempt = 0; made.Count < count && attempt < count * 10 + 10; attempt++)
-        {
-            var piece = items.Forge.BuildItem(make());
-            if (!made.Any(other => other.Name == piece.Name))
+            if (Made(make) is { } piece && !made.Any(other => other.Name == piece.Name))
                 made.Add(piece);
-        }
         return [.. made.Select(piece => piece.Id)];
+    }
+
+    /// <summary>
+    /// A forged piece as its id reads, which is what the buyer gets; none when the forge can't make it or no rule can read its id. Only
+    /// a mod's data does that (two mods with one code, a new type of staff), and it costs the shelf that piece alone.
+    /// </summary>
+    GameItem? Made(Func<ForgeSpec> make)
+    {
+        try
+        {
+            return items.Get(items.Forge.Encode(make()));
+        }
+        catch (ForgeRulesException)
+        {
+            return null;
+        }
     }
 
     /// <summary>

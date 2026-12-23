@@ -266,6 +266,17 @@ public sealed class VirtualFileSystem : IDisposable
     }
 
     /// <summary>
+    /// Which mounts have <paramref name="path"/>, as numbers from the bottom, the lowest first (each mod of a mods mount has its
+    /// own): the first is where the entry comes from, the last gives its content. Empty when none has it.
+    /// </summary>
+    public IReadOnlyList<int> LayersOf(string path)
+    {
+        PackPath.Check(path);
+        DataReads.NotePath(path);
+        return Use(table => table.LayersOf(path));
+    }
+
+    /// <summary>
     /// An error about what <paramref name="path"/> holds that the reader found itself (a record that reads but
     /// breaks its type's rules), naming the topmost mount's pack and entry, or its loose file, as the file
     /// system's own errors do; a <see cref="FileNotFoundException"/> when no mount has the path.
@@ -357,6 +368,7 @@ public sealed class VirtualFileSystem : IDisposable
     abstract class Source : IDisposable
     {
         public abstract IEnumerable<string> Paths { get; }
+        public abstract bool Has(string path);
         /// <summary>Whether its records are in the JSON form (a loose folder) rather than the binary form (a pack).</summary>
         public abstract bool Json { get; }
         public abstract bool IsRecord(string path);
@@ -371,6 +383,7 @@ public sealed class VirtualFileSystem : IDisposable
     sealed class PackSource(PackFile pack) : Source
     {
         public override IEnumerable<string> Paths => pack.Entries.Select(e => e.Path);
+        public override bool Has(string path) => pack.Find(path) is not null;
         public override bool Json => false;
         public override bool IsRecord(string path) => pack.Find(path)!.IsRecord;
         public override byte[] Read(string path) => pack.Read(pack.Find(path)!);
@@ -382,6 +395,7 @@ public sealed class VirtualFileSystem : IDisposable
     sealed class FolderSource(Dictionary<string, LooseEntry> entries) : Source
     {
         public override IEnumerable<string> Paths => entries.Keys;
+        public override bool Has(string path) => entries.ContainsKey(path);
         public override bool Json => true;
         public override bool IsRecord(string path) => entries[path].Record;
         public override byte[] Read(string path) => File.ReadAllBytes(entries[path].File);
@@ -419,6 +433,7 @@ public sealed class VirtualFileSystem : IDisposable
         }
 
         public override IEnumerable<string> Paths => _records.Keys;
+        public override bool Has(string path) => _records.ContainsKey(path);
         public override bool Json => false;
         public override bool IsRecord(string path) => _records[path];
         public override byte[] Read(string path) => _entries.Read(path);
@@ -431,6 +446,8 @@ public sealed class VirtualFileSystem : IDisposable
     {
         public Dictionary<string, Source> Sources { get; } = byPath;
         public string[] Paths { get; } = [.. byPath.Keys.Order(StringComparer.Ordinal)];
+
+        public IReadOnlyList<int> LayersOf(string path) => [.. Enumerable.Range(0, sources.Count).Where(i => sources[i].Has(path))];
 
         public static Table Build(IReadOnlyList<Mount> mounts)
         {

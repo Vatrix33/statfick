@@ -335,8 +335,9 @@ public sealed partial class ForgeRules
         var list = new List<(ForgeCasterEffect, string)>();
         void Add(IEnumerable<ForgeCasterEffect> effects, string source) => list.AddRange(effects.Select(effect => (effect, source)));
         Add([new ForgeCasterEffect { Stat = weapon.Caster == "jewel" ? "cost" : "power", Amount = Tiers[main.Tier ?? 0].Value, Element = Stones[main.Material].Element }], "main");
-        if (Makers[main.Maker].Caster!.FromMainPart)
-            Add(Makers[main.Maker].Caster!.Effects, "main-maker");
+        // A mod's masterwork may have a main maker who makes no staffs or wands.
+        if (Makers[main.Maker].Caster is { FromMainPart: true } maker)
+            Add(maker.Effects, "main-maker");
         Add(Materials[handle.Material].Handle!.Effects, "handle");
         Add(Makers[handle.Maker].Caster!.Effects, "handle-maker");
         Add(Inks[inscription.Material].Effects, "inscription");

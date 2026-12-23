@@ -7,9 +7,11 @@ namespace Statventure.Game.Data.Forge;
 // data/forge/<kind>/<the old id> in data.pak, written from the old tables by the game's tests' converter. A modder changes
 // the tables; the formulas and their constants stay code (Q9: the rarities, prices, odds, slot levels, name prefixes, the
 // armour runes' 25 % resistance …, ForgeRules', GM3 step 7). The checks are only what the ids and the rules need (Q10):
-// the codes' lengths and uniqueness, references that exist, a masterwork's shapes in its type's places, fixed slots at
-// most 4; no limits on the numbers. Every kind has its place in the old table's order (GM3-P45, as the races' Q43): the
-// old rules read the tables in order (a forged id's runes in RUNE_IDS' order, the generators' options by index).
+// the codes' lengths and uniqueness, names an id can hold, references that exist, the parts and scalings a type's pieces are
+// made with, a masterwork's shapes in its type's places, fixed slots at most 4; no limits on the numbers but how many of an
+// item a masterwork's offer costs (GM6-41). Every kind has
+// its place in the old table's order (GM3-P45, as the races' Q43): the old rules read the tables in order (a forged id's
+// runes in RUNE_IDS' order, the generators' options by index).
 
 /// <summary>The forge's folders, the words its records choose among, and the code rule (Q10).</summary>
 public static class ForgeNames
@@ -72,4 +74,35 @@ public static class ForgeNames
         if (same.Count > 1)
             check.Report(at, $"{same.Count} {kind}s have the code \"{code}\" ({string.Join(", ", same)}): the forged ids name a {kind} by its code, so each needs its own");
     }
+}
+
+/// <summary>
+/// A name the forged ids can hold (FE 456, 1447–1475): words of small letters a–z, joined by "-" unless only one word is
+/// read. An id is a piece's whole recipe, so one that holds any other name could never be read back.
+/// </summary>
+public abstract class ForgeIdNameRule(bool oneWord) : NameRule
+{
+    bool Holds(string name)
+    {
+        var words = name.Split('-');
+        return (!oneWord || words.Length == 1) && words.All(word => word.Length > 0 && word.All(char.IsAsciiLetterLower));
+    }
+
+    public override string? PathOf(string folder, string name) => Holds(name) ? Plain.PathOf(folder, name) : null;
+
+    public override string? NameOf(string folder, string path) => Plain.NameOf(folder, path) is { } name && Holds(name) ? name : null;
+}
+
+/// <summary>The weapon types' names: one word ("warscythe"). An armour type's is any: the rules read the armours' own names in an id.</summary>
+public sealed class ForgeWeaponNameRule() : ForgeIdNameRule(oneWord: true)
+{
+    /// <summary>The rule for the code's own paths (the tools make their own through <see cref="KindAttribute.Rule"/>).</summary>
+    public static ForgeWeaponNameRule Instance { get; } = new();
+}
+
+/// <summary>The masterworks' names, their keys: words joined by "-" ("bloody-mary").</summary>
+public sealed class ForgeMasterworkNameRule() : ForgeIdNameRule(oneWord: false)
+{
+    /// <summary>The rule for the code's own paths.</summary>
+    public static ForgeMasterworkNameRule Instance { get; } = new();
 }

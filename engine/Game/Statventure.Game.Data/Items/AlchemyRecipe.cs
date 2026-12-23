@@ -6,8 +6,9 @@ namespace Statventure.Game.Data.Items;
 /// A recipe (record <c>alchemy.recipe</c>, the kind at <c>data/alchemy/recipes</c>; GM6 step A2, GM6-P6; an entry of the old
 /// <c>alchemy-data.js</c>'s <c>RECIPES</c>): the three ingredients of one potion or poison. The entry's name is the recipe's
 /// id, by which a hero knows it; the game's are named by their product, as the old ones were, but a recipe of another name can
-/// make a product too. <see cref="KnownFromStart"/> is the old <c>STARTING_RECIPES</c>. That no two recipes have the same three
-/// ingredients is a matter of all of them, so the catalogue sees to it (<see cref="ItemCatalogue.Recipes"/>).
+/// make a product too. <see cref="KnownFromStart"/> is the old <c>STARTING_RECIPES</c>. No two recipes take the same three
+/// ingredients (GM6-38): a mod that changes a recipe replaces its entry. Of two mods that are each right alone the catalogue
+/// leaves one's out (<see cref="ItemCatalogue.Recipes"/>).
 /// </summary>
 [Kind("Recipe", ItemNames.RecipesFolder)]
 [Help("A recipe: the three ingredients that brew one potion or poison, in any order.")]
@@ -30,5 +31,18 @@ public sealed record AlchemyRecipe
     {
         if (recipe.Ingredients.Count != Boxes)
             check.Report(RecordPath.Root.Field("ingredients"), $"a recipe takes {Boxes} ingredients, not {recipe.Ingredients.Count}");
+    }
+
+    /// <summary>GM6-38: no other recipe takes them, in any order. As the forge's codes: two in the data, this one among them, are a problem.</summary>
+    [Check]
+    static void ThreeOfItsOwn(AlchemyRecipe recipe, CheckContext check)
+    {
+        if (recipe.Ingredients.Count != Boxes || check.Data is not { } data)
+            return;
+        var three = ItemCatalogue.Three(recipe.Ingredients);
+        var same = ItemCatalogue.ReadRecipes(data).Where(e => ItemCatalogue.Three(e.Value.Ingredients) == three).Select(e => e.Key).ToList();
+        if (same.Count > 1)
+            check.Report(RecordPath.Root.Field("ingredients"),
+                $"{same.Count} recipes take these three ingredients ({string.Join(", ", same)}): they brew one thing, so each recipe needs its own three");
     }
 }
