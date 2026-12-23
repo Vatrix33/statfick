@@ -5826,6 +5826,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   while GM5 works". `Docs/Game/Towns.md` is the design: the user's GM6-1 to GM6-14, 49 faults of the old towns, 22 steps in
   four waves. The old rules are in `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. Step A1 done
   the same day: ten modules of the old towns' results with their draws (2,679 cases).
+- **GM6 step A3: the shops' goods (2026-12-23, the same cloud session).** What lies in a settlement's shops and an Apothecary,
+  made anew every 12 game hours and kept until then, rules only: 107 settlements' and 109 Apothecaries' goods are the old
+  game's, draw by draw. Built before A2, whose records will fill the lists it draws from. `Docs/Game/Towns.md`, "Step A3".
 
 ## Milestones
 
