@@ -1,0 +1,4 @@
+effect.melee-random-bonus-damage 1
+  1 chance: float64 = 0
+  2 minimum: float64 = 0
+  3 maximum: float64 = 0

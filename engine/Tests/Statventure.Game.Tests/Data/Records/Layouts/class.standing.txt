@@ -1,0 +1,5 @@
+class.standing 1
+  1 effect: effect (required)
+  2 recipient: string = "self"
+  3 races: list<string> = []
+  4 while: class.condition? = null

@@ -5,8 +5,8 @@ namespace Statventure.Game.Data.Battles;
 
 // The traps (GM5 step A5; the old consumeTrap, triggerRetaliationTrap, triggerWeaponTraps and triggerControlTraps, combat.js
 // 2030–2109 and 2155–2164; Docs/Game/Survey/combat-rules-a.md, 4.8). They wait on their bearer as an effect
-// (BattleEffect.Trap) and each goes off once. They act for their bearer, who has the credit: none goes off for one who has
-// fallen, and none strikes one who has (GM5-7). What classes add to them (damage, Armor Pierce, going off twice) is GM8's.
+// (BattleEffect.Trap) and each goes off once, or more often by its layer's classes. They act for their bearer, who has the credit: none goes off for one who has
+// fallen, and none strikes one who has (GM5-7).
 public sealed partial class Battle
 {
     // The trap an effect of the data lays, if it is one.
@@ -23,15 +23,23 @@ public sealed partial class Battle
         _ => null,
     };
 
+    // A trap as this fighter lays it.
+    BattleEffect.Trap LaidBy(Fighter fighter, BattleEffect.Trap trap) => trap with
+    {
+        Left = 1 + JsNumbers.ToInt(Math.Max(0, Math.Floor(ClassTotal<TrapAdditionalTriggers>(fighter, effect => effect.Amount)))),
+        MoreDamage = ClassTotal<TrapDamagePercent>(fighter, effect => effect.Amount), Pierce = ClassTotal<TrapArmorPiercePercent>(fighter, effect => effect.Amount),
+    };
+
     static TimedEffect? TrapOn(Fighter fighter, TrapKind kind) =>
         fighter.Alive ? fighter.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Trap trap && trap.Kind == kind) : null;
 
-    // A trap goes off and is gone, if its bearer has one of the kind and stands.
+    // A trap goes off and is gone if that was its last time, if its bearer has one of the kind and stands.
     (BattleEffect.Trap Trap, Cause Cause)? Spring(Fighter bearer, Fighter attacker, TrapKind kind)
     {
         if (TrapOn(bearer, kind) is not { Effect: BattleEffect.Trap trap } laid)
             return null;
-        bearer.Effects = [.. bearer.Effects.Where(timed => !ReferenceEquals(timed, laid))];
+        bearer.Effects = [.. bearer.Effects.SelectMany<TimedEffect, TimedEffect>(timed =>
+            !ReferenceEquals(timed, laid) ? [timed] : trap.Left > 1 ? [timed with { Effect = trap with { Left = trap.Left - 1 } }] : [])];
         Tell(new TrapSprung(bearer.Id, attacker.Id, kind, Of(laid)));
         return (trap, Of(laid));
     }
@@ -77,12 +85,13 @@ public sealed partial class Battle
     void Bite(Fighter bearer, Fighter attacker, TrapKind kind)
     {
         if (Spring(bearer, attacker, kind) is { } sprung)
-            Snap(bearer, attacker, CombatRules.TrapDamage(MaximaOf(attacker).Hp, sprung.Trap.Cap, sprung.Trap.Amount), sprung.Cause);
+            Snap(bearer, attacker, CombatRules.TrapDamage(MaximaOf(attacker).Hp, sprung.Trap.Cap, sprung.Trap.Amount), sprung.Trap, sprung.Cause);
     }
 
     // A trap's damage: through the attacker's Armor, then as every share that comes back.
-    void Snap(Fighter bearer, Fighter attacker, double amount, Cause cause) =>
-        Lose(attacker, ShareOf(CombatRules.Damage(amount, ValuesOf(attacker).Armor), attacker, bearer), [Physical], cause, bearer);
+    void Snap(Fighter bearer, Fighter attacker, double amount, BattleEffect.Trap trap, Cause cause) =>
+        Lose(attacker, ShareOf(CombatRules.Damage(Math.Floor(Math.Max(0, amount) * (1 + trap.MoreDamage / 100)), ValuesOf(attacker).Armor * (1 - Math.Clamp(trap.Pierce, 0, 100) / 100)), attacker, bearer),
+            [Physical], cause, bearer);
 
     // Action Points off the next turn's start; what traps take adds up. It is a harm like others, so not from one immune to those.
     void Trip(Fighter fighter, double amount, Cause cause)
@@ -116,7 +125,7 @@ public sealed partial class Battle
             return 0;
         var prevented = PreventedBy(rune, amount);
         Tell(new DamageSoftened(target.Id, prevented, sprung.Cause));
-        Snap(target, hit.By, prevented, sprung.Cause);
+        Snap(target, hit.By, prevented, rune, sprung.Cause);
         return prevented;
     }
 }

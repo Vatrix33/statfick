@@ -1,0 +1,5 @@
+effect.conditional-weapon-hit-percent-per-enemy 1
+  1 amount: float64 = 0
+  2 reductionPerEnemy: float64 = 0
+  3 minimum: float64 = 0
+  4 weaponType: string = ""

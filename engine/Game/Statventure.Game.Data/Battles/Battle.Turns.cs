@@ -4,16 +4,19 @@ using Statventure.Game.Data.Effects;
 namespace Statventure.Game.Data.Battles;
 
 // The turns (GM5 step A3; the old advance, expire, endTurn and predict, combat.js 930–1073, 1231–1321 and 1741–1751;
-// Docs/Game/Survey/combat-rules-a.md, 3). What classes do as a turn starts comes with step A8, the bosses' part with GM13.
+// Docs/Game/Survey/combat-rules-a.md, 3). What classes do as a turn starts is in Battle.ClassTriggers.cs, the bosses' part comes
+// with GM13.
 public sealed partial class Battle
 {
     /// <summary>
-    /// The battle begins: what artifacts do at its start, one wearer after another, then the first turn. Once only.
+    /// The battle begins: what classes do at its start, then what artifacts do, one bearer after another, then the first turn.
+    /// Once only.
     /// </summary>
     public IReadOnlyList<BattleEvent> Start() => Happened(() =>
     {
         if (_fighters.Any(fighter => fighter.Turns > 0))
             throw new InvalidOperationException("the battle has started already");
+        StartClasses();
         foreach (var fighter in _fighters)
             StartArtifacts(fighter);
         Tell(new BattleBegan());
@@ -109,7 +112,7 @@ public sealed partial class Battle
         var standing = _fighters.Where(fighter => fighter.Alive || RisesAtItsTurn(fighter)).ToList();
         if (standing.All(fighter => fighter.Traits.Inert))
             return null;
-        var speeds = standing.Select(fighter => AttributesOf(fighter).Speed).ToArray();
+        var speeds = standing.Select(MeterSpeedOf).ToArray();
         if (!standing.Where((fighter, i) => !fighter.Traits.Inert && speeds[i] > 0).Any())
             for (var i = 0; i < speeds.Length; i++)
                 speeds[i] = standing[i].Traits.Inert ? speeds[i] : 1;
@@ -119,6 +122,9 @@ public sealed partial class Battle
             standing[i].Meter = meters[i];
         return standing[next];
     }
+
+    // How fast the fighter's turn meter fills: its Speed, and what classes give for this alone (1237).
+    double MeterSpeedOf(Fighter fighter) => AttributesOf(fighter).Speed * (1 + ClassTotal<TurnMeterGainPercent>(fighter, effect => effect.Amount) / 100);
 
     // The Action Points a turn starts with: what waits to be taken off is taken now, in its order, and an Hourglass of Haste
     // adds to the first turn after it, above the usual number too.
@@ -149,11 +155,14 @@ public sealed partial class Battle
     void StartTurn(Fighter fighter)
     {
         LiftCover(fighter);
+        TurnPage(fighter);
         fighter.Turns++;
         SecondWind(fighter);
+        KiReturns(fighter);
         if (fighter.Traits.TurnStartManaPercent > 0)
             RestoreMana(fighter, MaximaOf(fighter).Mana * fighter.Traits.TurnStartManaPercent / 100, new(CauseKind.Nature, fighter.Id, fighter.Name));
         RaceRestores(fighter);
+        ClassesTurnStart(fighter);
         foreach (var timed in On<BattleEffect.Burn>(fighter))
             if (fighter.Turns >= timed.Begins)
                 Lose(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), timed.Effect.Element is { } element ? [element] : [], timed.Cause, timed.By);
@@ -173,6 +182,7 @@ public sealed partial class Battle
         Artifacts(fighter);
         CallStars(fighter);
         EndEffects(fighter);
+        EndSkills(fighter);
         TurnSeason(fighter);
     }
 
@@ -201,12 +211,15 @@ public sealed partial class Battle
         if (ActorRules.RaceOf(fighter.Sheet, Rules.Sheets) is not { } race)
             return;
         foreach (var effect in race.Passive.Effects.OfType<TurnStartRestorePercent>().Where(effect => effect.Hp > 0))
-        {
-            var stopping = JsValues.ToLowerCase(effect.UnlessDamagedByElement);
-            var turns = Math.Max(0, JsValues.ToInteger(effect.LookbackTurns));
-            if (stopping.Length == 0 || !fighter.DamageHistory.Any(damage => damage.Element == stopping && fighter.Turns - damage.Turn <= turns))
+            if (!IsBurnt(fighter, effect))
                 Heal(fighter, Share(MaximaOf(fighter).Hp, effect.Hp), new(CauseKind.Race, fighter.Sheet.Race!, race.Passive.Name), fighter);
-        }
+    }
+
+    static bool IsBurnt(Fighter fighter, TurnStartRestorePercent effect)
+    {
+        var stopping = JsValues.ToLowerCase(effect.UnlessDamagedByElement);
+        var turns = Math.Max(0, JsValues.ToInteger(effect.LookbackTurns));
+        return stopping.Length > 0 && fighter.DamageHistory.Any(damage => damage.Element == stopping && fighter.Turns - damage.Turn <= turns);
     }
 
     // A poison with a share of the maximum always does something, a resisted one too; its owner's artifacts strengthen it.

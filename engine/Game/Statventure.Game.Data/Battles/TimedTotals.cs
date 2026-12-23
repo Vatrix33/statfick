@@ -37,7 +37,7 @@ public sealed record TimedTotals
     /// <summary>Action Points more (or fewer) at each turn's start (<c>turn-start-ap</c>).</summary>
     public double ActionPoints { get; init; }
 
-    /// <summary>Percent for every healing received (<c>healing-received-percent</c>).</summary>
+    /// <summary>Percent for every healing received (<c>healing-received-percent</c>), less what the worst poison takes off it.</summary>
     public double HealingPercent { get; init; }
 
     /// <summary>The stance: the first one found, as the old game looks for it.</summary>
@@ -46,8 +46,11 @@ public sealed record TimedTotals
     /// <summary>What <paramref name="effects"/> add up to. A target nobody knows counts for nothing.</summary>
     public static TimedTotals Of(IEnumerable<TimedEffect> effects)
     {
-        var totals = None;
+        var (totals, penalty) = (None, 0.0);
         foreach (var timed in effects)
+        {
+            if (timed.Effect is BattleEffect.Poison poison)
+                penalty = Math.Max(penalty, poison.HealingPenalty);
             totals = timed.Effect switch
             {
                 BattleEffect.AttributePercent { Attribute: null, Amount: var amount } => totals with
@@ -74,6 +77,7 @@ public sealed record TimedTotals
                 BattleEffect.Stanced { Stance: var stance } when totals.Stance == Stance.None => totals with { Stance = stance },
                 _ => totals,
             };
-        return totals;
+        }
+        return penalty > 0 ? totals with { HealingPercent = totals.HealingPercent - penalty } : totals;
     }
 }

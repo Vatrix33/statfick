@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Items;
 
 namespace Statventure.Game.Data.Battles;
@@ -14,8 +15,17 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
     /// <summary>The creature a battle can call in by its enemy file's id, or none (GM9's enemies; nobody until then).</summary>
     public Func<string, Creature?> Creature { get; init; } = _ => null;
 
-    /// <summary>Whether a sheet has a class, by the class's id (GM8's classes; nobody until then).</summary>
-    public Func<ActorSheet, string, bool> HasClass { get; init; } = (_, _) => false;
+    /// <summary>All of them, for what calls one by chance (GM9; none until then).</summary>
+    public Func<IEnumerable<Creature>> Creatures { get; init; } = () => [];
+
+    /// <summary>What a sheet's classes give for a battle (GM8's classes; nothing until then).</summary>
+    public Func<ActorSheet, ClassKit> Classes { get; init; } = _ => ClassKit.None;
+
+    /// <summary>
+    /// Whether something holds in the world around the battle, by <see cref="EffectCondition.World"/>'s names (the place and
+    /// the time are GM4's, the Guild's quest GM10's; nothing until then).
+    /// </summary>
+    public Func<string, bool> World { get; init; } = _ => false;
 }
 
 /// <summary>
@@ -73,7 +83,10 @@ public sealed partial class Battle
         if (_fighters.GroupBy(fighter => fighter.Id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice)
             throw new ArgumentException($"two fighters have the id \"{twice.Key}\"", nameof(fighters));
         foreach (var fighter in _fighters)
+        {
+            fighter.Classes = ClassState.Of(rules.Classes(fighter.Sheet));
             GrowHide(fighter);
+        }
         // In turn, each with the ones before it already fixed: a Lamia's envy looks at the others' maximum HP.
         foreach (var fighter in _fighters)
         {

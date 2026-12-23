@@ -1,0 +1,3 @@
+effect.armor-percent-on-weapon-hit 1
+  1 amount: float64 = 0
+  2 maximum: float64 = 100

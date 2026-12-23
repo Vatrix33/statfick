@@ -23,10 +23,12 @@ public sealed record AppliedEffect
     public const string AllAllies = "all-allies";
     /// <summary>Every enemy.</summary>
     public const string AllEnemies = "all-enemies";
+    /// <summary>Whoever was summoned to the user's side, by whomever.</summary>
+    public const string Summons = "summons";
 
     [Field(1)] [Help("What it does.")] public required Effect Effect { get; init; }
-    [Field(2)] [Help("recipient: who receives it: the user (self), the user or a chosen ally (friendly-target), a chosen enemy (target), the whole party (all-allies) or every enemy (all-enemies).")]
-    [Choices(Self, FriendlyTarget, Target, AllAllies, AllEnemies)]
+    [Field(2)] [Help("recipient: who receives it: the user (self), the user or a chosen ally (friendly-target), a chosen enemy (target), the whole party (all-allies), every enemy (all-enemies) or whoever was summoned to the user's side (summons).")]
+    [Choices(Self, FriendlyTarget, Target, AllAllies, AllEnemies, Summons)]
     public string Recipient { get; init; } = Self;
     [Field(3)] [Help("durationTurns: how many of its own turns the receiver has it (not set for what acts at once: healing, restoring, curing, a loss of Action Points, a trap).")] [Unit("turns")]
     public int? DurationTurns { get; init; }
@@ -50,6 +52,13 @@ public sealed record AppliedEffect
         [typeof(ElementResistancePercent)] = true, [typeof(HealingReceivedPercent)] = true, [typeof(TurnStartRestorePercent)] = true,
         [typeof(TurnStartAp)] = true, [typeof(ControlImmune)] = true, [typeof(DebuffImmune)] = true, [typeof(BarrierPercent)] = true,
         [typeof(RiseAgainPercent)] = true, [typeof(Undying)] = true,
+        // The classes' (GM5 step A8).
+        [typeof(StunFor)] = true, [typeof(ClassPoison)] = true, [typeof(DuelLock)] = true, [typeof(GuardAlly)] = true, [typeof(AllStatsPercentPerBloodSupply)] = true,
+        [typeof(IncomingAttackDamagePercent)] = true, [typeof(IncomingWeaponHitAlways)] = true, [typeof(TauntChance)] = true,
+        [typeof(SkillDamage)] = false, [typeof(SkillHeal)] = false, [typeof(SkillMana)] = false, [typeof(DamageMaxManaPercent)] = false, [typeof(WeaponStrike)] = false,
+        [typeof(ShiftTurnMeter)] = false, [typeof(Dispel)] = false, [typeof(StealWeapon)] = false, [typeof(GainBloodSupplies)] = false, [typeof(SetResources)] = false,
+        [typeof(RefreshSkills)] = false, [typeof(SpreadAffliction)] = false, [typeof(MarkTarget)] = false, [typeof(PredictAction)] = false, [typeof(RaiseStandard)] = false,
+        [typeof(SummonCreature)] = false, [typeof(SummonAnimals)] = false,
     };
 
     /// <summary>A kind that can be applied, its values as the old battle took them, a duration where it lasts and only there, a Sentry Trap laid around whom the user picks (combat.js 2872), an aftermath only of what lasts.</summary>

@@ -1,0 +1,2 @@
+effect.damage-percent-vs-stunned 1
+  1 amount: float64 = 0

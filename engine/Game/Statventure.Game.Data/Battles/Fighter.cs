@@ -161,6 +161,9 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>Action Points its next turn starts without.</summary>
     public WaitingLosses Waiting { get; set; } = WaitingLosses.None;
 
+    /// <summary>What its classes give and what the battle has made of it, set as the battle takes it in.</summary>
+    public ClassState Classes { get; internal set; } = ClassState.None;
+
     /// <summary>What it keeps count of from one blow to the next.</summary>
     public FighterTally Tally { get; internal set; } = FighterTally.None;
 

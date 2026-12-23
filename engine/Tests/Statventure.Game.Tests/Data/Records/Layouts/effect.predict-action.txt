@@ -1,0 +1,5 @@
+effect.predict-action 1
+  1 defensePercent: float64 = 75
+  2 damageTakenPercent: float64 = 0
+  3 turns: int32 = 2
+  4 wrongDefensePercent: float64 = 10

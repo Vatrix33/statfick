@@ -1,0 +1,13 @@
+class.condition 1
+  1 armorTypes: list<string> = []
+  2 notArmorTypes: list<string> = []
+  3 weaponType: string = ""
+  4 fencer: bool = false
+  5 enemyRaces: list<string> = []
+  6 enemiesAtLeast: int32 = 0
+  7 enemiesAtMost: int32 = 0
+  8 alone: bool = false
+  9 hpBelowPercent: float64 = 0
+  10 stance: string = ""
+  11 artifactsAtLeast: int32 = 0
+  12 world: string = ""

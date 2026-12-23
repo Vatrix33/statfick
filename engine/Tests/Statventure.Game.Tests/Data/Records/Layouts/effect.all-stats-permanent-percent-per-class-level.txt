@@ -1,0 +1,3 @@
+effect.all-stats-permanent-percent-per-class-level 1
+  1 amount: float64 = 0
+  2 minimumLevel: int32 = 1

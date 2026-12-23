@@ -13,10 +13,12 @@ namespace Statventure.Game.Data.Effects;
 // the fields items give it. GM6 step A2 (GM6-P6; Docs/Game/Towns.md, "How it works", step A2) made version 3: the 27 kinds
 // only the consumables' effects name (ConsumableEffects.cs), `turn-start-restore-percent` grown by Mana and
 // `element-resistance-percent` by a list of elements; who receives a consumable's effect and for how long is the record
-// around it (AppliedEffect.cs), so every kind stays the same whether an item is worn or drunk. The sheet side (what a
-// race's effects add up to on the character sheet) is RaceTotals' fold, an artifact's the artifact fold's
-// (Items/ArtifactFold.cs); the battle side of every type is GM5's. A later milestone that adds types makes a new version of
-// the union (M9's rule); none changes what an existing type means. Numbers are the old game's JavaScript numbers (doubles);
+// around it (AppliedEffect.cs), so every kind stays the same whether an item is worn or drunk. GM5 step A8 (GM5-P10;
+// Docs/Game/Combat.md, "How it works", step A8) made version 4: the kinds only a class, its passives and its skills have
+// (ClassEffects.cs, SkillEffects.cs; who has one and when is the record around it, Classes/StandingEffect.cs). The sheet
+// side (what a race's effects add up to on the character sheet) is RaceTotals' fold, an artifact's the artifact fold's
+// (Items/ArtifactFold.cs), a class's the class fold's (Classes/ClassFold.cs); the battle side of every type is GM5's. A later
+// milestone that adds types makes a new version of the union (M9's rule); none changes what an existing type means. Numbers are the old game's JavaScript numbers (doubles);
 // where the old code reads a number with toNumber or toInteger, the rules do the same with the field (JsValues), so a value the old
 // code would have passed by (not finite) counts as the same default. No field has limits or choices the old loader didn't
 // have (G4): a target the old code doesn't know is passed by, as there; what the artifacts' loader refused is the
@@ -26,7 +28,7 @@ namespace Statventure.Game.Data.Effects;
 /// An effect of a passive or an item (the old game's <c>{ type, … }</c> objects of the races and the consumables,
 /// <c>{ kind, … }</c> of the artifacts and the masterworks), one subtype per effect type.
 /// </summary>
-[Record("effect", 3)]
+[Record("effect", 4)]
 [Kind("Effect")]
 [Help("What a passive or an item does: one effect type with its own values. A race's passive, an artifact, a masterwork and a consumable can hold several.")]
 [Subtype(1, typeof(MaxHpPerLevels))]
@@ -182,7 +184,7 @@ namespace Statventure.Game.Data.Effects;
 [Subtype(151, typeof(TrapFrostGlyph))]
 [Subtype(152, typeof(TrapWeightedNet))]
 [Subtype(153, typeof(TrapGravityWell))]
-public abstract record Effect
+public abstract partial record Effect
 {
     /// <summary>The record names' common start: a subtype is <c>effect.&lt;the old type&gt;</c>.</summary>
     public const string Prefix = "effect.";
@@ -353,6 +355,163 @@ public abstract record Effect
     [Subtype(125, typeof(PerRuneDamagePierce))]
     [Subtype(126, typeof(SharedBurden))]
     public abstract record V2;
+
+    /// <summary>The union's version 3 (GM6 step A2): version 2 and the 27 kinds only the consumables name, tags 1–153.</summary>
+    [Record("effect", 3)]
+    [Subtype(1, typeof(MaxHpPerLevels))]
+    [Subtype(2, typeof(MaxManaPerLevels))]
+    [Subtype(3, typeof(MaxHpPercent))]
+    [Subtype(4, typeof(UnarmedPowerPerLevels))]
+    [Subtype(5, typeof(UnarmedName))]
+    [Subtype(6, typeof(SpellCostPercent))]
+    [Subtype(7, typeof(TrapLimitFlat))]
+    [Subtype(8, typeof(HealingDisabled))]
+    [Subtype(9, typeof(SpellcastingDisabled))]
+    [Subtype(10, typeof(DebuffImmunity))]
+    [Subtype(11, typeof(StatPermanentPercent))]
+    [Subtype(12, typeof(DefensePermanentPercent))]
+    [Subtype(13, typeof(DefenseFlatPerEnemy))]
+    [Subtype(14, typeof(DefenseCap))]
+    [Subtype(15, typeof(EquipmentRestriction))]
+    [Subtype(16, typeof(AllStatsFlatPerLevelUp))]
+    [Subtype(17, typeof(IncomingSpellDamagePercent))]
+    [Subtype(18, typeof(TurnStartRestorePercent))]
+    [Subtype(19, typeof(SpellDamageManaBurnPercent))]
+    [Subtype(20, typeof(IncomingSpellMissChance))]
+    [Subtype(21, typeof(ConditionalStatsPercentVsHigherMaxHp))]
+    [Subtype(22, typeof(DeathSaveDecay))]
+    [Subtype(23, typeof(SpellPowerPercent))]
+    [Subtype(24, typeof(StatFlat))]
+    [Subtype(25, typeof(StatPercent))]
+    [Subtype(26, typeof(MaxHpFlat))]
+    [Subtype(27, typeof(MaxManaFlat))]
+    [Subtype(28, typeof(MaxManaPercent))]
+    [Subtype(29, typeof(WeaponPowerFlat))]
+    [Subtype(30, typeof(WeaponPowerPercent))]
+    [Subtype(31, typeof(ArmorFlat))]
+    [Subtype(32, typeof(ArmorPercent))]
+    [Subtype(33, typeof(EvasionFlat))]
+    [Subtype(34, typeof(EvasionPercent))]
+    [Subtype(35, typeof(WeaponHitFlat))]
+    [Subtype(36, typeof(WeaponHitPercent))]
+    [Subtype(37, typeof(WeaponCritFlat))]
+    [Subtype(38, typeof(SpellCostFlat))]
+    [Subtype(39, typeof(SpellPowerFlat))]
+    [Subtype(40, typeof(LowHpTurnStartHealPercent))]
+    [Subtype(41, typeof(LowHpSummon))]
+    [Subtype(42, typeof(MeleeHitGuardPerRarity))]
+    [Subtype(43, typeof(RangedSplashPercent))]
+    [Subtype(44, typeof(MoneyPercent))]
+    [Subtype(45, typeof(ExpPercent))]
+    [Subtype(46, typeof(WeaponLifestealPercent))]
+    [Subtype(47, typeof(DamageLifestealPercent))]
+    [Subtype(48, typeof(MeleeThornsPercent))]
+    [Subtype(49, typeof(TurnStartHealPercent))]
+    [Subtype(50, typeof(TurnStartManaPercent))]
+    [Subtype(51, typeof(FirstHitGuardPercent))]
+    [Subtype(52, typeof(FirstStrikeDamagePercent))]
+    [Subtype(53, typeof(DamagePercentVsRace))]
+    [Subtype(54, typeof(ElementResistancePercent))]
+    [Subtype(55, typeof(HealingReceivedPercent))]
+    [Subtype(56, typeof(HealingGivenPercent))]
+    [Subtype(57, typeof(SpellHitManaPercent))]
+    [Subtype(58, typeof(DamagePercentVsLowHp))]
+    [Subtype(59, typeof(DamagePercentVsLargerMaxHp))]
+    [Subtype(60, typeof(BattleStartWeaponPowerPercent))]
+    [Subtype(61, typeof(FreeSpellChance))]
+    [Subtype(62, typeof(BattleStartBarrierPercent))]
+    [Subtype(63, typeof(BattleStartPartyStatsPercent))]
+    [Subtype(64, typeof(OnHitBurn))]
+    [Subtype(65, typeof(OnHitSlow))]
+    [Subtype(66, typeof(OnHitArmorShred))]
+    [Subtype(67, typeof(TurnStartCleanseChance))]
+    [Subtype(68, typeof(KillRestorePercent))]
+    [Subtype(69, typeof(EvadeNextAttackPercent))]
+    [Subtype(70, typeof(DeathSave))]
+    [Subtype(71, typeof(SpellChainPercent))]
+    [Subtype(72, typeof(FirstTurnAp))]
+    [Subtype(73, typeof(AllyLowHpBarrier))]
+    [Subtype(74, typeof(OnHitStunChance))]
+    [Subtype(75, typeof(OnHitPoison))]
+    [Subtype(76, typeof(LowHpFury))]
+    [Subtype(77, typeof(PartyRevive))]
+    [Subtype(78, typeof(TurnStartStar))]
+    [Subtype(79, typeof(PartyDamageArmorPercent))]
+    [Subtype(80, typeof(CritDamagePercent))]
+    [Subtype(81, typeof(AllMoneyPercent))]
+    [Subtype(82, typeof(LuckPerPlatinum))]
+    [Subtype(83, typeof(SpellAddElement))]
+    [Subtype(84, typeof(DamagePercentVsSlower))]
+    [Subtype(85, typeof(DamageAndPierceVsLargerMaxHp))]
+    [Subtype(86, typeof(BonusBasicAttackPercent))]
+    [Subtype(87, typeof(GoldenApexChoice))]
+    [Subtype(88, typeof(UnreducibleCleavePercent))]
+    [Subtype(89, typeof(CleavePercent))]
+    [Subtype(90, typeof(WeaponPowerFromArmorPercent))]
+    [Subtype(91, typeof(PartyManaDrainOnHitPercent))]
+    [Subtype(92, typeof(BonusDamageFromArmorPercent))]
+    [Subtype(93, typeof(MarkOnHit))]
+    [Subtype(94, typeof(AllStatsOnDamage))]
+    [Subtype(95, typeof(SummonEmpowerment))]
+    [Subtype(96, typeof(OffhandArmorPiercePercent))]
+    [Subtype(97, typeof(WeaponCritPercentVsClass))]
+    [Subtype(98, typeof(ManaRetaliation))]
+    [Subtype(99, typeof(IncomingRaceDamagePercent))]
+    [Subtype(100, typeof(RestoreManaOnElementalHitPercent))]
+    [Subtype(101, typeof(AllStatsOnNonbasicSpellDamagePerTier))]
+    [Subtype(102, typeof(DamageCharge))]
+    [Subtype(103, typeof(ArmorFromMaxHpPercent))]
+    [Subtype(104, typeof(MissingHpSpellWard))]
+    [Subtype(105, typeof(DamagePercentVsWounded))]
+    [Subtype(106, typeof(ElementResistance))]
+    [Subtype(107, typeof(CritVsTargets))]
+    [Subtype(108, typeof(AlwaysHit))]
+    [Subtype(109, typeof(CriticalChainDamagePercent))]
+    [Subtype(110, typeof(PrismBasicDamage))]
+    [Subtype(111, typeof(AbsorbElementSpellChance))]
+    [Subtype(112, typeof(TurningSeasons))]
+    [Subtype(113, typeof(ArmorPierceBonus))]
+    [Subtype(114, typeof(StunOnHitChance))]
+    [Subtype(115, typeof(TurnAndSpeedLock))]
+    [Subtype(116, typeof(SpellReflectPercent))]
+    [Subtype(117, typeof(ExtraTargetSpell))]
+    [Subtype(118, typeof(SecondStrike))]
+    [Subtype(119, typeof(FifthAttackBoost))]
+    [Subtype(120, typeof(SpellCostMarkOnDamage))]
+    [Subtype(121, typeof(AvalancheCounters))]
+    [Subtype(122, typeof(ArmorBreakOnHit))]
+    [Subtype(123, typeof(LethalSurviveChance))]
+    [Subtype(124, typeof(DamagePerEvasion))]
+    [Subtype(125, typeof(PerRuneDamagePierce))]
+    [Subtype(126, typeof(SharedBurden))]
+    [Subtype(127, typeof(Heal))]
+    [Subtype(128, typeof(RestoreMana))]
+    [Subtype(129, typeof(Cure))]
+    [Subtype(130, typeof(RootAp))]
+    [Subtype(131, typeof(PoisonDot))]
+    [Subtype(132, typeof(StunChance))]
+    [Subtype(133, typeof(AllStatsPercent))]
+    [Subtype(134, typeof(DefensePercent))]
+    [Subtype(135, typeof(CritChancePercent))]
+    [Subtype(136, typeof(ArmorPiercePercent))]
+    [Subtype(137, typeof(OutgoingAttackDamagePercent))]
+    [Subtype(138, typeof(EliteDamagePercent))]
+    [Subtype(139, typeof(IncomingWeaponDamagePercent))]
+    [Subtype(140, typeof(TurnStartAp))]
+    [Subtype(141, typeof(ControlImmune))]
+    [Subtype(142, typeof(DebuffImmune))]
+    [Subtype(143, typeof(BarrierPercent))]
+    [Subtype(144, typeof(RiseAgainPercent))]
+    [Subtype(145, typeof(Undying))]
+    [Subtype(146, typeof(TrapSpring))]
+    [Subtype(147, typeof(TrapSpellRune))]
+    [Subtype(148, typeof(TrapSentry))]
+    [Subtype(149, typeof(TrapTripwire))]
+    [Subtype(150, typeof(TrapSmoke))]
+    [Subtype(151, typeof(TrapFrostGlyph))]
+    [Subtype(152, typeof(TrapWeightedNet))]
+    [Subtype(153, typeof(TrapGravityWell))]
+    public abstract record V3;
 }
 
 /// <summary>Help texts the effects share.</summary>
@@ -361,7 +520,7 @@ static class EffectHelp
     public const string Interval = "How many character levels each step takes: the amount is added once for every full interval of the level (below 1: 1; a fraction rounded down).";
     public const string Element = "A spell element in small letters (fire, water, holy …); empty: every element.";
     public const string Attribute = "The attribute: strength, vitality, mind, dexterity, intelligence, wisdom, speed or luck (any other counts for nothing).";
-    public const string WeaponType = "Only weapons of this type: melee, ranged, bow, magic-wand or spell-staff (empty: every weapon).";
+    public const string WeaponType = "Only weapons of this type: melee, ranged, bow, magic-wand or spell-staff (empty: every weapon); a class's also one-handed, one-handed-or-bow or unarmed.";
     public const string MaxTier = "Only spells of this tier or lower (not set: every tier).";
     public const string Threshold = "Below this share of maximum HP.";
     public const string Turns = "How many turns it lasts.";

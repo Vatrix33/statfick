@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 
@@ -6,23 +7,29 @@ namespace Statventure.Game.Data.Battles;
 
 // A fighter's numbers (GM5 step A2; the old values, resistance, attackLoadout, weaponAttackValues and actionPointMaximum,
 // combat.js 187–278, 319, 391–429, 1808–1836, 2279–2307; Docs/Game/Survey/combat-rules-a.md, 2). Every step rounds as the old
-// one did, on doubles in its order (GM5-P8). The classes' part of each comes with step A8 (the auras, the party's and the
-// enemies' passives, their totals).
+// one did, on doubles in its order (GM5-P8). The classes' part of each is in Battle.Classes.cs.
 public sealed partial class Battle
 {
     /// <summary>
-    /// The fighter's attributes now: the sheet's with the timed percentages, then the Lamia's envy (the first step of
-    /// <see cref="ValuesOf"/>).
+    /// The fighter's attributes now: the sheet's with the timed percentages, then the classes' auras, then the Lamia's envy (the
+    /// first step of <see cref="ValuesOf"/>).
     /// </summary>
     public AttributeValues AttributesOf(Fighter fighter) => AttributesOf(fighter, ContextOf(fighter));
 
-    AttributeValues AttributesOf(Fighter fighter, SheetContext context) => Envious(fighter, context, ActorRules.CurrentAttributes(fighter.Sheet, context));
+    AttributeValues AttributesOf(Fighter fighter, SheetContext context) => Envious(fighter, context, Raised(fighter, ActorRules.CurrentAttributes(fighter.Sheet, context)));
 
     /// <summary>The Action Points a turn starts with, before anything on the fighter.</summary>
     public const double TurnActionPoints = 5;
 
-    /// <summary>The sheet's context for <paramref name="fighter"/>, with this battle's part (<see cref="IBattleSheet"/>).</summary>
-    public SheetContext ContextOf(Fighter fighter) => Rules.Sheets with { Battle = new BattleSheet(this, fighter) };
+    /// <summary>
+    /// The sheet's context for <paramref name="fighter"/>, with this battle's part (<see cref="IBattleSheet"/>) and what classes
+    /// give it now. It holds for the moment: whoever does something asks again afterwards.
+    /// </summary>
+    public SheetContext ContextOf(Fighter fighter)
+    {
+        ClassSheetTotals? totals = null;
+        return ClassFold.Into(Rules.Sheets with { Battle = new BattleSheet(this, fighter) }, _ => totals ??= ClassTotalsOf(fighter));
+    }
 
     /// <summary>
     /// The numbers <paramref name="fighter"/> fights with now: the sheet's attributes with the timed percentages, then the
@@ -48,7 +55,7 @@ public sealed partial class Battle
         {
             var percent = JsValues.ToNumber(sheet.Bonuses[key]) + classes.DefensePermanentPercent[key] + race.DefensePermanentPercent[key] + context.Battle.PermanentDefensePercent(key);
             var raw = Math.Floor(value * (1 + percent / 100)) + classes.DefenseFlat[key] + race.DefenseFlat[key];
-            return Math.Min(Math.Min(Math.Min(context.Battle.Defense(key, raw), equipment.DefenseCap[key]), classes.DefenseCap[key]), race.DefenseCap[key]);
+            return Math.Min(Math.Min(Math.Min(Pressed(fighter, key, context.Battle.Defense(key, raw)), equipment.DefenseCap[key]), classes.DefenseCap[key]), race.DefenseCap[key]);
         }
         return new(attributes, Defense(DefenseKeys.Armor, baseArmor), Defense(DefenseKeys.Evasion, baseEvasion), maxHp, maxMana);
     }
@@ -67,12 +74,12 @@ public sealed partial class Battle
     }
 
     /// <summary>The Action Points the fighter's turn starts with, never below 0 (<see cref="EndTurn"/> takes off what roots, staggering and traps do).</summary>
-    public double ActionPointsOf(Fighter fighter) => Math.Max(0, TurnActionPoints + Math.Floor(fighter.Timed.ActionPoints));
+    public double ActionPointsOf(Fighter fighter) => Math.Max(0, TurnActionPoints + Math.Floor(ClassTotal<TurnStartAp>(fighter, effect => effect.Amount)) + Math.Floor(fighter.Timed.ActionPoints));
 
     /// <summary>
     /// The fighter's resistance to <paramref name="element"/> in percent, not held to any limit (<see cref="CombatRules.Damage"/>
-    /// holds it): its own, its worn armour's, its held weapons', its artifacts' and what lasts on it (a ward potion's); for a
-    /// spell also what its race and what lasts on it make of spells (more damage taken is less resistance).
+    /// holds it): its own, its worn armour's, its held weapons', its artifacts', its classes' and what lasts on it (a ward potion's); for a
+    /// spell also what its race, its classes and what lasts on it make of spells (more damage taken is less resistance).
     /// </summary>
     public double ResistanceOf(Fighter fighter, string element, bool spell)
     {
@@ -86,6 +93,7 @@ public sealed partial class Battle
             amount += item.Effects.OfType<ElementResistance>().Where(effect => effect.Elements.Contains(element, StringComparer.Ordinal)).Sum(effect => JsValues.ToNumber(effect.Amount));
         amount += items.WornArtifacts(sheet).SelectMany(item => item.Effects).OfType<ElementResistancePercent>()
             .Where(effect => effect.Element == element).Sum(effect => JsValues.ToNumber(effect.Amount));
+        amount += ClassResistance(fighter, element, spell);
         amount += Total<BattleEffect.ResistancePercent>(fighter, ward => ward.Elements.Count == 0 || ward.Elements.Contains(element) ? ward.Amount : 0);
         if (spell && ActorRules.RaceOf(sheet, Rules.Sheets) is { } race)
             foreach (var effect in race.Passive.Effects.OfType<IncomingSpellDamagePercent>())
@@ -99,14 +107,14 @@ public sealed partial class Battle
 
     /// <summary>
     /// What the fighter attacks with (<c>attackLoadout</c>): the primary hand's weapon, else the off hand's, else its natural
-    /// one, else bare hands; a second blow with the off hand's only when both are one-handed. 2 Action Points, bare hands 1.
+    /// one, else a class's, else bare hands; a second blow with the off hand's only when both are one-handed. 2 Action Points, bare hands 1.
     /// </summary>
     public Loadout LoadoutOf(Fighter fighter)
     {
         var (sheet, items) = (fighter.Sheet, Rules.Items);
         Weapon? Held(EquipmentSlot slot) => items.Worn(sheet, slot) is { Category: "weapon" } item ? Armed(item) : null;
         var (first, second) = (Held(EquipmentSlot.PrimaryHand), Held(EquipmentSlot.OffHand));
-        var natural = fighter.Traits.NaturalWeapon is { } kind && items.NaturalWeapon(kind, sheet.Level) is { } item ? Armed(item) : null;
+        var natural = (fighter.Traits.NaturalWeapon ?? ClassEffects<NaturalWeapon>(fighter).Select(claws => claws.Effect.Weapon).FirstOrDefault()) is { } kind && items.NaturalWeapon(kind, sheet.Level) is { } item ? Armed(item) : null;
         var primary = first ?? second ?? natural ?? BareHands(sheet);
         return new(primary, first is { Handed: 1 } && second is { Handed: 1 } ? second : null, primary.Unarmed ? 1 : 2);
     }
@@ -128,16 +136,20 @@ public sealed partial class Battle
     {
         var (sheet, context, items) = (fighter.Sheet, ContextOf(fighter), Rules.Items);
         var attributes = values.Attributes;
+        var classes = context.Classes(sheet);
         if (weapon.Item is { } item)
         {
             var rating = items.CritRatingOf(item, sheet, context, attributes).Total;
-            return new(items.HitChance(item, sheet, context, attributes) + fighter.Timed.Accuracy, CritRules.CritChanceFromRating(rating), rating,
-                Math.Floor(items.ItemPower(item, sheet, context, attributes, values.Armor)), item.Effects.Any(effect => effect is AlwaysHit));
+            return new(items.HitChance(item, sheet, context, attributes) + fighter.Timed.Accuracy, items.CritChance(item, sheet, context, attributes), rating,
+                Math.Floor(items.ItemPower(item, sheet, context, attributes, values.Armor)), item.Effects.Any(effect => effect is AlwaysHit) || ClassFold.AlwaysHits(classes, item));
         }
-        var unarmedRating = 5 + Math.Max(0, attributes.Luck) * 0.15 + context.Artifacts(sheet).WeaponCritFlat;
-        var power = (1 + ActorRules.RaceTotalsOf(sheet, context).UnarmedPowerFlat + 0.3 * attributes.Strength) * 0.5;
-        return new(Math.Floor(Math.Max(70, 30 + attributes.Strength + fighter.Timed.Accuracy)), CritRules.CritChanceFromRating(unarmedRating), unarmedRating,
-            Math.Max(1, Math.Floor(power)), false);
+        var unarmedRating = 5 + Math.Max(0, attributes.Luck) * 0.15 + ClassFold.CritRating(classes, null) + context.Artifacts(sheet).WeaponCritFlat;
+        var power = (1 + ClassFold.PowerFlat(classes, null, key => attributes[key]) + ActorRules.RaceTotalsOf(sheet, context).UnarmedPowerFlat + 0.3 * attributes.Strength)
+            * (1 + ClassFold.PowerPercent(classes, null) / 100) * ClassFold.PowerFactor(classes) * 0.5;
+        var (hitFlat, hitPercent) = ClassFold.Accuracy(classes, null);
+        var always = ClassFold.AlwaysHits(classes, null);
+        return new(always ? 100 : Math.Floor(Math.Max(70, 30 + attributes.Strength + hitFlat + fighter.Timed.Accuracy) * (1 + hitPercent / 100)),
+            ClassFold.NeverCritical(classes) ? 0 : CritRules.CritChanceFromRating(unarmedRating), unarmedRating, Math.Max(1, Math.Floor(power)), always);
     }
 
     /// <summary>One fighter's part of the sheet's rules in this battle (the old <c>window.Combat</c>'s, combat.js 94–140).</summary>
@@ -181,10 +193,12 @@ public sealed partial class Battle
 
         double StanceFactor(string defense) => fighter.Stance switch
         {
-            Stance.Guard => defense == DefenseKeys.Armor ? 1.5 : 0.5,
-            Stance.Evade => defense == DefenseKeys.Evasion ? 1.5 : 0.5,
+            Stance.Guard => defense == DefenseKeys.Armor ? Raised : 0.5,
+            Stance.Evade => defense == DefenseKeys.Evasion ? Raised : 0.5,
             _ => 1,
         };
+
+        double Raised => 1.5 + battle.ClassTotal<StanceBonusPercent>(fighter, effect => effect.Amount) / 100;
 
         // Tide-turner Compass (591–594): more Evasion below a share of its wearer's HP.
         double FuryEvasion() => fighter is { Alive: true, MaxHp: > 0 and var maximum }

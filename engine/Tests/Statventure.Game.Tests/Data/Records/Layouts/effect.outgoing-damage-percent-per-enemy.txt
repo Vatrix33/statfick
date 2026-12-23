@@ -1,0 +1,3 @@
+effect.outgoing-damage-percent-per-enemy 1
+  1 amount: float64 = 0
+  2 maximumEnemies: float64 = 5
