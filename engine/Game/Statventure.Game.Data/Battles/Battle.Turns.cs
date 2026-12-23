@@ -230,9 +230,7 @@ public sealed partial class Battle
             var harmful = fighter.Effects.Where(timed => timed.Curable).ToList();
             if (!fighter.Alive || harmful.Count == 0 || !Roll(bead.Amount))
                 continue;
-            var washed = harmful[(int)Math.Floor(_random() * harmful.Count)];
-            fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, washed))];
-            Tell(new EffectCured(fighter.Id, washed, Of(item)));
+            Wash(fighter, harmful[(int)Math.Floor(_random() * harmful.Count)], Of(item));
             break;
         }
     }

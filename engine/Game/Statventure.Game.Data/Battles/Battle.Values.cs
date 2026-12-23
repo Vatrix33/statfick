@@ -7,7 +7,7 @@ namespace Statventure.Game.Data.Battles;
 // A fighter's numbers (GM5 step A2; the old values, resistance, attackLoadout, weaponAttackValues and actionPointMaximum,
 // combat.js 187–278, 319, 391–429, 1808–1836, 2279–2307; Docs/Game/Survey/combat-rules-a.md, 2). Every step rounds as the old
 // one did, on doubles in its order (GM5-P8). The classes' part of each comes with step A8 (the auras, the party's and the
-// enemies' passives, their totals), the elements' timed wards with A5.
+// enemies' passives, their totals).
 public sealed partial class Battle
 {
     /// <summary>
@@ -71,8 +71,8 @@ public sealed partial class Battle
 
     /// <summary>
     /// The fighter's resistance to <paramref name="element"/> in percent, not held to any limit (<see cref="CombatRules.Damage"/>
-    /// holds it): its own, its worn armour's, its held weapons' and its artifacts'; for a spell also what its race and what
-    /// lasts on it make of spells (more damage taken is less resistance).
+    /// holds it): its own, its worn armour's, its held weapons', its artifacts' and what lasts on it (a ward potion's); for a
+    /// spell also what its race and what lasts on it make of spells (more damage taken is less resistance).
     /// </summary>
     public double ResistanceOf(Fighter fighter, string element, bool spell)
     {
@@ -86,6 +86,7 @@ public sealed partial class Battle
             amount += item.Effects.OfType<ElementResistance>().Where(effect => effect.Elements.Contains(element, StringComparer.Ordinal)).Sum(effect => JsValues.ToNumber(effect.Amount));
         amount += items.WornArtifacts(sheet).SelectMany(item => item.Effects).OfType<ElementResistancePercent>()
             .Where(effect => effect.Element == element).Sum(effect => JsValues.ToNumber(effect.Amount));
+        amount += Total<BattleEffect.ResistancePercent>(fighter, ward => ward.Elements.Count == 0 || ward.Elements.Contains(element) ? ward.Amount : 0);
         if (spell && ActorRules.RaceOf(sheet, Rules.Sheets) is { } race)
             foreach (var effect in race.Passive.Effects.OfType<IncomingSpellDamagePercent>())
             {
@@ -93,7 +94,7 @@ public sealed partial class Battle
                 if (protectedElement is "" or "all" || protectedElement == element)
                     amount -= JsValues.ToNumber(effect.Amount);
             }
-        return spell ? amount - Total<BattleEffect.SpellDamageTakenPercent>(fighter, effect => effect.Amount) : amount;
+        return spell ? amount - Total<BattleEffect.SpellDamageTakenPercent>(fighter, effect => effect.Element is null || effect.Element == element ? effect.Amount : 0) : amount;
     }
 
     /// <summary>

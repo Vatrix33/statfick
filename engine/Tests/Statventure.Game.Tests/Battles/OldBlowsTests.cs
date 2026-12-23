@@ -171,7 +171,8 @@ public partial class OldBlowsTests
         + "Morning Dew Vial|Worldtree Acorn|Creature of Gluttony|Second Wind|Hourglass of Haste|poison damage|spells cost|comes down|loses .*HP to|enemy|weapon power")]
     private static partial Regex Elsewhere();
 
-    static List<string> PortLines(Battle battle, IReadOnlyList<BattleEvent> happened)
+    /// <summary>The lines the old log would have for what happened, as far as it is the blows' doing, sorted.</summary>
+    internal static List<string> PortLines(Battle battle, IReadOnlyList<BattleEvent> happened)
     {
         string L(string id) => battle.Find(id)!.Name;
         string N(string id, double amount) => battle.Find(id)!.Side == BattleSide.Party ? $"{amount} " : "";

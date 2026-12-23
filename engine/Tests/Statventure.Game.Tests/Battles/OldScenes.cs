@@ -79,10 +79,11 @@ static class OldScenes
             foreach (var part in given.EnumerateObject())
                 foreach (var bonus in part.Value.EnumerateObject())
                     bonuses = bonuses.With(bonus.Name, bonus.Value.GetDouble());
+        var carried = form.TryGetProperty("items", out var items) ? items.EnumerateArray().Select(item => item.GetString()!) : [];
         return new ActorSheet
         {
             Race = Text(form, "race"), Level = form.GetProperty("level").GetInt32(), Attributes = AttributeSet.From(key => attributes.GetProperty(key).GetInt32()), Bonuses = bonuses,
-            Gear = new ActorGear { Equipment = equipment, Items = [.. EquipmentSlots.All.Select(slot => equipment[slot]).OfType<string>().Distinct()] },
+            Gear = new ActorGear { Equipment = equipment, Items = [.. carried, .. EquipmentSlots.All.Select(slot => equipment[slot]).OfType<string>().Distinct()] },
         };
     }
 
@@ -96,6 +97,7 @@ static class OldScenes
         MaxManaPercent = Number(form, "maxManaPercent"),
         TurnStartManaPercent = Number(form, "turnStartManaPercent"),
         Inert = form.TryGetProperty("inert", out var inert) && inert.GetBoolean(),
+        Boss = form.TryGetProperty("unique", out var unique) && unique.GetBoolean(),
         StaysTurns = form.TryGetProperty("state", out var state) && state.TryGetProperty("summonDurationTurns", out var stays) ? stays.GetInt32() : null,
     };
 
@@ -113,10 +115,13 @@ static class OldScenes
         };
     }
 
-    static BattleEffect Effect(JsonElement form)
+    /// <summary>What an effect of the old battle's does, as the port has it.</summary>
+    public static BattleEffect Effect(JsonElement form)
     {
         var amount = Number(form, "amount");
         var target = Text(form, "target") ?? "";
+        string[] List(string name) => form.TryGetProperty(name, out var list) && list.ValueKind == JsonValueKind.Array ? [.. list.EnumerateArray().Select(one => one.GetString()!)] : [];
+        BattleEffect Trap(TrapKind kind) => new BattleEffect.Trap(kind, amount, Number(form, "cap"), Number(form, "durationTurns"));
         return form.GetProperty("type").GetString() switch
         {
             "stat-percent" => new BattleEffect.AttributePercent(target, amount),
@@ -133,7 +138,7 @@ static class OldScenes
             "debuff-immune" => new BattleEffect.DebuffImmune(),
             "turn-start-restore-percent" => new BattleEffect.Regeneration(Number(form, "hp"), Number(form, "mana")),
             "turn-start-max-hp-loss-percent" => new BattleEffect.Burn(amount, null),
-            "outgoing-attack-damage-percent" => new BattleEffect.DamagePercent(amount),
+            "outgoing-attack-damage-percent" => List("attackKinds").Length > 0 ? new BattleEffect.WeaponDamagePercent(amount) : new BattleEffect.DamagePercent(amount),
             "incoming-weapon-damage-percent" => new BattleEffect.WeaponPowerTakenPercent(amount),
             "weapon-hit-percent" => new BattleEffect.AccuracyPercent(amount),
             "crit-chance-percent" => new BattleEffect.CritChancePoints(amount),
@@ -144,6 +149,21 @@ static class OldScenes
             "delayed-hp-loss-percent" => new BattleEffect.DelayedLoss(amount),
             "undying" => new BattleEffect.Undying(Number(form, "healPercent")),
             "potion-barrier" => new BattleEffect.TimedBarrier(amount),
+            "element-resistance-percent" => new BattleEffect.ResistancePercent(List("elements"), amount),
+            "elite-damage-percent" => new BattleEffect.EliteDamagePercent(amount),
+            "healing-received-percent" => new BattleEffect.HealingPercent(amount),
+            "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount),
+            "incoming-spell-miss-chance" => new BattleEffect.SpellsMissPercent(amount),
+            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount),
+            "spell-cost-percent" => new BattleEffect.SpellCostPercent(amount),
+            "trap-spring" => Trap(TrapKind.Spring),
+            "trap-spell-rune" => Trap(TrapKind.SpellRune),
+            "trap-sentry" => Trap(TrapKind.Sentry),
+            "trap-tripwire" => Trap(TrapKind.Tripwire),
+            "trap-smoke" => Trap(TrapKind.Smoke),
+            "trap-frost-glyph" => Trap(TrapKind.FrostGlyph),
+            "trap-weighted-net" => new BattleEffect.Trap(TrapKind.WeightedNet),
+            "trap-gravity-well" => Trap(TrapKind.GravityWell),
             var type => throw new InvalidOperationException($"a scene's effect the port's tests don't know: {type}"),
         };
     }

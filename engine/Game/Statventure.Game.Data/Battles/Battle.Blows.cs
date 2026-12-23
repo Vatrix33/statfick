@@ -13,11 +13,20 @@ public enum Refusal
     /// <summary>A hero's answer to damage is waited for first (<see cref="Battle.Waiting"/>).</summary>
     AnswerFirst,
 
-    /// <summary>No living enemy of the fighter's.</summary>
+    /// <summary>Nobody it can be done to was chosen: for an attack or a poison a living enemy, for a potion one of the fighter's side.</summary>
     NoTarget,
 
     /// <summary>Fewer Action Points left than it costs.</summary>
     TooFewActionPoints,
+
+    /// <summary>The fighter doesn't carry the item.</summary>
+    NotCarried,
+
+    /// <summary>The item isn't one for a battle (camping supplies, an ingredient, a weapon).</summary>
+    NotForBattle,
+
+    /// <summary>The fighter's side has as many traps laid as it may (<see cref="Battle.TrapsOf"/>, <see cref="Battle.TrapLimitOf"/>).</summary>
+    TooManyTraps,
 }
 
 /// <summary>
@@ -28,12 +37,29 @@ public sealed record StrikeOutlook(Weapon Weapon, bool OffHand, double HitPercen
 
 // Attacks (GM5 step A4; the old attack, strike, applyArmorHitEffects, applyArtifactWeaponHit and applyUniqueWeaponHitEffects,
 // combat.js 2443–2785; Docs/Game/Survey/combat-rules-a.md, 4). The draws come in the old order: the hit (none for a weapon
-// that never misses), the critical hit, then what strikes by chance. Skills come with step A8, guards who step between with
-// A8 too, traps with A5.
+// that never misses), the critical hit, then what strikes by chance; the traps come last. Skills come with step A8, guards who
+// step between with A8 too.
 public sealed partial class Battle
 {
     /// <summary>The share of its power an off hand's strike has.</summary>
     public const double OffHandShare = 0.25;
+
+    // Why the one whose turn it is can't do something that costs so much and needs nothing else; none: it can. What a class or
+    // a spell forbids comes here too (A8, GM7: fear, the old flee-disabled).
+    Refusal? WhyNotAct(double cost) =>
+        Waiting is not null ? Refusal.AnswerFirst
+        : Current is not { Alive: true } ? Refusal.NotItsTurn
+        : ActionPoints < cost ? Refusal.TooFewActionPoints
+        : null;
+
+    // The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.
+    Fighter Pay(double cost, Refusal? why, string what)
+    {
+        if (why is { } reason)
+            throw new InvalidOperationException($"{what} can't be done: {reason}");
+        ActionPoints -= cost;
+        return Current!;
+    }
 
     /// <summary>Why the one whose turn it is can't attack <paramref name="target"/>; none: it can.</summary>
     public Refusal? WhyNotAttack(Fighter target) =>
@@ -78,7 +104,8 @@ public sealed partial class Battle
             double Damage(bool critical)
             {
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
-                return SplitsLight(hit) ? ExpectedLight(hit, target) : AmountOf(hit, target);
+                var amount = SplitsLight(hit) ? ExpectedLight(hit, target) : AmountOf(hit, target);
+                return amount - PreventedBy(RuneAgainst(hit, target, amount), amount);
             }
             return new(weapon, offHand, numbers.AlwaysHits ? 100 : HitChance(attacker, target, weapon, numbers),
                 CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
@@ -191,6 +218,7 @@ public sealed partial class Battle
                 target.Tally = target.Tally with { EvadedPercent = Math.Max(target.Tally.EvadedPercent, step.Amount) };
                 Tell(new AttackReadied(target.Id, target.Tally.EvadedPercent, Of(pin.Item)));
             }
+            SpringTraps(attacker, target, melee: !IsRanged(weapon));
             return;
         }
         var critical = Roll(CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit));
@@ -211,7 +239,8 @@ public sealed partial class Battle
         if (boost is not null && IsBoosted(boost, attacker.Tally.CountedAttacks))
         {
             Tell(new PowerReleased(attacker.Id, critical ? boost.CriticalAmount : boost.Amount, CauseOf(attacker, weapon)));
-            Splash(attacker, target, weapon, dealt * boost.EchoPercent / 100);
+            if (attacker.Alive)
+                Splash(attacker, target, weapon, dealt * boost.EchoPercent / 100);
         }
         Answered(attacker, target, hit, dealt);
         WeaponEffectsOn(attacker, target, weapon, dealt, factor, charge, critical);
@@ -235,6 +264,7 @@ public sealed partial class Battle
             foreach (var (turning, _, _, cause, _) in On<BattleEffect.MeleeRetaliation>(target))
                 if (attacker.Alive)
                     Hurt(new(Math.Max(1, JsNumbers.Round(dealt * turning.Percent / 100)), [turning.Element], HitKind.Spell, target, cause), attacker);
+        SpringTraps(attacker, target, hit.Kind == HitKind.Melee);
     }
 
     /// <summary>
@@ -282,7 +312,7 @@ public sealed partial class Battle
             Put(target, Lasting(target, key, item.Name, new BattleEffect.DefensePercent(DefenseKeys.Armor, -Math.Abs(stone.Amount) * stacks), stone.DurationTurns, attacker));
         }
         foreach (var (item, thunder) in ArtifactEffects<OnHitStunChance>(attacker).ToList())
-            Stun(attacker, target, thunder.Amount, item, $"artifact-stun:{attacker.Id}");
+            Stun(attacker, target, thunder.Amount, Of(item), $"artifact-stun:{attacker.Id}");
         foreach (var (item, venom) in ArtifactEffects<OnHitPoison>(attacker).ToList())
             Put(target, Lasting(target, $"artifact-poison:{attacker.Id}", item.Name, new BattleEffect.Poison(0, venom.Amount), venom.DurationTurns, attacker));
     }
@@ -301,13 +331,10 @@ public sealed partial class Battle
     }
 
     // A stun by chance: whoever can't be stunned says so.
-    void Stun(Fighter attacker, Fighter target, double percent, GameItem item, string key)
+    void Stun(Fighter attacker, Fighter target, double percent, Cause cause, string key, double turns = 1)
     {
-        if (!target.Alive || !Roll(percent))
-            return;
-        var stun = Lasting(target, key, "Stunned", new BattleEffect.Stun(), 1, attacker);
-        if (!Put(target, stun) && (RefusesDebuffs(target) || target.Bears<BattleEffect.Steadfast>()))
-            Tell(new EffectRefused(target.Id, stun, Of(item)));
+        if (target.Alive && Roll(percent))
+            Afflict(target, Lasting(target, key, "Stunned", new BattleEffect.Stun(), turns, attacker), cause);
     }
 
     /// <summary>
@@ -327,7 +354,7 @@ public sealed partial class Battle
             var rank = Math.Max(0, ItemNames.Rarities.ToList().IndexOf(item?.Rarity ?? ""));
             Put(attacker, new("wraithguard:protection", wraith.Item.Name, new BattleEffect.DamageTakenPercent(-Math.Min(100, guard.Amount * (rank + 1)))) { UntilTurnOf = attacker.Id, By = attacker.Id });
         }
-        if (IsRanged(weapon) && dealt > 0)
+        if (IsRanged(weapon) && dealt > 0 && attacker.Alive)
             foreach (var (rain, share) in ArtifactEffects<RangedSplashPercent>(attacker).ToList())
                 foreach (var other in FoesOf(attacker).Where(foe => foe != target).ToList())
                     Drink(attacker, Lose(other, ShareOf(dealt * share.Amount / 100, other, null), [item?.Element ?? Physical], Of(rain), attacker));
@@ -357,7 +384,7 @@ public sealed partial class Battle
                     struck.AddRange(Splash(attacker, target, weapon, dealt * cleave.Amount / 100));
                     break;
                 case StunOnHitChance comet when dealt > 0:
-                    Stun(attacker, target, comet.Chance, item, $"equipment:{item.Id}:stun");
+                    Stun(attacker, target, comet.Chance, cause, $"equipment:{item.Id}:stun");
                     break;
                 case SpellCostMarkOnDamage lightning:
                     foreach (var foe in struck.Where(foe => foe.Alive))

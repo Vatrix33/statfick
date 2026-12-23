@@ -53,6 +53,15 @@ public sealed record FighterTraits
     /// <summary>A Sparkling enemy: twice the maximum HP (its attributes are raised in its sheet).</summary>
     public bool Sparkling { get; init; }
 
+    /// <summary>An Empowered enemy (what is raised is in its sheet).</summary>
+    public bool Empowered { get; init; }
+
+    /// <summary>A boss (the old <c>unique</c>): poisons do half to it.</summary>
+    public bool Boss { get; init; }
+
+    /// <summary>Whether what is made for strong enemies works against it (Giantsbane Draught).</summary>
+    public bool Elite => Boss || Empowered || Sparkling;
+
     /// <summary>The share of its maximum Mana it gets back as each of its turns starts (<c>turnStartManaPercent</c>).</summary>
     public double TurnStartManaPercent { get; init; }
 

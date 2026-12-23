@@ -34,60 +34,70 @@ public class FighterValuesTests
             foreach (var old in output.EnumerateObject())
             {
                 fighters++;
-                var fighter = battle.Find(old.Name)!;
-                var values = battle.ValuesOf(fighter);
-                void Check(string what, double expected, double actual)
-                {
-                    if (!OldGameReference.Same(expected, actual))
-                        wrong.Add($"{scene.GetProperty("name").GetString()} {old.Name} ({fighter.Sheet.Race}) {what}: {expected}, port {actual}");
-                }
-                double Old(string name) => OldGameReference.Number(old.Value.GetProperty(name));
-                foreach (var key in AttributeKeys.All)
-                    Check(key, Old(key), values.Attributes[key]);
-                Check("armor", Old("armor"), values.Armor);
-                Check("evasion", Old("evasion"), values.Evasion);
-                Check("maxHp", Old("maxHp"), values.MaxHp);
-                Check("maxMana", Old("maxMana"), values.MaxMana);
-                Check("actionPoints", Old("actionPoints"), battle.ActionPointsOf(fighter));
-                foreach (var element in Elements)
-                {
-                    var given = old.Value.GetProperty("resistances").TryGetProperty(element, out var pair);
-                    Check(element + " blow", given ? OldGameReference.Number(pair[0]) : 0, battle.ResistanceOf(fighter, element, false));
-                    Check(element + " spell", given ? OldGameReference.Number(pair[1]) : 0, battle.ResistanceOf(fighter, element, true));
-                }
-
-                var loadout = battle.LoadoutOf(fighter);
-                Check("attackCost", Old("attackCost"), loadout.Cost);
-                foreach (var (name, weapon) in new[] { ("weapon", loadout.Primary), ("offHand", loadout.OffHand) })
-                {
-                    var form = old.Value.GetProperty(name);
-                    if (form.ValueKind == JsonValueKind.Null || weapon is null)
-                    {
-                        if (form.ValueKind != JsonValueKind.Null || weapon is not null)
-                            wrong.Add($"{scene.GetProperty("name").GetString()} {old.Name} {name}: {form}, port {weapon}");
-                        continue;
-                    }
-                    Assert.Equal((form.GetProperty("type").GetString(), form.GetProperty("unarmed").GetBoolean(), form.GetProperty("handed").GetInt32()), (weapon.Type, weapon.Unarmed, weapon.Handed));
-                    // The old game took a held weapon's numbers from the sheet with the timed effects alone (fault 2); the
-                    // Jackhammer's and bare hands' from everything.
-                    var onSheet = ActorRules.CurrentAttributes(fighter.Sheet, battle.ContextOf(fighter));
-                    var fromSheet = !weapon.Unarmed && !weapon.Item!.Effects.Any(effect => effect is WeaponPowerFromArmorPercent) && onSheet != values.Attributes;
-                    var numbers = battle.NumbersOf(fighter, weapon, fromSheet ? values with { Attributes = onSheet } : values);
-                    Check(name + " accuracy", OldGameReference.Number(form.GetProperty("hit")), numbers.Accuracy);
-                    Check(name + " crit", OldGameReference.Number(form.GetProperty("crit")), numbers.CritChance);
-                    Check(name + " rating", OldGameReference.Number(form.GetProperty("critRating")), numbers.CritRating);
-                    Check(name + " power", OldGameReference.Number(form.GetProperty("power")), numbers.Power);
-                    Assert.Equal(form.GetProperty("alwaysHit").GetBoolean(), numbers.AlwaysHits);
-                    if (fromSheet && battle.NumbersOf(fighter, weapon) != numbers)
-                        everyBonus++;
-                    else if (!fromSheet)
-                        Assert.Equal(numbers, battle.NumbersOf(fighter, weapon));
-                }
+                everyBonus += Compare(scene.GetProperty("name").GetString()!, battle, battle.Find(old.Name)!, old.Value, wrong);
             }
         }
         Assert.True(wrong.Count == 0, $"{wrong.Count} differ\n" + string.Join("\n", wrong.Take(30)));
         Assert.Equal(1469, fighters);
         Assert.True(everyBonus >= 5, $"a held weapon shows a bonus the old one left out {everyBonus} times");
+    }
+
+    /// <summary>
+    /// Holds a fighter's numbers to the old battle's (what <c>numbers</c> in Tools/OldGameOracle/shared/battle/scene.cjs gives); gives
+    /// how many of its weapons show a bonus the old game left out.
+    /// </summary>
+    internal static int Compare(string scene, Battle battle, Fighter fighter, JsonElement numbers, List<string> wrong)
+    {
+        var everyBonus = 0;
+        var values = battle.ValuesOf(fighter);
+        void Check(string what, double expected, double actual)
+        {
+            if (!OldGameReference.Same(expected, actual))
+                wrong.Add($"{scene} {fighter.Id} ({fighter.Sheet.Race}) {what}: {expected}, port {actual}");
+        }
+        double Old(string name) => OldGameReference.Number(numbers.GetProperty(name));
+        foreach (var key in AttributeKeys.All)
+            Check(key, Old(key), values.Attributes[key]);
+        Check("armor", Old("armor"), values.Armor);
+        Check("evasion", Old("evasion"), values.Evasion);
+        Check("maxHp", Old("maxHp"), values.MaxHp);
+        Check("maxMana", Old("maxMana"), values.MaxMana);
+        Check("actionPoints", Old("actionPoints"), battle.ActionPointsOf(fighter));
+        foreach (var element in Elements)
+        {
+            var given = numbers.GetProperty("resistances").TryGetProperty(element, out var pair);
+            Check(element + " blow", given ? OldGameReference.Number(pair[0]) : 0, battle.ResistanceOf(fighter, element, false));
+            Check(element + " spell", given ? OldGameReference.Number(pair[1]) : 0, battle.ResistanceOf(fighter, element, true));
+        }
+
+        var loadout = battle.LoadoutOf(fighter);
+        Check("attackCost", Old("attackCost"), loadout.Cost);
+        foreach (var (name, weapon) in new[] { ("weapon", loadout.Primary), ("offHand", loadout.OffHand) })
+        {
+            var form = numbers.GetProperty(name);
+            if (form.ValueKind == JsonValueKind.Null || weapon is null)
+            {
+                if (form.ValueKind != JsonValueKind.Null || weapon is not null)
+                    wrong.Add($"{scene} {fighter.Id} {name}: {form}, port {weapon}");
+                continue;
+            }
+            Assert.Equal((form.GetProperty("type").GetString(), form.GetProperty("unarmed").GetBoolean(), form.GetProperty("handed").GetInt32()), (weapon.Type, weapon.Unarmed, weapon.Handed));
+            // The old game took a held weapon's numbers from the sheet with the timed effects alone (fault 2); the
+            // Jackhammer's and bare hands' from everything.
+            var onSheet = ActorRules.CurrentAttributes(fighter.Sheet, battle.ContextOf(fighter));
+            var fromSheet = !weapon.Unarmed && !weapon.Item!.Effects.Any(effect => effect is WeaponPowerFromArmorPercent) && onSheet != values.Attributes;
+            var own = battle.NumbersOf(fighter, weapon, fromSheet ? values with { Attributes = onSheet } : values);
+            Check(name + " accuracy", OldGameReference.Number(form.GetProperty("hit")), own.Accuracy);
+            Check(name + " crit", OldGameReference.Number(form.GetProperty("crit")), own.CritChance);
+            Check(name + " rating", OldGameReference.Number(form.GetProperty("critRating")), own.CritRating);
+            Check(name + " power", OldGameReference.Number(form.GetProperty("power")), own.Power);
+            Assert.Equal(form.GetProperty("alwaysHit").GetBoolean(), own.AlwaysHits);
+            if (fromSheet && battle.NumbersOf(fighter, weapon) != own)
+                everyBonus++;
+            else if (!fromSheet)
+                Assert.Equal(own, battle.NumbersOf(fighter, weapon));
+        }
+        return everyBonus;
     }
 
     const string Longsword = "weapon-forged-longsword-30-abdam-hfoak-hfque-s0";

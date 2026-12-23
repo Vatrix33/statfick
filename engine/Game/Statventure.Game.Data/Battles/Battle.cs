@@ -19,7 +19,7 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 }
 
 /// <summary>
-/// A battle's state and its rules (GM5 steps A2 to A4; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// A battle's state and its rules (GM5 steps A2 to A5; Docs/Game/Combat.md, "How the parts fit together"): who fights and
 /// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
 /// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
 /// kin, in Battle.Values.cs), so none can be out of date.
@@ -105,6 +105,7 @@ public sealed partial class Battle
         _reactions = [.. other._reactions];
         (_current, ActionPoints) = (other._current, other.ActionPoints);
         (_summoned, _armorBreaks) = (other._summoned, other._armorBreaks);
+        Fled = other.Fled;
     }
 
     static double NoDraws() => throw new InvalidOperationException("this battle has no random numbers: a preview, or a battle made without them, drew one");

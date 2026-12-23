@@ -94,14 +94,27 @@ public abstract record BattleEffect
         public override bool Harmful => Amount < 0;
     }
 
-    /// <summary>Percent for the damage of its weapons (the Warcry Horn's).</summary>
-    public sealed record WeaponDamagePercent(double Amount) : BattleEffect
+    /// <summary>Percent for the damage of its weapons (the Warcry Horn's); <see cref="Ranged"/>: only of ranged ones, or only of the others.</summary>
+    public sealed record WeaponDamagePercent(double Amount, bool? Ranged = null) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+        internal override object Slot => (GetType(), Ranged);
+    }
+
+    /// <summary>Percent for the damage of its spells, after what resists them.</summary>
+    public sealed record SpellDamagePercent(double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Percent for all the damage it deals.</summary>
     public sealed record DamagePercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Percent for the power of all it does to bosses and to Empowered and Sparkling enemies (Giantsbane Draught).</summary>
+    public sealed record EliteDamagePercent(double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
@@ -124,22 +137,47 @@ public abstract record BattleEffect
         public override bool Harmful => Amount > 0;
     }
 
-    /// <summary>Percent for the damage spells do to it: more is less resistance (<see cref="Battle.ResistanceOf"/>).</summary>
-    public sealed record SpellDamageTakenPercent(double Amount) : BattleEffect
+    /// <summary>Percent for the damage fighters of some races do to it, after its Armor.</summary>
+    public sealed record RaceDamageTakenPercent(IReadOnlyList<string> Races, double Amount) : BattleEffect
     {
         public override bool Harmful => Amount > 0;
+        internal override object Slot => (GetType(), string.Join('+', Races));
     }
 
-    /// <summary>Percent for the power of its spells (GM7's to read).</summary>
-    public sealed record SpellPowerPercent(double Amount) : BattleEffect
+    /// <summary>
+    /// Percent for the damage spells do to it, or those of one element: more is less resistance (<see cref="Battle.ResistanceOf"/>).
+    /// </summary>
+    public sealed record SpellDamageTakenPercent(double Amount, string? Element = null) : BattleEffect
+    {
+        public override bool Harmful => Amount > 0;
+        internal override object Slot => (GetType(), Element);
+    }
+
+    /// <summary>The chance in percent that a spell cast at it misses, added to its race's (Wraithstep Elixir; GM7's to read).</summary>
+    public sealed record SpellsMissPercent(double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
-    /// <summary>Percent its spells cost less Mana; below 0: more (Kugelblitz's mark; GM7's to read).</summary>
-    public sealed record SpellCostPercent(double Amount) : BattleEffect
+    /// <summary>Its resistance to some elements, or to all of them (<see cref="Elements"/> empty), in points (the wards, Hexing Vial).</summary>
+    public sealed record ResistancePercent(IReadOnlyList<string> Elements, double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
+        internal override object Slot => (GetType(), string.Join('+', Elements));
+    }
+
+    /// <summary>Percent for the power of its spells, or those of one element (GM7's to read).</summary>
+    public sealed record SpellPowerPercent(double Amount, string? Element = null) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+        internal override object Slot => (GetType(), Element);
+    }
+
+    /// <summary>Percent its spells, or those of one element, cost less Mana; below 0: more (Kugelblitz's mark; GM7's to read).</summary>
+    public sealed record SpellCostPercent(double Amount, string? Element = null) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+        internal override object Slot => (GetType(), Element);
     }
 
     /// <summary>Whoever strikes it with a melee weapon takes a share of the damage back, as a spell of an element (Rootbark's autumn).</summary>
@@ -234,4 +272,44 @@ public abstract record BattleEffect
     {
         public override bool Harmful => false;
     }
+
+    /// <summary>
+    /// A trap laid around it: it waits, no turn ends it, and it goes off once, when an enemy does what sets it off
+    /// (Battle.Traps.cs). A fighter has one of a kind at most.
+    /// </summary>
+    /// <param name="Amount">Its size: a share of the enemy's maximum HP, Action Points, Evasion or Speed in percent, by its kind.</param>
+    /// <param name="Cap">The most damage it does, a Spring and a Sentry Trap.</param>
+    /// <param name="Turns">How many turns the enemy is slowed, a Frost Glyph.</param>
+    public sealed record Trap(TrapKind Kind, double Amount = 0, double Cap = 0, double Turns = 0) : BattleEffect
+    {
+        public override bool Harmful => false;
+    }
+}
+
+/// <summary>The eight traps, each by what sets it off and what it does.</summary>
+public enum TrapKind
+{
+    /// <summary>A melee attack on anybody of its bearer's side: damage.</summary>
+    Spring,
+
+    /// <summary>A shot or a spell that hurts its bearer: a part of the damage goes back.</summary>
+    SpellRune,
+
+    /// <summary>Any attack on its bearer, a spell too: damage.</summary>
+    Sentry,
+
+    /// <summary>A melee attack on its bearer: the attacker loses Action Points.</summary>
+    Tripwire,
+
+    /// <summary>Any attack on its bearer: the bearer's side is harder to hit until the bearer's next turn.</summary>
+    Smoke,
+
+    /// <summary>A spell that strikes its bearer: the caster is slowed.</summary>
+    FrostGlyph,
+
+    /// <summary>A melee attack on its bearer: the attacker is stunned for a turn.</summary>
+    WeightedNet,
+
+    /// <summary>Any attack on its bearer: every enemy loses Action Points.</summary>
+    GravityWell,
 }

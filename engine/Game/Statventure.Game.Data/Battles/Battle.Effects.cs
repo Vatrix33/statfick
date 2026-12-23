@@ -16,7 +16,7 @@ public sealed partial class Battle
         var stun = effect.Effect is BattleEffect.Stun;
         if (stun && effect.Ends is null)
             throw new ArgumentException($"the stun \"{effect.Key}\" has no end", nameof(effect));
-        if (!fighter.Alive || effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || stun && fighter.Bears<BattleEffect.Steadfast>())
+        if (!fighter.Alive || Refuses(fighter, effect))
             return false;
         if (stun && fighter.Effects.Any(other => other.Effect is BattleEffect.Stun && other.Ends >= effect.Ends))
             return false;
@@ -24,6 +24,25 @@ public sealed partial class Battle
             : other.Key != effect.Key || !other.Effect.Slot.Equals(effect.Effect.Slot)), effect];
         Tell(new EffectBegan(fighter.Id, effect));
         return true;
+    }
+
+    // Whether the fighter can't have an effect: a harmful one that can be kept off, on one immune to those, or a stun on the
+    // steadfast.
+    bool Refuses(Fighter fighter, TimedEffect effect) =>
+        effect.Effect.Harmful && !effect.Unpreventable && RefusesDebuffs(fighter) || effect.Effect is BattleEffect.Stun && fighter.Bears<BattleEffect.Steadfast>();
+
+    // Puts an effect on a fighter; whoever can't have it says so.
+    void Afflict(Fighter fighter, TimedEffect effect, Cause cause)
+    {
+        if (!Put(fighter, effect) && fighter.Alive && Refuses(fighter, effect))
+            Tell(new EffectRefused(fighter.Id, effect, cause));
+    }
+
+    // Takes a harmful effect away before its time.
+    void Wash(Fighter fighter, TimedEffect harmful, Cause cause)
+    {
+        fighter.Effects = [.. fighter.Effects.Where(timed => !ReferenceEquals(timed, harmful))];
+        Tell(new EffectCured(fighter.Id, harmful, cause));
     }
 
     /// <summary>An effect as it is put on a bearer now, to last so many turns.</summary>

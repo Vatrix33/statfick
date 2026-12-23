@@ -49,8 +49,8 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
 
 // How large a hit is (GM5 step A4; the old hurt, incomingDamageFactor and directDamage, combat.js 1867–1909, 1979–1999 and
 // 2110–2275; Docs/Game/Survey/combat-rules-a.md, 4.5). Everything up to Hurt draws nothing and changes nothing (GM5-P5), so
-// a blow, the numbers shown before it and the AI's judgement are the same. The classes' part comes with step A8, traps with
-// A5, what only spells have with GM7.
+// a blow, the numbers shown before it and the AI's judgement are the same. The classes' part comes with step A8, what only
+// spells have with GM7.
 public sealed partial class Battle
 {
     static readonly string[] BasicLight = ["basic"];
@@ -80,7 +80,8 @@ public sealed partial class Battle
 
     // The hit's power against this one, with everything the striker adds to all it does.
     double PowerAgainst(Hit hit, Fighter target) => hit.Settled ? hit.Power
-        : hit.Power * hit.Charge * (1 + (ArtifactDamagePercent(hit.By, target) + FirstStrikePercent(hit)) / 100);
+        : hit.Power * hit.Charge * (1 + (ArtifactDamagePercent(hit.By, target) + FirstStrikePercent(hit)) / 100)
+            * (target.Traits.Elite ? 1 + Total<BattleEffect.EliteDamagePercent>(hit.By, effect => effect.Amount) / 100 : 1);
 
     /// <summary>
     /// What a hit does to one it lands on, before barriers and what saves a life: the power with the striker's bonuses,
@@ -119,12 +120,14 @@ public sealed partial class Battle
         double Worn<T>(Func<T, bool> applies, Func<T, double> amount) where T : Effect =>
             DefenseEffects<T>(target).Where(worn => applies(worn.Effect)).Sum(worn => amount(worn.Effect));
         var percent = Worn<IncomingRaceDamagePercent>(ward => ward.RaceIds.Contains(hit.By.Sheet.Race ?? ""), ward => ward.Amount)
-            + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount);
+            + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
+            + Total<BattleEffect.RaceDamageTakenPercent>(target, effect => effect.Races.Contains(hit.By.Sheet.Race ?? "") ? effect.Amount : 0);
         if (hit.OfWeapon)
             percent += Total<BattleEffect.WeaponDamageTakenPercent>(target, effect => effect.Amount);
         if (!hit.Settled)
             percent += Total<BattleEffect.DamagePercent>(hit.By, effect => effect.Amount)
-                + (hit.OfWeapon ? Total<BattleEffect.WeaponDamagePercent>(hit.By, effect => effect.Amount) : 0);
+                + (hit.OfWeapon ? Total<BattleEffect.WeaponDamagePercent>(hit.By, effect => effect.Ranged is { } only && only != (hit.Kind == HitKind.Ranged) ? 0 : effect.Amount) : 0)
+                + (hit.Kind == HitKind.Spell ? Total<BattleEffect.SpellDamagePercent>(hit.By, effect => effect.Amount) : 0);
         if (hit.Kind != HitKind.Spell)
             return Math.Max(0, 1 + percent / 100);
 
@@ -148,15 +151,17 @@ public sealed partial class Battle
             * (1 + ArtifactDamagePercent(by, target) / 100));
 
     /// <summary>
-    /// A hit lands: its damage, by what is worn and lasts on both, then what answers it, then the fall if it was the last.
-    /// Nothing happens to the fallen (fault 20). Gives the HP lost.
+    /// A hit lands: its damage, by what is worn and lasts on both, less what a Spell Rune Trap turns back, then what answers it,
+    /// then the fall if it was the last, then the traps a spell sets off. Nothing happens to the fallen (fault 20). Gives the HP
+    /// lost.
     /// </summary>
     double Hurt(Hit hit, Fighter target)
     {
         if (!target.Alive)
             return 0;
         var first = FirstStrikePercent(hit) > 0;
-        var lost = Soak(target, SplitsLight(hit) ? SplitLight(hit, target) : AmountOf(hit, target), hit.Elements, hit.Cause, hit.By);
+        var amount = SplitsLight(hit) ? SplitLight(hit, target) : AmountOf(hit, target);
+        var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);
         if (lost > 0 && first)
         {
             hit.By.Tally = hit.By.Tally.Mark(FighterTally.FirstStrikeMade);
@@ -165,6 +170,8 @@ public sealed partial class Battle
         if (lost > 0 && hit.By.Side != target.Side)
             AnswerHit(hit, target, lost);
         Settle(target, hit.Elements, hit.By);
+        if (hit.Kind == HitKind.Spell)
+            SpringTraps(hit.By, target);
         return lost;
     }
 

@@ -140,7 +140,7 @@ public sealed record PowerReleased(string Fighter, double Percent, Cause Cause) 
 /// <summary>A fighter's next attack will do <paramref name="Percent"/> % more damage.</summary>
 public sealed record AttackReadied(string Fighter, double Percent, Cause Cause) : BattleEvent;
 
-/// <summary>An effect that struck by chance didn't take hold: the fighter can't have it.</summary>
+/// <summary>An effect that would have come didn't take hold: the fighter can't have it.</summary>
 public sealed record EffectRefused(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent;
 
 /// <summary>A hero may answer damage; the battle waits for the word (<see cref="Battle.Answer"/>).</summary>
@@ -157,3 +157,30 @@ public sealed record Summoned(string Fighter, string Summoner, Cause Cause) : Ba
 
 /// <summary>The season of something worn turned.</summary>
 public sealed record SeasonTurned(string Fighter, string Season, Cause Cause) : BattleEvent;
+
+/// <summary>
+/// A fighter uses an item: on whom (nobody chosen: on whoever it is made for) and what it has left of its Action Points. What
+/// it does follows.
+/// </summary>
+public sealed record ItemUsed(string Fighter, string? Target, Cause Item, double ActionPoints) : BattleEvent;
+
+/// <summary>A cure found nothing harmful on a fighter.</summary>
+public sealed record NothingToCure(string Fighter, Cause Cause) : BattleEvent;
+
+/// <summary>A fighter's next turn will start with fewer Action Points: <paramref name="Amount"/> by this cause.</summary>
+public sealed record LossAwaits(string Fighter, double Amount, ActionPointLoss Loss, Cause Cause) : BattleEvent;
+
+/// <summary>A loss of Action Points didn't take hold: the fighter can't have it.</summary>
+public sealed record LossRefused(string Fighter, ActionPointLoss Loss, Cause Cause) : BattleEvent;
+
+/// <summary>A trap of <paramref name="Fighter"/>'s goes off against <paramref name="Attacker"/> and is gone. What it does follows.</summary>
+public sealed record TrapSprung(string Fighter, string Attacker, TrapKind Trap, Cause Cause) : BattleEvent;
+
+/// <summary>A fighter guards or evades until its next turn: what it has left of its Action Points.</summary>
+public sealed record StanceTaken(string Fighter, Stance Stance, double ActionPoints) : BattleEvent;
+
+/// <summary>A fighter meditates: what it has left of its Action Points. The Mana follows (none: it had all of it).</summary>
+public sealed record Meditated(string Fighter, double ActionPoints) : BattleEvent;
+
+/// <summary>A fighter tried to flee with its side, at a chance in percent: the battle is over if it <paramref name="Escaped"/>.</summary>
+public sealed record EscapeTried(string Fighter, double Chance, bool Escaped, double ActionPoints) : BattleEvent;

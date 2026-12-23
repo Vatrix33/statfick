@@ -1,0 +1,157 @@
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Effects;
+using Statventure.Game.Data.Items;
+
+namespace Statventure.Game.Data.Battles;
+
+// The data's effects as they are put on somebody (GM5 step A5; the old applyEffects, recipientsFor and cureEffects, combat.js
+// 3980–4040 and 4069–4255; Docs/Game/Survey/combat-rules-b.md, 1): an item's now, a spell's with GM7. An effect that lasts
+// is turned into the battle's own (BattleEffect) here and nowhere else.
+public sealed partial class Battle
+{
+    /// <summary>
+    /// What effects come from: the key of those that last (the same source's same effect replaces the one before), the name a
+    /// player sees, and whether they do half (a poison on a boss).
+    /// </summary>
+    sealed record Source(string Key, Cause Cause, bool Halved)
+    {
+        /// <summary>A number of the source's: halves are rounded up, below 0 too, away from it (the old <c>halved</c>).</summary>
+        public double Of(double amount) => Halved ? Math.Sign(amount) * Math.Ceiling(Math.Abs(amount) / 2) : amount;
+    }
+
+    /// <summary>The living of the fighter's own side, itself among them.</summary>
+    IEnumerable<Fighter> AlliesOf(Fighter fighter) => _fighters.Where(other => other.Alive && other.Side == fighter.Side);
+
+    // Puts one effect of a source on whoever it is for, one after another. A trap is laid around the one chosen, or the user.
+    void Apply(Fighter user, Fighter? target, AppliedEffect applied, Source source)
+    {
+        if (TrapIn(applied.Effect) is { } trap)
+        {
+            Put(applied.Recipient == AppliedEffect.FriendlyTarget ? target! : user, new($"trap:{trap.Kind}", source.Cause.Name, trap) { By = user.Id });
+            return;
+        }
+        List<Fighter> recipients = applied.Recipient switch
+        {
+            AppliedEffect.AllAllies => [.. AlliesOf(user)],
+            AppliedEffect.AllEnemies => [.. FoesOf(user)],
+            AppliedEffect.Target or AppliedEffect.FriendlyTarget => [target!],
+            _ => [user],
+        };
+        foreach (var recipient in recipients)
+            Give(user, recipient, applied, source);
+    }
+
+    void Give(Fighter user, Fighter fighter, AppliedEffect applied, Source source)
+    {
+        var turns = source.Of(applied.DurationTurns ?? 1);
+        switch (applied.Effect)
+        {
+            case Heal heal:
+                Heal(fighter, CombatRules.Restored(source.Of(heal.Amount), MaximaOf(fighter).Hp, source.Of(heal.MaxPercent)), source.Cause, user);
+                return;
+            case RestoreMana mana:
+                RestoreMana(fighter, CombatRules.Restored(source.Of(mana.Amount), MaximaOf(fighter).Mana, source.Of(mana.MaxPercent)), source.Cause);
+                return;
+            case Cure cure:
+                CureUpTo(fighter, Math.Max(1, JsValues.ToInteger(source.Of(cure.Amount), 1)), cure.PoisonFirst, source.Cause);
+                return;
+            case RootAp root:
+                // Not halved for a boss: it was one Action Point, and there is no half.
+                Root(fighter, Math.Max(1, JsValues.ToInteger(root.Amount, 1)), source.Cause);
+                return;
+            case StunChance stun:
+                Stun(user, fighter, source.Of(stun.Amount), source.Cause, $"{source.Key}:stun", turns);
+                return;
+        }
+        var after = applied.Aftermath.SelectMany(toll => LastingIn(toll.Effect, fighter, source).Select(effect => new Aftermath(effect, JsNumbers.ToInt(source.Of(toll.DurationTurns))))).ToList();
+        foreach (var effect in LastingIn(applied.Effect, fighter, source))
+        {
+            Afflict(fighter, Lasting(fighter, source.Key, source.Cause.Name, effect, turns, user) with { Aftermath = after }, source.Cause);
+            // What follows, follows once.
+            after = [];
+        }
+    }
+
+    /// <summary>
+    /// An effect of the data that lasts, in the battle's own terms, on this bearer; a kind that isn't put on anybody for a while
+    /// gives nothing (<see cref="AppliedEffect.Kinds"/> refuses those before).
+    /// </summary>
+    static IEnumerable<BattleEffect> LastingIn(Effect effect, Fighter bearer, Source source)
+    {
+        double Of(double amount) => source.Of(amount);
+        static string? Only(string element) => element is "" or "all" ? null : element;
+        return effect switch
+        {
+            StatPercent e => [new BattleEffect.AttributePercent(e.Target, Of(e.Amount))],
+            AllStatsPercent e => [new BattleEffect.AttributePercent(null, Of(e.Amount))],
+            StatPermanentPercent e => [new BattleEffect.PermanentAttributePercent(e.Target, Of(e.Amount))],
+            DefensePercent e => [new BattleEffect.DefensePercent(e.Target, Of(e.Amount))],
+            DefensePermanentPercent e => [new BattleEffect.PermanentDefensePercent(e.Target, Of(e.Amount))],
+            WeaponHitPercent e => [new BattleEffect.AccuracyPercent(Of(e.Amount), e.WeaponType.Length == 0 ? null : ArtifactFold.NormalizeWeaponType(e.WeaponType) == "ranged")],
+            CritChancePercent e => [new BattleEffect.CritChancePoints(Of(e.Amount))],
+            CritDamagePercent e => [new BattleEffect.CritDamagePercent(Of(e.Amount))],
+            ArmorPiercePercent e => [new BattleEffect.ArmorPiercePercent(Of(e.Amount))],
+            OutgoingAttackDamagePercent e => DealtWith(e.AttackKinds, Of(e.Amount)),
+            EliteDamagePercent e => [new BattleEffect.EliteDamagePercent(Of(e.Amount))],
+            IncomingWeaponDamagePercent e => [new BattleEffect.WeaponPowerTakenPercent(Of(e.Amount))],
+            IncomingSpellDamagePercent e => [new BattleEffect.SpellDamageTakenPercent(Of(e.Amount), Only(e.Element))],
+            IncomingSpellMissChance e => [new BattleEffect.SpellsMissPercent(Of(e.Amount))],
+            IncomingRaceDamagePercent e => [new BattleEffect.RaceDamageTakenPercent(e.RaceIds, Of(e.Amount))],
+            ElementResistancePercent e => [new BattleEffect.ResistancePercent(e.Elements, Of(e.Amount))],
+            SpellPowerPercent e => [new BattleEffect.SpellPowerPercent(Of(e.Amount), Only(e.Element))],
+            SpellCostPercent e => [new BattleEffect.SpellCostPercent(Of(e.Amount), Only(e.Element))],
+            HealingReceivedPercent e => [new BattleEffect.HealingPercent(Of(e.Amount))],
+            TurnStartRestorePercent e => [new BattleEffect.Regeneration(Of(e.Hp), Of(e.Mana))],
+            TurnStartAp e => [new BattleEffect.TurnActionPoints(Of(e.Amount))],
+            PoisonDot e => [new BattleEffect.Poison(Math.Max(0, Of(e.Amount)), Math.Max(0, Of(e.PercentMaxHp)), Resisted: true)],
+            BarrierPercent e => [new BattleEffect.TimedBarrier(Share(MaximaOf(bearer).Hp, Math.Max(0, Of(e.Amount))))],
+            RiseAgainPercent e => [new BattleEffect.RiseAgain(Of(e.Amount))],
+            Undying e => [new BattleEffect.Undying(Of(e.HealPercent))],
+            ControlImmune => [new BattleEffect.Steadfast()],
+            DebuffImmune => [new BattleEffect.DebuffImmune()],
+            _ => [],
+        };
+    }
+
+    // Percent for the damage dealt with attacks of some kinds; none named: with everything.
+    static IEnumerable<BattleEffect> DealtWith(IReadOnlyList<string> kinds, double amount)
+    {
+        if (kinds.Count == 0)
+            yield return new BattleEffect.DamagePercent(amount);
+        var (melee, ranged) = (kinds.Contains("melee"), kinds.Contains("ranged"));
+        if (melee || ranged)
+            yield return new BattleEffect.WeaponDamagePercent(amount, melee && ranged ? null : ranged);
+        if (kinds.Contains("spell"))
+            yield return new BattleEffect.SpellDamagePercent(amount);
+    }
+
+    // Takes harmful effects away, each by a draw among what is there; a poison first, if that is asked.
+    void CureUpTo(Fighter fighter, double most, bool poisonFirst, Cause cause)
+    {
+        for (var cured = 0; cured < most; cured++)
+        {
+            var harmful = fighter.Effects.Where(timed => timed.Curable).ToList();
+            if (harmful.Count == 0)
+            {
+                if (cured == 0)
+                    Tell(new NothingToCure(fighter.Id, cause));
+                return;
+            }
+            var poisons = harmful.Where(timed => timed.Effect is BattleEffect.Poison).ToList();
+            var among = poisonFirst && poisons.Count > 0 ? poisons : harmful;
+            Wash(fighter, among[(int)Math.Floor(_random() * among.Count)], cause);
+        }
+    }
+
+    // Roots take Action Points off the next turn's start: of several the strongest counts. Not of one who can't be bound.
+    void Root(Fighter fighter, double amount, Cause cause)
+    {
+        if (RefusesDebuffs(fighter) || fighter.Bears<BattleEffect.Steadfast>())
+        {
+            Tell(new LossRefused(fighter.Id, ActionPointLoss.Roots, cause));
+            return;
+        }
+        fighter.Waiting = fighter.Waiting with { Roots = Math.Max(fighter.Waiting.Roots, amount) };
+        Tell(new LossAwaits(fighter.Id, amount, ActionPointLoss.Roots, cause));
+    }
+}
