@@ -135,7 +135,8 @@ public sealed partial class Battle
             // Those a fallen one bore spread too: the hit has set it off.
             var (status, left) = ((BattleEffect.Status)timed.Effect, TurnsLeft(target, timed));
             if (reaction.DealsRest)
-                Drink(caster, TakeToll(target, timed, Of(TollOf(target, timed) * left), cause, caster));
+                // It heals nobody as a turn's bleeding does (GM5-41); a Bloodmoon Chalice drinks of all its bearer's spells do (GM5-18).
+                Drink(caster, Lose(target, Of(TollOf(target, timed) * left), [status.Kind.Element], cause, caster));
             if (reaction.Spreads)
                 foreach (var foe in FoesOf(caster).Where(foe => foe != target).ToList())
                     Lay(foe, Made(foe, status.Id, status.Stacks, left, status.Strength, status.Amount, caster), cause);

@@ -89,6 +89,7 @@ public sealed partial class Battle
             if (stunned && !next.Bears<BattleEffect.Steadfast>())
             {
                 next.LastLostTurn = next.Turns;
+                StretchRespites(next);
                 Tell(new TurnLost(next.Id));
                 continue;
             }

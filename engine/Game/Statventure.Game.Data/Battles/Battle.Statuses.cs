@@ -56,7 +56,7 @@ public sealed partial class Battle
         var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, kind.EachTurn == BattleStatus.Nothing ? 0 : amount, bearer);
         var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, kind.FixedTurns ?? turns, by);
         if (kind.Respite is { } respite)
-            timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses), respite.Turns) { Name = respite.Name }] };
+            timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses) { LostTurnsDontCount = true }, respite.Turns) { Name = respite.Name }] };
         // It waits for the turn that pays for it, a lost one doesn't.
         return kind.ActionPoints > 0 ? timed with { Ends = null } : timed;
     }
@@ -69,11 +69,12 @@ public sealed partial class Battle
     }
 
     /// <summary>
-    /// Whether a fighter can't have a status, beside what holds for every harmful effect: it resists its element by 100 or more, is
-    /// warded against it, or is steadfast and would lose Action Points or a turn to it.
+    /// Whether a fighter can't have a status, beside what holds for every harmful effect: it resists its element by 100 or more (a
+    /// status that does good comes all the same, GM5-29), is warded against it, or is steadfast and would lose Action Points or a
+    /// turn to it.
     /// </summary>
     bool Withstands(Fighter fighter, BattleEffect.Status status, bool unpreventable) =>
-        !unpreventable && (ResistsWholly(fighter, status.Kind.Element) || fighter.Effects.Any(timed => timed.Effect is BattleEffect.StatusWard ward && ward.Statuses.Contains(status.Id)))
+        !unpreventable && (!status.Kind.Helps && ResistsWholly(fighter, status.Kind.Element) || fighter.Effects.Any(timed => timed.Effect is BattleEffect.StatusWard ward && ward.Statuses.Contains(status.Id)))
         || (status.Kind.Stuns || status.Kind.ActionPoints > 0) && fighter.Bears<BattleEffect.Steadfast>();
 
     // By what it is, wears and drank, its race too. What makes spells hurt it more for a while (Exposed) opens no way: a Fire
@@ -151,7 +152,7 @@ public sealed partial class Battle
     {
         var acting = fighter.Effects.Where(timed => timed.Effect is BattleEffect.Status { ActsEachTurn: true }).ToList();
         foreach (var timed in acting)
-            TakeToll(fighter, timed, TollOf(fighter, timed), Of(timed), timed.By is { } id ? Find(id) : null);
+            TakeToll(fighter, timed);
         foreach (var timed in acting)
             if (timed.Effect is BattleEffect.Status { Kind.EachTurn: BattleStatus.Healing } blessing)
                 Heal(fighter, blessing.Amount, Of(timed), timed.By is { } id ? Find(id) : null);
@@ -162,15 +163,18 @@ public sealed partial class Battle
         : (status.Kind.EachTurn == BattleStatus.Damage ? status.Amount : 0)
             + (status.Kind.MaxHpLossPercent > 0 ? Share(MaximaOf(fighter).Hp, status.Kind.MaxHpLossPercent * status.Stacks * status.Strength) : 0);
 
-    // HP lost to a status, a part of which may heal whoever put it on. Gives the HP lost.
-    double TakeToll(Fighter fighter, TimedEffect timed, double amount, Cause cause, Fighter? by)
+    // HP lost to a status at a turn's start, a part of which may heal whoever put it on.
+    void TakeToll(Fighter fighter, TimedEffect timed)
     {
-        var kind = ((BattleEffect.Status)timed.Effect).Kind;
-        var lost = Lose(fighter, amount, [kind.Element], cause, by);
-        if (kind.CasterHealPercent > 0 && timed.By is { } id && Find(id) is { } caster)
+        var (kind, caster) = (((BattleEffect.Status)timed.Effect).Kind, timed.By is { } id ? Find(id) : null);
+        var lost = Lose(fighter, TollOf(fighter, timed), [kind.Element], Of(timed), caster);
+        if (caster is not null)
             Heal(caster, Math.Floor(lost * kind.CasterHealPercent / 100), Of(timed), caster);
-        return lost;
     }
+
+    // The turn a fighter just lost counts for no respite: a Frozen one, thawed, is spared through the next turn it can act in (GM5-35).
+    static void StretchRespites(Fighter fighter) =>
+        fighter.Effects = [.. fighter.Effects.Select(timed => timed.Effect is BattleEffect.StatusWard { LostTurnsDontCount: true } ? timed with { Ends = timed.Ends + 1 } : timed)];
 
     // How many of the bearer's turns a status has left, as a spell would say it; 1 for one that no turn ends.
     int TurnsLeft(Fighter bearer, TimedEffect timed) => timed.Ends is { } ends ? ends - EndsAfter(bearer, timed.Effect, 1) + 1 : 1;
