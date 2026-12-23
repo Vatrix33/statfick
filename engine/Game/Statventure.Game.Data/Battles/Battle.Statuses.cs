@@ -53,7 +53,7 @@ public sealed partial class Battle
     TimedEffect Made(Fighter bearer, string id, int stacks, double turns, double strength, double amount, Fighter? by)
     {
         var kind = Rules.Elements.Statuses[id];
-        var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, amount, bearer);
+        var effect = StatusOf(id, kind, Math.Clamp(stacks, 1, Math.Max(1, kind.MostStacks)), strength, kind.EachTurn == BattleStatus.Nothing ? 0 : amount, bearer);
         var timed = Lasting(bearer, $"status:{id}", kind.Name, effect, kind.FixedTurns ?? turns, by);
         if (kind.Respite is { } respite)
             timed = timed with { Aftermath = [new(new BattleEffect.StatusWard(respite.Statuses), respite.Turns) { Name = respite.Name }] };
