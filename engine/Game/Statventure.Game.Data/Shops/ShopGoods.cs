@@ -1,3 +1,5 @@
+using Statventure.Game.Data.Items;
+
 namespace Statventure.Game.Data.Shops;
 
 /// <summary>
@@ -47,6 +49,20 @@ public sealed record ShopGoods
 
     /// <summary>Every spell that is for sale (GM6-P13: the old game's until GM7 has the spells).</summary>
     public IReadOnlyList<ShopSpell> Spells { get; init; } = [];
+
+    /// <summary>
+    /// The lists as the items' records have them, a mod's among them. The regions' ingredients (GM6-P9) and the spells (GM7) aren't
+    /// in those records and are to be added.
+    /// </summary>
+    public static ShopGoods Of(ItemCatalogue items) => new()
+    {
+        General = [.. items.GeneralGoods.Select(good => new ShopGood(good.Key, good.Value.Rarity))],
+        Potions = [.. items.AlchemyGoods.Select(potion => new ShopPotion(potion.Key, potion.Value.Rarity, potion.Value.Use == ItemConsumable.Poison))],
+        ResourcePotions = [.. items.Consumables.Where(potion => potion.Value.Resource != ItemConsumable.NoResource)
+            .Select(potion => new ShopResourcePotion(potion.Key, potion.Value.Rarity, potion.Value.Resource == ItemConsumable.Mana))],
+        Ingredients = [.. items.Ingredients.Select(ingredient => new ShopIngredient(ingredient.Key, ingredient.Value.Rarity, ingredient.Value.Name))],
+        Recipes = [.. items.Recipes.Select(recipe => new ShopGood(recipe.Key, items.Consumables[recipe.Value.Product].Rarity))],
+    };
 }
 
 /// <summary>What the port changed of the old shops' stock (GM6-3, GM6-8): the tests set the old numbers to hold all the rest to the old game.</summary>

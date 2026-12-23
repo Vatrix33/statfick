@@ -279,8 +279,8 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
 - **`ShopStocks`** (`shop.stocks`, with `shop.settlement`, `shop.apothecary`, `shop.entry`) is what a save will hold (GM6-P10). The
   save's own record doesn't have it yet (A8).
 - **What goes in:** `ShopGoods`, the lists the shops draw from, in the old game's order (the order decides which good a draw hits),
-  and `ShopSettlement` (region, castle city or town, whether Vampiric pieces are sold), until the records and GM4's settlements
-  fill them. `StockSettings` has the window's length and what every General Store has; the comparison with the old game
+  made by `ShopGoods.Of(catalogue)` from step A2's records but for the regions' ingredients (GM6-P9) and the spells (GM7);
+  and `ShopSettlement` (region, castle city or town, whether Vampiric pieces are sold), until GM4's settlements fill it. `StockSettings` has the window's length and what every General Store has; the comparison with the old game
   sets 360 minutes and nothing.
 
 **Left out, each where it belongs:** buying and selling (A4), the anvil and paying (A5), brewing (A6), correcting a

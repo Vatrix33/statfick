@@ -222,6 +222,21 @@ public class StockMakerTests
         Assert.All(stock.Blacksmith, entry => Assert.NotNull(rules.Get(entry.Item)));
     }
 
+    // ---- From the items' records (step A2's) ----
+
+    [Fact]
+    public void TheItemsRecordsGiveTheOldGamesLists()
+    {
+        var goods = ShopGoods.Of(ItemRulesTests.Rules.Catalogue);
+        Assert.Equal(OldTowns.Goods.General, goods.General);
+        Assert.Equal(OldTowns.Goods.Potions, goods.Potions);
+        Assert.Equal(OldTowns.Goods.ResourcePotions, goods.ResourcePotions);
+        Assert.Equal(OldTowns.Goods.Ingredients, goods.Ingredients);
+        Assert.Equal(OldTowns.Goods.Recipes, goods.Recipes);
+        Assert.Equal((9, 52, 10, 56, 62), (goods.General.Count, goods.Potions.Count, goods.ResourcePotions.Count, goods.Ingredients.Count, goods.Recipes.Count));
+        Assert.Equal((0, 0), (goods.RegionIngredients.Count, goods.Spells.Count));
+    }
+
     // ---- In a save ----
 
     /// <summary>Two settlements' goods, for the record fixtures too.</summary>
