@@ -26,11 +26,12 @@ public class StockMakerTests
     static ApothecaryStock MakeApothecary(StockMaker shops, ShopSettlement place, double level, Func<double> random) =>
         shops.StockUpApothecary(new(), place, level, [], 0, random).Apothecaries[place.Id];
 
-    // ---- Camping Supplies (GM6-8, GM6-P7) ----
+    // ---- Camping Supplies (GM6-8, GM6-28) ----
 
+    /// <summary>They take one of the shop's places: seven others in a castle city, four in a town.</summary>
     [Theory]
-    [InlineData(true, 8, 3, 6)]
-    [InlineData(false, 5, 2, 4)]
+    [InlineData(true, 7, 3, 6)]
+    [InlineData(false, 4, 2, 4)]
     public void EveryGeneralStoreHasCampingSuppliesBesideItsDrawnGoods(bool castle, int drawn, int fewest, int most)
     {
         var counts = new SortedSet<int>();
@@ -46,17 +47,17 @@ public class StockMakerTests
         Assert.Equal(Enumerable.Range(fewest, most - fewest + 1), counts);
     }
 
-    /// <summary>Everything else is drawn as if there were no Camping Supplies, and their count comes after all the others.</summary>
+    /// <summary>Without them the shop would have one kind more, drawn after the others; their count comes after all of theirs.</summary>
     [Fact]
-    public void CampingSuppliesTouchNoOtherDraw()
+    public void CampingSuppliesTakeTheLastPlace()
     {
         var without = new StockMaker(ItemRulesTests.Rules, OldTowns.Goods with { General = [.. OldTowns.Goods.General.Where(good => good.Id != Camping)] }, OldTowns.OldSettings);
         foreach (var place in new[] { Castle, Town })
         {
             Draws own = Draws.From(7), others = Draws.From(7);
             SettlementStock stock = Make(Shops, place, 40, own.Next), other = Make(without, place, 40, others.Next);
-            Assert.Equal(other, stock with { General = [.. stock.General.SkipLast(1)] });
-            Assert.Equal(others.Taken, own.Taken.SkipLast(1));
+            Assert.Equal((other.Blacksmith.Count, true, true), (stock.Blacksmith.Count, other.Blacksmith.SequenceEqual(stock.Blacksmith), other.Tailor.SequenceEqual(stock.Tailor)));
+            Assert.Equal(other.General.SkipLast(1).Select(good => good.Item), stock.General.SkipLast(1).Select(good => good.Item));
             Assert.Equal(StockRules.Between(place.CastleCity ? 3 : 2, place.CastleCity ? 6 : 4, () => own.Taken[^1]), stock.General[^1].Quantity);
         }
     }
@@ -109,7 +110,7 @@ public class StockMakerTests
         var weapon = one.Taken.Count;
         forge.GenerateArmor(new() { Level = 10 }, one.Next);
         var armour = one.Taken.Count - weapon;
-        Assert.Equal((3 * 10 + 10) * weapon + (3 * 10 + 10) * armour + (4 * 10 + 10) * armour + 5 * 2 + 6, same.Taken.Count);
+        Assert.Equal((3 * 10 + 10) * weapon + (3 * 10 + 10) * armour + (4 * 10 + 10) * armour + 4 * 2 + 5, same.Taken.Count);
 
         var before = same.Taken.Count;
         Assert.Same(stocks, Shops.StockUp(stocks, Town, 10, 0, same.Next));

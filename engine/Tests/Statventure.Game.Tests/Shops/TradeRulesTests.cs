@@ -45,6 +45,31 @@ public class TradeRulesTests
         Assert.Equal(147, TradeRules.SalePriceOf(Item(Tripwire), new(3, 15)));
     }
 
+    /// <summary>GM6-30: no place sells a masterwork for coins, so nothing but its full price limits what a shop pays for it.</summary>
+    [Fact]
+    public void AMasterworkSellsForUpToItsFullPrice()
+    {
+        var price = Item(BloodyMary).PriceSilver;
+        Assert.Equal((price, price), (TradeRules.CheapestPriceOf(Item(BloodyMary), TradeBonuses.None), TradeRules.SalePriceOf(Item(BloodyMary), new(0, 100))));
+        Assert.Equal(price, TradeRules.SalePriceOf(Item(BloodyMary), new(20, 200)));
+        // The hero's own discount counts for it as for everything.
+        Assert.Equal(Math.Floor(price * 0.75), TradeRules.SalePriceOf(Item(BloodyMary), new(20, 200, 25)));
+    }
+
+    /// <summary>GM6-31: the old game's doubles took 15 % of 100 for a hair less than 15 and paid 114.</summary>
+    [Fact]
+    public void APercentLosesNoSilver()
+    {
+        Assert.Equal(115, TradeRules.SalePriceOf(Item("consumable-sentry-trap"), new(0, 15)));
+        Assert.Equal(230, TradeRules.SalePriceOf(Item("consumable-potion-of-lesser-mana"), new(0, 15)));
+        for (var percent = 0; percent <= 100; percent++)
+            for (var silver = 0; silver <= 3000; silver += 7)
+            {
+                Assert.Equal(silver * (100 + percent) / 100, TradeRules.More(silver, percent));
+                Assert.Equal(silver * (100 - percent) / 100, TradeRules.More(silver, -percent));
+            }
+    }
+
     [Fact]
     public void ThePartysBestTreasureSeekerCounts()
     {

@@ -3,8 +3,8 @@ namespace Statventure.Game.Data.Effects;
 /// <summary>
 /// What an applied effect does in a few words (GM6 step A2): the old <c>describeEffect</c> (old-game/scripts/apothecary.js
 /// 64–99), "+10% Strength", "immune to stuns and AP loss", which the old game shared between potions, poisons and an
-/// Assimilator's meals. An artifact's line is another function's (<see cref="EffectLabels"/>). As there, healing and restoring
-/// name only their share of the maximum, and a kind without words is its type string (the traps').
+/// Assimilator's meals. An artifact's line is another function's (<see cref="EffectLabels"/>). Healing and restoring name
+/// all they give (GM6-42; the old words only the share of the maximum), and a kind without words is its type string (the traps').
 /// </summary>
 public static class EffectWords
 {
@@ -38,13 +38,16 @@ public static class EffectWords
         RiseAgainPercent e => $"rises again once with {N(e.Amount)}% of max HP after falling",
         Undying => "can't fall below 1 HP",
         Cure e => e.Amount >= 99 ? "removes every negative effect" : $"removes {N(e.Amount)} negative effect{(e.Amount == 1 ? "" : "s")}",
-        Heal e => $"heals {N(e.MaxPercent)}% of max HP",
-        RestoreMana e => $"restores {N(e.MaxPercent)}% of max Mana",
+        Heal e => "heals " + Restored(e.Amount, e.MaxPercent, "HP"),
+        RestoreMana e => "restores " + Restored(e.Amount, e.MaxPercent, "Mana"),
         PoisonDot e => $"{N(e.Amount)} plus {N(e.PercentMaxHp)}% of max HP Nature damage each turn",
         StunChance e => $"{N(e.Amount)}% chance to stun",
         RootAp e => $"−{N(e.Amount)} AP next turn",
         _ => effect.Type,
     };
+
+    static string Restored(double amount, double percent, string what) =>
+        amount == 0 ? $"{N(percent)}% of max {what}" : percent == 0 ? $"{N(amount)} {what}" : $"{N(amount)} {what} + {N(percent)}% of max {what}";
 
     static string Signed(double value) => (value > 0 ? "+" : "−") + N(Math.Abs(value));
 

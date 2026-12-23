@@ -912,7 +912,7 @@ public static class LayoutFixtures
             .t { letter-spacing: .04em; }
             .o > p { width: max-content; }
             """, $"<div class=\"f\">{DrawnWords(120)}</div><div class=\"f t\">{DrawnWords(120)}</div>" + string.Concat(ExactPhrases.Select(phrase =>
-                $"<div class=\"f o\" style=\"{phrase.Style}\">{string.Concat(Enumerable.Repeat($"<p>{phrase.Text}</p>", 12))}</div>"))),
+                $"<div class=\"f o\" style=\"{phrase.Style}\">{string.Concat(Enumerable.Repeat($"<p>{phrase.Text}</p>", 40))}</div>"))),
         new("text-cuts", 600, 1900, "p { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: .02em; } b, i { background: #ddd; } .g { display: inline-grid; grid-template-columns: max-content; margin-right: 9px; letter-spacing: .02em; } .g p { width: 0; } .g i { font-style: normal; letter-spacing: 0; }", DrawnCuts(55)),
         new("game-like", 900, 600, """
             :root { --line: #b9af9a; --ink: #1c1511; --font-ui: Lato, "Segoe UI", Arial, sans-serif; --font-title: "STIX Two Text", Georgia, serif; }

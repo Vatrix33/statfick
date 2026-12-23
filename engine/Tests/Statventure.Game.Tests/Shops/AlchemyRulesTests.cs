@@ -175,9 +175,9 @@ public class AlchemyRulesTests
     [Fact]
     public void ARecipeCostsTenTimesItsPotionAndIsKnownForGood()
     {
-        Assert.Equal(3500, Alchemy.PriceOf(Vigor));
+        Assert.Equal(3500, Alchemy.PriceOf(Vigor, TradeBonuses.None));
         var (hero, stocks) = (Hero(3700, [Mint]), Offering(Vial, Vigor));
-        var lesson = Alchemy.Learn(Place, Vigor, hero, [Ascendance], stocks);
+        var lesson = Alchemy.Learn(Place, Vigor, hero, [Ascendance], stocks, TradeBonuses.None);
         Assert.Equal((null, "You learn to brew Draught of Vigor. It is in your recipe list."), (lesson.Refusal, lesson.Message));
         Assert.Equal([Ascendance, Vigor], lesson.Learned);
         Assert.Equal(hero with { Purse = new() { Gold = 2 } }, lesson.Hero);
@@ -185,7 +185,7 @@ public class AlchemyRulesTests
 
         void Refused(RecipeRefusal why, string message, string recipe, ActorSheet hero, ShopStocks stocks, params string[] learned)
         {
-            var lesson = Alchemy.Learn(Place, recipe, hero, learned, stocks);
+            var lesson = Alchemy.Learn(Place, recipe, hero, learned, stocks, TradeBonuses.None);
             Assert.Equal((why, message), (lesson.Refusal, lesson.Message));
             Assert.Same(hero, lesson.Hero);
             Assert.Same(learned, lesson.Learned);
@@ -199,6 +199,19 @@ public class AlchemyRulesTests
         Refused(RecipeRefusal.NotThere, "That recipe is no longer on offer.", Vigor, hero, Offering(Vial));
         Refused(RecipeRefusal.NotThere, "That recipe is no longer on offer.", Vigor, hero, new());
         Refused(RecipeRefusal.NotThere, "That recipe is no longer on offer.", "a-recipe-of-a-mod-that-is-gone", hero, Offering("a-recipe-of-a-mod-that-is-gone"));
+    }
+
+    /// <summary>GM6-37: a recipe costs ten times what the potion costs this hero, so a shop discount counts for both.</summary>
+    [Fact]
+    public void AShopDiscountCountsForRecipesToo()
+    {
+        var bonuses = new TradeBonuses(DiscountPercent: 10);
+        Assert.Equal((315, 3150), (TradeRules.PriceOf(Items.Get(Vigor)!, bonuses), Alchemy.PriceOf(Vigor, bonuses)));
+        // The potion's price is rounded down first: 350 less 7 % is 325.5.
+        Assert.Equal(3250, Alchemy.PriceOf(Vigor, new(DiscountPercent: 7)));
+        var lesson = Alchemy.Learn(Place, Vigor, Hero(3150, []), [], Offering(Vigor), bonuses);
+        Assert.Equal((null, new Purse()), (lesson.Refusal, lesson.Hero.Purse));
+        Assert.Equal(RecipeRefusal.TooFewCoins, Alchemy.Learn(Place, Vigor, Hero(3149, []), [], Offering(Vigor), bonuses).Refusal);
     }
 
     /// <summary>A mod's recipe has a name of its own, and can take two of one ingredient, which none of the game's does.</summary>
@@ -222,8 +235,8 @@ public class AlchemyRulesTests
         var alchemy = new AlchemyRules(ItemRules.Load(data));
         const string Cheaper = "a-cheaper-vigor";
 
-        Assert.Equal(3000, alchemy.PriceOf(Vial));
-        Assert.Equal((3500, 3), (alchemy.PriceOf(Cheaper), alchemy.Known([Cheaper]).Count));
+        Assert.Equal(3000, alchemy.PriceOf(Vial, TradeBonuses.None));
+        Assert.Equal((3500, 3), (alchemy.PriceOf(Cheaper, TradeBonuses.None), alchemy.Known([Cheaper]).Count));
         Assert.Equal([Reed], alchemy.Lacking(Cheaper, Pack(Reed, Fang)));
         Assert.Equal([Reed, Fang], alchemy.Lacking(Cheaper, Pack(Reed)));
         Assert.Empty(alchemy.Lacking(Cheaper, Pack(Reed, Fang, Reed)));

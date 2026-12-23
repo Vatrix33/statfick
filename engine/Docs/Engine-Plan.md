@@ -1727,8 +1727,9 @@ the design and the tests):
   straight into the pack (GM6-4). The manager's GM6-P1 to GM6-P13. From the steps, the same day (GM6-16 to GM6-21, the recommendations): rest and
   camp don't heal whom nothing can heal, a mod's artifact lies on the Blacksmith's rack, Camping Supplies stand last, and on the
   anvil two alike are told apart by the hand, a cheaper part shows its saving and the whole price, worn pieces come first. And three
-  more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes. Open:
-  GM6-15, how many pictures of each room.
+  more (GM6-22 to GM6-24, the recommendations): the Apothecary's new texts, the Triage Pouch without "in battle", the true number of recipes.
+  Eighteen from step B1 and the review of the rules (GM6-25 to GM6-42), all the recommendations but one: the shop's header counts down in
+  whole hours (GM6-26). Open: GM6-15, how many pictures of each room.
 - **Port task 15, Weather (2026-11-20, the user's new task):** "Decisions for task 15, Weather" below (WX1–WX17): a
   climate per region as weather fronts that drift and ease, one shared set with Control Weather, snow, sand and heavy
   rain slowing travel, visibility in looks only, 23 approved events (`Docs/Port-Tasks/15_Weather/weather-list.md`; Heavy Rain added, WX14); built

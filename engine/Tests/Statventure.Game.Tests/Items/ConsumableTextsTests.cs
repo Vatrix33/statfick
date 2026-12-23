@@ -69,15 +69,24 @@ public class ConsumableTextsTests
         Assert.Null(IngredientSources.Text("ingredient-of-a-mod"));
     }
 
-    /// <summary>What a consumable's effects say in words is what the old <c>describeEffects</c> said, for all 71.</summary>
+    /// <summary>What a consumable's effects say in words is what the old <c>describeEffects</c> said, for all 71, but for a heal's or a restoring's fixed part (GM6-42).</summary>
     [Fact]
     public void TheEffectsAreTheOldWords()
     {
+        var fixedParts = 0;
         foreach (var shown in AlchemyOracle.ShownConsumables)
         {
             var consumable = Rules.Catalogue.Consumables[shown.GetProperty("id").GetString()!];
-            Assert.Equal(shown.GetProperty("inWords").GetString(), EffectWords.Of(consumable.Effects.Select(e => e.Effect)));
+            var words = EffectWords.Of(consumable.Effects.Select(e => e.Effect));
+            foreach (var part in consumable.Effects.Select(e => e.Effect switch { Heal { Amount: > 0 } e1 => $"{e1.Amount} HP + ", RestoreMana { Amount: > 0 } e1 => $"{e1.Amount} Mana + ", _ => "" }).Where(part => part.Length > 0))
+            {
+                Assert.Contains(part, words);
+                words = words.Replace(part, "");
+                fixedParts++;
+            }
+            Assert.Equal(shown.GetProperty("inWords").GetString(), words);
         }
+        Assert.Equal(10, fixedParts);
     }
 
     /// <summary>The old <c>describeEffect</c>'s branches that no consumable of the game reaches (a mod's can, and an Assimilator's meals).</summary>
@@ -91,6 +100,11 @@ public class ConsumableTextsTests
         { new ElementResistancePercent { Amount = 20 }, "+20% every element's resistance" },
         { new ElementResistancePercent { Amount = -20, Elements = ["fire"] }, "−20% Fire resistance" },
         { new TurnStartRestorePercent { Hp = 5, Mana = 5 }, "heals 5% of max HP each turn" },
+        // GM6-42: what the old words left out.
+        { new Heal { Amount = 25, MaxPercent = 10 }, "heals 25 HP + 10% of max HP" },
+        { new Heal { Amount = 25 }, "heals 25 HP" },
+        { new RestoreMana { Amount = 15, MaxPercent = 5 }, "restores 15 Mana + 5% of max Mana" },
+        { new RestoreMana { MaxPercent = 5 }, "restores 5% of max Mana" },
         { new Cure { Amount = 1 }, "removes 1 negative effect" },
         { new Cure { Amount = 98 }, "removes 98 negative effects" },
         { new Cure { Amount = 99 }, "removes every negative effect" },

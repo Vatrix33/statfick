@@ -64,6 +64,38 @@ Three from step A6 and beside it, asked the same day:
 - **GM6-24 "Three recipes you don't know yet": "The true number (Recommended)".** The Apothecary says how many she really has, and has
   her own line when the hero knows all. (Not the old fixed sentence.) For B4.
 
+Eighteen from step B1 and the review of the rules, asked the same day:
+
+- **GM6-25 Goods that change in an open shop: "New goods have arrived." (recommended).** Without the hour. For B2.
+- **GM6-26 The header's line, not the recommendation: "A countdown", in "Hours only".** "New goods in 3 hours", in the last hour "New
+  goods in less than an hour". (Not the old "Stock refreshes at Day 1 · 12:00"; not hours and minutes.) For B2 and B4.
+- **GM6-27 The question before one favourite is sold: "Yes, that sentence (Recommended)".** "This item is favorited. Sell Camping
+  Supplies for 40 Silver?"
+- **GM6-28 The General Store's traps: "7 in a castle, 4 in a town (Recommended)".** The Camping Supplies take one of the shop's places.
+  (Not all eight in every castle city, as A3 had built it by GM6-P7.) The user was told that GM6-3 and GM6-8 replace DG41's six hours and
+  its Camping Supplies.
+- **GM6-29 "Sell price" in the pack: "What you really get (Recommended)".** With the hero's bonuses, in shops and outside. For B2.
+- **GM6-30 Masterworks: "Up to the full price (Recommended)".** GM6-5's limit is for pieces that shops sell. (Not cut like their kind.)
+- **GM6-31 The Silver a Treasure Seeker lost: "Mend it (Recommended)".** 15 % on 100 Silver pays 115, not 114.
+- **GM6-32 An artifact's details in the General Store: "Once each (Recommended)".** Its picture and its badge. For B2.
+- **GM6-33 The Apothecary's details after a sale or a recipe learnt: "Go on to the list's first entry (Recommended)".** For B4.
+- **GM6-34 A part's card on the anvil: "Over the window, whole (Recommended)".** Never cut off. For B3.
+- **GM6-35 A reforge that leaves the name as it was: "Name the changed parts (Recommended)".** "Empowered Lumium Greataxe was reforged:
+  Silver Handle, Iron Pommel." For B3.
+- **GM6-36 The cauldron without room: "The pot keeps its room (Recommended)".** Never lower than a least height; the panel scrolls. For
+  B4.
+- **GM6-37 Shop discounts and recipes: "Yes (Recommended)".** A recipe costs ten times what the potion costs this hero.
+- **GM6-38 A mod's recipe with the same three ingredients as another: "The mod check refuses it (Recommended)".** Naming both. A mod
+  that wants to change a recipe of the game replaces that one.
+- **GM6-39 `lootOnly` on a maker: "It works (Recommended)".** Shops and anvils leave out every maker marked so, not only the Outlaw, and
+  "Looted only" names that maker.
+- **GM6-40 A mod's potion for the whole party, drunk outside a battle: "One line, with the sum (Recommended)".** "Everyone drinks Round
+  for All: +210 HP."
+- **GM6-41 A masterwork offered without a whole amount of 1 or more: "Yes, as for artifacts (Recommended)".** The mod check says so, and
+  the offer stays off the shelf. (GM3's Q10, no limits on the forge's numbers, isn't about this.)
+- **GM6-42 The words of an eaten ingredient's healing: "Say both (Recommended)".** "heals 25 HP + 10% of max HP". (Not only the share, as
+  the old words.) Seen with GM8.
+
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
 
@@ -92,10 +124,10 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   to one shop's rules never empties another's.
 - **GM6-P6 Records** in the form of `item.key-item`: `item.consumable`, `item.ingredient`, `alchemy.recipe`; a consumable's
   effects are the `effect` union with who receives them and for how long. One bad record keeps only itself out (A 30).
-- **GM6-P7 Camping Supplies are taken out of the draw** and are one row more, so a castle city has them and 8 of the other
-  8 kinds, a town 5 of them. Their number is drawn as the others' (3–6, 2–4), after them.
+- **GM6-P7 Camping Supplies are taken out of the draw** and take one of the shop's places (GM6-28), so a castle city has them and 7 of
+  the other 8 kinds, a town 4 of them. Their number is drawn as the others' (3–6, 2–4), after them.
 - **GM6-P8 The cheapest place (GM6-5)** is known by the item's kind: Hearth Home's 90 % for weapons and armour, the Institute's
-  85 % for staffs, wands and clothing, else the full price; then the hero's own discounts.
+  85 % for staffs, wands and clothing, else and for a masterwork (GM6-30) the full price; then the hero's own discounts.
 - **GM6-P9 The region's rarer ingredients come from the data,** never from what happens to be loaded (A 15). Until GM9 and
   GM10 bring the enemies and forage tables, a table made from the old ones stands in; the three new regions have no rarer
   ones of their own until then.
@@ -290,8 +322,8 @@ In `Game/Statventure.Game.Data/Shops/`, rules only: nothing is shown, bought or 
   knows that nothing was drawn and nothing needs saving. The Blacksmith, the Tailor, the General Store and the Magic Tower of a
   settlement share one stock, the Apothecary has its own. A shelf that couldn't be filled stays short (fault 18; the old game
   made it anew at every look).
-- **Camping Supplies** (GM6-8, GM6-P7) are out of the draw and one row more, the last one, their count drawn after all the
-  others: everything else is what it would be without them.
+- **Camping Supplies** (GM6-8, GM6-28, GM6-P7) are out of the draw, take one of the shop's places and are the last row, their count drawn
+  after all the others.
 - **`RarerIngredients(stock)`**: how many kinds the Apothecary really has (GM6-14), sold-out ones too. A region's ingredients
   come from a table handed in (GM6-P9); a region that isn't in it has none. The table is there since
   A6 (`IngredientSources.ByRegion`).
@@ -415,7 +447,8 @@ are the old lists; each recipe is found in all six orders; each check and each w
   It gives the number sold for the save's count (GM6-P10, A8).
 - **What a shop pays** (`SalePriceOf`): half the price, more by the Salesman's and the party's best Treasure Seeker's percent, never
   above what the piece would cost the hero at the cheapest place for its kind (GM6-5, GM6-P8): 90 % for weapons and armour, 85 %
-  for staffs, wands and clothing, the full price for the rest, less the hero's own discount.
+  for staffs, wands and clothing, the full price for masterworks (GM6-30) and the rest, less the hero's own discount. A percent is rounded
+  down only where a real fraction is left (`More`, GM6-31).
 - **`QuestionBefore`** (GM6-7) gives the question to ask, or none: before a favourite goes, one or many, and before a "Sell all" with
   something rare or better in it. The two "Sell all" questions are the old ones' words; the one for a single favourite is new
   ("This item is favorited. Sell X for Y?"), as the old game didn't ask there.
@@ -443,7 +476,7 @@ Rules only, as A4: a hero, the goods and the boxes in, the same after it out. No
   (`StockMaker.AlwaysAtApothecary(level)`; the goods stay the very same), and the `inUse` of `SellableIn`, `UnstarredIn` and `Sell` is
   what lies in the boxes (fault A 17): it is still in the pack, but it can't be sold. Too poor, she names the thing.
 - **`AlchemyRules`**, recipes: `Known` (the two from the start and the learned ones, the plainest first, then by name), `Offered` (the
-  stock's, less those learned since), `PriceOf` (ten times the potion's full price; no discount touches it) and `Learn`. What is learned
+  stock's, less those learned since), `PriceOf` (ten times what the potion costs this hero, GM6-37) and `Learn`. What is learned
   is a list of recipe ids in the order they were bought: that is what the save will hold (A8). One whose mod is gone stays in it
   and does nothing.
 - **`Cauldron`**: three boxes, each an ingredient's id or empty; not saved. `Put` fills the first empty one, `Take` empties one, `Clear` all,
@@ -516,7 +549,7 @@ captured files of the old game are today's, and that the engine lays out each st
 **The states.** What changes in every one of them isn't repeated in the table:
 
 - the room is a finished picture and nothing in it moves (GM6-1); until it is there, a plain dark ground (GM6-P11);
-- "every 6 hours" is 12, the next time is 00:00 or 12:00 (GM6-3, GM6-P3);
+- "every 6 hours" is 12 (GM6-3), and the next time is a countdown in hours (GM6-26);
 - `#shop-refresh`, the potion's name on the pot and the recipes' counts can be read (T 15, A 20);
 - every button that is off says why, and messages have a line of their own that moves nothing (A 21, A 22): in the old
   windows the first message pushes the panels up by 9.5 px, so compare the panels' places only between states that both have one
@@ -543,11 +576,11 @@ captured files of the old game are today's, and that the engine lays out each st
 | `anvil-pieces` | the pieces of the hero and two companions, worn ones named | equal pieces, one worn and one spare, are two entries (GM6-10) |
 | `anvil-nothing` | "Nothing you or your companions carry can be reforged here." | |
 | `anvil-placed`, `anvil-small` | a bow on the anvil: its three parts, "Reforge" off; the same at 820 × 600 | the reason stands beside the button, not only in its `title` (A 21) |
-| `anvil-card` | the main part's card, opened by the focus: "The main part: it never changes." The panel cuts it off at the bottom and gets a scrollbar, with 190 px empty below | open (2) |
+| `anvil-card` | the main part's card, opened by the focus: "The main part: it never changes." The panel cuts it off at the bottom and gets a scrollbar, with 190 px empty below | GM6-34 |
 | `anvil-options`, `anvil-options-dark` | part 2's list from its top; part 3's in the dark, at the one chosen ("Keep") | the text has the row's whole width, not 66 px (T 5) |
 | `anvil-chosen` | a changed part (green edge), "Becomes …", the cost | |
 | `anvil-poor` | both parts changed, "You can't afford it." | |
-| `anvil-reforged` | Torvald's axe reforged; the message names the same piece twice, "Empowered Lumium Greataxe was reforged into Empowered Lumium Greataxe" | open (5); companions' gear counts too (GM6-11, unseen) |
+| `anvil-reforged` | Torvald's axe reforged; the message names the same piece twice, "Empowered Lumium Greataxe was reforged into Empowered Lumium Greataxe" | GM6-35; companions' gear counts too (GM6-11, unseen) |
 | `tailor-buy` | six pieces of clothing | |
 | `tailor-sell-dark` | Sell in the dark; the bow isn't taken here | |
 | `tailor-sold` | two alike sold; asked: "Sell all 2 unequipped copies of …" | asked only if rare or better (GM6-7), as here |
@@ -555,14 +588,14 @@ captured files of the old game are today's, and that the engine lays out each st
 | `general-buy` | eight wares and the carriage: "Cannot afford" | Camping Supplies always, in the last row (GM6-8; the place is GM6-18, open) |
 | `general-bought` | one ware bought to "×0 available" and the carriage: "Owned" | the message is about the carriage, "at the top right of the map": the place is GM4's |
 | `general-poor-dark` | an empty purse in a town, in the dark | |
-| `general-sell` | traps, supplies, two artifacts; an artifact's details have its picture and its badge twice | open (4); a Salesman's price also in the details (T 8) |
+| `general-sell` | traps, supplies, two artifacts; an artifact's details have its picture and its badge twice | GM6-32; a Salesman's price also in the details (T 8) |
 | `potions`, `potions-dark` | twelve potions, nothing pointed at; the first pointed at, in the dark | |
 | `potions-end` | the list's end, a poison's details | |
 | `potions-poor` | a purse for some of a town's nine | |
 | `potions-bought` | one bought until "Sold out"; the details still say "Price" | "Sold out" there too, as in the shop window |
 | `ingredients` | the list's end in Ravenwatch, a rarer one's details, "×`N` owned" | "5 … rarer ones" is the true number everywhere (GM6-14) |
 | `ingredients-lore` | an Assimilator's and Alchemist's details, with "Ingredient Lore", scrolled to the end | |
-| `recipes`, `recipes-learned`, `recipes-none` | three recipes; one learnt, its details still open with "Recipe price"; all known | open (3) |
+| `recipes`, `recipes-learned`, `recipes-none` | three recipes; one learnt, its details still open with "Recipe price"; all known | GM6-33 |
 | `apothecary-sell`, `apothecary-sold`, `apothecary-sell-empty` | Sell; three favourites sold without a question; an empty pack | asked (GM6-7; A 18); what lies in the boxes isn't sold (A 17) |
 | `potions-small` | Potions at 820 × 600 | |
 | `brewing-empty` | three empty boxes; "You carry no ingredients.", dark brown on dark green | an ink that can be read (as A 20) |
@@ -571,22 +604,21 @@ captured files of the old game are today's, and that the engine lays out each st
 | `brewing-known` | "These make Potion of Lesser Health" | |
 | `brewing-unknown` | an unknown mix, Brew pressed: "Nothing was used." | |
 | `brewing-ready`, `brewing-collected` | a potion waits on the pot, "Collect"; then taken | no Collect, it goes straight into the pack (GM6-4); so no `brewing-ready` in the port |
-| `brewing-full-dark` | every ingredient and all 62 recipes, in the dark: the pot's row is gone, its drawing lies over boxes and buttons | open (1) |
-| `brewing-small` | two boxes filled at 820 × 600: the same fault | open (1) |
+| `brewing-full-dark` | every ingredient and all 62 recipes, in the dark: the pot's row is gone, its drawing lies over boxes and buttons | GM6-36 |
+| `brewing-small` | two boxes filled at 820 × 600: the same fault | GM6-36 |
 
-**Open for the user** (faults found here, in neither survey; the recommendation first):
+**What the user answered** (faults found here, in neither survey; the same day):
 
 1. *The cauldron gets no room* when the pack is full or the window small: its row shrinks to nothing and its drawing covers what is
    around it. In `brewing-full-dark` the pointer reaches neither Brew nor Clear nor box 2 (`hits`), in `brewing-small` neither box 2 nor
-   box 3 nor Clear. (a) The pot keeps a least height and the panel scrolls; (b) the pot stays and only the ingredients scroll; (c) without
-   room the pot goes, boxes and buttons stay.
+   box 3 nor Clear. It keeps a least height and the panel scrolls (GM6-36).
 2. *A part's card on the anvil is cut off* at the end of the panel's contents: the main part's by 4 px, those of the two others all but
-   their top, until one scrolls. (a) The card lies over the window, whole; (b) its text has a fixed place below the parts.
-3. *The Apothecary's details keep what is gone:* the recipe just learnt with its price, the potions just sold. The shop window goes on to
-   the first entry. (a) As the shop window; (b) it stays, marked "Sold" or "Learnt", until one points at another.
-4. *An artifact's details in the General Store* have its picture and its badge twice. (a) Once each; (b) as it was.
-5. *A reforge often leaves the name as it was,* so "X was reforged into X" and "Becomes X" say nothing. (a) Name the parts that changed when the
-   name stays; (b) as it was.
+   their top, until one scrolls. It lies over the window, whole (GM6-34).
+3. *The Apothecary's details keep what is gone:* the recipe just learnt with its price, the potions just sold. They go on to the first
+   entry, as the shop window's do (GM6-33).
+4. *An artifact's details in the General Store* have its picture and its badge twice: once each (GM6-32).
+5. *A reforge often leaves the name as it was,* so "X was reforged into X" and "Becomes X" say nothing. The message names the changed
+   parts then (GM6-35).
 
 **Left out:** Hearth Home's forge (GM13), the Magic Tower and the Institute (GM7), the Church's store; the map's buttons, Rest,
 Camp and the pack's Use (B5); "That piece is no longer there." (only by T 3); the shelves changing under an open window (T 14: the
