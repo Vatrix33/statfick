@@ -23,6 +23,17 @@ public interface ICarriage
     void Own();
 }
 
+/// <summary>
+/// The companions as the anvil needs them (GM11 makes them, and gives this): their names and gear, and
+/// <see cref="Keep"/> for their gear as a reforge leaves it.
+/// </summary>
+public interface ICompanionGear
+{
+    IReadOnlyList<GearOwner> Now { get; }
+
+    void Keep(IReadOnlyList<GearOwner> companions);
+}
+
 /// <summary>What one look at the shops goes by: the hero, the rules and the hero's own prices.</summary>
 sealed record ShopState(InventoryState Pack, TradeRules Rules)
 {
@@ -37,9 +48,10 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
 /// <see cref="TradeRules"/> and <see cref="StockMaker"/>. One for all the windows, so that they share the goods.
 /// <para>
 /// What later milestones give: the place, the clock, the carriage and whether something keeps the hero from trading
-/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); the goods and the count of
-/// what was sold in the save (step A8: until then the goods last as long as the character is open). The classes' prices (GM8) and
-/// the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>, for the pack's details too.
+/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); the goods and the counts of
+/// what was sold and reforged in the save (step A8: until then they last as long as the character is open). The classes' prices (GM8)
+/// and the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>, for the pack's details too; the
+/// companions' gear on the anvil is <see cref="Companions"/>' (GM11).
 /// </para>
 /// </summary>
 public sealed class TownShops
@@ -92,6 +104,12 @@ public sealed class TownShops
     /// <summary>The carriage's state; none: it can't be bought yet.</summary>
     public ICarriage? Carriage { get; set; }
 
+    /// <summary>The companions, whose gear the anvil takes too; none: the hero goes alone.</summary>
+    public ICompanionGear? Companions { get; set; }
+
+    /// <summary>How often this character had something reforged (GM6-11).</summary>
+    public ReforgeCounts Reforged { get; internal set; }
+
     /// <summary>The goods of the shops looked into since the character was opened.</summary>
     public ShopStocks Stocks { get; internal set; } = new();
 
@@ -110,7 +128,7 @@ public sealed class TownShops
         if (_parts is not null)
             return;
         _parts = parts;
-        parts.Session.Opened += () => Stocks = new();
+        parts.Session.Opened += () => (Stocks, Reforged) = (new(), default);
         parts.Settings.Changed += key =>
         {
             if (key == SettingKey.DevMode)
@@ -217,6 +235,17 @@ public sealed class TownShops
         Keep(state.Hero with { Purse = ShopRules.Spend(state.Hero.Purse, TradeRules.CarriagePrice)! });
         Carriage!.Own();
         return true;
+    }
+
+    /// <summary>Whom the anvil works for; null when the hero can't trade now.</summary>
+    internal AnvilParty? Party() => Look() is { } state ? new(state.Hero.Purse, state.Hero.GearOrEmpty, Companions?.Now ?? [], Reforged) : null;
+
+    /// <summary>Keeps everything as a reforge left it; the hero last, for that saves and an open window looks again.</summary>
+    internal void Keep(AnvilParty party)
+    {
+        Reforged = party.Counts;
+        Companions?.Keep(party.Companions);
+        Keep(Look()!.Hero with { Purse = party.Purse, Gear = party.Gear });
     }
 
     void Keep(ActorSheet hero) => _parts!.Session.Change(save => save with { Hero = hero });

@@ -61,15 +61,16 @@ static class ShopMarkup
 
     /// <summary>One line of a list (<c>row</c>, 246): pointed at or focused, it shows its details.</summary>
     /// <param name="meta">Markup; the name and the price are words.</param>
-    public static string Row(string id, string name, string meta, string price, string buttons, string className) =>
+    /// <param name="price">None: the row has no place for one.</param>
+    public static string Row(string id, string name, string meta, string? price, string buttons, string className) =>
         $"<article class=\"shop-row {className}\" data-shop-entry=\"{E(id)}\" tabindex=\"0\">{RowInside(name, meta, price, buttons)}</article>";
 
-    static string RowInside(string name, string meta, string price, string buttons) =>
+    static string RowInside(string name, string meta, string? price, string buttons) =>
         "<span class=\"shop-row-art\" aria-hidden=\"true\"><surface class=\"shop-row-view\"></surface></span>" +
         $"<span class=\"shop-row-main\"><strong>{E(name)}</strong><small>{meta}</small></span>" +
-        $"<b class=\"shop-row-price\">{E(price)}</b><span class=\"shop-row-actions\">{buttons}</span>";
+        (price is null ? "" : $"<b class=\"shop-row-price\">{E(price)}</b>") + $"<span class=\"shop-row-actions\">{buttons}</span>";
 
-    static string Button(string attribute, string value, string text, bool off = false) => $"<button type=\"button\" {attribute}=\"{E(value)}\"{(off ? " disabled" : "")}>{E(text)}</button>";
+    public static string Button(string attribute, string value, string text, bool off = false) => $"<button type=\"button\" {attribute}=\"{E(value)}\"{(off ? " disabled" : "")}>{E(text)}</button>";
 
     /// <summary>The rarity, the category, the kind and a forged piece's level (<c>itemTypeMetadata</c>, 319).</summary>
     static string Kind(GameItem item) => $"{RarityTag(item.Rarity)} {E(ItemRules.ItemCategoryLabel(item.Category))}" +
