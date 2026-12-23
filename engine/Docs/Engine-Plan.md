@@ -5999,6 +5999,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
       step, `e851ad19`), and the editor's save that fails without a word ("Small tasks left from earlier milestones").
 
     (`Docs/Game/Arms.md`, "How it works", step 18, batches 2b and 2c and the remakes.)
+- **GM4 step A4: the old map's captures (2026-12-22, on the branch `gm4-captures`, on `a331b902`):** nine states of the
+  old map window in Chromium, each at 1 and 1.65 with its layers: the caravan's list, a caravan's and a boat's trip held
+  at 60 %, a journey on foot under way and paused, night at the closest zoom and over the continent, and the window just
+  above and just below its break at 650 px (`Golden/game-map-*.png`, `Golden/game-ui-map*.json.gz`,
+  `Reference/scaled/game-layers-map@*.json`), made by a second set in `Reference/game-capture.js`
+  (`make-game-references.sh map` and its two siblings; `--out` for a comparison). `GameMapCaptureTests` (110 tests) holds
+  what each shows and the engine's layout, paint, layers and hits of them. The first set's captures stay as they are and
+  still come out the same. No code of the engine or the game changed (`Docs/Game/World.md`, "How it works", A4).
 
 ## Milestones
 

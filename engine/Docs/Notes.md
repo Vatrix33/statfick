@@ -1492,10 +1492,30 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     are run again (`DataReads.Touches`), so a lookup given to a check must note its questions (`ModCheck.KindLookup`).
   - Counting what is held: weak references and a collection inside the record's own check (`HeldRecords`); a record made
     before the counting began isn't seen, and an entry's draft is counted apart (it doesn't hold the record).
+- 2026-12-22 (the PC, GM4 step A4's worker on the branch `gm4-captures`, 110 new tests): **the old map
+  window's captures.** What they are and what later steps should know: `Docs/Game/World.md`, "How it works", A4. Gotchas
+  of capturing the old game in Chromium:
+  - Cage gives a managed window its whole output, so `setContentSize` alone does nothing under it; the output is resized
+    with it (`Tools/GameReference/main.cjs`, `fitOutput`). At 1.65 an output whose size isn't whole CSS px is rounded up:
+    2377 × 1570 gives the first set's page of 1441 × 952 (2378 × 1571 device px), 2378 × 1571 one of 1442 × 953.
+  - A window that comes up before the cage's window manager stays unmanaged: it keeps the size it was made with and has
+    no focus. Start an X11 program first and wait for `_NET_SUPPORTING_WM_CHECK`.
+  - The old map paints a region a slice per frame, and in the X11 harness frames are slow (a map state takes up to a
+    minute there, seconds offscreen): wait for the picture to stand still, not for a time.
+  - `transform: none !important` on everything also cancels the `transform` attributes inside inline SVG.
+  - Lanterns are drawn only for a region painted before the map opens: open it twice.
+  - Close up, a fourth entered region near the view keeps the old map charting for ever (`KEEP_WORLDS`): enter three.
+  - Something that moved inside an inline SVG leaves edges that differ by run, because Chromium paints only what changed into an
+    old tile, or paints the tile anew, as its threads meet: `--disable-partial-raster` paints every tile whole.
+  - `game-combat` can't be captured the same way twice (the battle's draws aren't seeded), and `?v=…` in the first
+    set's markup is the time the game started.
 
 ## Found elsewhere (not fixed)
 
 Faults a step met outside its own work, written down for whoever owns them; nothing here has been changed.
+- **`Golden/game-map@1.65.png` shows no land** (GM4 step A4, 2026-12-22): it was taken at "Charting The Alder Vale… 2%",
+  because `uiCapture`'s wait of 400 turns ends before the X11 harness has painted the region; and `game-map` at both
+  scales lacks the map's marks, whose transforms the freeze removes. The tests mask the land there, so nothing fails.
 - **`GameTesting.CaptureLog` races across tests** (GM3 step 18, 2026-12-14; the manager gave it to a worker of its
   own): it swaps the process-wide `Log.Sink` for one that also keeps the lines, and puts the old one back after, and 75
   of the game's tests use it while xUnit runs test classes side by side, so two captures that overlap can lose each

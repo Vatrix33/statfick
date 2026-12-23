@@ -68,8 +68,15 @@ public class CompositingReferenceTests
     [MemberData(nameof(Cases))]
     public void TheGameScreenCompositesLikeChromium(string name, float scale)
     {
-        var expected = References[scale].Value.GetProperty(name).EnumerateArray().Select(ReferenceRow).ToList();
-        var actual = EngineRows(name, scale);
+        Check(Captures[scale].Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name), References[scale].Value.GetProperty(name), name, scale);
+    }
+
+    /// <summary>Compares the engine's layers of a captured state with the cc layers traced for it.</summary>
+    /// <param name="known">What the engine is known to do differently: each of Chromium's rows as the engine is to have it, null for one it doesn't make.</param>
+    internal static void Check(JsonElement state, JsonElement layers, string name, float scale, Func<Row, Row?>? known = null)
+    {
+        var expected = layers.EnumerateArray().Select(ReferenceRow).Select(row => known is null ? row : known(row)).OfType<Row>().ToList();
+        var actual = EngineRows(state, scale);
         var problems = Compare(expected, actual);
         Assert.True(problems.Count == 0, $"{name}@{scale}: {string.Join("\n", problems)}\n--- Chromium\n{string.Join("\n", expected)}\n--- engine\n{string.Join("\n", actual)}");
     }
@@ -93,9 +100,8 @@ public class CompositingReferenceTests
         return Regex.Replace(name, @"^Layout\w+( \([^)]*\))? ", "");
     }
 
-    internal static List<Row> EngineRows(string name, float scale)
+    static List<Row> EngineRows(JsonElement state, float scale)
     {
-        var state = Captures[scale].Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name);
         var document = GameLayoutTests.Build(state, deviceScale: scale);
         var images = state.GetProperty("images").EnumerateObject().Select(p => p.Name).ToHashSet();
         using var stand = new Statventure.Canvas.CanvasImage(new Statventure.Imaging.RgbaImage(1, 1));

@@ -360,6 +360,21 @@ doesn't copy.
    - It searches only between points up to 4,800 C (360 km) apart (`LAND_SEARCH`, 842 and 902). Southwatch and Lastlight
      are 387 km apart: once the pits block the straight line the carriage takes the roads, 67.5 hours instead of 49.8.
 
+Found by A4 while the old map was captured. The user's decision for 10 to 14 (GM4-61, 2026-12-22, over the question tool):
+**repair all five**; the new map does.
+
+10. **No road is shown during a trip.** The caravan's dashed road goes when the trip starts, and the boat never has one.
+11. **Lit windows show only for a region painted before the map opened:** none on the first opening at night, 61 on the
+    second, and by the code none in a region the hero walks into at night.
+12. **The view of a boat's trip frames its two ports, not its bent way:** at 40 % of the trip out the sail touches the
+    view's top edge.
+13. **The × of the caravan's list is almost invisible:** dark brown (85, 65, 45) on near black.
+14. **At the whole continent castle names are 6 px high and partly covered:** the regions' names lie over some of them
+    (Stormhold's under "Stormwake Hills"), and the parchment ends in a straight vertical edge.
+15. **The map can chart for ever.** It keeps three regions' worlds (`KEEP_WORLDS`, `map.js` 313 and 331). Zoomed in with a
+    fourth entered region near the view it charts the fourth, lets the first go, charts that again and so on: "Charting…"
+    stays and the processor is busy as long as the map is open. The new map draws baked tiles, so it can't happen there.
+
 6 to 8 were read in the code, not run. The carriage also can't reach Cairnrest, Cinder Isle, the Church of Talos and,
 until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not faults.
 
@@ -1536,7 +1551,79 @@ skipped step, and `RandomWeather` keeps a smaller set of them in the suite.
 
 ### A4: captures of the old map
 
-*Not done yet.*
+Done 2026-12-22, the two journeys 2026-12-23. Nine states of the old map window, each at 1 and 1.65, beside the one the
+captures had (`game-map`, the open map by day). They are what B8, C1, D1, D2 and D5 are held to.
+
+**The states** (`Golden/game-<state>[@1.65].png`; markup, boxes and hits in `Golden/game-ui-map[@1.65].json.gz`; layers in
+`Reference/scaled/game-layers-map@<scale>.json`). All in the light theme, 960 px high and 1440 wide unless named:
+
+| State | What it shows |
+| --- | --- |
+| `map-caravan-list` | Alderkeep's list of six cities, so long that it scrolls; Stormhold's row chosen and its road drawn; the last three too dear for 5 gold; the carriage's switch in the toolbar |
+| `map-caravan-trip` | the wagon at 60 % of that trip's time, the clock at 15:37, the way framed |
+| `map-boat-trip` | the boat at 60 % of the trip from Seabridge to Emberhaven, the waves, Cinder Isle, 16:33 |
+| `map-night-town` | Alderkeep at 23:00 at the closest zoom: lit windows, the halo, the marker, "Night"; + switched off |
+| `map-night` | the same night over the whole continent: names, castles, parchment over what wasn't entered; − switched off |
+| `map-journey` | on foot from Alderkeep to Millhaven at 10:40, both ends in view: the way's dashes, the flag at its end, the hero's gold ring, "Pause travel", 67.5 km and 9 hours 39 left |
+| `map-journey-paused` | the same moment paused: the ring pale, "Resume travel", "Travel paused" |
+| `map-width-660`, `map-width-640` | the window just above and just below its break, by day |
+
+**The window's widths,** measured from 1440 px down to 360: the break is at 650 px (`max-width: 650px`): at 651 the header
+is 127 px high and the time stands right of the title, at 650 it is 186 px high and the time, the light and the speeds have
+rows of their own under it, and the toolbar's buttons go below the location line. The margin left and right is 24 px down
+to 841, 14 px down to 651, 7 px below. The captures are at 660 and 640, not at 651 and 650, because multiples of 20 px are
+whole device pixels at 1.65 as well, which the new window's own fixtures need.
+
+**How they are made.** `Reference/game-capture.js` has two sets now: `uiCapture` (the 11 states, as before) and
+`mapCapture`. `make-game-references.sh map`, `make-scaled-game-references.sh 1.65 map` and `make-layer-references.sh
+<scale> map` run the second; `--out <folder>` writes into a folder instead, to compare. What differs from the first set:
+- The map's clock is held: `performance.now` and the frames' times move only when the script moves them. So a trip stays
+  at its moment, the waves lie still, and the land is painted whole before the picture is taken.
+- The freeze leaves transforms inside inline SVG alone. In `game-map` every mark of the map (names, castles, the hero)
+  is missing, because its freeze removes the attributes that place them.
+- Nothing has the focus. The old window puts it on ×, and its ring shows only where the harness's window has it.
+- The scripts' addresses in the markup leave out the time the game started (`?v=…`), so two runs give the same bytes.
+- `Tools/GameReference` makes a headless cage's output the size the script asks for. Cage gives a window the whole
+  output, so before a window couldn't change its size there. The map set stops when its window isn't the size asked for:
+  a window that comes up before the cage's window manager keeps the size it was made with (seen once, on a
+  busy PC). Run it again then, or start any X11 program in the cage first and wait for `_NET_SUPPORTING_WM_CHECK`.
+- The two journeys have three regions entered, the other states eight: with more near the view the old map charts for ever
+  ("Faults of the old game", 15).
+- Chromium paints every tile whole (`--disable-partial-raster`, in the two scripts that take pictures). Else it reuses an old
+  tile and paints only what changed into it, or doesn't, by how its threads meet: the edges of the marks on the two journeys came
+  out differently by run, up to 217 pixels of a picture and 46 of 255 at worst, while the page's own data was the same every
+  time. Hiding the whole drawing and showing it again didn't cure it. The seven other states are the same bytes with
+  the switch and without.
+
+**The first set still comes out as before:** run beside the committed scripts, the changed ones gave the same pictures and
+layers byte for byte, but for the battle, whose random draws differ in every run. Against the committed set two things
+differ with both: each screen's `?v=…`, and at 1.65 the ring of the focused field, which that harness shows since its
+window is managed (GM3 step 15). Nothing committed was captured again.
+
+**What the tests hold** (`Ui/GameMapCaptureTests`, 110 tests):
+- The list of states, both scales, and every picture's size.
+- What each state is there to show, read from its markup: the rows, fares and the chosen row, the trip's moment and clock,
+  the lit windows, which zoom button is off, where the time stands, the journey's way, flag, ring and words. A later
+  capture that lost it fails.
+- That each picture shows the map's mark at its captured place (the hero, the ring, the road, the way, the flag, the wagon,
+  the boat, the lit windows, the names, the night), because the paint test takes the browser's pixels for the land.
+- The engine's layout, paint, layers and hits of the old window against Chromium. The caravan's list, which lies over
+  the land, is compared too. At most 0.2 % of a picture's pixels may differ (measured: 0.04 %).
+
+Three differences are named in the test: the ☰ of the page's button behind the narrow window, whose font the tests don't
+have; Chromium's layer of the page behind the window, 7 px wider than the window at 640; and at scale 1 the layers of
+their own that Chromium gives some of the map's names and marks on the boat's trip and at night in the town.
+
+**What later steps should know:**
+- **The pictures show five faults the new map repairs** ("Faults of the old game", 10 to 14): the trips without their
+  road, the boat's way partly out of view, the caravan list's dark ×, and over the whole continent the castles' small,
+  partly covered names and the parchment's straight edge. Where a step compares with these pictures, that part differs.
+- The caravan's list lies over the land with a ground nine tenths opaque, so the land shows through a little.
+- The new set's `marks` give the box of each part of the map with an id and of each name that shows, so a step can hold
+  its own marks to them.
+- `game-map@1.65.png` was taken while the region was still being painted (its markup says "Charting The Alder Vale… 2%";
+  the first set's wait runs out there): it shows a green blur, not the land. Its comparison masks the land, so no test
+  noticed. It stays as it is (the manager, 2026-12-22); the nine states here show the land.
 
 ### A5: the world's records
 
@@ -1766,3 +1853,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   `Game.Data/World/Weather/`, on a small made-up world; the blend over borders tried and kept at 30 km; "How it works",
   A3, has what B10 must know. The full suite ran on lavapipe only (its seven failures, none by A3:
   `Docs/Engine-Plan.md`, "GM4 step A3"): the GPU's and Windows' runs are still to do.
+- **2026-12-22, A4 done (tests and captures, no code of the engine or the game; the branch `gm4-captures`):** nine
+  states of the old map window at 1 and 1.65 with their layers, and `GameMapCaptureTests`, which holds the engine to
+  them ("How it works", A4). Five faults it found are repaired by the new map (GM4-61, the user).

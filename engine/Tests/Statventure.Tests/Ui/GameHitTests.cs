@@ -26,7 +26,12 @@ public class GameHitTests(Xunit.Abstractions.ITestOutputHelper output)
     [MemberData(nameof(States))]
     public void ThePointerHitsWhatTheBrowserHits(string name)
     {
-        var state = Capture.Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name);
+        Check(Capture.Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name), name, output);
+    }
+
+    /// <summary>Compares every grid point of a captured state (at scale 1) with what the engine hits there.</summary>
+    internal static void Check(JsonElement state, string name, Xunit.Abstractions.ITestOutputHelper output)
+    {
         var document = GameLayoutTests.Build(state);
         var elements = document.AllElements().ToList();
         var index = elements.Select((e, i) => (e, i)).ToDictionary(p => p.e, p => p.i);

@@ -3620,3 +3620,7 @@ to GM4-53 on 2026-12-22), GM5 0 (15 answered 2026-12-23), GM6 2, GM7 3, GM8 4 (G
   open) and summed up in "Decisions for GM3". Step 13 is done with it. 11,932 + 4,008 = 15,940 tests on the GPU and on
   lavapipe, in parts, tested on `5473ea4a` (the commit's files but the docs), and the end-to-end flow 752 of 752 on the
   GPU (1323 s). To come in GM3: step 19's artifacts, masterworks and gems and step 20, the hero wearing it.
+- **2026-12-22, GM4 step A4 done: the old map's captures (the branch `gm4-captures` from `a331b902`):** the caravan's
+  list, a caravan's and a boat's trip, a journey on foot under way and paused, night near and far, and the narrow window,
+  from the old game in Chromium at 1 and 1.65, with a test of their own (`Docs/Game/World.md`, "How it works", A4). The 22
+  captures of "The game-screen references" stay as they are.
