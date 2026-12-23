@@ -176,7 +176,8 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         {
             RecipesTab => OfferNote(entry, state),
             SellTab => SellNote(entry, state),
-            _ => GoodNote(entry, Shelf().First(good => good.Item == entry).Left, state),
+            // One that left the shelf since the rows were written can't be had either.
+            _ => GoodNote(entry, Shelf().Where(good => good.Item == entry).Select(good => good.Left).DefaultIfEmpty(0).First(), state),
         }, state), item);
     }
 

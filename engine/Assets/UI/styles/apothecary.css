@@ -9,17 +9,20 @@
 /* The pot is drawn into the height its row has, up to the old 210 px, instead of past it. */
 .cauldron-pot { position: absolute; inset: 0; height: min(100%, 210px); margin: auto; }
 
+/* In a low window the pot is no higher than its field needs, so that Brew shows without scrolling. */
+@media (max-height: 700px) {
+  :root .cauldron-panel { grid-template-rows: auto minmax(108px, 1fr) auto auto; }
+  .cauldron-result { top: 50%; transform: translateY(-50%); }
+}
+
 /* An ingredient or a potion in the size of the old drawing: a surface the item's view draws in; until the views it shows its
    ground, with the rarity's glow. */
 .cauldron-view { display: block; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 34%, transparent), transparent 70%); }
 
 /* What is off can still be pressed and then says why (fault A 21), so it isn't disabled but looks as it was: an ingredient as
-   in game.css, a button in the browser's greys. */
+   in game.css, a button as faint as the browser's. */
 .cauldron-chip[aria-disabled="true"] { opacity: .45; cursor: default; }
-.cauldron-actions button[aria-disabled="true"] {
-  border-color: light-dark(#7676764d, #c3c3c34d); border-style: outset;
-  color: light-dark(#1010104d, #ffffff4d); background: light-dark(#efefef4d, #1301014d);
-}
+.cauldron-actions button[aria-disabled="true"] { opacity: .3; }
 
 /* The panel is dark in both themes: the light theme's inks can't be read on it. */
 .cauldron-result { --ri-common: #c4c7c0; --ri-uncommon: #7fcf90; --ri-rare: #74b4f0; --ri-epic: #c992ea; --ri-legendary: #ecc767; --ri-masterwork: #f29a5e; }
