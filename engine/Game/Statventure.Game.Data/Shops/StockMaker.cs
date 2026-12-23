@@ -46,7 +46,8 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
         var sizes = SizesOf(settlement);
         // The settlement's own offers take places of the armour.
         List<string> offers = [.. ShopOffers.In(items, settlement).Select(offer => IdOf(offer, level, random))];
-        var weapons = Forged(sizes.Weapons, () => items.Forge.Generate(new() { Level = level, AllowVampiric = settlement.Vampiric, CasterShare = 0 }, random));
+        // Of the weapons only staffs and wands can be Vampiric.
+        var weapons = Forged(sizes.Weapons, () => items.Forge.Generate(new() { Level = level, CasterShare = 0 }, random));
         var armour = Forged(sizes.Smith - sizes.Weapons - offers.Count, () => Armour(clothing: false));
         var clothes = Forged(sizes.Clothes, () => Armour(clothing: true));
         var drawn = StockRules.Goods(goods.General.Where(good => !Settings.AlwaysInGeneralStores.Contains(good.Id)), sizes.Goods, level, random);
@@ -75,8 +76,8 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
         : offer.Id;
 
     /// <summary>
-    /// Forges <paramref name="count"/> pieces no two of which are alike or have the same name (two that differ only in a hidden part
-    /// would read as the same). A piece that is there already is thrown away, its draws spent; after ten tries a piece and
+    /// Forges <paramref name="count"/> pieces no two of which have the same name (two that differ only in a hidden part would read as
+    /// the same). A piece that is there already is thrown away, its draws spent; after ten tries a piece and
     /// ten more the shelf stays short (<c>forgeDistinct</c>).
     /// </summary>
     List<string> Forged(int count, Func<ForgeSpec> make)
@@ -85,7 +86,7 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
         for (var attempt = 0; made.Count < count && attempt < count * 10 + 10; attempt++)
         {
             var piece = items.Forge.BuildItem(make());
-            if (!made.Any(other => other.Id == piece.Id || other.Name == piece.Name))
+            if (!made.Any(other => other.Name == piece.Name))
                 made.Add(piece);
         }
         return [.. made.Select(piece => piece.Id)];
@@ -95,7 +96,7 @@ public sealed partial class StockMaker(ItemRules items, ShopGoods goods, StockSe
     /// A Magic Tower's spells: the hero can learn all of them, but one time in ten the last is one up to ten levels above, and of
     /// the tenth tier only three times in a hundred of these.
     /// </summary>
-    List<ShopSpell> DrawSpells(int count, double level, Func<double> random)
+    internal List<ShopSpell> DrawSpells(int count, double level, Func<double> random)
     {
         if (count == 0)
             return [];

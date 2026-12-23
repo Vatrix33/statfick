@@ -58,6 +58,7 @@ public class OldStockTests
             cases++;
             var (name, place, draws) = (Name(input), Place(input), DrawsOf(output));
             var stock = OldTowns.OldShops.StockUp(new(), place, Level(input), 600, draws.Next).Settlements[place.Id];
+            Assert.Equal(1, stock.Window); // 600 minutes in, of six hours each
             Compare(wrong, name, "Blacksmith", Shelf(output, "blacksmith"), Single(stock.Blacksmith));
             Compare(wrong, name, "Tailor", Shelf(output, "tailor"), Single(stock.Tailor));
             Compare(wrong, name, "General Store", Shelf(output, "general"), Counted(stock.General));
@@ -88,6 +89,7 @@ public class OldStockTests
             string[] known = [.. OldGameReference.Load("town-data").Cases.First(c => c.Input.TryGetProperty("list", out var list) && list.GetString() == "starting recipes").Output.EnumerateArray().Select(id => id.GetString()!),
                 .. input.TryGetProperty("recipes", out var recipes) ? recipes.EnumerateArray().Select(id => id.GetString()!) : []];
             var stock = OldTowns.OldShops.StockUpApothecary(new(), place, Level(input), known, 600, draws.Next).Apothecaries[place.Id];
+            Assert.Equal(1, stock.Window);
             Compare(wrong, name, "potions", Shelf(output, "potions"), Counted(stock.Potions));
             Compare(wrong, name, "ingredients", Shelf(output, "ingredients"), Counted(stock.Ingredients));
             Compare(wrong, name, "recipes", Shelf(output, "recipes"), string.Join(" ", stock.Recipes));

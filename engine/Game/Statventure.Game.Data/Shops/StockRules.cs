@@ -16,8 +16,8 @@ public static class StockRules
     /// <summary>How long goods last, in minutes of the game's clock: new ones come at 00:00 and 12:00, everywhere at once (GM6-3, GM6-P3; six hours in the old game).</summary>
     public const double WindowMinutes = 720;
 
-    /// <summary>The band of a level (1–100, a higher one counts as 100): common to 15, uncommon to 30, rare to 60, epic to 90, then legendary (<c>levelBand</c>).</summary>
-    public static LevelBand Band(double level) => Math.Max(1, Math.Min(100, Math.Floor(OrOne(level)))) switch
+    /// <summary>The band of a level (a lower one than 1 counts as 1): common to 15, uncommon to 30, rare to 60, epic to 90, then legendary (<c>levelBand</c>).</summary>
+    public static LevelBand Band(double level) => Math.Max(1, Math.Floor(OrOne(level))) switch
     {
         <= 15 => new("common", 1, 2),
         <= 30 => new("uncommon", 3, 4),

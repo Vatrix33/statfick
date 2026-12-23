@@ -87,6 +87,17 @@ public class StockRulesTests
         Assert.False(StockRules.GoodsChanged(window, next - 1));
     }
 
+    /// <summary>The edges no drawn number of the old results hits: a draw exactly between two groups is the first one's, and the highest draw the last one's, though the weights' sum rounds.</summary>
+    [Fact]
+    public void ADrawOnTheEdgeTakesAGoodThatIsThere()
+    {
+        // 60 of 64 is common's share at level 1.
+        ShopGood[] goods = [new("a", "common"), new("b", "uncommon")];
+        Assert.Equal("a", StockRules.Goods(goods, 1, 1, () => 0.9375)[0].Id);
+        Assert.Equal("b", StockRules.Goods(goods, 1, 1, () => Math.BitIncrement(0.9375))[0].Id);
+        Assert.Equal(8, StockRules.Spells(new[] { 1, 2, 5, 6, 8 }.Select(tier => new ShopSpell($"{tier}", tier)), 1, 1, () => Math.BitDecrement(1.0))[0].Tier);
+    }
+
     [Fact]
     public void ACountIsDrawnFromItsWholeRange()
     {

@@ -133,6 +133,29 @@ public class StockMakerTests
         }
     }
 
+    // ---- The Magic Tower's spells and the Health and Mana Potions, where the old results hit no edge ----
+
+    [Theory]
+    [InlineData(5, "one", 0.5, 0.5, 0.1)] // no higher spell
+    [InlineData(5, "two", 0.5, 0.5, 0.099, 0.5, 0.5)] // one time in ten the last is one from ten levels above
+    [InlineData(85, "nine", 0.5, 0.5, 0.0, 0.5, 0.5, 0.03)] // of the tenth tier only three times in a hundred of these
+    [InlineData(85, "ten", 0.5, 0.5, 0.0, 0.5, 0.5, 0.029)]
+    [InlineData(95, "nine", 0.5, 0.5)] // nothing is higher
+    public void AHigherSpellIsRareAndATenthTierOneHardlyEver(double level, string expected, params double[] numbers)
+    {
+        ShopSpell[] spells = level < 10 ? [new("one", 1), new("two", 2), new("three", 3)] : [new("nine", 9), new("ten", 10)];
+        var draws = Draws.Of(numbers);
+        Assert.Equal([expected], new StockMaker(ItemRulesTests.Rules, new() { Spells = spells }).DrawSpells(1, level, draws.Next).Select(spell => spell.Id));
+        Assert.Equal(numbers.Length, draws.Taken.Count);
+    }
+
+    [Fact]
+    public void HealthPotionsStandBeforeManaPotionsWhateverTheDatasOrder()
+    {
+        var turned = new StockMaker(ItemRulesTests.Rules, OldTowns.Goods with { ResourcePotions = [.. OldTowns.Goods.ResourcePotions.Reverse()] });
+        Assert.Equal(Shops.AlwaysAtApothecary(100), turned.AlwaysAtApothecary(100));
+    }
+
     // ---- The region's ingredients (GM6-14, GM6-P9) ----
 
     [Fact]
