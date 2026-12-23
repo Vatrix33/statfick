@@ -40,6 +40,10 @@ public partial class OldTurnsTests
             }
             cases++;
         }
+        // A Speed below nothing stands still, and moves nobody back.
+        double[] slow = [100, 500];
+        Assert.Equal(1, TurnMeter.Next(slow, [-5, 10]));
+        Assert.Equal([100.0, 0], slow);
         Assert.Equal(46, cases);
         Assert.True(turns > 400, $"{turns} turns");
     }
@@ -50,7 +54,7 @@ public partial class OldTurnsTests
     public void TurnsPassAsInTheOldGame()
     {
         var wrong = new List<string>();
-        var (steps, scenes) = (0, 0);
+        var (steps, scenes, mended) = (0, 0, 0);
         foreach (var (input, output) in OldGameReference.Load("battle-turns").Cases)
         {
             if (Later(input))
@@ -59,7 +63,7 @@ public partial class OldTurnsTests
             try
             {
                 var before = wrong.Count;
-            steps += Compare(input, output, wrong);
+            steps += Compare(input, output, wrong, ref mended);
             // What differs once differs on: the first few of a scene tell.
             if (wrong.Count > before + 4)
                 wrong.RemoveRange(before + 4, wrong.Count - before - 4);
@@ -71,10 +75,11 @@ public partial class OldTurnsTests
         }
         Assert.True(wrong.Count == 0, $"{wrong.Count} differ\n" + string.Join("\n", wrong.Take(40)));
         Assert.True(scenes >= 140 && steps >= 1500, $"{scenes} scenes, {steps} turns");
+        Assert.True(mended >= 30, $"the old forecast was wrong {mended} times");
     }
 
     // Plays a scene beside the old game's record of it; gives the turns compared.
-    static int Compare(JsonElement input, JsonElement output, List<string> wrong)
+    static int Compare(JsonElement input, JsonElement output, List<string> wrong, ref int oldForecastWrong)
     {
         var name = input.GetProperty("name").GetString();
         var draws = new Queue<double>();
@@ -89,6 +94,8 @@ public partial class OldTurnsTests
         var (battle, began) = OldScenes.Start(input, Draw);
         var old = new Dictionary<string, Dictionary<string, JsonElement>>();
         var (actions, compared) = (input.GetProperty("actions"), 0);
+        var foretold = new List<(int Step, IReadOnlyList<string> Ours, string Theirs)>();
+        var came = new List<string>();
         var step = -1;
         void Differ(string what, object? theirs, object? ours) => wrong.Add($"{name} {step}: {what}: {theirs}, port {ours}");
         bool Look(JsonElement state, IReadOnlyList<BattleEvent> happened)
@@ -122,18 +129,26 @@ public partial class OldTurnsTests
         {
             if (actions[++step].GetProperty("do").GetString() == "forecast")
             {
-                var theirs = string.Join(" ", result.GetProperty("forecast").EnumerateArray().Select(id => id.GetString()));
-                var ours = string.Join(" ", battle.Forecast());
-                // Shorter by the same fault.
-                var cut = theirs.Split(' ').Length < 10 && ours.StartsWith(theirs);
-                if (theirs != ours && !cut)
-                    Differ("forecast", theirs, ours);
+                foretold.Add((compared, battle.Forecast(), string.Join(" ", result.GetProperty("forecast").EnumerateArray().Select(id => id.GetString()))));
                 continue;
             }
             Expect(result);
+            if (draws.Count > 0)
+                foretold.RemoveAll(one => one.Step + one.Ours.Count > compared);
             compared++;
             if (!Look(result, battle.EndTurn()))
                 break;
+            came.Add(battle.Current!.Id);
+        }
+        // The port's forecast is what came in the old game (GM5-17), whose own list often wasn't. Where chance had a part (a
+        // Cleansing Bead) none was foretold.
+        foreach (var (at, ours, theirs) in foretold)
+        {
+            var then = came.Skip(at).Take(10).ToList();
+            if (!ours.Take(then.Count).SequenceEqual(then))
+                wrong.Add($"{name}: forecast before turn {at + 1}: {string.Join(" ", then)} came, port {string.Join(" ", ours)}");
+            if (!theirs.StartsWith(string.Join(" ", then)))
+                oldForecastWrong++;
         }
         return compared;
     }

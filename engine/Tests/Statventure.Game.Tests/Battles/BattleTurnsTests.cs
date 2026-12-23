@@ -88,7 +88,8 @@ public class BattleTurnsTests
     {
         var (hero, foe, crystal) = (Hero(), Foe(), Foe(id: "crystal", traits: new() { Inert = true }));
         var battle = New(hero, foe, crystal);
-        foreach (var fighter in battle.Fighters)
+        // The crystal's own Speed, which only passes its turns, doesn't count as anybody's.
+        foreach (var fighter in new[] { hero, foe })
         {
             fighter.Effects = [new("test", "Test", new BattleEffect.AttributePercent(AttributeKeys.Speed, -100))];
             fighter.Meter = 0;
@@ -134,6 +135,57 @@ public class BattleTurnsTests
         Assert.Equal(came, ahead);
         Assert.Equal(2, came.Count(id => id == "wolf"));
         Assert.Equal(0, wolf.Sheet.Hp);
+    }
+
+    [Fact]
+    public void TheForecastKnowsWhatIsCertainAndNoChance()
+    {
+        // GM5-17: a poison that will kill, a potion that defies a stun; a bead that may wash the poison away changes nothing.
+        var (hero, foe, wolf) = (Hero(60), Foe(50, artifacts: Artifact("cleansing-bead")), Foe(40, "wolf"));
+        var battle = New(hero, foe, wolf);
+        foe.Effects = [For(9, new BattleEffect.Poison(foe.Sheet.Hp / 2 + 1))];
+        wolf.Effects = [For(3, new BattleEffect.Stun()), For(2, new BattleEffect.Steadfast())];
+        var ahead = battle.Forecast(6);
+        // It acts poisoned once and falls at its second turn; the wolf acts once by the potion, loses two turns, then acts.
+        Assert.Equal(["foe", "wolf", "hero", "hero", "hero", "hero"], ahead);
+        Assert.Equal((1, 0, 1), (hero.Turns, foe.Turns, foe.Effects.Count));
+    }
+
+    [Fact]
+    public void AnEffectLastsAsManyWholeTurnsAsItSays()
+    {
+        // GM5-16. In how many of its own turns each kind works, put on in another's turn, in the bearer's own and as it starts.
+        int Works(BattleEffect effect, string when)
+        {
+            var (hero, foe) = (Hero(), Foe());
+            var battle = New(hero, foe);
+            var (bearer, other) = when == "in another's" ? (foe, hero) : (hero, foe);
+            var usual = battle.ActionPointsOf(bearer);
+            if (when == "as it starts")
+                bearer.Effects = [For(bearer.Turns + 1, new BattleEffect.AccuracyFlat(1), "elixir") with { Aftermath = [new(effect, 3)] }];
+            else
+                Assert.True(battle.Put(bearer, battle.Lasting(bearer, "test", "Test", effect, 3, other)));
+            Hp(bearer, effect is BattleEffect.Regeneration ? 1 : 50);
+            var worked = when == "in the bearer's own" && effect is BattleEffect.DefenseFlat ? 1 : 0;
+            for (var turn = 0; turn < 12; turn++)
+            {
+                var happened = battle.EndTurn();
+                worked += happened.Count(one => one is TurnLost(var lost) && lost == bearer.Id || one is HpLost(var hurt, _, _, _, _, _) && hurt == bearer.Id
+                    || one is HpRestored(var healed, _, _, _) && healed == bearer.Id || one is TurnBegan(var began, var points) && began == bearer.Id
+                        && (points > usual || battle.ValuesOf(bearer).Armor > 500));
+            }
+            return worked;
+        }
+        BattleEffect[] effects = [new BattleEffect.Stun(), new BattleEffect.Poison(1), new BattleEffect.Burn(1), new BattleEffect.Regeneration(20, 0), new BattleEffect.TurnActionPoints(1), new BattleEffect.DefenseFlat(DefenseKeys.Armor, 1000)];
+        foreach (var when in new[] { "in another's", "in the bearer's own", "as it starts" })
+            foreach (var effect in effects)
+                Assert.Equal((effect, when, 3), (effect, when, Works(effect, when)));
+        // At least one turn; and what comes only as the effect ends comes after so many turns.
+        var (one, two) = (Hero(), Foe());
+        var short_ = New(one, two);
+        Assert.Equal(1, short_.EndsAfter(two, new BattleEffect.Stun(), 0));
+        Assert.Equal(2, short_.EndsAfter(two, new BattleEffect.AccuracyFlat(-1), 0));
+        Assert.Equal(3, short_.EndsAfter(two, new BattleEffect.DelayedLoss(5), 3));
     }
 
     [Fact]

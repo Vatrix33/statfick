@@ -26,24 +26,43 @@ public sealed partial class Battle
         return true;
     }
 
+    /// <summary>An effect as it is put on a bearer now, to last so many turns.</summary>
+    internal TimedEffect Lasting(Fighter bearer, string key, string name, BattleEffect effect, double turns, Fighter? by) =>
+        new(key, name, effect) { Ends = EndsAfter(bearer, effect, JsNumbers.ToInt(JsValues.ToInteger(turns))), By = by?.Id };
+
     /// <summary>Whether nothing harmful takes hold on the fighter: its race's gift (the Satyr's) or an elixir's.</summary>
     bool RefusesDebuffs(Fighter fighter) => fighter.Bears<BattleEffect.DebuffImmune>() || RaceEffects<DebuffImmunity>(fighter).Any();
 
-    // The number of the fighter's own turn at whose start something put on it now ends after so many turns. In someone else's
-    // turn that covers what is left until the last of them starts; in its own, this turn is the first.
-    static int EndsAfter(Fighter fighter, int turns) => fighter.Turns + Math.Max(1, turns);
+    /// <summary>
+    /// The number of the bearer's own turn at whose start an effect put on it now ends, so that it lasts <paramref name="turns"/>
+    /// turns, 1 at the least (GM5-16): that many whole turns of the bearer. Put on in the bearer's own turn, that turn is the
+    /// first of them. What strikes, heals, stuns or gives Action Points as a turn starts does so that many times.
+    /// </summary>
+    internal int EndsAfter(Fighter bearer, BattleEffect effect, int turns)
+    {
+        var starting = _starting == bearer.Id;
+        return bearer.Turns + Math.Max(1, turns) + effect switch
+        {
+            // A turn's start takes these before it ends them, so the start they end at is the last that counts; the turn that is
+            // just starting is a stun's first.
+            BattleEffect.Stun => starting ? -1 : 0,
+            BattleEffect.Burn or BattleEffect.Poison or BattleEffect.Regeneration or BattleEffect.DelayedLoss => 0,
+            // Given after a turn's start has ended what is over: a turn that has started gave its own already.
+            BattleEffect.TurnActionPoints => starting ? 0 : 1,
+            _ => starting || _current == bearer.Id ? 0 : 1,
+        };
+    }
 
     /// <summary>
-    /// What a battle's start does by the artifacts worn (<c>triggerArtifactBattleStart</c>, 657–684). It comes before
-    /// anybody's first turn, so a turn more makes an effect last its bearer's first turns whole.
+    /// What a battle's start does by the artifacts worn (<c>triggerArtifactBattleStart</c>, 657–684), before anybody's first
+    /// turn.
     /// </summary>
     void StartArtifacts(Fighter wearer)
     {
         if (!wearer.Alive)
             return;
         foreach (var (item, horn) in ArtifactEffects<BattleStartWeaponPowerPercent>(wearer).ToList())
-            Put(wearer, new($"artifact:{wearer.Id}:warcry", item.Name, new BattleEffect.WeaponDamagePercent(horn.Amount))
-                { Ends = EndsAfter(wearer, JsNumbers.ToInt(JsValues.ToInteger(horn.DurationTurns)) + 1), By = wearer.Id });
+            Put(wearer, Lasting(wearer, $"artifact:{wearer.Id}:warcry", item.Name, new BattleEffect.WeaponDamagePercent(horn.Amount), horn.DurationTurns, wearer));
         var phials = ArtifactEffects<BattleStartBarrierPercent>(wearer).ToList();
         if (phials.Count > 0)
         {
@@ -52,8 +71,7 @@ public sealed partial class Battle
         }
         foreach (var (item, pin) in ArtifactEffects<BattleStartPartyStatsPercent>(wearer).ToList())
             foreach (var ally in _fighters.Where(other => other.Alive && other.Side == wearer.Side).ToList())
-                Put(ally, new($"artifact:{wearer.Id}:rally", item.Name, new BattleEffect.AttributePercent(null, pin.Amount))
-                    { Ends = EndsAfter(ally, JsNumbers.ToInt(JsValues.ToInteger(pin.DurationTurns)) + 1), By = wearer.Id });
+                Put(ally, Lasting(ally, $"artifact:{wearer.Id}:rally", item.Name, new BattleEffect.AttributePercent(null, pin.Amount), pin.DurationTurns, wearer));
         foreach (var (item, banner) in ArtifactEffects<PartyDamageArmorPercent>(wearer).ToList())
         {
             var before = _banners.GetValueOrDefault(wearer.Side);

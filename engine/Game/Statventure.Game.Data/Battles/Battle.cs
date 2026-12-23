@@ -26,6 +26,12 @@ public sealed partial class Battle
     readonly Dictionary<BattleSide, DefenseBanner> _banners = [];
     string? _current;
 
+    // Whose turn is just starting: it isn't Current's yet.
+    string? _starting;
+
+    // A forecast: no draw is made and no chance comes true.
+    bool _foretelling;
+
     // Banner of Kings' for a side: percent for its damage (step A4's) and its Armor.
     readonly record struct DefenseBanner(double Damage, double Armor);
 
@@ -96,5 +102,5 @@ public sealed partial class Battle
     void Tell(BattleEvent happened) => _events.Add(happened);
 
     // A draw against a chance in percent, taken at 0 and 100 too (GM5-P4).
-    bool Roll(double percent) => _random() * 100 < CombatRules.Chance(percent);
+    bool Roll(double percent) => !_foretelling && _random() * 100 < CombatRules.Chance(percent);
 }

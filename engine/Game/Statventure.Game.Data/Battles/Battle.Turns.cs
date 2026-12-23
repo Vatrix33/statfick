@@ -29,23 +29,21 @@ public sealed partial class Battle
     });
 
     /// <summary>
-    /// The ids of the next fighters to have a turn, in order: the meters run on as they are, with effects ending, stunned
-    /// turns lost and summons going home, and nothing else foreseen (no damage at a turn's start, no Potion of Steadfastness: as
-    /// the old game's list, fault F28 of the survey). Shorter when nobody is left who could act.
+    /// The ids of the next fighters to have a turn, in order, if everybody only ended theirs (GM5-17): the real rules on a
+    /// copy, so whoever will fall as its turn starts is not in it, and whoever will act in spite of a stun is. What chance may
+    /// do is left out. Shorter when nobody is left who could act.
     /// </summary>
     public IReadOnlyList<string> Forecast(int turns = 10)
     {
-        var ahead = Copy();
+        var ahead = new Battle(this) { _foretelling = true };
         var order = new List<string>();
-        while (order.Count < turns && ahead.NextFighter() is { } next)
+        while (order.Count < turns)
         {
-            var stunned = next.Stunned;
-            next.Turns++;
-            next.Effects = [.. next.Effects.Where(timed => !(timed.Ends <= next.Turns))];
-            if (next.Traits.StaysTurns < next.Turns)
-                SetHp(next, 0);
-            else if (!stunned && !next.Traits.Inert)
-                order.Add(next.Id);
+            ahead._events.Clear();
+            ahead.Advance();
+            if (ahead._current is not { } next)
+                break;
+            order.Add(next);
         }
         return order;
     }
@@ -71,8 +69,10 @@ public sealed partial class Battle
         {
             // A stun counts as it was before this turn's start took it off, so one of three turns costs three.
             var stunned = next.Stunned;
+            _starting = next.Id;
             StartTurn(next);
-            stunned |= next.Stunned;
+            _starting = null;
+            stunned |= next.Bears<BattleEffect.Stun>();
             if (!next.Alive)
                 continue;
             if (next.Traits.StaysTurns < next.Turns)
@@ -242,7 +242,7 @@ public sealed partial class Battle
             if (timed.Effect is BattleEffect.Undying { HealPercent: > 0 } draught)
                 Heal(fighter, Share(MaximaOf(fighter).Hp, draught.HealPercent), Of(timed), fighter);
             foreach (var after in timed.Aftermath)
-                Put(fighter, new($"{timed.Name}:aftermath", $"{timed.Name} (toll)", after.Effect) { Ends = EndsAfter(fighter, after.Turns), By = timed.By, Unpreventable = true });
+                Put(fighter, new($"{timed.Name}:aftermath", $"{timed.Name} (toll)", after.Effect) { Ends = EndsAfter(fighter, after.Effect, after.Turns), By = timed.By, Unpreventable = true });
         }
     }
 
