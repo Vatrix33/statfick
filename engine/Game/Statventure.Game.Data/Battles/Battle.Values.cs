@@ -71,8 +71,8 @@ public sealed partial class Battle
 
     /// <summary>
     /// The fighter's resistance to <paramref name="element"/> in percent, not held to any limit (<see cref="CombatRules.Damage"/>
-    /// holds it): its own, its worn armour's, its held weapons' and its artifacts'; for a spell also what its race makes of
-    /// spells (more damage taken is less resistance).
+    /// holds it): its own, its worn armour's, its held weapons' and its artifacts'; for a spell also what its race and what
+    /// lasts on it make of spells (more damage taken is less resistance).
     /// </summary>
     public double ResistanceOf(Fighter fighter, string element, bool spell)
     {
@@ -93,7 +93,7 @@ public sealed partial class Battle
                 if (protectedElement is "" or "all" || protectedElement == element)
                     amount -= JsValues.ToNumber(effect.Amount);
             }
-        return amount;
+        return spell ? amount - Total<BattleEffect.SpellDamageTakenPercent>(fighter, effect => effect.Amount) : amount;
     }
 
     /// <summary>

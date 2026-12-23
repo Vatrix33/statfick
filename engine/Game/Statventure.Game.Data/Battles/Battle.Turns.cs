@@ -4,8 +4,7 @@ using Statventure.Game.Data.Effects;
 namespace Statventure.Game.Data.Battles;
 
 // The turns (GM5 step A3; the old advance, expire, endTurn and predict, combat.js 930–1073, 1231–1321 and 1741–1751;
-// Docs/Game/Survey/combat-rules-a.md, 3). What classes do as a turn starts comes with step A8, the bosses' part with GM13, a
-// fallen fighter who waits for a Phoenix Plume, the Starfall Orb's star and what saves a life with A4.
+// Docs/Game/Survey/combat-rules-a.md, 3). What classes do as a turn starts comes with step A8, the bosses' part with GM13.
 public sealed partial class Battle
 {
     /// <summary>
@@ -102,7 +101,8 @@ public sealed partial class Battle
     /// </summary>
     Fighter? NextFighter()
     {
-        var standing = _fighters.Where(fighter => fighter.Alive).ToList();
+        // Whoever's own Phoenix Plume will raise them keeps their place.
+        var standing = _fighters.Where(fighter => fighter.Alive || RisesAtItsTurn(fighter)).ToList();
         if (standing.All(fighter => fighter.Traits.Inert))
             return null;
         var speeds = standing.Select(fighter => AttributesOf(fighter).Speed).ToArray();
@@ -152,9 +152,9 @@ public sealed partial class Battle
         RaceRestores(fighter);
         foreach (var timed in On<BattleEffect.Burn>(fighter))
             if (fighter.Turns >= timed.Begins)
-                Lose(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), timed.Effect.Element, timed.Cause, timed.By);
+                Lose(fighter, Share(MaximaOf(fighter).Hp, timed.Effect.Percent), timed.Effect.Element is { } element ? [element] : [], timed.Cause, timed.By);
         foreach (var timed in On<BattleEffect.Poison>(fighter))
-            Lose(fighter, PoisonDamage(fighter, timed.Effect, timed.By), "nature", timed.Cause, timed.By);
+            Lose(fighter, PoisonDamage(fighter, timed.Effect, timed.By), ["nature"], timed.Cause, timed.By);
         foreach (var timed in On<BattleEffect.Regeneration>(fighter))
         {
             if (timed.Effect.Hp > 0)
@@ -164,9 +164,12 @@ public sealed partial class Battle
         }
         foreach (var timed in On<BattleEffect.DelayedLoss>(fighter))
             if (timed.Ends <= fighter.Turns)
-                Lose(fighter, Share(fighter.Sheet.Hp, timed.Effect.Percent), null, timed.Cause, timed.By);
+                Lose(fighter, Share(fighter.Sheet.Hp, timed.Effect.Percent), [], timed.Cause, timed.By);
+        RaisePlume(fighter);
         Artifacts(fighter);
+        CallStars(fighter);
         EndEffects(fighter);
+        TurnSeason(fighter);
     }
 
     // The effects of a kind on the fighter as they are now, each with who caused it.

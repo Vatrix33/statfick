@@ -199,7 +199,7 @@ public class BattleTurnsTests
             foe.Effects =
             [
                 For(9, deadly) with { By = "hero" }, For(9, new BattleEffect.Regeneration(50, 50), "heal"), For(9, new BattleEffect.Poison(5), "second"),
-                For(1, new BattleEffect.Undying(50), "undying") with { Aftermath = [new(new BattleEffect.Stun(), 2)] },
+                For(1, new BattleEffect.WeaponDamagePercent(5), "elixir") with { Aftermath = [new(new BattleEffect.Stun(), 2)] },
             ];
             foe.Sheet = foe.Sheet with { Mana = 0 };
             var hp = foe.Sheet.Hp;

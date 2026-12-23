@@ -170,4 +170,19 @@ public sealed record GameItem
     public double ArmorPierce => Forge switch { ForgeWeaponItem w => w.ArmorPierce, ForgeNaturalWeaponItem n => n.ArmorPierce, _ => 0 };
     public double TwoHandedPrimaryBonus => Weapon?.TwoHandedPrimaryBonus ?? 0;
     public bool UnarmedBonuses => Weapon?.UnarmedBonuses ?? false;
+
+    /// <summary>A weapon's own element (none: physical).</summary>
+    public string? Element => Weapon?.Element;
+
+    /// <summary>The second element an elemental rune gives a weapon, with its share of the damage.</summary>
+    public ForgeElementShare? ElementShare => Weapon?.ElementShare;
+
+    /// <summary>Armour's: the percentage of a melee blow's damage that goes back to whoever struck.</summary>
+    public double Thorns => Armour?.Thorns ?? 0;
+
+    /// <summary>Armour's: the percentage of a weapon's damage that heals its wearer.</summary>
+    public double Lifesteal => Armour?.Lifesteal ?? 0;
+
+    /// <summary>Armour's: what it takes off an attacker's Crit Rating.</summary>
+    public double CritDefense => Armour?.CritDefense ?? 0;
 }

@@ -10,10 +10,16 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 
     /// <summary>The sheet's context with the gear's part, outside a battle; a fighter's own is <see cref="Battle.ContextOf"/>'s.</summary>
     public SheetContext Sheets { get; } = items.Context(sheets);
+
+    /// <summary>The creature a battle can call in by its enemy file's id, or none (GM9's enemies; nobody until then).</summary>
+    public Func<string, Creature?> Creature { get; init; } = _ => null;
+
+    /// <summary>Whether a sheet has a class, by the class's id (GM8's classes; nobody until then).</summary>
+    public Func<ActorSheet, string, bool> HasClass { get; init; } = (_, _) => false;
 }
 
 /// <summary>
-/// A battle's state and its rules (GM5 steps A2 and A3; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// A battle's state and its rules (GM5 steps A2 to A4; Docs/Game/Combat.md, "How the parts fit together"): who fights and
 /// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
 /// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
 /// kin, in Battle.Values.cs), so none can be out of date.
@@ -32,7 +38,22 @@ public sealed partial class Battle
     // A forecast: no draw is made and no chance comes true.
     bool _foretelling;
 
-    // Banner of Kings' for a side: percent for its damage (step A4's) and its Armor.
+    // The Phoenix Plumes that have claimed a fallen hero, by their wearer's id.
+    readonly Dictionary<string, Plume> _plumes = new(StringComparer.Ordinal);
+
+    // The answers to damage not decided yet, the first asked first.
+    readonly List<Reaction> _reactions = [];
+
+    // How many were called in, and how many times a Fletcher broke Armor: for ids nobody has twice.
+    int _summoned, _armorBreaks;
+
+    // Whose first blow of the battle is being struck: all of that action counts as the first (First Light Pin).
+    string? _firstStrike;
+
+    // What must not set itself off again: a share of a Connected Balancer's, a spell a coat sends back, an answer to damage.
+    bool _sharing, _reflecting, _reacting;
+
+    // Banner of Kings' for a side: percent for its damage and its Armor.
     readonly record struct DefenseBanner(double Damage, double Armor);
 
     /// <summary>
@@ -48,17 +69,31 @@ public sealed partial class Battle
         _fighters = [.. fighters];
         if (_fighters.GroupBy(fighter => fighter.Id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice)
             throw new ArgumentException($"two fighters have the id \"{twice.Key}\"", nameof(fighters));
-        foreach (var enemy in _fighters.Where(fighter => fighter.Side == BattleSide.Enemies))
-            enemy.NaturalArmor = rules.Items.WornDefenseItems(enemy.Sheet).Count > 0 ? 0 : CombatRules.NaturalArmor(enemy.Sheet.Level);
+        foreach (var fighter in _fighters)
+            GrowHide(fighter);
         // In turn, each with the ones before it already fixed: a Lamia's envy looks at the others' maximum HP.
         foreach (var fighter in _fighters)
         {
-            var values = ValuesOf(fighter);
-            (fighter.MaxHp, fighter.MaxMana) = (values.MaxHp, values.MaxMana);
+            FixMaxima(fighter);
             if (fighter.Side == BattleSide.Enemies)
-                fighter.Sheet = fighter.Sheet with { Hp = JsNumbers.ToInt(values.MaxHp), Mana = JsNumbers.ToInt(values.MaxMana) };
+                Fill(fighter);
         }
     }
+
+    void GrowHide(Fighter fighter)
+    {
+        if (fighter.Side == BattleSide.Enemies)
+            fighter.NaturalArmor = Rules.Items.WornDefenseItems(fighter.Sheet).Count > 0 ? 0 : CombatRules.NaturalArmor(fighter.Sheet.Level);
+    }
+
+    void FixMaxima(Fighter fighter)
+    {
+        var values = ValuesOf(fighter);
+        (fighter.MaxHp, fighter.MaxMana) = (values.MaxHp, values.MaxMana);
+    }
+
+    static void Fill(Fighter fighter) =>
+        fighter.Sheet = fighter.Sheet with { Hp = JsNumbers.ToInt(MaximaOf(fighter).Hp), Mana = JsNumbers.ToInt(MaximaOf(fighter).Mana) };
 
     Battle(Battle other)
     {
@@ -66,7 +101,10 @@ public sealed partial class Battle
         _random = NoDraws;
         _fighters = [.. other._fighters.Select(fighter => fighter.Copy())];
         _banners = new(other._banners);
+        _plumes = new(other._plumes, StringComparer.Ordinal);
+        _reactions = [.. other._reactions];
         (_current, ActionPoints) = (other._current, other.ActionPoints);
+        (_summoned, _armorBreaks) = (other._summoned, other._armorBreaks);
     }
 
     static double NoDraws() => throw new InvalidOperationException("this battle has no random numbers: a preview, or a battle made without them, drew one");
@@ -91,11 +129,24 @@ public sealed partial class Battle
     /// <summary>A copy to try something on (GM5-P6): nothing done to it reaches this battle, and it has no random numbers.</summary>
     public Battle Copy() => new(this);
 
-    // Everything an action did, in order.
-    IReadOnlyList<BattleEvent> Happened(Action action)
+    // Everything an action did, in order: the action, the answers to it, and the next turn if whoever had this one fell in it.
+    // While a hero's answer is waited for nothing else can be done.
+    IReadOnlyList<BattleEvent> Happened(Action action, bool answering = false)
     {
+        if (!answering && Waiting is { } reaction)
+            throw new InvalidOperationException($"{reaction.Fighter}'s answer to damage comes first");
         _events.Clear();
         action();
+        DecideReactions();
+        while (Waiting is null && Current is { Alive: false })
+        {
+            // With one side down the battle is over, and nobody's turn comes.
+            if (_fighters.Where(fighter => fighter.Alive && !fighter.Traits.Inert).DistinctBy(fighter => fighter.Side).Count() < 2)
+                (_current, ActionPoints) = (null, 0);
+            else
+                Advance();
+            DecideReactions();
+        }
         return [.. _events];
     }
 

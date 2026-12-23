@@ -59,7 +59,11 @@ public sealed record ManaRestored(string Fighter, double Amount, Cause Cause) : 
 /// Damage: <paramref name="Amount"/> of it reached HP, <paramref name="Absorbed"/> a barrier (either may be 0);
 /// <paramref name="By"/>: whose doing it is, if a fighter's.
 /// </summary>
-public sealed record HpLost(string Fighter, double Amount, double Absorbed, string? Element, Cause Cause, string? By) : BattleEvent;
+public sealed record HpLost(string Fighter, double Amount, double Absorbed, string? Element, Cause Cause, string? By) : BattleEvent
+{
+    /// <summary>The other element of a blow that has two (a weapon with an elemental rune).</summary>
+    public string? SecondElement { get; init; }
+}
 
 /// <summary>A fighter fell; <paramref name="By"/>: whose doing it is, if a fighter's.</summary>
 public sealed record Fell(string Fighter, string? By) : BattleEvent;
@@ -87,3 +91,69 @@ public sealed record ActionPointsGained(string Fighter, double Amount, Cause Cau
 
 /// <summary>A steadfast fighter loses none of the Action Points it would have lost.</summary>
 public sealed record FootingKept(string Fighter) : BattleEvent;
+
+/// <summary>A fighter attacks: what it has left of its Action Points. Its strikes follow.</summary>
+public sealed record AttackBegan(string Fighter, string Target, double ActionPoints) : BattleEvent;
+
+/// <summary>A strike landed; what it does follows (<see cref="HpLost"/> with the weapon as its cause; none: it did nothing).</summary>
+public sealed record StrikeLanded(string Fighter, string Target, Weapon Weapon, bool OffHand, bool Critical) : BattleEvent;
+
+/// <summary>A strike missed.</summary>
+public sealed record StrikeMissed(string Fighter, string Target, Weapon Weapon, bool OffHand) : BattleEvent;
+
+/// <summary>A strike that landed strikes once more by itself (Noble Hero).</summary>
+public sealed record StruckAgain(string Fighter, string Target, Weapon Weapon) : BattleEvent;
+
+/// <summary>A part of a hit: its element and its damage.</summary>
+public readonly record struct LightPart(string Element, double Amount);
+
+/// <summary>Basic damage split into light of four elements (the Golden Apex); what it does in all follows.</summary>
+public sealed record LightSplit(string Fighter, string Target, IReadOnlyList<LightPart> Parts) : BattleEvent;
+
+/// <summary>What would have brought a fighter down leaves it at <paramref name="Hp"/> HP.</summary>
+public sealed record Saved(string Fighter, double Hp, Cause Cause) : BattleEvent;
+
+/// <summary>A fighter that was down stands again, with <paramref name="Hp"/> HP.</summary>
+public sealed record RoseAgain(string Fighter, double Hp, Cause Cause) : BattleEvent;
+
+/// <summary>A Phoenix Plume has claimed a fallen hero: they rise as its wearer's next turn starts.</summary>
+public sealed record PlumeKindled(string Fighter, string Wearer, Cause Cause) : BattleEvent;
+
+/// <summary>A hit was made weaker by <paramref name="Amount"/> before it hurt.</summary>
+public sealed record DamageSoftened(string Fighter, double Amount, Cause Cause) : BattleEvent;
+
+/// <summary>
+/// A part of the damage or healing a fighter would get went to its allies instead, <paramref name="Each"/> to each of them
+/// (nobody there to take it: it is gone).
+/// </summary>
+public sealed record BurdenShared(string Fighter, double Amount, double Each, int Allies, bool Healing, Cause Cause) : BattleEvent;
+
+/// <summary>Mana was spent or taken; <paramref name="By"/>: who took it, if a fighter did.</summary>
+public sealed record ManaLost(string Fighter, double Amount, Cause Cause, string? By) : BattleEvent;
+
+/// <summary>Something worn has <paramref name="Charges"/> charges of at most <paramref name="Most"/> now.</summary>
+public sealed record Charged(string Fighter, int Charges, double Most, Cause Cause) : BattleEvent;
+
+/// <summary>What was gathered goes into this action or strike: its damage + <paramref name="Percent"/> %.</summary>
+public sealed record PowerReleased(string Fighter, double Percent, Cause Cause) : BattleEvent;
+
+/// <summary>A fighter's next attack will do <paramref name="Percent"/> % more damage.</summary>
+public sealed record AttackReadied(string Fighter, double Percent, Cause Cause) : BattleEvent;
+
+/// <summary>An effect that struck by chance didn't take hold: the fighter can't have it.</summary>
+public sealed record EffectRefused(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent;
+
+/// <summary>A hero may answer damage; the battle waits for the word (<see cref="Battle.Answer"/>).</summary>
+public sealed record ReactionOffered(Reaction Reaction) : BattleEvent;
+
+/// <summary>A hero let an answer to damage pass.</summary>
+public sealed record ReactionDeclined(Reaction Reaction) : BattleEvent;
+
+/// <summary>A fighter answers damage: the Mana it costs and what it does follow.</summary>
+public sealed record Reacted(Reaction Reaction) : BattleEvent;
+
+/// <summary>Somebody came into the battle to <paramref name="Summoner"/>'s side.</summary>
+public sealed record Summoned(string Fighter, string Summoner, Cause Cause) : BattleEvent;
+
+/// <summary>The season of something worn turned.</summary>
+public sealed record SeasonTurned(string Fighter, string Season, Cause Cause) : BattleEvent;

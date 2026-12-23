@@ -12,9 +12,6 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public partial class OldTurnsTests
 {
-    // The Starfall Orb's star is step A4's.
-    static bool Later(JsonElement input) => input.GetProperty("name").GetString()!.Contains("starfall");
-
     [Fact]
     public void TheTurnMeterIsTheOldGames()
     {
@@ -48,7 +45,7 @@ public partial class OldTurnsTests
         Assert.True(turns > 400, $"{turns} turns");
     }
 
-    static double[] Numbers(JsonElement list) => [.. list.EnumerateArray().Select(OldGameReference.Number)];
+    internal static double[] Numbers(JsonElement list) => [.. list.EnumerateArray().Select(OldGameReference.Number)];
 
     [Fact]
     public void TurnsPassAsInTheOldGame()
@@ -57,8 +54,6 @@ public partial class OldTurnsTests
         var (steps, scenes, mended) = (0, 0, 0);
         foreach (var (input, output) in OldGameReference.Load("battle-turns").Cases)
         {
-            if (Later(input))
-                continue;
             scenes++;
             try
             {
@@ -153,7 +148,7 @@ public partial class OldTurnsTests
         return compared;
     }
 
-    static void Merge(Dictionary<string, Dictionary<string, JsonElement>> known, JsonElement changes)
+    internal static void Merge(Dictionary<string, Dictionary<string, JsonElement>> known, JsonElement changes)
     {
         foreach (var fighter in changes.EnumerateObject())
         {
@@ -246,6 +241,7 @@ public partial class OldTurnsTests
                 HpRestored(var id, var amount, { Kind: CauseKind.Effect } cause, _) => cause.Id.Contains("undying") ? $"{cause.Name} ends: {L(id)} recovers {N(id, amount)}HP." : null,
                 ManaRestored(var id, var amount, { Kind: CauseKind.Item } cause) => $"{L(id)} restores {amount} Mana with {cause.Name}.",
                 ManaRestored(var id, var amount, { Kind: CauseKind.Nature }) => $"{L(id)} restores {amount} Mana.",
+                HpLost(var id, var amount, _, _, { Name: "Starfall Orb" }, _) => $"Starfall Orb: a falling star deals {amount} Holy damage to {L(id)}.",
                 HpLost(var id, var amount, var absorbed, _, var cause, _) => (cause.Id, !happened.Any(later => later is Fell(var fallen, _) && fallen == id)) switch
                 {
                     (var key, var stands) when key.Contains("poison") => amount == 0 ? null : stands ? $"{L(id)} suffers {amount} poison damage." : $"{L(id)} falls. {L(id)} suffers {amount} poison damage.",

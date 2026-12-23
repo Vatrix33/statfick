@@ -5,8 +5,7 @@ namespace Statventure.Game.Data.Battles;
 /// <summary>
 /// What a lasting effect does to the fighter who bears it (GM5 step A3; Docs/Game/Combat.md, "How it works", step A3): the
 /// battle's own list, not a record. The data's effects (a potion's, a spell's, an artifact's) are turned into these where they
-/// are applied, so the rules know one kind for everything that slows, burns or heals. The kinds a blow reads come with
-/// steps A4 and A5.
+/// are applied, so the rules know one kind for everything that slows, burns or heals.
 /// </summary>
 public abstract record BattleEffect
 {
@@ -70,10 +69,83 @@ public abstract record BattleEffect
         public override bool Harmful => Amount < 0;
     }
 
-    /// <summary>Percent for the power of its weapon attacks (the Warcry Horn's; read by a blow, step A4).</summary>
+    /// <summary>Accuracy raised by a percentage; <see cref="Ranged"/>: only for ranged weapons, or only for the others.</summary>
+    public sealed record AccuracyPercent(double Amount, bool? Ranged = null) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+        internal override object Slot => (GetType(), Ranged);
+    }
+
+    /// <summary>Points added to the chance of a critical hit, for a weapon that can have one.</summary>
+    public sealed record CritChancePoints(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Points added to what a weapon's critical hit adds.</summary>
+    public sealed record CritDamagePercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Armor Pierce added to its weapons.</summary>
+    public sealed record ArmorPiercePercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Percent for the damage of its weapons (the Warcry Horn's).</summary>
     public sealed record WeaponDamagePercent(double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Percent for all the damage it deals.</summary>
+    public sealed record DamagePercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Percent for the power of weapons used against it, one sum with the weapon's own percentages.</summary>
+    public sealed record WeaponPowerTakenPercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount > 0;
+    }
+
+    /// <summary>Percent for the damage weapons do to it, after its Armor (the Claw of Beowulf's mark).</summary>
+    public sealed record WeaponDamageTakenPercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount > 0;
+    }
+
+    /// <summary>Percent for all the damage enemies do to it, after its Armor (Wraithguard's).</summary>
+    public sealed record DamageTakenPercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount > 0;
+    }
+
+    /// <summary>Percent for the damage spells do to it: more is less resistance (<see cref="Battle.ResistanceOf"/>).</summary>
+    public sealed record SpellDamageTakenPercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount > 0;
+    }
+
+    /// <summary>Percent for the power of its spells (GM7's to read).</summary>
+    public sealed record SpellPowerPercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Percent its spells cost less Mana; below 0: more (Kugelblitz's mark; GM7's to read).</summary>
+    public sealed record SpellCostPercent(double Amount) : BattleEffect
+    {
+        public override bool Harmful => Amount < 0;
+    }
+
+    /// <summary>Whoever strikes it with a melee weapon takes a share of the damage back, as a spell of an element (Rootbark's autumn).</summary>
+    public sealed record MeleeRetaliation(double Percent, string Element) : BattleEffect
+    {
+        public override bool Harmful => false;
     }
 
     /// <summary>Percent for every healing it receives, whatever heals (GM5-6; the old game left most kinds out).</summary>
@@ -136,8 +208,20 @@ public abstract record BattleEffect
         public override bool Harmful => true;
     }
 
-    /// <summary>It holds on at 1 HP (step A4); as it ends, a share of its maximum HP is healed (Undying Draught).</summary>
+    /// <summary>Damage that would bring it down leaves it at 1 HP; as it ends, a share of its maximum HP is healed (Undying Draught).</summary>
     public sealed record Undying(double HealPercent) : BattleEffect
+    {
+        public override bool Harmful => false;
+    }
+
+    /// <summary>The season its armour is in (Rootbark); what the season does is in effects of their own.</summary>
+    public sealed record Season(string Id) : BattleEffect
+    {
+        public override bool Harmful => false;
+    }
+
+    /// <summary>Damage that would bring it down uses this up and leaves it at a share of its maximum HP (Phoenix Tonic).</summary>
+    public sealed record RiseAgain(double Percent) : BattleEffect
     {
         public override bool Harmful => false;
     }

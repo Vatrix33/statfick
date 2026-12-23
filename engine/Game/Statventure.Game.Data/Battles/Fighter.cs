@@ -38,6 +38,9 @@ public sealed record FighterTraits
     /// <summary>The natural weapon it strikes with when it holds none (<c>beast-claws</c> …: <see cref="Forge.ForgeRules.NaturalWeapon"/>), or none.</summary>
     public string? NaturalWeapon { get; init; }
 
+    /// <summary>The element of all its blows, whatever it strikes with (the old <c>attackElement</c>), or none: its weapon's.</summary>
+    public string? AttackElement { get; init; }
+
     /// <summary>Its own resistances in percent, by element (below 0: it is hurt more).</summary>
     public IReadOnlyDictionary<string, double> Resistances { get; init; } = new Dictionary<string, double>();
 
@@ -82,6 +85,15 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     public string Name { get; } = name;
     public BattleSide Side { get; } = side;
     public FighterTraits Traits { get; init; } = FighterTraits.None;
+
+    /// <summary>The id of who called it into the battle; none: it came by itself.</summary>
+    public string? SummonedBy { get; init; }
+
+    /// <summary>The id of the creature it was called as, a summon.</summary>
+    public string? CalledAs { get; init; }
+
+    /// <summary>One of the hero's own: the hero or a companion, no summon.</summary>
+    public bool IsHero => Side == BattleSide.Party && SummonedBy is null;
 
     /// <summary>The sheet as it is now, its HP and Mana the battle's too.</summary>
     public ActorSheet Sheet { get; set; } = sheet;
@@ -136,6 +148,9 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
 
     /// <summary>Action Points its next turn starts without.</summary>
     public WaitingLosses Waiting { get; set; } = WaitingLosses.None;
+
+    /// <summary>What it keeps count of from one blow to the next.</summary>
+    public FighterTally Tally { get; internal set; } = FighterTally.None;
 
     /// <summary>The HP it has lost to damage in this battle.</summary>
     public double DamageSum { get; internal set; }
