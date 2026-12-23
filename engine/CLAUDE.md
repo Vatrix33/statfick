@@ -285,8 +285,9 @@ the user and wait for their go-ahead before starting the next one.
   29 of the faults, about a second); step A1's eight modules `battle-*` play whole scenes in it (`scene.cjs`: fighters and
   actions as data, each action's draws and changes written), for the port's rules to be held to. The port's rules are
   `Game/Statventure.Game.Data/Battles/` (step A2: the formulas, a battle's fighters and their numbers; step A3: the
-  turn, lasting effects, healing and loss, each action's list of events), without clock, screen or sound; the tests'
-  `OldScenes` turns a scene into a `Battle`. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
+  turn, lasting effects, healing and loss, each action's list of events; step A4: attacks, what is worn, falls), without clock,
+  screen or sound; the tests' `OldScenes` turns a scene into a `Battle`, `OldBlowsTests` names each place the port parts from
+  the old game on purpose. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
 - GM6 (Towns), started 2026-12-23 on the user's go, beside GM5: its design doc `Docs/Game/Towns.md` (the user's GM6-1 to
   GM6-14, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
   `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. New goods come every 12 game hours, not 6 (GM6-3).

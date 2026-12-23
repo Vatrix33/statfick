@@ -5818,6 +5818,10 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   start, stuns, lasting effects, barriers, healing and loss, the list of the next ten turns; each action returns what
   happened. Held to 142 old battles turn by turn, with the user's GM5-7, GM5-8, GM5-16 and GM5-17 where the port is meant to differ.
   `Docs/Game/Combat.md`, "How it works", "Step A3".
+- **GM5 step A4: the blows (2026-12-23, the same cloud session).** A fighter attacks, and all that a blow sets off happens: the
+  chances and damage by the same functions the numbers shown before it come from, what is worn, what saves a life, one rule
+  for every fall, a hero's answer to damage that waits for the player's word. Held to 270 old fights, blow by blow; 12 part
+  where the user's GM5-5, GM5-7 and GM5-16 say so. `Docs/Game/Combat.md`, "How it works", "Step A4".
 - **GM6 started beside GM5 (2026-12-23, docs only, the same cloud session).** The user's go: "Take 2 more agents and start with GM6
   while GM5 works". `Docs/Game/Towns.md` is the design: the user's GM6-1 to GM6-14, 49 faults of the old towns, 22 steps in
   four waves. The old rules are in `Docs/Game/Survey/towns-trade.md` and `towns-alchemy.md`. Step A1 done
