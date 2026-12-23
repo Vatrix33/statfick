@@ -90,9 +90,10 @@ public sealed partial class ItemRules
     /// The old <c>calculateItemPower(item, values)</c> (3610–3640): the base power plus its scalings (a spear's bonus with an
     /// empty off hand); armour adds <c>armor-from-max-hp-percent</c> of max HP; a weapon adds
     /// <c>weapon-power-from-armor-percent</c> of the Armor (<see cref="ArmorForWeapon"/>), the artifacts' power (theirs and by
-    /// its type), times their percentage and its final percentage. <paramref name="values"/> the current attributes when not given.
+    /// its type), times their percentage and its final percentage. <paramref name="values"/> the current attributes when not given;
+    /// <paramref name="armor"/> a battle's current Armor for the weapon's share of it (the old <c>values.armor</c>).
     /// </summary>
-    public double ItemPower(GameItem item, ActorSheet sheet, SheetContext context, AttributeValues? values = null)
+    public double ItemPower(GameItem item, ActorSheet sheet, SheetContext context, AttributeValues? values = null, double? armor = null)
     {
         values ??= ActorRules.CurrentAttributes(sheet, context);
         var primaryValue = item.Primary is { } primary ? (primary.None ? 0 : (primary.Ratio + ForgedPrimaryBonus(item, sheet)) * Stat(values, primary.Key)) : 0;
@@ -109,7 +110,7 @@ public sealed partial class ItemRules
             return basePower;
         var armorPowerPercent = item.Effects.OfType<WeaponPowerFromArmorPercent>().Aggregate(0.0, (sum, effect) => sum + effect.Amount);
         if (OrZero(armorPowerPercent) != 0)
-            basePower += ArmorForWeapon(sheet, context, values) * armorPowerPercent / 100;
+            basePower += (armor ?? ArmorForWeapon(sheet, context, values)) * armorPowerPercent / 100;
         var artifacts = context.Artifacts(sheet);
         var artifactPowerFlat = artifacts.WeaponPowerFlat + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponPowerFlat));
         var artifactPowerPercent = artifacts.WeaponPowerPercent + ArtifactFold.WeaponModifier(artifacts, item.Type, typeof(WeaponPowerPercent));

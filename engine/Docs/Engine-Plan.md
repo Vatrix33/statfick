@@ -5788,14 +5788,27 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   and every rule moves it without a jump. The blend over borders tried and kept at 30 km (GM4-P26). The types are plain
   data: the records are step A5's and the numbers B10's. No screen shows it yet. A second reader's ten findings are fixed.
   What differs from the design, the measurements and what B10 must know: `Docs/Game/World.md`, "How it works", A3.
-  The weather's own tests pass and 249 broken rules were tried on them; the full suite is still to run.
+  The weather's own tests pass and 249 broken rules were tried on them. The full suite on lavapipe: 13,966 tests, 13,959
+  passed, 7 failed, none by this step. Three write into a read-only folder, which this container's root user may do
+  (`SavingViewTests.AWriteThatFailsIsSaid`, `PickerScreenTests.ASaveThatCantBeWrittenSaysSo`,
+  `ApplicationCrashTests.ACrashFileThatCantBeWrittenLeavesTheLogAndTheTerminal`; they pass without that right). Three fail
+  the same way on `main` as it was in this container: `SpringReferenceTests.TheScenesAreWhatTheTestsMake` (one number written
+  with another last digit), `HumanoidReferenceTests.EachWidenedLimitBites` (`humanoid-female-close-up`, inside) and
+  `GarmentReferenceTests.TheEngineShadesTheArmourAsBlenderDid` (`shield-buckler-roundtable`, two pixels).
+  `ProgramInfoTests.TheTestsBuildIsADevBuildOfTheReposCommit` only saw a commit made after the build. Not run: the user's PC
+  on the GPU, and Windows.
 - **GM5 started: the old battle surveyed, the design written (2026-12-23, docs and tools only, a cloud session, on the branch
   `claude/eloquent-planck-snimdz`).** The user's go: "Do A3, then we can start with GM5". `Docs/Game/Combat.md` is the
   design: the old battle's 32 faults, the user's GM5-1 to GM5-15, the weather's battle effects, 24 steps in four waves
-  before the close. **Step A1 done the same day**: eight modules of the old battle's results with their draws (2,796
-  cases), and the old game's battle checks given to steps function by function. The old rules, formula by formula, are in `Docs/Game/Survey/combat-rules-a.md` and
-  `combat-rules-b.md`. The old battle now runs in plain Node, its scripts unchanged
-  (`Tools/OldGameOracle/shared/battle/`); `faults.cjs` there shows 29 of the 32 faults happening. No code of the port yet.
+  before the close. The old rules, formula by formula, are in `Docs/Game/Survey/combat-rules-a.md` and `combat-rules-b.md`.
+  The old battle now runs in plain Node, its scripts unchanged (`Tools/OldGameOracle/shared/battle/`); `faults.cjs` there
+  shows 29 of the 32 faults happening. **Step A1 done the same day**: eight modules of the old battle's results with their
+  draws (2,796 cases), and the old game's battle checks given to steps function by function.
+- **GM5 step A2: a fighter's numbers in battle (2026-12-23, the same cloud session).** The first code of GM5, in
+  `Game/Statventure.Game.Data/Battles/`: the battle's formulas, a battle's fighters, and the numbers each fights with.
+  All 1,469 fighters of the old game's 400 random battles have the old numbers in the port; so do 1,196 cases of the
+  formulas.
+  One rule is the user's (GM5-5): a held weapon counts every bonus. `Docs/Game/Combat.md`, "How it works", "Step A2".
 
 ## Milestones
 

@@ -118,7 +118,8 @@ public static class ActorRules
     /// </summary>
     public static double MaxMana(ActorSheet sheet, SheetContext context) => MaxMana(sheet, context, CurrentAttributes(sheet, context));
 
-    static double MaxMana(ActorSheet sheet, SheetContext context, AttributeValues values)
+    /// <summary>Max Mana for the attributes <paramref name="values"/> (a battle's, GM5 step A2).</summary>
+    public static double MaxMana(ActorSheet sheet, SheetContext context, AttributeValues values)
     {
         if (context.Battle.ResourceMaximum(ActorResource.Mana) is { } battleMaximum)
             return battleMaximum;

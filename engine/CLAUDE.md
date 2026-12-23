@@ -280,7 +280,9 @@ the user and wait for their go-ahead before starting the next one.
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
   `Tools/OldGameOracle/shared/battle/` (`kit.cjs`: a hero, a battle, scripted draws, the log; `node faults.cjs` there shows
   29 of the faults, about a second); step A1's eight modules `battle-*` play whole scenes in it (`scene.cjs`: fighters and
-  actions as data, each action's draws and changes written), for the port's rules to be held to.
+  actions as data, each action's draws and changes written), for the port's rules to be held to. The port's rules are
+  `Game/Statventure.Game.Data/Battles/` (step A2: the formulas, a battle's fighters and their numbers), without clock,
+  screen or sound; the tests' `OldScenes` turns a scene into a `Battle`.
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`
   after any change). `Tools/Scripts/make-icon-sheet.sh [--out <folder>] [--icons label=folder ...] [--symbols …]` draws

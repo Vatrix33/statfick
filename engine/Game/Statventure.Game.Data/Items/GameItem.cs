@@ -150,6 +150,10 @@ public sealed record GameItem
     public double EvasionFlat => Armour?.EvasionFlat ?? 0;
     public double HpPercent => Armour?.HpPercent ?? 0;
 
+    /// <summary>The resistances in percent armour gives, by element (its materials', makers' and runes'); none on anything else.</summary>
+    public IReadOnlyDictionary<string, double> Resistances => Armour?.Resistances ?? NoResistances;
+    static readonly IReadOnlyDictionary<string, double> NoResistances = new Dictionary<string, double>();
+
     /// <summary>The old <c>hitBonus</c> (0 when none).</summary>
     public double HitBonus => Forge switch { ForgeWeaponItem w => w.HitBonus, ForgeNaturalWeaponItem n => n.HitBonus, _ => 0 };
 

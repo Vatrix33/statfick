@@ -1764,4 +1764,5 @@ What only a person at a real window can check, gathered by the steps as they lan
   C8's checks brought to them. GM4-19 to GM4-47 stay open.
 - **2026-12-23, A3 done (a cloud session, the branch `claude/eloquent-planck-snimdz`):** the weather's rules in
   `Game.Data/World/Weather/`, on a small made-up world; the blend over borders tried and kept at 30 km; "How it works",
-  A3, has what B10 must know. Tested on lavapipe only: the GPU's and Windows' runs are still to do.
+  A3, has what B10 must know. The full suite ran on lavapipe only (its seven failures, none by A3:
+  `Docs/Engine-Plan.md`, "GM4 step A3"): the GPU's and Windows' runs are still to do.

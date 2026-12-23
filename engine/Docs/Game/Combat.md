@@ -82,7 +82,7 @@ and the saves against damage, as today.
 
 Internal: no player sees them, or an earlier decision already fixes what is seen.
 
-- **GM5-P1 The rules are a library.** All of the battle's rules live in `Statventure.Game.Data/Battle/`, without a clock,
+- **GM5-P1 The rules are a library.** All of the battle's rules live in `Statventure.Game.Data/Battles/`, without a clock,
   a screen or a sound. The program draws what they report. The old `refresh()` did both at once, which is why the old
   checks needed a second copy of `combat.js`.
 - **GM5-P2 The rules report events.** An action returns the list of what happened, in order (a blow, a miss, HP and Mana
@@ -261,12 +261,13 @@ simultaneous victory, an artifact's order against the Lich's Mana (F20, F21), un
 
 ## How the parts fit together
 
-**`Statventure.Game.Data/Battle/`, the rules:**
+**`Statventure.Game.Data/Battles/`, the rules** (not `Battle/`: a namespace can't share its class's name)**:**
 
 - `CombatRules`: the pure formulas (hit, crit and its momentum, damage, traps, runes, Meditate, escape).
 - `Battle` and `Fighter`: the state. A fighter has its sheet, its side, its place in the turn order, what is on it, and its
   counters; the battle has its fighters, whose turn it is, the AP, the weather, the log's events.
-- `FighterValues`: attributes, Armor, Evasion, resistances, AP of one fighter in one battle, and its `IBattleSheet`.
+- `Battle.Values.cs`: attributes, Armor, Evasion, resistances, AP and weapon numbers of one fighter in one battle, and its
+  `IBattleSheet`.
 - `TurnOrder`: the meter, the next turn, the forecast of the next ten.
 - `TurnStart` and `TimedEffects`: what happens at a turn's start and in which order; durations.
 - `Blows`: the chances and amounts (computed), then the roll, then the order in which a loss of HP is dealt with.
@@ -312,7 +313,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | **A1** | **Done 2026-12-23.** The oracle's battle modules: formulas, values, turns, blows, effects and items, rewards, the AI, with scripted draws; every function of the old battle checks read and given to a step | M | | yes |
-| A2 | `CombatRules`; `Battle`, `Fighter`, `FighterValues` | M | A1 | yes |
+| **A2** | **Done 2026-12-23.** `CombatRules`; `Battle`, `Fighter` and the numbers a fighter fights with | M | A1 | yes |
 | A3 | The turn: meter, forecast, turn start, durations, stuns | M | A2 | yes |
 | A4 | Blows: strike, damage, what saves a life, falls; artifacts' and masterworks' battle side | L | A3 | yes |
 | A5 | Effects and items: potions, poisons, traps, ingredients, stances, Meditate, Run | L | A4 | yes |
@@ -356,7 +357,7 @@ but for the GPU run.
 E1 the weather's and the statuses' numbers played through in many simulated fights; E2 the costs, on the PC and a weak
 card; E3 the end-to-end run with a battle in it; E4 the close.
 
-**At once:** A2, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
+**At once:** A3, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
 
 ### Files that take turns
 
@@ -465,6 +466,36 @@ one after another and must take as many. The draws are thousandths, so a file ca
   into the next. `OldGameReferenceTests` fails when an old file they read changes. The rules' own tests come with A2 to A10.
 - `load.cjs` runs the old scripts in a context with a plain global object where Node has it (22.8 on), four times as fast.
 
+### Step A2: the formulas and a fighter's numbers (2026-12-23)
+
+In `Game/Statventure.Game.Data/Battles/`, a library of plain functions and state: nothing drawn, no clock, no screen.
+
+- `CombatRules`: the old `combat-engine.js`'s formulas, and an enemy's hide by its level. The Crit Rating's curve and a
+  critical hit's factor were already in `CritRules` (the shop shows them), the levels in `Levelling`. The crit momentum's
+  steps are found by the old forty halvings, each kept once found.
+- `Fighter`: an id, a name, a side, the sheet (its HP and Mana are the battle's), a stance, `FighterTraits` for what an
+  enemy's file says beside the sheet (own resistances, own Armor, a natural weapon, larger maxima), and `TimedTotals`.
+  A fighter is made of values, so `Battle.Copy()` gives a battle to try something on, apart from the real one (GM5-P6).
+- `TimedTotals`: what the timed effects on a fighter add up to, as `RaceTotals` is for a race. The effects themselves, their
+  durations and where they come from are A3's and A5's, which fill it.
+- `Battle`: who fights. Starting one gives enemies without armour their hide, then fixes everybody's maximum HP and Mana,
+  one after another in the old order, and fills the enemies.
+- `Battle.ValuesOf(fighter)`: attributes, Armor, Evasion and maxima, computed when asked. The sheet's own rules
+  (`ActorRules`) do the first steps through their seam for a battle (`IBattleSheet`, one for each fighter, GM5-P7); then come
+  the Lamia's envy, the gear, the percentages, the stance, the flat amounts and the caps. `ResistanceOf`, `ActionPointsOf`,
+  `LoadoutOf` (what it strikes with) and `NumbersOf` (a weapon's Accuracy, crit and power in its hand) go with it.
+- **GM5-5:** `NumbersOf` starts from the fighter's numbers in the battle for every weapon. The old game took a held or natural
+  weapon's from the sheet. Until the classes' auras come (A8), only the Lamia's envy shows the difference.
+
+**Left out, each where it belongs:** auras, party and enemy passives, class totals (A8); the potions' wards by element (A5); a
+blow's several elements and a rune's share, and Banner of Kings (A4); what stuns, roots and traps take off the AP (A3). The
+tests put the Rallying Banner Pin's and the Banner of Kings' start on by hand until A3 and A4 do.
+
+**Checked** (`CombatRulesTests`, `FighterValuesTests`): every formula on the old module's cases; every number of the 1,469 fighters
+in the old game's 400 battles, to the last bit. Where a held weapon now counts more than the old one's, the test takes
+the sheet's attributes to show that nothing else differs. By hand: what those battles don't reach. 105 broken rules tried,
+100 noticed; the other five can't change a result (chances are whole numbers, no item lowers Evasion by a flat amount).
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -473,4 +504,6 @@ Each step that shows or sounds something adds its part here.
 
 - **2026-12-23, A0 done (docs only, a cloud session, the branch `claude/eloquent-planck-snimdz`):** the two surveys, the
   old battle running in Node with 29 of its faults shown, this design. GM5-1 to GM5-15 answered the same day (GM5-1,
-  GM5-10 and GM5-11 not the recommendation). **A1 done** the same day. No rule of the port is built yet. Next: A2 and B1.
+  GM5-10 and GM5-11 not the recommendation). **A1 done** the same day.
+- **2026-12-23, A2 done** (the same cloud session; not run on Windows or the user's PC): the formulas and a fighter's
+  numbers. Next: A3 and B1.

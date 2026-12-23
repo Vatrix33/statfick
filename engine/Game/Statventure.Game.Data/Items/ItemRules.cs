@@ -76,6 +76,9 @@ public sealed partial class ItemRules
     /// <summary><see cref="Get"/>, or the old <c>unavailableItem</c> for an id that names nothing (what the pack shows, Q11).</summary>
     public GameItem GetOrUnavailable(string id) => Get(id) ?? Unavailable(id);
 
+    /// <summary>A beast's natural weapon at its bearer's level as an item (<see cref="ForgeRules.NaturalWeapon"/>; GM5 step A2), or none for a kind the data hasn't. Never carried.</summary>
+    public GameItem? NaturalWeapon(string kind, double level) => Forge.NaturalWeapon(kind, level) is { } built ? FromForge(built) : null;
+
     GameItem? Make(string id)
     {
         if (Catalogue.Artifacts.TryGetValue(id, out var artifact))
