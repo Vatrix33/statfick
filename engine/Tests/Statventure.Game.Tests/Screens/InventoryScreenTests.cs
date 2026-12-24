@@ -127,7 +127,7 @@ public class InventoryScreenTests
 
     /// <summary>
     /// A pack with consumables and ingredients (GM6 step A2): each under its filter with its name and details, none of them
-    /// "unavailable" as before the data had them; no button but ★/☆ yet (Use is step B5's).
+    /// "unavailable" as before the data had them; no button but ★/☆ where nothing can be drunk (Use: <see cref="PackPotionTests"/>).
     /// </summary>
     [Fact]
     public void TheConsumablesAndIngredientsAreUnderTheirFilters()

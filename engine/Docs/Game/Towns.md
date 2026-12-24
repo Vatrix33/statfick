@@ -120,6 +120,11 @@ other options, and where to change it:
 | GM6-56 | The free slot's words while a piece is chosen (B3) | "Choose a piece from the list", for in a narrow window the list is above | "… on the left" (old) | `AnvilMarkup.EmptyStage` |
 | GM6-57 | A part whose list is open, with the keyboard on it (B3) | the old ember outline alone | the outline and the keyboard's ring | `shop.css` |
 | GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` |
+| GM6-59 | A potion's Use during a battle (B5) | grey, "Locked during a battle", as everything else the battle locks | the old words, "In battle, use it from the battle's item menu" | `InventoryMarkup.Use`, `InventoryScreen.Drink` |
+| GM6-60 | The details once the last copy is drunk (B5) | those of the item now in its place in the list, which has the focus; the pane's first words when the list is empty | the list's first item, as in the shops (GM6-33); the potion that is gone stays (old) | `InventoryScreen.Drink` |
+| GM6-61 | The focus when Use can't keep it (B5) | on the row itself: the potion's own when its Use turns grey, after the last copy that of the row in its place; never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` |
+| GM6-62 | A Use that would do nothing (B5) | grey, the reason as its tooltip (old) | faint but pressable, and it says why, as at the cauldron (GM6-47); the reason on the button (GM6-43) | `InventoryMarkup.Use` |
+| GM6-63 | The sound of drinking (B5) | none but the button's, as in the old game | a cork and a gulp of its own with C7 | `InventoryScreen.Drink` |
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -191,7 +196,10 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-- GM6-46 to GM6-58 are built "for now" and wait for the user's word ("Decisions").
+- GM6-46 to GM6-63 are built "for now" and wait for the user's word ("Decisions").
+- **The towns' sounds (C7, GM6-2):** six sounds, three candidates each, wait for the user's ear (coins, a reforge, a piece laid on the anvil, an ingredient,
+  a brew, a shop's door). With them: whether the door's sound replaces the window's at a shop, whether buying and selling sound alike, whether a reforge has
+  its own sound or Dev Mode's `item-forged`, whether a recipe learnt sounds of coins, how leaving sounds. The wiring is ready and comes in with the choice.
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
@@ -234,7 +242,7 @@ do all of it.
 | **B2** | **Done 2026-12-23.** The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
 | **B3** | **Done 2026-12-24.** The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
 | **B4** | **Done 2026-12-24.** The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
-| B5 | Use in the pack; the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
+| B5 | **Use in the pack: done 2026-12-24.** Then the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
 
 ### Wave C: looks and sounds (each a sample first, approved, then the rest)
 
@@ -450,7 +458,7 @@ them. In `Game/Statventure.Game.Data/`:
   stand-in** with the old tables in it (GM6-P9) until GM9 and GM10 bring theirs.
 
 The inventory's Consumables and Ingredients tabs show what is owned, with the old details; Dev Mode's catalogue lists both in
-the old order. There is no Use button yet (B5), and a picture's box stays dark until C4 to C6. The details' "Sell price" is
+the old order. Use is B5's; a picture's box stays dark until C4 to C6. The details' "Sell price" is
 the hero's own since B2 (T 8, GM6-29).
 
 **The converter** (`OldItemFiles`, `STATVENTURE_ITEM_DATA=write`) writes all 279 item and recipe files. `alchemy-data.js` is
@@ -550,7 +558,7 @@ of GM5's: no test noticed when healing gear did nothing in a battle. 117 mutatio
 ### Step B1: captures of the old shops' windows (2026-12-23)
 
 `Tools/Scripts/make-town-references.sh` plays the old game, unchanged, in Chromium and captures the shop window (with its
-anvil) and the Apothecary's in 58 states at the scales 1 and 1.65: `Golden/town-ui[@1.65].json.gz` (every state) and
+anvil), the Apothecary's and, since B5, the pack with its Use in 62 states (58 at first) at the scales 1 and 1.65: `Golden/town-ui[@1.65].json.gz` (every state) and
 `Golden/town-<state>[@1.65].png`, 11.0 MB together. At 1.65 only seven states have their picture (`also_large` in the
 script): `smith-bought` (a list with its details, a faded row, a message), `smith-small`, `smith-sell-small` (rows with two
 buttons), `anvil-options-dark`, `anvil-poor` (changed parts), `brewing-known`, `brewing-small`. The others show nothing there
@@ -680,7 +688,7 @@ the same day after Blink's source (Chromium 152); each rule has a layout fixture
   it still counts for the boxes around it, the line's height and the scroll width. Fixture `text-cuts`.
 
 **Checked:** I looked at every picture, the seven at 1.65 too, and at each whole picture of the first run. The set made again in the
-reversed order has the same layout, markup and texts in all 58 states at both scales, and the same pictures byte for byte but two:
+reversed order has the same layout, markup and texts in all of the then 58 states at both scales, and the same pictures byte for byte but two:
 `brewing-collected`, and `brewing-known` at 1.65, differ by 1 of 255 in a few pixels. `TownReferenceTests`, 185 tests, all pass
 with the places above mended. Seven things broken on purpose (a state missing at 1.65, a picture missing from the list, one
 missing from the folder, one of another size, a changed source, a box moved by 3 px, the focus not written down) were each noticed.
@@ -856,6 +864,42 @@ on purpose: 144 places in the code; 16 weren't noticed at first. Tests were adde
 out), and one can't be noticed (the panels' layout before the window was ever opened). 16 more in `apothecary.css`: 15 noticed, one
 a number the old sheet already had (taken out).
 
+### Step B5, first part: Use in the pack (2026-12-24)
+
+A potion that is drunk outside a battle has **Use** in the inventory, right of its star: the ten Health and Mana Potions and Panacea
+(`PotionRules.DrunkOutside`). The three cures have none (GM6-12). Camping Supplies have none either, as in the old game: only the map's Camp
+uses them, and their details say "Used from the regional map". The rest of B5, Rest, Camp and "You can rest here.", waits for GM4's map.
+
+- **The button** is `InventoryMarkup.Use`, the old one's markup and words. On, its tooltip is "Use it now, outside battle"; off, the reason by
+  `PotionRules.WhyNot`: "Already at full strength", for an undead "Potions can't heal you" (A 5). During a battle it is grey with
+  "Locked during a battle" (GM5-11), and free as soon as the battle is decided.
+- **Pressed** (`InventoryScreen.Drink`), the hero drinks by `PotionRules.Drink`: HP and Mana go up, one copy goes, with the last one the star
+  too, the save is changed (and with it the list, the sheet's numbers and bars behind the window), and the line under the list says
+  "You drink Potion of Health: +84 HP.". Whatever the button shows, a press that would do nothing, or one during a battle, changes nothing: it says why, with
+  `ui-refused`.
+- **The focus** stays on Use as long as it can be pressed, so the key pressed again drinks the next one. When the hero is full it goes to the potion's row; when the last
+  copy is gone, to the row now in its place (or the one above, or the category's button), whose details are shown. It never comes to another potion's Use.
+  The old game lost it at every use, and kept the details of what was gone. `FocusKept.OverRows` does it for any list whose rows have a key;
+  `ShopFrame.ShowList` has the same of its own and could use it.
+- **In the engine:** an element that a click's own handler took out of the page was entered once more when the button was let go (`mouseenter` on what is
+  gone), and the pack showed the drunk potion's details again. `UiInput.UpdateHover` enters only what is in the page, as Blink's `BuildAncestorChain`.
+
+**The seams.** GM11: the list of who drinks (`item-use-target`) stands before the button in `InventoryMarkup.Use`; `WhyNot` and `Drink` take the companion and the
+companions already (both none now), and Use is on when anybody can drink. The choice has to outlive a use (A 26). GM8: `PotionBonuses` in
+`InventoryScreen.Drink`, none now (Quartermaster). A8: nothing, the hero's save has it all. C5: the potion's picture in its row, a `surface` as every item's.
+
+**Moments that want a sound (C7),** in `InventoryScreen.Drink`: the potion drunk.
+
+**Checked.** The old pack is captured in four states more (`pack-use`, `pack-use-full-dark`, `pack-used`, `pack-use-small`) with
+`make-town-references.sh`, which now makes 62; the other 58 came out byte for byte as they were. They were made in a cloud session, as the 58, and are to be made
+again on the user's PC. `PackReferenceTests`: the port's pack in the same four states at 1 and 1.65, every element within half a pixel of the
+old one's and every text the same; put back before it compares: the line with "Refresh files" (GM3-P38), the rows without their pictures (Q6).
+`InventoryTextsTests` has the old code's own 12 cases (`inventory.cjs`, part "potions"): five packs of every such potion, one mixed, six drunk; otherwise on purpose are
+the cures (GM6-12) and the undead's words (A 5), counted. `PackPotionTests` has the rest, `FocusKeptTests` the focus, `BattleLockTests` the lock, `UiInputTests`
+the engine's. I looked at the four states, light and dark, and ran the real program: a potion bought, Use grey at full HP, Titan's Band put on (32 of 36 HP), Use
+pressed ("+4 HP."), and 36 of 36 with the potion gone after a new start. Broken on purpose: 53 places; three weren't noticed at first, tests were added for two, the third
+was one that a test of the equip buttons notices.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -867,6 +911,9 @@ Each step that shows or sounds something adds its part here.
 - **B4, the Apothecary:** with a character and Dev Mode on in the settings, `--run continue --run open-apothecary`. Buy Meadowmint, Redcap Berry and Riverreed, go to
   Brewing and brew with the keyboard alone (Tab, Enter): the pot bubbles, the potion is in the pack, the focus stays on Brew, pressing it again says why
   not. Make the window as small as it goes: boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
+- **B5, Use in the pack:** with Dev Mode on in the settings, buy a Potion of Lesser Health (`--run continue --run open-apothecary`), put on something that gives HP (Titan's Band
+  from the catalogue), open the inventory: Use is on. Press it with the keyboard: the HP behind the window go up, the line says how many, the focus goes to a row, and
+  Enter once more drinks nothing.
 
 ## Status
 
@@ -882,4 +929,6 @@ Each step that shows or sounds something adds its part here.
   data can break in the shops mended ("A mod's faults in the shops").
 - **2026-12-24, B4 done** (the same cloud session; not run on Windows or the user's PC): the Apothecary's window. GM6-46 to GM6-51 built for now.
 - **2026-12-24, B3 done** (the same cloud session; not run on Windows or the user's PC): the anvil's tab at the Blacksmith's and the
-  Tailor's. GM6-52 to GM6-58 built for now. Next: B5's first part, Use in the pack (begun); its rest, A7 and A8 wait for GM4.
+  Tailor's. GM6-52 to GM6-58 built for now.
+- **2026-12-24, B5's first part done** (the same cloud session; not run on Windows or the user's PC): Use in the pack. GM6-59 to GM6-63 built for now.
+  Its rest (Rest, Camp, the arrival's sentence), A7 and A8 wait for GM4.

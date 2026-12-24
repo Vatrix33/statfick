@@ -1247,7 +1247,7 @@ at any moment.
   by itself it says "Return to combat" and is still. The question's, the rewards' and the result's windows open only over the battle's
   page with no other window open (`AskThePlayer`: on coming back, and when the last window closes). Nothing else opens or closes by itself.
 
-**Locked during a battle** (GM5-11, GM5-15): every control of the sheet, the seal, the doll's slots, the inventory's equip buttons, the
+**Locked during a battle** (GM5-11, GM5-15): every control of the sheet, the seal, the doll's slots, the inventory's equip buttons and Use, the
 catalogue's rows: grey, with the tooltip "Locked during a battle". The races' screen doesn't open. A slot can still be read: it says "Locked"
 instead of "Remove", and pressed it gives the refusal's sound and the sentence. Whatever a control shows, `SheetScreen.Refused` stops the
 change itself. Favourites, tabs and searches stay open. The locks end as the battle is decided, also under the player's eyes: the sheet, the

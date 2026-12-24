@@ -1807,7 +1807,7 @@ came from the steps and a review, the same day).
   a shop in a tiny window** is decided with its pictures.
 
 **Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun. GM6-46 to
-GM6-58, built with the recommendation for now (`Docs/Game/Towns.md`, "Decisions").
+GM6-63, built with the recommendation for now (`Docs/Game/Towns.md`, "Decisions").
 
 ## GM7 Spells and magic: the spell book, Spell Augmentation and the Magic Towers
 
