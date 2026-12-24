@@ -161,6 +161,11 @@ other options, and where to change it:
 | GM5-72 | The sheet's button pulses (C2) | only while the battle waits for the player | during the whole battle (old) | `SheetScreen.Render` |
 | GM5-73 | The keyboard's focus on a button of the bar that greys out as the turn passes (C2) | the button has it again when it can be pressed next | it stays lost (old, as Chromium does) | `BattleScreen.AllowInBar` |
 | GM5-74 | What a grey button says when a class forbids the action (A8, C2) | "A class or a skill forbids it" | the class or skill by name | `BattleTexts.Why` |
+| GM5-75 | Do enemies know the player's traps? (The old ones minded only a Sentry Trap.) | yes, all of them, with what each does | no; only bosses do | `Judgement.Try`: take the other side's traps off the copies |
+| GM5-76 | Whoever would hurt itself more than its enemy (spikes, traps) | still strikes if nothing better is there, a quarter as gladly | ends its turn, a battle can then stand still | `Mind.LeastShare` |
+| GM5-77 | Do enemies use a rare item for a small gain? | yes, as in the old game, when it is worth more than 1 | only for a real gain (above 10; a good blow is worth 60 and more) | `Mind.Least` |
+| GM5-78 | Do enemies without spells drink Mana potions? | with little Mana and nothing better to do, as in the old game | never | `Judgement.Mana` |
+| GM5-79 | "Reads an intent" (a class skill) | says what the target would do first in its next turn, as it will start; nothing if it loses it | from how it stands now (old) | `Battle.Minds.cs`, `IntentOf` |
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -241,7 +246,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-57 to GM5-74 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
+GM5-57 to GM5-79 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -432,7 +437,7 @@ but for the GPU run.
 | A7 | The weather in battle, as records | S | A5; the kinds' file is GM4's B10, whichever comes first makes it | yes |
 | **A8** | **Done 2026-12-24.** The classes' old effect kinds, as records: passives, skills, guards, duels | L | A5 | yes |
 | **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
-| A10 | The AI | L | A5, A6 | yes |
+| A10 | The AI: **done 2026-12-24** | L | A5, A6 | yes |
 | A11 | The battle in the save | M | A5, GM4's B3 | yes |
 
 ### Wave B: the engine
@@ -495,11 +500,11 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | `trap` | the whole file | A5 ✓ (what classes add: GM8); the picker's trap count C2 |
 | `shop-rework` | `checkNewTraps`, `checkDoctorsOrdersHealing` | A5 ✓, A4 |
 | | the other seven | GM6 |
-| `enemy-healing` | enemies healed at a fifth, rounding, items, artifacts, life-steal, regeneration | A4, A5 ✓; the AI's forecast A10 |
+| `enemy-healing` | enemies healed at a fifth, rounding, items, artifacts, life-steal, regeneration | A4, A5, A10 ✓ |
 | | class skills | A8, GM8; phases: GM9 |
 | `small-changes` | `runTargetHighlightChecks` | C4; its checks of the classic view fall away (GM5-1) |
 | | `runDragonbloodDropChecks` | GM9; the others done in GM1 to GM3 |
-| `bloody-mary` | the combat part (crits against a kind of foe, the Blood ward) | A4; the forecast A10; the shop GM6 |
+| `bloody-mary` | the combat part (crits against a kind of foe, the Blood ward) | A4, A10 ✓; the shop GM6 |
 | `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9 ✓; the mark on the figure C4 |
 | | `checkMoneyshot`, `checkNobleHero`, `checkHexbaneCoat` | A4; a spell's reflection with GM7 |
 | | `checkSparklingChance`, `checkSparklingEncounterScreen` | GM4, GM9 |
@@ -837,7 +842,8 @@ class file, no text.
 - **`ClassKit`** (no record) is what one fighter has of all that: levels, passives, skills, Blood Supplies, what rests. The
   battle asks for it once as it takes a fighter in (`BattleRules.Classes`, a function GM8 gives; empty until then).
 - **The effect union is version 4** with 89 new kinds: `Effects/ClassEffects.cs` (154–220, what stands) and `SkillEffects.cs`
-  (221–242, what acts once or is put on somebody for some turns). The data files carry the new version, nothing else in them changed.
+  (221–242, what acts once or is put on somebody for some turns); step A10 added two more, 243 and 244 (`MindEffects.cs`). The data files carry the new version,
+  nothing else in them changed.
 
 **What the battle does with it:**
 
@@ -912,7 +918,7 @@ undead thralls and golems come as the plain creature until GM9 has their files; 
 **The old classes' 217 effect kinds:** 49 were there as records (for races, items and potions), 105 became the 89 new ones
 (`OldClasses` in the tests has each beside its old name), and 63 aren't built here:
 
-**Of a later milestone (57), and why** (`OldClasses.Later` is the same list as code):
+**Of a later milestone (55), and why** (`OldClasses.Later` is the same list as code):
 
 - **GM7** (they change what a spell costs, does or sets off; there are no spells yet), 27: additional-summon-count, archive-enemy-spells,
   attune-last-hit-element, cast-random-spell, combat-start-random-summon-spell, copy-enemy-spell, daylight-spell-cost-percent,
@@ -926,8 +932,7 @@ undead thralls and golems come as the plain creature until GM9 has their files; 
   map-track-enemies, masterwork-drop-chance-flat, party-spell-learning-cost-percent, quest-money-percent, quest-reputation-percent,
   raw-assimilation, river-speed-flat, sale-price-percent, salvage-supply-chance, spell-learning-cost-percent, surveyors-eye, track-quarry,
   travel-speed-flat.
-- **GM10**: damage-percent-vs-quest-target (needs the Guild's quest). **GM5 step A10** (the computer's choice): read-intent,
-  target-priority-flat.
+- **GM10**: damage-percent-vs-quest-target (needs the Guild's quest). (read-intent and target-priority-flat came with step A10.)
 - **No kinds at all:** apply-skill-effects (a trigger's effects), passive-upgrade, skill-upgrade, prediction-upgrade (folded into the kit).
 - Bosses' own (skills sealed, no flight, healing that hurts …) are no class's: GM13.
 
@@ -1006,6 +1011,70 @@ draws, the kills and the reward lines are compared. They differ in fault 5 (a bu
 GM5-26 (counted: a battle that ends sooner than the old one).
 By hand (`BattleRewardsTests`, 16): each mended rule with the old answer beside it, and the edges of every chance.
 165 broken rules tried, all noticed by the tests by hand alone, and 11 more for GM5-22, GM5-23, GM5-26 and GM5-27.
+
+### Step A10: how the others choose (2026-12-24)
+
+In `Battles/Mind/`. Enemies, summons and whoever else no player leads now choose what they do. Rules only: no window, no clock.
+
+- **`Mind.Act(battle)`**: the one whose turn it is does what it holds best, through the same methods as a player (`Attack`, `Use`,
+  `Guard`, `Evade`), or ends its turn if nothing is worth doing; gives what happened. `Mind.Leads(fighter)`: everybody but heroes and
+  companions. `Mind.Choices(battle)`: all it thought of, the best first, each with its worth and the reason (`Choice`); asking changes
+  nothing and draws nothing. As in the old game it never runs, never saves AP for later, and Meditates only with spells to cast (GM7).
+- **Nothing is described twice.** What an action does is tried on copies by the real rules, every way it can go
+  (`Battle.WaysOf`): at each draw every result is followed with its chance, until a way is less likely than 1 in 64. So an effect is
+  worth what it changes, and one that can't take hold or is there already nothing (faults 22 to 24). A new effect kind needs no line
+  in here.
+- **What a change is worth** (`Judgement`, the old measure): HP an enemy loses at once 4 each (its Mana 0.65 and its barriers 0.35 of that),
+  by the points the action costs; an enemy's fall 34; own HP 1.6 to 4.2 each, more the worse the wounds, and 18 more for healing below 30 %;
+  a trap 9 and its damage up to 18; whom to strike first by danger, wounds, the chance to fell it, whom it and its side are after.
+- **What lasts** is worth 2 for each HP it wins or saves in its bearer's next five turns (`ProspectOf`): each turn starts by the real rules
+  (poison, healing, lost AP, stuns), its blows count until it falls or its enemies do, and between turns it takes what its
+  enemies are expected to do. Only what blows and turns show counts: more spell power is worth nothing to one without spells.
+- **What it knows:** everything that stands on the field, the player's traps too, HP, gear and Armor. Not the draws to come, and not what
+  is in anybody else's pack. Others' next turns are guessed by their attacks alone.
+- **The order** (`Ranking`, the old `combat-ai.js`): what it is after (survive, finish, rescue, recover, support, pressure, focus) moves the
+  scores; a deed done again and again counts less. Of two as good the kind decides, then the name (GM5-P13).
+- **`Fighter.Memory`** (`MindMemory`): whom it is after, what it prepares, its last 16 deeds. A value: copies have their own.
+- **Two class kinds** (`Effects/MindEffects.cs`, effect union 243 and 244, still version 4): `TargetPriorityFlat` (draws less or more attention;
+  nothing if nobody but summons stands beside its bearer) and `ReadIntent` (`IntentRead` tells what the target would do first in its next turn).
+- **Kept from the old game:** an attack never falls below a quarter of its worth by what it costs the one who strikes
+  (`Mind.LeastShare`), so a battle can't stand still; a stance or an item needs a worth above 1.
+- **Quickness:** what makes a fighter quicker is worth the turns it gains in the same time, by the turn meter's own speed (`MeterSpeedOf`).
+- `EnemyStandIn` of step C2 is gone: the screen calls `Mind.Act` for whoever isn't a hero.
+
+**Seams for later steps:**
+
+| For | What |
+| --- | --- |
+| A11 | `Fighter.Memory` belongs in the record: without it a loaded enemy forgets whom it was after |
+| GM7 | spells are one more list in `Mind.Candidates`, tried the same way (`ChoiceKind.Spell`, `Tactics.Mana`, `TargetHeals`, `Situation.Spells`); Meditate (`ChoiceKind.Meditate`) comes with them; `Judgement.Threat` and `Pressure` count attacks only; `Judgement.Mana` says what Mana is worth without a spell |
+| GM8 | skills likewise (`WhyNotUseSkill`, `UseSkill`); taunts, guards and somebody stepping in are in what is tried, not in the guess of others' turns; roles (`Situation.Role`: support, battlemage) and plans (`Tactics.Prepares`, `FollowUp`) wait for the classes that have them |
+| GM9, GM13 | a boss's own rules come between `Candidates` and `Ranking.Order`; `Situation.Phase` and `Deed.Phase` are 0 until then |
+
+**Checked.** `RankingTests`: the oracle's 401 situations, order, scores, reasons and memory. `OldMindTests`: the 60 old fights choice by choice.
+The old judgement written over the port's battle (`OldJudgement`, tests only) chooses what the old game did all 1,414 times; the new one does 1,318
+times. The 96 others by reason: what an item really does 86 (poisons, haste, sharper blows and the Undying Draught, all worth a fixed
+sum before), what a blow does 5, what the others will do 2, both together 3. And that asking changes nothing in the battle's whole
+state. By hand `MindTests` (34 tests) and `JudgementTests` (19), each worth counted once more from what really happens.
+274 broken rules tried: 266 noticed, 8 change no answer (they only spare work, or stand before a rule that refuses the same). The screen: an enemy
+does what `Mind.Choices` says, one action after the other, then ends its turn (`BattleScreenTests`).
+
+**Do the enemies play better?** Each of the 60 fights played 20 times by each pair of judgements (1,200 fights each; for GM9 and GM17):
+
+| Party / enemies | Enemies win | Turns | Actions | Enemies' HP left | Party's HP left | Items a fight |
+| --- | --- | --- | --- | --- | --- | --- |
+| old / old | 55.5 % | 7.8 | 24.3 | 34.3 % | 24.0 % | 1.08 |
+| old / new | 57.8 % | 7.7 | 24.1 | 35.3 % | 23.6 % | 1.21 |
+| new / old | 54.3 % | 7.9 | 24.8 | 33.4 % | 24.4 % | 1.19 |
+| new / new | 57.4 % | 7.8 | 24.5 | 34.6 % | 23.8 % | 1.33 |
+
+A little better on either side. 47 of the 60 always end the same way, by the numbers of who fights; in the 13 open ones the enemies win 56 %
+(old/old), 67 % (old/new), 51 % (new/old) and 65 % (new/new). No fight stood still.
+
+**Time for a choice** (debug build, four cores shared with other work): 3 ms on average in those fights; one against one 4 to 13 ms, five on each side
+70 to 120, ten on each side 170 to 420, growing with the kinds of items carried. The old suite's bound was a second.
+`MindTests.TwentyFightersChooseInTime` holds only 10 s. It is one call: if a big battle ever hitches, it can be thought out in the
+650 ms before the action.
 
 ### Step B2: skinning once per mesh, and the shadow maps (2026-12-23)
 
@@ -1264,7 +1333,7 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
 | --- | --- |
 | C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it. The log's place in the page (`#battle-log`), the speed button, the banner and the announcer aren't in the markup yet |
 | C4 | `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
-| A10 | `EnemyStandIn.Act`: strikes the first foe while it can, then ends its turn. The only place that decides for them |
+| A10 | Done: `Mind.Act` decides for them (`EnemyStandIn` is gone) |
 | A11 | the battle isn't in the save: closing the game or the character ends it, the hero as the last action left them, the loot not taken lost |
 | GM4 | between the end and "Continue" the hero is free (`InBattle` is false, `Battle` still there): what must wait until the result was seen asks `Session.Battle`. After `Defeat`: the way to a settlement, and the sentence's end "You were returned to …" (`BattleTexts.Result`); starting a battle: `EnterBattle` |
 | GM7, D | a status's stacks aren't shown (only its name and turns: "Chilled · 2 turns"), and each harmful one has the plain debuff icon, a stunning one (Frozen) the stun's; their own icons are GM5-3's (`BattleMarkup.Kind`, `BattleTexts.Effect`). The screen gives the rules the game's statuses and reactions (`BattleElements.Read`: a mod's bad entry costs itself only); nothing puts one on before spells exist |
@@ -1327,8 +1396,9 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, A8 done** (the same cloud session; not run on Windows or the user's PC): the classes' effect kinds as records, and the
   battle's side of each: guards, duels, skills, foretelling. GM5-57 to GM5-68 built for now.
 - **2026-12-24, C2 done** (the same cloud session; not run on Windows or the user's PC): the battle's screen, playable from start to end
-  without figures, log and sound. Two engine mends with it ("Step C2"). GM5-69 to GM5-74 built for now. Next: A10 and C4 (both begun),
-  C3, then A7 and A11 (they wait for GM4).
+  without figures, log and sound. Two engine mends with it ("Step C2"). GM5-69 to GM5-74 built for now.
+- **2026-12-24, A10 done** (the same cloud session; not run on Windows or the user's PC): enemies, summons and whoever else no player leads choose for
+  themselves, by trying each action on copies. GM5-75 to GM5-79 built for now. Next: C4 and C3 (both begun), then A7 and A11 (they wait for GM4).
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

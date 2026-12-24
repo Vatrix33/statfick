@@ -55,7 +55,7 @@ public sealed record StandingEffect
         typeof(IncomingAttackDamagePercent), typeof(IncomingRaceDamagePercent), typeof(IncomingDamagePercentVsClass), typeof(IncomingSpellDamagePercent),
         typeof(IncomingSpellDamagePercentVsRace), typeof(IncomingSpellExtraReductionChance), typeof(IncomingWeaponHitPercent), typeof(IncomingWeaponHitAlways),
         typeof(ElementResistancePercent), typeof(ArmorPercentOnWeaponHit), typeof(LichManaBarrier), typeof(ReflectSpellDamagePercent), typeof(ManaFromElementalSpellDamage),
-        typeof(StunImmunity), typeof(UntargetableWhileOwnSummonAlive), typeof(InterceptAllyAttackChance), typeof(TauntChance),
+        typeof(StunImmunity), typeof(UntargetableWhileOwnSummonAlive), typeof(InterceptAllyAttackChance), typeof(TauntChance), typeof(TargetPriorityFlat),
         typeof(OverhealBarrierPercent), typeof(LowHpHealingPercent), typeof(PoisonHealingReductionPercent), typeof(TurnStartRestorePercent), typeof(BloodSupplyTurnRestore),
         typeof(KiPoolPercentLevel), typeof(KiRegenTurns), typeof(TurnStartMaxHpLossPercent),
         typeof(TrapLimitFlat), typeof(TrapDamagePercent), typeof(TrapArmorPiercePercent), typeof(TrapAdditionalTriggers), typeof(TrapRetentionChance),

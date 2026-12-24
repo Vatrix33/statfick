@@ -81,7 +81,7 @@ public sealed partial class Battle
             if (!Roll(luck * Math.Max(0, effect.ChancePerLuck)))
                 continue;
             var least = luck * Math.Max(0, effect.MinimumPerLuck);
-            var added = least + _random() * Math.Max(0, luck * Math.Max(0, effect.MaximumPerLuck) - least);
+            var added = least + Draw() * Math.Max(0, luck * Math.Max(0, effect.MaximumPerLuck) - least);
             hit = hit with { LuckPercent = hit.LuckPercent + added };
             Tell(new PowerReleased(hit.By.Id, added, cause));
         }
@@ -97,7 +97,7 @@ public sealed partial class Battle
                 if (Roll(effect.Chance))
                 {
                     var least = Math.Max(0, Math.Floor(effect.Minimum));
-                    added += least + Math.Floor(_random() * (Math.Max(least, Math.Floor(effect.Maximum)) - least + 1));
+                    added += least + Math.Floor(Draw() * (Math.Max(least, Math.Floor(effect.Maximum)) - least + 1));
                 }
         return added;
     }

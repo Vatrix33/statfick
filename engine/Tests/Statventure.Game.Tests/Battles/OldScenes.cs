@@ -194,7 +194,7 @@ static class OldScenes
             Math.Min(mana, ActorRules.MaxMana(fighter.Sheet, Rules.Sheets, ActorRules.CurrentAttributes(fighter.Sheet, Rules.Sheets))));
 
     /// <summary>A lasting effect as the old battle holds it.</summary>
-    static TimedEffect Timed(JsonElement form)
+    public static TimedEffect Timed(JsonElement form)
     {
         var end = Number(form, "expiresTurn", double.PositiveInfinity);
         return new(Text(form, "key") ?? "", Text(form, "name") ?? "", Effect(form))
@@ -256,6 +256,7 @@ static class OldScenes
                 form.TryGetProperty("remainingHits", out var hits) ? hits.GetInt32() : null),
             "incoming-weapon-hit-always" => new BattleEffect.Held(new IncomingWeaponHitAlways()),
             "taunt-chance" => new BattleEffect.Held(new TauntChance { Amount = amount }),
+            "target-priority-flat" => new BattleEffect.Held(new TargetPriorityFlat { Amount = amount }),
             "trap-spring" => Trap(TrapKind.Spring),
             "trap-spell-rune" => Trap(TrapKind.SpellRune),
             "trap-sentry" => Trap(TrapKind.Sentry),

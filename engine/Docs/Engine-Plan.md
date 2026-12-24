@@ -75,8 +75,8 @@ machine without a GPU can make; every design doc has its steps with what each ne
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
   battle machine (B1), skinning once a mesh (B2: its times on the PC are owed), the old
-  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the battle's screen (C2). **Next:** A10 (the enemies' judgement)
-  and C4 (the stage), both begun, then C3 (the log). GM5-57 and after are built for now and wait for the user.
+  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the enemies' judgement (A10), the battle's screen (C2). **Next:** C4 (the stage)
+  and C3 (the log), both begun. GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
   Apothecary's window (B4), Use in the pack (B5's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. GM6-46 and after are built for now and wait for the user.
@@ -5910,6 +5910,11 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   Apothecary's window with the cauldron (22 of her 23). `Docs/Game/Towns.md`, "Step B3", "Step B4".
 - **GM6 step B5, its first part (2026-12-24, the same cloud session, at night).** Use in the pack: a potion drunk from the inventory. In the engine an element a click
   took out of the page isn't entered by the pointer any more. `Docs/Game/Towns.md`, "Step B5, first part".
+- **GM5 step A10 (2026-12-24, the same cloud session, at night).** The enemies' judgement: every action tried on copies by the real rules, every way its draws can go; of the old
+  game's 1,414 choices in 60 fights 1,318 are the same, the others named by what is mended. `Docs/Game/Combat.md`, "Step A10".
+- **The engine's whole suite (2026-12-24, the same cloud session, on lavapipe, at `4e19e907`):** 11,364 tests, eight failed. Four are this machine's known ones (`SpringReferenceTests`'
+  scenes, one of `HumanoidReferenceTests`' limits, two that need a file root can't write). Mended: the pack's list of stylesheets; the editor's capture test, which asked for two updates
+  where one is enough. Two of `Application…Tests` failed on the busy machine only (four of four passed after it). Not run on a GPU or on Windows.
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 

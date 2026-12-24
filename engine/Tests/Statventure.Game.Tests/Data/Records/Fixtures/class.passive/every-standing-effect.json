@@ -71,6 +71,7 @@
     "effect.consumable-retention-chance": 1,
     "effect.consumable-power-percent": 1,
     "effect.action-restriction": 1,
+    "effect.target-priority-flat": 1,
     "effect.stat-permanent-percent": 1,
     "effect.stat-percent": 1,
     "effect.all-stats-percent": 1,
@@ -741,11 +742,19 @@
     },
     {
       "effect": {
+        "$type": "effect.target-priority-flat",
+        "amount": -10
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
         "$type": "effect.stat-permanent-percent",
         "target": "speed",
         "amount": 10
       },
-      "recipient": "all-allies",
+      "recipient": "other-allies",
       "races": []
     },
     {
@@ -754,7 +763,7 @@
         "target": "luck",
         "amount": -10
       },
-      "recipient": "other-allies",
+      "recipient": "all-enemies",
       "races": []
     },
     {
@@ -762,7 +771,7 @@
         "$type": "effect.all-stats-percent",
         "amount": 5
       },
-      "recipient": "all-enemies",
+      "recipient": "weaker-enemies",
       "races": []
     },
     {
@@ -771,15 +780,6 @@
         "target": "armor",
         "amount": 5
       },
-      "recipient": "weaker-enemies",
-      "races": []
-    },
-    {
-      "effect": {
-        "$type": "effect.defense-percent",
-        "target": "evasion",
-        "amount": 15
-      },
       "recipient": "summons",
       "races": [
         "wolf",
@@ -788,10 +788,19 @@
     },
     {
       "effect": {
+        "$type": "effect.defense-percent",
+        "target": "evasion",
+        "amount": 15
+      },
+      "recipient": "self",
+      "races": []
+    },
+    {
+      "effect": {
         "$type": "effect.armor-flat",
         "amount": 10
       },
-      "recipient": "self",
+      "recipient": "all-allies",
       "races": []
     },
     {
@@ -799,7 +808,7 @@
         "$type": "effect.evasion-flat",
         "amount": 5
       },
-      "recipient": "all-allies",
+      "recipient": "other-allies",
       "races": []
     },
     {
@@ -808,7 +817,7 @@
         "target": "evasion",
         "amount": 100
       },
-      "recipient": "other-allies",
+      "recipient": "all-enemies",
       "races": []
     },
     {
@@ -816,7 +825,7 @@
         "$type": "effect.max-hp-percent",
         "amount": 10
       },
-      "recipient": "all-enemies",
+      "recipient": "weaker-enemies",
       "races": []
     },
     {
@@ -824,22 +833,13 @@
         "$type": "effect.max-mana-percent",
         "amount": 20
       },
-      "recipient": "weaker-enemies",
+      "recipient": "summons",
       "races": []
     },
     {
       "effect": {
         "$type": "effect.turn-start-ap",
         "amount": 1
-      },
-      "recipient": "summons",
-      "races": []
-    },
-    {
-      "effect": {
-        "$type": "effect.weapon-power-flat",
-        "amount": 5,
-        "weaponType": "unarmed"
       },
       "recipient": "self",
       "races": [
@@ -849,11 +849,20 @@
     },
     {
       "effect": {
+        "$type": "effect.weapon-power-flat",
+        "amount": 5,
+        "weaponType": "unarmed"
+      },
+      "recipient": "all-allies",
+      "races": []
+    },
+    {
+      "effect": {
         "$type": "effect.weapon-power-percent",
         "amount": 10,
         "weaponType": ""
       },
-      "recipient": "all-allies",
+      "recipient": "other-allies",
       "races": []
     },
     {
@@ -862,7 +871,7 @@
         "amount": 5,
         "weaponType": ""
       },
-      "recipient": "other-allies",
+      "recipient": "all-enemies",
       "races": []
     },
     {
@@ -871,7 +880,7 @@
         "amount": 10,
         "weaponType": ""
       },
-      "recipient": "all-enemies",
+      "recipient": "weaker-enemies",
       "races": []
     },
     {
@@ -880,7 +889,7 @@
         "amount": 5,
         "weaponType": ""
       },
-      "recipient": "weaker-enemies",
+      "recipient": "summons",
       "races": []
     },
     {
@@ -888,7 +897,7 @@
         "$type": "effect.crit-damage-percent",
         "amount": 25
       },
-      "recipient": "summons",
+      "recipient": "self",
       "races": []
     },
     {
@@ -896,8 +905,11 @@
         "$type": "effect.weapon-lifesteal-percent",
         "amount": 10
       },
-      "recipient": "self",
-      "races": []
+      "recipient": "all-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
     },
     {
       "effect": {
@@ -907,11 +919,8 @@
           "spell"
         ]
       },
-      "recipient": "all-allies",
-      "races": [
-        "wolf",
-        "bear"
-      ]
+      "recipient": "other-allies",
+      "races": []
     },
     {
       "effect": {
@@ -921,7 +930,7 @@
           "undead"
         ]
       },
-      "recipient": "other-allies",
+      "recipient": "all-enemies",
       "races": []
     },
     {
@@ -930,7 +939,7 @@
         "amount": 30,
         "thresholdPercent": 35
       },
-      "recipient": "all-enemies",
+      "recipient": "weaker-enemies",
       "races": []
     },
     {
@@ -941,7 +950,7 @@
           "wolf"
         ]
       },
-      "recipient": "weaker-enemies",
+      "recipient": "summons",
       "races": []
     },
     {
@@ -950,7 +959,7 @@
         "element": "",
         "amount": -10
       },
-      "recipient": "summons",
+      "recipient": "self",
       "races": []
     },
     {
@@ -962,7 +971,7 @@
           "fire"
         ]
       },
-      "recipient": "self",
+      "recipient": "all-allies",
       "races": []
     },
     {
@@ -973,19 +982,19 @@
         "lookbackTurns": 0,
         "mana": 5
       },
-      "recipient": "all-allies",
-      "races": []
+      "recipient": "other-allies",
+      "races": [
+        "wolf",
+        "bear"
+      ]
     },
     {
       "effect": {
         "$type": "effect.trap-limit-flat",
         "amount": 1
       },
-      "recipient": "other-allies",
-      "races": [
-        "wolf",
-        "bear"
-      ]
+      "recipient": "all-enemies",
+      "races": []
     }
   ],
   "triggers": [

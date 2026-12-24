@@ -81,7 +81,7 @@ public sealed partial class Battle
         Acted(user, ActionRestriction.Skill);
         if (used.DieSides > 0)
         {
-            var roll = 1 + (int)(_random() * used.DieSides);
+            var roll = 1 + Index(used.DieSides);
             Tell(new DieRolled(user.Id, roll, used.DieSides, cause));
             if (roll < used.DieSides)
                 return;

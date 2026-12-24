@@ -20,7 +20,7 @@ using Battle = Data.Battles.Battle;
 /// hero is saved, before the page is written anew, so the page may be left, closed or skipped at any moment.
 /// <para><b>What the player does:</b> press a fighter or a card to choose the target; Attack, Guard, Evade, Meditate, Run and
 /// End turn; the pickers for spells (empty until GM7) and items. What can't be done is grey and says why in a tooltip
-/// (GM5-19). Whoever isn't one of the party's heroes acts by itself (<see cref="EnemyStandIn"/>), a moment after the other,
+/// (GM5-19). Whoever isn't one of the party's heroes acts by itself (<see cref="Mind"/>), a moment after the other,
 /// whatever the player looks at (GM5-51), up to the next moment that needs them. Then the sheet's button calls them back
 /// (GM5-53, <see cref="BattleTexts.Call"/>); the question's and the result's windows open only over this page, with no other open.</para>
 /// <para><b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order (the log C3, the stage C4,
@@ -212,7 +212,7 @@ public sealed partial class BattleScreen : IGameScreen
     {
         // (Nobody's turn: the battle is over.)
         if (Now is { Waiting: null, Current.IsHero: false } battle)
-            _timer = _document!.SetTimeout(() => Went(EnemyStandIn.Act(battle)), Pause);
+            _timer = _document!.SetTimeout(() => Went(Mind.Act(battle)), Pause);
         else
             AskThePlayer();
     }

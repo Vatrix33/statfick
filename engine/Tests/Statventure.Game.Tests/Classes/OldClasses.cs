@@ -72,7 +72,6 @@ static class OldClasses
             "keen-harvest", "map-track-enemies", "masterwork-drop-chance-flat", "party-spell-learning-cost-percent", "quest-money-percent", "quest-reputation-percent", "raw-assimilation",
             "river-speed-flat", "sale-price-percent", "salvage-supply-chance", "spell-learning-cost-percent", "surveyors-eye", "track-quarry", "travel-speed-flat"],
         ["GM10, the Guild's quest"] = ["damage-percent-vs-quest-target"],
-        ["GM5 step A10, the enemies' choice"] = ["read-intent", "target-priority-flat"],
     }.SelectMany(of => of.Value.Select(kind => (kind, of.Key))).ToDictionary(of => of.kind, of => of.Key);
 
     // ---------- JSON ----------
@@ -263,6 +262,7 @@ static class OldClasses
             "reflect-spell-damage-percent" => Self(new ReflectSpellDamagePercent { Amount = amount }),
             "mana-from-elemental-spell-damage" => Self(new ManaFromElementalSpellDamage { Amount = amount }),
             "stun-immunity" => Self(new StunImmunity()),
+            "target-priority-flat" => Self(new TargetPriorityFlat { Amount = amount }),
             "untargetable-while-own-summon-alive" => Self(new UntargetableWhileOwnSummonAlive()),
             "intercept-ally-attack-chance" => Self(new InterceptAllyAttackChance { Amount = amount }),
 
@@ -340,6 +340,7 @@ static class OldClasses
         {
             "mark-target" => Put(new MarkTarget { DamagePercent = Number(effect, "damagePercent"), HitPercent = Number(effect, "hitPercent") }, AppliedEffect.Target),
             "tactical-mark" => Put(new MarkTarget { DamagePercent = Number(effect, "damagePercent"), TurnAdvance = Number(effect, "turnAdvance"), Shared = true }, AppliedEffect.Target),
+            "read-intent" => Put(new ReadIntent(), AppliedEffect.Target),
             "predict-action" => Put(new PredictAction { DefensePercent = Number(effect, "defensePercent", 75), DamageTakenPercent = Number(effect, "damageTaken"), Turns = (int)Number(effect, "durationTurns", 2) }, AppliedEffect.Target),
             _ => null,
         }).OfType<AppliedEffect>().ToList();
@@ -388,7 +389,7 @@ static class OldClasses
             DieSides = Flag(skill, "rollUntilSuccess") ? (int)Number(skill, "dieSides", 6) : 0,
             Turns = Flag(skill, "instant") ? 0 : longer is null ? (int)Number(skill, "durationTurns") : (int)Number(longer, "base", 1), TurnsAttribute = longer is null ? "" : Text(longer, "stat"), PointsPerTurn = longer is null ? 1 : Number(longer, "per", 1),
             Attacks = (int)Number(skill, "durationAttacks"), WeaponType = weapon,
-            Effects = [.. effects.Where(effect => Text(effect, "type") is not ("mark-target" or "tactical-mark" or "predict-action" or "enhanced-poison-on-hit")).SelectMany(effect => Standing(effect, weapon)),
+            Effects = [.. effects.Where(effect => Text(effect, "type") is not ("mark-target" or "tactical-mark" or "predict-action" or "read-intent" or "enhanced-poison-on-hit")).SelectMany(effect => Standing(effect, weapon)),
                 .. List(skill, "onHitEffects").Where(effect => Text(effect, "type") == "lifesteal-percent").SelectMany(effect => Standing(effect, weapon)), .. bleeds.SelectMany(effect => Standing(effect, "")),
                 .. Number(skill, "offensePowerPercent") is > 0 and var focus ? [new StandingEffect { Effect = new OffensePowerPercent { Amount = focus } }] : Array.Empty<StandingEffect>()],
             Triggers = triggers,
@@ -509,6 +510,7 @@ static class OldClasses
             "incoming-weapon-hit-always" => new IncomingWeaponHitAlways(),
             "turn-start-restore-percent" => new TurnStartRestorePercent { Hp = Number(e, "hp"), Mana = Number(e, "mana") },
             "taunt-chance" => new TauntChance { Amount = amount },
+            "target-priority-flat" => new TargetPriorityFlat { Amount = amount },
             "stun" => new StunFor(),
             "set-resources-flat" => new SetResources { Hp = e["hp"] is null ? null : Number(e, "hp"), Mana = e["mana"] is null ? null : Number(e, "mana") },
             _ when Later.ContainsKey(type) => null,
