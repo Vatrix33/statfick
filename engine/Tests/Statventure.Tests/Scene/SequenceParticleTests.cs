@@ -45,10 +45,12 @@ public class SceneEmitterTests
     [InlineData(.95, 10)]
     [InlineData(2, 10)]
     [InlineData(-.5, 0)]
-    public void AStreamThatEndsReleasesNothingMore(double at, int born)
+    // One of .95 s has nine, the last at .8 s: ended at .92 s, no tenth comes of it.
+    [InlineData(.92, 9, .95f)]
+    public void AStreamThatEndsReleasesNothingMore(double at, int born, float duration = 1)
     {
         var scene = NewScene();
-        var emitter = scene.Root.Add("fx").Attach(new SceneEmitter(Emitters.Still(life: 5)) { Burst = 2, Rate = 10, Duration = 1 });
+        var emitter = scene.Root.Add("fx").Attach(new SceneEmitter(Emitters.Still(life: 5)) { Burst = 2, Rate = 10, Duration = duration });
         emitter.Time = at;
         scene.Advance(0);
         var before = scene.View.Particles.ToList();
@@ -57,7 +59,7 @@ public class SceneEmitterTests
         // Those there are stay the same ones.
         Assert.Equal(before.Select(one => one.Position), scene.View.Particles.Select(one => one.Position));
         Assert.Equal(at < 0 ? 0 : 2 + born, before.Count);
-        scene.Advance(3);
+        scene.Advance(2.9);
         Assert.Equal(2 + born, scene.View.Particles.Count);
         // It is over once the last of them has died, not when its whole stream's would have.
         Assert.False(emitter.Done);

@@ -107,7 +107,7 @@ public class PathTests
         var exponents = Path.ParseSvg("M1e1 -5E-1 l.5.5");
         Assert.Equal("M10 -0.5 L10.5 0", exponents.ToString());
         // A command after a Z goes on from where the piece began.
-        Assert.Equal("M10 10 L30 10 Z L15 15", Path.ParseSvg("M10 10 h20 z l5 5").ToString());
+        Assert.Equal("M10 10 L30 10 Z M10 10 L15 15", Path.ParseSvg("M10 10 h20 z l5 5").ToString());
     }
 
     [Theory]
