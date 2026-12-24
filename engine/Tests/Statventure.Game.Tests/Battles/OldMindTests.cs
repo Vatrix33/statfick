@@ -9,8 +9,8 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// What a fighter chooses (GM5 step A10) beside the old judgement in Node: sixty fights it played on both sides
 /// (Reference/old-game/battle-ai-fights.json; Tools/OldGameOracle/modules/battle-ai-fights.cjs), each choice asked again from the
-/// state the old game was in. Where the port chooses otherwise, it is by what is mended (faults 22 to 24), and each such place is
-/// counted by its reason.
+/// state the old game was in. Where the port chooses otherwise, it is by what is mended (faults 22 to 24) or by the user's word (nobody
+/// without spells drinks for Mana, GM5-78: no recorded fight has a moment where it matters, a scene by hand has), and each such place is counted by its reason.
 /// </summary>
 public class OldMindTests
 {
@@ -45,16 +45,31 @@ public class OldMindTests
             told.Select(one => $"{one.Key} {one.Value}").Order(StringComparer.Ordinal));
     }
 
+    /// <summary>Where nothing better is left to do, the old game's enemies drank for Mana they had no use for; the port's end their turn.</summary>
+    [Fact]
+    public void TheOldGamesEnemiesDrankForMana()
+    {
+        var potion = "consumable-potion-of-mana";
+        var foe = ClassScenes.Carrying(ClassScenes.Foe(worn: new() { PrimaryHand = ClassScenes.Sword }), potion);
+        var battle = ClassScenes.Begun(ClassScenes.Hero(), foe).Battle.InTurnOf(foe, Battle.ItemCost);
+        battle.Current!.Sheet = battle.Current.Sheet with { Mana = 0 };
+        Assert.Equal([potion], OldJudgement.Choices(battle).Select(choice => choice.Name));
+        Assert.Empty(Mind.Choices(battle));
+        Assert.Equal("no Mana without spells (GM5-78)", WhyOtherwise(battle, Said(null, battle)));
+    }
+
     // Its first hit's part was left out of the old forecast (fault 24); her Accuracy counts for what is held too (GM5-5).
     static string WhyWorthOtherwise(Battle battle) =>
         battle.Fighters.Any(fighter => battle.Rules.Items.WornArtifacts(fighter.Sheet).Any(item => item.Id == "artifact-first-light-pin-artifact")) ? "First Light Pin"
         : battle.Fighters.Any(fighter => fighter.Sheet.Race == "lamia") ? "a Lamia's envy" : "?";
 
-    // Which parts of the old judgement have to be the port's for the port's choice.
+    // Which parts of the old judgement have to be the port's for the port's choice. Mana that nobody can use comes first: it alone, then with another.
     static string WhyOtherwise(Battle battle, string ours)
     {
         bool With(OldJudgement.Parts mended) => Said(OldJudgement.Choices(battle, OldJudgement.Parts.All & ~mended).FirstOrDefault(), battle) == ours;
         var (blows, items, others) = (OldJudgement.Parts.Attacks, OldJudgement.Parts.Items, OldJudgement.Parts.Stances);
+        if (With(OldJudgement.Parts.Mana))
+            return "no Mana without spells (GM5-78)";
         return With(items) ? "what an item does" : With(blows) ? "what a blow does" : With(others) ? "what the others will do"
             : With(items | blows) || With(blows | others) || With(items | others) ? "two of them together" : "?";
     }

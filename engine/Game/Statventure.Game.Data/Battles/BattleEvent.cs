@@ -233,6 +233,9 @@ public sealed record SkillUsed(string Fighter, string? Target, Cause Skill, doub
 /// <summary>A skill's die was rolled. Below its highest number nothing more happens and the skill stays ready.</summary>
 public sealed record DieRolled(string Fighter, int Roll, int Sides, Cause Skill) : BattleEvent;
 
+/// <summary>Its user stops a running skill by hand; that it is over (<see cref="SkillEnded"/>) and what follows come after.</summary>
+public sealed record SkillStopped(string Fighter, Cause Skill) : BattleEvent;
+
 /// <summary>A skill that ran is over.</summary>
 public sealed record SkillEnded(string Fighter, Cause Skill) : BattleEvent;
 

@@ -23,3 +23,30 @@ class.skill 1
   22 weaponType: string = ""
   23 effects: list<class.standing> = []
   24 triggers: list<class.trigger> = []
+
+class.skill 2
+  1 id: string = ""
+  2 name: string = ""
+  3 classId: string = ""
+  4 target: string = ""
+  5 targetRaces: list<string> = []
+  6 while: class.condition? = null
+  7 actionPoints: float64 = 0
+  8 manaPercent: float64 = 0
+  9 hpPercent: float64 = 0
+  10 ki: int32 = 0
+  11 silver: float64 = 0
+  12 item: string = ""
+  13 bloodSupplies: int32 = 0
+  14 usesPerBattle: int32 = 0
+  15 restDays: int32 = 0
+  16 oncePerTurn: bool = false
+  17 dieSides: int32 = 0
+  18 turns: int32 = 0
+  19 turnsAttribute: string = ""
+  20 pointsPerTurn: float64 = 1
+  21 attacks: int32 = 0
+  22 weaponType: string = ""
+  23 effects: list<class.standing> = []
+  24 triggers: list<class.trigger> = []
+  25 endsWithUser: bool = false

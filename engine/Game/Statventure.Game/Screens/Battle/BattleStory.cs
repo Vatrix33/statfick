@@ -27,10 +27,10 @@ readonly record struct StoryLine(BattleEvent With, LineKind Kind, string Text);
 
 /// <summary>
 /// The battle in sentences (GM5 step C3; Docs/Game/Combat.md, "How it works"): what the rules reported of one action, told as the
-/// old log told it (<c>old-game/scripts/combat.js</c>, every <c>log(</c>) in correct English (GM5-14): "You attack Enemy 1", "for 1 turn".
+/// old log told it (<c>old-game/scripts/combat.js</c>, every <c>log(</c>) in correct English (GM5-14): "You attack Bandit Captain", "for 1 turn".
 /// Several events may be one sentence (a strike and its damage), and what a player sees elsewhere has none. Which event it is
 /// decides everything, the line's colour too; no text is read back.
-/// <para>As in the old log an enemy's HP stay unsaid where they come back or burn away, and so does what it strikes with.</para>
+/// <para>As in the old log what an enemy strikes with and what it drank stay unsaid.</para>
 /// </summary>
 sealed class BattleStory
 {
@@ -52,22 +52,22 @@ sealed class BattleStory
     {
         for (_at = 0; _at < _events.Count; _at++)
             if (_blows.TryGetValue(_at, out var blow))
-                yield return new(_events[_at], LineKind.Hit, blow);
+                yield return new(_events[_at], LineKind.Hit, Closed(blow));
             else if (!_told.Contains(_at) && Line(_events[_at]) is { } line)
-                yield return new(_events[_at], line.Kind, line.Text);
+                yield return new(_events[_at], line.Kind, Closed(line.Text));
     }
 
     // ---------- Who ----------
 
     /// <summary>
-    /// Somebody in a sentence, or several. The hero is "You" (GM5-47), an enemy "Enemy 1" by its place, as in the old log and GM5-14's
-    /// example; everybody else, whoever was summoned too, has their name.
+    /// Somebody in a sentence, or several. The hero is "You" (GM5-47); everybody else, enemies and whoever was summoned too, has the name that
+    /// stands on their plate, in the turn list and in the window (GM5-97), without an article, as a name has none.
     /// </summary>
     sealed record Who(string Name, bool You = false, bool Many = false)
     {
         /// <summary>At a sentence's start.</summary>
         public string Subject => Capital(Name);
-        public string Whose => You ? "Your" : Name + "'s";
+        public string Whose => You ? "Your" : Capital(Theirs);
 
         /// <summary>Within one.</summary>
         public string Them => Name;
@@ -89,13 +89,28 @@ sealed class BattleStory
 
     Fighter? Of(string? id) => id is null ? null : _battle.Find(id);
 
-    Who Named(string id) => id == GameSession.HeroInBattle ? new("you", You: true) : new(EnemyOf(id) ?? Of(id)?.Name ?? id);
+    Who Named(string id)
+    {
+        if (id == GameSession.HeroInBattle)
+            return new("you", You: true);
+        var name = Of(id)?.Name ?? id;
+        return new(name.Contains(", ", StringComparison.Ordinal) ? name + Aside : name);
+    }
 
     /// <summary>"you, Mira Fenwick and Torvald".</summary>
     Who Named(IReadOnlyList<string> ids) => ids.Count == 1 ? Named(ids[0]) : new(All([.. ids.Select(id => Named(id).Name)]), Many: true);
 
-    const string EnemyId = "enemy-";
-    static string? EnemyOf(string id) => id.StartsWith(EnemyId, StringComparison.Ordinal) ? "Enemy " + id[EnemyId.Length..] : null;
+    // Stands behind a name with a comma in it until its sentence is done: "Gaian, Avatar of the Land, attacks you", but "You attack Gaian, Avatar
+    // of the Land: 5 damage."
+    const char Aside = '\uE000';
+
+    // The comma that closes it comes before a word; a stop, a colon, a bracket or the possessive closes it by itself.
+    static string Closed(string sentence)
+    {
+        for (var at = sentence.IndexOf(Aside); at >= 0; at = sentence.IndexOf(Aside))
+            sentence = sentence[..at] + (sentence[(at + 1)..] is [' ', not '(', ..] ? "," : "") + sentence[(at + 1)..];
+        return sentence;
+    }
 
     bool OfParty(string id) => Of(id) is { Side: BattleSide.Party };
 
@@ -115,7 +130,7 @@ sealed class BattleStory
 
     static string Turns(int? turns) => turns is { } count ? " for " + Count(count, "turn") : "";
 
-    /// <summary>"Enemy 1", "Enemy 1 and Enemy 2", "you, Mira Fenwick and Torvald".</summary>
+    /// <summary>"Bandit 1", "Bandit 1 and Bandit 2", "you, Mira Fenwick and Torvald".</summary>
     static string All(IReadOnlyList<string> names) => names.Count < 2 ? string.Concat(names) : string.Join(", ", names.SkipLast(1)) + " and " + names[^1];
 
     static string Signed(double value) => (value < 0 ? "−" : "+") + Number(Math.Abs(value));
@@ -130,17 +145,13 @@ sealed class BattleStory
         return $"{Number(lost?.Amount ?? 0)} {kind}{element}damage" + Notes(note, lost);
     }
 
-    // What a barrier kept off, but of an enemy whose HP stay unsaid.
-    string Kept(HpLost lost) => OfParty(lost.Fighter) ? Notes(null, lost) : "";
-
     static string Notes(string? note, HpLost? lost)
     {
         string[] notes = [.. new[] { note, lost is { Absorbed: > 0 } ? $"{Number(lost.Absorbed)} absorbed" : null }.OfType<string>()];
         return notes.Length > 0 ? $" ({string.Join(", ", notes)})" : "";
     }
 
-    /// <summary>"20 HP"; an enemy's without the number.</summary>
-    string Hp(string id, double amount) => OfParty(id) ? $"{Number(amount)} HP" : "HP";
+    static string Hp(double amount) => $"{Number(amount)} HP";
 
     static string Mana(double amount) => $"{Number(amount)} Mana";
 
@@ -281,14 +292,14 @@ sealed class BattleStory
         SkillUsed used => _events.Skip(_at).OfType<DieRolled>().Any(rolled => rolled.Skill == used.Skill) ? null : Note(Activated(used)),
         DieRolled(var id, var roll, var sides, var skill) => Note($"{Named(id).Subject} {Named(id).Does("use")} {skill.Name} and {Named(id).Does("roll")} {roll}."
             + (roll < sides ? " The skill remains ready." : SkillOf(id, skill) is { Attacks: 1 } sure && sure.Effects.Any(standing => standing.Effect is WeaponCritAlways) ? $" {(Named(id).You ? "Your" : "Their")} next attack is a guaranteed critical hit." : "")),
+        SkillStopped(var id, var skill) => Note($"{Named(id).Subject} {Named(id).Does("stop")} {skill.Name}."),
         SkillsRefreshed(var id, var cause) => Note(_events.Take(_at).OfType<SkillUsed>().Any(used => used.Skill.Id == cause.Id) ? $"{cause.Name}: {Named(id).Theirs} other skills are ready again."
             : $"{cause.Name} refreshes{(_events.Take(_at).OfType<Fell>().LastOrDefault() is { } fell ? $" after {Named(fell.Fighter).Them} {(Named(fell.Fighter).You ? "are" : "is")} defeated" : "")}."),
         WeaponStolen(var id, var from, var item, _) => Note($"{Named(id).Subject} {Named(id).Does("steal")} {_battle.Rules.Items.Get(item)?.Name ?? "a weapon"} from {Named(from).Them}."),
         ForetellingTold told => Note(Foretold(told)),
         IntentRead read => Note($"{Named(read.Reader).Subject} {Named(read.Reader).Does("read")} {Named(read.Fighter).Theirs} intent: {Intent(read)} is most likely right now."),
 
-        // The money and the EXP come from whoever it was, by name.
-        Paid(var id, var experience, var silver) => Note($"{Of(id)?.Name ?? id} grants {Number(experience)} EXP and {ShopRules.FormatPrice(silver)}."),
+        Paid(var id, var experience, var silver) => Note($"{Named(id).Subject} {Named(id).Does("grant")} {Number(experience)} EXP and {ShopRules.FormatPrice(silver)}."),
         WonAlone(var id) => Note($"{Named(id).Subject} {Named(id).Does("earn")} a victory with no living ally remaining."),
         WonUnhurt(var id) => Note($"{Named(id).Subject} {Named(id).Does("finish")} combat without taking damage."),
 
@@ -345,7 +356,7 @@ sealed class BattleStory
         {
             CauseKind.Effect => Hit(Suffered(lost, who)),
             CauseKind.Class when lost.By == lost.Fighter => Hit(Given(lost, who)),
-            CauseKind.Class when lost.By is null => Hit($"{who.Subject} {who.Does("lose")} {Hp(lost.Fighter, lost.Amount)} to {cause.Name}{Kept(lost)}."),
+            CauseKind.Class when lost.By is null => Hit($"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} to {cause.Name}{Notes(null, lost)}."),
             CauseKind.Class when HasByClass<Riposte>(lost.By, cause) => Hit($"{by!.Subject} {by.Does("riposte")} for {Damage(lost)}."),
             CauseKind.Class when HasByClass<EchoWeaponHit>(lost.By, cause) => Hit($"{by!.Whose} spectral echo deals {Damage(lost)}."),
             // The line of the burden says what each ally gets.
@@ -369,9 +380,9 @@ sealed class BattleStory
     // HP somebody gives of their own: for Mana, for another's HP, or as a skill's price.
     string Given(HpLost lost, Who who)
     {
-        var (hp, cause) = (Hp(lost.Fighter, lost.Amount), lost.Cause);
+        var (hp, cause) = (Hp(lost.Amount), lost.Cause);
         return Next<ManaRestored>(mana => mana.Fighter == lost.Fighter && mana.Cause == cause) is { } mana ? $"{who.Subject} {who.Does("exchange")} {hp} for {Mana(mana.Amount)} with {cause.Name}."
-            : Next<HpRestored>(healed => healed.Fighter != lost.Fighter && healed.Cause == cause) is { } healed ? $"{who.Subject} {who.Does("give")} {hp} to heal {Named(healed.Fighter).Them}{(OfParty(healed.Fighter) ? $" by {Number(healed.Amount)}" : "")}."
+            : Next<HpRestored>(healed => healed.Fighter != lost.Fighter && healed.Cause == cause) is { } healed ? $"{who.Subject} {who.Does("give")} {hp} to heal {Named(healed.Fighter).Them} by {Number(healed.Amount)}."
             : $"{who.Subject} {who.Does("give")} {hp} for {cause.Name}.";
     }
 
@@ -385,9 +396,9 @@ sealed class BattleStory
         {
             BattleEffect.Poison => $"{who.Subject} {who.Does("suffer")} {Damage(lost, kind: "poison ")}.",
             BattleEffect.Status => $"{who.Subject} {who.Does("suffer")} {Damage(lost, named: true)} from {cause.Name}.",
-            BattleEffect.DelayedLoss => $"{who.Subject} {who.Does("lose")} {Hp(id, lost.Amount)} as {cause.Name} ends{Kept(lost)}.",
+            BattleEffect.DelayedLoss => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} as {cause.Name} ends{Notes(null, lost)}.",
             _ when lost.By is { } by && by != id && Of(by)?.Effects.Any(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.MeleeRetaliation) == true => $"{cause.Name} turns {Damage(lost, named: true)} back on {who.Them}.",
-            _ => $"{who.Subject} {who.Does("lose")} {Hp(id, lost.Amount)} to {cause.Name}{Kept(lost)}.",
+            _ => $"{who.Subject} {who.Does("lose")} {Hp(lost.Amount)} to {cause.Name}{Notes(null, lost)}.",
         };
     }
 
@@ -402,7 +413,7 @@ sealed class BattleStory
     string Restored(HpRestored restored)
     {
         var (id, amount, cause, _) = restored;
-        var (who, hp) = (Named(id), Hp(id, amount));
+        var (who, hp) = (Named(id), Hp(amount));
         if (Has<DamageLifestealPercent>(cause) is not null)
             return $"{who.Subject} {who.Does("drink")} {hp} through {The(cause.Name)}.";
         if (ItemOf(cause) is { Lifesteal: > 0 })

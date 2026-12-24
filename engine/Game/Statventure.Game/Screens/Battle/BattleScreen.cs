@@ -325,7 +325,7 @@ public sealed partial class BattleScreen : IGameScreen
     string? WhyNot(string action, Battle battle)
     {
         if (NotNow(battle) is { } notNow)
-            return BattleTexts.Why(notNow, battle, 0);
+            return BattleTexts.Why(notNow, battle, 0, action);
         var fighter = battle.Current!;
         var (refusal, cost) = action switch
         {
@@ -336,7 +336,7 @@ public sealed partial class BattleScreen : IGameScreen
             "run" => (battle.WhyNotRun, Battle.RunCost),
             _ => ((Refusal?)null, 0.0),
         };
-        return refusal is { } why ? BattleTexts.Why(why, battle, cost) : null;
+        return refusal is { } why ? BattleTexts.Why(why, battle, cost, action) : null;
     }
 
     void Do(string action)

@@ -11,16 +11,16 @@ namespace Statventure.Game.Tests;
 /// </summary>
 static class OldJudgement
 {
-    /// <summary>The parts of a judgement: which of them are the old game's.</summary>
+    /// <summary>The parts of a judgement: which of them are the old game's. Mana: what it is worth to one without spells, a part of the items'.</summary>
     [Flags]
-    public enum Parts { None = 0, Attacks = 1, Items = 2, Stances = 4, All = 7 }
+    public enum Parts { None = 0, Attacks = 1, Items = 2, Stances = 4, Mana = 8, All = 15 }
 
     /// <summary>What the one whose turn it is would do, the best first: the parts asked for as the old game judged them, the others as the port does.</summary>
     public static IReadOnlyList<Choice> Choices(Battle battle, Parts old = Parts.All)
     {
         var ours = new Judgement(battle, battle.Current!);
         var attacks = (old.HasFlag(Parts.Attacks) ? Attacks(battle) : Mind.Attacks(ours)).ToList();
-        return Ranking.Order([.. attacks, .. old.HasFlag(Parts.Items) ? Items(battle) : Mind.Items(ours), .. old.HasFlag(Parts.Stances) ? Stances(battle, attacks) : Mind.Stances(ours, attacks)],
+        return Ranking.Order([.. attacks, .. old.HasFlag(Parts.Items) ? Items(battle, old.HasFlag(Parts.Mana)) : Mind.Items(ours), .. old.HasFlag(Parts.Stances) ? Stances(battle, attacks) : Mind.Stances(ours, attacks)],
             Mind.SituationOf(ours) with { Pressure = old.HasFlag(Parts.Stances) ? Pressure(battle, battle.Current!) : ours.PressureNow });
     }
 
@@ -117,7 +117,7 @@ static class OldJudgement
             yield return new(ChoiceKind.Stance, evade <= guard ? "Evade" : "Guard", null, score, new(2));
     }
 
-    static IEnumerable<Choice> Items(Battle battle)
+    static IEnumerable<Choice> Items(Battle battle, bool drinksMana)
     {
         var actor = battle.Current!;
         foreach (var id in actor.Sheet.GearOrEmpty.Items.Distinct())
@@ -138,11 +138,11 @@ static class OldJudgement
                             var after = battle.WaysOf(copy => copy.Use(id, copy.Find(target.Id))).First().After.Find(bearer.Id)!.Sheet;
                             var (hp, mana) = one.Effect is Heal ? (after.Hp - bearer.Sheet.Hp, 0) : (0, after.Mana - bearer.Sheet.Mana);
                             var (health, full) = (Health(bearer), Ratio(bearer.Sheet.Mana, bearer.MaxMana!.Value));
-                            worth += hp * (1.6 + (1 - health) * 2.6) + (hp > 0 && health < 0.3 ? 18 : 0) + mana * (0.65 + (1 - full) * 1.2) * 0.35;
+                            worth += hp * (1.6 + (1 - health) * 2.6) + (hp > 0 && health < 0.3 ? 18 : 0) + (drinksMana ? mana * (0.65 + (1 - full) * 1.2) * 0.35 : 0);
                             if (hp > 0 && health < tactics.RecipientHealth)
                                 tactics = tactics with { RecipientHealth = health, RecipientMaxHp = bearer.MaxHp, SelfHeal = bearer == actor };
                             tactics = tactics with { Healing = tactics.Healing + hp, ManaRecovery = tactics.ManaRecovery || mana > 0, Support = tactics.Support || hp + mana > 0 };
-                            some |= hp + mana > 0;
+                            some |= hp > 0 || drinksMana && mana > 0;
                             continue;
                         }
                         var value = Worth(battle, actor, bearer, one);
