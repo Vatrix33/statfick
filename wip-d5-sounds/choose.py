@@ -59,7 +59,7 @@ resub(n, r'(\],\n            SoundNames\.All\);)', lambda m: ',\n             ' 
 resub(n, r'void AllIs\w+\(\)', 'void AllIsEverySound()')
 # Without a patch the battle is silent: shown from now on on a game without them.
 b = t + 'Screens/BattleSoundsTests.cs'
-resub(b, r'    \[Fact\]\n    public void WithoutPatchesABattleIsSilentAndSaidOncePerSound\(\).*?\n    }\n', lambda m: '''    [Fact]
+resub(b, r'    \[Fact\]\n    public void UntilTheirPatchesAreChosenABattleIsSilentAndNothingIsMissed\(\).*?\n    }\n', lambda m: '''    [Fact]
     public void ABattlePlaysItsPatches()
     {
         using var h = new GameUiHarness(1440, 960, sound: true);
