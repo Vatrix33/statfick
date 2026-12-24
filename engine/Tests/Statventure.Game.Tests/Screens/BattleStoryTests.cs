@@ -13,7 +13,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class BattleStoryTests
 {
-    const string You = "player", Mira = "mira", Foe = "enemy-1", Other = "enemy-2", Wolf = "summon-1", Standard = "summon-2";
+    const string You = "player", Mira = "mira", Foe = "enemy-1", Other = "enemy-2", Wolf = "summon-1", Standard = "summon-2", Bones = "summon-3";
 
     // ---------- Who fights, and with what ----------
 
@@ -48,9 +48,10 @@ public class BattleStoryTests
         [
             One(You, "Noor", BattleSide.Party, worn), One(Mira, "Mira Fenwick", BattleSide.Party, new() { PrimaryHand = Sword }), One(Wolf, "Grey Wolf", BattleSide.Party, summonedBy: You, stays: 3),
             One(Standard, "Battle Standard", BattleSide.Party, summonedBy: Mira, calledAs: Battle.StandardId), One(Foe, "Bandit Captain", BattleSide.Enemies), One(Other, "Highway Bandit 1", BattleSide.Enemies),
-            One("enemy-3", "Highway Bandit 2", BattleSide.Enemies),
+            One("enemy-3", "Highway Bandit 2", BattleSide.Enemies), One(Bones, "Bone Servant", BattleSide.Enemies, summonedBy: Foe),
         ], () => 0.5);
         battle.Start();
+        battle.Find(Mira)!.Effects = [new("item:cloak", "Cinder Cloak", new BattleEffect.MeleeRetaliation(20, "fire"))];
         return battle;
     }
 
@@ -65,6 +66,10 @@ public class BattleStoryTests
     static readonly Cause Rally = Class("hero:rally"), Beast = new(CauseKind.Race, "undead", "Undead"), Own = new(CauseKind.Nature, Foe, "Bandit Captain");
     static readonly Weapon Blade = new("Longsword", "longsword", 1, Rules.Items.Get(Sword));
     static readonly Weapon Apex = Blade with { Name = "Golden Apex" };
+    static readonly Cause Moneyshot = Item("weapon-masterwork-moneyshot-40-olmyt-abrei-hmsth-s1") with { Name = "Moneyshot" }, Keening = Item("weapon-masterwork-keening-40-elmyt-abrei-hmbir-s1") with { Name = "Keening" },
+        AnvilHammer = Item("weapon-masterwork-anvil-hammer-40-hfmyt-abrei-rtrei-s1") with { Name = "Anvil Hammer" }, Vampiric = Item("armor-forged-brigandine-1-vpiro-vplin-vpiro-s0"), Rootbark = Item("armor-masterwork-rootbark-100-elmyt-hmwma-elhel-s2");
+    static Weapon Of(Cause weapon) => new(weapon.Name, "x", 1, Rules.Items.Get(weapon.Id));
+    static readonly Cause Balancer = Item("armor-masterwork-connected-balancer-40-bbmyt-abslk-abbor-s1"), Sunder = Item("weapon-masterwork-sunder-40-hfmyt-abrei-rtrei-s1") with { Name = "Exalted Sunder" };
     static readonly Cause Spikes = Item("armor-forged-scale-armor-30-hmbor-abraw-abraw-s0");
 
     static StrikeLanded Lands(string by, string target, bool offHand = false, bool critical = false, Weapon? with = null) => new(by, target, with ?? Blade, offHand, critical);
@@ -72,6 +77,8 @@ public class BattleStoryTests
     static HpLost Cut(string id, double amount, string by, double absorbed = 0) => Lost(id, amount, new(CauseKind.Item, Sword, Blade.Name), by, absorbed, "physical");
     static HpRestored Healed(string id, double amount, Cause cause) => new(id, amount, cause, id);
     static EffectBegan Began(string id, string key, string name, BattleEffect effect, int? turns = null, string? by = null) => new(id, new(key, name, effect) { By = by }) { Turns = turns };
+
+    static readonly EffectBegan Burns = Began(Foe, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You);
 
     // ---------- The table ----------
 
@@ -85,7 +92,7 @@ public class BattleStoryTests
     internal static IReadOnlyList<Entry> Table { get; } =
     [
         // The battle and its turns.
-        Says("Combat begins against Bandit Captain, Highway Bandit, Highway Bandit.", "Combat begins against Bandit Captain, Highway Bandit ×2.", new BattleBegan()),
+        Says("Combat begins against Bandit Captain, Highway Bandit ×2.", "Combat begins against Bandit Captain, Highway Bandit ×2.", new BattleBegan()),
         Says("Your turn — 5 AP.", "Your turn — 5 AP.", new TurnBegan(You, 5)),
         Says("Enemy 1's turn — 5 AP.", "Enemy 1's turn — 5 AP.", new TurnBegan(Foe, 5)),
         Says("You ends their turn.", "You end your turn.", new TurnEnded(You)),
@@ -99,6 +106,8 @@ public class BattleStoryTests
         Says("You is caught in the traps and loses 1 AP.", "You are caught in the traps and lose 1 AP.", new ActionPointsLost(You, 1, ActionPointLoss.Traps)),
         Says(None, "Enemy 1 is shocked and loses 1 AP.", new ActionPointsLost(Foe, 1, ActionPointLoss.Shock)),
         Says("You gains 1 AP from the Hourglass of Haste.", "You gain 1 AP from the Hourglass of Haste.", new ActionPointsGained(You, 1, Worn("hourglass-of-haste"))),
+        Says(None, "You gain 1 AP from Warden's Bell.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "Warden's Bell"))),
+        Says(None, "You gain 1 AP from The Last Word.", new ActionPointsGained(You, 1, new(CauseKind.Item, "x", "The Last Word"))),
         Says(None, "Enemy 1 recovers 1 AP with Rally the Line.", new ActionPointsGained(Foe, 1, Rally)),
         Says("You keeps their footing: no AP lost.", "You keep your footing: no AP lost.", new FootingKept(You)),
         Says(None, "Rally the Line brings your next turn closer.", new MeterPushed(You, 100, Rally)),
@@ -145,6 +154,22 @@ public class BattleStoryTests
         Says(None, "Exalted Balancer spreads 6 healing from you over 1 ally.", new BurdenShared(You, 6, 6, 1, true, new(CauseKind.Item, "x", "Exalted Balancer"))),
         Says(None, "Exalted Balancer takes 6 damage off Mira Fenwick; no ally shares it.", new BurdenShared(Mira, 6, 0, 0, false, new(CauseKind.Item, "x", "Exalted Balancer"))),
 
+        // What an attack does is told with the strike it belongs to, whatever it hits first.
+        Says("You attacks Enemy 1 with Longsword: 0 damage. / Longsword splashes 6 damage to Enemy 2.", "You attack Enemy 1 with Longsword: 0 damage. / Longsword splashes 6 damage to Enemy 2.", Lands(You, Foe), Cut(Other, 6, You)),
+        Says(None, "You attack Enemy 1 with Longsword: 0 damage. / Divine Smite deals 7 additional Holy damage to Enemy 1.", Lands(You, Foe), Lost(Foe, 7, Class("x", "Divine Smite"), You, element: "holy")),
+        Says(None, "You attack Enemy 1 with Longsword: 0 damage. / Longsword strikes Enemy 1 again: 12 damage.", Lands(You, Foe), new StruckAgain(You, Foe, Blade), Cut(Foe, 12, You)),
+        Says(None, "You attack Enemy 1 with Longsword: 0 damage. / Burning Brand sets Enemy 1 burning. / Longsword strikes Enemy 1 again: 0 damage. / Burning Brand sets Enemy 1 burning.",
+            Lands(You, Foe), Burns, new StruckAgain(You, Foe, Blade), Burns),
+        Says("Moneyshot's fifth attack pays out: +50% damage.", "Moneyshot's fifth attack pays out: +50% damage.", new PowerReleased(You, 50, Moneyshot)),
+        Says("Moneyshot echoes 6 damage to Enemy 2.", "You attack Enemy 1 with Moneyshot: 0 damage. / Moneyshot echoes 6 damage to Enemy 2.", Lands(You, Foe, with: Of(Moneyshot)), Lost(Other, 6, Moneyshot, You, element: "physical")),
+        Says("Keening echoes 6 unreducible damage to Enemy 2.", "You attack Enemy 1 with Keening: 0 damage. / Keening echoes 6 unreducible damage to Enemy 2.", Lands(You, Foe, with: Of(Keening)), Lost(Other, 6, Keening, You, element: "physical")),
+        Says("Anvil Hammer deals 6 additional damage from Armor.", "You attack Enemy 1 with Anvil Hammer: 20 damage. / Anvil Hammer deals 6 additional damage from Armor.",
+            Lands(You, Foe, with: Of(AnvilHammer)), Lost(Foe, 20, AnvilHammer, You, element: "physical"), Lost(Foe, 6, AnvilHammer, You, element: "physical")),
+        Says(None, "You attack Enemy 1 with Longsword: 23 damage. / Longsword deals 5 additional damage to Enemy 1.", Lands(You, Foe), Cut(Foe, 23, You), Cut(Foe, 5, You)),
+        Says("Fire Cloak retaliates for 5 fire damage.", "Cinder Cloak turns 5 Fire damage back on Enemy 1.", Lost(Foe, 5, Lasting("item:cloak", "Cinder Cloak"), Mira, element: "fire")),
+        // One a fighter called has its own name, whoever it fights for.
+        Says("Enemy summon-3 attacks You: 5 damage.", "Bone Servant attacks you: 5 damage.", Lands(Bones, You), Cut(You, 5, Bones)),
+
         // HP, Mana and the like.
         Says("You restores 20 HP with Potion of Health.", "You restore 20 HP with Potion of Health.", new ItemUsed(You, You, Pack("potion-of-health"), 4), Healed(You, 20, Pack("potion-of-health"))),
         Says("You restores 20 HP and 10 Mana with Panacea.", "You restore 20 HP and 10 Mana with Panacea.", Healed(You, 20, Pack("panacea")), new ManaRestored(You, 10, Pack("panacea"))),
@@ -153,6 +178,9 @@ public class BattleStoryTests
         Says("Enemy 1 restores 12 Mana.", "Enemy 1 restores 12 Mana.", new ManaRestored(Foe, 12, Own)),
         Says("You drinks 5 HP through the Bloodmoon Chalice.", "You drink 5 HP through the Bloodmoon Chalice.", Healed(You, 5, Worn("bloodmoon-chalice"))),
         Says("Enemy 1 drains HP through Leech Hook.", "Enemy 1 drains HP through Leech Hook.", Healed(Foe, 5, Worn("leech-hook"))),
+        Says("You drinks 5 HP through Vampiric armor.", $"You drink 5 HP through {Vampiric.Name}.", Healed(You, 5, Vampiric)),
+        Says("You regains 5 HP with Fleeting Rootbark.", $"You regain 5 HP with {Rootbark.Name}.", Healed(You, 5, Rootbark)),
+        Says(None, "You restore 20 HP with Potion of Health. / You restore 10 Mana with Panacea.", Healed(You, 20, Pack("potion-of-health")), new ManaRestored(You, 10, Pack("panacea"))),
         Says("Soulharvest Sickle: You restores 5 HP.", "Soulharvest Sickle: you restore 5 HP.", Healed(You, 5, Worn("soulharvest-sickle"))),
         Says("You recovers 5 HP with Second Wind.", "You recover 5 HP with Second Wind.", Healed(You, 5, Worn("second-wind"))),
         Says("Undying Draught ends: You recovers 60 HP.", "Undying Draught ends: you recover 60 HP.",
@@ -161,14 +189,17 @@ public class BattleStoryTests
         Says("Enemy 1 meditates and restores 0 Mana.", "Enemy 1 meditates and restores 0 Mana.", new Meditated(Foe, 1)),
         Says("You exchanges 20 HP for 30 Mana with Blood Channel.", "You exchange 20 HP for 30 Mana with Blood Channel.", Lost(You, 20, Class("x", "Blood Channel"), You), new ManaRestored(You, 30, Class("x", "Blood Channel"))),
         Says("You gives 20 HP to heal Mira Fenwick by 35.", "You give 20 HP to heal Mira Fenwick by 35.", Lost(You, 20, Class("x", "Blood Transfusion"), You), Healed(Mira, 35, Class("x", "Blood Transfusion"))),
+        Says("Enemy 1 gives 20 HP to heal Enemy 2 by 35.", "Enemy 1 gives HP to heal Enemy 2.", Lost(Foe, 20, Class("x", "Blood Transfusion"), Foe), Healed(Other, 35, Class("x", "Blood Transfusion"))),
         Says(None, "You give 20 HP for Rally the Line.", Lost(You, 20, Rally, You)),
         Says(None, "You lose 20 HP to Rally the Line.", Lost(You, 20, Rally)),
         Says(None, "You lose 12 Mana to Rally the Line.", new ManaLost(You, 12, Rally, null)),
+        Says(None, "You lose 12 Mana to Rally the Line.", new ManaLost(You, 12, Rally, You)),
         Says(None, "Your Immortal Body absorbs 12 damage with Mana.", new ManaLost(You, 12, Class("lich"), Foe)),
         Says(None, "World Ender burns 12 Mana from Enemy 1.", new ManaLost(Foe, 12, Class("x", "World Ender"), You)),
         Says("Exalted Sunder drains 12 Mana and shares it among the party.", "Exalted Sunder drains 12 Mana from Enemy 1 and shares it among the party.",
-            new ManaLost(Foe, 12, Item("weapon-masterwork-sunder-40-hfmyt-abrei-rtrei-s1") with { Name = "Exalted Sunder" }, You),
-            new ManaRestored(You, 6, Item("weapon-masterwork-sunder-40-hfmyt-abrei-rtrei-s1") with { Name = "Exalted Sunder" }), new ManaRestored(Mira, 6, Item("weapon-masterwork-sunder-40-hfmyt-abrei-rtrei-s1") with { Name = "Exalted Sunder" })),
+            new ManaLost(Foe, 12, Sunder, You),
+            new ManaRestored(You, 6, Sunder), new ManaRestored(Mira, 6, Sunder)),
+        Says("Exalted Sunder drains 12 Mana and shares it among the party.", "Exalted Sunder drains 12 Mana from you and shares it among the enemies.", new ManaLost(You, 12, Sunder, Foe), new ManaRestored(Foe, 12, Sunder)),
         Says(None, "You restore Ki (3/4).", new KiRestored(You, 1, 3, Rally)),
         Says(None, "You gain 2 Blood Supplies (3 left).", new BloodSuppliesChanged(You, 2, 3, Rally)),
         Says(None, "Mira Fenwick uses 1 Blood Supply (0 left).", new BloodSuppliesChanged(Mira, -1, 0, Rally)),
@@ -183,6 +214,8 @@ public class BattleStoryTests
             new PowerReleased(You, 20, new(CauseKind.Item, "weapon-masterwork-quasar-jet-40-rtmyt-abrei-rtrei-s1", "Exalted Quasar Jet"))),
         Says("You releases Flawless Seventh Cycle: +20% damage (2 charges).", "You release Flawless Seventh Cycle: +20% damage (2 charges).",
             new PowerReleased(You, 20, new(CauseKind.Item, "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1", "Flawless Seventh Cycle"))),
+        Says("You releases Flawless Seventh Cycle: +200% damage (7 charges).", "You release Flawless Seventh Cycle: +200% damage (7 charges).",
+            new PowerReleased(You, 200, new(CauseKind.Item, "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1", "Flawless Seventh Cycle"))),
         Says(None, "All Things Random strengthens your blow: +12.3% damage.", new PowerReleased(You, 12.345, Class("x", "All Things Random"))),
         Says("Phantom Step Anklet: You's next weapon attack deals +30% damage.", "Phantom Step Anklet: your next weapon attack deals +30% damage.", new AttackReadied(You, 30, new(CauseKind.Item, "x", "Phantom Step Anklet"))),
         Says("You's Fleeting Rootbark turns to Autumn.", "Your Fleeting Rootbark turns to Autumn.", new SeasonTurned(You, "Autumn", new(CauseKind.Item, "x", "Fleeting Rootbark"))),
@@ -196,6 +229,8 @@ public class BattleStoryTests
         Says("You suffers 5 poison damage.", "You suffer 5 poison damage (2 absorbed).", Lost(You, 5, Lasting("poison:enemy-1", "Venom"), Foe, 2, "nature"), new EffectEnded(You, new("poison:enemy-1", "Venom", new BattleEffect.Poison(5)))),
         Says("You loses 5 HP to Burning Brand.", "You lose 5 HP to Burning Brand.", Lost(You, 5, Lasting("artifact-burn:enemy-1", "Burning Brand"), Foe, element: "fire")),
         Says("Enemy 1 loses HP to Burning Brand.", "Enemy 1 loses HP to Burning Brand.", Lost(Foe, 5, Lasting("artifact-burn:player", "Burning Brand"), You, 3, "fire")),
+        Says(None, "You lose 5 HP to Burning Brand (3 absorbed).", Lost(You, 5, Lasting("artifact-burn:enemy-1", "Burning Brand"), Foe, 3, "fire")),
+        Says(None, "You suffer 5 poison damage. / Panacea removes Venom from you.", Lost(You, 5, Lasting("poison:enemy-1", "Venom"), Foe, element: "nature"), new EffectCured(You, new("poison:enemy-1", "Venom", new BattleEffect.Poison(5)), Pack("panacea"))),
         Says("You loses 40 HP as Berserker's Brew ends.", "You lose 40 HP as Berserker's Brew ends.",
             Lost(You, 40, Lasting("item:b", "Berserker's Brew")), new EffectEnded(You, new("item:b", "Berserker's Brew", new BattleEffect.DelayedLoss(20)))),
         Says("Burning Brand sets Enemy 1 burning.", "Burning Brand sets Enemy 1 burning.", Began(Foe, "artifact-burn:player", "Burning Brand", new BattleEffect.Burn(5), 2, You)),
@@ -220,10 +255,19 @@ public class BattleStoryTests
         Says("You gains Elixir of Ascendance for 3 turns. (twice)", "You gain Elixir of Ascendance for 3 turns.",
             Began(You, "item:x", "Elixir of Ascendance", new BattleEffect.AttributePercent(null, 20), 3, You), Began(You, "item:x", "Elixir of Ascendance", new BattleEffect.SpellPowerPercent(20), 3, You)),
         Says("Berserker's Brew fades and takes its toll on You.", "Berserker's Brew fades and takes its toll on you.", Began(You, "Berserker's Brew:aftermath", "Berserker's Brew (toll)", new BattleEffect.DefensePercent("armor", -20), 2, You)),
+        Says(None, "Viper Flask poisons Enemy 1 for 3 turns.", Began(Foe, "item:x", "Viper Flask", new BattleEffect.HealingPercent(-25), 2, You), Began(Foe, "item:x", "Viper Flask", new BattleEffect.Poison(12, 3), 3, You)),
+        Says(None, "Bulwark Potion wraps you in a 30 HP barrier.", Began(You, "item:x", "Bulwark Potion", new BattleEffect.DefensePercent("armor", 5), 3, You), Began(You, "item:x", "Bulwark Potion", new BattleEffect.TimedBarrier(30), 3, You)),
+        Says(None, "You gain Barkskin Tonic for 3 turns. / You gain Elixir of Ascendance for 2 turns.",
+            Began(You, "item:x", "Barkskin Tonic", new BattleEffect.DefensePercent("armor", 20), 3, You), Began(You, "item:y", "Elixir of Ascendance", new BattleEffect.SpellPowerPercent(20), 2, You)),
         Says("Bulwark Potion wraps You in a 30 HP barrier.", "Bulwark Potion wraps you in a 30 HP barrier.", Began(You, "item:x", "Bulwark Potion", new BattleEffect.TimedBarrier(30), 3, You)),
         Says(None, "You, Mira Fenwick and Grey Wolf gain Rally the Line for 2 turns.",
             Began(You, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You),
             Began(Wolf, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You)),
+        Says(None, "You and Mira Fenwick gain Rally the Line for 2 turns. / Grey Wolf gains Rally the Line for 3 turns.",
+            Began(You, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(You, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
+            Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 2, You), Began(Mira, "hero:rally", "Rally the Line", new BattleEffect.SpellPowerPercent(10), 2, You),
+            Began(Wolf, "hero:rally", "Rally the Line", new BattleEffect.DamagePercent(10), 3, You)),
+        Says(None, "You gain Watchtower for 2 turns.", Began(You, "watchtower", "Watchtower", new BattleEffect.DamagePercent(10), 2, You)),
         Says("You is stunned by Rally the Line.", "You are stunned by Rally the Line.", Began(You, "hero:rally:stun", "Stunned", new BattleEffect.Stun(), 1, Foe)),
         Says("You challenges Enemy 1 to a protected duel.", "You challenge Enemy 1 to a protected duel.", Began(You, "hero:x:duel", "Duel", new BattleEffect.Duel(Foe), 2, You), Began(Foe, "hero:x:duel", "Duel", new BattleEffect.Duel(You), 2, You)),
         Says("You guards Mira Fenwick with Interpose.", "You guard Mira Fenwick with Interpose.", Began(Mira, "hero:x:ward", "Interpose", new BattleEffect.Guarded(), 2, You)),
@@ -232,6 +276,9 @@ public class BattleStoryTests
         Says("You correctly foretold Enemy 1's guard action and gains 20% Armor and Evasion.", "You correctly foretold Enemy 1's defense and gain 20% Armor and Evasion.",
             new ForetellingTold(You, Foe, "defend", true, Rally), Began(You, "foretelling", "Foretell", new BattleEffect.DefensePercent("armor", 20), 1, You)),
         Says("Enemy 1 incorrectly foretold You's skill action and gains 10% Armor and Evasion.", "Enemy 1 incorrectly foretold what you would do.", new ForetellingTold(Foe, You, "skill", false, Rally)),
+        Says("Paralytic Toxin stuns Enemy 1.", "Paralytic Toxin stuns Enemy 1.", Began(Foe, "item:consumable-paralytic-toxin", "Stunned", new BattleEffect.Stun(), 1, You)),
+        Says(None, "Panacea removes Venom from you. / Panacea removes Venom from Mira Fenwick.", new EffectCured(You, new("x", "Venom", new BattleEffect.Poison(5)), Pack("panacea")),
+            new EffectCured(You, new("y", "Venom", new BattleEffect.HealingPercent(-5)), Pack("panacea")), new EffectCured(Mira, new("x", "Venom", new BattleEffect.Poison(5)), Pack("panacea"))),
         Says("Cleansing Bead washes Poisoned from You.", "Cleansing Bead washes Venom from you.", new EffectCured(You, new("x", "Venom", new BattleEffect.Poison(5)), Worn("cleansing-bead"))),
         Says("Panacea removes Venom, Hexed from You.", "Panacea removes Venom and Hexed from you.",
             new EffectCured(You, new("x", "Venom", new BattleEffect.Poison(5)), Pack("panacea")), new EffectCured(You, new("y", "Hexed", Status("hexed")), Pack("panacea"))),
@@ -245,6 +292,17 @@ public class BattleStoryTests
         Says(None, "Sonic Clap staggers you: 1 AP lost on your next turn.", new LossAwaits(You, 1, ActionPointLoss.Stagger, Class("x", "Sonic Clap"))),
         Says(None, "Enemy 1 resists the binding of Rootbind Net.", new LossRefused(Foe, ActionPointLoss.Roots, new(CauseKind.Item, "x", "Rootbind Net"))),
         Says(None, "You shrug off Sonic Clap.", new LossRefused(You, ActionPointLoss.Stagger, Class("x", "Sonic Clap"))),
+
+        // Said by what brought it, or by an icon alone.
+        Says("You's Fleeting Rootbark turns to Autumn.", "Your Fleeting Rootbark turns to Autumn.", new SeasonTurned(You, "Autumn", new(CauseKind.Item, "x", "Fleeting Rootbark")), Began(You, "wearer-season", "Autumn", new BattleEffect.DamagePercent(10), null, You)),
+        Says(None, "", Began(You, "wraithguard:protection", "Wraithguard", new BattleEffect.DamageTakenPercent(-10), null, You)),
+        Says(None, "", Began(You, "foretelling", "Foretell", new BattleEffect.DefensePercent("armor", 20), 1, You)),
+        Says(None, "", Began(Foe, "poison:player", "Venom", new BattleEffect.Poison(5), 3, You)),
+        Says(None, "", Began(You, "echo", "Echo Strike", new BattleEffect.DamagePercent(10), 1, You)),
+        Says(None, "", Began(You, "equipment:x:slayer", "Royal Trident", new BattleEffect.AttributePercent(null, 5), 1, You)),
+        Says(None, "", new KillCredited(You, Foe, 2)),
+        Says(None, "", new EscapeTried(You, 45, true, 4)),
+        Says(None, "Exalted Balancer spreads 6 damage from you over 1 ally.", new BurdenShared(You, 6, 6, 1, false, Balancer with { Name = "Exalted Balancer" }), Lost(Mira, 6, Balancer)),
 
         // Reactions of the elements: what one ends and does is in its line.
         Says(None, "You set off Melt on Enemy 1 (Chilled): +40% damage. / Scorch deals 14 Fire damage to Enemy 1.", new ElementsReacted(You, Foe, new(CauseKind.Reaction, "melt", "Melt"), ["chilled"], 40),

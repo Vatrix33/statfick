@@ -79,7 +79,7 @@ sealed class BattleStory
         /// <summary>"attack" for the hero and for several, "attacks" for anybody else.</summary>
         public string Does(string verb) => You || Many ? verb : verb switch
         {
-            [.., 's', 's'] or [.., 's' or 'c', 'h'] => verb + "es",
+            [.., 's', 's' or 'h'] => verb + "es",
             [.., not ('a' or 'e' or 'o' or 'u'), 'y'] => verb[..^1] + "ies",
             _ => verb + "s",
         };
@@ -229,8 +229,7 @@ sealed class BattleStory
         }),
         RoseAgain(var id, var hp, var cause) => Note($"{cause.Name}: {Named(id).Them} {(cause.Kind == CauseKind.Item ? "" : $"{Named(id).Does("fall")}, and ")}{Named(id).Does("rise")} again at {Number(hp)} HP."),
         PlumeKindled(var id, _, var cause) => Note($"{cause.Name} smoulders for {Named(id).Them}."),
-        // What a rune keeps off is in its trap's line.
-        DamageSoftened(var id, _, { Kind: CauseKind.Item } cause) => Note($"{cause.Name} softens the first blow against {Named(id).Them}."),
+        DamageSoftened(var id, _, var cause) => Note($"{cause.Name} softens the first blow against {Named(id).Them}."),
         BurdenShared shared => (shared.Healing ? LineKind.Heal : LineKind.Hit, Burden(shared)),
         KillCredited(var id, _, KillsTold) => (LineKind.Fall, $"{Named(id).Subject} {Named(id).Has} defeated at least {KillsTold} enemies in one combat."),
 
@@ -251,7 +250,7 @@ sealed class BattleStory
         EffectRefused refused => Note(Refused(refused)),
         NothingToCure(var id, var cause) => Note($"{cause.Name} finds nothing to cure on {Named(id).Them}."),
 
-        LossAwaits(var id, var amount, var loss, var cause) => Note($"{cause.Name} {(loss == ActionPointLoss.Roots ? "roots" : loss == ActionPointLoss.Traps ? "trips" : "staggers")} {Named(id).Them}: {LostNextTurn(id, amount)}."),
+        LossAwaits(var id, var amount, var loss, var cause) => Note($"{cause.Name} {(loss == ActionPointLoss.Roots ? "roots" : "staggers")} {Named(id).Them}: {LostNextTurn(id, amount)}."),
         LossRefused(var id, var loss, var cause) => Note(loss == ActionPointLoss.Roots ? $"{Named(id).Subject} {Named(id).Does("resist")} the binding of {cause.Name}." : $"{Named(id).Subject} {Named(id).Does("shrug")} off {cause.Name}."),
         LossesLifted(var id, _, var cause) => Note($"{cause.Name} frees {Named(id).Them}: no AP lost on {Named(id).Their} next turn."),
         ActionPointsLost(var id, var amount, var loss) => Note($"{Named(id).Subject} {loss switch
@@ -329,7 +328,7 @@ sealed class BattleStory
     string Released(PowerReleased released)
     {
         var (id, percent, cause) = released;
-        var damage = $"+{Number(Math.Round(percent, 1))}% damage";
+        var damage = $"+{Number(percent)}% damage";
         if (Has<DamageCharge>(cause) is { } charge)
             return $"{Named(id).Subject} {Named(id).Does("release")} {cause.Name}: {damage} ({Count(percent == charge.FullBonusPercent ? charge.Maximum : Math.Round(percent / charge.Amount), "charge")}).";
         return Has<CriticalChainDamagePercent>(cause) is not null ? $"{cause.Name} releases its gathered light: {damage}."
@@ -381,12 +380,7 @@ sealed class BattleStory
     {
         var (id, cause) = (lost.Fighter, lost.Cause);
         // It is on them, or something in these events took it away.
-        var effect = Of(id)?.Effects.Concat(_events.Select(one => one switch
-        {
-            EffectEnded ended when ended.Fighter == id => ended.Effect,
-            EffectCured cured when cured.Fighter == id => cured.Effect,
-            _ => null,
-        }).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss)?.Effect;
+        var effect = Of(id)?.Effects.Concat(_events.Select(one => one is EffectEnded ended ? ended.Effect : one is EffectCured cured ? cured.Effect : null).OfType<TimedEffect>()).FirstOrDefault(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.Poison or BattleEffect.Status or BattleEffect.DelayedLoss)?.Effect;
         return effect switch
         {
             BattleEffect.Poison => $"{who.Subject} {who.Does("suffer")} {Damage(lost, kind: "poison ")}.",
