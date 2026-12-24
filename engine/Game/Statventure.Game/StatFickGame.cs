@@ -158,6 +158,7 @@ public sealed class StatFickGame : Application
         SettingsLoaded?.Invoke(settings);
         _mods.Attach(settings);
         var session = new GameSession(storage, settings, data);
+        session.PrepareWorld();
         var random = GameRandom.FromSystem();
         Log.Info("Game", $"the run's random seed {random.Seed}");
         var ui = GameUi.Load(this, settings, data);

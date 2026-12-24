@@ -6118,6 +6118,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   before step E2, which has every number they were heard with. Each matches Chromium, and the renders the user heard come out of
   the committed pack byte for byte. GM4-102 recorded: the mix stays, and is measured again at D3 and E2.
   `Docs/Audio.md`, "The map's and the weather's sounds"; `Docs/Game/World.md`, "The sounds" and "How it works", C9.
+- **GM4 step B3: the world in the save (2026-12-24, on the branch `gm4-save`, on step B2's `7345df27`):** `save.game`
+  version 3 with the hero's world (`world.state`, `world.carriage`): the weather's seed, the minute, the place in its
+  region's own units, the journey, the regions and caravans opened, the carriage, the kilometres and trips. A character
+  without one gets it when it is opened, and it is written at once; the characters of GM1 to GM3 are otherwise as they
+  were. What is broken in a saved world is mended silently as in the old game (116 cases of the oracle, five departures
+  on purpose), and a hero whose region a removed mod brought is put on the nearest known ground. GM5's battle and GM6's
+  shops can go into the save after this step: `Docs/Game/World.md`, "How it works", "B3", lists what they have to do.
+  31 new game tests, 113 mutations, all noticed; the full runs' counts follow (B3-COUNTS).
 
 ## Milestones
 

@@ -3745,3 +3745,8 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
 - **2026-12-24, GM4 step C9 done: the map's and the weather's sounds (the branch `gm4-sounds`, on B9, C9-COUNTS):** steps, hooves,
   the boat, the caravan, rain, thunder, wind, hail, a destination set, an arrival and a region entered for the first time, chosen
   by the user by ear (GM4-109 to GM4-120). When each plays is step E2's.
+- **2026-12-24, GM4 step B3 done: the world in the save (the branch `gm4-save` on step B2's commit):** a character's
+  file now holds the time, the place, the journey, what they have opened, their carriage and the weather's seed.
+  Characters made before open on Day 1, 08:00, in Alderkeep, otherwise as they were. A mod taken out doesn't cost a
+  save: the hero stands on the nearest known ground. The other session's battle (GM5-P14) and shops (GM6-P10) can go
+  into the save after this step. The full runs' counts follow (B3-COUNTS). `Docs/Game/World.md`, "How it works", "B3".

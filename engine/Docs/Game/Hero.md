@@ -3097,7 +3097,7 @@ two versions are in `Data/Records/Layouts/save.game.txt`; fixtures: GM1's `ser-a
 still GM1's character file byte for byte) and version 2's `ser-alrik-new-hero` (what version 1 upgrades to, equal to it)
 and `ser-alrik-played` (a played hero with a look). A character file is the save's JSON form: GM2's carries the sheet and
 the look (`{ "$types": { "save.game": 2, "actor.sheet": 1, …, "look.hero": 1 }, "name": …, "hero": { … }, "look": { … } }`;
-no look: the key left out).
+no look: the key left out). Version 3 adds the hero's world (GM4 step B3: `Docs/Game/World.md`, "How it works", "B3").
 
 **The correction on opening (the user's Q45)** (`Actors/SheetCorrection.cs`, `SaveGame.Corrected()`): the old
 `normalizeCharacter` (`app.js` 1399–1563) for the record's fields, in its order: the race's id through `slugify` (now

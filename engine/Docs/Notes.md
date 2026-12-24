@@ -1626,6 +1626,17 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - Gotcha: the highest sample of a noise patch depends on the place in the noise, by 3 dB for a thud and 10 for a drop. A limit on
     it needs many draws.
   - Gotcha: noise hardly compresses. A reference render of a long low sound at 22,050 Hz is less than half the size.
+- 2026-12-24 (the PC, a worker on the branch `gm4-save`): **GM4 step B3, the world in the save** (`Docs/Game/World.md`,
+  "How it works", "B3", with what a later part of the save has to do). Gotchas:
+  - `HeroFlowPlanTests` takes 5½ minutes in a Debug run by itself, so a filter with `HeroFlow` looks as if it hung.
+    `-- xUnit.DiagnosticMessages=true xUnit.LongRunningTestSeconds=10` names the test that is running.
+  - `Assert.Equal` on two tuples compares lists inside them by reference: compare the lists on their own.
+  - The end-to-end flow reads the session's log line by line (`end_to_end.py`): a new line there needs a look at every
+    `messages(log, "Session")`, and a new write at every `slot_times`. No suite notices.
+  - `PickerScreenTests` print file names that aren't UTF-8: a `grep` in a run's pipe takes the log for binary and stops
+    there without the summary, so failures after it are lost. Use `grep -a`.
+  - A test that opens a character with data but without `world.pak` has no world, one with it always has: compare
+    `Session.Current` with the world it was given.
 
 ## Found elsewhere (not fixed)
 

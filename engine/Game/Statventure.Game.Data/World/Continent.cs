@@ -32,6 +32,19 @@ public sealed class Continent
     /// <summary>The region with an id; a <see cref="KeyNotFoundException"/> for one there isn't.</summary>
     public ContinentRegion Region(string id) => _byId[id];
 
+    /// <summary>The region with an id (one a save names); null for one there isn't.</summary>
+    public ContinentRegion? Find(string? id) => id != null && _byId.TryGetValue(id, out var region) ? region : null;
+
+    /// <summary>The settlement with an id, of whatever region; null for one there isn't.</summary>
+    public WorldPlace? Place(string? id)
+    {
+        foreach (var region in _regions)
+            foreach (var place in region.Record.Places)
+                if (place.Id == id)
+                    return place;
+        return null;
+    }
+
     /// <summary>The numbers that hold for the whole continent.</summary>
     public WorldContinent Record => _continent;
 
@@ -71,6 +84,28 @@ public sealed class Continent
     /// <summary>The same by a region's rules at a point in its own units, wherever it lies: past the region's own ground too, as far as its rules are asked for there (a way's steps, the old game's saves).</summary>
     public ContinentGround GroundAt(ContinentRegion region, WorldPoint local, TravelBonus bonus = default, IReadOnlySet<string>? classes = null) =>
         region.GroundAt(local, LandAt(region.ToContinent(local)), bonus, classes, _continent);
+
+    /// <summary>
+    /// The nearest point that can be stood on (the old <c>nearestPassable</c>): the point itself, else the first on rings of 10 to
+    /// 1,200 units, about 10 apart on each; null when there is none.
+    /// </summary>
+    public WorldPoint? NearestGround(WorldPoint point)
+    {
+        if (GroundAt(point).Passable)
+            return point;
+        for (var radius = 10; radius <= 1200; radius += 10)
+        {
+            var steps = Math.Ceiling(2 * Math.PI * radius / 10);
+            for (var k = 0; k < steps; k++)
+            {
+                var angle = k / steps * 2 * Math.PI;
+                var near = new WorldPoint(point.X + Math.Cos(angle) * radius, point.Y + Math.Sin(angle) * radius);
+                if (GroundAt(near).Passable)
+                    return near;
+            }
+        }
+        return null;
+    }
 
     /// <summary>
     /// Where a beaten hero of a region is brought: its settlement nearest to the point; where none there lets the hero in, the one of

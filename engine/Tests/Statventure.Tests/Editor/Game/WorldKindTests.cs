@@ -186,7 +186,7 @@ public class WorldKindTests
     {
         var types = GameLibraryLoader.Run.Kinds(GameLibrary.Read(GameTesting.BuiltLibrary)).Types;
         var world = types.ByName.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).Select(t => RecordShape.Of(t.Value)).ToList();
-        Assert.Equal(49 + 10, world.Count);
+        Assert.Equal(49 + 10 + 2, world.Count);
         foreach (var shape in world)
             foreach (var field in shape.Fields)
                 Assert.False(string.IsNullOrEmpty(field.Help), $"{shape.Name}.{field.Name} has no help");

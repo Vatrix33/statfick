@@ -863,7 +863,8 @@ public class WorldRecordTests
     public void NoWorldLayoutHoldsAnotherRecordsValues()
     {
         var world = LibraryRecords.Types.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).ToList();
-        Assert.Equal(49 + 10, world.Count);
+        // The world's 59 and the save's two (step B3), whose own fields begin as nothing too.
+        Assert.Equal(49 + 10 + 2, world.Count);
         Assert.All(world, t => Assert.DoesNotContain("= {\"", RecordSerializer.LayoutText(t.Value), StringComparison.Ordinal));
     }
 }

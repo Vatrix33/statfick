@@ -801,7 +801,8 @@ one `Hypot` written out as V8's and `JsMath.Pow` (GM4-P19), so a way's minutes c
 `world.state` version 1 holds: the minute; the time speed; region id and local position; destination and route in
 continent points; regions entered; castle cities whose caravan is open; the carriage (owned, on, where it is parked);
 kilometres walked; trips by caravan and trips by boat (new, for GM8); the weather's 64-bit seed. The position is kept in
-its region's own units, so a region that moves takes the hero along.
+its region's own units, so a region that moves takes the hero along; since B3 the same place is kept in the continent's
+units beside it, for a region that is gone.
 
 - Later milestones add nullable fields: the kilometres at the last rest GM6, a Control Weather's overrides GM7,
   encounters GM10, the guild GM11, the sites' bosses GM13.
@@ -818,10 +819,11 @@ its region's own units, so a region that moves takes the hero along.
 
 One `WorldClock` holds the running world beside the open character, not in the window, because time also passes on the
 sheet (GM4-5). It takes real time from the event loop: every frame while travelling, at most 0.2 s a frame; every 250 ms
-idle, in whole minutes. It raises HourPassed, DayChanged, StockWindow (every 12 hours, at 00:00 and 12:00: GM6-3; the old game's were 6) and RegionEntered; later milestones
-listen. It writes through `GameSession.Change` at the old pace: every 700 ms while travelling, each idle minute, and at
-once on arrival, a trip and leaving. It stops for a battle and a hidden document. Tests drive it by hand, never by real
-time, which is also what the flaky `map-speed` check lacks (C1 finds its cause).
+idle, in whole minutes. It raises HourPassed, DayChanged, StockWindow (every 12 hours, at 00:00 and 12:00: GM6-3; the
+old game's were 6) and RegionEntered; later milestones listen. It writes through `GameSession.Change` at the old pace:
+every 700 ms while travelling, each idle minute, and at once on arrival, a trip and leaving. It stops for a battle and a
+hidden document. Tests drive it by hand, never by real time, which is also what the flaky `map-speed` check lacks (C1
+finds its cause).
 
 ### The weather (A3, B10, D6)
 
@@ -1390,7 +1392,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   limit of distance. **Done 2026-12-23.**
 - **B3 The world in the save** (a worker, M): `world.state` and `save.game` version 3 with the seed. *After:* A5, B1.
   *Checked by:* the broken worlds; GM1–GM3's fixtures open; an older save draws a seed once; a reload shows the same
-  weather.
+  weather. **Done 2026-12-24.**
 - **B4 The 17 regions' ground exported** into sources (a worker, M). *After:* A5. *Owns:* the export script, the region
   sources. *Checked by:* the exported grids equal to `createWorld`'s finished ones; patterns, tones, banks, glow and
   lettering all there.
@@ -2307,7 +2309,168 @@ which regions a line crosses that its parts were asked for, one is a first look 
 
 ### B3: the world in the save
 
-*Not done yet.*
+Done 2026-12-24. A character's file holds their world: `save.game` version 3 has the new field `world`. An open
+character always has one; what shows it, moves it and runs its clock comes with B8, C1 and D1.
+
+**Where:** `Game/Statventure.Game.Data/World/WorldState.cs` (`world.state` and `world.carriage`, both version 1),
+`Saves/SaveGame.cs` (version 3; `V2` frozen), `Continent` (`Find`, `Place`, `NearestGround`), and the game's
+`Session/GameSession.cs` (`Continent`, `PrepareWorld`, the making and correcting on opening).
+
+**What is saved** (`world.state`; everything has a default, so a field a file leaves out is a new hero's):
+
+| | Field | What |
+|---|---|---|
+| 1 | `seed` | the weather's seed, 64 bits |
+| 2 | `minute` | from the first midnight; 480 is 08:00 on day 1; 0 to 10⁹ |
+| 3 | `timeSpeed` | 0.5, 1, 1.5 or 2 |
+| 4, 5 | `region`, `position` | the region's id and the place in its own units |
+| 6 | `onContinent` | the same place in C, for when the region is gone |
+| 7, 8 | `destination`, `route` | the journey in C, the route's last point the destination; both or neither |
+| 9, 10 | `entered`, `caravans` | regions entered and castle cities whose caravan is open, ids in the order they came there |
+| 11 | `carriage` | `on`, `parkedAt` (a port's id); not set: they own none |
+| 12 to 14 | `km`, `caravanTrips`, `boatTrips` | on foot and by their own carriage; trips |
+
+The season, the date, the light and the weather follow from the minute and the seed and are never saved.
+
+**Making it.** A character without a world gets one as soon as it is opened, by whatever way: New, Start New, the backup
+used, a character file, a save of GM1 to GM3. It is Day 1, 08:00, in Alderkeep (`world/continent` says so), the seed
+from the system's source and logged (`[Session] <slot>: a new world, its weather's seed <n>`). For an older save it is
+written at once, so the seed is drawn once even when the game ends there and then; the save as it was becomes the slot's
+backup. The session makes the `Continent` on another thread while the game starts (`PrepareWorld`; 5 to 15 ms). Without
+a world in the data, or with one that can't be read (a line in the log), a character opens as before, its world
+untouched. A test sets `GameSession.WorldSeed`, and the minute through `Change`.
+
+**An older character's file.** Any new version of the save is one an earlier game can't read; that was so for versions 1
+and 2 as well. What happens to the file:
+
+- Before B3 opening a character wrote nothing. The first action wrote the file in the new version and made the older
+  file the slot's backup (`<slot>.dat.bak`); the next write, at the latest the one on leaving, replaced that backup too.
+- Since B3 the opening is the first write, for the new world. So the older file is the backup from the opening to the
+  next write, and gone after a session in which nothing was done, where before it was still the backup then. After a
+  session with one action or more there is no difference.
+- Once the clock runs (C1) a character is saved each idle minute of the game, every two seconds at 1×, so the older file
+  is gone seconds after the opening, whether or not the opening writes.
+- An earlier game shows such a character as damaged. While the backup is still the older file it offers that ("Use
+  backup"), else only "Start new" and "Back". The newer file is never overwritten: "Back" leaves it, the other two keep
+  it aside as `<slot>.dat.damaged`. So nothing is lost from the disk, but the earlier game can't open the character any
+  more, and what was played in the later one stays with the later one.
+
+Whether the older file should be kept as a copy of its own is asked of the user (with B3's report).
+
+**Correcting it** (`WorldState.Corrected(continent, classes)`), silently, on every opening, as the old `normalize`:
+
+- the minute held to 0 to 10⁹, no number the first minute; a wrong speed 1×; km and trips 0 or more;
+- regions and castle cities there aren't, and any twice, left out; the region the hero stands in and its castle city,
+  when they are in it, added;
+- the carriage off while it is parked;
+- a destination that is no point dropped with its way; the way's points that are none dropped, 2,048 kept, the
+  destination added when the way ends elsewhere;
+- the place held to the region's map and its reach (600 of its units), then: on firm ground it stays; else the nearest
+  there is (rings of 10 C out to 1,200); else the region's start; else the first region's.
+
+Nothing to correct gives the very same world, so a sound save reads and writes back byte for byte. A corrected one is
+logged and written at the next save, as the hero's numbers are.
+
+**A region that moved or is gone.** The place is in the region's own units, so an update that moves a region takes the
+hero along. When the region isn't there any more (its mod taken out), `onContinent` says where they were, and they are
+put on the nearest known ground: within 1,200 C, else at the start of the region whose map is nearest.
+
+**Otherwise than the old game, on purpose:**
+
+- A hero whose ground belongs to another region than the saved one is in the ground's region at once; there it changed
+  with the first step.
+- A carriage waiting at a port that is gone is with the hero again, not driven; there it was lost for good.
+- A journey no way leads to any more ends; there the destination stayed and the hero walked straight at it until
+  something was in the way.
+- A value of another kind (text for a number, null) makes the file no character save, as in the hero's sheet; there it
+  became the default.
+- An unknown region goes by `onContinent`; there it became the Alder Vale with the same numbers. A save without
+  `onContinent` still does that.
+
+Not carried over: the last region with music (GM4-P3), the kilometres at the last rest (GM6), the encounters' minutes
+(GM10), the guild (GM11) and the saves from before the continent, which no save of the port is.
+
+**Using it (B8, C1, D1):**
+
+- `Session.Continent` is the one continent; the planner is made from it. `World.Standing()` is the place in C.
+- `World.At(continent, point, classes)` puts the hero somewhere: the region follows, counts as entered, and a castle
+  city that lets them in opens its caravan. The journey isn't touched, nor the km; whoever moves the hero sets those
+  with it.
+- `World.Resumed(routes, bonus, classes)` once when the map takes up a saved journey: the saved way while every line of
+  it can still be walked, else the fastest now, else no journey. The session doesn't do this itself, for it has no
+  planner.
+- Save through `GameSession.Change`. The checks refuse what no rule can make: another speed, a way without a destination
+  or the other way round, a carriage driven while it is parked, numbers out of range.
+
+**What a later milestone does to put its part into the save.** `save.game` is changed by one branch at a time; take the
+next free version and field number of what is on `main` then. Two ways:
+
+*A part of its own beside the world* (GM5's battle, GM5-P14 and its step A11; GM6's stocks, learned recipes and counts,
+GM6-P10 and its step A8), a field on `save.game`:
+
+1. `Saves/SaveGame.cs`: today's fields copied into a frozen `V3` marked `[Record("save.game", 3)]`, as `V2` is;
+   `V2.Upgrade()` gives a `V3` now, `V3.Upgrade()` a `SaveGame` with the new field null. The record itself becomes
+   version 4 with `[Field(5)] [Help("…")] public BattleState? Battle { get; init; }` (its record's name is GM5's to
+   choose).
+2. The part is a record of its own, `[NotAPackKind]` and `[Record("…", 1)]`. When it holds a list it needs its own
+   `Equals`, as `WorldState` has, or a correction that changes nothing counts as one.
+3. What a removed mod or a changed rule can break in it is mended in `SaveGame.Corrected`; `GameSession.Corrected` calls
+   that and has the rules to hand over. A `[Check]` refuses only what no rule can make.
+4. Tests: `Saves/LibraryRecordLayoutTests.cs` (the types' list, the new version's block, a labelled save in the
+   fixtures' test), `Saves/SaveGameTests.cs` (the version, the fields' names, version 3's upgrade).
+   `Session/GameSessionTests.cs` reads the version from the record by itself. The new layout and fixture files are
+   written by one run of those tests with `STATVENTURE_RECORD_FIXTURES=1`; none that exists may change.
+
+For GM5's battle besides:
+
+- `GameSession.Battle` (GM5 step C2, `Session/GameSession.Battle.cs`) lives beside `Current`, while the world is in
+  `Current`. Leaving and deleting a character clear both (`Leave`, `Delete`), and every opening leaves the character
+  before it first, so none comes into another's battle or world. With A11 `Enter`, the one way every opening goes, makes
+  `Battle` from the saved one, and `SaveBattle` writes hero and battle in one change.
+- `SaveBattle` changes only the hero in the save it is given (`save with { Hero = … }`), and the clock only the world,
+  so neither undoes the other. Keep to that: never put back a `SaveGame` that was read before.
+- The clock stands while there is a battle (C1 asks `Session.Battle`), so nothing of the battle is in the world. A
+  defeat that puts the hero elsewhere uses `World.At`, in the same change as the defeat.
+
+For GM6's shops besides (`Screens/Shops/TownShops.cs`), whose seams the world fills now:
+
+- **Buying the carriage is one change of the save.** `BuyCarriage` pays with `Keep(hero)`, which saves, and then calls
+  `ICarriage.Own()`, which would save again: a game that ends between the two, or a second change that is refused,
+  leaves a hero who paid and owns nothing. `Change` keeps all of its change or none and writes the file once, so both
+  belong into one:
+
+```csharp
+_parts!.Session.Change(save => save with
+{
+    Hero = state.Hero with { Purse = ShopRules.Spend(state.Hero.Purse, TradeRules.CarriagePrice)! },
+    World = save.World! with { Carriage = new() },
+});
+```
+
+  `new()` is the old game's new carriage: owned, not driven, not parked. `CarriageNow` asks the save: no `World` is
+  `NotSoldYet`, a `World.Carriage` is `Owned`. `ICarriage`, `TownShops.Carriage` and the tests' `ShopWindow.Horse` go. A
+  test counts one `Saved` for the purchase and reads both from the file, and has a refused change leave purse and world
+  as they were.
+- The same holds for the goods, the recipes and the counts once they are saved (A8): what is paid and what is got in one
+  change.
+- `Place` is the settlement whose ground the hero stands on (`Continent.GroundAt(World.Standing())` with its zone a
+  town), none during a journey; `Minutes` is `World.Minute`; `Busy` is a battle or a `World.Destination`. All three are
+  read from the open save, not kept beside it, so they are right after every opening. C1 raises what makes an open
+  window look again.
+
+*A part of the world* (GM6's kilometres at the last rest, GM7's Control Weather, GM10's encounters, GM11's guild, GM13's
+bosses), a nullable field on `world.state`: `WorldState.V1` frozen with today's 14 fields and its `Upgrade()`, the
+record version 2 with `[Field(15)]`, the field in `Equals`, its bounds in `Corrected`; the same tests' layout file and a
+new fixture. `save.game` keeps its version, for the records inside it are versioned on their own. GM6's rest is then a
+nullable number of km, null for never, held to at most `km`.
+
+**Checked by:** `WorldStateOracleTests` (the oracle's 116 broken worlds, 91 as the old game had them, the others the
+ones named above; its 15 saved journeys), `WorldStateTests` (each field left out and out of range, moved and removed
+regions, two mods in either order, heroes put on a grid over the whole land), `GameSessionTests` (every way to open a
+character; the fixtures of GM1 to GM3), `AnEarlierGameOffersTheBackupOfALaterOnesSave`, the end-to-end flow (a new hero
+gets one world, an older one too, and neither a second). The same weather after a reload is held as the same seed and
+minute and, with A3's rules, as the weather itself over the next 24 hours (`AReloadHasTheSameSeedAndMinute`). A character
+left in a battle opens without it, in the same world.
 
 ### B4: the 17 regions' ground exported
 
@@ -2676,3 +2839,6 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-24, C9 done (the branch `gm4-sounds`, on B9; C9-COUNTS):** the map's and the weather's eleven sounds, 18 patches, chosen
   by the user (GM4-109 to GM4-120 among the decisions). With it GM4-102: the mix stays as it is and is measured again at D3 and
   E2. When each plays is E2's.
+- **2026-12-24, B3 done (the branch `gm4-save`):** the world in the save, `save.game` version 3. The characters of GM1
+  to GM3 open as they were, on Day 1 in Alderkeep. GM5's battle and GM6's shops can go into the save now ("How it
+  works", B3, says how).

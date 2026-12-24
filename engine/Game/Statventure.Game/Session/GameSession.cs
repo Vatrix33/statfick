@@ -4,7 +4,9 @@ using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
+using Statventure.Game.Data.World;
 using Statventure.Game.Mods;
+using Statventure.Game.Random;
 using Statventure.Game.Settings;
 using Statventure.Packs;
 using Statventure.Records;
@@ -61,7 +63,8 @@ public sealed record ImportResult(string? Slot, string? Problem);
 /// its name (<see cref="SlotNames"/>), a slot opened or, when its save can't be read, the damaged-save question's facts
 /// and its two answers that write (<see cref="UseBackup"/>, <see cref="StartNew"/>), every change saved (the engine's
 /// background writer, the latest state winning), the character left (saved), character files written and loaded into a
-/// new slot (Q9, Q24). <see cref="GameSettings.LastCharacter"/> names the slot last opened (Continue's). Every write of a
+/// new slot (Q9, Q24). An open character always has a world when the game's data has one (GM4 step B3): a new one is made for
+/// a character without it and saved at once. <see cref="GameSettings.LastCharacter"/> names the slot last opened (Continue's). Every write of a
 /// slot raises <see cref="SlotsChanged"/>; a write that changes the open character also <see cref="Saved"/> (the
 /// autosave dot: making and loading a character too, as the old game's <c>saveCharacter</c>), after
 /// <see cref="Opened"/> when it opens one. Used on the game's thread.
@@ -74,6 +77,7 @@ public sealed partial class GameSession
     readonly GameStorage _storage;
     readonly GameSettings _settings;
     readonly VirtualFileSystem? _data;
+    readonly Lazy<Continent?> _continent;
 
     /// <summary>
     /// The session over <paramref name="storage"/>'s slots; a <see cref="GameSettings.LastCharacter"/> that names no slot
@@ -86,6 +90,7 @@ public sealed partial class GameSession
         _storage = storage;
         _settings = settings;
         _data = data;
+        _continent = new(ReadContinent);
         if (settings.LastCharacter is { } last && !storage.Saves.Exists(last))
         {
             Log.Info("Session", $"the last character's slot {last} isn't there: nothing to continue");
@@ -109,6 +114,15 @@ public sealed partial class GameSession
     public event Action? Saved;
     /// <summary>A slot was made, written or deleted.</summary>
     public event Action? SlotsChanged;
+
+    /// <summary>The world's rules, from the game's data; null without it, or when its world can't be read. Made when first asked for (<see cref="PrepareWorld"/>).</summary>
+    public Continent? Continent => _continent.Value;
+
+    /// <summary>Makes the <see cref="Continent"/> on another thread, so the first character opened needn't wait for it.</summary>
+    public void PrepareWorld() => _ = Task.Run(() => _continent.Value);
+
+    /// <summary>Where a new world's weather seed comes from: the system's source (a test's own in its place).</summary>
+    internal Func<ulong> WorldSeed { get; set; } = () => GameRandom.FromSystem().Seed;
 
     /// <summary>The slot Continue opens: <see cref="GameSettings.LastCharacter"/> while its slot is there, else null (Continue greyed, Q16b).</summary>
     public string? ContinueSlot() => _settings.LastCharacter is { } last && Saves.Exists(last) ? last : null;
@@ -153,16 +167,16 @@ public sealed partial class GameSession
     {
         if (NameProblem(name) is { } problem)
             throw new ArgumentException(problem, nameof(name));
-        var save = new SaveGame { Name = name };
         var slot = FreeSlot(name);
         Leave();
         Log.Info("Session", $"a new character in {slot}");
-        Make(slot, save);
+        Make(slot, Corrected(slot, new SaveGame { Name = name }));
         return slot;
     }
 
     /// <summary>
-    /// Opens <paramref name="slot"/>: its save read, the open character left (saved) and it opened; or, when its save
+    /// Opens <paramref name="slot"/>: its save read, the open character left (saved) and it opened, with a world made and saved
+    /// at once when it had none (a character of GM1 to GM3); or, when its save
     /// can't be read (damaged, unreadable here, or missing beside its backup), nothing changes and the result has what the
     /// damaged-save question needs: the backup's state and time, and the name.
     /// </summary>
@@ -173,7 +187,11 @@ public sealed partial class GameSession
         if (reading.Loaded)
         {
             Leave();
-            Enter(slot, Corrected(slot, reading.Value));
+            var save = Corrected(slot, reading.Value);
+            // The seed is drawn once: not again when the game ends before the next save.
+            if (save.World != null && reading.Value.World == null)
+                Write(slot, save);
+            Enter(slot, save);
             Log.Info("Session", $"opened {slot}");
             return new OpenResult(slot, true, Name: name, NameFrom: from);
         }
@@ -215,7 +233,7 @@ public sealed partial class GameSession
             name = name[..SaveGame.MaxNameLength].TrimEnd('-');
         Leave();
         Log.Info("Session", $"{slot}: started new");
-        Make(slot, new SaveGame { Name = name });
+        Make(slot, Corrected(slot, new SaveGame { Name = name }));
     }
 
     /// <summary>Removes <paramref name="slot"/>'s save and backup (Q41 of M9; files kept aside stay), closing it first if it is open (not saved).</summary>
@@ -316,19 +334,44 @@ public sealed partial class GameSession
     /// <paramref name="save"/> as the game opens it (the user's Q45: out-of-range numbers corrected silently, as the old game's
     /// <c>normalizeCharacter</c>; <see cref="SaveGame.Corrected"/>): no message, nothing refused, nothing written until the
     /// next save; a line in the log when anything changed (<paramref name="from"/> the slot or the file). With the game's
-    /// data, a slot holding an item the hero's race can't wear is emptied too (GM3-P31), with a line of its own.
+    /// data, a slot holding an item the hero's race can't wear is emptied too (GM3-P31), and the world is corrected by the
+    /// continent, or made anew where there is none (GM4-P1), each with a line of its own.
     /// </summary>
     SaveGame Corrected(string from, SaveGame save)
     {
-        var numbers = save.Corrected();
-        if (numbers != save)
+        var corrected = save.Corrected();
+        if (corrected != save)
             Log.Info("Session", $"{from}: numbers out of range corrected as the old game did");
-        if (numbers.Hero.Gear is null || GearRules() is not { } rules)
-            return numbers;
-        var corrected = numbers.Corrected(rules.Items, rules.Context);
-        if (corrected != numbers)
+        if (corrected.Hero.Gear is not null && GearRules() is { } rules && corrected.Corrected(rules.Items, rules.Context) is var worn && worn != corrected)
+        {
             Log.Info("Session", $"{from}: items the race can't wear taken off as the old game did");
-        return corrected;
+            corrected = worn;
+        }
+        if (Continent is not { } continent)
+            return corrected;
+        if (corrected.World is null)
+        {
+            var world = WorldState.New(continent, WorldSeed());
+            Log.Info("Session", $"{from}: a new world, its weather's seed {world.Seed}");
+            return corrected with { World = world };
+        }
+        var there = corrected.Corrected(continent: continent);
+        if (there != corrected)
+            Log.Info("Session", $"{from}: the world corrected as the old game did");
+        return there;
+    }
+
+    Continent? ReadContinent()
+    {
+        try
+        {
+            return _data is { } data && data.Exists(WorldNames.Continent) ? new Continent(WorldTables.Load(data)) : null;
+        }
+        catch (DataFileException e)
+        {
+            Log.Warning("Session", $"the world can't be read: {e.Message}");
+            return null;
+        }
     }
 
     (ItemRules Items, SheetContext Context)? _gearRules;
