@@ -76,10 +76,10 @@ machine without a GPU can make; every design doc has its steps with what each ne
 - **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
   battle machine (B1), skinning once a mesh (B2: its times on the PC are owed), the old
   screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the enemies' judgement (A10), the battle's screen (C2), its stage with the figures (C4), the log (C3), its settings (C5), the first
-  samples of looks (D1) and all the sounds' candidates (D5), both off until the user has chosen. **Next**, after the choice: the other looks (D2 to D4). GM5-57 and after are built for now and wait for the user.
+  samples of looks (D1) and all the sounds' candidates (D5), both chosen on 2026-12-24 (the drawn looks; the first sound each) and still to be switched on. **Next:** that, what the user's answers change ("Decisions", GM5-57 to GM5-121), then the other looks (D2 to D4).
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
-  Apothecary's window (B4), Use in the pack (B5's first part), all of it checked against the old checks, faults and decisions and played end to end (D1's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. GM6-46 and after are built for now and wait for the user.
+  Apothecary's window (B4), Use in the pack (B5's first part), all of it checked against the old checks, faults and decisions and played end to end (D1's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. **Next:** the chosen sounds (C7) and what the user's answers change ("Decisions", GM6-46 to GM6-73).
   Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -1731,6 +1731,11 @@ the design and the tests):
   of the night: "Use my pick for now"** (not the recommendation, which was to collect them): the recommended answer is built, each marked
   "for now, to be confirmed" in the milestone's document and asked in the morning. **Unfinished work: "Yes, a second branch (Recommended)":**
   `claude/eloquent-planck-snimdz-wip` holds every worktree's state (its commits' parents); it is never merged and can be deleted later.
+- **The night's questions answered (2026-12-24, a page with all ninety, the answer line pasted into the chat):** "All as built, except: GM5-97 b; GM6-64 b; GM5-94 b; GM5-86 b; GM5-87 b; GM5-91 b;
+  GM5-92 b; GM5-93 b; GM5-95 b; GM5-69 b; GM5-74 b; GM5-102 b; GM5-78 b; GM5-61 b; GM5-62 b; GM5-116 b; GM5-117 b; GM6-65 b; GM6-66 b; GM6-67 b; GM6-48 b; GM6-52 b; GM6-55 c; GM6-62 b; GM6-63 b;
+  C7-2 b; C7-3 b; C7-4 b; C7-5 b", and for the pages with the battle's looks, its sounds and the towns' sounds: "take recommended" (`a` everywhere). What each letter means, with the options not
+  taken: `Docs/Game/Combat.md` and `Docs/Game/Towns.md`, "Decisions" (C7-1 to C7-5 are GM6-69 to GM6-73 there). Of the changed ones only GM5-97 and GM6-64 to GM6-67 were what the session
+  recommended. **Decided, not built yet:** both documents list what the answers change, in the order it is built.
 - **The mod check and names (2026-12-23, the question tool): "Yes, for all kinds (Recommended)".** An entry whose name its kind can't hold (a weapon
   type "war-scythe") is reported by the mod check too, at the start and in the editor, with the name and the rule; until now it was silently left
   out. (Not only the forge's kinds, nor only the editor's rule.) Built the same day (`ModCheck.PathRules`, `NameRule.Names`;
@@ -5919,7 +5924,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM5 step C5 (2026-12-24, the same cloud session, at night).** The battle's settings, as the old game had them: "Battle pace" and "Combat animations" in the settings window, "Speed up"
   on the stage. `Docs/Game/Combat.md`, "Step C5".
 - **GM5 steps D1 and D5 (2026-12-24, the same cloud session, at night).** The first looks of a battle in two manners (`StageEffects`, entries and drawings as data) and the battle's 33 sounds in 87
-  candidates with their wiring (`BattleSounds`; `Docs/Game/Battle-Sounds.md`). Both off until the user has chosen. `Docs/Game/Combat.md`, "Step D1", "Step D5".
+  candidates with their wiring (`BattleSounds`; `Docs/Game/Battle-Sounds.md`). Both off; chosen the same day, to be switched on. `Docs/Game/Combat.md`, "Step D1", "Step D5".
 - **GM6 step D1, its first part (2026-12-24, the same cloud session, at night).** The towns checked rule by rule (`Docs/Game/Survey/towns-checks.md`): 16 of the old checks' rules had
   no test and have one, one fault had come over (GM6-64). A day in a town in `end-to-end.sh`. `Docs/Game/Towns.md`, "Step D1, first part".
 - **GM5 step A10 (2026-12-24, the same cloud session, at night).** The enemies' judgement: every action tried on copies by the real rules, every way its draws can go; of the old
@@ -5936,7 +5941,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
-  GM6-46 and after in `Towns.md`) until the user has answered it.
+  GM6-46 and after in `Towns.md`) until the user answered it, all of them on 2026-12-24.
 
 ## Milestones
 

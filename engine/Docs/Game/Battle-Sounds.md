@@ -1,6 +1,6 @@
 # The battle's sounds: the candidates (GM5 step D5, 2026-12-24)
 
-Made and wired, not chosen: the user picks by ear. What each sound is for, when it is heard and how loud: `Combat.md`, "Step D5". When the user has chosen, the table of the chosen goes to
+**Chosen on 2026-12-24: `a` everywhere (GM5-112), to be put into the game.** GM5-116 and GM5-117 ask for new ones beside them: a knock under a blow on somebody who guards, and the traps by kind. What each sound is for, when it is heard and how loud: `Combat.md`, "Step D5". When they are in, the table of the chosen goes to
 `Docs/Audio.md`, "The game's sound effects", and this file goes.
 
 **The candidates**, 87: three for each, two for each reaction; `a` is the recommended one. The patch's level, its layers, when it ends; peak and mean loudness at 60 %; how much of its energy lies under 350 Hz (a phone's speaker loses that).
