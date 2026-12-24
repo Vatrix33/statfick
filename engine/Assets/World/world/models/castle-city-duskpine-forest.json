@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city of the Duskpine Forest",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-duskpine-forest-near",
+        "models/map/towns/castle-city-duskpine-forest-mid",
+        "models/map/towns/castle-city-duskpine-forest-far"
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # The map's models (GM4 step C7; Docs/Game/World.md, "How it works", C7): everything that stands on the world map, made by
 # the approved builders of this folder on step 9's kit (../weapon-parts/itemkit.py): step C6's trees, places and landmarks
 # (maptrees.py, mapplaces.py, maplandmarks.py) and step C7's small ones (maprelics.py, maprocks.py, mapground.py,
-# mapbuildings.py), exported as .glb with colour slots. Run inside Blender 5.2, headless, by
+# mapbuildings.py) and the regions' towns (maptowns.py), exported as .glb with colour slots. Run inside Blender 5.2, headless, by
 # Tools/Scripts/make-map-models.sh:
 #   blender -b --factory-startup -t 8 --python build.py -- <out folder> [path prefix ...]
 # writes <out folder>/<path>.glb for each model of the table (those whose path starts with a prefix given) and prints its
@@ -43,6 +43,7 @@ import maprelics as RELICS  # noqa: E402
 import maprocks as ROCKS  # noqa: E402
 import mapground as GROUND  # noqa: E402
 import mapbuildings as HOUSES  # noqa: E402
+import maptowns as TOWNS  # noqa: E402
 import maptones as TONES  # noqa: E402
 from maptrees import IM, K  # noqa: E402
 
@@ -51,19 +52,19 @@ LEVELS = ("near", "mid", "far")
 LEAN = Matrix.Diagonal((1.0, 1 / math.sin(math.radians(50.0)), 0.85 / math.cos(math.radians(50.0)), 1.0))
 # The angle an edge is hard above, as its picture had it: a place's, a relic's, a rock's; a tree's is 50, a bush's 100 (maptrees.SHARP).
 SHARP = 40.0
-SHARP_HOUSES = 30.0  # a house's and the other small buildings'
+SHARP_HOUSES = 30.0  # a house's, the other small buildings' and a region's own town's
 BUILDINGS = ("castle", "town", "church", "institute", "hearth", "ferry", "wagon")
 # The slots a settlement's garden has instead of the woods'; a slot's own colour stays that of the one it stands for.
 GARDEN = {"leaf1": "garden1", "leaf2": "garden2", "leaf3": "garden3", "green": "lawn"}
-GARDENS = ("castle", "town")
+GARDENS = ("castle", "town", *TOWNS.SETTLEMENTS)
 # A model's moving part: (its node's name, the slots its faces have, and no other's, the point it turns about).
-MOVING = {"town": ("sails", {"sail"}, (9.6, 4.35, 3.75)), "windmill": ("sails", {"lattice", "millspar"}, (0.0, -1.55, 5.05))}
+MOVING = {**{town: ("sails", {"sail"}, (9.6, 4.35, 3.75)) for town in ("town", *TOWNS.MILLS)}, "windmill": ("sails", {"lattice", "millspar"}, (0.0, -1.55, 5.05))}
 PLAIN = GROUND.PLAIN | HOUSES.PLAIN     # the slots without ink lines
 
 
 def check_slots():
     """Each slot is one builder's, no slot drawn without ink is step C6's, and every tone of maptones.py is a slot of the small models."""
-    small = {"maprelics.py": RELICS.COL, "maprocks.py": ROCKS.COL, "mapground.py": GROUND.COL, "mapbuildings.py": HOUSES.COL}
+    small = {"maprelics.py": RELICS.COL, "maprocks.py": ROCKS.COL, "mapground.py": GROUND.COL, "mapbuildings.py": HOUSES.COL, "maptowns.py": TOWNS.COL}
     marks = {**L.COL, **L.GLOW}     # mapplaces' tables hold them too
     approved = {"maptrees.py": {**T.COL, **T.GLOW}, "mapplaces.py": {slot: c for slot, c in {**P.COL, **P.GLOW}.items() if slot not in marks}, "maplandmarks.py": marks}
     owner, wrong = {}, []
@@ -102,7 +103,7 @@ def table():
         family = "buildings" if name in BUILDINGS else "landmarks"
         out.append((f"map/{family}/{name}", lambda level, n=name: P.place(n, level), SHARP))
     for family, makers, sharp in (("relics", RELICS.RELICS, SHARP), ("rocks", ROCKS.ROCKS, SHARP), ("ground", GROUND.GROUND, SHARP),
-                                  ("houses", HOUSES.HOUSES, SHARP_HOUSES), ("buildings", HOUSES.BUILDINGS, SHARP_HOUSES)):
+                                  ("houses", HOUSES.HOUSES, SHARP_HOUSES), ("buildings", HOUSES.BUILDINGS, SHARP_HOUSES), ("towns", TOWNS.SETTLEMENTS, SHARP_HOUSES)):
         out += [(f"map/{family}/{name}", make, sharp) for name, make in makers.items()]
     return out
 
@@ -152,7 +153,7 @@ def model(path, make, level, sharp):
     K.reset()
     MM.reset()
     K.MAKE = slot_material
-    for name, colour in {**T.COL, **P.COL, **RELICS.COL, **ROCKS.COL, **GROUND.COL, **HOUSES.COL}.items():
+    for name, colour in {**T.COL, **P.COL, **RELICS.COL, **ROCKS.COL, **GROUND.COL, **HOUSES.COL, **TOWNS.COL}.items():
         K.material(name, *colour)
     for name, (lit, shadow, glow) in {**T.GLOW, **P.GLOW}.items():
         K.material(name, lit, shadow, glow=glow)

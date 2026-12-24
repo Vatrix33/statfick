@@ -12,7 +12,7 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The world map's models in the game's packs (GM4 step C7; Docs/Game/World.md, "How it works", C7): the trees, buildings and
-/// landmarks of step C6 and step C7's relics, rocks, ground and houses, as their approved builders make them (Tools/Models/map), each at three levels, in
+/// landmarks of step C6 and step C7's relics, rocks, ground, houses and regions' towns, as their approved builders make them (Tools/Models/map), each at three levels, in
 /// <c>models-map.pak</c> (<c>Tools/Scripts/make-map-models.sh check</c> proves it the scripts' bytes, on the PC), and nothing
 /// else there; what each has of triangles and how large it is; its materials slots, each of which the world's looks colour in
 /// every region and season exactly as the approved tables say (read here from the builders themselves), by the user's lists
@@ -123,6 +123,34 @@ public class MapModelTests
         ("rocks/split-ground", 296, 208, 60, 9.92f, 0.61f, 8.14f),
         ("rocks/tor-1", 632, 252, 33, 6.89f, 6.18f, 4.15f),
         ("rocks/tor-2", 492, 173, 42, 6.56f, 4.53f, 3.78f),
+        ("towns/castle-city-alder-vale", 5539, 2362, 1543, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-bloodstone-coast", 5515, 2422, 1477, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-duskpine-forest", 5268, 2289, 1282, 42.24f, 14.1f, 36.01f),
+        ("towns/castle-city-gloamfen-marsh", 5501, 2440, 1537, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-hollow-tors", 5535, 2186, 1401, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-low-city", 5454, 2434, 1577, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-mirrormere-basin", 5361, 2378, 1593, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-saffron-expanse", 5540, 2243, 1373, 42.24f, 14.08f, 36.01f),
+        ("towns/castle-city-starpit-plain", 5512, 2243, 1365, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-stoneveil-foothills", 5509, 2280, 1403, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-stormwake-hills", 5485, 2448, 1403, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-sunward-coast", 5415, 2454, 1599, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-verdant-reach", 5540, 2454, 1443, 42.24f, 14.07f, 36.01f),
+        ("towns/castle-city-verdigris-jungle", 5528, 2453, 1336, 42.24f, 14.07f, 36.01f),
+        ("towns/town-alder-vale", 1654, 844, 606, 27.02f, 8.1f, 21.6f),
+        ("towns/town-cinder-isle", 1659, 883, 635, 27.02f, 8.1f, 21.6f),
+        ("towns/town-crimson-divide", 1697, 849, 597, 27.02f, 8.1f, 21.6f),
+        ("towns/town-deep-desert", 1353, 704, 463, 27.02f, 8.1f, 21.6f),
+        ("towns/town-gloamfen-marsh", 1626, 871, 589, 27.02f, 8.1f, 21.63f),
+        ("towns/town-high-stoneveil", 1698, 887, 635, 27.02f, 8.1f, 21.6f),
+        ("towns/town-hollow-tors", 1643, 760, 541, 27.02f, 8.1f, 21.6f),
+        ("towns/town-low-city", 1615, 872, 618, 27.02f, 8.1f, 21.6f),
+        ("towns/town-saffron-expanse", 1670, 798, 547, 27.02f, 8.11f, 21.6f),
+        ("towns/town-starpit-plain", 1662, 784, 527, 27.02f, 8.1f, 21.6f),
+        ("towns/town-stoneveil-foothills", 1630, 805, 543, 27.02f, 8.1f, 21.77f),
+        ("towns/town-stormwake-hills", 1600, 875, 543, 27.02f, 8.1f, 21.6f),
+        ("towns/town-sunward-coast", 1584, 881, 629, 27.02f, 8.1f, 21.6f),
+        ("towns/town-verdant-reach", 1639, 881, 561, 27.02f, 8.1f, 21.6f),
         ("trees/broad-1", 284, 87, 26, 4.18f, 4.5f, 3.21f),
         ("trees/broad-2", 292, 88, 26, 3.39f, 5.07f, 2.67f),
         ("trees/broad-3", 362, 88, 26, 5.29f, 4.31f, 3.34f),
@@ -190,14 +218,15 @@ public class MapModelTests
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
         Assert.Equal(Table.SelectMany(t => Levels.Select(l => $"models/map/{t.Name}-{l}")).Order(StringComparer.Ordinal), pack.Entries.Select(e => e.Path).Order(StringComparer.Ordinal));
-        Assert.Equal((129, 387), (Table.Length, pack.Entries.Count));
-        Assert.Equal([("buildings", 19), ("ground", 10), ("houses", 18), ("landmarks", 17), ("relics", 17), ("rocks", 17), ("trees", 31)],
+        Assert.Equal((157, 471), (Table.Length, pack.Entries.Count));
+        Assert.Equal([("buildings", 19), ("ground", 10), ("houses", 18), ("landmarks", 17), ("relics", 17), ("rocks", 17), ("towns", 28), ("trees", 31)],
             Table.GroupBy(t => t.Name.Split('/')[0]).Select(g => (g.Key, g.Count())).Order());
     }
 
     /// <summary>
     /// The triangles the map's budget counts with (step D4), each level lighter than the one nearer (but for the three the user
-    /// saw with two levels alike): a change of a builder shows here. What is strewn by the thousand has at most 60 from afar.
+    /// saw with two levels alike): a change of a builder shows here. What is strewn by the thousand has at most 60 from afar;
+    /// a region's own town or castle city no more than the approved one had whose place it takes (GM4-65).
     /// </summary>
     [Fact]
     public void EachLevelHasItsTriangles()
@@ -207,7 +236,12 @@ public class MapModelTests
         Assert.Equal(["ground/tuft-1", "ground/tuft-2", "houses/verdant-reach"], Table.Where(t => t.Near <= t.Mid || t.Mid <= t.Far).Select(t => t.Name));
         Assert.All(Table, t => Assert.True(t.Near >= t.Mid && t.Mid >= t.Far && t.Far > 0, t.Name));
         Assert.All(Table.Where(t => Small.Contains(t.Name)), t => Assert.True(t.Far <= 60, $"{t.Name} has {t.Far} triangles from afar"));
-        Assert.Equal((47956, 21590, 8513), (Table.Sum(t => t.Near), Table.Sum(t => t.Mid), Table.Sum(t => t.Far)));
+        foreach (var (own, plain) in new[] { ("towns/town-", "buildings/town"), ("towns/castle-city-", "buildings/castle") })
+        {
+            var most = Table.Single(t => t.Name == plain);
+            Assert.All(Table.Where(t => t.Name.StartsWith(own, StringComparison.Ordinal)), t => Assert.True(t.Near <= most.Near && t.Mid <= most.Mid && t.Far <= most.Far, $"{t.Name} has more triangles than {plain}"));
+        }
+        Assert.Equal((47956 + 99432, 21590 + 44780, 8513 + 28366), (Table.Sum(t => t.Near), Table.Sum(t => t.Mid), Table.Sum(t => t.Far)));
     }
 
     /// <summary>
@@ -256,24 +290,25 @@ public class MapModelTests
         }
         // A settlement's gardens are its own slots: a region's look colours them and leaves the woods.
         var slots = Table.ToDictionary(t => t.Name, t => Levels.SelectMany(l => Model(t.Name, l).Materials).Select(m => m.Slot).ToHashSet(StringComparer.Ordinal), StringComparer.Ordinal);
-        foreach (var name in new[] { "buildings/castle", "buildings/town" })
+        static bool IsSettlement(string name) => name is "buildings/castle" or "buildings/town" || name.StartsWith("towns/", StringComparison.Ordinal);
+        foreach (var (name, has) in slots.Where(s => IsSettlement(s.Key)))
         {
-            Assert.True(slots[name].IsSupersetOf(["garden1", "garden2", "garden3"]) && slots[name].Contains("lawn") == (name == "buildings/castle"), name);
-            Assert.False(slots[name].Overlaps(["leaf1", "leaf2", "leaf3", "green"]), name);
+            Assert.True(has.IsSupersetOf(["garden1", "garden2", "garden3"]) && has.Contains("lawn") == name.Contains("castle", StringComparison.Ordinal), name);
+            Assert.False(has.Overlaps(["leaf1", "leaf2", "leaf3", "green"]), name);
         }
-        Assert.All(slots.Where(s => s.Key is not ("buildings/castle" or "buildings/town")), s => Assert.False(s.Value.Overlaps(["garden1", "garden2", "garden3", "lawn"]), s.Key));
+        Assert.All(slots.Where(s => !IsSettlement(s.Key)), s => Assert.False(s.Value.Overlaps(["garden1", "garden2", "garden3", "lawn"]), s.Key));
     }
 
     /// <summary>
     /// A mill has its sails as a part of their own at each level, about their hub, so the map can turn them (GM4-37, step D5):
-    /// the town's and the windmill; nothing else has a part that moves. What the approved pictures drew without ink lines
+    /// the towns' and the windmill; nothing else has a part that moves, least of all the five towns with something else at their edge. What the approved pictures drew without ink lines
     /// has none, by its slot (<c>PLAIN</c> of the builders): a whole model or a part, <c>plain</c>; everything else has them.
     /// </summary>
     [Fact]
     public void AMillHasItsSailsAloneAndWhatIsDrawnWithoutInkIsAPart()
     {
         var plain = new[] { "mapground", "mapbuildings" }.SelectMany(f => Regex.Matches(Between(Builder(f), "PLAIN"), @"""(\w+)""").Select(m => m.Groups[1].Value)).ToHashSet(StringComparer.Ordinal);
-        Assert.Equal(26, plain.Count);
+        Assert.Equal(27, plain.Count);
         var inkless = new SortedSet<string>(StringComparer.Ordinal);
         foreach (var (path, model) in Models)
         {
@@ -294,6 +329,7 @@ public class MapModelTests
             (string[] Sails, Vector3 Hub)? mill = name switch
             {
                 "buildings/town" => (["sail"], new(9.6f, 3.75f, -4.35f)),
+                _ when name.StartsWith("towns/town-", StringComparison.Ordinal) && !OwnEdges.Contains(name["towns/town-".Length..]) => (["sail"], new(9.6f, 3.75f, -4.35f)),
                 "buildings/windmill" => (["lattice", "millspar"], new(0, 5.05f, 1.55f)),
                 _ => null,
             };
@@ -305,7 +341,7 @@ public class MapModelTests
             Assert.Empty(Slots(body).Intersect(m.Sails));
         }
         Assert.Equal(["buildings/claim", "buildings/field-1", "buildings/field-2", "buildings/pier", "buildings/ruin-1", "ground/dune", "ground/flowers-1", "ground/flowers-2", "ground/pool", "ground/reeds-1", "ground/reeds-2",
-            "ground/snowdrift-1", "ground/snowdrift-2", "ground/tuft-1", "ground/tuft-2", "houses/hollow-tors", "houses/stormwake-hills", "houses/sunward-coast", "houses/tent-deep-desert"], inkless);
+            "ground/snowdrift-1", "ground/snowdrift-2", "ground/tuft-1", "ground/tuft-2", "houses/hollow-tors", "houses/stormwake-hills", "houses/sunward-coast", "houses/tent-deep-desert", "towns/castle-city-hollow-tors", "towns/town-hollow-tors"], inkless);
     }
 
     // ---------------- The builders' tables ----------------
@@ -345,7 +381,7 @@ public class MapModelTests
 
     /// <summary>The builders' files with their colours, and which have a table of what glows too.</summary>
     static readonly (string File, bool Glows)[] Builders =
-        [("maptrees", true), ("mapplaces", true), ("maplandmarks", true), ("maprelics", false), ("maprocks", false), ("mapground", false), ("mapbuildings", false)];
+        [("maptrees", true), ("mapplaces", true), ("maplandmarks", true), ("maprelics", false), ("maprocks", false), ("mapground", false), ("mapbuildings", false), ("maptowns", false)];
 
     /// <summary>The slots' own tones: the builders' tables and what glows, the gardens as the woods and the green.</summary>
     static Dictionary<string, WorldLookTone> Own()
@@ -425,9 +461,12 @@ public class MapModelTests
         var seasons = Seasons.ToDictionary(s => s, s => Tones(Between(Between(Builder("maptrees"), "SEASONS"), s)), StringComparer.Ordinal);
         foreach (var (slot, tone) in Tones(Between(Builder("mapplaces"), "SNOW")).Concat(ToneTable("SEASONS", "winter")))
             seasons["winter"].Add(slot, tone);
-        foreach (var (slot, tone) in ToneTable("SEASONS", "autumn"))
-            seasons["autumn"].Add(slot, tone);
-        Assert.Equal((0, 14 + 5, 0, 6 + 3, 20 + 34), (looks["vale"].Count, looks["dark"].Count, seasons["summer"].Count, seasons["autumn"].Count, seasons["winter"].Count));
+        // Spring's and autumn's tables have the fields too (GM4-104).
+        foreach (var season in new[] { "spring", "autumn" })
+            foreach (var (slot, tone) in ToneTable("SEASONS", season))
+                seasons[season].Add(slot, tone);
+        Assert.Equal((0, 14 + 5), (looks["vale"].Count, looks["dark"].Count));
+        Assert.Equal((6 + 7, 0, 6 + 3 + 7, 20 + 34 + 9), (seasons["spring"].Count, seasons["summer"].Count, seasons["autumn"].Count, seasons["winter"].Count));
         Assert.Equal(World.Regions.Keys.Order(StringComparer.Ordinal), LookOf.SelectMany(l => l.Regions).Order(StringComparer.Ordinal));
         Assert.Equal(15, LazyGrounds.Value.Count);
         Assert.Empty(LazyGrounds.Value.SelectMany(g => g.Regions).Except(World.Regions.Keys));
@@ -549,6 +588,7 @@ public class MapModelTests
         .. new[] { "crevasse", "split-ground", "sea-arch" }.Select(n => (n, new[] { $"rocks/{n}" })), ("crater-small", ["rocks/crater"]),
         .. new[] { "tuft", "flowers", "reeds", "snowdrift" }.Select(n => (n, new[] { $"ground/{n}-1", $"ground/{n}-2" })), ("dune", ["ground/dune"]), ("pool", ["ground/pool"]),
         .. HousesOf.Select(r => ($"house-{r}", new[] { $"houses/{r}" })), .. TentsOf.Select(r => ($"tent-{r}", new[] { $"houses/tent-{r}" })),
+        .. TownsOf.Select(r => ($"town-{r}", new[] { $"towns/town-{r}" })), .. CastlesOf.Select(r => ($"castle-city-{r}", new[] { $"towns/castle-city-{r}" })),
         ("farmfield", ["buildings/field-1", "buildings/field-2"]), ("ruin", ["buildings/ruin-1", "buildings/ruin-2"]),
         .. new[] { "stone-wall", "camp", "watchtower", "watchtower-empty", "windmill", "pier", "boat", "claim" }.Select(n => (n, new[] { $"buildings/{n}" })),
     ];
@@ -562,6 +602,68 @@ public class MapModelTests
 
     /// <summary>The deserts, which have tents.</summary>
     static string[] TentsOf => ["saffron-expanse", "deep-desert", "crimson-divide"];
+
+    /// <summary>The regions with a town, each built of its own houses (GM4-95, GM4-105, GM4-121, the user, 2026-12-24).</summary>
+    static string[] TownsOf =>
+    [
+        "alder-vale", "stoneveil-foothills", "stormwake-hills", "sunward-coast", "verdant-reach", "gloamfen-marsh", "saffron-expanse", "high-stoneveil", "cinder-isle", "crimson-divide", "deep-desert",
+        "hollow-tors", "starpit-plain", "low-city",
+    ];
+
+    /// <summary>The regions with a castle city, the same.</summary>
+    static string[] CastlesOf =>
+    [
+        "alder-vale", "stoneveil-foothills", "stormwake-hills", "sunward-coast", "verdant-reach", "gloamfen-marsh", "saffron-expanse", "mirrormere-basin", "duskpine-forest", "bloodstone-coast",
+        "verdigris-jungle", "hollow-tors", "starpit-plain", "low-city",
+    ];
+
+    /// <summary>The towns without the windmill: a kiln (GM4-106), a great tent (GM4-107), a wind tower (GM4-122), a council's tent (GM4-123), a beacon (GM4-124).</summary>
+    static string[] OwnEdges => ["cinder-isle", "deep-desert", "saffron-expanse", "crimson-divide", "high-stoneveil"];
+
+    /// <summary>
+    /// GM4-95 ("own houses inside"): every town and castle city of the records stands on the map as its region's own, built of
+    /// the slots its lone house has, and no region has one it has no place for. A region without its own (a mod's) has the
+    /// plain one, and what only one region has isn't another's.
+    /// </summary>
+    [Fact]
+    public void EveryTownIsItsRegionsOwn()
+    {
+        var places = World.Regions.SelectMany(r => r.Value.Places.Select(p => (Region: r.Key, p.Kind))).Distinct().ToList();
+        foreach (var (region, kind) in places)
+            Assert.Same(World.Models[$"{kind}-{region}"], World.ModelIn(region, kind));
+        // The three regions step C8 fills have both (GM4-96); every other has what its places need and nothing more.
+        Assert.Equal(places.Select(p => $"{p.Kind}-{p.Region}").Concat(World.Regions.Where(r => r.Value.Uncharted).SelectMany(r => new[] { $"town-{r.Key}", $"castle-city-{r.Key}" })).Order(StringComparer.Ordinal),
+            World.Models.Keys.Where(k => k.StartsWith("town-", StringComparison.Ordinal) || k.StartsWith("castle-city-", StringComparison.Ordinal)).Order(StringComparer.Ordinal));
+        HashSet<string> Slots(string thing) => World.Models[thing].Shapes.SelectMany(s => s.Levels).SelectMany(l => Models[l].Materials).Select(m => m.Slot).ToHashSet(StringComparer.Ordinal);
+        // What a lone house has and its region's town may lack: what is too small for a house 25 pixels wide, or stands beside the house.
+        var small = new Dictionary<string, string[]>
+        {
+            ["alder-vale"] = ["hay", "log2"], ["hollow-tors"] = ["leaf1"], ["low-city"] = ["gold"], ["stormwake-hills"] = ["floor"], ["sunward-coast"] = ["herbs"],
+            ["verdigris-jungle"] = ["crown1", "crown2", "log2"], ["deep-desert"] = ["guy", "rug"], ["saffron-expanse"] = ["beam"],
+        };
+        foreach (var (region, kind) in TownsOf.Select(r => (r, "town")).Concat(CastlesOf.Select(r => (r, "castle-city"))))
+        {
+            var lacks = Slots(TentsOf.Contains(region) ? $"tent-{region}" : $"house-{region}").Except(small.GetValueOrDefault(region, [])).Except(Slots($"{kind}-{region}"));
+            Assert.True(!lacks.Any(), $"{kind}-{region} lacks {string.Join(", ", lacks)}");
+        }
+        // The user's own choices for a square: no fountain where fire, a cairn, the amber post or the great lantern stands, dark red water on the Bloodstone Coast (GM4-106, GM4-122 to GM4-126).
+        foreach (var (thing, water) in new[]
+        {
+            ("town-alder-vale", "pool"), ("town-cinder-isle", ""), ("town-crimson-divide", ""), ("town-high-stoneveil", ""), ("town-gloamfen-marsh", ""), ("castle-city-gloamfen-marsh", ""),
+            ("town-saffron-expanse", "pool"), ("castle-city-saffron-expanse", "pool"), ("castle-city-bloodstone-coast", "pool2"),
+        })
+            Assert.Equal((thing, water), (thing, string.Join(" ", Slots(thing).Where(s => s is "pool" or "pool2"))));
+        Assert.All(["town-saffron-expanse", "castle-city-saffron-expanse"], t => Assert.Contains("palm1", Slots(t)));
+        Assert.All(["town-cinder-isle", "town-high-stoneveil"], t => Assert.Contains("fire", Slots(t)));
+        var red = new WorldLooks(World.Looks).In("bloodstone-coast", "summer").Tones["pool2"];
+        Assert.Equal(("#b8434c", "#84303a"), (red.Lit, red.Shadow));
+        Assert.Same(World.Models["town"], World.ModelIn("a-mods-region", "town"));
+        Assert.Same(World.Models["castle-city"], World.ModelIn("cinder-isle", "castle-city"));
+        Assert.Same(World.Models["church"], World.ModelIn("alder-vale", "church"));
+        Assert.Same(World.Models["house-low-city"], World.ModelIn("low-city", "house"));
+        Assert.Null(World.ModelIn("deep-desert", "house"));
+        Assert.Null(World.ModelIn("alder-vale", "no-such-thing"));
+    }
 
     /// <summary>GM4-95 and GM4-96: every region with a town or a castle city has houses (or tents) of its own; only the Summit and the Battlefield, where nobody lives, have none.</summary>
     [Fact]
@@ -578,12 +680,12 @@ public class MapModelTests
     [Fact]
     public void TheRecordsNameEachModelOnceFromNearToFar()
     {
-        Assert.Equal(37 + 56, Things.Length);
+        Assert.Equal(37 + 56 + 28, Things.Length);
         Assert.Equal(Things.Select(t => t.Id).Order(StringComparer.Ordinal), World.Models.Keys.Order(StringComparer.Ordinal));
         foreach (var (id, shapes) in Things)
             Assert.Equal(shapes.Select(s => string.Join(" ", Levels.Select(l => $"models/map/{s}-{l}"))), World.Models[id].Shapes.Select(s => string.Join(" ", s.Levels)));
         Assert.Equal(Table.Select(t => t.Name).Order(StringComparer.Ordinal), Things.SelectMany(t => t.Shapes).Order(StringComparer.Ordinal));
-        Assert.Equal(37 + 56, World.Models.Values.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
+        Assert.Equal(37 + 56 + 28, World.Models.Values.Select(m => m.Name).Distinct(StringComparer.Ordinal).Count());
         // Past the last level the last holds on.
         var shape = World.Models["town"].Shapes.Single();
         Assert.Equal(["near", "mid", "far", "far"], new[] { 0, 1, 2, 3 }.Select(l => shape.At(l).Split('-')[^1]));

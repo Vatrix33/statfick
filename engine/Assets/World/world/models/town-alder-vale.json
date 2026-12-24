@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Alder Vale",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-alder-vale-near",
+        "models/map/towns/town-alder-vale-mid",
+        "models/map/towns/town-alder-vale-far"
+      ]
+    }
+  ]
+}

@@ -1677,6 +1677,14 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - Seen from above, a door between two windows is a face, and so are two pale flowers, a row of teeth-like slabs, two
     cushions in a tent: look at each model at its true size on the map before showing it.
   - Grass, a field, a rope and the light on water are drawn without ink lines: at true size a line is as wide as they are.
+- 2026-12-24 (the PC, the same worker and branch): **GM4 step C7, part 3, the regions' towns** (`Docs/Game/World.md`, "How it
+  works", "C7"). Gotchas:
+  - Before a season gets a tone for a slot, look for everything that has the slot: the fields' greens were also the herbs on two
+    approved houses, which would have turned brown in autumn. They have a slot of their own now.
+  - A house in a town is 25 pixels wide: a roof's shape and shade, a door and a lit window are all that is seen of it. Trees cut
+    from few triangles read as gems, dark boxes as coffins, a loose bush as a diamond.
+  - A triangle budget is met by leaving out what the map's camera never sees (the backs of rims, floors under cloth), not by
+    fewer houses.
 
 ## Found elsewhere (not fixed)
 

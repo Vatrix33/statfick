@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Crimson Divide",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-crimson-divide-near",
+        "models/map/towns/town-crimson-divide-mid",
+        "models/map/towns/town-crimson-divide-far"
+      ]
+    }
+  ]
+}

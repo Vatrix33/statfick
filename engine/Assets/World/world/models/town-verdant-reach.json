@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Verdant Reach",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-verdant-reach-near",
+        "models/map/towns/town-verdant-reach-mid",
+        "models/map/towns/town-verdant-reach-far"
+      ]
+    }
+  ]
+}

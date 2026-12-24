@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Starpit Plain",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-starpit-plain-near",
+        "models/map/towns/town-starpit-plain-mid",
+        "models/map/towns/town-starpit-plain-far"
+      ]
+    }
+  ]
+}

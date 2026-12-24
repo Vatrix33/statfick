@@ -68,6 +68,41 @@
       "lit": "#a08a3e",
       "shadow": "#73602e",
       "strength": 1
+    },
+    "wheat": {
+      "lit": "#d9b768",
+      "shadow": "#a68545",
+      "strength": 1
+    },
+    "wheat2": {
+      "lit": "#e3c67c",
+      "shadow": "#b09051",
+      "strength": 1
+    },
+    "stubble": {
+      "lit": "#c39c58",
+      "shadow": "#91703d",
+      "strength": 1
+    },
+    "sheaf": {
+      "lit": "#e9c65f",
+      "shadow": "#b88f3d",
+      "strength": 1
+    },
+    "crop": {
+      "lit": "#b9863f",
+      "shadow": "#85592c",
+      "strength": 1
+    },
+    "crop2": {
+      "lit": "#c99b4c",
+      "shadow": "#926a34",
+      "strength": 1
+    },
+    "soil": {
+      "lit": "#96704a",
+      "shadow": "#6a4c32",
+      "strength": 1
     }
   },
   "some": []

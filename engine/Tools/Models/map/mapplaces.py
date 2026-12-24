@@ -128,15 +128,26 @@ def scatter(rnd, count, R, S, inner, gap, keep=lambda x, y: True):
     return sorted(out, key=lambda p: -p[1])
 
 
-def town(level):
-    """A market town: houses round a square with a fountain, the chapel with its bell tower, a mill at the edge, a hedge and the road's way through."""
+def mill(im, level):
+    """The town's windmill at the edge."""
+    K.lathe(im, [(1.45, 0.0), (1.02, 3.6), (0.0, 3.6)], seg=dict(near=9, mid=7, far=5)[level], mat="wall1", axis_matrix=MOVE(9.6, 5.6, 0))
+    K.lathe(im, [(1.36, -0.05), (0.0, 1.6)], seg=dict(near=9, mid=7, far=5)[level], mat="roof2", axis_matrix=MOVE(9.6, 5.6, 3.6))
+    c = Vector((9.6, 4.35, 3.75))
+    for k in range(4):
+        t = math.radians(24 + 90 * k)
+        dd, s = Vector((math.sin(t), 0, math.cos(t))), Vector((math.cos(t), 0, -math.sin(t)))
+        im.face(im.add([c + dd * 0.5, c + dd * 2.9, c + dd * 2.9 + s * 0.85, c + dd * 0.5 + s * 0.65]), "sail")
+
+
+def town(level, home=house, square=fountain, edge=mill):
+    """A market town: houses round a square with a fountain, the chapel with its bell tower, a mill at the edge, a hedge and the road's way through. A region's own (maptowns.py): home builds its houses, square and edge what stands in the fountain's and the mill's place."""
     im, rnd, S = IM("town-" + level), random.Random(21), 0.82
     plaza(im, 13.2, 10.8, level)
     spots = scatter(rnd, 25, 12.0, S, 4.6, 2.85, lambda x, y: abs(y + 0.3) > 1.35 and not (-4.8 < x < 1.6 and 0.6 < y < 5.4) and math.hypot(x - 9.5, y - 5.6) > 2.6)
     for i, (x, y) in enumerate(spots):
         w, d, a = rnd.uniform(2.3, 2.9), rnd.uniform(1.6, 1.95), rnd.uniform(-13, 13)
-        house(im, x, y, w, d, f"roof{rnd.choice((1, 1, 2, 3))}", a, rnd.uniform(0.95, 1.15), level, rnd.choice(("wall1", "wall1", "wall2")), rnd.random() < 0.6, i % 4 == 0)
-    fountain(im, 1.9, -0.1, 1.15, level)
+        home(im, x, y, w, d, f"roof{rnd.choice((1, 1, 2, 3))}", a, rnd.uniform(0.95, 1.15), level, rnd.choice(("wall1", "wall1", "wall2")), rnd.random() < 0.6, i % 4 == 0)
+    square(im, 1.9, -0.1, 1.15, level)
     # the chapel
     box(im, -1.2, 3.0, 0, 4.0, 2.3, 2.1, "wall1", open_top=True)
     gable(im, -1.2, 3.0, 2.1, 4.0, 2.3, 1.7, "spire", "wall1")
@@ -148,14 +159,7 @@ def town(level):
         quad(im, MOVE(-3.5, 2.9, 0), 0, 0, 0.7, 1.1, 0.87, "door", True)
         quad(im, MOVE(-3.5, 2.9, 0), 0, 2.9, 0.62, 0.65, 0.87, "door", True)
         T.gem(im, (-3.5, 2.9, 7.75), 0.22, "flag")
-    # the mill
-    K.lathe(im, [(1.45, 0.0), (1.02, 3.6), (0.0, 3.6)], seg=dict(near=9, mid=7, far=5)[level], mat="wall1", axis_matrix=MOVE(9.6, 5.6, 0))
-    K.lathe(im, [(1.36, -0.05), (0.0, 1.6)], seg=dict(near=9, mid=7, far=5)[level], mat="roof2", axis_matrix=MOVE(9.6, 5.6, 3.6))
-    c = Vector((9.6, 4.35, 3.75))
-    for k in range(4):
-        t = math.radians(24 + 90 * k)
-        dd, s = Vector((math.sin(t), 0, math.cos(t))), Vector((math.cos(t), 0, -math.sin(t)))
-        im.face(im.add([c + dd * 0.5, c + dd * 2.9, c + dd * 2.9 + s * 0.85, c + dd * 0.5 + s * 0.65]), "sail")
+    edge(im, level)
     # gardens: trees in the gaps and at the rim
     for i, (x, y, v, k) in enumerate(((-12.2, 3.6, 0, 0.78), (-11.6, -4.8, 2, 0.72), (6.6, 8.2, 1, 0.75), (-5.6, 8.6, 0, 0.70), (11.6, -4.6, 0, 0.80), (3.9, 3.2, 1, 0.55), (-6.2, -8.4, 1, 0.70), (5.2, -8.8, 2, 0.70))):
         if level != "far" or i < 5: leafy(im, x, y, v, k, level)
@@ -173,15 +177,15 @@ def wall_ring(im, R, S, level, h=2.8, t=0.62):
             box(im, (R + t * 0.5) * math.cos(a), (R + t * 0.5) * S * math.sin(a), h, 0.95, 0.42, 0.55, "stone", math.degrees(math.atan2(S * math.cos(a), -math.sin(a))))
 
 
-def castle(level):
-    """A castle city: a ring wall with eight towers and a gatehouse to the south, houses in it, the keep on its mound with four towers and a banner."""
+def castle(level, home=house, square=fountain):
+    """A castle city: a ring wall with eight towers and a gatehouse to the south, houses in it, the keep on its mound with four towers and a banner. home, square: as the town's."""
     im, rnd, R, S = IM("castle-" + level), random.Random(11), 20.5, 0.82
     plaza(im, R, R * S, level)
     wall_ring(im, R, S, level)
     homes = scatter(rnd, 58, R - 2.2, S, 7.9, 2.62, lambda x, y: not (abs(x) < 1.7 and y < 0) and not (abs(x - 9.4) < 2.6 and abs(y + 5.2) < 2.4))
     for i, (x, y) in enumerate(homes):
-        house(im, x, y, rnd.uniform(2.1, 2.7), rnd.uniform(1.55, 1.9), f"roof{rnd.choice((1, 1, 2, 3))}", rnd.uniform(-14, 14), rnd.uniform(0.95, 1.2), level if level != "near" or i % 3 else "near", rnd.choice(("wall1", "wall1", "wall2")), rnd.random() < 0.5, i % 5 == 0)
-    fountain(im, 9.4, -5.2, 1.1, level)
+        home(im, x, y, rnd.uniform(2.1, 2.7), rnd.uniform(1.55, 1.9), f"roof{rnd.choice((1, 1, 2, 3))}", rnd.uniform(-14, 14), rnd.uniform(0.95, 1.2), level if level != "near" or i % 3 else "near", rnd.choice(("wall1", "wall1", "wall2")), rnd.random() < 0.5, i % 5 == 0)
+    square(im, 9.4, -5.2, 1.1, level)
     seg = dict(near=28, mid=18, far=10)[level]
     K.lathe(im, [(7.0, 0.02), (6.0, 1.05), (0.0, 1.05)], seg=seg, mat="green", axis_matrix=Matrix.Diagonal((1, S, 1, 1)))
     k = IM("keep")

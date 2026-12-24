@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the High Stoneveil",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-high-stoneveil-near",
+        "models/map/towns/town-high-stoneveil-mid",
+        "models/map/towns/town-high-stoneveil-far"
+      ]
+    }
+  ]
+}

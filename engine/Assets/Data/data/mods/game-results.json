@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "e15ab3922d941673f5af5eb44b095123c323933b63c4470e9aacb568059d675b",
+  "data": "a68bdced357c4a9960cf067cb1b4766d0cc570abc0169bc73cb22a9858a1945b",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/arrival": "audio.effect",
@@ -19028,6 +19028,90 @@
     "models/map/rocks/tor-2-far": "model",
     "models/map/rocks/tor-2-mid": "model",
     "models/map/rocks/tor-2-near": "model",
+    "models/map/towns/castle-city-alder-vale-far": "model",
+    "models/map/towns/castle-city-alder-vale-mid": "model",
+    "models/map/towns/castle-city-alder-vale-near": "model",
+    "models/map/towns/castle-city-bloodstone-coast-far": "model",
+    "models/map/towns/castle-city-bloodstone-coast-mid": "model",
+    "models/map/towns/castle-city-bloodstone-coast-near": "model",
+    "models/map/towns/castle-city-duskpine-forest-far": "model",
+    "models/map/towns/castle-city-duskpine-forest-mid": "model",
+    "models/map/towns/castle-city-duskpine-forest-near": "model",
+    "models/map/towns/castle-city-gloamfen-marsh-far": "model",
+    "models/map/towns/castle-city-gloamfen-marsh-mid": "model",
+    "models/map/towns/castle-city-gloamfen-marsh-near": "model",
+    "models/map/towns/castle-city-hollow-tors-far": "model",
+    "models/map/towns/castle-city-hollow-tors-mid": "model",
+    "models/map/towns/castle-city-hollow-tors-near": "model",
+    "models/map/towns/castle-city-low-city-far": "model",
+    "models/map/towns/castle-city-low-city-mid": "model",
+    "models/map/towns/castle-city-low-city-near": "model",
+    "models/map/towns/castle-city-mirrormere-basin-far": "model",
+    "models/map/towns/castle-city-mirrormere-basin-mid": "model",
+    "models/map/towns/castle-city-mirrormere-basin-near": "model",
+    "models/map/towns/castle-city-saffron-expanse-far": "model",
+    "models/map/towns/castle-city-saffron-expanse-mid": "model",
+    "models/map/towns/castle-city-saffron-expanse-near": "model",
+    "models/map/towns/castle-city-starpit-plain-far": "model",
+    "models/map/towns/castle-city-starpit-plain-mid": "model",
+    "models/map/towns/castle-city-starpit-plain-near": "model",
+    "models/map/towns/castle-city-stoneveil-foothills-far": "model",
+    "models/map/towns/castle-city-stoneveil-foothills-mid": "model",
+    "models/map/towns/castle-city-stoneveil-foothills-near": "model",
+    "models/map/towns/castle-city-stormwake-hills-far": "model",
+    "models/map/towns/castle-city-stormwake-hills-mid": "model",
+    "models/map/towns/castle-city-stormwake-hills-near": "model",
+    "models/map/towns/castle-city-sunward-coast-far": "model",
+    "models/map/towns/castle-city-sunward-coast-mid": "model",
+    "models/map/towns/castle-city-sunward-coast-near": "model",
+    "models/map/towns/castle-city-verdant-reach-far": "model",
+    "models/map/towns/castle-city-verdant-reach-mid": "model",
+    "models/map/towns/castle-city-verdant-reach-near": "model",
+    "models/map/towns/castle-city-verdigris-jungle-far": "model",
+    "models/map/towns/castle-city-verdigris-jungle-mid": "model",
+    "models/map/towns/castle-city-verdigris-jungle-near": "model",
+    "models/map/towns/town-alder-vale-far": "model",
+    "models/map/towns/town-alder-vale-mid": "model",
+    "models/map/towns/town-alder-vale-near": "model",
+    "models/map/towns/town-cinder-isle-far": "model",
+    "models/map/towns/town-cinder-isle-mid": "model",
+    "models/map/towns/town-cinder-isle-near": "model",
+    "models/map/towns/town-crimson-divide-far": "model",
+    "models/map/towns/town-crimson-divide-mid": "model",
+    "models/map/towns/town-crimson-divide-near": "model",
+    "models/map/towns/town-deep-desert-far": "model",
+    "models/map/towns/town-deep-desert-mid": "model",
+    "models/map/towns/town-deep-desert-near": "model",
+    "models/map/towns/town-gloamfen-marsh-far": "model",
+    "models/map/towns/town-gloamfen-marsh-mid": "model",
+    "models/map/towns/town-gloamfen-marsh-near": "model",
+    "models/map/towns/town-high-stoneveil-far": "model",
+    "models/map/towns/town-high-stoneveil-mid": "model",
+    "models/map/towns/town-high-stoneveil-near": "model",
+    "models/map/towns/town-hollow-tors-far": "model",
+    "models/map/towns/town-hollow-tors-mid": "model",
+    "models/map/towns/town-hollow-tors-near": "model",
+    "models/map/towns/town-low-city-far": "model",
+    "models/map/towns/town-low-city-mid": "model",
+    "models/map/towns/town-low-city-near": "model",
+    "models/map/towns/town-saffron-expanse-far": "model",
+    "models/map/towns/town-saffron-expanse-mid": "model",
+    "models/map/towns/town-saffron-expanse-near": "model",
+    "models/map/towns/town-starpit-plain-far": "model",
+    "models/map/towns/town-starpit-plain-mid": "model",
+    "models/map/towns/town-starpit-plain-near": "model",
+    "models/map/towns/town-stoneveil-foothills-far": "model",
+    "models/map/towns/town-stoneveil-foothills-mid": "model",
+    "models/map/towns/town-stoneveil-foothills-near": "model",
+    "models/map/towns/town-stormwake-hills-far": "model",
+    "models/map/towns/town-stormwake-hills-mid": "model",
+    "models/map/towns/town-stormwake-hills-near": "model",
+    "models/map/towns/town-sunward-coast-far": "model",
+    "models/map/towns/town-sunward-coast-mid": "model",
+    "models/map/towns/town-sunward-coast-near": "model",
+    "models/map/towns/town-verdant-reach-far": "model",
+    "models/map/towns/town-verdant-reach-mid": "model",
+    "models/map/towns/town-verdant-reach-near": "model",
     "models/map/trees/broad-1-far": "model",
     "models/map/trees/broad-1-mid": "model",
     "models/map/trees/broad-1-near": "model",
@@ -21542,6 +21626,7 @@
     "world/looks/snow": "world.look",
     "world/looks/spring": "world.look",
     "world/looks/starpit-plain": "world.look",
+    "world/looks/towns": "world.look",
     "world/looks/trees": "world.look",
     "world/looks/verdant-reach": "world.look",
     "world/looks/verdigris-jungle": "world.look",
@@ -21558,6 +21643,20 @@
     "world/models/camp": "world.model",
     "world/models/cart": "world.model",
     "world/models/castle-city": "world.model",
+    "world/models/castle-city-alder-vale": "world.model",
+    "world/models/castle-city-bloodstone-coast": "world.model",
+    "world/models/castle-city-duskpine-forest": "world.model",
+    "world/models/castle-city-gloamfen-marsh": "world.model",
+    "world/models/castle-city-hollow-tors": "world.model",
+    "world/models/castle-city-low-city": "world.model",
+    "world/models/castle-city-mirrormere-basin": "world.model",
+    "world/models/castle-city-saffron-expanse": "world.model",
+    "world/models/castle-city-starpit-plain": "world.model",
+    "world/models/castle-city-stoneveil-foothills": "world.model",
+    "world/models/castle-city-stormwake-hills": "world.model",
+    "world/models/castle-city-sunward-coast": "world.model",
+    "world/models/castle-city-verdant-reach": "world.model",
+    "world/models/castle-city-verdigris-jungle": "world.model",
     "world/models/causeway": "world.model",
     "world/models/church": "world.model",
     "world/models/claim": "world.model",
@@ -21626,6 +21725,20 @@
     "world/models/tent-saffron-expanse": "world.model",
     "world/models/tor": "world.model",
     "world/models/town": "world.model",
+    "world/models/town-alder-vale": "world.model",
+    "world/models/town-cinder-isle": "world.model",
+    "world/models/town-crimson-divide": "world.model",
+    "world/models/town-deep-desert": "world.model",
+    "world/models/town-gloamfen-marsh": "world.model",
+    "world/models/town-high-stoneveil": "world.model",
+    "world/models/town-hollow-tors": "world.model",
+    "world/models/town-low-city": "world.model",
+    "world/models/town-saffron-expanse": "world.model",
+    "world/models/town-starpit-plain": "world.model",
+    "world/models/town-stoneveil-foothills": "world.model",
+    "world/models/town-stormwake-hills": "world.model",
+    "world/models/town-sunward-coast": "world.model",
+    "world/models/town-verdant-reach": "world.model",
     "world/models/tree-broad": "world.model",
     "world/models/tree-dead": "world.model",
     "world/models/tree-dusk": "world.model",
@@ -234543,6 +234656,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234591,6 +234705,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234638,6 +234753,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234685,6 +234801,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234732,6 +234849,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234778,6 +234896,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234825,6 +234944,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234873,6 +234993,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234920,6 +235041,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -234971,6 +235093,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235020,6 +235143,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235067,6 +235191,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235115,6 +235240,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235162,6 +235288,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235208,6 +235335,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235256,6 +235384,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235302,6 +235431,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235348,6 +235478,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235398,6 +235529,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235445,6 +235577,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235495,6 +235628,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235542,6 +235676,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235588,6 +235723,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235636,6 +235772,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235684,6 +235821,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235732,6 +235870,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235740,6 +235879,53 @@
           "world/looks/without-seasons",
           "world/looks/without-snow",
           "world/regions/starpit-plain"
+        ],
+        "folders": [
+          "world/looks"
+        ],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/looks/towns",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "world/looks/alpine",
+          "world/looks/ancient-battlefield",
+          "world/looks/autumn",
+          "world/looks/bloodstone-coast",
+          "world/looks/buildings",
+          "world/looks/cinder-isle",
+          "world/looks/coasts",
+          "world/looks/crimson-divide",
+          "world/looks/dark",
+          "world/looks/deserts",
+          "world/looks/duskpine-forest",
+          "world/looks/forests",
+          "world/looks/gloamfen-marsh",
+          "world/looks/ground",
+          "world/looks/hollow-tors",
+          "world/looks/houses",
+          "world/looks/landmarks",
+          "world/looks/lowlands",
+          "world/looks/mirrormere-basin",
+          "world/looks/mountains",
+          "world/looks/relics",
+          "world/looks/rocks",
+          "world/looks/sands",
+          "world/looks/snow",
+          "world/looks/spring",
+          "world/looks/starpit-plain",
+          "world/looks/towns",
+          "world/looks/trees",
+          "world/looks/verdant-reach",
+          "world/looks/verdigris-jungle",
+          "world/looks/warm-coasts",
+          "world/looks/winter",
+          "world/looks/without-seasons",
+          "world/looks/without-snow"
         ],
         "folders": [
           "world/looks"
@@ -235779,6 +235965,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235825,6 +236012,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235872,6 +236060,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235919,6 +236108,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -235967,6 +236157,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -236014,6 +236205,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -236066,6 +236258,7 @@
           "world/looks/snow",
           "world/looks/spring",
           "world/looks/starpit-plain",
+          "world/looks/towns",
           "world/looks/trees",
           "world/looks/verdant-reach",
           "world/looks/verdigris-jungle",
@@ -236211,6 +236404,202 @@
           "models/map/buildings/castle-far",
           "models/map/buildings/castle-mid",
           "models/map/buildings/castle-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-alder-vale",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-alder-vale-far",
+          "models/map/towns/castle-city-alder-vale-mid",
+          "models/map/towns/castle-city-alder-vale-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-bloodstone-coast",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-bloodstone-coast-far",
+          "models/map/towns/castle-city-bloodstone-coast-mid",
+          "models/map/towns/castle-city-bloodstone-coast-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-duskpine-forest",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-duskpine-forest-far",
+          "models/map/towns/castle-city-duskpine-forest-mid",
+          "models/map/towns/castle-city-duskpine-forest-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-gloamfen-marsh",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-gloamfen-marsh-far",
+          "models/map/towns/castle-city-gloamfen-marsh-mid",
+          "models/map/towns/castle-city-gloamfen-marsh-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-hollow-tors",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-hollow-tors-far",
+          "models/map/towns/castle-city-hollow-tors-mid",
+          "models/map/towns/castle-city-hollow-tors-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-low-city",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-low-city-far",
+          "models/map/towns/castle-city-low-city-mid",
+          "models/map/towns/castle-city-low-city-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-mirrormere-basin",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-mirrormere-basin-far",
+          "models/map/towns/castle-city-mirrormere-basin-mid",
+          "models/map/towns/castle-city-mirrormere-basin-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-saffron-expanse",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-saffron-expanse-far",
+          "models/map/towns/castle-city-saffron-expanse-mid",
+          "models/map/towns/castle-city-saffron-expanse-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-starpit-plain",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-starpit-plain-far",
+          "models/map/towns/castle-city-starpit-plain-mid",
+          "models/map/towns/castle-city-starpit-plain-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-stoneveil-foothills",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-stoneveil-foothills-far",
+          "models/map/towns/castle-city-stoneveil-foothills-mid",
+          "models/map/towns/castle-city-stoneveil-foothills-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-stormwake-hills",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-stormwake-hills-far",
+          "models/map/towns/castle-city-stormwake-hills-mid",
+          "models/map/towns/castle-city-stormwake-hills-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-sunward-coast",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-sunward-coast-far",
+          "models/map/towns/castle-city-sunward-coast-mid",
+          "models/map/towns/castle-city-sunward-coast-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-verdant-reach",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-verdant-reach-far",
+          "models/map/towns/castle-city-verdant-reach-mid",
+          "models/map/towns/castle-city-verdant-reach-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/castle-city-verdigris-jungle",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/castle-city-verdigris-jungle-far",
+          "models/map/towns/castle-city-verdigris-jungle-mid",
+          "models/map/towns/castle-city-verdigris-jungle-near"
         ],
         "folders": [],
         "everything": false
@@ -237205,6 +237594,202 @@
           "models/map/buildings/town-far",
           "models/map/buildings/town-mid",
           "models/map/buildings/town-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-alder-vale",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-alder-vale-far",
+          "models/map/towns/town-alder-vale-mid",
+          "models/map/towns/town-alder-vale-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-cinder-isle",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-cinder-isle-far",
+          "models/map/towns/town-cinder-isle-mid",
+          "models/map/towns/town-cinder-isle-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-crimson-divide",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-crimson-divide-far",
+          "models/map/towns/town-crimson-divide-mid",
+          "models/map/towns/town-crimson-divide-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-deep-desert",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-deep-desert-far",
+          "models/map/towns/town-deep-desert-mid",
+          "models/map/towns/town-deep-desert-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-gloamfen-marsh",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-gloamfen-marsh-far",
+          "models/map/towns/town-gloamfen-marsh-mid",
+          "models/map/towns/town-gloamfen-marsh-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-high-stoneveil",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-high-stoneveil-far",
+          "models/map/towns/town-high-stoneveil-mid",
+          "models/map/towns/town-high-stoneveil-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-hollow-tors",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-hollow-tors-far",
+          "models/map/towns/town-hollow-tors-mid",
+          "models/map/towns/town-hollow-tors-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-low-city",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-low-city-far",
+          "models/map/towns/town-low-city-mid",
+          "models/map/towns/town-low-city-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-saffron-expanse",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-saffron-expanse-far",
+          "models/map/towns/town-saffron-expanse-mid",
+          "models/map/towns/town-saffron-expanse-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-starpit-plain",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-starpit-plain-far",
+          "models/map/towns/town-starpit-plain-mid",
+          "models/map/towns/town-starpit-plain-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-stoneveil-foothills",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-stoneveil-foothills-far",
+          "models/map/towns/town-stoneveil-foothills-mid",
+          "models/map/towns/town-stoneveil-foothills-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-stormwake-hills",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-stormwake-hills-far",
+          "models/map/towns/town-stormwake-hills-mid",
+          "models/map/towns/town-stormwake-hills-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-sunward-coast",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-sunward-coast-far",
+          "models/map/towns/town-sunward-coast-mid",
+          "models/map/towns/town-sunward-coast-near"
+        ],
+        "folders": [],
+        "everything": false
+      }
+    },
+    {
+      "path": "world/models/town-verdant-reach",
+      "own": [],
+      "added": [],
+      "reads": {
+        "paths": [
+          "models/map/towns/town-verdant-reach-far",
+          "models/map/towns/town-verdant-reach-mid",
+          "models/map/towns/town-verdant-reach-near"
         ],
         "folders": [],
         "everything": false

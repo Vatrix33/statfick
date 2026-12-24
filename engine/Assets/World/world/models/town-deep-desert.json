@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Deep Desert",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-deep-desert-near",
+        "models/map/towns/town-deep-desert-mid",
+        "models/map/towns/town-deep-desert-far"
+      ]
+    }
+  ]
+}

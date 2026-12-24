@@ -1317,7 +1317,7 @@ No pack is committed (Q1).
   `models-garments-clothing-<maker>-<body>.pak` (42 each), the heavy armour's twelve as they were named; `forge.garment`
   3 lists each piece as a model with the slots it colours otherwise (a shape is stored once a body, whoever wears it, so
   a garment's pieces can lie under another maker's folder and in another pack) and the body's pieces it hides.
-  **Since GM4 step C7** the world map's models have a pack of their own too, `models-map.pak` (`models/map/…`: 129 models,
+  **Since GM4 step C7** the world map's models have a pack of their own too, `models-map.pak` (`models/map/…`: 157 models,
   each at three levels), made by `Tools/Scripts/make-map-models.sh` from `Tools/Models/map/`, its `.glb` files only in
   scratch as well (`Docs/Game/World.md`, "How it works", "C7").
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
@@ -1866,7 +1866,9 @@ rules that read the records are later steps' (the continent's, the routes, the w
     on a region's look, which seasons change that region (not set: all).
   - `world.model`, "Map model", `world/models/<id>` (GM4 step C7): a thing that stands on the map: its shapes, each a list of
     models from near to far (the last is used from there on, so one alone will do), how far apart its copies are laid if it is
-    a piece (`tile`), and where the ground is open under it (`opening`: round, or along a chasm's line).
+    a piece (`tile`), and where the ground is open under it (`opening`: round, or along a chasm's line). A thing named
+    `<thing>-<region>` (`town-alder-vale`, `house-low-city`) is that region's own (`WorldTables.ModelIn`); a region without one has
+    `<thing>`.
 - **Units.** Local: a region's own map (1600 × 1000 for the game's), y south. Continent: origin + local × `scale` (1.4);
   40/3 continent units are a km (so 40/3 / 1.4, about 9.52, local ones).
 - **A path** (`world.path`; roads and rivers) is a start and pieces (a line, a curve toward one point or two, a list of
@@ -1937,7 +1939,7 @@ rules that read the records are later steps' (the continent's, the routes, the w
   `WorldModTests`: a mod with a region on land of its own, its link, climate, a new weather and a fifth season loads; eight wrong ones are left out
   with the entry and the field; a mod with a tree of its own, its looks and a season loads, six wrong ones don't. `WorldLookTests`: the rules of the looks
   and their and the map models' checks. `MapModelTests`: the looks against the approved builders' tables, the user's lists, `models-map.pak`. `WorldKindTests`: the kinds in the editor.
-- **Size and time.** `world.pak` is 239 KB (267 entries). Measured at step A5, with 81 of them: the game's load
+- **Size and time.** `world.pak` is 245 KB (296 entries). Measured at step A5, with 81 of them: the game's load
   (`WorldTables.Load`, Release, six in one process): the first 0.15 s with the code compiled on the way, then 3 to 20
   ms, the land 2 to 9 of them. The packer's making of the game side of the mod check took 0.5 s longer with it (18.0 s
   over 29 packs, 17.5 over 28).

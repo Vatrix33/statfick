@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city of the Hollow Tors",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-hollow-tors-near",
+        "models/map/towns/castle-city-hollow-tors-mid",
+        "models/map/towns/castle-city-hollow-tors-far"
+      ]
+    }
+  ]
+}

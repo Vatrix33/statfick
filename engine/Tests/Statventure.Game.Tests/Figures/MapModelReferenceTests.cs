@@ -48,10 +48,14 @@ public class MapModelReferenceTests(GpuFixture gpu)
     /// <summary>
     /// A sheet: its name, its longer side, its rows of items. <paramref name="Lean"/>: how far its items lean, 3° unless that
     /// turns a face onto the very step between light and shade, where a rounding decides. <paramref name="Ground"/>: the colour
-    /// behind them if not the sheets' near black, on which snow and pale sand have twice the contrast of the parts the limits
-    /// were measured on, and the edges' mean difference grows with it.
+    /// behind them if not the sheets' near black (GM4-108, the user on 2026-12-24, for the snowdrifts, dune and pool alone:
+    /// "Medium background"). Near black makes that sheet's edges differ by 5.0 on average where 4.7 is allowed, however it is
+    /// laid out, for white snow on it has twice the contrast of the parts the limit was measured on (99 against 58 on the mid
+    /// tone) and the difference is 5 % of the contrast on every sheet and either ground. The limit stays; on the mid tone it is
+    /// about 1.7 times more lenient, and half a pixel's shift still fails (6.7). <paramref name="Deep"/>: the items stand one
+    /// before the other however many they are, for a dune's shadow reaches the one in the row below.
     /// </summary>
-    sealed record Design(string Name, int LongSide, IReadOnlyList<IReadOnlyList<Item>> Rows, float Lean = 3, string? Ground = null);
+    sealed record Design(string Name, int LongSide, IReadOnlyList<IReadOnlyList<Item>> Rows, float Lean = 3, string? Ground = null, bool Deep = false);
 
     /// <summary>Sheets of so many items at most have them one before the other; the woods' small ones, more than the camera sees in depth, lie side by side.</summary>
     const int Apart = 9;
@@ -112,13 +116,21 @@ public class MapModelReferenceTests(GpuFixture gpu)
             .Select(row => row.Select(i => i.Model == "rocks/split-ground" ? i with { Some = "split-ground" } : i).ToArray())]);
         yield return new("map-plants", 1280, ByShape(("ground/tuft-1", "starpit-plain"), ("ground/tuft-2", "sunward-coast"), ("ground/flowers-1", "alder-vale"), ("ground/flowers-2", "high-stoneveil"), ("ground/reeds-1", "gloamfen-marsh"),
             ("ground/reeds-2", "low-city")));
-        yield return new("map-drifts", 1280, ByShape(("ground/snowdrift-1", "stoneveil-summit"), ("ground/snowdrift-2", "stoneveil-summit"), ("ground/dune", "mirrormere-basin"), ("ground/pool", "verdant-reach")), Ground: "#8c8578");
+        yield return new("map-drifts", 1280, ByShape(("ground/snowdrift-1", "stoneveil-summit"), ("ground/snowdrift-2", "stoneveil-summit"), ("ground/dune", "mirrormere-basin"), ("ground/pool", "verdant-reach")), Ground: "#8c8578", Deep: true);
         foreach (var (houses, n) in Houses.Chunk(6).Select((houses, i) => (houses, i + 1)))
             yield return new($"map-houses-{n}", 1280, ByShape([.. houses.Select(h => ($"houses/{h}", h.StartsWith("tent-", StringComparison.Ordinal) ? h["tent-".Length..] : h))]));
         yield return new("map-farms", 1280, ByShape(("buildings/field-1", "alder-vale"), ("buildings/field-2", "verdant-reach"), ("buildings/stone-wall", "stormwake-hills"), ("buildings/camp", "stoneveil-foothills"), ("buildings/ruin-1", "gloamfen-marsh"),
             ("buildings/ruin-2", "deep-desert")));
         yield return new("map-towers", 1280, ByShape(("buildings/watchtower", "alder-vale"), ("buildings/watchtower-empty", "cinder-isle"), ("buildings/windmill", "sunward-coast"), ("buildings/pier", "mirrormere-basin"), ("buildings/boat", "cinder-isle"),
             ("buildings/claim", "starpit-plain")), Lean: 2);
+        // The regions' own towns and castle cities, those winter turns white in the snow too, and the fields through the year (GM4-104).
+        foreach (var (sheet, kind, regions) in new[] { ("towns", "town", Towns), ("castles", "castle-city", Castles) })
+            foreach (var (some, n) in regions.Chunk(5).Select((some, i) => (some, i + 1)))
+                yield return new($"map-{sheet}-{n}", 1600, ByShape([.. some.Select(r => ($"towns/{kind}-{r}", r))]));
+        yield return new("map-towns-winter", 1600,
+            [.. new[] { "town-alder-vale", "town-stoneveil-foothills", "town-verdant-reach", "town-high-stoneveil", "town-starpit-plain", "town-low-city", "castle-city-mirrormere-basin", "castle-city-duskpine-forest" }.Chunk(4)
+                .Select(row => row.Select(t => new Item($"towns/{t}", "near", t.Replace("castle-city-", "").Replace("town-", ""), "winter")).ToArray())]);
+        yield return new("map-fields", 1280, [.. new[] { "buildings/field-1", "buildings/field-2" }.Select(field => new[] { "spring", "summer", "autumn", "winter" }.Select(season => new Item(field, "near", "alder-vale", season)).ToArray())]);
         // Every kind of ground on a rock, the grass and a ruin, and the seasons over it.
         yield return new("map-grounds", 1600, [.. Grounds.Chunk(5).SelectMany(row => new[] { "rocks/rock-1", "ground/tuft-2", "buildings/ruin-1" }.Select(model => row.Select(r => new Item(model, "near", r.Region, r.Season)).ToArray()))]);
     }
@@ -126,6 +138,17 @@ public class MapModelReferenceTests(GpuFixture gpu)
     /// <summary>A column for each of <paramref name="models"/>, near over mid over far.</summary>
     static IReadOnlyList<IReadOnlyList<Item>> ByShape(params (string Model, string Region)[] models) =>
         [.. Levels.Select(l => models.Select(m => new Item(m.Model, l, m.Region)).ToArray())];
+
+    /// <summary>The regions with a town of their own, and those with a castle city.</summary>
+    static readonly string[] Towns =
+    [
+        "alder-vale", "stoneveil-foothills", "stormwake-hills", "sunward-coast", "verdant-reach", "gloamfen-marsh", "saffron-expanse", "high-stoneveil", "cinder-isle", "crimson-divide", "deep-desert",
+        "hollow-tors", "starpit-plain", "low-city",
+    ], Castles =
+    [
+        "alder-vale", "stoneveil-foothills", "stormwake-hills", "sunward-coast", "verdant-reach", "gloamfen-marsh", "saffron-expanse", "mirrormere-basin", "duskpine-forest", "bloodstone-coast",
+        "verdigris-jungle", "hollow-tors", "starpit-plain", "low-city",
+    ];
 
     /// <summary>The houses and tents, each in its own region.</summary>
     static readonly string[] Houses =
@@ -180,7 +203,7 @@ public class MapModelReferenceTests(GpuFixture gpu)
             var place = Seen(design.Lean) * Matrix4x4.CreateScale(scale);
             var sheet = PartReferenceTests.Lay(design.Name, [.. design.Rows.SelectMany((row, r) => row.Select((item, c) => new PartReferenceTests.Laid(r, c, [(File(item), place, Colours(item))])))],
                 Load, design.LongSide) with { Ground = design.Ground ?? PartReferenceTests.Background };
-            if (items.Count > Apart)
+            if (items.Count > Apart && !design.Deep)
                 return sheet;
             // Each item stands wholly before the one it follows, so none lies in another's shadow (the sun stands above and to the
             // left): Blender's shadows are the softer the farther they fall, the engine's aren't, and these are no part of a model.

@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city of the Stoneveil Foothills",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-stoneveil-foothills-near",
+        "models/map/towns/castle-city-stoneveil-foothills-mid",
+        "models/map/towns/castle-city-stoneveil-foothills-far"
+      ]
+    }
+  ]
+}

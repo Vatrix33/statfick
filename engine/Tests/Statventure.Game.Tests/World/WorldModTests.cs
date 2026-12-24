@@ -247,7 +247,7 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-caps.pak", "Ember Caps", "A Modder", "1.0", "Glowing caps.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((94, 36, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
+            Assert.Equal((122, 37, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
             // Its one model at every level, all its slots coloured in every region and season.
             var shape = world.Models["tree-glowcap"].Shapes.Single();
             Assert.Equal([CapModel, CapModel], [shape.At(0), shape.At(2)]);
@@ -300,7 +300,7 @@ public class WorldModTests
         var mods = new GameMods();
         var (data, _) = scratch.Mount(mods);
         using (data)
-            Assert.Equal((93, 33), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
+            Assert.Equal((121, 34), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
         var entry = Assert.Single(mods.Entries);
         Assert.Equal((ModState.LeftOut, problem), (entry.State, entry.Problem));
     }

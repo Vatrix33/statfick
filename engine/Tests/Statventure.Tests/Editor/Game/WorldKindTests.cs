@@ -29,8 +29,8 @@ public class WorldKindTests
         ("world.weather", "Weather", "world/weather", 23),
         ("world.season", "Season", "world/seasons", 4),
         ("world.cover", "Ground cover", "world/covers", 56),
-        ("world.look", "Map look", "world/looks", 33),
-        ("world.model", "Map model", "world/models", 93),
+        ("world.look", "Map look", "world/looks", 34),
+        ("world.model", "Map model", "world/models", 121),
         ("world.tile", "Map tile", "world/tiles", 246),
     ];
 

@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city of the Starpit Plain",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-starpit-plain-near",
+        "models/map/towns/castle-city-starpit-plain-mid",
+        "models/map/towns/castle-city-starpit-plain-far"
+      ]
+    }
+  ]
+}

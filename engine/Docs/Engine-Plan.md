@@ -6181,6 +6181,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   - Two lists in the tests had missed something in the steps' own branches: the two records of the world in a save (B3) in the
     count of the library's kinds, and the map's stylesheet (B8) among the pack's.
   Buying the carriage stays off ("Not sold yet") until step D2 makes it one change of the save (`Docs/Game/World.md`, "B3").
+- **GM4 step C7, part 3: the towns from each region's own houses (2026-12-24, on the branch `gm4-models`), with which step C7 is
+  done:** 14 towns and 14 castle cities at three levels, built by script from the approved plans (GM4-65) with each region's own
+  houses in them (GM4-95 "own houses inside"), all approved by the user (GM4-105, GM4-121; what stands on the squares and at the
+  edges GM4-106, GM4-107, GM4-122 to GM4-126), within the approved triangles. A region's own thing is found by its name
+  (`WorldTables.ModelIn`), a mod's region without one has the plain town. The fields follow the seasons (GM4-104), and one reference
+  sheet lies on a mid-toned ground (GM4-108). `Docs/Game/World.md`, "How it works", "C7", with what step D4 keeps clear round a
+  town. 17 new tests, 33 breaks, all caught;
+  the full runs' counts follow (C7-COUNTS).
 
 ## Milestones
 

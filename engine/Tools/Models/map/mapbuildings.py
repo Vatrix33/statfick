@@ -11,12 +11,12 @@ from maprocks import crag
 COL = dict(shingle1=("#2f7a48", "#1b4f36"), shingle2=("#418f50", "#2a643b"), rug=("#c8473f", "#8b2f36"), ridge=("#e0a95c", "#a3713a"), log=("#a8703f", "#6d4527"), log2=("#c08a52", "#855832"), thatch=("#cfb574", "#94794a"), hay=("#f2cd5c", "#c0923a"), sheaf=("#f4d063", "#cc9d42"), croft1=("#cfc8ba", "#8f887f"), croft2=("#b7b0a4", "#7d7670"),
            reedroof=("#a99a6c", "#746746"), paint=("#5fb3ac", "#3b7f80"), net=("#d8cfae", "#a69a78"), door2=("#3f8fc0", "#2a6690"), awning1=("#e8674a", "#a93c34"), awning2=("#fffaf0", "#cfc3b0"),
            tent1=("#f0a63a", "#b8742a"), tent2=("#fff1d4", "#cbb491"), goat=("#8a6a55", "#59433a"), goat2=("#e8d3a6", "#b39a70"), hide=("#d9774a", "#9a4836"), hide2=("#f3dcae", "#bd9f74"), dark=("#4a3530", "#33241f"),
-           cloth=("#f3e4c0", "#c0a982"), ash=("#6d645e", "#4a433f"), wheat=("#eec95a", "#c0943a"), wheat2=("#f8dc7a", "#cda548"), crop=("#7cbf52", "#528c3c"), crop2=("#a3d166", "#6f9e45"),
+           cloth=("#f3e4c0", "#c0a982"), ash=("#6d645e", "#4a433f"), wheat=("#eec95a", "#c0943a"), wheat2=("#f8dc7a", "#cda548"), crop=("#7cbf52", "#528c3c"), herbs=("#7cbf52", "#528c3c"), crop2=("#a3d166", "#6f9e45"),
            ruin1=("#d5ccba", "#978d80"), ruin2=("#bdb3a2", "#81786d"), ruintop=("#d9d2c4", "#978e84"), mill=("#fff6e4", "#cdbb9c"), lattice=("#fffaf0", "#cfc3b0"), millspar=("#8a5a3a", "#583622"), pile=("#8a6242", "#5c3f2b"), deck=("#c79a66", "#8d6841"),
            hull2=("#c4553f", "#83352f"), sail3=("#fff3d8", "#d0bb95"), pennon=("#e2503f", "#9c3234"), stake=("#c39a63", "#86643f"), tag=("#f0dfb4", "#b9a279"), seam=("#8f6a42", "#6b4d30"), stubble=("#efd886", "#c2a152"), soil=("#a97f52", "#795838"), floor=("#8fae5c", "#637f42"), guy=("#8d7352", "#66513a"), hut1=("#d3d8df", "#949cab"), hut2=("#b4bbc7", "#7b8393"), tors1=("#cfcfc6", "#918f8c"), tors2=("#b9b8b0", "#7d7b7a"), sod=("#9cc25c", "#6c9142"), stariron=("#8fa3b8", "#566479"), starrust=("#b06a48", "#76432f"), 
            white1=("#fbf8f0", "#c9cfd6"), belldome=("#6fbfa4", "#3f8674"), patina2=("#93d3b8", "#579a85"), patina=("#58b39a", "#33796c"), bole=("#8c6a4c", "#5a4231"), crown1=("#3fa856", "#1f7146"), crown2=("#66c25c", "#3a8c48"), night1=("#8b4a52", "#552b38"), night2=("#a65f5e", "#6b3a42"), night3=("#4b2436", "#2c1522"),
-           basalt=("#5a5064", "#383044"), kiln=("#cf6d4b", "#8d3f36"), pumice=("#d5cbd0", "#978b9a"), hutroof=("#e2e6ec", "#a4acbb"), ironwall=("#75859a", "#4b586b"), sodbank=("#a8a24e", "#76723a"))
-PLAIN = {"seam", "sheaf", "stubble", "soil", "wheat", "wheat2", "crop", "crop2", "floor", "guy"}   # slots drawn without ink lines: with lines round them fields read as trays, cords as bars
+           basalt=("#5a5064", "#383044"), kiln=("#cf6d4b", "#8d3f36"), kiln2=("#b85a48", "#7a3435"), kiln3=("#dc8a58", "#a0533c"), pumice=("#d5cbd0", "#978b9a"), hutroof=("#e2e6ec", "#a4acbb"), ironwall=("#75859a", "#4b586b"), sodbank=("#a8a24e", "#76723a"))
+PLAIN = {"seam", "sheaf", "stubble", "soil", "wheat", "wheat2", "crop", "crop2", "herbs", "floor", "guy"}   # slots drawn without ink lines: with lines round them fields read as trays, cords as bars
 
 
 def chimney(im, x, y, z, h, s=0.38, mat="stone2"): box(im, x, y, z, s, s, h, mat)
@@ -40,11 +40,16 @@ def sheet(im, prof, y0, y1, mat, front=None, back=None, lean=0.0):
 
 
 # ------------------------------------------------------------ the houses, one a region
+def vale_wing(im, x, y, w, d, h, rise, wall, roof):
+    """The Alder Vale's wing towards the street."""
+    box(im, x, y, 0, w, d, h, wall, open_top=True); gable(im, x, y + 0.10, h, d + 0.25, w, rise, roof, wall, 90, 0.2)
+
+
 def house_vale(level):
     """The Alder Vale's farmhouse: red tiles, a wing towards the yard, a rick of hay beside it."""
     im = IM("house-vale-" + level); n = level == "near"
     box(im, 0, 0.3, 0, 3.4, 1.8, 1.15, "wall1", open_top=True); gable(im, 0, 0.3, 1.15, 3.4, 1.8, 1.25, "roof1", "wall1", 0, 0.24)
-    box(im, 0.95, -0.7, 0, 1.45, 1.3, 1.05, "wall2", open_top=True); gable(im, 0.95, -0.60, 1.05, 1.55, 1.45, 1.05, "roof2", "wall2", 90, 0.2)
+    vale_wing(im, 0.95, -0.7, 1.45, 1.3, 1.05, 1.05, "wall2", "roof2")
     if level != "far":
         M = MOVE(0, 0.3, 0); quad(im, M, -0.55, 0, 0.5, 0.78, 0.92, "door"); quad(im, MOVE(0.95, -0.7, 0), 0.0, 0.42, 0.5, 0.42, 0.67, "window")
         chimney(im, -1.15, 0.62, 1.5, 1.15)
@@ -94,7 +99,7 @@ def house_sunward(level):
         for k in range(m): im.face((b[k], b[k + 1], a[k + 1], a[k]), "awning1" if k % 2 == 0 else "awning2")
     if n:
         for k in range(3): box(im, 2.25, -0.55 + 0.42 * k, 0, 0.46, 0.42, 0.34 * (k + 1), "wall1")
-        K.lathe(im, [(0.20, 0.0), (0.24, 0.34), (0.0, 0.34)], seg=5, mat="awning1", axis_matrix=MOVE(1.5, 0.45, 1.0)); K.lathe(im, [(0.34, 0.0), (0.0, 0.5)], seg=5, mat="crop", axis_matrix=MOVE(1.5, 0.45, 1.3))
+        K.lathe(im, [(0.20, 0.0), (0.24, 0.34), (0.0, 0.34)], seg=5, mat="awning1", axis_matrix=MOVE(1.5, 0.45, 1.0)); K.lathe(im, [(0.34, 0.0), (0.0, 0.5)], seg=5, mat="herbs", axis_matrix=MOVE(1.5, 0.45, 1.3))
     return cut(im)
 
 
@@ -193,7 +198,7 @@ def house_hollowtors(level):
     if level != "far":
         quad(im, MOVE(0, 0, 0), -0.55, 0, 0.55, 0.88, 1.14, "door"); quad(im, MOVE(0, 0, 0), 0.55, 0.45, 0.42, 0.42, 1.14, "window")
         chimney(im, -1.15, 0.65, 1.5, 0.95, 0.42, "tors2")
-        for k in range(3 if n else 1): x = -0.75 + 0.55 * k; box(im, x, -0.45 + 0.1 * k, 1.60, 0.36, 0.62, 0.14, "crop", 8) 
+        for k in range(3 if n else 1): x = -0.75 + 0.55 * k; box(im, x, -0.45 + 0.1 * k, 1.60, 0.36, 0.62, 0.14, "herbs", 8)
     return cut(im)
 
 
@@ -215,12 +220,17 @@ def house_starpit(level):
     return cut(im)
 
 
+def lowcity_dome(im, x, y, z, r, seg, mat, points):
+    """The Low City's flat dome of green bronze; points: how many rings it has, its tip one of them."""
+    f = r / 0.92; K.lathe(im, [(a * f, b * f) for a, b in {4: [(0.92, 0.0), (0.80, 0.38), (0.46, 0.66), (0.0, 0.78)], 3: [(0.92, 0.0), (0.64, 0.54), (0.0, 0.78)], 2: [(0.92, 0.0), (0.0, 0.8)]}[points]], seg=seg, mat=mat, axis_matrix=MOVE(x, y, z))
+
+
 def house_lowcity(level):
     """The Low City's house: marble from the drowned capital, set high on an arch over the ebb, white steps down to the water, a flat dome of green bronze like the bells."""
     im = IM("house-lowcity-" + level); n = level == "near"
     box(im, -0.35, 0.15, 0, 2.2, 2.0, 1.0, "tors1", open_top=True); box(im, -0.35, 0.15, 1.0, 2.36, 2.16, 0.16, "white1") if level != "far" else None
     box(im, -0.35, 0.15, 1.16, 1.95, 1.75, 1.25, "white1", open_top=True); box(im, -0.35, 0.15, 2.41, 2.2, 2.0, 0.18, "white1")
-    seg = dict(near=9, mid=7, far=5)[level]; K.lathe(im, [(0.92, 0.0), (0.80, 0.38), (0.46, 0.66), (0.0, 0.78)] if level != "far" else [(0.92, 0.0), (0.0, 0.8)], seg=seg, mat="belldome", axis_matrix=MOVE(-0.35, 0.15, 2.59))
+    lowcity_dome(im, -0.35, 0.15, 2.59, 0.92, dict(near=9, mid=7, far=5)[level], "belldome", 4 if level != "far" else 2)
     if level != "far":
         quad(im, MOVE(-0.35, 0.15, 0), -0.28, 0, 0.72, 0.42, 1.02, "dark", True); quad(im, MOVE(-0.35, 0.15, 0), -0.35, 1.55, 0.36, 0.42, 0.90, "window", True)
         K.lathe(im, [(0.13, 0.0), (0.0, 0.42)], seg=4, mat="gold", axis_matrix=MOVE(-0.35, 0.15, 3.35))

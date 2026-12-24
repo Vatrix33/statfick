@@ -1,7 +1,7 @@
-# maptones.py: what the slots of the small scripted models (GM4 step C7, part 2: maprelics.py, maprocks.py, mapground.py,
-# mapbuildings.py) look like where a region or a season changes them: the tones of the approved pictures, (lit, shadow). The
+# maptones.py: what the slots of the small scripted models and of the towns (GM4 step C7: maprelics.py, maprocks.py, mapground.py,
+# mapbuildings.py, maptowns.py) look like where a region or a season changes them: the tones of the approved pictures, (lit, shadow). The
 # game reads them as records (Assets/World/world/looks; the tests hold those to this table); build.py checks that each names a slot of
-# those four modules. A slot that isn't here keeps its builder's colour (COL) everywhere and all year.
+# those modules. A slot that isn't here keeps its builder's colour (COL) everywhere and all year.
 
 # By the kind of land, as the towns' (GM4-71; mapplaces.LOOKS): timber and ruins.
 LOOKS = dict(
@@ -42,11 +42,13 @@ LIKE = dict(crimson_divide="sands")        # its own tones over the other's
 PAVEMENT = dict(boulder2=("#c9c3b8", "#8b858c"), bouldertop=("#efece2", "#b3aeae"))
 BLUE = dict(flag1=("#4f7bbd", "#31508a"))
 
-# Autumn and winter, over the region's, where its land follows the season (GM4-58, GM4-72).
+# The seasons, over the region's, where its land follows them (GM4-58, GM4-72); the fields in spring and autumn (GM4-104).
 SEASONS = dict(
-    autumn=dict(grass1=("#a08a3e", "#73602e"), grass2=("#b9a04c", "#877136"), leaf=("#a08a3e", "#73602e")),
-    winter=dict(shingle1=("#ffffff", "#b9cbe2"), shingle2=("#ffffff", "#c2d2e6"), hutroof=("#ffffff", "#b9cbe2"), hut2=("#c3cad6", "#8691a6"), stariron=("#f4f8fd", "#b4c6dd"), belldome=("#f6faff", "#aec2dc"), sodbank=("#eef3f8", "#b6c5d8"),
-                floor=("#f4f8fd", "#bccce0"), ruintop=("#ffffff", "#c3d4e6"), wheat=("#f8fbff", "#c3d4e6"), wheat2=("#ffffff", "#c3d4e6"), sheaf=("#ffffff", "#c3d4e6"), stubble=("#edf4fb", "#bfd0e2"), crop=("#edf4fb", "#b9cbe2"), crop2=("#f4f8fd", "#bccce0"), soil=("#dfe9f4", "#b3c4d8"),
+    spring=dict(wheat=("#7cc653", "#538f3e"), wheat2=("#94d864", "#639f46"), stubble=("#b98d5c", "#87613f"), sheaf=("#b98d5c", "#87613f"), crop=("#a6dd6a", "#6fa648"), crop2=("#c0ea85", "#83b557"), soil=("#a97f52", "#795838")),
+    autumn=dict(grass1=("#a08a3e", "#73602e"), grass2=("#b9a04c", "#877136"), leaf=("#a08a3e", "#73602e"),
+                wheat=("#d9b768", "#a68545"), wheat2=("#e3c67c", "#b09051"), stubble=("#c39c58", "#91703d"), sheaf=("#e9c65f", "#b88f3d"), crop=("#b9863f", "#85592c"), crop2=("#c99b4c", "#926a34"), soil=("#96704a", "#6a4c32")),
+    winter=dict(shingle1=("#ffffff", "#b9cbe2"), shingle2=("#ffffff", "#c2d2e6"), hutroof=("#ffffff", "#b9cbe2"), hut2=("#c3cad6", "#8691a6"), stariron=("#f4f8fd", "#b4c6dd"), belldome=("#f6faff", "#aec2dc"), patina=("#fbfdff", "#b4c7df"), patina2=("#ffffff", "#bacbe1"), terrace=("#ffffff", "#c3d4e6"), shingle3=("#fbfdff", "#bfcfe4"), hutroof2=("#fbfdff", "#b4c6de"), hutroof3=("#ffffff", "#bccbe0"), stariron2=("#fbfdff", "#bccbe0"), stariron3=("#eef4fb", "#adc0da"), sodbank=("#eef3f8", "#b6c5d8"),
+                floor=("#f4f8fd", "#bccce0"), ruintop=("#ffffff", "#c3d4e6"), wheat=("#f8fbff", "#c3d4e6"), wheat2=("#ffffff", "#c3d4e6"), sheaf=("#ffffff", "#c3d4e6"), stubble=("#edf4fb", "#bfd0e2"), crop=("#edf4fb", "#b9cbe2"), crop2=("#f4f8fd", "#bccce0"), herbs=("#edf4fb", "#b9cbe2"), soil=("#dfe9f4", "#b3c4d8"),
                 bouldertop=("#ffffff", "#c3d4e6"), ledge=("#ffffff", "#c3d4e6"), spoil=("#fbfdff", "#c3d4e6"), stem=("#8d9a7c", "#626f62"), stem2=("#a0ab8a", "#6f7b6b"),
                 grass1=("#b9c3cf", "#8d9aab"), grass2=("#ccd5de", "#9eabba"), leaf=("#b9c3cf", "#8d9aab"), bank=("#f5f9fd", "#c9d9ea"), shoretop=("#ffffff", "#c3d4e6"),
                 drift1=("#ffffff", "#c3d4e6"), turf=("#fbfdff", "#c3d4e6"), blade1=("#8d9a7c", "#626f62"), blade2=("#a0ab8a", "#6f7b6b"), wild1=("#8d9a7c", "#626f62"), wild2=("#a0ab8a", "#6f7b6b"), dry1=("#8d9a7c", "#626f62"), dry2=("#a0ab8a", "#6f7b6b")))

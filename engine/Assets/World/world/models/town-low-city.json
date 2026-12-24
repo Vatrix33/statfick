@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Low City",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-low-city-near",
+        "models/map/towns/town-low-city-mid",
+        "models/map/towns/town-low-city-far"
+      ]
+    }
+  ]
+}

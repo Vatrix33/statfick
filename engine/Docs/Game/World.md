@@ -2968,15 +2968,15 @@ wagon (GM4-67), the built landmarks (GM4-68), the Abyssal Rift and the lake of f
 
 ### C7: the map's models and their colours
 
-**Part 1, step C6's models: done 2026-12-23. Part 2, the small scripted ones: done 2026-12-24. Part 3, the regions' towns: not
-done yet.**
+**Done 2026-12-24.** Part 1, step C6's models, 2026-12-23; part 2, the small scripted ones, and part 3, the regions' towns,
+2026-12-24.
 
 **The models.** `Tools/Models/map/` holds the approved builders unchanged (step C6's `maptrees.py`, `mapplaces.py`,
-`maplandmarks.py`; part 2's `maprelics.py`, `maprocks.py`, `mapground.py`, `mapbuildings.py`, with their tones by region and
-season in `maptones.py`) and `build.py`, which exports them; `Tools/Scripts/make-map-models.sh build | check | glb | sheets`
-makes them into one pack, `Assets/Packs/models-map.pak`: `models/map/<family>/<name>-<near|mid|far>`, 129 models at three
-levels, 387 entries, 1,252,512 bytes; the families are trees (31), buildings (19), houses (18), landmarks, relics and rocks
-(17 each) and ground (10). A level is a model of its own, not a part of one: the map draws thousands as instances, all of one
+`maplandmarks.py`; part 2's `maprelics.py`, `maprocks.py`, `mapground.py`, `mapbuildings.py`; part 3's `maptowns.py`; the tones of
+parts 2 and 3 by region and season in `maptones.py`) and `build.py`, which exports them; `Tools/Scripts/make-map-models.sh build | check | glb | sheets`
+makes them into one pack, `Assets/Packs/models-map.pak`: `models/map/<family>/<name>-<near|mid|far>`, 157 models at three
+levels, 471 entries, 3,151,366 bytes; the families are trees (31), towns (28), buildings (19), houses (18), landmarks, relics
+and rocks (17 each) and ground (10). A level is a model of its own, not a part of one: the map draws thousands as instances, all of one
 model and one level in one call, and a mod may bring a thing with a single level.
 
 - **As approved, but upright.** The approved pictures leaned the models for the map's camera (50° down, heights at 0.85). The
@@ -2985,22 +2985,22 @@ model and one level in one call, and a mod may bring a thing with a single level
   triangles are taken from the leaned model, so leaned again it is shaded as the user saw it: against the approved builders'
   own pictures, every model at every level, at most 85 pixels of a picture differ by more than 16 of 255, and by more than 58
   none (part 2's, 15 pictures of 1890 × 1020: at most 133 and 70; only names of slots differ from the approved builders, no
-  corner and no colour).
-- **A settlement's garden has slots of its own** (`garden1` to `garden3`, `lawn`, on the castle city and the town). A regional
+  corner and no colour; part 3's, 97 pictures of 900 × 828: at most 32 and 50, corners and colours the approved ones).
+- **A settlement's garden has slots of its own** (`garden1` to `garden3`, `lawn`, on every castle city and town). A regional
   look changes the hedges between a town's houses and not the woods outside it, as in the approved pictures, where both had
   one name. The seasons change both.
-- **A mill's sails are a part of their own** (the node `sails`, its middle at the hub; the town's and the windmill), so that D5
-  can turn them (GM4-37).
+- **A mill's sails are a part of their own** (the node `sails`, its middle at the hub; the towns' and the windmill), so that D5
+  can turn them (GM4-37). Five towns have something else at their edge and no such node (GM4-106, GM4-107, GM4-122 to GM4-124).
 - **What has no ink lines says so itself** (the node's `ink`): grass, flowers, reeds, snowdrifts, dunes and the fields as a whole;
-  as a part of its own, the node `plain`, the light on a pool, the rows and beds at four houses and tents, the floor of a ruin, a
-  pier's seams, a claim's rope. The approved pictures drew them so: at true size a line is as wide as a blade of grass.
+  as a part of its own, the node `plain`, the light on a pool, the rows and beds at four houses and tents and in the Hollow Tors'
+  settlements, the floor of a ruin, a pier's seams, a claim's rope. The approved pictures drew them so: at true size a line is as wide as a blade of grass.
 - **A slot's name is its colour, for every model there is.** A look that colours `stone2` colours it on the castle and on a rock
   alike, so each name is one builder's alone. `build.py` stops when two builders name one slot (`check_slots`), and `MapModelTests`
   hold the same without Blender. The names of part 2's drafts that were taken already were changed, no colour was.
 
 **The colours are data** (`world.look`, `Assets/World/world/looks/`; `Docs/Assets.md`, "The world's records"). A model's
-materials are named slots (273 of them), and records say what a slot looks like. A look may name regions and seasons, and what
-it names says what it lies over: everywhere (`trees`, `buildings`, `landmarks`, `relics`, `rocks`, `ground`, `houses`), then a
+materials are named slots (297 of them), and records say what a slot looks like. A look may name regions and seasons, and what
+it names says what it lies over: everywhere (`trees`, `buildings`, `landmarks`, `relics`, `rocks`, `ground`, `houses`, `towns`), then a
 region's (its kind of land: `lowlands`, `mountains`, `forests`, `deserts`, `coasts`, `dark`; its ground, which stone, grass, sand
 and earth it has: fifteen from `alpine` and `snow` to `cinder-isle`), then a season's (`spring`, `autumn`, `winter`), then one for
 both (none yet). So the season lies over the region's look (GM4-58), and the spires keep their region's colour in winter.
@@ -3024,8 +3024,8 @@ other army's blue (GM4-89).
 - **Two looks at odds** (the same step, region and season, the same slot) are reported by the check in both files' words, and
   the drawing takes the later by its entry's name, so a mod never makes it depend on chance.
 
-**What stands on the map** (`world.model`, `Assets/World/world/models/`, 93): a thing by the name a region gives it
-(`tree-broad`, `castle-city`, `lighthouse`, `house-alder-vale`), its shapes, each shape's models from near to far, how far apart
+**What stands on the map** (`world.model`, `Assets/World/world/models/`, 121): a thing by the name a region gives it
+(`tree-broad`, `castle-city`, `lighthouse`, `house-alder-vale`, `town-low-city`), its shapes, each shape's models from near to far, how far apart
 copies are laid where it is a piece (the causeway every 16, the drowned quarter every 30 by 30, a dry-stone wall every 8, a pier
 every 4), and where the ground opens under it.
 
@@ -3049,7 +3049,7 @@ every 4), and where the ground opens under it.
 - **GM4-94 The ten ground models: "Approve (Recommended)"**, with these: only the pool has ink lines; flowers white, yellow and
   pink in the lowlands, violet, blue-violet and white in the mountains; pools teal, on the Bloodstone Coast dark red.
 - **GM4-95 Whether the towns differ from region to region: "C: own houses inside (Recommended)".** Each town is built of its
-  region's own houses; church, windmill and fountain stay; no houses in a ring round the towns. Part 3's.
+  region's own houses; church, windmill and fountain stay; no houses in a ring round the towns. Part 3 is that.
 - **GM4-96 A house for seven more regions: "Yes, seven more (Recommended)"**: the High Stoneveil, the Hollow Tors, the Starpit
   Plain, the Low City, the Verdigris Jungle, the Bloodstone Coast and Cinder Isle, which had none on the old map.
 - **GM4-97 Whether the lone watchtowers are manned: "Depends on region (Recommended)".** Manned (`watchtower`) in the Alder Vale,
@@ -3057,18 +3057,54 @@ every 4), and where the ground opens under it.
   (`watchtower-empty`) on the Ancient Battlefield and Cinder Isle, in the Crimson Divide and the Verdigris Jungle.
 - **GM4-99 The houses, tents and other small buildings: "Approve, darker Verdant roof (Recommended)"**: the green hall of the
   Verdant Reach has a darker roof, so that it stands out from the ground.
+- **GM4-104 The fields through the year: "A: With the seasons (Recommended)"** (the user, 2026-12-24): the corn green in spring,
+  golden in summer, stubble in autumn; the greens young in spring, brown rows in autumn; snow in winter where the land turns
+  white. Only the colours change, so the sheaves lie in spring as small heaps of earth. In the user's picture the Verdant
+  Reach's ground in spring and autumn was the worker's estimate, moved as the Alder Vale's is.
+- **GM4-105 The first three towns (the Alder Vale, the Low City, Cinder Isle) and the first two's castle cities: "Approve
+  (Recommended)"** (the same day). The other regions' are made the same way (GM4-121).
+- **GM4-106 Cinder Isle's square and edge: "A: Fire bowl and kiln (Recommended)"**, in place of the fountain and the windmill.
+- **GM4-107 The Deep Desert's square and edge: "A: Well and great tent (Recommended)".** The question was about these two only;
+  its tents were a draft.
+- **GM4-108 The ground behind the reference sheet of snowdrifts, dune and pool: "Medium background (Recommended)"** (the same
+  day): #8c8578 for this one sheet, near black for all others, the limit of 4.7 as it was. Measured, the edges' mean
+  difference and mean contrast on near black and on the mid tone: snowdrift-1 5.87 / 121 and 3.13 / 75, snowdrift-2 6.10 / 126
+  and 3.32 / 78, dune 5.44 / 102 and 3.17 / 57, pool 3.08 / 67 and 1.93 / 43, the sheet 4.96 / 99 and 2.86 / 58; the plants'
+  sheet 4.04 / 78 and 2.13 / 41. So the difference is about 5 % of the contrast on either ground. On near black no layout of
+  the sheet's own passes (larger items 5.0, the snow alone 5.7, the rows apart 4.75). The user was told that the test gets
+  about 1.7 times more lenient for these four models and still notices a shift of half a pixel (6.72).
 - **Not pictured, taken from what was:** the grass of the Battlefield, Cinder Isle and the Duskpine Forest has the tones of the
   plants at that region's rocks and stones; the High Stoneveil's rocks and cliffs are the Summit's; grass is brown in autumn (as
   pictured), and in winter, where the land turns white, grass, plants at rocks and graves, flat tops of rocks and ruins, turf and
-  the fields take the snow's tones of the approved pictures (the grass GM4-58's own). In spring and autumn the fields stay as
-  they are in summer: how they follow the year isn't decided.
+  the fields take the snow's tones of the approved pictures (the grass GM4-58's own).
 
-**Part 3, the regions' towns** (GM4-95; a page for the user and a commit of their own): a town and a castle city for each region
-that has one, the castle itself as approved. The approved town's plan and density, its houses the region's own in two or three
-sizes or forms with small differences in the roofs' colour, streets that still lead to the square, winter as in GM4-65, within
-the approved triangle budget; built by script from one plan with the region's parts, so that a mended house mends its towns. A
-windmill or a fountain that makes no sense in a region (Cinder Isle, the Deep Desert) is the user's to decide. The user sees
-all towns before they go in.
+**Part 3, the regions' towns** (GM4-95; 14 towns and 14 castle cities, `models/map/towns/town-<region>` and
+`castle-city-<region>`): built by script (`maptowns.py`) from the approved plans of the town and the castle city, streets,
+church, trees, walls and castle as they were, and in them the region's own houses. A house has three forms, each in three shades
+and either way round, chosen so that neighbours differ as far as they can. No settlement has more triangles at any level than the
+approved one whose place it takes. The user saw all of them, at true size and from near to far, and the towns of six of the regions
+winter turns white in the snow.
+
+What a town shares with its region's lone house: its colours (the slots have the same names, so a changed tone changes both; the
+roofs' further shades are `maptowns.py`'s) and four parts of `mapbuildings.py` (the chimney, the Alder Vale's wing, the Low City's dome, the Duskpine Forest's roof). The other
+shapes are simpler ones made for 25 pixels, in `maptowns.py`: a change of a lone house's shape has to be made there too, once for a
+region, and then holds in its town and its castle city.
+
+- **GM4-121 The towns and castle cities of the other 15 regions: "Approve (Recommended)"** (the user, 2026-12-24, the question
+  tool, as all of the following). The Saffron Expanse has low clay houses between its striped tents, so that its castle city isn't
+  a camp inside a wall.
+- **GM4-122 The Saffron Expanse's square and edge: "A: Oasis and wind tower (Recommended)".** Its castle city has the pool too.
+- **GM4-123 The Crimson Divide's (Amberpost): "A: Amber post and great tent (Recommended)".**
+- **GM4-124 The High Stoneveil's (Cairnrest): "A: Cairn and beacon (Recommended)".** In winter the cairn and the beacon stay bare
+  stone between white roofs (not in the user's pictures; their slots' tones as approved).
+- **GM4-125 The Gloamfen Marsh's square: "A: Great lantern (Recommended)"**, in the town and the castle city; the windmill stays.
+- **GM4-126 The water in the Bloodstone Coast's fountain: "A: Dark red (Recommended)"**, the colour of the region's pools and
+  of their slot (`pool2`).
+- **Which thing a region has:** `WorldTables.ModelIn(region, thing)` gives `<thing>-<region>` where the world has it, else
+  `<thing>`. So a mod's region has the plain town until the mod brings a `town-<its id>`, and the plain `town` and `castle-city`
+  stay in the pack for that. No code names a region.
+- **What grows at a house keeps its colour while the fields change** (GM4-104): the herbs on the Hollow Tors' house and the bush on the
+  Sunward Coast's had the greens' slot and have one of their own now, `herbs`, of the same colour, white in winter as the greens.
 
 **For the next steps:**
 
@@ -3078,23 +3114,41 @@ all towns before they go in.
 - **D4, where a thing may stand:** a crevasse, split ground and a pool only on level, even ground (their floors lie 0.03 to 0.05
   over it, and the ground isn't opened for them); a pier runs from the shore along its own x, a piece every 4, a wall likewise, a
   piece every 8 (the Stormwake Hills' `hedge` of the old map); flowers in spring and summer only (GM4-58).
+- **D4, what must stay clear round a town.** Numbers in a region's units from the settlement's middle, x east; a height h covers
+  0.85 h of the ground north of it on the map (GM4-32's lean).
+  - A **town** stands on an oval 13.2 to the east and west by 10.8 to the north and south, its outermost trees and houses reach
+    1.12 times that (14.8 by 12.1). A **castle city**'s walls reach 21.2 by 18.5, with its towers 1.06 times that (22.4 by 19.6).
+    Nothing that is strewn stands in there, its own half width added.
+  - **To the south** a thing needs 0.85 of its own height more, as it is scaled, or it covers the first houses: at scale 1 a
+    tree (up to 6.1 high) 5.2, a spire (8.6) 7.3, a tor (6.2) 5.3. That is worth most at a castle city, whose gate is in the south.
+  - **To the north** a town covers the ground up to 13.4 from its middle and a castle city up to 23.0: what stands closer behind is
+    half hidden, so nothing small (graves, bones, flowers) there.
+  - **Roads** come into a town from the east and the west (its street lies at 0.3 south of the middle) and into a castle city through
+    the south gate (x 0): no thing on them, nor beside them where it would cover them from the south. `continent.json`'s
+    `keep.town` and `keep.castleCity` don't serve for this: they hold the land (water, mountains) off a settlement. The old map
+    kept trees 2 units off a town's own circle, fields 14, hamlets 30, and thinned the closed forest over the 20 to 50 round it
+    (`map-terrain.js` 227, `map-regions.js` 108, 123, 321).
+  - What stands at a town's edge is part of its model, in the north-east at 9.6 east, 5.2 north (windmill, kiln, wind tower, great
+    tent, council's tent, beacon; up to 6.4 high): no lone windmill or watchtower near it, or the town seems to have two.
+  - Lone houses stay well away: the user chose "own houses inside" and no ring round the towns (GM4-95).
 - **D4, how a thing is drawn:** grass and flowers cast no shadow; ground cover has no ink, so its batch takes the ground's id.
   `swell`, the ground round a crevasse, is to have the tone of the ground it lies on (the two regions with crevasses are white,
   and `snow` gives it their tone).
-- **D4, a region names its own:** `house-<region>`, `tent-<region>`, `watchtower` or `watchtower-empty`, `statue-bowl` in the
+- **D4, a region names its own:** `town-<region>`, `castle-city-<region>`, `house-<region>`, `tent-<region>` (`WorldTables.ModelIn`), `watchtower` or `watchtower-empty`, `statue-bowl` in the
   Verdigris Jungle, `statue-seated` in the Deep Desert, `crevasse` in the High Stoneveil and on the Summit, `split-ground` in
   the Hollow Tors (the Stone Pavement's cracks, in its paler stone: the look's `some`). Which shape and which of two banners a place gets follows from the place's own number, so that it
   is the same each time.
 - **D4:** the closed crowns have the most triangles far away: 80 for the broadleaf and the jungle crown, 20 for the pine and the
   duskpine one, against 16 to 48 for a single tree; near they have 301 and 336. Part 2's small models have at most 60 from afar.
-  All models of the map together: 47,956 triangles near, 21,590 mid, 8,513 far; the largest is the castle city (5,541, 2,454,
-  1,615).
+  All models of the map together: 147,388 triangles near, 66,370 mid, 36,879 far; the largest are the castle cities (at most
+  5,541, 2,454 and 1,615, a town at most 1,698, 889 and 649).
 - **D4:** the Great Pyramid stands in the **Deep Desert**. It is built at its full size (166 units wide, 66 high), so B4's
   factor of 2.4 isn't applied to it again.
 - **D4:** a `tree-*` has three shapes: which one a place gets is D4's to choose, and so is which places are the one in seven that
   blossoms; both have to stay the same each time the map is drawn. `world.scatter` and `world.feature` name a thing by plain
   text so far: a reference to `world.model` can be asked of them once the names are all there.
-- **D5:** a mill's sails turn about the node `sails`. The smoke over Cinder Isle and the wisps of the Gloamfen are effects like the
+- **D5:** a mill's sails turn about the node `sails`, in nine of the 14 towns. The fires of Cinder Isle's square and the High Stoneveil's
+  beacon glow (`fire`) and stand still: flames, if wanted, are effects. The smoke over Cinder Isle and the wisps of the Gloamfen are effects like the
   chimneys' smoke of GM4-37, not models, and D5's to make.
 - **B6, D9:** `WorldOpening.Holds(point, level)` says where the ground is left out under a model.
 
@@ -3102,15 +3156,18 @@ all towns before they go in.
 triangles, the colours of every slot in all 20 regions and four seasons against the approved builders' tables, the user's two
 lists, the openings with no gap at any level); `WorldLookTests` (the rules and every check); `WorldModTests` (a mod with a tree
 made in Blender, its looks and a season; six wrong ones left out); `MapModelReferenceTests` (every model at every level on
-35 sheets against Blender's renders, the castle city and the town in all six looks and in winter, a rock, the grass and a ruin
-on all fifteen grounds, in autumn and in winter). Two sheets are laid out otherwise than the rest: the towers lean 2° and not 3°,
+43 sheets against Blender's renders, the plain castle city and town in all six looks and in winter, the regions' own in their
+region and eight in the snow, the fields in all four seasons, a rock, the grass and a ruin on all fifteen grounds, in autumn and
+in winter). Two sheets are laid out otherwise than the rest: the towers lean 2° and not 3°,
 where the far windmill's front lies on the very step between light and shade (0.315 against 0.314; upright, as the map shows it, it
-is lit), and the snowdrifts, dune and pool lie on a mid-toned ground, as white on the sheets' near black has twice the contrast
-of the parts the limits were measured on. The limits are the parts' (Q157), unchanged. **Tests:** part 1: 76 new, all of the
+is lit), and the snowdrifts, dune and pool lie on a mid-toned ground (GM4-108) with their rows apart, as a dune's shadow fell on
+the dune in the row below. The limits are the parts' (Q157), unchanged. **Tests:** part 1: 76 new, all of the
 game; 62 mutations, all killed, one of them only after its test was mended. Part 2: 29 new (28 of them the 14 new sheets');
 20 mutations of the builders, tones and records' names and 11 breaks inside the packs, all caught, one only after its test was
 mended (the new regions have no places in the records yet, so the Low City's missing house went unnoticed); `build.py` stops at
-two builders' one name, at an approved slot drawn without ink and at a tone for no slot. C7-COUNTS
+two builders' one name, at an approved slot drawn without ink and at a tone for no slot. Part 3: 17 new (16 of them the 8 new
+sheets'); 20 mutations and 13 breaks inside the packs, all caught (one mutation, a colour a single step off, passes the models' test,
+whose colours hold within 0.002, and is caught by the exact one). C7-COUNTS
 
 ### C8: the new regions' records and roads
 
@@ -3181,7 +3238,8 @@ every bed is started twice. `Docs/Audio.md`, "The map's and the weather's sounds
 
 ### D9: the new regions' land
 
-*Not done yet.*
+*Not done yet.* The special features of the new regions' towns belong here with the land, not to C7's towns: Saltstair's white
+stair, Ebbgate's piers, Skywell's well-head.
 
 ### D10: the continent approved
 
@@ -3295,3 +3353,5 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-24, the finished steps joined on `main` (the branch `gm4-stack`):** A1 to A5, A8, B1 to B5, B8, B9, C1, C7's first two
   parts and C9, one commit each. The branches the entries above name are where each step was built. What the joining itself
   changed: `Docs/Engine-Plan.md`, "GM4: the finished steps joined on `main`". JOINED-COUNTS
+- **2026-12-24, C7 done with its third part (the branch `gm4-models`):** 14 towns and 14 castle cities, each of its region's own houses
+  (GM4-95, GM4-105 to GM4-107, GM4-121 to GM4-126), the fields through the year (GM4-104). C7-COUNTS

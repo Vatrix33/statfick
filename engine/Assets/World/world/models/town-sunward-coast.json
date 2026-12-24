@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Sunward Coast",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-sunward-coast-near",
+        "models/map/towns/town-sunward-coast-mid",
+        "models/map/towns/town-sunward-coast-far"
+      ]
+    }
+  ]
+}

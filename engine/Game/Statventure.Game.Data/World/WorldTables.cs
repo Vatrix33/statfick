@@ -83,6 +83,13 @@ public sealed class WorldTables
     /// <summary>The things that stand on the map, by id (ordinal): the name a region's scatter, features and places say.</summary>
     public IReadOnlyDictionary<string, WorldModel> Models => _models.Value;
 
+    /// <summary>
+    /// What stands on the map for a <paramref name="thing"/> of a region (town, castle-city, house): the region's own, by both
+    /// names (town-alder-vale; GM4-95, GM4-96), else the one for every region (a mod's region without its own has the plain
+    /// town); null where there is neither.
+    /// </summary>
+    public WorldModel? ModelIn(string region, string thing) => Models.GetValueOrDefault(thing + "-" + region) ?? Models.GetValueOrDefault(thing);
+
     /// <summary>The continent's numbers (from <see cref="Read"/>: null when there are none that read).</summary>
     public WorldContinent? Continent => _continent.Value;
 

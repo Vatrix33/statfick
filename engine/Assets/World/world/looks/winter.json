@@ -298,6 +298,51 @@
       "lit": "#a0ab8a",
       "shadow": "#6f7b6b",
       "strength": 1
+    },
+    "patina": {
+      "lit": "#fbfdff",
+      "shadow": "#b4c7df",
+      "strength": 1
+    },
+    "patina2": {
+      "lit": "#ffffff",
+      "shadow": "#bacbe1",
+      "strength": 1
+    },
+    "terrace": {
+      "lit": "#ffffff",
+      "shadow": "#c3d4e6",
+      "strength": 1
+    },
+    "shingle3": {
+      "lit": "#fbfdff",
+      "shadow": "#bfcfe4",
+      "strength": 1
+    },
+    "hutroof2": {
+      "lit": "#fbfdff",
+      "shadow": "#b4c6de",
+      "strength": 1
+    },
+    "hutroof3": {
+      "lit": "#ffffff",
+      "shadow": "#bccbe0",
+      "strength": 1
+    },
+    "stariron2": {
+      "lit": "#fbfdff",
+      "shadow": "#bccbe0",
+      "strength": 1
+    },
+    "stariron3": {
+      "lit": "#eef4fb",
+      "shadow": "#adc0da",
+      "strength": 1
+    },
+    "herbs": {
+      "lit": "#edf4fb",
+      "shadow": "#b9cbe2",
+      "strength": 1
     }
   },
   "some": []

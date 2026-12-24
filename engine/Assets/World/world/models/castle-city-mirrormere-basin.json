@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city of the Mirrormere Basin",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-mirrormere-basin-near",
+        "models/map/towns/castle-city-mirrormere-basin-mid",
+        "models/map/towns/castle-city-mirrormere-basin-far"
+      ]
+    }
+  ]
+}

@@ -3792,3 +3792,10 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   B9, C1, C7's first two parts and C9, one commit each, on top of GM5's and GM6's steps and GM3's armour. No decision of the
   user's changed by it. C7's third part and C8 follow on top of it, C2 when it is done. `Docs/Engine-Plan.md` says what the
   joining itself changed.
+- **2026-12-24, GM4 step C7 done with its third part (the branch `gm4-models`):** each region's town and castle city is built of its own
+  houses (GM4-95), 28 in all, approved by the user the same day (GM4-105, GM4-121). Seven regions have something of their own on
+  the square or at the edge: Cinder Isle a fire bowl and a kiln (GM4-106), the Deep Desert a well and a great tent (GM4-107), the
+  Saffron Expanse an oasis and a wind tower (GM4-122), the Crimson Divide the amber post and the council's tent (GM4-123), the High
+  Stoneveil a cairn and a beacon (GM4-124), the Gloamfen Marsh the great lantern (GM4-125), the Bloodstone Coast dark red water in
+  its fountain (GM4-126). The fields are green in spring, golden in summer, stubble in autumn and white in winter where it snows
+  (GM4-104). The full runs' counts follow (C7-COUNTS). `Docs/Game/World.md`, "How it works", "C7".

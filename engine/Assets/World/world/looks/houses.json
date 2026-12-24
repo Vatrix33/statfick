@@ -152,6 +152,11 @@
       "shadow": "#528c3c",
       "strength": 1
     },
+    "herbs": {
+      "lit": "#7cbf52",
+      "shadow": "#528c3c",
+      "strength": 1
+    },
     "crop2": {
       "lit": "#a3d166",
       "shadow": "#6f9e45",
@@ -340,6 +345,16 @@
     "kiln": {
       "lit": "#cf6d4b",
       "shadow": "#8d3f36",
+      "strength": 1
+    },
+    "kiln2": {
+      "lit": "#b85a48",
+      "shadow": "#7a3435",
+      "strength": 1
+    },
+    "kiln3": {
+      "lit": "#dc8a58",
+      "shadow": "#a0533c",
       "strength": 1
     },
     "pumice": {

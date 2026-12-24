@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Castle city of the Bloodstone Coast",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/castle-city-bloodstone-coast-near",
+        "models/map/towns/castle-city-bloodstone-coast-mid",
+        "models/map/towns/castle-city-bloodstone-coast-far"
+      ]
+    }
+  ]
+}

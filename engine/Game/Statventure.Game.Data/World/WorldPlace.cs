@@ -29,7 +29,7 @@ public sealed record WorldPlace
     /// <summary>The boat that leaves here; null: none.</summary>
     [Field(7)] [Help("The boat that leaves here (not set: none).")] public WorldBoat? Boat { get; init; }
 
-    /// <summary>The name of a model of its own (its mark comes with the map's models); null: its kind's.</summary>
+    /// <summary>The name of a model of its own (its mark comes with the map's models); null: its region's for its kind, else its kind's (<see cref="WorldTables.ModelIn"/>).</summary>
     [Field(8)] [Help("A model of its own on the map (not set: the one its kind has).")] public string? Model { get; init; }
 
     [Check]

@@ -242,7 +242,7 @@ What each program loads, from the engine's `obj/project.assets.json` and the pac
   `models-shields.pak` and `models-mannequins.pak`, each under 50 MB. *Since its batches 2b and 2c and the remakes
   (2026-12-22, the user's Q321 and Q339):* also the light armour's 42 `models-garments-light-<maker>-<body>.pak` and the
   clothing's 42 `models-garments-clothing-<maker>-<body>.pak`: 112 packs in all, the models' 1,565 MB.
-  *Since GM4 step C7 (2026-12-23):* also the world map's models, `models-map.pak` (1.3 MB). *Since GM4's steps A5 and B5
+  *Since GM4 step C7 (2026-12-23):* also the world map's models, `models-map.pak` (3.1 MB). *Since GM4's steps A5 and B5
   (2026-12-22 and 2026-12-24):* also `world.pak` and `ground.pak` (the map's baked ground, 5.8 MB), in the two listings and in
   `licenses.txt` as the game's own.
 - Record kinds: `RecordTypes.Of(assemblies)` and `Importers.Find(assemblies)` take any assemblies; the editor uses

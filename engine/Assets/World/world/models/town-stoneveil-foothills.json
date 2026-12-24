@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Stoneveil Foothills",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-stoneveil-foothills-near",
+        "models/map/towns/town-stoneveil-foothills-mid",
+        "models/map/towns/town-stoneveil-foothills-far"
+      ]
+    }
+  ]
+}

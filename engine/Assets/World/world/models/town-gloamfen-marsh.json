@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Gloamfen Marsh",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-gloamfen-marsh-near",
+        "models/map/towns/town-gloamfen-marsh-mid",
+        "models/map/towns/town-gloamfen-marsh-far"
+      ]
+    }
+  ]
+}

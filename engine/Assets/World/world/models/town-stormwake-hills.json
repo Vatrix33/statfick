@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Town of the Stormwake Hills",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/towns/town-stormwake-hills-near",
+        "models/map/towns/town-stormwake-hills-mid",
+        "models/map/towns/town-stormwake-hills-far"
+      ]
+    }
+  ]
+}
