@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "drips",
+      "every": 0.11,
+      "size": 1.45,
+      "place": [
+        0,
+        1.0,
+        0.95
+      ],
+      "rounds": 2,
+      "colours": {
+        "deep": "#3f86b8",
+        "water": "#a9dcef"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "puddle",
+      "every": 0.22,
+      "size": 1.35,
+      "place": [
+        0,
+        0.02,
+        0
+      ],
+      "rounds": 2,
+      "colours": {
+        "deep": "#3f86b8",
+        "water": "#a9dcef",
+        "light": "#e6f7fc"
+      },
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 1.32,
+      "colour": "#5fa6d6",
+      "share": 0.3,
+      "eases": 0
+    }
+  ],
+  "repeats": 1.32,
+  "stillAt": 0,
+  "stillFor": 0,
+  "icon": {
+    "drawing": "icon-soaked",
+    "colours": {
+      "back": "#f3e6c4",
+      "deep": "#2f74a8",
+      "water": "#a9dcef"
+    }
+  }
+}

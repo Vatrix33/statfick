@@ -1,0 +1,111 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.shard": 1,
+    "particle.sphere": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "shock-large",
+      "every": 0.07,
+      "size": 1.9,
+      "place": [
+        0,
+        1.0,
+        0.6
+      ],
+      "colours": {
+        "bolt": "#f2c62e",
+        "core": "#fff8d8"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.07,
+      "colour": "#fff8d8",
+      "share": 0.95,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.07,
+      "lasts": 0.07,
+      "colour": "#2a1a14",
+      "share": 0.8,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.14,
+      "lasts": 0.07,
+      "colour": "#fff8d8",
+      "share": 0.8,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.4
+        },
+        "startColor": "#fff8d8",
+        "endColor": "#f2c62e",
+        "life": {
+          "min": 0.25,
+          "max": 0.5
+        },
+        "size": {
+          "min": 0.07,
+          "max": 0.13
+        },
+        "speed": {
+          "min": 2,
+          "max": 4
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.35
+        },
+        "gravity": [
+          0,
+          -9,
+          0
+        ],
+        "fadeOut": 0.3,
+        "outlineWidth": 1.4,
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -300,
+          "max": 300
+        }
+      },
+      "burst": 9,
+      "rate": 0,
+      "lasts": 0,
+      "place": [
+        0,
+        1.0,
+        0.6
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.02,
+  "stillFor": 0.5
+}

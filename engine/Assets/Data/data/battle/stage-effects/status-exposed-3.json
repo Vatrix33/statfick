@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wedges",
+      "every": 0.14,
+      "size": 2.2,
+      "place": [
+        0,
+        1.02,
+        0.45
+      ],
+      "rounds": 2,
+      "colours": {
+        "steel": "#8fb0c6",
+        "light": "#e6f1f7"
+      }
+    }
+  ],
+  "repeats": 1.12,
+  "stillAt": 0,
+  "stillFor": 0
+}

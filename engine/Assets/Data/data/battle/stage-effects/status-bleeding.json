@@ -1,0 +1,46 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wound",
+      "every": 0.16,
+      "size": 0.8,
+      "place": [
+        0.04,
+        0.88,
+        0.9
+      ],
+      "rounds": 2,
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 1.28,
+      "colour": "#b3293f",
+      "share": 0.15,
+      "eases": 0
+    }
+  ],
+  "repeats": 1.28,
+  "stillAt": 0,
+  "stillFor": 0,
+  "icon": {
+    "drawing": "icon-bleeding",
+    "colours": {
+      "back": "#f3e6c4",
+      "blood": "#c8102e"
+    }
+  }
+}

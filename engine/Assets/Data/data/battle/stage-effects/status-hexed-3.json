@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "eye",
+      "every": 0.14,
+      "size": 0.44,
+      "place": [
+        0.72,
+        1.22,
+        1.1
+      ],
+      "angle": 10,
+      "colours": {
+        "lid": "#241a2e",
+        "white": "#efe6f4",
+        "iris": "#a05ad0"
+      }
+    }
+  ],
+  "repeats": 1.68,
+  "stillAt": 0.5,
+  "stillFor": 0
+}

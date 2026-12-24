@@ -233,6 +233,14 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 | GM5-134 | When you stop a running skill yourself | It ends as if it had run out, with everything that comes at its end | It just ends, and nothing more happens · Everything comes, even what only a blow would set off | `Battle.SkillEnds.cs` | as built |
 | GM5-135 | A guarded blow that a barrier soaks up completely | The shield knocks all the same | It knocks only when HP are lost | `Battle.Blows.cs` (`StrikeLanded.Guarded`) | as built |
 
+**Three that came up with the statuses and the reactions (2026-12-24).** The user, after the page with all twenty-four (`statuses-reactions.html`): "All good & recommended".
+
+| | Question | Built now | The others | Where | The user |
+| --- | --- | --- | --- | --- | --- |
+| GM5-136 | How a status shows its stacks | each adds to the drawing: a ring, a crack, an eye, higher ice | a small number on the icon as well · the number alone | `status-<id>-<n>` | as built |
+| GM5-137 | Fire and lightning that reach others (Wildfire, Electrocute) | fly to both sides from the one it happens to | a stroke from them to each one reached: a new kind of part, "to another fighter" (small) | `StagePart` | as built |
+| GM5-138 | A frozen fighter | goes on breathing in the ice | stands still until it breaks: a part that holds a figure (small) | `StagePart` | as built |
+
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
@@ -541,8 +549,8 @@ but for the GPU run.
 | --- | --- | --- | --- | --- |
 | **D1** | **Built 2026-12-24; chosen the same day: A, drawn (GM5-105), and on.** Samples: one blow, one status, one reaction, a fall, on the plain stage | M | C4 | yes; the user judges |
 | D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
-| D3 | The twelve statuses on the figures and their icons | L | D1 | yes |
-| D4 | The twelve reactions | L | D1 | yes |
+| **D3** | **Done 2026-12-24, approved the same day.** The twelve statuses on the figures and their icons | L | D1 | yes |
+| **D4** | **Done 2026-12-24, approved the same day.** The twelve reactions | L | D1 | yes |
 | **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), and in the game; four more the same day (GM5-116, GM5-117), 37** | L | C4 | made here, approved by ear on a real device |
 
 ### Wave E: the end
@@ -1683,7 +1691,7 @@ Four samples: a blow (hit, critical, miss), a status (Burning), a reaction (Stea
 | `Screens/Battle/StageDrawings` | the drawings as flat models, lined with ink as the figures are |
 
 **One more is a file more.** The player goes by the entry's name: `hit`, `critical`, `miss`, `fall`, `fades` (an enemy goes), `lies` (a hero lies there),
-`status-<id>` (while it lasts; its `icon` stands over the fighter), `status-<id>-acts` (it hurts or heals), `reaction-<id>` (its name floats besides).
+`status-<id>` (while it lasts; its `icon` stands over the fighter), `status-<id>-acts` (it hurts, heals, or goes with what it cost), `status-<id>-<n>` (what the n-th stack adds), `reaction-<id>` (its name floats besides).
 `hit-<attack>` (`hit-stab`, `hit-swing`: the clip's name) goes before `hit`, for critical ones as well. Without an entry nothing is seen.
 
 **Parts:** *Drawn* (a drawing: size, place, turn, movement, growth, how long each picture is seen, how often around; ink line, glow, lying on the ground),
@@ -1714,6 +1722,55 @@ noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of 
 **Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
 effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
 warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (two only after their tests were made stricter); that a battle asks for every sound with a patch couldn't show before there was one; its test came with the sounds.
+
+### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
+
+Every status and every reaction of the game has its look, all in the manner chosen (GM5-105, drawn). They are on; the user has seen them all on a page (`statuses-reactions.html`, numbered 1 to 24:
+the statuses in the game's order without Burning, then the reactions in theirs). One proposal each: "All good & recommended". A change is a change of a file.
+
+**Data only, but for three rules of the player** (`StageEffects`):
+
+| Rule | Why |
+| --- | --- |
+| `status-<id>-2`, `status-<id>-3`: what each further stack adds, seen beside the first | Exposed, Cracked, Chilled and Hexed have stacks. No new field: a file more. A stack without a file adds nothing |
+| `status-<id>-acts` also when a status goes with what it cost: the Action Point of a shock (`ActionPointLoss.Shock`), the turn of a stun (`TurnLost`) | Shocked and Frozen do nothing else at a turn. Whoever stands fast loses neither, and nothing is seen |
+| Whoever drinks of what a status took from another shows nothing | Bleeding heals whoever caused it, with the same cause: they would have bled as well |
+
+And a mend: what lasts could be gone for one frame between its end and its beginning (the time added up came out a hair short).
+
+**The statuses.** Shape first, colour second. Each has a place of its own on the body, so that three or four fit on one fighter:
+
+| Where | Which |
+| --- | --- |
+| at the feet, on the ground | Soaked's puddle, Chilled's ice (stack 2 higher, behind), Rooted, Frozen's crystals (before and behind) |
+| round the legs | Off-Balance's wind |
+| on the body | Cracked (one crack a stack: chest, thigh, hip), Bleeding's three cuts at the hip, close together (a body from the side is no wider) |
+| behind the body | Burning, Blessed's sun (at the head), Frozen |
+| beside the head | Hexed's eyes (one a stack) |
+| in a ring round the body | Exposed's wedges (one ring a stack), Shocked's strokes (large ones for a moment, a small spark in between) |
+| falling past it | Soaked's drops, Chilled's flakes, Withered's leaves; Blessed's lights rise: only what is good goes up |
+
+**What gives way:** the figure's colour is the strongest tint alone: Frozen .8, Withered .5, Chilled .3 to .6, Soaked and Shocked .3, Hexed .28, Cracked .22, Exposed .16, Bleeding .15, Blessed .12.
+What stands in front (z .9) covers what lies on the body.
+
+**The icons:** harm on paper, the good one gold on dark green. Read at 21 and 34.65 px.
+
+**The reactions** are over in 0.6 to 1.1 s (a test holds them under 1.5). Those that reach others (Wildfire, Electrocute) throw their fire and sparks to both sides on the one it happens to; the
+others are seen to get the status, or their number. Blood Harvest's drops fly toward whoever struck (X), as far as 2.6 m; not to their very place.
+
+**For whoever draws the next ones:** a shape's own lines mustn't cross (its triangles come out as a tangle: the flakes did). The ink is as thick on a small drawing as on a large one:
+below a third of a metre it eats the shape. What lies on the body like a crack goes without ink (`ink: false`) with its own dark line and one light edge.
+
+**Limits:** a part hangs on the figure's place, not on a bone: cracks and cuts stay upright while the body leans into a blow. A frozen figure still breathes. Nothing is drawn between two fighters.
+
+**Cost** (`BattleLooksFilms.Costs`: sixteen fighters, on the processor's Vulkan of a cloud machine under load): all of them burning costs the player's own work 0.03 ms a frame and 0.7 KB; four statuses each
+(64 lasting effects, 899 items instead of 306) 0.05 to 0.07 ms and 2.1 KB. The scene's own preparation stays at 1.3 to 2.1 ms with or without them. What the GPU needs wasn't measured on a real one.
+
+**Checked:** `StageEffectRecordTests` holds the list to the game's own statuses and reactions (a look and an icon for each status, a file for each further stack and none above the most, `-acts` just where a
+status hurts, heals or costs something, a reaction over in under 1.5 s, no drawing unused); 19 broken entries, all noticed. `StageEffectsTests`: three new facts (stacks, what acts, no empty frame in what
+lasts); 18 mutations of the player, all noticed. Every film was looked at in single frames (the reactions' twenty a second, the statuses' five to ten), by day; the walls of many fighters by day and by night, and stills in the pure side view.
+`BattleLooksFilms.Elements` takes the films again: `STATVENTURE_BATTLE_LOOKS=<folder>` and `STATVENTURE_BATTLE_LOOKS_ONLY=<pattern>` with `s-<status>`, `r-<reaction>`, `c-<several>`, `w-<wall>`, `icons`;
+`costs` measures. With the final stage (side view, mannequins) of the same day: 600 tests on lavapipe, all passed.
 
 ### Step D5: the battle's sounds (2026-12-24; chosen the same day: `a` everywhere)
 

@@ -1,0 +1,21 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "dark",
+          "outline": "M10 -17.2 L16.7 -19 L23.6 -18.2 L29.7 -15 L34.3 -9.8 L36.7 -3.3 L36.7 3.6 L34.1 10.1 L29.4 15.2 L23.2 18.3 L16.3 18.9 L-5.8 8 L-42.8 -0 L-5.8 -8 Z"
+        },
+        {
+          "colour": "blood",
+          "outline": "M15.1 -12.4 L19.2 -13.5 L23.4 -13 L27.1 -11.1 L29.9 -7.9 L31.3 -4 L31.3 0.2 L29.8 4.1 L26.9 7.2 L23.2 9.1 L19 9.5 L5.6 2.8 L-9.9 -2 L5.6 -6.8 Z"
+        }
+      ]
+    }
+  ]
+}
