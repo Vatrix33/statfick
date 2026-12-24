@@ -736,7 +736,8 @@ as it was (the 61 performances' call logs, the scores and lint, the fixtures).
   parts read by the music's rule. `AudioMarksTests.cs`: the kinds, folders and rule (every name of the game's music
   both ways), the choices against the score's and composer's lists, the references with their kinds, folders,
   rules and conditions, units, help, the limits against the patch's check value for value, the patch's and the
-  order's problems at their paths, the committed `audio.pak`'s 118 records (126 since GM1 step 4's eight sound effects) and the proof cutscene's three patches
+  order's problems at their paths, the committed `audio.pak`'s 118 records (126 since GM1 step 4's eight sound effects, 145
+  with the 20 effects and GM4's seven themes) and the proof cutscene's three patches
   passing every check, mark and reference. `MusicLibraryTests`: a theme the composer can't play refused at load
   (a pack, a loose file, a mod) with its entry and field, the older checks' words first, a loaded library's themes
   compiled by its check (equal to the score's) and a library given in code compiling as before.
@@ -1012,8 +1013,14 @@ chords should be corrected, with three themes both ways to compare by ear): **"C
     the four renders of the reference all have the one, the engine's four the other. Rendered 24 more times in Chromium and
     in 24 orders in the engine, and compared four against four by the check's own rule: Chromium fails against itself at the
     same samples (2 of 21 pairs, both with this reference), the engine passes 41 of its 42 pairs with Chromium, and outside
-    the 18 ms the pairs that fail are less than 0.00002 apart. No tolerance was changed. Open: whether all 28 renders become
-    this theme's reference; until then the check gives 54 of 55.
+    the 18 ms the pairs that fail are less than 0.00002 apart.
+  - **`combat@verdant-reach` has a reference of 28 renders (the user, 2026-12-24, GM4-98: "Better reference"),** not of four: the
+    first four and the 24 that found the cause, none left out. The distance allowed for this one theme is therefore 0.000172,
+    Chromium's own spread over the 28, where it was 0.000137; the rule and its code stay as they are for every theme. (Not
+    chosen: 16 orders in the test for a theme that fails; leaving it.) The engine is then 0.0000008 off at most: all 55 pass.
+    `make-theme-references.sh` renders every theme four times, so whoever makes the references again makes this one after it, from
+    `engine/`, after `source Tools/Scripts/env.sh` (about ten minutes; on the PC from a script inside a headless compositor):
+    `Tools/Scripts/chromium.sh "$PWD/Tools/AudioReference" --old-game="$PWD/../old-game/scripts" --themes-out="$STATVENTURE_CACHE/audio-themes" --new-themes="$PWD/Assets/Audio/themes" --runs=28 --only=combat@verdant-reach`
   - The math references hold no music.
 - **The levels** (the whole of each theme once, as `RenderOffline` plays it, integrated loudness before and after): it
   moves by 0.22 LU at most in 54 of the 55, by 0.0 in the mean. One moves by more than 0.3: `combat@ancient-battlefield`
@@ -1025,6 +1032,70 @@ chords should be corrected, with three themes both ways to compare by ear): **"C
   port, taken out of the harness (which then gives the old references again, byte for byte), applied to the themes in C
   too, the tonic counted twice, the middle of the voices' range laid on C; and the harness stops at a changed
   music-composer.js in all four of its uses.
+
+### The game's own themes (GM4 step B9, 2026-12-24)
+
+Seven pieces the old game doesn't have, written for this one: the start screen's, one for each of the three new regions and
+one for the battles in each. The user chose every one by ear from drafts: the title theme from three (GM4-77), the regions'
+from two each (GM4-79 to GM4-81; the Starpit Plain's a semitone above its draft, GM4-82), and each battle piece as drafted
+(GM4-85 to GM4-87).
+
+| Theme | Title | Beats a bar and a minute, key, room | Length, where it loops to | Loudness, true peak |
+| --- | --- | --- | --- | --- |
+| `title` | What the Fire Remembers | 3, 60, C aeolian, cathedral | 180.1 s, the beginning | −17.5 LUFS, −3.3 dBFS |
+| `hollow-tors` | Hollow Tors · What the Stone Gives Back | 3, 70, G sharp dorian, cavern | 108.0 s, past the intro | −17.6, −1.6 |
+| `starpit-plain` | Starpit Plain · Night Shift | 4, 76, E hungarian, open | 129.5 s, past the intro | −17.2, −3.6 |
+| `low-city` | Low City · Evensong | 3, 58, F sharp locrian, cathedral | 102.4 s, past the intro | −17.4, −4.4 |
+| `combat@hollow-tors` | Battle · Hollow Tors | 4, 126, G sharp aeolian, cavern | 76.2 s, past the intro | −17.0, −2.4 |
+| `combat@starpit-plain` | Battle · Starpit Plain | 4, 132, E hungarian, open | 72.7 s, past the intro | −17.0, −4.8 |
+| `combat@low-city` | Battle · Low City | 4, 122, F sharp hungarian, cathedral | 78.7 s, past the intro | −17.1, −3.6 |
+
+- **Where they are:** the sources are the records' JSON forms in `engine/Assets/Audio/themes/<name>.json`, each exactly as
+  `RecordSerializer.ToJson` writes it. `make-music-data.sh` copies them in beside the importer's, as it does the sound
+  effects, and stops if one has an old theme's name. The theme order doesn't name them, so the library lists them after
+  the old game's 55, in path order. `audio.pak` holds 190 entries with them.
+- **The seed** (`ThemeSpec.Seed`, `audio.theme` version 2; a version 1 theme reads as one without): a theme's draws, the small
+  unevenness of its notes in time and loudness, its textures and drips, come from its id. A piece approved as the draft
+  `tors-1` would sound a little different as `hollow-tors`. With the seed Hash(new id) ^ Hash(old id) it draws what the draft
+  drew. The old composer has the same number as `perform`'s `options.seed`. Rendered from the committed `audio.pak`, all seven
+  are the files the user heard, byte for byte.
+- **The references are the old composer's own,** as for the old themes: `make-music-references.sh` and
+  `make-theme-references.sh` give it the records back in its own form (`newThemes` in `Tools/AudioReference/music.cjs`, which
+  stops unless a theme written as a record again gives its file byte for byte). `music-scores.json` and `music-logs.json`
+  hold them beside the 55, whose entries are as they were.
+- **How they are written:** no `pad` layer (the chords are written out as `line`s, so every note is the author's); no semitone
+  held between the tune and the chords, but for three short ones in the Low City's battle, which are meant; the battle
+  pieces take their region's tune, and none has more sources sounding at once than the busiest old battle theme (126 at
+  most, `combat@stormwake-hills` 127). The limiter takes 0.2 to 0.5 dB off the battles, against 0.2 off `combat`.
+- **With the effects over them:** the limiter sits on the music alone; the effects go past it into the mix, which clips at
+  full scale. Measured with each of the 20 sound effects, eight draws of each, set on the worst sample of each piece, at the
+  first start's volumes (music 100 %, effects 60 %) and with everything at 100 %:
+
+  | Piece | Music alone, true peak | Worst instant at the first start | Worst instant, all at 100 % |
+  | --- | --- | --- | --- |
+  | `hollow-tors` | −1.6 dBFS | +0.6 | +1.9 |
+  | `combat@hollow-tors` | −2.4 | +0.2 | +1.6 |
+  | `combat@starpit-plain` | −4.8 | −1.7 | 0.0 |
+  | `combat@low-city` | −3.6 | −0.8 | +0.7 |
+  | `stormwake-hills`, for comparison | −0.95 | +1.2 | +2.4 |
+
+  In the four new pieces that is one sample over full scale in the worst instant at the first start, and at most nine (0.2 ms)
+  with everything at 100 %. Started at every 20 ms of each of the four (657,480 starts), no effect passes full scale at the first
+  start's volumes, and one start does at 100 %. The game's battle sounds don't exist yet (GM5): they have to be measured the same
+  way.
+- **To add another:** its JSON form into the folder, then `make-music-data.sh`, `make-data-pack.sh` (which holds a check over
+  every pack), `make-music-references.sh` and `make-theme-references.sh <id>`, and its line in `NewThemes`
+  (`Tests/Statventure.Tests/Audio/TestMusic.cs`), and the counts in the tests. A mod adds one with its entry alone.
+- **How it is checked:** `MusicTests` over all 62 themes: the compiled score, lint and every call against the old composer's.
+  `NewThemesTests`: the folder holds the seven and nothing else, each in its exact form and passing the theme's checks; the pack
+  holds each as its source; each makes the same calls as the draft the user heard; a seed draws anew, and 0 is none.
+  `MusicLibraryTests`: a version 1 theme has no seed; the pack's counts and order. 23 rules broken on purpose, 13 in the engine
+  and the data, ten in the harness and the scripts: 22 noticed; the other, a layer's chords read back wrongly, touches none
+  of the seven, and reading the old 55 back notices it.
+- **The full renders against Chromium's (`test-themes.sh`, 2026-12-24, in three parts): all 62 themes pass,** the seven new
+  ones at the first try. Beside other work the check takes 47 minutes, and making the references about two minutes a theme:
+  two hours for all 62, then ten minutes for `combat@verdant-reach`'s 28 renders (GM4-98). They take 3.1 GB in the build
+  cache. `make-theme-references.sh` now stops only after four hours: at that pace two weren't enough for 62 themes.
 
 ## Status
 

@@ -1,0 +1,509 @@
+{
+  "$types": {
+    "audio.theme": 2,
+    "audio.section": 1,
+    "audio.layer": 1,
+    "audio.doubling": 1
+  },
+  "id": "starpit-plain",
+  "title": "Starpit Plain · Night Shift",
+  "tempo": 76,
+  "meter": [
+    4,
+    2
+  ],
+  "tonic": 64,
+  "mode": "hungarian",
+  "room": "open",
+  "gain": 2.6,
+  "sections": {
+    "intro": {
+      "chords": "1 | 1 | 1 | 6 | 5",
+      "dynamics": 0.88,
+      "dynamicsTo": 0.92,
+      "layers": [
+        {
+          "type": "tex",
+          "velocity": 0.35,
+          "kind": "wind"
+        },
+        {
+          "type": "line",
+          "instrument": "celesta",
+          "velocity": 0.9,
+          "role": "fall",
+          "notes": "_/8 | _/3 5'/5 | _/1 3'/7 | _/6 1'/2 | -/2 7/6"
+        },
+        {
+          "type": "line",
+          "instrument": "pizz",
+          "octave": -1,
+          "velocity": 0.8,
+          "role": "bass",
+          "notes": "_/8 | _/8 | _/8 | 6,/2 5,/2 3,/2 1,/2 | 5,/2 4,/2 2,/2 7,,/2"
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.26,
+          "bars": [
+            2,
+            3,
+            4
+          ],
+          "role": "pad",
+          "notes": "3,/8 | 3,/8 | 3,/8 | 3,/8 | 2,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.229,
+          "bars": [
+            2,
+            3,
+            4
+          ],
+          "role": "pad",
+          "notes": "5,/8 | 5,/8 | 5,/8 | 6,/8 | 5,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.229,
+          "bars": [
+            2,
+            3,
+            4
+          ],
+          "role": "pad",
+          "notes": "1/8 | 1/8 | 1/8 | 1/8 | 7,/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "drums",
+          "velocity": 0.45,
+          "drums": {
+            "anvil": "......x."
+          },
+          "bars": [
+            0,
+            2,
+            4
+          ],
+          "role": "anvil"
+        }
+      ]
+    },
+    "A": {
+      "chords": "1 | 1 | 6 | 5 | 1 | b4m | 5 | 1",
+      "melody": "_/1 5'/4 3'/3 | 1'/3 5/5 | _/3 3'/2 1'/3 | 7/2 5/6 | _/2 5'/3 3'/3 | _/1 1'/3 6/4 | _/3 2'/2 7/3 | 1'/8",
+      "dynamics": 0.92,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "celesta",
+          "velocity": 1.45
+        },
+        {
+          "type": "line",
+          "instrument": "glass",
+          "velocity": 1,
+          "role": "fall",
+          "notes": "_/8 | _/5 3'/3 | _/8 | _/4 2'/4 | _/8 | _/6 b4/2 | -/1 _/7 | _/3 3'/5"
+        },
+        {
+          "type": "line",
+          "instrument": "pizz",
+          "octave": -1,
+          "velocity": 0.82,
+          "role": "bass",
+          "notes": "1,/2 2,/2 3,/2 5,/2 | 1/2 7,/2 5,/2 3,/2 | 6,/2 5,/2 1,/2 3,/2 | 5,/2 4,/2 2,/2 7,,/2 | 1,/2 2,/2 3,/2 1,/2 | b4,/2 6,/2 1/2 6,/2 | 5,/2 4,/2 7,,/2 2,/2 | 1,/2 3,/2 5,/2 1/2",
+          "legato": 0.8,
+          "doublings": [
+            {
+              "instrument": "cellos",
+              "octave": 0,
+              "velocity": 0.3
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.3,
+          "role": "pad",
+          "notes": "3,/8 | 3,/8 | 3,/8 | 5,/8 | 5,/8 | 6,/8 | 5,/8 | 5,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.264,
+          "role": "pad",
+          "notes": "5,/8 | 5,/8 | 6,/8 | 7,/8 | 1/8 | 1/8 | 7,/8 | 1/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.264,
+          "role": "pad",
+          "notes": "1/8 | 1/8 | 1/8 | 2/8 | 3/8 | b4/8 | 2/8 | 3/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "drums",
+          "velocity": 0.65,
+          "drums": {
+            "anvil": "......x."
+          },
+          "role": "anvil"
+        }
+      ]
+    },
+    "T": {
+      "chords": "6 | 3M | b4m | 5 | 6 | 3M | b4m . 5 . | 5",
+      "melody": "1/1 2/1 3/2 6/4 | 5/5 3/3 | 6/2 1'/2 6/2 b4/2 | 5/3 4/1 5/4 | 1/1 2/1 3/2 1'/4 | b7/3 5/1 3/4 | 6/2 b4/2 5/2 7/2 | 5/6 _/2",
+      "dynamics": 1,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "clarinet",
+          "velocity": 1.05
+        },
+        {
+          "type": "line",
+          "instrument": "celesta",
+          "velocity": 0.75,
+          "role": "fall",
+          "notes": "_/8 | _/3 b7'/2 5'/3 | _/8 | _/2 2'/3 7/3 | _/8 | _/5 5'/3 | _/8 | _/1 5'/2 2'/2 7/3"
+        },
+        {
+          "type": "line",
+          "instrument": "pizz",
+          "octave": -1,
+          "velocity": 0.95,
+          "role": "bass",
+          "notes": "6,/2 1/2 3,/2 1/2 | 3,/2 5,/2 b7,/2 5,/2 | b4,/2 6,/2 1/2 6,/2 | 5,/2 2,/2 7,,/2 5,/2 | 6,/2 1/2 3,/2 1/2 | 3,/2 5,/2 b7,/2 5,/2 | b4,/2 1,/2 2,/2 4,/2 | 5,/2 2,/2 7,,/2 2,/2",
+          "legato": 0.8,
+          "doublings": [
+            {
+              "instrument": "cellos",
+              "octave": 0,
+              "velocity": 0.35
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.38,
+          "role": "pad",
+          "notes": "6,/8 | 5,/8 | b4,/8 | 2,/8 | 3,/8 | 3,/8 | b4,/4 5,/4 | 5,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.334,
+          "role": "pad",
+          "notes": "1/8 | b7,/8 | 6,/8 | 7,/8 | 6,/8 | 5,/8 | 6,/4 7,/4 | 7,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.334,
+          "role": "pad",
+          "notes": "3/8 | 3/8 | 1/8 | 2/8 | 1/8 | 3/8 | 1/4 2/4 | 2/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "drums",
+          "velocity": 0.75,
+          "drums": {
+            "anvil": "......x."
+          },
+          "role": "anvil"
+        },
+        {
+          "type": "drums",
+          "velocity": 0.4,
+          "drums": {
+            "shaker": "o.x.o.x."
+          }
+        }
+      ]
+    },
+    "A2": {
+      "chords": "1 | 1 | 6 | 5 | 1 | b4m | 5 | 1",
+      "melody": "_/1 5'/4 3'/3 | 1'/3 5/5 | _/3 3'/2 1'/3 | 7/2 5/6 | _/2 5'/3 3'/3 | _/1 1'/3 6/4 | _/3 2'/2 7/3 | 1'/8",
+      "dynamics": 1.02,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "celesta",
+          "velocity": 1.4,
+          "doublings": [
+            {
+              "instrument": "glass",
+              "octave": 0,
+              "velocity": 0.55
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "clarinet",
+          "velocity": 0.58,
+          "role": "under",
+          "notes": "3/6 5/2 | 5/4 3/4 | 1/4 3/4 | 2/3 4/1 5/4 | 3/6 5/2 | 6/3 5/1 b4/4 | 5/4 2/4 | 3/6 _/2"
+        },
+        {
+          "type": "line",
+          "instrument": "pizz",
+          "octave": -1,
+          "velocity": 0.95,
+          "role": "bass",
+          "notes": "1,/2 2,/2 3,/2 5,/2 | 1/2 7,/2 5,/2 3,/2 | 6,/2 5,/2 1,/2 3,/2 | 5,/2 4,/2 2,/2 7,,/2 | 1,/2 2,/2 3,/2 1,/2 | b4,/2 6,/2 1/2 6,/2 | 5,/2 4,/2 7,,/2 2,/2 | 1,/2 3,/2 5,/2 1/2",
+          "legato": 0.8,
+          "doublings": [
+            {
+              "instrument": "cellos",
+              "octave": 0,
+              "velocity": 0.45
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.44,
+          "role": "pad",
+          "notes": "3,/8 | 3,/8 | 3,/8 | 5,/8 | 5,/8 | b4,/8 | 2,/8 | 3,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.387,
+          "role": "pad",
+          "notes": "5,/8 | 5,/8 | 6,/8 | 7,/8 | 1/8 | 6,/8 | 5,/8 | 5,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.387,
+          "role": "pad",
+          "notes": "1/8 | 1/8 | 1/8 | 2/8 | 3/8 | 1/8 | 7,/8 | 1/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "drums",
+          "velocity": 0.8,
+          "drums": {
+            "anvil": "......x."
+          },
+          "role": "anvil"
+        },
+        {
+          "type": "drums",
+          "velocity": 0.4,
+          "drums": {
+            "shaker": "o.x.o.x.",
+            "frame": "x......."
+          }
+        }
+      ]
+    },
+    "T2": {
+      "chords": "6 | 3M | b4m | 5 | 6 | 3M | b4m . 5 . | 1",
+      "melody": "1/1 2/1 3/2 6/4 | 5/5 3/3 | 6/2 1'/2 6/2 b4/2 | 5/3 4/1 5/4 | 1'/1 2'/1 3'/2 1'/4 | b7/3 5/1 3/4 | 6/2 1'/2 7/2 2'/2 | 1'/6 _/2",
+      "dynamics": 1.04,
+      "dynamicsTo": 1.08,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "violins",
+          "velocity": 1,
+          "doublings": [
+            {
+              "instrument": "clarinet",
+              "octave": 0,
+              "velocity": 0.6
+            },
+            {
+              "instrument": "flute",
+              "octave": 1,
+              "velocity": 0.35
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "horns",
+          "octave": -1,
+          "velocity": 0.55,
+          "role": "under",
+          "notes": "3/4 6/4 | 5/4 b7/4 | 6/4 b4/4 | 7/4 2'/4 | 3/4 6/4 | 5/4 b7/4 | 1'/4 7/4 | 3/8"
+        },
+        {
+          "type": "line",
+          "instrument": "celesta",
+          "velocity": 0.8,
+          "role": "fall",
+          "notes": "6'/1 _/2 3'/1 _/2 1'/1 _/1 | _/1 b7'/1 _/2 b7/1 _/2 5/1 | 6'/1 _/2 b4'/1 _/2 1'/1 _/1 | _/1 7'/1 _/2 7/1 _/2 5/1 | 6'/1 _/2 3'/1 _/2 1'/1 _/1 | _/1 b7'/1 _/2 3'/1 _/2 5/1 | 6'/1 _/2 b4'/1 _/2 2'/1 _/1 | _/1 5'/1 _/2 1'/1 _/2 5/1"
+        },
+        {
+          "type": "line",
+          "instrument": "pizz",
+          "octave": -1,
+          "velocity": 0.95,
+          "role": "bass",
+          "notes": "6,/2 1/2 3,/2 1/2 | 3,/2 5,/2 b7,/2 5,/2 | b4,/2 6,/2 1/2 6,/2 | 5,/2 2,/2 7,,/2 5,/2 | 6,/2 1/2 3,/2 1/2 | 3,/2 5,/2 b7,/2 5,/2 | b4,/2 1,/2 2,/2 4,/2 | 1/2 5,/2 3,/2 1,/2",
+          "legato": 0.85,
+          "doublings": [
+            {
+              "instrument": "contrabass",
+              "octave": 0,
+              "velocity": 0.6
+            }
+          ]
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.55,
+          "role": "pad",
+          "notes": "6,/8 | 5,/8 | b4,/8 | 2,/8 | 3,/8 | 3,/8 | b4,/4 2,/4 | 3,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.484,
+          "role": "pad",
+          "notes": "1/8 | b7,/8 | 6,/8 | 7,/8 | 6,/8 | 5,/8 | 6,/4 5,/4 | 5,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.484,
+          "role": "pad",
+          "notes": "3/8 | 3/8 | 1/8 | 2/8 | 1/8 | 3/8 | 1/4 7,/4 | 3/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "drums",
+          "velocity": 0.75,
+          "drums": {
+            "anvil": "......x."
+          },
+          "role": "anvil"
+        },
+        {
+          "type": "drums",
+          "velocity": 0.5,
+          "drums": {
+            "shaker": "o.x.o.x.",
+            "frame": "x...o..."
+          }
+        }
+      ]
+    },
+    "D": {
+      "chords": "1 | 6 | 5 | 1",
+      "melody": "_/1 5'/4 3'/3 | _/4 1'/4 | _/6 7/2 | -/3 _/5",
+      "dynamics": 0.96,
+      "dynamicsTo": 0.86,
+      "layers": [
+        {
+          "type": "mel",
+          "instrument": "celesta",
+          "velocity": 1.1
+        },
+        {
+          "type": "line",
+          "instrument": "pizz",
+          "octave": -1,
+          "velocity": 0.85,
+          "role": "bass",
+          "notes": "1,/2 2,/2 3,/2 5,/2 | 6,/2 5,/2 3,/2 1,/2 | 5,/2 _/2 4,/2 _/2 | 1,/4 _/4"
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.3,
+          "role": "pad",
+          "notes": "1,/8 | 1,/8 | 2,/8 | 3,/8",
+          "pan": -0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.264,
+          "role": "pad",
+          "notes": "3,/8 | 3,/8 | 5,/8 | 5,/8",
+          "pan": 0,
+          "legato": 1.03
+        },
+        {
+          "type": "line",
+          "instrument": "strings",
+          "velocity": 0.264,
+          "role": "pad",
+          "notes": "5,/8 | 6,/8 | 7,/8 | 1/8",
+          "pan": 0.35,
+          "legato": 1.03
+        },
+        {
+          "type": "drums",
+          "velocity": 0.5,
+          "drums": {
+            "anvil": "......x."
+          },
+          "bars": [
+            0,
+            2
+          ],
+          "role": "anvil"
+        },
+        {
+          "type": "tex",
+          "velocity": 0.4,
+          "kind": "wind"
+        }
+      ]
+    }
+  },
+  "form": [
+    "intro",
+    "A",
+    "T",
+    "A2",
+    "T2",
+    "D"
+  ],
+  "loop": 1,
+  "seed": 3970372732
+}

@@ -1332,7 +1332,7 @@ the importer `Tools/Scripts/make-music-data.sh` with `Tools/AudioReference/music
 - **Records** (Q22): `audio.theme` (`ThemeSpec`), `audio.eq`, `audio.section`, `audio.layer`, `audio.harmony`,
   `audio.doubling`, `audio.instrument`, `audio.percussion`, `audio.room` (positional), `audio.theme-order`
   (`ThemeOrder`: the theme ids), and for effects `audio.effect` (`EffectPatch`), `audio.effect-layer`,
-  `audio.effect-filter`, `audio.effect-range`; all version 1 (`audio.effect` 2 since GM4's step A8: `held`), fields numbered in declaration order, the
+  `audio.effect-filter`, `audio.effect-range`; all version 1 (`audio.effect` 2 since GM4's step A8: `held`; `audio.theme` 2 since its step B9: `seed`), fields numbered in declaration order, the
   JSON names the properties' own (`timpaniOctave`, `doublings`, a drums layer's `drums` as an object in the
   spec's order, a layer's `pattern` and `drums`, `degree` and `degrees` apart where the old `p` and `deg`
   held either). An absent key is null and the composer applies the old defaults; a percussion voice's
@@ -1378,7 +1378,9 @@ the importer `Tools/Scripts/make-music-data.sh` with `Tools/AudioReference/music
   for byte (checked by hand). **Since GM1 step 4 (2026-11-13; GM1-P16)** the script also copies the game's sound
   effects, the JSON forms in `engine/Assets/Audio/effects/<name>.json` (their sources, committed), into the folder as
   `audio/effects/<name>` before packing, refusing an importer that wrote `audio/effects/` itself: 126 entries (the
-  118 and GM1's eight; `Docs/Audio.md`, "The game's sound effects"). It reruns in about a second (Electron hidden; on
+  118 and GM1's eight; `Docs/Audio.md`, "The game's sound effects"). **Since GM4 step B9 (2026-12-24)** it copies the game's own
+  themes, `engine/Assets/Audio/themes/<name>.json`, in as `audio/themes/<name>` too, and stops at a name the old game has: 145
+  entries (`Docs/Audio.md`, "The game's own themes"). It reruns in about a second (Electron hidden; on
   the PC from a script inside a headless compositor, in the cloud under Xvfb) and gives the committed pack back byte
   for byte, fresh or reusing its entries, so the pack stays reproducible from the repo by this one script.
 - **Checks:** before `MusicData.g.cs` was deleted, a one-off test compared every pack-loaded record with it

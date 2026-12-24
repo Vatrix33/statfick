@@ -3739,3 +3739,6 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
 - **2026-12-24, GM4 step B9a done: the old themes' chords in their own key (the branch `gm4-music`, on A8, B9A-COUNTS):** a
   deliberate difference from the old game (GM4-78, "Correct them everywhere"), in every old region's, battle's and boss's theme
   that isn't in C (`Docs/Game/World.md`, "How it works", B9a).
+- **2026-12-24, GM4 step B9 done: the title theme and the three new regions' music (the branch `gm4-music`, on B9a,
+  B9-COUNTS):** seven pieces of the game's own, chosen by the user by ear (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87). When each
+  plays is step D3's.

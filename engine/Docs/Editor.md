@@ -164,7 +164,7 @@ no file drop, no close request the application can refuse.
   | Kind | Where | Made by |
   | --- | --- | --- |
   | `audio.effect` (`EffectPatch`) | `audio/effects/<name>` | JSON form; none in a committed pack yet |
-  | `audio.theme`, `audio.instrument`, `audio.percussion`, `audio.room` | `audio/themes/<id>` etc., names by the music's rule (S6-1) | `make-music-data.sh` (55, 34, 21, 7 in `audio.pak`) |
+  | `audio.theme`, `audio.instrument`, `audio.percussion`, `audio.room` | `audio/themes/<id>` etc., names by the music's rule (S6-1) | `make-music-data.sh` (62, 34, 21, 7 in `audio.pak`) |
   | `audio.theme-order` | `audio/theme-order` | the same (1) |
   | `model` (`ModelData`) | `models/<name>`, stages at `models/stages/<name>` | the models importer (`.glb`) |
   | `animation.state-machine` | anywhere by path | JSON form |

@@ -81,7 +81,7 @@ internal sealed class Performance
         _g = builder;
         _compiled = compiled;
         _kit = ComposerKit.For(builder);
-        _random = new Mulberry32(Mulberry32.Hash(compiled.Id) ^ seed);
+        _random = new Mulberry32(Mulberry32.Hash(compiled.Id) ^ (compiled.Spec.Seed ?? 0) ^ seed);
         _nyquist = builder.SampleRate / 2 - 200;
         Output = _g.Gain();
         _g.Connect(Output, destination);

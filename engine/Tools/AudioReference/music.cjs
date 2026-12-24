@@ -4,14 +4,15 @@
 //  - with --music-data=<folder>: writes the theme specs (MusicThemes.all()) and the composer's
 //    instrument, percussion and room tables as their records' JSON forms, one file each, plus the
 //    theme order (audio/themes/<name>.json …, audio/theme-order.json), which make-music-data.sh packs
-//    into engine/Assets/Packs/audio.pak (Docs/Assets.md, step 6);
+//    into engine/Assets/Packs/audio.pak (Docs/Assets.md, step 6), with the game's own themes beside them;
 //  - with --music-references=<folder>: writes music-scores.json (each theme's compiled score as a
 //    digest of its timeline, sections, chords, notes and layers, and lint's findings) and
 //    music-logs.json (the real composer performing each theme, renderOffline's way plus 64 steps
 //    past the loop point, on a stand-in context that records every Web Audio call as one line:
 //    hashes per step, see Engine/.../Audio/Music/GraphBuilder.cs for the lines); and lint's findings
 //    and compiled digests for the small specs of Reference/lint-specs.json, which have clashes (the
-//    themes have none) and the chord forms no theme uses.
+//    themes have none) and the chord forms no theme uses. With --new-themes=<folder> the game's own themes
+//    (engine/Assets/Audio/themes, GM4 step B9) are compiled and performed after the old ones: newThemes below.
 const fs = require("fs");
 const path = require("path");
 const oldComposer = require("./old-composer.cjs");
@@ -135,7 +136,7 @@ function pageMain(options) {
   }
   if (options.references) {
     const scores = {}, logs = {};
-    for (const spec of window.MusicThemes.all()) {
+    for (const spec of [...window.MusicThemes.all(), ...options.newThemes]) {
       const compiled = window.MusicComposer.compile(spec);
       const lines = digest(compiled);
       scores[spec.id] = { digest: new Fnv().text(lines.join("\n") + "\n").hex(), lines: lines.length, lint: window.MusicComposer.lint(compiled) };
@@ -143,7 +144,7 @@ function pageMain(options) {
         if (rate !== 44100 && !options.fullRateThemes.includes(spec.id)) continue;
         const log = [];
         const ctx = recordingContext(rate, log);
-        const performance = window.MusicComposer.perform(ctx, compiled, ctx.destination);
+        const performance = window.MusicComposer.perform(ctx, compiled, ctx.destination, { seed: spec.seed });
         const segments = [];
         let start = 0, total = new Fnv(), count = 0;
         const close = () => {
@@ -187,6 +188,10 @@ const value = {
     if (!Number.isInteger(n) || n < -2147483648 || n > 2147483647) throw new Error(`${where}: not a 32-bit integer: ${n}`);
     return n;
   },
+  uint(n, where) {
+    if (!Number.isInteger(n) || n < 0 || n > 4294967295) throw new Error(`${where}: not an unsigned 32-bit integer: ${n}`);
+    return n;
+  },
   str(s, where) {
     if (typeof s !== "string") throw new Error(`${where}: not a string: ${s}`);
     return s;
@@ -227,6 +232,7 @@ function recordType(name, fields) {
     }
     return out;
   };
+  writer.fields = fields;
   return writer;
 }
 const f = (key, name, write, extra = {}) => ({ key, name, write, ...extra });
@@ -271,6 +277,7 @@ const theme = recordType("audio.theme", [
     return out;
   }),
   f("form", "form", value.strs), f("loop", "loop", value.int), f("motif", "motif", value.str),
+  f("seed", "seed", value.uint), // none of the old game's: perform's options.seed
 ]);
 const instrument = recordType("audio.instrument", [
   f("kind", "kind", value.str), f("voices", "voices", value.nums), f("cutoff", "cutoff", value.num), f("attack", "attack", value.num), f("release", "release", value.num),
@@ -304,11 +311,14 @@ function pathName(name, where) {
   return out;
 }
 
+// The record types past their first version (a theme's seed, GM4 step B9).
+const versions = { "audio.theme": 2 };
+
 // The JSON text of a record: "$types" first, then its fields; -0 kept (JSON.stringify would write 0).
 function recordJson(write, object, where) {
   const types = [];
   const fields = write(object, where, types);
-  const document = { $types: Object.fromEntries(types.map(t => [t, 1])), ...fields };
+  const document = { $types: Object.fromEntries(types.map(t => [t, versions[t] ?? 1])), ...fields };
   const negativeZero = "\u0000-0\u0000";
   const text = JSON.stringify(document, (key, v) => Object.is(v, -0) ? negativeZero : v, 2);
   return text.split(JSON.stringify(negativeZero)).join("-0") + "\n";
@@ -334,6 +344,28 @@ function writeData(data, folder) {
   return files.size + 1;
 }
 
+// The game's own themes (engine/Assets/Audio/themes, GM4 step B9) as specs in the old game's form, for its composer to
+// play: each record's fields under their JavaScript keys, `seed` for perform's options. Written as a record again a spec must
+// give its file back byte for byte, so nothing is lost or misread on the way.
+const read = (type, nested = {}) => record => Object.fromEntries(Object.entries(record).map(([name, v]) => {
+  const field = type.fields.find(f => f.name === name);
+  if (!field) throw new Error(`no field "${name}"`);
+  return [field.key, nested[name] ? nested[name](v) : v];
+}));
+const readLayer = read(layer, { harmony: read(harmony), doublings: list => list.map(read(doubling)) });
+const readSection = read(section, { layers: list => list.map(readLayer) });
+const readTheme = read(theme, { eq: read(eq), sections: all => Object.fromEntries(Object.entries(all).map(([name, s]) => [name, readSection(s)])) });
+
+function newThemes(folder) {
+  return fs.readdirSync(folder).filter(file => file.endsWith(".json")).sort().map(file => {
+    const text = fs.readFileSync(path.join(folder, file), "utf8"), { $types, ...record } = JSON.parse(text);
+    const spec = readTheme(record);
+    if (recordJson(theme, spec, file) !== text) throw new Error(`${file}: not the JSON form of its record as the packer writes it`);
+    if (pathName(spec.id, file) + ".json" !== file) throw new Error(`${file}: its theme is "${spec.id}"`);
+    return spec;
+  });
+}
+
 async function run(window, argument) {
   const scripts = argument("--old-game");
   await window.webContents.executeJavaScript(oldComposer.read(scripts) + "\n;0");
@@ -341,6 +373,7 @@ async function run(window, argument) {
   const dataOut = argument("--music-data"), referencesOut = argument("--music-references");
   const lintSpecs = referencesOut ? JSON.parse(fs.readFileSync(path.join(referencesOut, "lint-specs.json"), "utf8")) : [];
   const options = { data: Boolean(dataOut), references: Boolean(referencesOut), rates: [44100, 48000], lintSpecs,
+    newThemes: referencesOut ? newThemes(argument("--new-themes")) : [],
     fullRateThemes: ["alder-vale", "combat", "great-imp-jiruan", "deep-desert", "verdigris-jungle", "anatemis-white-star"] };
   const result = await window.webContents.executeJavaScript(`(${pageMain.toString()})(${JSON.stringify(options)})`, true);
   if (dataOut) {
@@ -354,4 +387,4 @@ async function run(window, argument) {
   }
 }
 
-module.exports = { run };
+module.exports = { run, newThemes };

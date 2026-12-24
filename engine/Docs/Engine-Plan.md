@@ -1892,7 +1892,7 @@ Source tree:
 | `Tests/Statventure.Game.Tests/` | The game's tests (its program and data library referenced, the shared infrastructure linked from the engine's tests); since GM1 step 2. `test.sh` runs both projects; the suite's count is their sum. |
 | `Samples/Statventure.Sandbox/` | The engine's test bed (since GM1 step 2 not published, logging as `statventure-sandbox`). |
 | `Tools/` | Build scripts, the shader compiler, the packer, the Statventure Editor (`Tools/Editor`, M11), packaging (`Tools/Packaging`, M12), the reference harnesses, and the icon sheet's generator (`Tools/IconSheet`, GM1 step 3). |
-| `Assets/` | Asset sources: `Assets/UI/styles/` (the port's stylesheets, compiled into `ui.pak` by `make-ui-pack.sh`; GM1 step 1a on), `Assets/UI/icons/` (the 28 icons' outlines and `icons.json`, their boxes; GM1 step 3), `Assets/Audio/effects/` (the eight interface sounds' patches, packed into `audio.pak` by `make-music-data.sh`; GM1 step 4). `Assets/Packs/`: the committed packs (`audio.pak`, `ui.pak`), the game's data's source of truth (M9; `audio.pak` since step 6), copied into `$STATVENTURE_GAME/packs/` by the build. The engine's shaders are in `Engine/Statventure/Shaders/Source/`; `ui.pak`'s fonts come from `old-game/objects/fonts/`. |
+| `Assets/` | Asset sources: `Assets/UI/styles/` (the port's stylesheets, compiled into `ui.pak` by `make-ui-pack.sh`; GM1 step 1a on), `Assets/UI/icons/` (the 28 icons' outlines and `icons.json`, their boxes; GM1 step 3), `Assets/Audio/effects/` (the eight interface sounds' patches, packed into `audio.pak` by `make-music-data.sh`; GM1 step 4), `Assets/Audio/themes/` (the game's own themes, packed the same way; GM4 step B9). `Assets/Packs/`: the committed packs (`audio.pak`, `ui.pak`), the game's data's source of truth (M9; `audio.pak` since step 6), copied into `$STATVENTURE_GAME/packs/` by the build. The engine's shaders are in `Engine/Statventure/Shaders/Source/`; `ui.pak`'s fonts come from `old-game/objects/fonts/`. |
 | `Docs/` | Plans and notes. `Docs/Port-Tasks/`: the user's tasks to add during the port, in number order (README inside). |
 
 ## User decisions (2026-10-16)
@@ -6102,6 +6102,16 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   two of them in the harness, all noticed. All 55 levels measured: one moves by more than 0.3 LU,
   `combat@ancient-battlefield`, 0.48 louder; nothing trimmed. `test-themes.sh` needs 46 of its references made again
   first. `Docs/Audio.md`, "The old themes' chords"; `Docs/Game/World.md`, "How it works", B9a.
+- **GM4 step B9: the title theme and the three new regions' music (2026-12-24, the same worker and branch, on B9a, B9-COUNTS):**
+  seven themes of the game's own, chosen by the user by ear (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87): the start screen's
+  and for the Hollow Tors, the Starpit Plain and the Low City one each for the region and for its battles. Their sources are in
+  `Assets/Audio/themes/`, copied into `audio.pak` by `make-music-data.sh`. `audio.theme` is at version 2 with a `seed`, so that a
+  piece keeps the draws it was approved with under its new id. The old composer plays them for the references as its own; the
+  55 old themes' entries and references are as they were. The mix with the sound effects over them is measured, not changed.
+  All 62 themes pass the check against Chromium's full renders, `combat@verdant-reach` against 28 of them (GM4-98).
+  Three of the editor's screens captured in Chromium again: two list the pack's themes, and `preview-effect` had been without
+  the row "Held" since A8.
+  `Docs/Audio.md`, "The game's own themes"; `Docs/Game/World.md`, "How it works", B9.
 
 ## Milestones
 

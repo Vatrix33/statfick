@@ -1607,6 +1607,15 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     both runs are from the committed files.
   - An unhandled rejection leaves Electron open until the script's timeout; `AudioReference/main.cjs` now ends with code
     1.
+- 2026-12-24 (the PC, GM4 step B9's worker, the branch `gm4-music`, B9-COUNTS): **the title theme and the three new regions'
+  music** (`Docs/Audio.md`, "The game's own themes"; `Docs/Game/World.md`, "How it works", B9).
+  - Gotcha: a theme's small unevenness is drawn from its id, so giving an approved draft its final id changes how it sounds, a
+    little and everywhere. The record's `seed` undoes it: Hash(new id) ^ Hash(old id).
+  - What the user hears is a file. Keep it with its hash, and show that the committed records render that same file, byte
+    for byte: then nobody has to listen again.
+  - A new piece can be held to the old composer too: give it the record in its own form, and write that form back as a
+    record, which must give the file again, so that a misread field can't make both sides wrong alike.
+  - The music's limiter doesn't see the sound effects. How loud a piece may be is a question about the mix.
 
 ## Found elsewhere (not fixed)
 

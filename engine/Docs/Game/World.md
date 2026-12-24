@@ -132,6 +132,28 @@ One about the old music, asked during B9 with three old themes to compare by ear
   old themes they play in a different key from the rest, a fault in the old game's code. (Not left as they are.) Built
   by B9a.
 
+The new music, chosen by ear on 2026-12-24 from offline renders. Built by B9:
+- **GM4-77 The start screen's title theme: "C: What the Fire Remembers"**, not the recommended draft: a lone clarinet, then the
+  whole orchestra and a choir with the same tune. (Not A, "Embers and the Open Road", a cello over a lute, steady and
+  unhurried; not B, "A Lantern in the Hills", a light, swaying flute.)
+- **GM4-79 The Hollow Tors: "1: harp as an echo (Recommended)".** The harp gives back the lute's phrase before the lute has
+  finished. (Not 2, where it answers after the lute, over low strings that run like the river.)
+- **GM4-80 The Starpit Plain: "1: falling notes, clarinet (Recommended)".** (Not 2, with an oboe's long tune and striding
+  cellos.)
+- **GM4-81 The Low City: "2: the evening hymn"**, not the recommended piece: a choir's hymn, given back from below. (Not 1, eight
+  bells and the cellos' lament.)
+- **GM4-82 The Starpit Plain's key: "A semitone higher (Recommended)".** E instead of the approved draft's E flat, in which the
+  held notes clash almost all the way through the crossfade to the Alder Vale; the region's battle music too.
+- **GM4-85, GM4-86 and GM4-87 The battle music of the Hollow Tors, the Starpit Plain and the Low City: "Take it
+  (Recommended)"**, each as heard: the region's own tune at a run.
+
+One about a check, asked on 2026-12-24 after the full themes were compared with Chromium again:
+- **GM4-98 The Verdant Reach's battle music just misses the check: "Better reference (Recommended)".** For 18 ms Chromium itself
+  comes out one of two ways by chance, and the four renders of the reference had only the one. The reference of
+  `combat@verdant-reach` is made from 28 renders; the distance allowed for this piece goes from 0.000137 to 0.000172, and the
+  rule stays for all. (Not 16 variants in the test for a piece that fails; not leaving it.) `Docs/Audio.md`, "The old themes'
+  chords", has the command.
+
 GM4-32 to GM4-35 are answered below; GM4-36 to GM4-38, GM4-40 to GM4-44 and GM4-61 are answered too, the last of them on
 2026-12-23; the steps that carry them out record them. No question of GM4 is open. Six more came with A6's drafts and were answered
 at once:
@@ -1198,7 +1220,7 @@ over this summary. What the data holds, how it was checked and what it changes: 
 | Forage in outline (GM10) | Stonebloom Lichen, Harpy Feather, Clearwater Moss; new: Ledge Thyme, Palefinger | Starfall Dust, Meadowmint; new: Starwort, Rustwort | Saltcrust, Merfolk Scale, Siren Pearl; new: Samphire, Sea Lavender, Bellwort |
 | Guild work in outline (GM11) | Pears for Westport, Down the Gulp, Walk on Wool, The Stone That Moved | Before the Diggers, A Page from the Night Book, Iron in the Herd, The Late Shift | Street by Street, Changing of the Guard, Out Before Dark, Out of Time |
 | The weather's stamp | fog lying in the sinkholes in the morning; Ashfall on the eastern shore (WX7) | Starfall one night in 6, Frost, Gale | fog over the water at dawn, thunderstorms from the sea |
-| Music brief | "What the Stone Gives Back": 3/4, 70, tonic 56, dorian, cavern; a lute answered by a far harp, low choir. Battle 126, aeolian | "Night Shift": 4/4, 76, tonic 63, hungarian, open; glass, celesta, low strings, a far anvil. Battle 132 | "Evensong": 3/2, 58, tonic 54, locrian, cathedral; eight bells and a ninth out of time, choir, cellos. Battle 122, hungarian |
+| Music brief | "What the Stone Gives Back": 3/4, 70, tonic 56, dorian, cavern; a lute answered by a far harp, low choir. Battle 126, aeolian | "Night Shift": 4/4, 76, tonic 64 (GM4-82), hungarian, open; glass, celesta, low strings, a far anvil. Battle 132 | "Evensong": 3/2, 58, tonic 54, locrian, cathedral; eight bells and a ninth out of time, choir, cellos. Battle 122, hungarian |
 | From above | round green holes in grey stone, a river that stops | rings and pits across the whole plain, one great stepped pit | a street grid under clear water |
 | To mind | sinkholes need steep walls in the height grid; the harpy dungeon's place (DG65), Featherfall Head at local (830, 1185), kept free and unmarked until GM16; GM9-3 still decides on the earth spirits | the approved list's Starfall changes here only (GM4-51) | shallow water one can wade is new ground, no river; the Battlefield's dead and GM16's Abandoned City (20–24) stand near in kind; tides are looks only |
 
@@ -2330,7 +2352,27 @@ Differs from the design above in nothing: the question came up in B9, whose new 
 
 ### B9: six pieces of music
 
-*Not done yet.*
+**What plays:** "What the Fire Remembers" on the start screen, a theme for each new region and one for the battles in each, all
+seven written for this game and chosen by the user by ear (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87). Which plays when is D3's:
+`title`, `hollow-tors`, `starpit-plain`, `low-city`, and `combat@<region>` for the battles, as the old game names its own.
+
+- They are records in `Assets/Audio/themes/`, packed into `audio.pak` by `make-music-data.sh` beside the old game's 55, and the
+  library lists them after those. GM16's themes go the same way.
+- `audio.theme` is at version 2: a theme may have a `seed`, which draws its chances anew. It is there so that a piece keeps the
+  sound it was approved with when its draft's id becomes the region's.
+- The Starpit Plain's two pieces are in E, a semitone above the region's draft (GM4-82): in E flat the held notes clash almost
+  all through the four seconds of the crossfade to the Alder Vale. `New-Regions/starpit-plain.json` and `.html` say so now.
+- **For D3:** the crossfade, the start screen's switch and which themes the audio warm-up renders are still to be set. After it each of
+  the seven starts in 1 to 6 ms (`combat` 2 to 4), the title theme in 10 ms as the first piece of all.
+- **For GM5:** the battle sounds go past the music's limiter. `Docs/Audio.md`, "The game's own themes", has the room there is.
+
+**For the merge:** `audio.pak` and `data.pak` hold every theme and a check over every pack: make them again on the merged tree
+(`make-music-data.sh`, then `make-data-pack.sh`). One test run then writes `editor-fixtures.json` again: two of the editor's
+screens list the themes. The build cache's `audio-themes` needs the seven new themes' renders beside the
+46 corrected ones (B9a), `combat@verdant-reach` from 28 renders (GM4-98), or `test-themes.sh` fails for them.
+
+Differs from the design above in two things: the title theme is a seventh piece, and the records have the seed.
+`Docs/Audio.md`, "The game's own themes", has the rest.
 
 ### B10: the climates as data
 
@@ -2569,3 +2611,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   with the openings in the ground. The small scripted models follow, looks first. C7-COUNTS
 - **2026-12-24, B9a done (the branch `gm4-music`, B9A-COUNTS):** the old themes' background chords in their own key
   (GM4-78), in the port and in what its references play; a deliberate difference from the old game.
+- **2026-12-24, B9 done (the branch `gm4-music`, on B9a; B9-COUNTS):** the title theme and the three new regions' music, seven
+  pieces, chosen by the user (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87 among the decisions). Which plays when is D3's.
+  With it GM4-98: 28 Chromium renders for the check of `combat@verdant-reach`.

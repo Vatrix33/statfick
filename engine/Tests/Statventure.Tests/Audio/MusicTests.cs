@@ -10,7 +10,7 @@ namespace Statventure.Tests.Audio;
 /// music-logs.json, from Tools/Scripts/make-music-references.sh): every theme compiles to the same
 /// score (a digest of its timeline, sections, chords, notes and layers), lint finds the same, and
 /// performing it calls the same Web Audio operations with the same values in the same order, step
-/// by step (Docs/Audio.md, step 6).
+/// by step (Docs/Audio.md, step 6); the game's own themes too (NewThemes), which the old composer plays as it does its own.
 /// </summary>
 public class MusicTests
 {
@@ -197,7 +197,7 @@ public class MusicTests
                         notes++;
                     }
                 }
-        // One theme has no pads at all.
-        Assert.Equal(id != "gaian-severed", notes > 0);
+        // One of the old themes has no pads at all, and none of the new ones has: their chords are written out as lines.
+        Assert.Equal(id != "gaian-severed" && NewThemes.All.All(t => t.Id != id), notes > 0);
     }
 }
