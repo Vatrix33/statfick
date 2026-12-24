@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "c9774dd50cfd79145f70e18fdd4431cef01c6ade58c62df7958fc1c983dd9141",
+  "data": "c847aff6a53e8a12b848419c93bcb011ada080ca38df1b08dbe0621bb9bb2b80",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
