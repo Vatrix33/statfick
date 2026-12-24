@@ -1,0 +1,112 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1350,
+        "q": 1.5
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.88,
+      "length": 0.012
+    },
+    {
+      "source": "triangle",
+      "frequency": 305,
+      "frequencyTo": 180,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.56,
+      "length": 0.034
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 620,
+        "q": 1
+      },
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.64,
+      "length": 0.028
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 3200,
+        "q": 2
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.4,
+      "length": 0.005
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1350,
+        "q": 1.5
+      },
+      "delay": 0.128,
+      "attack": 0.0005,
+      "level": 1.1,
+      "length": 0.012
+    },
+    {
+      "source": "triangle",
+      "frequency": 305,
+      "frequencyTo": 180,
+      "delay": 0.128,
+      "attack": 0.0005,
+      "level": 0.7,
+      "length": 0.034
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 620,
+        "q": 1
+      },
+      "delay": 0.128,
+      "attack": 0.001,
+      "level": 0.8,
+      "length": 0.028
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 3200,
+        "q": 2
+      },
+      "delay": 0.128,
+      "attack": 0.0005,
+      "level": 0.5,
+      "length": 0.005
+    }
+  ],
+  "level": 0.7589,
+  "maxVoices": 2,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

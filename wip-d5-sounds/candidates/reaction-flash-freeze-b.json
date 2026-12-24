@@ -1,0 +1,90 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1800,
+        "q": 1
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 1,
+      "length": 0.013
+    },
+    {
+      "source": "triangle",
+      "frequency": 905,
+      "frequencyTo": 620,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.4,
+      "length": 0.022
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 150,
+      "frequencyTo": 246,
+      "sweepTime": 0.095,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2300,
+        "frequencyTo": 3000,
+        "sweepTime": 0.095,
+        "q": 4
+      },
+      "delay": 0.038,
+      "attack": 0.022,
+      "level": 0.8,
+      "length": 0.09
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2500,
+        "q": 1.2
+      },
+      "delay": 0.156,
+      "attack": 0.0005,
+      "level": 1.1,
+      "length": 0.01
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 4500,
+        "q": 0
+      },
+      "delay": 0.156,
+      "attack": 0.0005,
+      "level": 0.5,
+      "length": 0.006
+    },
+    {
+      "source": "triangle",
+      "frequency": 1240,
+      "frequencyTo": 900,
+      "delay": 0.156,
+      "attack": 0.0005,
+      "level": 0.3,
+      "length": 0.026
+    }
+  ],
+  "level": 0.7309,
+  "maxVoices": 2,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

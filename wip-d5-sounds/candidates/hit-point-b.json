@@ -1,0 +1,115 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1800,
+        "q": 1.2
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 1,
+      "length": 0.009
+    },
+    {
+      "source": "triangle",
+      "frequency": 470,
+      "frequencyTo": 330,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.75,
+      "length": 0.04
+    },
+    {
+      "source": "sine",
+      "frequency": 205,
+      "frequencyTo": 130,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.55,
+      "length": 0.048
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.026,
+      "attack": 0.004,
+      "level": 0.3,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.049,
+      "attack": 0.004,
+      "level": 0.222,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.072,
+      "attack": 0.004,
+      "level": 0.1643,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.095,
+      "attack": 0.004,
+      "level": 0.1216,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.118,
+      "attack": 0.004,
+      "level": 0.09,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.141,
+      "attack": 0.004,
+      "level": 0.0666,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.164,
+      "attack": 0.004,
+      "level": 0.0493,
+      "length": 0.015
+    },
+    {
+      "source": "sine",
+      "frequency": 286,
+      "delay": 0.187,
+      "attack": 0.004,
+      "level": 0.0365,
+      "length": 0.015
+    }
+  ],
+  "level": 0.5504,
+  "maxVoices": 4,
+  "pitch": {
+    "min": 0.95,
+    "max": 1.05
+  },
+  "volume": {
+    "min": 0.9,
+    "max": 1.1
+  }
+}

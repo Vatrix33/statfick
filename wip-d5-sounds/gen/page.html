@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The battle’s sounds</title>
+<meta name="claude:search" content="A listening page with new sounds for a game's battles, two or three proposals each as big play buttons: blows, misses, shots, guard, falls, potions, traps, turns, victory, defeat and twelve elemental reactions. Pick a letter for each, hear a short fight with the picks, copy the answer.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f4,#101513);--card:light-dark(#fff,#1a211e);--ink:light-dark(#18211d,#e7ede9);--soft:light-dark(#53625b,#a3b1aa);--line:light-dark(#d3dbd6,#33403a);--green:light-dark(#17614a,#86d6b4);--on:light-dark(#fff,#0c1a14);--lit:light-dark(#dcefe6,#23392f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:620px;margin:0 auto;padding:22px 16px 40px}
+h1{font-size:32px;line-height:1.05;margin:0 0 12px}
+h2{font-size:26px;line-height:1.15;margin:56px 0 0;padding-top:18px;border-top:2px solid var(--line)}
+h3{font-size:21px;line-height:1.2;margin:0}h3 b{color:var(--green);margin-inline-end:4px}
+p{margin:0 0 10px}.when{color:var(--soft);margin:4px 0 12px}
+section{margin-top:34px}h2+section,h2+.when+section{margin-top:22px}
+.play{position:relative;display:grid;grid-template-columns:52px 1fr;gap:2px 14px;align-items:center;width:100%;min-height:84px;margin-top:10px;padding:12px 14px 10px;text-align:start;font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.big{grid-row:1/3;display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--green);color:var(--on);font-size:24px;font-weight:700}
+em{font-style:normal;font-size:13px;color:var(--green);white-space:nowrap;border:1px solid;border-radius:99px;padding:0 8px;margin-inline-start:4px}
+svg{width:100%;height:20px;fill:var(--soft);opacity:.55;margin-top:4px}
+.on{background:var(--lit);border-color:var(--green)}.on svg{fill:var(--green);opacity:1}
+button:focus-visible,input:focus-visible+span{outline:3px solid var(--green);outline-offset:2px}
+.today{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+.today .play{display:flex;flex-direction:column;align-items:flex-start;gap:8px;margin:0;padding:12px 10px;font-size:14px;line-height:1.3}
+.today .big{width:40px;height:40px;font-size:15px;flex:none}.today svg{margin-top:auto}
+.run,.pick{display:flex;align-items:center;gap:8px;margin-top:12px;color:var(--soft)}.run>span,.pick>span{flex:1}
+.small{min-width:52px;height:46px;font:inherit;font-weight:700;color:var(--green);background:var(--card);border:1px solid var(--line);border-radius:12px;cursor:pointer}
+.small.on{background:var(--lit);border-color:var(--green)}
+.pick label{position:relative;cursor:pointer}.pick input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer}
+.pick>span{white-space:nowrap}.pick label span{display:grid;place-items:center;min-width:48px;height:46px;padding:0 10px;font-weight:700;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:99px}
+.pick input:checked+span{background:var(--green);color:var(--on);border-color:var(--green)}
+ul{margin:0;padding-inline-start:20px;color:var(--soft)}li{margin-bottom:6px}
+#wrong{color:light-dark(#a02020,#ff9d94)}
+#fight{display:block;width:100%;min-height:60px;margin-top:12px;font:inherit;font-size:19px;font-weight:700;color:var(--on);background:var(--green);border:0;border-radius:14px;cursor:pointer}
+#fight.on{background:var(--lit);color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+textarea{display:block;width:100%;margin-top:12px;padding:12px;font:inherit;line-height:1.5;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;resize:none}
+</style></head><body><main>
+<h1>The battle’s sounds</h1>
+<p>@@COUNT@@ new sounds for a fight, two or three proposals each. Tap a card to hear it. A is picked everywhere to begin with, so change only what you like better, under “Your pick”. At the end you hear a short fight with your picks and copy your answer. “Like 2B but softer” is an answer too.</p>
+<ul><li>Everything here is played @@LOUDER@@ dB louder than in the game at its first start, about twice as loud, all by the same amount.</li>
+<li>In the game the same blow never sounds quite the same twice: its pitch and its loudness change a little each time. “Eight in a row” does so too.</li>
+<li>A phone’s speaker loses low sounds. Judge these with earphones: @@LOWS@@.</li></ul>
+<p id="wrong" role="status"></p>
+@@BODY@@
+<h2 id="end">Your picks</h2>
+<section aria-label="A short fight"><p class="when">A real fight, recorded from the game’s rules and the stage’s own times: you miss with your sword, then hit; a bandit takes guard and hits you with a mace, two arrows follow; your turn, a potion; a blow, and the bandit falls; a critical one, and the archer falls. Victory. About 14 seconds.</p>
+<button type="button" id="fight">▶ The fight with my picks</button>
+<div class="sets"><button type="button" class="small" data-set="a">all A</button><button type="button" class="small" data-set="b">all B</button><button type="button" class="small" data-set="c">all C</button></div>
+<label for="answer" class="when" style="display:block;margin-top:26px">Your answer, to paste into the chat:</label>
+<textarea id="answer" rows="4" readonly></textarea>
+<div class="sets" style="grid-template-columns:1fr"><button type="button" class="small" id="copy">Copy</button></div></section>
+</main>
+<script type="application/json" id="patches">@@PATCHES@@</script>
+<script>{
+const RATE = 48000, base64 = @@CLIPS@@, names = @@NAMES@@, fight = @@FIGHT@@;
+const patches = JSON.parse(document.getElementById('patches').textContent);
+const $ = id => document.getElementById(id);
+const samples = {};
+const pcm = key => samples[key] ??= new Int16Array(Uint8Array.from(atob(base64[key]), c => c.charCodeAt(0)).buffer);
+const picked = name => { const value = document.querySelector(`input[name="${name}"]:checked`).value; return value === 'none' ? null : `${name}-${value}`; };
+
+// The clips of [seconds, clip, volume, pitch] laid into one, never past the top.
+function mixed(parts) {
+  const length = Math.max(...parts.map(([at, key, , pitch = 1]) => Math.ceil(at * RATE + pcm(key).length / pitch))) + 960;
+  const mix = new Float32Array(length);
+  for (const [at, key, volume = 1, pitch = 1] of parts) {
+    const from = pcm(key), start = Math.round(at * RATE);
+    for (let i = 0, n = Math.floor((from.length - 1) / pitch); i < n; i++) {
+      const p = i * pitch, k = Math.floor(p), f = p - k;
+      mix[start + i] += volume * (from[k] * (1 - f) + from[k + 1] * f);
+    }
+  }
+  const top = mix.reduce((m, x) => Math.max(m, Math.abs(x)), 0), scale = Math.min(1, 32000 / top);
+  const wave = new DataView(new ArrayBuffer(44 + 2 * length)), text = (at, s) => [...s].forEach((c, i) => wave.setUint8(at + i, c.charCodeAt(0)));
+  text(0, 'RIFF'); wave.setUint32(4, 36 + 2 * length, true); text(8, 'WAVEfmt '); wave.setUint32(16, 16, true); wave.setUint16(20, 1, true); wave.setUint16(22, 1, true);
+  wave.setUint32(24, RATE, true); wave.setUint32(28, 2 * RATE, true); wave.setUint16(32, 2, true); wave.setUint16(34, 16, true); text(36, 'data'); wave.setUint32(40, 2 * length, true);
+  mix.forEach((x, i) => wave.setInt16(44 + 2 * i, Math.round(x * scale), true));
+  return new Blob([wave], { type: 'audio/wav' });
+}
+
+let now = null;
+function still() {
+  if (!now) return;
+  now.sound.pause(); URL.revokeObjectURL(now.sound.src); now.button.classList.remove('on'); now = null;
+}
+function play(button, parts) {
+  still();
+  if (!parts.length) return;
+  const sound = new Audio(URL.createObjectURL(mixed(parts))), mine = now = { sound, button };
+  button.classList.add('on');
+  // A short sound stays marked for a moment, so that one sees which it was.
+  sound.onended = () => setTimeout(() => { if (now === mine) still(); }, 250);
+  sound.play().then(() => { $('wrong').textContent = ''; }, error => {
+    if (error.name === 'AbortError') return;
+    still();
+    $('wrong').textContent = 'This browser didn’t play it (' + error.message + ').';
+  });
+}
+const between = range => range ? range.min + Math.random() * (range.max - range.min) : 1;
+const varied = (at, key, volume = 1) => [at, key, volume * between(patches[key].volume), between(patches[key].pitch)];
+
+for (const button of document.querySelectorAll('[data-play]'))
+  button.addEventListener('click', () => {
+    const key = button.dataset.play, under = key.startsWith('critical-hit') && picked('hit-blade');
+    play(button, [[0, key], ...(under ? [[0, under]] : [])]);
+  });
+for (const button of document.querySelectorAll('[data-run]'))
+  button.addEventListener('click', () => play(button, Array.from({ length: 8 }, (_, i) => varied(i * .45, button.dataset.run))));
+$('fight').addEventListener('click', event => {
+  if (now?.button === event.currentTarget) { still(); return; }
+  play(event.currentTarget, fight.flatMap(([at, name, volume]) => picked(name) ? [varied(at, picked(name), volume)] : []));
+});
+
+const answer = () => names.map((name, i) => (i + 1) + document.querySelector(`input[name="${name}"]:checked`).value).join(' ').replaceAll('none', ' none');
+function chosen() {
+  $('answer').value = answer();
+  try { localStorage.setItem('battle-sounds', JSON.stringify(names.map(name => document.querySelector(`input[name="${name}"]:checked`).value))); } catch { }
+}
+try {
+  JSON.parse(localStorage.getItem('battle-sounds') ?? '[]').forEach((value, i) => { const box = document.querySelector(`input[name="${names[i]}"][value="${value}"]`); if (box) box.checked = true; });
+} catch { }
+chosen();
+document.addEventListener('change', chosen);
+for (const button of document.querySelectorAll('[data-set]'))
+  button.addEventListener('click', () => {
+    for (const name of names) (document.querySelector(`input[name="${name}"][value="${button.dataset.set}"]`) ?? document.querySelector(`input[name="${name}"][value="a"]`)).checked = true;
+    chosen();
+  });
+$('copy').addEventListener('click', async () => {
+  $('answer').select();
+  let done = false;
+  try { await navigator.clipboard.writeText($('answer').value); done = true; } catch { try { done = document.execCommand('copy'); } catch { } }
+  $('copy').textContent = done ? 'Copied' : 'Marked: copy it by hand';
+  setTimeout(() => { $('copy').textContent = 'Copy'; }, 2500);
+});
+}</script></body></html>

@@ -1,0 +1,61 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 4000,
+        "q": 0
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.6,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2350,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.45,
+      "length": 0.12
+    },
+    {
+      "source": "sine",
+      "frequency": 4870,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.18,
+      "length": 0.075
+    },
+    {
+      "source": "sine",
+      "frequency": 7600,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.07,
+      "length": 0.034
+    },
+    {
+      "source": "sine",
+      "frequency": 620,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.25,
+      "length": 0.022
+    }
+  ],
+  "level": 0.2179,
+  "maxVoices": 1,
+  "pitch": {
+    "min": 0.98,
+    "max": 1.02
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2200,
+        "q": 1.5
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 1,
+      "length": 0.008
+    },
+    {
+      "source": "sine",
+      "frequency": 1900,
+      "frequencyTo": 310,
+      "sweepTime": 0.045,
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.35,
+      "length": 0.06
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.014,
+      "attack": 0.003,
+      "level": 0.8,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.033,
+      "attack": 0.003,
+      "level": 0.624,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.052,
+      "attack": 0.003,
+      "level": 0.4867,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.071,
+      "attack": 0.003,
+      "level": 0.3796,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.09,
+      "attack": 0.003,
+      "level": 0.2961,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.109,
+      "attack": 0.003,
+      "level": 0.231,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.128,
+      "attack": 0.003,
+      "level": 0.1802,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.147,
+      "attack": 0.003,
+      "level": 0.1405,
+      "length": 0.017
+    },
+    {
+      "source": "sawtooth",
+      "frequency": 268,
+      "frequencyTo": 250,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1700,
+        "q": 1.5
+      },
+      "delay": 0.166,
+      "attack": 0.003,
+      "level": 0.1096,
+      "length": 0.017
+    }
+  ],
+  "level": 0.5898,
+  "maxVoices": 4,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

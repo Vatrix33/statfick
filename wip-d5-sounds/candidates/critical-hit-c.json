@@ -1,0 +1,252 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2000,
+        "frequencyTo": 6200,
+        "sweepTime": 0.17,
+        "q": 0.8
+      },
+      "delay": 0,
+      "attack": 0.085,
+      "level": 0.55,
+      "length": 0.115
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2373,
+        "q": 2.5
+      },
+      "delay": 0.004989,
+      "attack": 0.0005,
+      "level": 0.9741,
+      "length": 0.005886
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2916.5,
+        "q": 2.5
+      },
+      "delay": 0.018198,
+      "attack": 0.0005,
+      "level": 0.7697,
+      "length": 0.003587
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2600.4,
+        "q": 2.5
+      },
+      "delay": 0.032102,
+      "attack": 0.0005,
+      "level": 0.617,
+      "length": 0.006203
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2116.3,
+        "q": 2.5
+      },
+      "delay": 0.040551,
+      "attack": 0.0005,
+      "level": 0.8406,
+      "length": 0.005131
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2241.5,
+        "q": 2.5
+      },
+      "delay": 0.049147,
+      "attack": 0.0005,
+      "level": 1.0137,
+      "length": 0.004338
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2328.7,
+        "q": 2.5
+      },
+      "delay": 0.067472,
+      "attack": 0.0005,
+      "level": 0.6533,
+      "length": 0.005891
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2461.1,
+        "q": 2.5
+      },
+      "delay": 0.078545,
+      "attack": 0.0005,
+      "level": 1.0175,
+      "length": 0.003505
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2834.8,
+        "q": 2.5
+      },
+      "delay": 0.087528,
+      "attack": 0.0005,
+      "level": 1.0306,
+      "length": 0.006447
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 5197.2,
+        "q": 2.5
+      },
+      "delay": 0.100437,
+      "attack": 0.0005,
+      "level": 0.9462,
+      "length": 0.005118
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 5541.1,
+        "q": 2.5
+      },
+      "delay": 0.112023,
+      "attack": 0.0005,
+      "level": 1.1031,
+      "length": 0.005572
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 3806.2,
+        "q": 2.5
+      },
+      "delay": 0.129836,
+      "attack": 0.0005,
+      "level": 0.708,
+      "length": 0.004584
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 3490.2,
+        "q": 2.5
+      },
+      "delay": 0.136081,
+      "attack": 0.0005,
+      "level": 0.9419,
+      "length": 0.004404
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 5823.5,
+        "q": 2.5
+      },
+      "delay": 0.147202,
+      "attack": 0.0005,
+      "level": 0.7998,
+      "length": 0.004514
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 5479.6,
+        "q": 2.5
+      },
+      "delay": 0.166031,
+      "attack": 0.0005,
+      "level": 0.8994,
+      "length": 0.004447
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 4392.7,
+        "q": 2.5
+      },
+      "delay": 0.177381,
+      "attack": 0.0005,
+      "level": 0.6649,
+      "length": 0.006425
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 6500,
+        "q": 2.5
+      },
+      "delay": 0.190011,
+      "attack": 0.0005,
+      "level": 1.0854,
+      "length": 0.003554
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 4800,
+        "q": 1.5
+      },
+      "delay": 0.205,
+      "attack": 0.0005,
+      "level": 1.2,
+      "length": 0.009
+    }
+  ],
+  "level": 0.5259,
+  "maxVoices": 4,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

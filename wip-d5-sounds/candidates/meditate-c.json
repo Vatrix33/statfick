@@ -1,0 +1,104 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1
+  },
+  "layers": [
+    {
+      "source": "sine",
+      "frequency": 600,
+      "frequencyTo": 1180,
+      "sweepTime": 0.03,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.9,
+      "length": 0.06
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1800,
+        "q": 1
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.2,
+      "length": 0.006
+    },
+    {
+      "source": "sine",
+      "frequency": 1190,
+      "delay": 0.028,
+      "attack": 0.006,
+      "level": 0.12,
+      "length": 0.13
+    },
+    {
+      "source": "sine",
+      "frequency": 600,
+      "frequencyTo": 1180,
+      "sweepTime": 0.03,
+      "delay": 0.27,
+      "attack": 0.001,
+      "level": 0.378,
+      "length": 0.06
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1800,
+        "q": 1
+      },
+      "delay": 0.27,
+      "attack": 0.0005,
+      "level": 0.084,
+      "length": 0.006
+    },
+    {
+      "source": "sine",
+      "frequency": 1190,
+      "delay": 0.298,
+      "attack": 0.006,
+      "level": 0.0504,
+      "length": 0.13
+    },
+    {
+      "source": "sine",
+      "frequency": 600,
+      "frequencyTo": 1180,
+      "sweepTime": 0.03,
+      "delay": 0.5,
+      "attack": 0.001,
+      "level": 0.153,
+      "length": 0.06
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1800,
+        "q": 1
+      },
+      "delay": 0.5,
+      "attack": 0.0005,
+      "level": 0.034,
+      "length": 0.006
+    },
+    {
+      "source": "sine",
+      "frequency": 1190,
+      "delay": 0.528,
+      "attack": 0.006,
+      "level": 0.0204,
+      "length": 0.13
+    }
+  ],
+  "level": 0.2205,
+  "maxVoices": 1
+}

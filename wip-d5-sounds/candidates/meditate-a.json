@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 850,
+        "frequencyTo": 1700,
+        "sweepTime": 0.42,
+        "q": 1.2
+      },
+      "delay": 0,
+      "attack": 0.33,
+      "level": 0.6,
+      "length": 0.17
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1350,
+        "frequencyTo": 560,
+        "sweepTime": 0.46,
+        "q": 1
+      },
+      "delay": 0.47,
+      "attack": 0.13,
+      "level": 0.8,
+      "length": 0.42
+    }
+  ],
+  "level": 0.3295,
+  "maxVoices": 1
+}

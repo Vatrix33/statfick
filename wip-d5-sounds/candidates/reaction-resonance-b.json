@@ -1,0 +1,79 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1860,
+        "q": 1.5
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.49,
+      "length": 0.006
+    },
+    {
+      "source": "triangle",
+      "frequency": 620,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.385,
+      "length": 0.046
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2505,
+        "q": 1.5
+      },
+      "delay": 0.062,
+      "attack": 0.0005,
+      "level": 0.595,
+      "length": 0.006
+    },
+    {
+      "source": "triangle",
+      "frequency": 835,
+      "delay": 0.062,
+      "attack": 0.001,
+      "level": 0.4675,
+      "length": 0.046
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 3375,
+        "q": 1.5
+      },
+      "delay": 0.124,
+      "attack": 0.0005,
+      "level": 0.7,
+      "length": 0.006
+    },
+    {
+      "source": "triangle",
+      "frequency": 1125,
+      "delay": 0.124,
+      "attack": 0.001,
+      "level": 0.55,
+      "length": 0.086
+    }
+  ],
+  "level": 0.5172,
+  "maxVoices": 2,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

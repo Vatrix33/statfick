@@ -1,0 +1,105 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 700,
+        "frequencyTo": 2500,
+        "sweepTime": 0.15,
+        "q": 0.9
+      },
+      "delay": 0,
+      "attack": 0.07,
+      "level": 1,
+      "length": 0.15
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 600,
+        "q": 1
+      },
+      "delay": 0.165,
+      "attack": 0.003,
+      "level": 1.2,
+      "length": 0.06
+    },
+    {
+      "source": "sine",
+      "frequency": 155,
+      "frequencyTo": 60,
+      "delay": 0.4,
+      "attack": 0.003,
+      "level": 1.2,
+      "length": 0.19
+    },
+    {
+      "source": "sine",
+      "frequency": 434,
+      "frequencyTo": 192,
+      "delay": 0.4,
+      "attack": 0.003,
+      "level": 0.2475,
+      "length": 0.0646
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 620,
+        "q": 1
+      },
+      "delay": 0.4,
+      "attack": 0.0035,
+      "level": 1.2,
+      "length": 0.095
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 780,
+        "q": 0.8
+      },
+      "delay": 0.4,
+      "attack": 0.003,
+      "level": 0.825,
+      "length": 0.045
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1200,
+        "q": 1
+      },
+      "delay": 0.4,
+      "attack": 0.001,
+      "level": 0.8,
+      "length": 0.014
+    },
+    {
+      "source": "sine",
+      "frequency": 310,
+      "frequencyTo": 140,
+      "delay": 0.4,
+      "attack": 0.002,
+      "level": 0.3,
+      "length": 0.06
+    }
+  ],
+  "level": 0.3151,
+  "maxVoices": 1
+}
