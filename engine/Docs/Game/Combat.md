@@ -1594,15 +1594,17 @@ stage. The page is made from the game's own frames (`BattleLooksFilms`, a sample
 (`repeatsFrom`: a hero's colours leave when the body has landed; whoever lies there already has no beginning). Places are metres of an average man from the feet of whoever it happens to: X toward whoever did
 it, Y up, Z toward the viewer; a larger body's are larger. What lasts hangs on the figure and goes with it; the rest stays where it happened.
 
-**Without movement** (the setting, reduced motion) each shows its one moment `stillAt` for `stillFor`, a status's as long as it lasts; no shake, no hold. Sped up:
-only what lasts.
+**Without movement** (the setting, reduced motion) each shows its one moment `stillAt` for `stillFor`, a status's as long as it lasts; no shake, no hold. Sped up,
+with or without movement: only what lasts. When the page is left, what is seen once is over; what lasts is there when it opens again.
 
-**An entry that can't be shown** (a mod's, with a colour that isn't one; a file of another kind) is left out and said once in the log.
+**An entry that can't be shown** (a mod's, with a colour that isn't one, a drawing's name no file can have, an outline that can't be read; a file of another kind) is left out and
+said once in the log. One without parts shows nothing: so a mod silences a moment. A status's without `repeats` is seen once, as it begins.
 
 **For whoever draws the next ones:** what glows before a body and what glows behind it don't go together in one effect: the engine's halo belongs to the nearest
 light, so patches of the far one would lie on the body. A drawing's thin tips need no care; an outline has no holes (a ring is two halves: `ring` in `draw.py`).
 
-**Changed elsewhere:** `Actor.Tint`, `ModelInstance.CastsShadows`; `BattleMarkup.Statuses` takes the icons once a manner is chosen.
+**Changed elsewhere:** `Actor.Tint` (its metal's hard highlights lean with it), `ModelInstance.CastsShadows`, `SceneEmitter.EndStream` (a status that is over gives off nothing more), SVG path
+data with numbers after a `Z` or an arc cut off is refused (it hung, or ended in an index error); `BattleMarkup.Statuses` takes the icons once a manner is chosen.
 
 **Still to do when a manner is chosen:** `[Kind]` on `StageEffect` and `StageDrawing` for the editor's New entry; the other manner's folder, its rules in `battle.css`
 (`manner-…`) and its drawings away.
@@ -1612,6 +1614,9 @@ up to 0.5 ms more; drawing (1.9 s a frame there) 1 to 9 % more in A, 6 to 20 % i
 
 **Checked:** `StageEffectsTests` (14), `StageDrawingsTests` (2), `StageEffectRecordTests` (5), `SceneTintTests` (1), the records' layouts and fixtures; 120 mutations, all
 noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of the records' checks, 8 of the engine). The looks themselves are judged by eye.
+**Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
+effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
+warnings for patches nobody has chosen yet). The rules broken on purpose for them: still running.
 
 ### Step D5: the battle's sounds (2026-12-24; made and wired, not chosen yet)
 
@@ -1629,10 +1634,10 @@ noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of 
 | A potion drunk or handed to an ally | `potion-drunk` | |
 | A poison, flask or powder on an enemy | `flask-broken` | |
 | A trap laid; it goes off | `trap-laid`, `trap-sprung` | One for all eight kinds. It goes off .12 s after the blow that set it off, so that both are heard |
-| An attack from near | `step`, twice | The dash's last step, which carries the blow, and the landing back (softer). Also the stumble of a failed flight. Very soft (−39.5 dB); "none" is a good answer |
+| An attack from near | `step`, twice | The dash's last step, which carries the blow, and the landing back (softer). Also the stumble of a failed flight. Whoever fell of its own blow (a trap, spikes) doesn't land. Very soft (−39.5 dB); "none" is a good answer |
 | Meditate | `meditate` | As the kneel begins; the Mana comes at .7 s |
 | A turn of the player's heroes | `hero-turn` | With the banner: the player is needed now. The enemies' turns are silent |
-| The battle begins | `battle-begun` | It stands for the first turn too: where a hero has it, no `hero-turn` with it |
+| The battle begins | `battle-begun` | It stands for the first turn too: where a hero has it, no `hero-turn` with it, however much the turn's start brings between the two |
 | The party flees | `flight` | As they run. "Escaped" itself is silent |
 | Victory, Defeat | `victory`, `defeat` | .3 s after the banner, once the last one is down |
 | An elemental reaction | `reaction-<id>`, twelve | GM5-3 has each with a burst and a sound of its own. A mod's reaction brings its own patch by its name. Not heard before GM7: only spells set them off |
@@ -1646,7 +1651,7 @@ sounds fall on the figures' moves; an `Actor`'s own sound table (`Actor.Sounds`,
 **The wiring** (`Screens/Battle/BattleSounds.cs`, one line in `BattleScreen.Attach`): `BattleSounds.Of(beat, cue, skipped, …)` gives a moment's sounds, `HitOf(weapon)` the group of a weapon (a
 mod's unknown one cuts, or pierces if it is a bow), the rest is when and how loud. `SoundNames.Battle` lists the thirty-three in the page's order; `SoundNames.BattleSilent` those the user
 wants none of. `GameUi.SoundNow(name, volume)` plays at once, past `GameSounds`' "one sound for each action": what happens on the stage isn't what the player did. **Until the
-patches are in `audio.pak` the battle is silent** and says so once a sound in the log. `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
+patches are chosen the battle is silent**, without a word in the log (`SoundNames.BattleUnheard`: those of `Battle` that `All`, the sounds with a patch, doesn't have). `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
 
 **Thinning**, all in `BattleSounds` as named numbers:
 
