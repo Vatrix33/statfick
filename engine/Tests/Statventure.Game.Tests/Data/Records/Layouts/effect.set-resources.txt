@@ -1,0 +1,3 @@
+effect.set-resources 1
+  1 hp: float64? = null
+  2 mana: float64? = null

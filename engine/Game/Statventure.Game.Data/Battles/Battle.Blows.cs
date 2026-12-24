@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Classes;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 
@@ -30,6 +31,39 @@ public enum Refusal
 
     /// <summary>Something holds the fighter where it is, so it can't flee (<see cref="BattleStatus.HoldsFast"/>).</summary>
     HeldFast,
+
+    /// <summary>A class or a running skill of the fighter's forbids such an action (<see cref="ActionRestriction"/>).</summary>
+    Forbidden,
+
+    /// <summary>The fighter has no such skill.</summary>
+    NotItsSkill,
+
+    /// <summary>The skill runs already.</summary>
+    SkillRuns,
+
+    /// <summary>The skill was used as often as it can be in this battle or this turn, or it rests for the day.</summary>
+    SkillUsedUp,
+
+    /// <summary>What the skill needs doesn't hold now (<see cref="Classes.ClassSkill.While"/>).</summary>
+    SkillNotNow,
+
+    /// <summary>The skill foretells what its target will do, and nothing was said (<see cref="Battle.Foretellable"/>).</summary>
+    NothingForetold,
+
+    /// <summary>The skill costs HP, and only the last one is left.</summary>
+    TooFewHp,
+
+    /// <summary>Less Mana than the skill costs.</summary>
+    TooLittleMana,
+
+    /// <summary>Less Ki than the skill costs.</summary>
+    TooLittleKi,
+
+    /// <summary>Fewer Blood Supplies than the skill needs.</summary>
+    TooFewBloodSupplies,
+
+    /// <summary>Less money than the skill costs.</summary>
+    TooLittleMoney,
 }
 
 /// <summary>
@@ -40,20 +74,24 @@ public sealed record StrikeOutlook(Weapon Weapon, bool OffHand, double HitPercen
 
 // Attacks (GM5 step A4; the old attack, strike, applyArmorHitEffects, applyArtifactWeaponHit and applyUniqueWeaponHitEffects,
 // combat.js 2443–2785; Docs/Game/Survey/combat-rules-a.md, 4). The draws come in the old order: the hit (none for a weapon
-// that never misses), the critical hit, then what strikes by chance; the traps come last. Skills come with step A8, guards who
-// step between with A8 too.
+// that never misses), the critical hit, then what strikes by chance; the traps come last. What classes do to a blow is in
+// Battle.ClassHits.cs, guards who step between in Battle.Guards.cs, strikes that are part of a skill in Battle.Skills.cs.
 public sealed partial class Battle
 {
     /// <summary>The share of its power an off hand's strike has.</summary>
     public const double OffHandShare = 0.25;
 
-    // Why the one whose turn it is can't do something that costs so much and needs nothing else; none: it can. What a class or
-    // a spell forbids comes here too (A8, GM7: fear, the old flee-disabled).
-    Refusal? WhyNotAct(double cost) =>
+    // Why the one whose turn it is can't do something (ActionRestriction's names) that costs so much and needs nothing else; none:
+    // it can. What a spell forbids comes here too (GM7: fear, the old flee-disabled).
+    Refusal? WhyNotAct(double cost, string action) =>
         Waiting is not null ? Refusal.AnswerFirst
-        : Current is not { Alive: true } ? Refusal.NotItsTurn
+        : Current is not { Alive: true } fighter ? Refusal.NotItsTurn
+        : IsForbidden(fighter, action) ? Refusal.Forbidden
         : ActionPoints < cost ? Refusal.TooFewActionPoints
         : null;
+
+    // Each of those that forbid must leave it.
+    bool IsForbidden(Fighter fighter, string action) => ClassEffects<ActionRestriction>(fighter).Any(restriction => !restriction.Effect.AllowedActions.Contains(action));
 
     // The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.
     Fighter Pay(double cost, Refusal? why, string what)
@@ -68,13 +106,15 @@ public sealed partial class Battle
     public Refusal? WhyNotAttack(Fighter target) =>
         Waiting is not null ? Refusal.AnswerFirst
         : Current is not { Alive: true } attacker ? Refusal.NotItsTurn
-        : !FoesOf(attacker).Contains(target) ? Refusal.NoTarget
+        : IsForbidden(attacker, ActionRestriction.Attack) ? Refusal.Forbidden
+        : !OpponentsOf(attacker).Contains(target) ? Refusal.NoTarget
         : ActionPoints < LoadoutOf(attacker).Cost ? Refusal.TooFewActionPoints
         : null;
 
     /// <summary>
-    /// The one whose turn it is attacks: a strike with the first weapon, then one with the off hand's if both stand. One that
-    /// can't be done (<see cref="WhyNotAttack"/>) throws, and has drawn and changed nothing.
+    /// The one whose turn it is attacks: a strike with the first weapon, then one with the off hand's if both stand, on
+    /// <paramref name="target"/> or whoever steps in (<see cref="Redirected"/>). One that can't be done
+    /// (<see cref="WhyNotAttack"/>) throws, and has drawn and changed nothing.
     /// </summary>
     public IReadOnlyList<BattleEvent> Attack(Fighter target) => Happened(() =>
     {
@@ -83,15 +123,24 @@ public sealed partial class Battle
         var attacker = Current!;
         var loadout = LoadoutOf(attacker);
         ActionPoints -= loadout.Cost;
+        target = Redirected(attacker, target, guarded: true);
         Tell(new AttackBegan(attacker.Id, target.Id, ActionPoints));
-        var charge = Release(attacker);
+        Acted(attacker, ActionRestriction.Attack);
+        var ranForIt = AttackersOf(attacker, loadout.Primary);
+        Began(attacker);
+        var charge = LetGo(attacker);
         // A Phantom Step Pin's bonus goes with this attack, hit or miss.
-        var factor = 1 + attacker.Tally.EvadedPercent / 100;
+        var factor = FocusOf(attacker) * (1 + attacker.Tally.EvadedPercent / 100);
         attacker.Tally = attacker.Tally with { EvadedPercent = 0 };
-        Strike(attacker, target, loadout.Primary, false, factor, charge);
+        var landed = Strike(attacker, target, loadout.Primary, false, factor, charge);
+        SpendAttack(attacker, loadout.Primary);
         if (loadout.OffHand is { } second && target.Alive && attacker.Alive)
-            Strike(attacker, target, second, true, OffHandShare * factor, charge);
-        _firstStrike = null;
+            landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
+        if (!landed)
+            Consoled(attacker);
+        attacker.Classes = attacker.Classes with { StruckThisTurn = attacker.Classes.StruckThisTurn.Add(target.Id) };
+        Aftermath(attacker, ranForIt);
+        Began(null);
     });
 
     /// <summary>What each strike of an attack by <paramref name="attacker"/> on <paramref name="target"/> would do, as both are now.</summary>
@@ -99,7 +148,7 @@ public sealed partial class Battle
     {
         var loadout = LoadoutOf(attacker);
         var charge = ChargeFactor(attacker);
-        var factor = 1 + attacker.Tally.EvadedPercent / 100;
+        var factor = FocusOf(attacker) * (1 + attacker.Tally.EvadedPercent / 100);
         StrikeOutlook Of(Weapon weapon, bool offHand)
         {
             var numbers = NumbersOf(attacker, weapon);
@@ -109,20 +158,24 @@ public sealed partial class Battle
                 var hit = BlowOf(attacker, target, weapon, numbers, offHand, offHand ? OffHandShare * factor : factor, charge, critical, attacker.Tally.CountedAttacks + 1);
                 return Landing(hit, target);
             }
-            return new(weapon, offHand, numbers.AlwaysHits ? 100 : HitChance(attacker, target, weapon, numbers),
-                CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
+            return new(weapon, offHand, NeverMisses(target, numbers) ? 100 : HitChance(attacker, target, weapon, numbers),
+                numbers.AlwaysCrits ? 100 : CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit), Damage(false), Damage(true));
         }
         return loadout.OffHand is { } second ? [Of(loadout.Primary, false), Of(second, true)] : [Of(loadout.Primary, false)];
     }
 
     static bool IsRanged(Weapon weapon) => ArtifactFold.NormalizeWeaponType(weapon.Type) == "ranged";
 
-    // Evasion counts in full against melee, by half against ranged weapons.
-    double HitChance(Fighter attacker, Fighter target, Weapon weapon, WeaponNumbers numbers)
+    bool NeverMisses(Fighter target, WeaponNumbers numbers) => numbers.AlwaysHits || ClassEffects<IncomingWeaponHitAlways>(target).Any();
+
+    // Evasion counts in full against melee, by half against ranged weapons. What the target's classes make of Accuracy against it
+    // multiplies what the attacker has.
+    double HitChance(Fighter attacker, Fighter target, Weapon weapon, WeaponNumbers numbers, double bySkill = 0)
     {
         var ranged = IsRanged(weapon);
-        var percent = Total<BattleEffect.AccuracyPercent>(attacker, effect => effect.Ranged is { } only && only != ranged ? 0 : effect.Amount);
-        return CombatRules.HitChance(numbers.Accuracy * (1 + percent / 100), Math.Max(0, ValuesOf(target).Evasion) * (ranged ? 0.5 : 1));
+        var percent = Total<BattleEffect.AccuracyPercent>(attacker, effect => effect.Ranged is { } only && only != ranged ? 0 : effect.Amount) + MarksOn(target, attacker).Sum(mark => mark.MoreAccuracy) + bySkill;
+        var against = ClassTotal<IncomingWeaponHitPercent>(target, effect => WeaponFit.Fits(effect.WeaponType, weapon.Item) ? effect.Amount : 0);
+        return CombatRules.HitChance(numbers.Accuracy * (1 + percent / 100) * (1 + against / 100), Math.Max(0, ValuesOf(target).Evasion) * (ranged ? 0.5 : 1));
     }
 
     // The target's Crit Defense comes off the rating; what the weapon and what lasts on the attacker add counts only for a
@@ -144,7 +197,7 @@ public sealed partial class Battle
 
     static IEnumerable<T> EffectsOf<T>(Weapon weapon) where T : Effect => weapon.Item?.Effects.OfType<T>() ?? [];
 
-    bool IsOfClass(Fighter fighter, IReadOnlyList<string> classes) => classes.Any(id => Rules.HasClass(fighter.Sheet, id));
+    bool IsOfClass(Fighter fighter, IReadOnlyList<string> classes) => classes.Any(fighter.Classes.Kit.Has);
 
     // Bloody Mary's: more against some classes and races.
     IEnumerable<CritVsTargets> Quarry(Weapon weapon, Fighter target) =>
@@ -168,7 +221,7 @@ public sealed partial class Battle
             + EffectsOf<DamagePercentVsWounded>(weapon).Where(effect => target.Sheet.Hp <= theirs.MaxHp * effect.HpPercent / 100)
                 .Sum(effect => effect.RaceBonus.TryGetValue(race, out var special) ? special : effect.Amount)
             + EffectsOf<DamagePerEvasion>(weapon).Sum(effect => Math.Floor(Math.Max(0, own.Evasion) / Math.Max(1, effect.Evasion)) * effect.Amount)
-            + Gathered(attacker, weapon);
+            + Gathered(attacker, weapon) + StrikePercent(attacker, target, offHand);
         var pierce = weapon.Item?.ArmorPierce ?? 0;
         var larger = Math.Max(0, (theirs.MaxHp / Math.Max(1, own.MaxHp) - 1) * 100);
         foreach (var slayer in EffectsOf<DamageAndPierceVsLargerMaxHp>(weapon))
@@ -192,7 +245,7 @@ public sealed partial class Battle
             ranged ? HitKind.Ranged : HitKind.Melee, attacker, CauseOf(attacker, weapon))
         {
             Critical = critical, CriticalPercent = (weapon.Item?.CritDamage ?? 0) + Quarry(weapon, target).Sum(effect => effect.Damage),
-            ArmorPierce = pierce, SecondShare = share?.Percent ?? 0, Charge = charge,
+            ArmorPierce = pierce, SecondShare = share?.Percent ?? 0, Charge = charge, Weapon = weapon,
         };
     }
 
@@ -204,14 +257,15 @@ public sealed partial class Battle
     static double Gathered(Fighter attacker, Weapon weapon) =>
         EffectsOf<CriticalChainDamagePercent>(weapon).FirstOrDefault() is { } chain ? Math.Min(chain.MaxAmount ?? double.PositiveInfinity, attacker.Tally.CritsInARow * chain.Amount) : 0;
 
-    void Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge)
+    // Gives whether it landed.
+    bool Strike(Fighter attacker, Fighter target, Weapon weapon, bool offHand, double factor, double charge, double hitPercent = 0)
     {
         var numbers = NumbersOf(attacker, weapon);
         var boost = offHand ? null : EffectsOf<FifthAttackBoost>(weapon).FirstOrDefault();
         if (boost is not null)
             attacker.Tally = attacker.Tally with { CountedAttacks = attacker.Tally.CountedAttacks + 1 };
         var chance = CritChance(attacker, target, weapon, numbers);
-        if (!numbers.AlwaysHits && !Roll(HitChance(attacker, target, weapon, numbers)))
+        if (!NeverMisses(target, numbers) && !Roll(HitChance(attacker, target, weapon, numbers, hitPercent)))
         {
             Tell(new StrikeMissed(attacker.Id, target.Id, weapon, offHand));
             // Phantom Step Pin: the one it missed strikes harder next time.
@@ -220,12 +274,15 @@ public sealed partial class Battle
                 target.Tally = target.Tally with { EvadedPercent = Math.Max(target.Tally.EvadedPercent, step.Amount) };
                 Tell(new AttackReadied(target.Id, target.Tally.EvadedPercent, Of(pin.Item)));
             }
+            Riposted(attacker, target);
             SpringTraps(attacker, target, melee: !IsRanged(weapon));
-            return;
+            return false;
         }
-        var critical = Roll(CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit));
+        var critical = numbers.AlwaysCrits || Roll(CombatRules.CritChanceAfterMisses(chance, attacker.Tally.HitsWithoutCrit));
+        if (BrawlOf(attacker, weapon) is > 0 and var brawl)
+            numbers = numbers with { Power = numbers.Power + brawl };
         var hit = BlowOf(attacker, target, weapon, numbers, offHand, factor, charge, critical, attacker.Tally.CountedAttacks);
-        if (chance > 0)
+        if (chance > 0 && !numbers.AlwaysCrits)
             attacker.Tally = attacker.Tally with { HitsWithoutCrit = critical ? 0 : attacker.Tally.HitsWithoutCrit + 1 };
         if (EffectsOf<CriticalChainDamagePercent>(weapon).FirstOrDefault() is { } chain)
         {
@@ -249,6 +306,7 @@ public sealed partial class Battle
         // Starscale: Basic damage on top, a share of the strike's power.
         if (EffectsOf<BonusBasicAttackPercent>(weapon).FirstOrDefault() is { } star && target.Alive && attacker.Alive)
             Hurt(hit with { Power = hit.Power * star.Amount / 100, Elements = BasicLight, Kind = HitKind.Extra, Critical = false, SecondShare = 0 }, target);
+        ClassesStrike(attacker, target, hit, offHand, dealt, critical);
         // Noble Hero: the same amount again, a hit like the first in all but the draws.
         if (!offHand && dealt > 0 && target.Alive && attacker.Alive && EffectsOf<SecondStrike>(weapon).Any())
         {
@@ -259,6 +317,7 @@ public sealed partial class Battle
                 Drink(attacker, again);
                 Answered(attacker, target, hit, again);
                 WeaponEffectsOn(attacker, target, weapon, again, factor, charge, false);
+                ClassesStrike(attacker, target, hit, offHand, again, critical: false);
             }
         }
         // Rootbark's autumn.
@@ -267,6 +326,7 @@ public sealed partial class Battle
                 if (attacker.Alive)
                     Hurt(new(Math.Max(1, JsNumbers.Round(dealt * turning.Percent / 100)), [turning.Element], HitKind.Spell, target, cause), attacker);
         SpringTraps(attacker, target, hit.Kind == HitKind.Melee);
+        return true;
     }
 
     /// <summary>
@@ -274,7 +334,7 @@ public sealed partial class Battle
     /// bonuses are in the blow already. Gives whom it hurt.
     /// </summary>
     List<Fighter> Splash(Fighter attacker, Fighter struck, Weapon weapon, double amount) =>
-        amount > 0 ? [.. FoesOf(attacker).Where(foe => foe != struck).ToList()
+        amount > 0 ? [.. OpponentsOf(attacker).Where(foe => foe != struck).ToList()
             .Where(foe => Hurt(new(amount, [weapon.Item?.Element ?? Physical], HitKind.Extra, attacker, CauseOf(attacker, weapon)) { Settled = true }, foe) > 0)] : [];
 
     /// <summary>

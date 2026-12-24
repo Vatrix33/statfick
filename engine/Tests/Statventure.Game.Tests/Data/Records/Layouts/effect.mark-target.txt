@@ -1,0 +1,5 @@
+effect.mark-target 1
+  1 damagePercent: float64 = 0
+  2 hitPercent: float64 = 0
+  3 shared: bool = false
+  4 turnAdvance: float64 = 0

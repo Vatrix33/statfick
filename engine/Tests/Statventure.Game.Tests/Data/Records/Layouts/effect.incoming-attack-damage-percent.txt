@@ -1,0 +1,4 @@
+effect.incoming-attack-damage-percent 1
+  1 amount: float64 = 0
+  2 attackKinds: list<string> = []
+  3 hits: int32 = 0

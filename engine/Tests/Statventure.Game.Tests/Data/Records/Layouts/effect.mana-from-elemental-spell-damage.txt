@@ -1,0 +1,2 @@
+effect.mana-from-elemental-spell-damage 1
+  1 amount: float64 = 0

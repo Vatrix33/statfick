@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.damage-percent-vs-race": 1
   },
   "name": "Dragonbane Scale",

@@ -1,0 +1,5 @@
+class.passive 1
+  1 id: string = ""
+  2 name: string = ""
+  3 effects: list<class.standing> = []
+  4 triggers: list<class.trigger> = []

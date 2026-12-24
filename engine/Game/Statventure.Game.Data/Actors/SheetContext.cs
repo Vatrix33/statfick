@@ -104,7 +104,7 @@ public sealed record ArtifactSheetTotals
     public double TrapLimitFlat { get; init; }
 }
 
-/// <summary>The classes' totals the sheet reads (the old <c>emptyClassEffects</c>' fields; GM8 fills them).</summary>
+/// <summary>The classes' totals the sheet reads (the old <c>emptyClassEffects</c>' fields; <see cref="Classes.ClassFold"/> fills them, for a battle since GM5 step A8, outside one GM8).</summary>
 public sealed record ClassSheetTotals
 {
     public static ClassSheetTotals None { get; } = new();
@@ -115,6 +115,18 @@ public sealed record ClassSheetTotals
     public double MaxManaPercent { get; init; }
     public DefenseValues DefenseFlat { get; init; } = DefenseValues.Zero;
     public DefenseValues DefenseCap { get; init; } = DefenseValues.Uncapped;
+
+    /// <summary>Traps added to the limit (<c>trap-limit-flat</c>).</summary>
+    public double TrapLimitFlat { get; init; }
+
+    /// <summary>Percent for what the worn artifacts add to the attributes (<c>artifact-stat-power-percent</c>).</summary>
+    public double ArtifactStatPowerPercent { get; init; }
+
+    /// <summary>The share of worn heavy armour's loss of Evasion that is spared (<c>heavy-armor-evasion-penalty-reduction</c>).</summary>
+    public double HeavyArmorEvasionPenaltyReduction { get; init; }
+
+    /// <summary>The effects that count for some weapons or some armour, in order (the old totals <c>…ByType</c> and <c>weaponScalingModifiers</c>; <see cref="Classes.ClassFold"/> reads them for a piece).</summary>
+    public IReadOnlyList<Effect> GearEffects { get; init; } = [];
 }
 
 /// <summary>

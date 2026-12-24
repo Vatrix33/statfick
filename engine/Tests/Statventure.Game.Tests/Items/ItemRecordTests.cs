@@ -68,7 +68,7 @@ public class ItemRecordTests
     /// <summary>
     /// GM2's races, written with the union at version 1 (the 23 types; <c>spell-cost-percent</c> and <c>spell-power-percent</c>
     /// at their version 1), read today as version 2 with every effect kept and the two grown kinds' new fields at their
-    /// defaults (not limited by tier, summons, category or an excluded element), in both forms; written again, at the current version, 3.
+    /// defaults (not limited by tier, summons, category or an excluded element), in both forms; written again, at the current version, 4.
     /// </summary>
     [Fact]
     public void TheVersion1EffectsReadAsVersion2()
@@ -91,7 +91,7 @@ public class ItemRecordTests
         var power = everyEffect.Passive.Effects.OfType<SpellPowerPercent>().Single();
         Assert.Equal((20.0, "nature", (double?)null, 0, ""), (power.Amount, power.Element, power.MaxTier, power.Categories.Count, power.ExcludeElement));
         var again = RecordSerializer.ToJson(typeof(Race), everyEffect);
-        Assert.Contains("\"effect\": 3", again);
+        Assert.Contains("\"effect\": 4", again);
         Assert.Contains("\"effect.spell-cost-percent\": 2", again);
         Assert.Contains("\"effect.spell-power-percent\": 2", again);
         // The goliath as converted reads as the race converted today (its effects the same in either version).

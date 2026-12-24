@@ -1,7 +1,7 @@
 {
   "$types": {
     "battle.status": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.defense-percent": 1,
     "effect.weapon-hit-percent": 1
   },

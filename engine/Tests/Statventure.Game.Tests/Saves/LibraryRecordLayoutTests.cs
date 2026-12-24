@@ -28,7 +28,9 @@ public class LibraryRecordLayoutTests
     /// since GM6 step A3 the shops' goods;
     /// since GM6 step A2 the union's 27 kinds of the consumables (153), the applied effect with its aftermath, the consumable,
     /// the ingredient and the recipe;
-    /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions.
+    /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions;
+    /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
+    /// passive, the skill, the effect that stands, the trigger and the condition.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -36,7 +38,8 @@ public class LibraryRecordLayoutTests
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.purse", "actor.sheet", "alchemy.recipe",
              "battle.reaction", "battle.status", "battle.status.respite",
-             "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
+             "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
+             "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.skill-power", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
              "forge.masterwork", "forge.masterwork.attacks-as", "forge.masterwork.shop-offer", "forge.material", "forge.material.armor",
              "forge.material.handle", "forge.material.tones", "forge.material.weapon", "forge.natural-weapon", "forge.rune", "forge.scaling", "forge.shape",
@@ -46,7 +49,7 @@ public class LibraryRecordLayoutTests
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
             LibraryRecords.Types.Keys);
-        Assert.Equal(153, Data.Effects.Effect.Types.Count);
+        Assert.Equal(242, Data.Effects.Effect.Types.Count);
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);

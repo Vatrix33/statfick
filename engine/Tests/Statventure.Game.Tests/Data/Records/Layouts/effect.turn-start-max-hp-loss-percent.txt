@@ -1,0 +1,2 @@
+effect.turn-start-max-hp-loss-percent 1
+  1 amount: float64 = 0

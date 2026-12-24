@@ -38,6 +38,12 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>The factor of the charges released for this action (the Seventh Cycle's).</summary>
     public double Charge { get; init; } = 1;
 
+    /// <summary>The weapon it is struck with, a blow's; none: no weapon's.</summary>
+    public Weapon? Weapon { get; init; }
+
+    /// <summary>The percentage luck has added to it (<see cref="RandomDamagePercent"/>).</summary>
+    public double LuckPercent { get; init; }
+
     /// <summary>A share of a hit that has landed: the striker's bonuses are in it, and aren't counted again (GM5-9).</summary>
     public bool Settled { get; init; }
 
@@ -49,8 +55,8 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
 
 // How large a hit is (GM5 step A4; the old hurt, incomingDamageFactor and directDamage, combat.js 1867–1909, 1979–1999 and
 // 2110–2275; Docs/Game/Survey/combat-rules-a.md, 4.5). Everything up to Hurt draws nothing and changes nothing (GM5-P5), so
-// a blow, the numbers shown before it and the AI's judgement are the same. The classes' part comes with step A8, what only
-// spells have with GM7.
+// a blow, the numbers shown before it and the AI's judgement are the same. The classes' part is in Battle.ClassHits.cs, what only
+// spells have comes with GM7.
 public sealed partial class Battle
 {
     static readonly string[] BasicLight = ["basic"];
@@ -80,7 +86,8 @@ public sealed partial class Battle
 
     // The hit's power against this one, with everything the striker adds to all it does.
     double PowerAgainst(Hit hit, Fighter target) => hit.Settled ? hit.Power
-        : hit.Power * hit.Charge * (1 + (ArtifactDamagePercent(hit.By, target) + FirstStrikePercent(hit)) / 100)
+        : hit.Power * hit.Charge * PreyFactor(hit, target) * (1 + (ClassDamagePercent(hit, target) + ArtifactDamagePercent(hit.By, target) + FirstStrikePercent(hit)) / 100)
+            * (1 + (OverloadOf(hit)?.Effect.Amount ?? 0) / 100)
             * (target.Traits.Elite ? 1 + Total<BattleEffect.EliteDamagePercent>(hit.By, effect => effect.Amount) / 100 : 1);
 
     /// <summary>
@@ -92,10 +99,12 @@ public sealed partial class Battle
 
     double AmountOf(Hit hit, Fighter target, IReadOnlyList<string> elements, double power)
     {
-        var pierce = Math.Clamp(hit.ArmorPierce + (hit.OfWeapon ? Total<BattleEffect.ArmorPiercePercent>(hit.By, effect => effect.Amount) : 0), 0, 100);
+        var pierce = Math.Clamp(hit.ArmorPierce + (hit.OfWeapon ? Total<BattleEffect.ArmorPiercePercent>(hit.By, effect => effect.Amount) : 0) + ClassPierce(hit), 0, 100);
         var armor = hit.Magic ? 0 : ValuesOf(target).Armor * (1 - pierce / 100);
         var critical = (hit.OfWeapon ? hit.CriticalPercent + Total<BattleEffect.CritDamagePercent>(hit.By, effect => effect.Amount) : 0)
-            + ArtifactEffects<CritDamagePercent>(hit.By).Sum(ember => ember.Effect.Amount);
+            + ArtifactEffects<CritDamagePercent>(hit.By).Sum(ember => ember.Effect.Amount) + ClassTotal<CritDamagePercent>(hit.By, effect => effect.Amount);
+        if (UnreducibleBy(hit) is not null)
+            return Math.Floor(Math.Max(0, power) * CritRules.CriticalMultiplier(hit.Critical, critical));
         var damage = CombatRules.Damage(power, armor, ResistanceTo(hit, target, elements), hit.Critical, critical);
         var factor = TakenFactor(hit, target, elements);
         return damage > 0 && factor > 0 ? Math.Max(1, Math.Floor(damage * factor)) : 0;
@@ -121,7 +130,8 @@ public sealed partial class Battle
             DefenseEffects<T>(target).Where(worn => applies(worn.Effect)).Sum(worn => amount(worn.Effect));
         var percent = Worn<IncomingRaceDamagePercent>(ward => ward.RaceIds.Contains(hit.By.Sheet.Race ?? ""), ward => ward.Amount)
             + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
-            + Total<BattleEffect.RaceDamageTakenPercent>(target, effect => effect.Races.Contains(hit.By.Sheet.Race ?? "") ? effect.Amount : 0);
+            + Total<BattleEffect.RaceDamageTakenPercent>(target, effect => effect.Races.Contains(hit.By.Sheet.Race ?? "") ? effect.Amount : 0)
+            + ClassTakenPercent(hit, target);
         if (hit.OfWeapon)
             percent += Total<BattleEffect.WeaponDamageTakenPercent>(target, effect => effect.Amount);
         if (!hit.Settled)
@@ -147,7 +157,8 @@ public sealed partial class Battle
     /// every damage this one takes, and what <paramref name="by"/> adds to all it does, if it isn't in it already.
     /// </summary>
     double ShareOf(double amount, Fighter target, Fighter? by) =>
-        Math.Floor(Math.Max(0, amount) * Math.Max(0, 1 + Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount) / 100)
+        Math.Floor(Math.Max(0, amount) * Math.Max(0, 1 + (Total<BattleEffect.DamageTakenPercent>(target, effect => effect.Amount)
+            + ClassTotal<IncomingAttackDamagePercent>(target, effect => effect.AttackKinds.Count == 0 ? effect.Amount : 0)) / 100)
             * (1 + ArtifactDamagePercent(by, target) / 100));
 
     /// <summary>
@@ -159,8 +170,12 @@ public sealed partial class Battle
     {
         if (!target.Alive)
             return 0;
+        hit = WithLuck(hit);
         var first = FirstStrikePercent(hit) > 0;
+        var (saver, ender) = (UnreducibleBy(hit), OverloadOf(hit));
         var amount = SplitsLight(hit) ? SplitLight(hit, target) : AmountOf(hit, target);
+        if (saver is null)
+            amount = Calmed(hit, target, amount);
         var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);
         if (lost > 0 && first)
         {
@@ -169,6 +184,8 @@ public sealed partial class Battle
         }
         if (lost > 0 && hit.By.Side != target.Side)
             AnswerHit(hit, target, lost);
+        if (lost > 0)
+            ClassesAnswer(hit, target, lost, saver, ender);
         Settle(target, hit.Elements, hit.By);
         if (hit.Kind == HitKind.Spell)
             SpringTraps(hit.By, target);
@@ -204,7 +221,7 @@ public sealed partial class Battle
     }
 
     /// <summary>Whether the hit is Basic damage alone of one who holds the Golden Apex: it splits into four quarters.</summary>
-    bool SplitsLight(Hit hit) => hit.Elements is ["basic"] && WeaponEffects<PrismBasicDamage>(hit.By).Any();
+    bool SplitsLight(Hit hit) => hit.Elements is ["basic"] && UnreducibleBy(hit) is null && WeaponEffects<PrismBasicDamage>(hit.By).Any();
 
     // A quarter stays Basic, three become other elements, each another, by three draws (GM5-P13; the old shuffle took a number
     // of draws that depended on the browser).

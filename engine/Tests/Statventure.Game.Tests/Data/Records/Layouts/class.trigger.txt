@@ -1,0 +1,6 @@
+class.trigger 1
+  1 when: string = "use"
+  2 thresholdPercent: float64 = 0
+  3 while: class.condition? = null
+  4 races: list<string> = []
+  5 effects: list<effect.applied> = []
