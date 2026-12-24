@@ -765,6 +765,13 @@ public class BattleBlowsTests
         Assert.True(first[0] > second[0] && first[1] > second[1], $"{first[0]}, {first[1]}; then {second[0]}, {second[1]}");
         Assert.Equal(second, Losses(battle.Attack(foe), "foe").Select(lost => lost.Amount));
 
+        // A spell can be the first as well, and the bonus ends with it.
+        (hero, foe) = (Hero(new() { PrimaryHand = Dagger, OffHand = Dagger, Artifact1 = Artifact("first-light-pin") }, strength: 400), Foe());
+        battle = New(Hits(4), hero, foe);
+        Assert.Equal(first, Said());
+        battle.Happened(() => battle.StrikeWith(ElementScenes.HitOf(hero, "none", 50), [foe], new()));
+        Assert.Equal(second, Said());
+
         // A tenth more for each wound since its last blow; at seven, thrice the damage.
         (hero, foe) = (Hero(new() { PrimaryHand = Sword, Armor = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1" }, strength: 200), Foe(speed: 70));
         battle = New(Hits(9), hero, foe);

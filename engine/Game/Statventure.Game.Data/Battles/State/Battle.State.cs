@@ -48,9 +48,9 @@ public sealed partial class Battle
         (Outcome, Spoils) = (state.Outcome, state.Spoils);
         // Statuses last: what one changes may go by its bearer.
         foreach (var (fighter, kept) in _fighters.Zip(state.Fighters))
-            fighter.Effects = [.. kept.Effects.Select(timed => With(timed, effect => effect is BattleEffect.SavedStatus saved ? StatusOf(saved, fighter) : effect))];
-        foreach (var fighter in _fighters.Where(fighter => fighter.MaxHp is null || fighter.MaxMana is null))
-            FixMaxima(fighter);
+            fighter.Effects = [.. kept.Effects.Select(timed => timed.Effect is BattleEffect.SavedStatus saved ? timed with { Effect = StatusOf(saved, fighter) } : timed)];
+        // Those that are fixed stay.
+        _fighters.ForEach(FixMaxima);
     }
 
     static FighterState StateOf(Fighter fighter) => new()
@@ -68,7 +68,7 @@ public sealed partial class Battle
         Meter = fighter.Meter,
         Turns = fighter.Turns,
         LastLostTurn = fighter.LastLostTurn,
-        Effects = [.. fighter.Effects.Select(timed => With(timed, effect => effect is BattleEffect.Status status ? new BattleEffect.SavedStatus(status.Id, status.Stacks, status.Strength, status.Amount) : effect))],
+        Effects = [.. fighter.Effects.Select(timed => timed.Effect is BattleEffect.Status status ? timed with { Effect = new BattleEffect.SavedStatus(status.Id, status.Stacks, status.Strength, status.Amount) } : timed)],
         Barrier = fighter.Barrier,
         Waiting = fighter.Waiting,
         Classes = fighter.Classes,
@@ -101,8 +101,4 @@ public sealed partial class Battle
     };
 
     BattleEffect.Status StatusOf(BattleEffect.SavedStatus saved, Fighter bearer) => StatusOf(saved.Id, Rules.Elements.Statuses[saved.Id], saved.Stacks, saved.Strength, saved.Amount, bearer);
-
-    // A lasting effect with each of its effects made into another.
-    static TimedEffect With(TimedEffect timed, Func<BattleEffect, BattleEffect> made) =>
-        timed with { Effect = made(timed.Effect), Aftermath = [.. timed.Aftermath.Select(after => after with { Effect = made(after.Effect) })] };
 }

@@ -111,6 +111,30 @@ public class BattleStateTests
         }
     }
 
+    /// <summary>A battle that ends takes its banners down, not those of the state written before.</summary>
+    [Fact]
+    public void AStateKeepsItsBanners()
+    {
+        var state = Begun(Hero(), Foe()).Battle.ToState() with { Banners = new Dictionary<BattleSide, DefenseBanner> { [BattleSide.Party] = new(5, 6) } };
+        var battle = Battle.Open(Rules, state, random: () => 0)!;
+        var before = battle.ToState();
+        battle.Find("foe")!.Sheet = battle.Find("foe")!.Sheet with { Hp = 1 };
+        battle.Attack(battle.Find("foe")!);
+        Assert.Equal((0, 1, 1), (battle.ToState().Banners.Count, before.Banners.Count, state.Banners.Count));
+    }
+
+    [Fact]
+    public void AStatusKeepsItsStacksAndItsStrength()
+    {
+        var state = Begun(Hero(), Foe()).Battle.ToState();
+        var saved = new BattleEffect.SavedStatus("chilled", 2, 1.5, 7);
+        state = state with { Fighters = [state.Fighters[0], state.Fighters[1] with { Effects = [new("status:chilled", "Chilled", saved) { Ends = 4 }] }] };
+        var battle = Battle.Open(ElementScenes.Rules, state)!;
+        var chilled = ElementScenes.Status(battle.Find("foe")!, "chilled");
+        Assert.Equal((2, 1.5, 7.0), (chilled.Stacks, chilled.Strength, chilled.Amount));
+        Assert.Equal(saved, battle.ToState().Fighters[1].Effects.Single().Effect);
+    }
+
     [Fact]
     public void TheHerosSheetIsTheSavesAndTheOthersTheBattles()
     {
@@ -153,6 +177,18 @@ public class BattleStateTests
         Assert.Null(BattleWhole.Difference(battle, opened));
         Assert.Null(BattleWhole.Difference(battle.Start(), opened.Start()));
         Assert.Null(BattleWhole.Difference(battle, opened));
+    }
+
+    /// <summary>A Battle Standard has no classes to be asked for its passive, so that comes along.</summary>
+    [Fact]
+    public void AStandardStillHelpsItsSide()
+    {
+        var table = Begun(Hero(Skills(Does(Self(new RaiseStandard { HpPercent = 20, DamagePercent = 50 })))), Foe());
+        table.Use();
+        var opened = Battle.Open(table.Battle.Rules, Through(table.Battle.ToState(), binary: true), random: () => 0)!;
+        var (was, now) = (table.Battle.Find("summon-1")!, opened.Find("summon-1")!);
+        Assert.Single(was.Classes.Kit.Passives);
+        Assert.Null(BattleWhole.Difference(was, now));
     }
 
     /// <summary>What the data says is asked anew: a status whose numbers another version of the game or a mod changed has the new ones.</summary>

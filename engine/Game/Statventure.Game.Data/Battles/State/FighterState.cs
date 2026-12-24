@@ -161,7 +161,6 @@ public sealed record FighterState
     static bool IsWhole(TimedEffect timed, BattleRules rules) => timed.Effect switch
     {
         BattleEffect.SavedStatus status => rules.Elements.Statuses.TryGetValue(status.Id, out var kind) && (timed.Ends is not null || !kind.Stuns),
-        BattleEffect.Status => false,
         BattleEffect.Stun => timed.Ends is not null,
         BattleEffect.TimedBarrier barrier => barrier.Amount > 0,
         BattleEffect.Held held => held.Hits is null or > 0,
@@ -176,6 +175,6 @@ public sealed record FighterState
         {
             Stacks = Math.Clamp(status.Stacks, 1, Math.Max(1, rules.Elements.Statuses[status.Id].MostStacks)), Strength = Math.Max(0, status.Strength), Amount = Math.Max(0, status.Amount),
         } : timed.Effect,
-        Aftermath = [.. timed.Aftermath.Where(after => after.Effect is not (BattleEffect.SavedStatus or BattleEffect.Status)).Select(after => after with { Turns = BattleState.Turn(after.Turns, 0) })],
+        Aftermath = [.. timed.Aftermath.Where(after => after.Effect is not BattleEffect.SavedStatus).Select(after => after with { Turns = BattleState.Turn(after.Turns, 0) })],
     };
 }

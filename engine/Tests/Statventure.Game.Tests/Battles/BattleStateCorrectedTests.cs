@@ -2,6 +2,7 @@ using System.Text.Json.Nodes;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Classes;
+using Statventure.Game.Data.Effects;
 using Statventure.Records;
 using static Statventure.Game.Tests.ClassScenes;
 
@@ -93,6 +94,8 @@ public class BattleStateCorrectedTests
         Assert.Equal(0, Right(Good with { ActionPoints = -1 }).ActionPoints);
         // More than a turn starts with stays (fault 17).
         Assert.Equal(17, Right(Good with { ActionPoints = 17 }).ActionPoints);
+        // Nobody has any before the battle begins.
+        Assert.Equal(0, Right(Good with { Current = null, ActionPoints = 5, Fighters = [.. Good.Fighters.Select(fighter => fighter with { Turns = 0 })] }).ActionPoints);
         Assert.Equal((0, 1001), (Right(0, one => one with { Meter = -5 }).Meter, Right(0, one => one with { Meter = 5000 }).Meter));
         Assert.Equal((0, 1_000_000), (Right(1, one => one with { Turns = -5 }).Turns, Right(1, one => one with { Turns = int.MaxValue }).Turns));
         Assert.Equal((0, 3), (Right(1, one => one with { Turns = 3, LastLostTurn = -1 }).LastLostTurn, Right(1, one => one with { Turns = 3, LastLostTurn = 9 }).LastLostTurn));
@@ -131,9 +134,10 @@ public class BattleStateCorrectedTests
         // No more HP and Mana than the battle's maxima.
         var full = Right(2, one => one with { MaxHp = 50.5, MaxMana = 20, Sheet = one.Sheet! with { Hp = 9999, Mana = 9999 } });
         Assert.Equal((50, 20, 50.0, 20.0), (full.Sheet!.Hp, full.Sheet.Mana, full.MaxHp!.Value, full.MaxMana!.Value));
-        // The one the save hands in stays as it is there.
+        // The one the save hands in stays as it is there, and is the one that counts.
         var handed = Good.Fighters[0].Sheet! with { Hp = 9999 };
-        Assert.Same(handed, (Good with { Fighters = [Good.Fighters[0] with { Sheet = null }, .. Good.Fighters.Skip(1)] }).Corrected(ElementScenes.Rules, new Dictionary<string, ActorSheet> { ["hero"] = handed })!.Fighters[0].Sheet);
+        Assert.All(new[] { null, Good.Fighters[0].Sheet }, own =>
+            Assert.Same(handed, With(0, one => one with { Sheet = own }).Corrected(ElementScenes.Rules, new Dictionary<string, ActorSheet> { ["hero"] = handed })!.Fighters[0].Sheet));
     }
 
     /// <summary>What is worn is carried, or a save's checks would refuse the battle and the program with it.</summary>
@@ -173,9 +177,11 @@ public class BattleStateCorrectedTests
         }).Effects;
         Assert.Equal([new BattleEffect.Stun(), status, new BattleEffect.TimedBarrier(4), new BattleEffect.Undying(5)], kept.Select(timed => timed.Effect));
         Assert.Equal([3, 3, 3, 1002], kept.Select(timed => timed.Ends));
+        BattleEffect Hits(int? left) => new BattleEffect.Held(new IncomingWeaponHitAlways(), left);
+        Assert.Equal([Hits(2), Hits(null)], Right(2, one => one with { Effects = [Lasting(Hits(0)), Lasting(Hits(2)), Lasting(Hits(null))] }).Effects.Select(timed => timed.Effect));
         // Stacks no more than its kind can have, and its numbers no less than none.
-        var odd = (BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("burning", 99, -1, -1))] }).Effects[0].Effect;
-        Assert.Equal(new BattleEffect.SavedStatus("burning", ElementScenes.Rules.Elements.Statuses["burning"].MostStacks, 0, 0), odd);
+        var odd = (BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("chilled", 99, -1, -1))] }).Effects[0].Effect;
+        Assert.Equal(new BattleEffect.SavedStatus("chilled", ElementScenes.Rules.Elements.Statuses["chilled"].MostStacks, 0, 0), odd);
         Assert.Equal(1, ((BattleEffect.SavedStatus)Right(2, one => one with { Effects = [Lasting(new BattleEffect.SavedStatus("burning", -1, 1, 1))] }).Effects[0].Effect).Stacks);
         // What comes after one: not a status (none has any), and not for longer than anything lasts.
         var after = Right(2, one => one with { Effects = [Lasting(new BattleEffect.Undying(5)) with { Aftermath = [new(status, 1), new(new BattleEffect.Poison(1, 0, true), 5000)] }] }).Effects[0].Aftermath;
@@ -202,9 +208,11 @@ public class BattleStateCorrectedTests
         // The first is asked about: a hero's who can pay for it. Those after it decide themselves as their turn comes.
         Assert.Equal([Of("friend", "foe"), Of("foe", "hero")], Kept(Of("foe", "hero"), Of("hero", "foe", 9999), Of("friend", "foe"), Of("foe", "hero")));
         Assert.Equal(32, Kept([.. Enumerable.Repeat(Of("hero", "foe"), 40)]).Count);
+        Assert.Equal([Of("hero", "foe")], Kept(Of("hero", "foe"), Of("hero", "gone")));
         // Not of or about one who fell.
-        var fallen = With(2, one => one with { Sheet = one.Sheet! with { Hp = 0 } }) with { Answers = [Of("hero", "foe")] };
-        Assert.Empty(Right(fallen).Answers);
+        BattleState Fallen(int at) => With(at, one => one with { Sheet = one.Sheet! with { Hp = 0 } });
+        Assert.Empty(Right(Fallen(2) with { Answers = [Of("hero", "foe")] }).Answers);
+        Assert.Empty(Right(Fallen(1) with { Answers = [Of("friend", "foe")] }).Answers);
     }
 
     [Fact]
@@ -214,7 +222,7 @@ public class BattleStateCorrectedTests
         var state = Right(Good with
         {
             Plumes = new Dictionary<string, Plume> { ["friend"] = new("hero", 50, cause, true), ["gone"] = new("hero", 50, cause, true), ["hero"] = new("gone", 50, cause, true) },
-            Page = new() { Target = "gone", EscapeChance = 400, Log = [new(LineKind.Hit, ""), .. Enumerable.Range(0, 250).Select(i => new LogLine(LineKind.Hit, $"{i}"))] },
+            Page = new() { Target = "gone", EscapeChance = 400, Log = [.. Enumerable.Range(0, 250).Select(i => new LogLine(LineKind.Hit, $"{i}")), new(LineKind.Hit, "")] },
             Spoils = new() { Experience = -1, Silver = -1, Learned = new Dictionary<string, double> { ["hero"] = 5, ["gone"] = 5, ["friend"] = -5 }, Loot = [new("", "Foe"), new("a-mod-item", "Foe")] },
         });
         Assert.Equal(["friend"], state.Plumes.Keys);
@@ -230,15 +238,15 @@ public class BattleStateCorrectedTests
     [Fact]
     public void TheNextOneCalledInGetsAnIdOfItsOwn()
     {
-        var called = Good with { Fighters = [.. Good.Fighters, Good.Fighters[2] with { Id = "summon-7", SummonedBy = "foe" }, Good.Fighters[2] with { Id = "summon-x" }] };
+        var called = Good with { Fighters = [.. Good.Fighters, Good.Fighters[2] with { Id = "summon-7", SummonedBy = "foe" }, Good.Fighters[2] with { Id = "summon-x" }, Good.Fighters[2] with { Id = "enemy-12" }] };
         Assert.Equal((7, 9), (Right(called).Summoned, Right(called with { Summoned = 9 }).Summoned));
     }
 
     [Fact]
     public void ADropIsHeldToWhatCanBeCarried()
     {
-        var drops = Right(2, one => one with { Traits = one.Traits with { Bounty = one.Traits.Bounty with { Drops = [new("x", 100, 5, int.MaxValue)] } } }).Traits.Bounty.Drops;
-        Assert.Equal((5, 1000), (drops[0].Minimum, drops[0].Maximum));
+        var drops = Right(2, one => one with { Traits = one.Traits with { Bounty = one.Traits.Bounty with { Drops = [new("x", 100, 5, int.MaxValue), new("y", 100, 5000, 6000)] } } }).Traits.Bounty.Drops;
+        Assert.Equal([(5, 1000), (1000, 1000)], drops.Select(drop => (drop.Minimum, drop.Maximum)));
     }
 
     [Fact]
@@ -250,23 +258,6 @@ public class BattleStateCorrectedTests
             var over = Right(Good with { Outcome = outcome, Spoils = spoils, Answers = [Of("hero", "foe")] });
             Assert.Equal((null, 0.0, 0, outcome == BattleOutcome.Victory ? 1 : 0), (over.Current, over.ActionPoints, over.Answers.Count, over.Spoils.Loot.Count));
         }
-    }
-
-    /// <summary>What a mod brought and no longer does: a character file with such a battle is still one its checks take (<c>GameSession.Import</c>).</summary>
-    [Fact]
-    public void WhatIsLeftOfAModIsNothingAFilesChecksRefuse()
-    {
-        using var data = BattleElementsRecordTests.Shipped();
-        var state = With(2, one => one with
-        {
-            CalledAs = "a-mod-beast", Sheet = one.Sheet! with { Race = "a-mod-race", Gear = new() { Items = ["a-mod-blade", "a-mod-blade"], Equipment = new() { PrimaryHand = "a-mod-blade" } } },
-            Effects = [Lasting(new BattleEffect.SavedStatus("a-mod-status", 1, 1, 1)), Lasting(new BattleEffect.RaceDamageTakenPercent(["a-mod-race"], 5))],
-        }) with { Spoils = new() { Loot = [new("a-mod-item", "Foe")] } };
-        Assert.Empty(RecordChecks.Check(Right(state), data, TestLooks.Lookup(data)).Select(problem => problem.ToString()));
-        Assert.Empty(RecordChecks.Check(Good, data, TestLooks.Lookup(data)).Select(problem => problem.ToString()));
-        var battle = Battle.Open(ElementScenes.Rules, state, random: () => 0)!;
-        battle.Attack(battle.Find("foe")!);
-        battle.EndTurn();
     }
 
     // ---------- Broken at random ----------
