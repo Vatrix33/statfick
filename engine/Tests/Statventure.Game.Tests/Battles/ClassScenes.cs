@@ -122,9 +122,11 @@ sealed class ClassTable
 
     public ClassTable(params Fighter[] fighters) : this(ClassScenes.Rules, fighters) { }
 
-    public ClassTable(BattleRules rules, params Fighter[] fighters)
+    public ClassTable(BattleRules rules, params Fighter[] fighters) : this(rules, null, fighters) { }
+
+    public ClassTable(BattleRules rules, BattleWeather? weather, params Fighter[] fighters)
     {
-        Battle = new(rules, fighters, () => _draws.Dequeue());
+        Battle = new(rules, fighters, () => _draws.Dequeue(), weather);
         foreach (var fighter in fighters)
             fighter.NaturalArmor = 0;
     }

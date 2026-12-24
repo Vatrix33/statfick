@@ -363,6 +363,8 @@ public class BattleStoryTests
         Says(None, "You activate Rally the Line (3 AP). / Rally the Line: your other skills are ready again.", new SkillUsed(You, null, Rally, 2), new SkillsRefreshed(You, Rally)),
         Says("Enemy 1 falls. / Rally the Line refreshes after Enemy 1 is defeated.", "Bandit Captain falls. / Rally the Line refreshes after Bandit Captain is defeated.", new Fell(Foe, You), new SkillsRefreshed(You, Rally)),
         Says($"You steals {Rules.Items.Get(Sword)!.Name} from Enemy 1.", $"You steal {Rules.Items.Get(Sword)!.Name} from Bandit Captain.", new WeaponStolen(You, Foe, Sword, Rally)),
+        Says("You changes the weather to Heavy Rain with Control Weather.", "You change the weather to Heavy Rain with Control Weather.", new WeatherSet(You, TestWeatherInBattle.Of("heavy-rain"), new(CauseKind.Item, "x", "Control Weather"))),
+        Says("Enemy 1 changes the weather to Blizzard with Control Weather.", "Bandit Captain changes the weather to Blizzard with Control Weather.", new WeatherSet(Foe, TestWeatherInBattle.Of("blizzard"), new(CauseKind.Item, "x", "Control Weather"))),
         Says("You summons Grey Wolf for 3 turns with Rally the Line.", "You summon Grey Wolf for 3 turns with Rally the Line.", new Summoned(Wolf, You, Rally)),
         Says("Mira Fenwick raises a vulnerable Battle Standard (1187 HP).", "Mira Fenwick raises a vulnerable Battle Standard (1187 HP).", new Summoned(Standard, Mira, Rally)),
         Says("You spends 50 Mana on Greater Hellish Rebuke, returning 12 Fire damage to Enemy 1.", "You spend 50 Mana on Greater Hellish Rebuke, returning 12 Fire damage to Bandit Captain.",
@@ -426,6 +428,7 @@ public class BattleStoryTests
         [typeof(Charged)] = "the card counts the charges, and what they are let go for has a sentence",
         [typeof(ReactionOffered)] = "the window asks",
         [typeof(SkillEnded)] = "its icon goes",
+        [typeof(WeatherOver)] = "what runs out isn't told (GM5-103)",
     };
 
     /// <summary>

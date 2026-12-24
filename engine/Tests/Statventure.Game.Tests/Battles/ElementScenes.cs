@@ -63,11 +63,13 @@ static class ElementScenes
     {
         readonly Queue<double> _draws = new();
 
-        public Table(params Fighter[] fighters) : this(Rules, fighters) { }
+        public Table(params Fighter[] fighters) : this(Rules, null, fighters) { }
 
-        public Table(BattleRules rules, params Fighter[] fighters)
+        public Table(BattleRules rules, params Fighter[] fighters) : this(rules, null, fighters) { }
+
+        public Table(BattleRules rules, BattleWeather? weather, params Fighter[] fighters)
         {
-            Battle = new(rules, fighters, () => _draws.Dequeue());
+            Battle = new(rules, fighters, () => _draws.Dequeue(), weather);
             Battle.Start();
         }
 

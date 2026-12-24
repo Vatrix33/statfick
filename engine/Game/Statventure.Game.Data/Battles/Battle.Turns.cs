@@ -204,6 +204,7 @@ public sealed partial class Battle
         Artifacts(fighter);
         CallStars(fighter);
         EndEffects(fighter);
+        EndWeatherOf(fighter);
         EndSkills(fighter);
         TurnSeason(fighter);
     }
