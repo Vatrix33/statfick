@@ -107,6 +107,20 @@ public class AnvilTests
         Assert.Equal(bow, smith.Reforge(bow, new(null, Sword, null, 1, ""), Iron).Party);
     }
 
+    /// <summary>The new name and the price; where the name stays, the changed parts in their order (GM6-35).</summary>
+    [Fact]
+    public void AReforgeSaysWhatCameOfIt()
+    {
+        static string Said(ReforgeParts parts, string id = Axe) => Of(ForgeAnvil.Smith, 15).Reforge(Party(Gear([id])), new(null, id, null, 1, ""), parts).Message;
+        static ForgePartOption Part(string maker, string material) => new(maker, material);
+        Assert.Equal("Surehit Damascus Steel Greataxe was reforged into Empowered Damascus Steel Greataxe for 3 Gold · 6 Silver.", Said(new(null, Part("elven", "quenchwood"))));
+        Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Iron Pommel, Boreum Long Handle.", Said(new(Part("roundtable", "iron"), Part("dwarven", "boreum"))));
+        Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Boreum Long Handle.", Said(new(null, Part("dwarven", "boreum"))));
+        // The part it has, chosen again, isn't one that changed; the same material by another maker is, and says whose.
+        Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Boreum Long Handle.", Said(new(Part("elven", "quenchwood"), Part("dwarven", "boreum"))));
+        Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Quenchwood Pommel by Dwarven.", Said(new(Part("dwarven", "quenchwood"))));
+    }
+
     [Fact]
     public void ARefusalChangesNothing()
     {
@@ -149,7 +163,6 @@ public class AnvilTests
         Assert.Equal("You can't afford it.", hearth.Offer(new Purse { Silver = 305 }, Mary, steel).Reason);
         var done = hearth.Reforge(party, new(null, Mary, null, 1, ""), steel);
         Assert.Equal((true, new Purse()), (done.Success, done.Party.Purse));
-        Assert.EndsWith(" for 3 Gold · 6 Silver.", done.Message);
     }
 
     /// <summary>An option's price is what choosing it adds: beside a changed inscription a handle brings the ink's new price along (R16), up or down.</summary>

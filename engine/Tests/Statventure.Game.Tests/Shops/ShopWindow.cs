@@ -36,6 +36,13 @@ sealed class ShopWindow : IDisposable
         public void Own() => Owned = true;
     }
 
+    /// <summary>The companions a test gives, as they were left by the last reforge.</summary>
+    public sealed class Party(params GearOwner[] companions) : ICompanionGear
+    {
+        public IReadOnlyList<GearOwner> Now { get; private set; } = companions;
+        public void Keep(IReadOnlyList<GearOwner> companions) => Now = companions;
+    }
+
     public ShopWindow(float width = 1440, float height = 950, float scale = 1, GameTheme? theme = null, ActorSheet? hero = null, ShopPlace? place = null)
     {
         S = new ScreensHarness(width, height, scale, theme);
@@ -76,9 +83,9 @@ sealed class ShopWindow : IDisposable
     };
 
     /// <summary>A forged piece as the captures' <c>forged(type, seed)</c> makes it.</summary>
-    public static string Forged(string type, int seed) => Rules.Forge.Encode(Rules.Forge.Tables.Weapons.ContainsKey(type)
-        ? Rules.Forge.Generate(new() { Type = type, Level = 30, Source = "shop" }, Mulberry32(seed))
-        : Rules.Forge.GenerateArmor(new() { Type = type, Level = 30, Source = "shop" }, Mulberry32(seed)));
+    public static string Forged(string type, int seed, int level = 30) => Rules.Forge.Encode(Rules.Forge.Tables.Weapons.ContainsKey(type)
+        ? Rules.Forge.Generate(new() { Type = type, Level = level, Source = "shop" }, Mulberry32(seed))
+        : Rules.Forge.GenerateArmor(new() { Type = type, Level = level, Source = "shop" }, Mulberry32(seed)));
 
     public static string Dagger => Forged("dagger", 8);
     public static string Shield => Forged("kite-shield", 13);
@@ -95,6 +102,13 @@ sealed class ShopWindow : IDisposable
     public static IReadOnlyList<string> Clothes => [Robe, .. Some(2, Forged("coat", 1)), Forged("garb", 2), Forged("robe", 1)];
     public static IReadOnlyList<string> Wares => [.. Some(3, "consumable-camping-supplies"), .. Some(2, "consumable-spring-trap"), "consumable-spell-rune-trap", Crown, "artifact-copper-clover-artifact"];
     public const string Crown = "artifact-crown-of-the-archmagus-artifact";
+
+    /// <summary>The captures' companions, of Level 28, with what they wear.</summary>
+    public static GearOwner Mira => Companion("companion-mira", "Mira Fenwick", Forged("compoundbow", 4, 28), Forged("robe", 1, 28));
+    public static GearOwner Torvald => Companion("companion-torvald", "Torvald", Forged("greataxe", 2, 28), Forged("full-plate", 3, 28));
+
+    static GearOwner Companion(string id, string name, string weapon, string armor) =>
+        new(id, name, new() { Items = [weapon, armor], Equipment = new() { PrimaryHand = weapon, Armor = armor } });
 
     /// <summary>The captures' hero, a longsword and a full plate worn; <paramref name="pack"/> beside them.</summary>
     public static ActorSheet Hero(IEnumerable<string>? pack = null, IReadOnlyList<string>? favourites = null, (int Silver, int Gold, int Platinum)? purse = null)
@@ -124,6 +138,27 @@ sealed class ShopWindow : IDisposable
             ShopKind.Tailor => stock with { Tailor = entries },
             _ => stock with { General = entries },
         });
+    }
+
+    /// <summary>Lays a piece on the anvil with two presses: its free slot, then the piece.</summary>
+    public void Lay(string id, string owner = "player", string slot = "spare")
+    {
+        Press("[data-reforge-slot]");
+        Press($"[data-reforge-piece=\"{owner}|{id}|{slot}\"]");
+    }
+
+    public static string Part(int index) => $"[data-reforge-part=\"{index}\"]";
+
+    /// <summary>The row of a part on offer, named as it reads: "Damascus Steel", "Dwarven".</summary>
+    public UiElement Option(string material, string maker) =>
+        Rows.Single(row => row.HasClass("reforge-option") && Name(row) == material && row.Descendants().First(e => e.Tag == "small").TextContent.Contains(maker));
+
+    /// <summary>Opens a part's list and chooses a part of it, with two presses.</summary>
+    public void Choose(int index, string material, string maker)
+    {
+        Press(Part(index));
+        Option(material, maker).Descendants().First(e => e.Tag == "button").Click();
+        H.Frame();
     }
 
     /// <summary>Opens a shop as the map's button will, on a tab.</summary>

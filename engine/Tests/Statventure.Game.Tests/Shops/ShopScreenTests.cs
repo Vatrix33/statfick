@@ -373,7 +373,7 @@ public class ShopScreenTests
         {
             Assert.Equal(tab, w.Q("#shop-workspace").GetAttribute("data-mode"));
             var tabs = w.Document.Root.Descendants().Where(e => e.HasAttribute("data-shop-tab")).ToList();
-            Assert.Equal(["buy", "sell"], tabs.Select(e => e.GetAttribute("data-shop-tab")));
+            Assert.Equal(["buy", "sell", "reforge"], tabs.Select(e => e.GetAttribute("data-shop-tab")));
             Assert.Equal([tab], tabs.Where(e => e.HasClass("is-active")).Select(e => e.GetAttribute("data-shop-tab")));
             Assert.Equal([tab], tabs.Where(e => e.GetAttribute("aria-pressed") == "true").Select(e => e.GetAttribute("data-shop-tab")));
         }
