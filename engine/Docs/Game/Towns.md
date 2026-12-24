@@ -1043,8 +1043,8 @@ changed rows are out of sight: captured again too, they differ from the committe
 ones by more than 12 levels in at most 34 pixels of the list's scrollbar, and in the hero's Armor and Evasion, dimmed behind the window, which count what is worn since an earlier step; those pictures stay. Broken
 on purpose: 25 places (13 in the rules, 12 in the windows), every one noticed.
 
-**Checked (GM6-77 to GM6-79).** 2026-12-24, lavapipe only: the tests of the item texts, the pack, the catalogue, the shops and the Apothecary, and every painted screen (628 on the change itself, 373 again with the final
-test and pictures); five rules broken on purpose, all noticed. Not run: a graphics card, Windows.
+**Checked (GM6-77 to GM6-79).** 2026-12-24, lavapipe only: the tests of the item texts, the pack, the catalogue, the shops and the Apothecary, and every painted screen (626 of 628 passed; the two others
+were wrong expectations of the new test, mended; then 373 of 373 with the final test and pictures); five rules broken on purpose, all noticed. Not run: a graphics card, Windows.
 
 ## Checks by hand on Linux
 
