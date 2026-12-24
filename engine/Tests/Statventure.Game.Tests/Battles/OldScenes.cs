@@ -256,6 +256,7 @@ static class OldScenes
                 form.TryGetProperty("remainingHits", out var hits) ? hits.GetInt32() : null),
             "incoming-weapon-hit-always" => new BattleEffect.Held(new IncomingWeaponHitAlways()),
             "taunt-chance" => new BattleEffect.Held(new TauntChance { Amount = amount }),
+            "target-priority-flat" => new BattleEffect.Held(new TargetPriorityFlat { Amount = amount }),
             "trap-spring" => Trap(TrapKind.Spring),
             "trap-spell-rune" => Trap(TrapKind.SpellRune),
             "trap-sentry" => Trap(TrapKind.Sentry),

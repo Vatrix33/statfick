@@ -252,5 +252,11 @@ public sealed record WeaponStolen(string Fighter, string From, string Item, Caus
 /// <summary>A fighter did what somebody foretold, or something else.</summary>
 public sealed record ForetellingTold(string Foreteller, string Fighter, string Action, bool Right, Cause Cause) : BattleEvent;
 
+/// <summary>
+/// Somebody reads what <paramref name="Fighter"/> would do first in its next turn as things stand: what it is, which stance, item,
+/// spell or skill, and at whom; all of them none: it would end its turn, or loses it.
+/// </summary>
+public sealed record IntentRead(string Reader, string Fighter, ChoiceKind? Kind, string? Name, string? Target, Cause Cause) : BattleEvent;
+
 /// <summary>Action Points lost at once.</summary>
 public sealed record TurnForfeited(string Fighter, double ActionPoints, Cause Cause) : BattleEvent;

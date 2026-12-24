@@ -124,12 +124,12 @@ sealed class Judgement(Battle battle, Fighter actor)
     /// <summary>The same after it has done something, on the copy it was done on.</summary>
     public double PressureAfter(Battle after) => Pressure(after, after.Find(actor.Id)!);
 
-    /// <summary>Whom to strike first, whatever the blow does (<c>targetPriority</c>). GM7 adds who heals, GM8 who draws or avoids attention.</summary>
+    /// <summary>Whom to strike first, whatever the blow does (<c>targetPriority</c>). GM7 adds who heals.</summary>
     /// <param name="killChance">How likely the target falls by it.</param>
     public double Priority(Fighter target, double killChance) =>
         Math.Min(14, Threat(target, actor) / Math.Max(1, actor.MaxHp ?? 0) * 12)
             + (1 - Health(target)) * 9 + killChance * 36
-            + (target.Effects.Any(timed => timed.Effect.Of<BattleEffect.WeaponPowerTakenPercent>().Any(open => open.Amount > 0)) ? 3 : 0)
+            + (battle.IsExposed(target) ? 3 : 0) + battle.AttentionOn(target)
             + (actor.Memory.Focus == target.Id ? 3 : 0)
             + (battle.Fighters.Any(ally => ally.Alive && ally.Side == actor.Side && ally.Id != actor.Id && ally.Memory.Focus == target.Id) ? 2 : 0)
             + Math.Min(3, target.Meter / 300) - (target.Stunned ? 3 : 0);

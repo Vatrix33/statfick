@@ -285,6 +285,7 @@ public abstract partial record BattleEffect
         {
             IncomingAttackDamagePercent e => e.Amount > 0,
             IncomingWeaponHitAlways => true,
+            TargetPriorityFlat e => e.Amount > 0,
             _ => false,
         };
 

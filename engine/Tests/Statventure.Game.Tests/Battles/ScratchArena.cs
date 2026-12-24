@@ -37,6 +37,7 @@ public class ScratchArena
                         Mind.Act(battle, choice);
                     }
                     steps += n;
+                    File.AppendAllText("/tmp/claude-0/s/554588943032/scratchpad/work-mind/arena-log.txt", $"{kind} {index + 1} seed {seed} steps {n} {battle.Outcome} {clock.Elapsed.TotalMilliseconds:0} thinking {thinking:0} fighters {battle.Fighters.Count}\n");
                     fights++;
                     if (battle.Outcome is null) unfinished++;
                     var victory = battle.Outcome == BattleOutcome.Defeat;

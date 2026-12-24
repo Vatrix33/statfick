@@ -118,6 +118,9 @@ public sealed partial class Battle
             case PredictAction foretelling:
                 Put(fighter, new($"foretold:{user.Id}", cause.Name, new BattleEffect.Foretold(source.Foretelling, foretelling.DefensePercent, foretelling.DamageTakenPercent, foretelling.Turns, foretelling.WrongDefensePercent)) { By = user.Id });
                 return true;
+            case ReadIntent:
+                ReadMind(user, fighter, cause);
+                return true;
             case RaiseStandard standard:
                 Raise(user, standard, cause);
                 return true;

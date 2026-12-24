@@ -120,6 +120,7 @@ public sealed partial class Battle
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
             IncomingWeaponHitAlways or TauntChance => [new BattleEffect.Held(effect)],
+            TargetPriorityFlat e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) })],
             _ => [],
         };
     }
