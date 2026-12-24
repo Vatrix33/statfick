@@ -57,6 +57,14 @@ public class StageFiguresTests(GpuFixture gpu)
     // Which way it looks along the stage: 1 to the right, -1 to the left; and to the viewer.
     static Vector3 Looks(StagedBattle b, string id) => Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitZ, b.Figures.Of(id)!.Actor.Node!.Parent!.World));
 
+    // How far it looks past whoever it is told to look at from where it stands, degrees on the ground.
+    static double Past(StagedBattle b, string id, string foe)
+    {
+        var (width, height) = Size(b);
+        var way = BattleView.GroundAt(Place(b, foe), width, height) - BattleView.GroundAt(At(b, id), width, height);
+        return Math.Acos(Math.Clamp(Vector3.Dot(Looks(b, id), Vector3.Normalize(way)), -1, 1)) * 180 / Math.PI;
+    }
+
     static void Hp(StagedBattle b, string id, int hp) => b.S.Battle.Find(id)!.Sheet = b.S.Battle.Find(id)!.Sheet with { Hp = hp };
 
     static string Playing(StagedBattle b, string id, string layer = "base") => b.Figures.Of(id)!.Moves.Animator.Machine!.StateOf(layer)!;
@@ -142,8 +150,8 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal("idle", Playing(b, "enemy-1"));
         b.H.Wait(4 / 60.0);
         Assert.Equal("critical-hurt", Playing(b, "enemy-1"));
-        // Whoever looks at a foe further back looks away from the viewer a little.
-        Assert.True(Looks(b, "player").X > .9f);
+        // At its foe, though that one stands further back.
+        Assert.InRange(Past(b, "player", "enemy-1"), 0, .5);
         b.H.Wait(.2);
         Assert.True(At(b, "player").X < struck.X - 1);
         b.H.Wait(.4);
@@ -151,6 +159,14 @@ public class StageFiguresTests(GpuFixture gpu)
         Rest(b);
         b.H.Wait(1);
         Assert.Equal(MathF.Sin((90 - StageFigure.Toward) * MathF.PI / 180), Looks(b, "player").X, 3);
+        // Each hand strikes with its own.
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false), new StrikeLanded("player", "enemy-1", Blade, true, false));
+        b.H.Wait(30 / 60.0);
+        Assert.Equal("swing", Playing(b, "player", "action"));
+        b.H.Wait(25 / 60.0);
+        Assert.Equal("swing-off-hand", Playing(b, "player", "action"));
+        Rest(b);
+        b.H.Wait(1);
         // An ordinary one hurts less; a miss is dodged: a step back and up, there after .15 s, back after .38.
         Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 5, 0, null, Something, "player"));
         b.H.Wait(37 / 60.0);
@@ -184,6 +200,23 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal((Place(b, "enemy-1") - Place(b, "player"), Vector2.Zero, between), (between, goes, seen));
         Assert.Equal(default, b.Stage.WayOf(shot with { Target = "player" }));
         Assert.Equal(default, b.Stage.WayOf(shot with { Target = "enemy-9" }));
+        // It turns to its foe, not in a flash (720° a second), shoots, and stands as before once the shot was seen.
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(2);
+        var (home, rests) = (At(b, "player"), Past(b, "player", "enemy-1"));
+        Assert.InRange(rests, 20, 40);
+        b.Stage.Show.Add([shot]);
+        b.H.Frame();
+        Assert.Equal(rests - 12, Past(b, "player", "enemy-1"), .1);
+        b.H.Wait(.4);
+        Assert.InRange(Past(b, "player", "enemy-1"), 0, .1);
+        Near(home, At(b, "player"));
+        Assert.Equal("bow", Playing(b, "player", "action"));
+        Rest(b);
+        b.H.Wait(.5);
+        Assert.Equal(rests, Past(b, "player", "enemy-1"), .1);
+        Near(home, At(b, "player"));
     }
 
     [Fact]
@@ -306,10 +339,12 @@ public class StageFiguresTests(GpuFixture gpu)
         // The battle knows of no stance: once all was shown the figure has none either.
         Assert.Equal(Stance.None, b.Figures.Of("player")!.Moves.Stance);
         // Dazed until the battle says otherwise.
-        Report(b, new EffectBegan("enemy-1", new("stun", "Stunned", new BattleEffect.Stun()) { Ends = 99 }));
+        Report(b, new EffectBegan("enemy-1", new("stun", "Stunned", new BattleEffect.Stun()) { Ends = 99 }), new TurnBegan("ally-1", 5));
         b.H.Frame();
         b.H.Frame();
-        Assert.Equal(b.S.Battle.Find("enemy-1")!.Stunned, b.Figures.Of("enemy-1")!.Moves.Stunned);
+        Assert.True(b.Figures.Of("enemy-1")!.Moves.Stunned && !b.Stage.Idle);
+        Rest(b);
+        Assert.False(b.Figures.Of("enemy-1")!.Moves.Stunned);
         Report(b, new BattleEnded(BattleOutcome.Victory, 0, 0));
         b.H.Wait(.1);
         Assert.Equal(("victory", "victory", "none"), (Playing(b, "player", "action"), Playing(b, "ally-1", "action"), Playing(b, "enemy-1", "action")));
@@ -332,6 +367,45 @@ public class StageFiguresTests(GpuFixture gpu)
         Near(enemy, At(b, "enemy-1"));
         // Nobody has the turn there.
         Assert.True(Ring(b, "turn").Hidden);
+    }
+
+    [Fact]
+    public void WhoeverFledUnseenIsGone()
+    {
+        using var b = Fought(1, 1);
+        b.Stage.Pace.Fast = true;
+        for (var i = 0; i < 60 && b.S.Battle.Outcome is null; i++)
+        {
+            foreach (var hero in new[] { "player", "ally-1" })
+                b.S.Battle.Find(hero)!.Sheet = b.S.Battle.Find(hero)!.Sheet with { Hp = (int)b.S.Battle.Find(hero)!.MaxHp!.Value };
+            b.S.Until("player");
+            b.S.Press(b.S.Action("run"));
+        }
+        Assert.Equal(BattleOutcome.Escaped, b.S.Battle.Outcome);
+        b.H.Frame();
+        Assert.All(new[] { "player", "ally-1" }, id => Assert.True(At(b, id).X < 0));
+        Near(Place(b, "enemy-1"), At(b, "enemy-1"));
+    }
+
+    [Fact]
+    public void GearThatCantBeShownIsLeftOut()
+    {
+        using var data = new LiveViewData(shipped: true);
+        var broken = Directory.CreateTempSubdirectory("statventure-stage-");
+        try
+        {
+            Directory.CreateDirectory(Path.Combine(broken.FullName, "models/humanoid/gear"));
+            File.WriteAllText(Path.Combine(broken.FullName, "models/humanoid/gear/sword"), "not a model");
+            using var files = new VirtualFileSystem([.. data.Data.Mounts, Mount.Folder(broken.FullName)]);
+            using var b = new StagedBattle(gpu.Device, data: data, files: files);
+            var log = GameTesting.CaptureLog(() => b.Fight(0, 1));
+            Assert.Contains(log, line => line.StartsWith("Warning [Battle] You: the gear can't be shown", StringComparison.Ordinal));
+            Assert.Empty(b.Figures.Of("player")!.Actor.Items);
+        }
+        finally
+        {
+            broken.Delete(recursive: true);
+        }
     }
 
     static Statventure.Scene.SceneNode Ring(StagedBattle b, string name) => b.Figures.Scene!.Root.Children.Single(node => node.Name == name);

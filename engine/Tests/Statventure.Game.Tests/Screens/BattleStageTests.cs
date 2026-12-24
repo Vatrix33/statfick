@@ -78,6 +78,31 @@ public class BattleStageTests
     }
 
     [Fact]
+    public void TheBarsSayWhatWasSeenSoFar()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit")]);
+        s.Until("player");
+        Rest(s);
+        var (hp, mana) = (s.Battle.Find("player")!.MaxHp!.Value / 100, s.Battle.Find("player")!.MaxMana!.Value / 100);
+        TurnBegan beat = new("enemy-1", 5);
+        Report(s, beat, new HpLost("player", 66 * hp, 0, null, Something, "enemy-1"), new ManaLost("player", 50 * mana, Something, null), beat, new HpLost("player", 5 * hp, 0, null, Something, "enemy-1"),
+            beat, new HpRestored("player", 21 * hp, Something, null), new ManaRestored("player", 25 * mana, Something), beat, beat);
+        void Shows(double health, double magic, bool low)
+        {
+            Assert.Equal((health, magic, low), (Math.Round(Bar(s, "player"), 3), Math.Round(Bar(s, "player", "mp"), 3), s.Q("#battle-field [data-combat-target=\"player\"] .battle-bar.hp").HasClass("is-low")));
+            s.H.Wait(BeatTimes.Turn);
+        }
+        s.H.Frame();
+        Shows(.34, .5, false);
+        Shows(.29, .5, true);
+        Shows(.5, .75, false);
+        // The battle knows of none of it.
+        Rest(s);
+        Shows(1, 1, false);
+    }
+
+    [Fact]
     public void NumbersFloatOverTheHeadAndAreGoneAfterwards()
     {
         using var s = Opened();
@@ -164,6 +189,53 @@ public class BattleStageTests
     }
 
     [Fact]
+    public void ThePageLeftAndComeBackToGoesOnAsBefore()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit"), Enemy(2, "Archer", vitality: 200)]);
+        s.Until("player");
+        Rest(s);
+        Report(s, new HpRestored("player", 5, Something, null));
+        s.H.Frame();
+        Assert.NotEmpty(Floats(s));
+        s.Press("#combat-sheet-button");
+        // What floated is gone with the page.
+        Assert.Empty(Floats(s));
+        s.H.Ui.Commands.Run(BattleScreen.OpenCommand);
+        Rest(s);
+        // The clock runs once, as before: not once more for each time the page was opened.
+        TurnBegan beat = new("enemy-1", 5);
+        Report(s, [.. Enumerable.Repeat(beat, 5)]);
+        s.H.Wait(5 * BeatTimes.Turn - .1);
+        Assert.False(Stage(s).Idle);
+        s.H.Wait(.15);
+        Assert.True(Stage(s).Idle);
+        // Slow: whoever fell lies and fades half as long again.
+        Stage(s).Pace.Slow = true;
+        s.Battle.Find("enemy-1")!.Sheet = s.Battle.Find("enemy-1")!.Sheet with { Hp = 0 };
+        Report(s, new Fell("enemy-1", "player"));
+        s.H.Wait(1.5 * (34 / 60.0 + .9 + .6) - .1);
+        Assert.True(There(s, "enemy-1"));
+        s.H.Wait(.2);
+        Assert.False(There(s, "enemy-1"));
+    }
+
+    [Fact]
+    public void ANarrowStageHasTheTurnListOfFaces()
+    {
+        using var s = Opened();
+        s.Fight([Enemy(1, "Bandit")]);
+        s.Until("player");
+        (string, bool, bool) List() => (s.Q("#battle-stage").GetStyle("--turn-width")!, s.Q("#battle-stage").HasClass("is-compact"), s.Q(".battle-turn-name").GetBoundingClientRect().Width > 0);
+        Assert.Equal(("150px", false, true), List());
+        s.H.Document.SetViewport(760, 600);
+        s.H.Frame();
+        s.H.Frame();
+        Assert.True(s.Q("#battle-stage").ClientWidth < BattlePlaces.CompactBelow);
+        Assert.Equal(("58px", true, false), List());
+    }
+
+    [Fact]
     public void ASummonComesWithItsBeatAndItsPlaceClosesOnceItIsGone()
     {
         using var s = Opened();
@@ -206,7 +278,7 @@ public class BattleStageTests
         {
             Rest(s);
             var (events, frames) = (s.Events.Count, 0);
-            for (; s.Events.Count == events; frames++)
+            for (; s.Events.Count == events && frames < 600; frames++)
                 s.H.Frame();
             return frames / 60.0;
         }
@@ -255,6 +327,7 @@ public class BattleStageTests
         for (var i = 0; i < 40 && s.Battle.Current!.Id != "player"; i++)
             s.H.Frame();
         Assert.Equal("player", s.Battle.Current!.Id);
+        Assert.False(s.Q("#battle-banner").HasClass("is-showing"));
         // Without its animation a number is taken away all the same.
         s.Still();
         s.H.Wait(2.7);

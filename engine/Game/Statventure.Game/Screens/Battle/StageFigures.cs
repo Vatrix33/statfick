@@ -187,7 +187,7 @@ sealed class StageFigures : IDisposable
         {
             // The look alone refused as before, else the figure without what it can't hold.
             var alone = HeroFigure.Build(_device, data, look, null, _shelf);
-            Log.Warning("Battle", $"{fighter.Name}'s gear can't be shown: {problem.Message}");
+            Log.Warning("Battle", $"{fighter.Name}: the gear can't be shown: {problem.Message}");
             return alone;
         }
     }
