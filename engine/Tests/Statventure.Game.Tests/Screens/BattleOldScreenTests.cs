@@ -14,14 +14,14 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class BattleOldScreenTests
 {
-    static readonly Lazy<JsonElement> Capture = new(() =>
+    internal static readonly Lazy<JsonElement> Captures = new(() =>
     {
         using var stream = new GZipStream(File.OpenRead(Golden.GoldenPath("battle-ui").Replace(".png", ".json.gz", StringComparison.Ordinal)), CompressionMode.Decompress);
         return JsonDocument.Parse(stream).RootElement;
     });
 
     /// <summary>Each element's name within <paramref name="top"/>: its id, or its place in its parent's by class, with the box given.</summary>
-    static Dictionary<string, UiElement> Named(UiElement top)
+    internal static Dictionary<string, UiElement> Named(UiElement top)
     {
         var named = new Dictionary<string, UiElement>();
         void Walk(UiElement element, string name)
@@ -39,14 +39,15 @@ public class BattleOldScreenTests
         return named;
     }
 
-    /// <summary>What the port's page doesn't have, or has instead, in every state: the stage's 3D part and what C4 puts over it, the log (C3), a portrait's figure (its initials until C4).</summary>
-    static readonly string[] Gone = ["#battle-scenery", ".battle-season-fx", ".sprite-svg", ".battle-initials", "#battle-fx", "#battle-log", "#battle-speed", "#battle-banner", "#battle-announcer"];
+    /// <summary>What the port's page doesn't have, or has instead, in every state: the stage's 3D part, the effects (D1), the log (C3), a portrait's drawing (the figure's picture or its initials here).</summary>
+    static readonly string[] Gone = ["#battle-scenery .", "#battle-figures", ".battle-season-fx", ".sprite-svg", ".battle-initials", "#battle-fx .", "#battle-log", "#battle-speed", "#battle-announcer"];
 
     /// <summary>
     /// What differs in every state: the enemies' places (the old stage sorted them by their figures' size: C4), the weapon's
-    /// name (another item's), the folded rules (the engine lays nothing out in a closed <c>details</c>).
+    /// name (another item's), the folded rules (the engine lays nothing out in a closed <c>details</c>), the banner that isn't
+    /// shown (the old one kept its last text; <see cref="BattleOldStageTests"/> has it shown).
     /// </summary>
-    static readonly string[] Other = ["[enemy-", "#combat-equipped-weapon", ".combat-rules p"];
+    static readonly string[] Other = ["[enemy-", "#combat-equipped-weapon", ".combat-rules p", "#battle-banner"];
 
     [Theory]
     [InlineData("turn", 130)]
@@ -64,23 +65,18 @@ public class BattleOldScreenTests
     [InlineData("setup-fallen", 10, "option")]
     public void EveryElementStandsWhereTheOldPageHadIt(string name, int atLeast, params string[] others)
     {
-        var state = Capture.Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name);
+        var state = Captures.Value.GetProperty("states").EnumerateArray().Single(s => s.GetProperty("name").GetString() == name);
         using var h = new GameUiHarness(state.GetProperty("width").GetInt32(), state.GetProperty("height").GetInt32());
         new BattleScreenFixtures().Fixtures.Concat(BattleScreenFixtures.WithoutPicture).First(f => f.Name == $"battle-{name}-light" || f.Name == $"battle-{name}-dark").Setup(h);
         // The window over these two is the port's own (GM5-49): behind it the page has no scroll bar, which the old one had.
         if (name is "defeat" or "escaped")
             h.Document.Body.RemoveClass(GameWindows.ModalOpenClass);
         // The capture measured without transforms.
-        h.Document.AddStylesheet(Capture.Value.GetProperty("freeze").GetString()! + " * { transform: none !important; translate: none !important; }", "freeze");
+        h.Document.AddStylesheet(Captures.Value.GetProperty("freeze").GetString()! + " * { transform: none !important; translate: none !important; }", "freeze");
         h.Frame();
 
         // The old page's tree, for its elements' names; their boxes are the capture's, in the tree's order.
-        var old = new UiDocument(h.Document.Fonts);
-        Markup.SetInnerHtml(old.Body, state.GetProperty("markup").GetString()!);
-        var all = old.Body.Descendants().Prepend(old.Body).Prepend(old.Root).ToList();
-        var rows = state.GetProperty("elements");
-        Assert.Equal(rows.GetArrayLength(), all.Count);
-        var boxes = all.Zip(rows.EnumerateArray()).ToDictionary(pair => pair.First, pair => pair.Second);
+        var (old, boxes) = OldPage(h.Document, state);
         bool Counts(string key) => !Gone.Concat(Other).Concat(others).Any(part => key.Contains(part, StringComparison.Ordinal));
         var (problems, compared) = (new List<string>(), 0);
         foreach (var top in old.Body.ElementChildren.Where(e => e.Id == "combat-view" || e.HasClass("modal-layer")))
@@ -90,11 +86,11 @@ public class BattleOldScreenTests
             problems.AddRange(here.Keys.Except(there.Keys).Where(Counts).Select(key => $"{key}: the old page has none"));
             foreach (var key in there.Keys.Intersect(here.Keys).Where(Counts))
             {
-                if (boxes[there[key]] is not { ValueKind: JsonValueKind.Array } row)
+                if (Box(boxes[there[key]]) is not { } want)
                     continue;
                 compared++;
                 var box = here[key].GetBoundingClientRect();
-                double[] want = [.. row.EnumerateArray().Skip(1).Take(4).Select(number => number.GetDouble())], got = [box.X, box.Y, box.Width, box.Height];
+                double[] got = [box.X, box.Y, box.Width, box.Height];
                 if (want.Zip(got).Any(pair => Math.Abs(pair.First - pair.Second) > 0.05))
                     problems.Add($"{key}: {Words(got)}, the old page {Words(want)}");
             }
@@ -103,5 +99,20 @@ public class BattleOldScreenTests
         Assert.True(compared >= atLeast, $"only {compared} elements compared");
     }
 
-    static string Words(double[] box) => string.Join(" ", box.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture)));
+    /// <summary>The old page of a state, its text measured by nobody, and each element's row in the capture.</summary>
+    internal static (UiDocument Old, Dictionary<UiElement, JsonElement> Boxes) OldPage(UiDocument beside, JsonElement state)
+    {
+        var old = new UiDocument(beside.Fonts);
+        Markup.SetInnerHtml(old.Body, state.GetProperty("markup").GetString()!);
+        var all = old.Body.Descendants().Prepend(old.Body).Prepend(old.Root).ToList();
+        var rows = state.GetProperty("elements");
+        Assert.Equal(rows.GetArrayLength(), all.Count);
+        return (old, all.Zip(rows.EnumerateArray()).ToDictionary(pair => pair.First, pair => pair.Second));
+    }
+
+    /// <summary>An element's box in the capture (left, top, width, height); none: it was not laid out.</summary>
+    internal static double[]? Box(JsonElement row) =>
+        row.ValueKind == JsonValueKind.Array ? [.. row.EnumerateArray().Skip(1).Take(4).Select(number => number.GetDouble())] : null;
+
+    internal static string Words(double[] box) => string.Join(" ", box.Select(v => v.ToString("0.##", CultureInfo.InvariantCulture)));
 }
