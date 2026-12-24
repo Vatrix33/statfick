@@ -1088,7 +1088,7 @@ one of which closes the game after everything it does, see and buy the same to t
 alone. `ModFaultTests.ASavedShelfHasOnlyWhatIsStillSoldThere`: shelves opened with other mods than they were made with. `TownShopsTests`: the counts through the real windows. The layout and a fixture are kept as every record's (`LibraryRecordLayoutTests`).
 
 **Looked over a second time** by another helper the same night: a saved shelf kept what no shop sells any more (a masterwork whose offer went with its mod, an Outlaw's piece, an offer that costs nothing);
-mended, with two tests that failed before. 132 rules broken on purpose in both rounds, all noticed but one, a variant of the check for an offer without a price that wasn't run against `ModFaultTests`, the class that holds it.
+mended, with two tests that failed before. 132 rules broken on purpose in both rounds, all noticed but one, a variant of the check for an offer without a price that wasn't run against `ModFaultTests`, the class that holds it. All of the shops' and towns' test classes, the pack's potions, the consumables' texts and the record layouts together on lavapipe: 421 passed.
 
 ### What is left of A7, A8 and B5 once GM4 has the save, the clock and the map
 
