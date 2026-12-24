@@ -130,8 +130,6 @@ public abstract record StagePart
                 yield return "it has no particles";
                 yield break;
             }
-            if (effect.Problem() is { } problem)
-                yield return problem;
             foreach (var colour in new[] { effect.StartColor, effect.EndColor })
                 if (!StageColour.Is(colour))
                     yield return $"its particles' colour isn't a colour: \"{colour}\"";

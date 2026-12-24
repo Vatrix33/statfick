@@ -64,7 +64,7 @@ public class StageEffectRecordTests
         Assert.Empty(Of(new StagePart.Sparks { Effect = Dust }));
         Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { StartColor = "ember" } }));
         Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { EndColor = "ember" } }));
-        // (The particles' own rules.)
+        // (The particles' own rules hold besides, said once.)
         Assert.Contains("its life's min", Assert.Single(Of(new StagePart.Sparks { Effect = Dust with { Life = new(2, 1) } })));
         // The part that has the problem is the one named.
         Assert.Equal(["it names no drawing (at $.parts[1])"], Problems(new StageEffect { Parts = [new StagePart.Shake(), new StagePart.Drawn()] }));
