@@ -1,6 +1,7 @@
 using System.Numerics;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Screens.Battle;
 using Statventure.Game.Screens.Inventory;
@@ -266,6 +267,94 @@ public class BattleScreenTests
         wolf.Sheet = wolf.Sheet with { Hp = 0 };
         s.Press(s.Actor("player"));
         Assert.Empty(s.H.Document.QuerySelectorAll("[data-combat-target=\"summon-1\"]"));
+    }
+
+    /// <summary>
+    /// GM5-133: a golem comes to the hero's aid (Titanfall) where one of its name stands already, on the other side or on theirs. From then on it
+    /// has its number wherever its name is shown; what the log told before stays as it was told.
+    /// </summary>
+    [Theory]
+    [InlineData(BattleSide.Enemies)]
+    [InlineData(BattleSide.Party)]
+    public void WhoeverStoodThereAloneHasANumberOnceAnotherOfItsNameComes(BattleSide side)
+    {
+        const string golem = "Steelguard Golem", titanfall = "artifact-titanfall-artifact";
+        using var s = new BattleScenes();
+        // Nobody falls: they have all the HP they need.
+        var (sheet, stands) = (s.Hero([titanfall, Health], weapon: Rebuke, vitality: 900), Enemy(9, "", vitality: 900).Sheet);
+        s.Open(sheet with { Gear = sheet.Gear! with { Equipment = sheet.Gear.Equipment with { Artifact1 = titanfall } } });
+        var first = side == BattleSide.Enemies ? Enemy(1, golem, strength: 120, vitality: 900) : new Fighter("summon-9", golem, side, stands) { SummonedBy = "player" };
+        var rules = new BattleRules(s.Rules.Items, s.Rules.Sheets) { Elements = s.Rules.Elements, Creature = id => id == "steelguard-golem-level-35" ? new(id, golem, stands, FighterTraits.None) : null };
+        s.Fight(side == BattleSide.Enemies ? [first] : [first, Enemy(1, "Bandit", strength: 120, vitality: 900)], rules: rules);
+        var hero = s.Battle.Find("player")!;
+        // Every blow is the hero's.
+        hero.Effects = [new("taunt", "Taunt", new BattleEffect.Held(new TauntChance { Amount = 100 }))];
+
+        // Whatever happens until something has, nobody answering a blow.
+        void Go(Func<bool> until)
+        {
+            for (var i = 0; i < 200 && !until(); i++)
+                if (s.Battle.Waiting is not null)
+                    s.Press("#combat-reaction-decline");
+                else if (s.Battle.Current!.IsHero)
+                    s.Press(s.Action("end"));
+                else
+                    s.Wait();
+            Assert.True(until());
+        }
+        // Everything that shows a fighter's name, but for the card's.
+        void Called(Fighter who, string name, string initials)
+        {
+            var plate = s.Actor(who.Id);
+            Assert.Equal((name, name), (plate.GetAttribute("title"), plate.Descendants().Single(e => e.HasClass("battle-actor-name")).TextContent));
+            Assert.Matches($"^Target {name}(,|$)", plate.GetAttribute("aria-label"));
+            var turns = s.Q("#battle-turn-list").ElementChildren.Where(turn => turn.ElementChildren.First().GetAttribute("data-face") == who.Id).ToList();
+            Assert.NotEmpty(turns);
+            Assert.All(turns, turn => Assert.Equal((initials, name), (turn.ElementChildren.First().TextContent, turn.ElementChildren.ElementAt(1).TextContent)));
+        }
+        void Carded(string id, string name, string initials)
+        {
+            var card = s.Q($"#combat-player [data-combat-target=\"{id}\"]");
+            Assert.Equal(($"Target {name}", name, initials), (card.GetAttribute("aria-label"), card.Descendants().Single(e => e.Tag == "h2").TextContent, card.Descendants().Single(e => e.HasClass("battle-initials")).TextContent));
+        }
+        void Aimed(string name)
+        {
+            Go(() => s.Battle.Current == hero && s.Battle.Waiting is null);
+            s.Press(s.Actor(first.Id));
+            s.Press("#combat-item-button");
+            Assert.EndsWith($" · {name} targeted", s.Text("#combat-picker-resources"));
+            s.Press("#combat-ability-picker .modal-close");
+        }
+        List<string> Log() => [.. s.Q("#battle-log-history").ElementChildren.Select(line => line.TextContent)];
+
+        Aimed(golem);
+        Called(first, golem, "SG");
+        if (side == BattleSide.Party)
+            Carded(first.Id, golem, "SG");
+        Go(() => Log().Contains($"{golem}'s turn — 5 AP."));
+        Assert.Empty(s.Events.OfType<Summoned>());
+
+        // The next blow that hurts the hero brings the other one.
+        hero.Sheet = hero.Sheet with { Hp = (int)(hero.MaxHp!.Value / 2) + 1 };
+        Go(() => s.Events.OfType<Summoned>().Any());
+        var second = s.Battle.Find("summon-1")!;
+        Called(first, golem + " 1", "S1");
+        Called(second, golem + " 2", "S2");
+        Carded(second.Id, golem + " 2", "S2");
+        if (side == BattleSide.Party)
+            Carded(first.Id, golem + " 1", "S1");
+        else
+        {
+            Assert.EndsWith($" power to {golem} 1?", s.Text("#combat-reaction-description"));
+            Assert.StartsWith($"{golem} 1's turn · ", s.Text("#combat-turn-status"));
+        }
+        Assert.Equal((1, 0), (Log().Count(line => line == $"You summon {golem} 2 with Titanfall."), Log().Count(line => line == $"{golem} 1's turn — 5 AP.")));
+        Assert.Contains($"{golem}'s turn — 5 AP.", Log());
+
+        hero.Sheet = hero.Sheet with { Hp = (int)hero.MaxHp.Value };
+        Go(() => Log().Contains($"{golem} 1's turn — 5 AP.") && Log().Contains($"{golem} 2's turn — 5 AP."));
+        Assert.Contains($"{golem}'s turn — 5 AP.", Log());
+        Aimed(golem + " 1");
     }
 
     [Fact]
@@ -1159,6 +1248,7 @@ public class BattleScreenTests
         Assert.True(s.Screen.Showing);
         Assert.Empty(s.H.Ui.Windows.Layers);
         Assert.Equal(["You", "Goblin 1", "Goblin 2", "Goblin 3"], s.Battle.Fighters.Select(fighter => fighter.Name));
+        Assert.Equal("Combat begins against Goblin ×3.", s.Q("#battle-log-history").ElementChildren.First().TextContent);
         Assert.Equal(["player", "enemy-1", "enemy-2", "enemy-3"], s.Battle.Fighters.Select(fighter => fighter.Id));
 
         // While it lasts the sheet's button is grey, and the command shows the battle.

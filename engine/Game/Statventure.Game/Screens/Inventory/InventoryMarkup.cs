@@ -24,9 +24,6 @@ sealed record InventoryState(ItemRules Items, ActorSheet Hero, SheetContext Cont
     /// <summary>What changes prices for the hero: the details say what a sale really pays, in a shop and outside (GM6-29).</summary>
     public TradeBonuses Bonuses { get; init; } = new TradeRules(Items).BonusesOf([Hero]);
 
-    /// <summary>An artifact is called one once in a shop, not by its category and its type both (GM6-32).</summary>
-    public bool ArtifactBadgeOnce { get; init; }
-
     /// <summary>A settlement's name by its region's id and its own, for a piece only one sells; none known: the piece's details name no place.</summary>
     public Func<string, string, string?>? SettlementName { get; init; }
 
@@ -136,8 +133,8 @@ static class InventoryMarkup
         ItemRules.LimitlessNote(item, limitless) is { } note ? $"<span class=\"needs-limitless-note\">{note}</span>" : "";
 
     /// <summary>
-    /// A row (4268–4276): the picture box (Q6, the port's), the name and the copies, the rarity tag, category, kind and a
-    /// forged piece's level, "Level N required", ★/☆, and the equip buttons (none for an unavailable item).
+    /// A row (4268–4276): the picture box (Q6, the port's), the name and the copies, the rarity tag, category, kind (one word where
+    /// both are the same, GM6-74) and a forged piece's level, "Level N required", ★/☆, and the equip buttons (none for an unavailable item).
     /// </summary>
     public static string Row(GameItem item, int quantity, bool favourite, EquipmentSlot? slotFilter, InventoryState state)
     {
@@ -149,8 +146,8 @@ static class InventoryMarkup
         builder.Append("<button class=\"spell-select-button item-select-button\" type=\"button\">");
         builder.Append("<span class=\"spell-entry-name\"><span>").Append(E(name)).Append("</span><span class=\"item-quantity\" aria-label=\"Quantity ")
             .Append(quantity).Append("\">×").Append(quantity).Append("</span></span>");
-        builder.Append("<span class=\"spell-entry-meta item-entry-meta\">").Append(RarityTag(item.Rarity)).Append("<span>").Append(E(ItemRules.ItemCategoryLabel(item.Category)))
-            .Append("</span><span>· ").Append(E(ItemRules.ItemKindLabel(item))).Append("</span>");
+        builder.Append("<span class=\"spell-entry-meta item-entry-meta\">").Append(RarityTag(item.Rarity)).Append("<span>")
+            .AppendJoin("</span><span>· ", ItemRules.ItemWords(item).Select(E)).Append("</span>");
         if (item.ForgedSpec is { } spec)
             builder.Append("<span>· Lv ").Append(spec.Level).Append("</span>");
         builder.Append(LimitlessNote(item, limitless)).Append("</span>");
@@ -181,15 +178,16 @@ static class InventoryMarkup
     }
 
     /// <summary>
-    /// "Use" (GM6 step B5): the hero drinks the potion. When that would do nothing it is grey, and its tooltip says why: the rules'
-    /// sentence without its full stop, as the old one's. (Before it stood the list of who drinks, <c>item-use-target</c>, when there
-    /// were companions: GM11.)
+    /// "Use" (GM6 step B5): the hero drinks the potion. When that would do nothing it looks off, and its tooltip says why: the rules'
+    /// sentence without its full stop, as the old one's. It can be pressed all the same and then says it aloud (GM6-62; the
+    /// cauldron's way, GM6-47); only a battle turns it off (GM6-59). (Before it stood the list of who drinks,
+    /// <c>item-use-target</c>, when there were companions: GM11.)
     /// </summary>
     static string Use(GameItem item, InventoryState state)
     {
         var why = state.Potions.WhyNot(item.Id, companion: null, state.Hero, companions: [])?.Message.TrimEnd('.');
         return $"<button class=\"spell-use-button item-use-button\" type=\"button\" data-use-item=\"{E(item.Id)}\"" +
-            $"{(state.InBattle ? state.Locked : why is null ? $" title=\"{UseNow}\"" : $" title=\"{E(why)}\" disabled")}>Use</button>";
+            $"{(state.InBattle ? state.Locked : why is null ? $" title=\"{UseNow}\"" : $" title=\"{E(why)}\" aria-disabled=\"true\"")}>Use</button>";
     }
 
     /// <summary>The tooltip of a potion that can be drunk now.</summary>
@@ -461,7 +459,7 @@ static class InventoryMarkup
         return "<div class=\"spell-detail item-detail " + RarityClass(item, limitless) + "\">" +
             "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">ITEM DETAIL</p><h3>" + E(item.Name) + "</h3></div><span class=\"spell-detail-symbol\" aria-hidden=\"true\">◫</span></div>" +
             "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + E(ItemRules.ItemCategoryLabel(item.Category)) + "</span>" +
-            (artifact && state.ArtifactBadgeOnce ? "" : "<span>" + E(ItemRules.ItemTypeLabel(item.Type)) + "</span>") +
+            (artifact ? "" : "<span>" + E(ItemRules.ItemTypeLabel(item.Type)) + "</span>") +
             (artifact && item.ArtifactBaseId is not null ? "<span>Level " + E(item.ArtifactLevel is { } level ? N(level) : "undefined") + "</span>" : "") + "</div>" + LimitlessNote(item, limitless) +
             (artifact ? ArtBox("artifact-art", "is-goods") : "") +
             "<div class=\"spell-detail-cost\"><span>" + (item.ShopAvailable ? "Shop price" : "Shop availability") + "</span><strong>" +

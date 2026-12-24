@@ -323,6 +323,18 @@ public class ShopScreenTests
 
     // ---------- Goods that change ----------
 
+    /// <summary>GM6-67: in all four shops the countdown reads as it is written; the old game's style gives it capitals.</summary>
+    [Fact]
+    public void TheCountdownHasNoCapitals()
+    {
+        foreach (var shop in new[] { "blacksmith", "tailor", "general", "apothecary" })
+        {
+            using var w = new ShopWindow();
+            var countdown = (shop == "apothecary" ? w.OpenApothecary() : w.Open(shop)).Q($"#{w.Prefix}-refresh");
+            Assert.Equal(("New goods in 2 hours", Statventure.Text.TextTransform.None), (countdown.TextContent, countdown.Style!.TextTransform));
+        }
+    }
+
     [Theory]
     [InlineData("buy")]
     [InlineData("sell")]
@@ -457,6 +469,27 @@ public class ShopScreenTests
         }
         // And an artifact is called one once.
         Assert.Equal(["Legendary", "Artifact"], w.Q("#shop-detail .spell-badges").ElementChildren.Select(e => e.TextContent));
+    }
+
+    /// <summary>GM6-77: the rows of every shop, to buy and to sell, call an item what the pack's do, with a forged piece's level after it.</summary>
+    [Theory]
+    [InlineData("general", "buy", "Consumable · Trap", "Consumable · Supplies")]
+    [InlineData("general", "sell", "Consumable · Trap", "Consumable · Supplies", "Artifact")]
+    [InlineData("apothecary", "sell", "Consumable · Potion", "Consumable · Poison", "Ingredient")]
+    [InlineData("blacksmith", "sell", "Weapon · Dagger")]
+    public void TheRowsSayWhatThePackSays(string kind, string mode, params string[] among)
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, ShopWindow.Crown, "consumable-antidote", "consumable-viper-flask", "consumable-camping-supplies", "ingredient-meadowmint", ShopWindow.Dagger, ShopWindow.Shield]));
+        _ = kind == "apothecary" ? w.OpenApothecary(mode) : w.Open(kind, mode);
+        var said = new List<string>();
+        foreach (var row in w.Rows.Where(row => row.HasAttribute("data-shop-entry")))
+        {
+            var item = ItemRulesTests.Rules.GetOrUnavailable(row.GetAttribute("data-shop-entry")!);
+            var words = string.Join(" · ", ItemRules.ItemWords(item));
+            said.Add(words);
+            Assert.StartsWith($"{ItemRules.ItemRarityLabel(item.Rarity)} {words} · {(item.ForgedSpec is { } spec ? $"Lv {spec.Level} · " : "")}", row.Descendants().First(e => e.Tag == "small").TextContent, StringComparison.Ordinal);
+        }
+        Assert.Empty(among.Except(said));
     }
 
     [Fact]

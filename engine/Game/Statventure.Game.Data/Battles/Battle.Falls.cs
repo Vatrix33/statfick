@@ -89,13 +89,12 @@ public sealed partial class Battle
     {
         if (_fighters.Count >= MostFighters || Rules.Creature(creature) is not { } called)
             return false;
-        var same = _fighters.Count(fighter => fighter.Side == summoner.Side && fighter.SummonedBy is not null && fighter.CalledAs == called.Id);
-        var summon = new Fighter($"summon-{++_summoned}", same > 0 ? $"{called.Name} {same + 1}" : called.Name, summoner.Side, Trained(called.Sheet, attributesPercent + ClassTotal<SummonBaseStatsPercent>(summoner, effect => effect.Amount)))
+        var summon = new Fighter($"summon-{++_summoned}", called.Name, summoner.Side, Trained(called.Sheet, attributesPercent + ClassTotal<SummonBaseStatsPercent>(summoner, effect => effect.Amount)))
         {
             Traits = called.Traits, SummonedBy = summoner.Id, CalledAs = called.Id,
         };
         summon.Classes = ClassState.Of(Rules.Classes(summon.Sheet));
-        _fighters.Add(summon);
+        Join(summon);
         GrowHide(summon);
         FixMaxima(summon);
         var strength = Math.Max(1, strengthPercent) / 100;

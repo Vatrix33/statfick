@@ -91,7 +91,7 @@ public sealed class GameUi : IDisposable
     internal static GameUi Load(Application application, GameSettings settings, VirtualFileSystem data, Audio.AudioSystem? audio)
     {
         var fonts = NewFonts();
-        var document = new UiDocument(fonts) { Files = data };
+        var document = new UiDocument(fonts) { Files = data, TooltipsNeedMoves = true };
         var host = application.Window is { } window && application.Gpu is { } gpu ? new UiHost(window, gpu, document) { Audio = audio } : null;
         var ui = new GameUi(fonts, document, host, settings, audio?.Effects)
         {

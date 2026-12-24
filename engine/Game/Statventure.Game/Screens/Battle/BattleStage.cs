@@ -19,6 +19,9 @@ sealed class StageActor(Fighter fighter, UiElement element)
     /// <summary>Where it stands; none before the stage has a size.</summary>
     public BattlePlace? Place { get; set; }
 
+    /// <summary>The room its plate has beside its neighbours' (<see cref="BattlePlaces.RoomOf"/>).</summary>
+    public float Room { get; set; } = float.PositiveInfinity;
+
     /// <summary>The HP and Mana its bars show: behind the battle while beats are left.</summary>
     public double Hp { get; set; } = fighter.Sheet.Hp;
     public double Mana { get; set; } = fighter.Sheet.Mana;
@@ -33,6 +36,7 @@ sealed class StageActor(Fighter fighter, UiElement element)
     public double? Leaves { get; set; }
 
     /// <summary>What the element was written with last.</summary>
+    public string Name { get; set; } = fighter.Name;
     public string Statuses { get; set; } = "";
 
     public UiElement Part(string name) => element.Descendants().First(part => part.HasClass(name));
@@ -212,6 +216,13 @@ sealed class BattleStage : IUiFrameClient
             element.ToggleClass("is-stunned", fighter.Stunned);
             element.ToggleAttribute("disabled", battle.Outcome is not null || !fighter.Alive);
             element.SetAttribute("aria-pressed", fighter == target ? "true" : "false");
+            // It has a number once another of its name has come (GM5-133).
+            if (actor.Name != fighter.Name)
+            {
+                actor.Name = fighter.Name;
+                element.SetAttribute("title", actor.Name);
+                actor.Part("battle-actor-name").TextContent = actor.Name;
+            }
             element.SetAttribute("aria-label", (battle.Outcome is null && fighter.Alive ? "Target " : "") + fighter.Name
                 + (actor.Ally ? $", {fighter.Sheet.Hp} of {SheetTexts.Number(fighter.MaxHp ?? 1)} HP, {fighter.Sheet.Mana} of {SheetTexts.Number(fighter.MaxMana ?? 1)} Mana" : "") + (fighter.Alive ? "" : ", fallen"));
             var statuses = BattleMarkup.Statuses(fighter, fighter == current, Figures?.Effects);
@@ -318,8 +329,20 @@ sealed class BattleStage : IUiFrameClient
         {
             var there = battle.Fighters.Where(fighter => fighter.Side == side && HasPlace(fighter)).ToList();
             var places = BattlePlaces.Of(side, [.. there.Select(fighter => SizeOf(fighter.Id))], width, height);
+            var room = BattlePlaces.RoomOf(there.Count, width);
             for (var i = 0; i < there.Count; i++)
-                if (_actors.TryGetValue(there[i].Id, out var actor) && actor.Place != places[i])
+            {
+                if (!_actors.TryGetValue(there[i].Id, out var actor))
+                    continue;
+                if (actor.Room != room)
+                {
+                    actor.Room = room;
+                    // Where the plates would lie over each other, only some show their names (GM5-87; battle.css).
+                    var crowded = room < BattlePlaces.Plate;
+                    actor.Element.ToggleClass("is-crowded", crowded);
+                    actor.Element.SetStyle("--plate-room", crowded ? SheetTexts.Number(Math.Round(room, 1)) + "px" : null);
+                }
+                if (actor.Place != places[i])
                 {
                     var place = places[i];
                     Figures?.Stand(actor.Id, place, glides: actor.Place is not null && !Instant);
@@ -329,6 +352,7 @@ sealed class BattleStage : IUiFrameClient
                     actor.Element.SetStyle("--sprite-scale", SheetTexts.Number(Math.Round(place.Scale, 4)));
                     actor.Element.SetStyle("--depth", SheetTexts.Number(place.Depth));
                 }
+            }
         }
     }
 
@@ -507,7 +531,7 @@ sealed class BattleStage : IUiFrameClient
         _document.UpdateLayout();
         _banner.TextContent = text;
         _banner.ClassName = $"battle-banner is-showing {look}".TrimEnd();
-        _bannerTimer = _document.SetTimeout(EndBanner, (look is "is-victory" or "is-defeat" ? BeatTimes.LastBanner : BeatTimes.Banner) / Pace.Rate * 1000);
+        _bannerTimer = _document.SetTimeout(EndBanner, BeatTimes.Banner / Pace.Rate * 1000);
     }
 
     void EndBanner()

@@ -213,7 +213,7 @@ public partial class ApothecaryReferenceTests
     /// <summary>
     /// Puts what is the port's own back as it was, so that all around it can be compared: the line about the tab where the port says
     /// something else (GM6-3's 12 hours), the words about the next goods (GM6-26), the line for messages (fault A 22), the plain Brew and
-    /// Clear, and the rows and the pot of a cauldron that had no room (GM6-36; <see cref="ApothecaryScreenTests"/> has what the port does).
+    /// Clear, the pot without what was just brewed over it (GM6-48), what the rows call a consumable (GM6-77), and the rows and the pot of a cauldron that had no room (GM6-36; <see cref="ApothecaryScreenTests"/> has what the port does).
     /// </summary>
     static void LikeTheOld(ShopWindow w, Scene scene, JsonElement state)
     {
@@ -231,8 +231,12 @@ public partial class ApothecaryReferenceTests
         // Brew and Clear have the window's dress; without it they are the browser's plain buttons, as the old ones were.
         foreach (var button in w.Q("#apothecary-cauldron").Descendants().Where(e => e.HasClass("cauldron-action")))
             button.RemoveClass("cauldron-action");
+        var brewed = w.Q("[data-cauldron-brewed]");
+        Assert.Equal(scene.Says.Any(said => said.Contains("goes into your pack", StringComparison.Ordinal)), brewed.ElementChildren.Any());
+        brewed.Remove();
         if (scene.OldPot)
             w.Document.AddStylesheet(":root .cauldron-panel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .cauldron-pot { position: static; height: auto; margin: 0; }", "old pot");
+        OldRows(w.Q("#apothecary-modal"));
         if (w.Q("#apothecary-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
     }

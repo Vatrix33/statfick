@@ -1,0 +1,128 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.disc": 1,
+    "particle.sphere": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "torn",
+      "every": 0.1,
+      "size": 2.4,
+      "place": [
+        0,
+        1.05,
+        0.6
+      ],
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "slash",
+      "every": 0.05,
+      "size": 2.5,
+      "place": [
+        0,
+        1.05,
+        0.75
+      ],
+      "colours": {
+        "paper": "#e6dcea",
+        "shade": "#75617f"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.3,
+      "drawing": "puddle",
+      "every": 0.2,
+      "size": 1.5,
+      "place": [
+        0,
+        0.02,
+        0
+      ],
+      "colours": {
+        "deep": "#6e0b22",
+        "water": "#d2163a",
+        "light": "#e8536c"
+      },
+      "lies": true
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.06,
+      "lasts": 0.12,
+      "colour": "#d2163a",
+      "share": 0.8,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.18,
+      "lasts": 0.8,
+      "colour": "#e9dfe6",
+      "share": 0.75,
+      "eases": 0.4
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0.1,
+      "effect": {
+        "shape": {
+          "$type": "particle.disc"
+        },
+        "startColor": "#d2163a",
+        "endColor": "#6e0b22",
+        "life": {
+          "min": 0.4,
+          "max": 0.7
+        },
+        "size": {
+          "min": 0.07,
+          "max": 0.14
+        },
+        "speed": {
+          "min": 1.8,
+          "max": 3.6
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.4
+        },
+        "gravity": [
+          0,
+          -9,
+          0
+        ],
+        "fadeOut": 0.2,
+        "outlineWidth": 1.4
+      },
+      "burst": 12,
+      "rate": 0,
+      "lasts": 0,
+      "place": [
+        0,
+        1.1,
+        0.7
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.24,
+  "stillFor": 0.6
+}

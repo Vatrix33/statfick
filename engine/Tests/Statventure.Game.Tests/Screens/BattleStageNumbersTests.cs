@@ -45,6 +45,27 @@ public class BattleStageNumbersTests
         Assert.True(compared > 1500, $"{compared} places compared");
     }
 
+    /// <summary>GM5-87: how many of a side are a crowd, whose narrowest plates (the old sheet's 74 px) would lie over each other.</summary>
+    [Theory]
+    [InlineData(1500, 15)]
+    [InlineData(1416, 15)]
+    [InlineData(1256, 13)]
+    [InlineData(1076, 11)]
+    [InlineData(940, 9)]
+    [InlineData(700, 9)]
+    public void ACrowdBeginsWhereThePlatesWouldLieOverEachOther(float width, int from)
+    {
+        for (var count = 1; count <= 50; count++)
+        {
+            Assert.Equal((count, count >= from), (count, BattlePlaces.RoomOf(count, width) < BattlePlaces.Plate));
+            if (count <= 8)
+                continue;
+            // The room is what the places have: the next one of the same row is two on.
+            var places = BattlePlaces.Of(BattleSide.Enemies, [.. Enumerable.Repeat(1f, count)], width, 600);
+            Assert.All(places.Zip(places.Skip(2)), pair => Assert.Equal(BattlePlaces.RoomOf(count, width), MathF.Abs(pair.First.Ground.X - pair.Second.Ground.X), .01f));
+        }
+    }
+
     // ---------- The camera ----------
 
     [Theory]

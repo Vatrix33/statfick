@@ -13,11 +13,23 @@
 @media (max-height: 700px) {
   :root .cauldron-panel { grid-template-rows: auto minmax(108px, 1fr) auto auto; }
   .cauldron-result { top: 50%; transform: translateY(-50%); }
+  :root .cauldron-brewed { bottom: calc(50% + 14px); }
 }
 
 /* An ingredient or a potion in the size of the old drawing: a surface the item's view draws in; until the views it shows its
    ground, with the rarity's glow. */
 .cauldron-view { display: block; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 34%, transparent), transparent 70%); }
+
+/* What was brewed, over the pot's mouth while the pot bubbles (GM6-48): above the field's one line, which it comes up from behind,
+   and so clear of every word and button. Without motion it stands there for the time. */
+.cauldron-brewed { position: absolute; bottom: calc(54% + 26px); pointer-events: none; }
+.cauldron-brewed .cauldron-view { background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 85%, transparent), transparent 70%); animation: cauldron-brewed 1.2s ease-out both; }
+@keyframes cauldron-brewed {
+  0% { opacity: 0; transform: translateY(30px) scale(.6); }
+  35%, 70% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { .cauldron-brewed .cauldron-view { animation: none; } }
 
 /* Brew and Clear in the window's own dress (the old ones were the browser's plain grey buttons): Clear as a menu's button,
    Brew as "Sell all non-favorites". */

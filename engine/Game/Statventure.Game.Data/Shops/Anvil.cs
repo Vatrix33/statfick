@@ -112,20 +112,25 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
         return new AnvilResult(after, Find(after, piece with { Id = id }), Told(items.GetOrUnavailable(piece.Id), made, offer.Price), true);
     }
 
+    /// <summary>What a reforge is told as: the new name and the price or, where the name stays as it was, the changed parts (GM6-35).</summary>
+    string Told(GameItem old, GameItem made, double price) => ChangedParts(old, made) is { } parts
+        ? $"{made.Name} was reforged: {parts}."
+        : $"{old.Name} was reforged into {made.Name} for {ShopRules.FormatPrice(price)}.";
+
     /// <summary>
-    /// What a reforge is told as: the new name and the price or, where the name stays as it was, the changed parts (GM6-35), with the
-    /// maker where only that is another.
+    /// The changed parts of a piece that keeps its name (GM6-35, GM6-55): "Silver Handle, Iron Pommel", with the maker where only that
+    /// is another; none where the name is another, which says it.
     /// </summary>
-    string Told(GameItem old, GameItem made, double price)
+    public string? ChangedParts(GameItem old, GameItem made)
     {
         if (made.Name != old.Name)
-            return $"{old.Name} was reforged into {made.Name} for {ShopRules.FormatPrice(price)}.";
+            return null;
         var (before, now) = (old.ForgedSpec!, made.ForgedSpec!);
         var changed = from index in (int[])[1, 2]
                       where before.Parts[index] != now.Parts[index]
                       let part = items.Forge.DescribePart(now, index)
                       select $"{part.Material} {part.Shape}{(before.Parts[index]!.Material == now.Parts[index]!.Material ? $" by {part.Maker}" : "")}";
-        return $"{made.Name} was reforged: {string.Join(", ", changed)}.";
+        return string.Join(", ", changed);
     }
 
     // The entry for this owner's copy in this slot, or for their spare ones, as it is now.

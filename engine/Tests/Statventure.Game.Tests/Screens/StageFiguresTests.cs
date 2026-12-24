@@ -79,26 +79,57 @@ public class StageFiguresTests(GpuFixture gpu)
         {
             var figure = b.Figures.Of(id)!;
             Near(Place(b, id), At(b, id));
-            // A body the average man's size is as large as its place says, everybody else's by its own body.
-            Assert.Equal(actor.Place!.Value.Scale * 285 / height, figure.Actor.Node!.World.GetDeterminant() is var volume ? MathF.Cbrt(volume) * figure.Size : 0, 3);
-            Assert.True(Looks(b, id).X * (actor.Ally ? 1 : -1) > .85f && Looks(b, id).Z > .3f);
+            // A body the average man's size is as large as its place says, everybody else's by its own body; a mannequin, which has a head, as high as a man of its size (1.84 m).
+            var drawn = MathF.Cbrt(figure.Actor.Node!.World.GetDeterminant());
+            var size = actor.Ally ? figure.Size : 1.84f / Portraits.HeightOf(figure.Built.Actor.Model.Data.RestPoints(Matrix4x4.Identity));
+            Assert.Equal(actor.Place!.Value.Scale * 285 / height, drawn * (actor.Ally ? size : 1 / size), 3);
+            // Seen from the side (GM5-86).
+            Assert.Equal(actor.Ally ? 1 : -1, Looks(b, id).X, 4);
         }
         // Osha is a goliath, Pip a hobbit, Torvald a dwarf; the places were made for that.
         Assert.Equal((1f, 1.24f, .51f, .68f), (MathF.Round(b.Figures.SizeOf("player"), 2), MathF.Round(b.Figures.SizeOf("ally-3"), 2), MathF.Round(b.Figures.SizeOf("ally-4"), 2), MathF.Round(b.Figures.SizeOf("ally-2"), 2)));
         var places = BattlePlaces.Of(BattleSide.Party, [.. b.S.Battle.Fighters.Where(f => f.Side == BattleSide.Party).Select(f => b.Figures.SizeOf(f.Id))], Size(b).Width, height);
         Assert.Equal(places, b.S.Battle.Fighters.Where(f => f.Side == BattleSide.Party).Select(f => b.Stage.Actors[f.Id].Place!.Value));
-        // The hero has their own look, the others one of their race's; two of a race aren't twins.
-        using var data = new LiveViewData(shipped: true);
-        var looks = LookData.Read(data.Data);
-        Assert.EndsWith("/human-male-average", b.Figures.Of("player")!.Built.Plan.Body);
-        Assert.Equal("elf", StageLooks.Of(b.S.Battle.Find("ally-1")!, null, looks)!.Body[..3]);
-        // (Until GM9 has their own: a wolf a half-beast's, a goblin a hobbit's.)
-        Assert.StartsWith("half-beast-", StageLooks.Of(b.S.Battle.Find("enemy-3")!, null, looks)!.Body);
-        Assert.StartsWith("hobbit-", StageLooks.Of(b.S.Battle.Find("enemy-4")!, null, looks)!.Body);
-        Assert.NotEqual(StageLooks.Of(b.S.Battle.Find("enemy-1")!, null, looks)!.Body, StageLooks.Of(b.S.Battle.Find("enemy-2")!, null, looks)!.Body);
+        // The band's as large as a man and a woman, an adult wolf as a half-beast, a goblin as a hobbit.
+        Assert.Equal((1f, .95f, 1f, .51f), (MathF.Round(b.Figures.SizeOf("enemy-1"), 2), MathF.Round(b.Figures.SizeOf("enemy-2"), 2), MathF.Round(b.Figures.SizeOf("enemy-3"), 2), MathF.Round(b.Figures.SizeOf("enemy-4"), 2)));
         // The page's own shadows and rings give way, and nobody breathes in step.
         Assert.True(b.S.Q("#battle-stage").HasClass("has-figures"));
         Assert.Equal(b.Stage.Actors.Count, b.Stage.Actors.Keys.Select(id => b.Figures.Of(id)!.Moves.Animator.Time).Distinct().Count());
+    }
+
+    [Fact]
+    public void HeroesHaveTheirLooksAndEverybodyElseIsAMannequin()
+    {
+        using var b = Fought(2, 4);
+        using var data = new LiveViewData(shipped: true);
+        var looks = LookData.Read(data.Data);
+        string Body(string id) => b.Figures.Of(id)!.Built.Plan.Body;
+        // The hero has their own look, a companion one of their race's.
+        Assert.EndsWith("/human-male-average", Body("player"));
+        Assert.StartsWith("models/humanoid/bodies/elf-", Body("ally-1"));
+        Assert.StartsWith("models/humanoid/bodies/dwarf-", Body("ally-2"));
+        // GM5-94: until GM9 brings theirs, nobody takes a wolf for a person: no face, no hair, no clothes, one tone.
+        foreach (var id in new[] { "enemy-1", "enemy-2", "enemy-3", "enemy-4" })
+        {
+            var built = b.Figures.Of(id)!.Built;
+            Assert.StartsWith("models/anime/mannequins/human-", built.Plan.Body);
+            Assert.True(b.Figures.Of(id)!.IsMannequin && built.Plan.Parts.Count == 0 && built.Actor.Garments.Count == 0);
+            Assert.Equal(["mannequin"], built.Actor.Palette!.Slots.Keys);
+        }
+        Assert.False(b.Figures.Of("player")!.IsMannequin || b.Figures.Of("ally-1")!.IsMannequin);
+        // The band has its weapons and shields, in their own colours.
+        Assert.Equal(["socket.hand.R", "socket.shield.L"], b.Figures.Of("enemy-1")!.Built.Plan.Items.Select(item => item.Socket));
+        Assert.Equal(b.Figures.Of("enemy-1")!.Built.Plan.Items.Count, b.Figures.Of("enemy-1")!.Actor.Items.Count);
+        Assert.All(b.Figures.Of("enemy-1")!.Actor.Items, item => Assert.Empty(item.Palette!.Slots));
+        // Neighbours differ, all six are among many, each always the same.
+        string Mannequin(int number, BattleSide side = BattleSide.Enemies) => StageLooks.Of(new Fighter($"enemy-{number}", "", side, b.S.Battle.Find("enemy-1")!.Sheet), null, looks)!.Value.Mannequin!;
+        Assert.All(Enumerable.Range(1, 30), number => Assert.NotEqual(Mannequin(number), Mannequin(number + 1)));
+        Assert.Equal(["human-female-average", "human-female-slender", "human-female-strong", "human-male-average", "human-male-slender", "human-male-strong"],
+            Enumerable.Range(1, 30).Select(number => Path.GetFileName(Mannequin(number))).Distinct().Order(StringComparer.Ordinal));
+        Assert.Equal(Mannequin(5), Mannequin(5));
+        // A creature the hero called is none either; a companion is somebody.
+        Assert.NotNull(StageLooks.Of(new Fighter("summon-1", "Grey Wolf", BattleSide.Party, b.S.Battle.Find("enemy-3")!.Sheet) { SummonedBy = "player" }, null, looks)!.Value.Mannequin);
+        Assert.Null(StageLooks.Of(b.S.Battle.Find("ally-1")!, null, looks)!.Value.Mannequin);
     }
 
     [Fact]
@@ -161,7 +192,7 @@ public class StageFiguresTests(GpuFixture gpu)
         Near(home, At(b, "player"));
         Rest(b);
         b.H.Wait(1);
-        Assert.Equal(MathF.Sin((90 - StageFigure.Toward) * MathF.PI / 180), Looks(b, "player").X, 3);
+        Assert.Equal(1, Looks(b, "player").X, 4);
         // Each hand strikes with its own.
         Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false), new StrikeLanded("player", "enemy-1", Blade, true, false));
         b.H.Wait(30 / 60.0);
@@ -197,18 +228,19 @@ public class StageFiguresTests(GpuFixture gpu)
     [Fact]
     public void ABowIsShotFromItsPlace()
     {
-        using var b = Fought(0, 1);
+        using var b = Fought(0, 3);
         var shot = new BattleBeat(BeatKind.Attack, "player", "enemy-1") { Moves = new(WeaponHold.Bow, "bow") };
         var (between, goes, seen) = b.Stage.WayOf(shot);
         Assert.Equal((Place(b, "enemy-1") - Place(b, "player"), Vector2.Zero, between), (between, goes, seen));
         Assert.Equal(default, b.Stage.WayOf(shot with { Target = "player" }));
         Assert.Equal(default, b.Stage.WayOf(shot with { Target = "enemy-9" }));
-        // It turns to its foe, not in a flash (720° a second), shoots, and stands as before once the shot was seen.
+        // It turns to its foe, who stands further back, not in a flash (720° a second), shoots, and stands as before once the shot was seen.
         b.S.Until("player");
         Rest(b);
         b.H.Wait(2);
         var (home, rests) = (At(b, "player"), Past(b, "player", "enemy-1"));
-        Assert.InRange(rests, 20, 40);
+        Assert.InRange(rests, 13, 40);
+        Assert.Equal(1, Looks(b, "player").X, 4);
         b.Stage.Show.Add([shot]);
         b.H.Frame();
         Assert.Equal(rests - 12, Past(b, "player", "enemy-1"), .1);
@@ -411,6 +443,33 @@ public class StageFiguresTests(GpuFixture gpu)
         }
     }
 
+    [Fact]
+    public void AMannequinWhoseRaceCantBeMeasuredIsAsLargeAsAMan()
+    {
+        using var data = new LiveViewData(shipped: true);
+        var broken = Directory.CreateTempSubdirectory("statventure-stage-");
+        try
+        {
+            foreach (var body in LookData.Read(data.Data).Bodies.Values.Where(body => body.Model.Contains("/hobbit-", StringComparison.Ordinal)))
+            {
+                var file = Path.Combine(broken.FullName, body.Model);
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                File.WriteAllText(file, "not a model");
+            }
+            using var files = new VirtualFileSystem([.. data.Data.Mounts, Mount.Folder(broken.FullName)]);
+            using var b = new StagedBattle(gpu.Device, data: data, files: files);
+            var log = GameTesting.CaptureLog(() => b.Fight(0, 4));
+            // The goblin, as large as a hobbit otherwise.
+            Assert.Single(log, line => line.StartsWith("Warning [Battle] a figure's size can't be measured", StringComparison.Ordinal));
+            Assert.Equal(1, b.Figures.SizeOf("enemy-4"));
+            Assert.True(b.Figures.Of("enemy-4")!.IsMannequin);
+        }
+        finally
+        {
+            broken.Delete(recursive: true);
+        }
+    }
+
     static Statventure.Scene.SceneNode Ring(StagedBattle b, string name) => b.Figures.Scene!.Root.Children.Single(node => node.Name == name);
 
     [Fact]
@@ -594,6 +653,47 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.All(letters, portrait => Assert.True(portrait.ElementChildren.Single().HasClass("battle-initials")));
         b.S.Session.LeaveBattle();
         Assert.Equal((0, 0, 0L), (faces.Shown.Count, faces.Stills.Shown, faces.Stills.Bytes));
+    }
+
+    /// <summary>
+    /// GM5-95 and GM5-124: both sides' faces look as they stand on the stage, the heroes' to the right, turned there and lit from there, the
+    /// enemies' to the left: two like mannequins on both sides are each other's mirror images.
+    /// </summary>
+    [Fact]
+    public void TheFacesOfBothSidesLookAtEachOther()
+    {
+        using var b = Fought(0, 1);
+        b.S.Session.LeaveBattle();
+        var wolf = new Fighter("summon-1", "Grey Wolf", BattleSide.Party, Enemy(1, "").Sheet) { SummonedBy = "player" };
+        b.S.Fight([wolf, Enemy(1, "Bandit")]);
+        b.S.Until("player");
+        Rest(b);
+        Assert.Equal(b.Figures.Of("enemy-1")!.Built.Plan.Body, b.Figures.Of("summon-1")!.Built.Plan.Body);
+        b.Paint(1440, 950);
+        const int size = 26;
+        byte[] Face(string id)
+        {
+            var portrait = b.S.Q("#battle-turn-list").Descendants().First(e => e.GetAttribute("data-face") == id);
+            return b.Figures.Faces.Stills.PictureOf(b.Figures.Faces.Shown[portrait.ElementChildren.Single()].Key, size, size, 1)!.ReadPixels();
+        }
+        var (ours, theirs) = (Face("summon-1"), Face("enemy-1"));
+        double Apart(bool mirrored)
+        {
+            var sum = 0L;
+            for (var y = 0; y < size; y++)
+                for (var x = 0; x < size; x++)
+                    for (var c = 0; c < 4; c++)
+                        sum += Math.Abs(ours[(y * size + x) * 4 + c] - theirs[(y * size + (mirrored ? size - 1 - x : x)) * 4 + c]);
+            return sum / (double)ours.Length;
+        }
+        Assert.True(Apart(mirrored: true) < 4 && Apart(mirrored: false) > 12, $"mirrored {Apart(true):0.0}, as they are {Apart(false):0.0} apart");
+        // Where the figure looks there, its face does.
+        foreach (var id in new[] { "player", "summon-1", "enemy-1" })
+            Assert.Equal(MathF.Sign(Looks(b, id).X), MathF.Sign(Portraits.TurnOf(StageFaces.LightOf(b.S.Battle.Find(id)!))));
+        // It is the heroes' that are turned: the enemies' look as the sheet's own portrait does.
+        Assert.Equal(PortraitLight.SunMirrored, StageFaces.LightOf(wolf));
+        Assert.Equal(PortraitLight.SunMirrored, StageFaces.LightOf(b.S.Battle.Find("player")!));
+        Assert.Equal(Portraits.Light, StageFaces.LightOf(b.S.Battle.Find("enemy-1")!));
     }
 
     [Fact]

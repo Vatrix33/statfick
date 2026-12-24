@@ -1,0 +1,47 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "wedges",
+      "every": 0.14,
+      "size": 1.5,
+      "place": [
+        0,
+        1.02,
+        0.55
+      ],
+      "rounds": 2,
+      "colours": {
+        "steel": "#8fb0c6",
+        "light": "#e6f1f7"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 1.12,
+      "colour": "#dbe9f2",
+      "share": 0.16,
+      "eases": 0
+    }
+  ],
+  "repeats": 1.12,
+  "stillAt": 0,
+  "stillFor": 0,
+  "icon": {
+    "drawing": "icon-exposed",
+    "colours": {
+      "back": "#f3e6c4",
+      "ink": "#4a6b82",
+      "mark": "#4a6b82"
+    }
+  }
+}

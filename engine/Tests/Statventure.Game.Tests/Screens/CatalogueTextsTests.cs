@@ -1,5 +1,7 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Items;
 using Statventure.Game.Random;
 using Statventure.Game.Screens.Catalogue;
 using Statventure.Game.Screens.Inventory;
@@ -43,7 +45,7 @@ sealed class DrawList : IGameRandom
 /// consumables and ingredients among them (GM6 step A2); each Forge with the case's draws (the piece, the status line,
 /// the pack, the draws taken); Add's words. The rows' picture boxes (Q6) are left out of the port's side.
 /// </summary>
-public class CatalogueTextsTests
+public partial class CatalogueTextsTests
 {
     const string Module = "item-catalogue";
 
@@ -127,6 +129,22 @@ public class CatalogueTextsTests
         public void Dispose() => S.Dispose();
     }
 
+    /// <summary>An old row, a consumable's with what it is used as in place of its category's name a second time (GM6-65).</summary>
+    static string KindOfUse(string row) => OldKind().Replace(row, match =>
+        $"{match.Groups[1].Value} · {ItemRules.ItemKindLabel(ItemRulesTests.Rules.GetOrUnavailable(ItemId().Match(row).Groups[1].Value))}");
+
+    [GeneratedRegex("(\n\" Consumable) · Consumable\\b")]
+    private static partial Regex OldKind();
+
+    [GeneratedRegex("data-item-id=\"(consumable-[^\"]+)\"")]
+    private static partial Regex ItemId();
+
+    /// <summary>The old rows' words with one said twice ("Artifact · Artifact", a key item's, an ingredient's) said once, as the port's do (GM6-74).</summary>
+    static string SaidOnce(string old) => TwiceInARow().Replace(old, "$1");
+
+    [GeneratedRegex("(\n\" (Ingredient|Artifact|Key Item)) · \\2(?= · )")]
+    private static partial Regex TwiceInARow();
+
     static bool IsConsumable(string row) => row.Contains("\n\" Consumable · ", StringComparison.Ordinal);
     static bool IsIngredient(string row) => row.Contains("\n\" Ingredient · ", StringComparison.Ordinal);
     static bool IsRune(string row) => row.Contains("\n\" Rune · ", StringComparison.Ordinal);
@@ -142,12 +160,13 @@ public class CatalogueTextsTests
         Assert.Equal(69, cases.Count);
         using var window = new Window();
         var problems = new List<string>();
-        var (consumables, ingredients) = (0, 0);
+        var (consumables, ingredients, twice) = (0, 0, 0);
         foreach (var (input, output) in cases)
         {
             window.Open(input);
             var port = InventoryTextsTests.Canon(window.List.Children);
-            var (rows, q5, old) = (Rows(port), output.GetProperty("q5").GetString()!, Rows(output.GetProperty("old").GetString()!));
+            var (rows, q5, old) = (Rows(port), SaidOnce(output.GetProperty("q5").GetString()!), Rows(output.GetProperty("old").GetString()!).Select(KindOfUse).Select(SaidOnce).ToList());
+            twice += TwiceInARow().Count(output.GetProperty("old").GetString()!);
             var goods = rows.Where(row => IsConsumable(row) || IsIngredient(row)).ToList();
             consumables += goods.Count(IsConsumable);
             ingredients += goods.Count(IsIngredient);
@@ -164,9 +183,48 @@ public class CatalogueTextsTests
             if (difference is not null)
                 problems.Add($"{input.GetProperty("filter")} {input.GetProperty("slot")} \"{input.GetProperty("search")}\" level {input.GetProperty("sheet").GetProperty("level")}: {difference}");
         }
+        Assert.Equal(1274, twice);
         Assert.True(consumables >= 71 && ingredients >= 56, $"only {consumables} consumables' and {ingredients} ingredients' rows compared");
         Assert.True(problems.Count == 0, $"{problems.Count} of {cases.Count} lists differ:\n" + string.Join("\n\n", problems.Take(5)));
     }
+
+    /// <summary>
+    /// GM6-74: the pack and the catalogue call each item the same, a word that is its category and its kind once; the dot stays before
+    /// what follows it: a masterwork's level, else the price or that no shop sells it.
+    /// </summary>
+    [Fact]
+    public void ThePackAndTheCatalogueSayTheSameWords()
+    {
+        var rules = ItemRulesTests.Rules;
+        var state = new InventoryState(rules, new ActorSheet { Race = "human", Level = 40, Attributes = AttributeSet.All(50) }, rules.Context(SheetContext.Plain), DevMode: true);
+        static List<string> Meta(UiElement element) => [.. element.ElementChildren.Where(e => !e.HasClass("rarity-tag") && !e.HasClass("needs-limitless-note")).Select(e => e.TextContent)];
+        var (html, rows) = CatalogueMarkup.List(state, new CatalogueSamples(rules), "all", null, "");
+        var shown = Markup.Parse(html).OfType<UiElement>().ToList();
+        Assert.Equal(rows.Count, shown.Count);
+        var said = new Dictionary<string, string>();
+        foreach (var (row, element) in rows.Zip(shown).Where(row => row.First.Action is CatalogueAction.Add or CatalogueAction.ForgeMasterwork))
+        {
+            var item = row.Picture!;
+            var pack = Meta(Markup.Element(InventoryMarkup.Row(item, 1, favourite: false, slotFilter: null, state)).Descendants().Single(e => e.HasClass("item-entry-meta")));
+            var level = item.ForgedSpec is { } spec ? $" · Level {spec.Level}" : "";
+            if (level.Length > 0)
+            {
+                Assert.Equal($"· Lv {item.ForgedSpec!.Level}", pack[^1]);
+                pack.RemoveAt(pack.Count - 1);
+            }
+            var words = string.Join(" ", pack);
+            var tail = level.Length > 0 ? level : " · " + (item.ShopAvailable ? rules.PurchasePriceLabel(item) : "Not sold by shops");
+            var line = element.Descendants().Single(e => e.HasClass("rarity-tag")).Parent!;
+            Assert.Equal($"{ItemRules.ItemRarityLabel(item.Rarity)} {words}{tail}", line.TextContent);
+            said[item.Id] = words + tail;
+        }
+        Assert.Equal(("Artifact · 1 Platinum · 60 Gold", "Key Item · Not sold by shops", "Ingredient · Not sold by shops"),
+            (said[InventoryItems.Artifact], said["key-item-blood-crystal"], said["ingredient-meadowmint"]));
+        Assert.Equal(rules.Catalogue.Artifacts.Count + rules.Catalogue.KeyItems.Count + rules.Catalogue.Ingredients.Count, said.Values.Count(words => WordOnce().IsMatch(words)));
+    }
+
+    [GeneratedRegex("^(Artifact|Key Item|Ingredient) · (Not sold by shops|\\d)")]
+    private static partial Regex WordOnce();
 
     [Fact]
     public void Q5sListKeepsTheOldRowsAsTheyAre()

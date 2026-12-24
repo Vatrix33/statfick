@@ -127,13 +127,14 @@ sealed class BattleScenes : IDisposable
             Gear = new ActorGear { Items = pack ?? [] },
         }) { Traits = traits ?? FighterTraits.None };
 
-    /// <summary>C1's band: a captain and three bandits.</summary>
-    public static Fighter[] Band => [Enemy(1, "Bandit Captain", 15, 47, 44, 34), Enemy(2, "Highway Bandit Archer", 10, 24, 33, 28), Enemy(3, "Highway Bandit 1", 10, 35, 33, 25), Enemy(4, "Highway Bandit 2", 10, 35, 33, 25)];
+    /// <summary>C1's band: a captain and three bandits, two of one name, whom the battle numbers.</summary>
+    public static Fighter[] Band => [Enemy(1, "Bandit Captain", 15, 47, 44, 34), Enemy(2, "Highway Bandit Archer", 10, 24, 33, 28), Enemy(3, "Highway Bandit", 10, 35, 33, 25), Enemy(4, "Highway Bandit", 10, 35, 33, 25)];
 
     /// <summary>The open hero enters a battle, every draw <paramref name="draw"/>, the open hero first.</summary>
-    public Battle Fight(IEnumerable<Fighter> others, double draw = 0.5)
+    /// <param name="rules">Whose creatures can be called; none: the screen's own, which know nobody yet (GM9).</param>
+    public Battle Fight(IEnumerable<Fighter> others, double draw = 0.5, BattleRules? rules = null)
     {
-        var battle = new Battle(Rules, others.Prepend(You), () => draw);
+        var battle = new Battle(rules ?? Rules, others.Prepend(You), () => draw);
         Session.EnterBattle(battle);
         H.Frame();
         return battle;

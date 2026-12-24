@@ -176,7 +176,18 @@ sealed class StageFigures : IDisposable
         }
         var (_, machine, clips, _) = _library!.Value;
         var moves = BattleBeat.MovesOf(battle, fighter);
-        var figure = new StageFigure(_scene!.Root, fighter, built, SizeOf(built), node =>
+        var model = built.Actor.Model.Data;
+        var (size, drawn) = (1f, 1f);
+        if (look.Mannequin is null)
+            size = SizeOf(built.Plan.Body, model);
+        else
+        {
+            if (_library.Value.Looks.Bodies.GetValueOrDefault(look.Look.Body)?.Model is { } body)
+                size = SizeOf(body, null);
+            // Head and all it is as high as the average man times its size.
+            drawn = size * BattleView.Man / Portraits.HeightOf(model.RestPoints(Matrix4x4.Identity));
+        }
+        var figure = new StageFigure(_scene!.Root, fighter, built, size, drawn, node =>
         {
             var animator = BattleFigure.AnimatorOf(new AnimationStack(built.Skeleton), machine, clips, built.Plan.ItemSize);
             var figure = new BattleFigure(animator, node, moves);
@@ -184,30 +195,40 @@ sealed class StageFigures : IDisposable
             return figure;
         });
         _figures.Add(fighter.Id, figure);
-        Log.Info("Battle", $"{fighter.Name} on the stage: {look.Body}{WornGear.Said(built.Plan.Items.Count > 0 ? new FigureGear { Items = built.Plan.Items } : null)}");
+        Log.Info("Battle", $"{fighter.Name} on the stage: {look.Mannequin ?? look.Look.Body}{WornGear.Said(built.Plan.Items.Count > 0 ? new FigureGear { Items = built.Plan.Items } : null)}");
     }
 
-    HeroFigure Build(VirtualFileSystem data, LookHero look, FigureGear gear, Fighter fighter)
+    HeroFigure Build(VirtualFileSystem data, StageLook look, FigureGear gear, Fighter fighter)
     {
+        HeroFigure Holding(FigureGear? gear) => look.Mannequin is { } mannequin ? HeroFigure.Mannequin(_device, data, mannequin, gear, _shelf) : HeroFigure.Build(_device, data, look.Look, gear, _shelf);
         try
         {
-            return HeroFigure.Build(_device, data, look, gear, _shelf);
+            return Holding(gear);
         }
         catch (Exception problem) when (gear.Items.Count > 0 && problem is LookRefusedException or DataFileException or ArgumentException)
         {
             // The look alone refused as before, else the figure without what it can't hold.
-            var alone = HeroFigure.Build(_device, data, look, null, _shelf);
+            var alone = Holding(null);
             Log.Warning("Battle", $"{fighter.Name}: the gear can't be shown: {problem.Message}");
             return alone;
         }
     }
 
-    // A body's height at rest, beside the average man's, measured once for each body.
-    float SizeOf(HeroFigure built)
+    // A body's height at rest, beside the average man's, measured once for each body; one that isn't there to be measured is a man's.
+    float SizeOf(string body, ModelData? model)
     {
-        if (!_sizes.TryGetValue(built.Plan.Body, out var size))
-            _sizes[built.Plan.Body] = size = Portraits.HeightOf(built.Actor.Model.Data.RestPoints(Matrix4x4.Identity)) / BattleView.ManBody;
-        return size;
+        if (_sizes.TryGetValue(body, out var size))
+            return size;
+        try
+        {
+            size = Portraits.HeightOf((model ?? ModelData.Load(Data!, body)).RestPoints(Matrix4x4.Identity)) / BattleView.ManBody;
+        }
+        catch (Exception problem) when (problem is DataFileException or FileNotFoundException)
+        {
+            Log.Warning("Battle", $"a figure's size can't be measured: {problem.Message}");
+            size = 1;
+        }
+        return _sizes[body] = size;
     }
 
     /// <summary>The faces of the turn list and the cards (<see cref="StageFaces"/>), after either was written.</summary>

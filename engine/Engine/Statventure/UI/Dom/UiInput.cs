@@ -184,6 +184,7 @@ public sealed partial class UiInput
     public void PointerLeave()
     {
         PointerInside = false;
+        _tipMoved = true;
         SetTooltipObserved(false);
         ClearPageTooltip();
         if (_scrollbarPress is null)

@@ -33,19 +33,22 @@ public sealed record WeaponMoves(WeaponHold Hold, string Attack)
     /// <summary>The moves of <paramref name="weapon"/>; with <paramref name="offHandEmpty"/> a weapon made for it (the spear) is wielded in both hands.</summary>
     public static WeaponMoves Of(Weapon weapon, bool offHandEmpty)
     {
+        var item = weapon.Item?.Forge as ForgeWeaponItem;
+        var unforged = weapon.Item?.Forge as ForgePlaceholderItem;
         // Bare hands, and what a beast is born with.
-        if (weapon.Item?.Forge is not ForgeWeaponItem item)
+        if (item is null && unforged is null)
             return new(WeaponHold.Unarmed, "punch");
-        // Plasma Blade is a wand that cuts like a longsword.
-        var type = item.AttacksAs ?? weapon.Item.ForgedSpec?.Type;
+        // Plasma Blade is a wand that cuts like a longsword. Gear that isn't forged yet (the test enemies') is held as the first
+        // kind it may become, which it is named after.
+        var type = item is null ? unforged!.ForgedAs.FirstOrDefault() : item.AttacksAs ?? weapon.Item!.ForgedSpec?.Type;
         if (type is not null && PartModelPaths.Crossbows.Contains(type))
             return new(WeaponHold.Crossbow, "crossbow");
-        if (item.IsBow)
+        if (item?.IsBow ?? weapon.Type == "ranged")
             return new(WeaponHold.Bow, "bow");
         // The quarterstaff is a staff in the hands, though it is no caster's.
         if (type is "staff" or "wand" or "quarterstaff")
             return new(WeaponHold.Staff, "strike");
-        if (weapon.Handed == 2 || offHandEmpty && item.TwoHandedPrimaryBonus > 0)
+        if (weapon.Handed == 2 || offHandEmpty && item?.TwoHandedPrimaryBonus > 0)
             return new(WeaponHold.TwoHanded, "swing-two-handed");
         return new(WeaponHold.OneHanded, type switch { "dagger" => "stab", "rapier" or "spear" => "thrust", _ => "swing" });
     }

@@ -429,4 +429,31 @@ public class HeroFigureTests(GpuFixture gpu)
         // A refused look builds nothing either.
         Assert.Throws<LookRefusedException>(() => HeroFigure.Build(gpu.Device, data, sample.Look with { Body = "nobody" }));
     }
+
+    /// <summary>GM5-94: each of the six mannequins with gear as a look's figure has it: its one tone, what it holds in its own colours; what the data hasn't is refused by name.</summary>
+    [Fact]
+    public void AMannequinHoldsItsGearAndIsNobody()
+    {
+        using var shipped = new LiveViewData(shipped: true);
+        var data = shipped.Data;
+        var gear = new FigureGear
+        {
+            Items = [new FigureItem("models/humanoid/gear/sword", "socket.hand.R"), new FigureItem("models/humanoid/gear/shield", "socket.shield.L") { Palette = new Palette(new Dictionary<string, string> { ["wood"] = "#5a2a1e" }) }],
+            Colours = new Dictionary<string, string> { ["metal.base"] = "#80848c" },
+        };
+        foreach (var body in new[] { "human-male-slender", "human-male-average", "human-male-strong", "human-female-slender", "human-female-average", "human-female-strong" })
+        {
+            using var figure = HeroFigure.Mannequin(gpu.Device, data, $"{ItemPictures.MannequinFolder}/{body}", gear);
+            Assert.Equal((0, 2, 3), (figure.Actor.Garments.Count, figure.Actor.Items.Count, figure.Models.Count));
+            Assert.Equal(ItemPictures.MannequinPalette().Slots, figure.Actor.Palette!.Slots);
+            Assert.True(figure.Actor.Palette.NewStyle);
+            Assert.Equal([("socket.hand.R", figure.Skeleton.Find("socket.hand.R")), ("socket.shield.L", figure.Skeleton.Find("socket.shield.L"))],
+                figure.Actor.Items.Select(i => (i.Socket.Name, i.Socket.Node)));
+            Assert.All(figure.Actor.Items, i => Assert.True(i.Socket.Node >= 0 && !i.Palette!.NewStyle));
+            // Without a palette of its own an item has the gear's colours, as on a look's figure.
+            Assert.Equal(["metal.base", "wood"], figure.Actor.Items.Select(i => i.Palette!.Slots.Keys.Single()));
+        }
+        Assert.Equal(["the mannequin: no model \"models/anime/mannequins/nobody\"", "a garment: no model \"models/nothing\"", "an item on socket.hand.R: no model \"models/nothing-either\""],
+            Assert.Throws<LookRefusedException>(() => HeroFigure.Mannequin(gpu.Device, data, "models/anime/mannequins/nobody", new FigureGear { Garments = ["models/nothing"], Items = [new("models/nothing-either", "socket.hand.R")] })).Problems);
+    }
 }

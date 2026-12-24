@@ -20,7 +20,8 @@ namespace Statventure.Game.Tests;
 /// loader made every one <c>key-item</c>) and <c>shopAvailable</c> (it refused any but false), a consumable's <c>alchemy</c> and a
 /// poison's <c>element</c> (each must be what the record says without it), and the numbers of an effect that the old battle
 /// never read (<see cref="UnreadNumbers"/>). The three cures' texts and use outside a battle are the user's
-/// (GM6-12, GM5-25, <see cref="Cures"/>), and so is the Triage Pouch's text (GM6-23, <see cref="OldGameReference.Reworded"/>).
+/// (GM6-12, GM5-25, <see cref="Cures"/>), and so are the Triage Pouch's text (GM6-23) and "Accuracy" in place of "hit chance"
+/// (GM6-64; both <see cref="OldGameReference.Reworded"/>).
 /// </summary>
 static class OldItemFiles
 {
@@ -69,7 +70,7 @@ static class OldItemFiles
     static readonly Lazy<IReadOnlyList<(string Id, ItemArtifact Record)>> ArtifactList = new(() => Artifacts(OldGameReference.Reword(File.ReadAllText(ArtifactsFile))));
     static readonly Lazy<IReadOnlyList<(string Id, ItemKeyItem Record)>> KeyItemList = new(() => KeyItems(File.ReadAllText(KeyItemsFile)));
 
-    static readonly Lazy<IReadOnlyList<(string Id, ItemConsumable Record)>> ConsumableList = new(() => Consumables(File.ReadAllText(ConsumablesFile)));
+    static readonly Lazy<IReadOnlyList<(string Id, ItemConsumable Record)>> ConsumableList = new(() => Consumables(OldGameReference.Reword(File.ReadAllText(ConsumablesFile))));
     static readonly Lazy<IReadOnlyList<(string Id, ItemIngredient Record)>> IngredientList = new(() =>
         [.. AlchemyOracle.Ingredients.Select((raw, i) => Ingredient(raw, (i + 1) * 10, $"ingredient {i + 1}"))]);
     static readonly Lazy<IReadOnlyList<(string Id, AlchemyRecipe Record)>> RecipeList = new(() =>

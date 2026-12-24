@@ -143,11 +143,7 @@ public sealed class HeroFigure : IDisposable
     {
         gear ??= new FigureGear();
         var problems = new List<string>();
-        void Model(string path, string whose)
-        {
-            if (!data.Exists(path))
-                problems.Add($"{whose}: no model \"{path}\"");
-        }
+        void Model(string path, string whose) => Named(data, path, whose, problems);
         var body = LookData.Body(data, look.Body);
         if (body is null)
             problems.Add($"no look body \"{look.Body}\" ({LookNames.BodiesFolder}/{look.Body})");
@@ -195,25 +191,43 @@ public sealed class HeroFigure : IDisposable
                         problems.Add($"the {look.Race} has no {slot} colour \"{name}\"");
                 }
         }
+        Check(data, gear, problems);
+        foreach (var (slot, colour) in ColoursOf(gear))
+            colours[slot] = colour;
+        if (problems.Count > 0)
+            throw new LookRefusedException(problems);
+        return new FigurePlan(body!.Model, parts, gear.Garments, gear.Items, colours) { ItemSize = race?.ItemSize ?? 1 };
+    }
+
+    static void Named(VirtualFileSystem data, string path, string whose, List<string> problems)
+    {
+        if (!data.Exists(path))
+            problems.Add($"{whose}: no model \"{path}\"");
+    }
+
+    // The gear's models that the data hasn't.
+    static void Check(VirtualFileSystem data, FigureGear gear, List<string> problems)
+    {
         foreach (var garment in gear.Garments)
-            Model(garment, "a garment");
+            Named(data, garment, "a garment", problems);
         foreach (var item in gear.Items)
         {
-            Model(item.Model, $"an item on {item.Socket}");
+            Named(data, item.Model, $"an item on {item.Socket}", problems);
             foreach (var part in item.Parts)
-                Model(part.Model, $"a part of the item on {item.Socket}");
+                Named(data, part.Model, $"a part of the item on {item.Socket}", problems);
         }
+    }
+
+    static IEnumerable<KeyValuePair<string, string>> ColoursOf(FigureGear gear)
+    {
         foreach (var (slot, colour) in gear.Colours.OrderBy(c => c.Key, StringComparer.Ordinal))
         {
             if (LookNames.Slots.Contains(slot, StringComparer.Ordinal))
                 throw new ArgumentException($"the gear's colour for \"{slot}\": that slot is a look's (the gear's slots are its own, GM2-P7)", nameof(gear));
             if (!RenderStyle.IsColour(colour))
                 throw new ArgumentException($"the gear's colour for \"{slot}\": \"{colour}\" isn't a colour (#rrggbb)", nameof(gear));
-            colours[slot] = colour;
+            yield return new(slot, colour);
         }
-        if (problems.Count > 0)
-            throw new LookRefusedException(problems);
-        return new FigurePlan(body!.Model, parts, gear.Garments, gear.Items, colours) { ItemSize = race?.ItemSize ?? 1 };
     }
 
     /// <summary>A category's place in the maker's order (one that isn't a category after them all).</summary>
@@ -235,6 +249,29 @@ public sealed class HeroFigure : IDisposable
     public static HeroFigure Build(GpuDevice device, VirtualFileSystem data, LookHero look, FigureGear? gear = null, ModelShelf? shelf = null)
     {
         var plan = Resolve(data, look, gear);
+        return Build(device, data, plan, new Palette(plan.Colours), shelf);
+    }
+
+    /// <summary>
+    /// A plain mannequin (<see cref="ItemPictures.MannequinFolder"/>: nobody's face, hair or clothes) with <paramref name="gear"/>:
+    /// one of the fit bodies, which have the humanoids' skeleton, in its one tone. Refused and left unmade as a look's figure is.
+    /// </summary>
+    public static HeroFigure Mannequin(GpuDevice device, VirtualFileSystem data, string model, FigureGear? gear = null, ModelShelf? shelf = null)
+    {
+        gear ??= new FigureGear();
+        var problems = new List<string>();
+        Named(data, model, "the mannequin", problems);
+        Check(data, gear, problems);
+        if (problems.Count > 0)
+            throw new LookRefusedException(problems);
+        var colours = new Palette(ColoursOf(gear));
+        // (What it holds keeps its own colours and lines: the mannequin's palette is of the newer models' kind.)
+        var items = gear.Items.Select(item => item.Palette is null ? item with { Palette = colours } : item).ToList();
+        return Build(device, data, new FigurePlan(model, [], gear.Garments, items, new Dictionary<string, string>(gear.Colours)), ItemPictures.MannequinPalette(), shelf);
+    }
+
+    static HeroFigure Build(GpuDevice device, VirtualFileSystem data, FigurePlan plan, Palette palette, ModelShelf? shelf)
+    {
         var models = new List<Model>();
         try
         {
@@ -249,7 +286,7 @@ public sealed class HeroFigure : IDisposable
             // The body wears its parts and garments: with its skin they meet the ground a clip's contacts keep (GM2-P37), so
             // a clip bound to this skeleton keeps them on this figure as it is dressed; a new look or gear is a new figure.
             var skeleton = shelf?.SkeletonOf(body, garments) ?? new Skeleton(body.Data, garments.Select(g => g.Data));
-            var actor = new Actor(body, new Animator(new AnimationStack(skeleton))) { Palette = new Palette(plan.Colours) };
+            var actor = new Actor(body, new Animator(new AnimationStack(skeleton))) { Palette = palette };
             foreach (var garment in garments)
                 actor.Garments.Add(new ActorGarment(garment, new Garment(garment.Data, skeleton)));
             // Each item on its socket at the race's size in the hand (Q82), a composite one with its parts, its palette and its

@@ -17,6 +17,19 @@ body.in-combat-view { padding-left: 0; }
 .battle-stage.has-figures .battle-scenery { background: linear-gradient(#86c2e6, #e3f2f2 47%); }
 .battle-stage.has-figures .battle-actor-shadow { visibility: hidden; }
 
+/* A crowd (GM5-87): more of a side than the narrowest plates have room for beside each other (BattlePlaces.RoomOf). Its plates are the bars alone, no wider than their
+   room; whoever is pointed at, chosen or has the turn has the name under them, in one box over the others' (the name's own, out of the flow: nothing moves as it comes and goes). */
+.battle-actor.is-crowded .battle-actor-plate { box-sizing: border-box; width: max(16px, calc(var(--plate-room) - 2px)); min-width: 0; padding: 3px; }
+.battle-actor.is-crowded .battle-actor-name { position: absolute; z-index: -1; top: 0; left: 50%; box-sizing: border-box; width: max-content; min-width: 100%; max-width: 160px; padding: 10px 6px 4px; border-radius: 5px; background: rgba(24, 20, 16, 0.78); box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25); transform: translateX(-50%); visibility: hidden; }
+.battle-actor.is-crowded.team-ally .battle-actor-name { padding-top: 15px; }
+.battle-actor.is-crowded:is(:hover, :focus-visible, .is-current, .is-targeted) .battle-actor-plate { z-index: calc(var(--depth, 10) + 400); background: none; box-shadow: none; }
+.battle-actor.is-crowded:is(:hover, :focus-visible, .is-current, .is-targeted) .battle-actor-name { visibility: visible; }
+.battle-actor.is-crowded.is-targeted .battle-actor-name { box-shadow: 0 0 0 2px #ffd56a, 0 0 10px rgba(255, 213, 106, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25); }
+.battle-actor.is-crowded.is-targeted.team-ally .battle-actor-name { box-shadow: 0 0 0 2px #9fe0a8, 0 0 10px rgba(150, 230, 160, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25); }
+
+/* "Victory" and "Defeat" are gone after 1.4 s as every banner is (GM5-91; BeatTimes.Banner): the old sheet had 2.4 for them, its script took them away in the middle of it. */
+.battle-banner.is-victory.is-showing, .battle-banner.is-defeat.is-showing { animation-duration: 1.4s; }
+
 /* What each hero learned (GM5-27), one under the other; a hero alone as the old window's single number. */
 #combat-loot-exp { display: grid; gap: 4px; }
 

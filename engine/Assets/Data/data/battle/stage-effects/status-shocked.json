@@ -1,0 +1,71 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "shocks",
+      "every": 0.08,
+      "size": 1.6,
+      "place": [
+        0,
+        1.05,
+        0.55
+      ],
+      "rounds": 2,
+      "colours": {
+        "bolt": "#f2c62e",
+        "core": "#fff8d8"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.16,
+      "colour": "#fff3b0",
+      "share": 0.3,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.32,
+      "lasts": 0.16,
+      "colour": "#fff3b0",
+      "share": 0.3,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.72,
+      "lasts": 0.16,
+      "colour": "#fff3b0",
+      "share": 0.3,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 1.04,
+      "lasts": 0.16,
+      "colour": "#fff3b0",
+      "share": 0.3,
+      "eases": 0
+    }
+  ],
+  "repeats": 1.44,
+  "stillAt": 0,
+  "stillFor": 0,
+  "icon": {
+    "drawing": "icon-shocked",
+    "colours": {
+      "back": "#f3e6c4",
+      "ink": "#2a1a14",
+      "bolt": "#f2c62e"
+    }
+  }
+}

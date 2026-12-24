@@ -470,6 +470,14 @@ public class BattleFigureTests
         Assert.Equal(new WeaponMoves(WeaponHold.TwoHanded, "swing-two-handed"), WeaponMoves.Of(Unknown("staff"), false));
         // A wand in its making, a sword in the hand: the item says what it attacks as.
         Assert.Equal(new WeaponMoves(WeaponHold.OneHanded, "swing"), WeaponMoves.Of(Forged(ItemRulesTests.Rules.Forge.GenerateMasterwork("plasma-blade", 30, () => 0.5)!, "wand"), true));
+        // Gear that isn't forged yet is held as the first it may become.
+        Weapon Unforged(string id) => ItemRulesTests.Rules.Get(id)! is var item ? new(item.Name, item.Type, item.Handed ?? 1, item) : null!;
+        Assert.Equal(new WeaponMoves(WeaponHold.OneHanded, "swing"), WeaponMoves.Of(Unforged("forge-weapon-1-longsword+rapier"), true));
+        Assert.Equal(new WeaponMoves(WeaponHold.OneHanded, "thrust"), WeaponMoves.Of(Unforged("forge-weapon-1-rapier+longsword"), true));
+        Assert.Equal(new WeaponMoves(WeaponHold.TwoHanded, "swing-two-handed"), WeaponMoves.Of(Unforged("forge-weapon-2-greataxe"), true));
+        Assert.Equal(new WeaponMoves(WeaponHold.Bow, "bow"), WeaponMoves.Of(Unforged("forge-weapon-2-shortbow"), false));
+        Assert.Equal(new WeaponMoves(WeaponHold.Crossbow, "crossbow"), WeaponMoves.Of(Unforged("forge-weapon-1-crossbow"), true));
+        Assert.Equal(new WeaponMoves(WeaponHold.Staff, "strike"), WeaponMoves.Of(Unforged("forge-weapon-2-staff"), true));
         // Each hold and blow is the machine's own.
         var states = Data.Value.Machine.Layers.Single(l => l.Name == "action").States.Select(s => s.Name).ToHashSet();
         Assert.All(expected.Values.Select(v => v.Item2).Append("punch").Append(WeaponMoves.OffHand), attack => Assert.Contains(attack, states));

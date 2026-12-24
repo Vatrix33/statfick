@@ -8,7 +8,7 @@
   "name": "Hawkwind Fletch",
   "rarity": "epic",
   "priceSilver": 16000,
-  "description": "Ranged weapon power +18% and ranged hit chance +10.",
+  "description": "Ranged weapon power +18% and ranged Accuracy +10.",
   "effects": [
     {
       "$type": "effect.weapon-power-percent",

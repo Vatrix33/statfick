@@ -45,8 +45,8 @@ sealed class StagedBattle : IDisposable
         var party = new[] { ("Mira Fenwick", "elf", Staff), ("Torvald", "dwarf", Sword), ("Osha", "goliath", Sword), ("Pip", "hobbit", null), ("Sereth", "dark-elf", Sword), ("Karsk", "lizardman", Sword), ("Nerida", "merfolk", Staff) };
         var kinds = new[] { "Bandit Captain", "Bandit", "Adult Wolf", "Goblin", "Highway Bandit", "Bandit Archer" };
         S.Fight([.. Enumerable.Range(0, companions).Select(i => S.Companion($"ally-{i + 1}", party[i % party.Length].Item1, party[i % party.Length].Item2, party[i % party.Length].Item3)),
-            .. Enumerable.Range(0, enemies).Select(i => TestEnemies.Fighters(TestEnemies.All.Single(e => e.Name == kinds[i % kinds.Length]), 1).Single() is var one
-                ? new Fighter($"enemy-{i + 1}", enemies > kinds.Length ? $"{one.Name} {i / kinds.Length + 1}" : one.Name, BattleSide.Enemies, one.Sheet) { Traits = one.Traits } : one)]);
+            .. Enumerable.Range(0, enemies).Select(i => (Id: $"enemy-{i + 1}", Kind: TestEnemies.All.Single(e => e.Name == kinds[i % kinds.Length])))
+                .Select(one => new Fighter(one.Id, one.Kind.Name, BattleSide.Enemies, one.Kind.Sheet) { Traits = one.Kind.Traits })]);
     }
 
     /// <summary>The window's frame, painted as the program paints it.</summary>

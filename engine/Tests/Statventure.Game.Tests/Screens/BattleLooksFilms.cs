@@ -155,6 +155,16 @@ public partial class BattleLooksFilms(GpuFixture gpu)
         }
     }
 
+    static void Lose(StagedBattle b, double amount) => ElementScenes.Hurt(b.S.Battle.Find("enemy-1")!, b.S.Battle.Find("enemy-1")!.Sheet.Hp - amount);
+
+    /// <summary>The hero's sword hits the enemy.</summary>
+    static void Hurt(StagedBattle b, double amount, bool critical)
+    {
+        Lose(b, amount);
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Longsword, false, critical),
+            new HpLost("enemy-1", amount, 0, null, new Cause(CauseKind.Item, "longsword", "Longsword"), "player"));
+    }
+
     [Fact]
     public void Taken()
     {
@@ -163,13 +173,6 @@ public partial class BattleLooksFilms(GpuFixture gpu)
         using var studio = new Studio(gpu.Device, folder);
         var two = new Cut(215, 130, 540, 380);
         var foe = new Cut(400, 150, 390, 330);
-        void Lose(StagedBattle b, double amount) => ElementScenes.Hurt(b.S.Battle.Find("enemy-1")!, b.S.Battle.Find("enemy-1")!.Sheet.Hp - amount);
-        void Hurt(StagedBattle b, double amount, bool critical)
-        {
-            Lose(b, amount);
-            Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Longsword, false, critical),
-                new HpLost("enemy-1", amount, 0, null, new Cause(CauseKind.Item, "longsword", "Longsword"), "player"));
-        }
         void Nothing(StagedBattle b) { }
         var burning = new TimedEffect("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []));
         void Burn(StagedBattle b)
@@ -228,7 +231,7 @@ public partial class BattleLooksFilms(GpuFixture gpu)
             }
     }
 
-    /// <summary>What sixteen fighters who all burn cost a frame, beside nobody burning: written to <c>costs.txt</c> in the same folder.</summary>
+    /// <summary>What sixteen fighters cost a frame who all burn, or bear four statuses each, beside none: written to <c>costs.txt</c> in the same folder.</summary>
     [Fact]
     public void Costs()
     {
@@ -236,18 +239,19 @@ public partial class BattleLooksFilms(GpuFixture gpu)
             return;
         using var data = new LiveViewData(shipped: true);
         using var files = Data();
-        var burning = new TimedEffect("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []));
+        // (Every status but the good one and the frozen, whose bearers are few.)
+        string[] each = [.. BattleElementsRecordTests.Game.Statuses.Keys.Except(["blessed", "frozen"])];
         List<string> lines = [];
         using var b = new StagedBattle(gpu.Device, 1440, 950, data: data, files: files);
         b.Fight(7, 8);
         Rest(b);
-        foreach (var burn in new[] { false, true, false, true, false, true })
+        foreach (var (what, many) in Enumerable.Repeat(new[] { ("none", 0), ("burning", 1), ("four", 4) }, 3).SelectMany(round => round))
         {
             foreach (var fighter in b.S.Battle.Fighters)
                 fighter.Effects = [];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
-            foreach (var fighter in b.S.Battle.Fighters)
-                fighter.Effects = burn ? [burning] : [];
+            foreach (var (i, fighter) in b.S.Battle.Fighters.Index())
+                fighter.Effects = [.. Enumerable.Range(0, many).Select(k => Bears(many == 1 ? "burning" : each[(i + k * 3) % each.Length]))];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
             b.H.Wait(1.5);
             var (own, scene, drawn) = (new List<double>(), new List<double>(), new List<double>());
@@ -273,7 +277,7 @@ public partial class BattleLooksFilms(GpuFixture gpu)
             }
             static double Middle(List<double> of) => of.Order().ElementAt(of.Count / 2);
             lines.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{(burn ? "burning" : "none"),-7} {b.Figures.Effects.Count} seen: its own {Middle(own):0.000} ms and {garbage / 60} bytes, the scene {Middle(scene):0.0} ms, drawn {Middle(drawn):0} ms, {b.Figures.Scene!.View.Items.Count} items"));
+                $"{what,-7} {b.Figures.Effects.Count} seen: its own {Middle(own):0.000} ms and {garbage / 60} bytes, the scene {Middle(scene):0.0} ms, drawn {Middle(drawn):0} ms, {b.Figures.Scene!.View.Items.Count} items"));
         }
         File.WriteAllLines(Path.Combine(folder, "costs.txt"), lines);
     }

@@ -1,0 +1,41 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "light",
+          "outline": "M0 -26 L5.9 -5.9 L26 0 L5.9 5.9 L0 26 L-5.9 5.9 L-26 0 L-5.9 -5.9 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "light",
+          "outline": "M0 -49 L9.4 -9.4 L49 0 L9.4 9.4 L0 49 L-9.4 9.4 L-49 0 L-9.4 -9.4 Z M17 -17 L11.5 0 L17 17 L0 11.5 L-17 17 L-11.5 0 L-17 -17 L-0 -11.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "light",
+          "outline": "M0 -40 L6.3 -6.3 L40 0 L6.3 6.3 L0 40 L-6.3 6.3 L-40 0 L-6.3 -6.3 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "light",
+          "outline": "M0 -18 L3.3 -3.3 L18 0 L3.3 3.3 L0 18 L-3.3 3.3 L-18 0 L-3.3 -3.3 Z"
+        }
+      ]
+    }
+  ]
+}

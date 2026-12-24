@@ -8,6 +8,7 @@ using Statventure.Game.Screens.Shops;
 using Statventure.Game.Settings;
 using Statventure.Game.Sounds;
 using Statventure.Packs;
+using Statventure.Tests.Infrastructure;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Tests;
@@ -500,6 +501,131 @@ public class ApothecaryScreenTests
 
         bool Bubbles() => w.Q(Panel).HasClass("is-brewing");
     }
+
+    /// <summary>
+    /// GM6-48: the brewed potion comes up over the pot while it bubbles, fades, and is gone with that. Where it stands it covers no
+    /// word, no button and no box; while it comes up, it does so behind the field's line, and from no lower than that.
+    /// </summary>
+    [Theory]
+    [InlineData(1440, 950, 1f)]
+    [InlineData(1280, 720, 1f)]
+    [InlineData(1280, 720, 1.65f)]
+    [InlineData(820, 600, 1f)]
+    [InlineData(820, 600, 1.65f)]
+    public void WhatWasBrewedComesUpOverThePot(float width, float height, float scale)
+    {
+        using var w = new ShopWindow(width, height, scale, hero: ShopWindow.Hero([Mint, Berry, Reed, Mint, Berry, Reed]));
+        w.OpenApothecary("brewing");
+        w.Press(Use(Health));
+        Assert.Null(Brewed(w));
+        w.Press(Brew);
+        Assert.Equal("still " + Health, w.Views.Shown[Brewed(w)!]);
+        Assert.True(w.Q(".cauldron-brewed").HasClass("item-rarity-common"));
+        // For the eye alone: the message names it. And the pointer goes through it.
+        Assert.Equal("true", w.Q(".cauldron-brewed").GetAttribute("aria-hidden"));
+        var zoom = w.Document.Zoom;
+        var words = LaidOut.TextFragments(w.Document).Where(text => text.Key.Parent!.IsDescendantOf(w.Q("#apothecary-modal")))
+            .SelectMany(text => text.Value.Select(line => (text.Key.Text, Line: new RectF(line.X / zoom, line.Y / zoom, line.Width / zoom, line.Height / zoom)))).ToList();
+        Assert.Contains(words, word => word.Text == "Three ingredients");
+        var field = w.Q(Field).GetBoundingClientRect();
+        var (opacities, top) = (new List<float>(), float.MaxValue);
+        while (Brewed(w) is { } potion && opacities.Count < 100)
+        {
+            var place = potion.GetBoundingClientRect();
+            opacities.Add(potion.Style!.Opacity);
+            Assert.True(place.Bottom <= field.Bottom + 1 && place.Top <= top + 0.01f, $"{opacities.Count}: {place} over {field}");
+            top = place.Top;
+            Assert.Equal(field.Center.X, place.Center.X, 0.6f);
+            Assert.False(w.Document.HitTest(place.Center * zoom)?.Element.IsDescendantOf(w.Q(".cauldron-brewed")));
+            if (potion.Style.Opacity == 1)
+            {
+                Assert.True(MathF.Abs(place.Width - 42) + MathF.Abs(place.Height - 42) < 0.1f, $"{place}");
+                foreach (var other in w.Q(Panel).Descendants().Where(e => e.Tag == "button"))
+                    Assert.True(place.Intersect(other.GetBoundingClientRect()).IsEmpty, $"{place} lies over \"{other.TextContent}\" {other.GetBoundingClientRect()}");
+                Assert.All(words, word => Assert.True(place.Intersect(word.Line).IsEmpty, $"{place} lies over \"{word.Text}\" {word.Line}"));
+            }
+            w.H.Frame();
+        }
+        // 1.2 s: it comes up, stands, fades, and nothing flashes up at the end.
+        Assert.InRange(opacities.Count, 70, 74);
+        Assert.InRange(opacities.Count(opacity => opacity == 1), 20, 40);
+        Assert.InRange(opacities[0], 0, 0.1f);
+        Assert.InRange(opacities[^1], 0, 0.1f);
+        Assert.DoesNotContain(w.Views.Shown.Keys, surface => surface.Document is null);
+        Assert.False(w.Q(Panel).HasClass("is-brewing"));
+    }
+
+    /// <summary>GM6-66: what turns off under the resting pointer says why only when the pointer has moved; its reason covered the message.</summary>
+    [Fact]
+    public void WhatTurnsOffUnderTheRestingPointerSaysWhyAfterAMove()
+    {
+        using var w = Window(Mint, Berry, Reed);
+        w.OpenApothecary("brewing");
+        w.Click(Herb(Mint));
+        w.Click(Herb(Berry));
+        w.Click(Herb(Reed));
+        w.H.Wait(2);
+        Assert.Equal("You have no more Riverreed.", w.Q(Herb(Reed)).GetAttribute("title"));
+        Assert.Null(w.S.Find("sv-tooltip"));
+        w.Click(Brew);
+        w.H.Wait(2);
+        Assert.Equal("Fill all three boxes first.", w.Q(Brew).GetAttribute("title"));
+        Assert.Null(w.S.Find("sv-tooltip"));
+        w.H.Move(w.H.Middle(w.Q(Brew)) + new Vector2(3, 0));
+        w.H.Wait(1);
+        Assert.Equal("Fill all three boxes first.", w.Q("sv-tooltip").TextContent);
+    }
+
+    [Fact]
+    public void WithoutMotionTheBrewedPotionStandsOverThePot()
+    {
+        using var w = Window(Mint, Berry, Reed);
+        w.Document.SetViewport(1440, 950, reducedMotion: true);
+        w.OpenApothecary("brewing");
+        w.Press(Use(Health));
+        w.Press(Brew);
+        var place = Brewed(w)!.GetBoundingClientRect();
+        Assert.Equal(42, place.Width, 0.1f);
+        var frames = 0;
+        for (; Brewed(w) is { } potion && frames < 100; frames++)
+        {
+            Assert.Equal((place, 1f), (potion.GetBoundingClientRect(), potion.Style!.Opacity));
+            w.H.Frame();
+        }
+        Assert.InRange(frames, 70, 74);
+    }
+
+    [Fact]
+    public void TheBrewedPotionMakesRoomForTheNextOne()
+    {
+        using var w = Window(Mint, Berry, Reed, Mint, Berry, Reed, Mint);
+        w.OpenApothecary("brewing");
+        w.Press(Use(Health));
+        w.Press(Brew);
+        w.H.Wait(0.6);
+        var first = Brewed(w)!;
+        Assert.Equal(1, first.Style!.Opacity);
+        // A box or two filled leaves it; all three show what they make in its place, and the pot goes on.
+        w.Press(Herb(Mint));
+        w.Press(Herb(Berry));
+        Assert.Same(first, Brewed(w));
+        w.Press(Herb(Reed));
+        Assert.Null(Brewed(w));
+        Assert.True(w.Q(Panel).HasClass("is-brewing"));
+        // The second one comes up anew, and has its own moment.
+        w.Press(Brew);
+        Assert.InRange(Brewed(w)!.Style!.Opacity, 0, 0.2f);
+        w.H.Wait(1);
+        Assert.NotNull(Brewed(w));
+        // Gone with the window, and its picture let go.
+        w.H.Key("Escape", "Escape");
+        Assert.Empty(w.Views.Shown);
+        w.OpenApothecary("brewing");
+        Assert.Null(Brewed(w));
+    }
+
+    /// <summary>The picture over the pot.</summary>
+    static UiElement? Brewed(ShopWindow w) => w.S.Find(".cauldron-brewed surface");
 
     [Fact]
     public void TheBoxesKeepWhatLiesInThemUntilTheWindowCloses()
