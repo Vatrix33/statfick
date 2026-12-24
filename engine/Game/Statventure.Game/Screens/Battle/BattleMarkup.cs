@@ -23,6 +23,7 @@ static class BattleMarkup
         <section id="combat-view" class="combat-view" aria-label="Combat" data-battle-ui="stage" hidden>
           <header class="combat-header"><button id="combat-sheet-button" class="spellbook-button combat-view-toggle" type="button">Character sheet</button><h1>Field of <em>battle</em></h1><span id="combat-outcome" role="status"></span></header>
           <section id="battle-stage" class="battle-stage" aria-label="Battlefield">
+            <div class="battle-scenery" id="battle-scenery" aria-hidden="true"><surface id="battle-figures-rest" hidden></surface><surface id="battle-figures"></surface></div>
             <div class="battle-field" id="battle-field"></div>
             <div class="battle-fx" id="battle-fx" aria-hidden="true"></div>
             <aside class="battle-turns" aria-labelledby="battle-turns-title"><p class="battle-turns-title" id="battle-turns-title">Turn order</p><ol id="battle-turn-list"></ol></aside>
@@ -118,7 +119,7 @@ static class BattleMarkup
 
     /// <summary>
     /// A fighter on the stage (the old <c>createActor</c>): its plate, its status icons, its marker and its shadow, and the
-    /// place of its figure (<c>.battle-actor-body</c>, empty until step C4). Pressing it chooses it as the target.
+    /// place its figure had on the old stage (<c>.battle-actor-body</c>, empty: the figures are the 3D stage's). Pressing it chooses it as the target.
     /// </summary>
     public static string Actor(Fighter fighter) =>
         $"<button type=\"button\" class=\"battle-actor {Team(fighter)}\" data-combat-target=\"{E(fighter.Id)}\" title=\"{E(fighter.Name)}\">"
@@ -146,12 +147,12 @@ static class BattleMarkup
 
     /// <summary>A place in the turn list: who, and "Now" or how many turns away.</summary>
     public static string Turn(Fighter fighter, int index) =>
-        $"<li class=\"{(index == 0 ? "is-now " : "")}{Team(fighter)}\"><span class=\"battle-turn-portrait\" aria-hidden=\"true\">{Portrait(fighter)}</span>"
+        $"<li class=\"{(index == 0 ? "is-now " : "")}{Team(fighter)}\"><span class=\"battle-turn-portrait\" data-face=\"{E(fighter.Id)}\" aria-hidden=\"true\">{Portrait(fighter)}</span>"
         + $"<span class=\"battle-turn-name\">{E(fighter.Name)}</span><small>{(index == 0 ? "Now" : index)}</small></li>";
 
     /// <summary>
-    /// What stands in a portrait's disc until step C4 draws the figure in it (<see cref="Initials"/>): it tells the turns
-    /// apart in a narrow stage, where the list has no names.
+    /// What stands in a portrait's disc where its fighter has no figure, whose face <see cref="StageFaces"/> puts there: it
+    /// tells the turns apart in a narrow stage, where the list has no names.
     /// </summary>
     static string Portrait(Fighter fighter) => $"<span class=\"battle-initials\">{E(Initials(fighter.Name))}</span>";
 
@@ -173,7 +174,7 @@ static class BattleMarkup
         var meta = fighter.IsHero ? $"{(race is null ? "Adventurer" : SheetTexts.RaceName(race))} · Level {BattleTexts.Number(fighter.Sheet.Level)}" : "Summoned ally";
         var badges = string.Join(" · ", battle.GatheredBy(fighter).Select(BattleTexts.Charges)
             .Concat(fighter.Effects.Select(effect => BattleTexts.Effect(effect, fighter, battle.Current == fighter))).Distinct());
-        return $"<div class=\"combatant-heading\"><span class=\"combatant-portrait\" aria-hidden=\"true\">{Portrait(fighter)}</span><div><h2>{E(fighter.Name)}</h2><p class=\"combatant-meta\">{E(meta)}</p></div></div>"
+        return $"<div class=\"combatant-heading\"><span class=\"combatant-portrait\" data-face=\"{E(fighter.Id)}\" aria-hidden=\"true\">{Portrait(fighter)}</span><div><h2>{E(fighter.Name)}</h2><p class=\"combatant-meta\">{E(meta)}</p></div></div>"
             + Resource("HP", "", fighter.Sheet.Hp, fighter.MaxHp ?? 1) + Resource("Mana", " mana", fighter.Sheet.Mana, fighter.MaxMana ?? 1)
             + $"<dl>{Row("Armor", values.Armor)}{Row("Evasion", values.Evasion)}{Row("Speed", values.Attributes.Speed)}</dl>"
             + (badges.Length > 0 ? $"<p class=\"combat-buffs\" title=\"{E(badges)}\">{E(badges)}</p>" : "");

@@ -74,6 +74,9 @@ public sealed partial class BattleScreen : IGameScreen
         var document = _document = ui.Document;
         document.Body.Append(_view = Markup.Element(BattleMarkup.View));
         _stage = new(document);
+        _stage.HeroLook = () => parts.Session.Current?.Look;
+        if (ui.Host is { } host)
+            _stage.Figures = new(parts.Game.Gpu, host.Views, document, () => document.Files, _stage.Pace);
         _stage.Rested += GoOn;
         var field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
@@ -320,6 +323,7 @@ public sealed partial class BattleScreen : IGameScreen
         // Over, nothing is forecast: only whose turn it ended in, as the old list.
         var turns = battle.Forecast(10);
         Write(_turns!, string.Concat((_acting is { } acting ? turns.Prepend(acting) : turns).Select((id, index) => BattleMarkup.Turn(battle.Find(id)!, index))));
+        _stage.Figures?.ShowFaces(_view!.Descendants().Where(element => element.HasAttribute("data-face")));
 
         // The bar is the one's whose turn the player has, else the hero's.
         var moved = Moved(battle);

@@ -1,0 +1,204 @@
+using System.Numerics;
+using Statventure.Game.Data.Battles;
+using Statventure.Game.Figures;
+using Statventure.Render3D;
+using Statventure.Scene;
+using Statventure.UI.Style;
+
+namespace Statventure.Game.Screens.Battle;
+
+/// <summary>
+/// One fighter's figure on the stage (GM5 step C4): where it stands and which way it looks. It goes to its place as its plate
+/// does (<c>game.css</c>: 420 ms, "ease"), dashes to a foe and back, dodges, runs away, all in px of the stage like its place
+/// (<see cref="BattlePlaces"/>), and is put on the ground there (<see cref="BattleView"/>). What it does with its body is
+/// <see cref="BattleFigure"/>'s.
+/// </summary>
+sealed class StageFigure
+{
+    /// <summary>How far a figure is turned from the side toward the viewer, degrees, so that its face and its weapon are seen.</summary>
+    public const float Toward = 24;
+
+    /// <summary>How fast it turns, degrees a second.</summary>
+    const float Turns = 720;
+
+    /// <summary>The step aside from a miss, px: back and up the stage, there after <see cref="DodgeOut"/> of its time (the old <c>miss</c>).</summary>
+    static readonly Vector2 DodgeStep = new(18, -6);
+    const double DodgeOut = .4;
+
+    /// <summary>A newcomer grows to its size from this share of it (the old <c>summon</c>'s).</summary>
+    const float Small = .6f;
+    static readonly TimingFunction Grows = new(.2f, 1.4f, .4f, 1);
+
+    readonly SceneNode _place, _facing;
+    readonly float _side;
+    Vector2 _from, _to, _at;
+    float _fromScale, _toScale;
+    double _moved = BeatTimes.Move, _dodged = BeatTimes.Dodge, _grown = BeatTimes.Appear;
+    (Vector2 From, Vector2 To, double Takes, TimingFunction Easing) _way = (default, default, 0, TimingFunction.Linear);
+    double _gone;
+    Vector2 _away;
+    float _yaw, _yawTo;
+    bool _placed;
+
+    /// <param name="built">Its models, its own until it goes.</param>
+    /// <param name="play">What plays it on the node given.</param>
+    public StageFigure(SceneNode root, Fighter fighter, HeroFigure built, float size, Func<SceneNode, BattleFigure> play)
+    {
+        Fighter = fighter;
+        Built = built;
+        Size = size;
+        _side = fighter.Side == BattleSide.Party ? 1 : -1;
+        _place = root.Add(fighter.Id);
+        _facing = _place.Add("facing");
+        _play = play;
+        Moves = Begin();
+        _yaw = _yawTo = Rests;
+    }
+
+    readonly Func<SceneNode, BattleFigure> _play;
+    SceneNode? _own;
+
+    public Fighter Fighter { get; }
+    public HeroFigure Built { get; }
+
+    /// <summary>Its size beside the average man's.</summary>
+    public float Size { get; }
+
+    /// <summary>What it does.</summary>
+    public BattleFigure Moves { get; private set; }
+
+    /// <summary>The figure drawn.</summary>
+    public Actor Actor { get; private set; } = null!;
+
+    /// <summary>Where its place is now, px, and its scale there: its rings lie there.</summary>
+    public (Vector2 At, float Scale) Place
+    {
+        get
+        {
+            var share = TimingFunction.Ease.Apply((float)(_moved / BeatTimes.Move));
+            return (Vector2.Lerp(_from, _to, share), float.Lerp(_fromScale, _toScale, share));
+        }
+    }
+
+    /// <summary>Whether it is to be seen.</summary>
+    public bool Hidden { get => _place.Hidden; set => _place.Hidden = value; }
+
+    /// <summary>Whether it has run away.</summary>
+    public bool Fled { get; private set; }
+
+    // Along the stage, turned a little to the viewer.
+    float Rests => _side * (90 - Toward);
+
+    // A new body on the same place: standing, whatever the one before did (no clip raises a fallen one).
+    BattleFigure Begin()
+    {
+        if (_own is not null)
+        {
+            _own.Detach(Actor);
+            _own.Remove();
+        }
+        _own = _facing.Add("figure");
+        var moves = _play(_own);
+        var actor = new Actor(Built.Actor.Model, moves.Animator) { Palette = Built.Actor.Palette, Ground = Built.Actor.Ground, SpringPresets = Built.Actor.SpringPresets };
+        actor.Garments.AddRange(Built.Actor.Garments);
+        actor.Items.AddRange(Built.Actor.Items);
+        Actor = _own.Attach(actor);
+        return moves;
+    }
+
+    /// <summary>It stands again after a fall.</summary>
+    public void Rise() => Moves = Begin();
+
+    /// <summary>Its place; <paramref name="glides"/>: it goes there, else it is there at once.</summary>
+    public void Stand(BattlePlace place, bool glides)
+    {
+        if (_placed && glides)
+        {
+            (_from, _fromScale) = Place;
+            _moved = 0;
+        }
+        else
+            _moved = BeatTimes.Move;
+        (_to, _toScale, _placed) = (place.Ground, place.Scale, true);
+    }
+
+    /// <summary>It leaves its place by <paramref name="way"/> px (zero: it comes back) within <paramref name="seconds"/>.</summary>
+    public void Go(Vector2 way, double seconds, TimingFunction easing)
+    {
+        _way = (_away, way, seconds, easing);
+        _gone = 0;
+    }
+
+    /// <summary>It turns to look along <paramref name="way"/> (px on the stage); none: as it stands.</summary>
+    public void Look(Vector2? way)
+    {
+        if (way is not { } along)
+        {
+            _yawTo = Rests;
+            return;
+        }
+        var there = BattleView.GroundAt(along, 1, 1) - BattleView.GroundAt(Vector2.Zero, 1, 1);
+        if (there.LengthSquared() > 0)
+            _yawTo = MathF.Atan2(there.X, there.Z) * 180 / MathF.PI;
+    }
+
+    /// <summary>A miss: a step aside and back.</summary>
+    public void Dodge() => _dodged = 0;
+
+    /// <summary>It joins the battle: it grows to its size.</summary>
+    public void Appear() => _grown = 0;
+
+    /// <summary>It runs from the battle: off the stage <paramref name="width"/> px wide.</summary>
+    public void Flee(float width, double seconds)
+    {
+        Fled = true;
+        Moves.Fleeing = true;
+        Go(new(-_side * width * .6f, 0), seconds, TimingFunction.EaseIn);
+    }
+
+    /// <summary>Everything it was doing is over at once.</summary>
+    public void Still()
+    {
+        (_moved, _dodged, _grown) = (BeatTimes.Move, BeatTimes.Dodge, BeatTimes.Appear);
+        _gone = _way.Takes;
+        _away = _way.To;
+        if (!Fled)
+        {
+            _away = default;
+            _way = default;
+            _way.Easing = TimingFunction.Linear;
+            _yawTo = Rests;
+        }
+        _yaw = _yawTo;
+        // Past every clip.
+        Moves.Animator.Advance(3);
+    }
+
+    /// <summary>Goes on by <paramref name="seconds"/> of the stage's clock, on a stage of this size.</summary>
+    public void Advance(double seconds, float width, float height)
+    {
+        if (!_placed)
+            return;
+        _moved = Math.Min(BeatTimes.Move, _moved + seconds);
+        _dodged = Math.Min(BeatTimes.Dodge, _dodged + seconds);
+        _grown = Math.Min(BeatTimes.Appear, _grown + seconds);
+        _gone = Math.Min(_way.Takes, _gone + seconds);
+        _away = _way.Takes <= 0 ? _way.To : Vector2.Lerp(_way.From, _way.To, _way.Easing.Apply((float)(_gone / _way.Takes)));
+        var turn = _yawTo - _yaw;
+        _yaw += Math.Clamp(turn, -(float)seconds * Turns, (float)seconds * Turns);
+
+        var (at, scale) = Place;
+        var dodge = (float)(_dodged / BeatTimes.Dodge);
+        dodge = dodge < DodgeOut ? dodge / (float)DodgeOut : (1 - dodge) / (1 - (float)DodgeOut);
+        _at = at + _away + new Vector2(-_side * DodgeStep.X, DodgeStep.Y) * dodge;
+        var grown = _grown >= BeatTimes.Appear ? 1 : float.Lerp(Small, 1, (float)Grows.Evaluate(_grown / BeatTimes.Appear, false));
+        _place.SetLocal(BattleView.GroundAt(_at, width, height), Quaternion.Identity, new Vector3(BattleView.FigureScale(scale / Size, height) * grown));
+        _facing.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, _yaw * MathF.PI / 180);
+    }
+
+    public void Dispose()
+    {
+        _place.Remove();
+        Built.Dispose();
+    }
+}

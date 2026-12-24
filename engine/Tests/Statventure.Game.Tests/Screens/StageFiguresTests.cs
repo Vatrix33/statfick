@@ -1,0 +1,524 @@
+using System.Globalization;
+using System.Numerics;
+using Statventure.Core;
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Looks;
+using Statventure.Game.Figures;
+using Statventure.Game.Screens.Battle;
+using Statventure.Packs;
+using Statventure.Render3D;
+using Statventure.Tests.Infrastructure;
+using static Statventure.Game.Tests.BattleScenes;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>The figures on the battle's stage (GM5 step C4): where they stand, what the beats make them do, how whoever fell goes.</summary>
+[Collection("GPU")]
+public class StageFiguresTests(GpuFixture gpu)
+{
+    static readonly Cause Something = new(CauseKind.Item, "x", "X");
+    static readonly Weapon Blade = new("Sword", "melee", 1, null);
+
+    StagedBattle Fought(int companions, int enemies, bool played = true, LiveViewData? data = null)
+    {
+        var b = new StagedBattle(gpu.Device, played: played, data: data);
+        b.Fight(companions, enemies);
+        Rest(b);
+        // (The page's last sizes: everybody goes to their place.)
+        b.H.Wait(.5);
+        return b;
+    }
+
+    static void Rest(StagedBattle b)
+    {
+        for (var i = 0; i < 2000 && !b.Stage.Idle; i++)
+            b.H.Frame();
+        Assert.True(b.Stage.Idle);
+    }
+
+    static void Report(StagedBattle b, params BattleEvent[] events)
+    {
+        b.Stage.Report(b.S.Battle, events);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+    }
+
+    static (float Width, float Height) Size(StagedBattle b) => (b.S.Q("#battle-stage").ClientWidth, b.S.Q("#battle-stage").ClientHeight);
+
+    // Where a figure is seen to stand, px of the stage.
+    static Vector2 At(StagedBattle b, string id) => At(b, b.Figures.Of(id)!.Actor.Node!.Parent!.Parent!);
+
+    static Vector2 At(StagedBattle b, Statventure.Scene.SceneNode node) => BattleView.SeenAt(node.World.Translation, Size(b).Width, Size(b).Height);
+
+    static Vector2 Place(StagedBattle b, string id) => b.Stage.Actors[id].Place!.Value.Ground;
+
+    static void Near(Vector2 expected, Vector2 actual, float within = .05f) => Assert.True(Vector2.Distance(expected, actual) <= within, $"expected {expected}, is {actual}");
+
+    // Which way it looks along the stage: 1 to the right, -1 to the left; and to the viewer.
+    static Vector3 Looks(StagedBattle b, string id) => Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitZ, b.Figures.Of(id)!.Actor.Node!.Parent!.World));
+
+    static void Hp(StagedBattle b, string id, int hp) => b.S.Battle.Find(id)!.Sheet = b.S.Battle.Find(id)!.Sheet with { Hp = hp };
+
+    static string Playing(StagedBattle b, string id, string layer = "base") => b.Figures.Of(id)!.Moves.Animator.Machine!.StateOf(layer)!;
+
+    [Fact]
+    public void EveryFighterStandsWhereItsPlateHasItsFeetAsLargeAsItsBody()
+    {
+        using var b = Fought(4, 4);
+        Assert.Equal(b.S.Battle.Fighters.Select(f => f.Id).Order(), b.Stage.Actors.Keys.Order());
+        var (_, height) = Size(b);
+        foreach (var (id, actor) in b.Stage.Actors)
+        {
+            var figure = b.Figures.Of(id)!;
+            Near(Place(b, id), At(b, id));
+            // A body the average man's size is as large as its place says, everybody else's by its own body.
+            Assert.Equal(actor.Place!.Value.Scale * 285 / height, figure.Actor.Node!.World.GetDeterminant() is var volume ? MathF.Cbrt(volume) * figure.Size : 0, 3);
+            Assert.True(Looks(b, id).X * (actor.Ally ? 1 : -1) > .85f && Looks(b, id).Z > .3f);
+        }
+        // Osha is a goliath, Pip a hobbit, Torvald a dwarf; the places were made for that.
+        Assert.Equal((1f, 1.24f, .51f, .68f), (MathF.Round(b.Figures.SizeOf("player"), 2), MathF.Round(b.Figures.SizeOf("ally-3"), 2), MathF.Round(b.Figures.SizeOf("ally-4"), 2), MathF.Round(b.Figures.SizeOf("ally-2"), 2)));
+        var places = BattlePlaces.Of(BattleSide.Party, [.. b.S.Battle.Fighters.Where(f => f.Side == BattleSide.Party).Select(f => b.Figures.SizeOf(f.Id))], Size(b).Width, height);
+        Assert.Equal(places, b.S.Battle.Fighters.Where(f => f.Side == BattleSide.Party).Select(f => b.Stage.Actors[f.Id].Place!.Value));
+        // The hero has their own look, the others one of their race's; two of a race aren't twins.
+        using var data = new LiveViewData(shipped: true);
+        var looks = LookData.Read(data.Data);
+        Assert.EndsWith("/human-male-average", b.Figures.Of("player")!.Built.Plan.Body);
+        Assert.Equal("elf", StageLooks.Of(b.S.Battle.Find("ally-1")!, null, looks)!.Body[..3]);
+        Assert.NotEqual(StageLooks.Of(b.S.Battle.Find("enemy-1")!, null, looks)!.Body, StageLooks.Of(b.S.Battle.Find("enemy-2")!, null, looks)!.Body);
+        // The page's own shadows and rings give way, and nobody breathes in step.
+        Assert.True(b.S.Q("#battle-stage").HasClass("has-figures"));
+        Assert.Equal(b.Stage.Actors.Count, b.Stage.Actors.Keys.Select(id => b.Figures.Of(id)!.Moves.Animator.Time).Distinct().Count());
+    }
+
+    [Fact]
+    public void TheWindowMadeSmallerTakesTheFiguresWithThePlates()
+    {
+        using var b = Fought(2, 3);
+        b.H.Document.SetViewport(820, 600);
+        b.H.Frame();
+        b.H.Wait(.2);
+        // On its way there, as the plates' transition is.
+        Assert.True(Vector2.Distance(Place(b, "enemy-1"), At(b, "enemy-1")) > 1);
+        b.H.Wait(.3);
+        foreach (var id in b.Stage.Actors.Keys)
+            Near(Place(b, id), At(b, id));
+    }
+
+    [Fact]
+    public void ABlowFromNearIsStruckAtItsFoeAndTheFighterComesBack()
+    {
+        using var b = Fought(0, 3);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(2);
+        Hp(b, "enemy-1", 5000);
+        var home = At(b, "player");
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, true), new HpLost("enemy-1", 5, 0, null, Something, "player"));
+        b.H.Wait(17 / 60.0);
+        Assert.Equal("advance", Playing(b, "player"));
+        // The dash is over at its second step; the blow lands 17 frames later.
+        b.H.Wait(2 / 60.0);
+        var (from, to) = (b.Stage.Actors["player"].Place!.Value, b.Stage.Actors["enemy-1"].Place!.Value);
+        var struck = from.Ground + new Vector2(to.Ground.X - from.Ground.X - 1.35f * 60 * from.Scale, (to.Ground.Y - from.Ground.Y) * .85f);
+        Near(struck, At(b, "player"));
+        Assert.Equal("swing", Playing(b, "player", "action"));
+        b.H.Wait(14 / 60.0);
+        Assert.Equal("idle", Playing(b, "enemy-1"));
+        b.H.Wait(4 / 60.0);
+        Assert.Equal("critical-hurt", Playing(b, "enemy-1"));
+        // Whoever looks at a foe further back looks away from the viewer a little.
+        Assert.True(Looks(b, "player").X > .9f);
+        b.H.Wait(.2);
+        Assert.True(At(b, "player").X < struck.X - 1);
+        b.H.Wait(.4);
+        Near(home, At(b, "player"));
+        Rest(b);
+        b.H.Wait(1);
+        Assert.Equal(MathF.Sin((90 - StageFigure.Toward) * MathF.PI / 180), Looks(b, "player").X, 3);
+        // An ordinary one hurts less; a miss is dodged: a step back and up, there after .15 s, back after .38.
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 5, 0, null, Something, "player"));
+        b.H.Wait(37 / 60.0);
+        Assert.Equal("hurt", Playing(b, "enemy-1"));
+        Rest(b);
+        b.H.Wait(1);
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false));
+        var most = 0f;
+        for (var i = 0; i < 35 + 26; i++)
+        {
+            b.H.Frame();
+            most = Math.Max(most, At(b, "enemy-1").X - to.Ground.X);
+        }
+        Assert.InRange(most, 16, 18.01f);
+        Near(to.Ground, At(b, "enemy-1"));
+    }
+
+    [Theory]
+    [InlineData("punch", .75f)]
+    [InlineData("stab", 1f)]
+    [InlineData("swing", 1.35f)]
+    [InlineData("swing-two-handed", 1.35f)]
+    public void AFighterStrikesFromWhereItsWeaponReaches(string attack, float metres) => Assert.Equal(metres, BattleStage.ReachOf(attack));
+
+    [Fact]
+    public void ABowIsShotFromItsPlace()
+    {
+        using var b = Fought(0, 1);
+        var shot = new BattleBeat(BeatKind.Attack, "player", "enemy-1") { Moves = new(WeaponHold.Bow, "bow") };
+        var (between, goes, seen) = b.Stage.WayOf(shot);
+        Assert.Equal((Place(b, "enemy-1") - Place(b, "player"), Vector2.Zero, between), (between, goes, seen));
+        Assert.Equal(default, b.Stage.WayOf(shot with { Target = "player" }));
+        Assert.Equal(default, b.Stage.WayOf(shot with { Target = "enemy-9" }));
+    }
+
+    [Fact]
+    public void WhoeverFellLiesThereAndFadesAwayWithWhoeverIsDueThen()
+    {
+        // GM5-55.
+        using var b = Fought(1, 4);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(2);
+        var everything = b.Figures.Scene!.View.Items.Count;
+        foreach (var id in new[] { "enemy-1", "enemy-2", "ally-1" })
+            Hp(b, id, 0);
+        Report(b, new HpLost("enemy-1", 500, 0, null, Something, "player"), new Fell("enemy-1", "player"), new Fell("enemy-2", "player"), new Fell("ally-1", "enemy-1"));
+        b.H.Frame();
+        b.H.Frame();
+        Assert.Equal("death", Playing(b, "enemy-1", "action"));
+        b.H.Wait(.4);
+        Hp(b, "enemy-3", 0);
+        Report(b, new Fell("enemy-3", "player"));
+        b.H.Wait(34 / 60.0 + .9 - .4 - .08);
+        Rest(b);
+        var (figures, rest) = (b.S.Q("#battle-figures"), b.S.Q("#battle-figures-rest"));
+        Assert.True(rest.HasAttribute("hidden"));
+        b.H.Wait(.1);
+        // Both who fell together fade together: under the stage with them lies the stage without them.
+        Assert.False(rest.HasAttribute("hidden"));
+        b.H.Wait(.3);
+        Assert.InRange(double.Parse(figures.GetStyle("opacity")!, CultureInfo.InvariantCulture), .25, .45);
+        var without = Under(b);
+        Assert.DoesNotContain(without, item => item.Group == b.Figures.Of("enemy-1")!.Actor || item.Group == b.Figures.Of("enemy-2")!.Actor);
+        Assert.Contains(without, item => item.Group == b.Figures.Of("enemy-3")!.Actor);
+        Assert.Contains(without, item => item.Group == b.Figures.Of("ally-1")!.Actor);
+        Assert.Equal(b.Figures.Scene.View.Items.Count - b.Figures.Scene.View.Items.Count(item => item.Group == b.Figures.Of("enemy-1")!.Actor || item.Group == b.Figures.Of("enemy-2")!.Actor), without.Count);
+        b.H.Wait(.35);
+        // Gone; the third, due meanwhile, fades after them.
+        Assert.Null(b.Figures.Of("enemy-1"));
+        Assert.NotNull(b.Figures.Of("enemy-3"));
+        Assert.True(double.Parse(figures.GetStyle("opacity")!, CultureInfo.InvariantCulture) > .7);
+        Assert.False(rest.HasAttribute("hidden"));
+        b.H.Wait(.7);
+        Assert.Null(b.Figures.Of("enemy-3"));
+        Assert.Equal((true, "1"), (rest.HasAttribute("hidden"), figures.GetStyle("opacity")));
+        Assert.Empty(Under(b));
+        Assert.True(b.Figures.Scene.View.Items.Count < everything);
+        // A hero stays where they fell, until they are raised.
+        b.H.Wait(3);
+        Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
+        Assert.Equal("death", Playing(b, "ally-1", "action"));
+        Hp(b, "ally-1", 100);
+        Report(b, new RoseAgain("ally-1", 100, Something));
+        b.H.Frame();
+        b.H.Frame();
+        Assert.False(b.Figures.Of("ally-1")!.Moves.Fallen);
+        Assert.Contains(b.Figures.Scene.View.Items, item => item.Group == b.Figures.Of("ally-1")!.Actor);
+        Near(Place(b, "ally-1"), At(b, "ally-1"));
+    }
+
+    static IReadOnlyList<DrawItem> Under(StagedBattle b) => b.Figures.Rest?.Items ?? [];
+
+    [Fact]
+    public void AnotherWhoFallsWhileTheyFadeIsNotInTheirWay()
+    {
+        using var b = Fought(0, 2);
+        b.S.Until("player");
+        Rest(b);
+        Hp(b, "enemy-1", 0);
+        Report(b, new Fell("enemy-1", "player"));
+        b.H.Wait(34 / 60.0 + .9 + .3);
+        Assert.False(b.S.Q("#battle-figures-rest").HasAttribute("hidden"));
+        // The page closed in the middle: nobody is left half gone.
+        b.S.Press("#combat-sheet-button");
+        Assert.Null(b.Figures.Of("enemy-1"));
+        b.H.Ui.Commands.Run(BattleScreen.OpenCommand);
+        b.H.Frame();
+        Assert.Equal((true, "1"), (b.S.Q("#battle-figures-rest").HasAttribute("hidden"), b.S.Q("#battle-figures").GetStyle("opacity")));
+        // Raised in the middle of it: they stand there whole.
+        Hp(b, "enemy-2", 0);
+        Report(b, new Fell("enemy-2", "player"));
+        b.H.Wait(34 / 60.0 + .9 + .3);
+        Hp(b, "enemy-2", 10);
+        Report(b, new RoseAgain("enemy-2", 10, Something));
+        b.H.Frame();
+        b.H.Frame();
+        Assert.Equal((true, "1"), (b.S.Q("#battle-figures-rest").HasAttribute("hidden"), b.S.Q("#battle-figures").GetStyle("opacity")));
+        b.H.Wait(1);
+        Assert.False(b.Figures.Of("enemy-2")!.Moves.Fallen);
+    }
+
+    [Fact]
+    public void EveryActionHasItsPose()
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(2);
+        void Poses(string state, string layer, params BattleEvent[] events)
+        {
+            Report(b, events);
+            b.H.Wait(.12);
+            Assert.Equal(state, Playing(b, "player", layer));
+            Rest(b);
+            b.H.Wait(1.5);
+        }
+        Poses("meditate", "action", new Meditated("player", 4));
+        Poses("item", "action", new ItemUsed("player", "enemy-1", new(CauseKind.Item, Viper, "Viper Flask"), 3));
+        Poses("drink", "action", new ItemUsed("player", null, new(CauseKind.Item, Health, "Potion"), 3));
+        Poses("stumble", "base", new EscapeTried("player", 50, false, 4));
+        Report(b, new StanceTaken("player", Stance.Guard, 3));
+        b.H.Frame();
+        b.H.Frame();
+        Assert.Equal(Stance.Guard, b.Figures.Of("player")!.Moves.Stance);
+        Rest(b);
+        // The battle knows of no stance: once all was shown the figure has none either.
+        Assert.Equal(Stance.None, b.Figures.Of("player")!.Moves.Stance);
+        // Dazed until the battle says otherwise.
+        Report(b, new EffectBegan("enemy-1", new("stun", "Stunned", new BattleEffect.Stun()) { Ends = 99 }));
+        b.H.Frame();
+        b.H.Frame();
+        Assert.Equal(b.S.Battle.Find("enemy-1")!.Stunned, b.Figures.Of("enemy-1")!.Moves.Stunned);
+        Report(b, new BattleEnded(BattleOutcome.Victory, 0, 0));
+        b.H.Wait(.1);
+        Assert.Equal(("victory", "victory", "none"), (Playing(b, "player", "action"), Playing(b, "ally-1", "action"), Playing(b, "enemy-1", "action")));
+    }
+
+    [Fact]
+    public void WhoeverFleesRunsOffTheStage()
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        var (player, ally, enemy) = (At(b, "player"), At(b, "ally-1"), At(b, "enemy-1"));
+        Report(b, new EscapeTried("player", 50, true, 4), new BattleEnded(BattleOutcome.Escaped, 0, 0));
+        b.H.Wait(.5);
+        Assert.True(b.Figures.Of("player")!.Moves.Fleeing && b.Figures.Of("ally-1")!.Moves.Fleeing && !b.Figures.Of("enemy-1")!.Moves.Fleeing);
+        Assert.InRange(At(b, "player").X, player.X - Size(b).Width * .6f + 1, player.X - 20);
+        b.H.Wait(.5);
+        Near(player - new Vector2(Size(b).Width * .6f, 0), At(b, "player"));
+        Near(ally - new Vector2(Size(b).Width * .6f, 0), At(b, "ally-1"));
+        Near(enemy, At(b, "enemy-1"));
+        // Nobody has the turn there.
+        Assert.True(Ring(b, "turn").Hidden);
+    }
+
+    static Statventure.Scene.SceneNode Ring(StagedBattle b, string name) => b.Figures.Scene!.Root.Children.Single(node => node.Name == name);
+
+    [Fact]
+    public void TheRingsLieUnderWhoeverHasTheTurnAndUnderTheTarget()
+    {
+        using var b = Fought(1, 2);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(.5);
+        void Lies(string ring, string fighter)
+        {
+            Near(Place(b, fighter), At(b, Ring(b, ring)));
+            Assert.False(Ring(b, ring).Hidden);
+            var party = b.Stage.Actors[fighter].Ally;
+            Assert.Equal([!party, party], Ring(b, ring).Children.Select(side => side.Hidden));
+        }
+        Lies("turn", "player");
+        b.S.Press(b.S.Actor("enemy-2"));
+        Lies("target", "enemy-2");
+        b.Stage.Render(b.S.Battle, b.S.Battle.Find("ally-1"), b.S.Battle.Find("enemy-1"));
+        b.H.Frame();
+        Lies("target", "ally-1");
+        Lies("turn", "enemy-1");
+        // They swell and shrink: 1.6 s for the turn's, 1.1 for the target's.
+        List<float> sizes = [];
+        for (var i = 0; i < 97; i++)
+        {
+            b.Figures.Advance(1 / 60.0);
+            sizes.Add(MathF.Cbrt(Ring(b, "turn").World.GetDeterminant()));
+        }
+        Assert.Equal(1.12f, sizes.Max() / sizes.Min(), .002f);
+        Assert.Equal(sizes[0], sizes[96], .001f);
+        b.Stage.Render(b.S.Battle, null, null);
+        b.H.Frame();
+        Assert.True(Ring(b, "turn").Hidden && Ring(b, "target").Hidden);
+    }
+
+    [Fact]
+    public void ShownAtOnceEverybodyIsWhereTheBattleHasThem()
+    {
+        using var b = Fought(1, 2);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(2);
+        var home = At(b, "player");
+        b.S.Press(b.S.Action("attack"));
+        b.H.Wait(.35);
+        Assert.True(At(b, "player").X > home.X + 100);
+        b.Stage.Pace.Fast = true;
+        b.H.Frame();
+        Near(home, At(b, "player"));
+        Assert.Equal(("idle", "none"), (Playing(b, "player"), Playing(b, "player", "action")));
+        // They breathe on.
+        var time = b.Figures.Of("player")!.Moves.Animator.Time;
+        b.H.Wait(.5);
+        Assert.Equal(time + .5, b.Figures.Of("player")!.Moves.Animator.Time, .04);
+        // Without animations nothing moves at all, and whoever fell lies there or is gone at once.
+        b.Stage.Pace.Fast = false;
+        b.Stage.Pace.Still = true;
+        foreach (var id in new[] { "enemy-1", "ally-1" })
+            Hp(b, id, 0);
+        Report(b, new Fell("enemy-1", "player"), new Fell("ally-1", "enemy-1"));
+        b.H.Frame();
+        Assert.Null(b.Figures.Of("enemy-1"));
+        Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
+        time = b.Figures.Of("ally-1")!.Moves.Animator.Time;
+        b.H.Wait(.5);
+        Assert.Equal(time, b.Figures.Of("ally-1")!.Moves.Animator.Time);
+        Assert.Equal("death", Playing(b, "ally-1", "action"));
+        // Slow: the figures as slow as the beats.
+        b.Stage.Pace.Still = false;
+        b.Stage.Pace.Slow = true;
+        time = b.Figures.Of("player")!.Moves.Animator.Time;
+        b.H.Wait(.6);
+        Assert.Equal(time + .4, b.Figures.Of("player")!.Moves.Animator.Time, .03);
+    }
+
+    [Fact]
+    public void ASummonIsSeenWhenItIsCalledAndFadesWhenItGoesHome()
+    {
+        using var b = Fought(0, 1);
+        b.S.Until("player");
+        Rest(b);
+        var wolf = new Fighter("summon-1", "Grey Wolf", BattleSide.Party, Enemy(9, "").Sheet) { SummonedBy = "player" };
+        b.S.Session.LeaveBattle();
+        b.S.Fight([wolf, Enemy(1, "Bandit")]);
+        b.S.Until("player");
+        Rest(b);
+        b.Stage.Clear();
+        Report(b, new Meditated("player", 1), new Summoned("summon-1", "player", Something));
+        b.H.Wait(.6);
+        Assert.True(b.Figures.Of("summon-1")!.Hidden);
+        float Large() => MathF.Cbrt(b.Figures.Of("summon-1")!.Actor.Node!.World.GetDeterminant());
+        b.H.Wait(.12);
+        Assert.False(b.Figures.Of("summon-1")!.Hidden);
+        var small = Large();
+        b.H.Wait(.7);
+        Assert.True(small < Large() * .95f);
+        Rest(b);
+        wolf.Sheet = wolf.Sheet with { Hp = 0 };
+        Report(b, new WentHome("summon-1"));
+        b.H.Wait(.3);
+        Assert.False(b.S.Q("#battle-figures-rest").HasAttribute("hidden"));
+        Assert.False(b.Figures.Of("summon-1")!.Moves.Fallen);
+        b.H.Wait(.5);
+        Assert.Null(b.Figures.Of("summon-1"));
+    }
+
+    [Fact]
+    public void ThePortraitsShowTheirFightersFaces()
+    {
+        using var b = Fought(2, 3);
+        b.S.Until("player");
+        Rest(b);
+        List<Statventure.UI.Dom.UiElement> Portraits() => [.. b.S.Q("#combat-view").Descendants().Where(e => e.HasClass("battle-turn-portrait") || e.HasClass("combatant-portrait"))];
+        var faces = b.Figures.Faces;
+        Assert.Equal((11 + 3, 14, 14), (Portraits().Count, faces.Shown.Count, faces.Stills.Shown));
+        b.Paint(1440, 950);
+        void AllShow()
+        {
+            foreach (var portrait in Portraits())
+            {
+                var surface = Assert.Single(portrait.ElementChildren);
+                Assert.Equal("surface", surface.Tag);
+                Assert.Same(b.Figures.Of(portrait.GetAttribute("data-face"))!.Built, faces.Shown[surface].Key);
+                Assert.Same(faces.Shown[surface], b.Views.PictureOf(surface));
+                Assert.NotNull(faces.Shown[surface].Texture);
+            }
+        }
+        AllShow();
+        // One picture for a fighter in the list, however often it is there, one for its card.
+        HashSet<string> listed = [];
+        void Listed() => listed.UnionWith(b.S.Q("#battle-turn-list").Descendants().Select(e => e.GetAttribute("data-face")).OfType<string>());
+        Listed();
+        Assert.Equal(listed.Count + 3, faces.Stills.DrawCount);
+        // Written anew as the turns pass, they are the same pictures.
+        b.S.Press(b.S.Action("end"));
+        b.S.Until("player");
+        Rest(b);
+        b.Paint(1440, 950, frames: 1);
+        AllShow();
+        Listed();
+        Assert.Equal(listed.Count + 3, faces.Stills.DrawCount);
+        Assert.Equal(Portraits().Count, faces.Stills.Shown);
+        // Whoever has no figure has its letters.
+        b.Figures.Remove("enemy-1");
+        b.S.Press(b.S.Action("end"));
+        b.S.Until("player");
+        var letters = Portraits().Where(portrait => portrait.GetAttribute("data-face") == "enemy-1").ToList();
+        Assert.NotEmpty(letters);
+        Assert.All(letters, portrait => Assert.True(portrait.ElementChildren.Single().HasClass("battle-initials")));
+        b.S.Session.LeaveBattle();
+        Assert.Equal((0, 0, 0L), (faces.Shown.Count, faces.Stills.Shown, faces.Stills.Bytes));
+    }
+
+    [Fact]
+    public void ALeftBattleGivesEverythingBack()
+    {
+        using var data = new LiveViewData(shipped: true);
+        using var b = new StagedBattle(gpu.Device, data: data);
+        long Held()
+        {
+            gpu.Device.WaitIdle();
+            gpu.Device.Collect();
+            Brutal.VulkanApi.Vma.VmaAllocatorEx.CalculateStatistics(gpu.Device.Allocator, out var statistics);
+            return (long)statistics.Total.Statistics.AllocationBytes;
+        }
+        var before = Held();
+        for (var round = 0; round < 3; round++)
+        {
+            b.Fight(1, 3);
+            b.H.Wait(.5);
+            Assert.NotNull(b.Figures.Scene);
+            Assert.True(Held() > before);
+            b.S.Session.LeaveBattle();
+            Assert.Null(b.Figures.Scene);
+            Assert.False(b.S.Q("#battle-stage").HasClass("has-figures"));
+            Assert.Equal(before, Held());
+        }
+    }
+
+    [Fact]
+    public void WithoutItsDataTheStageIsItsPlates()
+    {
+        using var b = new StagedBattle(gpu.Device, files: new VirtualFileSystem([]));
+        var log = GameTesting.CaptureLog(() => b.Fight(1, 2));
+        b.H.Wait(.5);
+        Assert.Null(b.Figures.Of("player"));
+        Assert.False(b.S.Q("#battle-stage").HasClass("has-figures"));
+        Assert.Equal(4, b.Stage.Actors.Count);
+        b.S.Until("player");
+        b.S.Press(b.S.Action("attack"));
+        Rest(b);
+        // Said once.
+        Assert.Single(log, line => line.StartsWith("Warning [Battle] no figures on the stage", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void AFrameOfTheStageMakesNoGarbage()
+    {
+        using var b = Fought(3, 4);
+        b.H.Wait(3);
+        void Frame() => b.Figures.Move(1 / 60.0);
+        Frame();
+        var before = GC.GetAllocatedBytesForCurrentThread();
+        for (var i = 0; i < 100; i++)
+            Frame();
+        Assert.Equal(0, GC.GetAllocatedBytesForCurrentThread() - before);
+    }
+}

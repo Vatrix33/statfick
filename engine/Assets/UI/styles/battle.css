@@ -4,10 +4,18 @@
 /* The rail's room on the left (sheet.css gives it to the sheet) goes while the battle shows. */
 body.in-combat-view { padding-left: 0; }
 
-/* Until step C4 draws the figures' faces: the fighter's letters in the portraits' discs. */
+/* The portraits' discs: the face of the fighter's figure, or its letters where it has none. */
+.battle-turn-portrait surface, .combatant-portrait surface { display: block; width: 100%; height: 100%; }
 .battle-initials { display: grid; width: 100%; height: 100%; place-items: center; font: 700 .6875rem/1 var(--font-ui); letter-spacing: 0; }
 /* (The cards' discs are light in both themes.) */
 .combatant-portrait .battle-initials { color: #33443a; font-size: .8125rem; }
+
+/* The 3D stage (step C4): the ground and the figures under the plates, a plain sky behind them until the regions' stages (GM10).
+   The old page's shadows and rings are on the ground there: elements would lie over the figures' feet. */
+.battle-scenery > surface { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.battle-scenery > surface[hidden] { display: none; }
+.battle-stage.has-figures .battle-scenery { background: linear-gradient(#86c2e6, #e3f2f2 47%); }
+.battle-stage.has-figures .battle-actor-shadow { visibility: hidden; }
 
 /* What each hero learned (GM5-27), one under the other; a hero alone as the old window's single number. */
 #combat-loot-exp { display: grid; gap: 4px; }

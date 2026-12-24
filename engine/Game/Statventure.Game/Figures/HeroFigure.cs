@@ -104,18 +104,21 @@ public sealed class LookRefusedException(IReadOnlyList<string> problems)
 /// hasn't (a race, a body, a part, a model, a swatch: a mod switched off under a slot's save) is refused with what is
 /// missing (<see cref="LookRefusedException"/>), never drawn with a piece left out; what it leaves out it may leave out
 /// (a category the body offers that it doesn't choose draws nothing: a mod adding a category mustn't refuse older heroes).
-/// The figure owns its models: disposing it frees them.
+/// The figure owns its models: disposing it frees them. Of many figures alike (a battle's) each rents them from a
+/// <see cref="ModelShelf"/> they share, and gives them back to it.
 /// </summary>
 public sealed class HeroFigure : IDisposable
 {
     readonly List<Model> _models;
+    readonly ModelShelf? _shelf;
 
-    HeroFigure(FigurePlan plan, Actor actor, Skeleton skeleton, List<Model> models)
+    HeroFigure(FigurePlan plan, Actor actor, Skeleton skeleton, List<Model> models, ModelShelf? shelf)
     {
         Plan = plan;
         Actor = actor;
         Skeleton = skeleton;
         _models = models;
+        _shelf = shelf;
     }
 
     /// <summary>What the look came to in the data.</summary>
@@ -226,9 +229,10 @@ public sealed class HeroFigure : IDisposable
     /// The figure of <paramref name="look"/> (with <paramref name="gear"/>) from <paramref name="data"/>, its models made
     /// on <paramref name="device"/>: <see cref="Resolve"/>'s refusal, a model that doesn't read (the data's
     /// <see cref="DataFileException"/>), an item on a socket the body hasn't or a part joined at a point its model hasn't
-    /// (an <see cref="ArgumentException"/>) leave nothing made.
+    /// (an <see cref="ArgumentException"/>) leave nothing made. <paramref name="shelf"/>: where its models are rented; none:
+    /// they are its own.
     /// </summary>
-    public static HeroFigure Build(GpuDevice device, VirtualFileSystem data, LookHero look, FigureGear? gear = null)
+    public static HeroFigure Build(GpuDevice device, VirtualFileSystem data, LookHero look, FigureGear? gear = null, ModelShelf? shelf = null)
     {
         var plan = Resolve(data, look, gear);
         var models = new List<Model>();
@@ -236,7 +240,7 @@ public sealed class HeroFigure : IDisposable
         {
             Model Load(string path)
             {
-                var model = Render3D.Model.Load(device, data, path);
+                var model = shelf?.Rent(data, path) ?? Render3D.Model.Load(device, data, path);
                 models.Add(model);
                 return model;
             }
@@ -267,20 +271,24 @@ public sealed class HeroFigure : IDisposable
             actor.Ground = Actor.GroundOf(body.Data, actor.Garments.Select(g => g.Model.Data));
             // Its chains (a tail's) swing by the data's presets (GM3 step 5; Docs/Animation.md, "Spring bones").
             actor.SpringPresets = SpringPreset.LoadAll(data);
-            return new HeroFigure(plan, actor, skeleton, models);
+            return new HeroFigure(plan, actor, skeleton, models, shelf);
         }
         catch
         {
-            foreach (var model in models)
-                model.Dispose();
+            Free(models, shelf);
             throw;
         }
     }
 
-    public void Dispose()
+    static void Free(List<Model> models, ModelShelf? shelf)
     {
-        foreach (var model in _models)
-            model.Dispose();
-        _models.Clear();
+        foreach (var model in models)
+            if (shelf is null)
+                model.Dispose();
+            else
+                shelf.Return(model);
+        models.Clear();
     }
+
+    public void Dispose() => Free(_models, _shelf);
 }

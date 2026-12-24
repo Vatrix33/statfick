@@ -181,7 +181,7 @@ public class BattleStageTests
         Rest(s);
         wolf.Sheet = wolf.Sheet with { Hp = 0 };
         Report(s, new WentHome("summon-1"));
-        s.H.Wait(.4);
+        s.H.Wait(.5);
         Assert.True(There(s, "summon-1") && !s.Actor("summon-1").HasClass("is-fallen"));
         Assert.Equal(beside, s.Actor("player").GetStyle("left"));
         s.H.Wait(.2);

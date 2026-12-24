@@ -1,5 +1,6 @@
 using System.Numerics;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Looks;
 using Statventure.Game.Screens.Sheet;
 using Statventure.UI.Dom;
 
@@ -28,7 +29,7 @@ sealed class StageActor(Fighter fighter, UiElement element)
     /// <summary>It was seen to fall.</summary>
     public bool Fallen { get; set; }
 
-    /// <summary>Seconds of the stage's clock until it is taken away; none: it stays.</summary>
+    /// <summary>Seconds of the stage's clock until it may fade away (<see cref="BeatTimes.Fades"/>); none: it stays.</summary>
     public double? Leaves { get; set; }
 
     /// <summary>What the element was written with last.</summary>
@@ -40,7 +41,7 @@ sealed class StageActor(Fighter fighter, UiElement element)
 /// <summary>
 /// The battlefield (GM5 step C4; Docs/Game/Combat.md, "How it works"; the old <c>battle-stage.js</c>): the fighters at their
 /// places (<see cref="BattlePlaces"/>) with their plates, what the rules reported played as beats
-/// (<see cref="BattleShow"/>), the numbers that float up, the banners. <see cref="Render"/> writes the battle as it is; the
+/// (<see cref="BattleShow"/>), the numbers that float up, the banners; their figures are <see cref="StageFigures"/>'. <see cref="Render"/> writes the battle as it is; the
 /// bars, who has fallen and who has come follow the beats, and are the battle's own once nothing is left to show.
 /// </summary>
 sealed class BattleStage : IUiFrameClient
@@ -52,22 +53,38 @@ sealed class BattleStage : IUiFrameClient
     static readonly Vector2 Head = new(31.72f, 6);
     const float Above = 6;
 
+    /// <summary>How much of the way in depth whoever strikes from near goes (the old <c>strike</c>).</summary>
+    const float InDepth = .85f;
+
+    /// <summary>
+    /// How far from a foe's feet a blow from near is struck, metres for the average man: where the hand or the tip of a sword is
+    /// when the clip's blow lands (.93, 1.28 and 1.7), less what a body is deep. (The old stage's cards stood nearer: their
+    /// weapons were drawn over the foe.)
+    /// </summary>
+    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, _ => 1.35f };
+
     /// <summary>A number is taken away after so many milliseconds if its animation doesn't end.</summary>
     const double FloatsAtMost = 2600;
 
     readonly UiDocument _document;
     readonly UiElement _stage, _field, _fx, _banner;
     readonly Dictionary<string, StageActor> _actors = [];
+    // Who is fading away now, all at once, and since when.
+    readonly List<string> _fading = [];
+    double _faded;
     // What only the show draws for: the battle's own draws are the rules' (GM5-P3).
     readonly System.Random _random;
     Battle? _battle;
     bool _shown;
+    // Something was shown at once: the figures haven't moved to where it put them.
+    bool _skipped;
     int _bannerTimer;
 
     public BattleStage(UiDocument document, int seed = 0)
     {
         _document = document;
         _random = new(seed);
+        SizeOf = fighter => Figures?.SizeOf(fighter) ?? 1;
         UiElement Q(string id) => document.QuerySelector(id) ?? throw new InvalidOperationException($"the battle's page has no {id}");
         _stage = Q("#battle-stage");
         _field = Q("#battle-field");
@@ -89,6 +106,15 @@ sealed class BattleStage : IUiFrameClient
     /// <summary>What is played; its <see cref="BattleShow.Cued"/> tells the effects and the sounds what happens now.</summary>
     public BattleShow Show { get; }
 
+    /// <summary>The figures; none without a window.</summary>
+    public StageFigures? Figures { get; set; }
+
+    /// <summary>How large a fighter is beside the average man, which its place and the plates' go by: its figure's; a man's without one.</summary>
+    public Func<string, float> SizeOf { get; set; }
+
+    /// <summary>The open character's own look (<c>look.hero</c>).</summary>
+    public Func<LookHero?>? HeroLook { get; set; }
+
     /// <summary>Whether everything the rules reported was shown.</summary>
     public bool Idle => !Show.Busy;
 
@@ -96,7 +122,10 @@ sealed class BattleStage : IUiFrameClient
     public event Action? Rested;
 
     /// <summary>Whether nothing is animated: every beat is over at once and only its numbers show.</summary>
-    public bool Instant => Pace.Fast || Pace.Still || _document.Styles.Environment.ReducedMotion;
+    public bool Instant => Pace.Fast || Unmoved;
+
+    /// <summary>Whether nothing moves at all, not even whoever stands and breathes (the old page without combat animations).</summary>
+    public bool Unmoved => Pace.Still || _document.Styles.Environment.ReducedMotion;
 
     /// <summary>Whether what happens is played at all: the page shows, and animated.</summary>
     public bool Plays => _shown && !Instant;
@@ -116,7 +145,7 @@ sealed class BattleStage : IUiFrameClient
     {
         if (_shown)
             return;
-        _shown = true;
+        (_shown, _skipped) = (true, true);
         _document.AddFrameClient(this);
     }
 
@@ -139,6 +168,8 @@ sealed class BattleStage : IUiFrameClient
     {
         foreach (var actor in _actors.Values.ToList())
             Remove(actor);
+        Figures?.Clear();
+        _stage.RemoveClass("has-figures");
         _battle = null;
     }
 
@@ -162,7 +193,8 @@ sealed class BattleStage : IUiFrameClient
         _stage.ToggleClass("is-instant", Instant);
         foreach (var fighter in battle.Fighters.OrderBy(fighter => fighter.Side))
             if (Stands(fighter) && !_actors.ContainsKey(fighter.Id))
-                Add(fighter);
+                Add(battle, fighter);
+        Figures?.Mark(current?.Id, target?.Id);
         foreach (var actor in _actors.Values)
         {
             var (fighter, element) = (actor.Fighter, actor.Element);
@@ -187,19 +219,28 @@ sealed class BattleStage : IUiFrameClient
             Place();
     }
 
-    void Add(Fighter fighter)
+    void Add(Battle battle, Fighter fighter)
     {
         var actor = new StageActor(fighter, Markup.Element(BattleMarkup.Actor(fighter))) { Awaited = Show.Brings(fighter.Id) };
         actor.Element.ToggleClass("is-spawning", actor.Awaited);
         _actors.Add(fighter.Id, actor);
         _field.Append(actor.Element);
         Bars(actor);
+        Figures?.Add(battle, fighter, HeroLook?.Invoke());
+        if (Figures?.Of(fighter.Id) is { } figure)
+        {
+            figure.Hidden = actor.Awaited;
+            Show.Times = Figures.Times!;
+            _stage.AddClass("has-figures");
+        }
     }
 
     void Remove(StageActor actor)
     {
         actor.Element.Remove();
         _actors.Remove(actor.Id);
+        _fading.Remove(actor.Id);
+        Figures?.Remove(actor.Id);
     }
 
     // Nothing is left to show: the bars, who fell and who came are the battle's.
@@ -221,6 +262,9 @@ sealed class BattleStage : IUiFrameClient
             Fall(actor, !actor.Fighter.Alive);
         }
         Place();
+        if (_battle is { } battle)
+            Figures?.Settle(battle, still: _skipped || Instant);
+        _skipped = false;
     }
 
     static void Bars(StageActor actor)
@@ -259,14 +303,16 @@ sealed class BattleStage : IUiFrameClient
         var compact = width < BattlePlaces.CompactBelow;
         _stage.ToggleClass("is-compact", compact);
         _stage.SetStyle("--turn-width", $"{(compact ? BattlePlaces.CompactTurnWidth : BattlePlaces.TurnWidth)}px");
+        Figures?.Fit(width, height);
         foreach (var side in new[] { BattleSide.Party, BattleSide.Enemies })
         {
             var there = battle.Fighters.Where(fighter => fighter.Side == side && HasPlace(fighter)).ToList();
-            var places = BattlePlaces.Of(side, [.. there.Select(_ => 1f)], width, height);
+            var places = BattlePlaces.Of(side, [.. there.Select(fighter => SizeOf(fighter.Id))], width, height);
             for (var i = 0; i < there.Count; i++)
                 if (_actors.TryGetValue(there[i].Id, out var actor) && actor.Place != places[i])
                 {
                     var place = places[i];
+                    Figures?.Stand(actor.Id, place, glides: actor.Place is not null && !Instant);
                     actor.Place = place;
                     foreach (var (name, value) in new[] { ("left", place.Left), ("top", place.Top), ("width", place.Width), ("height", place.Height), ("--feet-x", place.Feet.X), ("--feet-y", place.Feet.Y) })
                         actor.Element.SetStyle(name, SheetTexts.Number(Math.Round(value, 3)) + "px");
@@ -276,9 +322,23 @@ sealed class BattleStage : IUiFrameClient
         }
     }
 
-    double DistanceOf(BattleBeat beat) =>
-        beat is { Fighter: { } who, Target: { } whom } && _actors.GetValueOrDefault(who)?.Place is { } from && _actors.GetValueOrDefault(whom)?.Place is { } to
-            ? Vector2.Distance(from.Ground, to.Ground) : 0;
+    double DistanceOf(BattleBeat beat) => WayOf(beat).Between.Length();
+
+    /// <summary>
+    /// The way of an attack, px of the stage: from its fighter's place to its foe's; as far as whoever strikes from near goes of
+    /// it (up to where its weapon reaches the foe, and a little less than all of it in depth); and where the foe is from there.
+    /// </summary>
+    public (Vector2 Between, Vector2 Goes, Vector2 Seen) WayOf(BattleBeat beat)
+    {
+        if (beat is not { Fighter: { } fighter, Target: { } foe } || fighter == foe
+            || _actors.GetValueOrDefault(fighter)?.Place is not { } from || _actors.GetValueOrDefault(foe)?.Place is not { } to)
+            return default;
+        var way = to.Ground - from.Ground;
+        if (beat.Ranged || beat.Moves is not { } moves)
+            return (way, Vector2.Zero, way);
+        var goes = new Vector2(way.X - (way.X < 0 ? -1 : 1) * ReachOf(moves.Attack) * BattleView.Metre * from.Scale, way.Y * InDepth);
+        return (way, goes, way - goes);
+    }
 
     // ---------- The show ----------
 
@@ -288,31 +348,40 @@ sealed class BattleStage : IUiFrameClient
             Show.Advance(seconds);
         else
             Show.Skip();
-        var gone = false;
+        Go(seconds * Pace.Rate);
+        Figures?.Advance(Unmoved ? 0 : seconds);
+        Figures?.Fade(_fading, 1 - _faded / BeatTimes.Fades);
+    }
+
+    void IUiFrameClient.DispatchFrameEvents(UiEventLoop loop) => Figures?.Dispatch(loop);
+
+    // Whoever lay long enough, or went home, fades away: those who are due together, whoever is due meanwhile after them.
+    void Go(double seconds)
+    {
         foreach (var actor in _actors.Values)
             if (actor.Leaves is { } left)
-            {
-                actor.Leaves = left - seconds * Pace.Rate;
-                gone |= actor.Leaves <= 0;
-            }
-        if (gone)
-            TakeAway();
-    }
-
-    void IUiFrameClient.DispatchFrameEvents(UiEventLoop loop)
-    {
-    }
-
-    // Whoever lay long enough, or went home: the others take a summon's place.
-    void TakeAway()
-    {
-        foreach (var actor in _actors.Values.Where(actor => actor.Leaves <= 0).ToList())
-            Remove(actor);
-        Place();
+                actor.Leaves = Math.Max(0, left - seconds);
+        if (_fading.Count > 0 && (_faded += seconds) >= BeatTimes.Fades)
+        {
+            foreach (var gone in _fading.ToList())
+                Remove(_actors[gone]);
+            // The others take a summon's place.
+            Place();
+        }
+        if (_fading.Count > 0)
+            return;
+        _faded = 0;
+        foreach (var actor in _actors.Values)
+            if (actor.Leaves <= 0)
+                _fading.Add(actor.Id);
     }
 
     void Cued(BattleBeat beat, Cue cue, bool skipped)
     {
+        if (skipped)
+            _skipped = true;
+        else
+            Figures?.Cued(beat, cue, this);
         if (cue.Kind != CueKind.Shows)
             return;
         var part = beat.Parts[cue.Part];
@@ -361,16 +430,17 @@ sealed class BattleStage : IUiFrameClient
             case RoseAgain rose when _actors.TryGetValue(rose.Fighter, out var actor):
                 actor.Hp = rose.Hp;
                 actor.Leaves = null;
+                _fading.Remove(actor.Id);
                 Bars(actor);
                 Fall(actor, false);
                 break;
             case Fell fell when _actors.TryGetValue(fell.Fighter, out var actor):
                 Fall(actor, true);
                 if (!skipped && !actor.Fighter.IsHero)
-                    actor.Leaves = Show.Times.At("death", "down") + BeatTimes.Lies + BeatTimes.Fades;
+                    actor.Leaves = Show.Times.At("death", "down") + BeatTimes.Lies;
                 break;
             case WentHome went when _actors.TryGetValue(went.Fighter, out var actor) && !skipped:
-                actor.Leaves = BeatTimes.Appear;
+                actor.Leaves = 0;
                 break;
         }
     }
