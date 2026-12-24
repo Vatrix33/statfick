@@ -268,10 +268,6 @@ public class AnvilTabTests
         // The main part has no list.
         w.Click(Part(0));
         Assert.Empty(w.Rows);
-        // None of the pieces is marked.
-        w.Click(Clear);
-        w.Click(Slot);
-        Assert.DoesNotContain(w.Rows, row => row.HasClass("is-previewed"));
 
         void Marks(string material, string maker)
         {
@@ -280,6 +276,25 @@ public class AnvilTabTests
             Assert.Equal([chosen], w.Rows.Where(row => In(row, ".shop-row-price").TextContent == "Chosen"));
             Assert.Equal([chosen], w.Rows.Where(row => ButtonOf(row).TextContent == "Keep"));
         }
+    }
+
+    /// <summary>Loot can have parts that no anvil has (Outlaw's): then none on offer is the chosen one.</summary>
+    [Fact]
+    public void AnOwnPartThatIsNotOnOfferLeavesNoneMarked()
+    {
+        var (forge, random) = (ItemRulesTests.Rules.Forge, ShopWindow.Mulberry32(1));
+        var sword = Enumerable.Range(0, 1000).Select(_ => forge.Generate(new() { Type = "longsword", Level = 30, Source = "loot", Maker = "outlaw" }, random))
+            .First(made => made.Parts.All(part => part!.Maker == "outlaw"));
+        using var w = Smith([forge.Encode(sword)]);
+        w.Lay(forge.Encode(sword));
+        w.Press(Part(1));
+        Assert.DoesNotContain(w.Rows, row => row.HasClass("is-previewed") || ButtonOf(row).TextContent == "Keep");
+        ButtonOf(w.Rows[^1]).Click();
+        w.H.Frame();
+        w.Press(Part(1));
+        Assert.Single(w.Rows, row => row.HasClass("is-previewed"));
+        w.Press(Part(2));
+        Assert.DoesNotContain(w.Rows, row => row.HasClass("is-previewed") || ButtonOf(row).TextContent == "Keep");
     }
 
     [Fact]
@@ -430,6 +445,10 @@ public class AnvilTabTests
         Key(w, "Tab");
         Shows(null);
         w.Q(Part(0)).Focus();
+        Shows(0);
+        // The main part keeps the focus when the stage is written again, though it never changes.
+        w.Towns.Minutes = 13 * 60;
+        w.H.Frame();
         Shows(0);
         // Focused by a click, a part shows its card only while the pointer is on it.
         w.Click(Part(1));
