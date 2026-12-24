@@ -139,7 +139,7 @@ public static class HeroFlow
     /// <summary>The × 's words when it goes back to the sheet (Dev Mode's change given up).</summary>
     public const string LeaveToSheet = "Back to the character sheet";
 
-    /// <summary>Whether the flow's screens can open now: a hero open that still needs the flow, or any hero in Dev Mode (Q27; outside it the look is final, GM2-7).</summary>
+    /// <summary>Whether the flow's screens can open now: a hero open that still needs the flow, or any hero in Dev Mode (Q27; outside it the look is final, GM2-7), but not during a battle (GM5-15).</summary>
     public static bool CanOpen(GameParts parts, HeroData data) =>
-        parts.Session.Current is { } save && (parts.Settings.DevMode || Needs(save, data));
+        parts.Session is { Current: { } save, InBattle: false } && (parts.Settings.DevMode || Needs(save, data));
 }

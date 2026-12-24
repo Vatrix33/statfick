@@ -4,16 +4,20 @@ using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Screens.Battle;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Screens.Inventory;
 
 /// <summary>
 /// What the inventory needs to write its markup (the item rules, the hero, the sheet's context with the items' totals,
-/// whether Dev Mode is on).
+/// whether Dev Mode is on, whether a battle is fought: then nothing is put on or added, GM5-11).
 /// </summary>
-sealed record InventoryState(ItemRules Items, ActorSheet Hero, SheetContext Context, bool DevMode)
+sealed record InventoryState(ItemRules Items, ActorSheet Hero, SheetContext Context, bool DevMode, bool InBattle = false)
 {
+    /// <summary>A button that would change what is worn or carried: grey during a battle, its tooltip saying so.</summary>
+    public string Locked => InBattle ? $" disabled title=\"{BattleTexts.Locked}\"" : "";
+
     /// <summary>What changes prices for the hero: the details say what a sale really pays, in a shop and outside (GM6-29).</summary>
     public TradeBonuses Bonuses { get; init; } = new TradeRules(Items).BonusesOf([Hero]);
 
@@ -161,14 +165,14 @@ static class InventoryMarkup
 
     /// <summary>
     /// The old <c>ownedItemActions</c> (4220–4231) for equipment: a button for each slot the item goes in (only the slot
-    /// filtered for), disabled where the rule says no. (Its potion branch, Use, is GM6 step B5's.)
+    /// filtered for), disabled where the rule says no, and all of them during a battle. (Its potion branch, Use, is GM6 step B5's.)
     /// </summary>
     public static string Actions(GameItem item, EquipmentSlot? slotFilter, InventoryState state)
     {
         var slots = ItemRules.EquipSlots(item, state.Hero, state.Context).Where(slot => slotFilter is null || slot == slotFilter);
         return string.Concat(slots.Select(slot =>
             $"<button class=\"spell-use-button item-equip-button\" type=\"button\" data-item-id=\"{E(item.Id)}\" data-equip-slot=\"{EquipmentSlots.Key(slot)}\"" +
-            $"{(state.Items.CanEquip(item, slot, state.Hero, state.Context) ? "" : " disabled")}>{E(ItemRules.EquipButtonLabel(slot))}</button>"));
+            $"{(state.InBattle ? state.Locked : state.Items.CanEquip(item, slot, state.Hero, state.Context) ? "" : " disabled")}>{E(ItemRules.EquipButtonLabel(slot))}</button>"));
     }
 
     /// <summary>

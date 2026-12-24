@@ -4,6 +4,7 @@ using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Settings;
 using Statventure.Game.Sounds;
+using Statventure.Game.Ui;
 using Statventure.Packs;
 using Statventure.UI.Dom;
 
@@ -46,6 +47,7 @@ public sealed class InventoryScreen : IGameScreen
     UiElement? _layer, _list, _details, _count, _status, _add;
     (VirtualFileSystem Data, ItemRules Items, SheetContext Context)? _rules;
     string _filter = "all";
+    string? _html;
     EquipmentSlot? _slot;
 
     /// <summary>The item pictures (GM3-P36): none until the live views (step 20); a test's own.</summary>
@@ -96,7 +98,7 @@ public sealed class InventoryScreen : IGameScreen
         parts.Session.Saved += () =>
         {
             if (IsOpen)
-                Render();
+                Render(onlyIfChanged: true);
         };
         parts.Session.Closed += () => ui.Windows.Close(layer);
         parts.Settings.Changed += key =>
@@ -176,14 +178,15 @@ public sealed class InventoryScreen : IGameScreen
     {
         if (_parts!.Session.Current is not { } save || Rules() is not { } rules)
             return null;
-        return new InventoryState(rules.Items, save.Hero, rules.Context, _parts.Settings.DevMode);
+        return new InventoryState(rules.Items, save.Hero, rules.Context, _parts.Settings.DevMode, _parts.Session.InBattle);
     }
 
     /// <summary>
     /// The old <c>renderOwnedItems</c>: the count of every copy, the list (<see cref="InventoryMarkup.List"/>) and each row's
-    /// handlers; the "+" shown in Dev Mode.
+    /// handlers; the "+" shown in Dev Mode. A battle going on behind the window saves after every action (GM5-51):
+    /// with <paramref name="onlyIfChanged"/> a list that would say the same stays as it is, under the pointer and the focus.
     /// </summary>
-    internal void Render()
+    internal void Render(bool onlyIfChanged = false)
     {
         if (_parts is null || _list is null)
             return;
@@ -192,9 +195,12 @@ public sealed class InventoryScreen : IGameScreen
             return;
         _count!.TextContent = state.Hero.GearOrEmpty.Items.Count.ToString(System.Globalization.CultureInfo.InvariantCulture);
         var (html, shown) = InventoryMarkup.List(state, _filter, _slot);
+        if (onlyIfChanged && html == _html)
+            return;
         foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
             Views.Hide(surface);
-        Markup.SetInnerHtml(_list, html);
+        _html = html;
+        FocusKept.Over(_list, () => Markup.SetInnerHtml(_list, html));
         var rows = _list.ElementChildren.Where(e => e.HasClass("inventory-entry")).ToList();
         for (var i = 0; i < rows.Count; i++)
             Wire(rows[i], shown[i]);
