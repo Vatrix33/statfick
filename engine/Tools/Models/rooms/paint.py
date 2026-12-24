@@ -1,0 +1,484 @@
+#!/usr/bin/env python3
+# Paints a room's picture from its passes (GM6 step C1; Tools/Scripts/make-room.sh runs it after make.py):
+#   paint.py <passes folder> <out folder> [--hours day,dusk,night] [--size 1.0] [--name smithy]
+#
+# Blender has only measured the room: which two tones each thing has, how much light of every lamp group falls on every point, where the
+# point lies, which way it looks, and whose edge is where. Here an hour is laid over it as a painter would: each light in its own colour,
+# its shadows cut clean and its fading in soft steps, the shadow tone where no light comes; then the sky, the shafts of light, the ink,
+# what shines and what glows. So an hour costs seconds and no new rendering, and all of them fit each other to the pixel.
+import argparse
+import json
+import math
+import os
+import time
+
+import numpy as np
+from PIL import Image
+from scipy import ndimage
+
+WIDTH, HEIGHT, LONG, EYE, VANISH = 1280, 900, 1460, 1.42, (690, 232)              # stage.py's camera
+INK = "#43282a"                                                                   # the family's ink (Docs/Game/Style.md)
+
+
+def linear(colour):
+    """A hex colour as linear light."""
+    c = np.array([int(colour[i:i + 2], 16) / 255 for i in (1, 3, 5)], np.float32)
+    return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).astype(np.float32)
+
+
+def shown(c):
+    """Linear light as screen values, 0 to 1."""
+    c = np.clip(c, 0, 1)
+    return np.where(c <= 0.0031308, c * 12.92, 1.055 * np.power(np.maximum(c, 1e-6), 1 / 2.4) - 0.055)
+
+
+def step(x, a, b):
+    t = np.clip((x - a) / (b - a), 0, 1)
+    return t * t * (3 - 2 * t)
+
+
+def mix(a, b, t):
+    return a + (b - a) * t
+
+
+def noise(shape, cell, seed, octaves=3, rough=0.5, stretch=1.0):
+    """Soft noise from -1 to 1 over a picture: `cell` the size of its blots in pixels, `stretch` how much wider than high."""
+    rng = np.random.default_rng(seed)
+    out, weight = np.zeros(shape, np.float32), 1.0
+    for _ in range(octaves):
+        rows, cols = max(2, int(shape[0] / cell) + 3), max(2, int(shape[1] / (cell * stretch)) + 3)
+        small = rng.uniform(-1, 1, (rows, cols)).astype(np.float32)
+        ys = np.linspace(0.5, 0.5 + shape[0] / cell, shape[0], dtype=np.float32)
+        xs = np.linspace(0.5, 0.5 + shape[1] / (cell * stretch), shape[1], dtype=np.float32)
+        out += weight * bend(small, ys, xs)
+        cell, weight = max(cell / 2.1, 1.0), weight * rough
+    return out * 1.35 / (1 + rough + rough * rough)
+
+
+def bend(small, ys, xs):
+    """A coarse grid read smoothly along rows ys and columns xs."""
+    ys, xs = np.clip(ys, 0, small.shape[0] - 1.001), np.clip(xs, 0, small.shape[1] - 1.001)
+    y, x = ys.astype(int), xs.astype(int)
+    fy, fx = ys - y, xs - x
+    fy, fx = (fy * fy * (3 - 2 * fy))[:, None], (fx * fx * (3 - 2 * fx))[None]
+    top = small[y][:, x] * (1 - fx) + small[y][:, x + 1] * fx
+    low = small[y + 1][:, x] * (1 - fx) + small[y + 1][:, x + 1] * fx
+    return top * (1 - fy) + low * fy
+
+
+def blur(a, size):
+    """A soft wide blur, made on a small copy."""
+    k = max(1, int(size / 5))
+    if k > 1:
+        h, w = a.shape[0] // k * k, a.shape[1] // k * k
+        rest = [(0, k - (a.shape[0] - h) if h < a.shape[0] else 0), (0, k - (a.shape[1] - w) if w < a.shape[1] else 0)] + [(0, 0)] * (a.ndim - 2)
+        full = np.pad(a, rest, "edge")
+        small = full.reshape(full.shape[0] // k, k, full.shape[1] // k, k, *a.shape[2:]).mean((1, 3))
+    else:
+        small = a
+    small = ndimage.gaussian_filter(small, [size / k, size / k] + [0] * (a.ndim - 2), mode="nearest")
+    return grown(small, a.shape, k) if k > 1 else small
+
+
+def grown(small, shape, k):
+    """A small copy back at full size, smoothly."""
+    out = []
+    ys = (np.arange(shape[0], dtype=np.float32) + 0.5) / k - 0.5
+    xs = (np.arange(shape[1], dtype=np.float32) + 0.5) / k - 0.5
+    planes = [small] if small.ndim == 2 else [small[..., i] for i in range(small.shape[2])]
+    for plane in planes:
+        ys_, xs_ = np.clip(ys, 0, plane.shape[0] - 1.001), np.clip(xs, 0, plane.shape[1] - 1.001)
+        y, x = ys_.astype(int), xs_.astype(int)
+        fy, fx = (ys_ - y)[:, None], (xs_ - x)[None]
+        top, low = plane[y], plane[np.minimum(y + 1, plane.shape[0] - 1)]
+        x1 = np.minimum(x + 1, plane.shape[1] - 1)
+        out.append((top[:, x] * (1 - fx) + top[:, x1] * fx) * (1 - fy) + (low[:, x] * (1 - fx) + low[:, x1] * fx) * fy)
+    return out[0] if small.ndim == 2 else np.stack(out, -1)
+
+
+# ---- The hours ------------------------------------------------------------------------------------------------------------------------
+# light: each lamp group's colour and strength; soft: how much of it stays without a hard edge; amb: what is everywhere; shadow: what the
+# shadow tones are drawn toward; out: the country's sun and shadow; sky: from the horizon up; air: the shafts' colour and strength.
+HOURS = {
+    "day": dict(
+        light={"sky": ("#e9f1ff", 0.80), "day": ("#fff0c4", 1.35), "fire": ("#ff9a45", 0.42), "iron": ("#ffb052", 0.30), "lamp": ("#ffc66e", 0.10), "fill": ("#fff3dd", 0.50)},
+        amb=("#b9b4cf", 0.42), dim=1.0,
+        out=dict(sun="day", light=("#fff6da", 1.12), shade=("#b6c6ee", 0.78), haze=("#d5ecf4", 0.72)),
+        sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#fff0c0", 0.62), glow=0.62, vignette=0.16),
+    "dusk": dict(
+        light={"sky": ("#ffb07c", 0.62), "dusk": ("#ff9a4a", 1.75), "fire": ("#ff8a3a", 0.86), "iron": ("#ffa748", 0.45), "lamp": ("#ffbf62", 0.50), "fill": ("#c993a8", 0.36)},
+        amb=("#8f7bb0", 0.36), dim=0.96,
+        out=dict(sun="dusk", light=("#ffb268", 1.10), shade=("#8f76b8", 0.66), haze=("#ffc08a", 0.80)),
+        sky=["#ffd08a", "#ff9d6c", "#d9708c", "#7a5aa6"], cloud=("#ffd9a0", "#c0688c", 0.60), air=("#ff9d50", 0.80), glow=0.95, vignette=0.26),
+    "night": dict(
+        light={"sky": ("#7f9ae6", 0.34), "moon": ("#9db8ff", 0.72), "fire": ("#ff8432", 1.20), "iron": ("#ffa040", 0.62), "lamp": ("#ffb856", 1.10), "fill": ("#6d74b8", 0.13)},
+        amb=("#4a4f9a", 0.26), dim=0.92,
+        out=dict(sun="moon", light=("#8fa9ea", 0.44), shade=("#4a5aa8", 0.26), haze=("#3e5596", 0.72)),
+        sky=["#4c66ac", "#32488c", "#1f2e68", "#141d4a"], cloud=("#6f86c4", "#354a88", 0.35), air=("#a9c0ff", 0.40), glow=1.25, vignette=0.40),
+}
+
+
+class Room:
+    """A room's passes, and what every hour shares: where each pixel looks, how far it lies, the ink."""
+
+    def __init__(self, folder):
+        self.folder = folder
+        load = lambda name: np.load(os.path.join(folder, name + ".npy")).astype(np.float32)                                          # noqa: E731
+        with open(os.path.join(folder, "facts.json")) as file:
+            self.facts = json.load(file)
+        self.lit, self.shade = load("lit")[..., :3], load("shade")[..., :3]
+        self.cover = np.clip(load("alpha")[..., 0], 0, 1)
+        inside = np.maximum(self.cover, 1e-3)[..., None]                          # edges against the sky: their own colour, not darkened
+        self.lit, self.shade = self.lit / inside, self.shade / inside
+        aux = load("aux") / inside
+        self.glow, self.figure, self.gloss = np.clip(aux[..., 0], 0, 1), aux[..., 1], np.clip(aux[..., 2], 0, 1)
+        self.place, self.turn = load("place"), load("turn")
+        self.turn /= np.maximum(np.linalg.norm(self.turn, axis=-1, keepdims=True), 1e-4)
+        self.shape = self.cover.shape
+        self.size = self.shape[1] / WIDTH
+        self.outdoors = (np.abs(self.figure - 0.5) < 0.2) & (self.place[..., 1] > self.facts["wall"] - 0.1)
+        self.people = self.figure > 0.8
+        self.lights = {name: np.maximum(load("light-" + name), 0) for name in ("sky", "day", "dusk", "moon", "fire", "iron", "lamp", "fill")}
+        h, w = self.shape
+        y, x = np.mgrid[0:h, 0:w].astype(np.float32)
+        self.x, self.y = (x + 0.5) / self.size, (y + 0.5) / self.size              # in the 1280 x 900 picture's points
+        self.ray = np.stack([(self.x - VANISH[0]) / LONG, np.ones_like(self.x), -(self.y - VANISH[1]) / LONG], -1)
+        self.far = np.where(self.cover > 0.02, self.place[..., 1] / np.maximum(self.cover, 0.02), 1e4)
+        self.forms = {}
+
+    # -- how a light falls ------------------------------------------------------------------------------------------------------------
+    def reach(self, name):
+        """How strong a group's light would be at each point if it met the surface squarely, by distance alone, 1 near the lamp."""
+        p, f = self.place, self.facts
+        near = lambda at, a: 1 / (((p - np.array(at, np.float32)) ** 2).sum(-1) + a * a)                                             # noqa: E731
+        if name == "fire":
+            return near(f["fire"], 0.9) * 0.81 * 1.6
+        if name == "lamp":
+            return sum(near(at, 0.55) * 0.30 * (1.0 if i < 2 else 0.25) for i, at in enumerate(f["lamps"])) * 1.7
+        if name == "iron":
+            return near(f["work"], 0.5) * 0.25 * 1.5
+        if name == "sky":
+            total = 0
+            for (x0, z0, x1, z1), k in zip(f["openings"], (1.0, 0.30)):
+                at = np.array([(x0 + x1) / 2, f["wall"], (z0 + z1) / 2], np.float32)
+                d = p - at
+                away = np.sqrt((d ** 2).sum(-1)) + 1e-3
+                total = total + k * (0.35 + 0.65 * np.clip(-d[..., 1] / away, 0, 1)) / (away ** 2 * 0.30 + 1)
+            return total
+        return np.ones(self.shape, np.float32)
+
+    def form(self, name):
+        """(how far the light reaches, how squarely it falls, 0 to 1), the second free of the first: what a painter cuts his shadows by."""
+        if name not in self.forms:
+            light, reach = self.lights[name], self.reach(name)
+            r = light / np.maximum(reach, 1e-4)
+            inner = (self.cover > 0.99) & ~self.outdoors & (self.glow < 0.5) & (light > 1e-4)
+            if name in ("day", "dusk", "moon"):
+                inner = (self.cover > 0.99) & (light > 0.05)
+                top = np.percentile(r[inner], 90) if inner.sum() > 50 else 1.0
+            else:
+                top = np.percentile(r[inner], 90)
+            self.forms[name] = (reach, np.clip(r / max(top, 1e-5), 0, 1.6))
+        return self.forms[name]
+
+    def fallen(self, name, brush):
+        """A group's light as it is painted: clean where it stops, stepping softly where it fades."""
+        reach, form = self.form(name)
+        soft = np.clip(form, 0, 1)
+        if name == "fill":
+            return 0.45 * soft + 0.55 * step(form + 0.03 * brush, 0.34, 0.60)
+        if name in ("day", "dusk", "moon"):
+            return step(form, 0.22, 0.40) * (0.80 + 0.20 * soft)
+        cut = np.where(self.people, step(form, 0.24, 0.34), step(form + 0.025 * brush, 0.20, 0.40))
+        lying = 0.38 * soft + 0.50 * cut + 0.12 * step(form, 0.70, 0.85)
+        level = np.log2(np.maximum(reach, 1e-4) * 32 + 1) / 5 + 0.030 * brush      # about 1 at the lamp, 0 far away
+        steps = 4.0
+        whole = np.floor(level * steps)
+        part = level * steps - whole
+        stepped = (whole + step(part, 0.25, 0.75)) / steps
+        return lying * np.maximum(mix(level, stepped, 0.55), 0) ** 1.35
+
+    # -- the ink ----------------------------------------------------------------------------------------------------------------------
+    def ink(self):
+        """How much ink lies on every pixel: things' outlines, thinner lines inside them, thinnest where a surface bends; all of them
+        thinner with distance. Found at twice the picture's size, so a line's edge is smooth."""
+        kept = os.path.join(self.folder, "ink.npy")
+        if os.path.exists(kept):
+            return np.load(kept).astype(np.float32)
+        load = lambda name: np.load(os.path.join(self.folder, name + ".npy")).astype(np.float32)                                     # noqa: E731
+        numbers, place, turn = load("line-numbers"), load("line-place"), load("line-turn")
+        thing, part = numbers[..., 0], numbers[..., 1]
+        far = np.where(thing > 0, place[..., 1], 1e4)
+        mats = np.rint(numbers[..., 2]).astype(int)
+        glowing = np.isin(mats, self.glow_numbers(mats))
+        scale = far.shape[1] / WIDTH                                                # ink pixels in a point of the 1280 picture
+        strong, thin = np.zeros(far.shape, bool), np.zeros(far.shape, bool)
+        weight = np.zeros(far.shape, np.float32)
+        for axis in (0, 1):
+            a = (slice(None, -1), slice(None)) if axis == 0 else (slice(None), slice(None, -1))
+            b = (slice(1, None), slice(None)) if axis == 0 else (slice(None), slice(1, None))
+            other = np.rint(thing[a]) != np.rint(thing[b])
+            inner = ~other & (np.abs(part[a] - part[b]) > 0.5)
+            gap = np.abs(far[a] - far[b])
+            nearest = np.minimum(far[a], far[b])
+            fold = ~other & ((turn[a] * turn[b]).sum(-1) < 0.55) & (nearest < 20)
+            jump = ~other & (gap > 0.035 * nearest) & (nearest < 30)
+            shine = glowing[a] | glowing[b]
+            deep = np.clip(gap / 0.5, 0, 1)
+            for edge, target, power in ((other & ~shine, strong, 0.72 + 0.28 * deep), ((inner | fold) & ~shine, thin, np.full(gap.shape, 0.55, np.float32)), (jump & ~shine, thin, np.full(gap.shape, 0.9, np.float32))):
+                front = far[a] <= far[b]
+                for side, cut in ((a, edge & front), (b, edge & ~front)):
+                    target[side] |= cut
+                    weight[side] = np.where(cut, np.maximum(weight[side], power), weight[side])
+        total = np.zeros(far.shape, np.float32)
+        wobble = 1 + 0.16 * noise(far.shape, 46 * scale, 5, 2)
+        for edges, wide in ((strong, 1.75), (thin, 1.15)):
+            away, at = ndimage.distance_transform_edt(~edges, return_indices=True)
+            away = away.astype(np.float32)
+            of = far[at[0], at[1]]
+            w = weight[at[0], at[1]]
+            size = wide * scale * w * np.clip((8.5 / np.maximum(of, 1.0)) ** 0.55, 0.0, 1.45) * wobble
+            size = np.where(of > 12.5, size * np.clip(1.15 - (of - 12) / 28, 0.0, 1), size)      # out of doors it thins to nothing
+            full = np.clip(size / 0.9, 0, 1)
+            total = np.maximum(total, np.clip(size / 2 - away + 0.5, 0, 1) * full * np.clip(0.65 + 0.35 * w / 0.7, 0, 1))
+        k = far.shape[0] // self.shape[0]
+        out = total.reshape(self.shape[0], k, self.shape[1], k).mean((1, 3))
+        np.save(kept, out.astype(np.float16))
+        return out
+
+    def glow_numbers(self, mats):
+        """The numbers of the materials that glow, read off the picture itself."""
+        k = mats.shape[0] // self.shape[0]
+        return np.unique(mats[::k, ::k][self.glow > 0.9])
+
+    # -- an hour ----------------------------------------------------------------------------------------------------------------------
+    def hour(self, name):
+        h = HOURS[name]
+        brush = noise(self.shape, 34 * self.size, 3, 3, 0.55, 1.6)                 # the hand's unevenness
+        light = np.zeros((*self.shape, 3), np.float32)
+        for group, (colour, power) in h["light"].items():
+            if power:
+                light += self.fallen(group, brush)[..., None] * linear(colour) * power
+        value = light @ np.array([0.30, 0.55, 0.15], np.float32)
+        key = step(value, 0.05, 0.62)[..., None]
+        amb = linear(h["amb"][0]) * h["amb"][1] * 1.6
+        full = light * 1.10 + amb
+        full = np.where(full > 0.8, 0.8 + (full - 0.8) / (1 + 0.55 * (full - 0.8)), full)      # strong light bends over, it does not burn out
+        picture = mix(self.shade * full, self.lit * full, key) * h["dim"]
+        picture = self.shine(picture, h, light)
+        picture = mix(picture, self.country(name, h), self.outdoors[..., None].astype(np.float32))
+        glowing = self.lit * (1.05 if name == "day" else 1.18)
+        picture = mix(picture, glowing, self.glow[..., None])
+        # The ink takes the colour of what it is drawn on, darkened to the family's.
+        ink = self.ink()[..., None]
+        under = picture * 0.16 + linear(INK) * mix(0.35, 1.0, np.clip(value, 0, 1))[..., None] * (0.9 if name == "day" else 0.7)
+        picture = mix(picture, np.where(self.outdoors[..., None], picture * 0.35, under), ink * 0.94)
+        picture = mix(self.heaven(name, h), picture, self.cover[..., None])
+        picture = self.air(picture, name, h)
+        picture = self.sparks(picture, name, h)
+        picture = self.bloom(picture, h)
+        # The corners fall away a little; the top, where the window's title stands, stays calm.
+        dx, dy = (self.x / WIDTH - 0.5) * 2, (self.y / HEIGHT - 0.42) * 2
+        edge = step(dx * dx * 0.75 + dy * dy * 0.62, 0.35, 1.7)
+        picture = picture * (1 - h["vignette"] * edge)[..., None]
+        grain = noise(self.shape, 2.2 * self.size, 8, 2) * 0.006
+        return np.clip(shown(picture) + grain[..., None], 0, 1)
+
+    def shine(self, picture, h, light):
+        """Bright marks where metal and glaze throw a lamp back at the eye."""
+        if self.gloss.max() <= 0:
+            return picture
+        eye = np.array([0, 0, EYE], np.float32) - self.place
+        eye /= np.maximum(np.linalg.norm(eye, axis=-1, keepdims=True), 1e-4)
+        f = self.facts
+        door = f["openings"][0]
+        lamps = [("fire", f["fire"], 18), ("lamp", f["lamps"][0], 40), ("lamp", f["lamps"][1], 40), ("iron", f["work"], 24),
+                 ("sky", [(door[0] + door[2]) / 2, f["wall"], 1.3], 9), ("fill", [-1.6, 0.4, 2.5], 26)]
+        for group, at, hard in lamps:
+            if group not in h["light"]:
+                continue
+            colour, power = h["light"][group]
+            way = np.array(at, np.float32) - self.place
+            away = np.linalg.norm(way, axis=-1, keepdims=True)
+            half = way / np.maximum(away, 1e-3) + eye
+            half /= np.maximum(np.linalg.norm(half, axis=-1, keepdims=True), 1e-4)
+            spot = np.clip((half * self.turn).sum(-1), 0, 1) ** hard
+            reached = step(self.form(group)[1], 0.05, 0.2)
+            mark = step(spot, 0.55, 0.72) * reached * self.gloss * np.clip(power * 1.3 / (0.4 + 0.12 * away[..., 0] ** 2), 0, 1)
+            picture = picture + (linear(colour) * 0.75 + 0.15) * mark[..., None] * 0.62
+        return picture
+
+    def country(self, name, h):
+        """What stands out of doors: the hour's sun and shadow, and the air between."""
+        out = h["out"]
+        form = self.form(out["sun"])[1]
+        sun = step(form, 0.25, 0.45)[..., None]
+        picture = mix(self.shade * linear(out["shade"][0]) * out["shade"][1] * 1.25, self.lit * linear(out["light"][0]) * out["light"][1], sun)
+        haze = (1 - np.exp(-np.maximum(self.far - 14, 0) / 190))[..., None] * out["haze"][1]
+        return mix(picture, linear(out["haze"][0]), haze)
+
+    def heaven(self, name, h):
+        """The sky: its colours from the hills up, clouds with a light and a shadow side, stars and the moon by night."""
+        up = np.clip((VANISH[1] - self.y) / 118, -0.05, 1.6)
+        stops = [linear(c) for c in h["sky"]]
+        picture = np.zeros((*self.shape, 3), np.float32) + stops[0]
+        for i, at in enumerate((0.12, 0.45, 0.85)):
+            picture = mix(picture, stops[i + 1], step(up, at, at + 0.42)[..., None])
+        if name == "night":
+            rng = np.random.default_rng(11)
+            for _ in range(150):
+                x, y, r, b = rng.uniform(480, 1280), rng.uniform(100, 226), rng.uniform(0.35, 0.95), rng.uniform(0.35, 1.0)
+                picture = self.dot(picture, x, y, r, linear("#eaf0ff"), b)
+            mx, my, mr = 1012, 168, 13.5
+            away = np.hypot(self.x - mx, self.y - my)
+            picture = picture + linear("#8fa8f0") * (np.exp(-(away / 34) ** 1.3) * 0.55)[..., None]
+            disc = step(mr + 0.6 - away, 0, 1.2)
+            sea = step(noise(self.shape, 9 * self.size, 21, 2), 0.05, 0.35) * 0.22
+            picture = mix(picture, linear("#fff6d8")[None] * (1 - sea)[..., None], disc[..., None])
+        light, dark, much = h["cloud"]
+        shape = np.zeros(self.shape, np.float32)
+        low = np.zeros(self.shape, np.float32)
+        for x, y, wide, seed in ((1062, 186, 62, 1), (975, 206, 46, 2), (1130, 160, 40, 3), (560, 190, 50, 4), (596, 214, 40, 5)):
+            rng = np.random.default_rng(seed)
+            for i in range(9):
+                u = (i / 8 - 0.5) * 2
+                r = wide * 0.24 * (1 - 0.62 * u * u) * rng.uniform(0.75, 1.2)
+                d = np.hypot((self.x - x - u * wide * 0.8), (self.y - y + r * 0.55) * 1.12)
+                puff = step(r - d, -0.6, 0.6) * (self.y < y)
+                shape = np.maximum(shape, puff)
+                low = np.maximum(low, puff * step(np.hypot(self.x - x - u * wide * 0.8 + r * 0.30, (self.y - y + r * 0.95)) / r, 0.80, 0.95))
+        cloud = mix(linear(light), linear(dark), low[..., None] * 0.8)
+        return mix(picture, cloud, (shape * (0.55 + much * 0.6))[..., None])
+
+    def dot(self, picture, x, y, radius, colour, bright):
+        """A small round light laid onto the picture (added where it is)."""
+        s = self.size
+        r = int(radius * 5 * s) + 2
+        cx, cy = int(x * s), int(y * s)
+        x0, x1, y0, y1 = max(cx - r, 0), min(cx + r + 1, self.shape[1]), max(cy - r, 0), min(cy + r + 1, self.shape[0])
+        if x0 >= x1 or y0 >= y1:
+            return picture
+        away = np.hypot(self.x[y0:y1, x0:x1] - x, self.y[y0:y1, x0:x1] - y)
+        k = np.clip((radius - away) * s + 0.5, 0, 1) + 0.35 * np.exp(-(away / (radius * 1.7)) ** 2)
+        picture[y0:y1, x0:x1] = mix(picture[y0:y1, x0:x1], colour * bright, np.clip(k * bright, 0, 1)[..., None])
+        return picture
+
+    # -- the air ----------------------------------------------------------------------------------------------------------------------
+    def air(self, picture, name, h):
+        """The shafts of light that stand in the smoky air between door, window and floor: at each point of the way from the eye it is
+        asked whether the sun sees it through an opening."""
+        f = self.facts
+        colour, power = h["air"]
+        k = max(1, round(self.size * 2))                                            # on a small copy: the shafts are soft
+        ray, far = self.ray[k // 2::k, k // 2::k], np.minimum(self.far[k // 2::k, k // 2::k], f["wall"])
+        way = np.array(f["suns"][name], np.float32)
+        eye = np.array([0, 0, EYE], np.float32)
+        count = 72
+        total = np.zeros(far.shape, np.float32)
+        rng = np.random.default_rng(4)
+        start = 2.5
+        jitter = rng.uniform(0, 1, far.shape).astype(np.float32)
+        length = np.maximum(far - start, 0)
+        for i in range(count):
+            d = start + length * (i + jitter) / count
+            p = eye + ray * d[..., None]
+            back = (f["wall"] - p[..., 1]) / -way[1]                                # how far toward the sun to the wall
+            x, z = p[..., 0] - way[0] * back, p[..., 2] - way[2] * back
+            seen = np.zeros(far.shape, np.float32)
+            for j, (x0, z0, x1, z1) in enumerate(f["openings"]):
+                soft = 0.015 + 0.012 * back
+                inside = step(x, x0 - soft, x0 + soft) * step(-x, -x1 - soft, -x1 + soft) * step(z, z0 - soft, z0 + soft) * step(-z, -z1 - soft, -z1 + soft)
+                if j == 1:
+                    bars = f["window_bars"]
+                    for t in bars["x"]:
+                        inside = inside * step(np.abs(x - (x0 + (x1 - x0) * t)), bars["wide"] * 0.3, bars["wide"] * 0.8 + soft)
+                    for t in bars["z"]:
+                        inside = inside * step(np.abs(z - (z0 + (z1 - z0) * t)), bars["wide"] * 0.3, bars["wide"] * 0.8 + soft)
+                    inside = inside * 1.7
+                seen += inside
+            total += seen * np.exp(-back / 5.5)
+        total *= length / count
+        smoke = 1 + 0.35 * noise(far.shape, 60 / 2, 9, 3, 0.5, 2.2)
+        total = ndimage.gaussian_filter(total * smoke, 1.6)
+        shaft = grown(total, self.shape, k)
+        shaft = 1 - np.exp(-shaft * 0.62 * power)
+        shaft = shaft * np.where(self.outdoors | (self.cover < 0.5), 0.25, 1.0)
+        tint = linear(colour)
+        picture = picture * (1 - 0.30 * shaft[..., None]) + tint * (shaft * 0.40)[..., None]
+        # Dust hanging in it.
+        rng = np.random.default_rng(6)
+        for _ in range(260):
+            x, y = rng.uniform(300, 1200), rng.uniform(140, 760)
+            s = shaft[min(int(y * self.size), self.shape[0] - 1), min(int(x * self.size), self.shape[1] - 1)]
+            if s > 0.10:
+                picture = self.dot(picture, x, y, rng.uniform(0.45, 1.15), mix(tint, np.ones(3, np.float32), 0.4), min(0.9, s * 1.6) * rng.uniform(0.4, 1.0))
+        return picture
+
+    def sparks(self, picture, name, h):
+        """What the fire and the hammer throw into the air, and the steam over the trough."""
+        f = self.facts
+        rng = np.random.default_rng(31)
+        at = lambda p: (VANISH[0] + LONG * p[0] / p[1], VANISH[1] - LONG * (p[2] - EYE) / p[1])                                       # noqa: E731
+        sx, sy = at(f["steam"])
+        rise = np.zeros(self.shape, np.float32)
+        for i in range(7):
+            t = i / 6
+            cx, cy, r = sx + 9 * math.sin(2.1 * i) * (0.4 + t), sy - 4 - 74 * t, 10 + 13 * t
+            rise = np.maximum(rise, np.exp(-(((self.x - cx) / r) ** 2 + ((self.y - cy) / (r * 1.15)) ** 2) * 1.4) * (1 - t) ** 0.8)
+        wisps = step(noise(self.shape, 26 * self.size, 17, 3, 0.55, 0.7), -0.35, 0.45)
+        rise = rise * (0.35 + 0.65 * wisps) * (self.far > 8.4) * 0.42
+        picture = mix(picture, linear("#fff4e4") * (0.95 if name == "day" else 0.62 if name == "dusk" else 0.36), rise[..., None])
+        hot, warm = linear("#fff0b4"), linear("#ff8a2c")
+        wx, wy = at(f["work"])
+        for i in range(46):                                                         # off the iron, low arcs
+            a = math.radians(rng.uniform(12, 168))
+            far = rng.uniform(8, 74) * (0.6 + 0.4 * abs(math.cos(a)))
+            x, y = wx + far * math.cos(a), wy - far * math.sin(a) * 0.72 + 0.0058 * far * far
+            tail = rng.uniform(1.5, 6.5)
+            dx, dy = math.cos(a), -math.sin(a) * 0.72 + 0.0116 * far
+            size = rng.uniform(0.55, 1.15)
+            for j in range(6):
+                picture = self.dot(picture, x - dx * tail * j / 5, y - dy * tail * j / 5, size * (1 - 0.13 * j), mix(hot, warm, j / 6), 1.0)
+        fx, fy = at(f["fire"])
+        for _ in range(34):                                                         # up from the coals
+            x, y = fx + rng.normal(0, 52), fy - rng.uniform(4, 62)
+            if self.y[0, 0] < y:
+                picture = self.dot(picture, x, y, rng.uniform(0.45, 1.0), mix(hot, warm, rng.random()), rng.uniform(0.6, 1.0))
+        return picture
+
+    def bloom(self, picture, h):
+        """The glow about flames, lamps and hot iron."""
+        source = np.clip(self.lit, 0, 1) * (self.glow * self.cover)[..., None]
+        s = self.size
+        small = blur(source, 5 * s) * 0.42 + blur(source, 20 * s) * 0.62 + blur(source, 62 * s) * 0.85
+        lamps = np.zeros(self.shape, np.float32)
+        for i, p in enumerate(self.facts["lamps"]):
+            x, y = VANISH[0] + LONG * p[0] / p[1], VANISH[1] - LONG * (p[2] - EYE) / p[1]
+            away = np.hypot(self.x - x, self.y - y)
+            lamps += (1.0 if i < 2 else 0.35) * (0.40 * np.exp(-(away / 26) ** 1.2) + 0.20 * np.exp(-(away / 85) ** 1.4))
+        x, y = VANISH[0] + LONG * self.facts["work"][0] / self.facts["work"][1], VANISH[1] - LONG * (self.facts["work"][2] - EYE) / self.facts["work"][1]
+        lamps += 0.42 * np.exp(-(np.hypot(self.x - x, self.y - y) / 24) ** 1.3)
+        add = small * linear("#ffb468") * 1.15 + lamps[..., None] * linear("#ffb85c") * 0.75
+        add = add * h["glow"]
+        return picture + add * (1 - 0.6 * np.clip(picture, 0, 1))
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("passes")
+    parser.add_argument("out")
+    parser.add_argument("--hours", default="day,dusk,night")
+    parser.add_argument("--name", default="smithy")
+    given = parser.parse_args()
+    os.makedirs(given.out, exist_ok=True)
+    room = Room(given.passes)
+    for hour in given.hours.split(","):
+        begun = time.time()
+        picture = room.hour(hour)
+        path = os.path.join(given.out, f"{given.name}-{hour}.png")
+        Image.fromarray((picture * 255 + 0.5).astype(np.uint8)).save(path)
+        print(f"wrote {path} in {time.time() - begun:.0f} s")
+
+
+if __name__ == "__main__":
+    main()
