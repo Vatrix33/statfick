@@ -34,6 +34,11 @@ public sealed record AttributeValues(double Strength, double Vitality, double Mi
     /// <summary>0 for each.</summary>
     public static AttributeValues Zero { get; } = new(0, 0, 0, 0, 0, 0, 0, 0);
 
+    /// <summary>What <paramref name="make"/> gives for each, in the old game's order.</summary>
+    public static AttributeValues Of(Func<string, double> make) =>
+        new(make(AttributeKeys.Strength), make(AttributeKeys.Vitality), make(AttributeKeys.Mind), make(AttributeKeys.Dexterity),
+            make(AttributeKeys.Intelligence), make(AttributeKeys.Wisdom), make(AttributeKeys.Speed), make(AttributeKeys.Luck));
+
     /// <summary>Whether <paramref name="key"/> is one of the eight (the old game's <c>key in totals</c>, ordinal).</summary>
     public static bool Has(string key) => AttributeKeys.All.Contains(key, StringComparer.Ordinal);
 

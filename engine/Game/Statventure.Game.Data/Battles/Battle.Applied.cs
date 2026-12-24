@@ -20,6 +20,9 @@ public sealed partial class Battle
 
         /// <summary>A number of the source's: halves are rounded up, below 0 too, away from it (the old <c>halved</c>).</summary>
         public double Of(double amount) => (Halved ? Math.Sign(amount) * Math.Ceiling(Math.Abs(amount) / 2) : amount) * Times;
+
+        /// <summary>What a skill's user foretells (<see cref="Foretellable"/>); empty: nothing.</summary>
+        public string Foretelling { get; init; } = "";
     }
 
     /// <summary>The living of the fighter's own side, itself among them.</summary>
@@ -30,22 +33,16 @@ public sealed partial class Battle
     {
         if (TrapIn(applied.Effect) is { } trap)
         {
+            if ((applied.Recipient == AppliedEffect.FriendlyTarget ? RecipientsOf(user, target, applied.Recipient).FirstOrDefault() : user) is not { } bearer)
+                return;
             // Two of a kind wait side by side and go off one after the other (GM5-23), so each has a key of its own.
-            var bearer = applied.Recipient == AppliedEffect.FriendlyTarget ? target! : user;
             var key = $"trap:{trap.Kind}";
             for (var number = 2; bearer.Effects.Any(other => other.Key == key); number++)
                 key = $"trap:{trap.Kind}:{number}";
-            Put(bearer, new(key, source.Cause.Name, trap) { By = user.Id });
+            Put(bearer, new(key, source.Cause.Name, LaidBy(user, trap)) { By = user.Id });
             return;
         }
-        List<Fighter> recipients = applied.Recipient switch
-        {
-            AppliedEffect.AllAllies => [.. AlliesOf(user)],
-            AppliedEffect.AllEnemies => [.. FoesOf(user)],
-            AppliedEffect.Target or AppliedEffect.FriendlyTarget => [target!],
-            _ => [user],
-        };
-        foreach (var recipient in recipients)
+        foreach (var recipient in RecipientsOf(user, target, applied.Recipient))
             Give(user, recipient, applied, source);
     }
 
@@ -71,10 +68,14 @@ public sealed partial class Battle
                 Stun(user, fighter, source.Of(stun.Amount), source.Cause, $"{source.Key}:stun", turns);
                 return;
         }
+        if (GiveOfClass(user, fighter, applied, source, turns))
+            return;
         var after = applied.Aftermath.SelectMany(toll => LastingIn(toll.Effect, fighter, source).Select(effect => new Aftermath(effect, JsNumbers.ToInt(source.Of(toll.DurationTurns))))).ToList();
         foreach (var effect in LastingIn(applied.Effect, fighter, source))
         {
-            Afflict(fighter, Lasting(fighter, source.Key, source.Cause.Name, effect, turns, user) with { Aftermath = after }, source.Cause);
+            var timed = Lasting(fighter, source.Key, source.Cause.Name, effect, turns, user) with { Aftermath = after };
+            // Without a duration only hits end it (IncomingAttackDamagePercent).
+            Afflict(fighter, applied.DurationTurns is null ? timed with { Ends = null } : timed, source.Cause);
             // What follows, follows once.
             after = [];
         }
@@ -117,6 +118,8 @@ public sealed partial class Battle
             Undying e => [new BattleEffect.Undying(Of(e.HealPercent))],
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
+            IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
+            IncomingWeaponHitAlways or TauntChance => [new BattleEffect.Held(effect)],
             _ => [],
         };
     }

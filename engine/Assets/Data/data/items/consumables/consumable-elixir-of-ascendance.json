@@ -2,7 +2,7 @@
   "$types": {
     "item.consumable": 1,
     "effect.applied": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.all-stats-percent": 1,
     "effect.aftermath": 1,
     "effect.outgoing-attack-damage-percent": 1,

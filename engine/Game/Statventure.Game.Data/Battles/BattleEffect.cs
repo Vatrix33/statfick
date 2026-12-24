@@ -233,9 +233,10 @@ public abstract partial record BattleEffect
 
     /// <summary>
     /// HP lost at each turn's start: an amount and a share of its maximum HP. Nature damage; <see cref="Resisted"/>: lowered
-    /// by its resistance to Nature (a thrown poison's).
+    /// by its resistance to Nature (a thrown poison's). <see cref="HealingPenalty"/>: percent taken off every healing its bearer
+    /// receives; of several poisons' the largest (the Poisoner's).
     /// </summary>
-    public sealed record Poison(double Amount, double PercentMaxHp = 0, bool Resisted = false) : BattleEffect
+    public sealed record Poison(double Amount, double PercentMaxHp = 0, bool Resisted = false, double HealingPenalty = 0) : BattleEffect
     {
         public override bool Harmful => true;
     }
@@ -274,8 +275,61 @@ public abstract partial record BattleEffect
     }
 
     /// <summary>
-    /// A trap laid around it: it waits, no turn ends it, and it goes off once, when an enemy does what sets it off
-    /// (Battle.Traps.cs). A fighter has one of a kind at most.
+    /// An effect of a class's that a skill has put on it and that no kind above says (GM5 step A8): it is read where the same kind is
+    /// read as it stands (<see cref="Battle"/>'s ClassEffects).
+    /// </summary>
+    /// <param name="Hits">After how many hits it is about it is used up; none: hits don't end it.</param>
+    public sealed record Held(Effect Effect, int? Hits = null) : BattleEffect
+    {
+        public override bool Harmful => Effect switch
+        {
+            IncomingAttackDamagePercent e => e.Amount > 0,
+            IncomingWeaponHitAlways => true,
+            _ => false,
+        };
+
+        internal override object Slot => (GetType(), Effect.GetType(), Effect is IncomingAttackDamagePercent e ? string.Join('+', e.AttackKinds) : "");
+    }
+
+    /// <summary>
+    /// A mark of <see cref="TimedEffect.By"/>'s, for the battle: whoever has it is hurt more by them, or, <see cref="Shared"/>, by
+    /// their whole side.
+    /// </summary>
+    /// <param name="MoreDamage">Percent added to the damage.</param>
+    /// <param name="MoreAccuracy">Percent added to the Accuracy.</param>
+    /// <param name="Skill">The id of the skill that is ready again if the marked one falls by the marker; none: no skill.</param>
+    /// <param name="Advance">How far a blow or a spell on it pushes the attacker's allies' turn meters on.</param>
+    public sealed record Mark(double MoreDamage, double MoreAccuracy, bool Shared, double Advance, string? Skill) : BattleEffect
+    {
+        public override bool Harmful => true;
+        internal override object Slot => (GetType(), Shared);
+    }
+
+    /// <summary>
+    /// <see cref="TimedEffect.By"/> foretold what it does first in its next turn (<see cref="Battle.Foretellable"/>). Shown right they
+    /// have <paramref name="Defense"/> percent more Armor and Evasion for <paramref name="Turns"/> turns and take <paramref name="DamageTaken"/>
+    /// percent more (less) damage; shown wrong <paramref name="WrongDefense"/> percent for one turn.
+    /// </summary>
+    public sealed record Foretold(string Action, double Defense, double DamageTaken, int Turns, double WrongDefense) : BattleEffect
+    {
+        public override bool Harmful => false;
+    }
+
+    /// <summary>It is in a duel with somebody: while both have the lock of the other's, they can only choose each other, and nobody else can choose them.</summary>
+    public sealed record Duel(string Partner) : BattleEffect
+    {
+        public override bool Harmful => false;
+    }
+
+    /// <summary>Attacks meant for it strike <see cref="TimedEffect.By"/> instead.</summary>
+    public sealed record Guarded : BattleEffect
+    {
+        public override bool Harmful => false;
+    }
+
+    /// <summary>
+    /// A trap laid around it: it waits, no turn ends it, and it goes off when an enemy does what sets it off
+    /// (Battle.Traps.cs), once or as often as who laid it can make it.
     /// </summary>
     /// <param name="Amount">Its size: a share of the enemy's maximum HP, Action Points, Evasion or Speed in percent, by its kind.</param>
     /// <param name="Cap">The most damage it does, a Spring and a Sentry Trap.</param>
@@ -283,6 +337,15 @@ public abstract partial record BattleEffect
     public sealed record Trap(TrapKind Kind, double Amount = 0, double Cap = 0, double Turns = 0) : BattleEffect
     {
         public override bool Harmful => false;
+
+        /// <summary>How often it still goes off.</summary>
+        public int Left { get; init; } = 1;
+
+        /// <summary>Percent more damage, by who laid it.</summary>
+        public double MoreDamage { get; init; }
+
+        /// <summary>The percentage of Armor its damage ignores, by who laid it.</summary>
+        public double Pierce { get; init; }
     }
 }
 

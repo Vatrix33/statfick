@@ -9,7 +9,11 @@ public sealed record FighterValues(AttributeValues Attributes, double Armor, dou
 /// What a weapon does in a fighter's hand (the old <c>weaponAttackValues</c>): its Accuracy, its chance of a critical hit and
 /// the Crit Rating behind it, its power; whether it never misses.
 /// </summary>
-public sealed record WeaponNumbers(double Accuracy, double CritChance, double CritRating, double Power, bool AlwaysHits);
+public sealed record WeaponNumbers(double Accuracy, double CritChance, double CritRating, double Power, bool AlwaysHits)
+{
+    /// <summary>Every hit is critical, and no chance is drawn for it.</summary>
+    public bool AlwaysCrits { get; init; }
+}
 
 /// <summary>What a fighter strikes with: a held weapon, a natural one, or bare hands (<see cref="Item"/> none).</summary>
 public sealed record Weapon(string Name, string Type, int Handed, Items.GameItem? Item)

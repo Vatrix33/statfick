@@ -17,6 +17,9 @@ public enum CauseKind
 
     /// <summary>A reaction of two elements (its id).</summary>
     Reaction,
+
+    /// <summary>A passive or a skill of the fighter's classes (its id).</summary>
+    Class,
 }
 
 /// <summary>What made something happen: its kind, its id and the name a player knows it by.</summary>
@@ -215,3 +218,39 @@ public sealed record WonUnhurt(string Fighter) : BattleEvent;
 
 /// <summary>The battle is over, and what it brought in EXP and silver; the loot is in <see cref="Battle.Spoils"/>.</summary>
 public sealed record BattleEnded(BattleOutcome Outcome, double Experience, double Silver) : BattleEvent;
+
+/// <summary>A skill is used; <paramref name="Target"/>: whom its user picked, if anybody; <paramref name="ActionPoints"/>: what is left.</summary>
+public sealed record SkillUsed(string Fighter, string? Target, Cause Skill, double ActionPoints) : BattleEvent;
+
+/// <summary>A skill's die was rolled. Below its highest number nothing more happens and the skill stays ready.</summary>
+public sealed record DieRolled(string Fighter, int Roll, int Sides, Cause Skill) : BattleEvent;
+
+/// <summary>A skill that ran is over.</summary>
+public sealed record SkillEnded(string Fighter, Cause Skill) : BattleEvent;
+
+/// <summary>All of a fighter's other skills can be used again.</summary>
+public sealed record SkillsRefreshed(string Fighter, Cause Cause) : BattleEvent;
+
+/// <summary>Somebody steps in: what was meant for <paramref name="Meant"/> strikes <paramref name="Fighter"/>.</summary>
+public sealed record SteppedIn(string Fighter, string Meant, string Attacker, Cause Cause) : BattleEvent;
+
+/// <summary>Ki came back; <paramref name="Left"/>: what there is now.</summary>
+public sealed record KiRestored(string Fighter, double Amount, double Left, Cause Cause) : BattleEvent;
+
+/// <summary>Blood Supplies gained, or used up (below 0); <paramref name="Left"/>: what there is now.</summary>
+public sealed record BloodSuppliesChanged(string Fighter, int Amount, int Left, Cause Cause) : BattleEvent;
+
+/// <summary>A turn meter is pushed on, or back (below 0).</summary>
+public sealed record MeterPushed(string Fighter, double Amount, Cause Cause) : BattleEvent;
+
+/// <summary>A helpful effect is taken away before its time.</summary>
+public sealed record EffectDispelled(string Fighter, TimedEffect Effect, Cause Cause) : BattleEvent;
+
+/// <summary>A weapon changes hands: it is in <paramref name="Fighter"/>'s pack now.</summary>
+public sealed record WeaponStolen(string Fighter, string From, string Item, Cause Cause) : BattleEvent;
+
+/// <summary>A fighter did what somebody foretold, or something else.</summary>
+public sealed record ForetellingTold(string Foreteller, string Fighter, string Action, bool Right, Cause Cause) : BattleEvent;
+
+/// <summary>Action Points lost at once.</summary>
+public sealed record TurnForfeited(string Fighter, double ActionPoints, Cause Cause) : BattleEvent;

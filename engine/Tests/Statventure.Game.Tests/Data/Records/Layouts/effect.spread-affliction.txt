@@ -1,0 +1,1 @@
+effect.spread-affliction 1

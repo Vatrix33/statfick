@@ -1,0 +1,2 @@
+effect.intercept-ally-attack-chance 1
+  1 amount: float64 = 0

@@ -130,13 +130,7 @@ public static class ArtifactFold
                     trapLimitFlat += amount;
             }
         }
-        if (JsValues.ToInteger(relicWardenLevel) >= 4)
-        {
-            statFlat = Times(statFlat, 1.1);
-            statPercent = Times(statPercent, 1.1);
-            statPermanentPercent = Times(statPermanentPercent, 1.1);
-        }
-        return new ArtifactSheetTotals
+        var totals = new ArtifactSheetTotals
         {
             StatFlat = statFlat, StatPercent = statPercent, StatPermanentPercent = statPermanentPercent,
             MaxHpFlat = maxHpFlat, MaxHpPercent = maxHpPercent, MaxManaFlat = maxManaFlat, MaxManaPercent = maxManaPercent,
@@ -146,6 +140,16 @@ public static class ArtifactFold
             SpellCostFlat = spellCostFlat, SpellCostPercent = spellCostPercent, SpellPowerFlat = spellPowerFlat, SpellPowerPercent = spellPowerPercent,
             SpellModifiers = spellModifiers, TrapLimitFlat = trapLimitFlat,
         };
+        return JsValues.ToInteger(relicWardenLevel) >= 4 ? Strengthened(totals, 10) : totals;
+    }
+
+    /// <summary>The totals with what the artifacts add to the attributes raised by a percentage (a class's <c>artifact-stat-power-percent</c>, GM5 step A8; the Relic Warden's 10).</summary>
+    public static ArtifactSheetTotals Strengthened(ArtifactSheetTotals totals, double percent)
+    {
+        if (percent == 0)
+            return totals;
+        var factor = 1 + percent / 100;
+        return totals with { StatFlat = Times(totals.StatFlat, factor), StatPercent = Times(totals.StatPercent, factor), StatPermanentPercent = Times(totals.StatPermanentPercent, factor) };
     }
 
     /// <summary>

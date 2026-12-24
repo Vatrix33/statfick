@@ -2,7 +2,7 @@
   "$types": {
     "item.consumable": 1,
     "effect.applied": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.trap-spring": 1
   },
   "name": "Spring Trap",

@@ -26,10 +26,6 @@ public static class ActorRules
     public static RaceTotals RaceTotalsOf(ActorSheet sheet, SheetContext context) =>
         RaceTotals.Of(RaceOf(sheet, context), sheet.Level, context.Battle.EnemyCount);
 
-    static AttributeValues Each(Func<string, double> make) =>
-        new(make(AttributeKeys.Strength), make(AttributeKeys.Vitality), make(AttributeKeys.Mind), make(AttributeKeys.Dexterity),
-            make(AttributeKeys.Intelligence), make(AttributeKeys.Wisdom), make(AttributeKeys.Speed), make(AttributeKeys.Luck));
-
     /// <summary>
     /// The attributes' bases as the sheet shows them: each stored one plus the race's modifier at the level
     /// (<c>displayedBaseStat</c>, 1093; <see cref="RaceTotals.StatModifiers"/>).
@@ -37,7 +33,7 @@ public static class ActorRules
     public static AttributeValues BaseAttributes(ActorSheet sheet, SheetContext context)
     {
         var modifiers = RaceTotals.StatModifiers(RaceOf(sheet, context), sheet.Level);
-        return Each(key => (double)sheet.Attributes[key] + modifiers[key]);
+        return AttributeValues.Of(key => (double)sheet.Attributes[key] + modifiers[key]);
     }
 
     /// <summary>
@@ -53,7 +49,7 @@ public static class ActorRules
         var bases = BaseAttributes(sheet, context);
         var speedLock = context.Equipment(sheet).SpeedLock;
         double Counted(string key, double amount) => speedLock && key == AttributeKeys.Speed ? Math.Max(0, amount) : amount;
-        return Each(key =>
+        return AttributeValues.Of(key =>
         {
             var baseValue = bases[key] + Counted(key, artifacts.StatFlat[key]);
             double[] parts = [JsValues.ToNumber(sheet.Bonuses[key]), artifacts.StatPercent[key], artifacts.StatPermanentPercent[key],
@@ -185,7 +181,7 @@ public static class ActorRules
         {
             BaseAttributes = BaseAttributes(sheet, context),
             CurrentAttributes = values,
-            ShownBonuses = Each(a => ShownBonus(sheet, context, a)),
+            ShownBonuses = AttributeValues.Of(a => ShownBonus(sheet, context, a)),
             ShownDefenseBonuses = new(ShownDefenseBonus(sheet, context, DefenseKeys.Armor), ShownDefenseBonus(sheet, context, DefenseKeys.Evasion)),
             MaxHp = maxHp,
             MaxMana = maxMana,

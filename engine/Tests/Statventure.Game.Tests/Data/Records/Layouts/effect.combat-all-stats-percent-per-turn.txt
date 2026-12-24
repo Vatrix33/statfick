@@ -1,0 +1,3 @@
+effect.combat-all-stats-percent-per-turn 1
+  1 amount: float64 = 0
+  2 maximumTurns: float64 = 5

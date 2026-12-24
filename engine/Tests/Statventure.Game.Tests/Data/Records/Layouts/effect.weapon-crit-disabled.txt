@@ -1,0 +1,1 @@
+effect.weapon-crit-disabled 1
