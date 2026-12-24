@@ -223,7 +223,7 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 3. **The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
 4. **Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
 5. **Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). World Saver's shield (GM5-61) comes with the class in GM8.
-6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93), a guard's knock (GM5-116), the traps by kind (GM5-117).
+6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
 7. **On the PC:** the clip of somebody raised (GM5-92, Blender).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
@@ -525,7 +525,7 @@ but for the GPU run.
 | D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
 | D3 | The twelve statuses on the figures and their icons | L | D1 | yes |
 | D4 | The twelve reactions | L | D1 | yes |
-| **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), and in the game** | L | C4 | made here, approved by ear on a real device |
+| **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), and in the game; four more the same day (GM5-116, GM5-117), 37** | L | C4 | made here, approved by ear on a real device |
 
 ### Wave E: the end
 
@@ -1643,13 +1643,14 @@ warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were
 | --- | --- | --- |
 | A blow or a shot hits | `hit-blade`, `hit-blunt`, `hit-point`, `hit-fist` | As its number shows. What strikes decides, whoever strikes: 23 weapon types and the beasts' four in four groups the ear can tell apart |
 | It is critical | `critical-hit` | Laid **over** the hit, in the same moment: four hits and one layer instead of eight sounds |
+| Whoever is hit guards, and the guard took something | `blow-guarded` | Laid **over** the hit (and the critical's layer), in the same moment: a shield's knock (GM5-116). So a guarded blow is about 2 (sword, arrow) to 4 dB (mace, fist) louder than another; the user wants it so (GM5-123) |
 | It misses | `miss` | In place of the hit: the weapon cuts the air. One for all weapons |
 | A bow or crossbow lets go | `bow-release` | The arrow is on its way for .16 to .38 s; without it the hit would come out of nowhere |
 | Guard, Evade | `guard`, `evade` | Guard as the arm is up (.15 s), Evade from the leap on, its landing in the sound |
 | Somebody falls | `fall` | .43 s after it is seen, as the clip's body reaches the ground |
 | A potion drunk or handed to an ally | `potion-drunk` | |
 | A poison, flask or powder on an enemy | `flask-broken` | |
-| A trap laid; it goes off | `trap-laid`, `trap-sprung` | One for all eight kinds. It goes off .12 s after the blow that set it off, so that both are heard |
+| A trap laid; it goes off | `trap-laid`; `trap-sprung`, `trap-sprung-cord`, `trap-sprung-rune`, `trap-sprung-smoke` | It goes off .12 s after the blow that set it off, so that both are heard. By what it is made of (GM5-117, GM5-122): iron jaws for Spring Trap, Sentry Trap and any kind added later; a cord for Tripwire and Weighted Net; a rune for Spell Rune Trap, Frost Glyph and Gravity Well; smoke for Smoke Trap |
 | An attack from near | `step`, twice | The dash's last step, which carries the blow, and the landing back (softer). Also the stumble of a failed flight. Whoever fell of its own blow (a trap, spikes) doesn't land. Very soft (−39.5 dB); "none" is a good answer |
 | Meditate | `meditate` | As the kneel begins; the Mana comes at .7 s |
 | A turn of the player's heroes | `hero-turn` | With the banner: the player is needed now. The enemies' turns are silent |
@@ -1665,14 +1666,19 @@ warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were
 sounds fall on the figures' moves; an `Actor`'s own sound table (`Actor.Sounds`, the clips' effect marks) stays empty for the battle's figures. So it also sounds without figures, and at any pace.
 
 **The wiring** (`Screens/Battle/BattleSounds.cs`, one line in `BattleScreen.Attach`): `BattleSounds.Of(beat, cue, skipped, …)` gives a moment's sounds, `HitOf(weapon)` the group of a weapon (a
-mod's unknown one cuts, or pierces if it is a bow), the rest is when and how loud. `SoundNames.Battle` lists the thirty-three in the page's order; `SoundNames.BattleSilent` those the user
+mod's unknown one cuts, or pierces if it is a bow), `SprungOf(kind)` a trap's (a mod's trap has the effect of one of the eight and sounds as that one), the rest is when and how loud. `SoundNames.Battle` lists the thirty-seven in the page's order, the four of the second page beside those they go with; `SoundNames.BattleSilent` those the user
 wants none of. `GameUi.SoundNow(name, volume)` plays at once, past `GameSounds`' "one sound for each action": what happens on the stage isn't what the player did. A sound of `Battle` without a patch in
 `All` is left out without a word in the log (`SoundNames.BattleUnheard`): none today. `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
+
+**What the guard took** the rules say: `StrikeLanded.Guarded` is true when the one struck stands in Guard **and** loses less by it, before barriers. The blow is reckoned twice, as it is and as if its target took no
+stance (`Hit.PastStance`, `Battle.WorkOut(fighter, stance)`; nothing is drawn, nothing changes); so there is no knock where the guard's Armor did nothing: a blow that pierces all Armor or that nothing lessens, one that does
+nothing or only its 1 damage, a fighter without Armor, a miss, a spell. What a class gives "while guarding" counts in both; only the stance's own share of Armor decides. The Noble Hero's second strike (`StruckAgain`) has no
+sound of its own, so no knock either. A skill of GM8 that strikes goes through `Strike` and needs nothing.
 
 **Thinning**, all in `BattleSounds` as named numbers:
 
 - In one moment each sound is heard once: ×1.2 for two, ×1.4 (3 dB) at most for three and more.
-- At most four different ones, those that say most (`Weight`: begin and end, then critical and fall, reactions and traps, hits, the rest, a turn, steps); three or four are each a little
+- At most four different ones, those that say most (`Weight`: begin and end, then critical and fall, reactions and traps, hits, the rest (a guard's knock among them, so it is left out before its blow is), a turn, steps); three or four are each a little
   softer (×.82, ×.71), so that they don't add up to a crash.
 - The same sound not again within 120 ms; from then on half as loud, as loud as ever after 400 ms.
 - **"Speed up", no combat animations, reduced motion:** only what came of it, no steps and no shot leaving; what falls into the same 120 ms is heard as one moment. So a sped-up fight is at most
@@ -1686,14 +1692,16 @@ so some short or low ones stay a little under their mark (the table): the mix ha
 peaks at −7.4 dBFS, −2.9 with effects at 100 %; only four at once at "Speed up", each many times over, at 100 % could touch the top. Hits vary by chance by ±5 % in pitch and ±10 % in loudness, a miss ±8 %, steps ±10 % and ±20 %, the others ±3 to 6 %.
 Most are over within .3 s; evade, fall, potion, flask, reactions, the beginning, the flight, meditate and the ends take longer, at most 1.2 s (the table).
 
-**The patches** are the first of two or three candidates each, 87 in all, heard on a page (GM5-112); what each is, its level and its measures: `Docs/Audio.md`, "The game's sound effects". The others are in the
+**The patches** are the first of two or three candidates each, 87 in all, heard on a page (GM5-112), and four times three on a second one; what each is, its level and its measures: `Docs/Audio.md`, "The game's sound effects". The others are in the
 history (`Docs/Game/Battle-Sounds.md` at `d786b3ae`; their files on the branch `claude/eloquent-planck-snimdz-wip`, `wip-d5-sounds/`).
 
 **Checked.** The user heard them on the page, nobody in a battle yet. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: all 87 the same within Chromium's summing order (at most 1.2e-7). Spectrograms of all
 looked at. By octave bands and envelope (the towns' measure) the recommended ones are at least as far apart as the nearest two of today's twenty (6.1); of all 87 the nearest pair of two different sounds is `hit-blunt-c` and `step-c` (5.3: wood on wood, 11 dB apart in loudness).
-`BattleSoundsTests` (14): each moment's sound and frame, what is silent, what is left when skipped, every weapon type of the data, a fight as heard, a refusal, the thinning, "Speed up", no animations, the hidden
-page, a battle without patches; `SoundNamesTests`: the thirty-three, the last twelve the data's reactions. A sound asked for now has its volume and isn't weighed with the player's action (`GameSoundsTests`). Broken on purpose: 91 places, all noticed in the end (four first
+`BattleSoundsTests` (17): each moment's sound and frame, what is silent, what is left when skipped, every weapon type of the data, a fight as heard, a refusal, the thinning, "Speed up", no animations, the hidden
+page, a battle without patches; a guarded blow told by a real fight, each kind of trap, what goes first of too much at once; `SoundNamesTests`: the thirty-seven, the last twelve the data's reactions. A sound asked for now has its volume and isn't weighed with the player's action (`GameSoundsTests`). Broken on purpose: 91 places, all noticed in the end (four first
 showed a missing test, two rules that did nothing were taken out). The page: all buttons play and end in Chromium (Electron); looked at at a phone's 390 and 340 px, light and dark.
+
+For the knock and the traps 44 more places, all noticed but two that change nothing (whether the one struck guards is asked first only to spare the second reckoning; the rule: `BattleBlowsTests.ABlowTellsWhetherAGuardTookSomeOfIt`).
 
 **Seams:** a skill's or a spell's sound (GM7, GM8) is a line in `Of`; so are healing, a summon, a rise. An effect (D1–D4) needs none of its own. A longer sound than its beat goes on under the next one.
 
@@ -1706,8 +1714,9 @@ Each step that shows or sounds something adds its part here.
   turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.
 - **C3:** in a battle point at ☰ at the top left of the stage: the whole story opens; click it and point elsewhere: it stays. Are these the sentences you
   want? By keyboard: Tab to ☰, Tab again, arrows, Home, End. Let an enemy act while you look at the sheet, and come back: its lines are in the history.
-- **D5, the sounds** (once chosen): a fight with a sword, a mace and a bow among the enemies: each hit falls on its number, the critical one has more weight, the body's fall on the ground. Several enemies at once and "Speed up":
-  no rattle, nothing distorted. A refusal still sounds as a refusal. The music stays above it; effects at 100 %: no crackle.
+- **D5, the sounds:** a fight with a sword, a mace and a bow among the enemies: each hit falls on its number, the critical one has more weight, the body's fall on the ground. Several enemies at once and "Speed up":
+  no rattle, nothing distorted. A refusal still sounds as a refusal. The music stays above it; effects at 100 %: no crackle. Attack somebody who guards (or guard and be hit): a wooden knock with the blow, none when
+  nobody guards. Lay a Tripwire, a rune trap and a Smoke Trap and let yourself be attacked: each goes off with its own sound just after the blow.
 - **C5:** the same tool: "Speed up" at the top right in the middle of a blow, and again; in the settings "Slower · time to read", then "Combat animations" off. Is each what you expect? And `Tools/Scripts/end-to-end.sh --publish --version <v>` once: the lines from "the battles' hero: made" on say "ok".
 - **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
@@ -1743,6 +1752,7 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, the chosen looks and sounds are on** (the same cloud session): a battle shows a blow, Burning, Steam and a fall drawn on paper and has its 33 sounds. A critical blow holds the stage for .12 s now.
   Tests on lavapipe only, at `035db03f`: the classes the change touches and those around them (Statventure.Tests: the packs, the editor's game views, all of the audio, 1,192; Statventure.Game.Tests: battle screen, shops, settings, catalogue and
   sounds, 503), all passed. Broken on purpose: 6 rules, all noticed. Not run: the GPU, Windows.
+- **2026-12-24, a guard's knock and the traps by kind** (the same cloud session; not heard in a battle on a real device, not run on Windows or the user's PC): the battle has 37 sounds.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

@@ -102,9 +102,9 @@ public class PackPotionTests
         Assert.Equal("×2", t.Row(Health).Descendants().Single(e => e.HasClass("item-quantity")).TextContent);
         Assert.Equal("104", t.S.Q("#hp-current").TextContent);
         Assert.NotEqual(meter, t.S.Q("#hp-meter").GetAttribute("style"));
-        // No sound of its own yet (GM6 step C7): the press's.
+        // The cork, not the press (GM6-63).
         t.H.Frame();
-        Assert.Equal([SoundNames.Press], t.H.Sounds);
+        Assert.Equal([SoundNames.PotionUncorked], t.H.Sounds);
         Assert.True(t.Screen.IsOpen);
     }
 

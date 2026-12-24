@@ -124,6 +124,39 @@ public class BattleBlowsTests
     }
 
     [Fact]
+    public void ABlowTellsWhetherAGuardTookSomeOfIt()
+    {
+        (bool Guarded, double Lost) Between(BattleEffect heros, params BattleEffect[] foes)
+        {
+            var (hero, foe) = (Hero(new() { PrimaryHand = Sword }), Foe());
+            var battle = New(Hits(), hero, foe);
+            hero.Effects = [For(9, heros)];
+            foe.Effects = [.. foes.Select((effect, i) => For(9, effect, $"test-{i}"))];
+            var happened = battle.Attack(foe);
+            return (happened.OfType<StrikeLanded>().Single().Guarded, Losses(happened, "foe").Sum(lost => lost.Amount));
+        }
+        (bool Guarded, double Lost) Blow(Stance stance, params BattleEffect[] effects) => Between(new BattleEffect.Stanced(Stance.None), [new BattleEffect.Stanced(stance), .. effects]);
+        var (plain, guards, evades) = (Blow(Stance.None), Blow(Stance.Guard), Blow(Stance.Evade));
+        Assert.Equal((false, true, false), (plain.Guarded, guards.Guarded, evades.Guarded));
+        // Guard raises the Armor, Evade lowers it.
+        Assert.True(guards.Lost < plain.Lost && plain.Lost < evades.Lost, $"{guards.Lost} < {plain.Lost} < {evades.Lost}");
+        // What soaks up the rest comes after the guard.
+        Assert.Equal((true, 0), Blow(Stance.Guard, new BattleEffect.TimedBarrier(100000)));
+        // No Armor to raise, only what a stance leaves as it is; nothing gets through anyway; too little for the Armor to matter.
+        Assert.False(Blow(Stance.Guard, new BattleEffect.DefensePercent(DefenseKeys.Armor, -100), new BattleEffect.DefenseFlat(DefenseKeys.Armor, 60)).Guarded);
+        // An Armor of 1 isn't raised by half of it, though it counts.
+        BattleEffect one = new BattleEffect.DefensePercent(DefenseKeys.Armor, -96);
+        Assert.Equal((false, Blow(Stance.None, one).Lost), Blow(Stance.Guard, one));
+        Assert.True(Blow(Stance.None, one).Lost < Blow(Stance.Evade, one).Lost);
+        Assert.Equal((false, 0), Blow(Stance.Guard, new BattleEffect.DamageTakenPercent(-100)));
+        Assert.Equal((false, 1), Blow(Stance.Guard, new BattleEffect.DamageTakenPercent(-99.9)));
+        // A blow no Armor stops goes past the guard too; and it is the one struck who guards.
+        Assert.False(Between(new BattleEffect.ArmorPiercePercent(100), new BattleEffect.Stanced(Stance.Guard)).Guarded);
+        Assert.True(Between(new BattleEffect.ArmorPiercePercent(50), new BattleEffect.Stanced(Stance.Guard)).Guarded);
+        Assert.False(Between(new BattleEffect.Stanced(Stance.Guard)).Guarded);
+    }
+
+    [Fact]
     public void WhatGetsThroughIsAtLeastOne()
     {
         // The old game's factor after Armor made a blow of 1 one of 0 (fault 13).

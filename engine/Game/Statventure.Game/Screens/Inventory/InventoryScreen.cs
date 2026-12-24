@@ -281,6 +281,7 @@ public sealed class InventoryScreen : IGameScreen
         if (use.Hero.GearOrEmpty.Count(id) == 0)
             ShowDetails(FocusedRow()?.GetAttribute(ItemKey) is { } next ? state.Items.GetOrUnavailable(next) : null);
         SetStatus(use.Message, "success");
+        parts.Ui.Sound(SoundNames.PotionUncorked);
         Log.Info("Inventory", use.Message);
     }
 

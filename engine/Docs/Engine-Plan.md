@@ -5943,7 +5943,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **The chosen looks and sounds on: GM5 steps D1 and D5, GM6 step C7 (2026-12-24, the same cloud session).** A battle's blows, Burning, Steam and falls are drawn on paper, its 33 sounds and the towns' five are in
   `audio.pak`; a reforge has the forge's sound, a shop is entered and left by its door. `Docs/Game/Combat.md`, "Step D1", "Step D5"; `Docs/Game/Towns.md`, "Step C7"; `Docs/Audio.md`, "The game's sound effects".
 - **Seven new sounds chosen (2026-12-24, a page to listen to): "Take all recommended":** `a` each for selling, a recipe learnt, a potion drunk from the pack, the knock of a guard, and traps by
-  cord, rune and smoke; Gravity Well sounds as the runes; a guarded blow stays a little louder by its knock (GM5-116, GM5-117, GM5-122, GM5-123, GM6-63, GM6-70, GM6-72). To be put in.
+  cord, rune and smoke; Gravity Well sounds as the runes; a guarded blow stays a little louder by its knock (GM5-116, GM5-117, GM5-122, GM5-123, GM6-63, GM6-70, GM6-72). In the game the same day: 65 sounds;
+  `StrikeLanded.Guarded` says where a guard took something. `Docs/Game/Combat.md`, "Step D5"; `Docs/Game/Towns.md`, "Step C7".
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user answered it, all of them on 2026-12-24.
 

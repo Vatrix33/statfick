@@ -241,7 +241,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
     void Sell(IReadOnlyList<ShopEntry> wanted)
     {
         if (towns.Sell(_kind, wanted) is { } sale)
-            Answer(sale.Message, sale.Count > 0, SoundNames.Coins);
+            Answer(sale.Message, sale.Count > 0, SoundNames.ItemSold);
     }
 
     /// <summary>What the shop says to a purchase, a sale or a reforge, with the sound of what was done (none: the anvil's tab asks for its own) or the refusal's.</summary>

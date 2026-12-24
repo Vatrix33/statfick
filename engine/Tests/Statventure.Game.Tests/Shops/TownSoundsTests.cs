@@ -65,7 +65,7 @@ public class TownSoundsTests
     }
 
     [Fact]
-    public void CoinsAreHeardWhenTheyChangeHands()
+    public void APurchaseIsHeardAsCoinsAndASaleAsAHandfulIntoThePurse()
     {
         using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, Trap, Trap, Camp, Camp], [Camp], purse: (0, 10, 5)));
         w.Towns.Carriage = new ShopWindow.Horse();
@@ -75,21 +75,21 @@ public class TownSoundsTests
         Assert.Equal(SoundNames.Coins, Heard(w, () => w.H.Key("Enter", "Enter")));
         Assert.Equal(SoundNames.Coins, Click(w, "[data-buy-carriage]"));
         Assert.Equal(SoundNames.Press, Click(w, "#shop-sell-mode"));
-        Assert.Equal(SoundNames.Coins, Click(w, SellOne(Trap)));
-        Assert.Equal(SoundNames.Coins, Click(w, SellAll(Trap)));
+        Assert.Equal(SoundNames.ItemSold, Click(w, SellOne(Trap)));
+        Assert.Equal(SoundNames.ItemSold, Click(w, SellAll(Trap)));
         // A favourite is asked for: the question opens, a no closes it, and a yes is the sale.
         Assert.Equal(SoundNames.Open, Click(w, SellOne(Camp)));
         Assert.Equal(SoundNames.Close, Heard(w, () => w.Answer(yes: false)));
         w.Click(SellOne(Camp));
-        Assert.Equal(SoundNames.Coins, Heard(w, () => w.Answer()));
+        Assert.Equal(SoundNames.ItemSold, Heard(w, () => w.Answer()));
 
         w.Open("blacksmith", "sell");
         w.S.Session.Change(save => save with { Hero = ShopWindow.Hero([ShopWindow.Dagger, ShopWindow.Shield]) });
-        Assert.Equal(SoundNames.Coins, Click(w, "#shop-sell-unfavorited"));
+        Assert.Equal(SoundNames.ItemSold, Click(w, "#shop-sell-unfavorited"));
     }
 
     [Fact]
-    public void NoCoinsAreHeardWhereNoneChangeHands()
+    public void WhereNothingIsBoughtOrSoldNoCoinsAreHeard()
     {
         using var w = new ShopWindow(hero: ShopWindow.Hero([Trap], [Trap], purse: (0, 0, 5)));
         var horse = new ShopWindow.Horse();
@@ -141,18 +141,18 @@ public class TownSoundsTests
     }
 
     [Fact]
-    public void AtTheApothecarysCoinsAreHeardForAllSheSellsAndBuys()
+    public void AtTheApothecarysEachTradeIsHeardAsItself()
     {
         using var w = new ShopWindow(hero: ShopWindow.Hero([Health, Health, Mint, Mint], [Health], purse: (0, 0, 9)));
         w.Stock(new ApothecaryStock { Potions = [new() { Item = Vigor, Quantity = 1 }], Recipes = [Tonic, Vigor] });
         w.OpenApothecary();
         Assert.Equal(SoundNames.Coins, Click(w, Buy(Mana)));
         Assert.Equal(SoundNames.Press, Click(w, "#apothecary-recipes-mode"));
-        Assert.Equal(SoundNames.Coins, Click(w, $"[data-learn-recipe=\"{Tonic}\"]"));
+        Assert.Equal(SoundNames.RecipeLearnt, Click(w, $"[data-learn-recipe=\"{Tonic}\"]"));
         w.Click("#apothecary-sell-mode");
-        Assert.Equal(SoundNames.Coins, Click(w, SellOne(Mint)));
+        Assert.Equal(SoundNames.ItemSold, Click(w, SellOne(Mint)));
         Assert.Equal(SoundNames.Open, Click(w, SellAll(Health)));
-        Assert.Equal(SoundNames.Coins, Heard(w, () => w.Answer()));
+        Assert.Equal(SoundNames.ItemSold, Heard(w, () => w.Answer()));
         // What is gone under the click, and what is gone before the yes.
         w.Click("#apothecary-potions-mode");
         w.Stock(new ApothecaryStock { Recipes = [Vigor] });

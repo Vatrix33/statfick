@@ -7,9 +7,9 @@ namespace Statventure.Tests.Audio;
 /// <summary>
 /// The game's sound effects, GM1 step 4's eight interface sounds (Docs/Game/Foundation.md, "The sounds"), GM2 step
 /// 12's seven for the hero (Docs/Game/Hero.md, "Sounds") and GM3 step 17's five for the gear (Docs/Game/Arms.md, "How it
-/// works", step 17), GM6 step C7's six for the towns (Docs/Game/Towns.md): their sources in engine/Assets/Audio/effects/, the committed
+/// works", step 17), GM6 step C7's eight for the towns (Docs/Game/Towns.md), GM5 step D5's 37 for the battle: their sources in engine/Assets/Audio/effects/, the committed
 /// audio.pak holding exactly them, each registered under its name when the sound starts and over within 0.3 s (GM1's
-/// Q14, kept for GM2's and GM3's; some of the battle's take longer, GameSounds.MaxSeconds). How each renders is its fixture against Chromium (AudioFixtures.GameSound).
+/// Q14, kept for GM2's and GM3's; some of the towns' and the battle's take longer, GameSounds.MaxSeconds). How each renders is its fixture against Chromium (AudioFixtures.GameSound).
 /// </summary>
 public class GameSoundsTests
 {

@@ -784,8 +784,8 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   Every voice ends within 0.3 s (93–292 ms); `point-spent` is the only patch with a per-play range (a tonal sound heard
   many times in a row). `audio.pak` holds 133 entries (the music's 118 and the fifteen).
 - **GM3's five** (GM3 step 17; Q13, Q151 to Q155): `Docs/Game/Arms.md`, "How it works", step 17.
-- **GM6's five for the towns** (GM6 step C7, 2026-12-24; GM6-68 to GM6-73): chosen by the user from three candidates each, made and judged as the others; when each is heard: `Docs/Game/Towns.md`,
-  "Step C7". Each over within 0.3 s but the brew, which lasts as long as the pot bubbles. Ends, peak, RMS and mean loudness at 60 %; how much of its energy lies under 350 Hz (a phone's speaker loses that):
+- **GM6's eight for the towns** (GM6 step C7, 2026-12-24; GM6-63, GM6-68 to GM6-73): chosen by the user from three candidates each, made and judged as the others; when each is heard: `Docs/Game/Towns.md`,
+  "Step C7". Each over within 0.3 s but the brew, which lasts as long as the pot bubbles, the recipe (0.45 s) and the potion (0.31 s). Ends, peak, RMS and mean loudness at 60 %; how much of its energy lies under 350 Hz (a phone's speaker loses that):
 
   | Sound | What it is | Patch level | Layers | Ends | Peak, RMS-100, mean | Low |
   | --- | --- | --- | --- | --- | --- | --- |
@@ -794,8 +794,11 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   | `ingredient-added` | a dried herb dropped into a wooden bowl | 0.2933 | 5 | 141 ms | −19.8, −36.3, −34.5 dB | 2 % |
   | `potion-brewed` | lively small bubbles as long as the pot bubbles, then the cork | 0.2292 | 27 | 1172 ms | −24.5, −32.2, −31.5 dB | 1 % |
   | `shop-door` | the little bell over the door, struck twice | 0.1904 | 11 | 298 ms | −22.3, −35.6, −31.5 dB | 1 % |
+  | `item-sold` | a handful of coins drops into the purse: a quick, muffled jingle and a soft thump | 0.2443 | 18 | 254 ms | −23.6, −38.1, −34.5 dB | 33 % |
+  | `recipe-learnt` | a page turned in the book, and the quill writes it down: three strokes and a dot | 0.4556 | 10 | 450 ms | −18.6, −35.8, −31.5 dB | 2 % |
+  | `potion-uncorked` | the cork is pulled, and one gulp | 0.3836 | 6 | 312 ms | −17.5, −30.1, −31.5 dB | 71 % |
 
-- **GM5's 33 for the battle** (GM5 step D5, 2026-12-24; GM5-112): chosen by the user from 87 candidates (two or three each). When and how loud each is heard: `Docs/Game/Combat.md`, "Step D5"
+- **GM5's 37 for the battle** (GM5 step D5, 2026-12-24; GM5-112, GM5-116, GM5-117): 33 chosen by the user from 87 candidates (two or three each), then four more from three each. When and how loud each is heard: `Docs/Game/Combat.md`, "Step D5"
   (blows, reactions, beginning and end 3 dB over the interface). Some last longer than 0.3 s, 1.2 s at most. `GameUi.SoundNow` plays them at once, past the rule of one sound for each of the player's actions:
 
   | Sound | What it is | Patch level | Layers | Ends | Peak, mean | Low |
@@ -805,6 +808,7 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   | `hit-point` | pierced: a short puncture, and the point goes in | 0.5029 | 6 | 200 ms | -17.6, -28.5 dB | 40 % |
   | `hit-fist` | a dull punch | 0.5773 | 4 | 109 ms | -12.0, -31.0 dB | 90 % |
   | `critical-hit` | a deep beat under the blow and a crack over it | 0.4839 | 6 | 265 ms | -14.5, -28.5 dB | 93 % |
+  | `blow-guarded` | a wooden shield: a hollow knock, laid over the blow | 0.2416 | 7 | 169 ms | -16.4, -30.0 dB | 57 % |
   | `miss` | the weapon cuts the air: one dull whoosh | 0.4144 | 2 | 250 ms | -21.1, -33.5 dB | 2 % |
   | `bow-release` | the string snaps, and the arrow hisses away | 0.3665 | 4 | 232 ms | -16.2, -31.5 dB | 59 % |
   | `guard` | the shield comes up and the arm is braced: leather and wood | 0.4779 | 5 | 169 ms | -13.5, -31.5 dB | 89 % |
@@ -814,6 +818,9 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   | `flask-broken` | glass shatters, and the shards tinkle down | 0.4249 | 14 | 307 ms | -13.5, -29.5 dB | 2 % |
   | `trap-laid` | wound up: four quiet clicks and a catch | 0.7328 | 10 | 260 ms | -12.0, -32.1 dB | 56 % |
   | `trap-sprung` | an iron jaw snaps shut | 0.2408 | 14 | 251 ms | -12.0, -30.8 dB | 44 % |
+  | `trap-sprung-cord` | a taut cord snaps and goes slack, and three weights drop | 0.3638 | 13 | 350 ms | -12.3, -30.8 dB | 78 % |
+  | `trap-sprung-rune` | the rune glows up and discharges with a deep beat | 0.2230 | 9 | 320 ms | -19.2, -30.8 dB | 72 % |
+  | `trap-sprung-smoke` | a dull pop, and the smoke swells out and drifts off | 0.4327 | 5 | 447 ms | -16.4, -30.8 dB | 17 % |
   | `battle-begun` | two drum beats, the second heavier | 0.3871 | 16 | 582 ms | -12.0, -30.2 dB | 98 % |
   | `hero-turn` | one soft stroke on a small drum | 0.2968 | 8 | 182 ms | -17.7, -33.5 dB | 86 % |
   | `step` | a soft boot on earth | 0.5206 | 3 | 94 ms | -18.7, -39.5 dB | 93 % |
@@ -834,7 +841,7 @@ above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear fr
   | `reaction-exsanguinate` | four dull beats, faster and faster | 0.5893 | 16 | 487 ms | -12.0, -28.8 dB | 96 % |
   | `reaction-blood-harvest` | a scythe sweeps through dry stalks | 0.3770 | 13 | 385 ms | -19.0, -28.5 dB | 2 % |
 
-  `audio.pak` holds 176 entries with them (the music's 118 and 58 sounds).
+  `audio.pak` holds 183 entries with them (the music's 118 and 65 sounds).
 - **How they were made and judged** (offline, nothing heard by the session): each candidate rendered in Chromium's
   OfflineAudioContext from the effect fixtures' own script at 48 kHz and measured at the first start's effects volume
   (60 %, master 100 %): the peak, the envelope (5 and 10 ms frames), the spectrum (octave bands, the centroid) and the

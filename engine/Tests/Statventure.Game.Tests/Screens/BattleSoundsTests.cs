@@ -45,7 +45,7 @@ public class BattleSoundsTests
     static BattleBeat Uses(string item, string? on = "foe") =>
         Does(item == Health && on is null ? BeatKind.Drink : BeatKind.Item, new ItemUsed("player", on, new(CauseKind.Item, item, item), 4));
 
-    static StrikeLanded Hits(bool critical = false, bool offHand = false) => new("player", "foe", Hands, offHand, critical);
+    static StrikeLanded Hits(bool critical = false, bool guarded = false) => new("player", "foe", Hands, false, critical) { Guarded = guarded };
     static StrikeMissed Misses => new("player", "foe", Hands, false);
 
     /// <summary>A beat's sounds, the frame each begins at and how loud if it isn't as loud as its patch.</summary>
@@ -64,6 +64,9 @@ public class BattleSoundsTests
         // The dash carries the blow with its second step (18), the fist lands 17 later; back .2 s on, the landing 19 after that.
         Assert.Equal("step 18, hit-fist 35, step 66 x0.8", Sounds(Attack(Swing, [Hits(), new HpLost("foe", 5, 0, null, Something, "player")])));
         Assert.Equal("step 18, hit-fist 35, critical-hit 35, step 66 x0.8", Sounds(Attack(Swing, [Hits(critical: true)])));
+        // The knock of whoever guards lies over the blow, as the critical one's weight does, over both too.
+        Assert.Equal("step 18, hit-fist 35, blow-guarded 35, step 66 x0.8", Sounds(Attack(Swing, [Hits(guarded: true)])));
+        Assert.Equal("bow-release 36, hit-fist 49.2, critical-hit 49.2, blow-guarded 49.2", Sounds(Attack(Shoot, [Hits(critical: true, guarded: true)])));
         Assert.Equal("step 18, miss 35, step 66 x0.8", Sounds(Attack(Swing, [Misses])));
         // Whoever falls of its own blow, to a trap or spikes, doesn't come back; whoever fells its foe does.
         Assert.Equal("step 18, hit-fist 35, trap-sprung 42.2, fall 61", Sounds(Attack(Swing, [Hits(), new TrapSprung("foe", "player", TrapKind.Spring, Something), new Fell("player", "foe")])));
@@ -93,6 +96,21 @@ public class BattleSoundsTests
     }
 
     [Fact]
+    public void ATrapSoundsOfWhatItIsMadeOf()
+    {
+        var expected = new Dictionary<TrapKind, string>
+        {
+            [TrapKind.Spring] = "trap-sprung", [TrapKind.Sentry] = "trap-sprung", [TrapKind.Tripwire] = "trap-sprung-cord", [TrapKind.WeightedNet] = "trap-sprung-cord",
+            [TrapKind.SpellRune] = "trap-sprung-rune", [TrapKind.FrostGlyph] = "trap-sprung-rune", [TrapKind.GravityWell] = "trap-sprung-rune", [TrapKind.Smoke] = "trap-sprung-smoke",
+            // One that comes later.
+            [(TrapKind)99] = "trap-sprung",
+        };
+        Assert.Equal(Enum.GetValues<TrapKind>().Append((TrapKind)99).Order(), expected.Keys.Order());
+        foreach (var (kind, sound) in expected)
+            Assert.Equal((kind, $"step 18, hit-fist 35, {sound} 42.2, step 66 x0.8"), (kind, Sounds(Attack(Swing, [Hits(), new TrapSprung("foe", "player", kind, Something)]))));
+    }
+
+    [Fact]
     public void WhatHasNoSoundIsSilent()
     {
         Assert.Equal("", Sounds(Does(BeatKind.Turn, new TurnBegan("foe", 5))));
@@ -114,6 +132,7 @@ public class BattleSoundsTests
     {
         Assert.Equal("hit-fist 35, critical-hit 35, fall 61, miss 64", Sounds(Attack(Swing, [Hits(critical: true), new Fell("foe", "player")], [Misses]), skipped: true));
         Assert.Equal("hit-fist 49.2", Sounds(Attack(Shoot, [Hits()]), skipped: true));
+        Assert.Equal("hit-fist 35, blow-guarded 35, trap-sprung-cord 42.2", Sounds(Attack(Swing, [Hits(guarded: true), new TrapSprung("foe", "player", TrapKind.Tripwire, Something)]), skipped: true));
         Assert.Equal("", Sounds(Does(BeatKind.Stumble, new EscapeTried("player", 40, false, 4)), skipped: true));
         Assert.Equal("evade 0", Sounds(Does(BeatKind.Stance, new StanceTaken("player", Stance.Evade, 3)), skipped: true));
         Assert.Equal("flight 0", Sounds(Does(BeatKind.Flight, new EscapeTried("player", 40, true, 4)), skipped: true));
@@ -233,6 +252,21 @@ public class BattleSoundsTests
     }
 
     [Fact]
+    public void ABlowOnWhoeverGuardsKnocks()
+    {
+        using var h = new Heard();
+        h.S.Until("player");
+        h.Rest();
+        var before = h.S.Events.Count;
+        h.S.Battle.Fighters.Single(fighter => fighter.Id == "enemy-1").Effects = [new("stance", "Guard", new BattleEffect.Stanced(Stance.Guard)) { Ends = 9 }];
+        h.S.Press(h.S.Action("attack"));
+        h.Frames(120);
+        Assert.True(h.S.Events.Skip(before).OfType<StrikeLanded>().Single().Guarded);
+        Assert.Equal(["step", "hit-blade", "blow-guarded", "step"], h.All.Select(sound => sound.Name).Where(name => name != "critical-hit"));
+        Assert.Equal(h.All.Single(sound => sound.Name == "hit-blade").Frame, h.All.Single(sound => sound.Name == "blow-guarded").Frame);
+    }
+
+    [Fact]
     public void WhereTheBeginningIsSilentTheFirstTurnIsAnnounced()
     {
         using var h = new Heard(silent: ["battle-begun"]);
@@ -326,6 +360,26 @@ public class BattleSoundsTests
         h.Report(new TurnBegan("player", 5));
         h.Frames(60);
         Assert.Equal("battle-begun, hero-turn", h.Names);
+    }
+
+    [Fact]
+    public void OfTooMuchAtOnceAKnockGoesBeforeItsBlowAndATrapAfterIt()
+    {
+        using var h = new Heard();
+        h.S.Until("player");
+        h.Rest();
+        BattleEvent Reacts(string id) => new ElementsReacted("player", "enemy-1", new(CauseKind.Reaction, id, id), [], 50);
+        BattleEvent Sprung(TrapKind kind) => new TrapSprung("enemy-1", "player", kind, Something);
+        BattleEvent attack = new AttackBegan("player", "enemy-1", 3), blow = new StrikeLanded("player", "enemy-1", Hands, false, Critical: true) { Guarded = true };
+        // Sped up it all falls into one moment.
+        h.Stage.Pace.Fast = true;
+        h.Report(attack, blow, Reacts("melt"), Reacts("steam"));
+        h.Frames(60);
+        Assert.Equal("critical-hit, reaction-melt, reaction-steam, hit-fist", h.Names);
+        h.Rest();
+        h.Report(attack, blow, Sprung(TrapKind.Tripwire), Sprung(TrapKind.Smoke), Sprung(TrapKind.FrostGlyph));
+        h.Frames(60);
+        Assert.Equal("critical-hit, trap-sprung-cord, trap-sprung-smoke, trap-sprung-rune", h.Names);
     }
 
     [Fact]

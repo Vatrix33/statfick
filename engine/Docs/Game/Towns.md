@@ -149,7 +149,7 @@ then the user went through a page with all of them: "All as built, except: …".
 2. **Texts:** "Accuracy" (GM6-64), "Consumable · Potion" (GM6-65), no capitals (GM6-67), "Total …" (GM6-52), the changed parts in place of "Becomes …" (GM6-55).
 3. **Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
 4. **The potion over the pot** after a brew (GM6-48).
-5. **New sounds, by ear first:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
+5. **Done (2026-12-24). New sounds:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -276,7 +276,7 @@ do all of it.
 | C4 | 62 flasks | L | | no |
 | C5 | 56 ingredients | L | | no |
 | C6 | Traps, Camping Supplies, the carriage, the shops' goods | M | | no |
-| **C7** | **Done 2026-12-24, but for three new ones to be chosen (selling, a recipe learnt, drinking from the pack).** The sounds: coins, anvil, cauldron, door | M | B2, B3, B4 | made anywhere, heard on the PC |
+| **C7** | **Done 2026-12-24.** The sounds: coins, a sale, a recipe, anvil, cauldron, door, a potion from the pack | M | B2, B3, B4 | made anywhere, heard on the PC |
 
 ### Wave D: the end
 
@@ -868,10 +868,6 @@ in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the 
 are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes, on the pot and among the ingredients; until then they
 show their ground with the rarity's glow.
 
-**Moments that want a sound (C7),** all in `ApothecaryScreen`: coins in `Buy`, `Learn` and `Sell` (a recipe learnt could have a page's rustle of its own); in
-`Fill` an ingredient falling into a box, one taken out, three laid in by a recipe; in `Brew` the bubbling, 1.2 seconds, and the potion's cork; the
-door in `Open`. A refusal plays `ui-refused` already.
-
 **Left out, each where it belongs:** what Alchemists read and Assimilators ate in an ingredient's details (GM8), Use in the pack (B5), the save (A8).
 
 **Checked.** `ApothecaryReferenceTests`: 22 of her 23 captured states (all but `brewing-ready`, GM6-4), at 1 and 1.65, brought about in the port's window
@@ -909,8 +905,6 @@ uses them, and their details say "Used from the regional map". The rest of B5, R
 companions already (both none now), and Use is on when anybody can drink. The choice has to outlive a use (A 26). GM8: `PotionBonuses` in
 `InventoryScreen.Drink`, none now (Quartermaster). A8: nothing, the hero's save has it all. C5: the potion's picture in its row, a `surface` as every item's.
 
-**Moments that want a sound (C7),** in `InventoryScreen.Drink`: the potion drunk.
-
 **Checked.** The old pack is captured in four states more (`pack-use`, `pack-use-full-dark`, `pack-used`, `pack-use-small`) with
 `make-town-references.sh`, which now makes 62; the other 58 came out byte for byte as they were. They were made in a cloud session, as the 58, and are to be made
 again on the user's PC. `PackReferenceTests`: the port's pack in the same four states at 1 and 1.65, every element within half a pixel of the
@@ -927,22 +921,26 @@ One sound for each thing that is done, none for what has one (GM6-2, GM6-68 to G
 
 | Moment | Sound | Why |
 | --- | --- | --- |
-| Something bought or sold (one, a row's all, all non-favourites), the carriage, a recipe learnt | `coins` | Heard often, so 3 dB softer, its pitch ±3 % by chance. Selling and a recipe get their own once the user has chosen them (GM6-70, GM6-72) |
+| Something bought, the carriage | `coins` | Two coins on the counter. Heard often, so 3 dB softer, its pitch ±3 % by chance |
+| Something sold: one, a row's all, all non-favourites; after the question's yes too | `item-sold` | A handful of coins into the purse: what comes in sounds otherwise than what goes out (GM6-70). As soft as `coins` |
+| A recipe learnt | `recipe-learnt` | A page turned, and the quill writes it down; the coins it costs aren't heard (GM6-72) |
 | A shop entered or left, all four, however its window closes | `shop-door` | In place of `ui-open` and `ui-close`: one goes through a door, and one action makes one sound |
 | A piece laid on the anvil | `piece-laid` | |
 | A reforge paid and done | `item-forged` | The one hammer strike of Dev Mode's forge (GM6-71) |
 | An ingredient laid in a box; a recipe's three at once | `ingredient-added` | Once for the three. Heard often, so as `coins` |
 | A brew | `potion-brewed` | The bubbling and its end in one sound, 1.2 s, as long as the pot bubbles; one voice, so the next brew takes over from the last |
+| A potion drunk from the pack | `potion-uncorked` | The cork is pulled, one gulp (GM6-63): in place of the press of Use. In a battle it stays `potion-drunk`, two gulps, which goes with the figure's drinking |
 
 As they were: every refusal (`ui-refused`), tabs, parts and options, a piece taken off the anvil, an ingredient taken out and "Clear" (`ui-press`), the question before a favourite is sold (`ui-open`,
 `ui-close`). New goods arriving in an open window are silent: nobody did anything.
 
-**The wiring.** `SoundNames.Towns` lists the five; `GameSounds.Weight` gives them 5, as the gear's, so each is heard instead of the click or the window it comes with. `ShopScreen` and `ApothecaryScreen` ask for the
+**The wiring.** `SoundNames.Towns` lists the eight; `GameSounds.Weight` gives them 5, as the gear's, so each is heard instead of the click or the window it comes with. `ShopScreen` and `ApothecaryScreen` ask for the
 door as they open, `ShopFrame` as its window closes; their `Answer(message, done, sound)` asks for the thing's sound when it is done and for the refusal's when not. `AnvilTab` asks for its two itself, so a later shop
-with an anvil (the Institute, Hearth Home) has them. What each patch is: `Docs/Audio.md`, "The game's sound effects".
+with an anvil (the Institute, Hearth Home) has them. The pack asks for its own in `InventoryScreen.Drink`, once the potion is drunk; a refusal there has the refusal's sound. What each patch is: `Docs/Audio.md`, "The game's sound effects".
 
-**Checked.** The user heard them on a page of three candidates each, nobody in the game yet. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: the same within Chromium's summing order.
-`TownSoundsTests` (6): what is heard at each moment in the three windows, once, and the refusal's sound when it is refused; `SoundNamesTests`, `GameSoundsTests`: the names, the weight, each alone over its click.
+**Checked.** The user heard them on two pages of three candidates each, nobody in the game yet. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: the same within Chromium's summing order.
+`TownSoundsTests` (6): what is heard at each moment in the three windows, once, and the refusal's sound when it is refused; `PackPotionTests`: the potion's in the pack; `SoundNamesTests`, `GameSoundsTests`: the names, the weight, each alone over its click.
+For the three of the second page 20 places broken on purpose, all noticed.
 
 **Worth knowing.** A window closed while the pot bubbles doesn't stop the sound; it runs out within 1.2 s (an effect can't be stopped). `coins` could serve the inn's 25 Silver (A7) too.
 
@@ -1016,3 +1014,4 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, D1's first part done** (the same cloud session; not run on Windows or the user's PC): the towns checked against the old checks, the faults and the
   decisions, a day in a town end to end. The rest of D1 waits for A7, A8, B5's rest and C. GM6-64 to GM6-67 asked.
 - **2026-12-24, the night's questions answered** (docs only): GM6-46 to GM6-73, thirteen of them changed from what was built, the towns' sounds chosen. "What the answers change" ("Decisions") comes next.
+- **2026-12-24, C7 done** (the same cloud session; the user heard the sounds on two pages, nobody in the game yet; not run on Windows or the user's PC): eight sounds, one of them the pack's.
