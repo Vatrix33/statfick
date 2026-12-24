@@ -25,6 +25,7 @@ public sealed partial class Battle
         if (fighter.Alive || Defies(fighter, elements))
             return;
         Tell(new Fell(fighter.Id, by?.Id));
+        TakeAlong(fighter);
         ClassesAnswerFall(fighter, by, Credit(fighter, by));
         foreach (var wearer in FoesOf(fighter).ToList())
             foreach (var (item, sickle) in ArtifactEffects<KillRestorePercent>(wearer).ToList())

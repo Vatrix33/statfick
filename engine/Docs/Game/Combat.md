@@ -53,7 +53,7 @@ The detail round, on the old battle's faults ("Faults of the old game"):
   (Not their old blind spots.)
 - **GM5-13 The weather in battle: "As drafted (Recommended)".** The table below, tested in simulated fights before GM5
   ends (E1). (Not half as strong; not with special rules besides.)
-- **GM5-14 The log's English: "Correct sentences (Recommended)".** "You attack Enemy 1", "for 1 turn"; the content stays.
+- **GM5-14 The log's English: "Correct sentences (Recommended)".** "You attack Enemy 1" (since GM5-97 "You attack Bandit Captain"), "for 1 turn"; the content stays.
   (Not word for word.)
 - **GM5-15 Attribute points during a battle (it followed from GM5-11): "Yes, locked too (Recommended)".** The sheet can be
   read during a battle, but nothing on it changed. (Not spent at any time, as today.)
@@ -148,8 +148,8 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-58 | What a class's data looks like (A8) | passives and skills as records of their own; GM8 decides the files | one record for a whole class | `Classes/ClassPassive.cs`, `ClassSkill.cs` | as built |
 | GM5-59 | A skill that needs days of rest (A8) | once in a battle, then it rests; the days are counted on the save (GM8) | a number of battles; once a battle, no days | `ClassSkill.RestDays`, `Battle.Skills.cs` | as built |
 | GM5-60 | Bonuses for "every weapon" and bare hands (A8) | power in percent and Crit Rating count, the rest only if it names them (old) | all count; none does | `ClassFold.For` | as built |
-| GM5-61 | World Saver's shield (A8) | on each ally who stands then, for its turns | it ends when its hero falls | GM8's data, both kinds are there | **changed:** it ends when its hero falls (built with the class itself, GM8) |
-| GM5-62 | Stopping a running skill by hand (A8) | no: it runs its turns | free; for 1 AP | `Battle.Skills.cs` | **changed:** yes, free |
+| GM5-61 | World Saver's shield (A8) | on each ally who stands then, for its turns | it ends when its hero falls | the kind is there (`ClassSkill.EndsWithUser`), GM8 sets it | **changed:** it ends when its hero falls (built with the class itself, GM8) |
+| GM5-62 | Stopping a running skill by hand (A8) | no: it runs its turns | free; for 1 AP | `Battle.SkillEnds.cs` | **changed:** yes, free |
 | GM5-63 | An enemy that restores itself fully (A8) | a fifth of its maximum HP, as every healing of an enemy is a fifth | a fifth of what it lacks (old); truly full | `Battle.Health.cs`, `Heal` | as built |
 | GM5-64 | A skill's own damage (A8) | like a spell for resistances and what lowers spells; it can't miss like one, sets off no reaction | wholly a spell; not at all | `Battle.ClassTriggers.cs`, `SkillDamage` | as built |
 | GM5-65 | Dispel and Contagion on Burning, Chilled and the like (A8) | they leave them alone | they take or spread them too | `Battle.ClassTriggers.cs`, `IsEnhancement`, `Spread` | as built |
@@ -165,7 +165,7 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-75 | Do enemies know the player's traps? (The old ones minded only a Sentry Trap.) | yes, all of them, with what each does | no; only bosses do | `Judgement.Try`: take the other side's traps off the copies | as built |
 | GM5-76 | Whoever would hurt itself more than its enemy (spikes, traps) | still strikes if nothing better is there, a quarter as gladly | ends its turn, a battle can then stand still | `Mind.LeastShare` | as built |
 | GM5-77 | Do enemies use a rare item for a small gain? | yes, as in the old game, when it is worth more than 1 | only for a real gain (above 10; a good blow is worth 60 and more) | `Mind.Least` | as built |
-| GM5-78 | Do enemies without spells drink Mana potions? | with little Mana and nothing better to do, as in the old game | never | `Judgement.Mana` | **changed:** never |
+| GM5-78 | Do enemies without spells drink Mana potions? | with little Mana and nothing better to do, as in the old game | never | `Judgement` | **changed:** never |
 | GM5-79 | "Reads an intent" (a class skill) | says what the target would do first in its next turn, as it will start; nothing if it loses it | from how it stands now (old) | `Battle.Minds.cs`, `IntentOf` | as built |
 | GM5-80 | When does the next enemy act, now that the last action takes time to be seen? (GM5-51: 650 ms after it, whatever is open) | once it was seen, after the old game's .42 s (a turn's first action) or .26 s; behind the sheet or without animations .65 s after the last | a fixed .65 s, the beats cut short by the next · .65 s after the last was seen | `StagePace.Pause`, `BattleScreen.GoOn` | as built |
 | GM5-81 | How long a blow takes | as long as its approved clip: seen after .58 s, the next after .88 s (the old game: .7 s in all) | the clips played a quarter faster on the stage | `BeatTimes`, `StagePace.Rate` | as built |
@@ -184,7 +184,7 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks` | **changed:** mannequins |
 | GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.Head` | **changed:** the enemies the other way |
 | GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` | as built |
-| GM5-97 | Who an enemy is in the log. (GM5-14's example says "Enemy 1", as the old log did; its plate, the turn list and the window say "Bandit Captain".) | "Enemy 1", as decided. **Recommended now that the names stand beside it:** the plate's name | both, "Bandit Captain (Enemy 1)" | `BattleStory.EnemyOf` | **changed:** its name, "Bandit Captain" (this replaces GM5-14's "Enemy 1") |
+| GM5-97 | Who an enemy is in the log. (GM5-14's example says "Enemy 1", as the old log did; its plate, the turn list and the window say "Bandit Captain".) | "Enemy 1", as decided. **Recommended now that the names stand beside it:** the plate's name | both, "Bandit Captain (Enemy 1)" | `BattleStory.Named` | **changed:** its name, "Bandit Captain" (this replaces GM5-14's "Enemy 1") |
 | GM5-98 | What a barrier keeps off | told: "5 damage (8 absorbed)" | only what got through, as before | `BattleStory.Notes` | as built |
 | GM5-99 | The words of the events the old log had no line for (the rows with "—" in `Combat-Log.md`), e.g. "Enemy 1 is Burning for 3 turns.", "You set off Melt on Enemy 1 (Chilled): +40% damage." | as they stand | the user marks what to change · shorter, without turns and percentages | `BattleStory` | as built |
 | GM5-100 | A line's colour | by what happened, so the victory's line is gold | by the words in it, as in the old log | `BattleStory`, `LineKind` | as built |
@@ -219,10 +219,10 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
-2. **The log:** the enemy's name (GM5-97), numbers for every HP it gets back, gives or burns off (GM5-102). `Combat-Log.md` follows.
+2. **Done (2026-12-24). The log:** the enemy's name (GM5-97), numbers for every HP it gets back, gives or burns off (GM5-102). `Combat-Log.md` has the sentences.
 3. **The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
-4. **Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
-5. **Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). World Saver's shield (GM5-61) comes with the class in GM8.
+4. **Done (2026-12-24). Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
+5. **Done (2026-12-24). Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). The kind of skill World Saver needs (GM5-61) is there; GM8 sets it.
 6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
 7. **On the PC:** the clip of somebody raised (GM5-92, Blender).
 
@@ -894,7 +894,7 @@ class file, no text.
   (`party-…`, `allied-…`, `conditional-…`, `fencer-…`, `daylight-…`), so they have no kind of their own here.
 - **A trigger** (`class.trigger`): when (used, a hit, a critical hit, an attack is over, the end; the battle's start, a kill, any
   enemy's fall, a summon's fall, HP below a share), and which effects on whom, as an item's are written (`AppliedEffect`).
-- **A skill** (`ClassSkill`, `class.skill`): whom the user picks, its costs (AP, a share of Mana or HP, Ki, silver, an item),
+- **A skill** (`ClassSkill`, `class.skill`; version 2: whether what it put on others ends with its user): whom the user picks, its costs (AP, a share of Mana or HP, Ki, silver, an item),
   what it needs (Blood Supplies, the target's race, a condition), how often (a battle, a turn, days of rest), a die that must
   show its highest number, how long it runs (turns, more of them by an attribute, or attacks with a weapon of a type), what
   stands while it runs and what it does at its moments. It is not mixed up with the figures' `ClassSkill` of an editor list.
@@ -915,10 +915,10 @@ class file, no text.
   choose. **Who is struck** (`Redirected`): a taunt first, then whoever guards the one meant, then somebody who steps in by chance. The
   draws come only when the attack surely happens (fault 18). `SteppedIn` tells of it.
 - **Skills** (Battle.Skills.cs): `WhyNotUseSkill(id, target, foretelling)`, `UseSkill(…)`, `ManaCostOf`, `TurnsOf`. A refused skill
-  draws and costs nothing. One that runs goes on for full turns (GM5-16) and can't be used again meanwhile. `SkillUsed`, `DieRolled`,
+  draws and costs nothing. One that runs goes on for full turns (GM5-16) and can't be used again meanwhile (its user can stop it: `StopSkill`, GM5-62). `SkillUsed`, `DieRolled`,
   `SkillEnded` tell of it. What it does goes through `Battle.Applied.cs` with the skill as `Cause`; its strikes are blows like any
   other (critical hits, spikes, guards, charges).
-- **What a class forbids** (`ActionRestriction`) is asked in `WhyNotAct` and `WhyNotUse`.
+- **What a class forbids** (`ActionRestriction`) is asked in `WhyNotAct` and `WhyNotUse`; `ForbiddenBy` says who.
 - **Foretelling** (`PredictAction`): `Battle.Foretellable` lists what can be foretold (attack, spell, skill, defend, meditate, item), the
   user names one with the skill, and what the enemy does first in its next turn settles it (`ForetellingTold`).
 - **Creatures:** `RaiseStandard` and `SummonAnimals`/`SummonCreature` add summons through A5's way; the animals of a level come from
@@ -1106,8 +1106,8 @@ In `Battles/Mind/`. Enemies, summons and whoever else no player leads now choose
 | For | What |
 | --- | --- |
 | A11 | `Fighter.Memory` belongs in the record: without it a loaded enemy forgets whom it was after |
-| GM7 | spells are one more list in `Mind.Candidates`, tried the same way (`ChoiceKind.Spell`, `Tactics.Mana`, `TargetHeals`, `Situation.Spells`); Meditate (`ChoiceKind.Meditate`) comes with them; `Judgement.Threat` and `Pressure` count attacks only; `Judgement.Mana` says what Mana is worth without a spell |
-| GM8 | skills likewise (`WhyNotUseSkill`, `UseSkill`); taunts, guards and somebody stepping in are in what is tried, not in the guess of others' turns; roles (`Situation.Role`: support, battlemage) and plans (`Tactics.Prepares`, `FollowUp`) wait for the classes that have them |
+| GM7 | spells are one more list in `Mind.Candidates`, tried the same way (`ChoiceKind.Spell`, `Tactics.Mana`, `TargetHeals`, `Situation.Spells`); Meditate (`ChoiceKind.Meditate`) comes with them; `Judgement.Threat` and `Pressure` count attacks only; own Mana is worth nothing without a spell (GM5-78): GM7 gives whoever knows one a measure (the old one was 0.65 + 1.2 × the share that is missing a point), and with it Mana potions come back into their choices |
+| GM8 | skills likewise (`WhyNotUseSkill`, `UseSkill`); taunts, guards and somebody stepping in are in what is tried, not in the guess of others' turns; roles (`Situation.Role`: support, battlemage) and plans (`Tactics.Prepares`, `FollowUp`) wait for the classes that have them; skills that cost Mana raise the same question as spells do (GM5-78); stopping a skill isn't among what is tried |
 | GM9, GM13 | a boss's own rules come between `Candidates` and `Ranking.Order`; `Situation.Phase` and `Deed.Phase` are 0 until then |
 
 **Checked.** `RankingTests`: the oracle's 401 situations, order, scores, reasons and memory. `OldMindTests`: the 60 old fights choice by choice.
@@ -1370,7 +1370,7 @@ at any moment.
   and Escape do too: the battle is left, the sheet shows. The page behind keeps the sentence.
 - **Who the player doesn't move** acts 650 ms after the last action (`Pause`), whatever the player looks at (GM5-51): the battle's page, the
   sheet, any window; up to the next moment that needs the player (a hero's or companion's turn, the question, the end).
-- **Called back** (GM5-53): then the sheet's button says "Your turn", "Retaliate?" or "Battle over" (`BattleTexts.Call`) and pulses, with
+- **Called back** (GM5-53): then the sheet's button says "Your turn", at a companion's "Mira Fenwick's turn" (GM5-69), "Retaliate?" or "Battle over" (`BattleTexts.Call`) and pulses, with
   the old `is-active` of `game.css` (its reduced-motion form and `combat-animations-off` come with it); while the battle goes on
   by itself it says "Return to combat" and is still. The question's, the rewards' and the result's windows open only over the battle's
   page with no other window open (`AskThePlayer`: on coming back, and when the last window closes). Nothing else opens or closes by itself.
@@ -1442,13 +1442,12 @@ search words). It is asked while the battle is as those events left it.
 
 - Several events can make one line: a strike and the damage it did; a trap and what it does to whoever set it off; a sacrifice and what it
   gave; one effect on several fighters; two effects of one thing on one fighter.
-- The hero is "You" (GM5-47), companions and summons have their names, enemies are "Enemy 1" (`EnemyOf`, the one place that says so).
-- The HP an enemy gets back, gives or loses to a thing that burns it are told without a number ("Enemy 1 restores HP."), as the old log did for most
-  of them; damage by blows, skills, poison and statuses with one.
+- The hero is "You" (GM5-47), everybody else has the name on their plate (GM5-97; `Named`, the one place that says so).
+- Every HP has its number, an enemy's too (GM5-102).
 - What a barrier kept off is told: "5 damage (8 absorbed)".
 - Lines that say nothing are gone ("You restores 0 HP"); an item that did nothing says so.
 - Every event has a sentence or a reason why not, and a test fails for a new one that has neither: `AttackBegan` (its strikes are told),
-  `EffectEnded`, `Charged` (icons), `ReactionOffered` (a window asks), `SkillEnded`.
+  `EffectEnded`, `Charged` (icons), `ReactionOffered` (a window asks), `SkillEnded` (`SkillStopped` has one).
 - Two events tell more than before: `EffectBegan.Turns` (how many of the bearer's turns it lasts, counted as it began) and
   `Saved.Chance` (the chance it came true at).
 
@@ -1466,7 +1465,7 @@ events that are seen now, and of all that was reported before them; `ShowAll()` 
 **Checked:**
 
 - `BattleStoryTests`: the table, letter by letter, and with it that every event has a sentence or a reason.
-- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 51,355 of 53,095 lines are the same; the test counts every
+- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 52,205 of 53,095 lines are the same; the test counts every
   other one by its reason. No line of theirs has an id, "You attacks", "1 turns" or "a 80" in it.
 - `BattleLogTests`: what comes when, toasts, history, pin, keyboard, no work in a frame where nothing comes; and the log beside
   C1's captures (`toasts`, `log-open`, `log-pinned`, `small-window`) with the old lines put in: every element within 0.05 px.
@@ -1705,6 +1704,52 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 
 **Seams:** a skill's or a spell's sound (GM7, GM8) is a line in `Of`; so are healing, a summon, a rise. An effect (D1–D4) needs none of its own. A longer sound than its beat goes on under the next one.
 
+### The answers in the log, the words and the rules (2026-12-24)
+
+**In the log** (`BattleStory.cs`; every sentence: `Combat-Log.md`):
+
+- **Names** (GM5-97): an enemy has the name that stands on its plate, in the turn list and in the window: "You attack Bandit Captain with Longsword: 23 damage."
+  `Named` says it for everybody but the hero, who stays "You". Several alike: whoever makes the battle numbers them ("Bandit 1", "Bandit 2", "Bandit 3":
+  `TestEnemies`, later GM9), and "Combat begins against Bandit ×3." folds them. Somebody summoned is "Grey Wolf", the second of its side "Grey Wolf 2" (`Summon`).
+- **Grammar:** names stand without an article, as on the plates (none of the bestiary's 174 begins with one). The possessive is always "'s", after an s too
+  ("Goblin Boss's turn"), as the game writes elsewhere. A name with a comma in it (six in the bestiary) is closed by one inside a sentence: "Gaian, Avatar of the Land,
+  attacks you", but "You attack …, Avatar of the Land: 5 damage", "…, Avatar of the Land's turn". `Named` marks such a name, `Closed` sets the comma or leaves it.
+- **Numbers** (GM5-102): the HP an enemy gets back, gives or loses to a thing that burns it are told as everybody's: "Bandit Captain restores 20 HP.",
+  "… loses 5 HP to Burning Brand (3 absorbed)." What an enemy drank and what it strikes with stay unsaid, as before.
+
+**Words** (`BattleTexts.cs`):
+
+- The sheet's button says whose turn calls the player (GM5-69): "Your turn", at a companion's "Mira Fenwick's turn", the banner's own words (`Banner`).
+- A grey button names what forbids the action (GM5-74): "Pacifist forbids it" (`Battle.ForbiddenBy`). Of several the first that forbids this very action: the
+  fighter's own passives, its running skills, others' auras, what was put on it. One without a name: "A class or a skill forbids it", as before.
+
+**Rules:**
+
+- **Nobody without spells drinks for Mana** (GM5-78): `Judgement` counts its own side's Mana for nothing, whether it comes back at once or over turns. It holds for
+  whoever chooses for themselves, summons of the player's side too. What gives HP as well is drunk for those. Until GM7 nobody has a spell.
+- **A running skill can be stopped** (GM5-62): `Battle.SkillEnds.cs`, `StopSkill(id)` and `WhyNotStopSkill(id)`, in its user's own turn, for nothing, no action to
+  foretell, and no class can forbid it (a skill that forbids everything could else never be stopped). It is as if it had run out: what comes at its end comes, it was used and
+  rests as long, what it has put on somebody keeps its time. One that waits for a blow (World Saver: no turns, no attacks, `NextDamageUnreducible` or
+  `NextDamageOverload`) gives nothing when stopped: what its end brings is that blow's. Told: `SkillStopped` ("You stop Rally the Line."), then `SkillEnded`.
+  The button waits for GM8's bar; others don't consider it.
+- **What ends with its user** (GM5-61): no such kind existed (an aura ends with its bearer, an effect put on somebody lasted its time). `ClassSkill.EndsWithUser` is one: what
+  the skill has put on others ends as its user falls or goes home (`TakeAlong`), told after the fall. `class.skill` is version 2 for it; version 1 reads as "lasts its time". GM8
+  sets it on World Saver.
+
+**Checked:**
+
+- `BattleStoryTests` letter by letter, with a boss whose name ends in s and one with a comma in its name in every kind of place.
+- `OldStoryTests`: "Enemy N" of the old log is that very fighter's name now, so the names are compared too. 52,205 of 53,095 old lines are the same (51,355 before, when
+  a summon's name and an enemy's hidden HP were reasons of their own); 230 more are the same but for the number they now have, named and counted (GM5-102), and only a line that hid its
+  HP may differ so. The other 660 by their reasons, the four lines that the hidden HP had covered under their own.
+- `OldMindTests`: the same 1,318 of 1,414 choices as before, as nobody lacks Mana in a recorded fight; a scene by hand shows the difference and its reason (GM5-78).
+- `BattleSkillEndsTests` (stopping, the fall, going home), `BattleSkillsTests.WhoForbidsIt`, `MindTests`, `JudgementTests`, `ClassRecordTests` (the version), `BattleTextsTests`, `BattleScreenTests`.
+- The battle's pictures against Chromium: the three whose log lines changed captured again (`battle-log-dark`, `battle-reaction-dark`, `battle-statuses-light`).
+- Rules broken on purpose: 58, all noticed, one after a test was filled in (a poison has a key of its own beside its skill's), one was code that never mattered and came out.
+- Run with this step: 1,002 of the battle's rules, screen, stage and log and of the game's pictures; 556 of the records, packs, mods and rules.
+
+Not run: Windows, the user's PC, the whole suite.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1753,6 +1798,7 @@ Each step that shows or sounds something adds its part here.
   Tests on lavapipe only, at `035db03f`: the classes the change touches and those around them (Statventure.Tests: the packs, the editor's game views, all of the audio, 1,192; Statventure.Game.Tests: battle screen, shops, settings, catalogue and
   sounds, 503), all passed. Broken on purpose: 6 rules, all noticed. Not run: the GPU, Windows.
 - **2026-12-24, a guard's knock and the traps by kind** (the same cloud session; not heard in a battle on a real device, not run on Windows or the user's PC): the battle has 37 sounds.
+- **2026-12-24, the answers in the log, the words and the rules** (the same cloud session; not run on Windows or the user's PC): GM5-61, 62, 69, 74, 78, 97, 102.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

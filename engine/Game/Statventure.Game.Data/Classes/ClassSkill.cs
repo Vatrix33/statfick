@@ -8,7 +8,7 @@ namespace Statventure.Game.Data.Classes;
 /// costs, how often, on whom, and what it does. It runs for some turns, for some attacks, for the battle if it has effects that
 /// stand and no end, or not at all: then it only does what its triggers say as it is used. Spells it runs for are GM7's.
 /// </summary>
-[Record("class.skill", 1)]
+[Record("class.skill", 2)]
 [Help("Something a class can do in a battle.")]
 public sealed record ClassSkill
 {
@@ -46,6 +46,9 @@ public sealed record ClassSkill
     [Field(23)] [Help("What stands while it runs.")] public IReadOnlyList<StandingEffect> Effects { get; init; } = [];
     [Field(24)] [Help("What it does as it is used, and when something happens while it runs.")] public IReadOnlyList<ClassTrigger> Triggers { get; init; } = [];
 
+    /// <summary>What it has put on others ends as its user falls (World Saver's shield, GM5-61). What is on the user itself is out of the battle with it.</summary>
+    [Field(25)] [Help("What it has put on others ends as its user falls (not set: it lasts its time all the same).")] public bool EndsWithUser { get; init; }
+
     /// <summary>Whether it runs at all once it is used: for turns, for attacks, or as long as something of it stands.</summary>
     public bool Runs => Turns > 0 || Attacks > 0 || Effects.Count > 0 || Triggers.Any(trigger => trigger.When != ClassTrigger.Use);
 
@@ -75,5 +78,45 @@ public sealed record ClassSkill
         }
         if (skill.TargetRaces.Count > 0 && skill.Target.Length == 0)
             check.Report(RecordPath.Root.Field("targetRaces"), "nobody is picked: the skill's target says whom the user picks");
+    }
+
+    /// <summary>Version 1 (GM5 step A8): what it put on others outlasts its user.</summary>
+    [Record("class.skill", 1)]
+    public sealed record V1
+    {
+        [Field(1)] public string Id { get; init; } = "";
+        [Field(2)] public string Name { get; init; } = "";
+        [Field(3)] public string ClassId { get; init; } = "";
+        [Field(4)] public string Target { get; init; } = "";
+        [Field(5)] public IReadOnlyList<string> TargetRaces { get; init; } = [];
+        [Field(6)] public EffectCondition? While { get; init; }
+        [Field(7)] public double ActionPoints { get; init; }
+        [Field(8)] public double ManaPercent { get; init; }
+        [Field(9)] public double HpPercent { get; init; }
+        [Field(10)] public int Ki { get; init; }
+        [Field(11)] public double Silver { get; init; }
+        [Field(12)] public string Item { get; init; } = "";
+        [Field(13)] public int BloodSupplies { get; init; }
+        [Field(14)] public int UsesPerBattle { get; init; }
+        [Field(15)] public int RestDays { get; init; }
+        [Field(16)] public bool OncePerTurn { get; init; }
+        [Field(17)] public int DieSides { get; init; }
+        [Field(18)] public int Turns { get; init; }
+        [Field(19)] public string TurnsAttribute { get; init; } = "";
+        [Field(20)] public double PointsPerTurn { get; init; } = 1;
+        [Field(21)] public int Attacks { get; init; }
+        [Field(22)] public string WeaponType { get; init; } = "";
+        [Field(23)] public IReadOnlyList<StandingEffect> Effects { get; init; } = [];
+        [Field(24)] public IReadOnlyList<ClassTrigger> Triggers { get; init; } = [];
+
+        /// <summary>Every field kept; what it put on others stays.</summary>
+        public ClassSkill Upgrade() => new()
+        {
+            Id = Id, Name = Name, ClassId = ClassId, Target = Target, TargetRaces = TargetRaces, While = While, ActionPoints = ActionPoints,
+            ManaPercent = ManaPercent, HpPercent = HpPercent, Ki = Ki, Silver = Silver, Item = Item, BloodSupplies = BloodSupplies,
+            UsesPerBattle = UsesPerBattle, RestDays = RestDays, OncePerTurn = OncePerTurn, DieSides = DieSides, Turns = Turns,
+            TurnsAttribute = TurnsAttribute, PointsPerTurn = PointsPerTurn, Attacks = Attacks, WeaponType = WeaponType, Effects = Effects,
+            Triggers = Triggers,
+        };
     }
 }

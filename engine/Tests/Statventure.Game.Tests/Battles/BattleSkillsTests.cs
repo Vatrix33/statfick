@@ -424,4 +424,24 @@ public class BattleSkillsTests
         Assert.Equal("attack guard evade meditate run item", Forbidden(new ActionRestriction { AllowedActions = ["attack", "skill"] }, new ActionRestriction { AllowedActions = ["skill", "run"] }));
         Assert.Equal("attack skill guard evade meditate run item", Forbidden(new ActionRestriction()));
     }
+
+    /// <summary>For the words on a button (GM5-74): of several that forbid it the first, its own passives, its running skills, others', what is on it.</summary>
+    [Fact]
+    public void WhoForbidsIt()
+    {
+        static ActionRestriction But(params string[] allowed) => new() { AllowedActions = allowed };
+        var hero = Hero(Kit(But("skill", "guard", "evade", "run", "item")) with { Skills = [Runs(0, 5, But("guard", "evade", "item"))] });
+        var foe = Foe(Aura(StandingEffect.AllEnemies, But("skill", "evade", "item")));
+        hero.Effects = [For(9, new BattleEffect.Held(But("skill", "item")))];
+        var table = new ClassTable(hero, foe);
+        string?[] Causes() => [.. new[] { "attack", "run", "guard", "evade", "item" }.Select(action => table.Battle.ForbiddenBy(action)?.Name)];
+        // Nobody's turn, nobody to forbid anything.
+        Assert.Equal([null, null, null, null, null], Causes());
+        table.Begin();
+        Assert.Equal(["Passive", "Aura", "Aura", "Test", null], Causes());
+        table.Use();
+        Assert.Equal(["Passive", "Skill", "Aura", "Test", null], Causes());
+        table.UntilTurnOf(foe);
+        Assert.Equal([null, null, null, null, null], Causes());
+    }
 }

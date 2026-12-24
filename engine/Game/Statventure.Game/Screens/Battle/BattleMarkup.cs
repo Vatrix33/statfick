@@ -1,6 +1,7 @@
 using System.Text;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Sheet;
@@ -199,7 +200,7 @@ static class BattleMarkup
     /// <summary>An item in the picker: its name, copies and price in Action Points, what it does, and its button, which says why when it can't be used.</summary>
     public static string Item(GameItem item, int copies, Refusal? refusal, Battle battle, Fighter user)
     {
-        var why = refusal == Refusal.TooFewActionPoints ? $" title=\"{E(BattleTexts.Why(refusal.Value, battle, Battle.ItemCost))}\"" : "";
+        var why = refusal == Refusal.TooFewActionPoints ? $" title=\"{E(BattleTexts.Why(refusal.Value, battle, Battle.ItemCost, ActionRestriction.Item))}\"" : "";
         return $"<article class=\"combat-ability-entry\"><div><strong>{E(item.Name)}</strong><small>×{copies} owned · {BattleTexts.Number(Battle.ItemCost)} AP</small><p>{E(item.Description)}</p></div>"
             + $"<button type=\"button\" data-combat-ability=\"{E(item.Id)}\"{(refusal is null ? "" : " disabled")}{why}>{E(BattleTexts.Use(item.Consumable!, refusal, battle, user))}</button></article>";
     }
