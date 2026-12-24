@@ -17,6 +17,7 @@ from PIL import Image
 from scipy import ndimage
 
 WIDTH, HEIGHT, LONG, EYE, VANISH = 1280, 900, 1460, 1.42, (690, 232)              # stage.py's camera
+UNINKED = 5000                                                                    # room.py's: numbers from here on have no line
 INK = "#43282a"                                                                   # the family's ink (Docs/Game/Style.md)
 
 
@@ -103,7 +104,7 @@ HOURS = {
     "day": dict(
         light={"sky": ("#e9f1ff", 0.80), "day": ("#fff0c4", 1.35), "fire": ("#ff9a45", 0.42), "iron": ("#ffb052", 0.30), "lamp": ("#ffc66e", 0.10), "fill": ("#fff3dd", 0.50)},
         amb=("#b9b4cf", 0.42), dim=1.0,
-        out=dict(sun="day", light=("#fff6da", 1.12), shade=("#b6c6ee", 0.78), haze=("#d5ecf4", 0.72)),
+        out=dict(sun="day", **{"from": (-0.62, -0.42, 0.66)}, light=("#fff6da", 1.12), shade=("#b6c6ee", 0.78), haze=("#d5ecf4", 0.72)),
         sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#fff0c0", 0.62), glow=0.62, vignette=0.16),
     "dusk": dict(
         light={"sky": ("#ffb07c", 0.62), "dusk": ("#ff9a4a", 1.75), "fire": ("#ff8a3a", 0.86), "iron": ("#ffa748", 0.45), "lamp": ("#ffbf62", 0.50), "fill": ("#c993a8", 0.36)},
@@ -136,7 +137,7 @@ class Room:
         self.turn /= np.maximum(np.linalg.norm(self.turn, axis=-1, keepdims=True), 1e-4)
         self.shape = self.cover.shape
         self.size = self.shape[1] / WIDTH
-        self.outdoors = (np.abs(self.figure - 0.5) < 0.2) & (self.place[..., 1] > self.facts["wall"] - 0.1)
+        self.outdoors = self.abroad()
         self.people = self.figure > 0.8
         self.lights = {name: np.maximum(load("light-" + name), 0) for name in ("sky", "day", "dusk", "moon", "fire", "iron", "lamp", "fill")}
         h, w = self.shape
@@ -145,6 +146,15 @@ class Room:
         self.ray = np.stack([(self.x - VANISH[0]) / LONG, np.ones_like(self.x), -(self.y - VANISH[1]) / LONG], -1)
         self.far = np.where(self.cover > 0.02, self.place[..., 1] / np.maximum(self.cover, 0.02), 1e4)
         self.forms = {}
+
+    def abroad(self):
+        """How much of each pixel stands out of doors, from the finer pass, so that a door post's edge against the meadow is smooth."""
+        mats = np.rint(np.load(os.path.join(self.folder, "line-numbers.npy"))[..., 2]).astype(int)
+        k = mats.shape[0] // self.shape[0]
+        sure = (np.abs(self.figure - 0.5) < 0.02) & (self.cover > 0.99) & (self.place[..., 1] > self.facts["wall"])
+        values, counts = np.unique(mats[::k, ::k][sure], return_counts=True)
+        out = np.isin(mats, values[counts > 40]).astype(np.float32)
+        return out.reshape(self.shape[0], k, self.shape[1], k).mean((1, 3))
 
     # -- how a light falls ------------------------------------------------------------------------------------------------------------
     def reach(self, name):
@@ -172,7 +182,7 @@ class Room:
         if name not in self.forms:
             light, reach = self.lights[name], self.reach(name)
             r = light / np.maximum(reach, 1e-4)
-            inner = (self.cover > 0.99) & ~self.outdoors & (self.glow < 0.5) & (light > 1e-4)
+            inner = (self.cover > 0.99) & (self.outdoors < 0.5) & (self.glow < 0.5) & (light > 1e-4)
             if name in ("day", "dusk", "moon"):
                 inner = (self.cover > 0.99) & (light > 0.05)
                 top = np.percentile(r[inner], 90) if inner.sum() > 50 else 1.0
@@ -218,12 +228,13 @@ class Room:
             a = (slice(None, -1), slice(None)) if axis == 0 else (slice(None), slice(None, -1))
             b = (slice(1, None), slice(None)) if axis == 0 else (slice(None), slice(1, None))
             other = np.rint(thing[a]) != np.rint(thing[b])
+            bare = np.maximum(thing[a], thing[b]) > UNINKED
             inner = ~other & (np.abs(part[a] - part[b]) > 0.5)
             gap = np.abs(far[a] - far[b])
             nearest = np.minimum(far[a], far[b])
             fold = ~other & ((turn[a] * turn[b]).sum(-1) < 0.55) & (nearest < 20)
             jump = ~other & (gap > 0.035 * nearest) & (nearest < 30)
-            shine = glowing[a] | glowing[b]
+            shine = glowing[a] | glowing[b] | bare
             deep = np.clip(gap / 0.5, 0, 1)
             for edge, target, power in ((other & ~shine, strong, 0.72 + 0.28 * deep), ((inner | fold) & ~shine, thin, np.full(gap.shape, 0.55, np.float32)), (jump & ~shine, thin, np.full(gap.shape, 0.9, np.float32))):
                 front = far[a] <= far[b]
@@ -266,13 +277,13 @@ class Room:
         full = np.where(full > 0.8, 0.8 + (full - 0.8) / (1 + 0.55 * (full - 0.8)), full)      # strong light bends over, it does not burn out
         picture = mix(self.shade * full, self.lit * full, key) * h["dim"]
         picture = self.shine(picture, h, light)
-        picture = mix(picture, self.country(name, h), self.outdoors[..., None].astype(np.float32))
+        picture = mix(picture, self.country(name, h), self.outdoors[..., None])
         glowing = self.lit * (1.05 if name == "day" else 1.18)
         picture = mix(picture, glowing, self.glow[..., None])
         # The ink takes the colour of what it is drawn on, darkened to the family's.
         ink = self.ink()[..., None]
         under = picture * 0.16 + linear(INK) * mix(0.35, 1.0, np.clip(value, 0, 1))[..., None] * (0.9 if name == "day" else 0.7)
-        picture = mix(picture, np.where(self.outdoors[..., None], picture * 0.35, under), ink * 0.94)
+        picture = mix(picture, np.where(self.outdoors[..., None] > 0.5, picture * 0.35, under), ink * 0.94)
         picture = mix(self.heaven(name, h), picture, self.cover[..., None])
         picture = self.air(picture, name, h)
         picture = self.sparks(picture, name, h)
@@ -311,8 +322,11 @@ class Room:
     def country(self, name, h):
         """What stands out of doors: the hour's sun and shadow, and the air between."""
         out = h["out"]
-        form = self.form(out["sun"])[1]
-        sun = step(form, 0.25, 0.45)[..., None]
+        if "from" in out:                                       # a painter's sun of its own: the true one stands behind all this
+            way = np.array(out["from"], np.float32)
+            sun = step((self.turn * way).sum(-1) / np.linalg.norm(way) + 0.05 * noise(self.shape, 9 * self.size, 12, 2), 0.18, 0.34)[..., None]
+        else:
+            sun = step(self.form(out["sun"])[1], 0.25, 0.45)[..., None]
         picture = mix(self.shade * linear(out["shade"][0]) * out["shade"][1] * 1.25, self.lit * linear(out["light"][0]) * out["light"][1], sun)
         haze = (1 - np.exp(-np.maximum(self.far - 14, 0) / 190))[..., None] * out["haze"][1]
         return mix(picture, linear(out["haze"][0]), haze)
@@ -402,7 +416,7 @@ class Room:
         total = ndimage.gaussian_filter(total * smoke, 1.6)
         shaft = grown(total, self.shape, k)
         shaft = 1 - np.exp(-shaft * 0.62 * power)
-        shaft = shaft * np.where(self.outdoors | (self.cover < 0.5), 0.25, 1.0)
+        shaft = shaft * np.where((self.outdoors > 0.5) | (self.cover < 0.5), 0.25, 1.0)
         tint = linear(colour)
         picture = picture * (1 - 0.30 * shaft[..., None]) + tint * (shaft * 0.40)[..., None]
         # Dust hanging in it.

@@ -9,20 +9,21 @@ from kit import Shape, Z, rounded, rubble, stone, timber
 from tones import M, material
 
 
+UNINKED = 5000                                     # numbers from here on: things without a line round them (paint.py)
+
+
 class Room:
     def __init__(self, region):
         self.region = region
         self.count = 0
 
-    def put(self, shape, matrix=None, shadow=True, lit_through=False, number=None):
+    def put(self, shape, matrix=None, shadow=True, ink=True):
         """A shape into the room, as an object of its own: the ink runs round it. `shadow` False: it stops no light (a flame, a glass).
-        `number`: an object's number to share (two shapes with only a thin line between them)."""
+        `ink` False: too thin for a line round it (a straw); the painter knows such by their number."""
         used = sorted(set(shape.m))
         shape.m = [used.index(m) for m in shape.m]
-        if number is None:
-            self.count += 1
-            number = self.count
-        obj = shape.build([material(m, self.region) for m in used], number, matrix)
+        self.count += 1
+        obj = shape.build([material(m, self.region) for m in used], self.count + (0 if ink else UNINKED), matrix)
         obj.visible_shadow = shadow
         obj.visible_diffuse = shadow
         return obj
@@ -31,6 +32,7 @@ class Room:
         """The wall behind stones and lime: its face over (x0, z0, x1, z1) with `holes` left open, and the holes' reveals, `deep`."""
         s = Shape(name)
         x0, z0, x1, z1 = rect
+        z0 = -0.12 if z0 == 0 else z0                  # down into the ground: no gap over an uneven floor
         xs = sorted({x0, x1} | {v for h in holes for v in (h[0], h[2]) if x0 < v < x1} | {x0 + step * i for i in range(1, int((x1 - x0) / step) + 1) if x0 + step * i < x1})
         zs = sorted({z0, z1} | {v for h in holes for v in (h[1], h[3]) if z0 < v < z1})
         s.part(0.0)
@@ -73,7 +75,7 @@ class Room:
         for cell in kit.cells(s.rng, *rect, wide, deep):
             cx, cy = sum(p[0] for p in cell) / len(cell), sum(p[1] for p in cell) / len(cell)
             if keep(cx, cy):
-                stone(s, rounded(cell, 0.018, 0.05), lambda x, y, out: Vector((x, y, out - 0.012)), 0.020 * s.rng.uniform(0.7, 1.4), M.flag, vary=0.12, bulge=0.0, tilt=0.002)
+                stone(s, rounded(cell, 0.018, 0.05), lambda x, y, out: Vector((x, y, out - 0.006)), 0.022 * s.rng.uniform(0.7, 1.4), M.flag, vary=0.12, bulge=0.0, tilt=0.002)
         return self.put(s)
 
     def joists(self, x0, x1, y0, y1, z, wide=0.13, high=0.17, apart=0.62, seed=0):

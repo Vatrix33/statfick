@@ -186,9 +186,9 @@ def candle(seed=0):
 
 def pear(length, wide, tail=0.10):
     """The outline of a bellows' board, the nozzle's end at +x: (x, y) round."""
-    half = Curve1([(0, 0.0), (0.04, 0.30), (0.14, 0.66), (0.32, 0.96), (0.46, 1.0), (0.66, 0.80), (0.86, 0.42), (1, 0.16)])
-    count = 16
-    up = [(-length / 2 + length * i / count, wide / 2 * half(i / count)) for i in range(count + 1)]
+    half = Curve1([(0, 0.0), (0.02, 0.36), (0.07, 0.66), (0.18, 0.92), (0.32, 1.0), (0.46, 0.96), (0.66, 0.74), (0.86, 0.38), (1, 0.16)])
+    count = 26
+    up = [(-length / 2 + length * (i / count) ** 1.5, wide / 2 * half((i / count) ** 1.5)) for i in range(count + 1)]
     return up + [(x, -y) for x, y in up[::-1]][:-1]
 
 
@@ -209,8 +209,8 @@ def bellows(length=1.25, wide=0.62, open_=0.44, folds=6, seed=0):
         return points
     for i in range(folds):
         a, b = i / folds, (i + 1) / folds
-        s.part(0.0 if i % 2 else -0.05, smooth=False)
-        rows = [s.add(ring(a + 0.02, 0.040)), s.add(ring((a + b) / 2, 0.0)), s.add(ring(b - 0.02, 0.040))]
+        s.part(0.06 if i % 2 else 0.0, smooth=False)
+        rows = [s.add(ring(a + 0.02, 0.040)), s.add(ring((a + b) / 2, 0.004)), s.add(ring(b - 0.02, 0.040))]
         s.bridge(rows[0], rows[1], M.leather)
         s.bridge(rows[1], rows[2], M["leather"])
     for level, up in ((0.0, -1), (0.5, 0), (1.0, 1)):
@@ -223,7 +223,7 @@ def bellows(length=1.25, wide=0.62, open_=0.44, folds=6, seed=0):
         s.face(a[::-1], M.wood)
         s.face(b, M.wood)
     for level, z in ((0.0, 0.004), (1.0, -0.004)):
-        for x, y, h in ring(level, -0.024)[1:18:2] + ring(level, -0.024)[18::2]:
+        for x, y, h in ring(level, -0.024)[1::3]:
             ellipsoid(s, (x, y, h + z), X * 0.009, Y * 0.009, Z * 0.009, M.brass, 8, 4)
     # The nozzle and its collar; the tail's handle.
     size = Curve1([(0, 0.060), (0.2, 0.052), (0.5, 0.034), (1, 0.026)])
@@ -586,4 +586,62 @@ def flame(high=0.40, wide=0.10, lean=0.0, mat="flame-out", seed=0, turns=1.0):
     path, share = kit.spline_path([Vector(p) for p in bend], 20)
     size = Curve1([(0, 0.62), (0.16, 1.0), (0.34, 0.86), (0.62, 0.42), (0.86, 0.13), (1, 0.01)])
     kit.sweep(s, path, Y, lambda i: kit.oval(wide * 0.10 * size(share[i]), wide / 2 * size(share[i]), 12), mat=M[mat])
+    return s
+
+
+def wheel(radius=0.36, spokes=8, seed=0):
+    """A cart wheel in want of its tyre: hub, spokes, felloes with their joints, half its iron on. Flat in the x-z plane, its middle at 0."""
+    s = Shape("wheel", seed)
+    r0, r1, half = radius * 0.80, radius, 0.030
+    parts = spokes // 2 * 2
+    for k in range(parts):
+        a0, a1 = 2 * math.pi * (k + 0.012) / parts, 2 * math.pi * (k + 0.988) / parts
+        s.part(vary=0.12)
+        rows, start = [], s.rng.uniform(0, 9)
+        for i in range(8):
+            a = a0 + (a1 - a0) * i / 7
+            c, d = math.cos(a), math.sin(a)
+            rows.append(s.add([(r * c, y, r * d) for r, y in ((r0, -half + 0.006), (r0 + 0.008, -half), (r1 - 0.006, -half), (r1, -half + 0.006), (r1, half), (r0, half))]))
+        for i in range(7):
+            for j in range(6):
+                n = (j + 1) % 6
+                u = start + i * 0.05
+                s.face((rows[i][j], rows[i + 1][j], rows[i + 1][n], rows[i][n]), M.wood, ((u, j * 0.03), (u + 0.05, j * 0.03), (u + 0.05, j * 0.03 + 0.03), (u, j * 0.03 + 0.03)))
+        s.face(rows[0], M.wood)
+        s.face(rows[-1][::-1], M.wood)
+    for k in range(spokes):
+        a = 2 * math.pi * (k + 0.5) / spokes
+        d = Vector((math.cos(a), 0, math.sin(a)))
+        tube(s, [d * radius * 0.17, d * radius * 0.5, d * radius * 0.82], lambda t: 0.019 - 0.006 * math.sin(math.pi * t), 10, M.wood, 10, flat=1.0)
+    lathe(s, [(0.0, -0.085), (0.030, -0.085), (0.034, -0.080), (0.040, -0.078), (0.056, -0.050), (0.066, -0.020), (0.066, 0.05)], place(tip=90) @ Matrix.Scale(-1, 4, Z), 22, M.wood)
+    lathe(s, [(0.043, -0.079), (0.049, -0.074), (0.055, -0.060), (0.050, -0.058)], place(tip=90) @ Matrix.Scale(-1, 4, Z), 22, M["iron-dark"])
+    s.part(0.0, smooth=True)
+    rows = []
+    for i in range(27):
+        a = math.radians(28 + 196 * i / 26)
+        rows.append(s.add([(r * math.cos(a), y, r * math.sin(a)) for r, y in ((r1 - 0.002, -half - 0.004), (r1 + 0.010, -half - 0.004), (r1 + 0.010, half + 0.004), (r1 - 0.002, half + 0.004))]))
+    for r_0, r_1 in zip(rows, rows[1:]):
+        s.bridge(r_1, r_0, M.iron)
+    s.face(rows[0], M.iron)
+    s.face(rows[-1][::-1], M.iron)
+    return s
+
+
+def crate(wide=0.52, deep=0.34, high=0.24, seed=0):
+    """An open crate of boards on two battens; its foot at 0, long side to the camera."""
+    s = Shape("crate", seed)
+    t = 0.018
+    for y in (-deep / 2, deep / 2):
+        for i in range(2):
+            z = high * (i + 0.5) / 2 + 0.03
+            timber(s, (-wide / 2, y, z), (wide / 2, y, z), t, high / 2 - 0.008, mat=M.wood, bevel=0.005, wobble=0.002)
+    for x in (-wide / 2 + t / 2, wide / 2 - t / 2):
+        for i in range(2):
+            z = high * (i + 0.5) / 2 + 0.03
+            timber(s, (x, -deep / 2 + t / 2, z), (x, deep / 2 - t / 2, z), t, high / 2 - 0.008, mat=M.wood, bevel=0.005, wobble=0.002)
+    for x in (-wide / 2 + 0.045, wide / 2 - 0.045):
+        timber(s, (x, -deep / 2 - t * 0.9, 0.03), (x, -deep / 2 - t * 0.9, high + 0.03), 0.05, t, up=Y, mat=M.wood, bevel=0.005, wobble=0)
+        for z in (0.07, 0.11, high - 0.05, high - 0.01):
+            ellipsoid(s, (x, -deep / 2 - t * 1.45, z), X * 0.006, Z * 0.006, Y * 0.003, M["iron-dark"], 8, 4)
+    timber(s, (-wide / 2, 0, 0.022), (wide / 2, 0, 0.022), deep - t, 0.018, mat=M.beam, wobble=0)
     return s

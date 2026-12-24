@@ -81,16 +81,16 @@ def smith(room):
     p.add(beard, hair, "head")
     # He stands behind the anvil's heel, turned to it and half to us; his left holds the work in the tongs, his right the hammer.
     at = Vector((0.66, 8.62, 0))
-    yaw = -62.0
+    yaw = -54.0
     turn = Matrix.Rotation(math.radians(yaw), 4, "Z")
     room_matrix = Matrix.Translation(at) @ turn
     to = room_matrix.inverted()
-    left, right = to @ Vector((0.24, 8.42, 1.02)), to @ Vector((0.62, 8.40, 1.76))
+    left, right = to @ Vector((0.24, 8.42, 1.02)), to @ Vector((0.80, 8.78, 1.90))
     flat = to.to_3x3()
     pose = Pose(hips=(0.0, 0.01, -0.045), hip=(4, -4, 0), trunk=(11, -10, -2), chest=(4, -8, -3), head=(10, 14, 3),
                 **{"collar.R": (16, -6), "collar.L": (0, 14),
                    "hand.L": (left, flat @ Vector((0.5, -0.5, -0.8)), flat @ Vector((-0.92, 0.0, -0.32)), flat @ Vector((0.05, 0.92, -0.35))),
-                   "hand.R": (right, flat @ Vector((0.9, -0.6, -0.15)), flat @ Vector((-0.30, -0.15, 0.94)), flat @ Vector((-0.90, 0.15, -0.35))),
+                   "hand.R": (right, flat @ Vector((0.85, 0.25, -0.35)), flat @ Vector((-0.55, -0.10, 0.80)), flat @ Vector((-0.78, 0.10, -0.60))),
                    "foot.L": ((0.17, -0.17, 0.108), (0.35, -1, 0), 16), "foot.R": ((-0.15, 0.17, 0.108), (-0.45, -1, 0), -34)})
     bones = p.put(room, pose, room_matrix, "smith")
     # The hammer: its handle runs from the fist up and back.
@@ -134,15 +134,15 @@ def apprentice(room, rope):
     study = people.study("man_head")
     p.add(study.cap_mesh(), hair, "head")
     p.add(study.hair_mesh(), hair, "head")
-    at = Vector((-3.12, 8.86, 0))
+    at = Vector((-3.16, 8.92, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(38), 4, "Z")
     to = room_matrix.inverted()
     flat = to.to_3x3()
     pole = to @ rope
-    pose = Pose(hips=(0.0, 0.03, -0.06), hip=(-3, 0, 0), trunk=(6, 4, 0), chest=(0, 2, 0), head=(4, 22, 2),
-                **{"collar.L": (18, 0), "collar.R": (18, 0),
-                   "hand.L": (to @ (rope + Vector((0.05, -0.02, -0.44))), flat @ Vector((0.7, -0.5, -0.5)), flat @ Vector((-0.1, 0.05, 1)), flat @ Vector((-0.8, 0.6, 0))),
-                   "hand.R": (to @ (rope + Vector((-0.02, 0.0, -0.62))), flat @ Vector((-0.8, -0.5, -0.4)), flat @ Vector((0.1, 0.05, 1)), flat @ Vector((0.8, 0.6, 0))),
+    pose = Pose(hips=(0.0, 0.03, -0.06), hip=(-3, 0, 0), trunk=(9, 2, 0), chest=(2, 2, 0), head=(0, 20, 3),
+                **{"collar.L": (8, 8), "collar.R": (4, 10),
+                   "hand.L": (to @ (rope + Vector((0.00, 0.0, -0.72))), flat @ Vector((0.6, -0.4, -0.8)), flat @ Vector((0.35, 0.05, 0.9)), flat @ Vector((0.0, 0.95, -0.1))),
+                   "hand.R": (to @ (rope + Vector((-0.02, 0.0, -0.98))), flat @ Vector((-0.4, -0.5, -0.9)), flat @ Vector((0.75, 0.05, 0.6)), flat @ Vector((0.35, 0.80, -0.45))),
                    "foot.L": ((0.13, -0.10, 0.09), (0.3, -1, 0), 14), "foot.R": ((-0.12, 0.13, 0.09), (-0.4, -1, 0), -26)})
     bones = p.put(room, pose, room_matrix, "apprentice")
     a, b = ((room_matrix @ p.held(bones, s)).translation for s in ("L", "R"))
@@ -187,8 +187,8 @@ def farmer(room):
     straw.v = [tuple(tip @ (Vector(v) * 1.02) + Vector((0, 0.010, crown - 0.052))) for v in straw.v]
     p.add(straw, hat, "head")
     at = Vector((1.56, 8.52, 0))
-    room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-42), 4, "Z")
-    pose = Pose(hips=(0.012, 0, -0.008), hip=(0, 0, 2), trunk=(2, -6, -2), chest=(0, -4, -2), head=(3, -10, 5),
+    room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-30), 4, "Z")
+    pose = Pose(hips=(0.012, 0, -0.008), hip=(0, 0, 2), trunk=(2, -6, -2), chest=(0, -4, -2), head=(3, -19, 5),
                 **{"hand.L": ((0.215, -0.185, 1.020), (0.8, 0.45, -0.35), (-0.35, -0.90, 0.12), (-0.55, 0.15, 0.80)),
                    "hand.R": ((-0.065, -0.215, 1.045), (-0.8, 0.35, -0.5), (0.80, -0.55, 0.12), (0.2, 0.55, -0.75))})
     p.put(room, pose, room_matrix, "farmer")
@@ -203,11 +203,11 @@ def dog(room):
     s = Shape("dog", 1)
     # The body: a bent loaf from the haunch round to the shoulder.
     path, share = spline_path([Vector(q) for q in ((0.30, 0.05, 0.135), (0.20, 0.13, 0.155), (0.02, 0.17, 0.160), (-0.16, 0.12, 0.150), (-0.27, 0.00, 0.135), (-0.30, -0.10, 0.125))], 34)
-    girth = Curve1([(0, 0.055), (0.10, 0.115), (0.26, 0.142), (0.50, 0.138), (0.74, 0.140), (0.88, 0.112), (1, 0.080)])
+    girth = Curve1([(0, 0.050), (0.10, 0.100), (0.26, 0.124), (0.50, 0.112), (0.74, 0.124), (0.88, 0.102), (1, 0.074)])
     s.part(0.0, smooth=True)
     sweep(s, path, Z, lambda i: oval(girth(share[i]) * 0.98, girth(share[i]), 26), mat=coat)
-    s.part(0.0, smooth=True)                                                                                 # the haunch and its foot
-    ellipsoid(s, (0.235, -0.030, 0.120), X * 0.130, Y * 0.085, Z * 0.115, coat, 26, 14)
+    ellipsoid(s, (0.215, -0.020, 0.100), X * 0.140, Y * 0.095, Z * 0.100, coat, 26, 14)                       # the haunch: of one piece with it
+    ellipsoid(s, (-0.235, -0.030, 0.105), X * 0.095, Y * 0.105, Z * 0.092, coat, 22, 12)                      # the shoulder
     tube(s, [(0.27, -0.10, 0.035), (0.14, -0.135, 0.032), (0.02, -0.150, 0.030)], lambda t: 0.034 - 0.006 * t, 14, pale, 14, tint=0.0)
     tube(s, [(-0.22, -0.10, 0.045), (-0.14, -0.185, 0.032), (-0.04, -0.215, 0.028)], lambda t: 0.036 - 0.008 * t, 14, pale, 14, tint=0.0)
     # The tail round in front of the haunch.
@@ -229,7 +229,6 @@ def dog(room):
     # Eyes shut, a line each.
     for x, y in ((0.060, -0.066),):
         tube(s, [c + Vector((x - 0.022, y - 0.008, 0.028)), c + Vector((x - 0.002, y - 0.012, 0.016)), c + Vector((x + 0.020, y - 0.004, 0.018))], 0.0038, 6, dark, 8, tint=-0.3)
-    tube(s, [(-0.300, -0.085, 0.215), (-0.215, -0.045, 0.205), (-0.160, 0.02, 0.215)], 0.012, 8, M.red, 14, tint=0.0)
     at = stage_spot(442, 612, 5.45)
     room.put(s, place(at.x, at.y, 0.0, turn=-14, size=1.12))
 
