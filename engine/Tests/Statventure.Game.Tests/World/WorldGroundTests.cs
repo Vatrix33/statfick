@@ -503,6 +503,13 @@ public class WorldGroundTests
         }
         Assert.Equal("the description isn't a JSON object", Assert.Throws<InvalidDataException>(() => Load("[]")).Message);
         Assert.ThrowsAny<JsonException>(() => Load("ground"));
+        // The pictures' frame: a place of the map and the pictures' place there, twice, from north to south in both.
+        Assert.Equal((new(-20, 5), new(700, 700.5)), Load(whole.Replace("\"step\": 2", "\"step\": 2, \"lies\": [[-20, 5], [700, 700.5]]")).Lies);
+        Assert.Null(ground.Lies);
+        foreach (var lies in new[] { "[[700, 5], [-20, 700]]", "[[-20, 700], [700, 5]]", "[[-20, 5], [-20, 700]]" })
+            Wrong("\"lies\" must go down the map and the pictures both, the northern place first", "\"step\": 2", $"\"step\": 2, \"lies\": {lies}");
+        foreach (var lies in new[] { "7", "[[1, 2]]", "[[1, 2], [3]]", "[[1, 2], [3, \"4\"]]" })
+            Wrong("\"lies\" isn't two pairs of numbers, [[map, picture], [map, picture]]", "\"step\": 2", $"\"step\": 2, \"lies\": {lies}");
         Wrong("the description has no number \"x0\"", "\"x0\": -4", "\"x0\": \"-4\"");
         Wrong("the description has no string \"heights\"", "\"heights\"", "\"height\"");
         Wrong("the description has no list \"grounds\"", "\"grounds\"", "\"covers\"");

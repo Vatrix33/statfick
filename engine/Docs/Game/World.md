@@ -218,6 +218,18 @@ One came with B3, asked on 2026-12-24 (built as B3b: "How it works", "B3", "An o
   a name of its own and is never overwritten. To go back to the earlier version the player renames it by hand. It holds
   for every later change to the save as well.
 
+Three came with the bake (B5), answered on 2026-12-24 from pictures painted out of the real ground:
+- **GM4-75 How the grounds of two neighbouring regions meet: "C: a soft blend".** Not the recommendation. As in the
+  pictures: over the old map's own width, 70 C to each side of the wandering line, one region's ground goes over into
+  the other's. (Not A, interlocking patches with clear edges; not B, a sharp line.) Where three regions meet, all three
+  are mixed, so no edge is left there (the manager, the same day, from pictures of those places).
+- **GM4-76 May the slopes of the three Stoneveil regions be joined into one mountain: "Joined (Recommended)".** Coast,
+  roads and towns stay exactly where they are. (Not as in the old game, where the slopes end at each border and start
+  again.)
+- **GM4-91 How much dry ground the town of Rainford gets, which the old map paints over the water of its flooded plain: "A: a
+  little (Recommended)".** As in the picture: 50 to 70 C round the town (every settlement, site and start), 6 to 14 C to
+  each side of a road, with a shore that wanders. (Not B, 100 to 120 C.)
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
@@ -763,24 +775,25 @@ This is the design A5 starts from; where A5's own forms differ, its entry under 
   export of the 17 regions' ground comes from `createWorld`'s finished grids (after `colorize`): heights (16-bit,
   metres), covers, tones, patterns, water and road colours, banks, glow and lettering.
 - **Growing.** A script adds land for a region outside today's coast: it widens the grid as needed, keeps every existing
-  cell byte for byte, and joins the new ground with noise read by world position, never by the grid's size. The seed and
+  land cell byte for byte (water cells near the new region may rise, or no coast could join another), and joins the new ground with noise read by world position, never by the grid's size. The seed and
   the regions already added are kept beside the picture, so the same input gives the same bytes.
 - **At load** the rules stamp ground under roads, crossings, places, sites, exits and starts, and work out borders,
   bounds and frame from the records (about 20 ms in Node), so a moved town always stands on land.
 - **The bake** reads every region's record and source, joins the land, computes the distance to the water's edge and who
   owns each point (`cover`'s rule with its numbers as data; the parchment uses the same owners, where the old game used a
-  second rule that differs on 1.2 % of the land), blends covers over ±70 C and heights over a wider band of about ±300 C,
-  puts the Stoneveil back into one frame (its slopes stretched by 1.21, so its outline changes a little), carves river
-  beds, and writes tiles, placements and an index.
+  second rule that differs on 1.2 % of the land), mixes the regions' grounds over ±70 C (GM4-75) and their heights over a
+  wider band of about ±300 C, puts the Stoneveil back into one frame (GM4-76; no coast, road or town moves), carves river
+  beds, and writes the tiles. (The placements are D4's; an index isn't needed, the tiles' names say where they lie.)
 - **Tiles:** a sample every 2.8 C, the old grid's own step; 256 × 256 samples, 717 C a side, counted from a fixed origin
-  so the continent grows by whole tiles in any direction. 235 of today's tiles hold land or sea within 200 C of it. A
-  sample is a height (2 bytes), a cover (1) and the distance to the water's edge (1). Neighbouring tiles share their edge
-  samples at every level, or cracks open.
-- **Size** (*estimate* from real fields, Brotli at quality 6): heights 0.39 bytes a sample as differences in steps of 1/7
-  m, against 1.01 as the `terrain` record stores them; whole metres are too coarse, they turn a lowland's normals by up
-  to 2.6° when exaggerated 14 times. Covers 0.06–0.13, distance 0.10, placements at most 3.4 MB in all. About 82 MB on
-  the GPU with the smaller levels, so everything loads once and nothing is streamed.
-- **Tones** belong to a region, each tile naming its table: 32 tones a region leave the old colours off by 0.9–2.6 of 255
+  so the continent grows by whole tiles in any direction. 246 of today's tiles hold land or sea within 198 C of it. A
+  sample is a height (2 bytes), a ground (1) and the distance to the water's edge (1); beside a painted border a second
+  ground and its share (2), where three regions meet a third (2). A tile takes its far edge from its neighbours at every
+  level, or cracks open.
+- **Size:** 5.8 MB for all tiles, 0.36 bytes a sample (B5; the estimate was 0.6). Whole metres would be too coarse, they turn
+  a lowland's normals by up to 2.6° when exaggerated 14 times, so a height is a step of 1/7 m. Placements at most 3.4 MB
+  in all (*estimate*). About 82 MB on the GPU with the smaller levels, 19 more for the second grounds and 2 for the third, so everything loads
+  once and nothing is streamed.
+- **Tones** belong to a region, each tile listing the grounds it has by region, cover and tone: 32 tones a region leave the old colours off by 0.9–2.6 of 255
   on average (four regions measured).
 - Every bake adds its tiles again to a public repo's history, so bakes come in batches.
 
@@ -1404,9 +1417,10 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   weather. **Done 2026-12-24.**
 - **B4 The 17 regions' ground exported** into sources (a worker, M). *After:* A5. *Owns:* the export script, the region
   sources. *Checked by:* the exported grids equal to `createWorld`'s finished ones; patterns, tones, banks, glow and
-  lettering all there.
+  lettering all there. **Done 2026-12-23.**
 - **B5 The land that can grow, and the bake** (a worker, L). *After:* B1, B4. *Owns:* the land's script, the bake in the
   packer, the tiles' pack. *Checked by:* old cells unchanged; a trial region added in a test; `--check` byte for byte.
+  **Done 2026-12-24.**
 - **B6 Instances and culling, then the continent's ground** (a worker, L): G1, G2, G13, then G3. *After:* GM3's open
   step 18 branch (it changes `Renderer3D.cs`, the glTF importer and the Blender harness); the ground after B5's form.
   *Owns:* `Renderer3D.cs`, `mesh*.vert`, the new `Continent` part and its shaders, `make_terrain.py`, `render_scenes.py`.
@@ -2536,7 +2550,113 @@ pictures, all 17 painted from the sources alone show the same land.
 
 ### B5: the land that can grow, the bake
 
-*Not done yet.*
+Done on 2026-12-24 (the branch `gm4-land`, on B4). The tiles' form, the commands and the sizes are in `Docs/Assets.md`,
+"The map's tiles"; here is what the bake does and what the next steps need.
+
+**Where:** `Game/Statventure.Game.Data/World/`: `ContinentPainting` (which regions' grounds are at a point, and how much of
+each), `ContinentBake` with `ShoreLines` (the tiles out of the rules and the regions' sources), `GroundMix` (at most three
+grounds a sample), `WorldTile` and `ContinentTiles` (a tile, its smaller levels and its neighbours' edges), `LandGrowth` with
+`SeaWay` (new land). The commands are the packer's (`bake`, `land`), the scripts `make-ground-pack.sh` and `grow-land.sh`.
+
+**The land grows.** `grow-land.sh <region> <seed>` lays a new region's rectangle into the sea with a coast that wanders by
+the place and the seed, and joins it to a coast within 400 C.
+- Every existing *land* cell stays byte for byte. Water cells near the new region may rise, or the two coasts couldn't join.
+- It refuses, with the place named, when water within 60 C of a boat's way, a pier or a river's mouth, or of a harbour's
+  own ground, would become land. It names every stretch of shore that is inland afterwards.
+- The seed and the region are kept in the picture's description. A mod's region gets a land picture of its own.
+
+**The bake,** each rule asked by the place on the continent, so a tile is the same whichever others are baked:
+- *Land* is the rules', less the lakes and pools of the regions' own pictures. A tile lies wherever land is or a distance to a
+  shore is told: 246 today.
+- *Dry ground* (GM4-91). A region's own water leaves dry what a hero comes to: at least 50 C round a settlement, a site and
+  the start, and 6 C to each side of a road, about as the old picture's causeways through the marsh (`world/tiling`'s
+  `dryRound`, `dryRoad`). Its shore wanders like any other, up to 20 and 8 C farther out, and is round where two pieces
+  meet. A water that comes within 8 C of it and is smaller than 800 square units (28 by 28 C) goes, so no scraps are left. The
+  ground there is what lies beside the water. The old map drew Rainford and its road on top of the Floodplain's water; a model would stand in it. A road with a
+  bridge goes over the water as before and ends on dry ground.
+- *Water.* What touches the sea lies at 0. Every other water is one lake with **one height**, worked out for the whole of
+  it, however many tiles and regions it goes over: the lowest ground of its shore. The ground comes down to each water near
+  it, to all of them together where there are several.
+- *Rivers* lie 8 m deep in a bed that never rises on its way down; the higher end is the source.
+- *Heights* of two regions blend over ±300 C, their grounds over ±70 C (GM4-75).
+- *Holes.* Where a region's picture has no ground for a place on land, the place takes the picture's nearest, and **the
+  bake says so**: how many places, where, in which tiles. On 2026-12-24 the Summit had 3,685 and seven others between 2 and
+  230. A new region with a hole in its picture shows there.
+- *The Stoneveil* (GM4-76): the three pictures are laid into one frame by `lies` in their descriptions: High Stoneveil and
+  Summit evenly over their whole height, the Foothills only in their northern third. The typical jump of the heights at the
+  two seams falls from 586 and 831 m to 127 and 227 m, which the blend evens out. No coast cell, road point or town moves
+  (`TheStoneveilIsJoinedAndNothingElseMoves`).
+- *Where there is no tile* lies the sea's floor (`ContinentTiles.SeaHeight`, `SeaShore`, said nowhere else), and every tile
+  beside a missing one ends in just that.
+
+**How grounds are mixed** (GM4-75, "C: a soft blend"). A sample has the grounds of the three regions with the greatest
+weights and how much of each is seen, in 255ths that come to 255.
+- With three regions or fewer each is seen as its weight is of them all. Where a fourth has weight, as much as it has is
+  taken from each of the three, so one goes out before another takes its place and no line is left. That happens at
+  two corners of four regions, at −2,019, 3,749 and −1,971, 5,368 C.
+- How fast one goes over into the other is the painted border's: most of it within 140 C, and where the line they meet at
+  wanders quickly, within 20. The steepest place, between High Stoneveil and the Summit, changes by 55 of 255 parts from a
+  sample to the next; where three meet it is 42 at most, but for the two points where four do. That is a slope, not a step:
+  with the way from each sample to the next walked in 64 pieces, over the whole continent, no piece changes by more than 0.9
+  of the 255 parts, where a step would stay whole in one (again but for the points of four).
+- So a tile has one, two or three grounds a sample: of the 246 tiles 106 have a second and 11 a third (`GroundPackTests`).
+- Under deep water (over 12 C from the shore) a sample has the heaviest region alone.
+
+**The smaller levels** (six, 256 to 8 samples a side) are made when the game loads. Heights, distances and *weights* of a
+sample come out of the nine round it, the middle counted four times, the sides twice, the weights only of those on its
+side of the shore; then the same rule picks the three. A region's ground is its most frequent among the four samples it takes
+the place of. So a border neither jumps nor moves: from one level to the next a region's weight changes at a place by less
+than 0.04, 0.08, 0.16, 0.24 and 0.4, and over a whole border not at all (`ABorderStaysWhereItIsFromLevelToLevel`). The last
+two are levels whose step (45 and 90 C) is as wide as the border: **B6 blends the weights of two levels** as it morphs their
+heights, and nothing flickers.
+
+**What the next steps need to know:**
+
+- **B6, the mix in the shader,** just as the pictures the user approved were painted. The order of a sample's grounds is that
+  of the regions' ids and says nothing; everything goes by region. For each pixel:
+  1. *Each region's weight:* its shares at the four samples round the pixel, 0 where it isn't among a sample's grounds,
+     evenly between them (bilinear).
+  2. *Each region's colour, for itself:* its ground is voted by the nine samples round the pixel (weights of a quadratic
+     spline, the place bent by about one sample of noise, a little noise on the votes), but only by samples that have a
+     ground of this region; then the ground's tone in the look's colours; then what is painted on it by kind, the fields
+     among them, each field whole or not at all by the region's own ground in the field's middle.
+  3. *The mix:* the sum of colour times weight over the sum of the weights, **in the sRGB values as they are, not in linear
+     light**.
+  4. *After it, on the mixed colour, in this order:* the broad flat patches (± 3.5 %), tufts and flowers by the weight of the
+     green ground under them, the hills' light and shadow, water with its lines, rivers, roads.
+  So a field at a border fades out, half seen where both regions are, as in the picture beside the road. In a tile
+  without second grounds step 1 and 3 fall away.
+- **D2, D4, whose ground a place is.** Speeds, zones and names go by the rules' `RegionAt`, never by the tiles. Trees, rocks
+  and other small things take their region by the weights: a number between 0 and 1 by the place alone, held against the
+  weights of the two or three regions one after another. So the woods of one region thin out into the other's
+  instead of stopping at a line. The chosen region's own rules and density then hold.
+- **C4, D8, winter:** where a region turns white (GM4-72), the white is part of its own colour in step 2, so it follows the same
+  weight and fades out over the border.
+- **D4, hamlets** stay as B4 left them, single houses by cover. D4 decides from which zoom houses are seen on the new map.
+- **When the land grows,** three tests that hold today's land say so: `TheLandsPictureIsTheOldLandCellForCell`,
+  the number of tiles, and the old map's oracle where the new land lies. Change them to the new land with the region.
+- **A mod** that moves land, a town or a road, or adds a region, must be baked (`packer bake --mod`); the pack then gets only the
+  tiles that differ. Land without a tile isn't a hole: the game makes a plain one while it loads.
+
+**Open points:**
+
+- **The editor's download can't bake:** `Assets/Ground` (10.9 MB) isn't in it, so a modder with only the editor has no
+  sources for the game's regions beside theirs. Shipping them with the editor would solve it. A question for the user later;
+  nothing is built for it.
+- **C3:** between the River Aster's end in the Foothills and its beginning in the Alder Vale lie 216 C without a river, as in the
+  old game.
+- **C3, C6:** Seabridge's harbour lies about 390 C from the nearest water, in the old game as well.
+- The straight edge of the dunes in the Saffron Expanse is in the old game's own picture (D9 or D10, if it disturbs).
+
+**Tests** (74 new of the game; the editor's take the two new kinds and the pack in): `ContinentBakeTests` holds a dozen tiles
+of the real continent against the rules, the regions' sources and a second, slow reckoning without tiles (`OnePieceGround`),
+and small worlds with lakes, rivers, holes and frames of their own; `ShoreLinesTests` the distances against every piece of
+the shore; `ContinentTilesTests` the edges, the smaller levels and the slopes; `LandGrowthTests` that no cell of the old
+land changes and what is refused; `GroundPackerTests` the commands, `GroundPackTests` the committed pack: nothing a hero comes
+to lies in the water. 106 mutations, all killed, 4 of them only after tests were mended or added: a hole under water, two
+waters that touch by a corner inside a tile, a river's bed where it meets a lake, a frame laid upside down.
+`make-ground-pack.sh --check`: all 246 tiles the same bytes. The bake's tests go over 3,000 MB when `ContinentBakeTests` runs
+beside `ContinentTilesTests` and `LandGrowthTests`; by itself it needs up to 2,830.
 
 ### B6: instances, culling, the continent's ground
 
@@ -3002,3 +3122,8 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-24, C1 done (the branch `gm4-time`):** time, the date, journeys, trips, the hourly recovery and the running
   clock's rules, driven by hand. A journey leads to the same place and minute at any frame rate; a trip's fare, hours
   and place change together; the old `map-speed` check's cause is found. D1 runs the clock in the game.
+- **2026-12-24, B5 done (the branch `gm4-land`):** the land can grow by a script, and the whole continent is baked into 246
+  tiles in a pack of its own (`ground.pak`, 5.8 MB) out of the records and B4's sources; the grounds of neighbouring regions go
+  over softly, up to three at a place (GM4-75), the Stoneveil is one mountain (GM4-76), and Rainford and the roads that the
+  old map paints over pools stand on dry ground (GM4-91). Next on this ground: B6 draws the
+  tiles, D4 sets the trees. The full runs' counts follow (B5-COUNTS).

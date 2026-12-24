@@ -45,6 +45,7 @@ file msvcp140.dll
 dir packs/
 file packs/audio.pak
 file packs/data.pak
+file packs/ground.pak
 file packs/models-casters.pak
 file packs/models-dark-elf.pak
 file packs/models-dwarf.pak

@@ -32,17 +32,29 @@ public static class WorldNames
     public const string LooksFolder = Folder + "/looks";
     public const string ModelsFolder = Folder + "/models";
 
+    /// <summary>The map's baked ground (<see cref="WorldTile"/>), in a pack of its own (<c>ground.pak</c>).</summary>
+    public const string TilesFolder = Folder + "/tiles";
+
     /// <summary>The one entry with the continent's numbers (<see cref="WorldContinent"/>).</summary>
     public const string Continent = Folder + "/continent";
 
+    /// <summary>The one entry with the bake's numbers (<see cref="WorldTiling"/>).</summary>
+    public const string Tiling = Folder + "/tiling";
+
     /// <summary>A settlement's kinds: a town, and a castle city (a caravan stop, more ground kept round it).</summary>
     public const string Town = "town", CastleCity = "castle-city";
+
+    /// <summary>The landing stage among the features (<see cref="WorldFeature.Feature"/>): the water beside it stays water when land grows (<see cref="LandGrowth"/>).</summary>
+    public const string Pier = "pier";
 
     /// <summary>The most destinations a region has: the map numbers its settlements, its sites and its roads out, and the keys 1 to 9 choose them.</summary>
     internal const int MostDestinations = 9;
 
     /// <summary>The entry path of the region <paramref name="id"/>.</summary>
     public static string RegionPath(string id) => NameRule.Plain.PathOf(RegionsFolder, id) ?? throw new ArgumentException($"\"{id}\" can't be a region's id", nameof(id));
+
+    /// <summary>The entry path of the tile at <paramref name="place"/>.</summary>
+    public static string TilePath(TilePlace place) => TileNameRule.Instance.PathOf(TilesFolder, place.Name) ?? throw new ArgumentException($"no tile can lie at {place}", nameof(place));
 
     /// <summary>An id within a region or the world: small letters a–z, digits and '-', not empty.</summary>
     internal static bool IsId(string id) => id.Length > 0 && id.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-');

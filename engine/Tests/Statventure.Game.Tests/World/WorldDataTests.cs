@@ -34,7 +34,7 @@ public class WorldDataTests
         using var data = new VirtualFileSystem([Mount.Pack(WorldPak)]);
         var world = WorldTables.Load(data);
         // Read now, while the data is mounted.
-        _ = (world.Covers, world.Regions, world.Links, world.Weather, world.Seasons, world.Climates, world.Looks, world.Models, world.Land, world.Continent);
+        _ = (world.Covers, world.Regions, world.Links, world.Weather, world.Seasons, world.Climates, world.Looks, world.Models, world.Land, world.Continent, world.Tiling);
         return world;
     });
 
@@ -64,14 +64,14 @@ public class WorldDataTests
             }
         }
         var committed = Directory.GetFiles(Path.Combine(folder, WorldNames.Folder), "*", SearchOption.AllDirectories)
-            .Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).Where(f => !own.Any(o => f.StartsWith(o + "/", StringComparison.Ordinal))).Order(StringComparer.Ordinal);
+            .Select(f => Path.GetRelativePath(folder, f).Replace('\\', '/')).Where(f => f != WorldNames.Tiling + ".json" && !own.Any(o => f.StartsWith(o + "/", StringComparison.Ordinal))).Order(StringComparer.Ordinal);
         Assert.Equal(forms.Keys.Append($"{WorldNames.LandFolder}/{OldWorldConverter.Land}.png").Order(StringComparer.Ordinal), committed);
         foreach (var (path, bytes) in forms)
             Assert.True(bytes.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(folder, path))),
                 $"Assets/World/{path} isn't the converter's output from the old map's modules: run the game's tests with {WriteVariable}=write, then Tools/Scripts/make-world-pack.sh");
     }
 
-    /// <summary>The weathers', climates', seasons', covers', looks' and map models' (GM4 step C7) files are their own source; they are in the records' form, so a tool that writes one changes only what it means to.</summary>
+    /// <summary>The weathers', climates', seasons', covers', looks' and map models' (GM4 step C7) files and the bake's numbers are their own source; they are in the records' form, so a tool that writes one changes only what it means to.</summary>
     [Fact]
     public void TheFilesThatAreTheirOwnSourceAreInTheRecordsForm()
     {
@@ -89,6 +89,8 @@ public class WorldDataTests
                     Assert.True(form.AsSpan().SequenceEqual(bytes), $"{file} isn't in its record's form");
             }
         }
+        var tiling = File.ReadAllBytes(Path.Combine(OldWorldConverter.SourceFolder, WorldNames.Tiling + ".json"));
+        Assert.True(RecordSerializer.ToJsonUtf8(typeof(WorldTiling), RecordSerializer.FromJson(typeof(WorldTiling), tiling)).AsSpan().SequenceEqual(tiling));
     }
 
     /// <summary>The land's picture holds the old land's cells, each a pixel, and the old cells are those the oracle read.</summary>
@@ -503,7 +505,7 @@ public class WorldDataTests
         using var pack = PackFile.Open(WorldPak);
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(20 + 15 + 23 + 20 + 4 + 56 + 1 + 1 + 14 + 37, pack.Entries.Count);
+        Assert.Equal(20 + 15 + 23 + 20 + 4 + 56 + 1 + 1 + 14 + 37 + 1, pack.Entries.Count);
     }
 
     /// <summary>The game's packs mounted as the game mounts them: the world is world.pak's, and every record of it passes its checks, its references among them.</summary>

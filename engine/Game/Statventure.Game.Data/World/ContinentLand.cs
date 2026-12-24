@@ -53,6 +53,17 @@ sealed class ContinentLand
         return value;
     }
 
+    /// <summary>Whether land may lie in a box of the continent: where this says no there is none, not at any point; near a shore it can say yes for none.</summary>
+    public bool MayLieIn(double x0, double y0, double x1, double y1) =>
+        _pictures.Any(p => p.MayLieIn(x0, y0, x1, y1)) || _between.Any(l => Math.Max(l.A.X, l.B.X) + l.Radius >= x0 && Math.Min(l.A.X, l.B.X) - l.Radius <= x1 && Math.Max(l.A.Y, l.B.Y) + l.Radius >= y0 && Math.Min(l.A.Y, l.B.Y) - l.Radius <= y1);
+
+    /// <summary>The box round every picture and the ground kept between them: past it all is water.</summary>
+    public (double X0, double Y0, double X1, double Y1) Bounds()
+    {
+        var boxes = _pictures.Select(p => p.Box).Concat(_between.Select(l => (X0: Math.Min(l.A.X, l.B.X) - l.Radius, Y0: Math.Min(l.A.Y, l.B.Y) - l.Radius, X1: Math.Max(l.A.X, l.B.X) + l.Radius, Y1: Math.Max(l.A.Y, l.B.Y) + l.Radius))).ToArray();
+        return (boxes.Min(b => b.X0), boxes.Min(b => b.Y0), boxes.Max(b => b.X1), boxes.Max(b => b.Y1));
+    }
+
     // From a point to the line between two, as the old game reckoned it.
     static double Distance(double x, double y, WorldPoint a, WorldPoint b)
     {
@@ -75,7 +86,19 @@ sealed class ContinentLand
                 _values[i] = (float)((land.Cells[i] - WorldLand.Shore) * land.Unit);
         }
 
-        public (double, double, double, double) Box => (_x0, _y0, _x0 + (_columns - 1) * _step, _y0 + (_rows - 1) * _step);
+        public (double X0, double Y0, double X1, double Y1) Box => (_x0, _y0, _x0 + (_columns - 1) * _step, _y0 + (_rows - 1) * _step);
+
+        /// <summary>Whether a point of the picture that the box's land is made of is land: between points it is never higher than the highest of them.</summary>
+        public bool MayLieIn(double x0, double y0, double x1, double y1)
+        {
+            int firstRow = Math.Max(0, Index(Math.Floor((y0 - _y0) / _step))), lastRow = Math.Min(_rows - 1, Index(Math.Ceiling((y1 - _y0) / _step)));
+            int first = Math.Max(0, Index(Math.Floor((x0 - _x0) / _step))), last = Math.Min(_columns - 1, Index(Math.Ceiling((x1 - _x0) / _step)));
+            for (var row = firstRow; row <= lastRow; row++)
+                for (var column = first; column <= last; column++)
+                    if (_values[row * _columns + column] > 0)
+                        return true;
+            return false;
+        }
 
         public bool Covers(double x, double y) => x >= _x0 && y >= _y0 && x <= _x0 + (_columns - 1) * _step && y <= _y0 + (_rows - 1) * _step;
 

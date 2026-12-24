@@ -31,6 +31,7 @@ public class WorldKindTests
         ("world.cover", "Ground cover", "world/covers", 56),
         ("world.look", "Map look", "world/looks", 14),
         ("world.model", "Map model", "world/models", 37),
+        ("world.tile", "Map tile", "world/tiles", 246),
     ];
 
     static Type KindType(string name) =>
@@ -177,7 +178,9 @@ public class WorldKindTests
         }
         var continent = world.Single(e => e.Path == "world/continent");
         Assert.Equal(("Continent", null), (continent.KindName, continent.Reason));
-        Assert.Equal(1 + Kinds.Sum(k => k.Count) + 1, world.Count);
+        var tiling = world.Single(e => e.Path == "world/tiling");
+        Assert.Equal(("Map tiling", null), (tiling.KindName, tiling.Reason));
+        Assert.Equal(1 + Kinds.Sum(k => k.Count) + 2, world.Count);
     }
 
     /// <summary>Every field of the world's kinds has the help the form shows, and what names another entry offers that kind's entries.</summary>
@@ -186,7 +189,7 @@ public class WorldKindTests
     {
         var types = GameLibraryLoader.Run.Kinds(GameLibrary.Read(GameTesting.BuiltLibrary)).Types;
         var world = types.ByName.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).Select(t => RecordShape.Of(t.Value)).ToList();
-        Assert.Equal(49 + 10 + 2, world.Count);
+        Assert.Equal(49 + 10 + 3 + 2, world.Count);
         foreach (var shape in world)
             foreach (var field in shape.Fields)
                 Assert.False(string.IsNullOrEmpty(field.Help), $"{shape.Name}.{field.Name} has no help");
@@ -221,5 +224,7 @@ public class WorldKindTests
         Assert.Equal("world/looks", Reference("world.look", "like"));
         Assert.Equal("world/models", Reference("world.look-some", "models"));
         Assert.Equal("models", Reference("world.model-shape", "levels"));
+        Assert.Equal("world/regions", Reference("world.tile-ground", "region"));
+        Assert.Equal("world/covers", Reference("world.tile-ground", "cover"));
     }
 }

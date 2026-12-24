@@ -2,6 +2,7 @@
   "x0": -768,
   "y0": -560,
   "step": 2,
+  "lies": [[-107.14285714285715, 0], [330, 330]],
   "heights": "stoneveil-foothills.heights.png",
   "perMetre": 7,
   "lowest": 0,

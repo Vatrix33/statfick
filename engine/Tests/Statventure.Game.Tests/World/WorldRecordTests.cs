@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(140 + 14 + 37, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(140 + 14 + 37 + 1, world.Data.List(WorldNames.Folder).Count);
     }
 
     // ---------------- A region alone ----------------
@@ -816,6 +816,9 @@ public class WorldRecordTests
             RoadSpeed = 0.95, OffRoadSpeed = 0.8, Heights = [new() { Above = 0.6, Becomes = "snowfall" }], Look = "rain", Sound = "rain",
         });
         LibraryRecords.Ensure("every-field", new WorldCover { Name = "Every Field", Patterns = ["cracks", "ripples"], Glow = 0.5, Water = true });
+        // (A few samples only: the layout is held here, not a tile's checks.)
+        LibraryRecords.Ensure("every-field", new WorldTile { Grounds = [new() { Region = "alder-vale", Cover = "grass", Tone = "grass.1" }, new() { Region = "gloamfen-marsh" }], Lowest = -12, Heights = [0, 1, 2, 250, 0, 0, 1, 255], Cells = [0, 0, 1, 1], Shore = [32, 0, 255, 3], Second = [0, 1, 1, 1], Share = [255, 200, 56, 0], Third = [0, 1, 2, 2], ThirdShare = [0, 9, 1, 0] });
+        LibraryRecords.Ensure("every-field", new WorldTiling { HeightBlend = 300, Shore = 40, Bank = 30, Fall = 25, RiverDepth = 8, UnderWater = 12, BareHeight = 60, DryRound = 50, DryRoad = 6 });
         LibraryRecords.Ensure("every-field", new WorldSeason { Name = "Every Field", Order = 7, Days = 12, SnowLine = -0.25 });
         LibraryRecords.Ensure("every-field", new WorldClimate
         {
@@ -863,8 +866,8 @@ public class WorldRecordTests
     public void NoWorldLayoutHoldsAnotherRecordsValues()
     {
         var world = LibraryRecords.Types.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).ToList();
-        // The world's 59 and the save's two (step B3), whose own fields begin as nothing too.
-        Assert.Equal(49 + 10 + 2, world.Count);
+        // The world's 59, the bake's three (step B5) and the save's two (step B3), whose own fields begin as nothing too.
+        Assert.Equal(49 + 10 + 3 + 2, world.Count);
         Assert.All(world, t => Assert.DoesNotContain("= {\"", RecordSerializer.LayoutText(t.Value), StringComparison.Ordinal));
     }
 }

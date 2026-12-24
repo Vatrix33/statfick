@@ -69,6 +69,12 @@ public sealed class Continent
     /// <summary>The continent's land at a point, before the regions' lakes: above 0 on land, about the distance to the shore in the continent's units.</summary>
     public double LandAt(WorldPoint point) => _land.At(point.X, point.Y);
 
+    /// <summary>Whether land may lie in a box of the continent; where this says no there is none.</summary>
+    internal bool LandMayLieIn(double x0, double y0, double x1, double y1) => _land.MayLieIn(x0, y0, x1, y1);
+
+    /// <summary>The box past which all is water.</summary>
+    internal (double X0, double Y0, double X1, double Y1) LandBounds() => _land.Bounds();
+
     /// <summary>
     /// All the rules say of a point: terrain, zone with its levels, settlement or site, speed, and whether the carriage may go there.
     /// </summary>

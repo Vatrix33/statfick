@@ -6140,6 +6140,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   in one save (GM4-28). The old `map-speed` check is flaky because a frame counts at most 0.2 seconds and the check's
   own time all of it. For the shops of pull request 25: `Docs/Game/World.md`, "How it works", "C1". 41 new game tests,
   115 mutations, all noticed; the full runs' counts follow (C1-COUNTS).
+- **GM4 step B5, the land can grow, and the ground baked into tiles** (2026-12-24, the branch `gm4-land`): `packer bake` makes
+  the continent's 246 tiles (`world.tile`) out of `world.pak` and `Assets/Ground` into the new area pack `ground.pak`
+  (`make-ground-pack.sh [--check]`), the same bytes on any machine; `packer land` (`grow-land.sh`) lays a new region's land
+  into the sea; both also for a mod's pack. Up to three regions' grounds at a sample (GM4-75), the Stoneveil in one frame
+  (GM4-76), towns and roads dry in their regions' own waters (GM4-91). The smaller levels are
+  made at load (`ContinentTiles`), an unbaked mod's land gets plain tiles. `Docs/Assets.md`, "The map's tiles"; `Docs/Game/World.md`, "How it works", "B5". The full runs' counts follow (B5-COUNTS).
 
 ## Milestones
 

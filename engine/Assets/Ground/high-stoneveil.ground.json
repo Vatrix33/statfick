@@ -2,6 +2,7 @@
   "x0": -304,
   "y0": -384,
   "step": 2,
+  "lies": [[-107.14285714285715, 0], [1107.142857142857, 1000]],
   "heights": "high-stoneveil.heights.png",
   "perMetre": 7,
   "lowest": 0,

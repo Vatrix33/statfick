@@ -60,7 +60,7 @@ public class LibraryRecordLayoutTests
              "world.link-end", "world.look", "world.look-some", "world.look-tone", "world.model", "world.model-shape", "world.model-tile", "world.near-town", "world.on-river",
              "world.opening", "world.opening-chasm", "world.opening-round", "world.oval", "world.path", "world.path-cubic", "world.path-line", "world.path-piece",
              "world.path-points", "world.path-quadratic", "world.pattern", "world.place", "world.place-access", "world.point", "world.region", "world.scatter",
-             "world.season", "world.shape", "world.site", "world.source-place", "world.spell", "world.standing", "world.state", "world.tone", "world.weather", "world.weather-height", "world.weather-source",
+             "world.season", "world.shape", "world.site", "world.source-place", "world.spell", "world.standing", "world.state", "world.tile", "world.tile-ground", "world.tiling", "world.tone", "world.weather", "world.weather-height", "world.weather-source",
              "world.wind", "world.zone"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);

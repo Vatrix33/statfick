@@ -23,6 +23,7 @@ public sealed class WorldTables
     readonly Lazy<IReadOnlyDictionary<string, WorldLook>> _looks;
     readonly Lazy<IReadOnlyDictionary<string, WorldModel>> _models;
     readonly Lazy<WorldContinent?> _continent;
+    readonly Lazy<WorldTiling?> _tiling;
 
     WorldTables(VirtualFileSystem data, bool strict)
     {
@@ -36,7 +37,24 @@ public sealed class WorldTables
         _looks = new(() => Entries<WorldLook>(data, WorldNames.LooksFolder, strict, _ => 0));
         _models = new(() => Entries<WorldModel>(data, WorldNames.ModelsFolder, strict, _ => 0));
         _continent = new(() => strict ? data.Load<WorldContinent>(WorldNames.Continent) : Entry<WorldContinent>(data, WorldNames.Continent));
+        _tiling = new(() => strict ? data.Load<WorldTiling>(WorldNames.Tiling) : Entry<WorldTiling>(data, WorldNames.Tiling));
     }
+
+    WorldTables(WorldTables from, IReadOnlyDictionary<string, WorldRegion> regions, IReadOnlyDictionary<string, WorldLink> links, IReadOnlyDictionary<string, WorldLand> land)
+    {
+        (_weather, _seasons, _climates, _covers, _looks, _models, _continent, _tiling) =
+            (from._weather, from._seasons, from._climates, from._covers, from._looks, from._models, from._continent, from._tiling);
+        (_regions, _links, _land) = (new(regions), new(links), new(land));
+    }
+
+    /// <summary>The same world without a region and the links to it.</summary>
+    internal WorldTables Without(string region) =>
+        new(this, Kept(Regions, r => r.Key != region), Kept(Links, l => l.Value.Ends.All(e => e.Region != region)), Land);
+
+    /// <summary>The same world with another land in place of the one called <paramref name="name"/>.</summary>
+    internal WorldTables With(string name, WorldLand land) => new(this, Regions, Links, new Dictionary<string, WorldLand>(Land) { [name] = land });
+
+    static OrderedDictionary<string, T> Kept<T>(IReadOnlyDictionary<string, T> from, Func<KeyValuePair<string, T>, bool> kept) => new(from.Where(kept), StringComparer.Ordinal);
 
     /// <summary>The regions in their order (the old <c>WorldRules.regions</c>).</summary>
     public IReadOnlyDictionary<string, WorldRegion> Regions => _regions.Value;
@@ -68,6 +86,9 @@ public sealed class WorldTables
     /// <summary>The continent's numbers (from <see cref="Read"/>: null when there are none that read).</summary>
     public WorldContinent? Continent => _continent.Value;
 
+    /// <summary>The numbers of the ground's bake (from <see cref="Read"/>: null when there are none that read).</summary>
+    public WorldTiling? Tiling => _tiling.Value;
+
     /// <summary>What a weather eases into next: its <see cref="WorldWeather.EasesTo"/>, else the clear sky; null for the clear sky itself and a weather there isn't.</summary>
     public string? EasesInto(string weather) =>
         Weather.TryGetValue(weather, out var kind) ? kind.EasesTo ?? (weather == Continent?.Clear ? null : Continent?.Clear) : null;
@@ -77,6 +98,10 @@ public sealed class WorldTables
 
     /// <summary>The world in <paramref name="data"/> as the checks read it: an entry that doesn't read as its folder's kind passed over.</summary>
     public static WorldTables Read(VirtualFileSystem data) => new(data, strict: false);
+
+    /// <summary>One region of <paramref name="data"/> as the checks read it, no other entry asked for; null when it isn't there or doesn't read.</summary>
+    internal static WorldRegion? RegionOf(VirtualFileSystem data, string id) =>
+        NameRule.Plain.PathOf(WorldNames.RegionsFolder, id) is { } path ? Entry<WorldRegion>(data, path) : null;
 
     static IReadOnlyDictionary<string, T> Entries<T>(VirtualFileSystem data, string folder, bool strict, Func<T, int> order) where T : class
     {

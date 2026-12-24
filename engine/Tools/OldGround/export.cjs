@@ -5,7 +5,8 @@
      <id>.ground.png    a colour a cell: black where there is no ground, else one of the description's `grounds`, each a cover
                         and the name of its tone in the region's record
      <id>.water.png     8-bit grey, only where the region has lakes or pools: 128 and more is water, the lighter the deeper
-     <id>.ground.json   where the grid lies (x0, y0, step: the region's own units) and what the pictures mean
+     <id>.ground.json   where the grid lies (x0, y0, step: the region's own units) and what the pictures mean; `lies` where the
+                        pictures lie stretched on the region's map
      node export.cjs <old-game> <folder> [--check] <id>
    --check writes nothing: it makes the files again and compares every byte, and holds what the files say against the old
    game's own finished grid, cell by cell. */
@@ -22,6 +23,12 @@ const PER_METRE = 7;
 /* How far past the painted line the ground goes on, in the measure of the old blend (70): the bake blends heights over about
    300 (World.md, "The land and the bake"), and the slopes at the end need a little more. */
 const WIDE = 320;
+/* The Stoneveil as one mountain (the user, 2026-12-24, GM4-76: "Joined"): the old game painted its three regions each for itself,
+   and between their maps lie 300 of the continent's units, 214 of theirs, that no picture has. So the two upper ones' pictures lie
+   stretched over half the gap to each side, and the Foothills' only in their northern third, where the climb begins: [a place down
+   the map, the pictures' place that lies there], the northern one first. Coast, roads and towns are the records' and don't move. */
+const HALF_GAP = 150 / 1.4, WHOLE = [[-HALF_GAP, 0], [1000 + HALF_GAP, 1000]];
+const LIES = { "stoneveil-summit": WHOLE, "high-stoneveil": WHOLE, "stoneveil-foothills": [[-HALF_GAP, 0], [330, 330]] };
 
 function groundOf(old, id) {
   const world = build(old, id), { grid, GW, GH, OX, OY } = world, n = GW * GH, { names, cells, water, land } = coversOf(old, id, world);
@@ -53,7 +60,7 @@ function groundOf(old, id) {
     if (land[i] > 0 && grid.mask[i] > 1e-9) { const off = tones[cells[i]][k].reduce((a, v, c) => a + Math.abs(v - colour[c]), 0) / 3; error.cells++; error.sum += off; error.worst = Math.max(error.worst, off); }
   }
   const palette = [[0, 0, 0], ...grounds.map(({ colour }) => [1, 3, 5].map(k => parseInt(colour.slice(k, k + 2), 16)))];
-  const lines = ["{", `  "x0": ${OX},`, `  "y0": ${OY},`, `  "step": 2,`, `  "heights": "${id}.heights.png",`, `  "perMetre": ${PER_METRE},`, `  "lowest": ${lowest},`, ...(water ? [`  "water": "${id}.water.png",`] : []),
+  const lines = ["{", `  "x0": ${OX},`, `  "y0": ${OY},`, `  "step": 2,`, ...(LIES[id] ? [`  "lies": ${JSON.stringify(LIES[id]).replaceAll(",", ", ")},`] : []), `  "heights": "${id}.heights.png",`, `  "perMetre": ${PER_METRE},`, `  "lowest": ${lowest},`, ...(water ? [`  "water": "${id}.water.png",`] : []),
     `  "ground": "${id}.ground.png",`, `  "grounds": [`, grounds.map(g => `    { "colour": "${g.colour}", "cover": "${g.cover}", "tone": "${g.tone}" }`).join(",\n"), "  ]", "}", ""];
   const files = { [id + ".heights.png"]: png.encode(GW, GH, heights, { bits: 16 }), [id + ".ground.png"]: png.encode(GW, GH, ground, { palette }),
     ...(water ? { [id + ".water.png"]: png.encode(GW, GH, water) } : {}), [id + ".ground.json"]: Buffer.from(lines.join("\n")) };

@@ -65,7 +65,7 @@ public class EntryListTests
         // Folders first, then entries, each by name; the top folders open, the rest closed.
         Assert.Equal(["audio", "audio/effects", "audio/instruments", "audio/percussion", "audio/rooms", "audio/themes", "audio/theme-order",
             "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/map", "models/shields", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles",
-            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/weather", "world/continent"], list.Visible());
+            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/tiles", "world/weather", "world/continent", "world/tiling"], list.Visible());
         Assert.True(list.IsOpen("audio"));
         Assert.False(list.IsOpen("audio/rooms"));
         var rooms = list.Folder("audio/rooms")!;
@@ -102,7 +102,7 @@ public class EntryListTests
         // Closing a folder hides what it holds and keeps across rebuilds.
         list.Toggle("audio");
         Assert.Equal(["audio", "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/map", "models/shields", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles",
-            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/weather", "world/continent"], list.Visible());
+            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/tiles", "world/weather", "world/continent", "world/tiling"], list.Visible());
         editor.Session.Add("notes/more", RecordDraft.Blank(typeof(RoomSpec)));
         Assert.False(list.IsOpen("audio"));
         // An entry added in a closed folder opens it (and its folders).
@@ -112,7 +112,7 @@ public class EntryListTests
         Assert.Contains("audio/percussion/new", list.Visible());
         list.Toggle("audio");
         Assert.Equal(["audio", "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/map", "models/shields", "models/weapon-parts", "notes", "notes/more", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles",
-            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/weather", "world/continent"], list.Visible());
+            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/tiles", "world/weather", "world/continent", "world/tiling"], list.Visible());
     }
 
     [Fact]
@@ -276,7 +276,7 @@ public class EntryListTests
         Press("ArrowUp");
         Assert.Equal("audio/effects", list.Active);
         Press("End");
-        Assert.Equal("world/continent", list.Active);
+        Assert.Equal("world/tiling", list.Active);
         Press("Home");
         Assert.Equal("audio", list.Active);
         Assert.Single(list.Tree.ElementChildren, e => e.HasClass("active"));
@@ -404,7 +404,7 @@ public class EntryListTests
         Assert.Equal("", list.Filter.Value);
         Assert.Equal(["audio", "audio/effects", "audio/instruments", "audio/percussion", "audio/rooms", "audio/themes", "audio/theme-order",
             "data", "data/alchemy", "data/battle", "data/forge", "data/items", "data/looks", "data/mods", "data/races", "data/springs", "models", "models/anime", "models/caster-parts", "models/garments", "models/humanoid", "models/map", "models/shields", "models/weapon-parts", "notes", "notes/todo.txt", "render", "render/styles", "ui", "ui/emblems", "ui/fonts", "ui/styles",
-            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/weather", "world/continent"], list.Visible());
+            "world", "world/climates", "world/covers", "world/land", "world/links", "world/looks", "world/models", "world/regions", "world/seasons", "world/tiles", "world/weather", "world/continent", "world/tiling"], list.Visible());
         Assert.Same(list.Filter, editor.Document.FocusedElement);
     }
 
@@ -425,7 +425,7 @@ public class EntryListTests
         list.Toggle("rooms/many");
         editor.Frame();
         var shown = list.Visible();
-        Assert.Equal(345, shown.Count);
+        Assert.Equal(347, shown.Count);
         // The rows made: those whose box meets the pane's view, and ten more on either side, between two spacers.
         void Check()
         {
@@ -459,9 +459,9 @@ public class EntryListTests
         // End makes the last item active, scrolled into view at the pane's bottom; Home goes back to the top.
         list.Tree.Focus();
         editor.Key("End", "End");
-        Assert.Equal("world/continent", list.Active);
+        Assert.Equal("world/tiling", list.Active);
         Check();
-        var last = list.Row(editor.Session.Entry("world/continent")!)!;
+        var last = list.Row(editor.Session.Entry("world/tiling")!)!;
         Assert.True(last.HasClass("active"));
         var row = last.GetBoundingClientRect();
         var paneBox = pane.GetBoundingClientRect();

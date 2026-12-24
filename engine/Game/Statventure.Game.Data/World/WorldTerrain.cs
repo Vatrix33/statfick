@@ -4,6 +4,9 @@ using Brutal.StbApi;
 
 namespace Statventure.Game.Data.World;
 
+/// <summary>A place down a region's map and the place down its pictures that lies there, both in the region's units (<see cref="WorldTerrain.Lies"/>).</summary>
+public readonly record struct WorldTerrainFrame(double Map, double Picture);
+
 /// <summary>
 /// A region's ground as its sources hold it (GM4 step B4; Docs/Assets.md, "The regions' ground"): a grid of cells every
 /// <see cref="Step"/> of the region's units from (<see cref="X0"/>, <see cref="Y0"/>), row by row, each with a height, a cover
@@ -37,8 +40,41 @@ public sealed class WorldTerrain
     /// <summary>Each cell's own water, <see cref="Wet"/> and more where it is water, the more the deeper; empty for a region without any.</summary>
     public required byte[] Water { get; init; }
 
+    /// <summary>
+    /// Two places down the region's map and the rows of the pictures' places that lie there, in the region's units: between and past them it goes
+    /// evenly, so pictures drawn in another frame than their neighbours' can be laid into the neighbours'. Null: they lie as they are.
+    /// </summary>
+    public (WorldTerrainFrame North, WorldTerrainFrame South)? Lies { get; init; }
+
+    /// <summary>The place in the pictures that lies at a place of the region's map.</summary>
+    public WorldPoint InPictures(WorldPoint local)
+    {
+        if (Lies is not var (north, south))
+            return local;
+        // South of a frame that ends where the two agree the pictures go on as they are.
+        if (south.Map == south.Picture && local.Y >= south.Map)
+            return local;
+        return local with { Y = north.Picture + (local.Y - north.Map) * (south.Picture - north.Picture) / (south.Map - north.Map) };
+    }
+
     /// <summary>The kind of ground of the cell at a column and row; null where there is none.</summary>
     public Kind? At(int column, int row) => Grounds[row * Columns + column] is var ground and > 0 ? Kinds[ground - 1] : null;
+
+    /// <summary>The ground called <paramref name="name"/> out of the first of the folders that has it; null: none has.</summary>
+    public static WorldTerrain? FromFolders(IEnumerable<string> folders, string name)
+    {
+        foreach (var folder in folders)
+            if (Path.Combine(folder, name + ".ground.json") is var file && File.Exists(file))
+                try
+                {
+                    return FromDescription(File.ReadAllBytes(file), picture => File.ReadAllBytes(Path.Combine(folder, picture)));
+                }
+                catch (Exception problem) when (problem is InvalidDataException or JsonException or IOException)
+                {
+                    throw new InvalidDataException($"{file}: {problem.Message}", problem);
+                }
+        return null;
+    }
 
     /// <summary>
     /// The ground from its description's bytes, the pictures read by name through <paramref name="read"/>, all of one size. An
@@ -105,7 +141,7 @@ public sealed class WorldTerrain
         }
         return new()
         {
-            X0 = x0, Y0 = y0, Step = step, Columns = columns, Rows = rows, Heights = heights, Grounds = cells, Kinds = kinds,
+            Lies = Frame(root), X0 = x0, Y0 = y0, Step = step, Columns = columns, Rows = rows, Heights = heights, Grounds = cells, Kinds = kinds,
             Water = root.TryGetProperty("water"u8, out _) ? Picture(Text(root, "water"), 1) : [],
         };
 
@@ -125,6 +161,19 @@ public sealed class WorldTerrain
                 loaded.Dispose();
             }
         }
+    }
+
+    /// <summary>The optional <c>lies</c>: two pairs of a place down the map and the pictures' place there, the northern first.</summary>
+    static (WorldTerrainFrame, WorldTerrainFrame)? Frame(JsonElement root)
+    {
+        if (!root.TryGetProperty("lies"u8, out var lies))
+            return null;
+        static bool IsPair(JsonElement pair) => pair.ValueKind == JsonValueKind.Array && pair.GetArrayLength() == 2 && pair.EnumerateArray().All(n => n.ValueKind == JsonValueKind.Number);
+        if (lies.ValueKind != JsonValueKind.Array || lies.GetArrayLength() != 2 || !lies.EnumerateArray().All(IsPair))
+            throw new InvalidDataException("\"lies\" isn't two pairs of numbers, [[map, picture], [map, picture]]");
+        WorldTerrainFrame Of(JsonElement pair) => new(pair[0].GetDouble(), pair[1].GetDouble());
+        var (north, south) = (Of(lies[0]), Of(lies[1]));
+        return north.Map < south.Map && north.Picture < south.Picture ? (north, south) : throw new InvalidDataException("\"lies\" must go down the map and the pictures both, the northern place first");
     }
 
     static double Number(JsonElement root, string key) =>

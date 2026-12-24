@@ -121,10 +121,10 @@ public class BrowserTests
         Assert.Equal(editor.Session.Game.PacksFolder, dialog.Folder);
         // The committed packs (since GM2 steps 9b–9e a race's models pack beside models.pak, the user's Q77; since GM3 step 18
         // the families' packs, a garments pack per maker of heavy armour and sex, one per maker of light armour and body (the
-        // user's Q339) and one per maker of clothing and body (the user's Q321), and the mannequins'; since GM4 step A5 world.pak, since its step C7 the map's models).
+        // user's Q339) and one per maker of clothing and body (the user's Q321), and the mannequins'; since GM4 step A5 world.pak, since its step C7 the map's models, since its step B5 ground.pak).
         static IEnumerable<string> Sexed(string maker) => from sex in new[] { "female", "male" } select $"models-garments-{maker}-{sex}.pak";
         var bodies = from sex in new[] { "female", "male" } from build in new[] { "average", "slender", "strong" } select $"human-{sex}-{build}";
-        Assert.Equal(["audio.pak", "data.pak", "models-casters.pak", "models-dark-elf.pak", "models-dwarf.pak", "models-elf.pak",
+        Assert.Equal(["audio.pak", "data.pak", "ground.pak", "models-casters.pak", "models-dark-elf.pak", "models-dwarf.pak", "models-elf.pak",
             .. new[] { "abyss", "church-of-talos" }.SelectMany(Sexed),
             .. from maker in new[] { "boreal-bolt", "church-of-talos", "elven", "hellmade", "institute-of-magic", "outlaw", "vampiric" } from body in bodies
                select $"models-garments-clothing-{maker}-{body}.pak",

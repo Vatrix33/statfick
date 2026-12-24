@@ -3272,6 +3272,11 @@ as the others; a region's scatter names covers, so a wrong one says so at its fi
 `world/covers`: the same 12 fixtures captured again (only the entry list's pane changed) and `list-marks` made 1260 px
 tall. Nothing of the editor's code changed.
 
+**GM4 step B5 (2026-12-24): Map tile and Map tiling** (`world.tile`, `world/tiles`, 246 entries in the new pack
+`ground.pak`; `world.tiling`, the one entry `world/tiling`). A tile is baked, never made by hand: its samples show as so many
+bytes. The tree has the folder and the entry: the same 12 fixtures captured again and `list-marks` made 1300 px tall.
+Nothing of the editor's code changed.
+
 **GM2 step 1 (2026-11-15): the game's first real kind, `race`, in place of the stand-in** (`Docs/Game/Hero.md`, "How it
 works", step 1): `stand-in.item` is gone; the editor's game tests, `GameFolderModTests` and the end-to-end mod use races
 (New entry "Race (race)", the nested passive made, an effect of the `effect` union added). The repo's packs now hold

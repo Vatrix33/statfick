@@ -3768,3 +3768,10 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   minute, gets HP and Mana back by the hour, and a trip by boat or caravan is paid for and made in one, also when the
   player quits in the middle (GM4-28). The date reads "Summer 12 · 08:00" (GM4-63). Nothing in the game runs it yet: D1
   does. The full runs' counts follow (C1-COUNTS). `Docs/Game/World.md`, "How it works", "C1".
+- **2026-12-24, GM4 step B5 done: the land that can grow, and the ground baked (the branch `gm4-land` on step B4's
+  commit):** the continent's ground is 246 tiles in a pack of its own (`ground.pak`, 5.8 MB): heights, what covers the land, how
+  far each shore is, one height for each lake, rivers in beds that only fall. A script lays the land of a new region into the
+  sea without changing a cell of the old land. The user's GM4-75 (the grounds of neighbouring regions blend softly, up to three
+  at a place) and GM4-76 (the Stoneveil's three regions are one mountain) recorded, and GM4-91: towns
+  and roads that the old picture had in the water stand dry, with a little land round them. The full runs' counts follow
+  (B5-COUNTS). `Docs/Game/World.md`, "How it works", "B5".

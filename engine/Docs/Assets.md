@@ -15,7 +15,8 @@ under "Format details" below.
 - **Packs by area:** `models.pak` (meshes, clips with their markers, state machines), `audio.pak`
   (themes, instruments, percussion, rooms, effect patches), `ui.pak` (compiled stylesheets, fonts,
   images), `world.pak` (terrain, map data), `data.pak` (the game's tables, once the port defines
-  their records). Classes stay loose `.json` (2026-10-16).
+  their records). Classes stay loose `.json` (2026-10-16). Since GM4 step B5 (2026-12-24, GM4-P14) also `ground.pak`, the
+  map's baked ground ("The map's tiles"), between `world.pak` and `data.pak`.
 - **Compression:** Brotli per entry (.NET's `System.IO.Compression`); an entry that doesn't shrink
   is stored raw, flagged. No new package.
 - **Hashes:** SHA-256 from the framework, per entry and one over the index: damaged files are
@@ -637,6 +638,7 @@ step 4, running beside it, asked Q38 on):
   case, the ending `.pak`) in the ordinal order of the names; other files there are still ignored. `models.pak` keeps the
   human's models, the gear, the clips, the emblems and every model races share; each other race's models are in its
   `models-<race>.pak` ("How it works", "Models and state machines in packs", which pack a model goes in).
+  **Since GM4 step B5 (2026-12-24)** there are six: `ground` after `world`.
 - **S3-5. The development folder** is `ApplicationOptions.DevelopmentFolder`, which the game's own
   command line fills at port time, else the folder the environment variable `STATVENTURE_DEV_FOLDER`
   names; a folder named that doesn't exist is an error. (Not the engine reading `--dev` from the command
@@ -1047,7 +1049,7 @@ the records are step 2's test types).
   opens and before the window, the GPU, the sound and `Load()` (a damaged pack stops the start, logged,
   before a window opens), each mount logged ("Data" category); disposed last. `Application.DataMounts`
   (internal, tested without a window): the area packs `Application.AreaPacks` (`models`, `audio`, `ui`,
-  `world`, `data`) from `packs/` in `AppContext.BaseDirectory`, each if it is a file there; `classes/`
+  `world`, `ground` since GM4 step B5, `data`) from `packs/` in `AppContext.BaseDirectory`, each if it is a file there; `classes/`
   there at `classes` if it is a folder; then the development folder, `ApplicationOptions.DevelopmentFolder`
   else `$STATVENTURE_DEV_FOLDER` (`Application.DevelopmentFolderVariable`; empty means none), made a full
   path from the current folder; missing, the mount fails ("No folder …"). Mods come between the classes
@@ -2036,6 +2038,49 @@ functions that fill them. The bake (step B5) reads these sources; the game reads
 - **Tests:** `WorldGroundTests`: every cell of the old pictures (10,356,068) by digest, the borders' cells among them;
   the samples against the rules above, written a second time in the test; the tones; the look and the table of what the
   painter reads; the scatter's numbers counted again from the sources.
+- **The Stoneveil's pictures are laid into one frame** (step B5, the user's GM4-76, 2026-12-24): a description may say
+  `lies`, two places down the region's map and the rows of the pictures that lie there (`WorldTerrain.InPictures`). The three
+  Stoneveil regions have it, from the table `LIES` in `Tools/OldGround/export.cjs`; their pictures are as they were.
+
+### The map's tiles (GM4 step B5, 2026-12-24; GM4-P14, GM4-75, GM4-76, GM4-91)
+
+The continent's ground as the map draws it, baked from `world.pak`'s records and land and the regions' sources above. What
+the bake does and how a sample's grounds are mixed: `Docs/Game/World.md`, "How it works", "B5".
+
+- **`ground.pak`:** 246 entries `world/tiles/<place>`, 5.8 MB (the largest regions' heights are most of it), in a pack of its
+  own because a public repo keeps every bake: bakes come in batches.
+- **`world.tile`** ("Map tile"): 256 × 256 samples, one every 2.8 C, so 716.8 C a side. Its name is its place, counted from
+  the continent's point (0, 0): `e03-s00`, `w01-n05`. So the continent grows by whole tiles and none moves.
+
+  | Field | What it holds, for each sample |
+  |---|---|
+  | `grounds` | the list (at most 255): region, cover, the name of the region's tone |
+  | `lowest`, `heights` | metres = `lowest` + value / 7; kept as what a sample is off the plane of its three neighbours before it, low bytes first |
+  | `cells` | the ground, by its number in the list |
+  | `shore` | how far the nearest water's edge is, above 0 on land: a quarter of a unit exact up to 8, two units up to 198 |
+  | `second`, `share` | beside a painted border: a second region's ground, and how much of the first is seen, in 255ths |
+  | `third`, `thirdShare` | where three regions meet: a third's ground, and how much of it is seen. The second has what the two shares leave |
+
+  The last two rows are there only in tiles that need them (106 and 11 of the 246). Where a sample has one ground less, the
+  number says the last one again. The grounds stand in the order of their regions' ids. Its checks: every sample there, each
+  number in the list, the shares within the whole, no two grounds of one region at a sample, each tone one of its region's.
+- **`world.tiling`** ("Map tiling", the one entry `world/tiling` in `world.pak`): the bake's numbers: how wide heights blend, how
+  the ground comes down to water, a river's depth, how high a region without ground lies, how much dry ground a region's own water
+  leaves round a settlement and beside a road (GM4-91).
+- **At load** `ContinentTiles.Load` reads the tiles, makes the smaller levels (down to 8 × 8) and gives each tile its far edges
+  from its neighbours; where there is none, the sea's floor. Land without a tile, a mod's that wasn't baked, gets a plain one.
+- **Commands** (`Tools/Packer`): `packer bake <packs> <ground> <file.pak>`; `bake --check <packs> <ground>`, which names the
+  tiles that aren't what the bake makes now; `bake --mod <mod.pak> <mod's ground> <packs> <ground>`, which puts only the tiles
+  that differ from the game's into the mod; `land <packs> <land.json> <region> <seed>` and `land --mod`, new land for a
+  region in the sea. The bake names every place on land its region's picture has no ground for.
+- **Scripts:** `Tools/Scripts/make-ground-pack.sh [--check]` after a change of the land, a region's place, roads, rivers, towns
+  or sites, the borders, `world/tiling` or `Assets/Ground` (the bake 15 s and 1.6 GB, the script 90 s and 2.4 GB, `--check` 20
+  s and 2 GB); `Tools/Scripts/grow-land.sh <region> <seed>`, then `make-world-pack.sh` and `make-ground-pack.sh`.
+- **The same bytes** on every machine and any number of threads: sums, products, square roots and floors only.
+- **Open:** the editor's download doesn't hold `Assets/Ground`, so a mod's map can only be baked with the repo.
+- **Tests:** `WorldTileTests`, `ContinentPaintingTests`, `ContinentBakeTests` (against the sources and a second, slow
+  reckoning, `OnePieceGround`), `ShoreLinesTests`, `ContinentTilesTests` (edges, levels, slopes), `LandGrowthTests`,
+  `GroundPackerTests` (the commands), `GroundPackTests` (the committed pack).
 
 ### The mod check and the mods' filter (GM1 step 6; `Docs/Game/Foundation.md`, "How it works", step 6)
 
