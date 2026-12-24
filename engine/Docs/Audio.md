@@ -737,7 +737,7 @@ as it was (the 61 performances' call logs, the scores and lint, the fixtures).
   both ways), the choices against the score's and composer's lists, the references with their kinds, folders,
   rules and conditions, units, help, the limits against the patch's check value for value, the patch's and the
   order's problems at their paths, the committed `audio.pak`'s 118 records (126 since GM1 step 4's eight sound effects, 145
-  with the 20 effects and GM4's seven themes) and the proof cutscene's three patches
+  with the 20 effects and GM4's seven themes, 163 with the map's 18 sounds) and the proof cutscene's three patches
   passing every check, mark and reference. `MusicLibraryTests`: a theme the composer can't play refused at load
   (a pack, a loose file, a mod) with its entry and field, the older checks' words first, a loaded library's themes
   compiled by its check (equal to the score's) and a library given in code compiling as before.
@@ -1053,7 +1053,7 @@ from two each (GM4-79 to GM4-81; the Starpit Plain's a semitone above its draft,
 - **Where they are:** the sources are the records' JSON forms in `engine/Assets/Audio/themes/<name>.json`, each exactly as
   `RecordSerializer.ToJson` writes it. `make-music-data.sh` copies them in beside the importer's, as it does the sound
   effects, and stops if one has an old theme's name. The theme order doesn't name them, so the library lists them after
-  the old game's 55, in path order. `audio.pak` holds 190 entries with them.
+  the old game's 55, in path order. `audio.pak` held 145 entries with them (163 since step C9).
 - **The seed** (`ThemeSpec.Seed`, `audio.theme` version 2; a version 1 theme reads as one without): a theme's draws, the small
   unevenness of its notes in time and loudness, its textures and drips, come from its id. A piece approved as the draft
   `tors-1` would sound a little different as `hollow-tors`. With the seed Hash(new id) ^ Hash(old id) it draws what the draft
@@ -1082,7 +1082,7 @@ from two each (GM4-79 to GM4-81; the Starpit Plain's a semitone above its draft,
   In the four new pieces that is one sample over full scale in the worst instant at the first start, and at most nine (0.2 ms)
   with everything at 100 %. Started at every 20 ms of each of the four (657,480 starts), no effect passes full scale at the first
   start's volumes, and one start does at 100 %. The game's battle sounds don't exist yet (GM5): they have to be measured the same
-  way.
+  way. Left as it is (GM4-102, 2026-12-24), and measured again once the battle's and the map's sounds are in the game.
 - **To add another:** its JSON form into the folder, then `make-music-data.sh`, `make-data-pack.sh` (which holds a check over
   every pack), `make-music-references.sh` and `make-theme-references.sh <id>`, and its line in `NewThemes`
   (`Tests/Statventure.Tests/Audio/TestMusic.cs`), and the counts in the tests. A mod adds one with its entry alone.
@@ -1096,6 +1096,57 @@ from two each (GM4-79 to GM4-81; the Starpit Plain's a semitone above its draft,
   ones at the first try. Beside other work the check takes 47 minutes, and making the references about two minutes a theme:
   two hours for all 62, then ten minutes for `combat@verdant-reach`'s 28 renders (GM4-98). They take 3.1 GB in the build
   cache. `make-theme-references.sh` now stops only after four hours: at that pace two weren't enough for 62 themes.
+
+### The map's and the weather's sounds (GM4 step C9, 2026-12-24)
+
+The open map's eleven sounds (GM4-30), each chosen by the user by ear from three (GM4-109 to GM4-119), made of 18 patches in
+`Assets/Audio/effects/` beside the interface's. When each plays is GM4's step E2; the numbers it plays them with are in
+`Docs/Game/World.md`, "The sounds". Nothing new in `Engine/Statventure/Audio/`.
+- **The 18** (as in the interface's table: noise unless a wave is named; attack and length in ms; LP, BP and HP are the filters):
+
+  | Sound | What it is | Layers | Patch level |
+  | --- | --- | --- | --- |
+  | `travel-step` | a boot on a dirt road | the heel: LP 430 Hz, 2/42, and sine 106→70 Hz, level 0.4; grit: BP 1.9 kHz at 26 ms, 3.8 kHz at 33 ms; the toe: BP 1 kHz at 118 ms, 14/42, level 0.26 | 0.4416 |
+  | `travel-hoof` | one hoof on a hard road | triangle 620→480 Hz, 0.8/34, level 0.6; sines 1240→1080 and 165→110 Hz; a click (BP 2.3 kHz, 0.5/7); LP 900 Hz, 1/14 | 0.2818 |
+  | `boat-waves` (held) | the bow cuts the water | BP 1.1 kHz Q 0.45, level 0.4; LP 300 Hz, level 0.7; HP 3.8 kHz, level 0.05; 1200–1500/1200 | 0.1862 |
+  | `boat-swell` | the bow goes into a wave | LP 480→950 Hz, 420/1300; BP 1.5→2.9 kHz at 260 ms, 300/1100, level 0.26 | 0.2455 |
+  | `boat-creak` | the wood creaks | sawtooths 34→53 Hz through BP 780→1080 Hz Q 4, 90/330, and at 390 ms 49→38 Hz through 990→760 Hz, 60/230, level 0.6 | 0.7244 |
+  | `caravan-wheels` (held) | the wagon rolls | LP 230 Hz, level 0.9; BP 500 Hz, level 0.3; 350/500 | 0.2089 |
+  | `caravan-goods` | a bump: harness and goods clink | LP 420 Hz, 2/50; BP 760 Hz, 0.8/22; sines 2350, 3720, 5210 Hz at 14 ms and 2790, 4380 Hz at 61 ms, 45–95 long | 0.4027 |
+  | `rain` (held) | rain on leaves | BP 3.4 kHz Q 0.5, level 0.4; BP 900 Hz, level 0.12; 1500/1500 | 0.0891 |
+  | `rain-heavy` (held) | what heavier rain adds | BP 3 kHz Q 0.45 and LP 600 Hz, level 0.6 each; 1500/1500 | 0.1109 |
+  | `rain-drop` | one drop on a leaf | BP 2.6 kHz Q 2.2, 0.5/9; sine 900→700 Hz, 0.5/13; LP 800 Hz, 0.8/12 | 0.4571 |
+  | `thunder` | a long roll | LP 190, 140, 230 and 120 Hz at 0, 0.55, 1.15 and 1.75 s, 180–350/1300–2200; BP 420→260 Hz and 360→220 Hz over it, levels 0.16 and 0.09 | 1.9275 |
+  | `wind` (held) | a broad, low wind | BP 400 Hz Q 1; LP 250 Hz, level 0.5; BP 1.4 kHz, level 0.08; 2000/2000 | 0.2483 |
+  | `wind-gale` (held) | what a gale adds | LP 170 Hz; BP 650 Hz Q 1.4, level 0.6; BP 2.2 kHz, level 0.13; 2000/2000 | 0.4732 |
+  | `hail` (held) | hail coming down | HP 5 kHz, level 0.3; LP 500 Hz, level 0.18; 1000/1000 | 0.0794 |
+  | `hail-grain` | one grain on stone | BP 4 kHz Q 3, 0.5/8; sines 5200 Hz and 610→480 Hz, 0.5/9–14 | 0.4898 |
+  | `destination-set` | two pen strokes, a cross | BP 1.9→3.3 kHz Q 1.6, 10/66; BP 3.3→1.9 kHz at 122 ms, 9/78 | 0.5689 |
+  | `arrival` | the pack set down | the thud: LP 420 Hz, 2/78, sine 118→70 Hz, BP 1 kHz; the buckle: sines 3300, 4720, 3560 Hz at 58–97 ms; the cloth: BP 1.5 kHz→950 Hz at 70 ms, 850→560 Hz at 290 ms | 0.8610 |
+  | `region-entered` | the parchment pulled back and laid flat | BP 750→2700 Hz over 0.8 s, 480/420; LP 420 Hz; 13 crackles (BP 2–4.7 kHz) between 60 and 930 ms; laid down at 960 ms: LP 650 Hz, sine 135→82 Hz, BP 1.3 kHz | 0.2851 |
+
+  Those heard again and again draw their pitch and loudness anew for every play (step, hoof, creak, swell, goods, drop, grain and
+  thunder). Each held patch has room for four voices, as the map starts each bed twice.
+- **Wide without being louder:** a held sound started once sits in the middle of the head in a headset. The map starts each twice,
+  to the left and to the right, each at 0.71 (√½) of its volume: every start draws its own place in the noise, so the two
+  don't match, and together they are as loud as one in the middle.
+- **How loud** (at the first start's volumes, by the interface's measure: the mean of the K- and A-weighted loudness over the
+  loudest 100 ms): a step −38.5 dB, a hoof −37, a destination set −31.5 as the interface's sounds are, an arrival −29.6, a region
+  entered −29.0, thunder −28.9. What goes on averages −36 to −43 dB; a region's music is at about −19.
+  The highest sample over 200 draws, 20 of a held one: an arrival −9.1 dBFS (its thud depends on the place in the noise), thunder −12.6, every
+  other below −13; the interface's `ui-press` reaches −9.7 the same way.
+- **Without a seam:** no step and no change of level in any held one over 40 s; its noise repeats after 12 s.
+- **Cost:** everything at once (rain, gale and hail twice each, their drops and grains, hooves, thunder) over a region's music is a mean
+  of 0.271 ms of a quantum's 2.67, the music alone 0.216; 18 voices of the 32.
+- **Rain in the Stormwake Hills** (GM4-120): its music has rain and thunder of its own, and the game's come on top as loud as everywhere:
+  +0.2 dB in all.
+- **How it is checked:** a fixture per patch against Chromium (`EffectFixtures.MapSound`; exact with up to two layers, else step 6's
+  shuffled sums): 48 kHz and played to its end; thunder, the swell and the held ones at 22,050 Hz, which keeps the 18 renders at
+  3.3 MB, the held ones let go after 0.6 s. `MapSoundsTests`: the sources in their exact form, held where they should be; each that
+  sounds once is over in its time; each held one can't be played once, goes on evenly and is over in its time once let go; the
+  peaks; everything at once has room and ends no held one. `SoundNamesTests`: the game's names (`MapSoundNames`) are the pack's.
+  The 23 renders the user heard come out of the committed pack again byte for byte.
+  20 rules broken on purpose, nine of them in the pack itself: all noticed.
 
 ## Status
 

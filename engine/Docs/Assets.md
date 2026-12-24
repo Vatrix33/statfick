@@ -1380,7 +1380,7 @@ the importer `Tools/Scripts/make-music-data.sh` with `Tools/AudioReference/music
   `audio/effects/<name>` before packing, refusing an importer that wrote `audio/effects/` itself: 126 entries (the
   118 and GM1's eight; `Docs/Audio.md`, "The game's sound effects"). **Since GM4 step B9 (2026-12-24)** it copies the game's own
   themes, `engine/Assets/Audio/themes/<name>.json`, in as `audio/themes/<name>` too, and stops at a name the old game has: 145
-  entries (`Docs/Audio.md`, "The game's own themes"). It reruns in about a second (Electron hidden; on
+  entries (`Docs/Audio.md`, "The game's own themes"), 163 with step C9's 18 sounds of the map and the weather. It reruns in about a second (Electron hidden; on
   the PC from a script inside a headless compositor, in the cloud under Xvfb) and gives the committed pack back byte
   for byte, fresh or reusing its entries, so the pack stays reproducible from the repo by this one script.
 - **Checks:** before `MusicData.g.cs` was deleted, a one-off test compared every pack-loaded record with it

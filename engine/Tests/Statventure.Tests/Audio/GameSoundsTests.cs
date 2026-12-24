@@ -9,20 +9,21 @@ namespace Statventure.Tests.Audio;
 /// 12's seven for the hero (Docs/Game/Hero.md, "Sounds") and GM3 step 17's five for the gear (Docs/Game/Arms.md, "How it
 /// works", step 17), GM6 step C7's eight for the towns (Docs/Game/Towns.md), GM5 step D5's 37 for the battle: their sources in engine/Assets/Audio/effects/, the committed
 /// audio.pak holding exactly them, each registered under its name when the sound starts and over within 0.3 s (GM1's
-/// Q14, kept for GM2's and GM3's; some of the towns' and the battle's take longer, GameSounds.MaxSeconds). How each renders is its fixture against Chromium (AudioFixtures.GameSound).
+/// Q14, kept for GM2's and GM3's; some of the towns' and the battle's take longer, GameSounds.MaxSeconds). The map's and the weather's lie beside them
+/// (<see cref="MapSoundsTests"/>). How each renders is its fixture against Chromium (AudioFixtures.GameSound).
 /// </summary>
 public class GameSoundsTests
 {
     public static TheoryData<string> Names => new(GameSounds.Names);
 
     /// <summary>
-    /// The sources are the game's, each a playable patch in its JSON form as the packer's extraction writes it, whose
-    /// layers all stop within 0.3 s, the brew's within 1.2 (SoundEffects stops a layer 50 ms after its length).
+    /// The sources are the game's and the map's; each of the game's is a playable patch in its JSON form as the packer's extraction writes it,
+    /// whose layers all stop within 0.3 s, the brew's within 1.2 (SoundEffects stops a layer 50 ms after its length).
     /// </summary>
     [Fact]
     public void TheSourcesAreTheGamesSounds()
     {
-        Assert.Equal(GameSounds.Names.Select(n => n + ".json").Order(StringComparer.Ordinal),
+        Assert.Equal(GameSounds.Names.Concat(MapSounds.Names).Select(n => n + ".json").Order(StringComparer.Ordinal),
             Directory.GetFiles(GameSounds.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
         foreach (var name in GameSounds.Names)
         {
@@ -34,14 +35,14 @@ public class GameSoundsTests
         }
     }
 
-    /// <summary>The committed audio.pak's effects are the game's, each the record its source holds.</summary>
+    /// <summary>The committed audio.pak's effects are the game's and the map's, each the record its source holds.</summary>
     [Fact]
     public void TheCommittedPackHoldsTheSoundsAsTheirSources()
     {
         var effects = TestMusic.Library.Effects;
-        Assert.Equal(GameSounds.Names.Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(GameSounds.Names.Concat(MapSounds.Names).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
         using var pack = PackFile.Open(TestMusic.Pack);
-        foreach (var name in GameSounds.Names)
+        foreach (var name in GameSounds.Names.Concat(MapSounds.Names))
         {
             Assert.Contains(pack.Entries, e => e.Path == "audio/effects/" + name && e.IsRecord);
             Assert.Equal(GameSounds.Source(name), RecordSerializer.ToJson(effects[name]));

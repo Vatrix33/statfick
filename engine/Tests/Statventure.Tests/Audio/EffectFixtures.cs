@@ -277,6 +277,33 @@ internal static partial class AudioFixtures
         yield return Fx("fx-overall-limit", 0.8, many, [.. Enumerable.Range(0, 34).Select(i => new EffectPlay(i * 0.006, $"p{i}"))], ShuffledSums);
         foreach (var name in GameSounds.Names)
             yield return GameSound(name);
+        foreach (var (name, held, soundsFor) in MapSounds.All)
+            yield return MapSound(name, held, soundsFor);
+    }
+
+    /// <summary>
+    /// A sound of the map or the weather (GM4 step C9, named as the sound), from the committed audio.pak as <see cref="GameSound"/>'s are.
+    /// One that sounds once plays to its end; a held one is started and let go after 0.6 s, while its layers still rise, and rendered to
+    /// 1 s (that it goes on and loops its noise is fx-held's). 48 kHz; the held ones and the long low ones, thunder and the boat's
+    /// swell, at 22,050 Hz, which keeps their renders small.
+    /// </summary>
+    static AudioFixture MapSound(string name, bool held, double soundsFor)
+    {
+        const double LetGo = 0.6;
+        var rate = held || soundsFor > 1.5 ? 22050 : 48000;
+        var json = GameSounds.Source(name).Trim();
+        var layers = RecordSerializer.FromJson<EffectPatch>(json).Layers.Length;
+        var script = EffectFunctions + (held ? HeldFunctions : "") + FormattableString.Invariant($"const patch0 = {json};\n")
+            + (held ? FormattableString.Invariant($"const sound = fxStart(\"{name}\", patch0, 1);\nat({LetGo:R}, () => fxRelease(sound));\n") : $"fxPlay(\"{name}\", patch0, 1, 0, 1);\n");
+        return F(name, 2, (int)Math.Ceiling((held ? 1 : soundsFor + 0.05) * rate), rate, script, r =>
+        {
+            var system = new AudioSystem(r.G, TestMusic.Library);
+            var sound = system.Effects.Start(name);
+            if (held)
+                r.Suspend(LetGo, sound.Release);
+            system.BeforeQuantum();
+            r.EveryQuantum.Add(system.BeforeQuantum);
+        }, layers <= 2 ? Exact : ShuffledSums) with { Quanta = true };
     }
 
     /// <summary>

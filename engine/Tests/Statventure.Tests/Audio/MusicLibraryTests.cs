@@ -678,7 +678,8 @@ public class MusicLibraryTests
 
     /// <summary>
     /// The committed pack: the old game's 55 themes in MusicThemes.all()'s order, then the seven of GM4 step B9, 34 instruments,
-    /// 21 percussion voices, 7 rooms (Q1, Q21), and the game's 65 sound effects (GM1 step 4's 8, GM2 step 12's 7, GM3 step 17's 5, GM6 step C7's 8, GM5 step D5's 37; GameSoundsTests).
+    /// 21 percussion voices, 7 rooms (Q1, Q21), the game's 65 sound effects (GM1 step 4's 8, GM2 step 12's 7, GM3 step 17's 5, GM6 step C7's 8,
+    /// GM5 step D5's 37; GameSoundsTests) and the map's 18 (GM4 step C9; MapSoundsTests).
     /// </summary>
     [Fact]
     public void TheCommittedPackHoldsTheGamesMusic()
@@ -693,10 +694,10 @@ public class MusicLibraryTests
         Assert.Contains("lowSpiccato", library.Instruments.Keys);
         Assert.Equal(21, library.Percussion.Count);
         Assert.Equal(["cathedral", "cavern", "chamber", "forest", "hall", "mountain", "open"], library.Rooms.Keys.Order(StringComparer.Ordinal));
-        Assert.Equal(GameSounds.Names.Order(StringComparer.Ordinal), library.Effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(GameSounds.Names.Concat(MapSounds.Names).Order(StringComparer.Ordinal), library.Effects.Keys.Order(StringComparer.Ordinal));
         using var pack = PackFile.Open(TestMusic.Pack);
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(55 + 7 + 34 + 21 + 7 + 1 + 65, pack.Entries.Count);
+        Assert.Equal(55 + 7 + 34 + 21 + 7 + 1 + 65 + 18, pack.Entries.Count);
         Assert.Contains(pack.Entries, e => e.Path == "audio/themes/combat.alder-vale");
         Assert.Contains(pack.Entries, e => e.Path == "audio/instruments/low_spiccato");
     }

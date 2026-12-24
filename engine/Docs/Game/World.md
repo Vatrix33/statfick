@@ -154,6 +154,27 @@ One about a check, asked on 2026-12-24 after the full themes were compared with 
   rule stays for all. (Not 16 variants in the test for a piece that fails; not leaving it.) `Docs/Audio.md`, "The old themes'
   chords", has the command.
 
+The map's and the weather's sounds, chosen by ear on 2026-12-24 from a page with three of each, alone and over a region's music. The
+user's answer to all twelve, in their own words: "All good", which takes each as recommended. Built by C9:
+- **GM4-109 Steps: boots on a dirt road.** (Not a swish through grass; not a pen that draws the way on the map.)
+- **GM4-110 Hooves: a hard road, a clear clip-clop.** (Not dull thuds on soft ground; not softer hooves with a harness bell.)
+- **GM4-111 The boat: under sail, the bow cuts the water and the wood creaks.** (Not one slow, big wave after another; not small
+  waves slapping the hull.)
+- **GM4-112 The caravan: the wagon rolls softly, harness and goods clink.** (Not wheels on a stony road; not an axle that creaks.)
+- **GM4-113 Rain: drops on leaves**, single ones in light rain, close together in heavy. (Not an even rush; not drops into puddles.)
+- **GM4-114 Thunder: a long, rolling rumble.** (Not a sharp crack first; not one boom and its echoes.)
+- **GM4-115 Wind: broad and low.** (Not howling round rocks and masts; not in dry grass and leaves.)
+- **GM4-116 Hail: hard grains on stone.** (Not dull knocks on a roof; not glassy little grains.)
+- **GM4-117 A destination set: two quick pen strokes that make a cross.** (Not a pin; not two plucked notes.)
+- **GM4-118 An arrival: the pack set down**, a thud, a buckle, the cloth. (Not three plucked notes; not a village bell.)
+- **GM4-119 A region entered for the first time: the parchment pulled back and laid flat.** (Not a far horn; not high, clear notes.)
+- **GM4-120 Rain in the Stormwake Hills, whose music has rain and thunder: the game's as loud as everywhere.** (Not the music alone;
+  not the game's at half.)
+
+One about the mix, from B9's measurements, answered on 2026-12-24:
+- **GM4-102 A sound effect on the loudest moment of the music can pass full scale for an instant: "Leave it, measure again
+  (Recommended)".** Nothing changes; it is measured again once the battle's and the map's sounds are in the game (D3, E2).
+
 GM4-32 to GM4-35 are answered below; GM4-36 to GM4-38, GM4-40 to GM4-44 and GM4-61 are answered too, the last of them on
 2026-12-23; the steps that carry them out record them. No question of GM4 is open. Six more came with A6's drafts and were answered
 at once:
@@ -1174,23 +1195,32 @@ short grains started by a timer while travelling, because their rhythm is the so
 time. The eleven are GM4-30's, heard only on the open map (GM4-31). Region themes already carry wind, rain and surf, and
 Stormwake's has rain and thunder, so whether the two together are too much is judged by ear.
 
-**How C9 makes them and E2 plays them.** A held patch goes on evenly and has no swell of its own (A8); what swells is the
-game's doing. Numbers to start from, not decided: C9 tries them and the user's ear settles each.
+**The patches are C9's, the playing is E2's.** The user chose each by ear on 2026-12-24 (GM4-109 to GM4-120), from scenes played with
+the numbers below, so E2 takes them as they are. A held patch goes on evenly and has no swell of its own (A8); what swells is
+the game's doing. Names: `MapSoundNames`. s is the clock's speed (0.5 to 2).
 
-| Sound | The patch | How the game plays it |
+| Sound | Patches | How the game plays it |
 | --- | --- | --- |
-| Rain | held: noise lowpass 1.2 kHz, and bandpass 5 kHz Q 0.7 at a third of it; attack 1.5 s, length 1.5 s | volume by strength: light 0.4, rain 0.7, heavy 1; `FadeTo` over 1 s as the weather eases |
-| Wind | held: noise bandpass 400 Hz Q 1, and lowpass 250 Hz at half; attack 2 s, length 2 s | gusts are fades: from 0.4 up to 0.8–1 over 1.5–3 s, back over 3–5 s, every 6–15 s |
-| Hail | held: noise highpass 5 kHz, thin; and a tick (bandpass 4 kHz Q 3, under 10 ms) with a pitch range | the bed as rain; ticks by a timer, 8–20 a second |
-| The boat's waves | a held wash: noise lowpass 500 Hz, level about 0.3; and a swell that sounds once: noise lowpass 0.5→1 kHz, attack 1.5 s, length 3 s | the wash all the trip; a swell every 6–8 s, its volume 0.6–1 |
-| Thunder | sounds once: noise lowpass 500→80 Hz, length 2–4 s, level and pitch ranges | `Start`, so that closing the map can fade it |
-| Steps, hooves, wheels | grains under 0.15 s with small pitch and volume ranges | `Play` by a timer in step with the marker's pace |
+| Steps | `travel-step` | one every 0.52 · s^−0.6 s (0.79, 0.52, 0.41 and 0.34 s at 0.5×, 1×, 1.5× and 2×). Left foot: volume 1, pan −0.07, pitch 1; right foot 0.88, +0.07, 0.95 |
+| Hooves | `travel-hoof` | up to 1× a walk of four beats, 0.27 · s^−0.6 s apart (0.41 s at 0.5×), times 1, 0.94, 1.05, 1.01. Volume, pan, pitch: hind left 0.80, −0.10, 0.92; fore left 1, −0.05, 1.05; hind right 0.76, +0.10, 0.88; fore right 0.94, +0.05, 1. From 1.5× a trot: a pair every 0.53 · s^−0.6 s (0.42 s at 1.5×, 0.35 at 2×), fore right with hind left, then fore left with hind right, the hind one 18–26 ms later at 0.85 of its volume |
+| The boat | `boat-waves` held, `boat-swell`, `boat-creak` | the bed all the crossing, let go 0.6 s before its end; a swell at 0.2 s and then every 2.3–3.1 s (volume 0.7–1, pan ±0.2); a creak at 1.7 s and then every 3–5 s (pan ±0.25) |
+| The caravan | `caravan-wheels` held, `caravan-goods` | the bed all the trip, its volume up to 0.94–1.1 and back to 0.75–0.94 in 0.4–0.8 s each way, up to 0.3 s between, let go 0.5 s before the end; the goods after 0.2–0.32 s or 0.45–0.85 s, by a toss (volume 0.55–1, pan ±0.2) |
+| Rain | `rain` and `rain-heavy` held, `rain-drop` | light: `rain` 0.6, 9 drops a second. Heavy: `rain` 1, `rain-heavy` 0.45, 20 drops. The heaviest: both 1, 28 drops. Changes over 2 s; drops at pan ±0.7 |
+| Thunder | `thunder` | on the flash's time, with `Start`, so that closing the map can fade it. Near: volume 1. Far: 0.55, pitch 0.86, pan aside |
+| Wind | `wind` and `wind-gale` held | only in gales, blizzards and sandstorms, never in clear weather. It begins as a breeze: `wind` 0.5, gusts up to 0.77–0.9 in 1.5–3 s and back to 0.45–0.56 in 3–5 s, 1–2.5 s between them. The gale: `wind` 1 and `wind-gale` 0.7 over 2 s, its gusts up to 0.85–1 in 0.9–1.6 s and back to 0.55–0.69 in 1.4–2.4 s, 0.2–0.8 s between |
+| Hail | `hail` held, `hail-grain` | the bed from 0.5 to 1 as it thickens, with 7 to 20 grains a second (pan ±0.7) |
+| A destination set, an arrival, a region entered for the first time | `destination-set`, `arrival`, `region-entered` | once, as they are; the last as the border is crossed, while the music changes |
 
-- Beside each other they stay under the short sounds: start about 8 dB below the −31.5 dB those are levelled to
-  (`Docs/Audio.md`, "The game's sound effects").
+- **Every bed twice**, at pan −p and +p, each at 0.71 of its volume: p is 0.8 for rain, wind and hail, 0.6 for the boat, 0.4 for the
+  caravan. So it is wide in a headset and no louder (`Docs/Audio.md`, "The map's and the weather's sounds").
+- **No drumming:** steps vary by 2.5 % of their interval, hooves by 2.2 % (normally distributed, at most twice that). Drops and grains
+  have no beat at all: each gap is drawn anew from an exponential distribution.
+- Rain and thunder in the Stormwake Hills are as loud as everywhere (GM4-120).
 - When the map closes, every going sound and a thunder still rolling: `Stop(0.5)`. A sound for each kind may stay started at
   volume 0, which costs nothing; E2 then only sets volumes.
 - Shuffle the timers with the game's own random numbers for looks and sounds, never the save's (GM4-P8).
+- **To do in E2 (GM4-102):** measure the mix over the music again, now with the map's sounds: at first-start volumes the loudest
+  comes to about +1.1 dBFS on the loudest moment of Stormwake's music, by arithmetic.
 
 ### The three new regions (A6, B9, B10, C8, D9)
 
@@ -1405,7 +1435,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   A6's rules as a test ("How it works", A6: which, and which two are easy to get wrong); no journey by road between old
   places changed but those the delta's road shortens; across country none slower but where it crosses the new ground.
 - **C9 The map's and the weather's sounds** (a worker, M, then the user by ear). *After:* A8. *Owns:*
-  `Assets/Audio/effects/`. Starting points for each: "The sounds".
+  `Assets/Audio/effects/`. *Done 2026-12-24:* "How it works", C9.
 
 ### Wave D
 
@@ -1419,6 +1449,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 - **D3 Which theme plays, the settings' line, the audio warm-up** (a worker, S). *After:* A2, A8, B3. The start
   screen gets a title theme of its own (GM4-45), calm, then grand (GM4-59): two or three drafts are made first, with B9's
   pieces, and the user hears them and chooses.
+  *Also:* the mix with the effects over the new themes measured again (GM4-102).
 - **D4 Where trees, rocks and ruins stand** (a worker, M): scatter rules and placements. *After:* B5, C7. *Waits for*
   GM4-35. *Checked by:* counts by region and by view against "The old map's picture".
 - **D5 The real 3D map in the window** (a worker, L): parchment lifting, the wash, lit windows, loading in the
@@ -1443,7 +1474,8 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
 
 - **E1 The looks of the 23 events** (the manager and a worker, L, then the user), in four batches: rain; snow and wind;
   sand and ash; magic and night. *After:* D7, D8. *Waits for* GM4-44.
-- **E2 The sounds wired** (a worker, S). *After:* C9, D2, D6. *Checked by:* when each plays.
+- **E2 The sounds wired** (a worker, S), with the numbers of "The sounds". *After:* C9, D2, D6. *Checked by:* when each plays; the mix
+  measured again (GM4-102).
 - **E3 The cost on a weak card, and the repairs it asks for** (a worker, M). *After:* D5, D9, E1. *Checked by:* frame
   times on the PC, lavapipe and one weak GPU; the packs' loading and the start-up.
 - **E4 End to end** (a worker, M), and the table of old checks complete. *After:* all before, and GM3's own end-to-end
@@ -2489,7 +2521,34 @@ game; 62 mutations, all killed, one of them only after its test was mended. C7-C
 
 ### C9: the sounds made
 
-*Not done yet.*
+**The eleven sounds of the open map** (GM4-30), 18 patches in all, chosen by the user by ear (GM4-109 to GM4-120):
+
+| Sound | Patches |
+| --- | --- |
+| Steps, hooves | `travel-step`, `travel-hoof` |
+| The boat | `boat-waves` (held), `boat-swell`, `boat-creak` |
+| The caravan | `caravan-wheels` (held), `caravan-goods` |
+| Rain | `rain` and `rain-heavy` (held), `rain-drop` |
+| Thunder | `thunder` |
+| Wind | `wind` and `wind-gale` (held) |
+| Hail | `hail` (held), `hail-grain` |
+| A destination set, an arrival, a region entered for the first time | `destination-set`, `arrival`, `region-entered` |
+
+- They are records in `Assets/Audio/effects/`, packed into `audio.pak` by `make-music-data.sh`; a mod replaces one with an entry of
+  its name. The game's names for them are in `MapSoundNames`, apart from `SoundNames`: those are sounds of an action, played by
+  `GameUi.Sound`, which skips a held one.
+- **For E2:** nothing plays them yet. "The sounds" has every number the user heard them with. The map calls `SoundEffects` itself:
+  `Start` for the seven held ones and thunder, `Play` for the rest.
+- They are as loud beside the music as the user heard them at the first start's volumes. Change a volume in the table, not a
+  patch: the patches are the ones approved, byte for byte.
+
+**For the merge:** `audio.pak`, `data.pak` and `game-results.json` are made, never merged: run `make-music-data.sh`, then
+`make-data-pack.sh` on the merged tree. The counts in `MusicLibraryTests` and `AudioMarksTests` add up from both sides. The
+editor's screen `preview-effect` lists every sound by name, so its two pictures are captured again
+(`make-editor-references.sh preview-effect`).
+
+Differs from the design above in this: the waves, the caravan, rain, wind and hail are made of two or three patches each, and
+every bed is started twice. `Docs/Audio.md`, "The map's and the weather's sounds", has the rest.
 
 ### D1: the running clock and travel
 
@@ -2614,3 +2673,6 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-24, B9 done (the branch `gm4-music`, on B9a; B9-COUNTS):** the title theme and the three new regions' music, seven
   pieces, chosen by the user (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87 among the decisions). Which plays when is D3's.
   With it GM4-98: 28 Chromium renders for the check of `combat@verdant-reach`.
+- **2026-12-24, C9 done (the branch `gm4-sounds`, on B9; C9-COUNTS):** the map's and the weather's eleven sounds, 18 patches, chosen
+  by the user (GM4-109 to GM4-120 among the decisions). With it GM4-102: the mix stays as it is and is measured again at D3 and
+  E2. When each plays is E2's.

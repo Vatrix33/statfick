@@ -297,8 +297,8 @@ public class AudioMarksTests
         using var pack = PackFile.Open(TestMusic.Pack);
         var kinds = new Kinds(pack);
         // The music's 118, the game's 65 sound effects (GM1 step 4's eight, GM2 step 12's seven, GM3 step 17's five, GM6 step C7's eight, GM5
-        // step D5's 37) and its own seven themes (GM4 step B9).
-        Assert.Equal(190, pack.Entries.Count);
+        // step D5's 37), its own seven themes (GM4 step B9) and the map's 18 sounds (GM4 step C9).
+        Assert.Equal(208, pack.Entries.Count);
         foreach (var entry in pack.Entries)
         {
             Assert.True(entry.IsRecord, entry.Path);

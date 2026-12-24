@@ -1892,7 +1892,7 @@ Source tree:
 | `Tests/Statventure.Game.Tests/` | The game's tests (its program and data library referenced, the shared infrastructure linked from the engine's tests); since GM1 step 2. `test.sh` runs both projects; the suite's count is their sum. |
 | `Samples/Statventure.Sandbox/` | The engine's test bed (since GM1 step 2 not published, logging as `statventure-sandbox`). |
 | `Tools/` | Build scripts, the shader compiler, the packer, the Statventure Editor (`Tools/Editor`, M11), packaging (`Tools/Packaging`, M12), the reference harnesses, and the icon sheet's generator (`Tools/IconSheet`, GM1 step 3). |
-| `Assets/` | Asset sources: `Assets/UI/styles/` (the port's stylesheets, compiled into `ui.pak` by `make-ui-pack.sh`; GM1 step 1a on), `Assets/UI/icons/` (the 28 icons' outlines and `icons.json`, their boxes; GM1 step 3), `Assets/Audio/effects/` (the eight interface sounds' patches, packed into `audio.pak` by `make-music-data.sh`; GM1 step 4), `Assets/Audio/themes/` (the game's own themes, packed the same way; GM4 step B9). `Assets/Packs/`: the committed packs (`audio.pak`, `ui.pak`), the game's data's source of truth (M9; `audio.pak` since step 6), copied into `$STATVENTURE_GAME/packs/` by the build. The engine's shaders are in `Engine/Statventure/Shaders/Source/`; `ui.pak`'s fonts come from `old-game/objects/fonts/`. |
+| `Assets/` | Asset sources: `Assets/UI/styles/` (the port's stylesheets, compiled into `ui.pak` by `make-ui-pack.sh`; GM1 step 1a on), `Assets/UI/icons/` (the 28 icons' outlines and `icons.json`, their boxes; GM1 step 3), `Assets/Audio/effects/` (the eight interface sounds' patches, packed into `audio.pak` by `make-music-data.sh`; GM1 step 4), `Assets/Audio/themes/` (the game's own themes, packed the same way; GM4 step B9; since step C9 the map's and the weather's 18 sounds are in `effects/` too). `Assets/Packs/`: the committed packs (`audio.pak`, `ui.pak`), the game's data's source of truth (M9; `audio.pak` since step 6), copied into `$STATVENTURE_GAME/packs/` by the build. The engine's shaders are in `Engine/Statventure/Shaders/Source/`; `ui.pak`'s fonts come from `old-game/objects/fonts/`. |
 | `Docs/` | Plans and notes. `Docs/Port-Tasks/`: the user's tasks to add during the port, in number order (README inside). |
 
 ## User decisions (2026-10-16)
@@ -6112,6 +6112,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   Three of the editor's screens captured in Chromium again: two list the pack's themes, and `preview-effect` had been without
   the row "Held" since A8.
   `Docs/Audio.md`, "The game's own themes"; `Docs/Game/World.md`, "How it works", B9.
+- **GM4 step C9: the map's and the weather's sounds (2026-12-24, a worker on the branch `gm4-sounds`, on B9, C9-COUNTS):** the open
+  map's eleven sounds, chosen by the user by ear from three each (GM4-109 to GM4-120, "All good"): 18 patches in
+  `Assets/Audio/effects/`, seven of them held, named for the game in `MapSoundNames`. The engine is unchanged; nothing plays them
+  before step E2, which has every number they were heard with. Each matches Chromium, and the renders the user heard come out of
+  the committed pack byte for byte. GM4-102 recorded: the mix stays, and is measured again at D3 and E2.
+  `Docs/Audio.md`, "The map's and the weather's sounds"; `Docs/Game/World.md`, "The sounds" and "How it works", C9.
 
 ## Milestones
 

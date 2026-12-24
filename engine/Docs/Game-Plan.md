@@ -3742,3 +3742,6 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
 - **2026-12-24, GM4 step B9 done: the title theme and the three new regions' music (the branch `gm4-music`, on B9a,
   B9-COUNTS):** seven pieces of the game's own, chosen by the user by ear (GM4-77, GM4-79 to GM4-82, GM4-85 to GM4-87). When each
   plays is step D3's.
+- **2026-12-24, GM4 step C9 done: the map's and the weather's sounds (the branch `gm4-sounds`, on B9, C9-COUNTS):** steps, hooves,
+  the boat, the caravan, rain, thunder, wind, hail, a destination set, an arrival and a region entered for the first time, chosen
+  by the user by ear (GM4-109 to GM4-120). When each plays is step E2's.

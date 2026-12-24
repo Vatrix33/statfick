@@ -1616,6 +1616,16 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - A new piece can be held to the old composer too: give it the record in its own form, and write that form back as a
     record, which must give the file again, so that a misread field can't make both sides wrong alike.
   - The music's limiter doesn't see the sound effects. How loud a piece may be is a question about the mix.
+- 2026-12-24 (the PC, GM4 step C9's worker, the branch `gm4-sounds`, C9-COUNTS): **the map's and the weather's sounds**
+  (`Docs/Audio.md`, "The map's and the weather's sounds"; `Docs/Game/World.md`, "The sounds" and "How it works", C9).
+  - Let a sound be judged as the game will play it: over a region's music, at the first start's volumes, with its rhythm and its
+    gusts. A patch alone says little, and the scene's numbers are then the ones the game takes.
+  - A held noise started once is a point in the middle of a headset. Started twice, left and right at 0.71 each, it is wide and as
+    loud: each start draws its own place in the noise.
+  - A melodic sound over music is easily covered by it, at the same measured loudness as a noise that isn't.
+  - Gotcha: the highest sample of a noise patch depends on the place in the noise, by 3 dB for a thud and 10 for a drop. A limit on
+    it needs many draws.
+  - Gotcha: noise hardly compresses. A reference render of a long low sound at 22,050 Hz is less than half the size.
 
 ## Found elsewhere (not fixed)
 
