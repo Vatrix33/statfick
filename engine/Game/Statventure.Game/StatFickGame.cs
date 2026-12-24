@@ -102,7 +102,7 @@ public sealed class StatFickGame : Application
 
     /// <summary>One of each screen, in the order they attach (Docs/Game/Foundation.md, "The seams").</summary>
     internal static IReadOnlyList<IGameScreen> NewScreens() =>
-        [new StartScreen(), new SheetScreen(), new MenuScreen(), new AboutScreen(), new SettingsScreen(), new SlotsScreen(), new PickerScreen(), new Screens.Races.RacesScreen(), new Screens.Maker.MakerScreen(), new Screens.Inventory.InventoryScreen(), new Screens.Catalogue.CatalogueScreen(), new Screens.Shops.ShopScreen()];
+        [new StartScreen(), new SheetScreen(), new MenuScreen(), new AboutScreen(), new SettingsScreen(), new SlotsScreen(), new PickerScreen(), new Screens.Races.RacesScreen(), new Screens.Maker.MakerScreen(), new Screens.Inventory.InventoryScreen(), new Screens.Catalogue.CatalogueScreen(), new Screens.Shops.ShopScreen(), new Screens.Battle.BattleScreen()];
 
     /// <summary>What the settings said before <c>Run</c>.</summary>
     public SettingsSnapshot Snapshot { get; }
@@ -161,6 +161,8 @@ public sealed class StatFickGame : Application
         Parts = parts;
         foreach (var screen in _screens)
             screen.Attach(parts);
+        foreach (var shop in _screens.OfType<Screens.Shops.ShopScreen>())
+            shop.Towns.Busy = () => session.InBattle;
         ApplyVolumes(settings);
         if (GameWindow is { } window)
         {
