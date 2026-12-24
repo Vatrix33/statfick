@@ -23,8 +23,8 @@ sealed class Judgement
     /// <param name="Taken">The HP it loses in that time.</param>
     readonly record struct Pace(double Dealt, int Cost, double Haste, double Taken);
 
-    /// <summary>What the turns to come hold for a fighter: the HP it takes from its enemies until it falls or they do, the HP and Mana it has left then.</summary>
-    readonly record struct Prospect(double Dealt, double Hp, double Mana);
+    /// <summary>What the turns to come hold for a fighter: the HP it takes from its enemies until it falls or they do, the HP it has left then.</summary>
+    readonly record struct Prospect(double Dealt, double Hp);
 
     readonly Dictionary<(string, string), double> _blows = [];
     readonly Dictionary<string, List<(IReadOnlyList<BattleEffect> Effects, Pace Pace)>> _paces = [];
@@ -52,9 +52,6 @@ sealed class Judgement
 
     /// <summary>What a point of HP given back is worth: the more, the worse the wounds.</summary>
     static double Healing(double health) => 1.6 + (1 - health) * 2.6;
-
-    // Mana without a spell to cast is worth little; who knows spells is GM7's to say.
-    static double Mana(Fighter fighter) => (0.65 + (1 - Ratio(fighter.Sheet.Mana, fighter.MaxMana ?? 0)) * 1.2) * 0.35;
 
     /// <summary>
     /// The damage an attack does on average, no matter how much the target has left: by its strikes alone
@@ -185,7 +182,8 @@ sealed class Judgement
                     continue;
                 }
                 var health = Health(was);
-                good -= hp * Healing(health) + points * Mana(was);
+                // Its own side's Mana is worth nothing without a spell to cast, so nobody drinks for it alone (GM5-78). GM7 measures it for whoever knows one.
+                good -= hp * Healing(health);
                 healing += Math.Max(0, -hp);
                 mana += Math.Max(0, -points);
                 // The emergency comes on top of what the HP are worth, and so does a fall.
@@ -223,7 +221,7 @@ sealed class Judgement
         if (!_prospects.TryGetValue(was.Id, out var before))
             _prospects[was.Id] = before = ProspectOf(was, was);
         var after = ProspectOf(was, own ? now : Unscathed(was, now));
-        return Later * (after.Dealt - before.Dealt + after.Hp - before.Hp) + Mana(was) * (after.Mana - before.Mana) + Warded(was, now) + Mending(was, now);
+        return Later * (after.Dealt - before.Dealt + after.Hp - before.Hp) + Warded(was, now) + Mending(was, now);
     }
 
     // With the barriers it had.
@@ -268,13 +266,13 @@ sealed class Judgement
             var lasts = own + help > left ? left / (own + help) : 1;
             dealt += Math.Min(stands, lasts) * own;
             if (lasts < stands)
-                return new(dealt, stands < 1 ? hp - lasts * taken : Math.Max(0, start + copy.Sheet.Hp - before + (1 - lasts) * taken), copy.Sheet.Mana);
+                return new(dealt, stands < 1 ? hp - lasts * taken : Math.Max(0, start + copy.Sheet.Hp - before + (1 - lasts) * taken));
             hp = Math.Max(0, start + copy.Sheet.Hp - before);
             left -= own + help;
             if (stands < 1 || hp <= 0)
-                return new(dealt, 0, copy.Sheet.Mana);
+                return new(dealt, 0);
         }
-        return new(dealt, hp, copy.Sheet.Mana);
+        return new(dealt, hp);
     }
 
     // The HP the others of its side take from their enemies in the time of one of its turns.

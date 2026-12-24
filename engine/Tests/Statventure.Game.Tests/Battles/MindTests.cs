@@ -330,26 +330,30 @@ public class MindTests
         Assert.Equal((10, 0.5, true), (worth.Tactics.Damage, worth.Tactics.KillChance, worth.Tactics.AtEnemy));
     }
 
-    [Fact]
-    public void ManaIsWorthLittleWithoutSpells()
+    /// <summary>GM5-78: nobody knows a spell yet, so nobody drinks for Mana, whoever leads themselves: an enemy or somebody summoned to the player's side.</summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void NobodyWithoutSpellsDrinksForMana(bool summoned)
     {
-        var battle = Turn(Hero(), Armed(pack: "Potion of Mana"));
-        var foe = battle.Current!;
-        foe.Sheet = foe.Sheet with { Mana = 0 };
-        var mana = battle.WaysOf(trying => trying.Use(Id("Potion of Mana"), trying.Current)).First().After.Current!.Sheet.Mana;
-        var potion = Item(battle, "Potion of Mana")!;
-        Assert.Equal(mana * (0.65 + 1.2) * 0.35 * 0.85, potion.Score, 6);
-        Assert.True(potion.Tactics.ManaRecovery);
-        // What isn't worth more than 1 isn't worth a potion: here for some missing points it isn't yet.
-        double Worth(int missing)
-        {
-            foe.Sheet = foe.Sheet with { Mana = (int)foe.MaxMana!.Value - missing };
-            var worth = Of(battle).Try(trying => trying.Use(Id("Potion of Mana"), trying.Current), null).Good * 0.85;
-            Assert.Equal(worth > 1, Item(battle, "Potion of Mana") is not null);
-            return worth;
-        }
-        Assert.InRange(Worth(3), 0.4, 1);
-        Assert.InRange(Worth(6), 1, 2);
+        string[] pack = ["Potion of Mana", "Potion of Ultimate Mana", "Clarity Draught", "Panacea"];
+        var battle = Turn(Begun(Hero(), Armed(pack: pack), Carrying(Friend(summonedBy: "hero", worn: new() { PrimaryHand = Sword }), [.. pack.Select(Id)])).Battle, summoned ? "friend" : "foe");
+        var drinker = battle.Current!;
+        Assert.True(Mind.Leads(drinker));
+        drinker.Sheet = drinker.Sheet with { Mana = 0 };
+        // It would bring much, and lasting Mana would too.
+        var after = battle.WaysOf(trying => trying.Use(Id("Potion of Mana"), trying.Current)).First().After.Current!;
+        Assert.True(after.Sheet.Mana > 20);
+        var tried = Of(battle).Try(trying => trying.Use(Id("Potion of Mana"), trying.Current), null);
+        Assert.Equal((0, after.Sheet.Mana), (tried.Good, tried.ManaRestored));
+        Assert.Empty(Items(battle));
+        // What gives HP too is drunk for those, and no more for the Mana with them.
+        drinker.Sheet = drinker.Sheet with { Hp = (int)(drinker.MaxHp!.Value / 2) };
+        double Panacea() => Item(battle, "Panacea")!.Score;
+        var empty = Panacea();
+        drinker.Sheet = drinker.Sheet with { Mana = (int)drinker.MaxMana!.Value };
+        Assert.Equal(Panacea(), empty, 9);
+        Assert.Single(Items(battle));
     }
 
     [Fact]

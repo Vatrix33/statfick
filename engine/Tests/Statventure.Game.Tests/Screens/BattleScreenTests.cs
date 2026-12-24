@@ -666,13 +666,14 @@ public class BattleScreenTests
     }
 
     [Fact]
-    public void ACompanionsTurnCallsThePlayerToo()
+    public void ACompanionsTurnCallsThePlayerByName()
     {
         using var s = Opened();
         s.Fight([s.Mira(), Enemy(1, "Bandit")]);
         s.Until("ally-1");
         s.Press("#combat-sheet-button");
-        Assert.Equal(("Your turn", true), Sign(s));
+        // As the banner over the field has it (GM5-69).
+        Assert.Equal(("Mira Fenwick's turn", true), Sign(s));
     }
 
     [Fact]

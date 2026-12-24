@@ -30,7 +30,7 @@ public class LibraryRecordLayoutTests
     /// the ingredient and the recipe;
     /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions;
     /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
-    /// passive, the skill, the effect that stands, the trigger and the condition;
+    /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing.
     /// </summary>

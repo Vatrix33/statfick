@@ -58,13 +58,14 @@ static class OldScenes
     public static Creature Creature(JsonElement form) => new(Text(form, "id")!, Text(form, "name")!, Sheet(form), Traits(form));
 
     /// <summary>The same, with the draws its rules take and what happened as it began.</summary>
-    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null, BattleRules? rules = null)
+    /// <param name="names">What the enemies are called that the scene gives no name, by their place from 0 on; none: as the old log called them, "Enemy 1".</param>
+    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null, BattleRules? rules = null, Func<int, string>? names = null)
     {
         var party = scene.GetProperty("party").EnumerateArray().Select((f, i) => Fighter(f, i == 0 ? "player" : $"ally-{i}", BattleSide.Party, i == 0 ? "You" : $"Ally {i}"));
         var sparkling = scene.TryGetProperty("sparkling", out var indexes) ? indexes.EnumerateArray().Select(index => index.GetInt32()).ToHashSet() : [];
         var hunted = Text(scene, "objective") == "hunt";
         var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) =>
-            Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, $"Enemy {i + 1}", sparkling.Contains(i), empowered: hunted && i == 0));
+            Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, names?.Invoke(i) ?? $"Enemy {i + 1}", sparkling.Contains(i), empowered: hunted && i == 0));
         var fighters = party.Concat(enemies).ToList();
         var battle = new Battle(rules ?? Rules, fighters.Select(f => f.Fighter), random);
         // A scene's companions come with more HP and Mana than they can have, so they are full by the battle's own maxima.

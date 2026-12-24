@@ -84,7 +84,7 @@ public class ClassRecordTests
         };
     }
 
-    /// <summary>A skill with every field set, one of each of the classes' kinds that can be put on somebody, and every moment a skill has.</summary>
+    /// <summary>A skill with every field of version 1 set, one of each of the classes' kinds that can be put on somebody, and every moment a skill has.</summary>
     static ClassSkill EveryApplied() => new()
     {
         Id = "test:everything", Name = "Everything it does", ClassId = "test", Target = ClassSkill.Enemy, TargetRaces = ["human"], While = new() { Alone = true },
@@ -120,6 +120,22 @@ public class ClassRecordTests
         Assert.Contains(("effect", 4), LibraryRecords.Table("class.passive", "every-standing-effect", ".rec"));
         Assert.Equal(LibraryRecords.Json(typeof(ClassPassive), passive), LibraryRecords.Json(typeof(ClassPassive), LibraryRecords.Load("class.passive", "every-standing-effect", ".rec")));
         Assert.Equal(LibraryRecords.Json(typeof(ClassSkill), skill), LibraryRecords.Json(typeof(ClassSkill), LibraryRecords.Load("class.skill", "every-class-effect-applied", ".json")));
+    }
+
+    /// <summary>A skill's version 2 says whether what it put on others ends with its user (GM5-61); version 1's lasts its time.</summary>
+    [Fact]
+    public void TheVersion1SkillReadsAsVersion2()
+    {
+        const string Label = "ends-with-its-user";
+        var skill = EveryApplied() with { EndsWithUser = true };
+        LibraryRecords.Ensure(Label, skill);
+        foreach (var form in new[] { ".json", ".rec" })
+        {
+            Assert.Contains(("class.skill", 1), LibraryRecords.Table("class.skill", "every-class-effect-applied", form));
+            Assert.False(((ClassSkill)LibraryRecords.Load("class.skill", "every-class-effect-applied", form)).EndsWithUser);
+            Assert.Contains(("class.skill", 2), LibraryRecords.Table("class.skill", Label, form));
+            Assert.Equal(LibraryRecords.Json(typeof(ClassSkill), skill), LibraryRecords.Json(typeof(ClassSkill), LibraryRecords.Load("class.skill", Label, form)));
+        }
     }
 
     /// <summary>The union's version 3 (the consumables' fixture) read as version 4: the same. The new kinds are no kinds of version 3's.</summary>

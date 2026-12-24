@@ -41,6 +41,9 @@ public enum Refusal
     /// <summary>The skill runs already.</summary>
     SkillRuns,
 
+    /// <summary>The skill doesn't run, so there is nothing to stop.</summary>
+    SkillRunsNot,
+
     /// <summary>The skill was used as often as it can be in this battle or this turn, or it rests for the day.</summary>
     SkillUsedUp,
 
@@ -91,7 +94,17 @@ public sealed partial class Battle
         : null;
 
     // Each of those that forbid must leave it.
-    bool IsForbidden(Fighter fighter, string action) => ClassEffects<ActionRestriction>(fighter).Any(restriction => !restriction.Effect.AllowedActions.Contains(action));
+    bool IsForbidden(Fighter fighter, string action) => ForbidderOf(fighter, action) is not null;
+
+    Cause? ForbidderOf(Fighter fighter, string action) =>
+        ClassEffects<ActionRestriction>(fighter).Where(restriction => !restriction.Effect.AllowedActions.Contains(action)).Select(restriction => restriction.Cause).FirstOrDefault();
+
+    /// <summary>
+    /// The passive, skill or effect that forbids the one whose turn it is an action (<see cref="ActionRestriction"/>'s names), for the
+    /// words of <see cref="Refusal.Forbidden"/>; none: nothing does. Of several the first (<see cref="ClassEffects"/>): its own
+    /// passives, its own running skills, then others', then what was put on it.
+    /// </summary>
+    public Cause? ForbiddenBy(string action) => Current is { } fighter ? ForbidderOf(fighter, action) : null;
 
     // The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.
     Fighter Pay(double cost, Refusal? why, string what)

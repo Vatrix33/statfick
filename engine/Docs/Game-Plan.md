@@ -2126,6 +2126,8 @@ replaced).
   figures' new look".)
 - GM10-2 **Ambient sound on the stages** (GM1-6): (a) a quiet ambience per biome (wind, rain, birds,
   surf, embers) [recommended]; (b) none, the battle theme only.
+- **To keep in mind (GM5-97, 2026-12-24):** whoever makes an encounter numbers enemies of one name ("Bandit 1", "Bandit 2") as `TestEnemies` does: the log, the plates and the turn list
+  tell them apart by nothing else.
 
 ## GM11 Companions and the Adventurers Guild
 

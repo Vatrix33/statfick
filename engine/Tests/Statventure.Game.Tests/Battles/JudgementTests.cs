@@ -66,7 +66,7 @@ public class JudgementTests
         // Who is down already is out of it.
         Hp(battle, "other", 0);
         Assert.Equal((0, 0, 0), (Try(battle, _ => { }).Good, Try(battle, _ => { }).Harm, Try(battle, _ => { }, "hero").KillChance));
-        // What comes by chance counts by its chance.
+        // What comes by chance counts by its chance. Mana lost is no loss without spells (GM5-78).
         Hp(battle, "foe", battle.Find("foe")!.MaxHp!.Value / 2);
         outcome = Try(battle, trying =>
         {
@@ -78,7 +78,7 @@ public class JudgementTests
             theirs.Sheet = theirs.Sheet with { Hp = 0 };
         }, "hero");
         Assert.Equal((25, 0.25, true, "foe"), (outcome.Healed, outcome.KillChance, outcome.Trap, outcome.Healing?.Id));
-        Assert.Equal(25 * (1.6 + (1 - Health(battle, "foe")) * 2.6) + 0.25 * (9 + 12) - 2 * 0.65 * 0.35, outcome.Good, 6);
+        Assert.Equal(25 * (1.6 + (1 - Health(battle, "foe")) * 2.6) + 0.25 * (9 + 12), outcome.Good, 6);
         Assert.Equal(HpOf(battle, "hero") / 4, outcome.Harm);
         // As sure as can be, in ten ways of a tenth each; and a trap that is likely is one.
         outcome = Try(battle, trying => Hurt(trying.Find("hero")!, trying.Index(10) * 0), "hero");
@@ -253,7 +253,7 @@ public class JudgementTests
     }
 
     [Fact]
-    public void ManaThatComesBackIsWorthItsOwnMeasure()
+    public void ManaThatComesBackIsWorthNothingWithoutSpells()
     {
         var battle = Duel();
         var foe = battle.Current!;
@@ -264,7 +264,7 @@ public class JudgementTests
         for (var turn = 0; turn < 5; turn++)
             later.NextTurnOf(later.Current!);
         Assert.True(later.Current!.Sheet.Mana > 5);
-        Assert.Equal(later.Current!.Sheet.Mana * (0.65 + 1.2) * 0.35, Good(battle, new BattleEffect.Regeneration(0, 5)), 6);
+        Assert.Equal(0, Good(battle, new BattleEffect.Regeneration(0, 5)));
     }
 
     [Fact]

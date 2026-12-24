@@ -97,6 +97,7 @@ public sealed partial class Battle
         {
             SetHp(fighter, 0);
             Tell(new WentHome(fighter.Id));
+            TakeAlong(fighter);
             return false;
         }
         if (fighter.Traits.Inert)

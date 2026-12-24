@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Screens.Sheet;
 
@@ -18,13 +19,13 @@ static class BattleTexts
 
     /// <summary>
     /// The sheet's button back to the battle: what the battle needs the player for (GM5-53), and whether it calls them; else it
-    /// goes on by itself.
+    /// goes on by itself. A companion's turn has their name (GM5-69).
     /// </summary>
     public static (string Text, bool Calls) Call(Battle? battle) => battle switch
     {
         { Outcome: not null } => ("Battle over", true),
         { Waiting: not null } => ("Retaliate?", true),
-        { Current.IsHero: true } => ("Your turn", true),
+        { Current: { IsHero: true } hero } => (Banner(hero), true),
         _ => ("Return to combat", false),
     };
 
@@ -61,14 +62,18 @@ static class BattleTexts
     /// <summary>What <paramref name="fighter"/> strikes with: "Longsword", "Dagger + Dagger (off-hand)".</summary>
     public static string Weapons(Loadout loadout) => loadout.Primary.Name + (loadout.OffHand is { } second ? $" + {second.Name} (off-hand)" : "");
 
-    /// <summary>Why an action that costs <paramref name="cost"/> Action Points can't be done now (GM5-19): the tooltip of its button.</summary>
-    public static string Why(Refusal refusal, Battle battle, double cost) => refusal switch
+    /// <summary>
+    /// Why an action that costs <paramref name="cost"/> Action Points can't be done now (GM5-19): the tooltip of its button. What a class or a
+    /// skill forbids names the passive, the skill or the effect (GM5-74), the first of several (<see cref="Battle.ForbiddenBy"/>).
+    /// </summary>
+    /// <param name="action">What it is to the rules (<see cref="ActionRestriction"/>'s names).</param>
+    public static string Why(Refusal refusal, Battle battle, double cost, string action) => refusal switch
     {
         Refusal.TooFewActionPoints => $"You need {Number(cost)} AP, you have {Number(battle.ActionPoints)}",
         Refusal.NoTarget => ChooseEnemy,
         Refusal.AnswerFirst => "Answer the question first",
         Refusal.HeldFast => $"You can't flee while {battle.Current!.Effects.First(effect => effect.Effect is BattleEffect.Status { Kind.HoldsFast: true }).Name}",
-        Refusal.Forbidden => "A class or a skill forbids it",
+        Refusal.Forbidden => battle.ForbiddenBy(action) is { Name.Length: > 0 } cause ? $"{cause.Name} forbids it" : "A class or a skill forbids it",
         // What only a skill is refused for gets its words with the skills' row (GM8).
         _ => battle.Outcome is not null ? "The battle is over" : NotYourTurn,
     };
@@ -85,7 +90,7 @@ static class BattleTexts
         Refusal.NoTarget => consumable.Use == ItemConsumable.Poison ? ChooseEnemy : ChooseFriend,
         Refusal.TooManyTraps => $"Trap limit reached ({battle.TrapsOf(user.Side)}/{battle.TrapLimitOf(user)})",
         Refusal.TooFewActionPoints => "Not enough AP",
-        _ => Why(refusal.Value, battle, Battle.ItemCost),
+        _ => Why(refusal.Value, battle, Battle.ItemCost, ActionRestriction.Item),
     };
 
     /// <summary>
@@ -94,7 +99,7 @@ static class BattleTexts
     /// </summary>
     public static string Resources(Battle battle, Fighter user, Fighter? target, bool traps, Refusal? notNow = null) => string.Join(" · ", new[]
     {
-        notNow is { } refusal ? Why(refusal, battle, 0) : $"{Number(battle.ActionPoints)} AP remaining",
+        notNow is { } refusal ? Why(refusal, battle, 0, "") : $"{Number(battle.ActionPoints)} AP remaining",
         $"{Number(user.Sheet.Mana)} Mana",
         traps ? $"Traps {battle.TrapsOf(user.Side)}/{battle.TrapLimitOf(user)}" : null,
         target is null ? "No target" : $"{target.Name} targeted",
