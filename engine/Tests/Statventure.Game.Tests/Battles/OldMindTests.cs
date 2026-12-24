@@ -1,3 +1,6 @@
+using System.Collections;
+using System.Reflection;
+using System.Runtime.CompilerServices;
 using System.Text.Json;
 using Statventure.Game.Data.Battles;
 
@@ -6,15 +9,20 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// What a fighter chooses (GM5 step A10) beside the old judgement in Node: sixty fights it played on both sides
 /// (Reference/old-game/battle-ai-fights.json; Tools/OldGameOracle/modules/battle-ai-fights.cjs), each choice asked again from the
-/// state the old game was in. Where the port chooses otherwise, each such place is counted by its reason.
+/// state the old game was in. Where the port chooses otherwise, it is by what is mended (faults 22 to 24), and each such place is
+/// counted by its reason.
 /// </summary>
 public class OldMindTests
 {
+    /// <summary>
+    /// Beside the recorded choice stands the old judgement written once more over the port's battle (<see cref="OldJudgement"/>): it must
+    /// choose what the old game did every time, or the comparison would say nothing. With one part of it taken from the port the
+    /// reason of a difference shows.
+    /// </summary>
     [Fact]
     public void ChoicesAreTheOldOnesButForWhatIsMended()
     {
-        var told = new SortedDictionary<string, int>(StringComparer.Ordinal);
-        var lines = new List<string>();
+        var (told, wrong) = (new SortedDictionary<string, int>(StringComparer.Ordinal), new List<string>());
         void Count(string what) => told[what] = told.GetValueOrDefault(what) + 1;
         foreach (var (input, output) in OldGameReference.Load("battle-ai-fights").Cases)
             foreach (var (step, battle, chosen) in Moments(input, output))
@@ -22,27 +30,69 @@ public class OldMindTests
                 Count("asked");
                 var was = Said(chosen);
                 var old = OldJudgement.Choices(battle).FirstOrDefault();
-                var said = Said(old, battle);
+                if (Said(old, battle) != was)
+                    wrong.Add($"{input.GetProperty("name")}, step {step}: the old game chose {was}, its judgement here {Said(old, battle)}");
                 var score = chosen.ValueKind == JsonValueKind.Null ? 0 : chosen[3].GetDouble();
-                if (said != was || Math.Abs((old?.Score ?? 0) - score) > 1e-9 * Math.Max(1, score))
-                {
-                    Count(said != was ? "old otherwise" : "old score");
-                    lines.Add("   " + string.Join("; ", battle.FoesOf(battle.Current!).Select(foe => battle.Current!.Id + ">" + foe.Id + ": " + string.Join(" & ", battle.OutlookOf(battle.Current!, foe).Select(o => $"n{o.Damage} c{o.CriticalDamage} hit{o.HitPercent} crit{o.CriticalPercent}")) + " back " + string.Join(" & ", battle.OutlookOf(foe, battle.Current!).Select(o => $"n{o.Damage} c{o.CriticalDamage} hit{o.HitPercent} crit{o.CriticalPercent}")))));
-                    lines.Add($"{input.GetProperty("name").GetString()} {step} old {was} {score}, replica {said} {old?.Score} | {string.Join(" ", OldJudgement.Choices(battle).Take(3).Select(one => Said(one, battle) + " " + one.Score))}");
-                }
-                var ours = Mind.Choices(battle).FirstOrDefault();
-                if (Said(ours, battle) == was)
-                    Count("same");
-                else
-                {
-                    var parts = new[] { OldJudgement.Parts.Attacks, OldJudgement.Parts.Items, OldJudgement.Parts.Stances }
-                        .Where(part => Said(OldJudgement.Choices(battle, OldJudgement.Parts.All & ~part).FirstOrDefault(), battle) == Said(ours, battle)).ToList();
-                    Count("otherwise by " + string.Join("/", parts));
-                    lines.Add($"{input.GetProperty("name").GetString()} {step} NEW {was} -> {Said(ours, battle)} by {string.Join("/", parts)} | {string.Join(" ", Mind.Choices(battle).Take(3).Select(one => Said(one, battle) + " " + one.Score.ToString("0.0")))} | {string.Join(" ", OldJudgement.Choices(battle).Take(3).Select(one => Said(one, battle) + " " + one.Score.ToString("0.0")))}");
-                }
+                if (Math.Abs((old?.Score ?? 0) - score) > 1e-9 * Math.Max(1, score))
+                    Count($"worth more or less: {WhyWorthOtherwise(battle)}");
+                var ours = Said(Mind.Choices(battle).FirstOrDefault(), battle);
+                Count(ours == was ? "the same" : $"otherwise: {WhyOtherwise(battle, ours)}");
             }
-        File.WriteAllLines("/tmp/claude-0/s/554588943032/scratchpad/work-mind/choices.txt", lines);
-        Assert.Fail(string.Join(", ", told.Select(one => $"{one.Key} {one.Value}")));
+        Assert.Empty(wrong);
+        Assert.Equal(
+            ["asked 1414", "otherwise: two of them together 3", "otherwise: what a blow does 5", "otherwise: what an item does 87", "otherwise: what the others will do 2", "the same 1317",
+             "worth more or less: First Light Pin 8", "worth more or less: a Lamia's envy 19"],
+            told.Select(one => $"{one.Key} {one.Value}").Order(StringComparer.Ordinal));
+    }
+
+    // Its first hit's part was left out of the old forecast (fault 24); her Accuracy counts for what is held too (GM5-5).
+    static string WhyWorthOtherwise(Battle battle) =>
+        battle.Fighters.Any(fighter => battle.Rules.Items.WornArtifacts(fighter.Sheet).Any(item => item.Id == "artifact-first-light-pin-artifact")) ? "First Light Pin"
+        : battle.Fighters.Any(fighter => fighter.Sheet.Race == "lamia") ? "a Lamia's envy" : "?";
+
+    // Which parts of the old judgement have to be the port's for the port's choice.
+    static string WhyOtherwise(Battle battle, string ours)
+    {
+        bool With(OldJudgement.Parts mended) => Said(OldJudgement.Choices(battle, OldJudgement.Parts.All & ~mended).FirstOrDefault(), battle) == ours;
+        var (blows, items, others) = (OldJudgement.Parts.Attacks, OldJudgement.Parts.Items, OldJudgement.Parts.Stances);
+        return With(items) ? "what an item does" : With(blows) ? "what a blow does" : With(others) ? "what the others will do"
+            : With(items | blows) || With(blows | others) || With(items | others) ? "two of them together" : "?";
+    }
+
+    [Fact]
+    public void AskingChangesNothingAndDrawsNothing()
+    {
+        // These battles have no number to give (GM5-P6), and everything they hold is the same afterwards.
+        var asked = 0;
+        foreach (var (input, output) in OldGameReference.Load("battle-ai-fights").Cases)
+            foreach (var (_, battle, _) in Moments(input, output))
+            {
+                var before = Held(battle, "battle").ToList();
+                var first = Mind.Choices(battle);
+                Assert.Equal(before, Held(battle, "battle"));
+                // And asked again it says the same.
+                if (asked++ % 50 == 0)
+                    Assert.Equal(first, Mind.Choices(battle));
+            }
+        Assert.True(asked > 1000);
+    }
+
+    // All a battle holds, field by field: what is never changed only by which object it is. Not what a fighter keeps worked out of its effects.
+    static IEnumerable<string> Held(object? value, string path)
+    {
+        switch (value)
+        {
+            case Delegate:
+                return [];
+            case Battle or Fighter:
+                return value.GetType().GetFields(BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public).Where(field => field.Name != "_timed").SelectMany(field => Held(field.GetValue(value), $"{path}.{field.Name}"));
+            case null or string or ValueType:
+                return [$"{path} = {value}"];
+            case IEnumerable list:
+                return list.Cast<object?>().SelectMany((one, i) => Held(one, $"{path}[{i}]")).Append($"{path} #{RuntimeHelpers.GetHashCode(value)}");
+            default:
+                return [$"{path} #{RuntimeHelpers.GetHashCode(value)}"];
+        }
     }
 
     static string Said(JsonElement chosen) => chosen.ValueKind == JsonValueKind.Null ? "end"

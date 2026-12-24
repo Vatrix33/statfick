@@ -24,6 +24,24 @@ public sealed partial class Battle
         }
     }
 
+    // The numbers of those asked about already, on a copy only to be looked at (Still); else none.
+    Dictionary<Fighter, FighterValues>? _seen;
+
+    /// <summary>
+    /// A copy only to be looked at: nothing may be done to it once it was asked something, for each fighter's numbers are worked
+    /// out once. A judgement asks for them some hundred times.
+    /// </summary>
+    internal Battle Still() => new(this) { _seen = [] };
+
+    FighterValues? Seen(Fighter fighter)
+    {
+        if (_seen is null)
+            return null;
+        if (!_seen.TryGetValue(fighter, out var known))
+            _seen[fighter] = known = WorkOut(fighter);
+        return known;
+    }
+
     // Which of so many a draw picks, from 0.
     int Index(int count) => _ways?.Pick(count) ?? (int)(_random() * count);
 

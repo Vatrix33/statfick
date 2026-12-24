@@ -511,4 +511,28 @@ public class MindTests
         Assert.Empty(Mind.Choices(battle));
         Assert.Empty(Mind.Choices(new(Rules, [Hero(), Foe()])));
     }
+
+    [Fact]
+    public void TwentyFightersChooseInTime()
+    {
+        // Ten on each side with three kinds of items: a quarter of a second for a choice in a debug build on four slow cores. The old suite
+        // allowed a second; the bound here only catches what would freeze the game, on any machine.
+        string[] pack = ["Toxic Vial", "Titan's Draught", "Potion of Health"];
+        var random = new System.Random(7);
+        var battle = new Battle(Rules, [.. Enumerable.Range(0, 10).Select(i => Friend(id: $"friend-{i}", worn: new() { PrimaryHand = Dagger, OffHand = Dagger })), .. Enumerable.Range(0, 10).Select(i => Armed($"foe-{i}", null, 40, pack))], random.NextDouble);
+        battle.Start();
+        var slowest = TimeSpan.Zero;
+        var clock = new System.Diagnostics.Stopwatch();
+        for (var step = 0; step < 400 && battle.Fighters.Any(fighter => fighter.Alive && Mind.Leads(fighter) && fighter.Memory.History.Count == 0); step++)
+            if (Mind.Leads(battle.Current!))
+            {
+                clock.Restart();
+                Mind.Act(battle);
+                slowest = slowest > clock.Elapsed ? slowest : clock.Elapsed;
+            }
+            else
+                battle.EndTurn();
+        Assert.All(battle.Fighters.Where(Mind.Leads), fighter => Assert.NotEmpty(fighter.Memory.History));
+        Assert.InRange(slowest, TimeSpan.FromMilliseconds(0.01), TimeSpan.FromSeconds(10));
+    }
 }

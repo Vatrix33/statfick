@@ -7,7 +7,7 @@ namespace Statventure.Game.Data.Battles;
 /// effect nobody thought of is worth what it changes, and one that can't take hold, or is there already, nothing (faults 22
 /// to 24). One judgement serves one choice: the battle isn't changed meanwhile.
 /// </summary>
-sealed class Judgement(Battle battle, Fighter actor)
+sealed class Judgement
 {
     /// <summary>How many of a fighter's own turns are looked ahead: as long as the longest potion and its toll last.</summary>
     const int TurnsAhead = 5;
@@ -31,8 +31,19 @@ sealed class Judgement(Battle battle, Fighter actor)
     readonly Dictionary<string, double> _help = [];
     readonly Dictionary<string, (double Points, double Share)> _turns = [];
 
-    public Battle Battle => battle;
-    public Fighter Actor => actor;
+    readonly Battle _battle;
+    readonly Fighter _actor;
+
+    public Judgement(Battle asked, Fighter fighter)
+    {
+        _battle = asked.Still();
+        _actor = _battle.Find(fighter.Id)!;
+    }
+
+    /// <summary>The battle as it is now, only to be looked at.</summary>
+    public Battle Battle => _battle;
+
+    public Fighter Actor => _actor;
 
     public static double Ratio(double value, double maximum) => Math.Clamp(value / Math.Max(1, maximum), 0, 1);
 
@@ -63,7 +74,7 @@ sealed class Judgement(Battle battle, Fighter actor)
     double Blow(Fighter attacker, Fighter target)
     {
         if (!_blows.TryGetValue((attacker.Id, target.Id), out var blow))
-            _blows[(attacker.Id, target.Id)] = blow = Blow(battle, attacker, target);
+            _blows[(attacker.Id, target.Id)] = blow = Blow(_battle, attacker, target);
         return blow;
     }
 
@@ -71,8 +82,8 @@ sealed class Judgement(Battle battle, Fighter actor)
 
     /// <summary>How dangerous a fighter is to another: a turn full of attacks, the more the quicker it is (<c>combatantThreat</c>). GM7: or of its best spell.</summary>
     double Threat(Fighter fighter, Fighter to) =>
-        Blow(fighter, to) * Attacks(battle.ActionPointsOf(fighter), battle.LoadoutOf(fighter).Cost)
-            * Math.Clamp(battle.AttributesOf(fighter).Speed / Math.Max(1, battle.AttributesOf(to).Speed), 0.65, 1.6) + Math.Max(1, fighter.Sheet.Level) * 0.15;
+        Blow(fighter, to) * Attacks(_battle.ActionPointsOf(fighter), _battle.LoadoutOf(fighter).Cost)
+            * Math.Clamp(_battle.AttributesOf(fighter).Speed / Math.Max(1, _battle.AttributesOf(to).Speed), 0.65, 1.6) + Math.Max(1, fighter.Sheet.Level) * 0.15;
 
     // The Action Points of a fighter's next turn as it will really start, and a factor for what it may do: a turn it loses leaves
     // a fifth, the one after it.
@@ -80,9 +91,9 @@ sealed class Judgement(Battle battle, Fighter actor)
     {
         if (!_turns.TryGetValue(fighter.Id, out var next))
         {
-            var ahead = battle.Ahead();
+            var ahead = _battle.Ahead();
             var copy = ahead.Find(fighter.Id)!;
-            next = ahead.NextTurnOf(copy) is { } points ? (points, 1) : (battle.ActionPointsOf(fighter), copy.Alive && !fighter.Traits.Inert ? 0.2 : 0);
+            next = ahead.NextTurnOf(copy) is { } points ? (points, 1) : (_battle.ActionPointsOf(fighter), copy.Alive && !fighter.Traits.Inert ? 0.2 : 0);
             _turns[fighter.Id] = next;
         }
         return next;
@@ -110,7 +121,7 @@ sealed class Judgement(Battle battle, Fighter actor)
                 continue;
             double Weight(Fighter ally) => (foe.Memory.Focus == ally.Id ? 3 : 1) * (0.55 + (1 - Health(ally)) * 1.5) * (1 + Math.Min(0.8, 100 / Math.Max(100, ArmorOf(ally))));
             var share = Weight(fighter) / Math.Max(1, open.Sum(Weight));
-            var blow = ReferenceEquals(battle, Battle) ? Blow(foe, fighter) : Blow(battle, foe, fighter);
+            var blow = ReferenceEquals(battle, _battle) ? Blow(foe, fighter) : Blow(battle, foe, fighter);
             pressure += blow * Attacks(points, battle.LoadoutOf(foe).Cost) * acts * share * Math.Clamp(wait / Wait(foe), 0.2, 1.25);
         }
         return pressure;
@@ -119,19 +130,23 @@ sealed class Judgement(Battle battle, Fighter actor)
     double? _pressure;
 
     /// <summary>The HP the one who chooses is expected to lose before its next turn.</summary>
-    public double PressureNow => _pressure ??= Pressure(battle, actor);
+    public double PressureNow => _pressure ??= Pressure(_battle, _actor);
 
     /// <summary>The same after it has done something, on the copy it was done on.</summary>
-    public double PressureAfter(Battle after) => Pressure(after, after.Find(actor.Id)!);
+    public double PressureAfter(Battle after)
+    {
+        var still = after.Still();
+        return Pressure(still, still.Find(_actor.Id)!);
+    }
 
     /// <summary>Whom to strike first, whatever the blow does (<c>targetPriority</c>). GM7 adds who heals.</summary>
     /// <param name="killChance">How likely the target falls by it.</param>
     public double Priority(Fighter target, double killChance) =>
-        Math.Min(14, Threat(target, actor) / Math.Max(1, actor.MaxHp ?? 0) * 12)
+        Math.Min(14, Threat(target, _actor) / Math.Max(1, _actor.MaxHp ?? 0) * 12)
             + (1 - Health(target)) * 9 + killChance * 36
-            + (battle.IsExposed(target) ? 3 : 0) + battle.AttentionOn(target)
-            + (actor.Memory.Focus == target.Id ? 3 : 0)
-            + (battle.Fighters.Any(ally => ally.Alive && ally.Side == actor.Side && ally.Id != actor.Id && ally.Memory.Focus == target.Id) ? 2 : 0)
+            + (_battle.IsExposed(target) ? 3 : 0) + _battle.AttentionOn(target)
+            + (_actor.Memory.Focus == target.Id ? 3 : 0)
+            + (_battle.Fighters.Any(ally => ally.Alive && ally.Side == _actor.Side && ally.Id != _actor.Id && ally.Memory.Focus == target.Id) ? 2 : 0)
             + Math.Min(3, target.Meter / 300) - (target.Stunned ? 3 : 0);
 
     /// <summary>What an action is expected to change, all its ways together.</summary>
@@ -152,14 +167,14 @@ sealed class Judgement(Battle battle, Fighter actor)
     {
         var sum = new Outcome();
         Fighter? healed = null;
-        foreach (var (chance, after) in battle.WaysOf(action))
+        foreach (var (chance, after) in _battle.WaysOf(action))
         {
             double harm = 0, falls = 0, good = 0, ill = 0, healing = 0, mana = 0;
             var trap = false;
-            foreach (var (was, now) in battle.Fighters.Zip(after.Fighters).Where(one => one.First.Alive))
+            foreach (var (was, now) in _battle.Fighters.Zip(after.Fighters).Where(one => one.First.Alive))
             {
                 var (hp, points) = (was.Sheet.Hp - now.Sheet.Hp, was.Sheet.Mana - now.Sheet.Mana);
-                if (was.Side != actor.Side)
+                if (was.Side != _actor.Side)
                 {
                     harm += hp + points * ManaShare + (was.BarrierTotal - now.BarrierTotal) * BarrierShare;
                     if (now.Alive)
@@ -183,7 +198,7 @@ sealed class Judgement(Battle battle, Fighter actor)
                     good += Change(was, now);
                 foreach (var laid in now.Effects.Where(timed => !was.Effects.Contains(timed)).Select(timed => timed.Effect).OfType<BattleEffect.Trap>())
                 {
-                    good += 9 + Math.Min(18, Math.Max(laid.Cap, (actor.MaxHp ?? 0) * laid.Amount / 100));
+                    good += 9 + Math.Min(18, Math.Max(laid.Cap, (_actor.MaxHp ?? 0) * laid.Amount / 100));
                     trap = true;
                 }
             }
@@ -200,7 +215,7 @@ sealed class Judgement(Battle battle, Fighter actor)
     double Change(Fighter was, Fighter now)
     {
         // Damage wears barriers down: an enemy's lost ones are counted with the harm.
-        var own = was.Side == actor.Side;
+        var own = was.Side == _actor.Side;
         IEnumerable<TimedEffect> Lasting(Fighter fighter) => fighter.Effects.Where(timed => timed.Effect is not BattleEffect.Trap && (own || timed.Effect is not BattleEffect.TimedBarrier));
         if (Lasting(was).SequenceEqual(Lasting(now)) && was.Waiting == now.Waiting && (!own || was.Barrier == now.Barrier))
             return 0;
@@ -226,14 +241,14 @@ sealed class Judgement(Battle battle, Fighter actor)
     /// </summary>
     Prospect ProspectOf(Fighter fighter, Fighter now)
     {
-        var ahead = battle.Ahead();
+        var ahead = _battle.Ahead();
         var copy = ahead.Find(fighter.Id)!;
         (copy.Effects, copy.Waiting, copy.Barrier) = (now.Effects, now.Waiting, now.Barrier);
-        double hp = copy.Sheet.Hp, dealt = 0, left = battle.FoesOf(fighter).Sum(foe => foe.Sheet.Hp + foe.BarrierTotal);
+        double hp = copy.Sheet.Hp, dealt = 0, left = _battle.FoesOf(fighter).Sum(foe => foe.Sheet.Hp + foe.BarrierTotal);
         var help = HelpOf(fighter);
-        if (battle.Current?.Id == fighter.Id)
+        if (_battle.Current?.Id == fighter.Id)
         {
-            dealt = Math.Min(left, Dealt(PaceOf(copy), battle.ActionPoints));
+            dealt = Math.Min(left, Dealt(PaceOf(copy), _battle.ActionPoints));
             left -= dealt;
         }
         for (var turn = 1; turn <= TurnsAhead && left > 0; turn++)
@@ -266,13 +281,13 @@ sealed class Judgement(Battle battle, Fighter actor)
     {
         if (_help.TryGetValue(fighter.Id, out var help))
             return help;
-        help = battle.Fighters.Where(ally => ally.Alive && ally.Side == fighter.Side && ally.Id != fighter.Id)
-            .Sum(ally => battle.OpponentsOf(ally).Select(foe => Blow(ally, foe)).DefaultIfEmpty(0).Average() * Attacks(battle.ActionPointsOf(ally), battle.LoadoutOf(ally).Cost) * Quicker(ally, fighter));
+        help = _battle.Fighters.Where(ally => ally.Alive && ally.Side == fighter.Side && ally.Id != fighter.Id)
+            .Sum(ally => _battle.OpponentsOf(ally).Select(foe => Blow(ally, foe)).DefaultIfEmpty(0).Average() * Attacks(_battle.ActionPointsOf(ally), _battle.LoadoutOf(ally).Cost) * Quicker(ally, fighter));
         return _help[fighter.Id] = help;
     }
 
     // How many turns one has in the time of another's.
-    double Quicker(Fighter one, Fighter other) => Math.Max(0, battle.AttributesOf(one).Speed) / Math.Max(1, battle.AttributesOf(other).Speed);
+    double Quicker(Fighter one, Fighter other) => Math.Max(0, _battle.AttributesOf(one).Speed) / Math.Max(1, _battle.AttributesOf(other).Speed);
 
     static double Dealt(Pace pace, double points) => pace.Dealt * Attacks(points, pace.Cost);
 
@@ -284,11 +299,11 @@ sealed class Judgement(Battle battle, Fighter actor)
             _paces[fighter.Id] = known = [];
         if (known.FirstOrDefault(one => one.Effects.SequenceEqual(effects)) is { Effects: not null } kept)
             return kept.Pace;
-        var copy = battle.Copy();
+        var copy = _battle.Still();
         var one = copy.Find(fighter.Id)!;
         one.Effects = fighter.Effects;
         // A quicker one has more turns in the same time.
-        var haste = copy.AttributesOf(one).Speed / Math.Max(1, battle.AttributesOf(battle.Find(fighter.Id)!).Speed);
+        var haste = copy.AttributesOf(one).Speed / Math.Max(1, _battle.AttributesOf(_battle.Find(fighter.Id)!).Speed);
         var pace = new Pace(copy.OpponentsOf(one).Select(foe => Blow(copy, one, foe)).DefaultIfEmpty(0).Average() * haste, copy.LoadoutOf(one).Cost, Pressure(copy, one, whole: true));
         known.Add((effects, pace));
         return pace;
@@ -319,12 +334,12 @@ sealed class Judgement(Battle battle, Fighter actor)
         var ward = now.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Steadfast or BattleEffect.DebuffImmune && !was.Effects.Any(other => other.Effect.Equals(timed.Effect)));
         if (ward is null)
             return 0;
-        var warded = battle.Copy();
+        var warded = _battle.Copy();
         warded.Find(was.Id)!.Effects = [.. was.Effects, ward];
-        double Leaves(Battle on, Fighter foe) => on.InTurnOf(foe, battle.LoadoutOf(foe).Cost).WaysOf(trying => trying.Attack(trying.Find(was.Id)!))
+        double Leaves(Battle on, Fighter foe) => on.InTurnOf(foe, _battle.LoadoutOf(foe).Cost).WaysOf(trying => trying.Attack(trying.Find(was.Id)!))
             .Sum(way => way.After.Find(was.Id) is { Alive: true } struck ? way.Chance * Later * Lost(was, struck) : 0);
-        var allies = battle.Fighters.Count(ally => ally.Alive && ally.Side == was.Side);
-        return battle.FoesOf(was).Where(foe => !foe.Traits.Inert).Sum(foe => Leaves(battle, foe) - Leaves(warded, foe)) / allies * Left(now, ward);
+        var allies = _battle.Fighters.Count(ally => ally.Alive && ally.Side == was.Side);
+        return _battle.FoesOf(was).Where(foe => !foe.Traits.Inert).Sum(foe => Leaves(_battle, foe) - Leaves(warded, foe)) / allies * Left(now, ward);
     }
 
     // The HP and the damage that harm on it costs a fighter in the turns to come.
