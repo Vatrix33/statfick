@@ -5934,6 +5934,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   this machine's known ones: `SpringReferenceTests`' scenes, one of `HumanoidReferenceTests`' limits, two pixels of `GarmentReferenceTests`' `shield-buckler-roundtable`, and three that need a file
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
+  The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 
