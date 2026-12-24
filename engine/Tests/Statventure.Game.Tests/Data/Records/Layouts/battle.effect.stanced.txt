@@ -1,0 +1,2 @@
+battle.effect.stanced 1
+  1 stance: enum int32 {none = 0, guard = 1, evade = 2} (required)

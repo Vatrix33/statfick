@@ -1,0 +1,3 @@
+battle.effect.accuracy-percent 1
+  1 amount: float64 (required)
+  2 ranged: bool? = null

@@ -1,0 +1,4 @@
+battle.waiting-losses 1
+  1 roots: float64 = 0
+  2 stagger: float64 = 0
+  3 traps: float64 = 0

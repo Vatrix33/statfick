@@ -163,6 +163,7 @@ public sealed partial class Battle
             throw new InvalidOperationException($"{reaction.Fighter}'s answer to damage comes first");
         _events.Clear();
         action();
+        Began(null);
         DecideReactions();
         Reckon();
         // A try is over with its action: nobody's next turn is a part of it.

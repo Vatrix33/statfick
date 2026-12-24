@@ -1,0 +1,4 @@
+battle.cause 1
+  1 kind: enum int32 {item = 0, effect = 1, race = 2, nature = 3, reaction = 4, class = 5} (required)
+  2 id: string (required)
+  3 name: string (required)

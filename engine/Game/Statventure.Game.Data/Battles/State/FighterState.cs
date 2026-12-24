@@ -1,5 +1,6 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Classes;
+using Statventure.Game.Data.Items;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
@@ -139,7 +140,21 @@ public sealed record FighterState
             Race = sheet.Race is { } race && rules.Sheets.Races.ContainsKey(race) ? race : null,
             Hp = JsNumbers.ToInt(Math.Min(sheet.Hp, maxHp ?? sheet.Hp)),
             Mana = JsNumbers.ToInt(Math.Min(sheet.Mana, maxMana ?? sheet.Mana)),
+            Gear = sheet.Gear is { } gear ? Carried(gear, rules.Items) : null,
         };
+    }
+
+    // A slot is empty that holds what isn't in the pack (as often), the last such first, and the off hand with a two-handed weapon the
+    // other hasn't: a save's checks refuse both (ActorGear).
+    static ActorGear Carried(ActorGear gear, ItemRules items)
+    {
+        void Empty(EquipmentSlot slot) => gear = gear with { Equipment = gear.Equipment.With(slot, null) };
+        if (gear.Equipment.OffHand is { Length: > 0 } second && second != gear.Equipment.PrimaryHand && items.Get(second) is { TwoHanded: true })
+            Empty(EquipmentSlot.OffHand);
+        foreach (var slot in EquipmentSlots.All.Reverse())
+            if (gear.Equipment[slot] is { Length: > 0 } worn && items.RequiredCounts(gear.Equipment).Any(needed => needed.Id == worn && needed.Count > gear.Count(worn)))
+                Empty(slot);
+        return gear;
     }
 
     // Not a status nobody knows, a stun without an end, nor what was used up.

@@ -100,7 +100,6 @@ public sealed partial class Battle
         // A sweep over all enemies is one attack: it uses up one of those that running skills wait for, however many it struck.
         if (used.On(ClassTrigger.Use).Any(trigger => trigger.Effects.Any(applied => applied is { Effect: WeaponStrike, Recipient: AppliedEffect.AllEnemies })))
             AttackOver(user, LoadoutOf(user).Primary, AttackersOf(user, LoadoutOf(user).Primary));
-        Began(null);
     });
 
     /// <summary>How many of its user's turns a skill would run now, 0: no turn ends it.</summary>

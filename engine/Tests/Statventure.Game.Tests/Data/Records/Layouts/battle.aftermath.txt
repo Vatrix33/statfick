@@ -1,0 +1,4 @@
+battle.aftermath 1
+  1 effect: battle.effect (required)
+  2 turns: int32 (required)
+  3 name: string? = null

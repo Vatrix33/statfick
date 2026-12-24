@@ -72,4 +72,59 @@ public class GameSessionBattleTests
         Assert.Equal([Sword, Plate], s.Saved.GearOrEmpty.Items);
         Assert.Equal([Health], s.Saved.GearOrEmpty.Favourites);
     }
+
+    /// <summary>What the battle's page showed goes with the battle, not with the character (step A11).</summary>
+    [Fact]
+    public void TheBattlesPageIsKeptWithTheBattle()
+    {
+        using var s = Opened();
+        var page = new BattlePage { Target = "enemy-1", EscapeChance = 5, Log = [new(LineKind.Hit, "You hit.")] };
+        // Begun, and the hero's turn: the screen has nothing to do with it by itself.
+        Battle Begun()
+        {
+            var battle = Battle(s);
+            battle.Start();
+            Assert.True(battle.Current!.IsHero);
+            return battle;
+        }
+
+        s.Session.EnterBattle(Begun(), page);
+        Assert.Same(page, s.Session.BattlePage);
+        s.Session.SaveBattle();
+        Assert.Same(page, s.Session.BattlePage);
+        s.Session.SaveBattle(BattlePage.Empty);
+        Assert.Same(BattlePage.Empty, s.Session.BattlePage);
+        s.Session.SaveBattle(page);
+        s.Session.LeaveBattle();
+        Assert.Same(BattlePage.Empty, s.Session.BattlePage);
+        s.Session.EnterBattle(Begun(), page);
+        s.Session.Leave();
+        Assert.Same(BattlePage.Empty, s.Session.BattlePage);
+        // Without a battle there is nothing to keep.
+        s.Session.SaveBattle(page);
+        Assert.Same(BattlePage.Empty, s.Session.BattlePage);
+    }
+
+    [Fact]
+    public void WhatTheHeroTakesAlongIsSavedAsTheBattleEnds()
+    {
+        using var s = Opened();
+        s.Session.EnterBattle(Battle(s));
+        var (saves, inBattle) = (0, new List<bool>());
+        s.Session.Saved += () =>
+        {
+            saves++;
+            inBattle.Add(s.Session.Battle is not null);
+        };
+        s.Session.LeaveBattle(hero => hero with { Hp = 3 });
+        Assert.Equal((1, 3), (saves, s.Saved.Hp));
+        Assert.Equal([false], inBattle);
+        // Not twice, and nothing to save where nothing is taken.
+        s.Session.LeaveBattle(hero => hero with { Hp = 2 });
+        Assert.Equal((1, 3), (saves, s.Saved.Hp));
+        s.Session.EnterBattle(Battle(s));
+        saves = 0;
+        s.Session.LeaveBattle();
+        Assert.Equal(0, saves);
+    }
 }

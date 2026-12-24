@@ -56,6 +56,13 @@ static class BattleWhole
     /// <summary>The names of all fields that don't pass, for a look at what is covered.</summary>
     public static IEnumerable<string> NamesOf(Type type) => FieldsOf(type).Select(field => field.Name);
 
+    /// <summary>The values of those fields.</summary>
+    public static IEnumerable<object?> PartsOf(object value) => FieldsOf(value.GetType()).Select(field => field.Field.GetValue(value));
+
+    /// <summary>Whether there is a field of a name as <see cref="Passing"/> gives them.</summary>
+    public static bool Has(string name) => name.Split('.') is [var type, var field] && (type == nameof(Battle) ? typeof(Battle) : type == nameof(Fighter) ? typeof(Fighter) : null) is { } holder
+        && holder.GetFields(BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic).Any(one => one.Name == field || one.Name.StartsWith($"<{field}>", StringComparison.Ordinal));
+
     // ---------- Written out ----------
 
     // What is the same object on both sides is written once.
@@ -151,16 +158,19 @@ static class BattleWhole
     /// <summary>A value of a type with something in each of its fields, none twice the same and none what a new one has.</summary>
     public static object Filled(Type type) => new Filler().Make(type);
 
-    /// <summary>Puts a value of its own into every field of <paramref name="value"/> that doesn't pass, the collections it fills.</summary>
-    public static void Fill(object value) => new Filler().Fill(value);
-
-    sealed class Filler
+    /// <summary>Makes such values, each of its numbers and texts another.</summary>
+    public sealed class Filler
     {
         int _next;
+
+        /// <summary>What is put where a value of a type belongs, instead of one made here.</summary>
+        public Dictionary<Type, object> Given { get; } = [];
 
         public object Make(Type type)
         {
             type = Nullable.GetUnderlyingType(type) ?? type;
+            if (Given.TryGetValue(type, out var given))
+                return given;
             if (type == typeof(string))
                 return $"text {++_next}";
             if (type == typeof(bool))
@@ -200,6 +210,7 @@ static class BattleWhole
         static Type? Items(Type type) => type.IsArray ? type.GetElementType()
             : type.IsGenericType && type.GetGenericArguments() is [var item] && type.IsAssignableFrom(item.MakeArrayType()) ? item : null;
 
+        /// <summary>Puts a value of its own into every field of <paramref name="value"/> that doesn't pass.</summary>
         public void Fill(object value)
         {
             foreach (var (_, field) in FieldsOf(value.GetType()))

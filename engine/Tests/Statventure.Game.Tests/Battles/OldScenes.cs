@@ -33,7 +33,7 @@ static class OldScenes
         var minutes = Number(scene, "minutes", 480) % 1440;
         return new(ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
         {
-            Classes = sheet => sheet.FreePoints > 0 ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
+            Classes = sheet => sheet.FreePoints > 0 && sheet.FreePoints <= LazyKits.Count ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
             Creatures = () => beasts, Creature = id => beasts.FirstOrDefault(beast => beast.Id == id),
             World = place => place == EffectCondition.Day ? minutes is >= 360 and < 1080 : place == EffectCondition.Night && minutes is < 360 or >= 1080,
         };

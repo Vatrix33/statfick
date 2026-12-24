@@ -106,7 +106,7 @@ public sealed partial class Battle
     string? _acting;
     double? _letGo;
 
-    // An attack or a skill begins; none: it is over, and with it the first blow that all of it was.
+    // An attack or a skill begins; none: the action is over, whatever it was, and with it the first blow that all of it was.
     void Began(Fighter? fighter)
     {
         (_acting, _letGo) = (fighter?.Id, null);

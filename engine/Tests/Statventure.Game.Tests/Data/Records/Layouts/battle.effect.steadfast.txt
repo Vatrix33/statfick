@@ -1,0 +1,1 @@
+battle.effect.steadfast 1

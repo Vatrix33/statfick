@@ -16,6 +16,9 @@ public class LibraryRecordLayoutTests
     static List<string> Blocks(string text) =>
         [.. text.Replace("\r\n", "\n").Split("\n\n", StringSplitOptions.RemoveEmptyEntries).Select(b => b.TrimEnd('\n'))];
 
+    static IEnumerable<string> LastingEffects => typeof(Data.Battles.BattleEffect).GetCustomAttributes<SubtypeAttribute>()
+        .Select(subtype => subtype.Type.GetCustomAttribute<RecordAttribute>()!.Name).Order(StringComparer.Ordinal);
+
     static int CurrentVersion(Type type) => type.GetCustomAttribute<RecordAttribute>()!.Version;
 
     /// <summary>
@@ -32,16 +35,20 @@ public class LibraryRecordLayoutTests
     /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
     /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
-    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing.
+    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
+    /// since GM5 step A11 a battle as it stands: its state with the page, the fighters and their parts, and the 46 kinds of what lasts on one.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
     {
         Assert.Equal(
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.purse", "actor.sheet", "alchemy.recipe",
-             "battle.reaction", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
+             "battle.aftermath", "battle.answer", "battle.banner", "battle.bounty", "battle.bounty.drop", "battle.bounty.ingredient", "battle.cause",
+             "battle.class-state", "battle.class-state.skill", "battle.damage-taken", "battle.effect", .. LastingEffects,
+             "battle.fighter", "battle.log-line", "battle.loot", "battle.memory", "battle.memory.deed", "battle.page", "battle.plume",
+             "battle.reaction", "battle.spoils", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
              "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
-             "battle.stage-shape", "battle.status", "battle.status.respite",
+             "battle.stage-shape", "battle.state", "battle.status", "battle.status.respite", "battle.tally", "battle.timed-effect", "battle.traits", "battle.waiting-losses",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.skill-power", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",
@@ -54,6 +61,7 @@ public class LibraryRecordLayoutTests
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);
+        Assert.Equal(46, LastingEffects.Count());
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);
@@ -125,6 +133,8 @@ public class LibraryRecordLayoutTests
         LibraryRecords.Ensure("ser-alrik-geared", Played with { Hero = ActorSheetTests.Geared with { Race = "human" } });
         // GM6 step A3's: a castle city's and a town's goods and an Apothecary's.
         LibraryRecords.Ensure("two-settlements", StockMakerTests.Stocked);
+        // GM5 step A11's: a battle with something in every field, and every kind of what lasts on a fighter.
+        LibraryRecords.Ensure("every-part", BattleStateTests.Every);
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {
