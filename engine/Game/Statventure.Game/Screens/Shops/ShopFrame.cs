@@ -182,29 +182,17 @@ sealed class ShopFrame
     /// <param name="itemOf">The item an entry is, for its picture.</param>
     public void ShowList(string title, string html, Func<string, GameItem?> itemOf)
     {
-        var focused = _ui.Document.FocusedElement;
-        var row = RowOf(focused);
-        var (index, button) = row is null ? (-1, -1) : (Rows.IndexOf(row), ButtonsOf(row).IndexOf(focused!));
         _listTitle.TextContent = title;
         LetPicturesGo(List);
-        Markup.SetInnerHtml(List, html);
+        _givingFocusBack = true;
+        FocusKept.OverRows(List, "data-shop-entry", () => Markup.SetInnerHtml(List, html), otherwise: TabOf(Mode));
+        _givingFocusBack = false;
         foreach (var written in Rows)
-            if (written.GetAttribute("data-shop-entry") is { } entry && itemOf(entry) is { } item)
+            if (EntryOf(written) is { } entry && itemOf(entry) is { } item)
                 foreach (var surface in Surfaces(written).Where(_pictured.Add))
                     Views.ShowStill(surface, item);
         if (Previewed is not null && !Rows.Exists(written => EntryOf(written) == Previewed))
             Previewed = Rows.Select(EntryOf).FirstOrDefault(entry => entry is not null);
-        if (row is not null)
-        {
-            // Only what is laid out can take the focus.
-            _ui.Document.UpdateLayout();
-            var same = index < Rows.Count && EntryOf(Rows[index]) == EntryOf(row) ? Rows[index] : Rows.Find(written => EntryOf(written) == EntryOf(row));
-            var target = same is not null && button >= 0 && ButtonsOf(same) is var buttons && button < buttons.Count && buttons[button].IsFocusable ? buttons[button]
-                : same ?? (Rows.Count > 0 ? Rows[Math.Min(index, Rows.Count - 1)] : TabOf(Mode));
-            _givingFocusBack = true;
-            target.Focus();
-            _givingFocusBack = false;
-        }
     }
 
     /// <summary>Writes the details of an item, from their top; <paramref name="wearer"/> is whose build a piece of armour is shown on.</summary>
@@ -259,8 +247,6 @@ sealed class ShopFrame
     }
 
     static string? EntryOf(UiElement row) => row.GetAttribute("data-shop-entry");
-
-    static List<UiElement> ButtonsOf(UiElement row) => [.. row.Descendants().Where(e => e.Tag == "button")];
 
     static IEnumerable<UiElement> Surfaces(UiElement within) => within.Descendants().Where(e => e.Tag == "surface").ToList();
 

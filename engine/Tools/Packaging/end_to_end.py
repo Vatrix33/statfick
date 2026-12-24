@@ -1253,6 +1253,160 @@ def gear_runs(flow, p):
     no_warnings(flow, name, log)
 
 
+COINS = re.compile(r"(\d+) (Silver|Gold|Platinum)")
+REFORGED_FOR = (360, 1800, 7200, 18000, 36000, 72000)   # what one changed part costs, by its rarity (Towns.md, GM6-20)
+
+
+def silver(words):
+    """A price or a purse as the game writes it ("98 Platinum · 39 Gold"), in silver; None without a coin in it."""
+    coins = COINS.findall(words)
+    return sum(int(count) * {"Silver": 1, "Gold": 100, "Platinum": 10000}[coin] for count, coin in coins) if coins else None
+
+
+def town_visit(log, title):
+    """A shop's lines in a run's log: what the purse held as the shop opened, in silver (None when the first line isn't
+    that shop's), and what was said and done after."""
+    said = messages(log, "Shops")
+    opened = re.match(rf"^{title} in Nowhere: .+; the purse (.+)$", said[0]) if said else None
+    return silver(opened.group(1)) if opened else None, said[1:]
+
+
+def paid(message):
+    """What a purchase took ("Tripwire purchased for 2 Gold · 50 Silver."), in silver; None for any other line."""
+    price = re.match(r"^.+ purchased for (.+)\.$", message)
+    return silver(price.group(1)) if price else None
+
+
+def town_runs(flow, p):
+    """GM6 step D1's day in a town (Docs/Game/Towns.md, "How it works", step D1), on a per-user folder of its own. Without
+    a map the shops open in Dev Mode only, in a town called Nowhere, so every run after the first is in Dev Mode. The goods
+    are new at each start until the save keeps them (step A8), so what is bought is each shop's first ware. A human hero
+    made; money typed into the sheet's purse, a longsword and a mace forged, the sword put in the hand, the mace made a
+    favorite. The blacksmith's: a purchase; the favorite asked about, kept on "Cancel", sold on "Sell"; the worn sword laid on
+    the anvil, its second part changed and paid for. A purchase at the tailor's and one in the general store. The
+    Apothecary's: a potion and three ingredients bought, a recipe learnt, and the ingredients brewed by the recipe every
+    hero knows. The potion drunk from the pack after some HP were lost. A battle begun while a shop stood open: the shop
+    has shut (the battle page's own button can be pressed). Opened again: the pack as it was left. At every shop's door the
+    purse holds what the visits before left in it, to the silver: what is said to be paid is paid, and it is saved."""
+    h = Heroes(flow, p, "town-player")
+    name = "the town's hero: made"
+    steps = name_steps("Town Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
+    log = h.run(name, ["--run", "new-character"] + do(*steps))
+    given(flow, name, log, steps)
+    session = messages(log, "Session")
+    slot = session[0][len("a new character in "):] if session and session[0].startswith("a new character in ") else None
+    if not flow.check(f"{name}: a hero in a new slot (the log)", slot is not None, " | ".join(session)):
+        return
+    h.settings(devMode=True)
+
+    # Money and arms.
+    name = "the town's hero: money and arms"
+    steps = ["click=#currency-platinum", "key=Control+a", "type=99", "key=Tab", "click=#inventory-open-button", "click=#item-add-button",
+             'click=[data-forge-type="longsword"]', "click=#item-catalogue-search", "type=mace", 'click=[data-forge-type="mace"]', "key=Escape",
+             'click=.item-equip-button[data-item-id^="weapon-forged-longsword-"][data-equip-slot="primaryHand"]',
+             'click=.item-favorite-button[data-favorite-item^="weapon-forged-mace-"]', "key=Escape"]
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    forged = [m.group(1) for m in (re.match(r"^(.+) forged and added to your inventory ", m) for m in messages(log, "Catalogue")) if m]
+    flow.check(f"{name}: 99 Platinum set, a longsword and a mace forged, the sword in the hand, the mace a favorite (the log)",
+               len(forged) == 2 and any(m.startswith("platinum set: ") for m in messages(log, "Sheet"))
+               and any(m.startswith(f"{forged[0]} equipped in Primary hand: ") for m in messages(log, "Sheet"))
+               and messages(log, "Inventory")[-1].startswith(f"{forged[1]} favorited."),
+               " | ".join(messages(log, "Catalogue") + messages(log, "Inventory") + [m[:60] for m in messages(log, "Sheet")]))
+    no_warnings(flow, name, log)
+    if len(forged) != 2:
+        return
+    purse = silver("99 Platinum · 5 Gold")
+
+    # The blacksmith's: a purchase, a sale that asks, a reforge.
+    name = "the blacksmith"
+    sell = 'click=[data-sell-item^="weapon-forged-mace-"]'
+    steps = ["click=[data-buy-item]", "click=#shop-sell-mode", sell, "click=.game-dialog-cancel", sell, "click=.game-dialog-accept",
+             "click=#shop-reforge-mode", "click=[data-reforge-slot]", 'click=[data-reforge-piece*="|weapon-forged-longsword-"]',
+             'click=[data-reforge-part="1"]', "click=.reforge-option:not(.is-previewed) [data-reforge-choose]", "click=#reforge-button"]
+    log = h.run(name, ["--run", "continue", "--run", "open-shop=blacksmith"] + do(*steps))
+    given(flow, name, log, steps)
+    held, said = town_visit(log, "Blacksmith")
+    sold = re.match(r"^Sold 1 item for (.+)\.$", said[1]) if len(said) == 3 else None
+    went = flow.check(f"{name}: a ware bought, the favorite sold, the worn sword reforged, and the money typed in the purse (the log)",
+                      held == purse and sold is not None and paid(said[0]) is not None and said[2].startswith(f"{forged[0]} ") and " reforged" in said[2],
+                      f"{held} | " + " | ".join(said))
+    in_order(flow, name, log, "the favorite kept on \"Cancel\", sold on \"Sell\"", ["--do click .game-dialog-cancel", "--do click .game-dialog-accept", "Sold 1 item for "])
+    no_warnings(flow, name, log)
+    if not went:
+        return
+    purse += silver(sold.group(1)) - paid(said[0])
+    before_reforge = True
+
+    for shop, title in (("tailor", "Tailor"), ("general", "General Store")):
+        name = f"the {title.lower()}"
+        steps = ["click=[data-buy-item]"]
+        log = h.run(name, ["--run", "continue", "--run", f"open-shop={shop}"] + do(*steps))
+        given(flow, name, log, steps)
+        held, said = town_visit(log, title)
+        bought = flow.check(f"{name}: its first ware bought (the log)", held is not None and len(said) == 1 and paid(said[0]) is not None, " | ".join(said))
+        if before_reforge:
+            flow.check(f"{name}: the purse as the blacksmith left it, less one part's price", held is not None and purse - held in REFORGED_FOR, f"{purse}, then {held}")
+        else:
+            flow.check(f"{name}: the purse as the last shop left it", held == purse, f"{purse}, then {held}")
+        no_warnings(flow, name, log)
+        if not bought:
+            return
+        purse, before_reforge = held - paid(said[0]), False
+
+    # The Apothecary's: a potion, three ingredients, a recipe learnt, one known from the start brewed.
+    name = "the apothecary"
+    steps = ["click=[data-buy-item]", "click=#apothecary-ingredients-mode",
+             *(f'click=[data-buy-item="ingredient-{herb}"]' for herb in ("meadowmint", "redcap-berry", "riverreed")),
+             "click=#apothecary-recipes-mode", "click=[data-learn-recipe]", "click=#apothecary-brewing-mode",
+             'click=[data-use-recipe="consumable-potion-of-lesser-health"]', "click=[data-cauldron-brew]"]
+    log = h.run(name, ["--run", "continue", "--run", "open-apothecary"] + do(*steps))
+    given(flow, name, log, steps)
+    held, said = town_visit(log, "Apothecary")
+    brewed = flow.check(f"{name}: a potion and three ingredients bought, a recipe learnt, a Potion of Lesser Health brewed (the log)",
+                        len(said) == 7 and all(paid(m) is not None for m in said[:4]) and said[4].startswith("You learn to brew ")
+                        and said[6] == "The cauldron bubbles: Potion of Lesser Health goes into your pack.", " | ".join(said))
+    flow.check(f"{name}: the purse as the last shop left it", held == purse, f"{purse}, then {held}")
+    no_warnings(flow, name, log)
+    if not brewed:
+        return
+    purse = held - sum(paid(m) for m in said[:4])
+
+    # A potion drunk; then a battle, and no shop.
+    name = "a potion from the pack"
+    steps = ["click=#hp-adjust", "type=20", 'click=.resource-adjust-button[data-resource="hp"][data-change="-1"]', "click=#inventory-open-button",
+             'click=[data-item-filter="consumable"]', 'click=[data-use-item="consumable-potion-of-lesser-health"]']
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    pack = messages(log, "Inventory")
+    flow.check(f"{name}: 20 HP lost, the potion drunk (the log: \"You drink Potion of Lesser Health: +… HP.\")",
+               len(pack) == 2 and re.match(r"^You drink Potion of Lesser Health: \+\d+ HP\.$", pack[1]), " | ".join(pack))
+    no_warnings(flow, name, log)
+
+    # (The shop's window lies over the setup's, so the keyboard begins the battle: Goblin is the list's fifth.)
+    name = "a battle shuts the shop"
+    steps = ["key=ArrowDown"] * 4 + ["key=Tab", "key=Tab", "key=Enter", "click=#combat-sheet-button", "click=#inventory-open-button"]
+    log = h.run(name, ["--run", "continue", "--run", "open-shop=blacksmith", "--run", "open-battle-setup"] + do(*steps))
+    given(flow, name, log, steps)
+    held, _ = town_visit(log, "Blacksmith")
+    fight = messages(log, "Battle")
+    flow.check(f"{name}: a battle against a goblin begun from Dev Mode's test (the log)", fight[:1] == ["Town Hero against 1 × Goblin"], " | ".join(fight))
+    learnt = purse - held if held is not None else 0
+    flow.check(f"{name}: the purse as the Apothecary left it, less the recipe's price (ten times a potion's)", learnt > 0 and learnt % 10 == 0, f"{purse}, then {held}")
+    no_warnings(flow, name, log)
+
+    # Opened again.
+    name = "the town's hero continued"
+    log = h.run(name, ["--run", "continue", "--run", "open-inventory", "--run", "open-shop=general"])
+    kept = messages(log, "Inventory")
+    again, _ = town_visit(log, "General Store")
+    # Two forged and one of them sold, four purchases kept, three ingredients brewed into a potion, one potion drunk.
+    flow.check(f"{name}: the same hero with the same purse, and five pieces in the pack (the log)",
+               messages(log, "Session") == [f"opened {slot}"] and len(kept) == 1 and kept[0].startswith("the inventory opened: 5 items, ") and again == held,
+               f"{held}, then {again} | " + " | ".join(messages(log, "Session") + kept))
+    no_warnings(flow, name, log)
+
+
 def rotation(flow, p):
     """Each program started until it has run RUNS times (the game has by now): at its 10th and 11th run `start` checks
     the logs kept."""
@@ -1329,7 +1483,8 @@ def main(argv):
                        ("the player's runs", lambda: player_runs(flow, p, build, logs)),
                        ("the logs kept", lambda: rotation(flow, p)),
                        ("the new hero's flow", lambda: hero_runs(flow, p, build, logs)),
-                       ("the forge and the equip", lambda: gear_runs(flow, p))):
+                       ("the forge and the equip", lambda: gear_runs(flow, p)),
+                       ("a day in a town", lambda: town_runs(flow, p))):
         try:
             call()
         except Exception as error:  # noqa: BLE001 (any of the flow's own problems is reported, not raised)

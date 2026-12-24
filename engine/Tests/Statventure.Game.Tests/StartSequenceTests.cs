@@ -106,7 +106,12 @@ public class StartSequenceTests
         bool? Open() => (parts.Ui.Commands.IsEnabled(Screens.Shops.ShopScreen.OpenCommand), parts.Ui.Commands.IsEnabled(Screens.Shops.ApothecaryScreen.OpenCommand)) is var (shop, hers) && shop == hers ? shop : null;
         Assert.True(Open());
         var battle = new Battle(OldScenes.Rules, [new("player", "You", BattleSide.Party, parts.Session.Current!.Hero with { Hp = 50 }), BattleScenes.Enemy(1, "Bandit")], () => 0.01);
+        // A window that stands open shuts as the battle begins.
+        var log = GameTesting.CaptureLog(() => parts.Ui.Commands.Run(Screens.Shops.ShopScreen.OpenCommand, "general"));
+        Assert.Contains("Info [Shops] General Store in Nowhere: buy, 9 rows; the purse 5 Gold", log);
+        var shop = Assert.Single(parts.Ui.Windows.Layers);
         parts.Session.EnterBattle(battle);
+        Assert.False(parts.Ui.Windows.IsOpen(shop));
         Assert.False(Open());
         while (battle.Current is { IsHero: false })
             battle.EndTurn();

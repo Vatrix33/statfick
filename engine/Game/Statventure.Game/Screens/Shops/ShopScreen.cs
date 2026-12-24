@@ -105,7 +105,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         _anvil!.Kind = kind == ShopKind.Tailor ? ForgeAnvil.Tailor : ForgeAnvil.Smith;
         _anvil.Empty();
         Frame.Open(Render);
-        Log.Info("Shops", $"{TradeRules.NameOf(kind)} in {_place!.Name}: {Shown()}");
+        Log.Info("Shops", $"{TradeRules.NameOf(kind)} in {_place!.Name}: {Shown()}; {towns.PurseSaid}");
     }
 
     /// <summary>What the list shows, as the log says it.</summary>

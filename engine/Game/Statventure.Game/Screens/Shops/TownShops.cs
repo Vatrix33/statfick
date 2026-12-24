@@ -174,6 +174,9 @@ public sealed class TownShops
         return new(Bonuses is { } given ? pack with { Bonuses = given } : pack, rules.Trade);
     }
 
+    /// <summary>The hero's coins as the log names them when a shop opens: "the purse 98 Platinum · 39 Gold" (the end-to-end run reckons with them).</summary>
+    internal string PurseSaid => $"the purse {ShopRules.FormatPrice(ShopRules.WalletValue(_parts!.Session.Current!.Hero.Purse))}";
+
     /// <summary>Puts the goods of now on the shelves here; whether they are new ones.</summary>
     internal bool StockUp()
     {
