@@ -1,0 +1,69 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1300,
+        "frequencyTo": 2700,
+        "sweepTime": 0.095,
+        "q": 2.5
+      },
+      "delay": 0,
+      "attack": 0.025,
+      "level": 0.55,
+      "length": 0.08
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 5200,
+        "q": 1.5
+      },
+      "delay": 0.005,
+      "attack": 0.025,
+      "level": 0.14,
+      "length": 0.06
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 1300,
+        "q": 1
+      },
+      "delay": 0.108,
+      "attack": 0.0005,
+      "level": 1,
+      "length": 0.012
+    },
+    {
+      "source": "sine",
+      "frequency": 210,
+      "frequencyTo": 150,
+      "delay": 0.108,
+      "attack": 0.001,
+      "level": 0.7,
+      "length": 0.045
+    },
+    {
+      "source": "sine",
+      "frequency": 1130,
+      "delay": 0.108,
+      "attack": 0.001,
+      "level": 0.2,
+      "length": 0.05
+    }
+  ],
+  "level": 0.4935,
+  "maxVoices": 4
+}

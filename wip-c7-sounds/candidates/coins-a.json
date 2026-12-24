@@ -1,0 +1,107 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 5000,
+        "q": 0
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.5,
+      "length": 0.005
+    },
+    {
+      "source": "sine",
+      "frequency": 3450,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.5,
+      "length": 0.095
+    },
+    {
+      "source": "sine",
+      "frequency": 5968,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.34,
+      "length": 0.0665
+    },
+    {
+      "source": "sine",
+      "frequency": 8038,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.2,
+      "length": 0.04275
+    },
+    {
+      "source": "sine",
+      "frequency": 260,
+      "frequencyTo": 190,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.5,
+      "length": 0.035
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 5000,
+        "q": 0
+      },
+      "delay": 0.085,
+      "attack": 0.0005,
+      "level": 0.425,
+      "length": 0.005
+    },
+    {
+      "source": "sine",
+      "frequency": 3980,
+      "delay": 0.085,
+      "attack": 0.001,
+      "level": 0.425,
+      "length": 0.15
+    },
+    {
+      "source": "sine",
+      "frequency": 6885,
+      "delay": 0.085,
+      "attack": 0.001,
+      "level": 0.289,
+      "length": 0.105
+    },
+    {
+      "source": "sine",
+      "frequency": 9273,
+      "delay": 0.085,
+      "attack": 0.001,
+      "level": 0.17,
+      "length": 0.0675
+    },
+    {
+      "source": "sine",
+      "frequency": 4001,
+      "delay": 0.085,
+      "attack": 0.001,
+      "level": 0.22,
+      "length": 0.15
+    }
+  ],
+  "level": 0.1217,
+  "maxVoices": 4,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

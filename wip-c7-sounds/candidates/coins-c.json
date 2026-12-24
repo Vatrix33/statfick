@@ -1,0 +1,199 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 3500,
+        "q": 0
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.5,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2900,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.5,
+      "length": 0.06
+    },
+    {
+      "source": "sine",
+      "frequency": 5020,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.3,
+      "length": 0.042
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 3500,
+        "q": 0
+      },
+      "delay": 0.074,
+      "attack": 0.0005,
+      "level": 0.36,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2935,
+      "delay": 0.074,
+      "attack": 0.001,
+      "level": 0.36,
+      "length": 0.046
+    },
+    {
+      "source": "sine",
+      "frequency": 5080,
+      "delay": 0.074,
+      "attack": 0.001,
+      "level": 0.216,
+      "length": 0.0322
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 3500,
+        "q": 0
+      },
+      "delay": 0.124,
+      "attack": 0.0005,
+      "level": 0.26,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2874,
+      "delay": 0.124,
+      "attack": 0.001,
+      "level": 0.26,
+      "length": 0.036
+    },
+    {
+      "source": "sine",
+      "frequency": 4975,
+      "delay": 0.124,
+      "attack": 0.001,
+      "level": 0.156,
+      "length": 0.0252
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 3500,
+        "q": 0
+      },
+      "delay": 0.158,
+      "attack": 0.0005,
+      "level": 0.19,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2952,
+      "delay": 0.158,
+      "attack": 0.001,
+      "level": 0.19,
+      "length": 0.028
+    },
+    {
+      "source": "sine",
+      "frequency": 5110,
+      "delay": 0.158,
+      "attack": 0.001,
+      "level": 0.114,
+      "length": 0.0196
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 3500,
+        "q": 0
+      },
+      "delay": 0.181,
+      "attack": 0.0005,
+      "level": 0.135,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2891,
+      "delay": 0.181,
+      "attack": 0.001,
+      "level": 0.135,
+      "length": 0.022
+    },
+    {
+      "source": "sine",
+      "frequency": 5005,
+      "delay": 0.181,
+      "attack": 0.001,
+      "level": 0.081,
+      "length": 0.0154
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 3500,
+        "q": 0
+      },
+      "delay": 0.197,
+      "attack": 0.0005,
+      "level": 0.1,
+      "length": 0.004
+    },
+    {
+      "source": "sine",
+      "frequency": 2929,
+      "delay": 0.197,
+      "attack": 0.001,
+      "level": 0.1,
+      "length": 0.018
+    },
+    {
+      "source": "sine",
+      "frequency": 5070,
+      "delay": 0.197,
+      "attack": 0.001,
+      "level": 0.06,
+      "length": 0.0126
+    },
+    {
+      "source": "sine",
+      "frequency": 320,
+      "frequencyTo": 240,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.35,
+      "length": 0.025
+    }
+  ],
+  "level": 0.1872,
+  "maxVoices": 4,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}
