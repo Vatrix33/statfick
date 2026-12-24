@@ -152,6 +152,7 @@ public class ApothecaryScreenTests
         w.Stock(new ApothecaryStock { Potions = [Of(Vigor, 2), Of(Viper, 0)] });
         w.OpenApothecary();
         Assert.Equal(["Potion of Lesser Health: Buy", "Potion of Lesser Mana: Buy", "Potion of Health: Buy", "Potion of Mana: Buy", "Draught of Vigor: Buy", "Viper Flask: Sold out (off)"], w.Lines);
+        Assert.Equal([Viper], w.Rows.Where(row => row.HasClass("is-sold-out")).Select(row => row.GetAttribute("data-shop-entry")));
         Assert.Equal("Health and Mana Potions are always in stock. 2 other potions and poisons, restocked every 12 hours.", Line(w));
         var before = w.Now;
         foreach (var owned in new[] { 1, 2, 3 })
@@ -193,9 +194,11 @@ public class ApothecaryScreenTests
     public void WhatIsGoneOrTooDearIsntSold()
     {
         using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (40, 4, 0)));
-        w.Stock(new ApothecaryStock { Potions = [Of(Vigor, 2)], Recipes = [Tonic] });
+        w.Stock(new ApothecaryStock { Potions = [Of(Vigor, 2), Of(Viper, 0)], Recipes = [Tonic] });
         w.OpenApothecary();
         Assert.Equal(["Potion of Lesser Health: Cannot afford (off)", "Potion of Lesser Mana: Buy"], w.Lines[..2]);
+        // Gone comes before too dear.
+        Assert.Equal("Viper Flask: Sold out (off)", w.Lines[^1]);
         // The shelf changed and the window hasn't been told (GM6-P4).
         var before = w.Now;
         w.Stock(new ApothecaryStock { Potions = [Of(Viper, 1)], Recipes = [Catseye] });
@@ -206,6 +209,11 @@ public class ApothecaryScreenTests
         Assert.Equal("Viper Flask: Cannot afford (off)", w.Lines[^1]);
         Assert.Equal(SoundNames.Refused, w.H.Sounds[^1]);
         Assert.Same(before, w.Now);
+        // It is bought from the goods of now, if the hour passed while no window was open.
+        w.H.Key("Escape", "Escape");
+        w.Towns.Minutes = 1440;
+        Assert.NotNull(w.Towns.Buy(ShopKind.Apothecary, Viper));
+        Assert.Equal(StockRules.Window(1440), w.Towns.Herbs.Window);
     }
 
     // ---------- Recipes ----------
@@ -238,6 +246,12 @@ public class ApothecaryScreenTests
         w.Click("#apothecary-brewing-mode");
         Assert.Equal(["Draught of Vigor: View", "Potion of Lesser Health: View", "Potion of Lesser Mana: View", "Catseye Potion: View", "Manaflow Tonic: View"], w.Lines);
         Assert.Equal("Known recipes: 5 of 62", Refresh(w));
+        // And it can be brewed.
+        w.S.Session.Change(save => save with { Hero = ShopWindow.Hero(w.Towns.Look()!.Items.Catalogue.Recipes[Tonic].Ingredients) });
+        w.H.Frame();
+        w.Click(Use(Tonic));
+        w.Click(Brew);
+        Assert.Equal([Tonic], Pack(w));
 
         // Another character hasn't learned them.
         SheetHeroes.OpenNew(w.S);
@@ -262,7 +276,8 @@ public class ApothecaryScreenTests
         Assert.Null(w.Towns.Learn(Vigor));
         w.Towns.Busy = () => false;
         // And it is of the goods of now, if the hour passed while no window was open.
-        w.Towns.Minutes = 720;
+        w.H.Key("Escape", "Escape");
+        w.Stock(new ApothecaryStock { Recipes = [Tonic] });
         w.Towns.Learned = [.. w.Towns.Look()!.Items.Catalogue.Recipes.Keys.Except([Vigor])];
         w.Towns.Minutes = 1440;
         Assert.Null(w.Towns.Learn(Vigor)?.Refusal);
@@ -271,8 +286,8 @@ public class ApothecaryScreenTests
     [Fact]
     public void ADiscountCountsForRecipesToo()
     {
-        // GM6-37: ten times what the potion costs this hero.
-        using var w = new ShopWindow();
+        // GM6-37: ten times what the potion costs this hero. The purse is enough for both only at the lower prices.
+        using var w = new ShopWindow(hero: ShopWindow.Hero(purse: (65, 34, 0)));
         w.Towns.Bonuses = new(DiscountPercent: 10);
         w.Stock(new ApothecaryStock { Potions = [Of(Vigor, 1)], Recipes = [Vigor] });
         w.OpenApothecary();
@@ -284,6 +299,10 @@ public class ApothecaryScreenTests
         var before = ShopRules.WalletValue(w.Now.Purse);
         w.Click(Learn(Vigor));
         Assert.Equal(before - 3150, ShopRules.WalletValue(w.Now.Purse));
+        w.Click("#apothecary-potions-mode");
+        Assert.Equal("Draught of Vigor: Buy", w.Lines[^1]);
+        w.Click(Buy(Vigor));
+        Assert.Equal(0, ShopRules.WalletValue(w.Now.Purse));
     }
 
     [Fact]
@@ -326,7 +345,7 @@ public class ApothecaryScreenTests
         Assert.Equal(["Box 1", "Box 2", "Box 3", "Three ingredients"], Pot(w));
         Assert.Equal(["Meadowmint ×2", "Redcap Berry ×1", "Riverreed ×1", "Cloudbreak Edelweiss ×1"], Herbs(w));
         Assert.Equal((true, true, "Fill all three boxes first.", "The boxes are empty."), (Off(w.Q(Brew)), Off(w.Q(Clear)), w.Q(Brew).GetAttribute("title"), w.Q(Clear).GetAttribute("title")));
-        Assert.Equal("Box 1: empty", w.Q(Box(1)).GetAttribute("aria-label"));
+        Assert.Equal(("Box 1: empty", "cauldron-slot"), (w.Q(Box(1)).GetAttribute("aria-label"), w.Q(Box(1)).ClassName));
         w.Click(Herb(Mint));
         Assert.Equal("Meadowmint placed in box 1.", w.Said);
         Assert.Equal(["Meadowmint", "Box 2", "Box 3", "Add 2 more"], Pot(w));
@@ -347,10 +366,11 @@ public class ApothecaryScreenTests
         w.Click(Box(2));
         Assert.Equal("Cloudbreak Edelweiss taken out of box 2.", w.Said);
         Assert.Equal(["Meadowmint", "Box 2", "Redcap Berry", "Add 1 more"], Pot(w));
+        Assert.True(Off(w.Q(Brew)));
         w.Click(Herb(Reed));
         Assert.Equal("is-success: Riverreed placed. These make Potion of Lesser Health.", w.Said);
         Assert.Equal(["Meadowmint", "Riverreed", "Redcap Berry", "Potion of Lesser Health / These make Potion of Lesser Health"], Pot(w));
-        Assert.True(w.Q(Field).HasClass("is-recognized"));
+        Assert.Equal("cauldron-result is-recognized item-rarity-common", w.Q(Field).ClassName);
         w.Click(Brew);
         // Straight into the pack (GM6-4), and the boxes are empty again.
         Assert.Equal("is-success: The cauldron bubbles: Potion of Lesser Health goes into your pack.", w.Said);
@@ -497,6 +517,10 @@ public class ApothecaryScreenTests
         Assert.Empty(w.Rows);
         Focuses(w, "#apothecary-sell-mode");
         w.Click("#apothecary-brewing-mode");
+        // Another window over it (the settings) empties nothing when it closes.
+        w.H.Ui.Windows.Open(Markup.Element("<div class=\"modal-layer\"><button type=\"button\">Close</button></div>"));
+        w.H.Key("Escape", "Escape");
+        Assert.True(w.Apothecary.IsOpen);
         Assert.Equal(["Meadowmint", "Redcap Berry", "Box 3"], Pot(w)[..3]);
         w.H.Key("Escape", "Escape");
         w.OpenApothecary("brewing");
@@ -558,6 +582,22 @@ public class ApothecaryScreenTests
         Assert.False(w.Asks);
         Assert.Equal([Mint], Pack(w));
         Assert.Equal("is-success: Sold 1 item for 6 Gold · 50 Silver.", w.Said);
+        // Nor when the list was written before it went into the box.
+        Assert.Equal(0, w.Towns.Sell(ShopKind.Apothecary, [Of(Mint, 1)], [Mint])!.Count);
+        Assert.Equal([Mint], Pack(w));
+    }
+
+    [Fact]
+    public void AYesSellsNoCopyThatIsOnlyLeftInABox()
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Mint, Mint], [Mint]));
+        w.OpenApothecary("brewing");
+        w.Click(Herb(Mint));
+        w.Click("#apothecary-sell-mode");
+        w.Click(SellOne(Mint));
+        w.S.Session.Change(save => save with { Hero = ShopWindow.Hero([Mint], [Mint]) });
+        w.Answer();
+        Assert.Equal([Mint], Pack(w));
     }
 
     [Theory]
@@ -614,15 +654,33 @@ public class ApothecaryScreenTests
     {
         using var w = new ShopWindow();
         w.OpenApothecary();
-        var shelf = Goods();
+        var (shelf, hers) = (Goods(), w.Towns.Herbs);
         w.H.Key("Escape", "Escape");
         w.OpenApothecary();
         Assert.Equal(shelf, Goods());
         SheetHeroes.OpenNew(w.S);
         w.OpenApothecary();
+        // Not only those that follow the hero's level.
+        Assert.NotSame(hers, w.Towns.Herbs);
         Assert.NotEqual(shelf, Goods());
 
         List<string?> Goods() => [.. w.Rows.Select(row => row.GetAttribute("data-shop-entry"))];
+    }
+
+    [Fact]
+    public void HerPotionsFollowTheHerosLevel()
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero() with { Level = 60 });
+        var drawn = new List<string>();
+        for (var half = 1; half <= 10; half++)
+        {
+            w.Towns.Minutes = half * 720;
+            w.OpenApothecary();
+            drawn.AddRange(w.Towns.Herbs.Potions.Select(potion => ItemRulesTests.Rules.Get(potion.Item)!.Rarity));
+            w.H.Key("Escape", "Escape");
+        }
+        // At level 60 a rare one is seven times as likely as a common one, at level 1 the other way round and more.
+        Assert.True(drawn.Count(rarity => rarity == "rare") > drawn.Count(rarity => rarity == "common"), string.Join(", ", drawn));
     }
 
     // ---------- What can be reached and read ----------

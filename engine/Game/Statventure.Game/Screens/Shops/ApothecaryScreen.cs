@@ -190,10 +190,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             else if (element.GetAttribute("data-learn-recipe") is { } lesson)
                 Learn(lesson);
             else if (element.GetAttribute("data-use-recipe") is { } recipe)
-            {
-                Frame.Previewed = recipe;
                 Fill((state, learned) => state.Alchemy.Fill(_cauldron, recipe, state.Hero.GearOrEmpty, learned));
-            }
             else if (element.GetAttribute("data-sell-item") is { } one)
                 Sell(SaleScope.One, one);
             else if (element.GetAttribute("data-sell-all-item") is { } copies)
