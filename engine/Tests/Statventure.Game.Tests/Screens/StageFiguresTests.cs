@@ -84,10 +84,26 @@ public class StageFiguresTests(GpuFixture gpu)
         var looks = LookData.Read(data.Data);
         Assert.EndsWith("/human-male-average", b.Figures.Of("player")!.Built.Plan.Body);
         Assert.Equal("elf", StageLooks.Of(b.S.Battle.Find("ally-1")!, null, looks)!.Body[..3]);
+        // (Until GM9 has their own: a wolf a half-beast's, a goblin a hobbit's.)
+        Assert.StartsWith("half-beast-", StageLooks.Of(b.S.Battle.Find("enemy-3")!, null, looks)!.Body);
+        Assert.StartsWith("hobbit-", StageLooks.Of(b.S.Battle.Find("enemy-4")!, null, looks)!.Body);
         Assert.NotEqual(StageLooks.Of(b.S.Battle.Find("enemy-1")!, null, looks)!.Body, StageLooks.Of(b.S.Battle.Find("enemy-2")!, null, looks)!.Body);
         // The page's own shadows and rings give way, and nobody breathes in step.
         Assert.True(b.S.Q("#battle-stage").HasClass("has-figures"));
         Assert.Equal(b.Stage.Actors.Count, b.Stage.Actors.Keys.Select(id => b.Figures.Of(id)!.Moves.Animator.Time).Distinct().Count());
+    }
+
+    [Fact]
+    public void WhoeverIsBuiltAndDressedAlikeSharesASkeletonAndNobodyElse()
+    {
+        using var b = Fought(3, 24);
+        var figures = b.Stage.Actors.Keys.Select(id => b.Figures.Of(id)!.Built).ToList();
+        var alike = figures.GroupBy(figure => string.Join(' ', figure.Plan.GarmentModels.Prepend(figure.Plan.Body))).ToList();
+        Assert.True(alike.Count > 3 && alike.Count < figures.Count);
+        Assert.All(alike, group => Assert.Single(group.Select(figure => figure.Skeleton).Distinct()));
+        Assert.Equal(alike.Count, figures.Select(figure => figure.Skeleton).Distinct().Count());
+        // Each is the body's, with what is worn on it.
+        Assert.All(figures, figure => Assert.True(figure.Skeleton.Model == figure.Actor.Model.Data && figure.Skeleton.Worn.SequenceEqual(figure.Actor.Garments.Select(garment => garment.Model.Data))));
     }
 
     [Fact]
@@ -276,6 +292,12 @@ public class StageFiguresTests(GpuFixture gpu)
         Poses("item", "action", new ItemUsed("player", "enemy-1", new(CauseKind.Item, Viper, "Viper Flask"), 3));
         Poses("drink", "action", new ItemUsed("player", null, new(CauseKind.Item, Health, "Potion"), 3));
         Poses("stumble", "base", new EscapeTried("player", 50, false, 4));
+        // Hurt by its own blow (a foe's thorns), it goes on with it.
+        Report(b, new AttackBegan("player", "enemy-1", 2), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 5, 0, null, Something, "player"), new HpLost("player", 5, 0, null, Something, "enemy-1"));
+        b.H.Wait(39 / 60.0);
+        Assert.Equal(("swing", "idle", "hurt"), (Playing(b, "player", "action"), Playing(b, "player"), Playing(b, "enemy-1")));
+        Rest(b);
+        b.H.Wait(1.5);
         Report(b, new StanceTaken("player", Stance.Guard, 3));
         b.H.Frame();
         b.H.Frame();
@@ -387,6 +409,36 @@ public class StageFiguresTests(GpuFixture gpu)
         time = b.Figures.Of("player")!.Moves.Animator.Time;
         b.H.Wait(.6);
         Assert.Equal(time + .4, b.Figures.Of("player")!.Moves.Animator.Time, .03);
+    }
+
+    [Fact]
+    public void WhatHappenedBehindTheSheetIsOverWhenThePageOpens()
+    {
+        using var b = Fought(1, 2);
+        var time = b.Figures.Of("ally-1")!.Moves.Animator.Time;
+        b.Stage.Close();
+        Hp(b, "ally-1", 0);
+        Report(b, new Fell("ally-1", "enemy-1"));
+        b.Stage.Open();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        // Lying already, not falling now: past the clip's end.
+        Assert.True(b.Figures.Of("ally-1")!.Moves.Fallen);
+        Assert.True(b.Figures.Of("ally-1")!.Moves.Animator.Time > time + 2);
+        // Raised behind it, too.
+        b.Stage.Close();
+        Hp(b, "ally-1", 50);
+        b.Stage.Open();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Assert.False(b.Figures.Of("ally-1")!.Moves.Fallen);
+        // What happens from now on takes its time.
+        time = b.Figures.Of("player")!.Moves.Animator.Time;
+        Hp(b, "player", 0);
+        Report(b, new Fell("player", "enemy-1"));
+        b.H.Wait(.2);
+        Assert.True(b.Figures.Of("player")!.Moves.Fallen);
+        Assert.Equal(time + .2, b.Figures.Of("player")!.Moves.Animator.Time, .04);
     }
 
     [Fact]

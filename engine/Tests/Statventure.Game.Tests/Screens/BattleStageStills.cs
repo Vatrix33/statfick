@@ -134,6 +134,15 @@ public class BattleStageStills(GpuFixture gpu)
             b.H.Wait(35 / 60.0 + after);
         }
         Still("lies", 1440, 950, GameTheme.Light, 2, 3, b => Falls(b, 1.2));
+        // Whoever is marked: a boss, a Sparkling enemy, a stunned one, a summon.
+        Still("marks", 1440, 950, GameTheme.Dark, 0, 1, b =>
+        {
+            b.S.Session.LeaveBattle();
+            var sheet = Enemy(1, "").Sheet;
+            b.S.Fight([new Fighter("enemy-1", "Bandit Captain", BattleSide.Enemies, sheet) { Traits = new() { Boss = true } }, new Fighter("enemy-2", "Goblin", BattleSide.Enemies, sheet) { Traits = new() { Sparkling = true } },
+                new Fighter("enemy-3", "Bandit", BattleSide.Enemies, sheet) { Effects = [new("stun", "Stunned", new BattleEffect.Stun()) { Ends = 99 }] }, new Fighter("summon-1", "Grey Wolf", BattleSide.Party, sheet) { SummonedBy = "player" }]);
+            b.H.Wait(1.5);
+        });
         Still("fades", 1440, 950, GameTheme.Light, 2, 3, b => Falls(b, 34 / 60.0 + .9 + .3));
     }
 }

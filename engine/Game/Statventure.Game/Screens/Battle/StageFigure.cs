@@ -30,7 +30,9 @@ sealed class StageFigure
     static readonly TimingFunction Grows = new(.2f, 1.4f, .4f, 1);
 
     readonly SceneNode _place, _facing;
+    readonly Func<SceneNode, BattleFigure> _play;
     readonly float _side;
+    SceneNode? _own;
     Vector2 _from, _to, _at;
     float _fromScale, _toScale;
     double _moved = BeatTimes.Move, _dodged = BeatTimes.Dodge, _grown = BeatTimes.Appear;
@@ -54,9 +56,6 @@ sealed class StageFigure
         Moves = Begin();
         _yaw = _yawTo = Rests;
     }
-
-    readonly Func<SceneNode, BattleFigure> _play;
-    SceneNode? _own;
 
     public Fighter Fighter { get; }
     public HeroFigure Built { get; }

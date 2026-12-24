@@ -146,9 +146,12 @@ public class BattleStageTests
         Assert.Equal(left, s.Actor("enemy-2").GetStyle("left"));
         Assert.False(s.Actor("ally-1").HasClass("is-fallen"));
         s.Battle.Find("ally-1")!.Sheet = s.Battle.Find("ally-1")!.Sheet with { Hp = 0 };
-        Report(s, new Fell("ally-1", "enemy-2"));
-        Rest(s);
+        // Also while more is still to be shown.
+        Report(s, [new Fell("ally-1", "enemy-2"), .. Enumerable.Repeat(new TurnBegan("enemy-2", 5), 30)]);
         s.H.Wait(3);
+        Assert.False(Stage(s).Idle);
+        Assert.True(s.Actor("ally-1").HasClass("is-fallen"));
+        Rest(s);
         Assert.True(s.Actor("ally-1").HasClass("is-fallen"));
         Assert.Equal(0, Bar(s, "ally-1"));
         // Raised.

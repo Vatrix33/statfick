@@ -269,7 +269,7 @@ sealed class StageFigures : IDisposable
                 break;
             case CueKind.Returns when figure is not null:
                 figure.Moves.Play(BattleMove.Return);
-                figure.Go(Vector2.Zero, Show(stage, "return", "land"), TimingFunction.EaseInOut);
+                figure.Go(Vector2.Zero, At(stage, "return", "land"), TimingFunction.EaseInOut);
                 figure.Look(null);
                 break;
             case CueKind.Shows:
@@ -281,7 +281,7 @@ sealed class StageFigures : IDisposable
         }
     }
 
-    static double Show(BattleStage stage, string clip, string marker) => stage.Show.Times.At(clip, marker);
+    static double At(BattleStage stage, string clip, string marker) => stage.Show.Times.At(clip, marker);
 
     void Begins(BattleBeat beat, StageFigure figure, BattleStage stage)
     {
@@ -294,7 +294,7 @@ sealed class StageFigures : IDisposable
                 if (beat.Ranged)
                     break;
                 figure.Moves.Play(BattleMove.Advance);
-                figure.Go(way.Goes, Show(stage, "advance", "step2"), TimingFunction.EaseInOut);
+                figure.Go(way.Goes, At(stage, "advance", "step2"), TimingFunction.EaseInOut);
                 break;
             case BeatKind.Item:
                 figure.Moves.Play(BattleMove.Item);
@@ -322,8 +322,8 @@ sealed class StageFigures : IDisposable
     {
         switch (e)
         {
-            // (Whoever strikes doesn't flinch in the middle of it, and whoever falls falls.)
-            case HpLost { Amount: > 0 } lost when lost.Fighter != beat.Fighter && !part.Events.Any(other => other is Fell fell && fell.Fighter == lost.Fighter):
+            // (Whoever strikes doesn't flinch in the middle of it; whoever falls of it, the next event says so.)
+            case HpLost { Amount: > 0 } lost when lost.Fighter != beat.Fighter:
                 Of(lost.Fighter)?.Moves.Play(part.Blow is StrikeLanded { Critical: true } landed && landed.Target == lost.Fighter ? BattleMove.CriticalHurt : BattleMove.Hurt);
                 break;
             case StrikeMissed missed:

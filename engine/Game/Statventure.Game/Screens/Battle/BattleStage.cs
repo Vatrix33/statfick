@@ -41,8 +41,9 @@ sealed class StageActor(Fighter fighter, UiElement element)
 /// <summary>
 /// The battlefield (GM5 step C4; Docs/Game/Combat.md, "How it works"; the old <c>battle-stage.js</c>): the fighters at their
 /// places (<see cref="BattlePlaces"/>) with their plates, what the rules reported played as beats
-/// (<see cref="BattleShow"/>), the numbers that float up, the banners; their figures are <see cref="StageFigures"/>'. <see cref="Render"/> writes the battle as it is; the
-/// bars, who has fallen and who has come follow the beats, and are the battle's own once nothing is left to show.
+/// (<see cref="BattleShow"/>), the numbers that float up, the banners; their figures are <see cref="StageFigures"/>'.
+/// <see cref="Render"/> writes the battle as it is; the bars, who has fallen and who has come follow the beats, and are the
+/// battle's own once nothing is left to show.
 /// </summary>
 sealed class BattleStage : IUiFrameClient
 {

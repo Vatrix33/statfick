@@ -170,7 +170,7 @@ public class BattleShowTests
         Assert.True(_show.Brings("wolf") && !_show.Brings("a"));
         _show.Advance(.1);
         Assert.True(_show.Brings("wolf"));
-        _show.Skip();
-        Assert.False(_show.Brings("wolf"));
+        _show.Advance(.1);
+        Assert.True(_show.Busy && !_show.Brings("wolf"));
     }
 }
