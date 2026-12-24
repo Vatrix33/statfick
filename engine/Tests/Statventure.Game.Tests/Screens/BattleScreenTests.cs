@@ -243,7 +243,7 @@ public class BattleScreenTests
         // The same elements as before, so nothing that moves or has the focus begins anew.
         Assert.Same(archer, s.Actor("enemy-2"));
         Assert.Same(hero, s.Q("#combat-player [data-combat-target=\"player\"]"));
-        var place = BattlePlaces.Of(BattleSide.Enemies, 0, 1, s.Q("#battle-stage").ClientWidth, s.Q("#battle-stage").ClientHeight);
+        var place = BattlePlaces.Of(BattleSide.Enemies, [1], s.Q("#battle-stage").ClientWidth, s.Q("#battle-stage").ClientHeight)[0];
         Assert.Equal(place.Left, float.Parse(archer.GetStyle("left")!.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture), 2);
         // The one left is the target now; the companion lies there.
         Assert.True(archer.HasClass("is-targeted"));

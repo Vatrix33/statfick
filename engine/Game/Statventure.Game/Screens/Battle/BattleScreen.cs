@@ -389,10 +389,11 @@ public sealed partial class BattleScreen : IGameScreen
         foreach (var side in new[] { BattleSide.Party, BattleSide.Enemies })
         {
             var there = Standing(battle, side).ToList();
+            var places = BattlePlaces.Of(side, [.. there.Select(_ => 1f)], width, height);
             for (var i = 0; i < there.Count; i++)
                 if (_actors.TryGetValue(there[i].Id, out var actor))
                 {
-                    var place = BattlePlaces.Of(side, i, there.Count, width, height);
+                    var place = places[i];
                     foreach (var (name, value) in new[] { ("left", place.Left), ("top", place.Top), ("width", place.Width), ("height", place.Height), ("--feet-x", place.Feet.X), ("--feet-y", place.Feet.Y) })
                         actor.SetStyle(name, SheetTexts.Number(Math.Round(value, 3)) + "px");
                     actor.SetStyle("--sprite-scale", SheetTexts.Number(Math.Round(place.Scale, 4)));
