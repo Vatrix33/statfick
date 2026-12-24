@@ -327,7 +327,7 @@ the user's go, its questions asked first (GP-6).
     statuses and 12 reactions, items in battle, loot, EXP and defeat, the ordinary AI, a battle saved and resumed;
     port task 15's weather in battle (GP-10): a battle starts in the weather where it starts, with its effects.
   - Started 2026-12-23 on the user's go, in a cloud session: its design doc `Docs/Game/Combat.md` (the rules first, which
-    wait for neither GM3 nor GM4), GM5-1 to GM5-54 answered the same day ("Decisions for GM5").
+    wait for neither GM3 nor GM4), GM5-1 to GM5-56 answered the same day ("Decisions for GM5").
   - The battle screen (the 3D stage view; no classic view, GM5-1), formations, the humanoid clips at work, the battle's
     effects, status looks, the battle settings, Dev Mode's combat setup.
 - [ ] **GM6 Towns: the shops, the Apothecary and resting:**
@@ -1666,7 +1666,7 @@ and part of `battle-effects.js`; 24 new status and reaction rules; the battle's 
 
 **Decisions for GM5 (the user, 2026-12-23, the question tool, a cloud session, on the user's go for GM5; GP-6).** The four
 questions of this plan and a detail round on the old battle's faults and the weather. In full, with the options not taken,
-in `Docs/Game/Combat.md`, "Decisions". Forty-seven of the fifty-four are the recommended option (GM5-16 to GM5-54 came
+in `Docs/Game/Combat.md`, "Decisions". Forty-nine of the fifty-six are the recommended option (GM5-16 to GM5-56 came
 from the steps, the same day).
 - GM5-1 **The battle views, not the recommendation: the 3D stage only.** The classic card view and its setting aren't
   ported; the written history stays as the stage's log.
@@ -1701,6 +1701,7 @@ from the steps, the same day).
 - GM5-45 to GM5-54 **The battle's screen:** short reasons on grey buttons, "Locked during a battle" on every control, the hero is "You", a line of EXP each;
   after an escape or defeat a window with "Continue" and enemies who go on while the sheet is open, up to the player's turn (both not the
   recommendation); then "Return to combat" pulses and says "Your turn".
+- GM5-55, GM5-56 A fallen enemy falls, lies there for a moment and fades out, heroes stay lying; the Bloodmoon Chalice drinks from Exsanguinate too.
 
 **Open questions for the user.** None.
 
@@ -3011,7 +3012,7 @@ their milestones (GM1-6).
 - GM5-2 A battle on save or quit. Answered: resumed.
 - GM5-3 Statuses and reactions. Answered: on the figure, icons and bursts.
 - GM5-4 Battle sounds. Answered: the full set.
-- GM5-5 to GM5-54 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
+- GM5-5 to GM5-56 GM5's detail round and the steps' questions, answered: "Decisions for GM5".
 - GM6-1 The rooms. Answered: finished pictures per room and time of day.
 - GM6-2 Town sounds. Answered: coins, anvil, cauldron, door.
 - GM6-3 to GM6-14 and GM6-16 to GM6-45 GM6's detail round and the steps' questions, answered: "Decisions for GM6". GM6-15 How many pictures of each room (open).

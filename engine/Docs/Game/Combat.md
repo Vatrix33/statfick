@@ -131,6 +131,13 @@ Ten from step C2, the battle's screen (the same day), all but two the recommende
 - **GM5-52 "Retaliate?": "Retaliate focused (Recommended)",** on the right; "Decline" on the left.
 - **GM5-54 The text "Combat rules": "Corrected (Recommended)":** the old one, with the sentences that aren't true any more rewritten.
 
+Two asked before the night of 2026-12-23, for the stage (step C4) and the Chalice:
+
+- **GM5-55 A fallen enemy on the stage: "Falls, lies, fades out (Recommended)".** It falls with its clip, lies there for a moment and fades away; heroes
+  stay lying, since they can be raised. (Not lying to the battle's end; not gone in a flash, as in the old game.)
+- **GM5-56 The Bloodmoon Chalice and Exsanguinate: "Yes, it heals (Recommended)".** It drinks from all damage its bearer's spells do, the bleeding dealt
+  at once included, as built (GM5-P17). (The question described the bleeding as one of later turns; the user was told what it is right after.)
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
@@ -198,7 +205,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 - **GM5-P17 Statuses and reactions, from the approved list's words and the repo's form:** of two Burnings the larger replaces the smaller with its own turns,
   a smaller one does nothing; Flash Freeze only when the spell's own Chill takes hold; the folders `data/battle/statuses|reactions` and
   the kinds "Status" and "Reaction".
-  A Bloodmoon Chalice drinks from the bleeding Exsanguinate deals, as from all its bearer's spells do (GM5-18).
+  A Bloodmoon Chalice drinks from the bleeding Exsanguinate deals, as from all its bearer's spells do (GM5-18; the user confirmed it, GM5-56).
 
 ### Told, not asked
 
