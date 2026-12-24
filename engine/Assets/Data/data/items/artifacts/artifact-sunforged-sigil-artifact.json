@@ -9,7 +9,7 @@
   "name": "Sunforged Sigil",
   "rarity": "legendary",
   "priceSilver": 38000,
-  "description": "Weapon power +22%, weapon hit chance +15 and critical chance +8.",
+  "description": "Weapon power +22%, weapon Accuracy +15 and critical chance +8.",
   "effects": [
     {
       "$type": "effect.weapon-power-percent",

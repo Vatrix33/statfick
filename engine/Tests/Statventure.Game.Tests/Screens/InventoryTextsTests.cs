@@ -276,7 +276,8 @@ public partial class InventoryTextsTests
 
     /// <summary>
     /// The potions' Use, in packs of heroes who gain something from all, from none, from some, and one drunk (GM6 step B5). What the
-    /// port says otherwise: no Use for the three cures (GM6-12), and that nothing heals an undead (fault A 5).
+    /// port says otherwise: no Use for the three cures (GM6-12), that nothing heals an undead (fault A 5), "Consumable · Potion"
+    /// (GM6-65), and a Use that would do nothing says why when it is pressed (GM6-62).
     /// </summary>
     [Fact]
     public void APotionIsUsedAsInTheOldPack()
@@ -284,7 +285,7 @@ public partial class InventoryTextsTests
         var cases = Part("potions").ToList();
         Assert.Equal(12, cases.Count);
         using var window = new Window();
-        var (cures, undead) = (0, 0);
+        var (cures, undead, kinds, off) = (0, 0, 0, 0);
         foreach (var (input, output) in cases)
         {
             window.Open(input);
@@ -306,6 +307,17 @@ public partial class InventoryTextsTests
                 cures++;
                 return "";
             });
+            // Its kind is what it is used as (GM6-65); a Use that would do nothing can be pressed (GM6-62).
+            old = OldKind().Replace(old, match =>
+            {
+                kinds++;
+                return $"{match.Groups[1].Value}{ItemRules.ItemKindLabel(ItemRulesTests.Rules.GetOrUnavailable(match.Groups[2].Value))}\"";
+            });
+            old = UseTurnedOff().Replace(old, match =>
+            {
+                off++;
+                return $"<button aria-disabled=\"true\" {match.Groups[1].Value} {match.Groups[2].Value}>";
+            });
             if (window.S.Session.Current!.Hero.Race == "undead")
                 old = HealthRefused().Replace(old, match =>
                 {
@@ -317,10 +329,17 @@ public partial class InventoryTextsTests
         }
         // Three in each of the five packs with all of them; five Health Potions of each undead, and the Panacea of the one full of Mana.
         Assert.Equal((15, 11), (cures, undead));
+        Assert.True(kinds >= 60 && off >= 30, $"{kinds} kinds, {off} buttons");
     }
 
     [GeneratedRegex("<button [^\n]*data-use-item=\"consumable-(antidote|clarity-draught|purging-elixir)\"[^\n]*>\n\"Use\"\n</button>\n")]
     private static partial Regex UseOfACure();
+
+    [GeneratedRegex("(data-item-id=\"(consumable-[^\"]+)\"(?:(?!data-item-id=).)*?\"· )Consumable\"", RegexOptions.Singleline)]
+    private static partial Regex OldKind();
+
+    [GeneratedRegex("<button (class=\"spell-use-button item-use-button\" data-use-item=\"[^\n\"]*\") disabled=\"\" ([^\n]*)>")]
+    private static partial Regex UseTurnedOff();
 
     [GeneratedRegex("<button [^\n]*data-use-item=\"consumable-(potion-of-(\\w+-)?health|panacea)\"[^\n]* title=\"Already at full strength\"")]
     private static partial Regex HealthRefused();

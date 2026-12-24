@@ -181,15 +181,16 @@ static class InventoryMarkup
     }
 
     /// <summary>
-    /// "Use" (GM6 step B5): the hero drinks the potion. When that would do nothing it is grey, and its tooltip says why: the rules'
-    /// sentence without its full stop, as the old one's. (Before it stood the list of who drinks, <c>item-use-target</c>, when there
-    /// were companions: GM11.)
+    /// "Use" (GM6 step B5): the hero drinks the potion. When that would do nothing it looks off, and its tooltip says why: the rules'
+    /// sentence without its full stop, as the old one's. It can be pressed all the same and then says it aloud (GM6-62; the
+    /// cauldron's way, GM6-47); only a battle turns it off (GM6-59). (Before it stood the list of who drinks,
+    /// <c>item-use-target</c>, when there were companions: GM11.)
     /// </summary>
     static string Use(GameItem item, InventoryState state)
     {
         var why = state.Potions.WhyNot(item.Id, companion: null, state.Hero, companions: [])?.Message.TrimEnd('.');
         return $"<button class=\"spell-use-button item-use-button\" type=\"button\" data-use-item=\"{E(item.Id)}\"" +
-            $"{(state.InBattle ? state.Locked : why is null ? $" title=\"{UseNow}\"" : $" title=\"{E(why)}\" disabled")}>Use</button>";
+            $"{(state.InBattle ? state.Locked : why is null ? $" title=\"{UseNow}\"" : $" title=\"{E(why)}\" aria-disabled=\"true\"")}>Use</button>";
     }
 
     /// <summary>The tooltip of a potion that can be drunk now.</summary>

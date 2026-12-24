@@ -7,7 +7,7 @@
   "name": "Steady Eye Lens",
   "rarity": "uncommon",
   "priceSilver": 2000,
-  "description": "Weapon hit chance +10.",
+  "description": "Weapon Accuracy +10.",
   "effects": [
     {
       "$type": "effect.weapon-hit-flat",

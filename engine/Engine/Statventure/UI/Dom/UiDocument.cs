@@ -38,6 +38,13 @@ public sealed partial class UiDocument
     public UiElement Body { get; }
     public StyleEngine Styles { get; } = new();
     public AnimationEngine Animations { get; }
+    /// <summary>
+    /// Whether only a pointer that moves brings a tooltip (off, as in Chromium; the game's GM6-66). On, a
+    /// text that comes under a resting pointer, because its control changed, appeared or was scrolled
+    /// there, waits until the pointer has moved. The text the pointer moved to shows after its half
+    /// second as ever, also when its control is written anew meanwhile, and goes when it changes.
+    /// </summary>
+    public bool TooltipsNeedMoves { get; init; }
     /// <summary>The window has the system's focus (else :focus matches nothing and the caret hides).</summary>
     public bool WindowFocused { get; private set; } = true;
 

@@ -33,10 +33,14 @@ sealed class OldGameReference
 
     /// <summary>
     /// Texts the user has changed since: the results are read with the new ones in their place, so whatever shows them is compared
-    /// as before. Healing gear counts outside a battle too and says so (GM6-13, GM6-23, 2026-12-23).
+    /// as before. Healing gear counts outside a battle too and says so (GM6-13, GM6-23, 2026-12-23); what changes Accuracy says
+    /// "Accuracy", which isn't the hit chance (GM6-64, 2026-12-24): two consumables, four artifacts, and an effect in words.
     /// </summary>
     public static readonly IReadOnlyList<(string Old, string New)> Reworded =
-        [("Healing you receive in battle", "Healing you receive"), ("Every heal you cause in battle", "Every heal you cause")];
+    [
+        ("Healing you receive in battle", "Healing you receive"), ("Every heal you cause in battle", "Every heal you cause"),
+        ("% hit chance", "% Accuracy"), ("eapon hit chance +", "eapon Accuracy +"), ("ranged hit chance +", "ranged Accuracy +"),
+    ];
 
     /// <summary>A text of the old game's as the port has it now.</summary>
     public static string Reword(string text) => Reworded.Aggregate(text, (now, change) => now.Replace(change.Old, change.New));

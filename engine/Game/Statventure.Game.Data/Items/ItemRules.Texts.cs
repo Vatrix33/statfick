@@ -39,13 +39,25 @@ public sealed partial class ItemRules
     /// <summary>The old <c>itemTypeLabel</c> (3735–3738).</summary>
     public static string ItemTypeLabel(string type) => EffectLabels.ItemTypeLabel(type);
 
-    /// <summary>The old <c>itemKindLabel</c> (3741–3743): a forged piece's type name, a rune's kind, else its type's label.</summary>
+    /// <summary>
+    /// The old <c>itemKindLabel</c> (3741–3743): a forged piece's type name, a rune's kind, else its type's label; a consumable's is
+    /// what it is used as (GM6-65; the old rows said "Consumable · Consumable").
+    /// </summary>
     public static string ItemKindLabel(GameItem item) => item.Forge switch
     {
         ForgeWeaponItem { Forged: { } forged } => forged.TypeName,
         ForgeArmorItem { Forged: { } forged } => forged.TypeName,
         ForgeRuneItem rune when item.Category == "rune" => rune.KindName,
-        _ => ItemTypeLabel(item.Type),
+        _ => item.Consumable is { } consumable ? ConsumableUse(consumable) : ItemTypeLabel(item.Type),
+    };
+
+    /// <summary>What a consumable is used as: "Potion", "Poison", "Trap", and Camping Supplies' "Supplies".</summary>
+    static string ConsumableUse(ItemConsumable consumable) => consumable.Use switch
+    {
+        ItemConsumable.Potion => "Potion",
+        ItemConsumable.Poison => "Poison",
+        ItemConsumable.Trap => "Trap",
+        _ => "Supplies",
     };
 
     /// <summary>The old <c>itemCategoryLabel</c> (3745–3751).</summary>

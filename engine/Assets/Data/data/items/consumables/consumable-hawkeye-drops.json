@@ -7,7 +7,7 @@
   },
   "name": "Hawkeye Drops",
   "rarity": "common",
-  "description": "+10% hit chance with weapons. Lasts 3 turns.",
+  "description": "+10% Accuracy with weapons. Lasts 3 turns.",
   "priceSilver": 350,
   "use": "potion",
   "resource": "none",

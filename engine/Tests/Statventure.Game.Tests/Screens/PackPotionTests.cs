@@ -1,9 +1,12 @@
+using System.Numerics;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Screens.Inventory;
+using Statventure.Game.Settings;
 using Statventure.Game.Sounds;
 using Statventure.UI.Dom;
+using Statventure.UI.Style;
 
 namespace Statventure.Game.Tests;
 
@@ -22,9 +25,9 @@ public class PackPotionTests
     /// </summary>
     sealed class Pack : IDisposable
     {
-        public Pack(IReadOnlyList<string> pack, Func<ActorSheet, ActorSheet>? hero = null, string filter = "all")
+        public Pack(IReadOnlyList<string> pack, Func<ActorSheet, ActorSheet>? hero = null, string filter = "all", GameTheme? theme = null)
         {
-            S = new ScreensHarness(InventoryScreenFixtures.Width, InventoryScreenFixtures.Height);
+            S = new ScreensHarness(InventoryScreenFixtures.Width, InventoryScreenFixtures.Height, theme: theme);
             Screen.Attach(S.Parts);
             H.Frame();
             var alrik = SheetHeroes.Played(SheetHeroes.Context(H), "human") with { Gear = new ActorGear { Items = pack } };
@@ -47,8 +50,12 @@ public class PackPotionTests
         public UiElement Use(string id) => Row(id).Descendants().Single(e => e.HasClass("item-use-button"));
         public UiElement Select(string id) => Row(id).Descendants().Single(e => e.HasClass("item-select-button"));
 
-        /// <summary>Whether a potion can be drunk, and its tooltip.</summary>
-        public (bool, string?) Says(string id) => (!Use(id).IsDisabled, Use(id).GetAttribute("title"));
+        /// <summary>Whether a potion's Use looks as if it can be drunk, and its tooltip. It can always be pressed and have the focus.</summary>
+        public (bool, string?) Says(string id)
+        {
+            Assert.False(Use(id).IsDisabled);
+            return (Use(id).GetAttribute("aria-disabled") != "true", Use(id).GetAttribute("title"));
+        }
 
         /// <summary>The line under the list: its state and its words.</summary>
         public string Said => S.Q("#inventory-status") is var line ? line.ClassName.Replace("spellbook-status", "").Trim() + ": " + line.TextContent : "";
@@ -75,8 +82,8 @@ public class PackPotionTests
         string[] potions = [Panacea, .. from size in new[] { "lesser-", "", "greater-", "superior-", "ultimate-" } from what in new[] { "health", "mana" } select $"consumable-potion-of-{size}{what}"];
         Assert.Equal(potions.Order(StringComparer.Ordinal), drunk.Order(StringComparer.Ordinal));
         // Beside the star, and nothing to put on.
-        Assert.Equal(["Potion of Health×1UncommonConsumable· Consumable", "☆", "Use"], t.Row(Health).Descendants().Where(e => e.Tag == "button").Select(e => e.TextContent));
-        Assert.Equal(["Antidote×1CommonConsumable· Consumable", "☆"], t.Row("consumable-antidote").Descendants().Where(e => e.Tag == "button").Select(e => e.TextContent));
+        Assert.Equal(["Potion of Health×1UncommonConsumable· Potion", "☆", "Use"], t.Row(Health).Descendants().Where(e => e.Tag == "button").Select(e => e.TextContent));
+        Assert.Equal(["Antidote×1CommonConsumable· Potion", "☆"], t.Row("consumable-antidote").Descendants().Where(e => e.Tag == "button").Select(e => e.TextContent));
     }
 
     [Fact]
@@ -126,7 +133,7 @@ public class PackPotionTests
     }
 
     [Fact]
-    public void AButtonThatWouldDoNothingIsGreyAndSaysWhy()
+    public void AButtonThatWouldDoNothingLooksOffAndItsTooltipSaysWhy()
     {
         using var t = new Pack([Health, Mana, Panacea], hero => hero with { Hp = 227 });
         Assert.Equal((Full, Now, Now), (t.Says(Health), t.Says(Mana), t.Says(Panacea)));
@@ -142,23 +149,75 @@ public class PackPotionTests
         Assert.Equal((false, "Potions can't heal you, and your Mana is full"), t.Says(Panacea));
     }
 
+    /// <summary>GM6-62: by the pointer and by the key, as often as it is pressed; nothing is drunk.</summary>
     [Fact]
-    public void WhateverTheButtonShowsNothingIsDrunkForNothing()
+    public void AButtonThatWouldDoNothingSaysWhyWhenItIsPressed()
     {
-        using var t = new Pack([Health], hero => hero with { Hp = 227 });
+        using var t = new Pack([Health, Mana, Panacea]);
+        t.S.Session.Change(save => save with { Hero = save.Hero with { Race = "undead", Hp = 40, Mana = 9999 }, Look = SheetHeroes.Look("undead") });
         var hero = t.Hero;
-        t.Use(Health).RemoveAttribute("disabled");
-        t.H.Sounds.Clear();
-        var log = GameTesting.CaptureLog(() => t.H.Click(t.Use(Health)));
-        t.H.Frame();
-        Assert.Equal("is-error: Already at full strength.", t.Said);
-        Assert.Equal([SoundNames.Refused], t.H.Sounds);
-        Assert.Same(hero, t.Hero);
-        Assert.DoesNotContain(log, line => line.Contains("full strength", StringComparison.Ordinal));
+        void Refused(string id, string why, Action press)
+        {
+            t.Screen.SetStatus("");
+            t.H.Sounds.Clear();
+            Assert.DoesNotContain(GameTesting.CaptureLog(press), line => line.Contains(why, StringComparison.Ordinal));
+            t.H.Frame();
+            Assert.Equal($"is-error: {why}.", t.Said);
+            // The refusal's sound alone, not the press's too.
+            Assert.Equal([SoundNames.Refused], t.H.Sounds);
+            Assert.Same(t.Use(id), t.Focused);
+            Assert.Equal((false, why), t.Says(id));
+            Assert.Same(hero, t.Hero);
+        }
+        Refused(Health, "Potions can't heal you", () => t.H.Click(t.Use(Health)));
+        Refused(Health, "Potions can't heal you", t.Enter);
+        Refused(Health, "Potions can't heal you", t.Enter);
+        Refused(Mana, "Already at full strength", () => t.H.Click(t.Use(Mana)));
+        Refused(Panacea, "Potions can't heal you, and your Mana is full", () => t.H.Click(t.Use(Panacea)));
+    }
+
+    /// <summary>GM6-66: the last sip under a resting pointer brings no tooltip over the list; a move does.</summary>
+    [Fact]
+    public void TheTooltipOfAUseThatTurnedOffWaitsForAMove()
+    {
+        using var t = new Pack([Health, Health], hero => hero with { Hp = 200 });
+        t.H.Click(t.Use(Health));
+        Assert.Equal(Full, t.Says(Health));
+        t.H.Wait(2);
+        Assert.Null(t.S.Find("sv-tooltip"));
+        t.H.Move(t.H.Middle(t.Use(Health)) + new Vector2(2, 0));
+        t.H.Wait(1);
+        Assert.Equal("Already at full strength", t.S.Q("sv-tooltip").TextContent);
+    }
+
+    /// <summary>Faint, and the pointer on it lights nothing up: it looks as it does without it, but for its cursor.</summary>
+    [Theory]
+    [InlineData(GameTheme.Light)]
+    [InlineData(GameTheme.Dark)]
+    public void AButtonThatWouldDoNothingIsFaintUnderThePointerToo(GameTheme theme)
+    {
+        using var t = new Pack([Health], hero => hero with { Hp = 227 }, theme: theme);
+        string Look(float opacity)
+        {
+            // The buttons light up over 140 ms.
+            t.H.Wait(0.3);
+            var style = t.Use(Health).Style!;
+            Assert.Equal(opacity, style.Opacity);
+            Assert.Equal(opacity == 1 ? "pointer" : "not-allowed", style.Cursor);
+            return $"{style.BorderTopColor}; {style.Color}; {style.BackgroundColor}; {string.Join(", ", style.BackgroundImages.Select(image => $"{image.Kind} {image.Angle} {string.Join(" ", image.Stops)}"))}; {string.Join<ShadowValue>(", ", style.BoxShadows)}";
+        }
+        t.H.Move(new(2, 2));
+        var off = Look(0.45f);
+        t.H.Move(t.H.Middle(t.Use(Health)));
+        Assert.Equal(off, Look(0.45f));
+        t.S.Session.Change(save => save with { Hero = save.Hero with { Hp = 20 } });
+        Assert.NotEqual(off, Look(1));
+        t.H.Move(new(2, 2));
+        Assert.Equal(off, Look(1));
     }
 
     [Fact]
-    public void TheFocusStaysOnUseWhileItCanBePressed()
+    public void TheFocusStaysOnUseWhileThereIsACopy()
     {
         using var t = new Pack([Health, Panacea, Health, Health], hero => hero with { Hp = 60 });
         t.Select(Health).Focus();
@@ -168,10 +227,12 @@ public class PackPotionTests
         t.Enter();
         Assert.Equal([Panacea, Health], t.Items);
         Assert.Equal(227, t.Hero.Hp);
-        // Full now: on the row, whose button is off. The key drinks nothing more, and nothing of the row below.
+        // Full now: the key drinks nothing more, and nothing of the row below, but says why.
         Assert.Equal(Full, t.Says(Health));
-        Assert.Same(t.Select(Health), t.Focused);
+        Assert.Same(t.Use(Health), t.Focused);
         t.Enter();
+        Assert.Equal("is-error: Already at full strength.", t.Said);
+        Assert.Same(t.Use(Health), t.Focused);
         Assert.Equal([Panacea, Health], t.Items);
         Assert.Equal("Potion of Health", t.Shown);
     }

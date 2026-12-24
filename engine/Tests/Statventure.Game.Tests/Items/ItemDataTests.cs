@@ -131,7 +131,8 @@ public class ItemDataTests
             var record = items.Consumables[id];
             if (OldItemFiles.Cures.TryGetValue(id, out var text))
                 record = record with { Description = text, OutsideBattle = true };
-            if (ForgeOldForms.Difference(OldEffects.ComparableApplied(raw), ItemOldForms.Consumable(id, record)) is { } difference)
+            using var reworded = JsonDocument.Parse(OldGameReference.Reword(raw.GetRawText()));
+            if (ForgeOldForms.Difference(OldEffects.ComparableApplied(reworded.RootElement), ItemOldForms.Consumable(id, record)) is { } difference)
                 Assert.Fail($"the consumable {id} isn't its old entry: {difference}");
         }
         Assert.Equal(ids, items.Consumables.Keys);

@@ -13,7 +13,7 @@
     2000,
     36000
   ],
-  "description": "Melee weapons gain {amount}% hit chance. After a melee hit, take {amount2}% less damage until your next turn, plus {amount2}% per rarity of the weapon above Common. Repeated hits refresh, rather than stack, the protection.",
+  "description": "Melee weapons gain {amount}% Accuracy. After a melee hit, take {amount2}% less damage until your next turn, plus {amount2}% per rarity of the weapon above Common. Repeated hits refresh, rather than stack, the protection.",
   "effects": [
     {
       "$type": "effect.weapon-hit-percent",

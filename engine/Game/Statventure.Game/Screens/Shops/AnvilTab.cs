@@ -227,8 +227,10 @@ sealed class AnvilTab
         var (spec, offer) = (SpecOf(state, piece), anvil.Offer(party.Purse, piece.Id, _parts));
         var chosen = With(spec, _parts);
         _described = [.. chosen.Parts.Select((_, index) => state.Items.Forge.DescribePart(chosen, index))];
-        return AnvilMarkup.Stage(state.Items.GetOrUnavailable(piece.Id), piece.Place, _described, [.. chosen.Parts.Zip(spec.Parts, (now, own) => now != own)],
-            offer.Id is { } id ? state.Items.GetOrUnavailable(id) : null, offer, _open);
+        var item = state.Items.GetOrUnavailable(piece.Id);
+        var becomes = offer.Id is { } id ? state.Items.GetOrUnavailable(id) : null;
+        return AnvilMarkup.Stage(item, piece.Place, _described, [.. chosen.Parts.Zip(spec.Parts, (now, own) => now != own)],
+            becomes, becomes is null ? null : anvil.ChangedParts(item, becomes), offer, _open);
     }
 
     static ForgeSpec SpecOf(ShopState state, AnvilPiece piece) => state.Items.Get(piece.Id)!.ForgedSpec!;

@@ -41,9 +41,9 @@ public class UiTooltipTests
         }
     }
 
-    static Page Load(string html, int width = 400, int height = 300)
+    static Page Load(string html, int width = 400, int height = 300, bool needMoves = false)
     {
-        var document = new UiDocument(TestFonts.Library);
+        var document = new UiDocument(TestFonts.Library) { TooltipsNeedMoves = needMoves };
         document.SetViewport(width, height);
         document.AddStylesheet(Css);
         Markup.SetInnerHtml(document.Body, html);
@@ -226,5 +226,152 @@ public class UiTooltipTests
         page.Move(170, 20);
         page.Run(0.6);
         Assert.Null(page.Text);
+    }
+
+    // ---------- Only after a move (UiDocument.TooltipsNeedMoves; the game's, not Chromium's) ----------
+
+    const string OneButton = """<div id="a" style="left: 0; top: 0"><b id="b">text</b></div>""";
+
+    static UiElement A(Page page) => page.Document.GetElementById("a")!;
+
+    static void Press(Page page, float x, float y)
+    {
+        page.Input.PointerDown(new Vector2(x, y), MouseButton.Left);
+        page.Input.PointerUp(new Vector2(x, y), MouseButton.Left);
+    }
+
+    /// <summary>What a press does to its button under the resting pointer: it gets a title, and other words.</summary>
+    static void TurnOff(Page page, string why)
+    {
+        A(page).SetAttribute("title", why);
+        A(page).AppendText(" more");
+        page.Run(1);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ATextThatComesUnderARestingPointerWaitsForAMove(bool needMoves)
+    {
+        // (Below its words, which change.)
+        var page = Load(OneButton, needMoves: needMoves);
+        page.Move(20, 45);
+        Press(page, 20, 45);
+        TurnOff(page, "Off now");
+        Assert.Equal(needMoves ? null : "Off now", page.Text);
+        // However often the page changes, and though the window reports the pointer again where it is.
+        A(page).AppendText(" and more");
+        page.Move(20, 45);
+        page.Run(1);
+        Assert.Equal(needMoves ? null : "Off now", page.Text);
+        page.Move(21, 45);
+        page.Run(0.45);
+        Assert.Equal(needMoves ? null : "Off now", page.Text);
+        page.Run(0.1);
+        Assert.Equal("Off now", page.Text);
+        // At the pointer where it is now.
+        Assert.Equal(new Vector2(needMoves ? 21 : 20, 45), page.Input.TooltipAnchor);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhatAppearsOrIsScrolledUnderARestingPointerWaitsForAMoveToo(bool needMoves)
+    {
+        var page = Load("""
+            <div id="list" style="left: 0; top: 0; height: 100px; overflow-y: scroll">
+              <section style="height: 100px">plain</section><section title="Second" style="height: 100px">text</section><section style="height: 200px">plain</section>
+            </div>
+            """, needMoves: needMoves);
+        page.Move(20, 20);
+        page.Run(1);
+        page.Document.GetElementById("list")!.ScrollTop = 100;
+        page.Run(1);
+        Assert.Equal(needMoves ? null : "Second", page.Text);
+        Markup.SetInnerHtml(page.Document.Body, """<div title="New" style="left: 0; top: 0">text</div>""");
+        page.Run(1);
+        Assert.Equal(needMoves ? null : "New", page.Text);
+        page.Move(20, 21);
+        page.Run(0.6);
+        Assert.Equal("New", page.Text);
+    }
+
+    /// <summary>A pointer that came to rest on a text gets its tooltip and keeps it, though the page changes all the while.</summary>
+    [Fact]
+    public void TheTextThePointerMovedToShowsWhereItRests()
+    {
+        var page = Load("""<div id="a" title="Here" style="left: 0; top: 0">text</div><div id="c" style="left: 150px; top: 0">0</div>""", needMoves: true);
+        page.Move(20, 20);
+        for (var i = 1; i <= 4; i++)
+        {
+            page.Run(0.12);
+            page.Document.GetElementById("c")!.TextContent = i.ToString();
+            // Written anew with the same words, as a list whose other rows change.
+            var old = A(page);
+            old.Parent!.InsertBefore(Markup.Element("""<div id="a" title="Here" style="left: 0; top: 0">text</div>"""), old);
+            old.Remove();
+        }
+        Assert.Null(page.Text);
+        page.Run(0.05);
+        Assert.Equal("Here", page.Text);
+        Assert.Equal(new Vector2(20, 20), page.Input.TooltipAnchor);
+        page.Document.GetElementById("c")!.TextContent = "later";
+        page.Run(1);
+        Assert.Equal("Here", page.Text);
+    }
+
+    [Fact]
+    public void AShownTextThatChangesUnderARestingPointerGoesUntilAMove()
+    {
+        var page = Load("""<div id="a" title="Before" style="left: 0; top: 0">text</div>""", needMoves: true);
+        page.Move(20, 20);
+        page.Run(0.6);
+        Assert.Equal("Before", page.Text);
+        TurnOff(page, "After");
+        Assert.Null(page.Text);
+        // The first one again is another change.
+        TurnOff(page, "Before");
+        Assert.Null(page.Text);
+        page.Move(20, 22);
+        page.Run(0.6);
+        Assert.Equal("Before", page.Text);
+        A(page).RemoveAttribute("title");
+        A(page).AppendText(" more");
+        page.Run(0.1);
+        Assert.Null(page.Text);
+    }
+
+    [Fact]
+    public void ComingBackIntoTheWindowIsAMove()
+    {
+        var page = Load(OneButton, needMoves: true);
+        page.Move(20, 20);
+        Press(page, 20, 20);
+        TurnOff(page, "Off now");
+        Assert.Null(page.Text);
+        page.Input.PointerLeave();
+        page.Run(0.1);
+        page.Move(20, 20);
+        page.Run(0.6);
+        Assert.Equal("Off now", page.Text);
+    }
+
+    /// <summary>Moves the page didn't see (a scrollbar held and let go elsewhere) count.</summary>
+    [Fact]
+    public void AMoveWithAScrollbarHeldCounts()
+    {
+        var page = Load("""
+            <div id="list" style="left: 0; top: 0; overflow-y: scroll"><section style="height: 400px"></section></div>
+            <div title="Beside" style="left: 150px; top: 0"></div>
+            """, needMoves: true);
+        page.Move(95, 15);
+        page.Input.PointerDown(new Vector2(95, 15), MouseButton.Left);
+        page.Move(170, 20);
+        page.Input.PointerUp(new Vector2(170, 20), MouseButton.Left);
+        page.Document.GetElementById("list")!.AppendText("more");
+        page.Run(1);
+        page.Move(170, 20);
+        page.Run(1);
+        Assert.Equal("Beside", page.Text);
     }
 }

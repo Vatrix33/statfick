@@ -333,8 +333,9 @@ public partial class ShopReferenceTests
 
     /// <summary>
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
-    /// goods (a countdown now, GM6-26, shorter than the old line), why nothing can be sold at once, which the button says itself
-    /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), and the line for messages.
+    /// goods (a countdown now, GM6-26, shorter than the old line, and without capitals, GM6-67), why nothing can be sold at once, which the button says itself
+    /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), what a
+    /// piece that keeps its name becomes (its new parts now, GM6-55), and the line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, JsonElement state)
     {
@@ -343,8 +344,15 @@ public partial class ShopReferenceTests
             slot.TextContent = "Choose a piece from the list on the left";
         if (w.S.Find(".reforge-reason") is { TextContent: "Choose a new part first." } reason)
             reason.Remove();
+        if (w.S.Find(".reforge-result") is { } result && result.TextContent.StartsWith("New: ", StringComparison.Ordinal))
+        {
+            var old = Result().Match(state.GetProperty("markup").GetString()!).Groups[1].Value;
+            Assert.Contains($"<strong>{w.Q(".reforge-piece-name").Children.OfType<UiText>().Select(text => text.Text.Trim()).Single(text => text.Length > 0)}</strong>", old);
+            Markup.SetInnerHtml(result, old);
+        }
         Assert.Equal("New goods in 2 hours", w.Q("#shop-refresh").TextContent);
         w.Q("#shop-refresh").TextContent = Refresh().Match(state.GetProperty("markup").GetString()!).Groups[1].Value;
+        w.Q("#shop-refresh").SetAttribute("style", "text-transform: uppercase");
         if (w.Q("#shop-sell-unfavorited") is { TextContent: "No non-favorites to sell" } nothing)
             nothing.TextContent = "Sell all non-favorites";
         if (w.Q("#shop-status").TextContent.Length == 0)
@@ -353,6 +361,9 @@ public partial class ShopReferenceTests
 
     /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5).</summary>
     const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; }";
+
+    [GeneratedRegex("<p class=\"reforge-result\">(.+?)</p>")]
+    private static partial Regex Result();
 
     [GeneratedRegex("id=\"shop-refresh\">([^<]+)<")]
     private static partial Regex Refresh();

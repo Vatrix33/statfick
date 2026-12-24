@@ -323,6 +323,18 @@ public class ShopScreenTests
 
     // ---------- Goods that change ----------
 
+    /// <summary>GM6-67: in all four shops the countdown reads as it is written; the old game's style gives it capitals.</summary>
+    [Fact]
+    public void TheCountdownHasNoCapitals()
+    {
+        foreach (var shop in new[] { "blacksmith", "tailor", "general", "apothecary" })
+        {
+            using var w = new ShopWindow();
+            var countdown = (shop == "apothecary" ? w.OpenApothecary() : w.Open(shop)).Q($"#{w.Prefix}-refresh");
+            Assert.Equal(("New goods in 2 hours", Statventure.Text.TextTransform.None), (countdown.TextContent, countdown.Style!.TextTransform));
+        }
+    }
+
     [Theory]
     [InlineData("buy")]
     [InlineData("sell")]

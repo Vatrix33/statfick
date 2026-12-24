@@ -1861,7 +1861,7 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, the chosen looks and sounds are on** (the same cloud session): a battle shows a blow, Burning, Steam and a fall drawn on paper and has its 33 sounds. A critical blow holds the stage for .12 s now.
   Tests on lavapipe only, at `035db03f`: the classes the change touches and those around them (Statventure.Tests: the packs, the editor's game views, all of the audio, 1,192; Statventure.Game.Tests: battle screen, shops, settings, catalogue and
   sounds, 503), all passed. Broken on purpose: 6 rules, all noticed. Then both whole suites (11,810 and 3,845): six
-  failed, all known ones of that machine. Not run: the GPU, Windows.
+  failed, all known ones of that machine. The parts of `end-to-end.sh` with the battles and the town, on a build of its own: 114 of 114. Not run: the GPU, Windows, a package.
 - **2026-12-24, a guard's knock and the traps by kind** (the same cloud session; not heard in a battle on a real device, not run on Windows or the user's PC): the battle has 37 sounds.
 - **2026-12-24, the answers in the log, the words and the rules** (the same cloud session; not run on Windows or the user's PC): GM5-61, 62, 69, 74, 78, 97, 102.
 - **2026-12-24, the answers for the stage** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-86, 87, 91, 94, 95. A battle needs `models-mannequins.pak` until GM9.

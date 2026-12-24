@@ -126,11 +126,11 @@ public class AnvilTabTests
         Assert.Equal("Click part 2 or part 3 on the anvil to see every part that can take its place.", w.Q(List).TextContent);
         w.Click(Part(1));
         Pick(w, "Damascus Steel", "Dwarven");
-        Assert.Equal("Rare Critical Gold-Manyullin Alloy Compound Bow Your pack; 2* Becomes Rare Critical Gold-Manyullin Alloy Compound Bow; 18 Gold; ", Stage(w));
+        Assert.Equal("Rare Critical Gold-Manyullin Alloy Compound Bow Your pack; 2* New: Damascus Steel Reinforcement; 18 Gold; ", Stage(w));
         w.Click(Part(2));
         Pick(w, "Golden Thread", "Elven");
         var said = Stage(w);
-        Assert.StartsWith("Rare Critical Gold-Manyullin Alloy Compound Bow Your pack; 2* 3* Becomes Rare ", said);
+        Assert.StartsWith("Rare Critical Gold-Manyullin Alloy Compound Bow Your pack; 2* 3* New: Damascus Steel Reinforcement, Golden Thread ", said);
         w.Click(Part(2));
         var before = w.Now;
         w.Click(Commit);
@@ -355,34 +355,87 @@ public class AnvilTabTests
         }
     }
 
+    /// <summary>GM6-55: a piece that keeps its name says which parts are new, in the message's words; one that doesn't, what it becomes.</summary>
+    [Fact]
+    public void APieceThatKeepsItsNameShowsItsNewParts()
+    {
+        const string axe = "weapon-forged-greataxe-20-hfdam-elque-abrei-s0";
+        using var w = Smith([axe]);
+        string Line() => Text(w.Q(".reforge-result"));
+        w.Lay(axe);
+        Assert.Null(w.S.Find(".reforge-result"));
+        w.Choose(1, "Iron", "Roundtable");
+        Assert.Equal("New: Iron Pommel", Line());
+        w.Choose(2, "Boreum", "Dwarven");
+        Assert.Equal("New: Iron Pommel, Boreum Long Handle", Line());
+        Assert.Equal("Iron Pommel, Boreum Long Handle", Text(w.Q(".reforge-result strong")));
+        w.Choose(1, "Quenchwood", "Elven");
+        Assert.Equal("New: Boreum Long Handle", Line());
+        w.Choose(2, "Reinforced Wood", "Abyss");
+        Assert.Null(w.S.Find(".reforge-result"));
+        w.Choose(1, "Quenchwood", "Dwarven");
+        Assert.Equal("New: Quenchwood Pommel by Dwarven", Line());
+        w.Choose(1, "Quenchwood", "Elven");
+        w.Choose(2, "Quenchwood", "Elven");
+        Assert.Equal("Becomes Uncommon Empowered Damascus Steel Greataxe", Line());
+    }
+
     /// <summary>GM6-20: beside a changed inscription a plainer handle makes the reforge cheaper: the saving, and under it what it all costs. Only a caster's anvil has such (GM7).</summary>
     [Fact]
     public void APartThatSavesSaysWhatItAllCosts()
     {
         var staff = "weapon-forged-staff-20-abhem1-ctbir-elblk";
-        using var w = new ShopWindow(hero: ShopWindow.Hero([staff]));
-        var frame = new ShopFrame(w.S.Parts.Ui, "institute", "Close", "Tabs", [new("reforge", "Reforge")]);
-        var tab = new AnvilTab(w.S.Parts.Ui, frame, w.Towns, (_, _) => { }) { Kind = ForgeAnvil.Institute };
-        frame.Open(() => tab.Render());
-        Press(Slot);
-        Press($"[data-reforge-piece=\"player|{staff}|spare\"]");
-        Press(Part(2));
-        Press("#institute-stock-list .reforge-option:not(.is-previewed) button");
-        Press(Part(1));
+        using var w = Institute(staff, out var frame, out var press);
+        press(Part(2));
+        press("#institute-stock-list .reforge-option:not(.is-previewed) button");
+        press(Part(1));
         var prices = frame.List.ElementChildren.Select(row => In(row, ".shop-row-price")).ToList();
-        Assert.Contains(prices, price => price.TextContent == "−10 Gold · 80 Silver7 Gold · 20 Silver in all" && price.ElementChildren.Single() is { Tag: "small", TextContent: "7 Gold · 20 Silver in all" });
+        Assert.Contains(prices, price => price.TextContent == "−10 Gold · 80 SilverTotal 7 Gold · 20 Silver" && price.ElementChildren.Single() is { Tag: "small", TextContent: "Total 7 Gold · 20 Silver" });
         Assert.All(prices, price => Assert.Equal(price.TextContent.StartsWith('−'), price.ElementChildren.Any()));
         // Small, on a line of its own under the saving.
         var saving = prices.First(price => price.ElementChildren.Any());
         var total = saving.ElementChildren.Single();
         Assert.Equal(11, total.Style!.FontSize);
         Assert.True(total.GetBoundingClientRect().Top > saving.GetBoundingClientRect().Top + saving.Style!.FontSize, $"{total.GetBoundingClientRect()} {saving.GetBoundingClientRect()}");
+    }
 
-        void Press(string selector)
+    /// <summary>GM6-55: a staff's rarity is its handle's, which its name doesn't say: another is shown before the new parts.</summary>
+    [Fact]
+    public void ANewRarityIsShownWithTheNewParts()
+    {
+        const string staff = "weapon-forged-staff-20-abhem1-ctbir-elblk";
+        using var w = Institute(staff, out var frame, out var press);
+        press(Part(1));
+        var before = In(frame.Layer, ".reforge-piece-name .rarity-tag").TextContent;
+        var seen = new HashSet<bool>();
+        foreach (var key in frame.List.ElementChildren.Where(row => !row.HasClass("is-previewed")).Select(row => row.GetAttribute("data-shop-entry")).ToList())
         {
-            In(frame.Layer, selector).Click();
-            w.H.Frame();
+            if (frame.List.ElementChildren.All(row => row.GetAttribute("data-shop-entry") != key))
+                press(Part(1));
+            var row = frame.List.ElementChildren.Single(row => row.GetAttribute("data-shop-entry") == key);
+            var (rarity, material) = (In(row, ".rarity-tag").TextContent, ShopWindow.Name(row));
+            press($"[data-reforge-choose=\"{key}\"]");
+            Assert.StartsWith(rarity == before ? $"New: {material} " : $"New: {rarity} {material} ", Text(In(frame.Layer, ".reforge-result")));
+            seen.Add(rarity == before);
         }
+        Assert.Equal(2, seen.Count);
+    }
+
+    /// <summary>The Institute's anvil (GM7) with a staff on it; <paramref name="press"/> clicks what is in its window.</summary>
+    static ShopWindow Institute(string staff, out ShopFrame frame, out Action<string> press)
+    {
+        var w = new ShopWindow(hero: ShopWindow.Hero([staff]));
+        var window = frame = new ShopFrame(w.S.Parts.Ui, "institute", "Close", "Tabs", [new("reforge", "Reforge")]);
+        var tab = new AnvilTab(w.S.Parts.Ui, frame, w.Towns, (_, _) => { }) { Kind = ForgeAnvil.Institute };
+        frame.Open(() => tab.Render());
+        press = selector =>
+        {
+            In(window.Layer, selector).Click();
+            w.H.Frame();
+        };
+        press(Slot);
+        press($"[data-reforge-piece=\"player|{staff}|spare\"]");
+        return w;
     }
 
     // ---------- The parts' cards ----------

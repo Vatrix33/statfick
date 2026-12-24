@@ -14,6 +14,7 @@ namespace Statventure.UI.Dom;
 /// below), and keeps it until the text changes; a press hides it until the text under the pointer
 /// changes, a key press until the next text change, the wheel and leaving the window hide it.
 /// The tooltip is an &lt;sv-tooltip&gt; element in the top layer (game-styled; a plain look by default).
+/// <see cref="UiDocument.TooltipsNeedMoves"/> parts from Chromium: what comes under a resting pointer waits for a move.
 /// </summary>
 public sealed partial class UiInput
 {
@@ -27,6 +28,8 @@ public sealed partial class UiInput
     string _lastTipText = "";
     UiNode? _lastTipNode;
     bool _didRequestNonEmptyTip;
+    // Whether the pointer moved to another point (or into the window) since the page last looked under it.
+    bool _tipMoved = true;
 
     // The window's side: the text the page set, whether the pointer is over the window, and the
     // tooltip state (TooltipStateManager): its text, whether one is pending or shown, the timer, the place.
@@ -54,6 +57,7 @@ public sealed partial class UiInput
     /// <summary>A real mouse move reached the window (before the page sees it): TooltipController::OnMouseEvent.</summary>
     void TooltipPointerMoved(Vector2 position)
     {
+        _tipMoved |= position != _lastMouseLocation;
         _lastMouseLocation = position;
         // No tooltips while a button is held.
         if (TooltipPending)
@@ -179,9 +183,13 @@ public sealed partial class UiInput
     /// The page handled a move (or a fake one after a change under the pointer): ChromeClient's
     /// UpdateTooltipUnderCursor — the text under the pointer, passed on when the point or the text
     /// changed (cleared first when the same text comes from another node; nothing over a scrollbar).
+    /// With <see cref="UiDocument.TooltipsNeedMoves"/> another text under a pointer that didn't move
+    /// counts as none until it moves.
     /// </summary>
     void PageTooltipUnderCursor(Vector2 position, HitResult? hit)
     {
+        var moved = _tipMoved || !_document.TooltipsNeedMoves;
+        _tipMoved = false;
         if (_document.OverViewportScrollbars(position) || (hit is { Box.IsScrollContainer: true } && _document.ScrollbarAt(position) is not null))
         {
             ClearPageTooltip();
@@ -191,6 +199,12 @@ public sealed partial class UiInput
         var text = TitleOf(hit?.Element) ?? DefaultToolTip(hit?.Element) ?? "";
         if (_lastTipPoint == position && _lastTipText == text)
             return;
+        if (!moved)
+        {
+            // The old text is no longer there; the new one is passed on with the next move.
+            ClearPageTooltip();
+            return;
+        }
         if (node != _lastTipNode && _lastTipText.Length > 0 && text == _lastTipText)
             ClearPageTooltip();
         _lastTipPoint = position;

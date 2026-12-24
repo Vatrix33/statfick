@@ -14,6 +14,10 @@ namespace Statventure.Game.Screens.Shops;
 /// when a press turns it off: a brew empties the boxes under Brew, an ingredient's last copy goes into a box (fault A 19). The
 /// boxes, the pot and the two buttons stay the same elements while the window lives; only the ingredients are written again.
 /// </para>
+/// <para>
+/// While the pot bubbles after a brew, what was brewed comes up over it (GM6-48; the old pot held the potion until it was fetched,
+/// GM6-4): its picture, for the eye alone, since the message names it. (The cauldron's model, step C3, will do it another way.)
+/// </para>
 /// </summary>
 sealed class CauldronPanel
 {
@@ -23,7 +27,7 @@ sealed class CauldronPanel
 
     readonly ShopFrame _frame;
     readonly List<UiElement> _boxes;
-    readonly UiElement _field, _brew, _clear, _pack;
+    readonly UiElement _brewed, _field, _brew, _clear, _pack;
     int _bubbling;
 
     public CauldronPanel(ShopFrame frame)
@@ -32,7 +36,7 @@ sealed class CauldronPanel
         Element = Markup.Element(Html);
         UiElement Find(string attribute) => Element.Descendants().First(e => e.HasAttribute(attribute));
         _boxes = [.. Element.Descendants().Where(e => e.HasAttribute("data-cauldron-slot"))];
-        (_field, _brew, _clear, _pack) = (Find("data-cauldron-field"), Find("data-cauldron-brew"), Find("data-cauldron-clear"), Find("data-cauldron-pack"));
+        (_brewed, _field, _brew, _clear, _pack) = (Find("data-cauldron-brewed"), Find("data-cauldron-field"), Find("data-cauldron-brew"), Find("data-cauldron-clear"), Find("data-cauldron-pack"));
         foreach (var (box, index) in _boxes.Select((box, index) => (box, index)))
             box.AddEventListener("click", _ => BoxPressed?.Invoke(index));
         _brew.AddEventListener("click", _ => BrewPressed?.Invoke());
@@ -56,7 +60,7 @@ sealed class CauldronPanel
         "<ellipse cx=\"100\" cy=\"46\" rx=\"70\" ry=\"13\" fill=\"#3e3c3a\" stroke=\"#121010\" stroke-width=\"3\"/>" +
         "<ellipse class=\"cauldron-brew\" cx=\"100\" cy=\"47\" rx=\"60\" ry=\"9\"/>" +
         "<path d=\"M52 132L40 148M148 132L160 148\" stroke=\"#121010\" stroke-width=\"5\"/></svg>" +
-        "<div data-cauldron-field></div></div>" +
+        "<span data-cauldron-brewed aria-hidden=\"true\"></span><div data-cauldron-field></div></div>" +
         "<div class=\"cauldron-actions\"><button type=\"button\" class=\"cauldron-action cauldron-brew-button\" data-cauldron-brew>Brew</button><button type=\"button\" class=\"cauldron-action\" data-cauldron-clear>Clear</button></div>" +
         "<div class=\"cauldron-pack\" data-cauldron-pack></div></section>";
 
@@ -86,6 +90,9 @@ sealed class CauldronPanel
         Write(_field, makes is not null ? $"<span class=\"cauldron-result-art\">{Picture(makes)}</span><strong>{E(makes.Name)}</strong><small>These make {E(makes.Name)}</small>"
             : missing == 0 ? "<strong>No known recipe</strong><small>These three make nothing you know</small>"
             : $"<small>{(missing == AlchemyRecipe.Boxes ? "Three ingredients" : $"Add {missing} more")}</small>");
+        // What the full boxes make takes the room over the pot.
+        if (missing == 0)
+            LetBrewedGo();
         SetOff(_brew, missing > 0, "Fill all three boxes first.");
         SetOff(_clear, missing == AlchemyRecipe.Boxes, "The boxes are empty.");
         ShowPack(state.Alchemy.Loose(cauldron, state.Hero.GearOrEmpty), limitless, state);
@@ -119,15 +126,24 @@ sealed class CauldronPanel
         button.SetAttribute("title", off ? why : null);
     }
 
-    /// <summary>The pot bubbles for a moment: something was brewed.</summary>
-    public void Bubble()
+    /// <summary>The pot bubbles for a moment, and <paramref name="made"/> comes up over it: it was brewed.</summary>
+    public void Bubble(GameItem made, bool limitless)
     {
         var document = Element.Document!;
+        // A picture of its own each time, so that a second one comes up anew.
+        _brewed.ClassName = "cauldron-brewed " + RarityClass(made, limitless);
+        _frame.ShowPart(_brewed, Picture(made), _ => made);
         Element.AddClass(BubblingClass);
         document.ClearTimeout(_bubbling);
         _bubbling = document.SetTimeout(Rest, BubblingMilliseconds);
     }
 
-    /// <summary>The pot stands still again.</summary>
-    public void Rest() => Element.RemoveClass(BubblingClass);
+    /// <summary>The pot stands still again, with nothing over it.</summary>
+    public void Rest()
+    {
+        Element.RemoveClass(BubblingClass);
+        LetBrewedGo();
+    }
+
+    void LetBrewedGo() => _frame.ShowPart(_brewed, "", _ => null);
 }

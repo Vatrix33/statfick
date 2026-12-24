@@ -3,8 +3,8 @@
    after the sheets before it. */
 
 /* When the next goods come, in the ink of the line it stands in: game.css gives it one that can't be read on the dark room
-   (fault T 15). */
-#shop-refresh { color: inherit; }
+   (fault T 15). Without capitals, as at the Apothecary's (GM6-67). */
+#shop-refresh { color: inherit; text-transform: none; }
 
 /* Messages have a line of their own, so that none moves the panels (fault A 22): one line of text and the line's padding. */
 :root .shop-hall .shop-status { min-height: calc(1.5em + 16px); }
