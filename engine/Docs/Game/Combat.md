@@ -166,6 +166,23 @@ other options, and where to change it:
 | GM5-77 | Do enemies use a rare item for a small gain? | yes, as in the old game, when it is worth more than 1 | only for a real gain (above 10; a good blow is worth 60 and more) | `Mind.Least` |
 | GM5-78 | Do enemies without spells drink Mana potions? | with little Mana and nothing better to do, as in the old game | never | `Judgement.Mana` |
 | GM5-79 | "Reads an intent" (a class skill) | says what the target would do first in its next turn, as it will start; nothing if it loses it | from how it stands now (old) | `Battle.Minds.cs`, `IntentOf` |
+| GM5-80 | When does the next enemy act, now that the last action takes time to be seen? (GM5-51: 650 ms after it, whatever is open) | once it was seen, after the old game's .42 s (a turn's first action) or .26 s; behind the sheet or without animations .65 s after the last | a fixed .65 s, the beats cut short by the next · .65 s after the last was seen | `StagePace.Pause`, `BattleScreen.GoOn` |
+| GM5-81 | How long a blow takes | as long as its approved clip: seen after .58 s, the next after .88 s (the old game: .7 s in all) | the clips played a quarter faster on the stage | `BeatTimes`, `StagePace.Rate` |
+| GM5-82 | When the question, the rewards and "Battle over" open | once all was seen; the end of a battle takes 1.2 s after the last fall | at once, over the stage still playing · after .4 s | `BeatTimes.Finish`, `BattleScreen.AskThePlayer` |
+| GM5-83 | The others' places when an enemy has fallen | they keep them, as in the old game's capture; a summon's place closes | they close up each time | `BattleStage.HasPlace` |
+| GM5-84 | The camera | it never moves | it draws a little nearer at a critical blow and at the end · it leans toward whoever has the turn | `BattleView.Camera` |
+| GM5-85 | How long a fallen enemy lies and fades (GM5-55) | .9 s and .6 s | twice as long · until the next enemy's turn | `BeatTimes.Lies`, `Fades` |
+| GM5-86 | How far the figures are turned to the viewer | 24° | not at all (a pure side view) · 45° | `StageFigure.Toward` |
+| GM5-87 | The names in a crowd (more than about 12 a side) lie over each other, as in the old game | left so | only the pointed-at, targeted and acting fighter's plate shows its name · bars without names | `battle.css`, `BattleStage.Render` |
+| GM5-88 | The ink of small figures (a small window, a crowd): 3.5 px as everywhere, heavy at that size | left so | thinner with the figure, down to 2 px | `StageFigures.Open` (the view's style) |
+| GM5-89 | Two blows in one attack (two weapons) | struck one after the other at the foe | home between them, as in the old game | `BeatTimes.Attack` |
+| GM5-90 | Whoever drinks a potion | drinks, whatever the potion | drinks only Health and Mana potions, as in the old game; others: the item's pose | `BattleBeats`, `Drunk` |
+| GM5-91 | "Victory" and "Defeat" on the stage | 2.4 s, as the old style sheet has them (its script took them away after 1.4 s) | 1.4 s | `BeatTimes.LastBanner` |
+| GM5-92 | A fighter raised | stands at once | a clip of its own (new: Blender) · it fades in standing | `StageFigure.Rise` |
+| GM5-93 | A Sparkling enemy | the old motes and golden name; no glow | a golden glow or ring as well (with D1's sample) | `game.css`, `StageFigures` |
+| GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks` |
+| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.Head` |
+| GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` |
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -246,7 +263,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-57 to GM5-79 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
+GM5-57 to GM5-96 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -455,7 +472,7 @@ but for the GPU run.
 | **C1** | **Done 2026-12-23.** Captures of the old battle's stage view in 40 states | S | | yes |
 | **C2** | **Done 2026-12-24.** The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test; the sheet and the inventory locked | L | A9, C1 | yes |
 | C3 | The log: its sentences, toasts, the history that opens and pins | S | C2 | yes |
-| C4 | The stage: formations, camera, beats, floating numbers, turn list, banners | L | B1, C2 | yes |
+| **C4** | **Done 2026-12-24.** The stage: formations, camera, beats, floating numbers, turn list, banners | L | B1, C2 | yes |
 | C5 | The battle's settings: pace, speed, animations | S | C3, C4 | yes |
 
 ### Wave D: looks and sounds (each a sample first, approved, then the rest)
@@ -502,10 +519,10 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | | the other seven | GM6 |
 | `enemy-healing` | enemies healed at a fifth, rounding, items, artifacts, life-steal, regeneration | A4, A5, A10 ✓ |
 | | class skills | A8, GM8; phases: GM9 |
-| `small-changes` | `runTargetHighlightChecks` | C4; its checks of the classic view fall away (GM5-1) |
+| `small-changes` | `runTargetHighlightChecks` | C4 ✓ (marker, ring and plate); its checks of the classic view fell away (GM5-1) |
 | | `runDragonbloodDropChecks` | GM9; the others done in GM1 to GM3 |
 | `bloody-mary` | the combat part (crits against a kind of foe, the Blood ward) | A4, A10 ✓; the shop GM6 |
-| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9 ✓; the mark on the figure C4 |
+| `new-masterworks` | `checkSparklingEnemies`, `checkSparklingRewards`, `checkTreasureSeeker` (battle silver) | A9 ✓; the mark on the figure C4 ✓ (the old motes and the golden name; a glow around the figure: D1) |
 | | `checkMoneyshot`, `checkNobleHero`, `checkHexbaneCoat` | A4; a spell's reflection with GM7 |
 | | `checkSparklingChance`, `checkSparklingEncounterScreen` | GM4, GM9 |
 | | `checkLament`, `checkShadowCrystal` | GM7, GM9 |
@@ -1224,7 +1241,7 @@ plate says "Bandit Captain"; the sentences follow GM5-14.
 | `statuses` | buff, guard, mark, poison, debuffs, stun as icons over the figures; "Barkskin Tonic · 3 turn(s) · Guard …" cut off on the card; a companion fallen | statuses on the figure too, new ones (GM5-3); "for 1 turn" (GM5-14) |
 | `boss` | Juila: her season's badge, a sprite she called, two rows of icons | GM13 to GM16 bring the bosses; "Enemy summon-1 gains …" (GM5-14) |
 | `field` | four of the party and a summoned Water Spirit against eight | |
-| `fallen` | a companion down, a slain enemy gone and the rest moved together | |
+| `fallen` | a companion down, a slain enemy gone, the others at their places | |
 | `crowd` | fifty goblins in four rows, plates over each other | the formation is C4's |
 | `toasts` | on an enemy's turn: a single line left, the red edge of a blow | |
 | `log-open`, `log-pinned` | the history under the pointer; pinned | the sentences (GM5-14) |
@@ -1332,7 +1349,7 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
 | For | What |
 | --- | --- |
 | C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it. The log's place in the page (`#battle-log`), the speed button, the banner and the announcer aren't in the markup yet |
-| C4 | `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
+| C4 | Done ("Step C4"); it took: `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
 | A10 | Done: `Mind.Act` decides for them (`EnemyStandIn` is gone) |
 | A11 | the battle isn't in the save: closing the game or the character ends it, the hero as the last action left them, the loot not taken lost |
 | GM4 | between the end and "Continue" the hero is free (`InBattle` is false, `Battle` still there): what must wait until the result was seen asks `Session.Battle`. After `Defeat`: the way to a settlement, and the sentence's end "You were returned to …" (`BattleTexts.Result`); starting a battle: `EnterBattle` |
@@ -1372,6 +1389,92 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
 
 Not run: Windows, the user's PC, the whole suite.
 
+### Step C4: the battle's stage (2026-12-24)
+
+`Game/Statventure.Game/Screens/Battle/` (its style: `Assets/UI/styles/battle.css` over the old rules of `game.css`). The screen (step C2) tells the
+stage what the rules reported; the stage plays it. Nothing here changes a battle.
+
+| File | What it is |
+| --- | --- |
+| `BattlePlaces` | where everybody stands, px of the stage: the old formations for 1 to 8 a side, two staggered rows up to fifty |
+| `BattleView` | the camera, and the ground behind those px |
+| `BattleBeats` | the rules' events as beats |
+| `BeatTimes`, with `StagePace` | when everything happens, and how fast: **the only place with times** |
+| `BattleShow` | the queue of beats on a clock of its own |
+| `StageSign` | what floats up for an event |
+| `BattleStage` | the plates, bars, numbers and banners; who came and who is gone |
+| `StageFigures`, `StageFigure` | the 3D scene; one fighter's figure in it |
+| `StageGround`, `StageLooks`, `StageFaces` | the plain ground and the rings; whose figure looks how; the faces of the turn list and the cards |
+
+**The camera never moves**, as the old stage's never did (and as Docs/Renderer-3D.md has battles): orthographic, from the side, 16° down. So the old
+stage's ground (from 47 % to 90 % of its height) is a real one, and a place in px is one point on it. A human's body is as high as the old
+drawn one, everybody else's as large as it is beside it (Q83): a figure's size is its body's height over the average man's, and the places go by it.
+A stage of another size shows the same height of the world; a wider one more at its sides.
+
+**Beats.** An action and everything that came of it is one beat: a turn's beginning, an attack with its blows, an item, a drink, a skill, a stance,
+meditation, a flight or a failed one, the end; what nobody did (poison, a trap) is a loose one. An answer to a blow is an attack of its own. A beat has *cues*
+(`CueKind`): it begins, a blow is struck, a shot flies, what came of it is seen, the fighter goes home. The clips' own markers say when
+(read from the library; `BeatTimes.Frames` are the game's), and what the old stage waited afterwards follows.
+
+- An attack from near: the dash (18 frames), the blow, .3 s; the way back goes on under the next beat. Two blows of one attack are struck without
+  going home between them. From afar: the shot's flight as in the old stage (.16 to .38 s by the way).
+- The bars, the numbers, who fell and who came follow the beats; everything else on the page is written at once. When nothing is left
+  (`Idle`, `Rested`), the stage is what the battle is.
+- **At any moment** the rest may be shown at once (`BattleShow.Skip`) or dropped (`Clear`: the page is hidden). Speed up, no animations and the system's reduced
+  motion skip every beat: the numbers still float. Without animations and with reduced motion the figures stand quite still.
+- **Hidden, nothing is played** (GM5-51: the enemies go on behind the sheet). When the page opens again, everybody is where the battle has them.
+- **Who the player doesn't move** acts once everything before was seen, 420 ms after its turn began and 260 ms from one action to the next, as in the old
+  game; unseen or without animations 650 ms after the last (`StagePace.Pause`). The question, the rewards and the result also wait for the stage.
+
+**The figures** are `BattleFigure`s (step B1) of the fighter's look and gear. Until GM9 has enemies' own, `StageLooks` gives them a preset of their
+race (a goblin a hobbit's, a wolf a half-beast's, else a human's), three in turn. They look 24° toward the viewer, turn to their foe, stop where their
+weapon reaches it (`BattleStage.ReachOf`: a hand .75 m, a stab 1 m, a swing 1.35 m), step aside from a miss, are dazed while stunned. Each breathes at a
+time of its own. **A fallen enemy** (GM5-55) falls with its clip, lies .9 s and fades in .6 s; heroes stay; one who is raised stands again.
+A summon that goes home fades at once.
+
+- *Fading:* a figure can't be drawn half through. While somebody fades, the stage is drawn twice: without them, and over it with them, that picture fading.
+  All who are due fade together; whoever is due meanwhile, after them.
+- *What can't be shown costs only itself:* gear that doesn't fit, a look that is refused, data without figures: a line in the log, and
+  the fighter stands as its plate, the faces as initials.
+- *Faces:* stills like the sheet's portrait, six a frame, one for each figure, given back with the battle.
+
+**Seams:**
+
+| For | What |
+| --- | --- |
+| C3 | nothing shared but the events. `BattleShow.Rested` says when all was seen, if the log is to wait for it; the log's place isn't in the markup |
+| C5 | `BattleStage.Pace`: `Slow`, `Still` ("Combat animations" off), `Fast` ("Speed up"); set them at any moment. Nothing else has a time |
+| D1–D4 | `BattleShow.Cued(beat, cue, skipped)`: what happens now, with the part's events, the shot's time in the air (`CueKind.Flies`, `Lasts`), `BattleStage.WayOf(beat)`. `StageFigures.Scene` and `Of(fighter)` (`Actor`, its sockets) are where an effect hangs. Skipped: draw nothing. A look that takes longer than its beat goes on under the next one; a longer beat is a number in `BeatTimes` |
+| D5 | the moments that want a sound: `Begins` of an attack (steps), `Strikes` (the swing, the bow drawn), `Flies` (the shot), `Shows` by its events (a hit, a critical one, a miss, healing, Mana, a fall, somebody raised, a summon), `Begins` of an item, a drink, a skill, a stance, a flight, a stumble; a hero's turn, victory, defeat |
+| GM9 | the enemies' looks: `StageLooks.Of`. A figure of another skeleton needs its own machine beside `battle.json` |
+| GM10 | the regions' stages: `StageGround` (now one plain green) and `.battle-scenery`'s sky in `battle.css` |
+
+**Changed elsewhere:** `HeroFigure.Build` can rent its models from a `ModelShelf`, and all figures of one body and one set of clothes on a shelf share a
+`Skeleton` (`ModelShelf.SkeletonOf`), so that a clip is fitted to them once.
+
+**What it costs** (the cloud's CPU, with other work beside it; no GPU): the stage's own part of a frame .001 to .009 ms and no garbage, for any number of fighters.
+`SceneView.Advance` (animators, chains, skins: the engine's) makes about 49 KB of garbage a figure and frame, and takes 2 to 13 ms for 6 to 16
+figures in a release build. **A battle takes a moment to begin, in one frame:** 0.3 s for 2 fighters, 1 s for 6, 1.7 s for 16, 2.5 s for 50 (release build;
+the first battle of a run a second or two more): each new look's models, and the first clips fitted to each new body and clothes. The first time a figure plays a clip costs
+another 10 to 25 ms. The user's PC wasn't measured; if it is felt there, the clips can be fitted on another thread (the skeleton's cache allows it) and
+the figures can come one a frame.
+
+**Checked:**
+
+- **Against the old module, as numbers:** `BattleStageNumbersTests` on `Reference/old-game/battle-stage.json` (175 cases from `Tools/OldGameOracle/modules/battle-stage.cjs`;
+  `Tools/Scripts/make-old-game-references.sh battle-stage`): every place for 1 to 50 fighters in four sizes of the stage, what follows an action, the pauses at both
+  paces, what floats over whom; and that a figure on the ground is seen where its plate stands.
+- **Against C1's captures:** `BattleOldStageTests`: plates, markers, status icons and the turn list of ten states within half a px and every text, the banner, the numbers.
+  The old stage put the enemies in order by their drawing's width as well as their size; the port by their size.
+- **By itself:** `BattleShowTests` (the queue), `BattleStageTests` (bars, numbers, falls, newcomers, banners, closing, pace), `StageFiguresTests` (the figures on
+  the test's GPU: places, ways, poses, fades, faces, everything given back, no garbage). `BattleStageStills` draws pictures to look at when it is told a folder.
+- Run on this step's last code, all passed: 167 cases of the battle's screen, stage, locks and texts; 45 with a display (the 24 `battle-*` pictures against Chromium, the start's sequence,
+  the program's live views, the documents). On the step's figures' code, before the last small edits elsewhere: 102 of the figures, live views and item pictures.
+- In the real program under Xvfb: one goblin (an attack, a victory, the rewards), a wolf (a defeat), five goblins (an attack, the sheet and back, a guard, the enemies' turns).
+- Rules broken on purpose: 151. 26 weren't noticed at first; 24 are now, by tests written or narrowed for them, and two lines that could never matter are gone.
+
+Not run: Windows, the user's PC, a GPU, the whole suite. Nobody has seen it move: the stills are single frames.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1379,6 +1482,8 @@ Each step that shows or sounds something adds its part here.
 - **C2:** Dev Mode on, open a character, the sheet's Combat tool: three goblins. Attack, guard, use an item, point at what is grey;
   "Character sheet", try to change a weapon there; end your turn, go to the sheet at once and wait: "Return to combat" becomes "Your
   turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.
+- **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
+  window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
 
 ## Status
 
@@ -1398,7 +1503,9 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, C2 done** (the same cloud session; not run on Windows or the user's PC): the battle's screen, playable from start to end
   without figures, log and sound. Two engine mends with it ("Step C2"). GM5-69 to GM5-74 built for now.
 - **2026-12-24, A10 done** (the same cloud session; not run on Windows or the user's PC): enemies, summons and whoever else no player leads choose for
-  themselves, by trying each action on copies. GM5-75 to GM5-79 built for now. Next: C4 and C3 (both begun), then A7 and A11 (they wait for GM4).
+  themselves, by trying each action on copies. GM5-75 to GM5-79 built for now.
+- **2026-12-24, C4 done** (the same cloud session; not run on Windows or the user's PC): the battle is seen: figures, beats, numbers, banners. GM5-80 to GM5-96 built for
+  now. Next: C3 (begun), D1 and D5, C5; A7 and A11 wait for GM4.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

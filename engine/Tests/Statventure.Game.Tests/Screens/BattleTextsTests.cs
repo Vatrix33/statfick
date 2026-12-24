@@ -12,30 +12,6 @@ public class BattleTextsTests
 {
     const string Seventh = "armor-masterwork-seventh-cycle-40-hmmyt-hmslk-hmbor-s1", Dagger = "weapon-forged-dagger-30-hflum-rtiro-rtpin-s2";
 
-    /// <summary>
-    /// Where the old stage puts a drawn human (its <c>layout</c> run on such boxes: 91 × 114.6, the feet at 31.5, 110.6): the
-    /// formations, more than eight, a narrow stage's smaller turn list.
-    /// </summary>
-    [Theory]
-    [InlineData(BattleSide.Party, 0, 1, 1406, 535, 330.32, 181.57, 161.6, 203.51, 55.94, 196.41, 65)]
-    [InlineData(BattleSide.Enemies, 1, 2, 1406, 535, 825.22, 236.96, 167.13, 210.48, 109.28, 203.13, 92)]
-    [InlineData(BattleSide.Party, 2, 3, 1406, 535, 227.9, 269.73, 151.53, 190.83, 52.45, 184.17, 98)]
-    [InlineData(BattleSide.Enemies, 3, 4, 1406, 535, 888.64, 211.59, 146.36, 184.32, 95.7, 177.89, 70)]
-    [InlineData(BattleSide.Enemies, 4, 5, 1406, 535, 947.4, 264.98, 132.72, 167.14, 86.78, 161.31, 86)]
-    [InlineData(BattleSide.Enemies, 6, 7, 1406, 535, 1044.84, 247.17, 117.09, 147.46, 76.56, 142.31, 70)]
-    [InlineData(BattleSide.Enemies, 11, 12, 1406, 535, 1105.02, 293.84, 120.34, 151.55, 78.68, 146.26, 92)]
-    [InlineData(BattleSide.Enemies, 8, 9, 1406, 535, 1110.81, 166.57, 111.48, 140.39, 72.89, 135.49, 32)]
-    [InlineData(BattleSide.Enemies, 2, 9, 1406, 535, 763.89, 192.02, 113.25, 142.62, 74.05, 137.65, 44)]
-    [InlineData(BattleSide.Party, 0, 1, 760, 300, 154.63, 101.82, 90.62, 114.12, 31.37, 110.13, 65)]
-    [InlineData(BattleSide.Enemies, 0, 1, 759, 300, 417.54, 101.82, 90.62, 114.12, 59.25, 110.13, 65)]
-    public void TheFightersStandWhereTheOldStagePutThem(BattleSide side, int index, int count, float width, float height, double left, double top, double wide, double high, double feetX, double feetY, int depth)
-    {
-        var place = BattlePlaces.Of(side, index, count, width, height);
-        double[] expected = [left, top, wide, high, feetX, feetY], actual = [place.Left, place.Top, place.Width, place.Height, place.Feet.X, place.Feet.Y];
-        Assert.All(expected.Zip(actual), pair => Assert.Equal(pair.First, pair.Second, 0.02));
-        Assert.Equal(depth, place.Depth);
-    }
-
     [Fact]
     public void WhatTheArmourGatheredStandsOnTheCardAndTwoWeaponsInTheBar()
     {
