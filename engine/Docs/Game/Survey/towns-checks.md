@@ -6,7 +6,7 @@ A test without a class belongs to the class named before it, or its name is the 
 
 ## 1. The old checks
 
-166 rows: 108 held, 26 open, 16 new test, 11 changed on purpose, 5 stale.
+166 rows: 109 held, 25 open, 16 new test, 11 changed on purpose, 5 stale.
 
 | Check | What it asserts | State | By what |
 | --- | --- | --- | --- |
@@ -19,13 +19,13 @@ A test without a class belongs to the class named before it, or its name is the 
 | `shop-browser.js` `runShopChecks` | 74 spells, none learnt | open | GM7 |
 | `shop-browser.js` `runShopChecks` | a sale of 151 pays 75 | held | ItemHelpersTests (the old helpers on every case), OldTradeTests |
 | `shop-browser.js` `runShopChecks` | the shops can be opened in a settlement | held | ShopScreenTests.ItOpensOnlyWhereTheHeroMayTrade, ApothecaryScreenTests the same; the map's buttons: B5 |
-| `shop-browser.js` `runShopChecks` | only the usable one of Rest and Camp is shown | changed on purpose | GM6-9: Rest stays, greyed, with the reason; open until A7 and B5 |
-| `shop-browser.js` `runShopChecks` | rest is 600 minutes and 25 Silver in a castle city | open | A7 (`town-rest.json` is there for it) |
+| `shop-browser.js` `runShopChecks` | only the usable one of Rest and Camp is shown | changed on purpose | GM6-9: TownButtonsTests.WhoIsTooPoorToRestIsToldSo; on the map with B5 |
+| `shop-browser.js` `runShopChecks` | rest is 600 minutes and 25 Silver in a castle city | held | OldRestTests, RestRulesTests.AnInnAsksForItsPrice |
 | `shop-browser.js` `runShopChecks` | a castle's smith has 8 different pieces | changed on purpose | R1–R29: 9; OldStockTests (each settlement, three levels), StockMakerTests.NoTwoPiecesOfAShelfHaveOneName |
 | `shop-browser.js` `runShopChecks` | only weapons and armour lie there | held | OldStockTests |
 | `shop-browser.js` `runShopChecks` | at least two weapons and two armour pieces, castle | held | OldStockTests |
 | `shop-browser.js` `runShopChecks` | 8 kinds in a castle's General Store, no equipment among them | changed on purpose | GM6-28: 7 drawn and the Camping Supplies; StockMakerTests.EveryGeneralStoreHasCampingSuppliesBesideItsDrawnGoods |
-| `shop-browser.js` `runShopChecks` | no artifact in the General Store's stock (also after a load, also an old save's) | held | OldStockTests, TheShopsPoolsAreTheOldOnes; what a save holds: A8 |
+| `shop-browser.js` `runShopChecks` | no artifact in the General Store's stock (also after a load, also an old save's) | held | OldStockTests, TheShopsPoolsAreTheOldOnes; what a save holds: TownStateTests.AShelfHoldsOnlyWhatCanLieOnIt, WhatIsOnlyFoundLiesOnNoShelf |
 | `shop-browser.js` `runShopChecks` | key items never in stock | held | TheShopsPoolsAreTheOldOnes |
 | `shop-browser.js` `runShopChecks` | ten spells in a castle | open | drawn already (GM6-P13, 12 of them), shown and sold in GM7 |
 | `shop-browser.js` `runShopChecks` | an artifact's details show both prices | held | ShopScreenTests.TheDetailsNameTheHerosOwnPrices |
@@ -51,14 +51,14 @@ A test without a class belongs to the class named before it, or its name is the 
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | six crystals and no coin are enough | **new test** | the same new test (before: the rule's part in TradeRulesTests.APurchaseTakesOneOffItsShelfAlone) |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | exactly five go, one spear comes, the coins stay | **new test** | the same |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | sold out it can't be bought again | **new test** | the same |
-| `bloody-mary-browser.js` `runBloodyMaryChecks` | payment, spear and "sold out" survive a load | open | A8 (T 1); StockMakerTests.StocksComeBackFromASaveAsTheyWere holds the record's part |
+| `bloody-mary-browser.js` `runBloodyMaryChecks` | payment, spear and "sold out" survive a load | held as a record | open: its field in the save (B3). TownStateTests.GoodsLastThroughAnOpenedSave, AGameOpenedAgainGoesOnAsIfItHadNeverBeenClosed |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | it is back with the next goods | **new test** | the same new test, at noon (GM6-3) |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | ordinary wares cost coins, never crystals | held | OldTradeTests |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | it can be sold | **new test** | the same new test |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | … for half its price, no crystal given back | **new test** | the same new test |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | its details name the barter price and "Crit Chance ×1.5" | held | ShopScreenTests.ForgedPiecesNameTheHerosOwnPricesAndTheirSmithToo, ShopReferenceTests `smith-offer` |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | no other settlement has it | held | OldStockTests |
-| `bloody-mary-browser.js` `runBloodyMaryChecks` | a false old stock can't bring it elsewhere | open | A8 (what a save may hold); an offer itself is made for its place alone: ASettlementsOwnOffersComeFromBothKindsOfRecord |
+| `bloody-mary-browser.js` `runBloodyMaryChecks` | a false old stock can't bring it elsewhere | held as a record | open: its field in the save (B3). TownStateTests.AShelfHoldsOnlyWhatCanLieOnIt; an offer itself is made for its place alone: ASettlementsOwnOffersComeFromBothKindsOfRecord |
 | `bloody-mary-browser.js` `runBloodyMaryChecks` | ×1.5 critical hits against monsters and vampires, the ward against blood spells (11 assertions) | open | GM5's and GM7's; the 40 % limit is gone |
 | `shop-rework-browser.js` `checkReforgeRules` | a changed part costs three times its rarity's part price: 360 to 72,000 | held | ReforgeRulesTests.ReforgingIsTheOldForges (802 cases: every price) |
 | `shop-rework-browser.js` `checkReforgeRules` | a part may be any that shops make, of its shape, up to the main part's rarity, never Outlaw or Vampiric | held | ReforgeRulesTests (173 lists, none with either); GM6-39: every maker marked `lootOnly`, ModFaultTests |
@@ -89,7 +89,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | … `checkShopsAndTailor` | armour fills the rest at the smith's, offers take its places | held | OldStockTests, StockMakerTests.ASettlementsOwnOffersComeFromBothKindsOfRecord |
 | … `checkShopsAndTailor` | no clothing at the Blacksmith's | held | OldStockTests |
 | … `checkShopsAndTailor` | the Tailor has clothing alone | held | OldStockTests |
-| … `checkShopsAndTailor` | the map shows a Tailor | open | B5 with GM4 |
+| … `checkShopsAndTailor` | the map shows a Tailor | open | words and command held by TownButtonsTests.TheButtonsAreTheOldMaps; on the map with B5 |
 | … `checkShopsAndTailor` | the Blacksmith buys a mace, no robe; the Tailor the other way round | held | TradeRulesTests.EachShopTakesItsOwnTrade, OldTradeTests |
 | … `checkShopsAndTailor` | the Tailor's title, and an anvil there | held | ShopReferenceTests `tailor-*`, AnvilTabTests.TheBlacksmithAndTheTailorHaveOneAndTheGeneralStoreNone |
 | … `checkShopsAndTailor` | the three new rooms are marked as placeholders | changed on purpose | GM6-1: all rooms are made new (C) |
@@ -125,7 +125,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | `potion-rework-browser.js` `checkAlchemyContent` | a recipe's ingredients cost less than its potion | **new test** | the same |
 | `potion-rework-browser.js` `checkAlchemyContent` | a new character knows the two Lesser recipes | held | ItemDataTests.EachIngredientAndRecipeIsItsOldEntry, OldApothecaryTests |
 | … `checkApothecaryShop` | every settlement has an Apothecary | held | OldStockTests.AnApothecarysGoodsAreTheOldGamesDrawByDraw; the map's button B5 |
-| … `checkApothecaryShop` | her key is O | open | B5 with GM4 |
+| … `checkApothecaryShop` | her key is O | open | word and key held by TownButtonsTests.TheButtonsAreTheOldMaps; on the map with B5 |
 | … `checkApothecaryShop` | castle and town have banners of their own (4) | open | C (GM6-1) |
 | … `checkApothecaryShop` | the level's Health and Mana Potions and all weaker ones | held | OldStockTests.TheHealthAndManaPotionsFollowTheLevel, ApothecaryScreenTests.HerPotionsFollowTheHerosLevel |
 | … `checkApothecaryShop` | they never run out | held | ApothecaryScreenTests.WhatSheAlwaysHasNeverRunsOutAndTheRestDoes |
@@ -160,16 +160,16 @@ A test without a class belongs to the class named before it, or its name is the 
 | … `checkPotionsInBattle`, its end: outside battle | a cure can't be used: "Nothing to cure outside battle" | changed on purpose | GM6-12: no Use at all; PackPotionTests.OnlyAPotionThatIsDrunkOutsideABattleHasUse; "Only in battle." in PotionRulesTests |
 | … `checkPotionsInBattle`, its end: outside battle | a Health Potion heals and is gone | held | PackPotionTests.APotionPressedIsDrunk, OldPotionTests; `town_runs` |
 | … `checkPotionsInBattle`, its end: outside battle | a Mana Potion restores a companion | held | PotionRulesTests; in the pack GM11 |
-| … `checkPotionsInBattle`, its end: outside battle | at full strength it isn't drunk | held | PackPotionTests.AButtonThatWouldDoNothingIsGreyAndSaysWhy, WhateverTheButtonShowsNothingIsDrunkForNothing |
+| … `checkPotionsInBattle`, its end: outside battle | at full strength it isn't drunk | held | PackPotionTests.AButtonThatWouldDoNothingLooksOffAndItsTooltipSaysWhy, AButtonThatWouldDoNothingSaysWhyWhenItIsPressed |
 | … `checkPotionsInBattle`, its end: outside battle | the others only in battle | held | PotionRulesTests, OldPotionTests |
 | … `checkPotionsInBattle`, its end: outside battle | the rest: potions in battle (about 40) | held | GM5: BattleItemsTests, OldItemsTests |
-| … `checkAlchemySaves` | a fresh character has none of it | open | A8 |
-| … `checkAlchemySaves` | known recipes and counts come back (Keen Harvest: GM8) | open | A8 |
+| … `checkAlchemySaves` | a fresh character has none of it | held as a record | a `town.state` of nothing is `new()`; its field in the save: B3 |
+| … `checkAlchemySaves` | known recipes and counts come back (Keen Harvest: GM8) | held as a record | TownStateTests.NoFieldIsForgotten; its field in the save: B3 |
 | … `checkAlchemySaves` | potions and ingredients stay in the pack | held | GearSaveTests; `town_runs` (opened again with its five pieces) |
-| … `checkAlchemySaves` | her stock and offers come back | open | A8 |
+| … `checkAlchemySaves` | her stock and offers come back | held as a record | TownStateTests.GoodsLastThroughAnOpenedSave, AGameOpenedAgainGoesOnAsIfItHadNeverBeenClosed; its field in the save: B3 |
 | … `checkAlchemySaves` | an older save begins with the two Lesser recipes, not all | stale | old saves aren't ported |
 | … `checkAlchemySaves` | … and keeps its Health Potions | stale | the same |
-| … `checkAlchemySaves` | a broken record is cleaned on load | open | A8 |
+| … `checkAlchemySaves` | a broken record is cleaned on load | held as a record | TownStateTests.ABrokenShelfLosesOnlyWhatIsBroken, WhatIsWrongInTheCountsAndRecipesIsPutRight; its field in the save: B3 |
 | … `checkAlchemySaves` | a potion's effect survives saving in a battle | open | GM5 (A11) |
 | … the other functions | `checkPoisons` | held | GM5: BattleItemsTests |
 | … the other functions | `checkAssimilator`, `checkAlchemyClasses` | open | GM8 |
@@ -179,11 +179,11 @@ A test without a class belongs to the class named before it, or its name is the 
 
 ## 2. The faults of the old game
 
-49 rows: 34 mended, 11 open, 3 kept on purpose, 1 came over.
+49 rows: 35 mended, 11 open ("but for the save's field" and "held as a record" count as open), 3 kept on purpose.
 
 | Fault | What | State | By what |
 | --- | --- | --- | --- |
-| T 1 | every load makes all goods anew | open | A8; until then goods last while the character is open (`AllShopsOfAPlaceShareTheirGoodsUntilAnotherCharacterComes`) |
+| T 1 | every load makes all goods anew | mended but for the save's field (B3) | TownStateTests.GoodsLastThroughAnOpenedSave, AGameOpenedAgainGoesOnAsIfItHadNeverBeenClosed |
 | T 2 | the rooms are always lit by day | open | C1, GM6-P12 |
 | T 3 | anvils add up | mended | one `AnvilTab` a window, told whose; AnotherTabOrShopOrVisitBeginsWithAnEmptyAnvil, OldAnvilTests |
 | T 4 | money from nothing with Treasure Seeker | mended | GM6-5, 30, P8; TradeRulesTests.AShopNeverPaysMoreThanThePieceCostsTheHero, AMasterworkSellsForUpToItsFullPrice |
@@ -191,14 +191,14 @@ A test without a class belongs to the class named before it, or its name is the 
 | T 6 | two equal swords, one reforged | mended | GM6-10; OnlyTheChosenCopyChanges, TheWornOneAndTheSpareAreTwo |
 | T 7 | Escape stops after a purchase | mended | APurchaseTakesTheCoinsAndTheGoodAndIsSaved, AReforgeNeedsNoMouse |
 | T 8 | two prices for one thing | mended | TheDetailsNameTheHerosOwnPrices, ATreasureSeekerCountsInTheShopAndInThePacksDetails |
-| T 9 | too poor to rest, no word of it | open | A7, B5 (GM6-9) |
+| T 9 | too poor to rest, no word of it | words held | open: on the map (B5). TownButtonsTests, RestRulesTests |
 | T 10 | the room's seed holds the light | open | C |
 | T 11 | selling doesn't ask for a waiting encounter | mended | one lock, `MayTrade`; ItShutsWhenTheHeroCanTradeHereNoMore, APurchaseIsOfTheGoodsOfNow, on the game's own screens NoShopCanBeUsedInABattle; the encounter itself GM10 |
-| T 12 | a favourite's mark outlives the last copy | mended | OldTradeTests, TheFavouritesMarkGoesWithThePiece, PackPotionTests |
+| T 12 | a favourite's mark outlives the last copy | mended | OldTradeTests, TheFavouritesMarkGoesWithThePiece, PackPotionTests; resting: OldRestTests |
 | T 13 | "Sell one" sells a favourite without a question | mended | GM6-7, 27; AFavouriteIsAskedForAndKeptOnCancel; `town_runs` |
 | T 14 | goods change under the open window unseen | mended | GM6-25, P4; NewGoodsAreShownAtOnceAndSaid, AClickOnAGoodThatIsGoneBuysNothing |
 | T 15 | the refresh's text can't be read | mended | TheNextGoodsCanBeReadOnTheDarkRoom |
-| T 16 | texts that don't fit (four) | mended | sold out: ARefusedPurchaseSaysWhyAndChangesNothing; what is counted: APurchaseTakesTheCoinsAndTheGoodAndIsSaved. Resting: A7. Hearth Home's title: GM13 |
+| T 16 | texts that don't fit (four) | mended | sold out: ARefusedPurchaseSaysWhyAndChangesNothing; what is counted: APurchaseTakesTheCoinsAndTheGoodAndIsSaved; resting: RestRulesTests.WhomNothingHealsIsNamed, TheTooltipsPromiseNoHealingWhereNothingHeals. Hearth Home's title: GM13 |
 | T 17 | Camping Supplies grow rare | mended | GM6-8, 28; EveryGeneralStoreHasCampingSuppliesBesideItsDrawnGoods |
 | T 18 | a stock that can't be filled is made anew at every look | mended | GM6-P5; ShelvesThatCantBeFilledStayAsTheyAre, SavedGoodsStayUntilTheirWindowIsOver |
 | A 1 | eating gives only the Mana | open | GM8 (Assimilator) |
@@ -208,7 +208,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | A 5 | an undead hero hears "Already at full strength." | mended | PotionRulesTests, AButtonThatWouldDoNothingIsGreyAndSaysWhy |
 | A 6 | Blinding Powder does nothing to a boss | mended | GM5-16; BattleItemsTests.APoisonDoesHalfToABoss (it holds the boss's whole next turn) |
 | A 7 | a poison works one turn less than it says | mended | GM5-16; APotionLastsWholeTurnsWhoeverDrinksIt |
-| A 8 | "+10% hit chance" is of Accuracy: 79 % becomes 81 % | **came over** | texts and rule are the old ones, no decision names it: GM6-64 |
+| A 8 | "+10% hit chance" is of Accuracy: 79 % becomes 81 % | mended | came over at first (no decision had named it); GM6-64: ConsumableTextsTests.WhatChangesAccuracySaysSo |
 | A 9 | Enfeebling Vial and Elixir of Ascendance count twice on spells | open | GM7 (spells cast); a star's damage counts it once: WhatADraughtDoesForSpells |
 | A 10 | Paralytic Toxin on a boss is only half halved | kept on purpose | 1 turn and 1 AP have no half (GM5 step A5); APoisonDoesHalfToABoss, AToxinRootsWhoeverItStrikes |
 | A 11 | fewer rarer ingredients and recipes than said | mended | GM6-14, 24; AnApothecarySaysHowManyRarerIngredientsItReallyHas, ItSaysHowManyRecipes |
@@ -246,7 +246,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-6 | brewing's money stays | built and held | nothing limits it; AlchemyContentTests.BrewingPays |
 | GM6-7, 27 | ask before a favourite, also one | built and held | both windows' tests; `town_runs` |
 | GM6-8, 18, 28, P7 | Camping Supplies always, last, in one of the places | built and held | StockMakerTests |
-| GM6-9, 16 | Rest greyed with its reason; whom nothing heals | open | A7, B5 |
+| GM6-9, 16 | Rest greyed with its reason; whom nothing heals | built and held but for the map (B5) | RestRulesTests, OldRestTests, TownButtonsTests |
 | GM6-10, 19, 21 | a row for each worn copy, by the hand, worn first | built and held | AnvilTests, AnvilTabTests |
 | GM6-11 | every paid reforge is counted | built and held | AnvilTests.EveryPaidReforgeIsCounted; kept from A8 on |
 | GM6-12 | three cures only in battle | built and held | ItemDataTests, PackPotionTests |
@@ -277,7 +277,7 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-45, 58 | the rooms' height at 820 × 600 | open | with C's pictures; now a list shows less than one row |
 | GM6-46 | Brew and Clear in the window's dress | built and held | BrewAndClearWearTheWindowsDressAndWhatIsOffIsFaint |
 | GM6-47 | what is off can be pressed and says why | built and held | WhatIsOffKeepsTheFocusAndSaysWhy |
-| GM6-48 | the pot bubbles 1.2 s | built and held | ThePotBubblesForAMomentAndNothingWaitsForIt |
+| GM6-48 | the pot bubbles 1.2 s, the potion over it | built and held | ThePotBubblesForAMomentAndNothingWaitsForIt, WhatWasBrewedComesUpOverThePot |
 | GM6-49 | her new lines | built and held | ItSaysHowManyRecipes, ItSaysHowManyPotions, IngredientsAreCountedAsTheyGo |
 | GM6-51 | inks that can be read | built and held | ItsTextsCanBeRead |
 | GM6-52 | "Total 7 Gold · 20 Silver" | built and held | APartThatSavesSaysWhatItAllCosts |
@@ -286,9 +286,9 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-57 | a part whose list is open has the old outline alone | **new test** | AnvilTabTests.ThePartWhoseListIsOpenIsOutlinedOnce (before: only that shop.css has no rule of its own) |
 | GM6-59 | Use in a battle: grey, "Locked during a battle" | built and held | BattleLockTests.NothingIsDrunkFromThePackUntilTheBattleIsOver |
 | GM6-60 | the details of the row in its place | built and held | AfterTheLastCopyTheRowInItsPlaceHasTheFocusAndTheDetails, ThePointerOverTheRowInItsPlaceAgreesWithTheDetails |
-| GM6-61 | the focus on the row, never on another Use | built and held | the same, TheFocusStaysOnUseWhileItCanBePressed, FocusKeptTests |
-| GM6-62 | a Use that would do nothing is grey with its reason | built and held | AButtonThatWouldDoNothingIsGreyAndSaysWhy |
-| GM6-63 | no sound of its own | built and held | APotionPressedIsDrunk (the button's press alone) |
+| GM6-61 | the focus on the row, never on another Use | built and held | the same, TheFocusStaysOnUseWhileThereIsACopy, FocusKeptTests |
+| GM6-62 | a Use that would do nothing is faint; pressed, it says why | built and held | PackPotionTests.AButtonThatWouldDoNothingLooksOffAndItsTooltipSaysWhy, AButtonThatWouldDoNothingSaysWhyWhenItIsPressed |
+| GM6-63 | a cork and a gulp | built and held | PackPotionTests.APotionPressedIsDrunk |
 | GM6-P1 | a library without a screen | built and held | `Statventure.Game.Data` knows no screen (it wouldn't build) |
 | GM6-P2 | the draws in the old order | built and held | OldStockTests: 107 + 109 stocks draw by draw |
 | GM6-P3 | 00:00 and 12:00 | built and held | NewGoodsComeAtMidnightAndAtNoon |
@@ -297,12 +297,19 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-P6 | one bad record keeps only itself out | built and held | OneBadEntryKeepsOnlyItselfOut |
 | GM6-P8 | the cheapest place by the item's kind | built and held | AShopNeverPaysMoreThanThePieceCostsTheHero |
 | GM6-P9 | the region's ingredients from the data | built and held | TheRegionsIngredientsAreTheTablesAlone, ARegionsIngredientsDontWaitForABattle |
-| GM6-P10 | the counts are fields of the save | open | A8; the numbers are there: `Sale.Count`, `Brewing.Product`, `Reforged` |
+| GM6-P10 | the counts are fields of the save | built and held | open: its field in the save (B3). TownStateTests, TownShopsTests |
 | GM6-P11 | one frame, a dark ground for the room | built and held | ShopScreenTests and ApothecaryScreenTests over one `ShopFrame` |
 | GM6-P12 | a picture's hour from GM4's clock | open | C1, GM4 |
 | GM6-P13 | the Magic Tower draws too | built and held | OldStockTests |
+| GM6-64 | the texts say "Accuracy" | built and held | ConsumableTextsTests.WhatChangesAccuracySaysSo |
+| GM6-65 | "Consumable · Potion", "· Poison", "· Trap" | built and held | ConsumableTextsTests.AConsumablesKindIsItsUse |
+| GM6-66 | a tooltip under a resting pointer waits for a move | built and held | WhatTurnsOffUnderTheRestingPointerSaysWhyAfterAMove, TheTooltipOfAUseThatTurnedOffWaitsForAMove |
+| GM6-67 | no capitals in the countdown | built and held | ShopScreenTests.TheCountdownHasNoCapitals |
+| GM6-68, 70, 71, 72 | the towns' sounds: a sale, a reforge, a recipe | built and held | TownSoundsTests |
+| GM6-69, 73 | the door on entering and leaving | built and held | TownSoundsTests.AShopIsEnteredAndLeftByItsDoor |
 | GM6-74 | a word once in the pack's and the catalogue's rows | built and held | AWordIsSaidOnce, ThePackAndTheCatalogueSayTheSameWords |
 | GM6-75 | "Trap" and "Supplies" in the details | built and held | AConsumablesKindIsItsUse, EveryConsumableIsTheOldItemWithItsDetails |
+| GM6-76 | "New: …" before the changed parts | built and held | AnvilTabTests.APieceThatKeepsItsNameShowsItsNewParts |
 | GM6-77 | the pack's words in the shops' rows | built and held | TheRowsSayWhatThePackSays |
 | GM6-78 | "Trap · 1 AP in battle", "Supplies · …" | built and held | EveryConsumableIsTheOldItemWithItsDetails |
 | GM6-79 | an artifact's badge once in the pack | built and held | TheDetailsAreTheOldOnes, AnItemHasOnePictureInItsDetails |

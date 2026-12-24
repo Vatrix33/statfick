@@ -5940,6 +5940,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
+- **GM6 steps A7 and A8, the parts that don't wait for GM4 (2026-12-24, the same cloud session, at night).** Rest and camp as rules (`RestRules`), the map's town buttons and the arrival's words as functions
+  (`TownButtons`), what a save keeps of the towns (`town.state`). Looked over by a second helper, who found one fault and mended it. What GM4's side has to do is in `Docs/Game/Towns.md`, "What is left of A7, A8
+  and B5 once GM4 has the save, the clock and the map". GM6-95 to GM6-99 are asked for the morning.
 - **Both whole suites with the user's answers in (2026-12-24, the same cloud session, on lavapipe):** the engine's 11,832 tests at `23067a00`, five failed: four of this machine's known ones, and `WindowDropTests`
   once ("GLFW could not start": Xvfb started itself anew, `Docs/Notes.md`; three of three passed after it). The game's 3,925 at `2fb2f1d5` (the list has 3,913: one line of it is 13 cases), two failed, both known. After
   them, on their own: the engine's tests that read the packs and show the game in the editor (402), and those of GM6-77 to GM6-79 (373), all passed. The battles', the towns' and the game's parts of `end-to-end.sh` on a

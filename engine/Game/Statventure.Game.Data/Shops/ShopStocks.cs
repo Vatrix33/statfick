@@ -1,3 +1,4 @@
+using Statventure.Game.Data.Items;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Shops;
@@ -23,6 +24,58 @@ public sealed record ShopStocks
 
     /// <summary>These with an Apothecary's shelves in place of the ones it had.</summary>
     public ShopStocks With(string settlement, ApothecaryStock stock) => this with { Apothecaries = With(Apothecaries, settlement, stock) };
+
+    /// <summary>
+    /// The goods of the window <paramref name="minutes"/> lies in. New goods come everywhere at once, so all others are gone for good:
+    /// left out, the save doesn't grow with every settlement seen. The very same when there are no others.
+    /// </summary>
+    public ShopStocks Current(double minutes, double windowMinutes = StockRules.WindowMinutes)
+    {
+        var window = StockRules.Window(minutes, windowMinutes);
+        return Settlements.Values.All(stock => stock.Window == window) && Apothecaries.Values.All(stock => stock.Window == window) ? this : this with
+        {
+            Settlements = Settlements.Where(stock => stock.Value.Window == window).ToDictionary(),
+            Apothecaries = Apothecaries.Where(stock => stock.Value.Window == window).ToDictionary(),
+        };
+    }
+
+    /// <summary>
+    /// The goods as the game opens them: no count below 0, and nothing twice on a shelf. With the item rules a shelf also loses what
+    /// can't lie on it: what the game doesn't know (its mod is gone), another shop's goods, what no shop sells (a masterwork nobody
+    /// offers any more), and an offer that is another settlement's or would give the piece away (the old game made the whole stock
+    /// anew for any of these, and for a missing piece too; a short shelf stays, GM6-P5). A settlement the world doesn't have
+    /// harms nothing. The very same when nothing was wrong.
+    /// </summary>
+    public ShopStocks Corrected(ItemRules? items = null)
+    {
+        var corrected = this with
+        {
+            Settlements = Settlements.ToDictionary(stock => stock.Key, stock => stock.Value with
+            {
+                Blacksmith = Shelf(stock.Value.Blacksmith, item => TradeRules.Takes(ShopKind.Blacksmith, item) && !TradeRules.IsCaster(item), offersOf: stock.Key),
+                Tailor = Shelf(stock.Value.Tailor, item => TradeRules.Takes(ShopKind.Tailor, item)),
+                General = Shelf(stock.Value.General, item => item.Consumable is not null && TradeRules.Takes(ShopKind.General, item)),
+                Tower = Shelf(stock.Value.Tower, TradeRules.IsCaster),
+                Spells = Once(stock.Value.Spells),
+            }),
+            Apothecaries = Apothecaries.ToDictionary(stock => stock.Key, stock => stock.Value with
+            {
+                Potions = Shelf(stock.Value.Potions, item => item.Consumable?.IsAlchemy == true),
+                Ingredients = Shelf(stock.Value.Ingredients, item => item.Ingredient is not null),
+                Recipes = Once(stock.Value.Recipes.Where(recipe => items?.Catalogue.Recipes.ContainsKey(recipe) != false)),
+            }),
+        };
+        return corrected == this ? this : corrected;
+
+        // A settlement's own offers lie on its Blacksmith's rack alone (GM6-17), whatever they are, for a whole number of their item (as
+        // ShopOffers.In). Ingredients are marked as no shop's goods: the Apothecary has them all the same.
+        IReadOnlyList<ShopEntry> Shelf(IReadOnlyList<ShopEntry> shelf, Func<GameItem, bool> belongs, string? offersOf = null) =>
+            [.. shelf.Where(entry => entry.Item.Length > 0 && (items?.GetOrUnavailable(entry.Item) is not { } item || (item.ShopOffer is { } offer
+                    ? offer.SettlementId == offersOf && ItemChecks.IsWholeAtLeast(offer.CostQuantity, 1)
+                    : (item.ShopAvailable || item.Ingredient is not null) && belongs(item))))
+                .DistinctBy(entry => entry.Item, StringComparer.Ordinal).Select(entry => entry.Quantity < 0 ? entry with { Quantity = 0 } : entry)];
+        static IReadOnlyList<string> Once(IEnumerable<string> ids) => [.. ids.Where(id => id.Length > 0).Distinct(StringComparer.Ordinal)];
+    }
 
     static Dictionary<string, T> With<T>(IReadOnlyDictionary<string, T> stocks, string settlement, T stock) => new(stocks) { [settlement] = stock };
 
