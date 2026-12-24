@@ -407,6 +407,44 @@ public class ModFaultTests
     }
 
     /// <summary>
+    /// A shelf a save kept, opened with other mods than it was made with (GM6 step A8): what a mod offers there stays as long as it does. A piece
+    /// that no shop sells any more goes: it isn't had for coins, nor for nothing.
+    /// </summary>
+    [Fact]
+    public void ASavedShelfHasOnlyWhatIsStillSoldThere()
+    {
+        var artifacts = ItemRulesTests.Rules.Catalogue.Artifacts;
+        var (plain, levelled) = (artifacts.First(artifact => !artifact.Value.Levelled), artifacts.First(artifact => artifact.Value.Levelled));
+        ItemArtifact Offered(ItemArtifact artifact) => artifact with { ShopOffer = new() { RegionId = Town.RegionId, SettlementId = Town.Id, CostItemId = "key-item-blood-crystal", CostQuantity = 2 } };
+        // One of the game's own masterworks that are only found is for sale with the mod; a second is the mod's.
+        var found = ItemRulesTests.Rules.Forge.Tables.Masterworks.First(one => one.Value is { ShopOffer: null, SoldAt: null or "" } && ItemRulesTests.Rules.Forge.Tables.Weapons.ContainsKey(one.Value.Type)).Key;
+        (string, string, object)[] Entries(double cost) => [(ForgeNames.MasterworksFolder, found, Masterwork(found) with { ShopOffer = Offer(cost) }),
+            (ForgeNames.MasterworksFolder, "gift", Masterwork("bloody-mary") with { Name = "Gift", ShopOffer = Offer() }),
+            (ItemNames.ArtifactsFolder, plain.Key, Offered(plain.Value)), (ItemNames.ArtifactsFolder, levelled.Key, Offered(levelled.Value))];
+
+        using var mod = new Modded(Entries(cost: 2));
+        var stocks = new ShopStocks().With(Town.Id, mod.Stock(Town, 3));
+        IReadOnlyList<string> Rack(ItemRules rules) => [.. stocks.Corrected(rules).Settlements[Town.Id].Blacksmith.Select(entry => entry.Item)];
+        var made = stocks.Settlements[Town.Id].Blacksmith.Select(entry => entry.Item).ToList();
+        string[] offers = [.. new[] { plain.Key, levelled.Key + "-lv40" }.Order(StringComparer.Ordinal), .. made.Where(id => id.StartsWith("weapon-masterwork-", StringComparison.Ordinal))];
+        Assert.Equal(4, offers.Length);
+        Assert.Equal(offers.Order(StringComparer.Ordinal), made.Take(4).Order(StringComparer.Ordinal));
+        Assert.Same(stocks, stocks.Corrected(mod.Rules));
+
+        // Without the mod its own piece is nothing, and the game's are no longer for sale.
+        Assert.NotNull(ItemRulesTests.Rules.Get(offers.Single(id => id.StartsWith($"weapon-masterwork-{found}-", StringComparison.Ordinal))));
+        Assert.Equal(made.Skip(4), Rack(ItemRulesTests.Rules));
+        // A later version of the mod asks nothing for one: it stays off the shelf as in a new stock (GM6-41).
+        using var free = new Modded(Entries(cost: 0));
+        Assert.Equal(made.Where(id => !id.StartsWith($"weapon-masterwork-{found}-", StringComparison.Ordinal)), Rack(free.Rules));
+        // So does a piece whose maker's work is only found now (GM6-39).
+        var maker = ItemRulesTests.Rules.Get(made[^1])!.ForgedSpec!.Parts[0]!.Maker;
+        using var looted = new Modded((ForgeNames.MakersFolder, maker, Maker(maker) with { LootOnly = true }));
+        Assert.Contains(made[^1], Rack(ItemRulesTests.Rules));
+        Assert.DoesNotContain(made[^1], Rack(looted.Rules));
+    }
+
+    /// <summary>
     /// Pieces whose ids no rule can read stay off the shelf, which others fill: a new type of staff (the ids know only the staff and the
     /// wand), a weapon type or masterwork named as no id can hold it, a code two makers have.
     /// </summary>

@@ -57,7 +57,7 @@ public class TownShopsTests
         Assert.NotEqual(new TownState(), before);
     }
 
-    /// <summary>The boxes are empty as soon as the save is told of the brew: nothing is offered twice.</summary>
+    /// <summary>What is saved after a brew and after a sale has it counted already: a game closed right then forgets neither.</summary>
     [Fact]
     public void ABrewIsCountedBeforeItIsSaved()
     {
@@ -94,5 +94,11 @@ public class TownShopsTests
         Assert.Empty(w.Towns.Stocks.Apothecaries);
         Assert.True(w.Towns.StockUpApothecary());
         Assert.Equal((1, 1), (w.Towns.Stocks.Settlements.Count, w.Towns.Stocks.Apothecaries.Count));
+        // With no shop open, the Apothecary's new goods alone clear the others' old ones away.
+        w.H.Key("Escape", "Escape");
+        w.Towns.Minutes = 1440;
+        Assert.Equal((1, 1), (w.Towns.Stocks.Settlements.Count, w.Towns.Stocks.Apothecaries.Count));
+        Assert.True(w.Towns.StockUpApothecary());
+        Assert.Equal((0, 1), (w.Towns.Stocks.Settlements.Count, w.Towns.Stocks.Apothecaries.Count));
     }
 }
