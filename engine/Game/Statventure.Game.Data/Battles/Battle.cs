@@ -42,6 +42,7 @@ public sealed partial class Battle
     readonly List<Fighter> _fighters;
     readonly Func<double> _random;
     readonly List<BattleEvent> _events = [];
+    // What Banners of Kings give a side.
     readonly Dictionary<BattleSide, DefenseBanner> _banners = [];
     string? _current;
 
@@ -71,9 +72,6 @@ public sealed partial class Battle
 
     // What must not set itself off again: a share of a Connected Balancer's, a spell a coat sends back, an answer to damage.
     bool _sharing, _reflecting, _reacting;
-
-    // Banner of Kings' for a side: percent for its damage and its Armor.
-    readonly record struct DefenseBanner(double Damage, double Armor);
 
     /// <summary>
     /// A battle that starts now, everybody standing in the order given (the hero first, companions, enemies). The maxima of

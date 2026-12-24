@@ -1,12 +1,63 @@
 using Statventure.Game.Data.Effects;
+using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
 
 /// <summary>
 /// What a lasting effect does to the fighter who bears it (GM5 step A3; Docs/Game/Combat.md, "How it works", step A3): the
-/// battle's own list, not a record. The data's effects (a potion's, a spell's, an artifact's) are turned into these where they
-/// are applied, so the rules know one kind for everything that slows, burns or heals.
+/// battle's own list. The data's effects (a potion's, a spell's, an artifact's) are turned into these where they are applied, so
+/// the rules know one kind for everything that slows, burns or heals. A record only for a battle that is saved (step A11,
+/// <see cref="BattleState"/>): no entry of the data holds one. All are in it but <see cref="Status"/>, whose numbers are the
+/// data's (<see cref="SavedStatus"/>).
 /// </summary>
+[NotAPackKind]
+[Record("battle.effect", 1)]
+[Subtype(1, typeof(AttributePercent))]
+[Subtype(2, typeof(PermanentAttributePercent))]
+[Subtype(3, typeof(DefensePercent))]
+[Subtype(4, typeof(PermanentDefensePercent))]
+[Subtype(5, typeof(DefenseFlat))]
+[Subtype(6, typeof(AccuracyFlat))]
+[Subtype(7, typeof(TurnActionPoints))]
+[Subtype(8, typeof(AccuracyPercent))]
+[Subtype(9, typeof(CritChancePoints))]
+[Subtype(10, typeof(CritDamagePercent))]
+[Subtype(11, typeof(ArmorPiercePercent))]
+[Subtype(12, typeof(WeaponDamagePercent))]
+[Subtype(13, typeof(SpellDamagePercent))]
+[Subtype(14, typeof(DamagePercent))]
+[Subtype(15, typeof(EliteDamagePercent))]
+[Subtype(16, typeof(WeaponPowerTakenPercent))]
+[Subtype(17, typeof(WeaponDamageTakenPercent))]
+[Subtype(18, typeof(DamageTakenPercent))]
+[Subtype(19, typeof(RaceDamageTakenPercent))]
+[Subtype(20, typeof(SpellDamageTakenPercent))]
+[Subtype(21, typeof(SpellsMissPercent))]
+[Subtype(22, typeof(ResistancePercent))]
+[Subtype(23, typeof(SpellPowerPercent))]
+[Subtype(24, typeof(SpellCostPercent))]
+[Subtype(25, typeof(MeleeRetaliation))]
+[Subtype(26, typeof(HealingPercent))]
+[Subtype(27, typeof(Stanced))]
+[Subtype(28, typeof(Stun))]
+[Subtype(29, typeof(Steadfast))]
+[Subtype(30, typeof(DebuffImmune))]
+[Subtype(31, typeof(Regeneration))]
+[Subtype(32, typeof(Burn))]
+[Subtype(33, typeof(Poison))]
+[Subtype(34, typeof(DelayedLoss))]
+[Subtype(35, typeof(Undying))]
+[Subtype(36, typeof(Season))]
+[Subtype(37, typeof(RiseAgain))]
+[Subtype(38, typeof(TimedBarrier))]
+[Subtype(39, typeof(Held))]
+[Subtype(40, typeof(Mark))]
+[Subtype(41, typeof(Foretold))]
+[Subtype(42, typeof(Duel))]
+[Subtype(43, typeof(Guarded))]
+[Subtype(44, typeof(Trap))]
+[Subtype(45, typeof(StatusWard))]
+[Subtype(46, typeof(SavedStatus))]
 public abstract partial record BattleEffect
 {
     BattleEffect()
@@ -23,122 +74,141 @@ public abstract partial record BattleEffect
     internal virtual object Slot => GetType();
 
     /// <summary>Percent for one attribute, or for all eight (<see cref="Attribute"/> none).</summary>
-    public sealed record AttributePercent(string? Attribute, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.attribute-percent", 1)]
+    public sealed record AttributePercent([property: Field(1)] string? Attribute, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Attribute);
     }
 
     /// <summary>Percent for an attribute, summed with the permanent ones.</summary>
-    public sealed record PermanentAttributePercent(string Attribute, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.permanent-attribute-percent", 1)]
+    public sealed record PermanentAttributePercent([property: Field(1)] string Attribute, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Attribute);
     }
 
     /// <summary>Percent for Armor or Evasion.</summary>
-    public sealed record DefensePercent(string Defense, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.defense-percent", 1)]
+    public sealed record DefensePercent([property: Field(1)] string Defense, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Defense);
     }
 
     /// <summary>Percent for Armor or Evasion, summed with the permanent ones.</summary>
-    public sealed record PermanentDefensePercent(string Defense, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.permanent-defense-percent", 1)]
+    public sealed record PermanentDefensePercent([property: Field(1)] string Defense, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Defense);
     }
 
     /// <summary>Armor or Evasion added last, after the stance.</summary>
-    public sealed record DefenseFlat(string Defense, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.defense-flat", 1)]
+    public sealed record DefenseFlat([property: Field(1)] string Defense, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Defense);
     }
 
     /// <summary>Accuracy added.</summary>
-    public sealed record AccuracyFlat(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.accuracy-flat", 1)]
+    public sealed record AccuracyFlat([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Action Points more (or fewer) at the start of each of its turns.</summary>
-    public sealed record TurnActionPoints(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.turn-action-points", 1)]
+    public sealed record TurnActionPoints([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Accuracy raised by a percentage; <see cref="Ranged"/>: only for ranged weapons, or only for the others.</summary>
-    public sealed record AccuracyPercent(double Amount, bool? Ranged = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.accuracy-percent", 1)]
+    public sealed record AccuracyPercent([property: Field(1)] double Amount, [property: Field(2)] bool? Ranged = null) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Ranged);
     }
 
     /// <summary>Points added to the chance of a critical hit, for a weapon that can have one.</summary>
-    public sealed record CritChancePoints(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.crit-chance-points", 1)]
+    public sealed record CritChancePoints([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Points added to what a weapon's critical hit adds.</summary>
-    public sealed record CritDamagePercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.crit-damage-percent", 1)]
+    public sealed record CritDamagePercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Armor Pierce added to its weapons.</summary>
-    public sealed record ArmorPiercePercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.armor-pierce-percent", 1)]
+    public sealed record ArmorPiercePercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Percent for the damage of its weapons (the Warcry Horn's); <see cref="Ranged"/>: only of ranged ones, or only of the others.</summary>
-    public sealed record WeaponDamagePercent(double Amount, bool? Ranged = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.weapon-damage-percent", 1)]
+    public sealed record WeaponDamagePercent([property: Field(1)] double Amount, [property: Field(2)] bool? Ranged = null) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Ranged);
     }
 
     /// <summary>Percent for the damage of its spells, after what resists them.</summary>
-    public sealed record SpellDamagePercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.spell-damage-percent", 1)]
+    public sealed record SpellDamagePercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Percent for all the damage it deals.</summary>
-    public sealed record DamagePercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.damage-percent", 1)]
+    public sealed record DamagePercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Percent for the power of all it does to bosses and to Empowered and Sparkling enemies (Giantsbane Draught).</summary>
-    public sealed record EliteDamagePercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.elite-damage-percent", 1)]
+    public sealed record EliteDamagePercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Percent for the power of weapons used against it, one sum with the weapon's own percentages.</summary>
-    public sealed record WeaponPowerTakenPercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.weapon-power-taken-percent", 1)]
+    public sealed record WeaponPowerTakenPercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount > 0;
     }
 
     /// <summary>Percent for the damage weapons do to it, after its Armor (the Claw of Beowulf's mark).</summary>
-    public sealed record WeaponDamageTakenPercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.weapon-damage-taken-percent", 1)]
+    public sealed record WeaponDamageTakenPercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount > 0;
     }
 
     /// <summary>Percent for all the damage enemies do to it, after its Armor (Wraithguard's).</summary>
-    public sealed record DamageTakenPercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.damage-taken-percent", 1)]
+    public sealed record DamageTakenPercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount > 0;
     }
 
     /// <summary>Percent for the damage fighters of some races do to it, after its Armor.</summary>
-    public sealed record RaceDamageTakenPercent(IReadOnlyList<string> Races, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.race-damage-taken-percent", 1)]
+    public sealed record RaceDamageTakenPercent([property: Field(1)] IReadOnlyList<string> Races, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount > 0;
         internal override object Slot => (GetType(), string.Join('+', Races));
@@ -147,70 +217,81 @@ public abstract partial record BattleEffect
     /// <summary>
     /// Percent for the damage spells do to it, or those of one element: more is less resistance (<see cref="Battle.ResistanceOf"/>).
     /// </summary>
-    public sealed record SpellDamageTakenPercent(double Amount, string? Element = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.spell-damage-taken-percent", 1)]
+    public sealed record SpellDamageTakenPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
         public override bool Harmful => Amount > 0;
         internal override object Slot => (GetType(), Element);
     }
 
     /// <summary>The chance in percent that a spell cast at it misses, added to its race's (Wraithstep Elixir; GM7's to read).</summary>
-    public sealed record SpellsMissPercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.spells-miss-percent", 1)]
+    public sealed record SpellsMissPercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Its resistance to some elements, or to all of them (<see cref="Elements"/> empty), in points (the wards, Hexing Vial).</summary>
-    public sealed record ResistancePercent(IReadOnlyList<string> Elements, double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.resistance-percent", 1)]
+    public sealed record ResistancePercent([property: Field(1)] IReadOnlyList<string> Elements, [property: Field(2)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), string.Join('+', Elements));
     }
 
     /// <summary>Percent for the power of its spells, or those of one element (GM7's to read).</summary>
-    public sealed record SpellPowerPercent(double Amount, string? Element = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.spell-power-percent", 1)]
+    public sealed record SpellPowerPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Element);
     }
 
     /// <summary>Percent its spells, or those of one element, cost less Mana; below 0: more (Kugelblitz's mark; GM7's to read).</summary>
-    public sealed record SpellCostPercent(double Amount, string? Element = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.spell-cost-percent", 1)]
+    public sealed record SpellCostPercent([property: Field(1)] double Amount, [property: Field(2)] string? Element = null) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
         internal override object Slot => (GetType(), Element);
     }
 
     /// <summary>Whoever strikes it with a melee weapon takes a share of the damage back, as a spell of an element (Rootbark's autumn).</summary>
-    public sealed record MeleeRetaliation(double Percent, string Element) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.melee-retaliation", 1)]
+    public sealed record MeleeRetaliation([property: Field(1)] double Percent, [property: Field(2)] string Element) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>Percent for every healing it receives, whatever heals (GM5-6; the old game left most kinds out).</summary>
-    public sealed record HealingPercent(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.healing-percent", 1)]
+    public sealed record HealingPercent([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => Amount < 0;
     }
 
     /// <summary>Guard or Evade.</summary>
-    public sealed record Stanced(Stance Stance) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.stanced", 1)]
+    public sealed record Stanced([property: Field(1)] Stance Stance) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>It loses its turns. A fighter bears one at most, the longest (<see cref="Battle.Put"/>).</summary>
+    [NotAPackKind] [Record("battle.effect.stun", 1)]
     public sealed record Stun : BattleEffect
     {
         public override bool Harmful => true;
     }
 
     /// <summary>Not stunned, and no Action Points lost (Potion of Steadfastness).</summary>
+    [NotAPackKind] [Record("battle.effect.steadfast", 1)]
     public sealed record Steadfast : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>Nothing harmful takes hold.</summary>
+    [NotAPackKind] [Record("battle.effect.debuff-immune", 1)]
     public sealed record DebuffImmune : BattleEffect
     {
         public override bool Harmful => false;
@@ -220,13 +301,15 @@ public abstract partial record BattleEffect
     /// A share of its maximum HP and Mana restored at each turn's start; <see cref="TimedEffect.By"/> is who heals (whose
     /// healing bonuses count).
     /// </summary>
-    public sealed record Regeneration(double Hp, double Mana) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.regeneration", 1)]
+    public sealed record Regeneration([property: Field(1)] double Hp, [property: Field(2)] double Mana) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>A share of its maximum HP lost at each turn's start, at least 1; <see cref="Element"/> none: of no element.</summary>
-    public sealed record Burn(double Percent, string? Element = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.burn", 1)]
+    public sealed record Burn([property: Field(1)] double Percent, [property: Field(2)] string? Element = null) : BattleEffect
     {
         public override bool Harmful => true;
     }
@@ -236,31 +319,36 @@ public abstract partial record BattleEffect
     /// by its resistance to Nature (a thrown poison's). <see cref="HealingPenalty"/>: percent taken off every healing its bearer
     /// receives; of several poisons' the largest (the Poisoner's).
     /// </summary>
-    public sealed record Poison(double Amount, double PercentMaxHp = 0, bool Resisted = false, double HealingPenalty = 0) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.poison", 1)]
+    public sealed record Poison([property: Field(1)] double Amount, [property: Field(2)] double PercentMaxHp = 0, [property: Field(3)] bool Resisted = false, [property: Field(4)] double HealingPenalty = 0) : BattleEffect
     {
         public override bool Harmful => true;
     }
 
     /// <summary>A share of the HP it has then, lost once, as the effect ends.</summary>
-    public sealed record DelayedLoss(double Percent) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.delayed-loss", 1)]
+    public sealed record DelayedLoss([property: Field(1)] double Percent) : BattleEffect
     {
         public override bool Harmful => true;
     }
 
     /// <summary>Damage that would bring it down leaves it at 1 HP; as it ends, a share of its maximum HP is healed (Undying Draught).</summary>
-    public sealed record Undying(double HealPercent) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.undying", 1)]
+    public sealed record Undying([property: Field(1)] double HealPercent) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>The season its armour is in (Rootbark); what the season does is in effects of their own.</summary>
-    public sealed record Season(string Id) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.season", 1)]
+    public sealed record Season([property: Field(1)] string Id) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>Damage that would bring it down uses this up and leaves it at a share of its maximum HP (Phoenix Tonic).</summary>
-    public sealed record RiseAgain(double Percent) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.rise-again", 1)]
+    public sealed record RiseAgain([property: Field(1)] double Percent) : BattleEffect
     {
         public override bool Harmful => false;
     }
@@ -269,7 +357,8 @@ public abstract partial record BattleEffect
     /// A barrier for a while: what is left of it soaks damage before HP and goes with the effect. One of its own beside
     /// <see cref="Fighter.Barrier"/>, so its end takes nothing else along (GM5-8).
     /// </summary>
-    public sealed record TimedBarrier(double Amount) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.timed-barrier", 1)]
+    public sealed record TimedBarrier([property: Field(1)] double Amount) : BattleEffect
     {
         public override bool Harmful => false;
     }
@@ -279,7 +368,8 @@ public abstract partial record BattleEffect
     /// read as it stands (<see cref="Battle"/>'s ClassEffects).
     /// </summary>
     /// <param name="Hits">After how many hits it is about it is used up; none: hits don't end it.</param>
-    public sealed record Held(Effect Effect, int? Hits = null) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.held", 1)]
+    public sealed record Held([property: Field(1)] Effect Effect, [property: Field(2)] int? Hits = null) : BattleEffect
     {
         public override bool Harmful => Effect switch
         {
@@ -300,7 +390,8 @@ public abstract partial record BattleEffect
     /// <param name="MoreAccuracy">Percent added to the Accuracy.</param>
     /// <param name="Skill">The id of the skill that is ready again if the marked one falls by the marker; none: no skill.</param>
     /// <param name="Advance">How far a blow or a spell on it pushes the attacker's allies' turn meters on.</param>
-    public sealed record Mark(double MoreDamage, double MoreAccuracy, bool Shared, double Advance, string? Skill) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.mark", 1)]
+    public sealed record Mark([property: Field(1)] double MoreDamage, [property: Field(2)] double MoreAccuracy, [property: Field(3)] bool Shared, [property: Field(4)] double Advance, [property: Field(5)] string? Skill) : BattleEffect
     {
         public override bool Harmful => true;
         internal override object Slot => (GetType(), Shared);
@@ -311,18 +402,21 @@ public abstract partial record BattleEffect
     /// have <paramref name="Defense"/> percent more Armor and Evasion for <paramref name="Turns"/> turns and take <paramref name="DamageTaken"/>
     /// percent more (less) damage; shown wrong <paramref name="WrongDefense"/> percent for one turn.
     /// </summary>
-    public sealed record Foretold(string Action, double Defense, double DamageTaken, int Turns, double WrongDefense) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.foretold", 1)]
+    public sealed record Foretold([property: Field(1)] string Action, [property: Field(2)] double Defense, [property: Field(3)] double DamageTaken, [property: Field(4)] int Turns, [property: Field(5)] double WrongDefense) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>It is in a duel with somebody: while both have the lock of the other's, they can only choose each other, and nobody else can choose them.</summary>
-    public sealed record Duel(string Partner) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.duel", 1)]
+    public sealed record Duel([property: Field(1)] string Partner) : BattleEffect
     {
         public override bool Harmful => false;
     }
 
     /// <summary>Attacks meant for it strike <see cref="TimedEffect.By"/> instead.</summary>
+    [NotAPackKind] [Record("battle.effect.guarded", 1)]
     public sealed record Guarded : BattleEffect
     {
         public override bool Harmful => false;
@@ -335,18 +429,19 @@ public abstract partial record BattleEffect
     /// <param name="Amount">Its size: a share of the enemy's maximum HP, Action Points, Evasion or Speed in percent, by its kind.</param>
     /// <param name="Cap">The most damage it does, a Spring and a Sentry Trap.</param>
     /// <param name="Turns">How many turns the enemy is slowed, a Frost Glyph.</param>
-    public sealed record Trap(TrapKind Kind, double Amount = 0, double Cap = 0, double Turns = 0) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.trap", 1)]
+    public sealed record Trap([property: Field(1)] TrapKind Kind, [property: Field(2)] double Amount = 0, [property: Field(3)] double Cap = 0, [property: Field(4)] double Turns = 0) : BattleEffect
     {
         public override bool Harmful => false;
 
         /// <summary>How often it still goes off.</summary>
-        public int Left { get; init; } = 1;
+        [Field(5)] public int Left { get; init; } = 1;
 
         /// <summary>Percent more damage, by who laid it.</summary>
-        public double MoreDamage { get; init; }
+        [Field(6)] public double MoreDamage { get; init; }
 
         /// <summary>The percentage of Armor its damage ignores, by who laid it.</summary>
-        public double Pierce { get; init; }
+        [Field(7)] public double Pierce { get; init; }
     }
 }
 

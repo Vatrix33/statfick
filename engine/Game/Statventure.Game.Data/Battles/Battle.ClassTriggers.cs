@@ -234,7 +234,7 @@ public sealed partial class Battle
     {
         if (fallen.Effects.Select(timed => timed is { Effect: BattleEffect.Mark { Skill: { } skill } } && timed.By == by.Id ? skill : null).OfType<string>().FirstOrDefault() is not { } marked)
             return;
-        by.Classes = by.Classes with { Skills = by.Classes.Skills.Remove(marked), Resting = by.Classes.Resting.Remove(marked) };
+        by.Classes = by.Classes.Refresh(marked);
         Tell(new SkillsRefreshed(by.Id, by.Classes.Kit.Skill(marked) is { } mark ? Of(mark) : new(CauseKind.Class, marked, "")));
     }
 
@@ -252,7 +252,7 @@ public sealed partial class Battle
         {
             Passives = [new() { Id = cause.Id, Name = cause.Name, Effects = [new() { Recipient = StandingEffect.AllAllies, Effect = new OutgoingAttackDamagePercent { Amount = standard.DamagePercent } }] }],
         };
-        var raised = new Fighter($"summon-{++_summoned}", "Battle Standard", bearer.Side, sheet)
+        var raised = new Fighter(IdOfSummon(++_summoned), "Battle Standard", bearer.Side, sheet)
         {
             Traits = new() { BaseArmor = 0, Inert = true }, SummonedBy = bearer.Id, CalledAs = StandardId, Classes = ClassState.Of(kit),
             MaxHp = Math.Max(1, Math.Floor(MaximaOf(bearer).Hp * Math.Max(1, standard.HpPercent) / 100)), MaxMana = 0,
@@ -341,10 +341,10 @@ public sealed partial class Battle
                 continue;
             // It rests before it does anything: that may hurt its bearer again.
             var before = _events.Count;
-            fighter.Classes = fighter.Classes with { Resting = fighter.Classes.Resting.Add(cause.Id) };
+            fighter.Classes = fighter.Classes.Rest(cause.Id);
             Fire(fighter, null, trigger, cause);
             if (_events.Count == before)
-                fighter.Classes = fighter.Classes with { Resting = fighter.Classes.Resting.Remove(cause.Id) };
+                fighter.Classes = fighter.Classes.Wake(cause.Id);
         }
     }
 

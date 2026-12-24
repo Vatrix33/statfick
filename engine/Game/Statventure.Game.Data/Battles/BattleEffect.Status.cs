@@ -1,3 +1,5 @@
+using Statventure.Records;
+
 namespace Statventure.Game.Data.Battles;
 
 // The elements' statuses as what lasts on a fighter (GM5 step A6; Battle.Statuses.cs makes and reads them).
@@ -35,13 +37,24 @@ public abstract partial record BattleEffect
         internal bool ActsEachTurn => Kind.EachTurn != BattleStatus.Nothing || Kind.MaxHpLossPercent > 0;
     }
 
+    /// <summary>
+    /// A <see cref="Status"/> as a saved battle keeps it: what the battle made of it, without the numbers of its kind, which are the
+    /// data's and are asked again as the battle is opened (<see cref="Battle.Open"/>). Never on a fighter.
+    /// </summary>
+    [NotAPackKind] [Record("battle.effect.status", 1)]
+    public sealed record SavedStatus([property: Field(1)] string Id, [property: Field(2)] int Stacks, [property: Field(3)] double Strength, [property: Field(4)] double Amount) : BattleEffect
+    {
+        public override bool Harmful => throw new InvalidOperationException($"the status {Id} is only in a saved battle's record");
+    }
+
     /// <summary>Some statuses, by id, can't be put on it (a Frozen one, thawed; a ward of a spell's).</summary>
-    public sealed record StatusWard(IReadOnlyList<string> Statuses) : BattleEffect
+    [NotAPackKind] [Record("battle.effect.status-ward", 1)]
+    public sealed record StatusWard([property: Field(1)] IReadOnlyList<string> Statuses) : BattleEffect
     {
         public override bool Harmful => false;
 
         /// <summary>A turn its bearer loses doesn't count for its time: a respite's, which would else be over before the bearer could act.</summary>
-        public bool LostTurnsDontCount { get; init; }
+        [Field(2)] public bool LostTurnsDontCount { get; init; }
     }
 
     /// <summary>What it does of one kind: itself if it is one, a status's parts that are.</summary>

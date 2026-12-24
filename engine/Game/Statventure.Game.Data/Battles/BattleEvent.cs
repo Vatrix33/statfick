@@ -1,3 +1,5 @@
+using Statventure.Records;
+
 namespace Statventure.Game.Data.Battles;
 
 /// <summary>What kind of thing made something happen in a battle.</summary>
@@ -23,7 +25,9 @@ public enum CauseKind
 }
 
 /// <summary>What made something happen: its kind, its id and the name a player knows it by.</summary>
-public sealed record Cause(CauseKind Kind, string Id, string Name);
+[NotAPackKind]
+[Record("battle.cause", 1)]
+public sealed record Cause([property: Field(1)] CauseKind Kind, [property: Field(2)] string Id, [property: Field(3)] string Name);
 
 /// <summary>What takes Action Points off a turn's start.</summary>
 public enum ActionPointLoss

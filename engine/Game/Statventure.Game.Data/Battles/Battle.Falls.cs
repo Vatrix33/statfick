@@ -13,9 +13,6 @@ public sealed record Creature(string Id, string Name, ActorSheet Sheet, FighterT
 // fall earns is in Battle.Rewards.cs, what a class does at one in Battle.ClassTriggers.cs.
 public sealed partial class Battle
 {
-    // A Phoenix Plume's one chance: whom it raises, at what share of their maximum HP, and whether that is still to come.
-    sealed record Plume(string Fallen, double Percent, Cause Cause, bool Waits);
-
     /// <summary>
     /// The one rule for whoever is at 0 HP, by whatever: they may defy death by their race; else they fall, once, by the doing of
     /// <paramref name="by"/>, and what others wear for a fall acts. Nothing for one who stands.
@@ -89,7 +86,7 @@ public sealed partial class Battle
     {
         if (_fighters.Count >= MostFighters || Rules.Creature(creature) is not { } called)
             return false;
-        var summon = new Fighter($"summon-{++_summoned}", called.Name, summoner.Side, Trained(called.Sheet, attributesPercent + ClassTotal<SummonBaseStatsPercent>(summoner, effect => effect.Amount)))
+        var summon = new Fighter(IdOfSummon(++_summoned), called.Name, summoner.Side, Trained(called.Sheet, attributesPercent + ClassTotal<SummonBaseStatsPercent>(summoner, effect => effect.Amount)))
         {
             Traits = called.Traits, SummonedBy = summoner.Id, CalledAs = called.Id,
         };
@@ -109,7 +106,12 @@ public sealed partial class Battle
     static ActorSheet Trained(ActorSheet sheet, double percent) =>
         percent == 0 ? sheet : sheet with { Attributes = AttributeSet.From(key => JsNumbers.ToInt(Math.Max(0, Math.Floor(sheet.Attributes[key] * (1 + percent / 100))))) };
 
-    const int MostFighters = 100;
+    internal const int MostFighters = 100;
+
+    static string IdOfSummon(int number) => $"summon-{number}";
+
+    /// <summary>The number in the id of one that was called in; 0: it wasn't.</summary>
+    internal static int NumberOfSummon(string id) => int.TryParse(id.AsSpan(id.LastIndexOf('-') + 1), out var number) && id == IdOfSummon(number) ? Math.Max(0, number) : 0;
 
     Cause RaceCause(Fighter fighter) => new(CauseKind.Race, fighter.Sheet.Race!, ActorRules.RaceOf(fighter.Sheet, Rules.Sheets)?.Passive.Name ?? "");
 }

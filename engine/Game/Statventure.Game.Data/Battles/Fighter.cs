@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -28,61 +29,67 @@ public enum Stance
 /// What a fighter is beside its sheet (an enemy's file, GM9; the old <c>makeActor</c>'s fields): <see cref="None"/> for the
 /// hero and companions. Never changed in a battle.
 /// </summary>
+[NotAPackKind]
+[Record("battle.traits", 1)]
 public sealed record FighterTraits
 {
     public static FighterTraits None { get; } = new();
 
     /// <summary>Its Armor before anything worn (the old <c>baseArmor</c>); not set: everybody's 5.</summary>
-    public double? BaseArmor { get; init; }
+    [Field(1)] public double? BaseArmor { get; init; }
 
     /// <summary>The natural weapon it strikes with when it holds none (<c>beast-claws</c> …: <see cref="Forge.ForgeRules.NaturalWeapon"/>), or none.</summary>
-    public string? NaturalWeapon { get; init; }
+    [Field(2)] public string? NaturalWeapon { get; init; }
 
     /// <summary>The element of all its blows, whatever it strikes with (the old <c>attackElement</c>), or none: its weapon's.</summary>
-    public string? AttackElement { get; init; }
+    [Field(3)] public string? AttackElement { get; init; }
 
     /// <summary>Its own resistances in percent, by element (below 0: it is hurt more).</summary>
-    public IReadOnlyDictionary<string, double> Resistances { get; init; } = new Dictionary<string, double>();
+    [Field(4)] public IReadOnlyDictionary<string, double> Resistances { get; init; } = new Dictionary<string, double>();
 
     /// <summary>Its maximum HP raised by a percentage (the old <c>maxHpPercent</c>).</summary>
-    public double MaxHpPercent { get; init; }
+    [Field(5)] public double MaxHpPercent { get; init; }
 
     /// <summary>Its maximum Mana raised by a percentage (the old <c>maxManaPercent</c>).</summary>
-    public double MaxManaPercent { get; init; }
+    [Field(6)] public double MaxManaPercent { get; init; }
 
     /// <summary>A Sparkling enemy: twice the maximum HP (its attributes are raised in its sheet), far more EXP, a masterwork most of the time.</summary>
-    public bool Sparkling { get; init; }
+    [Field(7)] public bool Sparkling { get; init; }
 
     /// <summary>An Empowered enemy, a hunt's (its attributes are raised in its sheet): more EXP, and ingredients as a Sparkling one's.</summary>
-    public bool Empowered { get; init; }
+    [Field(8)] public bool Empowered { get; init; }
 
     /// <summary>A boss, one of a kind (the old <c>unique</c>): poisons do half to it, and it leaves no artifact by chance.</summary>
-    public bool Boss { get; init; }
+    [Field(9)] public bool Boss { get; init; }
 
     /// <summary>Whether what is made for strong enemies works against it (Giantsbane Draught).</summary>
     public bool Elite => Boss || Empowered || Sparkling;
 
     /// <summary>What its fall is worth beside what its level gives and what it carries.</summary>
-    public Bounty Bounty { get; init; } = Bounty.Plain;
+    [Field(10)] public Bounty Bounty { get; init; } = Bounty.Plain;
 
     /// <summary>The share of its maximum Mana it gets back as each of its turns starts (<c>turnStartManaPercent</c>).</summary>
-    public double TurnStartManaPercent { get; init; }
+    [Field(11)] public double TurnStartManaPercent { get; init; }
 
     /// <summary>It never acts and its artifacts do nothing: its turns only pass (a lich's phylactery).</summary>
-    public bool Inert { get; init; }
+    [Field(12)] public bool Inert { get; init; }
 
     /// <summary>How many turns of its own a summon stays; none: for the whole battle.</summary>
-    public int? StaysTurns { get; init; }
+    [Field(13)] public int? StaysTurns { get; init; }
 }
 
 /// <summary>Action Points a fighter will lose as its next turn starts, by what takes them, in the order they are taken.</summary>
-public sealed record WaitingLosses(double Roots = 0, double Stagger = 0, double Traps = 0)
+[NotAPackKind]
+[Record("battle.waiting-losses", 1)]
+public sealed record WaitingLosses([property: Field(1)] double Roots = 0, [property: Field(2)] double Stagger = 0, [property: Field(3)] double Traps = 0)
 {
     public static WaitingLosses None { get; } = new();
 }
 
 /// <summary>Damage a fighter took: its element and the number of the fighter's own turn then.</summary>
-public readonly record struct DamageTaken(string Element, int Turn);
+[NotAPackKind]
+[Record("battle.damage-taken", 1)]
+public readonly record struct DamageTaken([property: Field(1)] string Element, [property: Field(2)] int Turn);
 
 /// <summary>
 /// One of those who fight (GM5 step A2; Docs/Game/Combat.md): its sheet, its side and what the battle has done to it. The

@@ -151,7 +151,7 @@ public sealed partial class Battle
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
             Consoled(attacker);
-        attacker.Classes = attacker.Classes with { StruckThisTurn = attacker.Classes.StruckThisTurn.Add(target.Id) };
+        attacker.Classes = attacker.Classes.Strike(target.Id);
         Aftermath(attacker, ranForIt);
         Began(null);
     });

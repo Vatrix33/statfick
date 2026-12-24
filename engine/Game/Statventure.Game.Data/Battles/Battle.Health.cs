@@ -9,7 +9,7 @@ namespace Statventure.Game.Data.Battles;
 // damage holds for all of it (GM5-6, GM5-7).
 public sealed partial class Battle
 {
-    const int DamageRemembered = 30;
+    internal const int DamageRemembered = 30;
 
     /// <summary>
     /// Heals: <paramref name="amount"/> × the bonuses of what the fighter wears and, if <paramref name="healer"/> is known, of

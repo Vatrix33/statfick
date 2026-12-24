@@ -9,19 +9,6 @@ namespace Statventure.Game.Screens.Battle;
 
 using Battle = Data.Battles.Battle;
 
-/// <summary>What a line of the log is about, which is its colour (<c>game.css</c>, <c>.log-hit</c> …).</summary>
-enum LineKind
-{
-    Note,
-    Turn,
-    Hit,
-    Heal,
-    Spell,
-    Miss,
-    Fall,
-    Result,
-}
-
 /// <summary>A line of the log, and the event it is told with: once that is shown, the line is.</summary>
 readonly record struct StoryLine(BattleEvent With, LineKind Kind, string Text);
 

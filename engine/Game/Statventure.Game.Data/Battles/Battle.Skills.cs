@@ -92,7 +92,7 @@ public sealed partial class Battle
         var turns = used.Turns == 0 ? 0 : TurnsOf(user, used);
         user.Classes = user.Classes.With(skill, state with { Running = used.Runs, Ends = turns > 0 ? user.Turns + turns : null, AttacksLeft = used.Attacks > 0 ? used.Attacks : null, Uses = state.Uses + 1 });
         if (used.RestDays > 0)
-            user.Classes = user.Classes with { Resting = user.Classes.Resting.Add(skill) };
+            user.Classes = user.Classes.Rest(skill);
         Began(user);
         foreach (var trigger in used.On(ClassTrigger.Use))
             if (Holds(trigger.While, user))
@@ -213,7 +213,7 @@ public sealed partial class Battle
     {
         foreach (var skill in fighter.Classes.Kit.Skills.Where(skill => skill.Id != cause.Id))
         {
-            fighter.Classes = fighter.Classes with { Skills = fighter.Classes.Skills.Remove(skill.Id), Resting = fighter.Classes.Resting.Remove(skill.Id) };
+            fighter.Classes = fighter.Classes.Refresh(skill.Id);
             End(fighter, timed => IsOf(timed, skill));
             foreach (var foe in FoesOf(fighter))
                 End(foe, timed => timed is { Effect: BattleEffect.Mark mark } && mark.Skill == skill.Id && timed.By == fighter.Id);
