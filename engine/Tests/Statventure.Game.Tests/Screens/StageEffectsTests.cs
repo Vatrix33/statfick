@@ -35,8 +35,8 @@ public class StageEffectsTests(GpuFixture gpu)
 
     static LiveViewData Data(params (string Name, StageEffect Effect)[] effects)
     {
-        var records = effects.ToDictionary(effect => $"{StageEffects.Folder}/test/{effect.Name}", effect => (object)effect.Effect);
-        records.Add($"{StageEffects.Drawings}/three", Three);
+        var records = effects.ToDictionary(effect => $"{StageEffect.Folder}/test/{effect.Name}", effect => (object)effect.Effect);
+        records.Add($"{StageDrawing.Folder}/three", Three);
         return new(shipped: true, extra: records);
     }
 
@@ -513,6 +513,81 @@ public class StageEffectsTests(GpuFixture gpu)
     }
 
     [Fact]
+    public void AnEntryThatShowsNothingIsOverAtOnceAndAStatusThatIsSeenOnceIsSeenOnce()
+    {
+        // (A mod's: a miss silenced, a status with an icon alone, one with a splash and nothing after it.)
+        using var data = Data(("miss", new StageEffect()), ("status-burning", new StageEffect { Icon = new("three", Blue) }), ("status-soaked", Once(Seen())), ("lies", Once(Seen())));
+        using var b = Fought(data);
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false));
+        Rest(b);
+        Assert.Equal(0, b.Figures.Effects.Count);
+        var (burning, soaked) = (Status("burning"), Status("soaked"));
+        b.S.Battle.Find("enemy-1")!.Effects = [burning, soaked];
+        Report(b, new EffectBegan("enemy-1", burning), new EffectBegan("enemy-1", soaked));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        Assert.Equal(["status-soaked"], On(b, "enemy-1"));
+        Assert.Single(Qa(b, ".battle-status.is-drawn"));
+        Until(b, () => b.Figures.Effects.Count == 0);
+        // The page is written again while the statuses last, and the hero lies there: nothing is seen anew.
+        Hp(b, "player", 0);
+        for (var i = 0; i < 3; i++)
+        {
+            Assert.True(b.Stage.Idle);
+            b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+            b.H.Frame();
+            Assert.Equal(0, b.Figures.Effects.Count);
+        }
+    }
+
+    [Fact]
+    public void WhatWasSeenWhenThePageWasLeftIsOverWhenItOpensAgain()
+    {
+        using var data = Data(
+            ("hit", Once(Seen(every: 1), new StagePart.Tint { Lasts = 3 }, new StagePart.Shake { Lasts = 3, Far = 10 }, new StagePart.Hold { Lasts = 1 }, new StagePart.Sparks { Effect = Dust with { Life = 3 }, Burst = 3 })),
+            ("status-burning", Again(1, Seen())));
+        using var b = Fought(data);
+        var camera = b.Figures.Scene!.View.Camera;
+        var (position, held) = (camera.Position, b.Figures.Scene.Root.Descendants().Count());
+        Report(b, Struck("player", "enemy-1"));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
+        b.Figures.Effects.Settle(false);
+        b.H.Frame();
+        Assert.Equal(["hit", "status-burning"], On(b, "enemy-1"));
+        Assert.NotEqual((position, 0), (camera.Position, TintOf(b, "enemy-1").Share));
+        b.Stage.Close();
+        Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        b.Stage.Open();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        // The stage stands where it stood, nobody is white, and the clock goes on.
+        Assert.Equal((position, 0f), (camera.Position, TintOf(b, "enemy-1").Share));
+        var clock = b.Figures.Of("player")!.Moves.Animator.Time;
+        b.H.Wait(.2);
+        Assert.NotEqual(clock, b.Figures.Of("player")!.Moves.Animator.Time);
+        b.S.Battle.Find("enemy-1")!.Effects = [];
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Assert.Equal(held, b.Figures.Scene.Root.Descendants().Count());
+    }
+
+    [Fact]
+    public void WithoutMovementAReactionsNameStandsOverItsNumber()
+    {
+        using var data = Data(("reaction-steam", Once(Seen())));
+        foreach (var manner in new[] { "ink", "light" })
+        {
+            using var b = Fought(data, manner: manner);
+            b.H.Document.Body.AddClass("combat-animations-off");
+            b.Stage.Pace.Still = true;
+            Report(b, [.. Struck("player", "enemy-1"), new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0)]);
+            Until(b, () => Qa(b, ".float-reaction").Count > 0);
+            var (name, number) = (Assert.Single(Qa(b, ".float-reaction")).GetBoundingClientRect(), Assert.Single(Qa(b, ".float-damage")).GetBoundingClientRect());
+            Assert.True(name.Bottom < number.Top && number.Top - name.Bottom < 60, $"{manner}: {name} {number}");
+        }
+    }
+
+    [Fact]
     public void SkippedOnlyWhatLastsIsTakenOver()
     {
         using var data = Data(("hit", Once(Seen())), ("status-burning", Again(.4, Seen())), ("fall", Once(Seen())), ("lies", Again(1, Seen())));
@@ -523,6 +598,12 @@ public class StageEffectsTests(GpuFixture gpu)
         Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", burning)]);
         b.H.Frame();
         Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        // Sped up and without movement besides: the still moments would lie over one another.
+        b.Stage.Pace.Still = true;
+        Report(b, Struck("player", "enemy-1"));
+        b.H.Frame();
+        Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        b.Stage.Pace.Still = false;
         Hp(b, "player", 0);
         Report(b, new Fell("player", "enemy-1"));
         b.H.Frame();
@@ -558,6 +639,11 @@ public class StageEffectsTests(GpuFixture gpu)
         b.H.Frame();
         Assert.Equal(0, b.Figures.Effects.Count);
         Assert.NotNull(emitter.Node);
+        // Nothing more comes of its stream: what flies was there, and grows no more.
+        var flying = b.Figures.Scene.View.Particles.Count;
+        Assert.InRange(flying, 1, 8);
+        b.H.Wait(.4);
+        Assert.Equal(flying, b.Figures.Scene.View.Particles.Count);
         b.H.Wait(1.7);
         Assert.Null(emitter.Node);
         Assert.Equal(held, b.Figures.Scene.Root.Descendants().Count());
@@ -569,9 +655,9 @@ public class StageEffectsTests(GpuFixture gpu)
         // A drawing that isn't there, a colour that isn't one (a mod's), a record of another kind.
         using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object>
         {
-            [$"{StageEffects.Folder}/test/hit"] = new StageEffect { Parts = [new StagePart.Drawn { Drawing = "nowhere" }] },
-            [$"{StageEffects.Folder}/test/miss"] = new StageEffect { Parts = [new StagePart.Tint { Colour = "red" }] },
-            [$"{StageEffects.Folder}/test/critical"] = Three,
+            [$"{StageEffect.Folder}/test/hit"] = new StageEffect { Parts = [new StagePart.Drawn { Drawing = "nowhere" }] },
+            [$"{StageEffect.Folder}/test/miss"] = new StageEffect { Parts = [new StagePart.Tint { Colour = "red" }] },
+            [$"{StageEffect.Folder}/test/critical"] = Three,
         });
         using var b = Fought(data);
         var lines = GameTesting.CaptureLog(() =>

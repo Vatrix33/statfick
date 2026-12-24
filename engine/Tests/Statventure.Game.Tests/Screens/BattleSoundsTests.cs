@@ -65,13 +65,17 @@ public class BattleSoundsTests
         Assert.Equal("step 18, hit-fist 35, step 66 x0.8", Sounds(Attack(Swing, [Hits(), new HpLost("foe", 5, 0, null, Something, "player")])));
         Assert.Equal("step 18, hit-fist 35, critical-hit 35, step 66 x0.8", Sounds(Attack(Swing, [Hits(critical: true)])));
         Assert.Equal("step 18, miss 35, step 66 x0.8", Sounds(Attack(Swing, [Misses])));
+        // Whoever falls of its own blow, to a trap or spikes, doesn't come back; whoever fells its foe does.
+        Assert.Equal("step 18, hit-fist 35, trap-sprung 42.2, fall 61", Sounds(Attack(Swing, [Hits(), new TrapSprung("foe", "player", TrapKind.Spring, Something), new Fell("player", "foe")])));
+        Assert.Equal("step 18, hit-fist 35, fall 61, hit-fist 64", Sounds(Attack(Swing, [Hits(), new Fell("player", "foe")], [Hits()])));
+        Assert.Equal("step 18, hit-fist 35, fall 61, step 66 x0.8", Sounds(Attack(Swing, [Hits(), new Fell("foe", "player")])));
         // Two blows: one dash, one way back.
         Assert.Equal("step 18, hit-fist 35, miss 64, step 95 x0.8", Sounds(Attack(Swing, [Hits()], [Misses])));
         Assert.Equal("bow-release 36, hit-fist 49.2", Sounds(Attack(Shoot, [Hits()])));
         Assert.Equal("bow-release 36, miss 49.2", Sounds(Attack(Shoot, [Misses])));
         // What comes of a blow: the reaction with it, the trap after it, the body on the ground when the clip says so.
         Assert.Equal("step 18, hit-fist 35, reaction-melt 35, trap-sprung 42.2, fall 61, step 66 x0.8", Sounds(Attack(Swing,
-            [Hits(), new ElementsReacted("player", "foe", new(CauseKind.Reaction, "melt", "Melt"), [], 50), new TrapSprung("foe", "player", TrapKind.Spring, Something), new Fell("player", "foe")])));
+            [Hits(), new ElementsReacted("player", "foe", new(CauseKind.Reaction, "melt", "Melt"), [], 50), new TrapSprung("foe", "player", TrapKind.Spring, Something), new Fell("foe", "player")])));
         Assert.Equal("guard 9", Sounds(Does(BeatKind.Stance, new StanceTaken("player", Stance.Guard, 3))));
         Assert.Equal("evade 0", Sounds(Does(BeatKind.Stance, new StanceTaken("player", Stance.Evade, 3))));
         Assert.Equal("meditate 0", Sounds(Does(BeatKind.Meditate, new Meditated("player", 1))));
@@ -216,7 +220,7 @@ public class BattleSoundsTests
         var hit = s.Events.Skip(before).OfType<StrikeLanded>().Single();
         Assert.Equal(["step", "hit-blade", .. hit.Critical ? ["critical-hit"] : Array.Empty<string>(), "step"], h.All.Select(sound => sound.Name));
         // The press of the button before them, and each reaches the player's ears through the game's own sounds.
-        Assert.Equal(["ui-press", .. h.All.Select(sound => sound.Name).Where(name => !SoundNames.BattleSilent.Contains(name))], s.H.Sounds);
+        Assert.Equal(["ui-press", .. h.All.Select(sound => sound.Name).Where(SoundNames.All.Contains)], s.H.Sounds);
         // The enemy's turn passes unannounced, the hero's next one is announced.
         h.Rest();
         s.Press(s.Action("end"));
@@ -226,6 +230,16 @@ public class BattleSoundsTests
         Assert.Equal(1, h.All.Count(sound => sound.Name == "hero-turn"));
         Assert.Equal("hero-turn", h.All[^1].Name);
         Assert.Equal(s.Events.Skip(before).Count(e => e is StrikeLanded { Fighter: "enemy-1" }), h.All.Count(sound => sound.Name == "hit-fist"));
+    }
+
+    [Fact]
+    public void WhereTheBeginningIsSilentTheFirstTurnIsAnnounced()
+    {
+        using var h = new Heard(silent: ["battle-begun"]);
+        h.Rest();
+        h.Report(new BattleBegan(), new TurnBegan("player", 5));
+        h.Frames(30);
+        Assert.Equal("hero-turn", h.Names);
     }
 
     [Fact]
@@ -296,6 +310,22 @@ public class BattleSoundsTests
         h.Report(new BattleBegan(), new TurnBegan("player", 5), Reacts("melt"));
         h.Frames(30);
         Assert.Equal("battle-begun, reaction-melt", h.Names);
+        h.Rest();
+        h.Report(new TurnBegan("player", 5));
+        h.Frames(30);
+        Assert.Equal("hero-turn", h.Names);
+        // However much the first turn's start brings before it (a stone that gives Mana: its number takes a moment).
+        h.Rest();
+        h.Report(new BattleBegan(), new ManaRestored("player", 4, Something), new TurnBegan("player", 5));
+        h.Frames(60);
+        Assert.Equal("battle-begun", h.Names);
+        // Where an enemy begins, the hero's own first turn is announced.
+        h.Rest();
+        h.Report(new BattleBegan(), new TurnBegan("enemy-1", 5));
+        h.Frames(60);
+        h.Report(new TurnBegan("player", 5));
+        h.Frames(60);
+        Assert.Equal("battle-begun, hero-turn", h.Names);
     }
 
     [Fact]
@@ -389,9 +419,9 @@ public class BattleSoundsTests
     }
 
     [Fact]
-    public void WithoutPatchesABattleIsSilentAndSaidOncePerSound()
+    public void UntilTheirPatchesAreChosenABattleIsSilentAndNothingIsMissed()
     {
-        // (audio.pak holds none of the battle's yet; a game whose data has none plays on all the same.)
+        // (audio.pak holds none of the battle's yet: a warning for each would stand in every log.)
         using var h = new GameUiHarness(1440, 960, sound: true);
         using var s = new BattleScenes(h, played: true);
         s.Open(s.Hero(strength: 60));
@@ -407,9 +437,6 @@ public class BattleSoundsTests
             }
         });
         Assert.All(h.Sounds, sound => Assert.Contains(sound, SoundNames.All));
-        var said = log.Where(line => line.Contains("[Ui] sound")).ToList();
-        Assert.Contains("Warning [Ui] sound battle-begun: no patch at audio/effects/battle-begun in the data, skipped", said);
-        Assert.Contains("Warning [Ui] sound hit-blade: no patch at audio/effects/hit-blade in the data, skipped", said);
-        Assert.Equal(said.Distinct(), said);
+        Assert.DoesNotContain(log, line => line.Contains("[Ui] sound"));
     }
 }

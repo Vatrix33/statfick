@@ -164,6 +164,7 @@ sealed class BattleStage : IUiFrameClient
         EndBanner();
         foreach (var gone in _actors.Values.Where(actor => actor.Leaves is not null).ToList())
             Remove(gone);
+        Figures?.Effects.Hide();
         Show.Clear();
     }
 

@@ -222,7 +222,11 @@ public sealed class Actor : SceneAttachment
         var toward = Colors.ToSrgb(_tint.Colour);
         Vector4 Leaning(Vector4 colour) => Colors.ToLinear(Vector4.Lerp(Colors.ToSrgb(colour), toward, _tint.Share)) with { W = colour.W };
         for (var i = first; i < items.Count; i++)
-            items[i] = items[i] with { Color = Leaning(items[i].Color), Shadow = Leaning(items[i].Shadow) };
+            items[i] = items[i] with
+            {
+                Color = Leaning(items[i].Color), Shadow = Leaning(items[i].Shadow),
+                Shine = items[i].Shine is { } shine ? shine with { Color = Leaning(shine.Color) } : null,
+            };
     }
 
     void DrawAll(List<DrawItem> items, SceneDrawing drawing)

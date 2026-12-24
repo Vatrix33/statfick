@@ -310,6 +310,8 @@ names. "(Qn)" points to the step detail that settled the point.
   date, and gives the view new draw items only when a pose, a node, an attachment or the list changed
   (as `AnimatedView` did), the view's camera and sun from their nodes, and its particles; then it
   dispatches the animators' events with the frame's animation events.
+- **A tint** (GM5 step D1): `Actor.Tint` leans the colours of a figure and of all it wears toward one, mixed in sRGB; what glows keeps its glow. `ModelInstance.CastsShadows` leaves a
+  placed model out of the shadow maps (a drawing on the battle's stage).
 - **Models in the scene** (Q2): instancing a model under a node makes a scene node for each glTF node
   (names and hierarchy kept); each top-level object with its children is a model of its own for the
   outline, the glow mask and picking (as Blender's own render of the stage draws a Freestyle contour

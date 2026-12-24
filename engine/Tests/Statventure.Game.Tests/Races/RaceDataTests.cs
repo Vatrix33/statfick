@@ -177,7 +177,7 @@ public class RaceDataTests
         // Besides the races only the maker's records (LookDataTests), the game's style (GameStyleTests, GM2 step 5), the
         // forge's tables (ForgeDataTests, GM3 step 3), the artifacts and key items (ItemDataTests, GM3 step 8), the
         // consumables, ingredients and recipes (ItemDataTests, GM6 step A2), the elements' statuses and reactions
-        // (BattleElementsFilesTests, GM5 step A6) and the tails'
+        // (BattleElementsFilesTests, GM5 step A6), the battle's looks (StageEffectRecordTests, GM5 step D1) and the tails'
         // spring presets (GM3 step 5; the flails' since step 18, the fit woman's bust since its batch 2a, Q193), and since
         // batch 2a the mod check's game side (Q196, GameCheckResultsTests).
         Assert.All(pack.Entries, e => Assert.True(e.Path.StartsWith(RaceCatalogue.Folder + "/", StringComparison.Ordinal) || e.Path.StartsWith("data/looks/", StringComparison.Ordinal)
@@ -188,6 +188,8 @@ public class RaceDataTests
             || e.Path.StartsWith(Statventure.Game.Data.Items.ItemNames.IngredientsFolder + "/", StringComparison.Ordinal)
             || e.Path.StartsWith(Statventure.Game.Data.Items.ItemNames.RecipesFolder + "/", StringComparison.Ordinal)
             || e.Path.StartsWith(Statventure.Game.Data.Battles.BattleStatus.Folder + "/", StringComparison.Ordinal)
+            || e.Path.StartsWith(Statventure.Game.Data.Battles.StageEffect.Folder + "/", StringComparison.Ordinal)
+            || e.Path.StartsWith(Statventure.Game.Data.Battles.StageDrawing.Folder + "/", StringComparison.Ordinal)
             || e.Path.StartsWith(Statventure.Game.Data.Battles.BattleReaction.Folder + "/", StringComparison.Ordinal)
             || e.Path.StartsWith("data/springs/", StringComparison.Ordinal) || e.Path == Statventure.Packs.GameCheckResults.Path, e.Path));
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));

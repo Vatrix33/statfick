@@ -1,4 +1,5 @@
 using System.Numerics;
+using Statventure.Packs;
 using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
@@ -14,7 +15,13 @@ namespace Statventure.Game.Data.Battles;
 [Help("Something drawn for the battle's stage in a few pictures: a blade's stroke, a flame, a burst.")]
 public sealed record StageDrawing
 {
+    /// <summary>Where the drawings lie in the data.</summary>
+    public const string Folder = "data/battle/stage-drawings";
+
     [Field(1)] [Help("Its pictures in their order.")] public IReadOnlyList<StagePicture> Pictures { get; init; } = [];
+
+    /// <summary>Why no drawing can have this name ("" where there is none); null: one can.</summary>
+    internal static string? NameProblem(string name) => name.Length == 0 ? "" : PackPath.Problem($"{Folder}/{name}") is { } problem ? $" (\"{name}\": {problem})" : null;
 
     [Check]
     static void Rules(StageDrawing drawing, CheckContext check)

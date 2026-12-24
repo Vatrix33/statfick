@@ -315,7 +315,7 @@ public sealed class Path
             if (char.IsLetter(reader.Peek))
                 command = reader.Next();
             else if (command == ' ')
-                throw new FormatException("SVG path data must start with a command: " + data);
+                throw new FormatException("SVG path data needs a command before its first number and after a Z: " + data);
             var relative = char.IsLower(command);
             var offset = relative ? current : Vector2.Zero;
             switch (char.ToUpperInvariant(command))
@@ -391,6 +391,8 @@ public sealed class Path
                 case 'Z':
                     path.Close();
                     current = start;
+                    // It takes no numbers, so none can follow.
+                    command = ' ';
                     break;
                 default:
                     throw new FormatException($"unknown SVG path command '{command}'");
@@ -449,8 +451,9 @@ public sealed class Path
         public bool Flag()
         {
             SkipSeparators();
-            var c = _text[_at++];
-            return c == '1';
+            if (AtEnd || Peek is not ('0' or '1'))
+                throw new FormatException($"expected a flag (0 or 1) at {_at} in SVG path data");
+            return Next() == '1';
         }
 
         public Vector2 Point() => new(Number(), Number());

@@ -47,6 +47,8 @@ sealed class BattleSounds
     readonly Dictionary<string, double> _played = new(StringComparer.Ordinal);
     double _last = double.NegativeInfinity;
     bool _waits;
+    // The battle's beginning was heard and nobody has had a turn yet.
+    bool _begins;
 
     BattleSounds(UiDocument document, Action<string, double> play, Func<bool> heard, IReadOnlyCollection<string> silent) =>
         (_document, _play, _heard, _silent) = (document, play, heard, silent);
@@ -54,16 +56,32 @@ sealed class BattleSounds
     /// <summary>
     /// Hangs the sounds on <paramref name="stage"/>'s show: <paramref name="item"/> an item of the game by its id,
     /// <paramref name="play"/> a sound's name and how loud, <paramref name="heard"/> whether the battle's page shows,
-    /// <paramref name="silent"/> the sounds nobody wants (<see cref="SoundNames.BattleSilent"/>).
+    /// <paramref name="silent"/> the sounds nobody wants (<see cref="SoundNames.BattleUnheard"/>).
     /// </summary>
     public static void Attach(UiDocument document, BattleStage stage, Func<string, GameItem?> item, Action<string, double> play, Func<bool> heard, IReadOnlyCollection<string>? silent = null)
     {
-        var sounds = new BattleSounds(document, play, heard, silent ?? SoundNames.BattleSilent);
+        var sounds = new BattleSounds(document, play, heard, silent ?? SoundNames.BattleUnheard);
         stage.Show.Cued += (beat, cue, skipped) =>
         {
+            // The beginning stands for the first turn too, however much the turn's start brings between the two.
+            var first = sounds.IsFirstTurn(beat, cue);
             foreach (var sound in Of(beat, cue, skipped, stage.Show.Times, id => stage.Actors.GetValueOrDefault(id)?.Fighter.IsHero ?? false, item))
-                sounds.Ask(sound, skipped, stage.Pace.Rate);
+                if (!first || sound.Name != SoundNames.HeroTurn)
+                    sounds.Ask(sound, skipped, stage.Pace.Rate);
         };
+    }
+
+    bool IsFirstTurn(BattleBeat beat, Cue cue)
+    {
+        if (cue.Kind != CueKind.Shows)
+            return false;
+        var first = false;
+        foreach (var e in beat.Parts[cue.Part].Events)
+            if (e is BattleBegan)
+                _begins = !_silent.Contains(SoundNames.BattleBegun);
+            else if (e is TurnBegan)
+                (first, _begins) = (_begins, false);
+        return first;
     }
 
     // ---------- Which sound ----------
@@ -90,7 +108,8 @@ sealed class BattleSounds
                 return [new(SoundNames.Step)];
             case CueKind.Flies when !skipped:
                 return [new(SoundNames.BowReleased)];
-            case CueKind.Returns when !skipped:
+            // (Whoever fell of its own blow, to a trap or spikes, doesn't come back.)
+            case CueKind.Returns when !skipped && !beat.Parts.Any(part => part.Events.Any(e => e is Fell fell && fell.Fighter == beat.Fighter)):
                 return [new(SoundNames.Step, times.At("return", "land"), Landing)];
             case CueKind.Shows:
                 return beat.Parts[cue.Part].Events.SelectMany(Seen);
@@ -191,9 +210,7 @@ sealed class BattleSounds
         if (!_heard())
             return;
         double Since(string name) => Now - _played.GetValueOrDefault(name, double.NegativeInfinity);
-        // The beginning stands for the first turn.
-        var begins = asked.Any(sound => sound.Key == SoundNames.BattleBegun);
-        var heard = asked.Where(sound => Since(sound.Key) > Again - .001 && !(begins && sound.Key == SoundNames.HeroTurn))
+        var heard = asked.Where(sound => Since(sound.Key) > Again - .001)
             .OrderByDescending(sound => Weight(sound.Key)).Take(AtOnce).ToList();
         foreach (var (name, (times, volume)) in heard)
         {

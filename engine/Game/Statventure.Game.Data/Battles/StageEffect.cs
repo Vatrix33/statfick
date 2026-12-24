@@ -22,6 +22,9 @@ namespace Statventure.Game.Data.Battles;
 [Help("What is seen on the battle's stage at one moment: drawings, particles, a figure's colours, the stage shaken or held.")]
 public sealed record StageEffect
 {
+    /// <summary>Where they lie in the data, in a folder for each manner.</summary>
+    public const string Folder = "data/battle/stage-effects";
+
     [Field(1)] [Help("Its parts. Each begins at its own time.")] public IReadOnlyList<StagePart> Parts { get; init; } = [];
     [Field(2)] [Help("It begins anew after this time for as long as what it shows lasts (0: it is seen once).")] [Unit("s")] [Limits(0, 60)] public double Repeats { get; init; }
     [Field(3)] [Help("The moment that is shown when nothing may move.")] [Unit("s")] [Limits(0, 60)] public double StillAt { get; init; }
@@ -42,8 +45,8 @@ public sealed record StageEffect
             check.Report(RecordPath.Root.Field("repeatsFrom"), "it would go on from a moment that never comes: it must be before the time it repeats after");
         if (effect.Icon is not { } icon)
             return;
-        if (icon.Drawing.Length == 0)
-            check.Report(RecordPath.Root.Field("icon"), "the icon names no drawing");
+        if (StageDrawing.NameProblem(icon.Drawing) is { } unnamed)
+            check.Report(RecordPath.Root.Field("icon"), "the icon names no drawing" + unnamed);
         foreach (var (name, colour) in icon.Colours)
             if (!StageColour.Is(colour))
                 check.Report(RecordPath.Root.Field("icon"), $"the icon's colour of \"{name}\" isn't a colour: \"{colour}\"");
@@ -101,8 +104,8 @@ public abstract record StagePart
 
         internal override IEnumerable<string> Problems()
         {
-            if (Drawing.Length == 0)
-                yield return "it names no drawing";
+            if (StageDrawing.NameProblem(Drawing) is { } unnamed)
+                yield return "it names no drawing" + unnamed;
             foreach (var (name, colour) in Colours)
                 if (!StageColour.Is(colour))
                     yield return $"the colour of \"{name}\" isn't a colour: \"{colour}\"";

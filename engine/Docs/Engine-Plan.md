@@ -75,8 +75,8 @@ machine without a GPU can make; every design doc has its steps with what each ne
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
   battle machine (B1), skinning once a mesh (B2: its times on the PC are owed), the old
-  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the enemies' judgement (A10), the battle's screen (C2), its stage with the figures (C4), the log (C3), its settings (C5). **Next:** the first
-  samples of looks and sounds (D1, D5: begun). GM5-57 and after are built for now and wait for the user.
+  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the enemies' judgement (A10), the battle's screen (C2), its stage with the figures (C4), the log (C3), its settings (C5), the first
+  samples of looks (D1) and all the sounds' candidates (D5), both off until the user has chosen. **Next**, after the choice: the other looks (D2 to D4). GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
   Apothecary's window (B4), Use in the pack (B5's first part), all of it checked against the old checks, faults and decisions and played end to end (D1's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. GM6-46 and after are built for now and wait for the user.
@@ -5918,6 +5918,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   every sentence beside the old one: `Docs/Game/Combat-Log.md`.
 - **GM5 step C5 (2026-12-24, the same cloud session, at night).** The battle's settings, as the old game had them: "Battle pace" and "Combat animations" in the settings window, "Speed up"
   on the stage. `Docs/Game/Combat.md`, "Step C5".
+- **GM5 steps D1 and D5 (2026-12-24, the same cloud session, at night).** The first looks of a battle in two manners (`StageEffects`, entries and drawings as data) and the battle's 33 sounds in 87
+  candidates with their wiring (`BattleSounds`; `Docs/Game/Battle-Sounds.md`). Both off until the user has chosen. `Docs/Game/Combat.md`, "Step D1", "Step D5".
 - **GM6 step D1, its first part (2026-12-24, the same cloud session, at night).** The towns checked rule by rule (`Docs/Game/Survey/towns-checks.md`): 16 of the old checks' rules had
   no test and have one, one fault had come over (GM6-64). A day in a town in `end-to-end.sh`. `Docs/Game/Towns.md`, "Step D1, first part".
 - **GM5 step A10 (2026-12-24, the same cloud session, at night).** The enemies' judgement: every action tried on copies by the real rules, every way its draws can go; of the old

@@ -26,9 +26,6 @@ sealed class StageEffects : IDisposable
     /// <summary>The manner the game shows (<c>ink</c>, <c>light</c>); null: none, as long as the user hasn't chosen.</summary>
     public static readonly string? Chosen = null;
 
-    /// <summary>The folder of the manners' effects, and that of the drawings they share.</summary>
-    public const string Folder = "data/battle/stage-effects", Drawings = "data/battle/stage-drawings";
-
     /// <summary>
     /// The entries' names under the manner's folder: a blow, a critical one (each may have an entry for the way it is struck,
     /// <c>hit-stab</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts and when it
@@ -81,13 +78,13 @@ sealed class StageEffects : IDisposable
 
     /// <summary>
     /// A moment of a beat. <paramref name="skipped"/>: only what lasts is taken over (who burns, who lies there); without
-    /// movement (<see cref="BattleStage.Unmoved"/>) the rest shows its still moment.
+    /// movement (<see cref="BattleStage.Unmoved"/>) the rest shows its still moment, unless the battle is sped up besides.
     /// </summary>
     public void Cued(BattleBeat beat, Cue cue, BattleStage stage, bool skipped)
     {
         if (Manner is null || cue.Kind != CueKind.Shows)
             return;
-        var seen = !skipped || stage.Unmoved;
+        var seen = !skipped || stage.Unmoved && !stage.Pace.Fast;
         void Once(string whom, string? by, params string[] names)
         {
             if (seen)
@@ -169,9 +166,11 @@ sealed class StageEffects : IDisposable
 
     // ---------- Beginning and ending ----------
 
-    // (already: it began before anybody looked, so its beginning isn't seen.)
+    // (already: it began before anybody looked, so its beginning isn't seen, nor one that is seen once.)
     void Last(string fighter, string name, bool still, bool already = false)
     {
+        if (already && Effect(name) is not { Repeats: > 0 })
+            return;
         if (!_playing.Any(playing => playing.Fighter == fighter && playing.Name == name && playing.Lasts))
             Play([name], fighter, null, still, already);
     }
@@ -206,7 +205,7 @@ sealed class StageEffects : IDisposable
             }
     }
 
-    // Its drawings go at once; the particles that fly already go on.
+    // Its drawings go at once; the particles that fly already go on, and no more come.
     void Stop(Playing playing)
     {
         playing.Stop();
@@ -225,13 +224,13 @@ sealed class StageEffects : IDisposable
             }
     }
 
-    StageEffect? Effect(string name) => Read(_effects, $"{Folder}/{Manner}/{name}");
+    StageEffect? Effect(string name) => Read(_effects, $"{StageEffect.Folder}/{Manner}/{name}");
 
     /// <summary>The effect of a status, whose icon the plates show.</summary>
     public StageIcon? IconOf(string status) => Manner is null ? null : Effect(Moments.Status(status))?.Icon;
 
     /// <summary>A drawing by its name; none: the data hasn't it.</summary>
-    public StageDrawing? Drawing(string name) => Read(_drawings, $"{Drawings}/{name}");
+    public StageDrawing? Drawing(string name) => Read(_drawings, $"{StageDrawing.Folder}/{name}");
 
     // An entry of the data, read once; none, or one that can't be read: nothing is seen, and the log says so once.
     T? Read<T>(Dictionary<string, T?> known, string path) where T : class
@@ -307,6 +306,17 @@ sealed class StageEffects : IDisposable
         foreach (var on in new[] { _playing, _leaving })
             on.RemoveAll(playing => playing.Fighter == fighter && playing.Lasts);
         _fading.Remove(fighter);
+    }
+
+    /// <summary>The page is hidden: what is seen once is over. What lasts is there when it opens again.</summary>
+    public void Hide()
+    {
+        foreach (var over in _playing.Where(playing => !playing.Lasts).Concat(_leaving))
+            over.Remove();
+        _playing.RemoveAll(playing => !playing.Lasts);
+        _leaving.Clear();
+        _held = 0;
+        _changed = true;
     }
 
     /// <summary>The battle was left.</summary>
@@ -426,7 +436,7 @@ sealed class StageEffects : IDisposable
         }
 
         // When the last picture, colour and shake are over.
-        double End => _effect.Parts.Max(part => part.At + (part is StagePart.Drawn drawn ? drawn.Runs * Pictures(drawn) : part.Runs));
+        double End => _effect.Parts.Select(part => part.At + (part is StagePart.Drawn drawn ? drawn.Runs * Pictures(drawn) : part.Runs)).DefaultIfEmpty().Max();
 
         int Pictures(StagePart.Drawn part) => _drawn.FirstOrDefault(drawn => drawn.Part == part).Pictures?.Length ?? 0;
 
@@ -488,10 +498,12 @@ sealed class StageEffects : IDisposable
             node.SetLocal(At(part.Place + part.Moves * (float)since), (part.Lies ? Lying : Facing) * turned, new Vector3(part.Size * float.Lerp(1, part.Grows, share)));
         }
 
-        /// <summary>It is over: its drawings go at once.</summary>
+        /// <summary>It is over: its drawings go at once, and no more particles come.</summary>
         public void Stop()
         {
             Tinted = default;
+            foreach (var (emitter, _) in _emitters)
+                emitter.EndStream();
             foreach (var (_, node, _) in _drawn)
                 node.Remove();
         }
