@@ -75,7 +75,8 @@ machine without a GPU can make; every design doc has its steps with what each ne
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
   battle machine (B1), skinning once a mesh (B2: its times on the PC are owed), the old
-  screen's captures (C1). **Next:** A6 (statuses and reactions), A8 (the classes' effects), C2 (the screen).
+  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8). **Next:** C2 (the screen) and A10 (the enemies' judgement),
+  both begun, then C3, C4. GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1). **Next:** B2 (the shop window).
   Open: GM6-15.
