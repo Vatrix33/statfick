@@ -108,6 +108,16 @@ public class BattleScreenTests
         Assert.Empty(s.Events);
         Assert.Equal(turns, battle.Fighters.Sum(fighter => fighter.Turns));
         Assert.Equal(battle.Current!.Name, s.Text("#battle-turn-list .is-now .battle-turn-name"));
+
+        // One that stands at an enemy's turn goes on from there.
+        s.Session.LeaveBattle();
+        battle = new Battle(s.Rules, [s.You, Enemy(1, "Bandit")], () => 0.5);
+        battle.Start();
+        while (battle.Current!.IsHero)
+            battle.EndTurn();
+        s.Session.EnterBattle(battle);
+        s.Wait();
+        Assert.Contains(s.Events, e => e is AttackBegan { Fighter: "enemy-1" });
     }
 
     [Fact]
@@ -578,6 +588,20 @@ public class BattleScreenTests
     }
 
     [Fact]
+    public void AFocusNobodyHadIsntGivenWhenThePageChanges()
+    {
+        using var s = Two(draw: 0.5);
+        s.H.Document.FocusedElement?.Blur();
+        s.Q("#combat-sheet-button").Click();
+        s.H.Frame();
+        Assert.Null(s.H.Document.FocusedElement);
+        s.H.Ui.Commands.Run(BattleScreen.OpenCommand);
+        s.H.Frame();
+        Assert.True(s.Screen.Showing);
+        Assert.Null(s.H.Document.FocusedElement);
+    }
+
+    [Fact]
     public void ACompanionsTurnCallsThePlayerToo()
     {
         using var s = Opened();
@@ -673,6 +697,12 @@ public class BattleScreenTests
         s.H.Frame();
         Assert.Empty(s.H.Ui.Windows.Layers);
         Assert.True(s.Screen.Showing);
+
+        // Where it shows already there is nothing to do: what is open over it stays.
+        var layer = s.H.Layer("something");
+        s.H.Ui.Windows.Open(layer);
+        s.H.Ui.Commands.Run(BattleScreen.OpenCommand);
+        Assert.Equal([layer], s.H.Ui.Windows.Layers);
     }
 
     // ---------- The pickers ----------
@@ -758,7 +788,10 @@ public class BattleScreenTests
     [Fact]
     public void APickerStaysWhenTheTurnIsOverAndItsButtonsSayWhyNot()
     {
-        using var s = Two([Health, Viper], draw: 0.5);
+        // The enemies carry a flask too: it isn't theirs that the player could throw.
+        using var s = Opened([Health, Viper]);
+        s.Fight([Enemy(1, "Bandit", pack: [Viper]), Enemy(2, "Archer", pack: [Viper])]);
+        s.Until("player");
         s.Press("#combat-item-button");
         UiElement Button(string item) => s.Q($"[data-combat-ability=\"{item}\"]");
         (string, bool) State(string item) => (Button(item).TextContent, Button(item).HasAttribute("disabled"));
@@ -1011,6 +1044,19 @@ public class BattleScreenTests
         Assert.False(s.Screen.Showing || s.H.Document.Body.HasClass("in-combat-view"));
         Assert.Empty(s.H.Ui.Windows.Layers);
         s.H.Wait(3);
+    }
+
+    [Fact]
+    public void ACharacterClosedDuringTheEnemiesTurnIsLeftAtThat()
+    {
+        using var s = Two(draw: 0.5);
+        s.Theirs();
+        s.Press("#combat-sheet-button");
+        var before = s.Events.Count;
+        s.Session.Leave();
+        s.H.Wait(3);
+        Assert.Equal(before, s.Events.Count);
+        Assert.Null(s.Session.Battle);
     }
 
     // ---------- Dev Mode's combat test ----------

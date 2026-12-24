@@ -125,7 +125,6 @@ public sealed partial class BattleScreen : IGameScreen
             Hide();
             return;
         }
-        StopTheClock();
         (_target, _acting, _escapeChance) = (null, battle.Current?.Id, null);
         Show();
         if (battle is { Current: null, Waiting: null, Outcome: null })
@@ -137,7 +136,7 @@ public sealed partial class BattleScreen : IGameScreen
     /// <summary>Shows the battle in the sheet's place, every window closed, and asks what it wants to know (the old <c>switchView(true)</c>).</summary>
     void Show()
     {
-        if (Now is null || Showing)
+        if (Showing)
             return;
         while (_parts!.Ui.Windows.CloseTop())
         {
@@ -154,10 +153,8 @@ public sealed partial class BattleScreen : IGameScreen
     // From a page that is hidden now to what stands for it on the other.
     void MoveFocus(UiElement to)
     {
-        if (_document!.FocusedElement is null)
-            return;
-        _document.UpdateLayout();
-        to.Focus();
+        if (_document!.FocusedElement is not null)
+            to.Focus();
     }
 
     void Hide()
@@ -167,7 +164,7 @@ public sealed partial class BattleScreen : IGameScreen
         CloseWindows();
         if (Now is not null)
             return;
-        StopTheClock();
+        _document.ClearTimeout(_timer);
         Clear();
     }
 
@@ -210,14 +207,11 @@ public sealed partial class BattleScreen : IGameScreen
     /// <summary>What comes next: in a moment the next one's action, whatever the player looks at (GM5-51), or what needs the player.</summary>
     void GoOn()
     {
-        StopTheClock();
         if (Now is { Outcome: null, Waiting: null, Current.IsHero: false } battle)
             _timer = _document!.SetTimeout(() => Went(EnemyStandIn.Act(battle)), Pause);
         else
             AskThePlayer();
     }
-
-    void StopTheClock() => _document!.ClearTimeout(_timer);
 
     /// <summary>The question to a hero, the rewards or the result, once the player is on this page with no window open (GM5-53).</summary>
     void AskThePlayer()

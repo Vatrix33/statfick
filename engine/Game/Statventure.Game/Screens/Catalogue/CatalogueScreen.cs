@@ -5,7 +5,6 @@ using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Sounds;
-using Statventure.Game.Ui;
 using Statventure.Packs;
 using Statventure.UI.Dom;
 
@@ -162,7 +161,7 @@ public sealed class CatalogueScreen : IGameScreen
         foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
             Views.Hide(surface);
         _locked = state.InBattle;
-        FocusKept.Over(_list, () => Markup.SetInnerHtml(_list, html));
+        Markup.SetInnerHtml(_list, html);
         var articles = _list.ElementChildren.Where(e => e.HasClass("available-item")).ToList();
         for (var i = 0; i < articles.Count; i++)
             Wire(articles[i], rows[i]);

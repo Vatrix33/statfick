@@ -24,8 +24,6 @@ static class FocusKept
         for (var element = focused; element != part; element = element.Parent!)
             path.Push(element.Parent!.ElementChildren.TakeWhile(child => child != element).Count());
         write();
-        if (focused.IsDescendantOf(part))
-            return;
         var same = part;
         while (same is not null && path.TryPop(out var index))
             same = same.ElementChildren.ElementAtOrDefault(index);

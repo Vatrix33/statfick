@@ -102,7 +102,8 @@ public class BattleLockTests
         Slot().Click();
         Assert.Null(s.Saved.GearOrEmpty.Equipment.PrimaryHand);
 
-        // What the hero did meanwhile stays when the battle is left.
+        // What the hero did meanwhile stays: nobody acts and saves any more, nor when the battle is left.
+        s.H.Wait(2);
         s.Press("#combat-view-toggle");
         s.Press("#combat-loot-keep");
         Assert.Equal((31, null), (s.Saved.Level, s.Saved.GearOrEmpty.Equipment.PrimaryHand));
