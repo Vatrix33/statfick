@@ -937,7 +937,7 @@ Nothing of GM2 yet: the game's character page is GM1's top bar over an empty par
 - **Dev Mode's powers on the sheet** (`updateEditingControls`, 1718–1748): the attribute fields and "−" steppers, the
   permanent bonuses of the attributes and of Armor and Evasion (1685–1694, 2081–2090), the purse ("Enable Dev Mode to edit
   money", 1738–1743; 2070–2078), the EXP form (2037–2046), levelling without EXP, the `[data-dev-only]` controls (the
-  Combat test button is GM5's, the catalogues' "+" GM3's and GM7's). Since GM1-3 and GM1-13 Dev Mode is the setting, not
+  Combat test button is there since GM5's step C2, the catalogues' "+" GM3's and GM7's). Since GM1-3 and GM1-13 Dev Mode is the setting, not
   the character's.
 - **The record** (`defaultCharacter`, 1327–1374): the hero's fields the sheet uses are `raceId` (null), `appearance`
   (null), `level` 1, `exp` 0, `availablePoints` 0, `perkPoints` 1 (`startingPerkPointGranted`), `enemyCount` 0 (the

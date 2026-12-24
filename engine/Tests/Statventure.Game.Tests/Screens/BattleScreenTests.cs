@@ -316,6 +316,58 @@ public class BattleScreenTests
         Assert.Equal("enemy-1", Targets());
     }
 
+    /// <summary>A turn ended by the keyboard: the button greys out and loses the focus, and has it again when the player acts next (GM5-73).</summary>
+    [Fact]
+    public void TheBarsButtonHasTheFocusAgainOnThePlayersNextTurn()
+    {
+        using var s = Two();
+        void PlayOn()
+        {
+            Assert.False(s.Battle.Current!.IsHero);
+            for (var i = 0; i < 50 && !s.Battle.Current!.IsHero; i++)
+                s.Wait();
+            Assert.True(s.Battle.Current!.IsHero);
+        }
+        void End()
+        {
+            s.Action("end").Focus();
+            // A fast hero can have two turns in a row: the button isn't grey between them, and keeps the focus.
+            while (s.Battle.Current!.IsHero)
+            {
+                Assert.Same(s.Action("end"), s.H.Document.FocusedElement);
+                s.H.Key("Enter", "Enter");
+            }
+            // The frame that writes the bar, and the one after it, which takes the focus from what can't have it.
+            s.H.Frame();
+            s.H.Frame();
+            Assert.Null(s.H.Document.FocusedElement);
+        }
+
+        End();
+        PlayOn();
+        Assert.Same(s.Action("end"), s.H.Document.FocusedElement);
+
+        // What the player went to in the meantime keeps it, then and later.
+        End();
+        var card = s.Q("#combat-player [data-combat-target=\"player\"]");
+        card.Focus();
+        PlayOn();
+        Assert.Same(card, s.H.Document.FocusedElement);
+        card.Blur();
+        s.Press(s.Actor("enemy-2"));
+        Assert.NotSame(s.Action("end"), s.H.Document.FocusedElement);
+
+        // A battle that is over leaves nothing to the next.
+        End();
+        s.Session.LeaveBattle();
+        s.H.Frame();
+        s.H.Document.FocusedElement?.Blur();
+        s.Fight([Enemy(1, "Bandit")]);
+        while (!s.Battle.Current!.IsHero)
+            s.Wait();
+        Assert.Null(s.H.Document.FocusedElement);
+    }
+
     [Fact]
     public void EveryActionDoesWhatItSaysAndPaysForIt()
     {

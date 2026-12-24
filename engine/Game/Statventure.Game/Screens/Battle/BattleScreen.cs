@@ -47,6 +47,8 @@ public sealed partial class BattleScreen : IGameScreen
     GameParts? _parts;
     UiDocument? _document;
     UiElement? _view, _stage, _field, _turns, _party;
+    // The bar's button that had the focus as it greyed out (GM5-73).
+    UiElement? _greyed;
     (VirtualFileSystem Data, BattleRules Rules)? _rules;
     readonly Dictionary<string, UiElement> _actors = [], _cards = [];
     readonly Dictionary<UiElement, string> _written = [];
@@ -184,6 +186,7 @@ public sealed partial class BattleScreen : IGameScreen
         _actors.Clear();
         _cards.Clear();
         _written.Clear();
+        _greyed = null;
     }
 
     // ---------- What happens ----------
@@ -316,13 +319,26 @@ public sealed partial class BattleScreen : IGameScreen
         foreach (var button in Q("#combat-actions").ElementChildren)
         {
             var action = button.GetAttribute("data-action")!;
-            Allow(button, WhyNot(action, battle));
+            AllowInBar(button, WhyNot(action, battle));
             if (action == "attack")
                 Write(button.ElementChildren.Last(), $"{loadout.Cost} AP");
         }
         foreach (var opener in new[] { "#combat-spell-button", "#combat-item-button" })
-            Allow(Q(opener), WhyNot("", battle));
+            AllowInBar(Q(opener), WhyNot("", battle));
         RenderPicker();
+    }
+
+    // A button that greys out can't keep the focus. It has it again as soon as it can be pressed, unless something else has it by then.
+    void AllowInBar(UiElement button, string? why)
+    {
+        if (why is not null && button.IsFocused)
+            _greyed = button;
+        Allow(button, why);
+        if (why is not null || button != _greyed)
+            return;
+        _greyed = null;
+        if (_document!.FocusedElement is null)
+            button.Focus();
     }
 
     // Grey with its reason, or neither.
