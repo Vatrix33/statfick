@@ -69,7 +69,7 @@ public static class Mind
     /// </summary>
     public static IReadOnlyList<Choice> Choices(Battle battle)
     {
-        if (battle.Current is not { } actor || battle.Waiting is not null || battle.Outcome is not null)
+        if (battle.Current is not { } actor || battle.Outcome is not null)
             return [];
         var judgement = new Judgement(battle, actor);
         return Ranking.Order(Candidates(judgement), SituationOf(judgement));

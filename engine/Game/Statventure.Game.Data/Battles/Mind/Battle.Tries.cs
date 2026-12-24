@@ -43,7 +43,7 @@ public sealed partial class Battle
     }
 
     // Which of so many a draw picks, from 0.
-    int Index(int count) => _ways?.Pick(count) ?? (int)(_random() * count);
+    internal int Index(int count) => _ways?.Pick(count) ?? (int)(_random() * count);
 
     // A draw for how much of something there is, 0 to 1: the middle where every way is tried.
     double Draw() => _ways is null ? _random() : 0.5;
@@ -65,7 +65,7 @@ public sealed partial class Battle
         public bool Comes(double chance) => chance > 0 && (chance >= 1 || Take([chance, 1 - chance]) == 0);
 
         /// <summary>One of so many, each as likely.</summary>
-        public int Pick(int count) => count == 1 ? 0 : Take([.. Enumerable.Repeat(1.0 / count, count)]);
+        public int Pick(int count) => Take([.. Enumerable.Repeat(1.0 / count, count)]);
 
         int Take(double[] chances)
         {

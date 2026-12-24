@@ -83,6 +83,14 @@ public class MindTests
         // With one of ten every way of the blow after it is tried.
         ways = Turn(Hero(), Armed(kit: Skills(skill with { DieSides = 10 }))).WaysOf(trying => trying.UseSkill("test:skill", trying.Find("hero"))).ToList();
         Assert.Equal((12, 1), (ways.Count, Math.Round(ways.Sum(way => way.Chance), 9)));
+        // Past that the likelier comes: here that no chance of 30 % does.
+        var came = false;
+        ways = battle.WaysOf(trying =>
+        {
+            var last = Enumerable.Range(0, 7).Aggregate(true, (all, _) => all & trying.Roll(50));
+            came |= last && trying.Roll(30);
+        }).ToList();
+        Assert.Equal((128, false), (ways.Count, came));
         // One of several is each as likely, and an amount by chance its middle.
         var foe = Armed(pack: "Clarity Draught");
         battle = Turn(Hero(), foe);
@@ -420,7 +428,11 @@ public class MindTests
         Hurt(battle.Current!, 50);
         Stands(battle, Of(battle).PressureNow >= 50 ? 24 : 0);
         Assert.Equal("Guard", Stand(battle)!.Name);
-        // Who stands already doesn't again, nor one with too few points.
+        // Who stands already doesn't again, though Evade would do it better; nor one with too few points.
+        battle = Turn(Hero(), Armed());
+        Hurt(battle.Current!, 50);
+        Assert.Equal("Evade", Stand(battle)!.Name);
+        Assert.True(Kept(Turn(battle.WaysOf(trying => trying.Guard()).Single().After), "Evade") > 10);
         Assert.Null(Stand(Turn(battle.WaysOf(trying => trying.Guard()).Single().After)));
         Assert.Null(Stand(Turn(battle, points: 1)));
     }
@@ -511,7 +523,8 @@ public class MindTests
         var battle = Turn(table.Battle);
         var (hidden, plain) = (Attack(battle).Score, Attack(Turn(Begun(Hero(), Friend(), Friend(id: "wolf", summonedBy: "friend"), Armed()).Battle)).Score);
         Assert.Equal(plain - 10, hidden, 6);
-        // What is put on it for some turns counts as well.
+        // What is put on it for some turns counts as well. (More attention is harm, less is none.)
+        Assert.Equal((true, false), (new BattleEffect.Held(new TargetPriorityFlat { Amount = 10 }).Harmful, new BattleEffect.Held(new TargetPriorityFlat { Amount = -10 }).Harmful));
         battle.Find("hero")!.Effects = [For(9, new BattleEffect.Held(new TargetPriorityFlat { Amount = -30 }))];
         Assert.Equal(plain - 40, Attack(battle).Score, 6);
         // With nobody left but a summon it draws all there is.
@@ -584,6 +597,11 @@ public class MindTests
         var stunned = Turn(battle);
         stunned.Find("hero")!.Effects = [For(stunned.Find("hero")!.Turns + 1, new BattleEffect.Stun())];
         Assert.Equal(pressure * 0.2, Of(stunned).PressureNow, 6);
+        // Who won't live to have a turn doesn't.
+        var dying = Turn(battle);
+        Hurt(dying.Find("hero")!, 5);
+        dying.Find("hero")!.Effects = [For(99, new BattleEffect.Poison(100))];
+        Assert.Equal(0, Of(dying).PressureNow);
         // Two points less make one blow less.
         var rooted = Turn(battle);
         rooted.Find("hero")!.Waiting = new(2, 0, 0);

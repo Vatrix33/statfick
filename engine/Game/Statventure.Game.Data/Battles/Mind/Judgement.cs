@@ -271,7 +271,7 @@ sealed class Judgement
                 return new(dealt, stands < 1 ? hp - lasts * taken : Math.Max(0, start + copy.Sheet.Hp - before + (1 - lasts) * taken), copy.Sheet.Mana);
             hp = Math.Max(0, start + copy.Sheet.Hp - before);
             left -= own + help;
-            if (stands < 1 || !copy.Alive || hp <= 0)
+            if (stands < 1 || hp <= 0)
                 return new(dealt, 0, copy.Sheet.Mana);
         }
         return new(dealt, hp, copy.Sheet.Mana);
@@ -331,7 +331,7 @@ sealed class Judgement
     /// </summary>
     double Warded(Fighter was, Fighter now)
     {
-        var ward = now.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Steadfast or BattleEffect.DebuffImmune && !was.Effects.Any(other => other.Effect.Equals(timed.Effect)));
+        var ward = now.Effects.FirstOrDefault(timed => timed.Effect is BattleEffect.Steadfast or BattleEffect.DebuffImmune && !was.Effects.Contains(timed));
         if (ward is null)
             return 0;
         var warded = _battle.Copy();
@@ -342,16 +342,16 @@ sealed class Judgement
         return _battle.FoesOf(was).Where(foe => !foe.Traits.Inert).Sum(foe => Leaves(_battle, foe) - Leaves(warded, foe)) / allies * Left(now, ward);
     }
 
-    // The HP and the damage that harm on it costs a fighter in the turns to come.
+    // The HP and the damage that what a blow left on a fighter costs it in the turns to come.
     double Lost(Fighter was, Fighter struck)
     {
-        var harmful = struck.Effects.Where(timed => timed.Effect.Harmful && !was.Effects.Contains(timed)).ToList();
-        if (harmful.Count == 0 && struck.Waiting == was.Waiting)
+        var left = struck.Effects.Where(timed => !was.Effects.Contains(timed)).ToList();
+        if (left.Count == 0 && struck.Waiting == was.Waiting)
             return 0;
         if (!_prospects.TryGetValue(was.Id, out var before))
             _prospects[was.Id] = before = ProspectOf(was, was);
         var bearing = was.Copy();
-        (bearing.Effects, bearing.Waiting) = ([.. was.Effects, .. harmful], struck.Waiting);
+        (bearing.Effects, bearing.Waiting) = ([.. was.Effects, .. left], struck.Waiting);
         var after = ProspectOf(was, bearing);
         return before.Dealt - after.Dealt + before.Hp - after.Hp;
     }

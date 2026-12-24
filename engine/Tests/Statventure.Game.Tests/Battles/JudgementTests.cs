@@ -80,6 +80,11 @@ public class JudgementTests
         Assert.Equal((25, 0.25, true, "foe"), (outcome.Healed, outcome.KillChance, outcome.Trap, outcome.Healing?.Id));
         Assert.Equal(25 * (1.6 + (1 - Health(battle, "foe")) * 2.6) + 0.25 * (9 + 12) - 2 * 0.65 * 0.35, outcome.Good, 6);
         Assert.Equal(HpOf(battle, "hero") / 4, outcome.Harm);
+        // As sure as can be, in ten ways of a tenth each; and a trap that is likely is one.
+        outcome = Try(battle, trying => Hurt(trying.Find("hero")!, trying.Index(10) * 0), "hero");
+        Assert.Equal(1, outcome.KillChance);
+        outcome = Try(battle, trying => trying.Current!.Effects = trying.Roll(75) ? [For(9, new BattleEffect.Trap(TrapKind.Sentry, 0, 12))] : []);
+        Assert.True(outcome.Trap);
     }
 
     [Fact]
@@ -120,9 +125,9 @@ public class JudgementTests
         Hp(battle, "hero", turn * 9);
         Assert.True(HpOf(battle, "foe") > taken * 5);
         Assert.Equal(Later * 5 * turn / 2, Good(battle, OneBlowMore), 6);
-        // Not on the enemy who falls in this turn anyway.
+        // Not on the enemy who falls in this turn anyway, nor do harder blows then or a poison that would come too late.
         Hp(battle, "hero", turn * 0.9);
-        Assert.Equal(0, Good(battle, OneBlowMore));
+        Assert.Equal((0, 0, 0), (Good(battle, OneBlowMore), Good(battle, new BattleEffect.DamagePercent(50)), Good(battle, new BattleEffect.Poison(50))));
         // Who falls in the next one falls sooner by it, before it has struck back as often. A barrier has to go down as well.
         Hp(battle, "hero", turn);
         battle.Find("hero")!.Barrier = turn / 2;
@@ -140,8 +145,10 @@ public class JudgementTests
         var stands = HpOf(battle, "foe") / Taken(battle);
         Assert.InRange(stands, 2.4, 2.6);
         Assert.Equal(Later * stands * turn / 2, Good(battle, OneBlowMore), 6);
-        // Both about to fall in the same turn: who is first?
+        // Healing at the start of a turn it doesn't live to see is none.
         Hp(battle, "foe", Taken(battle) / 2);
+        Assert.Equal(0, Good(battle, new BattleEffect.Regeneration(100, 0)));
+        // Both about to fall in the same turn: who is first?
         stands = HpOf(battle, "foe") / Taken(battle);
         Hp(battle, "hero", turn * 1.25);
         var left = HpOf(battle, "hero") - turn;
@@ -175,6 +182,12 @@ public class JudgementTests
         var taken = (InATurn(battle, "hero", "foe") * 1.25 + InATurn(battle, "friend", "foe") * 30 / 40) / 3;
         Assert.InRange(Falls(2, left), 0.4, 0.6);
         Assert.Equal(Later * (Falls(3, left) * 3 * own - Falls(2, left) * 2 * own + (Falls(2, left) - Falls(3, left)) * taken), Good(battle, OneBlowMore), 6);
+        // In the turn after that: what everybody took in the one before is gone.
+        Hp(battle, "hero", own * 2 + (own * 2 + help + fists) * 1.5 - 60);
+        left = HpOf(battle, "hero") + 60 - own * 2;
+        var (plain, more) = (Falls(2, left - own * 2 - help - fists), Falls(3, left - own * 3 - help - fists));
+        Assert.InRange(more, 0.05, plain - 0.05);
+        Assert.Equal(Later * (own + more * 3 * own - plain * 2 * own + (plain - more) * taken), Good(battle, OneBlowMore), 6);
     }
 
     [Fact]
@@ -277,12 +290,18 @@ public class JudgementTests
         Assert.Equal(0, Good(battle, ward));
         battle = Turn(Hero(worn: new() { PrimaryHand = Sword, Artifact1 = Thunder }), Swordsman("foe"), Foe(id: "one"), Foe(id: "two"));
         Assert.Equal(worth * 5 / 3, Good(battle, ward), 6);
-        // What the blow would leave costs HP as well.
+        // What the blow would leave costs HP as well, and only what the ward is against counts.
         battle = Turn(Hero(worn: new() { PrimaryHand = Sword, Artifact1 = "artifact-venomglass-vial-artifact" }), Swordsman("foe"));
         var way = battle.InTurnOf(battle.Find("hero")!, 5).WaysOf(trying => trying.Attack(trying.Find("foe")!)).First(way => way.After.Find("foe")!.Bears<BattleEffect.Poison>());
         var venom = way.After.Find("foe")!.Effects.Single(timed => timed.Effect is BattleEffect.Poison);
         var hits = battle.OutlookOf(battle.Find("hero")!, battle.Current!)[0].HitPercent / 100;
-        Assert.Equal(-Good(battle, venom.Effect, venom.Ends!.Value) * hits * 5, Good(battle, new BattleEffect.DebuffImmune()), 6);
+        worth = -Good(battle, venom.Effect, venom.Ends!.Value) * hits * 5;
+        Assert.True(worth > 10);
+        Assert.Equal(0, Good(battle, ward));
+        Assert.Equal(worth, Good(battle, new BattleEffect.DebuffImmune()), 6);
+        // However steadfast it is.
+        battle.Current!.Effects = [For(99, ward, "old")];
+        Assert.Equal(worth, Good(battle, new BattleEffect.DebuffImmune()), 6);
     }
 
     [Fact]
