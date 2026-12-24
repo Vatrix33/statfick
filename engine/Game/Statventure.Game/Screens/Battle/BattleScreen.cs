@@ -23,8 +23,8 @@ using Battle = Data.Battles.Battle;
 /// (GM5-19). Whoever isn't one of the party's heroes acts by itself (<see cref="Mind"/>), a moment after the other,
 /// whatever the player looks at (GM5-51), up to the next moment that needs them. Then the sheet's button calls them back
 /// (GM5-53, <see cref="BattleTexts.Call"/>); the question's and the result's windows open only over this page, with no other open.</para>
-/// <para><b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order (the log C3, the stage C4,
-/// the sounds D5). <see cref="BattlePlaces"/> says where the fighters stand (C4). <see cref="Pause"/> is the time between two
+/// <para><b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order (the stage C4, the sounds D5); the log
+/// (<see cref="BattleLog"/>, C3) has them before they are shown, and tells each as it is. <see cref="BattlePlaces"/> says where the fighters stand (C4). <see cref="Pause"/> is the time between two
 /// enemy actions (C4, C5). The windows are in BattleScreen.Windows.cs.</para>
 /// </summary>
 public sealed partial class BattleScreen : IGameScreen
@@ -47,6 +47,7 @@ public sealed partial class BattleScreen : IGameScreen
     GameParts? _parts;
     UiDocument? _document;
     UiElement? _view, _stage, _field, _turns, _party;
+    BattleLog? _log;
     // The bar's button that had the focus as it greyed out (GM5-73).
     UiElement? _greyed;
     (VirtualFileSystem Data, BattleRules Rules)? _rules;
@@ -72,6 +73,7 @@ public sealed partial class BattleScreen : IGameScreen
         var document = _document = ui.Document;
         document.Body.Append(_view = Markup.Element(BattleMarkup.View));
         _stage = Q("#battle-stage");
+        _log = new(document, _stage, () => Showing);
         _field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
         _party = Q("#combat-player");
@@ -128,6 +130,7 @@ public sealed partial class BattleScreen : IGameScreen
             return;
         }
         (_target, _acting, _escapeChance) = (null, battle.Current?.Id, null);
+        _log!.Clear();
         Show();
         if (battle is { Current: null, Waiting: null, Outcome: null })
             Went(battle.Start());
@@ -164,6 +167,7 @@ public sealed partial class BattleScreen : IGameScreen
         _view!.Hidden = true;
         _document!.Body.RemoveClass(ViewClass);
         CloseWindows();
+        _log!.Hide();
         if (Now is not null)
             return;
         _document.ClearTimeout(_timer);
@@ -187,6 +191,7 @@ public sealed partial class BattleScreen : IGameScreen
         _cards.Clear();
         _written.Clear();
         _greyed = null;
+        _log!.Clear();
     }
 
     // ---------- What happens ----------
@@ -201,6 +206,9 @@ public sealed partial class BattleScreen : IGameScreen
             _acting = began.Fighter;
         _parts!.Session.SaveBattle();
         Happened?.Invoke(battle, events);
+        _log!.Take(battle, events);
+        // Nothing is played yet (C4): what happened is shown at once.
+        _log.ShowAll();
         if (battle.Outcome is not null)
             Log.Info("Battle", BattleTexts.Result(battle, _escapeChance));
         Render();

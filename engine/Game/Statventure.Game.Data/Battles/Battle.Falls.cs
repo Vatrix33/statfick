@@ -46,7 +46,7 @@ public sealed partial class Battle
             return false;
         SetHp(fighter, 1);
         fighter.Tally = fighter.Tally with { DefyChance = Math.Max(0, chance - Math.Max(0, gift.Reduction)) };
-        Tell(new Saved(fighter.Id, 1, RaceCause(fighter)));
+        Tell(new Saved(fighter.Id, 1, RaceCause(fighter)) { Chance = chance });
         return true;
     }
 

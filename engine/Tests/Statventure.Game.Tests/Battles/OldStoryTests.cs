@@ -1,0 +1,184 @@
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
+using Statventure.Game.Screens.Battle;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>
+/// The log's sentences (GM5 step C3) against the old log: every battle recorded of the old game (Reference/old-game/battle-*.json) is
+/// played with its draws, and what the port tells of each step is held against the old lines. GM5-14 mends the grammar and nothing else, so the
+/// comparison is of the words without theirs; every old line that isn't told so is counted here by the reason. (The sentences themselves, letter by
+/// letter: BattleStoryTests.)
+/// </summary>
+public partial class OldStoryTests
+{
+    /// <summary>What happened in every recorded step the port plays as the old game did, with the old log's lines of it.</summary>
+    static IEnumerable<(string Scene, Battle Battle, IReadOnlyList<BattleEvent> Happened, List<string> Log)> Steps(string module)
+    {
+        var beasts = OldGameReference.Load("battle-skills").Cases[0].Output.EnumerateArray().Select(OldScenes.Creature).ToList();
+        foreach (var (input, output) in OldGameReference.Load(module).Cases)
+        {
+            if (!input.TryGetProperty("name", out var named) || output.ValueKind != JsonValueKind.Object || !output.TryGetProperty("start", out var start))
+                continue;
+            var (draws, dry, name) = (new Queue<double>(), false, named.GetString()!);
+            double Draw()
+            {
+                if (draws.TryDequeue(out var draw))
+                    return draw;
+                dry = true;
+                return 0.999;
+            }
+            void Expect(JsonElement state)
+            {
+                draws.Clear();
+                foreach (var draw in state.TryGetProperty("draws", out var taken) ? OldTurnsTests.Numbers(taken) : [])
+                    draws.Enqueue(draw);
+            }
+            Expect(start);
+            var old = new Dictionary<string, Dictionary<string, JsonElement>>();
+            OldTurnsTests.Merge(old, start.GetProperty("fighters"));
+            var (battle, happened) = OldScenes.Start(input, Draw, OldScenes.RulesWith(input, beasts));
+            foreach (var hero in battle.Fighters.Where(fighter => fighter.IsHero && old[fighter.Id].ContainsKey("hp")))
+                hero.Sheet = hero.Sheet with { Hp = (int)old[hero.Id]["hp"].GetDouble(), Mana = old[hero.Id].TryGetValue("mana", out var mana) ? (int)mana.GetDouble() : 0 };
+            bool Same(JsonElement state) => !dry && draws.Count == 0 && old.All(one => battle.Find(one.Key) is { } fighter && one.Value.TryGetValue("hp", out var hp) && hp.GetDouble() == fighter.Sheet.Hp)
+                && state.TryGetProperty("current", out var current) && current.GetString() == battle.Current?.Id;
+            static List<string> Log(JsonElement state) => [.. state.GetProperty("log").EnumerateArray().Select(line => line.GetString()!)];
+            if (!Same(start))
+                continue;
+            yield return (name, battle, happened, Log(start));
+            var (actions, step) = (input.GetProperty("actions"), -1);
+            foreach (var state in output.GetProperty("steps").EnumerateArray())
+            {
+                var action = actions[++step];
+                string? Text(string field) => action.TryGetProperty(field, out var value) ? value.GetString() : null;
+                if (Text("do") is "values" or "forecast" || state.TryGetProperty("ok", out var done) && !done.GetBoolean())
+                    continue;
+                if (state.TryGetProperty("broke", out _))
+                    break;
+                Expect(state);
+                while (battle.Waiting is not null)
+                    battle.Answer(false);
+                var actor = battle.Current!;
+                var others = battle.Fighters.Where(other => other.Alive && other.Side == actor.Side && other != actor).ToList();
+                Fighter? At(string field, List<Fighter> among) => action.TryGetProperty(field, out var at) && among.Count > 0 ? among[at.GetInt32() % among.Count] : null;
+                var used = state.TryGetProperty("used", out var chosen) ? chosen.GetString() : Text("key");
+                var skill = Text("do") == "skill" && used is not null ? actor.Classes.Kit.Skill(used) : null;
+                var target = Text("target") is { } id ? battle.Find(id) : skill?.Target == ClassSkill.Ally || !action.TryGetProperty("pick", out _) ? At("friend", others)
+                    : At("pick", [.. skill is null ? battle.FoesOf(actor) : battle.OpponentsOf(actor)]);
+                try
+                {
+                    happened = Text("do") switch
+                    {
+                        "attack" => battle.Attack(target!),
+                        "skill" => battle.UseSkill(used!, target, Text("option") ?? (action.TryGetProperty("any", out _) ? "attack" : null)),
+                        "item" => battle.Use(used!, target),
+                        "guard" => battle.Guard(),
+                        "evade" => battle.Evade(),
+                        "meditate" => battle.Meditate(),
+                        "run" => battle.Run(),
+                        _ => battle.EndTurn(),
+                    };
+                }
+                // Where the port mends a rule on purpose the scenes part (OldBlowsTests and the others count why).
+                catch (InvalidOperationException)
+                {
+                    break;
+                }
+                OldTurnsTests.Merge(old, state.GetProperty("fighters"));
+                if (state.TryGetProperty("result", out _))
+                {
+                    yield return (name, battle, happened, Log(state));
+                    break;
+                }
+                if (!Same(state))
+                    break;
+                yield return ($"{name} {step}", battle, happened, Log(state));
+            }
+        }
+    }
+
+    // Words without their grammar: every verb in one form, "You's" and "Your", "their" and "its" as one.
+    static string Bare(string line) => Word().Replace(line.Replace("You's", "Your").ToLowerInvariant(), word => word.Value switch
+    {
+        "are" or "is" => "be",
+        "has" => "have",
+        "their" or "its" or "your" => "own",
+        [.. var stem, 'i', 'e', 's'] => stem + "y",
+        [.., 's', 's', 'e', 's'] or [.., 's' or 'c', 'h', 'e', 's'] => word.Value[..^2],
+        [.., 's', 's'] => word.Value,
+        [.. var stem, 's'] => stem,
+        var other => other,
+    });
+
+    [GeneratedRegex("[a-z]+")]
+    private static partial Regex Word();
+
+    // Why an old line isn't told in the same words, by what only that can be. The first that fits counts.
+    static readonly (string Why, string Old)[] Otherwise =
+    [
+        ("the way to a settlement (GM4)", "^the party be carried"),
+        ("a battle nobody moves in goes on (fault 19)", "^no counter can advance"),
+        ("several enemies of one kind are counted", "^combat begin against"),
+        ("the first turn's AP are what there are", "turn — [0-9]+ ap"),
+        ("a summon has its name", "enemy summon-[0-9]+"),
+        ("a summon returns to where it came from", "return from where it wa summoned"),
+        ("its companion is in the line before", "begin combat alongside an animal companion"),
+        ("an enemy's HP stay unsaid everywhere", "^(.*: )?enemy [0-9]+ (restore|recover|regain|exchange|give) [0-9]+ hp|^you give [0-9]+ hp to heal enemy"),
+        ("what a barrier keeps off is told", " (attack|suffer|lose) .*[0-9]+ (damage|hp|poison)|lose hp"),
+        ("nothing restored is no line", "restore (0 |)(hp|mana|[0-9]+ hp|[0-9]+ mana)"),
+        ("a skill's Mana is told with its AP", " activate .* \\([0-9]+ ap\\)"),
+        ("a poison and what else a flask does are one line", "(poison enemy|enemy [0-9]+ gain) "),
+        ("several effects of one thing are one line", " gain .* for [0-9]+ turn"),
+        ("it says whom it hurts", "deal [0-9]+ additional"),
+        ("whose side, not who carries the banner", "^banner of king"),
+        ("the last of a list has an \"and\"", "^(exalted kugelblitz|smoke trap|panacea|purging elixir|clarity draught) "),
+        ("it says whose Mana", "^exalted sunder drain"),
+        ("weapon power \"is\" higher", "weapon power \\+"),
+        ("words", "find no debuff|sealed avalanche|correctly foretold|foretell that|shield own team|wrap you in a 18 hp|^own warden"),
+        // The rules the port mends, where a battle goes on as the old one did.
+        ("the fallen's spikes don't strike (fault 20)", " take [0-9]+ damage from .*(thornknot brooch|spiked armor)"),
+        ("Lullaby stuns its target, not its user (GM5-6)", "be stunned by lullaby"),
+        ("the Mana that was restored, not what could be", "^you exchange [0-9]+ hp for"),
+        ("who steps in is struck at", "^(enemy|ally) [0-9]+ miss (enemy|ally) [0-9]+"),
+        ("rewards by the mended rules", "^victory|grant [0-9]+ exp|finish combat without taking damage"),
+        ("a battle is over with the last fall", "enemy 1 be stunned and lose own turn"),
+    ];
+
+    [Fact]
+    public void TheLogTellsWhatTheOldOneTold()
+    {
+        var (wrong, told) = (new List<string>(), new List<string>());
+        foreach (var module in new[] { "battle-turns", "battle-blows", "battle-items", "battle-rewards", "battle-classes", "battle-skills" })
+        {
+            var (lines, same) = (0, 0);
+            var otherwise = new SortedDictionary<string, int>(StringComparer.Ordinal);
+            foreach (var (scene, battle, happened, log) in Steps(module))
+            {
+                var ours = BattleStory.Tell(battle, happened).Select(line => Bare(line.Text)).ToList();
+                foreach (var line in log)
+                {
+                    lines++;
+                    var bare = Bare(line);
+                    if (ours.Remove(bare))
+                        same++;
+                    else if (Otherwise.FirstOrDefault(one => Regex.IsMatch(bare, one.Old)).Why is { } why)
+                        otherwise[why] = otherwise.GetValueOrDefault(why) + 1;
+                    else
+                        wrong.Add($"{module} {scene}: {line}   [{string.Join(" / ", BattleStory.Tell(battle, happened).Select(one => one.Text))}]");
+                }
+            }
+            told.Add($"{module}: {same} of {lines} lines, {string.Join(", ", otherwise.Select(one => $"{one.Key} {one.Value}"))}");
+        }
+        Assert.True(wrong.Count == 0, $"{wrong.Count} differ\n{string.Join("\n", wrong.Take(60))}\n\n{string.Join("\n", told)}");
+        Assert.Equal("""
+            battle-turns: 4915 of 5253 lines, a battle is over with the last fall 1, a battle nobody moves in goes on (fault 19) 4, a summon returns to where it came from 16, an enemy's HP stay unsaid everywhere 6, nothing restored is no line 103, rewards by the mended rules 1, several enemies of one kind are counted 92, the first turn's AP are what there are 15, the way to a settlement (GM4) 3, weapon power "is" higher 9, what a barrier keeps off is told 71, whose side, not who carries the banner 16, words 1
+            battle-blows: 10649 of 10966 lines, an enemy's HP stay unsaid everywhere 5, it says whose Mana 4, nothing restored is no line 5, several enemies of one kind are counted 156, the fallen's spikes don't strike (fault 20) 3, the first turn's AP are what there are 2, the last of a list has an "and" 7, the way to a settlement (GM4) 118, weapon power "is" higher 5, what a barrier keeps off is told 7, whose side, not who carries the banner 2, words 3
+            battle-items: 7168 of 7488 lines, a poison and what else a flask does are one line 53, nothing restored is no line 16, several effects of one thing are one line 21, several enemies of one kind are counted 216, the first turn's AP are what there are 1, the last of a list has an "and" 9, what a barrier keeps off is told 4
+            battle-rewards: 2256 of 2361 lines, rewards by the mended rules 2, several enemies of one kind are counted 99, the way to a settlement (GM4) 1, weapon power "is" higher 1, what a barrier keeps off is told 2
+            battle-classes: 14935 of 15152 lines, a summon has its name 17, its companion is in the line before 8, nothing restored is no line 7, rewards by the mended rules 4, several enemies of one kind are counted 169, the first turn's AP are what there are 4, the way to a settlement (GM4) 8
+            battle-skills: 11423 of 11875 lines, Lullaby stuns its target, not its user (GM5-6) 5, a poison and what else a flask does are one line 2, a skill's Mana is told with its AP 43, a summon has its name 29, an enemy's HP stay unsaid everywhere 6, it says whom it hurts 9, its companion is in the line before 8, nothing restored is no line 22, several effects of one thing are one line 5, several enemies of one kind are counted 275, the Mana that was restored, not what could be 2, the fallen's spikes don't strike (fault 20) 2, the first turn's AP are what there are 10, the way to a settlement (GM4) 8, what a barrier keeps off is told 2, who steps in is struck at 2, words 22
+            """, string.Join("\n", told));
+    }
+}
