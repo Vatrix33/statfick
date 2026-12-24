@@ -1,6 +1,8 @@
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Settings;
 using Statventure.Packs;
 using Statventure.Storage;
+using Statventure.Tests.Infrastructure;
 
 namespace Statventure.Game.Tests;
 
@@ -87,6 +89,29 @@ public class StartSequenceTests
         Assert.DoesNotContain(log, line => line.StartsWith("Info [Commands] start-screen", StringComparison.Ordinal));
         Assert.Contains("Info [Commands] open-nowhere: not registered yet, nothing done", log);
         Assert.False(game.Parts!.Ui.Commands.Run("not-a-command"));
+    }
+
+    [Fact]
+    public void NoShopCanBeUsedInABattle()
+    {
+        // The game's own screens on its own data: a battle keeps the hero from trading until it is decided.
+        using var scratch = new ScratchFolder();
+        using var game = GameTesting.Game(scratch["p"]);
+        using var storage = new GameStorage(scratch["p"]);
+        using var data = new VirtualFileSystem([.. new[] { "ui", "audio", "data" }.Select(pack => Mount.Pack(Path.Combine(TestPaths.Packs, pack + ".pak")))]);
+        var parts = game.Compose(storage, data);
+        parts.Settings.DevMode = true;
+        parts.Session.New("Ser Alrik");
+        bool Open() => parts.Ui.Commands.IsEnabled(Screens.Shops.ShopScreen.OpenCommand);
+        Assert.True(Open());
+        var battle = new Battle(OldScenes.Rules, [new("player", "You", BattleSide.Party, parts.Session.Current!.Hero with { Hp = 50 }), BattleScenes.Enemy(1, "Bandit")], () => 0.01);
+        parts.Session.EnterBattle(battle);
+        Assert.False(Open());
+        while (battle.Current is { IsHero: false })
+            battle.EndTurn();
+        battle.Run();
+        Assert.Equal(BattleOutcome.Escaped, battle.Outcome);
+        Assert.True(Open());
     }
 
     [Fact]

@@ -37,6 +37,9 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
     {
     }
 
+    /// <summary>The shops behind the window: the game says there what keeps the hero from trading.</summary>
+    internal TownShops Towns => towns;
+
     /// <summary>The window, once attached (for the anvil's tab, step B3, and the tests).</summary>
     internal ShopFrame Frame => _frame ?? throw new InvalidOperationException("the screen isn't attached");
 

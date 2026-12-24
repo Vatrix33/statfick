@@ -136,7 +136,7 @@ static class CatalogueMarkup
                 var weapon = tables.Weapons[type];
                 if (!Matches(term, weapon.Name) || !Fits(slot, "weapon", weapon.Handed, false))
                     continue;
-                ForgeRow(html, "Forge: " + weapon.Name, level, weapon.Ranged ? "Ranged" : "Melee", type);
+                ForgeRow(html, "Forge: " + weapon.Name, level, weapon.Ranged ? "Ranged" : "Melee", type, state.Locked);
                 rows.Add(new CatalogueRow(CatalogueAction.ForgeWeapon, type, sample.Weapon(type, level)));
             }
         // Q133: each armour type as the weapons are, its category in the place of Melee or Ranged (the old itemTypeLabel's
@@ -147,7 +147,7 @@ static class CatalogueMarkup
                 var armour = tables.Armors[type];
                 if (!Matches(term, armour.Name) || !Fits(slot, "armor", 0, armour.Category == "shield"))
                     continue;
-                ForgeRow(html, "Forge: " + armour.Name, level, ItemRules.ItemTypeLabel(armour.Category), type);
+                ForgeRow(html, "Forge: " + armour.Name, level, ItemRules.ItemTypeLabel(armour.Category), type, state.Locked);
                 rows.Add(new CatalogueRow(CatalogueAction.ForgeArmour, type, sample.Armour(type, level)));
             }
         // Q134: the masterworks and the Exotics in their order, each as an item (its name, its rarity's accent and tag, its
@@ -164,7 +164,7 @@ static class CatalogueMarkup
                 .Append("<div><strong>").Append(E(masterwork.Name)).Append("</strong><span>").Append(InventoryMarkup.RarityTag(item.Rarity)).Append(' ')
                 .Append(E(ItemRules.ItemCategoryLabel(item.Category))).Append(" · ").Append(E(ItemRules.ItemKindLabel(item))).Append(" · Level ")
                 .Append(N(item.ForgedSpec?.Level ?? masterworkLevel)).Append("</span></div>")
-                .Append("<button class=\"available-spell-add\" type=\"button\" data-forge-masterwork=\"").Append(E(key)).Append("\">Forge</button></article>");
+                .Append("<button class=\"available-spell-add\" type=\"button\" data-forge-masterwork=\"").Append(E(key)).Append('"').Append(state.Locked).Append(">Forge</button></article>");
             rows.Add(new CatalogueRow(CatalogueAction.ForgeMasterwork, key, item));
         }
         // The old item rows (4317–4322): the catalogue's items in its order, then Q135's runes, as the inventory words them (a
@@ -180,7 +180,7 @@ static class CatalogueMarkup
                 .Append("<div><strong>").Append(E(item.Name)).Append("</strong><span>").Append(InventoryMarkup.RarityTag(item.Rarity)).Append(' ')
                 .Append(E(ItemRules.ItemCategoryLabel(item.Category))).Append(" · ").Append(E(ItemRules.ItemKindLabel(item))).Append(" · ")
                 .Append(E(!item.ShopAvailable ? "Not sold by shops" : items.PurchasePriceLabel(item))).Append("</span></div>")
-                .Append("<button class=\"available-spell-add\" type=\"button\" data-item-id=\"").Append(E(item.Id)).Append("\">Add</button></article>");
+                .Append("<button class=\"available-spell-add\" type=\"button\" data-item-id=\"").Append(E(item.Id)).Append('"').Append(state.Locked).Append(">Add</button></article>");
             rows.Add(new CatalogueRow(CatalogueAction.Add, item.Id, item));
         }
         if (rows.Count == 0)
@@ -194,10 +194,10 @@ static class CatalogueMarkup
     }
 
     /// <summary>A forge row (4316; Q133 for armour): "Forge: &lt;type&gt;", "Random parts and materials · Level N · &lt;kind&gt;", Forge.</summary>
-    static void ForgeRow(StringBuilder html, string title, int level, string kind, string type) =>
+    static void ForgeRow(StringBuilder html, string title, int level, string kind, string type, string locked) =>
         html.Append("<article class=\"available-spell available-item forged-catalogue-entry\">").Append(View)
             .Append("<div><strong>").Append(E(title)).Append("</strong><span>Random parts and materials · Level ").Append(N(level)).Append(" · ").Append(kind)
-            .Append("</span></div><button class=\"available-spell-add\" type=\"button\" data-forge-type=\"").Append(E(type)).Append("\">Forge</button></article>");
+            .Append("</span></div><button class=\"available-spell-add\" type=\"button\" data-forge-type=\"").Append(E(type)).Append('"').Append(locked).Append(">Forge</button></article>");
 
     /// <summary>The catalogue's items in the old order (<c>rebuildItems</c>, 3587): its artifacts, consumables, key items and ingredients, then the runes as items (Q135).</summary>
     public static IEnumerable<GameItem> CatalogueItems(ItemRules items)
