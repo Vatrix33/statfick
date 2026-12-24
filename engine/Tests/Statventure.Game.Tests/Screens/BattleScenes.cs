@@ -28,7 +28,8 @@ sealed class BattleScenes : IDisposable
     public BattleScenes(float width = 1440, float height = 960, bool dev = true, bool played = false) : this(new GameUiHarness(width, height), dev, played) => _owned = true;
 
     /// <summary>The screens on <paramref name="h"/>'s document, which stays the caller's.</summary>
-    public BattleScenes(GameUiHarness h, bool dev = true, bool played = false)
+    /// <param name="settings">Whether the stage goes by the settings as they are.</param>
+    public BattleScenes(GameUiHarness h, bool dev = true, bool played = false, bool settings = false)
     {
         h.Settings.DevMode = dev;
         S = new ScreensHarness(h);
@@ -37,7 +38,8 @@ sealed class BattleScenes : IDisposable
         Screen.Attach(S.Parts);
         Screen.Happened += (_, events) => Events.AddRange(events);
         // Without combat animations what happens is shown at once; the stage's own tests play it.
-        Screen.Stage.Pace.Still = !played;
+        if (!settings)
+            Screen.Stage.Pace.Still = !played;
         h.Frame();
     }
 

@@ -479,9 +479,9 @@ but for the GPU run.
 | --- | --- | --- | --- | --- |
 | **C1** | **Done 2026-12-23.** Captures of the old battle's stage view in 40 states | S | | yes |
 | **C2** | **Done 2026-12-24.** The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test; the sheet and the inventory locked | L | A9, C1 | yes |
-| C3 | The log: its sentences, toasts, the history that opens and pins | S | C2 | yes |
+| **C3** | **Done 2026-12-24.** The log: its sentences, toasts, the history that opens and pins | S | C2 | yes |
 | **C4** | **Done 2026-12-24.** The stage: formations, camera, beats, floating numbers, turn list, banners | L | B1, C2 | yes |
-| C5 | The battle's settings: pace, speed, animations | S | C3, C4 | yes |
+| **C5** | **Done 2026-12-24.** The battle's settings: pace, speed, animations | S | C3, C4 | yes |
 
 ### Wave D: looks and sounds (each a sample first, approved, then the rest)
 
@@ -496,7 +496,7 @@ but for the GPU run.
 ### Wave E: the end
 
 E1 the weather's and the statuses' numbers played through in many simulated fights; E2 the costs, on the PC and a weak
-card; E3 the end-to-end run with a battle in it; E4 the close.
+card; E3 the end-to-end run with a battle in it (two battles since C5; the looks and sounds of wave D are still to come); E4 the close.
 
 **At once:** A3, B1. **The longest chain:** A1 → A2 → A3 → A4 → A5 → A9 → C2 → C4 → D1 → D2 to D4 → E.
 
@@ -544,7 +544,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | `party-loot` | `lootTrial`, `strikeDamage` | A9 ✓, A4; the two classes that double drops GM8 |
 | `new-races` | `checkNaturalClaws` | A4; the rest done in GM2 |
 | `adventure-improvements` | `runCombatRewardChecks` | A9 ✓ (rewards paid once), A5 ✓ (the 5 % floor of an escape), C2 |
-| `settings-companions` | the pace's times, animations off, boss phases without animations | C5; GM9; the rest done in GM2, GM3 |
+| `settings-companions` | the pace's times, animations off, boss phases without animations | C5 ✓; GM9; the rest done in GM2, GM3 |
 | `companions` | a companion in a battle, its HP and Mana after it, the save | A9 ✓, A11; the rest GM11 |
 | `combat-lifecycle` | the forecast changes nothing; death and expiry in it | A3; its cache checks fall away (no such cache) |
 | | a battle saved and opened again | A11 |
@@ -1356,7 +1356,7 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
 
 | For | What |
 | --- | --- |
-| C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it. The speed button isn't in the markup yet (C5) |
+| C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it |
 | C4 | Done ("Step C4"); it took: `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
 | A10 | Done: `Mind.Act` decides for them (`EnemyStandIn` is gone) |
 | A11 | the battle isn't in the save: closing the game or the character ends it, the hero as the last action left them, the loot not taken lost |
@@ -1420,8 +1420,7 @@ search words). It is asked while the battle is as those events left it.
 
 **The log** follows what is shown, not the rules: `Take(battle, events)` makes the lines and lets them wait; `Show(events)` brings those of the
 events that are seen now, and of all that was reported before them; `ShowAll()` brings the rest. With the stage (step C4): `BattleShow.Cued` at
-`CueKind.Shows` shows the part's lines, so a blow's line comes as it lands, and `BattleStage.Rested` whatever is left (a turn's end has nothing to
-be seen: its line comes with what is shown next).
+`CueKind.Shows` shows the part's lines, so a blow's line comes as it lands. (A turn's end has nothing to be seen: its line comes with what is shown next.)
 
 - New lines are toasts over the stage: four at most, gone after 5.2 s, or after 9 s without animations. All that comes at once is read out as one.
 - The history opens at its end under the pointer or the keyboard's focus, and stays open by the pin. It holds 200 lines, stays at its end
@@ -1498,8 +1497,8 @@ A summon that goes home fades at once.
 
 | For | What |
 | --- | --- |
-| C3 | done: the log shows each part's lines at `CueKind.Shows`, and the rest as the stage comes to rest |
-| C5 | `BattleStage.Pace`: `Slow`, `Still` ("Combat animations" off), `Fast` ("Speed up"); set them at any moment. Nothing else has a time |
+| C3 | done: the log shows each part's lines at `CueKind.Shows` |
+| C5 | done: `BattleStage.Pace` (`Slow`, `Still`: "Combat animations" off, `Fast`: "Speed up") is the settings' |
 | D1–D4 | `BattleShow.Cued(beat, cue, skipped)`: what happens now, with the part's events, the shot's time in the air (`CueKind.Flies`, `Lasts`), `BattleStage.WayOf(beat)`. `StageFigures.Scene` and `Of(fighter)` (`Actor`, its sockets) are where an effect hangs. Skipped: draw nothing. A look that takes longer than its beat goes on under the next one; a longer beat is a number in `BeatTimes` |
 | D5 | the moments that want a sound: `Begins` of an attack (steps), `Strikes` (the swing, the bow drawn), `Flies` (the shot), `Shows` by its events (a hit, a critical one, a miss, healing, Mana, a fall, somebody raised, a summon), `Begins` of an item, a drink, a skill, a stance, a flight, a stumble; a hero's turn, victory, defeat |
 | GM9 | the enemies' looks: `StageLooks.Of`. A figure of another skeleton needs its own machine beside `battle.json` |
@@ -1531,6 +1530,30 @@ the figures can come one a frame.
 
 Not run: Windows, the user's PC, a GPU, the whole suite. Nobody has seen it move: the stills are single frames.
 
+### Step C5: the battle's settings (2026-12-24)
+
+As the old game had them (`scripts/settings.js`, `battle-stage.js` 25–40 and 644), without "Battle interface" (GM5-1); nothing here was left to decide.
+
+- **In `settings.json`,** under the old names: `battlePace` (`fast`, `slow`), `combatAnimations`, `battleSpeed` (`normal`, `instant`); a first start is fast, animated, normal.
+- **In the settings window,** after the volumes as in the old one: "Battle pace" and "Combat animations", with the old words.
+- **On the stage:** the "Speed up" button at the top right. It stays as the player left it, for the next battle and the next start too.
+- `BattleScreen.ApplyPace` puts them on `BattleStage.Pace`, on the button, and on the page (`combat-animations-off` on the body, which stops the style sheet's animations). They may
+  change at any moment, from the settings window during a battle too. An enemy that waits to act begins its wait again at the new pace, so
+  "Speed up" is felt at once (in the old game the wait that ran was still waited out).
+- The log's line of the settings window (`ShownLines`, read by `end-to-end.sh`) says both.
+
+**Checked:** `BattlePaceTests` (a battle begun with each setting, the button, changes in the middle, a waiting enemy, no battle); `GameSettingsTests`, `SettingsScreenTests`,
+`ScreenLinesTests` with the new values; `BattleOldScreenTests` with C1's `fast`, and the button in every other state; the pictures of the battle (26) and of the settings window (16)
+captured again in Chromium. 651 tests together, all passed. Rules broken on purpose: 21, all noticed.
+
+**Two battles, end to end** (the first part of step E3): `end-to-end.sh` has `battle_runs`, four starts of the game on a per-user folder of its own. A hero made so strong and quick in Dev Mode that
+chance has no say fells a goblin with one blow and keeps the rewards; opened again ("Speed up" still on), it runs from four goblins; opened a third time, it has the EXP
+and money of the first battle and nothing of the second. It was played here on the repo's build under Xvfb, every check held, and with it the flow's first part (`game_runs`: the start, the settings
+window's new line, About, the crashes, a second start). There one old check failed that had never run under Xvfb: About's window leaves 49.97 % of the 1440 × 950 picture dark
+where more than half was asked; 45 % is asked now.
+
+Not run: the packaged game (`end-to-end.sh` whole), Windows, the user's PC, a GPU.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1540,6 +1563,7 @@ Each step that shows or sounds something adds its part here.
   turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.
 - **C3:** in a battle point at ☰ at the top left of the stage: the whole story opens; click it and point elsewhere: it stays. Are these the sentences you
   want? By keyboard: Tab to ☰, Tab again, arrows, Home, End. Let an enemy act while you look at the sheet, and come back: its lines are in the history.
+- **C5:** the same tool: "Speed up" at the top right in the middle of a blow, and again; in the settings "Slower · time to read", then "Combat animations" off. Is each what you expect? And `Tools/Scripts/end-to-end.sh --publish --version <v>` once: the lines from "the battles' hero: made" on say "ok".
 - **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
 
@@ -1566,6 +1590,7 @@ Each step that shows or sounds something adds its part here.
   now.
 - **2026-12-24, C3 done** (the same cloud session; not run on Windows or the user's PC): the log, joined to the stage. GM5-97 to GM5-104 built for now. Next: D1 and D5
   (begun), C5; A7 and A11 wait for GM4.
+- **2026-12-24, C5 done** (the same cloud session; not run on Windows or the user's PC): the battle's settings, "Speed up". With it wave C is done.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").
