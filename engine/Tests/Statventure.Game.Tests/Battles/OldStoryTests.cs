@@ -136,7 +136,7 @@ public partial class OldStoryTests
         ("the last of a list has an \"and\"", "^(exalted kugelblitz|smoke trap|panacea|purging elixir|clarity draught) "),
         ("it says whose Mana", "^exalted sunder drain"),
         ("weapon power \"is\" higher", "weapon power \\+"),
-        ("words", "find no debuff|sealed avalanche|correctly foretold|foretell that|shield own team|wrap you in a 18 hp|^own warden"),
+        ("words", "sealed avalanche|correctly foretold|foretell that|shield own team|wrap you in a 18 hp|^own warden"),
         // The rules the port mends, where a battle goes on as the old one did.
         ("the fallen's spikes don't strike (fault 20)", " take [0-9]+ damage from .*(thornknot brooch|spiked armor)"),
         ("Lullaby stuns its target, not its user (GM5-6)", "be stunned by lullaby"),
@@ -185,7 +185,7 @@ public partial class OldStoryTests
             battle-items: 7168 of 7488 lines, a poison and what else a flask does are one line 53, nothing restored is no line 16, several effects of one thing are one line 21, the first turn's AP are what there are 1, the last of a list has an "and" 9, the records' enemies have names of their own 216, what a barrier keeps off is told 4
             battle-rewards: 2256 of 2361 lines, rewards by the mended rules 2, the records' enemies have names of their own 99, the way to a settlement (GM4) 1, weapon power "is" higher 1, what a barrier keeps off is told 2
             battle-classes: 14935 of 15152 lines, a summon has its name 17, its companion is in the line before 8, nothing restored is no line 7, rewards by the mended rules 4, the first turn's AP are what there are 4, the records' enemies have names of their own 169, the way to a settlement (GM4) 8
-            battle-skills: 11423 of 11875 lines, Lullaby stuns its target, not its user (GM5-6) 5, a poison and what else a flask does are one line 2, a skill's Mana is told with its AP 43, a summon has its name 29, an enemy's HP stay unsaid everywhere 6, it says whom it hurts 9, its companion is in the line before 8, nothing restored is no line 22, several effects of one thing are one line 5, the Mana that was restored, not what could be 2, the fallen's spikes don't strike (fault 20) 2, the first turn's AP are what there are 10, the records' enemies have names of their own 275, the way to a settlement (GM4) 8, what a barrier keeps off is told 2, who steps in is struck at 2, words 22
+            battle-skills: 11432 of 11875 lines, Lullaby stuns its target, not its user (GM5-6) 5, a poison and what else a flask does are one line 2, a skill's Mana is told with its AP 43, a summon has its name 29, an enemy's HP stay unsaid everywhere 6, it says whom it hurts 9, its companion is in the line before 8, nothing restored is no line 22, several effects of one thing are one line 5, the Mana that was restored, not what could be 2, the fallen's spikes don't strike (fault 20) 2, the first turn's AP are what there are 10, the records' enemies have names of their own 275, the way to a settlement (GM4) 8, what a barrier keeps off is told 2, who steps in is struck at 2, words 13
             """, string.Join("\n", told));
     }
 }

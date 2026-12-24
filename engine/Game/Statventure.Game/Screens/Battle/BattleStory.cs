@@ -246,12 +246,12 @@ sealed class BattleStory
         BannerRaised(_, var side, var damage, var armor, var cause) => Note($"{cause.Name} rises over {(side == BattleSide.Party ? "your" : "the enemies'")} side: {Signed(damage)}% damage and {Signed(armor)}% Armor for the battle."),
         EffectBegan began => Begun(began),
         EffectCured cured => Cured(cured),
-        EffectDispelled(var id, var effect, var cause) => Note($"{cause.Name} unravels {Named(id).Theirs} {effect.Name}."),
+        EffectDispelled dispelled => Note(Unravelled(dispelled)),
         EffectRefused refused => Note(Refused(refused)),
-        NothingToCure(var id, var cause) => Note($"{cause.Name} finds nothing to cure on {Named(id).Them}."),
+        NothingToCure(var id, var cause) => Note($"{cause.Name} finds {(cause.Kind == CauseKind.Item ? "nothing to cure on" : "no debuff to remove from")} {Named(id).Them}."),
 
         LossAwaits(var id, var amount, var loss, var cause) => Note($"{cause.Name} {(loss == ActionPointLoss.Roots ? "roots" : "staggers")} {Named(id).Them}: {LostNextTurn(id, amount)}."),
-        LossRefused(var id, var loss, var cause) => Note(loss == ActionPointLoss.Roots ? $"{Named(id).Subject} {Named(id).Does("resist")} the binding of {cause.Name}." : $"{Named(id).Subject} {Named(id).Does("shrug")} off {cause.Name}."),
+        LossRefused(var id, var loss, var cause) => Note(loss == ActionPointLoss.Roots ? $"{Named(id).Subject} {Named(id).Does("resist")} {cause.Name}'s binding." : $"{Named(id).Subject} {Named(id).Does("shrug")} off {cause.Name}."),
         LossesLifted(var id, _, var cause) => Note($"{cause.Name} frees {Named(id).Them}: no AP lost on {Named(id).Their} next turn."),
         ActionPointsLost(var id, var amount, var loss) => Note($"{Named(id).Subject} {loss switch
         {
@@ -282,7 +282,7 @@ sealed class BattleStory
         DieRolled(var id, var roll, var sides, var skill) => Note($"{Named(id).Subject} {Named(id).Does("use")} {skill.Name} and {Named(id).Does("roll")} {roll}."
             + (roll < sides ? " The skill remains ready." : SkillOf(id, skill) is { Attacks: 1 } sure && sure.Effects.Any(standing => standing.Effect is WeaponCritAlways) ? $" {(Named(id).You ? "Your" : "Their")} next attack is a guaranteed critical hit." : "")),
         SkillsRefreshed(var id, var cause) => Note(_events.Take(_at).OfType<SkillUsed>().Any(used => used.Skill.Id == cause.Id) ? $"{cause.Name}: {Named(id).Theirs} other skills are ready again."
-            : $"{cause.Name} is ready again{(_events.Take(_at).OfType<Fell>().LastOrDefault() is { } fell ? $" after {Named(fell.Fighter).Them} {(Named(fell.Fighter).You ? "are" : "is")} defeated" : "")}."),
+            : $"{cause.Name} refreshes{(_events.Take(_at).OfType<Fell>().LastOrDefault() is { } fell ? $" after {Named(fell.Fighter).Them} {(Named(fell.Fighter).You ? "are" : "is")} defeated" : "")}."),
         WeaponStolen(var id, var from, var item, _) => Note($"{Named(id).Subject} {Named(id).Does("steal")} {_battle.Rules.Items.Get(item)?.Name ?? "a weapon"} from {Named(from).Them}."),
         ForetellingTold told => Note(Foretold(told)),
         IntentRead read => Note($"{Named(read.Reader).Subject} {Named(read.Reader).Does("read")} {Named(read.Fighter).Theirs} intent: {Intent(read)} is most likely right now."),
@@ -637,6 +637,14 @@ sealed class BattleStory
         double? mana = Next<ManaLost>(lost => lost.Fighter == id && lost.By == id && lost.Cause == skill)?.Amount, points = SkillOf(id, skill)?.ActionPoints;
         string[] price = [.. new[] { mana is { } spent ? $"{Number(spent)} Mana" : null, points is { } paid ? $"{Number(paid)} AP" : null }.OfType<string>()];
         return $"{Named(id).Subject} {Named(id).Does("activate")} {skill.Name}{(price.Length > 0 ? $" ({string.Join(", ", price)})" : "")}.";
+    }
+
+    // Whoever struck or used a skill last did it; a helpful effect that goes without either goes by what took it.
+    string Unravelled(EffectDispelled dispelled)
+    {
+        var (id, effect, cause) = dispelled;
+        var by = _events.Take(_at).Select(one => one is StrikeLanded strike ? strike.Fighter : one is SkillUsed used ? used.Fighter : null).LastOrDefault(one => one is not null);
+        return $"{(by is null ? $"{cause.Name} unravels" : $"{Named(by).Subject} {Named(by).Does("unravel")}")} {Named(id).Theirs} {effect.Name}.";
     }
 
     // ---------- What is foreseen ----------
