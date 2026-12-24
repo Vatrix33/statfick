@@ -16,11 +16,12 @@ sealed class Judgement
     public const double Now = 4, Fall = 34;
     const double Later = 2, BarrierShare = 0.35, ManaShare = 0.65;
 
-    /// <summary>A fighter's part in a blow for blow of the turns to come.</summary>
-    /// <param name="Dealt">The HP one of its turns takes from its enemies, for each Action Point an attack needs whole.</param>
+    /// <summary>A fighter's part in a blow for blow of the turns to come, a turn as long as it is now: what makes it quicker brings it more of them.</summary>
+    /// <param name="Dealt">The HP an attack of its takes from its enemies on average.</param>
     /// <param name="Cost">The Action Points of an attack.</param>
-    /// <param name="Taken">The HP it loses between two of its turns.</param>
-    readonly record struct Pace(double Dealt, int Cost, double Taken);
+    /// <param name="Haste">How many of its turns come in the time of one as it is now.</param>
+    /// <param name="Taken">The HP it loses in that time.</param>
+    readonly record struct Pace(double Dealt, int Cost, double Haste, double Taken);
 
     /// <summary>What the turns to come hold for a fighter: the HP it takes from its enemies until it falls or they do, the HP and Mana it has left then.</summary>
     readonly record struct Prospect(double Dealt, double Hp, double Mana);
@@ -83,7 +84,7 @@ sealed class Judgement
     /// <summary>How dangerous a fighter is to another: a turn full of attacks, the more the quicker it is (<c>combatantThreat</c>). GM7: or of its best spell.</summary>
     double Threat(Fighter fighter, Fighter to) =>
         Blow(fighter, to) * Attacks(_battle.ActionPointsOf(fighter), _battle.LoadoutOf(fighter).Cost)
-            * Math.Clamp(_battle.AttributesOf(fighter).Speed / Math.Max(1, _battle.AttributesOf(to).Speed), 0.65, 1.6) + Math.Max(1, fighter.Sheet.Level) * 0.15;
+            * Math.Clamp(_battle.MeterSpeedOf(fighter) / Math.Max(1, _battle.MeterSpeedOf(to)), 0.65, 1.6) + Math.Max(1, fighter.Sheet.Level) * 0.15;
 
     // The Action Points of a fighter's next turn as it will really start, and a factor for what it may do: a turn it loses leaves
     // a fifth, the one after it.
@@ -103,17 +104,17 @@ sealed class Judgement
     /// The HP a fighter of a battle like this one is expected to lose before its next turn (<c>estimateIncomingPressure</c>): what
     /// each enemy's next turn does, by how likely it is to turn against this one and whether it comes before.
     /// </summary>
-    /// <param name="whole">Between two of its turns, not from now on.</param>
+    /// <param name="whole">Not from now on, but between two of its turns as quick as it is now.</param>
     double Pressure(Battle battle, Fighter fighter, bool whole = false)
     {
         var armor = new Dictionary<string, double>();
         double ArmorOf(Fighter ally) => armor.TryGetValue(ally.Id, out var known) ? known : armor[ally.Id] = battle.ValuesOf(ally).Armor;
-        double Wait(Fighter one) => Math.Max(0.1, (TurnMeter.Full - (whole ? 0 : Math.Min(TurnMeter.Pushed, one.Meter))) / Math.Max(1, battle.AttributesOf(one).Speed));
-        var wait = Wait(fighter);
+        double Wait(Fighter one) => Math.Max(0.1, (TurnMeter.Full - (whole ? 0 : Math.Min(TurnMeter.Pushed, one.Meter))) / Math.Max(1, battle.MeterSpeedOf(one)));
+        var wait = whole ? TurnMeter.Full / Math.Max(1, _battle.MeterSpeedOf(_battle.Find(fighter.Id)!)) : Wait(fighter);
         var pressure = 0.0;
         foreach (var foe in battle.FoesOf(fighter))
         {
-            if (battle.AttributesOf(foe).Speed <= 0 && foe.Meter < TurnMeter.Full)
+            if (battle.MeterSpeedOf(foe) <= 0 && foe.Meter < TurnMeter.Full)
                 continue;
             var (points, acts) = NextTurn(foe);
             var open = battle.OpponentsOf(foe).ToList();
@@ -262,7 +263,7 @@ sealed class Judgement
             copy.Sheet = copy.Sheet with { Hp = Math.Max(1, (int)Math.Ceiling(start)) };
             var before = copy.Sheet.Hp;
             var points = ahead.NextTurnOf(copy);
-            var own = Dealt(PaceOf(copy), points ?? 0);
+            var own = Dealt(PaceOf(copy), points ?? 0) * PaceOf(copy).Haste;
             // And how much of it its enemies do.
             var lasts = own + help > left ? left / (own + help) : 1;
             dealt += Math.Min(stands, lasts) * own;
@@ -287,7 +288,7 @@ sealed class Judgement
     }
 
     // How many turns one has in the time of another's.
-    double Quicker(Fighter one, Fighter other) => Math.Max(0, _battle.AttributesOf(one).Speed) / Math.Max(1, _battle.AttributesOf(other).Speed);
+    double Quicker(Fighter one, Fighter other) => Math.Max(0, _battle.MeterSpeedOf(one)) / Math.Max(1, _battle.MeterSpeedOf(other));
 
     static double Dealt(Pace pace, double points) => pace.Dealt * Attacks(points, pace.Cost);
 
@@ -302,9 +303,8 @@ sealed class Judgement
         var copy = _battle.Still();
         var one = copy.Find(fighter.Id)!;
         one.Effects = fighter.Effects;
-        // A quicker one has more turns in the same time.
-        var haste = copy.AttributesOf(one).Speed / Math.Max(1, _battle.AttributesOf(_battle.Find(fighter.Id)!).Speed);
-        var pace = new Pace(copy.OpponentsOf(one).Select(foe => Blow(copy, one, foe)).DefaultIfEmpty(0).Average() * haste, copy.LoadoutOf(one).Cost, Pressure(copy, one, whole: true));
+        var pace = new Pace(copy.OpponentsOf(one).Select(foe => Blow(copy, one, foe)).DefaultIfEmpty(0).Average(), copy.LoadoutOf(one).Cost,
+            Math.Max(0, copy.MeterSpeedOf(one)) / Math.Max(1, _battle.MeterSpeedOf(_battle.Find(fighter.Id)!)), Pressure(copy, one, whole: true));
         known.Add((effects, pace));
         return pace;
     }

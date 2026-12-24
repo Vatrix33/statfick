@@ -36,6 +36,22 @@ public class RankingTests
         Assert.Equal(401, cases.Count);
     }
 
+    /// <summary>The bounds no random situation came close to.</summary>
+    [Fact]
+    public void ItsBoundsAreExact()
+    {
+        static Choice Strike(double chance) => new(ChoiceKind.Attack, null, "foe", 10, new(2) { Damage = 5, KillChance = chance, AtEnemy = true });
+        static Choice Heal(double hp, double? most) => new(ChoiceKind.Item, "potion", null, 10, new(1) { Healing = hp, RecipientHealth = 0.3, RecipientMaxHp = most });
+        var now = new Situation { ActionPoints = 5, Hp = 100, MaxHp = 1000, Enemies = 1, Memory = MindMemory.None };
+        // As good as down at 80 %.
+        Assert.Equal((Intent.Focus, Intent.Finish), (Ranking.IntentOf(now with { Hp = 1000 }, [Strike(0.79)]), Ranking.IntentOf(now with { Hp = 1000 }, [Strike(0.8)])));
+        // Survival comes first when more than half of the last third is about to go.
+        Assert.Equal((Intent.Focus, Intent.Survive), (Ranking.IntentOf(now with { Pressure = 50 }, [Heal(100, null)]), Ranking.IntentOf(now with { Pressure = 51 }, [Heal(100, null)])));
+        // Healing helps in need if it is 3 % of its recipient's HP, and 5 at the least.
+        bool Helps(double hp, double? most) => Ranking.Order([Heal(hp, most)], now with { Hp = 600 })[0].Score > 10;
+        Assert.Equal((false, true, false, true, false, true), (Helps(29, null), Helps(30, null), Helps(14, 500), Helps(15, 500), Helps(4, 50), Helps(5, 50)));
+    }
+
     static string? Text(JsonElement parent, string name) => parent.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
     static double Number(JsonElement parent, string name, double fallback = 0) => parent.TryGetProperty(name, out var value) ? value.GetDouble() : fallback;
     static bool Flag(JsonElement parent, string name) => parent.TryGetProperty(name, out var value) && value.GetBoolean();

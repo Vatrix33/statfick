@@ -40,7 +40,7 @@ public class OldMindTests
             }
         Assert.Empty(wrong);
         Assert.Equal(
-            ["asked 1414", "otherwise: two of them together 3", "otherwise: what a blow does 5", "otherwise: what an item does 87", "otherwise: what the others will do 2", "the same 1317",
+            ["asked 1414", "otherwise: two of them together 3", "otherwise: what a blow does 5", "otherwise: what an item does 86", "otherwise: what the others will do 2", "the same 1318",
              "worth more or less: First Light Pin 8", "worth more or less: a Lamia's envy 19"],
             told.Select(one => $"{one.Key} {one.Value}").Order(StringComparer.Ordinal));
     }

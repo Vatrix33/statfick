@@ -128,6 +128,28 @@ public class MindTests
     }
 
     [Fact]
+    public void AnAttackCountsByThePointsItCosts()
+    {
+        // Fists take 1 of them, not 2.
+        var battle = Turn(Hero(), Foe(worn: new()));
+        var attack = Attack(battle);
+        Assert.Equal(1, attack.Tactics.ActionPoints);
+        Assert.Equal(Blow(battle, "foe", "hero") * 4 + Of(battle).Priority(battle.Find("hero")!, 0), attack.Score, 6);
+    }
+
+    [Fact]
+    public void WhoActsSoonIsSaidToTheRanking()
+    {
+        var battle = Turn(Hero(), Armed());
+        bool Soon(double meter)
+        {
+            battle.Find("hero")!.Meter = meter;
+            return Attack(battle).Tactics.TargetActsSoon;
+        }
+        Assert.Equal((false, true), (Soon(750), Soon(751)));
+    }
+
+    [Fact]
     public void OthersOfItsSideDrawItToTheSameEnemy()
     {
         var battle = Turn(Begun(Hero(), Friend(), Armed(), Foe(id: "other")).Battle);
@@ -149,6 +171,10 @@ public class MindTests
         battle.Find("hero")!.Effects = [For(9, new BattleEffect.MeleeRetaliation(20, "physical"))];
         var spiked = Attack(battle).Score;
         Assert.InRange(spiked, plain * 0.5, plain - 1);
+        // Each HP lost by it as if somebody healed it, by the points of the attack.
+        var foe = battle.Current!;
+        var lost = battle.WaysOf(trying => trying.Attack(trying.Find("hero")!)).Sum(way => way.Chance * (foe.Sheet.Hp - way.After.Find("foe")!.Sheet.Hp));
+        Assert.Equal(plain - lost * 1.6 / 2, spiked, 6);
         // It would die of these; with nothing better it strikes all the same, a quarter as gladly.
         battle.Find("hero")!.Effects = [For(9, new BattleEffect.MeleeRetaliation(5000, "physical"))];
         Assert.Equal(plain / 4, Attack(battle).Score, 6);
@@ -269,6 +295,34 @@ public class MindTests
     }
 
     [Fact]
+    public void ItHealsAnAllyAsGladly()
+    {
+        var battle = Turn(Begun(Hero(), Armed(pack: "Potion of Health"), Foe(id: "other")).Battle);
+        var other = battle.Find("other")!;
+        Hurt(other, other.MaxHp!.Value * 0.25);
+        var potion = Items(battle).Single();
+        Assert.Equal(("other", false, other.Sheet.Hp / other.MaxHp!.Value), (potion.Target, potion.Tactics.SelfHeal, potion.Tactics.RecipientHealth));
+        // Harmed it is an ally all the same: only an enemy is aimed at.
+        Assert.False(potion.Tactics.AtEnemy);
+    }
+
+    [Fact]
+    public void AnItemThatStrikesCountsAsABlow()
+    {
+        // None of the game's does yet: a flask that would do 30 damage, a third of the time enough.
+        var battle = Turn(Hero(), Armed());
+        var flask = new Choice(ChoiceKind.Item, "flask", "hero", 0, new(Battle.ItemCost));
+        Hurt(battle.Find("hero")!, 20);
+        var worth = Mind.UseOf(Of(battle), flask, battle.Find("hero")!, trying =>
+        {
+            if (trying.Roll(50))
+                Hurt(trying.Find("hero")!, 0);
+        })!;
+        Assert.Equal((10 * 4 + 0.5 * 34) * 0.85, worth.Score, 9);
+        Assert.Equal((10, 0.5, true), (worth.Tactics.Damage, worth.Tactics.KillChance, worth.Tactics.AtEnemy));
+    }
+
+    [Fact]
     public void ManaIsWorthLittleWithoutSpells()
     {
         var battle = Turn(Hero(), Armed(pack: "Potion of Mana"));
@@ -278,6 +332,16 @@ public class MindTests
         var potion = Item(battle, "Potion of Mana")!;
         Assert.Equal(mana * (0.65 + 1.2) * 0.35 * 0.85, potion.Score, 6);
         Assert.True(potion.Tactics.ManaRecovery);
+        // What isn't worth more than 1 isn't worth a potion: here for some missing points it isn't yet.
+        double Worth(int missing)
+        {
+            foe.Sheet = foe.Sheet with { Mana = (int)foe.MaxMana!.Value - missing };
+            var worth = Of(battle).Try(trying => trying.Use(Id("Potion of Mana"), trying.Current), null).Good * 0.85;
+            Assert.Equal(worth > 1, Item(battle, "Potion of Mana") is not null);
+            return worth;
+        }
+        Assert.InRange(Worth(3), 0.4, 1);
+        Assert.InRange(Worth(6), 1, 2);
     }
 
     [Fact]
@@ -351,9 +415,68 @@ public class MindTests
         Stands(battle, 24);
         battle = Turn(battle, points: 2);
         Stands(battle, battle.OutlookOf(battle.Current!, battle.Find("hero")!)[0].HitPercent > 50 ? 0 : 24);
+        // In full plate Guard keeps more off than Evade.
+        battle = Turn(Hero(), Foe(worn: new() { PrimaryHand = Sword, Armor = Plate, OffHand = Buckler }));
+        Hurt(battle.Current!, 50);
+        Stands(battle, Of(battle).PressureNow >= 50 ? 24 : 0);
+        Assert.Equal("Guard", Stand(battle)!.Name);
         // Who stands already doesn't again, nor one with too few points.
         Assert.Null(Stand(Turn(battle.WaysOf(trying => trying.Guard()).Single().After)));
         Assert.Null(Stand(Turn(battle, points: 1)));
+    }
+
+    [Fact]
+    public void ItStandsOnlyInNeed()
+    {
+        var battle = Turn(Hero(), Armed());
+        var foe = battle.Current!;
+        var most = foe.MaxHp!.Value;
+        bool At(double share)
+        {
+            Hurt(foe, most * share);
+            return Stand(battle) is not null;
+        }
+        // Below 62 % of its HP.
+        Assert.Equal((false, true), (At(0.63), At(0.61)));
+        // Or if what comes is more than 22 % of them, however whole it is.
+        var pressure = Of(battle).PressureNow / Math.Min(1, (0.55 + 0.39 * 1.5) * 1.8) * 0.99;
+        bool Frail(double share)
+        {
+            foe.MaxHp = Math.Round(pressure / share);
+            Hurt(foe, foe.MaxHp.Value);
+            Assert.Equal(share, Of(battle).PressureNow / foe.MaxHp.Value, 2);
+            return Stand(battle) is not null;
+        }
+        Assert.Equal((false, true), (Frail(0.205), Frail(0.24)));
+        // Never where next to nothing comes.
+        foe.MaxHp = most;
+        battle.Find("hero")!.Effects = [For(99, new BattleEffect.AttributePercent(AttributeKeys.Speed, -100))];
+        Assert.False(At(0.3));
+        // In a duel it isn't outnumbered, whoever else stands there.
+        battle = Turn(Begun(Hero(), Friend(), Armed()).Battle);
+        battle.Find("hero")!.Meter = 0;
+        Assert.NotNull(Stand(battle));
+        battle.Find("hero")!.Effects = [For(9, new BattleEffect.Duel("foe"))];
+        battle.Current!.Effects = [For(9, new BattleEffect.Duel("hero"))];
+        Assert.Null(Stand(battle));
+    }
+
+    [Fact]
+    public void ItSeesItsOwnSituation()
+    {
+        var battle = Turn(Begun(Hero(), Friend(), Foe(id: "a"), Foe(id: "b"), Foe(id: "c"), Armed()).Battle, points: 3);
+        foreach (var (id, focus) in new[] { ("a", "hero"), ("b", "friend"), ("c", "friend"), ("foe", "hero") })
+            battle.Find(id)!.Memory = new() { Focus = focus };
+        battle.Current!.Turns = 7;
+        var now = Mind.SituationOf(Of(battle));
+        // Most of the others are after the friend; its own choice doesn't count among theirs.
+        Assert.Equal((7, 3, 2, "friend", "hero", "fighter", 0), (now.Turn, now.ActionPoints, now.Enemies, now.TeamFocus, now.Memory.Focus, now.Role, now.Spells));
+        var foe = battle.Current;
+        Assert.Equal([Of(battle).PressureNow, foe.Sheet.Hp, foe.MaxHp!.Value, foe.Sheet.Mana, foe.MaxMana!.Value], [now.Pressure, now.Hp, now.MaxHp, now.Mana, now.MaxMana]);
+        battle.Find("c")!.Memory = MindMemory.None;
+        battle.Find("b")!.Memory = MindMemory.None;
+        battle.Find("a")!.Memory = new() { Focus = "friend" };
+        Assert.Equal("friend", Mind.SituationOf(Of(battle)).TeamFocus);
     }
 
     [Fact]
@@ -437,6 +560,12 @@ public class MindTests
         var drinks = Read(foe => Hurt(foe, foe.MaxHp!.Value * 0.2), "Potion of Ultimate Health");
         Assert.Equal((ChoiceKind.Item, Id("Potion of Ultimate Health"), "foe"), (drinks.Kind, drinks.Name, drinks.Target));
         Assert.Null(Read(foe => foe.Effects = [For(2, new BattleEffect.Stun())]).Kind);
+        // Nor does it drink if its turn starts by closing its wounds.
+        Assert.Equal(ChoiceKind.Attack, Read(foe =>
+        {
+            Hurt(foe, foe.MaxHp!.Value * 0.2);
+            foe.Effects = [For(9, new BattleEffect.Regeneration(500, 0))];
+        }, "Potion of Ultimate Health").Kind);
         Assert.Null(Read(foe =>
         {
             Hurt(foe, 5);
@@ -459,8 +588,6 @@ public class MindTests
         var rooted = Turn(battle);
         rooted.Find("hero")!.Waiting = new(2, 0, 0);
         Assert.Equal(pressure / 2, Of(rooted).PressureNow, 6);
-        // And what only stands there threatens nobody.
-        Assert.Equal(pressure, Of(Turn(Begun(Hero(), Friend(), Armed()).Battle)).PressureNow - Of(Turn(Begun(Hero(), Friend(), Armed()).Battle)).PressureNow + pressure);
     }
 
     [Fact]
@@ -510,6 +637,13 @@ public class MindTests
         Assert.Equal(BattleOutcome.Victory, battle.Outcome);
         Assert.Empty(Mind.Choices(battle));
         Assert.Empty(Mind.Choices(new(Rules, [Hero(), Foe()])));
+        // A hero who may answer the blow is asked first; a turn only thought of has no such question open.
+        var table = Begun(Hero(worn: new() { PrimaryHand = "weapon-masterwork-hellish-rebuke-40-hmrub3-hfsta-elred" }), Armed());
+        table.UntilTurnOf(table.Battle.Find("foe")!);
+        table.Do(asked => asked.Attack(asked.Find("hero")!), Lands);
+        Assert.NotNull(table.Battle.Waiting);
+        Assert.Empty(Mind.Choices(table.Battle));
+        Assert.NotEmpty(Mind.Choices(Turn(table.Battle)));
     }
 
     [Fact]

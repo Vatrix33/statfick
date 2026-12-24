@@ -115,14 +115,18 @@ public static class Mind
             bool For(string recipient) => effects.Any(applied => applied.Recipient == recipient);
             var targets = For(AppliedEffect.Target) ? battle.OpponentsOf(actor) : For(AppliedEffect.FriendlyTarget) ? battle.Fighters.Where(ally => ally.Side == actor.Side) : new Fighter?[] { null };
             foreach (var target in targets.Where(target => battle.WhyNotUse(item, target) is null))
-                if (UseOf(judgement, new(ChoiceKind.Item, item, target?.Id, 0, new(Battle.ItemCost)), target) is { } choice)
+            {
+                var use = new Choice(ChoiceKind.Item, item, target?.Id, 0, new(Battle.ItemCost));
+                if (UseOf(judgement, use, target, trying => Do(trying, use)) is { } choice)
                     yield return choice;
+            }
         }
     }
 
-    static Choice? UseOf(Judgement judgement, Choice choice, Fighter? target)
+    /// <summary>A use of an item with its worth, or none if it isn't worth it.</summary>
+    internal static Choice? UseOf(Judgement judgement, Choice choice, Fighter? target, Action<Battle> use)
     {
-        var outcome = judgement.Try(trying => Do(trying, choice), choice.Target);
+        var outcome = judgement.Try(use, choice.Target);
         // Not where most of it would be wasted.
         if (outcome.Healing is { } healed && Judgement.Health(healed) > 0.8)
             return null;

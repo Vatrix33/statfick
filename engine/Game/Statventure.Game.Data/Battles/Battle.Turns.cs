@@ -135,7 +135,7 @@ public sealed partial class Battle
     }
 
     // How fast the fighter's turn meter fills: its Speed, and what classes give for this alone (1237).
-    double MeterSpeedOf(Fighter fighter) => AttributesOf(fighter).Speed * (1 + ClassTotal<TurnMeterGainPercent>(fighter, effect => effect.Amount) / 100);
+    internal double MeterSpeedOf(Fighter fighter) => AttributesOf(fighter).Speed * (1 + ClassTotal<TurnMeterGainPercent>(fighter, effect => effect.Amount) / 100);
 
     // The Action Points a turn starts with: what waits to be taken off is taken now, in its order, and an Hourglass of Haste
     // adds to the first turn after it, above the usual number too.

@@ -178,5 +178,5 @@ public sealed partial class Battle
     void Tell(BattleEvent happened) => _events.Add(happened);
 
     // A draw against a chance in percent, taken at 0 and 100 too (GM5-P4).
-    bool Roll(double percent) => _ways is { } ways ? ways.Comes(CombatRules.Chance(percent) / 100) : !_foretelling && _random() * 100 < CombatRules.Chance(percent);
+    internal bool Roll(double percent) => _ways is { } ways ? ways.Comes(CombatRules.Chance(percent) / 100) : !_foretelling && _random() * 100 < CombatRules.Chance(percent);
 }
