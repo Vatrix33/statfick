@@ -15,9 +15,6 @@ namespace Statventure.Game.Screens.Battle;
 /// </summary>
 sealed class StageFigure
 {
-    /// <summary>How far a figure is turned from the side toward the viewer, degrees, so that its face and its weapon are seen.</summary>
-    public const float Toward = 24;
-
     /// <summary>How fast it turns, degrees a second.</summary>
     const float Turns = 720;
 
@@ -31,7 +28,7 @@ sealed class StageFigure
 
     readonly SceneNode _place, _facing;
     readonly Func<SceneNode, BattleFigure> _play;
-    readonly float _side;
+    readonly float _side, _drawn;
     SceneNode? _own;
     Vector2 _from, _to, _at;
     float _fromScale, _toScale;
@@ -43,12 +40,15 @@ sealed class StageFigure
     bool _placed;
 
     /// <param name="built">Its models, its own until it goes.</param>
+    /// <param name="size">Its size beside the average man's.</param>
+    /// <param name="drawn">How much larger than they are its models are drawn: 1 for a body of that size, else what makes it so large.</param>
     /// <param name="play">What plays it on the node given.</param>
-    public StageFigure(SceneNode root, Fighter fighter, HeroFigure built, float size, Func<SceneNode, BattleFigure> play)
+    public StageFigure(SceneNode root, Fighter fighter, HeroFigure built, float size, float drawn, Func<SceneNode, BattleFigure> play)
     {
         Fighter = fighter;
         Built = built;
         Size = size;
+        _drawn = drawn;
         _side = fighter.Side == BattleSide.Party ? 1 : -1;
         _place = root.Add(fighter.Id);
         _facing = _place.Add("facing");
@@ -62,6 +62,9 @@ sealed class StageFigure
 
     /// <summary>Its size beside the average man's.</summary>
     public float Size { get; }
+
+    /// <summary>Whether it is a mannequin (<see cref="HeroFigure.Mannequin"/>), not somebody's look.</summary>
+    public bool IsMannequin => Built.Plan.Body.StartsWith(ItemPictures.MannequinFolder, StringComparison.Ordinal);
 
     /// <summary>What it does.</summary>
     public BattleFigure Moves { get; private set; }
@@ -91,8 +94,8 @@ sealed class StageFigure
     /// <summary>Whether it has run away.</summary>
     public bool Fled { get; private set; }
 
-    // Along the stage, turned a little to the viewer.
-    float Rests => _side * (90 - Toward);
+    // Along the stage: seen from the side (GM5-86).
+    float Rests => _side * 90;
 
     // A new body on the same place: standing, whatever the one before did (no clip raises a fallen one).
     BattleFigure Begin()
@@ -198,7 +201,7 @@ sealed class StageFigure
         _at = at + _away + new Vector2(-_side * DodgeStep.X, DodgeStep.Y) * dodge;
         var grown = _grown >= BeatTimes.Appear ? 1 : float.Lerp(Small, 1, (float)Grows.Evaluate(_grown / BeatTimes.Appear, false));
         _place.SetLocal(BattleView.GroundAt(_at, width, height), Quaternion.Identity, new Vector3(BattleView.FigureScale(scale / Size, height) * grown));
-        _facing.Rotation = Quaternion.CreateFromAxisAngle(Vector3.UnitY, _yaw * MathF.PI / 180);
+        _facing.SetLocal(Vector3.Zero, Quaternion.CreateFromAxisAngle(Vector3.UnitY, _yaw * MathF.PI / 180), new Vector3(_drawn));
     }
 
     public void Dispose()

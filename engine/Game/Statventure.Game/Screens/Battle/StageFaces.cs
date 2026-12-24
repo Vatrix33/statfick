@@ -1,4 +1,5 @@
 using System.Numerics;
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Figures;
 using Statventure.Graphics;
 using Statventure.Render3D;
@@ -10,13 +11,18 @@ namespace Statventure.Game.Screens.Battle;
 
 /// <summary>
 /// The faces in the turn list's and the cards' portraits (GM5 step C4): a still of each fighter's own figure, its head as
-/// the sheet's portrait has it (<see cref="Portraits"/>: turned to the left, in the game's sun). A portrait is an element
-/// with <c>data-face</c>, its fighter's id; whoever has no figure keeps its initials.
+/// the sheet's portrait has it (<see cref="Portraits"/>: turned to the left, in the game's sun). The enemies look the other way
+/// (GM5-95): turned there, not mirrored, so their scars and the like stay on their side, with the sun from there too, or
+/// their faces would lie in the shade (<see cref="PortraitLight.SunMirrored"/>). A portrait is an element with
+/// <c>data-face</c>, its fighter's id; whoever has no figure keeps its initials.
 /// </summary>
 sealed class StageFaces(GpuDevice device, SurfaceViews surfaces) : IDisposable
 {
     /// <summary>Where a head begins, of the body's height without it; how much more than the head is in the picture, and how much lower than its middle that looks.</summary>
     const float Neck = .97f, Around = 1.05f, Lower = .04f;
+
+    /// <summary>Where a mannequin's head begins, of its height with it.</summary>
+    const float MannequinNeck = .87f;
 
     readonly StillPictures _stills = new(device);
     readonly Dictionary<UiElement, StillPicture> _shown = new(ReferenceEqualityComparer.Instance);
@@ -44,7 +50,7 @@ sealed class StageFaces(GpuDevice device, SurfaceViews surfaces) : IDisposable
             var id = whose.Fighter.Id;
             var built = whose.Built;
             // (Drawn later, if ever: by then its fighter may be gone, and its models.)
-            var still = _stills.Show(built, (width, height, _) => figure(id)?.Built == built ? Head(built, width, height, style) : null);
+            var still = _stills.Show(built, (width, height, _) => figure(id)?.Built == built ? Head(whose, width, height, style) : null);
             _shown.Add(surface, still);
             surfaces.Show(surface, still);
         }
@@ -52,10 +58,14 @@ sealed class StageFaces(GpuDevice device, SurfaceViews surfaces) : IDisposable
             Hide(surface);
     }
 
-    View3D Head(HeroFigure built, int width, int height, View3D style)
+    internal static PortraitLight LightOf(Fighter fighter) => fighter.Side == BattleSide.Party ? Portraits.Light : PortraitLight.SunMirrored;
+
+    View3D Head(StageFigure figure, int width, int height, View3D style)
     {
-        var turn = Portraits.TurnOf(Portraits.Light);
-        var neck = Portraits.HeightOf(built.Actor.Model.Data.RestPoints(Matrix4x4.Identity)) * Neck;
+        var built = figure.Built;
+        var light = LightOf(figure.Fighter);
+        var turn = Portraits.TurnOf(light);
+        var neck = Portraits.HeightOf(built.Actor.Model.Data.RestPoints(Matrix4x4.Identity)) * (figure.IsMannequin ? MannequinNeck : Neck);
         var points = Portraits.RestPoints(built.Actor, items: false);
         var head = points.Where(point => point.Y > neck).ToList();
         var camera = Portraits.CameraFor(head.Count > 0 ? head : points, turn, width, height);
@@ -67,7 +77,7 @@ sealed class StageFaces(GpuDevice device, SurfaceViews surfaces) : IDisposable
         {
             // The lines of the other small stills (Q145): the stage's would cover a face this small.
             Style = style.Style with { OutlineWidth = ItemPictureRules.SmallOutline, InnerWidth = ItemPictureRules.SmallInner },
-            Sun = Portraits.SunOf(style.Sun, Portraits.Light),
+            Sun = Portraits.SunOf(style.Sun, light),
             Camera = camera,
         };
         var scene = new SceneView(view);

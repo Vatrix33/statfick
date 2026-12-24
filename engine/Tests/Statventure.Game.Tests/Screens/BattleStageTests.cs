@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Screens.Battle;
 using Statventure.UI.Dom;
+using Statventure.UI.Style;
 using static Statventure.Game.Tests.BattleScenes;
 
 namespace Statventure.Game.Tests;
@@ -235,6 +236,83 @@ public class BattleStageTests
         Assert.Equal(("58px", true, false), List());
     }
 
+    /// <summary>GM5-87: where the plates of a side would lie over each other, only whoever is pointed at, chosen or has the turn shows its name, and nothing moves for it.</summary>
+    [Fact]
+    public void InACrowdOnlyWhoeverIsPointedAtChosenOrHasTheTurnIsNamed()
+    {
+        using var s = Opened();
+        s.H.Document.SetViewport(1280, 720);
+        s.Fight([s.Mira(), .. Enumerable.Range(1, 13).Select(i => Enemy(i, $"Highway Bandit {i}"))]);
+        s.Until("player");
+        Rest(s);
+        s.H.Move(default);
+        var foes = Enumerable.Range(1, 13).Select(i => $"enemy-{i}").ToList();
+        UiElement Name(string id) => s.Actor(id).Descendants().Single(e => e.HasClass("battle-actor-name"));
+        UiElement Bars(string id) => s.Actor(id).Descendants().Single(e => e.HasClass("battle-actor-plate"));
+        List<string> Named(params string[] others) => [.. foes.Concat(others).Where(id => Name(id).Style!.Visibility == Visibility.Visible)];
+        void Has(Fighter? target, Fighter? current)
+        {
+            Stage(s).Render(s.Battle, target, current);
+            s.H.Frame();
+        }
+        List<(float, float, float, float)> Boxes() => [.. foes.SelectMany(id => new[] { s.Actor(id) }.Concat(s.Actor(id).Descendants()))
+            .Select(e => e.GetBoundingClientRect()).Select(box => (box.X, box.Y, box.Width, box.Height))];
+
+        Has(null, null);
+        // (Everybody has gone to their place in the smaller window.)
+        s.H.Wait(1);
+        Assert.Equal(["player", "ally-1"], Named("player", "ally-1"));
+        var still = Boxes();
+        // The bars stay, each within its own room.
+        var bars = foes.Select(id => (Row: foes.IndexOf(id) % 2, Box: Bars(id).GetBoundingClientRect())).ToList();
+        Assert.All(bars, one => Assert.InRange(one.Box.Width, 50, 74));
+        foreach (var row in bars.GroupBy(one => one.Row))
+            Assert.All(row.OrderBy(one => one.Box.X).Zip(row.OrderBy(one => one.Box.X).Skip(1)), pair => Assert.True(pair.First.Box.X + pair.First.Box.Width < pair.Second.Box.X));
+        Assert.All(foes, id => Assert.Equal(Visibility.Visible, s.Actor(id).Descendants().Single(e => e.HasClass("battle-bar")).Style!.Visibility));
+
+        Has(s.Battle.Find("enemy-4"), s.Battle.Find("enemy-9"));
+        Assert.Equal(["enemy-4", "enemy-9"], Named());
+        s.H.Move(s.H.Middle(s.Actor("enemy-6")));
+        Assert.Equal(["enemy-4", "enemy-6", "enemy-9"], Named());
+        // The whole name, over whatever stands there.
+        var (name, plate) = (Name("enemy-6").GetBoundingClientRect(), Bars("enemy-6").GetBoundingClientRect());
+        Assert.True(name.X < plate.X && name.X + name.Width > plate.X + plate.Width && name.Y == plate.Y && name.Height > plate.Height + 10);
+        s.H.Move(default);
+        Has(null, null);
+        for (var i = 0; i < 80 && s.H.Document.FocusedElement != s.Actor("enemy-12"); i++)
+            s.H.Key("Tab", "Tab");
+        Assert.Equal(["enemy-12"], Named());
+        Assert.Equal(still, Boxes());
+
+        // One fewer has room: every name, as ever. (The fallen keep their places: nobody's name comes back in the middle of a fight.)
+        using var fewer = Opened();
+        fewer.H.Document.SetViewport(1280, 720);
+        fewer.Fight(Enumerable.Range(1, 12).Select(i => Enemy(i, $"Highway Bandit {i}")));
+        fewer.Until("player");
+        fewer.H.Frame();
+        Assert.All(fewer.Q("#battle-field").Descendants().Where(e => e.HasClass("battle-actor-name")), e => Assert.Equal(Visibility.Visible, e.Style!.Visibility));
+        Assert.DoesNotContain(fewer.Q("#battle-field").Descendants(), e => e.HasClass("is-crowded") || e.GetStyle("--plate-room") is { Length: > 0 });
+    }
+
+    [Fact]
+    public void ACrowdIsOneAsTheWindowHasRoomForIt()
+    {
+        using var s = Opened();
+        s.Fight(Enumerable.Range(1, 14).Select(i => Enemy(i, $"Bandit {i}")));
+        s.Until("player");
+        s.H.Frame();
+        bool Crowded() => s.Actor("enemy-1").HasClass("is-crowded");
+        Assert.False(Crowded());
+        s.H.Document.SetViewport(1100, 700);
+        s.H.Frame();
+        s.H.Frame();
+        Assert.True(Crowded());
+        s.H.Document.SetViewport(1440, 960);
+        s.H.Frame();
+        s.H.Frame();
+        Assert.Equal((false, ""), (Crowded(), s.Actor("enemy-1").GetStyle("--plate-room") ?? ""));
+    }
+
     [Fact]
     public void ASummonComesWithItsBeatAndItsPlaceClosesOnceItIsGone()
     {
@@ -387,14 +465,19 @@ public class BattleStageTests
         Report(s, new TurnBegan("enemy-1", 5));
         Rest(s);
         Assert.Equal("Your turn", Banner().TextContent);
-        // The next one's time is its own.
-        Report(s, new BattleEnded(BattleOutcome.Defeat, 0, 0));
-        s.H.Wait(1);
-        Assert.Equal(("Defeat", "battle-banner is-showing is-defeat"), (Banner().TextContent, Banner().ClassName));
-        s.H.Wait(1.2);
-        Assert.True(Banner().HasClass("is-showing"));
-        s.H.Wait(.3);
-        Assert.False(Banner().HasClass("is-showing"));
+        // The next one's time is its own; the battle's end stands no longer than a turn (GM5-91).
+        foreach (var (outcome, says, look) in new[] { (BattleOutcome.Defeat, "Defeat", "is-defeat"), (BattleOutcome.Victory, "Victory", "is-victory") })
+        {
+            Report(s, new BattleEnded(outcome, 0, 0));
+            s.H.Frame();
+            Assert.Equal((says, $"battle-banner is-showing {look}"), (Banner().TextContent, Banner().ClassName));
+            // It fades within that time, as a turn's: the sheet's time is the stage's.
+            Assert.Equal([1.4f], Banner().Style!.AnimationDuration);
+            s.H.Wait(1.2);
+            Assert.True(Banner().HasClass("is-showing"));
+            s.H.Wait(.2);
+            Assert.False(Banner().HasClass("is-showing"));
+        }
         Report(s, new BattleEnded(BattleOutcome.Escaped, 0, 0));
         s.H.Frame();
         Assert.Equal(("Escaped", "battle-banner is-showing"), (Banner().TextContent, Banner().ClassName));

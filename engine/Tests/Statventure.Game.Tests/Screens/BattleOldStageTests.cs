@@ -108,7 +108,7 @@ public class BattleOldStageTests
     [InlineData("boss", 60)]
     [InlineData("field", 100)]
     [InlineData("fallen", 60)]
-    [InlineData("crowd", 250)]
+    [InlineData("crowd", 50)]
     public void PlatesAndTurnsAreWhereTheOldPageHadThem(string name, int atLeast)
     {
         using var s = Scenes(name);
@@ -124,11 +124,23 @@ public class BattleOldStageTests
             // An enemy that fell is gone (GM5-55).
             if (!whose.Ally && whose.Classes.Contains("is-fallen"))
                 return false;
+            // In a crowd the plates are the bars alone (GM5-87; the old ones lay over each other): where they are is looked at below.
+            if (s.Actor(whose.Id).HasClass("is-crowded") && key.Contains(".battle-actor-plate", StringComparison.Ordinal))
+                return false;
             // The old drawings were not all as wide and as high beside their size: what hangs at their box's top hung elsewhere.
             return whose.Average || key.Contains(".battle-actor-plate", StringComparison.Ordinal);
         }
         var compared = Same(s, old, boxes, "#battle-field", Counts) + Same(s, old, boxes, "#battle-turn-list", Counts);
         Assert.True(compared >= atLeast, $"only {compared} elements compared");
+        var crowded = shown.Where(one => s.H.Document.QuerySelector($"#battle-field [data-combat-target=\"{one.Id}\"]")?.HasClass("is-crowded") == true).ToList();
+        Assert.Equal(name == "crowd" ? shown.Count(one => !one.Ally) : 0, crowded.Count);
+        foreach (var one in crowded)
+        {
+            // (Without the shift to its middle: it hangs from its fighter's feet as the old one.)
+            var want = Box(boxes[Named(old.QuerySelector("#battle-field")!).First(e => e.Key.EndsWith($"[{one.Id}] .battle-actor-plate", StringComparison.Ordinal)).Value])!;
+            var got = s.Actor(one.Id).Descendants().Single(e => e.HasClass("battle-actor-plate")).GetBoundingClientRect();
+            Assert.Equal((want[0], want[1]), (got.X, got.Y), (a, b) => Math.Abs(a.Item1 - b.Item1) < .5 && Math.Abs(a.Item2 - b.Item2) < .5);
+        }
     }
 
     [Fact]
