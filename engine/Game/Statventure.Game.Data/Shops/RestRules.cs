@@ -102,7 +102,7 @@ public sealed class RestRules(SheetContext sheets)
     {
         var after = ActorRules.RestoreBoth(hero, sheets);
         IReadOnlyList<Drinker> others = [.. companions.Select(one => one with { Sheet = ActorRules.RestoreBoth(one.Sheet, sheets) })];
-        string[] hurt = [.. others.Prepend(new("", "you", after)).Where(one => !CanBeHealed(one.Sheet) && one.Sheet.Hp < ActorRules.MaxHp(one.Sheet, sheets)).Select(one => one.Name)];
+        string[] hurt = [.. others.Prepend(new("", "you", after)).Where(one => one.Sheet.Hp < ActorRules.MaxHp(one.Sheet, sheets)).Select(one => one.Name)];
         var but = hurt.Length == 0 ? "" : $", but nothing heals {(hurt.Length == 1 ? "" : string.Join(", ", hurt[..^1]) + " and ")}{hurt[^1]}";
         return new(after, others, $"{before}{GivesBack(hero, companions)} fully restored{but}.", minutes);
     }

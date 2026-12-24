@@ -51,8 +51,8 @@ public sealed record ShopStocks
         {
             Settlements = Settlements.ToDictionary(stock => stock.Key, stock => stock.Value with
             {
-                Blacksmith = Shelf(stock.Value.Blacksmith, item => IsOfferOf(stock.Key, item) || item.ShopOffer is null && TradeRules.Takes(ShopKind.Blacksmith, item) && !TradeRules.IsCaster(item)),
-                Tailor = Shelf(stock.Value.Tailor, item => item.ShopOffer is null && TradeRules.Takes(ShopKind.Tailor, item)),
+                Blacksmith = Shelf(stock.Value.Blacksmith, item => TradeRules.Takes(ShopKind.Blacksmith, item) && !TradeRules.IsCaster(item), offersOf: stock.Key),
+                Tailor = Shelf(stock.Value.Tailor, item => TradeRules.Takes(ShopKind.Tailor, item)),
                 General = Shelf(stock.Value.General, item => item.Consumable is not null && TradeRules.Takes(ShopKind.General, item)),
                 Tower = Shelf(stock.Value.Tower, TradeRules.IsCaster),
                 Spells = Once(stock.Value.Spells),
@@ -66,11 +66,11 @@ public sealed record ShopStocks
         };
         return corrected == this ? this : corrected;
 
-        IReadOnlyList<ShopEntry> Shelf(IReadOnlyList<ShopEntry> shelf, Func<GameItem, bool> belongs) =>
-            [.. shelf.Where(entry => entry.Item.Length > 0 && (items is null || items.Get(entry.Item) is { Unavailable: false } item && belongs(item)))
+        // A settlement's own offers lie on its Blacksmith's rack alone (GM6-17), whatever they are.
+        IReadOnlyList<ShopEntry> Shelf(IReadOnlyList<ShopEntry> shelf, Func<GameItem, bool> belongs, string? offersOf = null) =>
+            [.. shelf.Where(entry => entry.Item.Length > 0 && (items?.GetOrUnavailable(entry.Item) is not { } item || (item.ShopOffer is { } offer ? offer.SettlementId == offersOf : belongs(item))))
                 .DistinctBy(entry => entry.Item, StringComparer.Ordinal).Select(entry => entry.Quantity < 0 ? entry with { Quantity = 0 } : entry)];
         static IReadOnlyList<string> Once(IEnumerable<string> ids) => [.. ids.Where(id => id.Length > 0).Distinct(StringComparer.Ordinal)];
-        static bool IsOfferOf(string settlement, GameItem item) => item.ShopOffer?.SettlementId == settlement;
     }
 
     static Dictionary<string, T> With<T>(IReadOnlyDictionary<string, T> stocks, string settlement, T stock) => new(stocks) { [settlement] = stock };

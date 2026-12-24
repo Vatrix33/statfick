@@ -303,6 +303,11 @@ public class TownStateTests
         Assert.Equal(new TownState { Recipes = ["consumable-antidote", "a-mods-recipe"], ItemsReforged = 2, BowsReforged = 2 }, wrong.Corrected(Items));
         Assert.Equal(new TownState(), new TownState { ItemsReforged = -4, BowsReforged = -4 }.Corrected());
         Assert.Equal(new TownState { ItemsReforged = 4 }, new TownState { ItemsReforged = 4, BowsReforged = -1 }.Corrected());
+        // And the goods with them, by the data.
+        ShopStocks goods = new ShopStocks().With("millhaven", new SettlementStock { General = [new() { Item = "a-mods-trap", Quantity = -1 }] });
+        Assert.Equal(goods.Corrected(Items), new TownState { Stocks = goods }.Corrected(Items).Stocks);
+        Assert.Empty(new TownState { Stocks = goods }.Corrected(Items).Stocks.Settlements["millhaven"].General);
+        Assert.Equal(0, new TownState { Stocks = goods }.Corrected().Stocks.Settlements["millhaven"].General[0].Quantity);
     }
 
     [Fact]
@@ -326,6 +331,10 @@ public class TownStateTests
         var known = broken.Corrected(Items).Settlements["nowhere"];
         Assert.Equal([Good("consumable-tripwire", 0)], known.General);
         Assert.Equal(["ember", "frost"], known.Spells);
+        // A tower has staffs and wands alone.
+        Assert.Equal([Good(ShopWindow.Forged("staff", 1))], new ShopStocks().With("nowhere", new SettlementStock { Tower = [Good(ShopWindow.Dagger), Good(ShopWindow.Forged("staff", 1))] }).Corrected(Items).Settlements["nowhere"].Tower);
+        // An artifact is the General Store's to buy, not to have.
+        Assert.Empty(new ShopStocks().With("nowhere", new SettlementStock { General = [Good(ShopWindow.Crown)] }).Corrected(Items).Settlements["nowhere"].General);
 
         var herbs = new ShopStocks().With("nowhere", new ApothecaryStock { Recipes = ["consumable-antidote", "a-mods-recipe", "consumable-antidote", ""] });
         Assert.Equal(["consumable-antidote", "a-mods-recipe"], herbs.Corrected().Apothecaries["nowhere"].Recipes);
@@ -344,6 +353,9 @@ public class TownStateTests
         Assert.Equal(new ShopStocks(), current.Current(8 * 720));
         // Another length of the window, and only an Apothecary's that is over.
         Assert.Same(current, current.Current(7 * 360, 360));
-        Assert.Single((current.With("c", new ApothecaryStock { Window = 6 })).Current(7 * 720).Apothecaries);
+        Assert.Equal(["a"], current.With("c", new ApothecaryStock { Window = 6 }).Current(7 * 720).Apothecaries.Keys);
+        Assert.Equal(["b"], current.With("c", old).Current(7 * 720).Settlements.Keys);
+        // A clock turned back: they are of a time to come, and gone too.
+        Assert.Equal(new ShopStocks(), current.Current(6 * 720));
     }
 }

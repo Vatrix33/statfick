@@ -10,7 +10,11 @@ using Statventure.Packs;
 namespace Statventure.Game.Screens.Shops;
 
 /// <summary>A settlement the hero can shop in: what the shops' rules need of it, and its name.</summary>
-public sealed record ShopPlace(ShopSettlement Settlement, string Name);
+public sealed record ShopPlace(ShopSettlement Settlement, string Name)
+{
+    /// <summary>Its inn, as the rules of resting need it.</summary>
+    public RestPlace Inn => new(Name, Settlement.CastleCity);
+}
 
 /// <summary>
 /// The horse carriage as the General Store needs it (GM4 step B3 keeps whether the hero owns one, and gives this): bought
