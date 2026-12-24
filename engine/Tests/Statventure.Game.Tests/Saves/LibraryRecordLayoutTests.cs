@@ -25,7 +25,7 @@ public class LibraryRecordLayoutTests
     /// since GM3 step 8 the union's 103 new subtypes (126) with Turning Seasons' two helpers, the artifact with its ramp and
     /// shop offer, and the key item; since GM3 step 11 the forge's tones (GM3-P68: the tone and a material's tones); since
     /// GM3 step 18 a stone's tones (its cut and colours), and since its batch 2a the garment (an armour's pieces on a body);
-    /// since GM6 step A3 the shops' goods;
+    /// since GM6 step A3 the shops' goods, since its step A8 what a save keeps of the towns;
     /// since GM6 step A2 the union's 27 kinds of the consumables (153), the applied effect with its aftermath, the consumable,
     /// the ingredient and the recipe;
     /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions;
@@ -51,7 +51,8 @@ public class LibraryRecordLayoutTests
              "item.artifact", "item.artifact.ramp", "item.consumable", "item.ingredient", "item.key-item", "item.shop-offer",
              "look.body", "look.hero", "look.part", "look.part.model", "look.preset",
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
-             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
+             "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
+             "town.state"],
             LibraryRecords.Types.Keys);
         Assert.Equal(244, Data.Effects.Effect.Types.Count);
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
@@ -125,6 +126,8 @@ public class LibraryRecordLayoutTests
         LibraryRecords.Ensure("ser-alrik-geared", Played with { Hero = ActorSheetTests.Geared with { Race = "human" } });
         // GM6 step A3's: a castle city's and a town's goods and an Apothecary's.
         LibraryRecords.Ensure("two-settlements", StockMakerTests.Stocked);
+        // GM6 step A8's: those with recipes learned and every count.
+        LibraryRecords.Ensure("two-settlements-visited", TownStateTests.Visited);
         var read = new Dictionary<string, HashSet<(string, int)>> { [".rec"] = [], [".json"] = [] };
         foreach (var (type, label, form) in LibraryRecords.All())
         {

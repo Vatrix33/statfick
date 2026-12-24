@@ -247,7 +247,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         _cauldron = brewing.Cauldron;
         if (brewing.Refusal is null)
         {
-            towns.Keep(brewing.Hero);
+            towns.Keep(brewing);
             _pot!.Bubble(state.Items.GetOrUnavailable(brewing.Product!), state.Pack.Context.Limitless);
         }
         Answer(brewing.Message, brewing.Refusal is null, SoundNames.PotionBrewed);

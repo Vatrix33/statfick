@@ -102,7 +102,7 @@ public sealed class TradeRules(ItemRules items)
     }
 
     static bool IsClothing(GameItem item) => item is { Category: "armor", Type: "clothing" };
-    static bool IsCaster(GameItem item) => item is { Category: "weapon", Type: "magic-wand" or "spell-staff" };
+    internal static bool IsCaster(GameItem item) => item is { Category: "weapon", Type: "magic-wand" or "spell-staff" };
 
     /// <summary>
     /// Whether a shop buys such a piece (<c>itemBelongsHere</c>, 322–327): the Blacksmith weapons (staffs and wands too), armour and
