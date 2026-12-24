@@ -1,0 +1,480 @@
+using System.Numerics;
+using Statventure.Core;
+using Statventure.Game.Data.Battles;
+using Statventure.Game.Screens.Battle;
+using Statventure.Render3D;
+using Statventure.Scene;
+using Statventure.Tests.Infrastructure;
+using static Statventure.Game.Tests.BattleScenes;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>What is seen of blows, statuses, reactions and falls on the stage (GM5 step D1), with a manner of the test's own.</summary>
+[Collection("GPU")]
+public class StageEffectsTests(GpuFixture gpu)
+{
+    static readonly Cause Something = new(CauseKind.Item, "x", "X");
+    static readonly Weapon Blade = new("Sword", "melee", 1, null);
+    static readonly Dictionary<string, string> Red = new() { ["paper"] = "#ff0000" }, Blue = new() { ["paper"] = "#0000ff" };
+    static readonly Dictionary<string, string> None = [];
+
+    static readonly StageDrawing Three = new()
+    {
+        Pictures = [.. Enumerable.Range(1, 3).Select(i => new StagePicture([new("paper", $"M0 0 L{i}0 0 L0 {i}0 Z")]))],
+    };
+
+    static readonly ParticleEffect Dust = new()
+    {
+        Shape = new ParticleShape.Disc(), StartColor = "#ff0000", EndColor = "#ff0000", Life = .2f, Size = .5f, Speed = 1, Spawn = new ParticleSpawn.Point(), Gravity = new(0, -2, 0),
+    };
+
+    static StagePart.Drawn Seen(double at = 0, double every = .1, int rounds = 1) => new() { Drawing = "three", At = at, Every = every, Rounds = rounds, Colours = Red };
+
+    static StageEffect Once(params StagePart[] parts) => new() { Parts = parts, StillAt = .15, StillFor = .5 };
+    static StageEffect Again(double repeats, params StagePart[] parts) => new() { Parts = parts, Repeats = repeats, StillAt = .15 };
+
+    static LiveViewData Data(params (string Name, StageEffect Effect)[] effects)
+    {
+        var records = effects.ToDictionary(effect => $"{StageEffects.Folder}/test/{effect.Name}", effect => (object)effect.Effect);
+        records.Add($"{StageEffects.Drawings}/three", Three);
+        return new(shipped: true, extra: records);
+    }
+
+    StagedBattle Fought(LiveViewData data, int companions = 0, int enemies = 2, string? manner = "test")
+    {
+        var b = new StagedBattle(gpu.Device, data: data);
+        b.Figures.Effects.Manner = manner;
+        b.Fight(companions, enemies);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(.5);
+        return b;
+    }
+
+    static void Rest(StagedBattle b)
+    {
+        for (var i = 0; i < 2000 && !b.Stage.Idle; i++)
+            b.H.Frame();
+        Assert.True(b.Stage.Idle);
+    }
+
+    static void Report(StagedBattle b, params BattleEvent[] events)
+    {
+        b.Stage.Report(b.S.Battle, events);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+    }
+
+    // Frames until something is seen: the blow has landed in this one.
+    static int Until(StagedBattle b, Func<bool> so)
+    {
+        for (var i = 1; i <= 200; i++)
+        {
+            b.H.Frame();
+            if (so())
+                return i;
+        }
+        throw new InvalidOperationException("never");
+    }
+
+    static string[] On(StagedBattle b, string id) => [.. b.Figures.Effects.On(id)];
+
+    // Every effect's node: below the scene for one that is seen once, below its figure's place for one that lasts.
+    static List<SceneNode> Nodes(StagedBattle b) => [.. b.Figures.Scene!.Root.Descendants().Where(node => node.Name == "effect")];
+
+    // The pictures of an effect's drawings that are to be seen, by their number.
+    static int[] Pictures(SceneNode effect) => [.. effect.Children.Where(node => node.Name == "drawn").SelectMany(node => node.Children.Select((picture, i) => (picture, i)).Where(one => !one.picture.Hidden).Select(one => one.i))];
+
+    static BattleEvent[] Struck(string by, string whom, bool critical = false) => [new AttackBegan(by, whom, 3), new StrikeLanded(by, whom, Blade, false, critical), new HpLost(whom, 5, 0, null, Something, by)];
+
+    static TimedEffect Status(string id) => new($"status:{id}", id, new BattleEffect.Status(id, BattleElementsRecordTests.Game.Statuses[id], 1, 1, 0, []));
+
+    static (Vector4 Colour, float Share) TintOf(StagedBattle b, string id) => b.Figures.Of(id)!.Actor.Tint;
+
+    static IReadOnlyList<Statventure.UI.Dom.UiElement> Qa(StagedBattle b, string selector) => [.. b.H.Document.QuerySelectorAll(selector)];
+
+    static void Hp(StagedBattle b, string id, int hp) => b.S.Battle.Find(id)!.Sheet = b.S.Battle.Find(id)!.Sheet with { Hp = hp };
+
+    [Fact]
+    public void NothingIsSeenBeforeTheUserHasChosenAManner()
+    {
+        Assert.Null(StageEffects.Chosen);
+        using var data = Data(("hit", Once(Seen())), ("status-burning", Again(1, Seen()) with { Icon = new("three", Red) }), ("reaction-steam", Once(Seen())), ("lies", Again(1, Seen())), ("fades", Once(Seen())));
+        using var b = Fought(data, manner: null);
+        var held = b.Figures.Scene!.Root.Descendants().Count();
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
+        Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning")), new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0)]);
+        Until(b, () => Qa(b, ".battle-float").Count > 0);
+        Assert.Equal((0, held), (b.Figures.Effects.Count, b.Figures.Scene!.Root.Descendants().Count()));
+        Assert.Empty(Qa(b, ".float-reaction"));
+        Assert.Empty(Qa(b, ".battle-status svg"));
+        Rest(b);
+        Assert.Equal(0, b.Figures.Effects.Count);
+        Assert.Equal(default, TintOf(b, "enemy-1"));
+    }
+
+    [Fact]
+    public void ABlowsPicturesAreSeenOneAfterAnotherWhereItLandsAndAreGone()
+    {
+        using var data = Data(("hit", Once(Seen() with { Place = new(.5f, 1, .25f), Moves = new(1, 0, 0), Size = 2, Grows = 3, Angle = 90 }, Seen(at: .2, rounds: 2))));
+        using var b = Fought(data);
+        var held = b.Figures.Scene!.Root.Descendants().Count();
+        var place = b.Figures.Of("enemy-1")!.Ground.World;
+        Report(b, Struck("player", "enemy-1"));
+        // Nothing before the blow lands, with its number.
+        Until(b, () => b.Figures.Effects.Count > 0);
+        Assert.Single(Qa(b, ".float-damage"));
+        Assert.Equal((["hit"], []), (On(b, "enemy-1"), On(b, "player")));
+        var effect = Assert.Single(Nodes(b));
+        Assert.Equal((b.Figures.Scene.Root, place.Translation), (effect.Parent, effect.World.Translation));
+        // Each picture its tenth of a second, the second drawing's twice around from its own time on.
+        List<int[]> seen = [];
+        for (var frame = 0; frame < 49; frame++, b.H.Frame())
+            seen.Add(Pictures(effect));
+        int[][] expected = [[0], [1], [2, 0], [1], [2], [0], [1], [2]];
+        for (var i = 0; i < expected.Length; i++)
+            Assert.Equal(expected[i], seen[i * 6 + 2]);
+        // Then nothing is left.
+        Until(b, () => b.Figures.Effects.Count == 0);
+        b.H.Frame();
+        Assert.Equal(held, b.Figures.Scene.Root.Descendants().Count());
+    }
+
+    [Fact]
+    public void ADrawingFacesTheViewerTowardWhoeverStruckAndGrowsAsItGoes()
+    {
+        using var data = Data(("hit", Once(Seen(every: .2) with { Place = new(.5f, 1, .25f), Moves = new(1, 0, 0), Size = 2, Grows = 4 }, Seen(every: .2) with { Lies = true, Angle = 90 })));
+        using var b = Fought(data, companions: 2);
+        foreach (var (by, whom, toward) in new[] { ("player", "enemy-1", -1), ("enemy-1", "ally-2", 1) })
+        {
+            Report(b, Struck(by, whom));
+            Until(b, () => b.Figures.Effects.Count > 0);
+            var figure = b.Figures.Of(whom)!;
+            // As large as the body and its place on the stage.
+            var size = figure.Size * MathF.Cbrt(MathF.Abs(figure.Ground.World.GetDeterminant()));
+            var (drawn, lying) = (Nodes(b)[0].Children[0], Nodes(b)[0].Children[1]);
+            var from = drawn.World;
+            var up = Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitY, from));
+            var side = Vector3.TransformNormal(Vector3.UnitX, from);
+            var facing = Vector3.Normalize(new Vector3(0, MathF.Sin(16 * MathF.PI / 180), MathF.Cos(16 * MathF.PI / 180)));
+            Assert.Equal(0, Vector3.Dot(up, facing), 4);
+            Assert.Equal((toward * 2 * size, 0), (side.X, MathF.Round(side.Y, 4)), (a, c) => MathF.Abs(a.Item1 - c.Item1) < .05f && a.Item2 == c.Item2);
+            // Half a man's metre toward the striker and one up; what is nearer to the viewer isn't seen elsewhere for it.
+            var at = BattleView.SeenAt(from.Translation, 1000, 285) - BattleView.SeenAt(figure.Ground.World.Translation + new Vector3(toward * .5f * size, size, 0), 1000, 285);
+            Assert.True(at.Length() < 1.5f, $"{at}");
+            Assert.True(from.Translation.Z > figure.Ground.World.Translation.Z);
+            // The one that lies looks up, turned a quarter.
+            Assert.Equal(1, Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitZ, lying.World)).Y, 4);
+            Assert.Equal(1, MathF.Abs(Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitX, lying.World)).Z), 4);
+            // Half its time on, it is half of the way to its size at the end, and half as fast a second further.
+            b.H.Wait(.3);
+            var later = drawn.World;
+            Assert.InRange(Vector3.TransformNormal(Vector3.UnitX, later).Length() / size, 2 * 2.4f, 2 * 2.6f);
+            Assert.InRange((later.Translation.X - from.Translation.X) * toward / size, .28f, .32f);
+            Until(b, () => b.Figures.Effects.Count == 0);
+            Rest(b);
+        }
+    }
+
+    [Fact]
+    public void EachKindOfBlowHasItsOwnAndOneForItsWeaponGoesBefore()
+    {
+        using var data = Data(("hit", Once(Seen())), ("critical", Once(Seen())), ("miss", Once(Seen())), ("hit-swing", Once(Seen())));
+        using var b = Fought(data);
+        string[] After(params BattleEvent[] events)
+        {
+            Report(b, events);
+            Until(b, () => b.Figures.Effects.Count > 0);
+            var seen = On(b, "enemy-1");
+            Rest(b);
+            Until(b, () => b.Figures.Effects.Count == 0);
+            return seen;
+        }
+        // The hero swings a sword; the critical blow has no entry for that, so it is the plain one.
+        Assert.Equal(["hit-swing"], After(Struck("player", "enemy-1")));
+        Assert.Equal(["critical"], After(Struck("player", "enemy-1", critical: true)));
+        Assert.Equal(["miss"], After(new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false)));
+        // A fall has no entry here: nothing is seen, nothing fails.
+        Report(b, new Fell("enemy-2", "player"));
+        Rest(b);
+        Assert.Equal(0, b.Figures.Effects.Count);
+    }
+
+    [Fact]
+    public void AStatusIsSeenOnItsFigureUntilItEndsAndComesAgainAndAgain()
+    {
+        using var data = Data(("status-burning", Again(.5, Seen(), new StagePart.Sparks { Effect = Dust, Burst = 1, Place = new(0, 1, 0) }) with { Icon = new("three", Blue) }), ("status-burning-acts", Once(Seen())), ("lies", Again(1, Seen())));
+        using var b = Fought(data);
+        var burning = Status("burning");
+        void Bears(string id, params TimedEffect[] effects) => b.S.Battle.Find(id)!.Effects = effects;
+        Bears("enemy-1", burning);
+        Report(b, new EffectBegan("enemy-1", burning));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        // It hangs on the figure's own place and goes where that goes.
+        var figure = b.Figures.Of("enemy-1")!;
+        Assert.Equal(figure.Ground, Assert.Single(Nodes(b)).Parent);
+        // Its own icon stands where the plain one was, in its own colours, with the same words.
+        var icon = Assert.Single(Qa(b, ".battle-status"));
+        Assert.True(icon.HasClass("is-drawn") && icon.HasClass("manner-test") && icon.HasClass("kind-debuff"));
+        Assert.Equal("#0000ff", Assert.Single(Qa(b, ".battle-status svg path")).GetAttribute("fill"));
+        // From one end to the next: seen again each half second, with new particles, and never two of it.
+        List<bool> seen = [];
+        var bursts = 0;
+        var before = 0;
+        for (var frame = 0; frame < 120; frame++, b.H.Frame())
+        {
+            seen.Add(Pictures(Nodes(b)[0]).Length > 0);
+            var now = b.Figures.Scene!.Root.Descendants().Count(node => node.Name == "sparks");
+            bursts += now > before ? 1 : 0;
+            before = now;
+            Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        }
+        Assert.InRange(seen.Zip(seen.Skip(1)).Count(pair => !pair.First && pair.Second), 3, 4);
+        Assert.InRange(bursts, 4, 5);
+        // It hurts: that is seen besides, once.
+        Report(b, new HpLost("enemy-1", 3, 0, "fire", new Cause(CauseKind.Effect, burning.Key, "Burning"), null));
+        Until(b, () => b.Figures.Effects.Count == 2);
+        Assert.Equal(["status-burning", "status-burning-acts"], On(b, "enemy-1"));
+        Until(b, () => b.Figures.Effects.Count == 1);
+        // Another cause's harm isn't the status's.
+        Report(b, new HpLost("enemy-1", 3, 0, "fire", Something, null));
+        Rest(b);
+        Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        // It ends with its event, however that comes.
+        foreach (var end in new BattleEvent[] { new EffectEnded("enemy-1", burning), new EffectCured("enemy-1", burning, Something) })
+        {
+            Bears("enemy-1");
+            Report(b, end);
+            Until(b, () => b.Figures.Effects.Count == 0);
+            Bears("enemy-1", burning);
+            Report(b, new EffectBegan("enemy-1", burning));
+            Rest(b);
+            Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        }
+        // What the battle knows counts at rest, whatever was reported.
+        Bears("enemy-1");
+        Bears("enemy-2", burning);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Assert.Equal(([], ["status-burning"]), (On(b, "enemy-1"), On(b, "enemy-2")));
+        // Whoever falls has none any more; the hero who lies there has that instead, until they rise.
+        Bears("player", burning);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Hp(b, "player", 0);
+        Report(b, new Fell("player", "enemy-1"));
+        Until(b, () => On(b, "player") is ["lies"]);
+        Rest(b);
+        Assert.Equal(["lies"], On(b, "player"));
+        Hp(b, "player", 10);
+        Bears("player");
+        Report(b, new RoseAgain("player", 10, Something));
+        Until(b, () => On(b, "player").Length == 0);
+        Hp(b, "enemy-2", 0);
+        Report(b, new Fell("enemy-2", "player"));
+        Rest(b);
+        Assert.Empty(On(b, "enemy-2"));
+        // The battle left, nothing is held.
+        b.Figures.Clear();
+        Assert.Equal(0, b.Figures.Effects.Count);
+    }
+
+    [Fact]
+    public void AReactionIsSeenWithItsNameOverWhoeverItStrikes()
+    {
+        using var data = Data(("reaction-steam", Once(Seen())));
+        using var b = Fought(data);
+        Report(b, new ElementsReacted("player", "enemy-2", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        Assert.Equal(["reaction-steam"], On(b, "enemy-2"));
+        var name = Assert.Single(Qa(b, ".float-reaction"));
+        Assert.Equal(("Steam", true), (name.TextContent, name.HasClass("manner-test")));
+    }
+
+    [Fact]
+    public void WhoeverFallsAndFadesIsSeenToOnce()
+    {
+        using var data = Data(("fall", Once(Seen())), ("fades", Once(Seen(every: .01))), ("lies", Again(1, Seen())));
+        using var b = Fought(data);
+        Hp(b, "enemy-1", 0);
+        Report(b, new Fell("enemy-1", "player"));
+        List<string> seen = [];
+        for (var i = 0; i < 400; i++)
+        {
+            b.H.Frame();
+            var now = string.Join(' ', On(b, "enemy-1"));
+            if (seen.Count == 0 || seen[^1] != now)
+                seen.Add(now);
+        }
+        // (An enemy doesn't lie as a hero does.)
+        Assert.Equal(["", "fall", "", "fades", ""], seen);
+        Assert.Null(b.Figures.Of("enemy-1"));
+        // What was seen of the one who is gone is seen of the next one again.
+        Hp(b, "enemy-2", 0);
+        Report(b, new Fell("enemy-2", "player"));
+        Until(b, () => On(b, "enemy-2") is ["fades"]);
+    }
+
+    [Fact]
+    public void TheFiguresColoursLeanTowardTheStrongestAndComeBack()
+    {
+        using var data = Data(
+            ("hit", Once(new StagePart.Tint { At = .1, Lasts = .4, Colour = "#ffffff", Share = .8f, Eases = .25f })),
+            ("status-burning", Again(1, new StagePart.Tint { Lasts = 1, Colour = "#ff0000", Share = .3f })));
+        using var b = Fought(data);
+        Report(b, Struck("player", "enemy-1"));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        List<float> shares = [];
+        for (var i = 0; i < 40; i++, b.H.Frame())
+            shares.Add(TintOf(b, "enemy-1").Share);
+        // It comes in a quarter of its time, stays, and goes in the last quarter.
+        Assert.Equal(0, shares[4]);
+        Assert.InRange(shares[9], .3f, .55f);
+        Assert.Equal(.8f, shares[18], 3);
+        Assert.InRange(shares[27], .2f, .5f);
+        Assert.Equal(0, shares[32]);
+        Assert.Equal(0, TintOf(b, "enemy-2").Share);
+        Rest(b);
+        // Over a weaker one the stronger is seen, and then the weaker again.
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Assert.Equal((new Vector4(1, 0, 0, 1), .3f), TintOf(b, "enemy-1"));
+        Report(b, Struck("player", "enemy-1"));
+        Until(b, () => TintOf(b, "enemy-1") is { Share: > .7f, Colour: { X: 1, Y: 1, Z: 1 } });
+        Until(b, () => TintOf(b, "enemy-1") == (new Vector4(1, 0, 0, 1), .3f));
+        Rest(b);
+        b.S.Battle.Find("enemy-1")!.Effects = [];
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Assert.Equal(0, TintOf(b, "enemy-1").Share);
+    }
+
+    [Fact]
+    public void AHeavyBlowHoldsTheStageAndShakesIt()
+    {
+        using var data = Data(("hit", Once(new StagePart.Hold { At = .1, Lasts = .5 }, new StagePart.Shake { At = .2, Lasts = .3, Far = 10 })));
+        using var b = Fought(data);
+        var camera = b.Figures.Scene!.View.Camera;
+        var (position, target) = (camera.Position, camera.Target);
+        Report(b, Struck("player", "enemy-1"));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        b.H.Wait(.12);
+        // Held: the figure that swings stands still for half a second, and nothing shakes yet.
+        double Clock() => b.Figures.Of("player")!.Moves.Animator.Time;
+        var held = Clock();
+        b.H.Wait(.4);
+        Assert.Equal((held, position), (Clock(), camera.Position));
+        b.H.Wait(.12);
+        Assert.True(Clock() > held);
+        // Then the stage shakes to both sides, less and less, and stands where it stood.
+        List<float> aside = [];
+        for (var i = 0; i < 40; i++, b.H.Frame())
+        {
+            // The stage's px: the view looks past what it looked at before.
+            aside.Add((BattleView.SeenAt(-camera.Target, 1000, b.S.Q("#battle-stage").ClientHeight) - new Vector2(500, b.S.Q("#battle-stage").ClientHeight / 2f)).X);
+            Assert.Equal(position - target, camera.Position - camera.Target, (a, c) => Vector3.Distance(a, c) < 1e-3f);
+        }
+        Assert.InRange(aside.Max(), 5, 10.01f);
+        Assert.InRange(aside.Min(), -10.01f, -5);
+        Assert.True(aside.Skip(20).Max(MathF.Abs) < aside.Take(10).Max(MathF.Abs));
+        Assert.Equal((position, target), (camera.Position, camera.Target));
+    }
+
+    [Fact]
+    public void WithoutMovementOneMomentIsShownAndNothingMoves()
+    {
+        using var data = Data(
+            ("hit", Once(Seen() with { Moves = new(1, 0, 0) }, new StagePart.Sparks { Effect = Dust, Burst = 3 }, new StagePart.Shake { Lasts = 5, Far = 10 }, new StagePart.Hold { Lasts = 1 }, new StagePart.Tint { Lasts = 1 })),
+            ("status-burning", Again(.4, Seen())));
+        using var b = Fought(data);
+        b.H.Document.Styles.SetEnvironment(b.H.Document.Styles.Environment with { ReducedMotion = true });
+        b.H.Frame();
+        Assert.True(b.Stage.Unmoved);
+        var camera = b.Figures.Scene!.View.Camera.Position;
+        var burning = Status("burning");
+        b.S.Battle.Find("enemy-1")!.Effects = [burning];
+        Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", burning)]);
+        Until(b, () => b.Figures.Effects.Count == 2);
+        // The moment at .15 s: the second picture, on its way that far, the particles that old.
+        var effect = Nodes(b).Single(node => node.Parent == b.Figures.Scene.Root);
+        var emitter = effect.Children.SelectMany(node => node.Attachments).OfType<SceneEmitter>().Single();
+        for (var i = 0; i < 25; i++, b.H.Frame())
+        {
+            Assert.Equal([1], Pictures(effect));
+            Assert.Equal((.15, .15f), (Math.Round(emitter.Time, 4), MathF.Round(effect.Children[0].Translation.X, 4)));
+            Assert.Equal((camera, 1f), (b.Figures.Scene.View.Camera.Position, TintOf(b, "enemy-1").Share));
+        }
+        // For half a second; the status's stays as long as the status does.
+        Until(b, () => b.Figures.Effects.Count == 1);
+        b.H.Wait(1);
+        Assert.Equal((["status-burning"], [1]), (On(b, "enemy-1"), Pictures(Assert.Single(Nodes(b)))));
+    }
+
+    [Fact]
+    public void SkippedOnlyWhatLastsIsTakenOver()
+    {
+        using var data = Data(("hit", Once(Seen())), ("status-burning", Again(.4, Seen())), ("fall", Once(Seen())), ("lies", Again(1, Seen())));
+        using var b = Fought(data);
+        b.Stage.Pace.Fast = true;
+        var burning = Status("burning");
+        b.S.Battle.Find("enemy-1")!.Effects = [burning];
+        Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", burning)]);
+        b.H.Frame();
+        Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        Hp(b, "player", 0);
+        Report(b, new Fell("player", "enemy-1"));
+        b.H.Frame();
+        Assert.Equal(["lies"], On(b, "player"));
+        // The numbers still float then, and so does a reaction's name.
+        Report(b, new ElementsReacted("player", "enemy-2", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0));
+        b.H.Frame();
+        Assert.Single(Qa(b, ".float-reaction"));
+    }
+
+    [Fact]
+    public void ParticlesFlyOnInTheStagesOwnMeasureWhenWhatSentThemIsOver()
+    {
+        var sparks = new StagePart.Sparks { Effect = Dust with { Life = 1 }, Burst = 2, Rate = 10, Lasts = .5f, Place = new(0, 1, 0) };
+        using var data = Data(("status-burning", Again(5, sparks, sparks with { })));
+        using var b = Fought(data);
+        var held = b.Figures.Scene!.Root.Descendants().Count();
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Wait(.1);
+        var figure = b.Figures.Of("enemy-1")!;
+        var size = figure.Size * MathF.Cbrt(figure.Ground.World.GetDeterminant());
+        // (Two parts that are alike are two.)
+        var emitters = b.Figures.Scene.Root.Descendants().SelectMany(node => node.Attachments).OfType<SceneEmitter>().ToList();
+        var emitter = emitters[0];
+        Assert.Equal((2, 2), (emitters.Count, emitters.Select(one => one.Seed).Distinct().Count()));
+        Assert.Equal((2, 10f, .5f), (emitter.Burst, emitter.Rate, emitter.Duration));
+        Assert.Equal((.5f * size, size, -2 * size), (emitter.Effect.Size.Min, emitter.Effect.Speed.Max, emitter.Effect.Gravity.Y), (a, c) => MathF.Abs(a.Item1 - c.Item1) + MathF.Abs(a.Item2 - c.Item2) + MathF.Abs(a.Item3 - c.Item3) < .01f);
+        Assert.Equal(new Vector4(1, 0, 0, 1), emitter.Palette!.Resolve(new ModelMaterial("#ff0000", Vector4.One, false)));
+        // The status is over at once, its particles when their time is.
+        b.S.Battle.Find("enemy-1")!.Effects = [];
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Assert.Equal(0, b.Figures.Effects.Count);
+        Assert.NotNull(emitter.Node);
+        b.H.Wait(1.7);
+        Assert.Null(emitter.Node);
+        Assert.Equal(held, b.Figures.Scene.Root.Descendants().Count());
+    }
+
+    [Fact]
+    public void AnEntryThatCantBeReadIsSaidOnceAndNothingIsSeen()
+    {
+        using var data = Data(("hit", new StageEffect { Parts = [new StagePart.Drawn { Drawing = "nowhere" }] }), ("miss", new StageEffect { Parts = [new StagePart.Tint { Colour = "red" }] }));
+        using var b = Fought(data);
+        var lines = GameTesting.CaptureLog(() =>
+        {
+            for (var i = 0; i < 2; i++)
+            {
+                Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false));
+                Rest(b);
+                Report(b, Struck("player", "enemy-1"));
+                Rest(b);
+            }
+        });
+        Assert.Single(lines, line => line.Contains("an effect isn't shown") && line.Contains("miss"));
+        Assert.Equal(0, b.Figures.Effects.Count);
+    }
+}

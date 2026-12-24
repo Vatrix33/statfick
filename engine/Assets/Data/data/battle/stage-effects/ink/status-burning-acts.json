@@ -11,10 +11,28 @@
       "at": 0,
       "drawing": "flame",
       "every": 0.06,
-      "size": 1.9,
+      "size": 2.5,
       "place": [
-        0,
-        1.15,
+        -0.08,
+        1.3,
+        -0.55
+      ],
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "rounds": 1
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.06,
+      "size": 0.8,
+      "place": [
+        -0.05,
+        0.95,
         0.6
       ],
       "colours": {

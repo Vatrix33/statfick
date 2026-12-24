@@ -28,10 +28,7 @@ public sealed record StageEffect
     [Field(4)] [Help("How long that moment is shown (one that repeats: as long as what it shows lasts).")] [Unit("s")] [Limits(0, 60)] public double StillFor { get; init; }
     [Field(5)] [Help("A status's icon over the fighter (not set: the plain one).")] public StageIcon? Icon { get; init; }
 
-    /// <summary>When its last part has begun and run its own time (particles still flying don't count).</summary>
-    public double Ends => Parts.Count == 0 ? 0 : Parts.Max(part => part.At + part.Runs);
-
-    /// <summary>Whoever repeats needs a time, every part numbers that are some.</summary>
+    /// <summary>Every part and the icon can be shown, and the still moment has a time.</summary>
     [Check]
     static void Rules(StageEffect effect, CheckContext check)
     {
@@ -40,6 +37,13 @@ public sealed record StageEffect
                 check.Report(RecordPath.Root.Field("parts").Index(i), problem);
         if (effect.StillAt > 0 && effect.StillFor <= 0 && effect.Repeats <= 0)
             check.Report(RecordPath.Root.Field("stillFor"), "the moment without movement is shown for no time");
+        if (effect.Icon is not { } icon)
+            return;
+        if (icon.Drawing.Length == 0)
+            check.Report(RecordPath.Root.Field("icon"), "the icon names no drawing");
+        foreach (var (name, colour) in icon.Colours)
+            if (!StageColour.Is(colour))
+                check.Report(RecordPath.Root.Field("icon"), $"the icon's colour of \"{name}\" isn't a colour: \"{colour}\"");
     }
 }
 

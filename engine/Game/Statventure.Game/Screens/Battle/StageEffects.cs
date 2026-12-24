@@ -28,7 +28,7 @@ sealed class StageEffects : IDisposable
     public static readonly string? Chosen = null;
 
     /// <summary>The folder of the manners' effects, and that of the drawings they share.</summary>
-    public const string Folder = "data/battle/stage", Drawings = "data/battle/stage/drawings";
+    public const string Folder = "data/battle/stage-effects", Drawings = "data/battle/stage-drawings";
 
     /// <summary>
     /// The entries' names under the manner's folder: a blow, a critical one (each may have an entry for the way it is struck,
@@ -63,6 +63,8 @@ sealed class StageEffects : IDisposable
     readonly HashSet<string> _fading = [];
     VirtualFileSystem? _data;
     double _held;
+    // The camera stands aside or a figure is in another colour: to be put back once nothing is seen any more.
+    bool _changed;
     int _seed;
 
     public StageEffects(GpuDevice device, StageFigures figures) => (_figures, _models) = (figures, new(device));
@@ -105,8 +107,8 @@ sealed class StageEffects : IDisposable
                     break;
                 case ElementsReacted reacted:
                     Once(reacted.Target, reacted.Fighter, Moments.Reaction(reacted.Reaction.Id));
-                    if (seen)
-                        stage.Float(new(reacted.Target, reacted.Reaction.Name, $"reaction manner-{Manner}"));
+                    // (As the numbers: also when nothing else is seen.)
+                    stage.Float(new(reacted.Target, reacted.Reaction.Name, $"reaction manner-{Manner}"));
                     break;
                 case HpLost { Amount: > 0, Cause.Kind: CauseKind.Effect } lost when StatusOf(lost.Cause.Id) is { } id:
                     Once(lost.Fighter, null, Moments.Acts(id));
@@ -266,28 +268,17 @@ sealed class StageEffects : IDisposable
     public void Advance(double seconds, bool still)
     {
         Leave();
-        if (_playing.Count == 0)
-        {
-            if (_tinted)
-                Colour();
+        if (_playing.Count == 0 && !_changed)
             return;
-        }
         for (var i = _playing.Count - 1; i >= 0; i--)
             if (!_playing[i].Advance(seconds, still))
                 Stop(_playing[i]);
-        Colour();
         var shaken = Vector2.Zero;
         foreach (var playing in _playing)
             shaken += playing.Shaken;
         _figures.Shake(shaken);
-    }
-
-    bool _tinted;
-
-    // Each figure leans toward the strongest colour that is on it.
-    void Colour()
-    {
-        _tinted = false;
+        _changed = shaken != Vector2.Zero;
+        // Each figure leans toward the strongest colour that is on it.
         foreach (var figure in _figures.All)
         {
             (Vector4 Colour, float Share) tint = default;
@@ -295,15 +286,15 @@ sealed class StageEffects : IDisposable
                 if (playing.Fighter == figure.Fighter.Id && playing.Tinted is var one && one.Share > tint.Share)
                     tint = one;
             figure.Actor.Tint = tint;
-            _tinted |= tint.Share > 0;
+            _changed |= tint.Share > 0;
         }
     }
 
-    /// <summary>A fighter is gone, its place with it.</summary>
+    /// <summary>A fighter is gone, its place with it, and all that hung there.</summary>
     public void Remove(string fighter)
     {
-        foreach (var playing in _playing.Where(playing => playing.Fighter == fighter && playing.Lasts).ToList())
-            Stop(playing);
+        foreach (var on in new[] { _playing, _leaving })
+            on.RemoveAll(playing => playing.Fighter == fighter && playing.Lasts);
         _fading.Remove(fighter);
     }
 
@@ -316,7 +307,7 @@ sealed class StageEffects : IDisposable
         _leaving.Clear();
         _fading.Clear();
         _held = 0;
-        _tinted = false;
+        _changed = false;
         _models.Dispose();
     }
 
@@ -331,7 +322,8 @@ sealed class StageEffects : IDisposable
         readonly float _size;
         readonly List<(StagePart.Drawn Part, SceneNode Node, SceneNode?[] Pictures)> _drawn = [];
         readonly List<(SceneEmitter Emitter, SceneNode Node)> _emitters = [];
-        readonly HashSet<StagePart> _begun = [];
+        // (Each by itself: two parts may be alike.)
+        readonly HashSet<StagePart> _begun = new(ReferenceEqualityComparer.Instance);
         double _time, _left;
 
         /// <param name="side">Which way X goes on the stage: 1 to the right.</param>
@@ -475,7 +467,7 @@ sealed class StageEffects : IDisposable
                 return;
             var share = (float)(since / (part.Every * part.Rounds * pictures.Length));
             var turned = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, part.Angle * MathF.PI / 180);
-            node.SetLocal(At(part.Place + part.Moves * (float)since), turned * (part.Lies ? Lying : Facing), new Vector3(part.Size * float.Lerp(1, part.Grows, share)));
+            node.SetLocal(At(part.Place + part.Moves * (float)since), (part.Lies ? Lying : Facing) * turned, new Vector3(part.Size * float.Lerp(1, part.Grows, share)));
         }
 
         /// <summary>It is over: its drawings go at once.</summary>

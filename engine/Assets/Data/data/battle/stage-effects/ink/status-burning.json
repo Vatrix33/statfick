@@ -19,10 +19,10 @@
       "at": 0,
       "drawing": "flame",
       "every": 0.12,
-      "size": 1.5,
+      "size": 1.15,
       "place": [
-        -0.08,
-        1.38,
+        -0.16,
+        1.5,
         -0.45
       ],
       "rounds": 3,
@@ -30,17 +30,56 @@
         "dark": "#d8432f",
         "flame": "#f39a2b",
         "light": "#ffe9a0"
-      }
+      },
+      "angle": 5
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.09,
+      "size": 0.8,
+      "place": [
+        0.2,
+        1.12,
+        -0.5
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "angle": -8
     },
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "tongue",
       "every": 0.09,
-      "size": 0.55,
+      "size": 0.85,
       "place": [
-        -0.17,
-        1.5,
+        -0.36,
+        0.98,
+        -0.4
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "angle": 10
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "tongue",
+      "every": 0.09,
+      "size": 0.5,
+      "place": [
+        -0.16,
+        1.44,
         0.5
       ],
       "rounds": 4,
@@ -49,17 +88,17 @@
         "flame": "#f39a2b",
         "light": "#ffe9a0"
       },
-      "angle": 8
+      "angle": 6
     },
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "flame",
       "every": 0.12,
-      "size": 0.52,
+      "size": 0.5,
       "place": [
-        -0.02,
-        0.72,
+        -0.03,
+        0.74,
         0.55
       ],
       "rounds": 3,
@@ -74,10 +113,10 @@
       "at": 0,
       "drawing": "tongue",
       "every": 0.09,
-      "size": 0.42,
+      "size": 0.34,
       "place": [
-        -0.3,
-        0.42,
+        -0.17,
+        0.36,
         0.5
       ],
       "rounds": 4,

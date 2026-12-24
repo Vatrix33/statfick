@@ -20,14 +20,15 @@
     {
       "$type": "battle.stage-part.drawn",
       "at": 0,
-      "drawing": "arc",
-      "every": 0.055,
-      "size": 2.15,
+      "drawing": "cut",
+      "every": 0.05,
+      "size": 2.3,
       "place": [
-        0.6,
+        0,
         1.12,
         0.75
       ],
+      "angle": -52,
       "colours": {
         "paper": "#fff6d8",
         "shade": "#ff5a24"
@@ -38,15 +39,15 @@
     {
       "$type": "battle.stage-part.drawn",
       "at": 0.05,
-      "drawing": "arc",
-      "every": 0.055,
-      "size": 2.15,
+      "drawing": "cut",
+      "every": 0.05,
+      "size": 2.3,
       "place": [
-        0.6,
-        1.1,
+        0,
+        1.12,
         0.8
       ],
-      "angle": 24,
+      "angle": 38,
       "colours": {
         "paper": "#fff6d8",
         "shade": "#ff5a24"
@@ -77,8 +78,8 @@
           "max": 0.35
         },
         "size": {
-          "min": 2.4,
-          "max": 2.4
+          "min": 2.6,
+          "max": 2.6
         },
         "speed": {
           "min": 0,
@@ -87,8 +88,7 @@
         "spawn": {
           "$type": "particle.point"
         },
-        "glow": true,
-        "opacity": 0.75,
+        "opacity": 0.85,
         "growIn": 0.25,
         "fadeOut": 0.7
       },

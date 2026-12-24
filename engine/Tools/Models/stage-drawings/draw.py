@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the battle stage's drawings (GM5 step D1; Docs/Game/Combat.md, "How it works", step D1): writes the records
-`battle.stage-drawing` into Assets/Data/data/battle/stage/drawings/. Each drawing is a few pictures, each picture flat shapes,
+`battle.stage-drawing` into Assets/Data/data/battle/stage-drawings/. Each drawing is a few pictures, each picture flat shapes,
 each shape an outline as an SVG path in a square 100 across around 0, 0 (X toward whoever strikes, Y down).
 
     draw.py            writes them
@@ -10,7 +10,7 @@ The files are data like any other: one drawn by hand, in a vector program for in
 """
 import json, math, os, random, sys
 
-FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Assets", "Data", "data", "battle", "stage", "drawings")
+FOLDER = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "Assets", "Data", "data", "battle", "stage-drawings")
 
 
 def number(value):
@@ -47,6 +47,18 @@ def stroke(centre, radius, start, end, thick, head=.72, inner=0.0, steps=18):
         for side, at in ((out, radius + width * (.5 - inner)), (back, radius - width * (.5 + inner))):
             side.append((centre[0] - math.cos(angle) * at, centre[1] + math.sin(angle) * at))
     return path(out + back[-2:0:-1])
+
+
+def cut(start, end, thick, bend=5, steps=14):
+    """A straight blow seen from the side: a long blade of a shape from one X to another, a little bent, pointed at both ends."""
+    top, bottom = [], []
+    for i in range(steps + 1):
+        share = i / steps
+        x = start + (end - start) * share
+        middle, half = bend * ((x / 50) ** 2 - 1), thick / 2 * math.sin(math.pi * share) ** .75 if 0 < share < 1 else 0
+        top.append((x, middle - half))
+        bottom.append((x, middle + half))
+    return path(top + bottom[-2:0:-1])
 
 
 def star(dice, points, long, short, spread=.35, turn=0.0, squeeze=1.0):
@@ -108,21 +120,19 @@ def drawings():
     # ---------- blows ----------
     at, r = (30, 4), 62
     found["slash"] = [
-        [shape("shade", stroke(at, r, -72, -8, 17, .8)), shape("paper", stroke(at, r + 1.5, -66, -8, 10, .84))],
-        [shape("shade", stroke(at, r, -72, 58, 25, .66)), shape("paper", stroke(at, r + 2.5, -66, 56, 15.5, .68))],
-        [shape("shade", stroke(at, r + 1, -38, 62, 19, .66)), shape("paper", stroke(at, r + 3, -30, 61, 11, .68))],
+        [shape("shade", stroke(at, r, -72, -8, 13, .8)), shape("paper", stroke(at, r + 1.2, -66, -8, 7.5, .84))],
+        [shape("shade", stroke(at, r, -72, 58, 18, .66)), shape("paper", stroke(at, r + 1.8, -66, 56, 11, .68))],
+        [shape("shade", stroke(at, r + 1, -38, 62, 14, .66)), shape("paper", stroke(at, r + 2.4, -30, 61, 8, .68))],
         [shape("paper", stroke(at, r + 3, -4, 63, 10, .6), stroke(at, r - 4, -26, 18, 4.5, .5))],
         [shape("paper", stroke(at, r + 4, 24, 64, 5, .5), stroke(at, r + 5, -16, 6, 3, .5))],
     ]
-    # The second stroke of a critical blow, across the first: from below up.
-    up = lambda *a, **k: stroke((30, -2), 64, *a, **k)
-    found["slash-back"] = [
-        [],
-        [shape("shade", up(66, 6, 18, .78)), shape("paper", up(60, 6, 11, .82))],
-        [shape("shade", up(66, -60, 26, .64)), shape("paper", up(60, -58, 16, .66))],
-        [shape("shade", up(34, -64, 19, .64)), shape("paper", up(27, -63, 11, .66))],
-        [shape("paper", up(4, -65, 10, .58), up(24, -18, 4.5, .5))],
-        [shape("paper", up(-24, -66, 5, .5))],
+    # One of the two cuts of a critical blow, straight through whoever is struck.
+    found["cut"] = [
+        [shape("shade", cut(-50, -2, 8)), shape("paper", cut(-48, -2, 4.5))],
+        [shape("shade", cut(-50, 50, 11)), shape("paper", cut(-46, 48, 6.5))],
+        [shape("shade", cut(-40, 50, 9)), shape("paper", cut(-34, 49, 5))],
+        [shape("paper", cut(-8, 50, 5), cut(-34, -14, 2.6))],
+        [shape("paper", cut(22, 50, 3))],
     ]
     # The way a blade went, as light: thin.
     found["arc"] = [
@@ -179,27 +189,27 @@ def drawings():
         puff(11, 8, 6, (-24, -20), .55) + puff(9, 7, 6, (20, -27), .55),
         puff(5, 4, 5, (-26, -28), .5) + puff(4, 3, 5, (21, -35), .5),
     ]
-    # Water thrown up around whoever is struck by it, seen from the side.
-    def crown(tall, wide, lean):
-        points = [(-wide, 40)]
-        for i in range(7):
-            x = -wide + wide * 2 * (i + .5) / 7
-            out = x / wide
-            points += [(x * .92, 40 - tall * .34), (x * (1 + lean) , 40 - tall * (1 - .35 * abs(out)) * (1 if i % 2 == 0 else .72))]
-        points += [(wide, 40), (0, 46)]
-        return path(points)
-    found["splash"] = [
-        [shape("deep", crown(30, 22, .1)), shape("water", crown(20, 16, .1))],
-        [shape("deep", crown(62, 33, .2)), shape("water", crown(42, 26, .2))],
-        [shape("deep", crown(72, 41, .3)), shape("water", crown(40, 34, .3))],
-        [shape("deep", crown(38, 46, .3)), shape("water", crown(20, 40, .3))],
-    ]
+    # Water thrown up around whoever is struck by it, seen from the side: a crown whose arms lean outward and end in round drops.
+    def crown(tall, wide, lean, thick=1.0, drops=0.0):
+        points, loose = [(-wide * .8, 40)], []
+        for i in range(5):
+            out = (i - 2) / 2
+            x, high = out * wide, 40 - tall * (1 - .3 * abs(out)) * (1 if i % 2 == 0 else .74)
+            tip, r = x * (1 + lean * abs(out)) + (0 if out else lean * 6), 4.8 * thick
+            points += [(x * .86 - r * .9, 40 - tall * .3), (tip - r, high + r), (tip, high - r * .5), (tip + r, high + r), (x * .86 + r * .9, 40 - tall * .3)]
+            if drops:
+                loose.append(cloud(dice, r * .8, r * .8, 4, (tip * 1.12, high - r * 1.6 - drops * (1 if i % 2 else .7))))
+        return smooth(points + [(wide * .8, 40), (0, 46)]), loose
+    def water(tall, wide, lean, drops=0.0):
+        (outer, loose), (inner, _) = crown(tall, wide, lean, 1, drops), crown(tall * .7, wide * .86, lean, .6)
+        return [shape("deep", outer, *loose), shape("water", inner)]
+    found["splash"] = [water(34, 20, .1), water(66, 28, .25), water(70, 34, .4, 6), water(38, 38, .4, 22)]
 
     # ---------- falls ----------
     dice = random.Random(9)
     def dust(wide, tall, apart, bumps=6):
         return [shape("dust", cloud(dice, wide, tall, bumps, (-apart, 40 - tall * .6), True), cloud(dice, wide * .8, tall * .8, bumps, (apart, 40 - tall * .5), True))]
-    found["dust"] = [dust(8, 6, 12), dust(12, 9, 20), dust(13, 9, 28), dust(9, 6, 35, 5), dust(5, 3, 40, 5)]
+    found["dust"] = [dust(11, 6, 12, 7), dust(17, 10, 20, 8), dust(18, 10, 27, 8), dust(12, 7, 34, 7), dust(6, 3.5, 41, 5)]
     return found
 
 

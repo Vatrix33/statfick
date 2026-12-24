@@ -64,8 +64,8 @@ sealed class StageDrawings(GpuDevice device) : IDisposable
         };
     }
 
-    // An outline's corners once each: no two alike beside each other, the last not the first again.
-    static List<Vector2> Simple(List<Vector2> outline)
+    /// <summary>An outline's corners once each: no two alike beside each other, the last not the first again.</summary>
+    internal static List<Vector2> Simple(List<Vector2> outline)
     {
         List<Vector2> corners = [];
         foreach (var at in outline)
