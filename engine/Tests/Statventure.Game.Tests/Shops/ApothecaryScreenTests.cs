@@ -693,6 +693,25 @@ public class ApothecaryScreenTests
         void Reads(string selector, Color ground) => Assert.True(Contrast(w.Q(selector).Style!.Color, ground) >= 4.5, $"{selector}: {w.Q(selector).Style!.Color} on {ground}");
     }
 
+    /// <summary>Brew and Clear were the browser's plain buttons in the old window; and what is off looks so, though it can be pressed.</summary>
+    [Fact]
+    public void BrewAndClearWearTheWindowsDressAndWhatIsOffIsFaint()
+    {
+        using var w = Window(Mint, Berry, Reed);
+        w.OpenApothecary("brewing");
+        // The menu's button takes on its colours in a moment.
+        w.H.Wait(1);
+        Assert.Equal(Dress("#apothecary-brewing-mode"), Dress(Brew));
+        Assert.Equal(Dress("#apothecary-sell-mode"), Dress(Clear));
+        Assert.Equal((0.45f, 0.45f, 1f), (Shows(Brew), Shows(Clear), Shows(Herb(Reed))));
+        w.Click(Use(Health));
+        w.H.Wait(1);
+        Assert.Equal((1f, 1f, 0.45f), (Shows(Brew), Shows(Clear), Shows(Herb(Reed))));
+
+        (Color, Color) Dress(string selector) => (w.Q(selector).Style!.Color, w.Q(selector).Style!.BackgroundColor);
+        float Shows(string selector) => w.Q(selector).Style!.Opacity;
+    }
+
     static double Contrast(Color a, Color b)
     {
         var (one, other) = (Luminance(a), Luminance(b));
