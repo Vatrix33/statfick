@@ -12,9 +12,9 @@ using Battle = Data.Battles.Battle;
 /// <summary>
 /// The battle's document (GM5 step C2; Docs/Game/Combat.md): the old page's markup (<c>old-game/index.html</c>,
 /// <c>#combat-view</c> and the <c>#combat-…</c> windows) with its stage view alone (GM5-1), so <c>game.css</c> draws it as
-/// the old page. <b>Left out, each where its step puts it:</b> in <c>#battle-stage</c> the log (<c>#battle-log</c>, C3), the
-/// 3D stage in place of <c>#battle-scenery</c>, the banner and the floating numbers (<c>#battle-banner</c>,
-/// <c>#battle-fx</c>, C4) and "Speed up" (<c>#battle-speed</c>, C5).
+/// the old page. <b>Left out, each where its step puts it:</b> in <c>#battle-stage</c> the log with its toasts' spoken words
+/// (<c>#battle-log</c> after <c>#battle-fx</c>, <c>#battle-announcer</c> at the end, C3) and "Speed up"
+/// (<c>#battle-speed</c> before the banner, C5).
 /// </summary>
 static class BattleMarkup
 {
@@ -24,7 +24,9 @@ static class BattleMarkup
           <header class="combat-header"><button id="combat-sheet-button" class="spellbook-button combat-view-toggle" type="button">Character sheet</button><h1>Field of <em>battle</em></h1><span id="combat-outcome" role="status"></span></header>
           <section id="battle-stage" class="battle-stage" aria-label="Battlefield">
             <div class="battle-field" id="battle-field"></div>
+            <div class="battle-fx" id="battle-fx" aria-hidden="true"></div>
             <aside class="battle-turns" aria-labelledby="battle-turns-title"><p class="battle-turns-title" id="battle-turns-title">Turn order</p><ol id="battle-turn-list"></ol></aside>
+            <p class="battle-banner" id="battle-banner" aria-hidden="true"></p>
           </section>
           <p id="combat-turn-status" class="combat-turn-status" role="status"></p>
           <div class="combat-arena-scroll"><div class="combat-arena"><section id="combat-player" class="combat-friendlies" aria-label="Friendlies"></section></div></div>

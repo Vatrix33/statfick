@@ -23,9 +23,10 @@ using Battle = Data.Battles.Battle;
 /// (GM5-19). Whoever isn't one of the party's heroes acts by itself (<see cref="EnemyStandIn"/>), a moment after the other,
 /// whatever the player looks at (GM5-51), up to the next moment that needs them. Then the sheet's button calls them back
 /// (GM5-53, <see cref="BattleTexts.Call"/>); the question's and the result's windows open only over this page, with no other open.</para>
-/// <para><b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order (the log C3, the stage C4,
-/// the sounds D5). <see cref="BattlePlaces"/> says where the fighters stand (C4). <see cref="Pause"/> is the time between two
-/// enemy actions (C4, C5). The windows are in BattleScreen.Windows.cs.</para>
+/// <para><b>The stage</b> (<see cref="BattleStage"/>, step C4) shows what happened after the fact, one beat after another; the next
+/// enemy's action and the windows wait until it rests. <b>For the next steps:</b> <see cref="Happened"/> tells what the rules
+/// reported, in order (the log, C3); the stage's <see cref="BattleStage.Pace"/> is the settings' (C5), its show's
+/// <see cref="BattleShow.Cued"/> the effects' and the sounds' (D1–D5). The windows are in BattleScreen.Windows.cs.</para>
 /// </summary>
 public sealed partial class BattleScreen : IGameScreen
 {
@@ -41,21 +42,24 @@ public sealed partial class BattleScreen : IGameScreen
     /// <summary>The body's class while the battle shows: the sheet's page is hidden by it (game.css).</summary>
     public const string ViewClass = "in-combat-view";
 
-    /// <summary>The time before each action of a fighter the player doesn't move, milliseconds: the old one's with nothing animated (<c>settings.js</c> 35).</summary>
-    internal static double Pause => 650;
-
     GameParts? _parts;
     UiDocument? _document;
-    UiElement? _view, _stage, _field, _turns, _party;
+    UiElement? _view, _turns, _party;
+    BattleStage? _stage;
     (VirtualFileSystem Data, BattleRules Rules)? _rules;
-    readonly Dictionary<string, UiElement> _actors = [], _cards = [];
+    readonly Dictionary<string, UiElement> _cards = [];
     readonly Dictionary<UiElement, string> _written = [];
     string? _target, _acting;
     double? _escapeChance;
+    // Whether the turn began with what happened last.
+    bool _begins;
     int _timer;
 
     /// <summary>What the rules reported of the battle, in their order, as soon as it happened and before the page shows it.</summary>
     internal event Action<Battle, IReadOnlyList<BattleEvent>>? Happened;
+
+    /// <summary>The battlefield.</summary>
+    internal BattleStage Stage => _stage!;
 
     /// <summary>Whether the battle's page shows.</summary>
     public bool Showing => _view is { Hidden: false };
@@ -69,14 +73,15 @@ public sealed partial class BattleScreen : IGameScreen
         ui.UseStylesheet(Stylesheet);
         var document = _document = ui.Document;
         document.Body.Append(_view = Markup.Element(BattleMarkup.View));
-        _stage = Q("#battle-stage");
-        _field = Q("#battle-field");
+        _stage = new(document);
+        _stage.Rested += GoOn;
+        var field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
         _party = Q("#combat-player");
         Q("#combat-sheet-button").AddEventListener("click", _ => ToSheet());
         foreach (var button in Q("#combat-actions").ElementChildren)
             button.AddEventListener("click", _ => Do(button.GetAttribute("data-action")!));
-        _field.AddEventListener("click", Choose);
+        field.AddEventListener("click", Choose);
         _party.AddEventListener("click", Choose);
         // A card is no button, so the keys of one are its own (combat.js 6965–6968).
         _party.AddEventListener("keydown", e =>
@@ -86,7 +91,6 @@ public sealed partial class BattleScreen : IGameScreen
             e.PreventDefault();
             Choose(e);
         });
-        new UiResizeObserver(document, _ => Place()).Observe(_stage);
         AttachWindows();
         ui.Commands.Register(OpenCommand, _ => Show(), () => Now is not null);
         ui.Commands.Register(SetupCommand, _ => OpenSetup(), () => parts.Session.Current is not null && parts.Settings.DevMode);
@@ -142,6 +146,7 @@ public sealed partial class BattleScreen : IGameScreen
         {
         }
         _view!.Hidden = false;
+        _stage!.Open();
         _document!.Body.AddClass(ViewClass);
         _document.ScrollTo(_document.Root, default, ScrollMode.Instant);
         Render();
@@ -160,6 +165,7 @@ public sealed partial class BattleScreen : IGameScreen
     void Hide()
     {
         _view!.Hidden = true;
+        _stage!.Close();
         _document!.Body.RemoveClass(ViewClass);
         CloseWindows();
         if (Now is not null)
@@ -179,16 +185,16 @@ public sealed partial class BattleScreen : IGameScreen
 
     void Clear()
     {
-        foreach (var element in _actors.Values.Concat(_cards.Values))
+        _stage!.Clear();
+        foreach (var element in _cards.Values)
             element.Remove();
-        _actors.Clear();
         _cards.Clear();
         _written.Clear();
     }
 
     // ---------- What happens ----------
 
-    // After everything the rules did: the hero saved, whoever listens told, the page written, and on.
+    // After everything the rules did: the hero saved, whoever listens told, the page written, and on once the stage has shown it.
     void Went(IReadOnlyList<BattleEvent> events)
     {
         var battle = Now!;
@@ -196,28 +202,36 @@ public sealed partial class BattleScreen : IGameScreen
             _escapeChance = tried.Chance;
         if (events.OfType<TurnBegan>().LastOrDefault() is { } began)
             _acting = began.Fighter;
+        _begins = events.Any(e => e is TurnBegan);
         _parts!.Session.SaveBattle();
         Happened?.Invoke(battle, events);
+        _stage!.Report(battle, events);
         if (battle.Outcome is not null)
             Log.Info("Battle", BattleTexts.Result(battle, _escapeChance));
         Render();
         GoOn();
     }
 
-    /// <summary>What comes next: in a moment the next one's action, whatever the player looks at (GM5-51), or what needs the player.</summary>
+    /// <summary>
+    /// What comes next once the stage has shown what happened: in a moment the next one's action, whatever the player looks at
+    /// (GM5-51), or what needs the player.
+    /// </summary>
     void GoOn()
     {
+        _document!.ClearTimeout(_timer);
+        if (!_stage!.Idle)
+            return;
         // (Nobody's turn: the battle is over.)
         if (Now is { Waiting: null, Current.IsHero: false } battle)
-            _timer = _document!.SetTimeout(() => Went(EnemyStandIn.Act(battle)), Pause);
+            _timer = _document.SetTimeout(() => Went(EnemyStandIn.Act(battle)), _stage.Pace.Pause(_begins, _stage.Plays));
         else
             AskThePlayer();
     }
 
-    /// <summary>The question to a hero, the rewards or the result, once the player is on this page with no window open (GM5-53).</summary>
+    /// <summary>The question to a hero, the rewards or the result, once the player has seen what led to it, on this page with no window open (GM5-53).</summary>
     void AskThePlayer()
     {
-        if (!Showing || Now is not { } battle || _parts!.Ui.Windows.Top is not null)
+        if (!Showing || Now is not { } battle || _parts!.Ui.Windows.Top is not null || !_stage!.Idle)
             return;
         if (battle.Waiting is { } reaction)
             Ask(reaction);
@@ -243,7 +257,7 @@ public sealed partial class BattleScreen : IGameScreen
 
     void Choose(UiEvent e)
     {
-        for (var element = e.Target; element is not null && element != _field && element != _party; element = element.Parent)
+        for (var element = e.Target; element is not null && element != _view; element = element.Parent)
             if (element.GetAttribute("data-combat-target") is { } id)
             {
                 if (Now is { Outcome: null } battle && battle.Find(id) is { Alive: true })
@@ -301,7 +315,7 @@ public sealed partial class BattleScreen : IGameScreen
         Q("#combat-sheet-button").ToggleClass("is-active", battle.Outcome is null);
         Text("#combat-turn-status", BattleTexts.Turn(battle, _escapeChance));
 
-        RenderField(battle, target, current);
+        _stage!.Render(battle, target, current);
         RenderParty(battle, target, current);
         // Over, nothing is forecast: only whose turn it ended in, as the old list.
         var turns = battle.Forecast(10);
@@ -335,76 +349,10 @@ public sealed partial class BattleScreen : IGameScreen
             button.SetAttribute("title", why);
     }
 
-    // A fallen enemy is gone and the others close up; one of the party stays where they fell. A summon that fell or went home is gone.
-    static IEnumerable<Fighter> Standing(Battle battle, BattleSide side) =>
-        battle.Fighters.Where(fighter => fighter.Side == side && (fighter.Alive || fighter.IsHero));
-
-    void RenderField(Battle battle, Fighter? target, Fighter? current)
-    {
-        var there = Standing(battle, BattleSide.Party).Concat(Standing(battle, BattleSide.Enemies)).ToList();
-        Keep(_actors, there, _field!, fighter => Markup.Element(BattleMarkup.Actor(fighter)));
-        foreach (var fighter in there)
-        {
-            var actor = _actors[fighter.Id];
-            var ally = fighter.Side == BattleSide.Party;
-            double maxHp = fighter.MaxHp ?? 1, maxMana = fighter.MaxMana ?? 1;
-            actor.ToggleClass("is-current", fighter == current);
-            actor.ToggleClass("is-targeted", fighter == target);
-            actor.ToggleClass("is-summoned", fighter.SummonedBy is not null);
-            actor.ToggleClass("is-unique", fighter.Traits.Boss);
-            actor.ToggleClass("is-sparkling", fighter.Traits.Sparkling);
-            actor.ToggleClass("is-stunned", fighter.Stunned);
-            actor.ToggleClass("is-fallen", !fighter.Alive);
-            actor.ToggleAttribute("disabled", battle.Outcome is not null || !fighter.Alive);
-            actor.SetAttribute("aria-pressed", fighter == target ? "true" : "false");
-            actor.SetAttribute("aria-label", (battle.Outcome is null && fighter.Alive ? "Target " : "") + fighter.Name
-                + (ally ? $", {fighter.Sheet.Hp} of {SheetTexts.Number(maxHp)} HP, {fighter.Sheet.Mana} of {SheetTexts.Number(maxMana)} Mana" : "") + (fighter.Alive ? "" : ", fallen"));
-            Write(Part(actor, "battle-actor-status"), BattleMarkup.Statuses(fighter, fighter == current));
-            var bar = Part(actor, "hp");
-            var share = Math.Clamp(fighter.Sheet.Hp / Math.Max(1, maxHp), 0, 1);
-            bar.ToggleClass("is-low", share <= .3);
-            Fill(bar, share);
-            if (ally)
-                Fill(Part(actor, "mp"), Math.Clamp(fighter.Sheet.Mana / Math.Max(1, maxMana), 0, 1));
-        }
-        Place();
-    }
-
-    static UiElement Part(UiElement actor, string name) => actor.Descendants().First(element => element.HasClass(name));
-
-    static void Fill(UiElement bar, double share) => bar.ElementChildren.First().SetStyle("transform", $"scaleX({SheetTexts.Number(share)})");
-
-    /// <summary>Every fighter on the stage at its place (step C4's own: <see cref="BattlePlaces"/>), by the stage's size.</summary>
-    void Place()
-    {
-        if (!Showing || Now is not { } battle)
-            return;
-        _document!.UpdateLayout();
-        float width = _stage!.ClientWidth, height = _stage.ClientHeight;
-        if (width <= 0 || height <= 0)
-            return;
-        var compact = width < BattlePlaces.CompactBelow;
-        _stage.ToggleClass("is-compact", compact);
-        _stage.SetStyle("--turn-width", $"{(compact ? BattlePlaces.CompactTurnWidth : BattlePlaces.TurnWidth)}px");
-        foreach (var side in new[] { BattleSide.Party, BattleSide.Enemies })
-        {
-            var there = Standing(battle, side).ToList();
-            var places = BattlePlaces.Of(side, [.. there.Select(_ => 1f)], width, height);
-            for (var i = 0; i < there.Count; i++)
-                if (_actors.TryGetValue(there[i].Id, out var actor))
-                {
-                    var place = places[i];
-                    foreach (var (name, value) in new[] { ("left", place.Left), ("top", place.Top), ("width", place.Width), ("height", place.Height), ("--feet-x", place.Feet.X), ("--feet-y", place.Feet.Y) })
-                        actor.SetStyle(name, SheetTexts.Number(Math.Round(value, 3)) + "px");
-                    actor.SetStyle("--sprite-scale", SheetTexts.Number(Math.Round(place.Scale, 4)));
-                    actor.SetStyle("--depth", SheetTexts.Number(place.Depth));
-                }
-        }
-    }
-
     void RenderParty(Battle battle, Fighter? target, Fighter? current)
     {
-        var there = Standing(battle, BattleSide.Party).ToList();
+        // Whoever stands, and heroes where they fell; a summon that fell or went home has no card.
+        var there = battle.Fighters.Where(fighter => fighter.Side == BattleSide.Party && (fighter.Alive || fighter.IsHero)).ToList();
         Keep(_cards, there, _party!, fighter =>
         {
             var card = Markup.Element("<article class=\"combatant combat-friendly-target\" role=\"button\" tabindex=\"0\"></article>");

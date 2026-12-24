@@ -52,6 +52,9 @@ static class BattleTexts
     /// <summary>"Your" or "Bandit's".</summary>
     public static string Whose(Fighter fighter) => fighter.Id == Session.GameSession.HeroInBattle ? "Your" : fighter.Name + "'s";
 
+    /// <summary>The banner as a hero's turn begins: "Your turn", "Mira Fenwick's turn".</summary>
+    public static string Banner(Fighter hero) => Whose(hero) + " turn";
+
     /// <summary>"5 / 5": the Action Points <paramref name="fighter"/> has left of a turn's.</summary>
     public static string Points(Battle battle, Fighter fighter) => $"{Number(battle.ActionPoints)} / {Number(battle.ActionPointsOf(fighter))}";
 
