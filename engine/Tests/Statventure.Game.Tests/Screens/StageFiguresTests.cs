@@ -152,7 +152,10 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal("critical-hurt", Playing(b, "enemy-1"));
         // At its foe, though that one stands further back.
         Assert.InRange(Past(b, "player", "enemy-1"), 0, .5);
-        b.H.Wait(.2);
+        // The stage stands for a moment at a critical blow (GM5-106), .12 s; then the fighter goes home.
+        b.H.Wait(.1);
+        Near(struck, At(b, "player"));
+        b.H.Wait(.22);
         Assert.True(At(b, "player").X < struck.X - 1);
         b.H.Wait(.4);
         Near(home, At(b, "player"));

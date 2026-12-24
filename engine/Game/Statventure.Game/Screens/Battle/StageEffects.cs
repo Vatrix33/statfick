@@ -14,20 +14,17 @@ namespace Statventure.Game.Screens.Battle;
 /// <see cref="StageEffect"/>s. The show's cues say when (<see cref="Cued"/>), the event which one, by its entry's name
 /// (<see cref="Moments"/>); it is played on the figure it happens to, on the stage's clock.
 /// <para>
-/// <b>Off until the user has chosen:</b> two manners lie side by side in the data, a folder each. <see cref="Chosen"/> names the
-/// one the game shows; none, and nothing here does anything.
+/// <b>The manner</b> (the user's GM5-105): a blow is a drawing, paper, ink lines and a few plain colours, seen in three or four
+/// pictures and gone, with the same line as the figures.
 /// </para>
 /// <para>
-/// <b>One more</b> status, reaction or blow is a file more in the manner's folder; an event without an entry shows nothing.
+/// <b>One more</b> status, reaction or blow is a file more; an event without an entry shows nothing.
 /// </para>
 /// </summary>
 sealed class StageEffects : IDisposable
 {
-    /// <summary>The manner the game shows (<c>ink</c>, <c>light</c>); null: none, as long as the user hasn't chosen.</summary>
-    public static readonly string? Chosen = null;
-
     /// <summary>
-    /// The entries' names under the manner's folder: a blow, a critical one (each may have an entry for the way it is struck,
+    /// The entries' names: a blow, a critical one (each may have an entry for the way it is struck,
     /// <c>hit-stab</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts and when it
     /// hurts or heals; a reaction.
     /// </summary>
@@ -65,8 +62,8 @@ sealed class StageEffects : IDisposable
 
     public StageEffects(GpuDevice device, StageFigures figures) => (_figures, _models) = (figures, new(device));
 
-    /// <summary>The manner shown.</summary>
-    public string? Manner { get; set; } = Chosen;
+    /// <summary>Where the entries lie in the data (the tests have a folder of their own).</summary>
+    internal string Folder { get; set; } = StageEffect.Folder;
 
     /// <summary>How many are seen now (the tests').</summary>
     internal int Count => _playing.Count;
@@ -82,7 +79,7 @@ sealed class StageEffects : IDisposable
     /// </summary>
     public void Cued(BattleBeat beat, Cue cue, BattleStage stage, bool skipped)
     {
-        if (Manner is null || cue.Kind != CueKind.Shows)
+        if (cue.Kind != CueKind.Shows)
             return;
         var seen = !skipped || stage.Unmoved && !stage.Pace.Fast;
         void Once(string whom, string? by, params string[] names)
@@ -104,7 +101,7 @@ sealed class StageEffects : IDisposable
                 case ElementsReacted reacted:
                     Once(reacted.Target, reacted.Fighter, Moments.Reaction(reacted.Reaction.Id));
                     // (As the numbers: also when nothing else is seen.)
-                    stage.Float(new(reacted.Target, reacted.Reaction.Name, $"reaction manner-{Manner}"));
+                    stage.Float(new(reacted.Target, reacted.Reaction.Name, "reaction"));
                     break;
                 case HpLost { Amount: > 0, Cause.Kind: CauseKind.Effect } lost when StatusOf(lost.Cause.Id) is { } id:
                     Once(lost.Fighter, null, Moments.Acts(id));
@@ -139,8 +136,6 @@ sealed class StageEffects : IDisposable
     /// <summary>Everybody is as the battle has them: what lasts begins or ends with it.</summary>
     public void Settle(bool still)
     {
-        if (Manner is null)
-            return;
         foreach (var figure in _figures.All)
         {
             var fighter = figure.Fighter;
@@ -156,7 +151,7 @@ sealed class StageEffects : IDisposable
     /// <summary><paramref name="gone"/> fade away now.</summary>
     public void Fade(IReadOnlyCollection<string> gone, bool still)
     {
-        if (Manner is null || gone.Count == 0 && _fading.Count == 0)
+        if (gone.Count == 0 && _fading.Count == 0)
             return;
         foreach (var fighter in gone)
             if (_fading.Add(fighter))
@@ -224,10 +219,10 @@ sealed class StageEffects : IDisposable
             }
     }
 
-    StageEffect? Effect(string name) => Read(_effects, $"{StageEffect.Folder}/{Manner}/{name}");
+    StageEffect? Effect(string name) => Read(_effects, $"{Folder}/{name}");
 
     /// <summary>The effect of a status, whose icon the plates show.</summary>
-    public StageIcon? IconOf(string status) => Manner is null ? null : Effect(Moments.Status(status))?.Icon;
+    public StageIcon? IconOf(string status) => Effect(Moments.Status(status))?.Icon;
 
     /// <summary>A drawing by its name; none: the data hasn't it.</summary>
     public StageDrawing? Drawing(string name) => Read(_drawings, $"{StageDrawing.Folder}/{name}");

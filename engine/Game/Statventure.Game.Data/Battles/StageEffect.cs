@@ -18,11 +18,12 @@ namespace Statventure.Game.Data.Battles;
 /// <see cref="StillFor"/> seconds; one that repeats, for as long as what it shows lasts.
 /// </para>
 /// </summary>
+[Kind("Stage effect", Folder)]
 [Record("battle.stage-effect", 1)]
 [Help("What is seen on the battle's stage at one moment: drawings, particles, a figure's colours, the stage shaken or held.")]
 public sealed record StageEffect
 {
-    /// <summary>Where they lie in the data, in a folder for each manner.</summary>
+    /// <summary>Where they lie in the data.</summary>
     public const string Folder = "data/battle/stage-effects";
 
     [Field(1)] [Help("Its parts. Each begins at its own time.")] public IReadOnlyList<StagePart> Parts { get; init; } = [];
