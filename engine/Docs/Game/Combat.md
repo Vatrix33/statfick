@@ -1741,6 +1741,8 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, the night's questions answered** (docs only): GM5-57 to GM5-121, sixteen of them changed, the drawn looks and the sounds `a`. "What the answers change" ("Decisions") is
   what comes next, then D2 to D4.
 - **2026-12-24, the chosen looks and sounds are on** (the same cloud session): a battle shows a blow, Burning, Steam and a fall drawn on paper and has its 33 sounds. A critical blow holds the stage for .12 s now.
+  Tests on lavapipe only, at `035db03f`: the classes the change touches and those around them (Statventure.Tests: the packs, the editor's game views, all of the audio, 1,192; Statventure.Game.Tests: battle screen, shops, settings, catalogue and
+  sounds, 503), all passed. Broken on purpose: 6 rules, all noticed. Not run: the GPU, Windows.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").
