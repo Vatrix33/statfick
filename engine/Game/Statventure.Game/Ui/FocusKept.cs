@@ -29,16 +29,17 @@ static class FocusKept
 
     /// <summary>
     /// The same for a list whose rows can go, each known by its attribute <paramref name="key"/>: the focus stays on the same control
-    /// of the same row, wherever that row is now. If the control can't have it any more, the row's first one has it; if the row is
-    /// gone, the first one of the row now in its place (never its same button: a second press of the key would do it to something
-    /// else); if no row is left, <paramref name="otherwise"/>.
+    /// of the same row, wherever that row is now. If the control can't have it any more, the row itself has it, or its first control
+    /// where the row can't; if the row is gone, the row now in its place the same way (never its same button: a second press of the key
+    /// would do it to something else); if no row is left, <paramref name="otherwise"/>. A child without the attribute is a row only if
+    /// it can have the focus itself (the General Store's carriage), and there may be one of these.
     /// </summary>
     public static void OverRows(UiElement list, string key, Action write, UiElement otherwise)
     {
-        List<UiElement> Rows() => [.. list.ElementChildren.Where(child => child.HasAttribute(key))];
+        List<UiElement> Rows() => [.. list.ElementChildren.Where(child => child.HasAttribute(key) || child.IsFocusable)];
         var document = list.Document;
         var rows = Rows();
-        if (document?.FocusedElement is not { } focused || rows.FindIndex(focused.IsDescendantOf) is var index && index < 0)
+        if (document?.FocusedElement is not { } focused || rows.FindIndex(row => row == focused || focused.IsDescendantOf(row)) is var index && index < 0)
         {
             write();
             return;
@@ -49,7 +50,8 @@ static class FocusKept
         rows = Rows();
         var same = rows.Find(row => row.GetAttribute(key) == id);
         var target = same is not null && SameIn(same, path, focused) is { } control ? control
-            : (same ?? rows.ElementAtOrDefault(Math.Min(index, rows.Count - 1)))?.Descendants().FirstOrDefault(element => element.IsFocusable);
+            : (same ?? rows.ElementAtOrDefault(Math.Min(index, rows.Count - 1))) is not { } row ? null
+            : row.IsFocusable ? row : row.Descendants().FirstOrDefault(element => element.IsFocusable);
         (target ?? otherwise).Focus();
     }
 

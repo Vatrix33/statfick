@@ -58,9 +58,18 @@ public class FocusKeptTests
         Assert.Null(h.Document.FocusedElement);
     }
 
-    /// <summary>Rows of a list, "id: buttons" each, a button that is off by a "-" before its name; what has no buttons is a heading.</summary>
-    static string Rows(params string[] rows) => string.Concat(rows.Select(row => row.Split(": ") is { Length: 2 } parts
-        ? $"<div data-id=\"{parts[0]}\"><p>{parts[0]}</p>{string.Concat(parts[1].Split(' ').Select(name => $"<button id=\"{parts[0]}-{name.TrimStart('-')}\"{(name[0] == '-' ? " disabled" : "")}>{name}</button>"))}</div>" : $"<h4><button>{row}</button></h4>"));
+    /// <summary>
+    /// Rows of a list, "id: buttons" each, a button that is off by a "-" before its name; what has no buttons is a heading. A "*" before
+    /// it: the row can have the focus itself; a "+": it can, and isn't known by the attribute.
+    /// </summary>
+    static string Rows(params string[] rows) => string.Concat(rows.Select(row =>
+    {
+        if (row.Split(": ") is not { Length: 2 } parts)
+            return $"<h4><button>{row}</button></h4>";
+        var id = parts[0].TrimStart('*', '+');
+        return $"<div{(row[0] == '+' ? "" : $" data-id=\"{id}\"")}{(row[0] is '*' or '+' ? $" id=\"{id}\" tabindex=\"0\"" : "")}><p>{id}</p>" +
+            string.Concat(parts[1].Split(' ').Select(name => $"<button id=\"{id}-{name.TrimStart('-')}\"{(name[0] == '-' ? " disabled" : "")}>{name}</button>")) + "</div>";
+    }));
 
     [Theory]
     // The same control of the same row, wherever the row is now.
@@ -86,6 +95,32 @@ public class FocusKeptTests
         var (h, part, other) = Page();
         using var _ = h;
         Markup.SetInnerHtml(part, Rows("a: see use", "b: see use", "c: see use"));
+        h.Frame();
+        h.Q("#" + focused).Focus();
+        FocusKept.OverRows(part, "data-id", () => Markup.SetInnerHtml(part, after.Length > 0 ? Rows(after.Split('|')) : "<p>none</p>"), other);
+        Assert.Same(expected == "other" ? other : h.Q("#" + expected), h.Document.FocusedElement);
+    }
+
+    /// <summary>In a shop's list, whose rows can have the focus themselves, and whose first (the carriage) is no entry.</summary>
+    [Theory]
+    [InlineData("b-use", "+cart: buy|*b: see use|*a: see use", "b-use")]
+    [InlineData("b", "+cart: buy|*b: see use|*a: see use", "b")]
+    // The row, not its first control: a second press of the key does nothing.
+    [InlineData("b-use", "+cart: buy|*a: see use|*b: see -use", "b")]
+    [InlineData("b-use", "+cart: buy|*a: see use|*b: see", "b")]
+    [InlineData("a-use", "+cart: buy|*b: see use", "b")]
+    [InlineData("b-use", "+cart: buy|*a: see use", "a")]
+    [InlineData("b", "+cart: buy|*a: see use", "a")]
+    // The one that is no entry is a row like the others.
+    [InlineData("cart-buy", "+cart: buy|*a: see use", "cart-buy")]
+    [InlineData("cart-buy", "+cart: -buy|*a: see use", "cart")]
+    [InlineData("a-use", "+cart: buy", "cart")]
+    [InlineData("a-use", "", "other")]
+    public void AShopsRowTakesTheFocusItself(string focused, string after, string expected)
+    {
+        var (h, part, other) = Page();
+        using var _ = h;
+        Markup.SetInnerHtml(part, Rows("+cart: buy", "*a: see use", "*b: see use"));
         h.Frame();
         h.Q("#" + focused).Focus();
         FocusKept.OverRows(part, "data-id", () => Markup.SetInnerHtml(part, after.Length > 0 ? Rows(after.Split('|')) : "<p>none</p>"), other);

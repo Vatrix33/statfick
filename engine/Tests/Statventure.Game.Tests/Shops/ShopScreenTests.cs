@@ -143,6 +143,35 @@ public class ShopScreenTests
         Assert.Equal("", w.Said);
     }
 
+    /// <summary>Ravenwatch's Bloody Mary: five Blood Crystals, never coins, and one until the next goods come.</summary>
+    [Fact]
+    public void ACitysOwnOfferIsPaidInCrystalsAlone()
+    {
+        const string crystal = "key-item-blood-crystal";
+        using var w = new ShopWindow(hero: ShopWindow.Hero(Enumerable.Repeat(crystal, 4), purse: (0, 0, 99)), place: ShopWindow.Ravenwatch);
+        w.Stock(ShopKind.Blacksmith, (ShopWindow.Offer, 1));
+        w.Open("blacksmith");
+        var name = ShopWindow.NameOf(ShopWindow.Offer);
+        Assert.EndsWith("Bloody Mary", name, StringComparison.Ordinal);
+        Assert.Equal((name + ": Cannot afford (off)", "5 × Blood Crystal"), (Assert.Single(w.Lines), w.Q(Row(ShopWindow.Offer) + " .shop-row-price").TextContent));
+        w.S.Session.Change(save => save with { Hero = ShopWindow.Hero(Enumerable.Repeat(crystal, 6), purse: (0, 0, 0)) });
+        w.H.Frame();
+        Assert.Equal(name + ": Buy", Assert.Single(w.Lines));
+        w.Click(Buy(ShopWindow.Offer));
+        Assert.Equal($"is-success: {name} purchased for 5 × Blood Crystal.", w.Said);
+        Assert.Equal([crystal, ShopWindow.Offer], w.Now.GearOrEmpty.Items.Skip(2));
+        Assert.Equal((0, name + ": Sold out (off)"), (ShopRules.WalletValue(w.Now.Purse), Assert.Single(w.Lines)));
+        // It is there again with the next goods, for crystals as before, and one sold brings coins alone.
+        w.Towns.Minutes = 720;
+        var again = Assert.Single(w.Lines, line => line.Contains("Bloody Mary"));
+        Assert.EndsWith("Bloody Mary: Cannot afford (off)", again, StringComparison.Ordinal);
+        w.Click("#shop-sell-mode");
+        w.Click(SellOne(ShopWindow.Offer));
+        Assert.False(w.Asks);
+        Assert.Equal([crystal], w.Now.GearOrEmpty.Items.Skip(2));
+        Assert.Equal(Math.Floor(ItemRulesTests.Rules.Get(ShopWindow.Offer)!.PriceSilver / 2), ShopRules.WalletValue(w.Now.Purse));
+    }
+
     [Fact]
     public void AClickOnAGoodThatIsGoneBuysNothing()
     {

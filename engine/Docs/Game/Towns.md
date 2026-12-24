@@ -125,6 +125,10 @@ other options, and where to change it:
 | GM6-61 | The focus when Use can't keep it (B5) | on the row itself: the potion's own when its Use turns grey, after the last copy that of the row in its place; never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` |
 | GM6-62 | A Use that would do nothing (B5) | grey, the reason as its tooltip (old) | faint but pressable, and it says why, as at the cauldron (GM6-47); the reason on the button (GM6-43) | `InventoryMarkup.Use` |
 | GM6-63 | The sound of drinking (B5) | none but the button's, as in the old game | a cork and a gulp of its own with C7 | `InventoryScreen.Drink` |
+| GM6-64 | "+10% hit chance" (Hawkeye Drops), "-15%" (Blinding Powder) and some artifacts change Accuracy: 79 % becomes 81 %, not 89 % (A 8, D1) | as in the old game | **recommended:** the texts say "Accuracy"; or the rule becomes true to the text, as GM5-6 did for others | `EffectWords`, the items' descriptions; `WeaponHitPercent` in `Battles/` |
+| GM6-65 | The pack's and the catalogue's rows say "Consumable · Consumable" of potions, poisons and traps (D1) | as in the old game | **recommended:** "Consumable · Potion", "· Poison", "· Trap"; or the kind alone | `ItemRules.ItemKindLabel` |
+| GM6-66 | A button that turns off under a still pointer shows its reason at once: at the cauldron's lowest row it covers the message about what was just done (D1) | as Chromium does | **recommended:** only after the pointer has moved again; or the cauldron's message elsewhere | the engine's tooltips |
+| GM6-67 | The countdown to new goods is in capitals at the three shops and not at the Apothecary's (D1) | as in the old game | **recommended:** no capitals anywhere; or capitals at all four | `shop.css` |
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -196,7 +200,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-- GM6-46 to GM6-63 are built "for now" and wait for the user's word ("Decisions").
+- GM6-46 to GM6-63 are built "for now" and wait for the user's word ("Decisions"); GM6-64 to GM6-67 are as in the old game until then.
 - **The towns' sounds (C7, GM6-2):** six sounds, three candidates each, wait for the user's ear (coins, a reforge, a piece laid on the anvil, an ingredient,
   a brew, a shop's door). With them: whether the door's sound replaces the window's at a shop, whether buying and selling sound alike, whether a reforge has
   its own sound or Dev Mode's `item-forged`, whether a recipe learnt sounds of coins, how leaving sounds. The wiring is ready and comes in with the choice.
@@ -260,7 +264,7 @@ do all of it.
 
 | Step | What | Size | After | Cloud |
 |---|---|---|---|---|
-| D1 | The old checks rule by rule, the end-to-end run through a town, the user's checks by hand | M | all | partly |
+| D1 | The old checks rule by rule, the end-to-end run through a town, the user's checks by hand (**what exists: done 2026-12-24**) | M | all | partly |
 
 ### What waits for others
 
@@ -879,8 +883,7 @@ uses them, and their details say "Used from the regional map". The rest of B5, R
   `ui-refused`.
 - **The focus** stays on Use as long as it can be pressed, so the key pressed again drinks the next one. When the hero is full it goes to the potion's row; when the last
   copy is gone, to the row now in its place (or the one above, or the category's button), whose details are shown. It never comes to another potion's Use.
-  The old game lost it at every use, and kept the details of what was gone. `FocusKept.OverRows` does it for any list whose rows have a key;
-  `ShopFrame.ShowList` has the same of its own and could use it.
+  The old game lost it at every use, and kept the details of what was gone. `FocusKept.OverRows` does it for any list whose rows have a key, the shops' too.
 - **In the engine:** an element that a click's own handler took out of the page was entered once more when the button was let go (`mouseenter` on what is
   gone), and the pack showed the drunk potion's details again. `UiInput.UpdateHover` enters only what is in the page, as Blink's `BuildAncestorChain`.
 
@@ -900,20 +903,55 @@ the engine's. I looked at the four states, light and dark, and ran the real prog
 pressed ("+4 HP."), and 36 of 36 with the potion gone after a new start. Broken on purpose: 53 places; three weren't noticed at first, tests were added for two, the third
 was one that a test of the equip buttons notices.
 
+### Step D1, first part: the towns checked and played (2026-12-24)
+
+What the old game's checks, its faults and the decisions ask of the towns was held against the port, rule by rule.
+
+Each rule, fault and decision with the test that holds it: `Docs/Game/Survey/towns-checks.md`.
+
+- **The old checks** (166 rules, parts 11 and 12 of the two surveys): 108 were held by a test, 16 had none or only a part and have one now, 11 are otherwise on
+  purpose and held so, 5 ask for what the old game itself no longer had, 26 belong to steps that aren't built (A7, A8, B5's rest, C, GM4, GM5, GM7 to GM13).
+- **The faults** (T 1 to T 18, A 1 to A 31): 34 mended and held, 3 kept on purpose (A 10, A 27, A 28), 11 open with their steps, and **A 8 came over**: "+10% hit chance with
+  weapons" (Hawkeye Drops) and "-15% hit chance" (Blinding Powder) change Accuracy, not the chance. No decision names it (GM6-64).
+- **The decisions**: all that can be built today are built as worded, each held by a test; GM6-57 was the only one without. Open: GM6-1, 2, 9, 15, 16, 45, 58, P10, P12.
+
+New tests: `ShopScreenTests.ACitysOwnOfferIsPaidInCrystalsAlone` (Ravenwatch's Bloody Mary, from the refusal to its resale), `AlchemyContentTests` (what potions, poisons,
+ingredients and recipes keep to whatever their numbers; `ItemDataTests` holds them equal to the old files only as long as nobody changes one on purpose),
+`AnvilTabTests.ThePartWhoseListIsOpenIsOutlinedOnce`, and in `StartSequenceTests.NoShopCanBeUsedInABattle` two shops' windows left open: they shut as the battle begins.
+
+**A day in a town, end to end.** `Tools/Scripts/end-to-end.sh` plays it on the packaged game (`town_runs` in `Tools/Packaging/end_to_end.py`): nine starts on a per-user folder of
+their own, in Dev Mode's "Nowhere". A hero made, 99 Platinum, a longsword and a mace forged, a purchase at the Blacksmith's, the mace a favourite: the sale asked about, kept
+and then made, the worn sword reforged; a purchase at the Tailor's and the General Store's; at the Apothecary's a potion, three ingredients and a recipe bought
+and a potion brewed; that potion drunk from the pack; a battle begun over an open shop; and the hero opened again with the same purse and pack. Every coin is reckoned
+after from shop to shop: for that a shop's first line in the log ends with the purse (`TownShops.PurseSaid`). Goods, learnt recipes and counts aren't looked for
+after a start until A8 saves them; the recipe learnt is brewed in `ApothecaryScreenTests.ARecipeBoughtIsTheHerosForGood`.
+
+**One way to keep the focus in a list.** `ShopFrame.ShowList` uses `FocusKept.OverRows` now. A row that can have the focus itself has it when its button can't any more (in the
+shops), else its first control has it (in the pack, as before).
+
+**Checked.** 57 of 57 expectations of the day in a town held on the worktree's own build under Xvfb; the whole of `end-to-end.sh` on packages wasn't run. All tests of the shops,
+the pack, the focus and the items' rules: 420 of 420. Broken on purpose: 38 places (the focus in a list, the purse in the log, the windows shut by a battle, a city's own offer,
+the outline, ten entries of the data); every one is noticed. I looked at the windows of the real program, light and dark, at 1440 × 950 and 820 × 600. Seen and left, for they
+are the old window's or belong to C: at 820 × 600 a shop's list shows less than one row, its Buy below the fold (GM6-45, GM6-58); the pack's rows say "Consumable · Consumable"
+of traps and potions; the countdown is in capitals at the three shops and not at the Apothecary's. Seen and the engine's: a button that turns off under a still
+pointer shows its reason at once, and at the cauldron's lowest row that lies over the message about what was just done.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
 
 - **B2, the shop window:** with a character and Dev Mode on in the settings, start the game with `--run continue --run open-shop=blacksmith` (then
-  `tailor`, `general`). Buy with the keyboard until a row says "Sold out": the focus stays, Escape closes. Star something in the pack and sell it: it asks.
-- **B3, the anvil:** as B2's, then the tab "Reforge" (`open-shop=blacksmith`, `tailor`). Only with the keyboard: place a piece, open part 2, choose a part, reforge, take it off.
+  `tailor`, `general`). Buy with the keyboard until a row says "Sold out": the focus goes to that row (its button is off), Enter does nothing more, Escape closes. Star something in the pack and sell it: it asks.
+- **B3, the anvil:** as B2's, then the tab "Reforge" (`open-shop=blacksmith`, `tailor`). Only with the keyboard: place a forged piece (buy one first if the pack has none), open part 2, choose a part, reforge, take it off.
   Point at a part: its card is whole, at the window's lower edge too. Escape closes the card, then the window.
 - **B4, the Apothecary:** with a character and Dev Mode on in the settings, `--run continue --run open-apothecary`. Buy Meadowmint, Redcap Berry and Riverreed, go to
   Brewing and brew with the keyboard alone (Tab, Enter): the pot bubbles, the potion is in the pack, the focus stays on Brew, pressing it again says why
-  not. Make the window as small as it goes: boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
+  not. Make the window as small as it goes (820 × 600; the first Buy on the shelves is below the fold until the list is scrolled, GM6-45, GM6-58): boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
 - **B5, Use in the pack:** with Dev Mode on in the settings, buy a Potion of Lesser Health (`--run continue --run open-apothecary`), put on something that gives HP (Titan's Band
   from the catalogue), open the inventory: Use is on. Press it with the keyboard: the HP behind the window go up, the line says how many, the focus goes to a row, and
   Enter once more drinks nothing.
+- **D1, a day in a town:** `Tools/Scripts/end-to-end.sh --publish --version <v>`, or with the two archives already made: the lines from "the town's hero: made" on say "ok", and
+  `run/captures/` has a picture of each of the nine starts.
 
 ## Status
 
@@ -932,3 +970,5 @@ Each step that shows or sounds something adds its part here.
   Tailor's. GM6-52 to GM6-58 built for now.
 - **2026-12-24, B5's first part done** (the same cloud session; not run on Windows or the user's PC): Use in the pack. GM6-59 to GM6-63 built for now.
   Its rest (Rest, Camp, the arrival's sentence), A7 and A8 wait for GM4.
+- **2026-12-24, D1's first part done** (the same cloud session; not run on Windows or the user's PC): the towns checked against the old checks, the faults and the
+  decisions, a day in a town end to end. The rest of D1 waits for A7, A8, B5's rest and C. GM6-64 to GM6-67 asked.

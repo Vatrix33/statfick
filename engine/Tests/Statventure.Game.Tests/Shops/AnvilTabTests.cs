@@ -278,6 +278,27 @@ public class AnvilTabTests
         }
     }
 
+    /// <summary>GM6-57: the part whose list is open has the ember outline alone, with the keyboard on it too; the keyboard's own ring is another.</summary>
+    [Fact]
+    public void ThePartWhoseListIsOpenIsOutlinedOnce()
+    {
+        using var w = Smith();
+        w.Lay(ShopWindow.Bow);
+        Focuses(w, Part(1));
+        var ring = Outline(1);
+        Assert.Equal(("Solid", 3f, 3f), ring);
+        Key(w, "Enter");
+        w.H.Frame();
+        Focuses(w, Part(1));
+        Assert.True(w.Q(Part(1)).HasClass("is-choosing"));
+        Assert.Equal(("Solid", 2f, 1f), Outline(1));
+        Key(w, "Enter");
+        w.H.Frame();
+        Assert.Equal(ring, Outline(1));
+
+        (string, float, float) Outline(int index) => w.Q(Part(index)).Style! is var style ? (style.OutlineStyle.ToString(), style.OutlineWidth, style.OutlineOffset) : default;
+    }
+
     /// <summary>Loot can have parts that no anvil has (Outlaw's): then none on offer is the chosen one.</summary>
     [Fact]
     public void AnOwnPartThatIsNotOnOfferLeavesNoneMarked()
