@@ -131,8 +131,17 @@ static class BattleMarkup
     public static string Team(Fighter fighter) => fighter.Side == BattleSide.Party ? "team-ally" : "team-enemy";
 
     /// <summary>The icons over a fighter, six at most (the old <c>stageStatuses</c>), each with its name and time as its tooltip.</summary>
-    public static string Statuses(Fighter fighter, bool acting) => string.Concat(fighter.Effects.Take(6).Select(effect =>
-        $"<span class=\"battle-status kind-{Kind(effect.Effect)}\" title=\"{E(BattleTexts.Effect(effect, fighter, acting))}\"></span>"));
+    /// <param name="effects">Has the elements' own icons, once a manner is chosen (step D1); none: the plain ones.</param>
+    public static string Statuses(Fighter fighter, bool acting, StageEffects? effects = null) => string.Concat(fighter.Effects.Take(6).Select(effect =>
+    {
+        var icon = effect.Effect is BattleEffect.Status status && effects?.IconOf(status.Id) is { } own && effects.Drawing(own.Drawing) is { } drawing ? Icon(drawing, own.Colours) : "";
+        return $"<span class=\"battle-status kind-{Kind(effect.Effect)}{(icon.Length > 0 ? $" is-drawn manner-{effects!.Manner}" : "")}\" title=\"{E(BattleTexts.Effect(effect, fighter, acting))}\">{icon}</span>";
+    }));
+
+    /// <summary>The first picture of a drawing as an icon.</summary>
+    internal static string Icon(StageDrawing drawing, IReadOnlyDictionary<string, string> colours) =>
+        "<svg viewBox=\"-50 -50 100 100\" aria-hidden=\"true\">" + string.Concat(drawing.Pictures.FirstOrDefault()?.Shapes.Select(shape =>
+            $"<path d=\"{E(shape.Outline)}\" fill=\"{E(colours.GetValueOrDefault(shape.Colour, "#000000"))}\"/>") ?? []) + "</svg>";
 
     static string Kind(BattleEffect effect) => effect switch
     {

@@ -1,0 +1,14 @@
+battle.stage-part.drawn 1
+  1 at: float64 = 0
+  2 drawing: string = ""
+  3 every: float64 = 0.05
+  4 rounds: int32 = 1
+  5 size: float32 = 1
+  6 grows: float32 = 1
+  7 place: vector3 = [0, 0, 0]
+  8 moves: vector3 = [0, 0, 0]
+  9 angle: float32 = 0
+  10 lies: bool = false
+  11 ink: bool = true
+  12 glows: bool = false
+  13 colours: map<string, string> = {}

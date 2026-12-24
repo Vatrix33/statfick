@@ -1,0 +1,3 @@
+battle.stage-part.hold 1
+  1 at: float64 = 0
+  2 lasts: float64 = 0

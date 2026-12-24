@@ -19,3 +19,15 @@ body.in-combat-view { padding-left: 0; }
 
 /* What each hero learned (GM5-27), one under the other; a hero alone as the old window's single number. */
 #combat-loot-exp { display: grid; gap: 4px; }
+
+/* The looks of the battle (step D1), only once a manner is chosen: a status's own icon, a reaction's name over whoever it
+   strikes. manner-ink is drawn on paper, manner-light glows. */
+.battle-status.is-drawn { width: 21px; height: 21px; background: none; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.battle-status.is-drawn::before { content: none; }
+.battle-status.is-drawn svg { display: block; width: 100%; height: 100%; }
+.battle-status.is-drawn.manner-ink { box-shadow: 0 0 0 1.5px #2a1a14, 0 2px 3px rgba(0, 0, 0, 0.35); }
+.battle-status.is-drawn.manner-light { box-shadow: 0 0 5px 1px rgba(255, 122, 46, 0.85); }
+.battle-float.float-reaction { z-index: 41; animation: battle-float-reaction 1.7s ease-out forwards; }
+.battle-float.float-reaction.manner-ink { margin-top: 28px; padding: 4px 13px 5px; border: 2px solid #2a1a14; border-radius: 2px; background: #fbf3df; color: #2a1a14; font: 700 1.25rem/1 var(--font-title); letter-spacing: 0.01em; text-shadow: none; box-shadow: 3px 3px 0 rgba(42, 26, 20, 0.55); }
+.battle-float.float-reaction.manner-light { color: #f2fcff; font: 800 1.375rem/1 var(--font-ui); letter-spacing: 0.06em; text-shadow: 0 0 3px #1c5f8c, 0 0 9px #3f9ad0, 0 0 18px #3f9ad0; }
+@keyframes battle-float-reaction { 0% { opacity: 0; transform: translate(-50%, -260%) scale(0.6) rotate(-3deg); } 10% { opacity: 1; transform: translate(-50%, -320%) scale(1.12) rotate(-3deg); } 18% { transform: translate(-50%, -320%) scale(1) rotate(-3deg); } 82% { opacity: 1; transform: translate(-50%, -335%) scale(1) rotate(-3deg); } 100% { opacity: 0; transform: translate(-50%, -355%) scale(1) rotate(-3deg); } }

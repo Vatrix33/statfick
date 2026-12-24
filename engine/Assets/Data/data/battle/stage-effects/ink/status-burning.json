@@ -1,0 +1,202 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.shard": 1,
+    "particle.cone": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.12,
+      "size": 1.15,
+      "place": [
+        -0.16,
+        1.5,
+        -0.45
+      ],
+      "rounds": 3,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "angle": 5
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.09,
+      "size": 0.8,
+      "place": [
+        0.2,
+        1.12,
+        -0.5
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "angle": -8
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "tongue",
+      "every": 0.09,
+      "size": 0.85,
+      "place": [
+        -0.36,
+        0.98,
+        -0.4
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      },
+      "angle": 10
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "tongue",
+      "every": 0.09,
+      "size": 0.5,
+      "place": [
+        -0.16,
+        1.44,
+        0.5
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      },
+      "angle": 6
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.12,
+      "size": 0.5,
+      "place": [
+        -0.03,
+        0.74,
+        0.55
+      ],
+      "rounds": 3,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "tongue",
+      "every": 0.09,
+      "size": 0.34,
+      "place": [
+        -0.17,
+        0.36,
+        0.5
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 1.44,
+      "colour": "#f39a2b",
+      "share": 0.2,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.55
+        },
+        "startColor": "#ffd45a",
+        "endColor": "#d8432f",
+        "life": {
+          "min": 0.6,
+          "max": 1
+        },
+        "size": {
+          "min": 0.05,
+          "max": 0.09
+        },
+        "speed": {
+          "min": 0.4,
+          "max": 0.9
+        },
+        "spawn": {
+          "$type": "particle.cone",
+          "axis": [
+            0,
+            1,
+            0
+          ],
+          "halfAngle": 35
+        },
+        "outlineWidth": 1.2,
+        "gravity": [
+          0,
+          0.8,
+          0
+        ],
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -200,
+          "max": 200
+        },
+        "fadeOut": 0.4
+      },
+      "burst": 0,
+      "rate": 5,
+      "lasts": 1.44,
+      "place": [
+        0,
+        1.5,
+        0.3
+      ]
+    }
+  ],
+  "repeats": 1.44,
+  "stillAt": 0.02,
+  "stillFor": 0,
+  "icon": {
+    "drawing": "icon-burning",
+    "colours": {
+      "back": "#f3e6c4",
+      "dark": "#d8432f",
+      "flame": "#f39a2b"
+    }
+  }
+}

@@ -1,0 +1,127 @@
+using System.Numerics;
+using Statventure.Game.Data.Battles;
+using Statventure.Records;
+using Statventure.Render3D;
+
+namespace Statventure.Game.Tests;
+
+/// <summary>What is seen of blows, statuses, reactions and falls as data (GM5 step D1): the game's own entries and what the records refuse.</summary>
+public class StageEffectRecordTests
+{
+    static readonly string Folder = Path.Combine(RaceOracle.Engine, "Assets", "Data", "data", "battle");
+
+    internal static Dictionary<string, T> Read<T>(string folder) where T : notnull =>
+        Directory.GetFiles(Path.Combine(Folder, folder), "*.json").ToDictionary(file => Path.GetFileNameWithoutExtension(file), file => RecordSerializer.FromJson<T>(File.ReadAllBytes(file)));
+
+    static string[] Problems(object record) => [.. RecordChecks.Check(record).Select(problem => problem.ToString())];
+
+    [Fact]
+    public void BothMannersShowTheSameMomentsWithDrawingsAndColoursThatAreThere()
+    {
+        var drawings = Read<StageDrawing>("stage-drawings");
+        Assert.All(drawings, drawing => Assert.Empty(Problems(drawing.Value)));
+        var elements = BattleElementsRecordTests.Game;
+        var moments = new List<string[]>();
+        foreach (var manner in new[] { "ink", "light" })
+        {
+            var effects = Read<StageEffect>("stage-effects/" + manner);
+            moments.Add([.. effects.Keys.Order(StringComparer.Ordinal)]);
+            foreach (var (name, effect) in effects)
+            {
+                Assert.True(Problems(effect).Length == 0, $"{manner}/{name}: {string.Join("; ", Problems(effect))}");
+                foreach (var (drawing, colours) in effect.Parts.OfType<StagePart.Drawn>().Select(part => (part.Drawing, part.Colours)).Concat(effect.Icon is { } icon ? [(icon.Drawing, icon.Colours)] : []))
+                    Assert.Equal(drawings[drawing].Pictures.SelectMany(picture => picture.Shapes).Select(shape => shape.Colour).Distinct().Order(), colours.Keys.Order());
+                // What is shown without movement is there, and what lasts comes again.
+                Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
+                Assert.Equal(name == "lies" || name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Repeats > 0);
+                Assert.Equal(name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Icon is not null);
+                if (name.StartsWith("status-", StringComparison.Ordinal))
+                    Assert.Contains(name["status-".Length..].Replace("-acts", ""), elements.Statuses.Keys);
+                if (name.StartsWith("reaction-", StringComparison.Ordinal))
+                    Assert.Contains(name["reaction-".Length..], elements.Reactions.Keys);
+            }
+        }
+        Assert.Equal(moments[0], moments[1]);
+        Assert.Equal(["critical", "fades", "fall", "hit", "lies", "miss", "reaction-steam", "status-burning", "status-burning-acts"], moments[0]);
+    }
+
+    static readonly ParticleEffect Dust = new()
+    {
+        Shape = new ParticleShape.Disc(), StartColor = "#ffffff", EndColor = "#ffffff", Life = 1, Size = 1, Speed = 1, Spawn = new ParticleSpawn.Point(),
+    };
+
+    [Fact]
+    public void AnEffectThatCantBeShownIsRefusedWithItsPlace()
+    {
+        string[] Of(StagePart part) => Problems(new StageEffect { Parts = [part] });
+        Assert.Empty(Of(new StagePart.Drawn { Drawing = "slash", Colours = new Dictionary<string, string> { ["paper"] = "#fbf3df" } }));
+        Assert.Equal(["it names no drawing (at $.parts[0])"], Of(new StagePart.Drawn()));
+        Assert.Equal(["the colour of \"paper\" isn't a colour: \"white\" (at $.parts[0])"], Of(new StagePart.Drawn { Drawing = "slash", Colours = new Dictionary<string, string> { ["paper"] = "white" } }));
+        foreach (var colour in new[] { "", "ffffff0", "#fffff", "#fffffff", "#ggffff" })
+            Assert.Equal([$"\"{colour}\" isn't a colour (at $.parts[0])"], Of(new StagePart.Tint { Colour = colour }));
+        Assert.Empty(Of(new StagePart.Tint { Colour = "#0aF9bE" }));
+        Assert.Equal(["it has no particles (at $.parts[0])"], Of(new StagePart.Sparks()));
+        Assert.Empty(Of(new StagePart.Sparks { Effect = Dust }));
+        Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { StartColor = "ember" } }));
+        Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { EndColor = "ember" } }));
+        // (The particles' own rules hold besides, said once.)
+        Assert.Contains("its life's min", Assert.Single(Of(new StagePart.Sparks { Effect = Dust with { Life = new(2, 1) } })));
+        // The part that has the problem is the one named.
+        Assert.Equal(["it names no drawing (at $.parts[1])"], Problems(new StageEffect { Parts = [new StagePart.Shake(), new StagePart.Drawn()] }));
+        Assert.Equal(["the moment without movement is shown for no time (at $.stillFor)"], Problems(new StageEffect { StillAt = 1 }));
+        Assert.Empty(Problems(new StageEffect { StillAt = 1, StillFor = 1 }));
+        Assert.Empty(Problems(new StageEffect { StillAt = 1, Repeats = 2 }));
+        foreach (var (from, repeats) in new[] { (1d, 0d), (1, 1), (1.5, 1) })
+            Assert.Equal(["it would go on from a moment that never comes: it must be before the time it repeats after (at $.repeatsFrom)"], Problems(new StageEffect { RepeatsFrom = from, Repeats = repeats }));
+        Assert.Empty(Problems(new StageEffect { RepeatsFrom = .9, Repeats = 1 }));
+        Assert.Equal(["the icon names no drawing (at $.icon)"], Problems(new StageEffect { Icon = new("", new Dictionary<string, string>()) }));
+        Assert.Equal(["the icon's colour of \"back\" isn't a colour: \"red\" (at $.icon)"], Problems(new StageEffect { Icon = new("flame", new Dictionary<string, string> { ["back"] = "red" }) }));
+    }
+
+    [Fact]
+    public void ADrawingNeedsPicturesWhoseShapesEncloseSomething()
+    {
+        string[] Of(params StageShape[] shapes) => Problems(new StageDrawing { Pictures = [new([]), new(shapes)] });
+        Assert.Equal(["it has no picture (at $.pictures)"], Problems(new StageDrawing()));
+        Assert.Empty(Of(new StageShape("paper", "M0 0 L10 0 L0 10 Z")));
+        Assert.Equal(["its colour has no name (at $.pictures[1].shapes[0])"], Of(new StageShape("", "M0 0 L10 0 L0 10 Z")));
+        Assert.Equal(["its outline encloses nothing (at $.pictures[1].shapes[1])"], Of(new("paper", "M0 0 L10 0 L0 10 Z"), new("paper", "M0 0 L10 0")));
+        Assert.StartsWith("its outline can't be read: ", Assert.Single(Of(new StageShape("paper", "M0 0 L10 zero"))));
+    }
+
+    [Fact]
+    public void AnOutlinesCurvesAreFollowedToAQuarterOfAHundredth()
+    {
+        // A circle 100 across: its corners lie on it, and the straight lines between them no further inside than that.
+        var circle = Assert.Single(new StageShape("paper", "M0 -50 A50 50 0 1 1 0 50 A50 50 0 1 1 0 -50 Z").Outlines());
+        Assert.All(circle, at => Assert.InRange(at.Length(), 49.9f, 50.1f));
+        for (var i = 1; i < circle.Count; i++)
+            Assert.True(((circle[i] + circle[i - 1]) / 2).Length() > 49.6f);
+        Assert.InRange(circle.Count, 16, 64);
+        // Two closed pieces are two.
+        Assert.Equal([3, 4], new StageShape("paper", "M0 0 L9 0 L0 9 Z M20 0 L29 0 L29 9 L20 9 Z").Outlines().Select(piece => piece.Distinct().Count()));
+    }
+
+    [Fact]
+    public void EveryVersionHasAFixture()
+    {
+        LibraryRecords.Ensure("every-field", new StageDrawing { Pictures = [new([new("paper", "M0 0 L10 0 L0 10 Z"), new("ink", "M0 0 L-10 0 L0 -10 Z")]), new([])] });
+        LibraryRecords.Ensure("every-field", new StageEffect
+        {
+            Repeats = 1.44, RepeatsFrom = .25, StillAt = .15, StillFor = .5, Icon = new("flame", new Dictionary<string, string> { ["dark"] = "#d8432f" }),
+            Parts =
+            [
+                new StagePart.Drawn
+                {
+                    At = .1, Drawing = "slash", Every = .045, Rounds = 2, Size = 1.75f, Grows = 1.5f, Place = new(.5f, 1.1f, .7f), Moves = new(0, .35f, 0), Angle = 8, Lies = true, Ink = false, Glows = true,
+                    Colours = new Dictionary<string, string> { ["paper"] = "#fbf3df", ["shade"] = "#dcc391" },
+                },
+                new StagePart.Sparks { At = .07, Effect = Dust, Burst = 7, Rate = 5, Lasts = 1.44f, Place = new(0, 1.2f, .8f) },
+                new StagePart.Tint { At = .09, Lasts = .1, Colour = "#fbf3df", Share = .95f, Eases = .2f },
+                new StagePart.Shake { At = .04, Lasts = .16, Far = 4 },
+                new StagePart.Hold { At = .12, Lasts = .1 },
+            ],
+        });
+        Assert.All(new[] { "battle.stage-drawing", "battle.stage-effect" }, type => Assert.Empty(Problems(LibraryRecords.Load(type, "every-field", ".rec"))));
+    }
+}

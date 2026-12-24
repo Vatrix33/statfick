@@ -1,0 +1,2 @@
+battle.stage-picture 1
+  1 shapes: list<battle.stage-shape> (required)

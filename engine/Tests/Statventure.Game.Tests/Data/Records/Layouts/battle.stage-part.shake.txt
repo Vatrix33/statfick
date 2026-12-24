@@ -1,0 +1,4 @@
+battle.stage-part.shake 1
+  1 at: float64 = 0
+  2 lasts: float64 = 0
+  3 far: float32 = 0
