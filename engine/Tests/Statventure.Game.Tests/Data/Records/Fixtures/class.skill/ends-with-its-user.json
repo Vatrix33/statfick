@@ -1,0 +1,413 @@
+{
+  "$types": {
+    "class.skill": 2,
+    "class.condition": 1,
+    "class.standing": 1,
+    "effect": 4,
+    "effect.weapon-crit-always": 1,
+    "class.trigger": 1,
+    "effect.applied": 1,
+    "effect.incoming-attack-damage-percent": 1,
+    "effect.incoming-weapon-hit-always": 1,
+    "effect.taunt-chance": 1,
+    "effect.stun": 1,
+    "effect.class-poison": 1,
+    "effect.start-duel": 1,
+    "effect.guard-ally": 1,
+    "effect.all-stats-percent-per-blood-supply": 1,
+    "effect.skill-damage": 1,
+    "effect.skill-power": 1,
+    "effect.skill-heal": 1,
+    "effect.skill-mana": 1,
+    "effect.bonus-damage-max-mana-percent": 1,
+    "effect.weapon-strike": 1,
+    "effect.shift-turn-meter": 1,
+    "effect.dispel": 1,
+    "effect.steal-weapon": 1,
+    "effect.gain-blood-supplies": 1,
+    "effect.set-resources": 1,
+    "effect.refresh-skills": 1,
+    "effect.spread-affliction": 1,
+    "effect.mark-target": 1,
+    "effect.predict-action": 1,
+    "effect.raise-standard": 1,
+    "effect.summon-creature": 1,
+    "effect.summon-animals": 1,
+    "effect.target-priority-flat": 1,
+    "effect.read-intent": 1
+  },
+  "id": "test:everything",
+  "name": "Everything it does",
+  "classId": "test",
+  "target": "enemy",
+  "targetRaces": [
+    "human"
+  ],
+  "while": {
+    "armorTypes": [],
+    "notArmorTypes": [],
+    "weaponType": "",
+    "fencer": false,
+    "enemyRaces": [],
+    "enemiesAtLeast": 0,
+    "enemiesAtMost": 0,
+    "alone": true,
+    "hpBelowPercent": 0,
+    "stance": "",
+    "artifactsAtLeast": 0,
+    "world": ""
+  },
+  "actionPoints": 2,
+  "manaPercent": 25,
+  "hpPercent": 10,
+  "ki": 1,
+  "silver": 250,
+  "item": "key-item-shadow-crystal",
+  "bloodSupplies": 1,
+  "usesPerBattle": 2,
+  "restDays": 1,
+  "oncePerTurn": true,
+  "dieSides": 6,
+  "turns": 2,
+  "turnsAttribute": "mind",
+  "pointsPerTurn": 50,
+  "attacks": 1,
+  "weaponType": "melee",
+  "effects": [
+    {
+      "effect": {
+        "$type": "effect.weapon-crit-always",
+        "weaponType": ""
+      },
+      "recipient": "self",
+      "races": []
+    }
+  ],
+  "triggers": [
+    {
+      "when": "use",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.incoming-attack-damage-percent",
+            "amount": -30,
+            "attackKinds": [
+              "melee",
+              "ranged"
+            ],
+            "hits": 3
+          },
+          "recipient": "summons",
+          "durationTurns": 1,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.incoming-weapon-hit-always"
+          },
+          "recipient": "target",
+          "durationTurns": 2,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.taunt-chance",
+            "amount": 75
+          },
+          "recipient": "self",
+          "durationTurns": 3,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.stun"
+          },
+          "recipient": "summons",
+          "durationTurns": 4,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.class-poison",
+            "amount": 12,
+            "percentMaxHp": 1.5
+          },
+          "recipient": "target",
+          "durationTurns": 1,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.start-duel"
+          },
+          "recipient": "self",
+          "durationTurns": 2,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.guard-ally"
+          },
+          "recipient": "summons",
+          "durationTurns": 3,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.all-stats-percent-per-blood-supply",
+            "amount": 10
+          },
+          "recipient": "target",
+          "durationTurns": 4,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.skill-damage",
+            "power": {
+              "base": 20,
+              "primary": "wisdom",
+              "primaryRatio": 1.5,
+              "secondary": "speed",
+              "secondaryRatio": 0.5
+            },
+            "elements": [
+              "holy",
+              "fire"
+            ]
+          },
+          "recipient": "self",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.skill-heal",
+            "power": {
+              "base": 15,
+              "primary": "mind",
+              "primaryRatio": 2,
+              "secondary": "",
+              "secondaryRatio": 0
+            }
+          },
+          "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.skill-mana",
+            "power": {
+              "base": 0,
+              "primary": "mind",
+              "primaryRatio": 0.5,
+              "secondary": "",
+              "secondaryRatio": 0
+            },
+            "maxPercent": 15
+          },
+          "recipient": "target",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.bonus-damage-max-mana-percent",
+            "amount": 20,
+            "elements": [
+              "holy"
+            ]
+          },
+          "recipient": "self",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.weapon-strike",
+            "powerPercent": 60,
+            "hitPercent": -10,
+            "thresholdPercent": 35,
+            "thresholdPowerPercent": 100,
+            "refundAp": 2,
+            "missEndsTurn": true
+          },
+          "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.shift-turn-meter",
+            "amount": -250
+          },
+          "recipient": "target",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.dispel",
+            "amount": 2
+          },
+          "recipient": "self",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.steal-weapon"
+          },
+          "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.gain-blood-supplies",
+            "amount": 1
+          },
+          "recipient": "target",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.set-resources",
+            "hp": 1,
+            "mana": 0
+          },
+          "recipient": "self",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.refresh-skills"
+          },
+          "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.spread-affliction"
+          },
+          "recipient": "target",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.mark-target",
+            "damagePercent": 25,
+            "hitPercent": 10,
+            "shared": true,
+            "turnAdvance": 50
+          },
+          "recipient": "self",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.predict-action",
+            "defensePercent": 90,
+            "damageTakenPercent": -20,
+            "turns": 3,
+            "wrongDefensePercent": 15
+          },
+          "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.raise-standard",
+            "hpPercent": 20,
+            "damagePercent": 10
+          },
+          "recipient": "target",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.summon-creature",
+            "creature": "zombie",
+            "count": 2,
+            "mostActive": 3,
+            "statsPercent": 10
+          },
+          "recipient": "self",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.summon-animals",
+            "raceIds": [
+              "wolf"
+            ],
+            "classId": "beast",
+            "levelFactor": 0.8,
+            "minimumLevel": 2,
+            "maximumLevel": 60,
+            "count": 2
+          },
+          "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.target-priority-flat",
+            "amount": -10
+          },
+          "recipient": "target",
+          "durationTurns": 2,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.read-intent"
+          },
+          "recipient": "self",
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "hit",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.stun"
+          },
+          "recipient": "self",
+          "durationTurns": 1,
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "after-attack",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.stun"
+          },
+          "recipient": "self",
+          "durationTurns": 1,
+          "aftermath": []
+        }
+      ]
+    },
+    {
+      "when": "end",
+      "thresholdPercent": 0,
+      "races": [],
+      "effects": [
+        {
+          "effect": {
+            "$type": "effect.stun"
+          },
+          "recipient": "self",
+          "durationTurns": 1,
+          "aftermath": []
+        }
+      ]
+    }
+  ],
+  "endsWithUser": true
+}

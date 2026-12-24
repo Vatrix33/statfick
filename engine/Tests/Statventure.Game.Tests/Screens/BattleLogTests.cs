@@ -71,7 +71,7 @@ public class BattleLogTests
         var told = Texts(s, "#battle-log-history");
         Assert.Equal("Combat begins against Bandit, Archer.", told[0]);
         Assert.Equal("Your turn — 5 AP.", told[^1]);
-        Assert.Contains(told, line => line.StartsWith("You attack Enemy 1 with ", StringComparison.Ordinal) || line.StartsWith("You miss Enemy 1 with ", StringComparison.Ordinal));
+        Assert.Contains(told, line => line.StartsWith("You attack Bandit with ", StringComparison.Ordinal) || line.StartsWith("You miss Bandit with ", StringComparison.Ordinal));
         Assert.Equal(s.Events.Count(one => one is TurnEnded), told.Count(line => line.EndsWith(" their turn.", StringComparison.Ordinal) || line == "You end your turn."));
         Assert.Equal(["log-note", "log-turn"], new[] { 0, told.Count - 1 }.Select(at => s.Q("#battle-log-history").ElementChildren.ElementAt(at).ClassName));
 
@@ -149,7 +149,7 @@ public class BattleLogTests
         s.H.Wait(32 / 60.0);
         Assert.Empty(New(known));
         s.H.Wait(4 / 60.0);
-        Assert.StartsWith("You attack Enemy 1 with ", Assert.Single(New(known)), StringComparison.Ordinal);
+        Assert.StartsWith("You attack Bandit with ", Assert.Single(New(known)), StringComparison.Ordinal);
         Rest();
         Assert.Single(New(known));
 

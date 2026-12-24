@@ -29,13 +29,24 @@ public class BattleTextsTests
         Assert.Matches("^(.+ Dagger) \\+ \\1 \\(off-hand\\)$", s.Text("#combat-equipped-weapon"));
     }
 
-    /// <summary>What a class forbids says so on the button and in the pickers (step A8's refusal; the same words for whoever has the turn).</summary>
+    static ClassPassive Forbids(string name, params string[] allowed) =>
+        new() { Id = $"test:{name}", Name = name, Effects = [new() { Effect = new ActionRestriction { AllowedActions = allowed } }] };
+
+    /// <summary>
+    /// What a class or a skill forbids says which of them does, on the button (GM5-74), the first of several that forbid that very
+    /// action; one without a name is told in general.
+    /// </summary>
     [Fact]
     public void WhatAClassForbidsSaysSo()
     {
         var kit = new ClassKit
         {
-            Passives = [new() { Id = "pacifist", Name = "Pacifist", Effects = [new() { Effect = new ActionRestriction { AllowedActions = [ActionRestriction.Guard, ActionRestriction.Item] } }] }],
+            Passives =
+            [
+                Forbids("Pacifist", ActionRestriction.Attack, ActionRestriction.Guard, ActionRestriction.Item, ActionRestriction.Run),
+                Forbids("Berserker", ActionRestriction.Guard, ActionRestriction.Item, ActionRestriction.Run),
+                Forbids("", ActionRestriction.Attack, ActionRestriction.Guard, ActionRestriction.Meditate),
+            ],
         };
         using var s = new BattleScenes();
         s.Open(s.Hero());
@@ -44,8 +55,10 @@ public class BattleTextsTests
         s.Session.EnterBattle(new Battle(rules, [s.You, Enemy(1, "Bandit")], () => 0.5));
         s.H.Frame();
         Assert.True(s.Battle.Current!.IsHero);
-        const string Forbidden = "A class or a skill forbids it";
-        Assert.Equal([Forbidden, null, Forbidden, Forbidden, Forbidden, null], new[] { "attack", "guard", "evade", "meditate", "run", "end" }.Select(action => s.Action(action).GetAttribute("title")));
+        const string Nameless = "A class or a skill forbids it";
+        Assert.Equal(["Berserker forbids it", null, "Pacifist forbids it", "Pacifist forbids it", Nameless, null], new[] { "attack", "guard", "evade", "meditate", "run", "end" }.Select(action => s.Action(action).GetAttribute("title")));
+        // An item in the picker says it the same way.
+        Assert.Equal(Nameless, BattleTexts.Use(new Data.Items.ItemConsumable(), Refusal.Forbidden, s.Battle, s.Battle.Current));
     }
 
     [Theory]

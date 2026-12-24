@@ -181,8 +181,8 @@ public sealed partial class Battle
                     Fire(fighter, null, trigger, Of(skill));
     }
 
-    // A running skill is over, by its turns, its attacks or what it waited for.
-    void EndSkill(Fighter fighter, ClassSkill skill)
+    // A running skill is over, by its turns, its attacks, what it waited for or its user's hand.
+    void EndSkill(Fighter fighter, ClassSkill skill, bool follows = true)
     {
         var state = fighter.Classes.Of(skill.Id);
         if (!state.Running)
@@ -190,7 +190,7 @@ public sealed partial class Battle
         fighter.Classes = fighter.Classes.With(skill.Id, state with { Running = false, Ends = null, AttacksLeft = null });
         Tell(new SkillEnded(fighter.Id, Of(skill)));
         foreach (var trigger in skill.On(ClassTrigger.End))
-            if (fighter.Alive && Holds(trigger.While, fighter))
+            if (follows && fighter.Alive && Holds(trigger.While, fighter))
                 Fire(fighter, null, trigger, Of(skill));
     }
 
@@ -214,10 +214,12 @@ public sealed partial class Battle
         foreach (var skill in fighter.Classes.Kit.Skills.Where(skill => skill.Id != cause.Id))
         {
             fighter.Classes = fighter.Classes with { Skills = fighter.Classes.Skills.Remove(skill.Id), Resting = fighter.Classes.Resting.Remove(skill.Id) };
-            End(fighter, timed => timed.Key == skill.Id || timed.Key.StartsWith(skill.Id + ":", StringComparison.Ordinal));
+            End(fighter, timed => IsOf(timed, skill));
             foreach (var foe in FoesOf(fighter))
                 End(foe, timed => timed is { Effect: BattleEffect.Mark mark } && mark.Skill == skill.Id && timed.By == fighter.Id);
         }
         Tell(new SkillsRefreshed(fighter.Id, cause));
     }
+
+    static bool IsOf(TimedEffect timed, ClassSkill skill) => timed.Key == skill.Id || timed.Key.StartsWith(skill.Id + ":", StringComparison.Ordinal);
 }
