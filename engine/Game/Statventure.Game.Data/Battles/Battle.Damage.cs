@@ -173,7 +173,7 @@ public sealed partial class Battle
         hit = WithLuck(hit);
         var first = FirstStrikePercent(hit) > 0;
         var (saver, ender) = (UnreducibleBy(hit), OverloadOf(hit));
-        var amount = SplitsLight(hit) ? SplitLight(hit, target) : AmountOf(hit, target);
+        var amount = !SplitsLight(hit) ? AmountOf(hit, target) : _ways is null ? SplitLight(hit, target) : ExpectedLight(hit, target);
         if (saver is null)
             amount = Calmed(hit, target, amount);
         var lost = Soak(target, amount - TurnBack(hit, target, amount), hit.Elements, hit.Cause, hit.By);

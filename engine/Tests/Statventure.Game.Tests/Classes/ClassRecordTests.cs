@@ -44,6 +44,7 @@ public class ClassRecordTests
         new MarkTarget { DamagePercent = 25, HitPercent = 10, Shared = true, TurnAdvance = 50 }, new PredictAction { DefensePercent = 90, DamageTakenPercent = -20, Turns = 3, WrongDefensePercent = 15 },
         new RaiseStandard { HpPercent = 20, DamagePercent = 10 }, new SummonCreature { Creature = "zombie", Count = 2, MostActive = 3, StatsPercent = 10 },
         new SummonAnimals { RaceIds = ["wolf"], ClassId = "beast", LevelFactor = 0.8, MinimumLevel = 2, MaximumLevel = 60, Count = 2 },
+        new TargetPriorityFlat { Amount = -10 }, new ReadIntent(),
     ];
 
     /// <summary>The kinds the union had that can stand as well.</summary>
@@ -111,7 +112,7 @@ public class ClassRecordTests
         Assert.Equal(StandingEffect.Kinds.OrderBy(kind => kind.Name), passive.Effects.Select(standing => standing.Effect.GetType()).OrderBy(kind => kind.Name));
         // Whatever the classes brought can stand, be put on somebody, or both.
         Assert.All(Version4Kinds, effect => Assert.True(StandingEffect.Kinds.Contains(effect.GetType()) || AppliedEffect.Kinds.ContainsKey(effect.GetType()), effect.Type));
-        Assert.Equal(25, skill.Triggers[0].Effects.Count);
+        Assert.Equal(27, skill.Triggers[0].Effects.Count);
         Assert.Empty(RecordChecks.Check(passive));
         Assert.Empty(RecordChecks.Check(skill));
         LibraryRecords.Ensure("every-standing-effect", passive);

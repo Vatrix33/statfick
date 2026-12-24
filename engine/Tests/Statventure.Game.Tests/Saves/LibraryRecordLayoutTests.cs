@@ -30,7 +30,8 @@ public class LibraryRecordLayoutTests
     /// the ingredient and the recipe;
     /// since GM5 step A6 the elements' statuses, with the respite one leaves, and their reactions;
     /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
-    /// passive, the skill, the effect that stands, the trigger and the condition.
+    /// passive, the skill, the effect that stands, the trigger and the condition;
+    /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -49,7 +50,7 @@ public class LibraryRecordLayoutTests
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks"],
             LibraryRecords.Types.Keys);
-        Assert.Equal(242, Data.Effects.Effect.Types.Count);
+        Assert.Equal(244, Data.Effects.Effect.Types.Count);
         Assert.Equal(typeof(SaveGame), LibraryRecords.Types["save.game"]);
         Assert.Equal(typeof(Data.Races.Race), LibraryRecords.Types["race"]);
         Assert.Equal(typeof(Data.Actors.ActorSheet), LibraryRecords.Types["actor.sheet"]);

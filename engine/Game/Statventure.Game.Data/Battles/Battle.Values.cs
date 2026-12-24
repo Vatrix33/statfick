@@ -14,7 +14,7 @@ public sealed partial class Battle
     /// The fighter's attributes now: the sheet's with the timed percentages, then the classes' auras, then the Lamia's envy (the
     /// first step of <see cref="ValuesOf"/>).
     /// </summary>
-    public AttributeValues AttributesOf(Fighter fighter) => AttributesOf(fighter, ContextOf(fighter));
+    public AttributeValues AttributesOf(Fighter fighter) => _seen is null ? AttributesOf(fighter, ContextOf(fighter)) : ValuesOf(fighter).Attributes;
 
     AttributeValues AttributesOf(Fighter fighter, SheetContext context) => Envious(fighter, context, Raised(fighter, ActorRules.CurrentAttributes(fighter.Sheet, context)));
 
@@ -36,7 +36,9 @@ public sealed partial class Battle
     /// Lamia's envy; Armor and Evasion with its gear, its permanent and timed percentages, its stance and flat amounts, held
     /// to the caps; the maxima as the battle fixed them.
     /// </summary>
-    public FighterValues ValuesOf(Fighter fighter)
+    public FighterValues ValuesOf(Fighter fighter) => Seen(fighter) ?? WorkOut(fighter);
+
+    FighterValues WorkOut(Fighter fighter)
     {
         var context = ContextOf(fighter);
         var sheet = fighter.Sheet;

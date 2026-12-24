@@ -380,7 +380,7 @@ public class OldClassesTests
     static void Effects(Fighter fighter, Dictionary<string, JsonElement> fields, bool saved, List<string> differ, Tally tally)
     {
         var theirs = (fields.TryGetValue("effects", out var effects) && effects.ValueKind == JsonValueKind.Array ? effects.EnumerateArray() : [])
-            .Where(effect => !(effect.TryGetProperty("key", out var key) && key.GetString()!.EndsWith(":turn-loss")) && effect.GetProperty("type").GetString() is var type && type != "team-incoming-damage-percent" && type != "target-priority-flat")
+            .Where(effect => !(effect.TryGetProperty("key", out var key) && key.GetString()!.EndsWith(":turn-loss")) && effect.GetProperty("type").GetString() is var type && type != "team-incoming-damage-percent")
             .Select(effect => (What: Named(effect.TryGetProperty("name", out var name) ? name.GetString()! : "", OldScenes.Effect(effect)), Ends: effect.GetProperty("expiresTurn").GetDouble() is < 1e9 and var end ? (int?)end : null)).ToList();
         if (fields.TryGetValue("predictions", out var told) && told.ValueKind == JsonValueKind.Array)
             theirs.AddRange(told.EnumerateArray().Select(one => ($"Foretell {one.GetProperty("guess")}", (int?)null)));

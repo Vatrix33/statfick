@@ -207,7 +207,7 @@ public sealed partial class Battle
         Spoils = Spoils with { Loot = [.. Spoils.Loot, new(id, enemy.Id)] };
     }
 
-    T Pick<T>(IReadOnlyList<T> choices) => choices[(int)(_random() * choices.Count)];
+    T Pick<T>(IReadOnlyList<T> choices) => choices[Index(choices.Count)];
 
     // One draw among choices of different weight.
     T Weighted<T>(IReadOnlyList<T> choices, Func<T, double> weightOf)

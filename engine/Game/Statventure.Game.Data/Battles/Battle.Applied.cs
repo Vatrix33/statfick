@@ -119,7 +119,7 @@ public sealed partial class Battle
             ControlImmune => [new BattleEffect.Steadfast()],
             DebuffImmune => [new BattleEffect.DebuffImmune()],
             IncomingAttackDamagePercent e => [new BattleEffect.Held(e with { Amount = Of(e.Amount) }, e.Hits > 0 ? e.Hits : null)],
-            IncomingWeaponHitAlways or TauntChance => [new BattleEffect.Held(effect)],
+            IncomingWeaponHitAlways or TauntChance or TargetPriorityFlat => [new BattleEffect.Held(effect)],
             _ => [],
         };
     }
@@ -157,7 +157,7 @@ public sealed partial class Battle
             }
             var poisons = harmful.Where(timed => timed.Effect is BattleEffect.Poison).ToList();
             var among = poisonFirst && poisons.Count > 0 ? poisons : harmful;
-            Wash(fighter, among[(int)Math.Floor(_random() * among.Count)], cause);
+            Wash(fighter, Pick(among), cause);
         }
     }
 

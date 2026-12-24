@@ -8,6 +8,7 @@ namespace Statventure.Game.Data.Effects;
 // its own for and an existing kind does (restore-resource-percent, restore-full-resources, restore-summons-percent: Heal and
 // RestoreMana; hex-on-hit: DefensePercent; target-all-stats-percent: AllStatsPercent; remove-random-debuff: Cure;
 // lifesteal-percent: WeaponLifestealPercent while the skill runs; sunflare: two triggers, by day and by night) has none here.
+// Two more are MindEffects.cs'.
 [Subtype(221, typeof(StunFor))]
 [Subtype(222, typeof(ClassPoison))]
 [Subtype(223, typeof(DuelLock))]
