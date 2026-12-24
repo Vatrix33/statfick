@@ -51,12 +51,13 @@ In full, with the options not taken, in `Docs/Game-Plan.md`, GM1, "Decisions for
 - **M9's storage** (Decisions for M9 and `Docs/Assets.md`, "Format details"): named slots `saves/<name>.dat` with
   `.dat.bak`, names under the path rule, at most 100 characters (Q15, Q4, Q40); written on every request by a background
   writer, flushed on quit (Q16); a damaged or unreadable save loads nothing and the game asks "use the backup, start
-  new", the damaged file kept aside (Q17, Q39); a slot can be deleted (Q41); `settings.json` with a version, unknown keys
-  kept, missing ones default, a broken one kept as `settings.broken.json`, a newer one treated as broken, a wrong type
-  defaulted (Q18, Q42, Q43); character files are the save's JSON form, `stat-fick-character.json` in Documents by
-  default, through the in-game picker (Q19; "Character files"); one per-user game folder that "Open game folder" opens
-  (Decisions for M9, "Where saves and settings live"); a version per record type with frozen past versions, `Upgrade()`
-  and committed fixtures (Q10, Q13).
+  new", the damaged file kept aside (Q17, Q39); the file of an earlier version kept once as `<name>.dat.version-<n>`
+  (GM4-90, `World.md`, "An older character's file"); a slot can be deleted (Q41); `settings.json` with a version,
+  unknown keys kept, missing ones default, a broken one kept as `settings.broken.json`, a newer one treated as broken, a
+  wrong type defaulted (Q18, Q42, Q43); character files are the save's JSON form, `stat-fick-character.json` in
+  Documents by default, through the in-game picker (Q19; "Character files"); one per-user game folder that "Open game
+  folder" opens (Decisions for M9, "Where saves and settings live"); a version per record type with frozen past
+  versions, `Upgrade()` and committed fixtures (Q10, Q13).
 - **M9's mods** (Q8, Q30; S3-4): every `.pak` directly in `mods/`, in ordinal file-name order, adding or replacing,
   never deleting; above the game's packs and `classes/`, below the development folder. GM1-10 adds the list and the
   check.
@@ -699,7 +700,8 @@ loading a character; GM2 on, every change of the sheet.
 
 **The slot list, Load** (Q17): a window listing every slot, newest first, its name and when it was last played
 ("13 November 2026, 14:03", fixed English, invariant globalization), with Open and Delete; Delete asks once ("Delete
-Ser Alrik? Its save and its backup are removed.") and removes the save and backup (Q41 of M9; files kept aside stay). A
+Ser Alrik? Its save and its backup are removed.") and removes the save and backup (Q41 of M9; files kept aside stay, an
+earlier version's too). A
 slot whose files can't be read shows its file's name and "damaged"; one whose save can't be read but whose backup can
 shows the backup's name and "damaged" (the manager, confirming step 5's reading, 2026-11-13; the session's `SlotInfo`
 says where the name came from). A "Load Character…" button in it loads a character
@@ -2321,7 +2323,7 @@ will see `save.game` as a kind the game knows.
   stem: the later one gets the next number. The number only follows the stem: "Ser Alrik 2" made after a second
   "Ser Alrik" (`ser-alrik-2`) is `ser-alrik-2-2`.
 - **Taken** means the slot's save or backup is there (`SaveSlots.Exists`: what the files say, so a case-insensitive file
-  system counts as well); files kept aside and a stale `.tmp` don't take a name.
+  system counts as well); files kept aside, those of an earlier version and a stale `.tmp` don't take a name.
 - **A name the rule would make a Windows device name** (`con`, `prn`, `aux`, `nul`, `com0`–`com9`, `lpt0`–`lpt9`, which
   the slot rule refuses): the numbering starts at `-2`, as if the plain name were taken: "Con" is `con-2`, "COM1"
   `com1-2`; "Con Man", "Com 1" and "Aux.txt" (`aux-txt`) aren't device names.

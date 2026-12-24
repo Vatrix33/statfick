@@ -6126,6 +6126,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   on purpose), and a hero whose region a removed mod brought is put on the nearest known ground. GM5's battle and GM6's
   shops can go into the save after this step: `Docs/Game/World.md`, "How it works", "B3", lists what they have to do.
   31 new game tests, 113 mutations, all noticed; the full runs' counts follow (B3-COUNTS).
+- **GM4 step B3b: an older character's file is kept once (2026-12-24, on the branch `gm4-save`, on step B3's
+  `d46719ed`):** the user's GM4-90, "Keep it once (Recommended)". `SaveSlots` copies a save an earlier version wrote to
+  `<slot>.dat.version-<n>` before it is first written over, and never overwrites that copy; an older backup alike. If
+  the copy can't be made the slot isn't written. It goes by the versions of all records in the file, so later versions
+  of the save need no code (`Docs/Assets.md`, "Save slots"; `Docs/Game/World.md`, "An older character's file").
+  16 new tests (10 of the engine, 6 of the game), 21 mutations, all noticed; the full runs' counts follow (B3B-COUNTS).
 
 ## Milestones
 

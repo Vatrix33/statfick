@@ -1626,6 +1626,12 @@ option; the documents and their data are in `Docs/Game/New-Regions/`:
 - GM4-46 **Dev Mode's map tools:** yes. GM4-47 **The weather on the sheet:** yes, beside the time.
 - GM4-58, GM4-60 **The land by season:** its own colours and winter snow, approved from pictures.
 
+**The save (the user, 2026-12-24, the question tool; from step B3's report):**
+- GM4-90 **An older character's file:** kept once, "Keep it once (Recommended)". When a later version of the game writes
+  a character for the first time, the file as it was stays beside the new one under a name of its own and is never
+  overwritten; to go back to the earlier version the player renames it by hand. It holds for every later change to the
+  save too (GM5, GM6 and on).
+
 ## GM5 Combat core: the battle, its rules and its stage
 
 **What the player gets.** Turn-based battles between the party (the hero, up to three companions from GM11, their
@@ -3086,6 +3092,8 @@ their milestones (GM1-6).
 - GM4-55 Whether the weather follows seasons. Answered: yes, four.
 - GM4-57 How long a season lasts. Answered: 30 days, the first one spring.
 - GM4-63 How the date is shown. Answered: the day of the season, with the year from the second one on.
+- GM4-90 Whether the file of a character from an earlier version is kept when a later one first writes it. Answered:
+  kept once.
 - GM4-19 The engine's sound: both repairs / only the sounds / only the music. Answered: both.
 - GM4-28 The old window's six small faults repaired: all six / four / none. Answered: all six.
 - GM4-29 The weather in the header: both words / in place of the light's word. Answered: both.
@@ -3750,3 +3758,8 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   Characters made before open on Day 1, 08:00, in Alderkeep, otherwise as they were. A mod taken out doesn't cost a
   save: the hero stands on the nearest known ground. The other session's battle (GM5-P14) and shops (GM6-P10) can go
   into the save after this step. The full runs' counts follow (B3-COUNTS). `Docs/Game/World.md`, "How it works", "B3".
+- **2026-12-24, GM4 step B3b done: an older character's file is kept once (the branch `gm4-save` on step B3's commit):**
+  the first time the game writes a character an earlier version made, that file stays beside the new one, as
+  `ser-alrik.dat.version-2`, and is never overwritten (GM4-90). Renamed back by hand it opens as before. Later changes
+  to the save are covered without more work. The full runs' counts follow (B3B-COUNTS). `Docs/Game/World.md`, "How it
+  works", "B3", "An older character's file".

@@ -1637,6 +1637,12 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     there without the summary, so failures after it are lost. Use `grep -a`.
   - A test that opens a character with data but without `world.pak` has no world, one with it always has: compare
     `Session.Current` with the world it was given.
+- 2026-12-24 (the PC, the same worker): **GM4 step B3b, an older character's file is kept once** (`Docs/Assets.md`,
+  "Save slots"; `Docs/Game/World.md`, "An older character's file"). Gotchas:
+  - `save.game`'s version doesn't tell two versions of the game apart: GM3 changed the hero's sheet inside it and not
+    the save's own number. What a file is of is its whole type table, and that lists only the records the file uses.
+  - A file name in `saves/` that ends in `.dat` or `.dat.bak` is a slot (`SaveSlots.List`), dots in the stem allowed:
+    what isn't one needs another ending.
 
 ## Found elsewhere (not fixed)
 

@@ -212,6 +212,12 @@ The look samples (A7) were answered the same day, each chosen from pictures of t
 - **GM4-60 The four seasons' look: "Approve (Recommended)".** Spring, summer, autumn and winter as shown in the farmland
   and in the forest.
 
+One came with B3, asked on 2026-12-24 (built as B3b: "How it works", "B3", "An older character's file"):
+- **GM4-90 An older character's file: "Keep it once (Recommended)".** An earlier version of the game can't read a save a
+  later one wrote. So the first time a later one writes a character, the file as it was stays beside the new one under
+  a name of its own and is never overwritten. To go back to the earlier version the player renames it by hand. It holds
+  for every later change to the save as well.
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
@@ -2340,22 +2346,33 @@ backup. The session makes the `Continent` on another thread while the game start
 a world in the data, or with one that can't be read (a line in the log), a character opens as before, its world
 untouched. A test sets `GameSession.WorldSeed`, and the minute through `Change`.
 
-**An older character's file.** Any new version of the save is one an earlier game can't read; that was so for versions 1
-and 2 as well. What happens to the file:
+**An older character's file** is kept once (GM4-90, "Keep it once"). Any new version of the save is one an earlier game
+can't read; that was so for versions 1 and 2 as well. The engine keeps the file (`SaveSlots.Write`), for every record a
+save holds, so a later version needs no code for it:
 
-- Before B3 opening a character wrote nothing. The first action wrote the file in the new version and made the older
-  file the slot's backup (`<slot>.dat.bak`); the next write, at the latest the one on leaving, replaced that backup too.
-- Since B3 the opening is the first write, for the new world. So the older file is the backup from the opening to the
-  next write, and gone after a session in which nothing was done, where before it was still the backup then. After a
-  session with one action or more there is no difference.
-- Once the clock runs (C1) a character is saved each idle minute of the game, every two seconds at 1×, so the older file
-  is gone seconds after the opening, whether or not the opening writes.
-- An earlier game shows such a character as damaged. While the backup is still the older file it offers that ("Use
-  backup"), else only "Start new" and "Back". The newer file is never overwritten: "Back" leaves it, the other two keep
-  it aside as `<slot>.dat.damaged`. So nothing is lost from the disk, but the earlier game can't open the character any
-  more, and what was played in the later one stays with the later one.
+- **When:** the first time a slot is written whose file an earlier version wrote, before the new file takes its place,
+  whatever asks for the write: the opening (B3 writes the new world at once), a change, the backup used. An earlier
+  version is one in which the save's own record or any record inside it is older than this game's, as a GM3 character's
+  sheet can be while `save.game` is the same. Reading a file, as the list of characters does, keeps nothing.
+- **Its name:** the slot's file with `.version-` and the version of `save.game` in it: `ser-alrik.dat.version-2`. It is
+  the old file byte for byte, with its date. It doesn't end in `.dat` or `.dat.bak`, so nothing takes it for a
+  character, a backup or a damaged file, and it takes no name from a new one.
+- **One for each version,** never overwritten. When two versions of the game share `save.game`'s version and differ in a
+  record inside it, the second file gets `-2` (`ser-alrik.dat.version-2-2`); so does one whose name something else has.
+- **The backup too:** when the slot's backup is an older one and no file of its version is kept yet, it is kept before
+  it is replaced or used: a save that is missing or damaged, or a character written by a build between B3 and B3b.
+- **When the copy can't be made** (a full disk, no rights) the character isn't written over: the save and its backup
+  stay as they were, the log has the error, and the next write tries again. That is what every failed write does
+  (`GameStorage.WriteFailed`). The game shows nothing of it, for no screen listens to that yet; the topbar's dot lights
+  up as for any save.
+- **Going back by hand:** put `ser-alrik.dat` somewhere else and rename `ser-alrik.dat.version-2` to `ser-alrik.dat`.
+  The earlier game opens it, and so does this one, which then keeps it again.
+- **Deleting the character** leaves it, as it leaves `ser-alrik.dat.damaged` (M9's Q41).
 
-Whether the older file should be kept as a copy of its own is asked of the user (with B3's report).
+Without that file an earlier game shows such a character as damaged and offers its backup only while that is still the
+older file: B3 writes at the opening and the next write replaces the backup, once the clock runs (C1) seconds later. The
+newer file is never overwritten there either: "Back" leaves it, "Use the backup" and "Start new" keep it aside as
+`ser-alrik.dat.damaged`.
 
 **Correcting it** (`WorldState.Corrected(continent, classes)`), silently, on every opening, as the old `normalize`:
 
@@ -2409,9 +2426,9 @@ next free version and field number of what is on `main` then. Two ways:
 GM6-P10 and its step A8), a field on `save.game`:
 
 1. `Saves/SaveGame.cs`: today's fields copied into a frozen `V3` marked `[Record("save.game", 3)]`, as `V2` is;
-   `V2.Upgrade()` gives a `V3` now, `V3.Upgrade()` a `SaveGame` with the new field null. The record itself becomes
-   version 4 with `[Field(5)] [Help("…")] public BattleState? Battle { get; init; }` (its record's name is GM5's to
-   choose).
+   `V2.Upgrade()` gives a `V3` now, `V3.Upgrade()` a `SaveGame` with the new field null. (The version 3 files players
+   have are kept by themselves: "An older character's file".) The record itself becomes version 4 with `[Field(5)]
+   [Help("…")] public BattleState? Battle { get; init; }` (its record's name is GM5's to choose).
 2. The part is a record of its own, `[NotAPackKind]` and `[Record("…", 1)]`. When it holds a list it needs its own
    `Equals`, as `WorldState` has, or a correction that changes nothing counts as one.
 3. What a removed mod or a changed rule can break in it is mended in `SaveGame.Corrected`; `GameSession.Corrected` calls
@@ -2842,3 +2859,5 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-24, B3 done (the branch `gm4-save`):** the world in the save, `save.game` version 3. The characters of GM1
   to GM3 open as they were, on Day 1 in Alderkeep. GM5's battle and GM6's shops can go into the save now ("How it
   works", B3, says how).
+- **2026-12-24, B3b done (the branch `gm4-save`):** the file of a character an earlier version made is kept once beside
+  the new one, as `<slot>.dat.version-<n>` (GM4-90; "How it works", B3, "An older character's file").

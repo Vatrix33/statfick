@@ -297,6 +297,9 @@ versioned.
   `saves/<name>.dat` and `saves/<name>.dat.bak`, the names under the path rule (Q4), at most 100
   characters (Q40); the engine lists the folder, there's no fixed count, and the slot screen is the
   port's. Not compressed. A slot can be deleted: its save and backup go, files kept aside stay (Q41).
+- **A save of an earlier version** is kept once (the user's GM4-90, 2026-12-24, "Keep it once"): before the slot is
+  first written in this version, the file as it is is copied to `<name>.dat.version-<n>` beside it, by the version of
+  the save's own record; never overwritten, never read, and by hand renamed back to `<name>.dat` the save again.
 - **A save file:** a 48-byte header (magic `SVSV`, file format version, payload length, the payload's
   SHA-256; Q38), then the payload, a record (its type and version table, then the fields) through the
   serializer. Written to a temporary file in the same folder, flushed to disk, then put in place with
@@ -1095,24 +1098,26 @@ Namespace `Statventure.Storage`. Tests: `Tests/Statventure.Tests/Storage/`, data
   format version above 1, a record version newer than the engine's or of another record type, or a
   file the system won't let it read), each with its problem in words. Reading never throws for what
   the file holds.
-- **Slots** (`SaveSlots`; Q15–Q17, Q39–Q41): names one path-rule name, no `/`, at most 100 characters
-  (`NameProblem`, `IsValidName`; every call checks: `ArgumentException`). `List()` gives the slots
-  whose save or backup is in `saves/` (other files, such as `.tmp`, `.damaged` and names outside the
-  rule, aren't slots) in ordinal order, with which files are there and the last write time.
-  `Save(name, value)` serializes at once (a value its declaration refuses throws there) and hands the
-  file to the writer, which writes `<name>.dat.tmp` (flushed to disk) and then, by the save it would
-  replace: none, a move into place (a backup that is there stays); readable, the backup checked first
-  (damaged or unreadable: kept aside as `<name>.dat.bak.damaged…`), then `File.Replace(temporary, save,
-  backup)`; damaged or unreadable, `File.Replace(temporary, save, <name>.dat.damaged…)`, which keeps it
-  aside in the same call and leaves the backup alone (Q39). Kept-aside names: `.damaged`, else
-  `.damaged-2`, `-3` …, the first nothing has. `Load<T>(name)` changes no file: a `SaveSlotReading<T>`
-  with the save's reading and, when that isn't readable, the backup's (Q17: nothing loaded; "use the
-  backup" is saving `Backup.Value` into the slot, "start new" saving a new record). `List`, `Load` and
-  `Exists` wait for the slot's pending save. `Delete(name)` drops a pending save, waits for one being
-  written, and deletes the save, the backup and a stale `.tmp`, not files kept aside (Q41). A stale
-  `.tmp` left by a crash is never read and is written over by the slot's next save; a save missing
-  beside its backup (deleted by hand: .NET's `File.Replace` never leaves the save missing on Linux)
-  loads nothing and reports the backup, and the next save leaves that backup as it is.
+- **Slots** (`SaveSlots`; Q15–Q17, Q39–Q41): names one path-rule name, no `/`, at most 100 characters (`NameProblem`,
+  `IsValidName`; every call checks: `ArgumentException`). `List()` gives the slots whose save or backup is in `saves/`
+  (other files, such as `.tmp`, `.damaged`, `.version-2` and names outside the rule, aren't slots) in ordinal order,
+  with which files are there and the last write time. `Save(name, value)` serializes at once (a value its declaration
+  refuses throws there) and hands the file to the writer, which writes `<name>.dat.tmp` (flushed to disk) and then, by
+  the save it would replace: none, a move into place (a backup that is there stays); readable, the backup checked first
+  (damaged or unreadable: kept aside as `<name>.dat.bak.damaged…`), then `File.Replace(temporary, save, backup)`;
+  damaged or unreadable, `File.Replace(temporary, save, <name>.dat.damaged…)`, which keeps it aside in the same call and
+  leaves the backup alone (Q39). Before all that, a readable save of an earlier version (any record in its type table
+  older than the engine's: `SaveReading.IsOlder`) is copied to `<name>.dat.version-<n>` through the temporary file, and
+  so is such a backup, unless a kept file has the same versions already; `-2`, `-3` … when something else has the name
+  or the versions inside differ (GM4-90, 2026-12-24). A copy that fails fails the write, with the save and the backup
+  untouched. Kept-aside names: `.damaged`, else `.damaged-2`, `-3` …, the first nothing has. `Load<T>(name)` changes no
+  file: a `SaveSlotReading<T>` with the save's reading and, when that isn't readable, the backup's (Q17: nothing loaded;
+  "use the backup" is saving `Backup.Value` into the slot, "start new" saving a new record). `List`, `Load` and `Exists`
+  wait for the slot's pending save. `Delete(name)` drops a pending save, waits for one being written, and deletes the
+  save, the backup and a stale `.tmp`, not files kept aside or of an earlier version (Q41). A stale `.tmp` left by a
+  crash is never read and is written over by the slot's next save; a save missing beside its backup (deleted by hand:
+  .NET's `File.Replace` never leaves the save missing on Linux) loads nothing and reports the backup, and the next save
+  leaves that backup as it is.
 - **Settings** (`GameStorage.LoadSettings(version, upgrades)`, `Settings`; Q18, Q42, Q43): the file
   is read into a `JsonObject` that keeps every key in its order (a byte order mark allowed; comments,
   trailing commas and repeated keys not); it must be an object with a whole-number `version` from 1 up

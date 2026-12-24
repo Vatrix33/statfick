@@ -918,7 +918,7 @@ public class GameSessionTests
         Assert.Equal(["slots", "opened"], player.Events);
         Assert.Equal(opened, player.Read("ser-alrik").Value);
         Assert.Equal(file, player.Bytes("ser-alrik", ".dat.bak"));
-        // (That backup lasts until the next write: World.md, B3, "An older character's file".)
+        // (That backup lasts until the next write; the copy AnOlderCharactersFileIsKeptOnce looks at stays.)
         // The game ends there and then (nothing is left, no more is saved) and is started again.
         var written = player.Bytes("ser-alrik");
         player.Start();
@@ -931,6 +931,108 @@ public class GameSessionTests
         player.Session.Leave();
         Assert.Equal(written, player.Bytes("ser-alrik"));
         Assert.Equal(written, player.Bytes("ser-alrik", ".dat.bak"));
+    }
+
+    /// <summary>
+    /// The user's GM4-90: the file an earlier version of the game wrote is kept once, beside the slot under its own name, however often the
+    /// character is written; renamed back by hand it opens as before. Nothing that lists the slots takes it for one.
+    /// </summary>
+    [Theory]
+    [InlineData("ser-alrik", ".dat.version-1")]
+    [InlineData("ser-alrik-new-hero", ".dat.version-2")]
+    [InlineData("ser-alrik-played", ".dat.version-2")]
+    [InlineData("ser-alrik-geared", ".dat.version-2")]
+    public void AnOlderCharactersFileIsKeptOnce(string fixture, string extension)
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", fixture, ".rec"));
+        player.Put("ser-alrik", ".dat", file);
+        // The list of characters reads it and changes nothing.
+        Assert.False(player.Session.Slots().Single().Damaged);
+        Assert.Equal(["ser-alrik.dat"], player.Files());
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        var opened = player.Session.Current!;
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+        // Played on, left, the game started again: always the first file.
+        foreach (var gold in new[] { 11, 12, 13 })
+        {
+            player.Session.Change(s => s with { Hero = s.Hero with { Purse = s.Hero.Purse with { Gold = gold } } });
+            player.Written();
+        }
+        player.Session.Leave();
+        player.Start();
+        string[] files = ["ser-alrik.dat", "ser-alrik.dat.bak", "ser-alrik" + extension];
+        Assert.Equal(files, player.Files());
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+        Assert.NotEqual(file, player.Bytes("ser-alrik", ".dat.bak"));
+
+        // One character, not a damaged one; a second of the name is the second.
+        var slot = Assert.Single(player.Session.Slots());
+        Assert.Equal(("ser-alrik", false), (slot.Slot, slot.Damaged));
+        player.Session.New("Ser Alrik");
+        Assert.Equal("ser-alrik-2", player.Session.CurrentSlot);
+        player.Session.Delete("ser-alrik-2");
+
+        // By hand: the kept file renamed to the slot's.
+        player.Written();
+        File.Move(player.SaveFile("ser-alrik", extension), player.SaveFile("ser-alrik"), overwrite: true);
+        player.Start();
+        Assert.Equal(file, player.Bytes("ser-alrik"));
+        Assert.True(player.Session.Open("ser-alrik").Opened);
+        Assert.Equal(opened with { World = player.Session.Current!.World }, player.Session.Current);
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+
+        // Deleting the character leaves it, as it leaves a damaged file; it takes no name from a new one.
+        player.Session.Delete("ser-alrik");
+        Assert.Equal(["ser-alrik" + extension], player.Files());
+        Assert.Empty(player.Session.Slots());
+        player.Session.New("Ser Alrik");
+        Assert.Equal("ser-alrik", player.Session.CurrentSlot);
+        Assert.Equal(file, player.Bytes("ser-alrik", extension));
+    }
+
+    [Fact]
+    public void AnOlderBackupThatIsUsedIsKeptToo()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", "ser-alrik-played", ".rec"));
+        var damaged = Damaged("Ser Alrik");
+        player.Put("ser-alrik", ".dat", damaged);
+        player.Put("ser-alrik", ".dat.bak", file);
+        Assert.Equal(BackupState.Readable, player.Session.Open("ser-alrik").Backup);
+        player.Session.UseBackup("ser-alrik");
+        player.Session.Leave();
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.version-2"));
+        Assert.Equal(damaged, player.Bytes("ser-alrik", ".dat.damaged"));
+    }
+
+    /// <summary>
+    /// The copy can't be made (a full disk): the character's file stays as it was and the write is an error in the log, as every write that
+    /// fails; the game goes on with the character, and the next change tries again.
+    /// </summary>
+    [Fact]
+    public void AnOlderCharacterThatCantBeKeptIsntWrittenOver()
+    {
+        using var world = new TestWorld();
+        using var player = new Player(world.Data);
+        var file = Statventure.Storage.SaveFile.Wrap(LibraryRecords.Read("save.game", "ser-alrik-played", ".rec"));
+        player.Put("ser-alrik", ".dat", file);
+        player.Storage.Saves.BeforeKeeping = _ => throw new IOException("No space left on device");
+        var log = GameTesting.CaptureLog(() =>
+        {
+            Assert.True(player.Session.Open("ser-alrik").Opened);
+            player.Written();
+        });
+        Assert.Contains($"Error [Storage] writing {player.SaveFile("ser-alrik")} failed: No space left on device", log);
+        Assert.Equal(["ser-alrik.dat"], player.Files());
+        Assert.Equal(file, player.Bytes("ser-alrik"));
+        Assert.NotNull(player.Session.Current!.World);
+        player.Storage.Saves.BeforeKeeping = null;
+        player.Session.Change(s => s with { Hero = s.Hero with { Purse = s.Hero.Purse with { Gold = 77 } } });
+        Assert.Equal(77, player.Read("ser-alrik").Value.Hero.Purse.Gold);
+        Assert.Equal(file, player.Bytes("ser-alrik", ".dat.version-2"));
     }
 
     /// <summary>
