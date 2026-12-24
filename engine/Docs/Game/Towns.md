@@ -113,6 +113,13 @@ other options, and where to change it:
 | GM6-49 | The window's new lines (B4) | "You have learned every recipe here. New goods bring others.", "You know all 62 recipes.", "One recipe you don't know yet. …", "Every common ingredient. This region has no rarer ones of its own.", "1 other potion or poison, …", "Sold out" in the details | other words | `ApothecaryMarkup` |
 | GM6-50 | How low the pot may get (B4) | 160 px, 108 px in a window up to 700 px high: Brew shows without scrolling | 160 px always, Brew then below the fold in a small window | `apothecary.css` |
 | GM6-51 | Inks that can't be read in the old window (B4) | light rarity colours on the dark pot, dark green and red for a recipe's counts on parchment | the old ones | `apothecary.css` |
+| GM6-52 | The new total under a part's saving (B3) | "7 Gold · 20 Silver in all" | "Total 7 Gold · 20 Silver"; "then 7 Gold · 20 Silver" | `AnvilMarkup.OptionRow` |
+| GM6-53 | The price in the message when a reforged piece keeps its name (B3) | not said, as GM6-35 is worded | "… for 18 Gold." at its end | `Anvil.Told` |
+| GM6-54 | A part of which only the maker changes, in that message (B3) | "Quenchwood Pommel by Dwarven" | without the maker; every part with its maker | `Anvil.Told` |
+| GM6-55 | The line "Becomes …" when the name stays (B3) | shown, as in the old window | hidden; it names the changed parts instead | `AnvilMarkup.Stage` |
+| GM6-56 | The free slot's words while a piece is chosen (B3) | "Choose a piece from the list", for in a narrow window the list is above | "… on the left" (old) | `AnvilMarkup.EmptyStage` |
+| GM6-57 | A part whose list is open, with the keyboard on it (B3) | the old ember outline alone | the outline and the keyboard's ring | `shop.css` |
+| GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` |
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -184,7 +191,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-- GM6-46 to GM6-51 are built "for now" and wait for the user's word ("Decisions").
+- GM6-46 to GM6-58 are built "for now" and wait for the user's word ("Decisions").
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
@@ -225,7 +232,7 @@ do all of it.
 |---|---|---|---|---|
 | **B1** | **Done 2026-12-23.** Captures of the old windows: every shop, tab and state, the rooms masked ("Step B1") | M | | yes; the PC's Chromium makes the ones the repo keeps |
 | **B2** | **Done 2026-12-23.** The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
-| B3 | The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
+| **B3** | **Done 2026-12-24.** The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
 | **B4** | **Done 2026-12-24.** The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
 | B5 | Use in the pack; the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
 
@@ -748,6 +755,48 @@ rows ask before a click (`PriceLabelOf`, `CanPay`). I looked at 11 of the states
 820 × 600, two of them also at 1.65). Broken on purpose: 107 places in the
 shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 weren't noticed at first, so tests were added for them; now every one is.
 
+### Step B3: the anvil's tab (2026-12-24)
+
+"Reforge" in the Blacksmith's and the Tailor's window, in the old window's markup and classes, over step A5's rules. In
+`Statventure.Game/Screens/Shops/`; the few rules of its own style are in `Assets/UI/styles/shop.css`, "The anvil's tab".
+
+- **`AnvilTab`** is the tab: what lies on the anvil, the parts chosen, which list is open, and the card. It is made with a `ShopFrame`, `TownShops`
+  and a way to answer, and told its `Kind`; the Institute (GM7) and Hearth Home (GM13) can use it as it is. It works out nothing itself: the pieces, the
+  options and the offer are `Anvil`'s, asked again whenever the window is written. What lay there is looked for again each time and taken off when its
+  owner no longer has it. `ShopScreen` empties it when the window opens and when a tab is chosen (T 3); a later shop with an anvil must too.
+- **`AnvilMarkup`** has its rows, the stage and all words.
+- **A cheaper part** (GM6-20) shows its saving, and small under it "7 Gold · 20 Silver in all". Only a staff's or a wand's part can be one, so it is first
+  seen in GM7; the tests open an Institute's anvil for it.
+- **The card** of the part pointed at, else of the one the keyboard is on, lies over the window (GM6-34): under its part as in the old
+  window, above it where there is no room below, moved with it when a panel scrolls or the window's size changes, and hidden
+  while its part is scrolled out of sight. Escape closes a card that can be seen first, then the window.
+- **The keyboard does all of it** (T 7): a piece placed puts the focus on part 2, a part chosen on that part, a reforge on part 2, a piece taken off
+  on the free slot. What the keyboard reaches is scrolled into view, in every shop's window.
+- **What a reforge says when the name stays** (GM6-35) is `Anvil`'s: "Empowered Lumium Greataxe was reforged: Silver Handle, Iron Pommel.", and
+  "Quenchwood Pommel by Dwarven" where only the maker is another.
+
+**Small additions to step B2's window:** `ShopFrame.BeforeEscape`, asked before Escape closes the window; the keyboard's focus scrolled into view there;
+`ShopMarkup.Row` without a price.
+
+**The seams** (on `TownShops`): `Companions` (`ICompanionGear`: `Now`, `Keep`) for GM11, and until then only the hero's own pieces are listed;
+`Reforged`, the counts (GM6-11), which last as long as the character is open until A8 saves them. A reforge changes purse, gear, counts
+and companions in one save.
+
+**Left out, each where it belongs:** the anvil and its sparks (C3: a plain dark box, `.reforge-anvil-art`, has its place), the sounds (C7: a piece placed, a
+reforge done), "15% off here" (GM13), the live pictures of the pieces (GM3).
+
+**What differs from the old window on purpose:** the worn copies and the spare ones have rows of their own (GM6-10); why Reforge is off is always written
+under it, not only in a tooltip (A 21); an option's words use the row's width (T 5); the card isn't cut off (GM6-34); the message when a name
+stays (GM6-35); "Choose a piece from the list", without "on the left", where it isn't in a narrow window.
+
+**Checked.** `ShopReferenceTests`: all 12 captured states of the anvil, at 1 and 1.65, brought about in the port's own window with the same hero and presses; every
+element lies within half a pixel of the old one's and every text says the same, but for what differs on purpose, which is named there; the card
+(cut off in the captures) is held to the old one line by line. `AnvilTabTests`: the tab's own behaviour, the keyboard, the cards at 1440 × 950 and 820 × 600, a
+companion who leaves. `AnvilTests` and `OldAnvilTests`: the new messages (73 of the old game's 109 reforges leave the name as it was). I looked at ten of
+the states beside their pictures (light and dark, 1 and 1.65, 1440 × 950 and 820 × 600) and at an Institute's anvil for the saving. Broken on purpose: 114 places in the code and
+16 of `shop.css`; 17 weren't noticed at first, so tests were added for them or needless code went. Two can't show: forgetting the chosen parts after a reforge (they
+are the piece's own then), and laying the page out before the focus is given (writing the stage already does).
+
 ### Step B4: the Apothecary's window (2026-12-24)
 
 Her five menus over B2's window, in the old window's markup and classes: Potions, Ingredients, Brewing, Recipes, Sell. All in
@@ -813,6 +862,8 @@ Each step that shows or sounds something adds its part here.
 
 - **B2, the shop window:** with a character and Dev Mode on in the settings, start the game with `--run continue --run open-shop=blacksmith` (then
   `tailor`, `general`). Buy with the keyboard until a row says "Sold out": the focus stays, Escape closes. Star something in the pack and sell it: it asks.
+- **B3, the anvil:** as B2's, then the tab "Reforge" (`open-shop=blacksmith`, `tailor`). Only with the keyboard: place a piece, open part 2, choose a part, reforge, take it off.
+  Point at a part: its card is whole, at the window's lower edge too. Escape closes the card, then the window.
 - **B4, the Apothecary:** with a character and Dev Mode on in the settings, `--run continue --run open-apothecary`. Buy Meadowmint, Redcap Berry and Riverreed, go to
   Brewing and brew with the keyboard alone (Tab, Enter): the pot bubbles, the potion is in the pack, the focus stays on Brew, pressing it again says why
   not. Make the window as small as it goes: boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
@@ -830,4 +881,5 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, B2 done** (the same cloud session; not run on Windows or the user's PC): the shop window, Buy and Sell. GM6-43 to GM6-45 answered. What only a mod's
   data can break in the shops mended ("A mod's faults in the shops").
 - **2026-12-24, B4 done** (the same cloud session; not run on Windows or the user's PC): the Apothecary's window. GM6-46 to GM6-51 built for now.
-  Next: B3 (begun), then B5; A7 and A8 wait for GM4.
+- **2026-12-24, B3 done** (the same cloud session; not run on Windows or the user's PC): the anvil's tab at the Blacksmith's and the
+  Tailor's. GM6-52 to GM6-58 built for now. Next: B5's first part, Use in the pack (begun); its rest, A7 and A8 wait for GM4.

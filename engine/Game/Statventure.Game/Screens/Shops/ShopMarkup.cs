@@ -61,7 +61,7 @@ static class ShopMarkup
 
     /// <summary>One line of a list (<c>row</c>, 246): pointed at or focused, it shows its details.</summary>
     /// <param name="meta">Markup; the name and the price are words.</param>
-    /// <param name="price">None: the row has none (a recipe the hero knows).</param>
+    /// <param name="price">None: the row has no place for one (a recipe the hero knows, a piece for the anvil).</param>
     public static string Row(string id, string name, string meta, string? price, string buttons, string className) =>
         $"<article class=\"shop-row {className}\" data-shop-entry=\"{E(id)}\" tabindex=\"0\">{RowInside(name, meta, price, buttons)}</article>";
 

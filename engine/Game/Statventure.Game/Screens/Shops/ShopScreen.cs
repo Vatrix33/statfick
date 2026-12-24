@@ -1,4 +1,5 @@
 using Statventure.Core;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Inventory;
@@ -9,7 +10,8 @@ namespace Statventure.Game.Screens.Shops;
 
 /// <summary>
 /// The Blacksmith's, the Tailor's and the General Store's window (GM6 step B2; Docs/Game/Towns.md, "How it works"; the old
-/// <c>shop.js</c>): Buy and Sell over <see cref="TownShops"/> in a <see cref="ShopFrame"/>, opened by
+/// <c>shop.js</c>): Buy and Sell over <see cref="TownShops"/> in a <see cref="ShopFrame"/>, and Reforge at the first two's
+/// anvils (<see cref="AnvilTab"/>, step B3), opened by
 /// <c>open-shop &lt;blacksmith|tailor|general&gt;</c>, which the map's buttons run (GM4); without a map only Dev Mode can. A
 /// purchase takes what was shown (GM6-P4), a sale asks when the rule says so (GM6-7), and goods that change while the
 /// window is open are shown at once and said (GM6-3). The window shuts when the hero can't trade here any more.
@@ -22,13 +24,14 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
     /// <summary>The shops' windows' sheet in <c>ui.pak</c>.</summary>
     public const string Stylesheet = "ui/styles/shop";
 
-    const string BuyTab = "buy", SellTab = "sell";
+    const string BuyTab = "buy", SellTab = "sell", ReforgeTab = "reforge";
 
     static readonly IReadOnlyDictionary<string, ShopKind> Kinds = new Dictionary<string, ShopKind>
         { ["blacksmith"] = ShopKind.Blacksmith, ["tailor"] = ShopKind.Tailor, ["general"] = ShopKind.General };
 
     GameParts? _parts;
     ShopFrame? _frame;
+    AnvilTab? _anvil;
     UiElement? _bulk;
     ShopKind _kind = ShopKind.General;
     ShopPlace? _place;
@@ -40,7 +43,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
     /// <summary>The shops behind the window: the game says there what keeps the hero from trading.</summary>
     internal TownShops Towns => towns;
 
-    /// <summary>The window, once attached (for the anvil's tab, step B3, and the tests).</summary>
+    /// <summary>The window, once attached (for the tests).</summary>
     internal ShopFrame Frame => _frame ?? throw new InvalidOperationException("the screen isn't attached");
 
     /// <summary>The item pictures (GM3-P36): none until the live views; a test's own.</summary>
@@ -59,12 +62,21 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         // The details are the inventory's, their pictures' boxes too.
         parts.Ui.UseStylesheet(InventoryScreen.Stylesheet);
         parts.Ui.UseStylesheet(Stylesheet);
-        var frame = _frame = new ShopFrame(parts.Ui, "shop", "Close shop", "Choose whether to buy or sell", [new(BuyTab, "Buy"), new(SellTab, "Sell")]);
+        var frame = _frame = new ShopFrame(parts.Ui, "shop", "Close shop", "Choose whether to buy or sell", [new(BuyTab, "Buy"), new(SellTab, "Sell"), new(ReforgeTab, "Reforge")]);
+        _anvil = new AnvilTab(parts.Ui, frame, towns, Answer);
         _bulk = Markup.Element("""<button class="shop-bulk-sell" id="shop-sell-unfavorited" type="button" hidden></button>""");
         frame.Toolbar.Append(_bulk);
         _bulk.AddEventListener("click", _ => Sell(SaleScope.Unstarred));
-        frame.TabChosen += _ => Render();
-        frame.RowPointedAt += _ => RenderDetail();
+        frame.TabChosen += _ =>
+        {
+            _anvil.Empty();
+            Render();
+        };
+        frame.RowPointedAt += _ =>
+        {
+            if (frame.Mode != ReforgeTab)
+                RenderDetail();
+        };
         frame.List.AddEventListener("click", Press);
         parts.Ui.Commands.Register(OpenCommand, argument =>
         {
@@ -88,6 +100,10 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         if (!towns.MayTrade)
             return;
         (_kind, _place) = (kind, towns.Place);
+        // Whose anvil it is; the General Store has none.
+        Frame.TabOf(ReforgeTab).Hidden = kind == ShopKind.General;
+        _anvil!.Kind = kind == ShopKind.Tailor ? ForgeAnvil.Tailor : ForgeAnvil.Smith;
+        _anvil.Empty();
         Frame.Open(Render);
         Log.Info("Shops", $"{TradeRules.NameOf(kind)} in {_place!.Name}: {Shown()}");
     }
@@ -135,6 +151,11 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         _bulk.SetAttribute("title", title);
         if (hadFocus && unstarred.Count == 0)
             Frame.TabOf(Frame.Mode).Focus();
+        if (Frame.Mode == ReforgeTab)
+        {
+            _anvil!.Render();
+            return;
+        }
         Frame.Previewed ??= entries.FirstOrDefault()?.Item;
         var rows = entries.Select(entry => selling ? ShopMarkup.SellRow(entry, state) : ShopMarkup.BuyRow(entry, state));
         Frame.ShowList(selling ? "Your pack" : ShopMarkup.ListTitle(_kind),
@@ -222,7 +243,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
             Answer(sale.Message, sale.Count > 0);
     }
 
-    /// <summary>What the shop says to a purchase or a sale. (Coins for both are step C7's sounds.)</summary>
+    /// <summary>What the shop says to a purchase, a sale or a reforge. (Coins and the hammer are step C7's sounds.)</summary>
     void Answer(string message, bool done)
     {
         Frame.Say(message, done ? "success" : "error");

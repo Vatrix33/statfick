@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
@@ -11,7 +12,7 @@ namespace Statventure.Game.Tests;
 /// form in Tools/OldGameOracle/shared/town/visit.cjs): the same clicks, and after each the purse, the pack, what is worn, the
 /// favourites, the companions' gear, the status line, and where the visit looks, what the window reads.
 /// </summary>
-public class OldAnvilTests
+public partial class OldAnvilTests
 {
     const string OneAnvil = "T 3: the open shop's anvil works, not the one made last";
     const string OneHand = "T 6, GM6-10: of two equal swords in both hands only the chosen one is reforged, for the one price paid";
@@ -34,7 +35,7 @@ public class OldAnvilTests
     public void ReforgingGoesAsInTheOldTowns()
     {
         var wrong = new List<string>();
-        var (steps, reforged, bows, refused, looks) = (0, 0, 0, 0, 0);
+        var (steps, reforged, bows, refused, looks, sameNames) = (0, 0, 0, 0, 0, 0);
         var cases = OldGameReference.Load("town-anvil").Cases;
         Assert.Equal(71, cases.Count);
         foreach (var (input, output) in cases)
@@ -56,6 +57,7 @@ public class OldAnvilTests
             bows += visit.Party.Counts.Bows;
             refused += visit.Refused;
             looks += visit.Looks;
+            sameNames += visit.SameNames;
             Assert.Equal((name, visit.Done, visit.BowsDone), (name, visit.Party.Counts.Items, visit.Party.Counts.Bows));
             var differs = string.Join(", ", told.Select(one => one.Key));
             var (why, expected) = OnPurpose.GetValueOrDefault(name, ("", ""));
@@ -64,7 +66,7 @@ public class OldAnvilTests
         }
         Assert.True(wrong.Count == 0, $"{wrong.Count} lines\n" + string.Join("\n", wrong));
         Assert.True(OnPurpose.Keys.All(name => cases.Any(one => one.Input.GetProperty("name").GetString() == name)));
-        Assert.Equal((765, 109, 8, 18, 60), (steps, reforged, bows, refused, looks));
+        Assert.Equal((765, 109, 8, 18, 60, 73), (steps, reforged, bows, refused, looks, sameNames));
     }
 
     /// <summary>A visit played on the port's rules by what the window will do: what lies on the anvil, which list is open, the parts chosen.</summary>
@@ -77,6 +79,7 @@ public class OldAnvilTests
         public int BowsDone { get; private set; }
         public int Refused { get; private set; }
         public int Looks { get; private set; }
+        public int SameNames { get; private set; }
 
         readonly Dictionary<string, JsonElement> _old = [];
         readonly Dictionary<string, Dictionary<string, JsonElement>> _oldCompanions = [];
@@ -160,6 +163,12 @@ public class OldAnvilTests
                         break;
                     var result = _anvil!.Reforge(Party, _piece, _parts);
                     (saidHere, refusedHere) = (result.Message, !result.Success);
+                    // Where the name stayed, the port names the changed parts instead (GM6-35; which, AnvilTests holds).
+                    if (SameName().Match(said) is { Success: true } same && saidHere.StartsWith(same.Groups[1].Value + " was reforged: ", StringComparison.Ordinal))
+                    {
+                        said = saidHere;
+                        SameNames++;
+                    }
                     Refused += result.Success ? 0 : 1;
                     if (result.Success)
                     {
@@ -264,4 +273,7 @@ public class OldAnvilTests
             return string.Join("\n    ", rows.Prepend(stage));
         }
     }
+
+    [GeneratedRegex(@"^(.+) was reforged into \1 for .+\.$")]
+    private static partial Regex SameName();
 }

@@ -78,8 +78,8 @@ machine without a GPU can make; every design doc has its steps with what each ne
   screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8), the battle's screen (C2). **Next:** A10 (the enemies' judgement)
   and C4 (the stage), both begun, then C3 (the log). GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
-  buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the Apothecary's window (B4). **Next:** B3
-  (the anvil's tab, begun). GM6-46 and after are built for now and wait for the user.
+  buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
+  Apothecary's window (B4). **Next:** Use in the pack (B5's first part, begun). GM6-46 and after are built for now and wait for the user.
   Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -5898,10 +5898,18 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   mod's data can trigger is mended the same day (`Towns.md`, "A mod's faults in the shops"); what is the user's to decide is asked, and answered the same day (GM6-25 to GM6-42).
 - **GM5 step A6 (2026-12-23, the same cloud session).** The elements' twelve statuses and twelve reactions, as records a mod can change, and their
   rules, rules only: no spell brings them before GM7. `Docs/Game/Combat.md`, "Step A6".
-
 - **GM6 step B2 (2026-12-23, the same cloud session).** The shop window: Buy and Sell for the Blacksmith, the Tailor and the General Store, held to
   the old one's 23 captured states within half a pixel. Opened in Dev Mode until GM4's map does. The engine paints the layers of flex and grid
   items by their CSS `order` now, as Chromium. GM6-43 to GM6-45 answered. `Docs/Game/Towns.md`, "Step B2".
+- **GM5 step A8 (2026-12-24, the same cloud session, at night).** What classes are made of, as records: passives, skills, guards, duels, foretelling, and the
+  battle's side of each; GM8 fills them. `Docs/Game/Combat.md`, "Step A8".
+- **GM5 step C2 (2026-12-24, the same cloud session, at night).** The battle's screen: playable from start to end without figures, log and sound, held to the
+  old screen's captures; Dev Mode's combat test. Two engine mends with it: transparent border sides keep their width, no transition to or
+  from a keyword. `Docs/Game/Combat.md`, "Step C2".
+- **GM6 steps B3 and B4 (2026-12-24, the same cloud session, at night).** The anvil's tab at the Blacksmith's and the Tailor's (12 captured states), and the
+  Apothecary's window with the cauldron (22 of her 23). `Docs/Game/Towns.md`, "Step B3", "Step B4".
+- **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
+  GM6-46 and after in `Towns.md`) until the user has answered it.
 
 ## Milestones
 

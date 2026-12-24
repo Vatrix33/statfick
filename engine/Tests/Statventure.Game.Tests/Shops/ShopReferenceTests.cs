@@ -14,8 +14,8 @@ using Statventure.UI.Dom;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The port's shop window against the old one (GM6 step B2; Docs/Game/Towns.md, "How it works"): every state of Buy and Sell
-/// that step B1 captured in Chromium (<c>Golden/town-ui[@1.65].json.gz</c>) is brought about in the port's own window, with the
+/// The port's shop window against the old one (GM6 steps B2 and B3; Docs/Game/Towns.md, "How it works"): every state of Buy, Sell
+/// and Reforge that step B1 captured in Chromium (<c>Golden/town-ui[@1.65].json.gz</c>) is brought about in the port's own window, with the
 /// same hero and the same goods, and every element lies where the old one lay and every text says the same. What the port changes
 /// is named: for all states in <see cref="Compare"/>, <see cref="LikeTheOld"/> and <see cref="OldMessageLine"/>, for one state in its
 /// <see cref="Scene.Says"/>.
@@ -33,6 +33,14 @@ public partial class ShopReferenceTests
         /// <summary>The state whose list the goods are read from, where a purchase changed this one's.</summary>
         public string? Shelf { get; init; }
 
+        /// <summary>Nothing worn.</summary>
+        public bool Bare { get; init; }
+
+        public GearOwner[] Companions { get; init; } = [];
+
+        /// <summary>The state whose elements' places are compared, where this one's are off for a reason that is gone.</summary>
+        public string? Places { get; init; }
+
         /// <summary>What a class adds to a sale, in percent (GM8).</summary>
         public double Salesman { get; init; }
 
@@ -49,6 +57,10 @@ public partial class ShopReferenceTests
     const string OneLess = "9 weapons and armor pieces are on the racks. Staffs and wands are sold at the Magic Tower. Clothing is the Tailor's. → 8 weapons and armor pieces are on the racks. Staffs and wands are sold at the Magic Tower. Clothing is the Tailor's.";
 
     static readonly Scene SmithSells = new("blacksmith", "sell") { Pack = ShopWindow.Arms, Favourites = [ShopWindow.Dagger, ShopWindow.Shield] };
+
+    // The two swords that the old anvil put in one row are two (GM6-10), so the pack has no second one here.
+    static readonly Scene Anvil = new("blacksmith", "reforge") { Pack = ShopWindow.Arms };
+    static readonly Scene Placed = Anvil with { Then = w => w.Lay(ShopWindow.Bow) };
 
     static readonly Dictionary<string, Scene> Scenes = new()
     {
@@ -87,9 +99,93 @@ public partial class ShopReferenceTests
         ["smith-small"] = new("blacksmith"),
         ["smith-sell-small"] = SmithSells,
         ["smith-sell-narrow"] = SmithSells,
+        ["anvil-empty"] = Anvil,
+        ["anvil-pieces"] = Anvil with
+        {
+            Pack = [.. ShopWindow.Arms.Skip(1)], Companions = [ShopWindow.Mira, ShopWindow.Torvald], Then = w => w.Press("[data-reforge-slot]"),
+            // The spare one has a row of its own (GM6-10).
+            Says = [" Your pack · equipped · ×2 →  Your pack · equipped"],
+        },
+        ["anvil-nothing"] = Anvil with { Bare = true, Pack = [ShopWindow.Robe], Then = w => w.Press("[data-reforge-slot]") },
+        ["anvil-placed"] = Placed,
+        // The old card was cut off by the panel and gave it a scrollbar; the port's lies over the window (GM6-34), and is TheCardIsTheOldOne's.
+        ["anvil-card"] = Placed with
+        {
+            Places = "anvil-placed",
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Bow);
+                w.Q(ShopWindow.Part(0)).Focus();
+            },
+        },
+        ["anvil-options"] = Anvil with
+        {
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Bow);
+                w.Press(ShopWindow.Part(1));
+            },
+        },
+        ["anvil-options-dark"] = Anvil with
+        {
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Bow);
+                w.Press(ShopWindow.Part(2));
+                w.Q("#shop-stock-list .is-previewed").ScrollIntoView(ScrollAlign.Center);
+            },
+        },
+        ["anvil-chosen"] = Anvil with
+        {
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Bow);
+                w.Choose(1, "Damascus Steel", "Dwarven");
+            },
+        },
+        ["anvil-poor"] = Anvil with
+        {
+            Purse = (59, 3, 0),
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Bow);
+                w.Choose(1, "Damascus Steel", "Dwarven");
+                w.Choose(2, "Golden Thread", "Elven");
+            },
+        },
+        ["anvil-reforged"] = Anvil with
+        {
+            Companions = [ShopWindow.Mira, ShopWindow.Torvald],
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Torvald.Gear.Equipment.PrimaryHand!, "companion-torvald", "PrimaryHand");
+                w.Choose(1, "Reinforced Wood", "Abyss");
+                w.Press("#reforge-button");
+            },
+            // The name stays, so the changed part is told (GM6-35).
+            Says = ["Empowered Lumium Greataxe was reforged into Empowered Lumium Greataxe for 18 Gold. → Empowered Lumium Greataxe was reforged: Reinforced Wood Pommel."],
+        },
+        ["anvil-small"] = Placed with
+        {
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Bow);
+                // The keyboard's focus is on part 2 now, which the port brings into view (fault T 7).
+                (w.Q("#shop-modal .shop-hall").ScrollTop, w.Q("#shop-detail").ScrollTop) = (0, 0);
+            },
+        },
         ["tailor-buy"] = new("tailor"),
         ["tailor-sell-dark"] = new("tailor", "sell") { Pack = [.. ShopWindow.Clothes, ShopWindow.Bow], Favourites = [ShopWindow.Robe] },
         ["tailor-sold"] = new("tailor", "sell") { Pack = ShopWindow.Clothes, Then = w => PressAndAgree(w, $"[data-sell-all-item=\"{ShopWindow.Forged("coat", 1)}\"]") },
+        ["tailor-anvil"] = new("tailor", "reforge")
+        {
+            Pack = ShopWindow.Clothes,
+            Then = w =>
+            {
+                w.Lay(ShopWindow.Robe);
+                w.Press(ShopWindow.Part(2));
+            },
+        },
         ["general-buy"] = new("general"),
         ["general-bought"] = new("general")
         {
@@ -188,10 +284,10 @@ public partial class ShopReferenceTests
     }
 
     [Fact]
-    public void EveryCapturedStateOfBuyAndSellIsHere() => Assert.Equal(
+    public void EveryCapturedStateOfTheThreeShopsIsHere() => Assert.Equal(
         Captures[1].Value.GetProperty("states").EnumerateArray().Select(state => state.GetProperty("name").GetString()!).Where(name => ShopStates().IsMatch(name)), Scenes.Keys);
 
-    [GeneratedRegex("^(smith|tailor|general)-(?!anvil)")]
+    [GeneratedRegex("^(smith|anvil|tailor|general)-")]
     private static partial Regex ShopStates();
 
     // ---------- The port's window ----------
@@ -207,12 +303,18 @@ public partial class ShopReferenceTests
         var (scene, state) = (Scenes[name], Captured(scale, name));
         var viewport = state.GetProperty("viewport");
         var dark = name.EndsWith("-dark", StringComparison.Ordinal);
+        var hero = ShopWindow.Hero(scene.Pack, scene.Favourites, scene.Purse);
+        if (scene.Bare)
+            hero = hero with { Gear = new() { Items = scene.Pack } };
         var w = new ShopWindow(viewport[0].GetSingle(), viewport[1].GetSingle(), scale, dark ? GameTheme.Dark : GameTheme.Light,
-            ShopWindow.Hero(scene.Pack, scene.Favourites, scene.Purse), scene.Place);
+            hero, scene.Place);
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("freeze").GetString()!, "freeze");
         w.Document.AddStylesheet(Captures[scale].Value.GetProperty("flat").GetString()!, "flat");
+        if (likeTheOld)
+            w.Document.AddStylesheet(OldOptions, "old options");
         w.Towns.Carriage = new ShopWindow.Horse();
         w.Towns.Bonuses = new(SalePercent: scene.Salesman);
+        w.Towns.Companions = new ShopWindow.Party(scene.Companions);
         if (scene.Tab == "buy")
             w.Stock(scene.Shop switch { "blacksmith" => ShopKind.Blacksmith, "tailor" => ShopKind.Tailor, _ => ShopKind.General }, GoodsOf(Captured(scale, scene.Shelf ?? name)));
         else
@@ -224,20 +326,23 @@ public partial class ShopReferenceTests
             w.Press($"#shop-{scene.Tab}-mode");
         scene.Then?.Invoke(w);
         if (likeTheOld)
-            LikeTheOld(w, scene.Shop, state);
+            LikeTheOld(w, state);
         w.H.Frame();
         return w;
     }
 
     /// <summary>
-    /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the Reforge tab (step B3
-    /// brings it; one that does nothing holds its place), the words about the next goods (a countdown now, GM6-26, shorter than the
-    /// old line), why nothing can be sold at once, which the button says itself (GM6-43), and the line for messages.
+    /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
+    /// goods (a countdown now, GM6-26, shorter than the old line), why nothing can be sold at once, which the button says itself
+    /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), and the line for messages.
     /// </summary>
-    static void LikeTheOld(ShopWindow w, string shop, JsonElement state)
+    static void LikeTheOld(ShopWindow w, JsonElement state)
     {
-        if (shop != "general")
-            w.Q("#shop-mode-tabs").Append("button", null, "Reforge");
+        // In a narrow window the list isn't on the left.
+        if (w.S.Find("[data-reforge-slot]") is { TextContent: "Choose a piece from the list" } slot)
+            slot.TextContent = "Choose a piece from the list on the left";
+        if (w.S.Find(".reforge-reason") is { TextContent: "Choose a new part first." } reason)
+            reason.Remove();
         Assert.Equal("New goods in 2 hours", w.Q("#shop-refresh").TextContent);
         w.Q("#shop-refresh").TextContent = Refresh().Match(state.GetProperty("markup").GetString()!).Groups[1].Value;
         if (w.Q("#shop-sell-unfavorited") is { TextContent: "No non-favorites to sell" } nothing)
@@ -245,6 +350,9 @@ public partial class ShopReferenceTests
         if (w.Q("#shop-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
     }
+
+    /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5).</summary>
+    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; }";
 
     [GeneratedRegex("id=\"shop-refresh\">([^<]+)<")]
     private static partial Regex Refresh();
@@ -266,7 +374,7 @@ public partial class ShopReferenceTests
     /// The differences between the old window and the port's (<paramref name="mine"/>, the open window's layer): elements in their order, where they lie (within half a CSS px, as
     /// the layout's own reference tests), and the texts; those that say something else go to <paramref name="says"/>. What the
     /// port has otherwise in every state: a picture box where the old window had a drawing, and an artifact's picture and its badge
-    /// once (GM6-32).
+    /// once (GM6-32); a part's card isn't in the part (<see cref="TheCardIsTheOldOne"/>).
     /// </summary>
     internal static List<string> Compare(OldPage old, UiElement mine, List<string> says)
     {
@@ -337,7 +445,7 @@ public partial class ShopReferenceTests
         static string Says(RectF r) => string.Create(CultureInfo.InvariantCulture, $"{r.X:0.##} {r.Y:0.##} {r.Width:0.##} × {r.Height:0.##}");
 
         static float Off(RectF a, RectF b) => new[] { a.X - b.X, a.Y - b.Y, a.Width - b.Width, a.Height - b.Height }.Max(MathF.Abs);
-        static List<UiElement> Shown(UiElement element) => [.. element.ElementChildren.Where(child => !child.Hidden)];
+        static List<UiElement> Shown(UiElement element) => [.. element.ElementChildren.Where(child => !child.Hidden && !child.HasClass("reforge-part-card"))];
         static List<UiText> Words(UiElement element) => [.. element.Children.OfType<UiText>().Where(text => !string.IsNullOrWhiteSpace(text.Text))];
     }
 
@@ -347,8 +455,37 @@ public partial class ShopReferenceTests
     {
         using var w = Show(scale, name);
         var says = new List<string>();
-        var problems = Compare(new OldPage(Captured(scale, name)), w.Q("#shop-modal"), says);
+        var problems = Compare(new OldPage(Captured(scale, Scenes[name].Places ?? name)), w.Q("#shop-modal"), says);
         Assert.True(problems.Count == 0, $"{name}: {problems.Count} differences\n" + string.Join("\n", problems.Take(20)) + "\nsays: " + string.Join("\n", says));
         Assert.Equal(Scenes[name].Says, says);
+    }
+
+    /// <summary>The main part's card says what the old one said, as large and as far below its part (GM6-34: but whole, over the window).</summary>
+    [Theory]
+    [InlineData(1f)]
+    [InlineData(1.65f)]
+    public void TheCardIsTheOldOne(float scale)
+    {
+        using var w = Show(scale, "anvil-card", likeTheOld: false);
+        var old = new OldPage(Captured(scale, "anvil-card"));
+        var was = old.Window.Descendants().Single(e => e.HasClass("reforge-part-card"));
+        var card = w.Q(".reforge-part-card");
+        Assert.Equal(was.ElementChildren.Select(line => (line.Tag, line.TextContent)), card.ElementChildren.Select(line => (line.Tag, line.TextContent)));
+        // The old panel's scrollbar made the part, and with it the card, narrower.
+        var zoom = w.Document.Zoom;
+        RectF Now(UiElement element) => LaidOut.ElementRect(element) is var r ? new(r.X / zoom, r.Y / zoom, r.Width / zoom, r.Height / zoom) : default;
+        var (part, oldPart) = (Now(w.Q(ShopWindow.Part(0))), old[was.Parent!][0]);
+        void Same(float expected, float now, string what) => Assert.True(MathF.Abs(expected - now) <= 0.5f, $"{what}: {now}, was {expected}");
+        foreach (var (line, theirs) in card.ElementChildren.Prepend(card).Zip(was.ElementChildren.Prepend(was)))
+        {
+            var (now, then) = (Now(line), old[theirs][0]);
+            Same(then.X - oldPart.X, now.X - part.X, $"{line.Tag}'s left");
+            Same(then.Y - oldPart.Y, now.Y - part.Y, $"{line.Tag}'s top");
+            Same(oldPart.Width - then.Width, part.Width - now.Width, $"{line.Tag}'s width");
+            Same(then.Height, now.Height, $"{line.Tag}'s height");
+        }
+        var lines = LaidOut.TextFragments(w.Document);
+        foreach (var (words, theirs) in card.ElementChildren.Zip(was.ElementChildren))
+            Same(old[theirs.Children[0]].Single().Width, lines[(UiText)words.Children[0]].Single().Width / zoom, $"the words of {words.Tag}");
     }
 }

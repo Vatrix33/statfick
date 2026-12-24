@@ -52,6 +52,13 @@ sealed class ShopFrame
                 ShowTab(tab.Key);
                 TabChosen?.Invoke(tab.Key);
             });
+        // What the keyboard reaches is brought into view, as a browser's focus does and the engine's doesn't; a list written again
+        // stays where it was.
+        Layer.AddEventListener("focusin", e =>
+        {
+            if (!_givingFocusBack && e.Target is { } reached && reached.Matches(":focus-visible"))
+                reached.ScrollIntoView(ScrollAlign.Nearest);
+        }, capture: true);
         List.AddEventListener("mouseover", Point);
         List.AddEventListener("focusin", Point);
         // However it was closed, no picture goes on turning behind it.
@@ -116,6 +123,9 @@ sealed class ShopFrame
     /// <summary>The item pictures (GM3-P36): none until the live views.</summary>
     public IItemViews Views { get; set; } = NoItemViews.Instance;
 
+    /// <summary>What Escape does before it closes the window (an open card goes first); true when it did something.</summary>
+    public Func<bool>? BeforeEscape { get; set; }
+
     /// <summary>A tab was pressed and is shown.</summary>
     public event Action<string>? TabChosen;
 
@@ -132,7 +142,11 @@ sealed class ShopFrame
         Say("");
         ShowTab(_tabs[0].Key);
         write();
-        _ui.Windows.Open(Layer);
+        _ui.Windows.Open(Layer, escape: () =>
+        {
+            if (BeforeEscape?.Invoke() != true)
+                Close();
+        });
     }
 
     public void Close() => _ui.Windows.Close(Layer);

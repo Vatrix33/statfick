@@ -308,7 +308,7 @@ the user and wait for their go-ahead before starting the next one.
   step A4: buying and selling, `TradeRules`; step A5: the anvil at work, `Anvil`, over `Forge/ForgeRules.Reforge.cs`; step A6: the Apothecary, `AlchemyRules`, `Cauldron`,
   and `Items/PotionRules`) and the
   records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
-  The shops' windows (steps B2, B4) are `Game/Statventure.Game/Screens/Shops/`, opened in Dev Mode by the commands
+  The shops' windows (steps B2 to B4) are `Game/Statventure.Game/Screens/Shops/`, opened in Dev Mode by the commands
   `open-shop <blacksmith|tailor|general>` and `open-apothecary`.
   The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 58 states, which
   `TownReferenceTests` reads (`Golden/town-*`).
