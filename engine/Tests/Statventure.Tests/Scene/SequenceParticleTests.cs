@@ -45,10 +45,12 @@ public class SceneEmitterTests
     [InlineData(.95, 10)]
     [InlineData(2, 10)]
     [InlineData(-.5, 0)]
-    public void AStreamThatEndsReleasesNothingMore(double at, int born)
+    // One of .95 s has nine, the last at .8 s: ended at .92 s, no tenth comes of it.
+    [InlineData(.92, 9, .95f)]
+    public void AStreamThatEndsReleasesNothingMore(double at, int born, float duration = 1)
     {
         var scene = NewScene();
-        var emitter = scene.Root.Add("fx").Attach(new SceneEmitter(Emitters.Still(life: 5)) { Burst = 2, Rate = 10, Duration = 1 });
+        var emitter = scene.Root.Add("fx").Attach(new SceneEmitter(Emitters.Still(life: 5)) { Burst = 2, Rate = 10, Duration = duration });
         emitter.Time = at;
         scene.Advance(0);
         var before = scene.View.Particles.ToList();
