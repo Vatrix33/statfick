@@ -146,10 +146,14 @@ public partial class OldStoryTests
         ("a battle is over with the last fall", "enemy 1 be stunned and lose own turn"),
     ];
 
+    /// <summary>What no sentence may be, whatever happens: an id in it, "You attacks", "1 turns", "a 80", a number that is none, no full stop.</summary>
+    [GeneratedRegex(@"(enemy|ally|summon|item|status|artifact|weapon|armor|consumable)-[a-z0-9]|player|\b[Yy]ou (\w*[^s\W]s|is)\b|[Yy]ou's|\b1 (turns|allies|charges)\b|\ba (8|11|18)\d* |\ban (?!8|11|18)\d|  |NaN|∞|\d\.\d{3}|[^.!]$")]
+    private static partial Regex Broken();
+
     [Fact]
     public void TheLogTellsWhatTheOldOneTold()
     {
-        var (wrong, told) = (new List<string>(), new List<string>());
+        var (wrong, told, broken) = (new List<string>(), new List<string>(), new HashSet<string>());
         foreach (var module in new[] { "battle-turns", "battle-blows", "battle-items", "battle-rewards", "battle-classes", "battle-skills" })
         {
             var (lines, same) = (0, 0);
@@ -157,6 +161,8 @@ public partial class OldStoryTests
             foreach (var (scene, battle, happened, log) in Steps(module))
             {
                 var ours = BattleStory.Tell(battle, happened).Select(line => Bare(line.Text)).ToList();
+                // (The recorded scenes call what they lay on somebody "Scene defense-percent".)
+                broken.UnionWith(BattleStory.Tell(battle, happened).Select(line => line.Text).Where(line => Broken().IsMatch(line) && !line.Contains("Scene ")));
                 foreach (var line in log)
                 {
                     lines++;
@@ -171,6 +177,7 @@ public partial class OldStoryTests
             }
             told.Add($"{module}: {same} of {lines} lines, {string.Join(", ", otherwise.Select(one => $"{one.Key} {one.Value}"))}");
         }
+        Assert.Equal([], broken);
         Assert.True(wrong.Count == 0, $"{wrong.Count} differ\n{string.Join("\n", wrong.Take(60))}\n\n{string.Join("\n", told)}");
         Assert.Equal("""
             battle-turns: 4915 of 5253 lines, a battle is over with the last fall 1, a battle nobody moves in goes on (fault 19) 4, a summon returns to where it came from 16, an enemy's HP stay unsaid everywhere 6, nothing restored is no line 103, rewards by the mended rules 1, several enemies of one kind are counted 92, the first turn's AP are what there are 15, the way to a settlement (GM4) 3, weapon power "is" higher 9, what a barrier keeps off is told 71, whose side, not who carries the banner 16, words 1
