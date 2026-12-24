@@ -11,7 +11,7 @@ using Statventure.UI.Dom;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The shop window attached as the game attaches it, over the sheet of the captures' hero (GM6 step B1's Ser Alrik, a human
+/// The shops' windows (the Apothecary's too) attached as the game attaches it, over the sheet of the captures' hero (GM6 step B1's Ser Alrik, a human
 /// of Level 30 in Alderkeep at 10:00), with the shops' seams a test sets: the place, the clock, the goods, the carriage.
 /// </summary>
 sealed class ShopWindow : IDisposable
@@ -42,6 +42,9 @@ sealed class ShopWindow : IDisposable
         Screen = new ShopScreen(Towns);
         Screen.Attach(S.Parts);
         Screen.Views = Views;
+        Apothecary = new ApothecaryScreen(Towns);
+        Apothecary.Attach(S.Parts);
+        Apothecary.Views = Views;
         SheetHeroes.Open(S, "Ser Alrik", hero ?? Hero(), SheetHeroes.Look("human"));
         Towns.Place = place ?? Alderkeep;
         Towns.Minutes = 600;
@@ -51,6 +54,10 @@ sealed class ShopWindow : IDisposable
     public GameUiHarness H => S.H;
     public TownShops Towns { get; } = new();
     public ShopScreen Screen { get; }
+    public ApothecaryScreen Apothecary { get; }
+
+    /// <summary>What the open window's ids begin with.</summary>
+    public string Prefix { get; private set; } = "shop";
     public RecordingViews Views { get; } = new();
     public UiDocument Document => S.Document;
 
@@ -129,6 +136,21 @@ sealed class ShopWindow : IDisposable
         return this;
     }
 
+    /// <summary>Puts goods and recipes on the Apothecary's shelf here, as made in the window of now.</summary>
+    public void Stock(ApothecaryStock hers) =>
+        Towns.Stocks = Towns.Stocks.With(Towns.Place!.Settlement.Id, hers with { Window = StockRules.Window(Towns.Minutes) });
+
+    /// <summary>Opens the Apothecary's window as the map's button will, on a tab.</summary>
+    public ShopWindow OpenApothecary(string tab = "potions")
+    {
+        Prefix = "apothecary";
+        H.Ui.Commands.Run(ApothecaryScreen.OpenCommand);
+        H.Frame();
+        if (tab != "potions")
+            Click($"#apothecary-{tab}-mode");
+        return this;
+    }
+
     public UiElement Q(string selector) => S.Q(selector);
 
     /// <summary>A click with the pointer in the middle of what the selector names.</summary>
@@ -157,7 +179,7 @@ sealed class ShopWindow : IDisposable
 
     public bool Asks => S.Find(".game-dialog-question") is not null;
 
-    public List<UiElement> Rows => [.. Q("#shop-stock-list").ElementChildren.Where(e => e.HasClass("shop-row"))];
+    public List<UiElement> Rows => [.. Q($"#{Prefix}-stock-list").ElementChildren.Where(e => e.HasClass("shop-row"))];
 
     /// <summary>The rows' names, their buttons' words behind them, "(off)" where one can't be pressed.</summary>
     public List<string> Lines => [.. Rows.Select(row => Name(row) + ": " + string.Join(", ", row.Descendants().Where(e => e.Tag == "button").Select(b => b.TextContent + (b.IsDisabled ? " (off)" : ""))))];
@@ -167,12 +189,12 @@ sealed class ShopWindow : IDisposable
     public static string NameOf(string id) => Rules.GetOrUnavailable(id).Name;
 
     /// <summary>The message under the panels with its kind: "is-success: Sold …".</summary>
-    public string Said => string.Join(" ", Q("#shop-status").Classes.Where(c => c.StartsWith("is-", StringComparison.Ordinal))) is { Length: > 0 } kind
-        ? $"{kind}: {Q("#shop-status").TextContent}" : Q("#shop-status").TextContent;
+    public string Said => string.Join(" ", Q($"#{Prefix}-status").Classes.Where(c => c.StartsWith("is-", StringComparison.Ordinal))) is { Length: > 0 } kind
+        ? $"{kind}: {Q($"#{Prefix}-status").TextContent}" : Q($"#{Prefix}-status").TextContent;
 
     /// <summary>The line above the details, and the name of what they are of.</summary>
-    public string Shown => Q("#shop-detail").ElementChildren.FirstOrDefault() is { } first && first.HasClass("shop-detail-note")
-        ? $"{Q("#shop-detail h3").TextContent}: {first.TextContent}" : Q("#shop-detail").TextContent;
+    public string Shown => Q($"#{Prefix}-detail").ElementChildren.FirstOrDefault() is { } first && first.HasClass("shop-detail-note")
+        ? $"{Q($"#{Prefix}-detail h3").TextContent}: {first.TextContent}" : Q($"#{Prefix}-detail").TextContent;
 
     public void Dispose() => S.Dispose();
 }

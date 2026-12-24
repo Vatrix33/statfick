@@ -4,7 +4,7 @@
     "mod.game-record": 1,
     "mod.game-reads": 1
   },
-  "data": "db6e7d420fb35fbb1d9aa86efdd9a8e129100303ede289900f129ceda71df47e",
+  "data": "c9774dd50cfd79145f70e18fdd4431cef01c6ade58c62df7958fc1c983dd9141",
   "kinds": {
     "audio/effects/armor-equipped": "audio.effect",
     "audio/effects/artifact-equipped": "audio.effect",
@@ -11543,6 +11543,7 @@
     "models/weapon-parts/zweihander/medium-handle/roundtable/uncommon": "model",
     "render/styles/game": "render.style",
     "ui/styles/about": "ui.stylesheet",
+    "ui/styles/apothecary": "ui.stylesheet",
     "ui/styles/battle": "ui.stylesheet",
     "ui/styles/catalogue": "ui.stylesheet",
     "ui/styles/controls": "ui.stylesheet",

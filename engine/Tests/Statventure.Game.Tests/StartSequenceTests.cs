@@ -102,7 +102,8 @@ public class StartSequenceTests
         var parts = game.Compose(storage, data);
         parts.Settings.DevMode = true;
         parts.Session.New("Ser Alrik");
-        bool Open() => parts.Ui.Commands.IsEnabled(Screens.Shops.ShopScreen.OpenCommand);
+        // Both windows' commands, for both have the one town.
+        bool? Open() => (parts.Ui.Commands.IsEnabled(Screens.Shops.ShopScreen.OpenCommand), parts.Ui.Commands.IsEnabled(Screens.Shops.ApothecaryScreen.OpenCommand)) is var (shop, hers) && shop == hers ? shop : null;
         Assert.True(Open());
         var battle = new Battle(OldScenes.Rules, [new("player", "You", BattleSide.Party, parts.Session.Current!.Hero with { Hp = 50 }), BattleScenes.Enemy(1, "Bandit")], () => 0.01);
         parts.Session.EnterBattle(battle);
