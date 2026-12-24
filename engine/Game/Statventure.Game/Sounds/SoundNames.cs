@@ -130,6 +130,9 @@ public static class SoundNames
     /// <summary>Those of <see cref="Battle"/> the user wants to be silent.</summary>
     public static IReadOnlyList<string> BattleSilent { get; } = [];
 
+    /// <summary>Those of <see cref="Battle"/> that aren't asked for: the ones the user wants to be silent, and all of them until their patches are chosen.</summary>
+    public static IReadOnlyCollection<string> BattleUnheard => [.. Battle.Except(All)];
+
     /// <summary>Where a sound's patch is in the game's data.</summary>
     public static string PatchPath(string name) => "audio/effects/" + name;
 }

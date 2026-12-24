@@ -75,6 +75,9 @@ public class StageEffectRecordTests
             Assert.Equal(["it would go on from a moment that never comes: it must be before the time it repeats after (at $.repeatsFrom)"], Problems(new StageEffect { RepeatsFrom = from, Repeats = repeats }));
         Assert.Empty(Problems(new StageEffect { RepeatsFrom = .9, Repeats = 1 }));
         Assert.Equal(["the icon names no drawing (at $.icon)"], Problems(new StageEffect { Icon = new("", new Dictionary<string, string>()) }));
+        // A name no file can have: it would never be found.
+        Assert.Equal(["it names no drawing (\"Slash\": 'S' isn't allowed (only a–z, 0–9, '-', '_', '.' and '/')) (at $.parts[0])"], Of(new StagePart.Drawn { Drawing = "Slash" }));
+        Assert.StartsWith("the icon names no drawing (\"big flame\": ", Assert.Single(Problems(new StageEffect { Icon = new("big flame", new Dictionary<string, string>()) })));
         Assert.Equal(["the icon's colour of \"back\" isn't a colour: \"red\" (at $.icon)"], Problems(new StageEffect { Icon = new("flame", new Dictionary<string, string> { ["back"] = "red" }) }));
     }
 
@@ -86,7 +89,9 @@ public class StageEffectRecordTests
         Assert.Empty(Of(new StageShape("paper", "M0 0 L10 0 L0 10 Z")));
         Assert.Equal(["its colour has no name (at $.pictures[1].shapes[0])"], Of(new StageShape("", "M0 0 L10 0 L0 10 Z")));
         Assert.Equal(["its outline encloses nothing (at $.pictures[1].shapes[1])"], Of(new("paper", "M0 0 L10 0 L0 10 Z"), new("paper", "M0 0 L10 0")));
-        Assert.StartsWith("its outline can't be read: ", Assert.Single(Of(new StageShape("paper", "M0 0 L10 zero"))));
+        // (Also a second piece without its M, and an arc that is cut off.)
+        foreach (var outline in new[] { "M0 0 L10 zero", "M0 0 L10 0 L0 10 Z 20 20 L30 20 L20 30 Z", "M0 0 A5 5 0" })
+            Assert.StartsWith("its outline can't be read: ", Assert.Single(Of(new StageShape("paper", outline))));
     }
 
     [Fact]

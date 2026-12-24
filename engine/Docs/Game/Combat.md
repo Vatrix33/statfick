@@ -191,6 +191,23 @@ other options, and where to change it:
 | GM5-102 | HP an enemy gets back, gives or burns off | without a number everywhere (the old log had it now and then) | with numbers everywhere · as the old log, case by case | `BattleStory.Hp` |
 | GM5-103 | What a class's passive puts on somebody, and effects that run out | not told: the icon shows it | the ends told too · both told | `BattleStory.OfClass`, `Line` |
 | GM5-104 | A foretelling | "You correctly foretold Enemy 1's defense", "Enemy 1 incorrectly foretold what you would do" | "… Enemy 1's guard action" for both, as in the old log | `BattleStory.Foretold` |
+| GM5-105 | How a battle looks: four samples in two manners, on a page to look at ("Step D1") | neither is on | **A, drawn** (paper, ink, a few pictures: recommended) · B, light (glow, sparks, a shaken stage) · one for each sample | `StageEffects.Chosen` |
+| GM5-106 | A critical blow | A holds the whole stage for .12 s and doesn't shake; B shakes it for a third of a second | no hold · a short one for every blow | `stage-effects/<manner>/critical` |
+| GM5-107 | A status's icon | its own small picture on a disc, 21 px (the plain ▼ is 15) | the plain ▼ in the element's colour · the picture with the turns left | the entry's `icon`, `battle.css` |
+| GM5-108 | A reaction's name | over the number for 1.7 s, sped up too | in the log only · a plain word like the numbers | `StageEffects.Cued`, `battle.css` |
+| GM5-109 | A fallen hero | the colours leave them once the body lies (A), or turn pale and blue (B) | as before · half seen through | `stage-effects/<manner>/lies` |
+| GM5-110 | What is seen when sped up | only what lasts, and a reaction's name | each blow's one still moment · nothing | `StageEffects.Cued` |
+| GM5-111 | The number over the target's ▼ | covers it for a moment | it begins higher · ▼ goes while a number stands there | `BattleStage.Float` |
+| GM5-112 | The battle's 33 sounds, chosen by ear on a page (`Battle-Sounds.md`) | silent until chosen | **A everywhere** (recommended) · other letters · none for some | `SoundNames.Battle` |
+| GM5-113 | The twelve reactions' sounds (heard from GM7 on) | each its own | six pairs · left until GM7 | the patches |
+| GM5-114 | A critical hit's sound | a layer over the weapon's own hit | a sound in its place | `BattleSounds.Of` |
+| GM5-115 | Steps as somebody dashes in and lands back | both, very soft | the dash alone · none | `BattleSounds.Of` |
+| GM5-116 | A blow on somebody who guards | sounds as any other | a shield's knock under it (the rules must say that the guard took something) | `BattleSounds.Of` |
+| GM5-117 | The traps' sounds | one for all eight | by kind (jaw, rune, smoke …) | `BattleSounds.Of` |
+| GM5-118 | Sounds when sped up or without combat animations | only what came of it, thinned | silent · only falls, victory and defeat | `BattleSounds` |
+| GM5-119 | Healing, a summon, somebody raised | silent until GM7's and GM8's sounds | a soft sound for healing now | `BattleSounds.Of` |
+| GM5-120 | Left and right | everything from the middle, as the interface | a little to the side where it happens | `BattleSounds` |
+| GM5-121 | Victory's and Defeat's sound | .3 s after the banner, once the last one is down | with the banner | `BattleSounds` |
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -271,7 +288,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-57 to GM5-104 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
+GM5-57 to GM5-121 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -487,11 +504,11 @@ but for the GPU run.
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| D1 | Samples: one blow, one status, one reaction, on the plain stage | M | C4 | stills yes; the user judges |
+| **D1** | **Built 2026-12-24, waits for the user's choice (GM5-105).** Samples: one blow, one status, one reaction, a fall, on the plain stage | M | C4 | yes; the user judges |
 | D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
 | D3 | The twelve statuses on the figures and their icons | L | D1 | yes |
 | D4 | The twelve reactions | L | D1 | yes |
-| D5 | The sounds | L | | made here, approved by ear on a real device |
+| **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, for the user to choose by ear (GM5-112)** | L | C4 | made here, approved by ear on a real device |
 
 ### Wave E: the end
 
@@ -1499,8 +1516,8 @@ A summon that goes home fades at once.
 | --- | --- |
 | C3 | done: the log shows each part's lines at `CueKind.Shows` |
 | C5 | done: `BattleStage.Pace` (`Slow`, `Still`: "Combat animations" off, `Fast`: "Speed up") is the settings' |
-| D1–D4 | `BattleShow.Cued(beat, cue, skipped)`: what happens now, with the part's events, the shot's time in the air (`CueKind.Flies`, `Lasts`), `BattleStage.WayOf(beat)`. `StageFigures.Scene` and `Of(fighter)` (`Actor`, its sockets) are where an effect hangs. Skipped: draw nothing. A look that takes longer than its beat goes on under the next one; a longer beat is a number in `BeatTimes` |
-| D5 | the moments that want a sound: `Begins` of an attack (steps), `Strikes` (the swing, the bow drawn), `Flies` (the shot), `Shows` by its events (a hit, a critical one, a miss, healing, Mana, a fall, somebody raised, a summon), `Begins` of an item, a drink, a skill, a stance, a flight, a stumble; a hero's turn, victory, defeat |
+| D2–D4 | `StageEffects` (step D1) is where they hang. D3 and D4 only add entries (`status-<id>`, `reaction-<id>`) and drawings. D2 adds entries for blows (`hit-<attack>`), and a name in `Moments` with a line in `Cued` for each moment the player doesn't know yet: arrows and flasks in the air, Guard, Evade, Meditate, fleeing, traps, the masterworks |
+| GM7, GM8 | a spell's or a skill's sound, healing, a summon: a line in `BattleSounds.Of` (step D5) |
 | GM9 | the enemies' looks: `StageLooks.Of`. A figure of another skeleton needs its own machine beside `battle.json` |
 | GM10 | the regions' stages: `StageGround` (now one plain green) and `.battle-scenery`'s sky in `battle.css` |
 
@@ -1554,6 +1571,117 @@ where more than half was asked; 45 % is asked now.
 
 Not run: the packaged game (`end-to-end.sh` whole), Windows, the user's PC, a GPU.
 
+### Step D1: the first looks (2026-12-24, waiting for the user's choice)
+
+Four samples in two manners, on one page for the user: a blow (hit, critical, miss), a status (Burning), a reaction (Steam), a fall.
+**A, `ink`:** a blow is a drawing: paper, ink lines, a few plain colours, three or four pictures and gone. **B, `light`:** glow, sparks, soft smoke, a shaken
+stage. The page is made from the game's own frames (`BattleLooksFilms`, a sample harness: `STATVENTURE_BATTLE_LOOKS=<folder>`). **Nothing of it is on in the game:** `StageEffects.Chosen` is null. Switched on by naming a manner there (`"ink"`); the other manner's folder is then deleted.
+
+| Where | What it is |
+| --- | --- |
+| `Assets/Data/data/battle/stage-effects/<manner>/<name>` (`StageEffect`) | what is seen at one moment: parts, each from its own time on |
+| `Assets/Data/data/battle/stage-drawings/<name>` (`StageDrawing`) | a drawing in a few pictures, each flat shapes as SVG paths; written by `Tools/Models/stage-drawings/draw.py`, or by hand |
+| `Screens/Battle/StageEffects` | the one player: which entry belongs to which moment, and its parts on the stage's clock |
+| `Screens/Battle/StageDrawings` | the drawings as flat models, lined with ink as the figures are |
+
+**One more is a file more.** The player goes by the entry's name: `hit`, `critical`, `miss`, `fall`, `fades` (an enemy goes), `lies` (a hero lies there),
+`status-<id>` (while it lasts; its `icon` stands over the fighter), `status-<id>-acts` (it hurts or heals), `reaction-<id>` (its name floats besides).
+`hit-<attack>` (`hit-stab`, `hit-swing`: the clip's name) goes before `hit`, for critical ones as well. Without an entry nothing is seen.
+
+**Parts:** *Drawn* (a drawing: size, place, turn, movement, growth, how long each picture is seen, how often around; ink line, glow, lying on the ground),
+*Sparks* (the engine's particles, their two colours written as `#rrggbb`), *Tint* (the figure's colours lean toward one: `Actor.Tint`, with everything it wears), *Shake*
+(the stage's camera, px), *Hold* (the stage's clock stands). What lasts goes through its parts again and again (`repeats`), after a beginning that is seen once
+(`repeatsFrom`: a hero's colours leave when the body has landed; whoever lies there already has no beginning). Places are metres of an average man from the feet of whoever it happens to: X toward whoever did
+it, Y up, Z toward the viewer; a larger body's are larger. What lasts hangs on the figure and goes with it; the rest stays where it happened.
+
+**Without movement** (the setting, reduced motion) each shows its one moment `stillAt` for `stillFor`, a status's as long as it lasts; no shake, no hold. Sped up:
+only what lasts.
+
+**An entry that can't be shown** (a mod's, with a colour that isn't one; a file of another kind) is left out and said once in the log.
+
+**For whoever draws the next ones:** what glows before a body and what glows behind it don't go together in one effect: the engine's halo belongs to the nearest
+light, so patches of the far one would lie on the body. A drawing's thin tips need no care; an outline has no holes (a ring is two halves: `ring` in `draw.py`).
+
+**Changed elsewhere:** `Actor.Tint`, `ModelInstance.CastsShadows`; `BattleMarkup.Statuses` takes the icons once a manner is chosen.
+
+**Still to do when a manner is chosen:** `[Kind]` on `StageEffect` and `StageDrawing` for the editor's New entry; the other manner's folder, its rules in `battle.css`
+(`manner-…`) and its drawings away.
+
+**Cost** (Release, CPU Vulkan, 1440 × 950, 16 fighters who all burn beside nobody burning): the player 0.015 to 0.03 ms a frame and 0.7 KB of garbage; the scene
+up to 0.5 ms more; drawing (1.9 s a frame there) 1 to 9 % more in A, 6 to 20 % in B. Not measured on a graphics card.
+
+**Checked:** `StageEffectsTests` (14), `StageDrawingsTests` (2), `StageEffectRecordTests` (5), `SceneTintTests` (1), the records' layouts and fixtures; 120 mutations, all
+noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of the records' checks, 8 of the engine). The looks themselves are judged by eye.
+
+### Step D5: the battle's sounds (2026-12-24; made and wired, not chosen yet)
+
+**The list.** One sound for each thing that happens on the stage, as few as say it; none for what has one (the buttons `ui-press`, the windows `ui-open` and `ui-close`, a refusal
+`ui-refused`):
+
+| Moment | Sound | When, and why |
+| --- | --- | --- |
+| A blow or a shot hits | `hit-blade`, `hit-blunt`, `hit-point`, `hit-fist` | As its number shows. What strikes decides, whoever strikes: 23 weapon types and the beasts' four in four groups the ear can tell apart |
+| It is critical | `critical-hit` | Laid **over** the hit, in the same moment: four hits and one layer instead of eight sounds |
+| It misses | `miss` | In place of the hit: the weapon cuts the air. One for all weapons |
+| A bow or crossbow lets go | `bow-release` | The arrow is on its way for .16 to .38 s; without it the hit would come out of nowhere |
+| Guard, Evade | `guard`, `evade` | Guard as the arm is up (.15 s), Evade from the leap on, its landing in the sound |
+| Somebody falls | `fall` | .43 s after it is seen, as the clip's body reaches the ground |
+| A potion drunk or handed to an ally | `potion-drunk` | |
+| A poison, flask or powder on an enemy | `flask-broken` | |
+| A trap laid; it goes off | `trap-laid`, `trap-sprung` | One for all eight kinds. It goes off .12 s after the blow that set it off, so that both are heard |
+| An attack from near | `step`, twice | The dash's last step, which carries the blow, and the landing back (softer). Also the stumble of a failed flight. Very soft (−39.5 dB); "none" is a good answer |
+| Meditate | `meditate` | As the kneel begins; the Mana comes at .7 s |
+| A turn of the player's heroes | `hero-turn` | With the banner: the player is needed now. The enemies' turns are silent |
+| The battle begins | `battle-begun` | It stands for the first turn too: where a hero has it, no `hero-turn` with it |
+| The party flees | `flight` | As they run. "Escaped" itself is silent |
+| Victory, Defeat | `victory`, `defeat` | .3 s after the banner, once the last one is down |
+| An elemental reaction | `reaction-<id>`, twelve | GM5-3 has each with a burst and a sound of its own. A mod's reaction brings its own patch by its name. Not heard before GM7: only spells set them off |
+
+**Silent on purpose:** the swing itself (the hit or the miss says it), HP and Mana that come back, lifesteal, a barrier, a status that takes hold or ends (its icon; GM7), a skill
+(GM8), a summon, a rise, a turn lost.
+
+**Nothing sounds twice:** all of it comes from the show alone (`BattleShow.Cued`), nothing from a figure. The clips' markers are where the show has its times from (`BeatTimes`), so the
+sounds fall on the figures' moves; an `Actor`'s own sound table (`Actor.Sounds`, the clips' effect marks) stays empty for the battle's figures. So it also sounds without figures, and at any pace.
+
+**The wiring** (`Screens/Battle/BattleSounds.cs`, one line in `BattleScreen.Attach`): `BattleSounds.Of(beat, cue, skipped, …)` gives a moment's sounds, `HitOf(weapon)` the group of a weapon (a
+mod's unknown one cuts, or pierces if it is a bow), the rest is when and how loud. `SoundNames.Battle` lists the thirty-three in the page's order; `SoundNames.BattleSilent` those the user
+wants none of. `GameUi.SoundNow(name, volume)` plays at once, past `GameSounds`' "one sound for each action": what happens on the stage isn't what the player did. **Until the
+patches are in `audio.pak` the battle is silent** and says so once a sound in the log. `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
+
+**Thinning**, all in `BattleSounds` as named numbers:
+
+- In one moment each sound is heard once: ×1.2 for two, ×1.4 (3 dB) at most for three and more.
+- At most four different ones, those that say most (`Weight`: begin and end, then critical and fall, reactions and traps, hits, the rest, a turn, steps); three or four are each a little
+  softer (×.82, ×.71), so that they don't add up to a crash.
+- The same sound not again within 120 ms; from then on half as loud, as loud as ever after 400 ms.
+- **"Speed up", no combat animations, reduced motion:** only what came of it, no steps and no shot leaving; what falls into the same 120 ms is heard as one moment. So a sped-up fight is at most
+  eight soft moments a second, not a rattle.
+- The page hidden: silent, also what was on its way.
+
+**How loud.** Levelled as GM1's to GM3's sounds (`Docs/Audio.md`, "The game's sound effects": the mean of the K- and A-weighted loudness over the loudest 100 ms, at the first start's
+effects 60 %). The interface is at −31.5 dB, what is heard often at −34.5. Here: **hits, critical hits, reactions, a trap that goes off, beginning and end −28.5 dB, 3 dB over the
+interface** (a blow has weight; it still lies under the music); flask −29.5; fall −30; guard, evade, shot, potion, trap laid −31.5; miss, meditate and a turn −33.5; steps −39.5. No patch peaks above −12 dBFS,
+so some short or low ones stay a little under their mark (the table): the mix has no limiter. A critical hit at its loudest
+peaks at −7.4 dBFS, −2.9 with effects at 100 %; only four at once at "Speed up", each many times over, at 100 % could touch the top. Hits vary by chance by ±5 % in pitch and ±10 % in loudness, a miss ±8 %, steps ±10 % and ±20 %, the others ±3 to 6 %.
+Most are over within .3 s; evade, fall, potion, flask, reactions, the beginning, the flight, meditate and the ends take longer, at most 1.2 s (the table).
+
+**The candidates**, 87, three for each sound and two for each reaction, each with what it is, its level and its measures: `Battle-Sounds.md`. `a` is the recommended one.
+
+**Choosing is pasting the page's answer:** `choose.sh <checkout> 1a 2c 3a … 33a` ("17 none" is silent; `all=a` for those not named). It copies the patches to
+`Assets/Audio/effects/`, puts them into `SoundNames.All` (and "none" into `BattleSilent`), brings up to date the tests that count the sounds and say how long each may last, makes `audio.pak` and
+`data.pak`'s check file, renders them in Chromium as their fixtures' goldens, captures the editor's `preview-effect` again (its list gets longer) and runs the tests concerned. It commits nothing, and is meant to work with the towns' six
+(GM6 C7) in already or not. Tried from end to end once with A everywhere, then taken back: 326 of 326 tests in Statventure.Tests and 43 of 43 in Statventure.Game.Tests. A "none", other letters and the towns' six already in were tried
+only on copies of the source files, read and not built. By hand: the table of the chosen in `Docs/Audio.md`, "The game's sound effects", its counts there, and this entry.
+A sound the user wants otherwise ("like 2b but softer") is changed in its candidate's file first.
+
+**Checked.** Nobody has heard them. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: all 87 the same within Chromium's summing order (at most 1.2e-7). Spectrograms of all
+looked at. By octave bands and envelope (the towns' measure) the recommended ones are at least as far apart as the nearest two of today's twenty (6.1); of all 87 the nearest pair of two different sounds is `hit-blunt-c` and `step-c` (5.3: wood on wood, 11 dB apart in loudness).
+`BattleSoundsTests` (13): each moment's sound and frame, what is silent, what is left when skipped, every weapon type of the data, a fight as heard, a refusal, the thinning, "Speed up", no animations, the hidden
+page, a battle without patches; `SoundNamesTests`: the thirty-three, the last twelve the data's reactions. A sound asked for now has its volume and isn't weighed with the player's action (`GameSoundsTests`). Broken on purpose: 91 places, all noticed in the end (four first
+showed a missing test, two rules that did nothing were taken out). The page: all buttons play and end in Chromium (Electron); looked at at a phone's 390 and 340 px, light and dark.
+
+**Seams:** a skill's or a spell's sound (GM7, GM8) is a line in `Of`; so are healing, a summon, a rise. An effect (D1–D4) needs none of its own. A longer sound than its beat goes on under the next one.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
@@ -1563,6 +1691,8 @@ Each step that shows or sounds something adds its part here.
   turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.
 - **C3:** in a battle point at ☰ at the top left of the stage: the whole story opens; click it and point elsewhere: it stays. Are these the sentences you
   want? By keyboard: Tab to ☰, Tab again, arrows, Home, End. Let an enemy act while you look at the sheet, and come back: its lines are in the history.
+- **D5, the sounds** (once chosen): a fight with a sword, a mace and a bow among the enemies: each hit falls on its number, the critical one has more weight, the body's fall on the ground. Several enemies at once and "Speed up":
+  no rattle, nothing distorted. A refusal still sounds as a refusal. The music stays above it; effects at 100 %: no crackle.
 - **C5:** the same tool: "Speed up" at the top right in the middle of a blow, and again; in the settings "Slower · time to read", then "Combat animations" off. Is each what you expect? And `Tools/Scripts/end-to-end.sh --publish --version <v>` once: the lines from "the battles' hero: made" on say "ok".
 - **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
@@ -1591,6 +1721,8 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, C3 done** (the same cloud session; not run on Windows or the user's PC): the log, joined to the stage. GM5-97 to GM5-104 built for now. Next: D1 and D5
   (begun), C5; A7 and A11 wait for GM4.
 - **2026-12-24, C5 done** (the same cloud session; not run on Windows or the user's PC): the battle's settings, "Speed up". With it wave C is done.
+- **2026-12-24, D1 and D5 made, not chosen** (the same cloud session; not heard on a real device, not run on a graphics card, Windows or the user's PC): the first looks in two manners and the one player
+  for all of them; 33 sounds in 87 candidates and their wiring. Both are off until the user has chosen (GM5-105 to GM5-121). Next, after the choice: D2 to D4. A7 and A11 wait for GM4.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

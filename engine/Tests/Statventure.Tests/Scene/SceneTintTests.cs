@@ -24,7 +24,11 @@ public class SceneTintTests(GpuFixture gpu)
         var scene = new SceneView(view);
         var skeleton = new Skeleton(model.Data);
         var actor = new Actor(model, new Animator(new AnimationStack(skeleton)));
-        actor.Items.Add(new ActorItem(sword, new Socket(skeleton, "socket.hand.R")));
+        // (Its sword's metal has a hard highlight, the figure none.)
+        var metal = new Palette();
+        foreach (var material in sword.Data.Materials)
+            metal.Set(material.Name, new PaletteTone(new(.2f, .3f, .4f, 1)) { Shine = new(new(.1f, .5f, .9f, 1), .3f, .6f) });
+        actor.Items.Add(new ActorItem(sword, new Socket(skeleton, "socket.hand.R")) { Palette = metal });
         scene.Root.Add("before").Instance(sword);
         scene.Root.Add("figure").Attach(actor);
         var beside = scene.Root.Add("beside").Instance(sword);
@@ -33,6 +37,7 @@ public class SceneTintTests(GpuFixture gpu)
         Assert.NotSame(actor, plain[0].Group);
         Assert.NotSame(actor, plain[^1].Group);
         Assert.True(plain.Where(item => item.Group == (object)actor).Select(item => item.Mesh).Distinct().Count() > 1);
+        Assert.Equal((true, true), (plain.Any(item => item.Shine is null), plain.Any(item => item.Shine is not null)));
         // (Its own opacity doesn't count.)
         var red = new Vector4(1, 0, 0, .5f);
 
@@ -46,6 +51,9 @@ public class SceneTintTests(GpuFixture gpu)
             Assert.True(Vector4.Distance(own ? Half(before.Color, red) : before.Color, now.Color) < 1e-4f);
             Assert.True(Vector4.Distance(own ? Half(before.Shadow, red) : before.Shadow, now.Shadow) < 1e-4f);
             Assert.Equal((before.Glow, before.Ink), (now.Glow, now.Ink));
+            Assert.Equal((before.Shine?.Roughness, before.Shine?.Threshold), (now.Shine?.Roughness, now.Shine?.Threshold));
+            if (before.Shine is { } shine)
+                Assert.True(Vector4.Distance(own ? Half(shine.Color, red) : shine.Color, now.Shine!.Value.Color) < 1e-4f);
         }
         actor.Tint = (red, 1);
         scene.Refresh();
