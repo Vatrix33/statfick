@@ -79,7 +79,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   and C3 (the log), both begun. GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
-  Apothecary's window (B4), Use in the pack (B5's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. GM6-46 and after are built for now and wait for the user.
+  Apothecary's window (B4), Use in the pack (B5's first part), all of it checked against the old checks, faults and decisions and played end to end (D1's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. GM6-46 and after are built for now and wait for the user.
   Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -5910,6 +5910,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   Apothecary's window with the cauldron (22 of her 23). `Docs/Game/Towns.md`, "Step B3", "Step B4".
 - **GM6 step B5, its first part (2026-12-24, the same cloud session, at night).** Use in the pack: a potion drunk from the inventory. In the engine an element a click
   took out of the page isn't entered by the pointer any more. `Docs/Game/Towns.md`, "Step B5, first part".
+- **GM6 step D1, its first part (2026-12-24, the same cloud session, at night).** The towns checked rule by rule (`Docs/Game/Survey/towns-checks.md`): 16 of the old checks' rules had
+  no test and have one, one fault had come over (GM6-64). A day in a town in `end-to-end.sh`. `Docs/Game/Towns.md`, "Step D1, first part".
 - **GM5 step A10 (2026-12-24, the same cloud session, at night).** The enemies' judgement: every action tried on copies by the real rules, every way its draws can go; of the old
   game's 1,414 choices in 60 fights 1,318 are the same, the others named by what is mended. `Docs/Game/Combat.md`, "Step A10".
 - **The engine's whole suite (2026-12-24, the same cloud session, on lavapipe, at `4e19e907`):** 11,364 tests, eight failed. Four are this machine's known ones (`SpringReferenceTests`'

@@ -88,7 +88,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             return;
         _place = towns.Place;
         Frame.Open(Render);
-        Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} potions and poisons");
+        Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} potions and poisons; {towns.PurseSaid}");
     }
 
     /// <summary>The place, the clock or the lock changed under the window.</summary>
