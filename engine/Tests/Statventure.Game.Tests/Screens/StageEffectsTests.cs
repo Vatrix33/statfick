@@ -305,7 +305,9 @@ public class StageEffectsTests(GpuFixture gpu)
         Assert.Equal(["status-burning"], On(b, "player"));
         b.Figures.Remove("player");
         Assert.Empty(On(b, "player"));
-        // The battle left, nothing is held.
+        // The battle left, nothing is held, nor what was seen just then.
+        Report(b, new HpLost("enemy-1", 3, 0, "fire", new Cause(CauseKind.Effect, burning.Key, "Burning"), null));
+        Until(b, () => b.Figures.Effects.Count > 0);
         b.Figures.Clear();
         Assert.Equal(0, b.Figures.Effects.Count);
     }
@@ -471,7 +473,7 @@ public class StageEffectsTests(GpuFixture gpu)
         }
         Assert.InRange(aside.Max(), 5, 10.01f);
         Assert.InRange(aside.Min(), -10.01f, -5);
-        Assert.True(aside.Skip(20).Max(MathF.Abs) < aside.Take(10).Max(MathF.Abs));
+        Assert.InRange(MathF.Abs(aside.Last(px => MathF.Abs(px) > .01f)), 0, 2);
         Assert.Equal((position, target), (camera.Position, camera.Target));
     }
 
@@ -499,8 +501,9 @@ public class StageEffectsTests(GpuFixture gpu)
             Assert.Equal((.15, .15f), (Math.Round(emitter.Time, 4), MathF.Round(effect.Children[0].Translation.X, 4)));
             Assert.Equal((camera, 1f), (b.Figures.Scene.View.Camera.Position, TintOf(b, "enemy-1").Share));
         }
-        // For half a second; the status's stays as long as the status does.
-        Until(b, () => b.Figures.Effects.Count == 1);
+        // For half a second, whatever would have held the stage; the status's stays as long as the status does.
+        b.H.Wait(.15);
+        Assert.Equal(1, b.Figures.Effects.Count);
         b.H.Wait(1);
         Assert.Equal(["status-burning"], On(b, "enemy-1"));
         Assert.Equal([1], Pictures(Assert.Single(Nodes(b))));
