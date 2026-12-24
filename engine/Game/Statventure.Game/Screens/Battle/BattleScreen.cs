@@ -134,7 +134,6 @@ public sealed partial class BattleScreen : IGameScreen
             return;
         }
         (_target, _acting, _escapeChance) = (null, battle.Current?.Id, null);
-        _log!.Clear();
         Show();
         if (battle is { Current: null, Waiting: null, Outcome: null })
             Went(battle.Start());

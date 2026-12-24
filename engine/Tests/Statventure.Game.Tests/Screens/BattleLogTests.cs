@@ -109,6 +109,34 @@ public class BattleLogTests
         Log(s).ShowAll();
         Assert.Equal(Told(1, 2, 2, 3, 4, 5), Texts(s, "#battle-log-history"));
         Assert.Equal(Told(2, 3, 4, 5), Texts(s, "#battle-log-toasts"));
+        // The later of two that are equal, and the last of several.
+        events = [Line(6), Line(7), Line(6), Line(8), Line(9)];
+        Log(s).Take(s.Battle, events);
+        Log(s).Show([events[2]]);
+        Assert.Equal(Told(6, 7, 6), Texts(s, "#battle-log-history")[6..]);
+        Log(s).Show([events[3], events[4]]);
+        Assert.Equal(Told(6, 7, 6, 8, 9), Texts(s, "#battle-log-history")[6..]);
+        // Another battle's lines never come.
+        Log(s).Take(s.Battle, [Line(10)]);
+        Log(s).Clear();
+        Log(s).ShowAll();
+        Assert.Empty(Texts(s, "#battle-log-history"));
+        Assert.Empty(Texts(s, "#battle-log-toasts"));
+        Assert.Equal("", s.Text("#battle-announcer"));
+    }
+
+    [Fact]
+    public void ALineIsItsOwnEventsNotAnEqualOnes()
+    {
+        using var s = Fighting();
+        // The Mana a skill costs is in the skill's line; as much again that it takes has a line.
+        var surge = new Cause(CauseKind.Class, "x", "Surge");
+        BattleEvent[] events = [new SkillUsed("player", null, surge, 2), new ManaLost("player", 20, surge, "player"), new ManaLost("player", 20, surge, "player")];
+        Log(s).Take(s.Battle, events);
+        Log(s).Show(events[..2]);
+        Assert.Equal(["You activate Surge (20 Mana)."], Texts(s, "#battle-log-history"));
+        Log(s).Show(events[2..]);
+        Assert.Equal(["You activate Surge (20 Mana).", "You lose 20 Mana to Surge."], Texts(s, "#battle-log-history"));
     }
 
     [Fact]
@@ -187,6 +215,7 @@ public class BattleLogTests
     {
         using var s = Fighting();
         Tell(s, Lines(1, 150));
+        Assert.Equal(Told(147, 148, 149, 150), Texts(s, "#battle-log-toasts"));
         s.H.Move(s.H.Middle(s.Q("#battle-log-pin")));
         s.H.Frame();
         var history = s.Q("#battle-log-history");
@@ -203,6 +232,14 @@ public class BattleLogTests
         Tell(s, Lines(211, 5));
         Assert.Equal(Told([.. Enumerable.Range(16, 200)]), Texts(s, "#battle-log-history"));
         Assert.Equal(at, read.GetBoundingClientRect().Y, 0.5);
+        // A smaller window shows less of it, from the same line on.
+        var top = history.ScrollTop;
+        s.H.Document.SetViewport(1440, 500);
+        s.H.Frame();
+        Assert.True(IsOpen(s));
+        Assert.Equal(top, history.ScrollTop, 0.5);
+        s.H.Document.SetViewport(1440, 950);
+        s.H.Frame();
         // More at once than it holds.
         Tell(s, Lines(1000, 300));
         Assert.Equal(Told([.. Enumerable.Range(1100, 200)]), Texts(s, "#battle-log-history"));
@@ -296,6 +333,15 @@ public class BattleLogTests
         s.H.Key("ArrowDown", "ArrowDown");
         s.H.Wait(1);
         Assert.InRange(history.ScrollTop, 10, 100);
+        s.H.Key("PageDown", "PageDown");
+        s.H.Wait(1);
+        Assert.InRange(history.ScrollTop, 200, 500);
+        s.H.Key("End", "End");
+        s.H.Wait(1);
+        Assert.Equal(0, FromEnd(s), 0.5);
+        s.H.Move(s.H.Middle(pin));
+        s.H.Move(new(2, 2));
+        Assert.True(IsOpen(s));
         // Further on it closes; back at the pin, Enter keeps it open and closes it again.
         s.H.Key("Tab", "Tab");
         Assert.False(IsOpen(s));
@@ -324,6 +370,9 @@ public class BattleLogTests
         using var s = Fighting(state.GetProperty("width").GetInt32(), state.GetProperty("height").GetInt32());
         var (old, boxes) = OldPage(s.H.Document, state);
         var (there, here) = (old.QuerySelector("#battle-log")!, s.Q("#battle-log"));
+        // Between the fighters and the turn list, for the keyboard and what is read out.
+        static string? After(UiElement log) => log.Parent!.ElementChildren.SkipWhile(element => element != log).ElementAt(1).ClassName.Split(' ')[0];
+        Assert.Equal(("battle-turns", "battle-turns"), (After(there), After(here)));
         // The capture left out what didn't show: of the two lists one.
         var (shown, hidden) = old.QuerySelector("#battle-log-history") is null ? ("#battle-log-toasts", "#battle-log-history") : ("#battle-log-history", "#battle-log-toasts");
         Assert.Null(old.QuerySelector(hidden));

@@ -225,7 +225,7 @@ public class BattleStoryTests
         Says(None, "You are Cracked (2×) for 1 turn.", Began(You, "status:cracked", "Cracked", Status("cracked", 2), 1, Foe)),
         Says(None, "Enemy 1 is Shocked.", Began(Foe, "status:shocked", "Shocked", Status("shocked"), null, You)),
         Says(None, "Enemy 1 is Thawed for 1 turn.", Began(Foe, "status:thawed", "Thawed", new BattleEffect.StatusWard(["frozen"]), 1)),
-        Says(None, "Enemy 1 suffers 5 Fire damage from being Burning.", Lost(Foe, 5, Lasting("status:burning", "Burning"), You, element: "fire"), new EffectEnded(Foe, new("status:burning", "Burning", Status("burning")))),
+        Says(None, "Enemy 1 suffers 5 Fire damage from Burning.", Lost(Foe, 5, Lasting("status:burning", "Burning"), You, element: "fire"), new EffectEnded(Foe, new("status:burning", "Burning", Status("burning")))),
         Says("You suffers 5 poison damage.", "You suffer 5 poison damage (2 absorbed).", Lost(You, 5, Lasting("poison:enemy-1", "Venom"), Foe, 2, "nature"), new EffectEnded(You, new("poison:enemy-1", "Venom", new BattleEffect.Poison(5)))),
         Says("You loses 5 HP to Burning Brand.", "You lose 5 HP to Burning Brand.", Lost(You, 5, Lasting("artifact-burn:enemy-1", "Burning Brand"), Foe, element: "fire")),
         Says("Enemy 1 loses HP to Burning Brand.", "Enemy 1 loses HP to Burning Brand.", Lost(Foe, 5, Lasting("artifact-burn:player", "Burning Brand"), You, 3, "fire")),

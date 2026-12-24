@@ -58,9 +58,10 @@ sealed class BattleLog
         });
         _log.AddEventListener("pointerenter", _ => Open(true));
         // A click leaves the focus on the pin too; only the keyboard's holds the log open.
-        _log.AddEventListener("pointerleave", _ => Open(Pinned || _document.FocusedElement is { FocusVisible: true } focused && Within(focused)));
+        _log.AddEventListener("pointerleave", _ => Open(Pinned || _document.FocusedElement is { FocusVisible: true } focused && (focused == _pin || focused == _history)));
         _log.AddEventListener("focusin", _ => Open(true));
-        _log.AddEventListener("focusout", e => Open(Pinned || e is UiFocusEvent { RelatedTarget: { } next } && Within(next)));
+        // (From the pin to the lines it is opened again by their focus.)
+        _log.AddEventListener("focusout", _ => Open(Pinned));
         // Opened, or back with the page while it is pinned: at its end.
         new UiResizeObserver(document, _ =>
         {
@@ -72,13 +73,6 @@ sealed class BattleLog
     }
 
     bool Pinned => _log.HasClass("is-pinned");
-
-    bool Within(UiElement? element)
-    {
-        while (element is not null && element != _log)
-            element = element.Parent;
-        return element is not null;
-    }
 
     void Open(bool open)
     {
@@ -157,7 +151,7 @@ sealed class BattleLog
         if (lines.Count == 0)
             return;
         var atEnd = AtEnd;
-        foreach (var line in lines.TakeLast(MostLines))
+        foreach (var line in lines)
             _history.Append(Line("li", line));
         // The oldest go; whoever reads further up keeps their place.
         if (_history.ElementChildren.Count() - MostLines is > 0 and var over)
@@ -189,11 +183,8 @@ sealed class BattleLog
     {
         var toast = Line("li", line);
         toast.AddClass("battle-toast");
-        toast.AddEventListener("animationend", e =>
-        {
-            if (e is UiAnimationEvent { AnimationName: "battle-toast-life" })
-                toast.Remove();
-        });
+        // Faded.
+        toast.AddEventListener("animationend", _ => toast.Remove());
         _document.SetTimeout(toast.Remove, ToastTime);
         _toasts.Append(toast);
     }

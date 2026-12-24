@@ -384,7 +384,7 @@ sealed class BattleStory
         return effect switch
         {
             BattleEffect.Poison => $"{who.Subject} {who.Does("suffer")} {Damage(lost, kind: "poison ")}.",
-            BattleEffect.Status => $"{who.Subject} {who.Does("suffer")} {Damage(lost, named: true)} from being {cause.Name}.",
+            BattleEffect.Status => $"{who.Subject} {who.Does("suffer")} {Damage(lost, named: true)} from {cause.Name}.",
             BattleEffect.DelayedLoss => $"{who.Subject} {who.Does("lose")} {Hp(id, lost.Amount)} as {cause.Name} ends{Kept(lost)}.",
             _ when lost.By is { } by && by != id && Of(by)?.Effects.Any(timed => timed.Key == cause.Id && timed.Effect is BattleEffect.MeleeRetaliation) == true => $"{cause.Name} turns {Damage(lost, named: true)} back on {who.Them}.",
             _ => $"{who.Subject} {who.Does("lose")} {Hp(id, lost.Amount)} to {cause.Name}{Kept(lost)}.",

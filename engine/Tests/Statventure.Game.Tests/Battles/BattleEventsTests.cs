@@ -11,11 +11,12 @@ public class BattleEventsTests
     [Fact]
     public void AnEffectSaysHowManyTurnsOfItsBearersItLasts()
     {
-        // "Lasts 3 turns." The player's own turn is running, their friend's isn't.
+        // "Lasts 3 turns." The player's own turn is running (their second), their friend's isn't, who had none yet.
         foreach (var bearer in new[] { "hero", "friend" })
         {
-            var table = Begun(Carrying(Hero(), Tonic, Trap), Friend(), Foe(speed: 5));
-            Assert.Equal("hero", table.Battle.Current!.Id);
+            var table = Begun(Carrying(Hero(), Tonic, Trap), Friend(speed: 5), Foe(speed: 5));
+            table.Do(battle => battle.EndTurn());
+            Assert.Equal(("hero", 2, 0), (table.Battle.Current!.Id, table.Battle.Current.Turns, table.Battle.Find("friend")!.Turns));
             var began = table.Do(battle => battle.Use(Tonic, battle.Find(bearer)), 0.999).OfType<EffectBegan>().Single();
             Assert.Equal((bearer, 3), (began.Fighter, began.Turns));
             // The turn it was used in is one of them.
