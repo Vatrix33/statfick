@@ -183,6 +183,14 @@ other options, and where to change it:
 | GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks` |
 | GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.Head` |
 | GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` |
+| GM5-97 | Who an enemy is in the log. (GM5-14's example says "Enemy 1", as the old log did; its plate, the turn list and the window say "Bandit Captain".) | "Enemy 1", as decided. **Recommended now that the names stand beside it:** the plate's name | both, "Bandit Captain (Enemy 1)" | `BattleStory.EnemyOf` |
+| GM5-98 | What a barrier keeps off | told: "5 damage (8 absorbed)" | only what got through, as before | `BattleStory.Notes` |
+| GM5-99 | The words of the events the old log had no line for (the rows with "—" in `Combat-Log.md`), e.g. "Enemy 1 is Burning for 3 turns.", "You set off Melt on Enemy 1 (Chilled): +40% damage." | as they stand | the user marks what to change · shorter, without turns and percentages | `BattleStory` |
+| GM5-100 | A line's colour | by what happened, so the victory's line is gold | by the words in it, as in the old log | `BattleStory`, `LineKind` |
+| GM5-101 | What happens while the player is on the character sheet | is in the history when they come back | the last four lines come up as toasts too | `BattleLog.Take` |
+| GM5-102 | HP an enemy gets back, gives or burns off | without a number everywhere (the old log had it now and then) | with numbers everywhere · as the old log, case by case | `BattleStory.Hp` |
+| GM5-103 | What a class's passive puts on somebody, and effects that run out | not told: the icon shows it | the ends told too · both told | `BattleStory.OfClass`, `Line` |
+| GM5-104 | A foretelling | "You correctly foretold Enemy 1's defense", "Enemy 1 incorrectly foretold what you would do" | "… Enemy 1's guard action" for both, as in the old log | `BattleStory.Foretold` |
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -263,7 +271,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-57 to GM5-96 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
+GM5-57 to GM5-104 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -1244,7 +1252,7 @@ plate says "Bandit Captain"; the sentences follow GM5-14.
 | `fallen` | a companion down, a slain enemy gone, the others at their places | |
 | `crowd` | fifty goblins in four rows, plates over each other | the formation is C4's |
 | `toasts` | on an enemy's turn: a single line left, the red edge of a blow | |
-| `log-open`, `log-pinned` | the history under the pointer; pinned | the sentences (GM5-14) |
+| `log-open`, `log-pinned` | the history under the pointer; pinned | the sentences (GM5-14; `Combat-Log.md`), and what a barrier kept off |
 | `banner` | "Your turn" across the stage | |
 | `numbers` | healing and a critical hit as numbers over the figures | their rise is C4's |
 | `fast` | "Speed up" switched on | |
@@ -1298,7 +1306,7 @@ user's PC.
 ### Step C2: the battle's screen (2026-12-24)
 
 `Game/Statventure.Game/Screens/Battle/`, its style `Assets/UI/styles/battle.css` (little: the old rules in `game.css` do the rest).
-A battle can be played from start to end; without figures, log and sound.
+A battle can be played from start to end; without figures (C4), log (C3) and sound (D5).
 
 **Who holds the battle:** `GameSession.Battle` (`Session/GameSession.Battle.cs`). `EnterBattle(battle)` starts one for the open
 character, whose fighter is `player`; the screen shows itself, begins it, and saves the hero after every action (`SaveBattle`; the
@@ -1348,7 +1356,7 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
 
 | For | What |
 | --- | --- |
-| C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it. The log's place in the page (`#battle-log`), the speed button, the banner and the announcer aren't in the markup yet |
+| C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it. The speed button isn't in the markup yet (C5) |
 | C4 | Done ("Step C4"); it took: `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
 | A10 | Done: `Mind.Act` decides for them (`EnemyStandIn` is gone) |
 | A11 | the battle isn't in the save: closing the game or the character ends it, the hero as the last action left them, the loot not taken lost |
@@ -1386,6 +1394,54 @@ gear as far as the port's data has them (`TestEnemies`), 1 to 50.
   and can't matter: the picker and the catalogue aren't written while they are closed (it only saves work; opening writes them). Six
   were noticed only after a test was filled in; checks that could never matter came out of the code. The 12 of `GatheredBy` and the two
   engine mends ran before the rebase and weren't repeated.
+
+Not run: Windows, the user's PC, the whole suite.
+
+### Step C3: the battle's log (2026-12-24)
+
+`Game/Statventure.Game/Screens/Battle/BattleStory.cs` (the sentences) and `BattleLog.cs` (the stage's log). No style of its own: the old rules in
+`game.css` do it all. Every sentence beside the old line it comes from: `Combat-Log.md`.
+
+**The sentences.** `BattleStory.Tell(battle, events)` makes the lines of what one action reported, each with the event it belongs to and its kind
+(`LineKind`: note, turn, hit, miss, heal, spell, fall, result), which is the event's own and never read from the text (the old log did, by
+search words). It is asked while the battle is as those events left it.
+
+- Several events can make one line: a strike and the damage it did; a trap and what it does to whoever set it off; a sacrifice and what it
+  gave; one effect on several fighters; two effects of one thing on one fighter.
+- The hero is "You" (GM5-47), companions and summons have their names, enemies are "Enemy 1" (`EnemyOf`, the one place that says so).
+- The HP an enemy gets back, gives or loses to a thing that burns it are told without a number ("Enemy 1 restores HP."), as the old log did for most
+  of them; damage by blows, skills, poison and statuses with one.
+- What a barrier kept off is told: "5 damage (8 absorbed)".
+- Lines that say nothing are gone ("You restores 0 HP"); an item that did nothing says so.
+- Every event has a sentence or a reason why not, and a test fails for a new one that has neither: `AttackBegan` (its strikes are told),
+  `EffectEnded`, `Charged` (icons), `ReactionOffered` (a window asks), `SkillEnded`.
+- Two events tell more than before: `EffectBegan.Turns` (how many of the bearer's turns it lasts, counted as it began) and
+  `Saved.Chance` (the chance it came true at).
+
+**The log** follows what is shown, not the rules: `Take(battle, events)` makes the lines and lets them wait; `Show(events)` brings those of the
+events that are seen now, and of all that was reported before them; `ShowAll()` brings the rest. With the stage (step C4): `BattleShow.Cued` at
+`CueKind.Shows` shows the part's lines, so a blow's line comes as it lands, and `BattleStage.Rested` whatever is left (a turn's end has nothing to
+be seen: its line comes with what is shown next).
+
+- New lines are toasts over the stage: four at most, gone after 5.2 s, or after 9 s without animations. All that comes at once is read out as one.
+- The history opens at its end under the pointer or the keyboard's focus, and stays open by the pin. It holds 200 lines, stays at its end
+  while it is there, and else stays with the line that is read when the oldest go.
+- While the page is hidden the lines go to the history at once, without a toast.
+- Keyboard: Tab to the pin opens it, Enter pins; Tab again to the lines, where arrows, Page Down, Home and End scroll; Tab further closes it unless pinned.
+- Unlike the old page: a click on the pin leaves the focus there, which kept the log open until another click; now only the keyboard's focus does.
+
+**Checked:**
+
+- `BattleStoryTests`: the table, letter by letter, and with it that every event has a sentence or a reason.
+- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 51,355 of 53,095 lines are the same; the test counts every
+  other one by its reason. No line of theirs has an id, "You attacks", "1 turns" or "a 80" in it.
+- `BattleLogTests`: what comes when, toasts, history, pin, keyboard, no work in a frame where nothing comes; and the log beside
+  C1's captures (`toasts`, `log-open`, `log-pinned`, `small-window`) with the old lines put in: every element within 0.05 px.
+- The battle's pictures against Chromium, captured again with the log in them, and a new one, `battle-log-dark` (the history, a line of every kind but the result's).
+- With the stage: `ABlowsLineComesAsItLands` (the line with the number, skipping, leaving the page in the middle of a blow).
+- Run with this step, all passed: 169 cases of the log and the battle's screen (story, old log, log, screen, texts, locks, blows, events), 26 pictures of the battle, 347 of the rules;
+  together with step C4: @@RUN@@.
+- Rules broken on purpose: 229, all noticed, some only after the table or a test was filled in; what could never matter came out of the code.
 
 Not run: Windows, the user's PC, the whole suite.
 
@@ -1442,7 +1498,7 @@ A summon that goes home fades at once.
 
 | For | What |
 | --- | --- |
-| C3 | nothing shared but the events. `BattleShow.Rested` says when all was seen, if the log is to wait for it; the log's place isn't in the markup |
+| C3 | done: the log shows each part's lines at `CueKind.Shows`, and the rest as the stage comes to rest |
 | C5 | `BattleStage.Pace`: `Slow`, `Still` ("Combat animations" off), `Fast` ("Speed up"); set them at any moment. Nothing else has a time |
 | D1–D4 | `BattleShow.Cued(beat, cue, skipped)`: what happens now, with the part's events, the shot's time in the air (`CueKind.Flies`, `Lasts`), `BattleStage.WayOf(beat)`. `StageFigures.Scene` and `Of(fighter)` (`Actor`, its sockets) are where an effect hangs. Skipped: draw nothing. A look that takes longer than its beat goes on under the next one; a longer beat is a number in `BeatTimes` |
 | D5 | the moments that want a sound: `Begins` of an attack (steps), `Strikes` (the swing, the bow drawn), `Flies` (the shot), `Shows` by its events (a hit, a critical one, a miss, healing, Mana, a fall, somebody raised, a summon), `Begins` of an item, a drink, a skill, a stance, a flight, a stumble; a hero's turn, victory, defeat |
@@ -1482,6 +1538,8 @@ Each step that shows or sounds something adds its part here.
 - **C2:** Dev Mode on, open a character, the sheet's Combat tool: three goblins. Attack, guard, use an item, point at what is grey;
   "Character sheet", try to change a weapon there; end your turn, go to the sheet at once and wait: "Return to combat" becomes "Your
   turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.
+- **C3:** in a battle point at ☰ at the top left of the stage: the whole story opens; click it and point elsewhere: it stays. Are these the sentences you
+  want? By keyboard: Tab to ☰, Tab again, arrows, Home, End. Let an enemy act while you look at the sheet, and come back: its lines are in the history.
 - **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
 
@@ -1505,7 +1563,9 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, A10 done** (the same cloud session; not run on Windows or the user's PC): enemies, summons and whoever else no player leads choose for
   themselves, by trying each action on copies. GM5-75 to GM5-79 built for now.
 - **2026-12-24, C4 done** (the same cloud session; not run on Windows or the user's PC): the battle is seen: figures, beats, numbers, banners. GM5-80 to GM5-96 built for
-  now. Next: C3 (begun), D1 and D5, C5; A7 and A11 wait for GM4.
+  now.
+- **2026-12-24, C3 done** (the same cloud session; not run on Windows or the user's PC): the log, joined to the stage. GM5-97 to GM5-104 built for now. Next: D1 and D5
+  (begun), C5; A7 and A11 wait for GM4.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

@@ -24,9 +24,10 @@ using Battle = Data.Battles.Battle;
 /// whatever the player looks at (GM5-51), up to the next moment that needs them. Then the sheet's button calls them back
 /// (GM5-53, <see cref="BattleTexts.Call"/>); the question's and the result's windows open only over this page, with no other open.</para>
 /// <para><b>The stage</b> (<see cref="BattleStage"/>, step C4) shows what happened after the fact, one beat after another; the next
-/// enemy's action and the windows wait until it rests. <b>For the next steps:</b> <see cref="Happened"/> tells what the rules
-/// reported, in order (the log, C3); the stage's <see cref="BattleStage.Pace"/> is the settings' (C5), its show's
-/// <see cref="BattleShow.Cued"/> the effects' and the sounds' (D1–D5). The windows are in BattleScreen.Windows.cs.</para>
+/// enemy's action and the windows wait until it rests. Its log (<see cref="BattleLog"/>, step C3) tells each part as it is shown.
+/// <b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order; the stage's
+/// <see cref="BattleStage.Pace"/> is the settings' (C5), its show's <see cref="BattleShow.Cued"/> the effects' and the sounds'
+/// (D1–D5). The windows are in BattleScreen.Windows.cs.</para>
 /// </summary>
 public sealed partial class BattleScreen : IGameScreen
 {
@@ -45,6 +46,7 @@ public sealed partial class BattleScreen : IGameScreen
     GameParts? _parts;
     UiDocument? _document;
     UiElement? _view, _turns, _party;
+    BattleLog? _log;
     // The bar's button that had the focus as it greyed out (GM5-73).
     UiElement? _greyed;
     BattleStage? _stage;
@@ -66,6 +68,9 @@ public sealed partial class BattleScreen : IGameScreen
     /// <summary>Whether the battle's page shows.</summary>
     public bool Showing => _view is { Hidden: false };
 
+    /// <summary>The stage's log.</summary>
+    internal BattleLog StageLog => _log!;
+
     Battle? Now => _parts!.Session.Battle;
 
     public void Attach(GameParts parts)
@@ -79,6 +84,14 @@ public sealed partial class BattleScreen : IGameScreen
         _stage.HeroLook = () => parts.Session.Current?.Look;
         if (ui.Host is { } host)
             _stage.Figures = new(parts.Game.Gpu, host.Views, document, () => document.Files, _stage.Pace);
+        _log = new(document, Q("#battle-stage"), () => Showing);
+        _stage.Show.Cued += (beat, cue, _) =>
+        {
+            if (cue.Kind == CueKind.Shows)
+                _log.Show(beat.Parts[cue.Part].Events);
+        };
+        // The rest of its lines first: what comes next has lines of its own.
+        _stage.Rested += _log.ShowAll;
         _stage.Rested += GoOn;
         var field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
@@ -173,6 +186,7 @@ public sealed partial class BattleScreen : IGameScreen
         _stage!.Close();
         _document!.Body.RemoveClass(ViewClass);
         CloseWindows();
+        _log!.Hide();
         if (Now is not null)
             return;
         _document.ClearTimeout(_timer);
@@ -196,6 +210,7 @@ public sealed partial class BattleScreen : IGameScreen
         _cards.Clear();
         _written.Clear();
         _greyed = null;
+        _log!.Clear();
     }
 
     // ---------- What happens ----------
@@ -211,7 +226,11 @@ public sealed partial class BattleScreen : IGameScreen
         _begins = events.Any(e => e is TurnBegan);
         _parts!.Session.SaveBattle();
         Happened?.Invoke(battle, events);
+        // The lines are made first; the stage shows them.
+        _log!.Take(battle, events);
         _stage!.Report(battle, events);
+        if (_stage.Idle)
+            _log.ShowAll();
         if (battle.Outcome is not null)
             Log.Info("Battle", BattleTexts.Result(battle, _escapeChance));
         Render();

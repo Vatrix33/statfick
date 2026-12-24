@@ -12,8 +12,7 @@ using Battle = Data.Battles.Battle;
 /// <summary>
 /// The battle's document (GM5 step C2; Docs/Game/Combat.md): the old page's markup (<c>old-game/index.html</c>,
 /// <c>#combat-view</c> and the <c>#combat-…</c> windows) with its stage view alone (GM5-1), so <c>game.css</c> draws it as
-/// the old page. <b>Left out, each where its step puts it:</b> in <c>#battle-stage</c> the log with its toasts' spoken words
-/// (<c>#battle-log</c> after <c>#battle-fx</c>, <c>#battle-announcer</c> at the end, C3) and "Speed up"
+/// the old page. The log puts itself into <c>#battle-stage</c> (<see cref="BattleLog"/>). <b>Left out until its step:</b> "Speed up"
 /// (<c>#battle-speed</c> before the banner, C5).
 /// </summary>
 static class BattleMarkup

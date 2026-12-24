@@ -303,10 +303,10 @@ public class BattleBlowsTests
     public void TheUndeadDefyDeathLessEachTime()
     {
         var (hero, foe) = (Hero(new() { PrimaryHand = Sword }, strength: 300), Foe(race: "undead"));
-        // 80 %, then 60 %: 0.7 holds once.
+        // 80 %, then 60 %: 0.7 holds once. The event says at what chance.
         var battle = New([0, 0.999, 0.7, 0, 0.999, 0.7], hero, foe);
         Hurt(foe, 1);
-        Assert.Contains(battle.Attack(foe), one => one is Saved { Cause.Kind: CauseKind.Race, Hp: 1 });
+        Assert.Contains(battle.Attack(foe), one => one is Saved { Cause.Kind: CauseKind.Race, Hp: 1, Chance: 80 });
         Assert.Contains(new Fell("foe", "hero"), battle.Attack(foe));
         // Not against some elements, and no thing without a will.
         foreach (var traits in new[] { new FighterTraits { Inert = true }, new FighterTraits() })
