@@ -11,6 +11,7 @@ namespace Statventure.Game.Data.Battles;
 /// The names of their colours are given real ones where the drawing is used (<see cref="StagePart.Drawn.Colours"/>). A
 /// status's icon is the first picture of its drawing.
 /// </summary>
+[Kind("Stage drawing", Folder)]
 [Record("battle.stage-drawing", 1)]
 [Help("Something drawn for the battle's stage in a few pictures: a blade's stroke, a flame, a burst.")]
 public sealed record StageDrawing

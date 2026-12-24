@@ -10,7 +10,8 @@ namespace Statventure.Game.Ui;
 /// asked for while the document handles one action (an input event's dispatch, the tasks and microtasks it runs, until
 /// the event loop's next task) is held, and when the action ends the one that says most is played: one of the hero's
 /// seven (GM2's, <see cref="SoundNames.Hero"/>; GM2-P17, Docs/Game/Hero.md, "How it works", step 12) or the gear's five
-/// (GM3's, <see cref="SoundNames.Gear"/>; Docs/Game/Arms.md, "How it works", step 17), else an event sound
+/// (GM3's, <see cref="SoundNames.Gear"/>; Docs/Game/Arms.md, "How it works", step 17) or the towns' eight (GM6's,
+/// <see cref="SoundNames.Towns"/>; Docs/Game/Towns.md, "How it works", step C7), else an event sound
 /// (<c>game-saved</c>, <c>game-opened</c>, <c>game-deleted</c>, <c>ui-refused</c>), else a window opening, else one
 /// closing, else a switch changed, else a press; of equal weight the first asked. So a click that opens a window sounds
 /// only <c>ui-open</c>, Cancel only <c>ui-close</c>, a confirmed Delete only <c>game-deleted</c>, a "+" spending a point
@@ -33,6 +34,8 @@ sealed class GameSounds(UiDocument document, SoundEffects? effects)
         SoundNames.RaceChosen or SoundNames.MakerChoice or SoundNames.MakerRandom or SoundNames.PointSpent or SoundNames.LevelUp
             or SoundNames.Respec or SoundNames.HeroConfirmed => 5,
         SoundNames.WeaponEquipped or SoundNames.ArmorEquipped or SoundNames.ArtifactEquipped or SoundNames.ItemUnequipped or SoundNames.ItemForged => 5,
+        SoundNames.Coins or SoundNames.PieceLaid or SoundNames.IngredientAdded or SoundNames.PotionBrewed or SoundNames.ShopDoor
+            or SoundNames.ItemSold or SoundNames.RecipeLearnt or SoundNames.PotionUncorked => 5,
         SoundNames.Saved or SoundNames.Opened or SoundNames.Deleted or SoundNames.Refused => 4,
         SoundNames.Open => 3,
         SoundNames.Close => 2,

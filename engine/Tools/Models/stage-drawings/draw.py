@@ -143,13 +143,6 @@ def drawings():
         [shape("paper", cut(-8, 50, 5), cut(-34, -14, 2.6))],
         [shape("paper", cut(22, 50, 3))],
     ]
-    # The way a blade went, as light: thin.
-    found["arc"] = [
-        [shape("shade", stroke(at, r, -72, -8, 9, .8)), shape("paper", stroke(at, r + 1, -64, -8, 4, .84))],
-        [shape("shade", stroke(at, r, -72, 58, 12, .7)), shape("paper", stroke(at, r + 1.5, -60, 57, 6, .72))],
-        [shape("shade", stroke(at, r, -30, 62, 9, .7)), shape("paper", stroke(at, r + 1, -18, 61, 4, .72))],
-        [shape("shade", stroke(at, r, 14, 63, 5, .6))],
-    ]
     # A blow that goes by: thin strokes, nothing it meets.
     found["swish"] = [
         [shape("paper", stroke(at, r, -72, -14, 7, .8))],
@@ -172,9 +165,6 @@ def drawings():
         [shape("edge", *rays(dice, 12, 22, 50, 10, turn=.36))],
         [shape("edge", *rays(dice, 10, 34, 50, 6, turn=.4))],
     ]
-
-    # A blow's force running outward, as light: a ring that grows thinner.
-    found["wave"] = [[shape("ring", *ring(radius, thick))] for radius, thick in ((16, 5), (28, 4.2), (37, 3.2), (43.5, 2.1), (48, 1.1))]
 
     # ---------- fire ----------
     def fire(lean, tall, wide, sway):

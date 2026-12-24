@@ -293,7 +293,10 @@ public sealed partial class Battle
                 CritsInARow = critical ? JsNumbers.ToInt(Math.Min(Math.Ceiling((chain.MaxAmount ?? 300) / Math.Max(1, chain.Amount)), attacker.Tally.CritsInARow + 1)) : 0,
             };
         }
-        Tell(new StrikeLanded(attacker.Id, target.Id, weapon, offHand, critical));
+        Tell(new StrikeLanded(attacker.Id, target.Id, weapon, offHand, critical)
+        {
+            Guarded = target.Stance == Stance.Guard && Landing(hit, target) < Landing(hit with { PastStance = true }, target),
+        });
         var dealt = Hurt(hit, target);
         if (boost is not null && IsBoosted(boost, attacker.Tally.CountedAttacks))
         {

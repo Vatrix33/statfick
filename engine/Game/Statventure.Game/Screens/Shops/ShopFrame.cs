@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Screens.Inventory;
+using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
 using Statventure.UI.Dom;
 using static Statventure.Game.Screens.Inventory.InventoryMarkup;
@@ -61,11 +62,12 @@ sealed class ShopFrame
         }, capture: true);
         List.AddEventListener("mouseover", Point);
         List.AddEventListener("focusin", Point);
-        // However it was closed, no picture goes on turning behind it.
+        // However it was closed, one leaves by the door, and no picture goes on turning behind it.
         ui.Windows.Closed += closed =>
         {
             if (closed != Layer)
                 return;
+            ui.Sound(SoundNames.ShopDoor);
             LetPicturesGo(Layer);
             List.ClearChildren();
             Detail.ClearChildren();

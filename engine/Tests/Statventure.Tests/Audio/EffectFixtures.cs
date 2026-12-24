@@ -169,8 +169,8 @@ internal static partial class AudioFixtures
     /// <summary>
     /// A game sound (GM1 step 4's, GM2 step 12's and GM3 step 17's, named as the sound): Chromium plays its source's patch
     /// (engine/Assets/Audio/effects/) once at volume 1; the engine plays the patch its audio system registered under that
-    /// name from the committed audio.pak, as the game plays it. 48 kHz, the PC's device rate, so its highs are in the render; 0.35 s, past the
-    /// 0.3 s each may last. Exact with up to two layers; three or more sum at the voice's gain in Chromium's changing
+    /// name from the committed audio.pak, as the game plays it. 48 kHz, the PC's device rate, so its highs are in the render; 0.05 s past the
+    /// 0.3 s each may last (the brew 1.2 s). Exact with up to two layers; three or more sum at the voice's gain in Chromium's changing
     /// order, so step 6's shuffled-sums rule.
     /// </summary>
     static AudioFixture GameSound(string name)
@@ -179,7 +179,7 @@ internal static partial class AudioFixtures
         var json = GameSounds.Source(name).Trim();
         var layers = RecordSerializer.FromJson<EffectPatch>(json).Layers.Length;
         var script = EffectFunctions + $"const patch0 = {json};\nfxPlay(\"{name}\", patch0, 1, 0, 1);\n";
-        return F(name, 2, Rate * 35 / 100, Rate, script, r =>
+        return F(name, 2, (int)Math.Round(Rate * (GameSounds.MaxSeconds(name) + 0.05)), Rate, script, r =>
         {
             var system = new AudioSystem(r.G, TestMusic.Library);
             system.Effects.Play(name);

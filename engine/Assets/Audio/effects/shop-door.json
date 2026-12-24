@@ -1,0 +1,114 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1
+  },
+  "layers": [
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 5200,
+        "q": 0
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.24,
+      "length": 0.003
+    },
+    {
+      "source": "sine",
+      "frequency": 1760,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.4,
+      "length": 0.12
+    },
+    {
+      "source": "sine",
+      "frequency": 1781,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.24,
+      "length": 0.12
+    },
+    {
+      "source": "sine",
+      "frequency": 4680,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.176,
+      "length": 0.0744
+    },
+    {
+      "source": "sine",
+      "frequency": 8450,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.056,
+      "length": 0.036
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "highpass",
+        "frequency": 5200,
+        "q": 0
+      },
+      "delay": 0.092,
+      "attack": 0.0005,
+      "level": 0.3,
+      "length": 0.003
+    },
+    {
+      "source": "sine",
+      "frequency": 1760,
+      "delay": 0.092,
+      "attack": 0.001,
+      "level": 0.5,
+      "length": 0.155
+    },
+    {
+      "source": "sine",
+      "frequency": 1781,
+      "delay": 0.092,
+      "attack": 0.001,
+      "level": 0.3,
+      "length": 0.155
+    },
+    {
+      "source": "sine",
+      "frequency": 4680,
+      "delay": 0.092,
+      "attack": 0.001,
+      "level": 0.22,
+      "length": 0.0961
+    },
+    {
+      "source": "sine",
+      "frequency": 8450,
+      "delay": 0.092,
+      "attack": 0.001,
+      "level": 0.07,
+      "length": 0.0465
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 700,
+        "q": 1
+      },
+      "delay": 0,
+      "attack": 0.003,
+      "level": 0.5,
+      "length": 0.03
+    }
+  ],
+  "level": 0.1904,
+  "maxVoices": 4
+}

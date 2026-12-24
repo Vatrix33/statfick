@@ -119,12 +119,11 @@ sealed class BattleSounds
 
         IEnumerable<BeatSound> Seen(BattleEvent e) => e switch
         {
-            StrikeLanded { Critical: true } landed => [new(HitOf(landed.Weapon)), new(SoundNames.CriticalHit)],
-            StrikeLanded landed => [new(HitOf(landed.Weapon))],
+            StrikeLanded landed => [new(HitOf(landed.Weapon)), .. landed.Critical ? [new(SoundNames.CriticalHit)] : Nothing, .. landed.Guarded ? [new(SoundNames.BlowGuarded)] : Nothing],
             StrikeMissed => [new(SoundNames.Missed)],
             ElementsReacted reacted => [new(SoundNames.Reaction(reacted.Reaction.Id))],
             // It answers the blow.
-            TrapSprung => [new(SoundNames.TrapSprung, Answer)],
+            TrapSprung sprung => [new(SprungOf(sprung.Trap), Answer)],
             // As the body reaches the ground.
             Fell => [new(SoundNames.Falls, times.At("death", "fall"))],
             StanceTaken { Stance: Stance.Guard } => [new(SoundNames.GuardTaken)],
@@ -136,6 +135,17 @@ sealed class BattleSounds
             _ => [],
         };
     }
+
+    static readonly BeatSound[] Nothing = [];
+
+    /// <summary>What a trap that goes off sounds like: a cord snaps, a rune discharges, smoke comes out; else iron jaws, those of a kind added later too.</summary>
+    internal static string SprungOf(TrapKind trap) => trap switch
+    {
+        TrapKind.Tripwire or TrapKind.WeightedNet => SoundNames.CordSprung,
+        TrapKind.SpellRune or TrapKind.FrostGlyph or TrapKind.GravityWell => SoundNames.RuneSprung,
+        TrapKind.Smoke => SoundNames.SmokeSprung,
+        _ => SoundNames.TrapSprung,
+    };
 
     static string? UseOf(GameItem? item) => item?.Consumable?.Use switch
     {
@@ -173,7 +183,7 @@ sealed class BattleSounds
     {
         SoundNames.Victory or SoundNames.Defeat or SoundNames.PartyFlees or SoundNames.BattleBegun => 6,
         SoundNames.CriticalHit or SoundNames.Falls => 5,
-        SoundNames.TrapSprung => 4,
+        SoundNames.TrapSprung or SoundNames.CordSprung or SoundNames.RuneSprung or SoundNames.SmokeSprung => 4,
         _ when name.StartsWith(SoundNames.Reaction(""), StringComparison.Ordinal) => 4,
         SoundNames.BladeHits or SoundNames.BluntHits or SoundNames.PointHits or SoundNames.FistHits => 3,
         SoundNames.HeroTurn => 1,

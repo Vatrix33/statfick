@@ -63,7 +63,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         parts.Ui.UseStylesheet(InventoryScreen.Stylesheet);
         parts.Ui.UseStylesheet(Stylesheet);
         var frame = _frame = new ShopFrame(parts.Ui, "shop", "Close shop", "Choose whether to buy or sell", [new(BuyTab, "Buy"), new(SellTab, "Sell"), new(ReforgeTab, "Reforge")]);
-        _anvil = new AnvilTab(parts.Ui, frame, towns, Answer);
+        _anvil = new AnvilTab(parts.Ui, frame, towns, (message, done) => Answer(message, done));
         _bulk = Markup.Element("""<button class="shop-bulk-sell" id="shop-sell-unfavorited" type="button" hidden></button>""");
         frame.Toolbar.Append(_bulk);
         _bulk.AddEventListener("click", _ => Sell(SaleScope.Unstarred));
@@ -94,7 +94,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         parts.Session.Closed += frame.Close;
     }
 
-    /// <summary>Opens a shop on Buy, the focus on its ×; an open one becomes the shop asked for.</summary>
+    /// <summary>Opens a shop on Buy, the focus on its ×, with its door's sound; an open one becomes the shop asked for.</summary>
     public void Open(ShopKind kind)
     {
         if (!towns.MayTrade)
@@ -105,6 +105,7 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         _anvil!.Kind = kind == ShopKind.Tailor ? ForgeAnvil.Tailor : ForgeAnvil.Smith;
         _anvil.Empty();
         Frame.Open(Render);
+        _parts!.Ui.Sound(SoundNames.ShopDoor);
         Log.Info("Shops", $"{TradeRules.NameOf(kind)} in {_place!.Name}: {Shown()}; {towns.PurseSaid}");
     }
 
@@ -205,14 +206,14 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
         // Refused, nothing was saved, and the shelf may be another than the one shown.
         if (purchase.Refusal is not null)
             Render();
-        Answer(purchase.Message, purchase.Refusal is null);
+        Answer(purchase.Message, purchase.Refusal is null, SoundNames.Coins);
     }
 
     void BuyCarriage()
     {
         var bought = towns.BuyCarriage();
         Render();
-        Answer(bought ? ShopMarkup.CarriageBought : ShopMarkup.CarriageTooDear, bought);
+        Answer(bought ? ShopMarkup.CarriageBought : ShopMarkup.CarriageTooDear, bought, SoundNames.Coins);
     }
 
     /// <summary>Sells a copy, a row's copies or all but the favourites, after the question the rules want (GM6-7).</summary>
@@ -240,15 +241,15 @@ public sealed class ShopScreen(TownShops towns) : IGameScreen
     void Sell(IReadOnlyList<ShopEntry> wanted)
     {
         if (towns.Sell(_kind, wanted) is { } sale)
-            Answer(sale.Message, sale.Count > 0);
+            Answer(sale.Message, sale.Count > 0, SoundNames.ItemSold);
     }
 
-    /// <summary>What the shop says to a purchase, a sale or a reforge. (Coins and the hammer are step C7's sounds.)</summary>
-    void Answer(string message, bool done)
+    /// <summary>What the shop says to a purchase, a sale or a reforge, with the sound of what was done (none: the anvil's tab asks for its own) or the refusal's.</summary>
+    void Answer(string message, bool done, string? sound = null)
     {
         Frame.Say(message, done ? "success" : "error");
-        if (!done)
-            _parts!.Ui.Sound(SoundNames.Refused);
+        if ((done ? sound : SoundNames.Refused) is { } heard)
+            _parts!.Ui.Sound(heard);
         Log.Info("Shops", message);
     }
 }

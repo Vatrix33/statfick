@@ -102,33 +102,54 @@ Eighteen from step B1 and the review of the rules, asked the same day:
 - **GM6-45 The room above a shop at 820 × 600: "When the rooms exist (Recommended)".** It keeps its 90 px for now, though the list then shows barely
   one row; asked again with the pictures of the rooms, C1 to C6.
 
-**For now, to be confirmed** (the night of 2026-12-24, the user: "Use my pick for now"). Each is built as the first option; the
-other options, and where to change it:
+**The questions of the night of 2026-12-24, answered the same day.** In the night each was built as the first option ("Use my pick for now"; GM6-64 to GM6-67 left as in the old game);
+then the user went through a page with all of them: "All as built, except: …". The last column has the answer. **What is "changed" is decided, not built yet.**
 
-| | Question (step) | Built for now | The others | Where |
-| --- | --- | --- | --- | --- |
-| GM6-46 | The look of Brew and Clear (B4) | in the window's dress, like the menus and "Sell all non-favorites" | the browser's plain grey buttons (old) | `apothecary.css`, `.cauldron-action` |
-| GM6-47 | A button that is off at the cauldron (B4) | faint; pressed, it says why; also as a tooltip | the reason on the button, as in GM6-43; it can't be pressed at all (old) | `CauldronPanel.SetOff` |
-| GM6-48 | After a brew (B4) | the message, and the pot bubbles for 1.2 s | also the potion shown on the pot for that time (with C3) | `CauldronPanel.Bubble` |
-| GM6-49 | The window's new lines (B4) | "You have learned every recipe here. New goods bring others.", "You know all 62 recipes.", "One recipe you don't know yet. …", "Every common ingredient. This region has no rarer ones of its own.", "1 other potion or poison, …", "Sold out" in the details | other words | `ApothecaryMarkup` |
-| GM6-50 | How low the pot may get (B4) | 160 px, 108 px in a window up to 700 px high: Brew shows without scrolling | 160 px always, Brew then below the fold in a small window | `apothecary.css` |
-| GM6-51 | Inks that can't be read in the old window (B4) | light rarity colours on the dark pot, dark green and red for a recipe's counts on parchment | the old ones | `apothecary.css` |
-| GM6-52 | The new total under a part's saving (B3) | "7 Gold · 20 Silver in all" | "Total 7 Gold · 20 Silver"; "then 7 Gold · 20 Silver" | `AnvilMarkup.OptionRow` |
-| GM6-53 | The price in the message when a reforged piece keeps its name (B3) | not said, as GM6-35 is worded | "… for 18 Gold." at its end | `Anvil.Told` |
-| GM6-54 | A part of which only the maker changes, in that message (B3) | "Quenchwood Pommel by Dwarven" | without the maker; every part with its maker | `Anvil.Told` |
-| GM6-55 | The line "Becomes …" when the name stays (B3) | shown, as in the old window | hidden; it names the changed parts instead | `AnvilMarkup.Stage` |
-| GM6-56 | The free slot's words while a piece is chosen (B3) | "Choose a piece from the list", for in a narrow window the list is above | "… on the left" (old) | `AnvilMarkup.EmptyStage` |
-| GM6-57 | A part whose list is open, with the keyboard on it (B3) | the old ember outline alone | the outline and the keyboard's ring | `shop.css` |
-| GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` |
-| GM6-59 | A potion's Use during a battle (B5) | grey, "Locked during a battle", as everything else the battle locks | the old words, "In battle, use it from the battle's item menu" | `InventoryMarkup.Use`, `InventoryScreen.Drink` |
-| GM6-60 | The details once the last copy is drunk (B5) | those of the item now in its place in the list, which has the focus; the pane's first words when the list is empty | the list's first item, as in the shops (GM6-33); the potion that is gone stays (old) | `InventoryScreen.Drink` |
-| GM6-61 | The focus when Use can't keep it (B5) | on the row itself: the potion's own when its Use turns grey, after the last copy that of the row in its place; never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` |
-| GM6-62 | A Use that would do nothing (B5) | grey, the reason as its tooltip (old) | faint but pressable, and it says why, as at the cauldron (GM6-47); the reason on the button (GM6-43) | `InventoryMarkup.Use` |
-| GM6-63 | The sound of drinking (B5) | none but the button's, as in the old game | a cork and a gulp of its own with C7 | `InventoryScreen.Drink` |
-| GM6-64 | "+10% hit chance" (Hawkeye Drops), "-15%" (Blinding Powder) and some artifacts change Accuracy: 79 % becomes 81 %, not 89 % (A 8, D1) | as in the old game | **recommended:** the texts say "Accuracy"; or the rule becomes true to the text, as GM5-6 did for others | `EffectWords`, the items' descriptions; `WeaponHitPercent` in `Battles/` |
-| GM6-65 | The pack's and the catalogue's rows say "Consumable · Consumable" of potions, poisons and traps (D1) | as in the old game | **recommended:** "Consumable · Potion", "· Poison", "· Trap"; or the kind alone | `ItemRules.ItemKindLabel` |
-| GM6-66 | A button that turns off under a still pointer shows its reason at once: at the cauldron's lowest row it covers the message about what was just done (D1) | as Chromium does | **recommended:** only after the pointer has moved again; or the cauldron's message elsewhere | the engine's tooltips |
-| GM6-67 | The countdown to new goods is in capitals at the three shops and not at the Apothecary's (D1) | as in the old game | **recommended:** no capitals anywhere; or capitals at all four | `shop.css` |
+| | Question (step) | Built in the night | The others | Where | The user, 2026-12-24 |
+| --- | --- | --- | --- | --- | --- |
+| GM6-46 | The look of Brew and Clear (B4) | in the window's dress, like the menus and "Sell all non-favorites" | the browser's plain grey buttons (old) | `apothecary.css`, `.cauldron-action` | as built |
+| GM6-47 | A button that is off at the cauldron (B4) | faint; pressed, it says why; also as a tooltip | the reason on the button, as in GM6-43; it can't be pressed at all (old) | `CauldronPanel.SetOff` | as built |
+| GM6-48 | After a brew (B4) | the message, and the pot bubbles for 1.2 s | also the potion shown on the pot for that time (with C3) | `CauldronPanel.Bubble` | **changed:** the potion also appears over the pot |
+| GM6-49 | The window's new lines (B4) | "You have learned every recipe here. New goods bring others.", "You know all 62 recipes.", "One recipe you don't know yet. …", "Every common ingredient. This region has no rarer ones of its own.", "1 other potion or poison, …", "Sold out" in the details | other words | `ApothecaryMarkup` | as built |
+| GM6-50 | How low the pot may get (B4) | 160 px, 108 px in a window up to 700 px high: Brew shows without scrolling | 160 px always, Brew then below the fold in a small window | `apothecary.css` | as built |
+| GM6-51 | Inks that can't be read in the old window (B4) | light rarity colours on the dark pot, dark green and red for a recipe's counts on parchment | the old ones | `apothecary.css` | as built |
+| GM6-52 | The new total under a part's saving (B3) | "7 Gold · 20 Silver in all" | "Total 7 Gold · 20 Silver"; "then 7 Gold · 20 Silver" | `AnvilMarkup.OptionRow` | **changed:** "Total 7 Gold · 20 Silver" |
+| GM6-53 | The price in the message when a reforged piece keeps its name (B3) | not said, as GM6-35 is worded | "… for 18 Gold." at its end | `Anvil.Told` | as built |
+| GM6-54 | A part of which only the maker changes, in that message (B3) | "Quenchwood Pommel by Dwarven" | without the maker; every part with its maker | `Anvil.Told` | as built |
+| GM6-55 | The line "Becomes …" when the name stays (B3) | shown, as in the old window | hidden; it names the changed parts instead | `AnvilMarkup.Stage` | **changed:** it names the changed parts |
+| GM6-56 | The free slot's words while a piece is chosen (B3) | "Choose a piece from the list", for in a narrow window the list is above | "… on the left" (old) | `AnvilMarkup.EmptyStage` | as built |
+| GM6-57 | A part whose list is open, with the keyboard on it (B3) | the old ember outline alone | the outline and the keyboard's ring | `shop.css` | as built |
+| GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` | as built |
+| GM6-59 | A potion's Use during a battle (B5) | grey, "Locked during a battle", as everything else the battle locks | the old words, "In battle, use it from the battle's item menu" | `InventoryMarkup.Use`, `InventoryScreen.Drink` | as built |
+| GM6-60 | The details once the last copy is drunk (B5) | those of the item now in its place in the list, which has the focus; the pane's first words when the list is empty | the list's first item, as in the shops (GM6-33); the potion that is gone stays (old) | `InventoryScreen.Drink` | as built |
+| GM6-61 | The focus when Use can't keep it (B5) | on the row itself: the potion's own when its Use turns grey, after the last copy that of the row in its place; never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` | as built |
+| GM6-62 | A Use that would do nothing (B5) | grey, the reason as its tooltip (old) | faint but pressable, and it says why, as at the cauldron (GM6-47); the reason on the button (GM6-43) | `InventoryMarkup.Use` | **changed:** faint; pressed, it says why |
+| GM6-63 | The sound of drinking (B5) | none but the button's, as in the old game | a cork and a gulp of its own with C7 | `InventoryScreen.Drink` | **changed:** a cork and a gulp |
+| GM6-64 | "+10% hit chance" (Hawkeye Drops), "-15%" (Blinding Powder) and some artifacts change Accuracy: 79 % becomes 81 %, not 89 % (A 8, D1) | as in the old game | **recommended:** the texts say "Accuracy"; or the rule becomes true to the text, as GM5-6 did for others | `EffectWords`, the items' descriptions; `WeaponHitPercent` in `Battles/` | **changed:** the texts say "Accuracy" |
+| GM6-65 | The pack's and the catalogue's rows say "Consumable · Consumable" of potions, poisons and traps (D1) | as in the old game | **recommended:** "Consumable · Potion", "· Poison", "· Trap"; or the kind alone | `ItemRules.ItemKindLabel` | **changed:** "Consumable · Potion", "· Poison", "· Trap" |
+| GM6-66 | A button that turns off under a still pointer shows its reason at once: at the cauldron's lowest row it covers the message about what was just done (D1) | as Chromium does | **recommended:** only after the pointer has moved again; or the cauldron's message elsewhere | the engine's tooltips | **changed:** only after the pointer has moved |
+| GM6-67 | The countdown to new goods is in capitals at the three shops and not at the Apothecary's (D1) | as in the old game | **recommended:** no capitals anywhere; or capitals at all four | `shop.css` | **changed:** no capitals anywhere |
+
+**The towns' sounds (step C7, GM6-2), answered on 2026-12-24** (the page with three candidates each: "take recommended"; the five questions on the same page as the others):
+
+- **GM6-68 The sounds: `a` each (Recommended):** two coins on the counter (`coins-a`), a dull clank for a piece laid on the anvil, an herb dropped into a wooden bowl, a lively boil and then the
+  cork, the little bell over the door. The sixth, a reforge's own two hammer strikes, isn't used: see GM6-71.
+- **GM6-69 Entering a shop: as built,** the door's sound in place of the window's rustle. (Not both; not only at the first shop of a visit.)
+- **GM6-70 Buying and selling: "Two sounds", not the recommendation.** (Not one for both.) The second one, chosen by ear on 2026-12-24 (`a`, recommended): a handful of
+  coins into the purse. (Not goods set down and one coin; not the counting frame.)
+- **GM6-71 A reforged piece: "The forge's sound", not the recommendation:** `item-forged`, as in Dev Mode's forge. (Not a sound of its own.) It is the more exact of two answers: the page of the
+  sounds, taken as recommended, had proposed a sound of its own.
+- **GM6-72 A recipe learnt: "A page", not the recommendation.** (Not coins.) By ear (`a`, recommended): a page turned, and the quill writes it down. (Not parchment unrolled; not a leaf slipped in.)
+  Drinking from the pack (GM6-63) likewise `a`: the cork is pulled, and one gulp.
+- **GM6-73 Leaving a shop: "The door", not the recommendation.** (Not the window's closing sound.)
+
+**What the answers change**, in the order it is built; each gets its own test:
+
+1. **Done (2026-12-24). The sounds in** (GM6-68, 69, 71), leaving by the door (GM6-73).
+2. **Texts:** "Accuracy" (GM6-64), "Consumable · Potion" (GM6-65), no capitals (GM6-67), "Total …" (GM6-52), the changed parts in place of "Becomes …" (GM6-55).
+3. **Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
+4. **The potion over the pot** after a brew (GM6-48).
+5. **Done (2026-12-24). New sounds:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -200,10 +221,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
-- GM6-46 to GM6-63 are built "for now" and wait for the user's word ("Decisions"); GM6-64 to GM6-67 are as in the old game until then.
-- **The towns' sounds (C7, GM6-2):** six sounds, three candidates each, wait for the user's ear (coins, a reforge, a piece laid on the anvil, an ingredient,
-  a brew, a shop's door). With them: whether the door's sound replaces the window's at a shop, whether buying and selling sound alike, whether a reforge has
-  its own sound or Dev Mode's `item-forged`, whether a recipe learnt sounds of coins, how leaving sounds. The wiring is ready and comes in with the choice.
+- GM6-15, how many pictures of each room: asked with samples before the rooms are begun. GM6-46 to GM6-73 were answered on 2026-12-24 ("Decisions").
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
@@ -258,7 +276,7 @@ do all of it.
 | C4 | 62 flasks | L | | no |
 | C5 | 56 ingredients | L | | no |
 | C6 | Traps, Camping Supplies, the carriage, the shops' goods | M | | no |
-| C7 | The sounds: coins, anvil, cauldron, door | M | | made anywhere, heard on the PC |
+| **C7** | **Done 2026-12-24.** The sounds: coins, a sale, a recipe, anvil, cauldron, door, a potion from the pack | M | B2, B3, B4 | made anywhere, heard on the PC |
 
 ### Wave D: the end
 
@@ -850,10 +868,6 @@ in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the 
 are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes, on the pot and among the ingredients; until then they
 show their ground with the rarity's glow.
 
-**Moments that want a sound (C7),** all in `ApothecaryScreen`: coins in `Buy`, `Learn` and `Sell` (a recipe learnt could have a page's rustle of its own); in
-`Fill` an ingredient falling into a box, one taken out, three laid in by a recipe; in `Brew` the bubbling, 1.2 seconds, and the potion's cork; the
-door in `Open`. A refusal plays `ui-refused` already.
-
 **Left out, each where it belongs:** what Alchemists read and Assimilators ate in an ingredient's details (GM8), Use in the pack (B5), the save (A8).
 
 **Checked.** `ApothecaryReferenceTests`: 22 of her 23 captured states (all but `brewing-ready`, GM6-4), at 1 and 1.65, brought about in the port's window
@@ -891,8 +905,6 @@ uses them, and their details say "Used from the regional map". The rest of B5, R
 companions already (both none now), and Use is on when anybody can drink. The choice has to outlive a use (A 26). GM8: `PotionBonuses` in
 `InventoryScreen.Drink`, none now (Quartermaster). A8: nothing, the hero's save has it all. C5: the potion's picture in its row, a `surface` as every item's.
 
-**Moments that want a sound (C7),** in `InventoryScreen.Drink`: the potion drunk.
-
 **Checked.** The old pack is captured in four states more (`pack-use`, `pack-use-full-dark`, `pack-used`, `pack-use-small`) with
 `make-town-references.sh`, which now makes 62; the other 58 came out byte for byte as they were. They were made in a cloud session, as the 58, and are to be made
 again on the user's PC. `PackReferenceTests`: the port's pack in the same four states at 1 and 1.65, every element within half a pixel of the
@@ -902,6 +914,35 @@ the cures (GM6-12) and the undead's words (A 5), counted. `PackPotionTests` has 
 the engine's. I looked at the four states, light and dark, and ran the real program: a potion bought, Use grey at full HP, Titan's Band put on (32 of 36 HP), Use
 pressed ("+4 HP."), and 36 of 36 with the potion gone after a new start. Broken on purpose: 53 places; three weren't noticed at first, tests were added for two, the third
 was one that a test of the equip buttons notices.
+
+### Step C7: the towns' sounds (2026-12-24)
+
+One sound for each thing that is done, none for what has one (GM6-2, GM6-68 to GM6-73):
+
+| Moment | Sound | Why |
+| --- | --- | --- |
+| Something bought, the carriage | `coins` | Two coins on the counter. Heard often, so 3 dB softer, its pitch ±3 % by chance |
+| Something sold: one, a row's all, all non-favourites; after the question's yes too | `item-sold` | A handful of coins into the purse: what comes in sounds otherwise than what goes out (GM6-70). As soft as `coins` |
+| A recipe learnt | `recipe-learnt` | A page turned, and the quill writes it down; the coins it costs aren't heard (GM6-72) |
+| A shop entered or left, all four, however its window closes | `shop-door` | In place of `ui-open` and `ui-close`: one goes through a door, and one action makes one sound |
+| A piece laid on the anvil | `piece-laid` | |
+| A reforge paid and done | `item-forged` | The one hammer strike of Dev Mode's forge (GM6-71) |
+| An ingredient laid in a box; a recipe's three at once | `ingredient-added` | Once for the three. Heard often, so as `coins` |
+| A brew | `potion-brewed` | The bubbling and its end in one sound, 1.2 s, as long as the pot bubbles; one voice, so the next brew takes over from the last |
+| A potion drunk from the pack | `potion-uncorked` | The cork is pulled, one gulp (GM6-63): in place of the press of Use. In a battle it stays `potion-drunk`, two gulps, which goes with the figure's drinking |
+
+As they were: every refusal (`ui-refused`), tabs, parts and options, a piece taken off the anvil, an ingredient taken out and "Clear" (`ui-press`), the question before a favourite is sold (`ui-open`,
+`ui-close`). New goods arriving in an open window are silent: nobody did anything.
+
+**The wiring.** `SoundNames.Towns` lists the eight; `GameSounds.Weight` gives them 5, as the gear's, so each is heard instead of the click or the window it comes with. `ShopScreen` and `ApothecaryScreen` ask for the
+door as they open, `ShopFrame` as its window closes; their `Answer(message, done, sound)` asks for the thing's sound when it is done and for the refusal's when not. `AnvilTab` asks for its two itself, so a later shop
+with an anvil (the Institute, Hearth Home) has them. The pack asks for its own in `InventoryScreen.Drink`, once the potion is drunk; a refusal there has the refusal's sound. What each patch is: `Docs/Audio.md`, "The game's sound effects".
+
+**Checked.** The user heard them on two pages of three candidates each, nobody in the game yet. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: the same within Chromium's summing order.
+`TownSoundsTests` (6): what is heard at each moment in the three windows, once, and the refusal's sound when it is refused; `PackPotionTests`: the potion's in the pack; `SoundNamesTests`, `GameSoundsTests`: the names, the weight, each alone over its click.
+For the three of the second page 20 places broken on purpose, all noticed.
+
+**Worth knowing.** A window closed while the pot bubbles doesn't stop the sound; it runs out within 1.2 s (an effect can't be stopped). `coins` could serve the inn's 25 Silver (A7) too.
 
 ### Step D1, first part: the towns checked and played (2026-12-24)
 
@@ -972,3 +1013,5 @@ Each step that shows or sounds something adds its part here.
   Its rest (Rest, Camp, the arrival's sentence), A7 and A8 wait for GM4.
 - **2026-12-24, D1's first part done** (the same cloud session; not run on Windows or the user's PC): the towns checked against the old checks, the faults and the
   decisions, a day in a town end to end. The rest of D1 waits for A7, A8, B5's rest and C. GM6-64 to GM6-67 asked.
+- **2026-12-24, the night's questions answered** (docs only): GM6-46 to GM6-73, thirteen of them changed from what was built, the towns' sounds chosen. "What the answers change" ("Decisions") comes next.
+- **2026-12-24, C7 done** (the same cloud session; the user heard the sounds on two pages, nobody in the game yet; not run on Windows or the user's PC): eight sounds, one of them the pack's.

@@ -47,6 +47,9 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>A share of a hit that has landed: the striker's bonuses are in it, and aren't counted again (GM5-9).</summary>
     public bool Settled { get; init; }
 
+    /// <summary>Reckoned as if the one it lands on took no stance: what its guard keeps off is the difference.</summary>
+    public bool PastStance { get; init; }
+
     /// <summary>Armor doesn't stop it, resistances to spells do.</summary>
     public bool Magic => Kind is HitKind.Spell or HitKind.Reaction;
 
@@ -100,7 +103,7 @@ public sealed partial class Battle
     double AmountOf(Hit hit, Fighter target, IReadOnlyList<string> elements, double power)
     {
         var pierce = Math.Clamp(hit.ArmorPierce + (hit.OfWeapon ? Total<BattleEffect.ArmorPiercePercent>(hit.By, effect => effect.Amount) : 0) + ClassPierce(hit), 0, 100);
-        var armor = hit.Magic ? 0 : ValuesOf(target).Armor * (1 - pierce / 100);
+        var armor = hit.Magic ? 0 : (hit.PastStance ? WorkOut(target, Stance.None) : ValuesOf(target)).Armor * (1 - pierce / 100);
         var critical = (hit.OfWeapon ? hit.CriticalPercent + Total<BattleEffect.CritDamagePercent>(hit.By, effect => effect.Amount) : 0)
             + ArtifactEffects<CritDamagePercent>(hit.By).Sum(ember => ember.Effect.Amount) + ClassTotal<CritDamagePercent>(hit.By, effect => effect.Amount);
         if (UnreducibleBy(hit) is not null)
