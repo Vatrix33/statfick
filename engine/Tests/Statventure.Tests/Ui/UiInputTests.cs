@@ -336,4 +336,47 @@ public class UiInputTests
         Assert.Equal(outer, document.Input.Hovered);
         Assert.Equal(["outer"], entered);
     }
+
+    /// <summary>
+    /// A click whose handler writes the page anew where it was pressed (a list's button that takes its row out): what was pressed isn't
+    /// entered once more when the button is let go, as in Blink; what lies there now is, at the frame (GM6 step B5: the pack showed the
+    /// details of a potion that was drunk up).
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhatAClickTakesOutIsntEnteredAgain(bool another)
+    {
+        var document = Make("""<div id="list" class="box"></div>""");
+        var list = document.GetElementById("list")!;
+        var log = new List<string>();
+        void Write(string id)
+        {
+            Markup.SetInnerHtml(list, $"<div id=\"{id}\" class=\"box\"><button>{id}</button></div>");
+            foreach (var type in new[] { "pointerenter", "mouseenter", "mouseleave" })
+                list.ElementChildren.Single().AddEventListener(type, _ => log.Add($"{type} {id}"));
+        }
+        Write("first");
+        list.AddEventListener("click", _ =>
+        {
+            log.Add("click");
+            if (another)
+                Write("second");
+            else
+                list.ClearChildren();
+            // (As a handler that gives the focus back does.)
+            document.UpdateLayout();
+        });
+        document.Update();
+        var at = new Vector2(20, 15);
+        document.Input.PointerMove(at);
+        document.Input.PointerDown(at, MouseButton.Left);
+        Assert.Equal(["pointerenter first", "mouseenter first"], log);
+        document.Input.PointerUp(at, MouseButton.Left);
+        Assert.Equal(["pointerenter first", "mouseenter first", "click"], log);
+        document.Update();
+        Assert.Equal(another ? ["pointerenter second", "mouseenter second"] : [], log.Skip(3));
+        Assert.True(list.IsHovered);
+        Assert.Equal(another ? "second" : "list", document.Input.Hovered!.Tag == "button" ? document.Input.Hovered.Parent!.Id : document.Input.Hovered.Id);
+    }
 }

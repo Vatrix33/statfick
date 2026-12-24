@@ -7,7 +7,10 @@
    - "details": itemDetailMarkup (4490–4537, forgedDetailMarkup 4440–4454, runeDetailMarkup 4540–4550) for each id, on a
      sheet wearing a gear state (the stat rows read the sheet), and the settlements' names a shop offer names;
    - "favourite": toggleItemFavorite (4237–4245) through a row's ★/☆ in the open window: the status line (its text and its
-     class), the favourites and the list after.
+     class), the favourites and the list after;
+   - "potions" (GM6 step B5): the list as in "list" with consumables in the pack, for ownedItemActions' other branch, Use
+     (4222–4225); and usePotionOutsideBattle (4201–4219) through a row's Use: the status line, HP and Mana, the pack, the
+     favourites and the list after.
    The forged ids are made here in Node by the old forge's own generators with seeded draws, so the inputs name them. */
 let make = null;
 
@@ -145,6 +148,26 @@ function favouriteCases() {
   ];
 }
 
+// Every consumable in the pack of a hero with all to gain; the ones that have Use in those of a hero with nothing, with only
+// Mana, and of one whom nothing heals, with and without Mana to gain.
+function potionCases(old) {
+  const consumables = old.json("objects/consumables.json"), all = consumables.map(item => item.id);
+  const drunk = consumables.filter(item => item.outsideBattle).map(item => item.id);
+  const hero = more => ({ ...APPROVAL.sheet, ...more });
+  const gear = (items, favourites = []) => ({ items, equipment: {}, favourites });
+  const [health, mana, panacea] = ["potion-of-health", "potion-of-lesser-mana", "panacea"].map(name => "consumable-" + name);
+  const list = (sheet, items = drunk, filter = "consumable") => ({ part: "potions", sheet, gear: gear(items, [health]), filter, slot: null });
+  const use = (id, items, sheet = {}, filter = "consumable") => ({ part: "potions", sheet: hero(sheet), gear: gear(items, [mana, health]), filter, slot: null, use: id });
+  return [
+    list(hero(), [...all, health, health]), list(hero({ hp: 227, mana: 80 })), list(hero({ hp: 227 })), list(hero({ race: "undead", hp: 40 })), list(hero({ race: "undead", hp: 40, mana: 9999 })),
+    list(hero(), [...APPROVAL.items, health, health, panacea], "all"),
+    // One of three; the last of a favourite, between others; both at once; held to the maximum; the only one under the filter; to
+    // the full, so that no other can be drunk.
+    use(health, [health, mana, health, panacea, health], { hp: 20 }), use(mana, [health, mana, panacea], { hp: 20, mana: 5 }), use(panacea, [health, panacea], { hp: 20, mana: 5 }, "all"),
+    use(health, [health, health, mana], { hp: 200 }), use(health, [health, "rune-muscle"], { hp: 20 }), use(panacea, [mana, panacea, panacea], { hp: 200, mana: 60 }),
+  ];
+}
+
 // The canonical text of a container's markup (the port's tests write the port's the same way, InventoryTextsTests).
 function inventoryCanon(root) {
   const out = [];
@@ -170,12 +193,12 @@ module.exports = {
   where: "client",
   uses: ["sheet-page"],
   sources: ["scripts/app.js", "scripts/combat.js", "scripts/combat-engine.js", "scripts/limitless-engine.js", "scripts/forge-engine.js", "scripts/forge-art.js",
-    "scripts/shop-engine.js", "scripts/world-engine.js", "objects/artifacts.json", "objects/key-items.json", "objects/races.json", "index.html"],
+    "scripts/shop-engine.js", "scripts/world-engine.js", "objects/artifacts.json", "objects/key-items.json", "objects/consumables.json", "objects/races.json", "index.html"],
   cases(old) {
     make = require("../shared/sheet-cases.cjs");
     const F = old.require("scripts/forge-engine.js");
     const ids = pool(old, F);
-    return [...listCases(old, F, ids), ...detailCases(old, F, ids), ...favouriteCases()];
+    return [...listCases(old, F, ids), ...detailCases(old, F, ids), ...favouriteCases(), ...potionCases(old)];
   },
   async run(input) {
     await waitForSourceFiles();
@@ -214,6 +237,13 @@ module.exports = {
         status: inventoryStatus.textContent, statusClass: inventoryStatus.className, favourites: [...favoriteItems],
         focused: document.activeElement?.dataset?.favoriteItem ?? null, list: inventoryCanon(ownedItemsList),
       };
+    }
+    if (input.part === "potions") {
+      open();
+      const shown = () => ({ count: inventoryCount.textContent, list: inventoryCanon(ownedItemsList) });
+      if (!input.use) return shown();
+      [...ownedItemsList.querySelectorAll("[data-use-item]")].find(button => button.dataset.useItem === input.use).click();
+      return { status: inventoryStatus.textContent, statusClass: inventoryStatus.className, hp: currentHp, mana: currentMana, items: [...inventory], favourites: [...favoriteItems], ...shown() };
     }
     throw new Error("no part " + input.part);
   },

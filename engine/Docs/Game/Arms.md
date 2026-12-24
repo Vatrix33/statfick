@@ -3834,7 +3834,7 @@ Q6, Q11, Q14, GM3-P35, GM3-P36, GM3-P38; the user's Q89–Q95, Q105 and Q106 ("Q
   and one opening finds the details' first words and an empty status line.
 - **Differences from the old (each approved or decided):** the boxes (Q6, Q90); no source line (GM3-P38); Q11's words
   for an item nothing loads ("This item's data isn't loaded: a mod that adds it may be switched off."); the status line
-  empty at first (Q91); no potion "Use" button (GM6: no consumable can be owned yet); another character's opening resets
+  empty at first (Q91); a potion's "Use" button only since GM6 step B5; another character's opening resets
   the details; Q95's two texts left for later (step 12's seams `SettlementName` and `ClassNames` unset in the game:
   Bloody Mary's "5 × Blood Crystal" without " · Ravenwatch blacksmith", "Against monster or Undead" for "Monster").
 - **Waiting on step 24 (GM3-P69; Q93, Q94, Q105):** an epic rune's icon blue where the old's is purple (a stylesheet's

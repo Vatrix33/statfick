@@ -2,6 +2,7 @@ using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
+using Statventure.Game.Screens.Battle;
 using Statventure.Game.Settings;
 using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
@@ -17,8 +18,8 @@ namespace Statventure.Game.Screens.Inventory;
 /// the items for that slot, each with that slot's button, the filter back to All, as the old <c>openInventory</c>,
 /// 5726–5749). The rows in pack order, copies counted (<c>renderOwnedItems</c>, 4247–4292), each with its picture box
 /// (Q6), ★/☆ and the equip buttons; the filters; the empty states; the details following the pointer and the focus
-/// (4279–4281); the favourites toggled here, said in the status line (4237–4245). The texts are the old functions'
-/// (<see cref="InventoryMarkup"/>, the item rules', GM3 step 12). What the window hands to other steps' screens, by
+/// (4279–4281); the favourites toggled here, said in the status line (4237–4245), and the potions drunk here (4201–4219, GM6
+/// step B5). The texts are the old functions' (<see cref="InventoryMarkup"/>, the item rules', GM3 step 12). What the window hands to other steps' screens, by
 /// command: an equip button runs <c>equip-item &lt;slot&gt; &lt;id&gt;</c> (step 16's), the "+" in Dev Mode
 /// <c>open-item-catalogue [slot]</c> (step 17's); the catalogue runs <c>show-item-details &lt;id&gt;</c>. The pictures are
 /// <see cref="Views"/>' (GM3-P36).
@@ -42,6 +43,9 @@ public sealed class InventoryScreen : IGameScreen
 
     /// <summary>The screen's sheet in <c>ui.pak</c>.</summary>
     public const string Stylesheet = "ui/styles/inventory";
+
+    /// <summary>What a row says its item by.</summary>
+    const string ItemKey = "data-item-id";
 
     GameParts? _parts;
     UiElement? _layer, _list, _details, _count, _status, _add;
@@ -75,7 +79,7 @@ public sealed class InventoryScreen : IGameScreen
         _add = Find("item-add-button");
         foreach (var close in layer.Descendants().Where(e => e.HasAttribute("data-close-modal")))
             close.AddEventListener("click", _ => ui.Windows.Close(layer));
-        foreach (var button in layer.Descendants().Where(e => e.HasAttribute("data-item-filter")))
+        foreach (var button in Filters)
             button.AddEventListener("click", _ =>
             {
                 _filter = button.GetAttribute("data-item-filter") ?? "all";
@@ -109,6 +113,9 @@ public sealed class InventoryScreen : IGameScreen
     }
 
     UiElement Find(string id) => Layer.Descendants().First(e => e.Id == id);
+
+    /// <summary>The categories' buttons.</summary>
+    IEnumerable<UiElement> Filters => Layer.Descendants().Where(e => e.HasAttribute("data-item-filter"));
 
     /// <summary>Whether the window is open.</summary>
     public bool IsOpen => _layer is not null && _parts is not null && _parts.Ui.Windows.IsOpen(_layer);
@@ -147,7 +154,7 @@ public sealed class InventoryScreen : IGameScreen
 
     void ShowFilter()
     {
-        foreach (var button in Layer.Descendants().Where(e => e.HasAttribute("data-item-filter")))
+        foreach (var button in Filters)
         {
             var active = button.GetAttribute("data-item-filter") == _filter;
             button.ToggleClass("is-active", active);
@@ -200,13 +207,13 @@ public sealed class InventoryScreen : IGameScreen
         foreach (var surface in _list.Descendants().Where(e => e.Tag == "surface").ToList())
             Views.Hide(surface);
         _html = html;
-        FocusKept.Over(_list, () => Markup.SetInnerHtml(_list, html));
+        FocusKept.OverRows(_list, ItemKey, () => Markup.SetInnerHtml(_list, html), otherwise: Filters.First(button => button.HasClass("is-active")));
         var rows = _list.ElementChildren.Where(e => e.HasClass("inventory-entry")).ToList();
         for (var i = 0; i < rows.Count; i++)
             Wire(rows[i], shown[i]);
     }
 
-    /// <summary>A row's handlers (4278–4292): its details on the pointer's entering it and its button's focus, ★/☆, the equip buttons.</summary>
+    /// <summary>A row's handlers (4278–4292): its details on the pointer's entering it and its button's focus, ★/☆, Use, the equip buttons.</summary>
     void Wire(UiElement row, GameItem item)
     {
         var parts = _parts!;
@@ -217,6 +224,8 @@ public sealed class InventoryScreen : IGameScreen
                 element.AddEventListener("focus", _ => ShowDetails(item));
             else if (element.HasClass("item-favorite-button"))
                 element.AddEventListener("click", _ => ToggleFavourite(item.Id));
+            else if (element.HasClass("item-use-button"))
+                element.AddEventListener("click", _ => Drink(item.Id));
             else if (element.HasClass("item-equip-button"))
                 element.AddEventListener("click", _ => parts.Ui.Commands.Run(EquipCommand, $"{element.GetAttribute("data-equip-slot")} {item.Id}"));
             else if (element.Tag == "surface")
@@ -244,6 +253,45 @@ public sealed class InventoryScreen : IGameScreen
         parts.Ui.Document.UpdateLayout();
         _list!.Descendants().FirstOrDefault(e => e.GetAttribute("data-favorite-item") == id)?.Focus();
     }
+
+    /// <summary>
+    /// "Use" (GM6 step B5; the old <c>usePotionOutsideBattle</c>, 4201–4219): the hero drinks a potion by <see cref="PotionRules"/>,
+    /// the save changed (and so the list and the sheet behind it written again), the message in the status line. When it was the last
+    /// one, the details go on to the row now in its place, which has the focus. A refusal changes nothing and says why, whatever the
+    /// button showed; so does a battle, where the battle's own menu hands potions out (GM5-11).
+    /// </summary>
+    void Drink(string id)
+    {
+        var parts = _parts!;
+        if (State() is not { } state)
+            return;
+        if (state.InBattle)
+        {
+            Refuse(BattleTexts.Locked);
+            return;
+        }
+        // The companions who can be handed one are GM11's, what the party's classes do for a potion GM8's.
+        var use = state.Potions.Drink(id, companion: null, state.Hero, companions: [], PotionBonuses.None, parts.Random.Next);
+        if (use.Refusal is not null)
+        {
+            Refuse(use.Message);
+            return;
+        }
+        parts.Session.Change(save => save with { Hero = use.Hero });
+        if (use.Hero.GearOrEmpty.Count(id) == 0)
+            ShowDetails(FocusedRow()?.GetAttribute(ItemKey) is { } next ? state.Items.GetOrUnavailable(next) : null);
+        SetStatus(use.Message, "success");
+        Log.Info("Inventory", use.Message);
+    }
+
+    void Refuse(string why)
+    {
+        SetStatus(why, "error");
+        _parts!.Ui.Sound(SoundNames.Refused);
+    }
+
+    /// <summary>The row the focus is in.</summary>
+    UiElement? FocusedRow() => _list!.ElementChildren.FirstOrDefault(row => _parts!.Ui.Document.FocusedElement?.IsDescendantOf(row) == true);
 
     /// <summary>The old <c>setInventoryStatus</c> (4169–4172) on the window's line (<see cref="InventoryMarkup.SetStatus"/>).</summary>
     internal void SetStatus(string message, string state = "") => InventoryMarkup.SetStatus(_status!, message, state);

@@ -79,7 +79,7 @@ machine without a GPU can make; every design doc has its steps with what each ne
   and C4 (the stage), both begun, then C3 (the log). GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1), the shop window (B2), the anvil's tab (B3), the
-  Apothecary's window (B4). **Next:** Use in the pack (B5's first part, begun). GM6-46 and after are built for now and wait for the user.
+  Apothecary's window (B4), Use in the pack (B5's first part). The rest of B5, A7 and A8 wait for GM4, the rooms and models for Blender. GM6-46 and after are built for now and wait for the user.
   Open: GM6-15.
 
 **Before it (2026-12-04): GM2 (The hero: the character sheet, races and looks) is done and ticked on the user's
@@ -5908,6 +5908,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   from a keyword. `Docs/Game/Combat.md`, "Step C2".
 - **GM6 steps B3 and B4 (2026-12-24, the same cloud session, at night).** The anvil's tab at the Blacksmith's and the Tailor's (12 captured states), and the
   Apothecary's window with the cauldron (22 of her 23). `Docs/Game/Towns.md`, "Step B3", "Step B4".
+- **GM6 step B5, its first part (2026-12-24, the same cloud session, at night).** Use in the pack: a potion drunk from the inventory. In the engine an element a click
+  took out of the page isn't entered by the pointer any more. `Docs/Game/Towns.md`, "Step B5, first part".
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 

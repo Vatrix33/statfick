@@ -388,6 +388,10 @@ public sealed partial class UiInput
     /// <summary>Boundary events and :hover when the element under the pointer changes.</summary>
     void UpdateHover(UiElement? target, Vector2 position, KeyModifiers modifiers)
     {
+        // What was hit before a click's handlers ran may have been taken out by them. It isn't entered (Blink's
+        // BuildAncestorChain); what lies there now is, at the next frame.
+        if (target is not null && !InDocument(target))
+            target = null;
         var old = _hovered is { } previous && InDocument(previous) ? previous : null;
         if (old == target)
         {

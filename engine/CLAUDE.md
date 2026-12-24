@@ -310,7 +310,7 @@ the user and wait for their go-ahead before starting the next one.
   records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
   The shops' windows (steps B2 to B4) are `Game/Statventure.Game/Screens/Shops/`, opened in Dev Mode by the commands
   `open-shop <blacksmith|tailor|general>` and `open-apothecary`.
-  The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 58 states, which
+  The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 62 states (the pack's four among them), which
   `TownReferenceTests` reads (`Golden/town-*`).
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in
   `Assets/UI/icons/`, written by `Tools/IconSheet/gen/build.py` (Python with shapely and fonttools; its README; `--check`

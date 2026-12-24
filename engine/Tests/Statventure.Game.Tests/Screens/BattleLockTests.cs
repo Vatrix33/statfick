@@ -222,6 +222,33 @@ public class BattleLockTests
         Assert.DoesNotContain(s.Text($"#{InventoryMarkup.StatusId}"), new[] { "", Locked });
     }
 
+    /// <summary>In a battle the battle's own menu hands potions out (GM6 step B5).</summary>
+    [Fact]
+    public void NothingIsDrunkFromThePackUntilTheBattleIsOver()
+    {
+        using var s = Paused(pack: [Health, Health]);
+        s.Session.Change(save => save with { Hero = save.Hero with { Hp = 50 } });
+        s.H.Ui.Commands.Run(InventoryScreen.OpenCommand);
+        s.H.Frame();
+        UiElement Use() => s.Q($"[data-use-item=\"{Health}\"]");
+        Assert.Equal((true, Locked), (Use().HasAttribute("disabled"), Use().GetAttribute("title")));
+        var hero = s.Saved;
+        s.H.Sounds.Clear();
+        Use().RemoveAttribute("disabled");
+        Use().Click();
+        s.H.Frame();
+        Assert.Same(hero, s.Saved);
+        Assert.Equal((Locked, SoundNames.Refused), (s.Text($"#{InventoryMarkup.StatusId}"), s.H.Sounds.Single()));
+        Assert.True(s.Q($"#{InventoryMarkup.StatusId}").HasClass("is-error"));
+
+        s.Session.LeaveBattle();
+        s.H.Ui.Commands.Run(InventoryScreen.OpenCommand);
+        s.H.Frame();
+        Assert.Equal((false, "Use it now, outside battle"), (Use().HasAttribute("disabled"), Use().GetAttribute("title")));
+        Use().Click();
+        Assert.True(s.Saved.Hp > 50);
+    }
+
     [Fact]
     public void NothingComesFromTheCatalogue()
     {
