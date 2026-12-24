@@ -229,7 +229,7 @@ public class WorldTileTests
         Assert.Equal(["no region \"nowhere\" (world/regions/nowhere) (at $.grounds[1].region)"], Problems(Copy(Tile(), grounds: [Grass, Deep with { Region = "nowhere" }])));
         Assert.Equal(["no ground cover \"velvet\" (world/covers/velvet) (at $.grounds[0].cover)"], Problems(Copy(Tile(), grounds: [Grass with { Cover = "velvet" }, Deep])));
         Assert.Equal(["alder-vale has no colour \"mauve\" (at $.grounds[0].tone)"], Problems(Copy(Tile(), grounds: [Grass with { Tone = "mauve" }, Deep])));
-        // A region without colours has none.
+        // A region without colours has none (the three new ones until their ground is painted, step D9).
         Assert.Equal(["low-city has no colour \"mauve\" (at $.grounds[1].tone)"], Problems(Copy(Tile(), grounds: [Grass, new() { Region = "low-city", Cover = "grass", Tone = "mauve" }])));
     }
 

@@ -380,6 +380,8 @@ M9 left for the port's file picker (Q19).
   mode too, one fixture per run, without a stall; a fixture wider than 1280 / 1.65 CSS px needs it, or the window is
   made the output's size and the capture cut: `claude-work/m11/step10-capture.sh 1.65 2400x2400 <name>`.) A fixture far taller than a screen (2,460 px)
   never captured at 1.65: split such a screen into parts (step 9's form is two fixtures, the second scrolled).
+  A picture past 2,400 px needs a larger output, and one whose size plus 1 is a multiple of 1.65: on 2600 × 2600 Chromium
+  stretched `list-marks` (2,409 px) by one pixel over its height, on 2606 × 2606 it matches (GM4 step C8).
   End a wrapper's own cage when its command ends (a cage outliving its child held the shared lock once).
 - **Behaviour through data and UI events:** tests drive the editor's document with the UI's input (pointer,
   keys, text, as `UiInputTests` do) and check the session's data: drafts, histories, problems, references,
@@ -3271,6 +3273,9 @@ packs now hold `world.pak`, so the tree has a `world` folder: 12 fixtures captur
 as the others; a region's scatter names covers, so a wrong one says so at its field. The tree has the folder
 `world/covers`: the same 12 fixtures captured again (only the entry list's pane changed) and `list-marks` made 1260 px
 tall. Nothing of the editor's code changed.
+
+**GM4 step C8 (2026-12-24): Region guide** (`world.guide`, `world/guides`), in the generic form. The tree has the folder: the
+same 12 fixtures captured again and `list-marks` made 1340 px tall (1460 with all of GM4's steps joined). Nothing of the editor's code changed.
 
 **GM4 step B5 (2026-12-24): Map tile and Map tiling** (`world.tile`, `world/tiles`, 246 entries in the new pack
 `ground.pak`; `world.tiling`, the one entry `world/tiling`). A tile is baked, never made by hand: its samples show as so many

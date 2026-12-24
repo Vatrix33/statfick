@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(140 + 34 + 121 + 1, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(148 + 34 + 121 + 1, world.Data.List(WorldNames.Folder).Count);
     }
 
     // ---------------- A region alone ----------------
@@ -265,7 +265,8 @@ public class WorldRecordTests
         Assert.Equal(["the region is uncharted and has settlements, sites or roads: the map would show none of them (at $.uncharted)"],
             Region(Game.Regions["verdigris-jungle"] with { Uncharted = true }, "verdigris-jungle"));
         // Any one of the three is content.
-        var empty = Game.Regions["low-city"];
+        // The Low City as the old game had it: a name and a retreat.
+        var empty = OldWorldConverter.World.Regions["low-city"];
         Assert.Empty(Region(empty, "low-city"));
         Assert.All(new[] { empty with { Places = [NewRegion.Places[0]] }, empty with { Sites = [Basin.Sites[0]] }, empty with { Roads = [Alder.Roads[0]] } },
             region => Assert.Contains(Region(region, "low-city"), p => p.StartsWith("the region is uncharted and has settlements, sites or roads", StringComparison.Ordinal)));
@@ -407,22 +408,22 @@ public class WorldRecordTests
     [Fact]
     public void EveryDestinationHasAKey()
     {
-        // Alder Vale: 4 settlements and 2 roads out.
+        // Alder Vale: 4 settlements and 3 roads out.
         static WorldRegion With(int places) => Alder with { Places = [.. Alder.Places, .. Enumerable.Range(1, places - Alder.Places.Count).Select(i => Alder.Places[0] with { Id = $"hamlet-{i}", Name = "Hamlet" })] };
         using var world = new TestWorld();
-        Assert.Empty(world.RegionProblems("alder-vale", With(7)));
+        Assert.Empty(world.RegionProblems("alder-vale", With(6)));
         Assert.Empty(world.Problems(FirstLink));
-        Assert.Empty(world.RegionProblems("alder-vale", With(8)));
-        Assert.Equal(["alder-vale has 10 destinations (8 settlements and sites, 2 roads out), at most 9: the map numbers them for the keys 1 to 9 (at $.from.region)"], world.Problems(FirstLink));
+        Assert.Empty(world.RegionProblems("alder-vale", With(7)));
+        Assert.Equal(["alder-vale has 10 destinations (7 settlements and sites, 3 roads out), at most 9: the map numbers them for the keys 1 to 9 (at $.from.region)"], world.Problems(FirstLink));
         Assert.Empty(world.RegionProblems("alder-vale", With(9)));
         Assert.Equal(["10 settlements and sites, at most 9: the map numbers a region's destinations for the keys 1 to 9 (at $.places)"], world.RegionProblems("alder-vale", With(10)));
         Assert.Empty(world.Problems(FirstLink));
         // A site counts as a settlement does, and so does one road more.
         Assert.Single(world.RegionProblems("alder-vale", With(9) with { Sites = [Basin.Sites[0] with { Id = "tower", At = Alder.Places[0].At }] }));
-        Assert.Empty(world.RegionProblems("alder-vale", With(7)));
-        var third = FirstLink with { From = FirstLink.From with { Id = "far-road", At = new(100, 100) }, To = new() { Region = "sunward-coast", Id = "far-road", Name = "Road", At = new(800, 900) } };
-        world.Write(WorldNames.LinksFolder + "/alder-vale--sunward-coast", third);
-        Assert.Equal(["alder-vale has 10 destinations (7 settlements and sites, 3 roads out), at most 9: the map numbers them for the keys 1 to 9 (at $.from.region)"], world.Problems(third));
+        Assert.Empty(world.RegionProblems("alder-vale", With(6)));
+        var fourth = FirstLink with { From = FirstLink.From with { Id = "far-road", At = new(100, 100) }, To = new() { Region = "sunward-coast", Id = "far-road", Name = "Road", At = new(800, 900) } };
+        world.Write(WorldNames.LinksFolder + "/alder-vale--sunward-coast", fourth);
+        Assert.Equal(["alder-vale has 10 destinations (6 settlements and sites, 4 roads out), at most 9: the map numbers them for the keys 1 to 9 (at $.from.region)"], world.Problems(fourth));
     }
 
     // ---------------- The land and the continent ----------------
@@ -465,8 +466,11 @@ public class WorldRecordTests
     public void ANewHeroStartsInARegionWithContent()
     {
         var continent = Game.Continent!;
-        var empty = Game.Regions.First(r => r.Value.Uncharted).Key;
-        Assert.Equal([$"{empty} is uncharted: a new hero needs a region with content to start in (at $.startRegion)"], Problems(continent with { StartRegion = empty }));
+        using (var world = new TestWorld())
+        {
+            world.Write(WorldNames.RegionPath("low-city"), OldWorldConverter.World.Regions["low-city"]);
+            Assert.Equal(["low-city is uncharted: a new hero needs a region with content to start in (at $.startRegion)"], world.Problems(continent with { StartRegion = "low-city" }));
+        }
         Assert.Equal(["no region \"nowhere\" (world/regions/nowhere) (at $.startRegion)"], Problems(continent with { StartRegion = "nowhere" }));
         Assert.Equal(["no land \"nowhere\" (world/land/nowhere) (at $.land)"], Problems(continent with { Land = "nowhere" }));
         Assert.Equal(["must be above 0 (it is 0) (at $.scale)"], Problems(continent with { Scale = 0 }));
@@ -755,6 +759,29 @@ public class WorldRecordTests
         Assert.Equal(["must be 0 or more and at most 1 (it is 2) (at $.glow)"], Problems(Game.Covers["lava"] with { Glow = 2 }));
     }
 
+    // ---------------- A region's guide ----------------
+
+    /// <summary>A guide says what is meant, so nothing on the ground is held against it; its ids, its words and the region it is about are.</summary>
+    [Fact]
+    public void AGuideNamesARegionAndHasWords()
+    {
+        var guide = Game.Guides["hollow-tors"];
+        Assert.Empty(Problems(guide));
+        Assert.Empty(Problems(new WorldGuide { Region = "alder-vale" }));
+        Assert.Equal(["no region \"nowhere\" (world/regions/nowhere) (at $.region)"], Problems(guide with { Region = "nowhere" }));
+        Assert.Equal(["\"Skywell\" isn't a settlement's id (small letters a–z, digits and '-') (at $.settlements)", "\"skywell\" has no words (at $.settlements)"],
+            Problems(guide with { Settlements = new Dictionary<string, string> { ["Skywell"] = "A town.", ["skywell"] = " " } }));
+        Assert.Equal(["\"sea caves\" isn't a zone's id (small letters a–z, digits and '-') (at $.ground)", "\"sea-caves\" has no words (at $.ground)"],
+            Problems(guide with { Ground = new Dictionary<string, string> { ["sea caves"] = "Caves.", ["sea-caves"] = "" } }));
+        Assert.Equal(["the path has no pieces: it needs at least one (at $.openWays[0].pieces)"], Problems(guide with { OpenWays = [new() { Start = new(1, 1), Pieces = [] }] }));
+        var head = guide.FreePlaces[0];
+        Assert.Equal(["\"Featherfall Head\" isn't a free place's id (small letters a–z, digits and '-') (at $.freePlaces[0].id)"], Problems(guide with { FreePlaces = [head with { Id = "Featherfall Head" }] }));
+        Assert.Equal(["the name is empty (at $.freePlaces[0].name)"], Problems(guide with { FreePlaces = [head with { Name = "" }] }));
+        Assert.Equal(["must be above 0 (it is 0) (at $.freePlaces[0].radius)"], Problems(guide with { FreePlaces = [head with { Radius = 0 }] }));
+        Assert.Equal(["must be 0 or more (it is -1) (at $.freePlaces[0].clearOfRoads)"], Problems(guide with { FreePlaces = [head with { ClearOfRoads = -1 }] }));
+        Assert.Equal(["must be 0 or more (it is -1) (at $.freePlaces[0].clearOfPlaces)"], Problems(guide with { FreePlaces = [head with { ClearOfPlaces = -1 }] }));
+    }
+
     // ---------------- The frozen layouts' fixtures ----------------
 
     /// <summary>A region with every field set, each shape, piece and part in it at least once.</summary>
@@ -819,6 +846,12 @@ public class WorldRecordTests
         // (A few samples only: the layout is held here, not a tile's checks.)
         LibraryRecords.Ensure("every-field", new WorldTile { Grounds = [new() { Region = "alder-vale", Cover = "grass", Tone = "grass.1" }, new() { Region = "gloamfen-marsh" }], Lowest = -12, Heights = [0, 1, 2, 250, 0, 0, 1, 255], Cells = [0, 0, 1, 1], Shore = [32, 0, 255, 3], Second = [0, 1, 1, 1], Share = [255, 200, 56, 0], Third = [0, 1, 2, 2], ThirdShare = [0, 9, 1, 0] });
         LibraryRecords.Ensure("every-field", new WorldTiling { HeightBlend = 300, Shore = 40, Bank = 30, Fall = 25, RiverDepth = 8, UnderWater = 12, BareHeight = 60, DryRound = 50, DryRoad = 6 });
+        LibraryRecords.Ensure("every-field", new WorldGuide
+        {
+            Region = "alder-vale", Settlements = new Dictionary<string, string> { ["alderkeep"] = "Every field in words.", ["millhaven"] = "And a second." }, Ground = new Dictionary<string, string> { ["farmland"] = "Its ground." },
+            OpenWays = [new() { Start = new(1, 2), Pieces = [new WorldPathPiece.Line { To = new(3, 4), Steps = 1 }] }],
+            FreePlaces = [new() { Id = "head", Name = "Head", At = new(-5, 6.5), Radius = 60, ClearOfRoads = 300, ClearOfPlaces = 400 }],
+        });
         LibraryRecords.Ensure("every-field", new WorldSeason { Name = "Every Field", Order = 7, Days = 12, SnowLine = -0.25 });
         LibraryRecords.Ensure("every-field", new WorldClimate
         {
@@ -866,8 +899,8 @@ public class WorldRecordTests
     public void NoWorldLayoutHoldsAnotherRecordsValues()
     {
         var world = LibraryRecords.Types.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).ToList();
-        // The world's 59, the bake's three (step B5) and the save's two (step B3), whose own fields begin as nothing too.
-        Assert.Equal(49 + 10 + 3 + 2, world.Count);
+        // The world's 59, the bake's three (step B5) the save's two (step B3) and a region's guide with its free place (step C8), whose own fields begin as nothing too.
+        Assert.Equal(49 + 10 + 3 + 2 + 2, world.Count);
         Assert.All(world, t => Assert.DoesNotContain("= {\"", RecordSerializer.LayoutText(t.Value), StringComparison.Ordinal));
     }
 }

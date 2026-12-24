@@ -6,13 +6,13 @@ using Statventure.Game.Data.World;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The continent's rules over the committed world, held to the old game's own answers (GM4 step B1; <see cref="WorldOracle"/>):
-/// every point of its grids, either side of every line, and its places, to the last bit. The three regions the old game had
-/// empty are empty in the records too until step C8.
+/// The continent's rules over the old game's world (<see cref="OldWorldConverter.World"/>: today's records without what step C8 added),
+/// held to the old game's own answers (GM4 step B1; <see cref="WorldOracle"/>): every point of its grids, either side of every
+/// line, and its places, to the last bit. What the live world answers otherwise is <see cref="NewRegionTests"/>' to say.
 /// </summary>
 public class ContinentOracleTests
 {
-    static readonly Lazy<Continent> Made = new(() => new Continent(WorldDataTests.Committed));
+    static readonly Lazy<Continent> Made = new(() => new Continent(OldWorldConverter.World));
     internal static Continent World => Made.Value;
     static ContinentRegion Region(string old) => World.Region(OldWorldConverter.IdOf(old));
     static WorldPoint PointOf(OldWorld.Point p) => new(p.X, p.Y);

@@ -31,6 +31,7 @@ public static class WorldNames
     public const string CoversFolder = Folder + "/covers";
     public const string LooksFolder = Folder + "/looks";
     public const string ModelsFolder = Folder + "/models";
+    public const string GuidesFolder = Folder + "/guides";
 
     /// <summary>The map's baked ground (<see cref="WorldTile"/>), in a pack of its own (<c>ground.pak</c>).</summary>
     public const string TilesFolder = Folder + "/tiles";

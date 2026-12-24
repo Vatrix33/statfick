@@ -855,7 +855,7 @@ public class GameSessionTests
         using var player = new Player(world.Data);
         var seed = 100UL;
         player.Session.WorldSeed = () => ++seed;
-        WorldState New(ulong drawn) => WorldState.New(ContinentOracleTests.World, drawn);
+        WorldState New(ulong drawn) => WorldState.New(WorldDataTests.Continent, drawn);
         var log = GameTesting.CaptureLog(() => player.Session.New("Ser Alrik"));
         Assert.Equal(["slots", "opened", "saved"], player.Events);
         Assert.Equal(new SaveGame { Name = "Ser Alrik", World = New(101) }, player.Session.Current);
@@ -913,7 +913,7 @@ public class GameSessionTests
         Assert.True(player.Session.Open("ser-alrik").Opened);
         var opened = player.Session.Current!;
         Assert.Equal(older with { World = opened.World }, opened);
-        Assert.Equal(WorldState.New(ContinentOracleTests.World, opened.World!.Seed), opened.World);
+        Assert.Equal(WorldState.New(WorldDataTests.Continent, opened.World!.Seed), opened.World);
         // Written before anything is done with it; no dot for it; the save as it was is the slot's backup.
         Assert.Equal(["slots", "opened"], player.Events);
         Assert.Equal(opened, player.Read("ser-alrik").Value);
@@ -1155,9 +1155,9 @@ public class GameSessionTests
         player.Start(plain.Data);
         Assert.True(player.Session.Open("ser-alrik").Opened);
         var ashore = player.Session.Current!.World!;
-        Assert.Equal(WorldState.New(ContinentOracleTests.World, ashore.Seed) with
+        Assert.Equal(WorldState.New(WorldDataTests.Continent, ashore.Seed) with
         {
-            Km = 12, Region = "bloodstone-coast", Position = ContinentOracleTests.World.Region("bloodstone-coast").Record.Start, OnContinent = ashore.OnContinent, Entered = ["alder-vale", "bloodstone-coast"],
+            Km = 12, Region = "bloodstone-coast", Position = WorldDataTests.Continent.Region("bloodstone-coast").Record.Start, OnContinent = ashore.OnContinent, Entered = ["alder-vale", "bloodstone-coast"],
         }, ashore);
         Assert.True(player.Session.Continent!.GroundAt(ashore.Standing()).Passable);
         player.Session.Leave();

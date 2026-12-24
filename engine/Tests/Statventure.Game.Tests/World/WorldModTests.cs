@@ -116,7 +116,7 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-isles.pak", "The Ember Isles", "A Modder", "1.0", "Isles in the south.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((21, 16, 24, 21, 5, 57, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
+            Assert.Equal((21, 21, 24, 21, 5, 57, 2), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
             Assert.Equal("Ember Ground", world.Covers[world.Regions["ember-isles"].Scatter[0].Density.Keys.First()].Name);
             Assert.Equal("ember-isles", world.Regions.Keys.Last());
             Assert.Equal(29, world.Regions["ember-isles"].Roads.Single().Points().Count);
@@ -138,6 +138,52 @@ public class WorldModTests
             Assert.Equal(RecordSerializer.ToJson(WorldDataTests.Committed.Regions["bloodstone-coast"]), RecordSerializer.ToJson(world.Regions["bloodstone-coast"]));
         }
         Assert.Contains("Info [Mods] ember-isles.pak: loaded (The Ember Isles 1.0 by A Modder)", log);
+    }
+
+    /// <summary>The regions the game added to the old ones are records like any other: a mod gives one a town more, another ground, a road elsewhere and another guide, and takes a guide's words away.</summary>
+    [Fact]
+    public void AModChangesARegionOfTheThreeNewOnes()
+    {
+        using var scratch = new ModsScratch();
+        WorldRegion tors = WorldDataTests.Committed.Regions["hollow-tors"], city = WorldDataTests.Committed.Regions["low-city"];
+        var changed = tors with
+        {
+            Name = "The Hollow Hills", Levels = new(40, 50), Places = [.. tors.Places, new() { Id = "gullrest", Name = "Gullrest", At = new(420, 300) }],
+            Roads = [.. tors.Roads, new() { Start = new(420, 300), Pieces = [new WorldPathPiece.Line { To = new(612, 300) }] }],
+            Zones = [.. tors.Zones.Select(z => z with { Speed = 2, Carriage = false, Levels = new(40, 50) })],
+        };
+        using (var writer = new ScratchFolder())
+        {
+            void Write(string path, object record)
+            {
+                Directory.CreateDirectory(Path.GetDirectoryName(writer[$"mod/{path}.json"])!);
+                File.WriteAllBytes(writer[$"mod/{path}.json"], RecordSerializer.ToJsonUtf8(record.GetType(), record));
+            }
+            Write(ModInfo.Path, Info);
+            Write(WorldNames.RegionPath("hollow-tors"), changed);
+            Write($"{WorldNames.GuidesFolder}/hollow-tors", new WorldGuide { Region = "hollow-tors", Settlements = new Dictionary<string, string> { ["gullrest"] = "Two huts and a mast." } });
+            // The Low City one marsh where no carriage goes: its guide's ways and words stay as they are, and nobody minds.
+            Write(WorldNames.RegionPath("low-city"), city with { Zones = [city.Zones[^1] with { Id = "marsh", Name = "Marsh", Carriage = false }] });
+            var pack = new PackWriter();
+            pack.AddFolder(writer["mod"], GameMods.GameKinds, Importers.Find(typeof(RecordTypes).Assembly, typeof(WorldRegion).Assembly));
+            pack.Write(scratch["player/mods/hollow-hills.pak"]);
+        }
+        var mods = new GameMods();
+        var (data, _) = scratch.Mount(mods);
+        using (data)
+        {
+            Assert.Equal((ModState.Loaded, null), (Assert.Single(mods.Entries).State, mods.Entries[0].Problem));
+            var tables = WorldDataTests.ReadAll(data);
+            Assert.Equal((20, 20, 3), (tables.Regions.Count, tables.Links.Count, tables.Guides.Count));
+            Assert.Equal("Two huts and a mast.", Assert.Single(tables.Guides["hollow-tors"].Settlements).Value);
+            Assert.Equal(2, tables.Guides["low-city"].OpenWays.Count);
+            var world = new Continent(tables);
+            var region = world.Region("hollow-tors");
+            Assert.Equal(("The Hollow Hills", new WorldLevels(40, 50)), (region.Record.Name, world.GroundAt(region, new(300, 600)).Zone.Levels));
+            Assert.Equal("gullrest", world.GroundAt(region, new(420, 300)).Place!.Id);
+            Assert.NotNull(world.GroundAt(region, new(300, 600)).CarriageRefusal);
+            Assert.Null(WorldDataTests.Continent.GroundAt(WorldDataTests.Continent.Region("hollow-tors"), new(300, 600)).CarriageRefusal);
+        }
     }
 
     public static TheoryData<string, string> Wrong() => new()

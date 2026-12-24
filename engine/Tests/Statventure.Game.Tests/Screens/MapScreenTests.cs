@@ -173,8 +173,8 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
             Assert.False(string.IsNullOrEmpty(button.GetAttribute("aria-keyshortcuts")));
             Assert.Contains("Shortcut: ", button.GetAttribute("title"));
         }
-        // The 13 of the table, the ×'s M, and the four settlements and two roads of the Alder Vale.
-        Assert.Equal(13 + 1 + 6, keys.Count);
+        // The 13 of the table, the ×'s M, and the four settlements and three roads of the Alder Vale (the third, to the Starpit Plain, since step C8).
+        Assert.Equal(13 + 1 + 7, keys.Count);
     }
 
     /// <summary>Each key presses its button, in small letters or capitals.</summary>
@@ -256,7 +256,7 @@ public class MapScreenTests(MapStageOfAClass made) : IClassFixture<MapStageOfACl
         stage.Camera.CanZoomIn = false;
         stage.At("alder-vale", "millhaven").Open();
         stage.Camera.Asked.Clear();
-        foreach (var (key, code) in new[] { ("x", "KeyX"), ("k", "KeyK"), ("n", "KeyN"), ("v", "KeyV"), ("+", "Equal"), ("7", "Digit7") })
+        foreach (var (key, code) in new[] { ("x", "KeyX"), ("k", "KeyK"), ("n", "KeyN"), ("v", "KeyV"), ("+", "Equal"), ("8", "Digit8") })
             Assert.False(stage.Key(key, code), key);
         Assert.Empty(stage.Clock.Asked.Concat(stage.Camera.Asked));
     }

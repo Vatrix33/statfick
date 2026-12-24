@@ -2,45 +2,453 @@
   "$types": {
     "world.region": 1,
     "world.point": 1,
-    "world.zone": 1
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.path-line": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.box": 1,
+    "world.lettering": 1
   },
-  "name": "Uncharted land",
+  "name": "The Low City",
   "order": 200,
-  "uncharted": true,
+  "uncharted": false,
   "origin": {
     "x": -4296,
     "y": 5422
   },
   "width": 1600,
   "height": 1000,
-  "title": "Not yet charted",
-  "titleEmphasis": "charted",
-  "description": "Land no map has charted yet.",
-  "start": {
-    "x": 800,
-    "y": 500
+  "title": "Above the drowned streets",
+  "titleEmphasis": "drowned streets",
+  "description": "The capital of an older realm lies under clear, shallow water, its streets still straight. Ebbgate stands on its roofs. Eight bells keep time with the tide; the ninth, out among the roofs, does not.",
+  "levels": {
+    "minimum": 75,
+    "maximum": 85
   },
-  "retreat": "saffron-expanse",
+  "start": {
+    "x": 742,
+    "y": 68
+  },
   "speed": 5,
   "nearTown": 110,
   "roadReach": 16,
   "riverReach": 27,
   "waterName": "Open Sea",
   "lakes": [],
-  "places": [],
-  "sites": [],
-  "roads": [],
-  "rivers": [],
-  "zones": [
+  "places": [
     {
-      "id": "uncharted-land",
-      "name": "Uncharted land",
-      "shapes": [],
-      "speed": 5,
-      "carriage": true
+      "id": "ebbgate",
+      "name": "Ebbgate",
+      "kind": "castle-city",
+      "at": {
+        "x": 650,
+        "y": 560
+      },
+      "radius": 32
+    },
+    {
+      "id": "saltstair",
+      "name": "Saltstair",
+      "kind": "town",
+      "at": {
+        "x": 700,
+        "y": 170
+      },
+      "radius": 32
     }
   ],
-  "lettering": [],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 750,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 765,
+            "y": 90
+          },
+          "to": {
+            "x": 700,
+            "y": 170
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 630,
+            "y": 300
+          },
+          "second": {
+            "x": 725,
+            "y": 430
+          },
+          "to": {
+            "x": 650,
+            "y": 560
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 650,
+        "y": 560
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 690,
+            "y": 730
+          },
+          "second": {
+            "x": 845,
+            "y": 830
+          },
+          "to": {
+            "x": 820,
+            "y": 1020
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [
+    {
+      "name": "The Lanternwater",
+      "start": {
+        "x": 815,
+        "y": 294
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 620,
+            "y": 240
+          },
+          "second": {
+            "x": 420,
+            "y": 330
+          },
+          "to": {
+            "x": 240,
+            "y": 250
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 150,
+            "y": 210
+          },
+          "second": {
+            "x": 70,
+            "y": 255
+          },
+          "to": {
+            "x": 0,
+            "y": 255
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": -335,
+            "y": 252
+          },
+          "steps": 1
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "The Tollwater",
+      "start": {
+        "x": 815,
+        "y": 306
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 650,
+            "y": 340
+          },
+          "second": {
+            "x": 520,
+            "y": 420
+          },
+          "to": {
+            "x": 330,
+            "y": 420
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 180,
+            "y": 420
+          },
+          "second": {
+            "x": 90,
+            "y": 470
+          },
+          "to": {
+            "x": -50,
+            "y": 478
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": -180,
+            "y": 490
+          },
+          "to": {
+            "x": -330,
+            "y": 455
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "The Kingswater",
+      "start": {
+        "x": 850,
+        "y": 312
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 900,
+            "y": 480
+          },
+          "second": {
+            "x": 820,
+            "y": 660
+          },
+          "to": {
+            "x": 640,
+            "y": 735
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 430,
+            "y": 830
+          },
+          "second": {
+            "x": 180,
+            "y": 865
+          },
+          "to": {
+            "x": 0,
+            "y": 865
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": -125,
+            "y": 866
+          },
+          "steps": 1
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "zones": [
+    {
+      "id": "the-sea-gate",
+      "name": "The Sea Gate",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 0,
+            "y": 540
+          },
+          "rx": 200,
+          "ry": 235
+        }
+      ],
+      "speed": 2,
+      "carriage": false,
+      "levels": {
+        "minimum": 82,
+        "maximum": 85
+      },
+      "land": "water"
+    },
+    {
+      "id": "the-long-avenue",
+      "name": "The Long Avenue",
+      "shapes": [
+        {
+          "$type": "world.box",
+          "left": 150,
+          "top": 505,
+          "right": 700,
+          "bottom": 615
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 80,
+        "maximum": 83
+      },
+      "land": "water"
+    },
+    {
+      "id": "roof-shallows",
+      "name": "Roof Shallows",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 390,
+            "y": 560
+          },
+          "rx": 600,
+          "ry": 400
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 77,
+        "maximum": 81
+      },
+      "land": "water"
+    },
+    {
+      "id": "salt-meadows",
+      "name": "Salt Meadows",
+      "shapes": [],
+      "speed": 5,
+      "carriage": true,
+      "levels": {
+        "minimum": 75,
+        "maximum": 78
+      },
+      "land": "water"
+    }
+  ],
+  "lettering": [
+    {
+      "text": "Salt Meadows",
+      "at": {
+        "x": 1240,
+        "y": 330
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Roof Shallows",
+      "at": {
+        "x": 470,
+        "y": 690
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Long Avenue",
+      "at": {
+        "x": 420,
+        "y": 570
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Sea Gate",
+      "at": {
+        "x": 0,
+        "y": 650
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "the old cistern",
+      "at": {
+        "x": 970,
+        "y": 306
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "the ninth bell",
+      "at": {
+        "x": 330,
+        "y": 396
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Lanternwater",
+      "at": {
+        "x": 60,
+        "y": 208
+      },
+      "angle": 0,
+      "water": true
+    },
+    {
+      "text": "The Tollwater",
+      "at": {
+        "x": 520,
+        "y": 366
+      },
+      "angle": 0,
+      "water": true
+    },
+    {
+      "text": "The Kingswater",
+      "at": {
+        "x": 967,
+        "y": 640
+      },
+      "angle": 0,
+      "water": true
+    }
+  ],
+  "theme": "low-city",
+  "battleTheme": "combat@low-city",
   "climate": "low-city",
   "scatter": [],
   "features": [],

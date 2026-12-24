@@ -14,7 +14,7 @@ public class GroundPackTests
 {
     static string Pak => Path.Combine(TestPaths.Packs, "ground.pak");
 
-    static Continent World => ContinentOracleTests.World;
+    static Continent World => WorldDataTests.Continent;
 
     static readonly Lazy<IReadOnlyDictionary<TilePlace, WorldTile>> TilesValue = new(() =>
     {

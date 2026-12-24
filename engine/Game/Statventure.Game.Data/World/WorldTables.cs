@@ -22,6 +22,7 @@ public sealed class WorldTables
     readonly Lazy<IReadOnlyDictionary<string, WorldCover>> _covers;
     readonly Lazy<IReadOnlyDictionary<string, WorldLook>> _looks;
     readonly Lazy<IReadOnlyDictionary<string, WorldModel>> _models;
+    readonly Lazy<IReadOnlyDictionary<string, WorldGuide>> _guides;
     readonly Lazy<WorldContinent?> _continent;
     readonly Lazy<WorldTiling?> _tiling;
 
@@ -36,14 +37,15 @@ public sealed class WorldTables
         _covers = new(() => Entries<WorldCover>(data, WorldNames.CoversFolder, strict, _ => 0));
         _looks = new(() => Entries<WorldLook>(data, WorldNames.LooksFolder, strict, _ => 0));
         _models = new(() => Entries<WorldModel>(data, WorldNames.ModelsFolder, strict, _ => 0));
+        _guides = new(() => Entries<WorldGuide>(data, WorldNames.GuidesFolder, strict, _ => 0));
         _continent = new(() => strict ? data.Load<WorldContinent>(WorldNames.Continent) : Entry<WorldContinent>(data, WorldNames.Continent));
         _tiling = new(() => strict ? data.Load<WorldTiling>(WorldNames.Tiling) : Entry<WorldTiling>(data, WorldNames.Tiling));
     }
 
     WorldTables(WorldTables from, IReadOnlyDictionary<string, WorldRegion> regions, IReadOnlyDictionary<string, WorldLink> links, IReadOnlyDictionary<string, WorldLand> land)
     {
-        (_weather, _seasons, _climates, _covers, _looks, _models, _continent, _tiling) =
-            (from._weather, from._seasons, from._climates, from._covers, from._looks, from._models, from._continent, from._tiling);
+        (_weather, _seasons, _climates, _covers, _looks, _models, _guides, _continent, _tiling) =
+            (from._weather, from._seasons, from._climates, from._covers, from._looks, from._models, from._guides, from._continent, from._tiling);
         (_regions, _links, _land) = (new(regions), new(links), new(land));
     }
 
@@ -89,6 +91,9 @@ public sealed class WorldTables
     /// town); null where there is neither.
     /// </summary>
     public WorldModel? ModelIn(string region, string thing) => Models.GetValueOrDefault(thing + "-" + region) ?? Models.GetValueOrDefault(thing);
+
+    /// <summary>What belongs to the regions beside their maps, by id (ordinal); each names its region.</summary>
+    public IReadOnlyDictionary<string, WorldGuide> Guides => _guides.Value;
 
     /// <summary>The continent's numbers (from <see cref="Read"/>: null when there are none that read).</summary>
     public WorldContinent? Continent => _continent.Value;

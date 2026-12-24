@@ -1,0 +1,6 @@
+world.guide 1
+  1 region: string (required)
+  2 settlements: map<string, string> = {}
+  3 ground: map<string, string> = {}
+  4 openWays: list<world.path> = []
+  5 freePlaces: list<world.free-place> = []

@@ -14,7 +14,7 @@ namespace Statventure.Game.Tests;
 /// </summary>
 public class WorldStateTests
 {
-    static Continent World => ContinentOracleTests.World;
+    static Continent World => WorldDataTests.Continent;
     static readonly IReadOnlySet<string> Vampire = new HashSet<string> { "vampire" };
 
     /// <summary>A world with every field set, a hero on a journey beside Greenwatch.</summary>
@@ -373,7 +373,7 @@ public class WorldStateTests
     [Fact]
     public void AJourneyIsTakenUpAsTheHeroTravels()
     {
-        var (routes, places) = (WorldRoutesOracleTests.Routes, WorldRoutesOracleTests.Places(World));
+        var (routes, places) = (WorldRoutesTests.Routes, WorldRoutesOracleTests.Places(World));
         static IReadOnlySet<string> Entered(params string[] regions) => regions.ToHashSet();
         // Through the Great Alderwood, where no carriage drives (the oracle's journey): only the carriage they drive counts, not what is asked with.
         var hero = WorldState.New(World, 7) with { Destination = new(1100, 300), Route = [new(511, 298.2), new(1100, 300)] };

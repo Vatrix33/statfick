@@ -5,13 +5,15 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The ways the old game had no answer to (GM4 step B2): where the hero is on a way after so many minutes, a new way from the middle
-/// of one, the same answer whatever was asked before and in whatever order the records stand, a mod's region and the three new
-/// ones, and the net the ways are looked for over. What the old game says of ways is in <see cref="WorldRoutesOracleTests"/>.
+/// of one, the same answer whatever was asked before and in whatever order the records stand, a mod's region, and the net the
+/// ways are looked for over. What the old game says of ways is in <see cref="WorldRoutesOracleTests"/>, what the three new
+/// regions change of them in <see cref="NewRegionJourneyTests"/>.
 /// </summary>
 public class WorldRoutesTests
 {
-    static Continent World => ContinentOracleTests.World;
-    static WorldRoutes Routes => WorldRoutesOracleTests.Routes;
+    static Continent World => WorldDataTests.Continent;
+    static readonly Lazy<WorldRoutes> Live = new(() => new WorldRoutes(World));
+    internal static WorldRoutes Routes => Live.Value;
     static readonly IReadOnlyDictionary<string, WorldPoint> Places = WorldRoutesOracleTests.Places(World);
     static readonly IReadOnlySet<string> Vampire = new HashSet<string> { "vampire" };
     static readonly WorldTraveller Driving = new(new(Carriage: true));
@@ -631,41 +633,6 @@ public class WorldRoutesTests
             drowned += World.GroundAt(new(x0 + Math.Round((to.X - x0) / 32, MidpointRounding.AwayFromZero) * 32, y0 + Math.Round((to.Y - y0) / 32, MidpointRounding.AwayFromZero) * 32)).Passable ? 0 : 1;
         }
         Assert.True(far > 20 && drowned > 0, $"{far} far, {drowned} whose end's cell is water");
-    }
-
-    /// <summary>
-    /// The three new regions as drafted (A6): the carriage's way from Canopyhold and from Southwatch to Lastlight, which the old planner lost there
-    /// (62.2 and 67.5 hours), and no journey slower than without the three; the Low City's road for the caravans (GM4-50).
-    /// </summary>
-    [Fact]
-    public void TheNewRegionsMakeNoJourneySlower()
-    {
-        var world = ContinentNewRegionTests.Drafted;
-        var routes = new WorldRoutes(world);
-        Assert.InRange(routes.Plan(Places["canopyhold"], Places["lastlight"], Driving)!.Minutes / 60, 40, 49.7);
-        Assert.InRange(routes.Plan(Places["southwatch"], Places["lastlight"], Driving)!.Minutes / 60, 40, 49.8);
-        foreach (var traveller in new[] { default, Driving })
-            foreach (var (from, to) in Pairs)
-                if (Routes.Plan(Places[from], Places[to], traveller) is { } was)
-                {
-                    var way = routes.Plan(Places[from], Places[to], traveller)!;
-                    Assert.Null(WorldRoutesOracleTests.Fault(world, way, Places[from], Places[to], traveller));
-                    // Their ground is slower in parts than the empty regions' was, which nobody will have walked.
-                    if (!Crosses(was))
-                        Assert.True(way.Minutes <= was.Minutes * 1.01, $"{from} to {to}: {way.Minutes} minutes, {was.Minutes} without them");
-                }
-        Assert.Equal((1302, 264), ((int)Math.Round(Routes.Caravan("canopyhold", "ravenwatch")!.Km), (int)Math.Round(routes.Caravan("canopyhold", "ravenwatch")!.Km)));
-        string[] cities = [.. World.Regions.SelectMany(r => r.Record.Places).Where(p => p.Kind == WorldNames.CastleCity).Select(p => p.Id)];
-        var shorter = cities.SelectMany((a, i) => cities.Skip(i + 1).Select(b => (a, b))).Count(p => routes.Caravan(p.a, p.b)!.Fare < Routes.Caravan(p.a, p.b)!.Fare);
-        Assert.Equal((11, 10), (cities.Length, shorter));
-
-        static bool Crosses(WorldRoute way)
-        {
-            for (var m = 0.0; m < way.Minutes; m = way.PieceAt(m)!.Value.Until)
-                if (World.RegionAt(way.PieceAt(m)!.Value.Middle).Record.Uncharted)
-                    return true;
-            return false;
-        }
     }
 
     // ---------------- The net ----------------

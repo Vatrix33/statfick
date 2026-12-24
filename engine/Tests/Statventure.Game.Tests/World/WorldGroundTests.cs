@@ -270,7 +270,8 @@ public class WorldGroundTests
         // Every cover is some region's ground: none is listed for nothing.
         Assert.Equal(Game.Covers.Keys.Order(StringComparer.Ordinal), used.Order(StringComparer.Ordinal));
         Assert.Equal(["sea", "water"], Game.Covers.Where(c => c.Value.Water).Select(c => c.Key));
-        Assert.All(Game.Regions.Where(r => r.Value.Uncharted), r => Assert.Null(r.Value.Terrain));
+        // The three new regions' ground pictures are step D9's.
+        Assert.Equal(NewRegionConverter.Ids, Game.Regions.Where(r => r.Value.Terrain is null).Select(r => r.Key));
         Assert.Equal(OldGround.Regions.Keys.SelectMany(r => (string[])[r + ".ground.json", r + ".ground.png", r + ".heights.png", .. OldGround.Load(r).Water.Length > 0 ? (string[])[r + ".water.png"] : []]).Order(StringComparer.Ordinal),
             Directory.GetFiles(OldGround.Folder).Select(f => Path.GetFileName(f)).Order(StringComparer.Ordinal));
     }
@@ -395,7 +396,8 @@ public class WorldGroundTests
     public void TheScatterGivesTheOldNumbers(string region)
     {
         var old = OldGround.Regions[region].GetProperty("scatter").EnumerateArray().ToList();
-        var record = Game.Regions[region];
+        // Today's densities on the old game's roads: four regions have one more now, and so a little less strewn (step C8).
+        var record = Game.Regions[region] with { Roads = OldWorldConverter.World.Regions[region].Roads };
         var grid = new Grid(region);
         Assert.Equal(old.Select(o => o.GetProperty("feature").GetString()), record.Scatter.Select(s => s.Feature));
         var free = new Dictionary<(double, double), (Dictionary<string, int> Inside, Dictionary<string, int> All)>();

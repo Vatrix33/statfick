@@ -2,6 +2,8 @@ using System.Runtime.InteropServices;
 using System.Text.Json;
 using System.Text.RegularExpressions;
 using Statventure.Game.Data.World;
+using Statventure.Game.Mods;
+using Statventure.Packs;
 using Statventure.Records;
 using Statventure.Tests.Infrastructure;
 
@@ -31,7 +33,7 @@ static class OldWorldConverter
 
     static readonly Lazy<IReadOnlyList<(JsonElement Input, JsonElement Output)>> Cases = new(() => OldGameReference.Load(Module).Cases);
 
-    /// <summary>The three regions the old game left uncharted, by its working ids: their names since GM4-48 to GM4-50 (the user, 2026-12-22). Their content comes with GM4 step C8.</summary>
+    /// <summary>The three regions the old game left uncharted, by its working ids: their names since GM4-48 to GM4-50 (the user, 2026-12-22). Their content is <see cref="NewRegionConverter"/>'s.</summary>
     static readonly Dictionary<string, string> Named = new() { ["uncharted-highlands"] = "hollow-tors", ["uncharted-steppe"] = "starpit-plain", ["uncharted-delta"] = "low-city" };
 
     /// <summary>A region's id now, from the old game's.</summary>
@@ -230,13 +232,40 @@ static class OldWorldConverter
         (WorldNames.Continent, Kept(WorldNames.Continent, ContinentRecord(), (c, f) => c with { Borders = f.Borders, Wind = f.Wind })),
     ]);
 
-    /// <summary>Every record the converter makes, at its entry path (the land comes from its picture's importer).</summary>
+    /// <summary>Every record of the old game's world, at its entry path (the land comes from its picture's importer): three of its regions empty.</summary>
     public static IReadOnlyList<(string Path, object Record)> Records => All.Value;
 
-    /// <summary>Each record's JSON form by its file's path below <see cref="SourceFolder"/> (<c>world/regions/alder-vale.json</c>), the land's description among them.</summary>
+    static readonly Lazy<WorldTables> Tables = new(() =>
+    {
+        // The committed world's pack made again with the old game's records in the place of today's: the frozen world its answers are of (GM4-P28).
+        using var folder = new ScratchFolder();
+        foreach (var file in Directory.GetFiles(SourceFolder, "*", SearchOption.AllDirectories))
+        {
+            var path = Path.GetRelativePath(SourceFolder, file).Replace('\\', '/');
+            if (path.StartsWith(WorldNames.RegionsFolder + "/", StringComparison.Ordinal) || path.StartsWith(WorldNames.LinksFolder + "/", StringComparison.Ordinal) || path.StartsWith(WorldNames.GuidesFolder + "/", StringComparison.Ordinal))
+                continue;
+            Directory.CreateDirectory(Path.GetDirectoryName(folder["world-sources/" + path])!);
+            File.Copy(file, folder["world-sources/" + path]);
+        }
+        foreach (var (path, record) in Records)
+        {
+            Directory.CreateDirectory(Path.GetDirectoryName(folder[$"world-sources/{path}.json"])!);
+            File.WriteAllBytes(folder[$"world-sources/{path}.json"], RecordSerializer.ToJsonUtf8(record.GetType(), record));
+        }
+        var writer = new PackWriter();
+        writer.AddFolder(folder["world-sources"], GameMods.GameKinds, Importers.Find(typeof(RecordTypes).Assembly, typeof(WorldRegion).Assembly));
+        writer.Write(folder["old-world.pak"]);
+        using var data = new VirtualFileSystem([Mount.Pack(folder["old-world.pak"])]);
+        return WorldDataTests.ReadAll(data);
+    });
+
+    /// <summary>The old game's world by today's kinds: what its own answers are asked of, since the live one has grown (GM4-P28).</summary>
+    public static WorldTables World => Tables.Value;
+
+    /// <summary>Each converted record's JSON form by its file's path below <see cref="SourceFolder"/> (<c>world/regions/alder-vale.json</c>), the land's description among them.</summary>
     public static IReadOnlyDictionary<string, byte[]> Forms()
     {
-        var forms = Records.ToDictionary(r => r.Path + ".json", r => RecordSerializer.ToJsonUtf8(r.Record.GetType(), r.Record), StringComparer.Ordinal);
+        var forms = NewRegionConverter.Records.ToDictionary(r => r.Path + ".json", r => RecordSerializer.ToJsonUtf8(r.Record.GetType(), r.Record), StringComparer.Ordinal);
         var land = Continent.GetProperty("land");
         string N(string key) => land.GetProperty(key).GetRawText();
         forms.Add($"{WorldNames.LandFolder}/{Land}.land.json", System.Text.Encoding.UTF8.GetBytes(
@@ -247,17 +276,20 @@ static class OldWorldConverter
     static int OrderAt(int index) => (index + 1) * 10;
 
     /// <summary>A converted record with what the later steps put into its committed file.</summary>
-    static T Kept<T>(string path, T converted, Func<T, T, T> keep) where T : class
+    static T Kept<T>(string path, T converted, Func<T, T, T> keep) where T : class => InTheFile<T>(path) is { } file ? keep(converted, file) : converted;
+
+    /// <summary>The committed file's record, or null when there is none.</summary>
+    internal static T? InTheFile<T>(string path) where T : class
     {
         var file = Path.Combine(SourceFolder, path + ".json");
-        return File.Exists(file) ? keep(converted, RecordSerializer.FromJson<T>(File.ReadAllBytes(file))) : converted;
+        return File.Exists(file) ? RecordSerializer.FromJson<T>(File.ReadAllBytes(file)) : null;
     }
 
     /// <summary>The region with the old map's ground and what stands on it (GM4 step B4), where its file has none yet.</summary>
     static WorldRegion Grounded(string id, WorldRegion region) => region.Ground is null ? OldGround.On(id, region) : region;
 
     /// <summary>What a region's file keeps: where its name is painted, its land's kinds, its ground and what stands on it.</summary>
-    static WorldRegion KeepOf(WorldRegion made, WorldRegion file) => made with
+    internal static WorldRegion KeepOf(WorldRegion made, WorldRegion file) => made with
     {
         NameAt = file.NameAt, Land = file.Land, Terrain = file.Terrain, Ground = file.Ground, Scatter = file.Scatter, Features = file.Features, Banks = file.Banks,
         Zones = [.. made.Zones.Select(z => z with { Land = file.Zones.FirstOrDefault(f => f.Id == z.Id)?.Land })],

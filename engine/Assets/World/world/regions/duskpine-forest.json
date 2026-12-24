@@ -7,6 +7,8 @@
     "world.path": 1,
     "world.path-piece": 1,
     "world.path-cubic": 1,
+    "world.path-line": 1,
+    "world.path-quadratic": 1,
     "world.zone": 1,
     "world.shape": 1,
     "world.ellipse": 1,
@@ -81,6 +83,36 @@
             "y": 505
           },
           "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 815,
+        "y": 505
+      },
+      "pieces": [
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": 800,
+            "y": 145
+          },
+          "steps": 1
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 795,
+            "y": 60
+          },
+          "to": {
+            "x": 790,
+            "y": -20
+          },
+          "steps": 28
         }
       ],
       "bridge": 0

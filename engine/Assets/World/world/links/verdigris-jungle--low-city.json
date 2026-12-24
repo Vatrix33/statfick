@@ -1,0 +1,34 @@
+{
+  "$types": {
+    "world.link": 1,
+    "world.link-end": 1,
+    "world.point": 1
+  },
+  "order": 180,
+  "from": {
+    "region": "verdigris-jungle",
+    "id": "south-road",
+    "name": "Road to the Low City",
+    "at": {
+      "x": 780,
+      "y": 980
+    },
+    "arrival": {
+      "x": 786,
+      "y": 932
+    }
+  },
+  "to": {
+    "region": "low-city",
+    "id": "north-road",
+    "name": "Road to Verdigris Jungle",
+    "at": {
+      "x": 750,
+      "y": 20
+    },
+    "arrival": {
+      "x": 742,
+      "y": 68
+    }
+  }
+}

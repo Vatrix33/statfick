@@ -12,8 +12,8 @@ namespace Statventure.Tests.Editor.Game;
 
 /// <summary>
 /// The world's kinds from the game's data library (GM4 step A5; Docs/Assets.md, "The world's records"), as the items' are
-/// (ItemKindTests): the regions, links, land, climates, weathers, seasons, the map's looks and models (GM4 step C7) and the continent of the game's
-/// world.pak are entries of their nine kinds, named by their ids; a mod's region opens in the generic form, a zone's shapes the union's, its checks at
+/// (ItemKindTests): the regions with their guides, links, land, climates, weathers, seasons, the map's looks and models (GM4 step C7) and the continent of the game's
+/// world.pak are entries of their kinds, named by their ids; a mod's region opens in the generic form, a zone's shapes the union's, its checks at
 /// their fields, a wrong region saying what to do; New entry offers the kinds in their folders.
 /// </summary>
 public class WorldKindTests
@@ -23,7 +23,8 @@ public class WorldKindTests
     static readonly (string Name, string Display, string Folder, int Count)[] Kinds =
     [
         ("world.region", "Region", "world/regions", 20),
-        ("world.link", "Region link", "world/links", 15),
+        ("world.link", "Region link", "world/links", 20),
+        ("world.guide", "Region guide", "world/guides", 3),
         ("world.land", "Land", "world/land", 1),
         ("world.climate", "Climate", "world/climates", 20),
         ("world.weather", "Weather", "world/weather", 23),
@@ -189,7 +190,7 @@ public class WorldKindTests
     {
         var types = GameLibraryLoader.Run.Kinds(GameLibrary.Read(GameTesting.BuiltLibrary)).Types;
         var world = types.ByName.Where(t => t.Key.StartsWith("world.", StringComparison.Ordinal)).Select(t => RecordShape.Of(t.Value)).ToList();
-        Assert.Equal(49 + 10 + 3 + 2, world.Count);
+        Assert.Equal(49 + 10 + 3 + 2 + 2, world.Count);
         foreach (var shape in world)
             foreach (var field in shape.Fields)
                 Assert.False(string.IsNullOrEmpty(field.Help), $"{shape.Name}.{field.Name} has no help");
@@ -201,6 +202,7 @@ public class WorldKindTests
         Assert.Equal("audio/themes", Reference("world.region", "battleTheme"));
         Assert.Equal("world/regions", Reference("world.boat", "region"));
         Assert.Equal("world/regions", Reference("world.link-end", "region"));
+        Assert.Equal("world/regions", Reference("world.guide", "region"));
         Assert.Equal("world/land", Reference("world.continent", "land"));
         Assert.Equal("world/regions", Reference("world.continent", "startRegion"));
         Assert.Equal("world/weather", Reference("world.continent", "clear"));

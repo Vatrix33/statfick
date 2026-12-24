@@ -2,45 +2,280 @@
   "$types": {
     "world.region": 1,
     "world.point": 1,
-    "world.zone": 1
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-quadratic": 1,
+    "world.path-cubic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
   },
-  "name": "Uncharted land",
+  "name": "The Starpit Plain",
   "order": 190,
-  "uncharted": true,
+  "uncharted": false,
   "origin": {
     "x": 672,
     "y": 1644
   },
   "width": 1600,
   "height": 1000,
-  "title": "Not yet charted",
-  "titleEmphasis": "charted",
-  "description": "Land no map has charted yet.",
-  "start": {
-    "x": 800,
-    "y": 500
+  "title": "Among the fallen stars",
+  "titleEmphasis": "fallen stars",
+  "description": "Open grass, ringed and pitted where stars came down. Ironfall mines the rim of the greatest pit; Rimwatch keeps count of the ones still falling.",
+  "levels": {
+    "minimum": 20,
+    "maximum": 35
   },
-  "retreat": "alder-vale",
+  "start": {
+    "x": 718,
+    "y": 68
+  },
   "speed": 5,
   "nearTown": 110,
   "roadReach": 16,
   "riverReach": 27,
   "waterName": "Open Sea",
   "lakes": [],
-  "places": [],
+  "places": [
+    {
+      "id": "ironfall",
+      "name": "Ironfall",
+      "kind": "castle-city",
+      "at": {
+        "x": 955,
+        "y": 625
+      },
+      "radius": 32
+    },
+    {
+      "id": "rimwatch",
+      "name": "Rimwatch",
+      "kind": "town",
+      "at": {
+        "x": 760,
+        "y": 240
+      },
+      "radius": 32
+    }
+  ],
   "sites": [],
-  "roads": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 720,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 700,
+            "y": 120
+          },
+          "to": {
+            "x": 760,
+            "y": 240
+          },
+          "steps": 28
+        },
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 815,
+            "y": 370
+          },
+          "second": {
+            "x": 900,
+            "y": 470
+          },
+          "to": {
+            "x": 955,
+            "y": 625
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 955,
+        "y": 625
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 1130,
+            "y": 470
+          },
+          "second": {
+            "x": 1490,
+            "y": 430
+          },
+          "to": {
+            "x": 1524,
+            "y": -20
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
   "rivers": [],
   "zones": [
     {
-      "id": "uncharted-land",
-      "name": "Uncharted land",
+      "id": "the-first-pit",
+      "name": "The First Pit",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1065,
+            "y": 705
+          },
+          "rx": 190,
+          "ry": 165
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 32,
+        "maximum": 35
+      },
+      "land": "mountains"
+    },
+    {
+      "id": "iron-barrens",
+      "name": "Iron Barrens",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1170,
+            "y": 725
+          },
+          "rx": 425,
+          "ry": 268
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 780,
+            "y": 1020
+          },
+          "rx": 1100,
+          "ry": 75
+        }
+      ],
+      "speed": 4,
+      "carriage": true,
+      "levels": {
+        "minimum": 28,
+        "maximum": 33
+      },
+      "land": "mountains"
+    },
+    {
+      "id": "pit-field",
+      "name": "Pit Field",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 640,
+            "y": 640
+          },
+          "rx": 370,
+          "ry": 318
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1110,
+            "y": 368
+          },
+          "rx": 300,
+          "ry": 122
+        }
+      ],
+      "speed": 4,
+      "carriage": false,
+      "levels": {
+        "minimum": 23,
+        "maximum": 29
+      },
+      "land": "plains"
+    },
+    {
+      "id": "ring-grass",
+      "name": "Ring Grass",
       "shapes": [],
       "speed": 5,
-      "carriage": true
+      "carriage": true,
+      "levels": {
+        "minimum": 20,
+        "maximum": 25
+      },
+      "land": "plains"
     }
   ],
-  "lettering": [],
+  "lettering": [
+    {
+      "text": "Ring Grass",
+      "at": {
+        "x": 60,
+        "y": 120
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Pit Field",
+      "at": {
+        "x": 560,
+        "y": 790
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Pit Field",
+      "at": {
+        "x": 1130,
+        "y": 338
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Iron Barrens",
+      "at": {
+        "x": 1390,
+        "y": 860
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The First Pit",
+      "at": {
+        "x": 1075,
+        "y": 878
+      },
+      "angle": 0,
+      "water": false
+    }
+  ],
+  "theme": "starpit-plain",
+  "battleTheme": "combat@starpit-plain",
   "climate": "starpit-plain",
   "scatter": [],
   "features": [],

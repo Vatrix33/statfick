@@ -20,7 +20,7 @@ sealed class ClockTravel(GameSession session, SheetContext context) : IMapTravel
     readonly WorldClock _clock = new(session.Continent!, () => false);
 
     // One planner for all the tests: it takes a while to make.
-    static readonly Lazy<WorldRoutes> Planner = new(() => WorldRoutesOracleTests.Routes);
+    static readonly Lazy<WorldRoutes> Planner = new(() => WorldRoutesTests.Routes);
 
     /// <summary>What was asked for, in order.</summary>
     public List<string> Asked { get; } = [];

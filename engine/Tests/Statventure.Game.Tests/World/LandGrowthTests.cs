@@ -91,19 +91,6 @@ public class LandGrowthTests
             Assert.True(both.Cells.AsSpan((row + down) * both.Columns + right, Old.Columns).SequenceEqual(grown.Land.Cells.AsSpan(row * Old.Columns, Old.Columns)), $"row {row}");
     }
 
-    /// <summary>The world the bake weighs the growth with, without a region or with another land, is otherwise the same: every kind of its records.</summary>
-    [Fact]
-    public void TheWorldWithAnotherLandIsOtherwiseTheSame()
-    {
-        var world = WorldDataTests.Committed;
-        foreach (var kind in typeof(WorldTables).GetProperties().Where(p => p.Name is not (nameof(WorldTables.Regions) or nameof(WorldTables.Links) or nameof(WorldTables.Land))))
-        {
-            Assert.NotNull(kind.GetValue(world));
-            Assert.Same(kind.GetValue(world), kind.GetValue(world.Without("cinder-isle")));
-            Assert.Same(kind.GetValue(world), kind.GetValue(world.With("continent", world.Land["continent"])));
-        }
-    }
-
     /// <summary>A region past the picture's edge widens it by whole steps: every old point lies where it lay, byte for byte, and the rules have the same land and water everywhere else.</summary>
     [Fact]
     public void ThePictureGrowsByWholeSteps()
@@ -248,6 +235,17 @@ public class LandGrowthTests
         Assert.All(heights, h => Assert.InRange(h, 150, 262));
         Assert.True(heights.Zip(heights.Skip(1)).Max(p => Math.Abs(p.First - p.Second)) < 3);
         Assert.True(before.Tile(new(0, -1)).Tile.Samples().HeightAt(43, 200) == 0, "it was sea there");
+    }
+
+    /// <summary>The world before a region and after its land differs in nothing else: every other table is the very one.</summary>
+    [Fact]
+    public void AWorldWithoutARegionOrWithOtherLandKeepsTheRest()
+    {
+        var other = new WorldLand { X0 = 0, Y0 = 0, Step = 1, Columns = 2, Rows = 2, Unit = 2, Cells = [1, 2, 3, 4] };
+        foreach (var world in new[] { Game.Without("low-city"), Game.With("continent", other) })
+            Assert.All(typeof(WorldTables).GetProperties().Where(p => p.Name is not (nameof(WorldTables.Regions) or nameof(WorldTables.Links) or nameof(WorldTables.Land))), p => Assert.Same(p.GetValue(Game), p.GetValue(world)));
+        Assert.Equal((19, 18), (Game.Without("low-city").Regions.Count, Game.Without("low-city").Links.Count));
+        Assert.Same(other, Game.With("continent", other).Land["continent"]);
     }
 
     // ---------------- The boat's way ----------------

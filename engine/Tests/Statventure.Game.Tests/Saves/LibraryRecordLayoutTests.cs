@@ -35,7 +35,7 @@ public class LibraryRecordLayoutTests
     /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
     /// since GM4 step A5 the world's 48 (the region, the link, the land, the continent, the climate, the weather, the season and their parts),
     /// and since its step B4 the ground's cover, and 10 more since its step C7 (the map's looks and models with their parts),
-    /// and since its step B3 the save's own two (a hero's world and carriage).
+    /// and since its step B3 the save's own two (a hero's world and carriage), and since its step C8 a region's guide with the places it keeps free.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -56,7 +56,7 @@ public class LibraryRecordLayoutTests
              "race", "race.modifiers", "race.passive", "race.swatch", "save.game",
              "shop.apothecary", "shop.entry", "shop.settlement", "shop.stocks",
              "world.bank", "world.boat", "world.borders", "world.box", "world.carriage", "world.chasm-point", "world.climate", "world.climate-rule", "world.climate-season", "world.climb", "world.continent", "world.cover", "world.ellipse",
-             "world.feature", "world.front", "world.ground", "world.keep", "world.lake", "world.land", "world.lasts", "world.lettering", "world.levels", "world.link",
+             "world.feature", "world.free-place", "world.front", "world.ground", "world.guide", "world.keep", "world.lake", "world.land", "world.lasts", "world.lettering", "world.levels", "world.link",
              "world.link-end", "world.look", "world.look-some", "world.look-tone", "world.model", "world.model-shape", "world.model-tile", "world.near-town", "world.on-river",
              "world.opening", "world.opening-chasm", "world.opening-round", "world.oval", "world.path", "world.path-cubic", "world.path-line", "world.path-piece",
              "world.path-points", "world.path-quadratic", "world.pattern", "world.place", "world.place-access", "world.point", "world.region", "world.scatter",

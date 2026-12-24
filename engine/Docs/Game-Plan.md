@@ -3799,3 +3799,9 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   Stoneveil a cairn and a beacon (GM4-124), the Gloamfen Marsh the great lantern (GM4-125), the Bloodstone Coast dark red water in
   its fountain (GM4-126). The fields are green in spring, golden in summer, stubble in autumn and white in winter where it snows
   (GM4-104). The full runs' counts follow (C7-COUNTS). `Docs/Game/World.md`, "How it works", "C7".
+- **2026-12-24, GM4 step C8 done: the Hollow Tors, the Starpit Plain and the Low City (the branch `gm4-regions` on
+  steps B5's and B2's commits):** the three regions the old game left empty are records as approved (GM4-48 to
+  GM4-52): two settlements each, zones, rivers and roads, joined to the Sunward Coast, the Alder Vale, the Verdigris
+  Jungle and Duskpine by road. Ten caravan trips between old cities are shorter (Canopyhold to Ravenwatch 264 km
+  instead of 1,302), no journey by road is slower. Their ground is grey until step D9; their music is step B9's, their
+  climates are step B10's. The full runs' counts follow (C8-COUNTS). `Docs/Game/World.md`, "How it works", "C8".

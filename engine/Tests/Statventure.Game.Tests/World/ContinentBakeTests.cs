@@ -15,7 +15,7 @@ public class ContinentBakeTests
     const int Size = WorldTile.Size;
     const double Step = WorldTile.Step;
 
-    static Continent World => ContinentOracleTests.World;
+    static Continent World => WorldDataTests.Continent;
 
     /// <summary>The Vale with its river, the Vale's lake country and coast, three borders, the slopes and lakes of the Stoneveil, the marsh, the Basin's lake, the isle's crater and harbour, the desert's oasis.</summary>
     static readonly TilePlace[] Dozen = [new(1, 0), new(1, 1), new(2, 0), new(0, -2), new(1, -4), new(0, -5), new(-5, 3), new(-4, 5), new(-2, 6), new(12, 1), new(-1, 8), new(3, 4)];

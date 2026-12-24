@@ -13,10 +13,10 @@ using Statventure.Tests.Infrastructure;
 namespace Statventure.Game.Tests;
 
 /// <summary>
-/// The world as data (GM4 step A5; Docs/Assets.md, "The world's records"): the converter's output from the old game's map
-/// modules is exactly the committed forms in <c>Assets/World/world/</c> (written with <c>STATVENTURE_WORLD_DATA=write</c>),
-/// the land's picture its cells one for one; every region, place, site, road point, river, zone and link is the old game's,
-/// compared apart from the converter; <c>Assets/Packs/world.pak</c> is exactly what the packer makes of
+/// The world as data (GM4 step A5; Docs/Assets.md, "The world's records"): the converters' output from the old game's map
+/// modules and the new regions' approved files is exactly the committed forms in <c>Assets/World/world/</c> (written with <c>STATVENTURE_WORLD_DATA=write</c>),
+/// the land's picture its cells one for one; every region, place, site, road point, river, zone and link of the old world is the
+/// old game's, compared apart from the converter (what the new regions change of it: <see cref="NewRegionTests"/>); <c>Assets/Packs/world.pak</c> is exactly what the packer makes of
 /// <c>Assets/World</c> (<c>Tools/Scripts/make-world-pack.sh</c>), and the game, mounting its packs, has the world, every
 /// record passing its checks.
 /// </summary>
@@ -32,14 +32,27 @@ public class WorldDataTests
     static readonly Lazy<WorldTables> CommittedValue = new(() =>
     {
         using var data = new VirtualFileSystem([Mount.Pack(WorldPak)]);
-        var world = WorldTables.Load(data);
-        // Read now, while the data is mounted.
-        _ = (world.Covers, world.Regions, world.Links, world.Weather, world.Seasons, world.Climates, world.Looks, world.Models, world.Land, world.Continent, world.Tiling);
-        return world;
+        return ReadAll(data);
     });
+
+    /// <summary>The world of <paramref name="data"/>, read now, while it is mounted.</summary>
+    internal static WorldTables ReadAll(VirtualFileSystem data)
+    {
+        var world = WorldTables.Load(data);
+        _ = (world.Covers, world.Regions, world.Links, world.Weather, world.Seasons, world.Climates, world.Looks, world.Models, world.Guides, world.Land, world.Continent, world.Tiling);
+        return world;
+    }
 
     /// <summary>The committed world, from its pack.</summary>
     internal static WorldTables Committed => CommittedValue.Value;
+
+    static readonly Lazy<Continent> Rules = new(() => new Continent(Committed));
+
+    /// <summary>The continent's rules over the committed world.</summary>
+    internal static Continent Continent => Rules.Value;
+
+    /// <summary>The old game's world, three of its regions empty, made by the same converter: what the old game's modules are compared with. How the committed world differs from it is <see cref="NewRegionTests"/>' to say.</summary>
+    static WorldTables Old => OldWorldConverter.World;
 
     static readonly string[] Charted =
     [
@@ -50,7 +63,7 @@ public class WorldDataTests
     // ---------------- The files ----------------
 
     [Fact]
-    public void TheCommittedWorldIsTheOldGamesConverted()
+    public void TheCommittedWorldIsWhatTheConvertersMake()
     {
         var forms = OldWorldConverter.Forms();
         var folder = OldWorldConverter.SourceFolder;
@@ -68,7 +81,7 @@ public class WorldDataTests
         Assert.Equal(forms.Keys.Append($"{WorldNames.LandFolder}/{OldWorldConverter.Land}.png").Order(StringComparer.Ordinal), committed);
         foreach (var (path, bytes) in forms)
             Assert.True(bytes.AsSpan().SequenceEqual(File.ReadAllBytes(Path.Combine(folder, path))),
-                $"Assets/World/{path} isn't the converter's output from the old map's modules: run the game's tests with {WriteVariable}=write, then Tools/Scripts/make-world-pack.sh");
+                $"Assets/World/{path} isn't the converters' output from the old map's modules and Docs/Game/New-Regions: run the game's tests with {WriteVariable}=write, then Tools/Scripts/make-world-pack.sh");
     }
 
     /// <summary>The weathers', climates', seasons', covers', looks' and map models' (GM4 step C7) files and the bake's numbers are their own source; they are in the records' form, so a tool that writes one changes only what it means to.</summary>
@@ -125,7 +138,7 @@ public class WorldDataTests
     [Fact]
     public void TheRegionsAreTheOldGamesInItsOrder()
     {
-        var world = Committed;
+        var world = Old;
         Assert.Equal(20, world.Regions.Count);
         Assert.Equal(OldWorldConverter.Regions.Select(r => r.Id), world.Regions.Keys);
         Assert.Equal(Charted, world.Regions.Where(r => !r.Value.Uncharted).Select(r => r.Key));
@@ -164,8 +177,8 @@ public class WorldDataTests
     [Fact]
     public void TheNearestRegionIsTheOldGames()
     {
-        var scale = Committed.Continent!.Scale;
-        var maps = Committed.Regions.Select(r => (Id: r.Key, Map: r.Value)).ToList();
+        var scale = Old.Continent!.Scale;
+        var maps = Old.Regions.Select(r => (Id: r.Key, Map: r.Value)).ToList();
         double Away(WorldRegion map, OldWorld.Point p)
         {
             double dx = Math.Max(0, Math.Max(map.Origin.X - p.X, p.X - map.Origin.X - map.Width * scale)), dy = Math.Max(0, Math.Max(map.Origin.Y - p.Y, p.Y - map.Origin.Y - map.Height * scale));
@@ -182,7 +195,7 @@ public class WorldDataTests
         Assert.Equal([("verdant-reach", "sunward-coast"), ("verdant-reach", "cinder-isle")], turned);
         // (The grid's points are 64 apart, and a distance changes by no more than the way between two points: 200 is room enough for all between them.)
         foreach (var (a, b) in turned)
-            Assert.All(grid, p => Assert.True(Math.Sqrt(maps.Where(m => m.Id != a && m.Id != b).Min(m => Away(m.Map, p.At))) + 200 < Math.Sqrt(Math.Max(Away(Committed.Regions[a], p.At), Away(Committed.Regions[b], p.At))), $"{a} and {b} meet at {p.At}"));
+            Assert.All(grid, p => Assert.True(Math.Sqrt(maps.Where(m => m.Id != a && m.Id != b).Min(m => Away(m.Map, p.At))) + 200 < Math.Sqrt(Math.Max(Away(Old.Regions[a], p.At), Away(Old.Regions[b], p.At))), $"{a} and {b} meet at {p.At}"));
     }
 
     [Fact]
@@ -192,7 +205,7 @@ public class WorldDataTests
         var sites = 0;
         foreach (var (id, old) in OldWorldConverter.Regions)
         {
-            var region = Committed.Regions[id];
+            var region = Old.Regions[id];
             var oldPlaces = old.GetProperty("settlements").EnumerateArray().ToList();
             Assert.Equal(oldPlaces.Count, region.Places.Count);
             foreach (var (was, place) in oldPlaces.Zip(region.Places))
@@ -215,7 +228,7 @@ public class WorldDataTests
             }
         }
         Assert.Equal((27, 3), (places, sites));
-        var keep = Committed.Regions["bloodstone-coast"].Places.Single();
+        var keep = Old.Regions["bloodstone-coast"].Places.Single();
         Assert.Equal(("vampire", "vampire-citadel", "Vampire Citadel", new WorldLevels(67, 70), "Hostile to non-Vampires"), (keep.Access!.Class, keep.Access.Zone, keep.Access.Name, keep.Access.Levels, keep.Access.Note));
     }
 
@@ -235,7 +248,7 @@ public class WorldDataTests
         }
         foreach (var (id, old) in OldWorldConverter.Regions)
         {
-            var region = Committed.Regions[id];
+            var region = Old.Regions[id];
             var oldRoads = old.GetProperty("roads").EnumerateArray().ToList();
             Assert.Equal(oldRoads.Count, region.Roads.Count);
             foreach (var (was, road) in oldRoads.Zip(region.Roads))
@@ -254,7 +267,7 @@ public class WorldDataTests
         }
         Assert.Equal((36, 2, 2070), (roads, rivers, points));
         // Mirrormere's ring comes as its points: its sines needn't be .NET's.
-        Assert.IsType<WorldPathPiece.Through>(Assert.Single(Committed.Regions["mirrormere-basin"].Roads[0].Pieces));
+        Assert.IsType<WorldPathPiece.Through>(Assert.Single(Old.Regions["mirrormere-basin"].Roads[0].Pieces));
     }
 
     /// <summary>
@@ -265,11 +278,11 @@ public class WorldDataTests
     [Fact]
     public void TheZonesAnswerAsTheOldGamesDid()
     {
-        var continent = Committed.Continent!;
+        var continent = Old.Continent!;
         var asked = 0;
         foreach (var (id, old) in OldWorldConverter.Regions)
         {
-            var region = Committed.Regions[id];
+            var region = Old.Regions[id];
             var grid = old.GetProperty("grid");
             double step = grid.GetProperty("step").GetDouble(), offset = grid.GetProperty("offset").GetDouble();
             var answers = grid.GetProperty("answers");
@@ -300,15 +313,15 @@ public class WorldDataTests
     [Fact]
     public void TheZonesAnswerAsStepA1Measured()
     {
-        var continent = Committed.Continent!;
-        var ends = Committed.Links.Values.SelectMany(l => l.Ends).ToLookup(e => e.Region, e => e.At);
+        var continent = Old.Continent!;
+        var ends = Old.Links.Values.SelectMany(l => l.Ends).ToLookup(e => e.Region, e => e.At);
         int Asked(IEnumerable<(string Region, OldWorld.Point At, WorldOracle.Spot Spot)> points)
         {
             var asked = 0;
             foreach (var (old, at, was) in points)
             {
                 var id = OldWorldConverter.IdOf(old);
-                var region = Committed.Regions[id];
+                var region = Old.Regions[id];
                 var point = new WorldPoint(Math.Clamp(at.X, 0, region.Width), Math.Clamp(at.Y, 0, region.Height));
                 bool Within(WorldPoint middle, double reach) => Math.Sqrt(Math.Pow(middle.X - point.X, 2) + Math.Pow(middle.Y - point.Y, 2)) <= reach;
                 // Roads, water, places, sites and the roads' ends come before the zones (the rules of step B1).
@@ -332,7 +345,7 @@ public class WorldDataTests
     {
         foreach (var (id, old) in OldWorldConverter.Regions)
         {
-            var region = Committed.Regions[id];
+            var region = Old.Regions[id];
             var now = region.Zones.Where(z => z.Levels is not null).Select(z => (z.Name, Levels: z.Levels!))
                 .Concat(region.Zones.Where(z => z.NearTown is not null).Select(z => (Name: z.Name + " - near Town", Levels: z.NearTown!.Levels!)))
                 .Concat(region.Places.Where(p => p.Access is not null).Select(p => (p.Access!.Name, Levels: p.Access.Levels!)));
@@ -348,9 +361,9 @@ public class WorldDataTests
         var old = OldWorldConverter.Links.EnumerateArray().ToList();
         var regions = OldWorldConverter.Regions.ToDictionary(r => r.Id, r => r.Region);
         Assert.Equal(15, old.Count);
-        Assert.Equal(old.Select(l => $"{l.GetProperty("regions")[0].GetString()}--{l.GetProperty("regions")[1].GetString()}"), Committed.Links.Keys);
+        Assert.Equal(old.Select(l => $"{l.GetProperty("regions")[0].GetString()}--{l.GetProperty("regions")[1].GetString()}"), Old.Links.Keys);
         var exits = 0;
-        foreach (var (was, link) in old.Zip(Committed.Links.Values))
+        foreach (var (was, link) in old.Zip(Old.Links.Values))
         {
             foreach (var (end, other, i) in new[] { (link.From, link.To, 0), (link.To, link.From, 1) })
             {
@@ -373,8 +386,8 @@ public class WorldDataTests
         {
             Assert.Equal(old.GetProperty("labels").EnumerateArray().Select(l => (l.GetProperty("text").GetString()!, l.GetProperty("x").GetDouble(), l.GetProperty("y").GetDouble(),
                     l.TryGetProperty("angle", out var angle) ? angle.GetDouble() : 0, l.TryGetProperty("kind", out _))),
-                Committed.Regions[id].Lettering.Select(l => (l.Text, l.At.X, l.At.Y, l.Angle, l.Water)));
-            names += Committed.Regions[id].Lettering.Count;
+                Old.Regions[id].Lettering.Select(l => (l.Text, l.At.X, l.At.Y, l.Angle, l.Water)));
+            names += Old.Regions[id].Lettering.Count;
         }
         Assert.Equal(86, names);
     }
@@ -382,7 +395,7 @@ public class WorldDataTests
     [Fact]
     public void TheContinentsNumbersAreTheOldGames()
     {
-        var c = Committed.Continent!;
+        var c = Old.Continent!;
         var old = OldWorldConverter.Continent;
         double N(params string[] keys) => keys.Aggregate(old, (at, key) => at.GetProperty(key)).GetDouble();
         Assert.Equal((N("scale"), N("unitsPerKm"), N("reach"), N("roadGap")), (c.Scale, c.UnitsPerKm, c.Reach, c.RoadGap));
@@ -393,7 +406,7 @@ public class WorldDataTests
         Assert.Equal((7.0, 2.0, 2.0, 1.5, 21.0, 2.0), (c.RoadSpeed, c.RiverSpeed, c.CarriageRoad, c.CarriageOffRoad, c.CaravanSpeed, c.CaravanFare));
         Assert.Equal((N("carriage", "road"), N("carriage", "offRoad"), N("caravan", "kmPerHour"), N("caravan", "silverPerKm")), (c.CarriageRoad, c.CarriageOffRoad, c.CaravanSpeed, c.CaravanFare));
         Assert.Equal((old.GetProperty("start").GetProperty("region").GetString(), N("start", "minutes")), (c.StartRegion, c.StartMinute));
-        var start = Committed.Regions[c.StartRegion].Start;
+        var start = Old.Regions[c.StartRegion].Start;
         Assert.Equal((N("start", "position", "x"), N("start", "position", "y")), (start.X, start.Y));
         Assert.Equal((N("borders", "blend"), N("borders", "bend"), N("borders", "inside"), N("borders", "corridor")), (c.Borders!.Blend, c.Borders.Bend, c.Borders.Inside, c.Borders.Corridor));
         Assert.Equal(("continent", "alder-vale", "combat"), (c.Land, c.FallbackTheme, c.FallbackBattleTheme));
@@ -406,7 +419,7 @@ public class WorldDataTests
     [Fact]
     public void TheClimbIsTheOldMountains()
     {
-        foreach (var (id, region) in Committed.Regions)
+        foreach (var (id, region) in Old.Regions)
         {
             Assert.Equal(id is "stoneveil-foothills" or "high-stoneveil" or "stoneveil-summit", region.Climb is not null);
             if (region.Climb is not { } climb)
@@ -418,14 +431,14 @@ public class WorldDataTests
                 Assert.Equal(old, share, 1e-12);
             }
         }
-        Assert.Equal((0.0, 1.0), (Committed.Regions["stoneveil-foothills"].Climb!.South, Committed.Regions["stoneveil-summit"].Climb!.North));
+        Assert.Equal((0.0, 1.0), (Old.Regions["stoneveil-foothills"].Climb!.South, Old.Regions["stoneveil-summit"].Climb!.North));
     }
 
     /// <summary>What stood in the old code by a region's id is its record's: the reach of roads, what is near a town, the carriage, the lake.</summary>
     [Fact]
     public void WhatWasCodeByRegionIsInTheRecords()
     {
-        foreach (var (id, region) in Committed.Regions)
+        foreach (var (id, region) in Old.Regions)
         {
             Assert.Equal(id == "alder-vale" ? 13 : 16, region.RoadReach);
             Assert.Equal(27, region.RiverReach);
@@ -440,13 +453,13 @@ public class WorldDataTests
             Assert.Equal(id == "mirrormere-basin" ? ("Open Water", "The lake is impassable on foot. Follow the shore road.") : ("Open Sea", null), (region.WaterName, region.WaterRefusal));
             Assert.Equal(region.Uncharted ? (null, null, id) : (id, "combat@" + id, id), (region.Theme, region.BattleTheme, region.Climate));
         }
-        var lake = Assert.Single(Committed.Regions["mirrormere-basin"].Lakes);
+        var lake = Assert.Single(Old.Regions["mirrormere-basin"].Lakes);
         Assert.Equal((740.0, 420.0, 480.0, 310.0), (lake.At.X, lake.At.Y, lake.Rx, lake.Ry));
         Assert.Equal((740.0, 420.0, 70.0, 52.0), (lake.Islands.Single().At.X, lake.Islands.Single().At.Y, lake.Islands.Single().Rx, lake.Islands.Single().Ry));
-        Assert.Equal(1, Committed.Regions.Values.Sum(r => r.Lakes.Count));
+        Assert.Equal(1, Old.Regions.Values.Sum(r => r.Lakes.Count));
         // The places the map's line names their own way.
-        Assert.Equal(["Great Alderwood", "Great Alderwood", "Foxglove Copse"], Committed.Regions["alder-vale"].Zones.SelectMany(z => z.Shapes).Select(s => s.PlaceName).OfType<string>());
-        Assert.Equal(["Grassy plains"], Committed.Regions.Values.SelectMany(r => r.Zones).Select(z => z.PlaceName).OfType<string>());
+        Assert.Equal(["Great Alderwood", "Great Alderwood", "Foxglove Copse"], Old.Regions["alder-vale"].Zones.SelectMany(z => z.Shapes).Select(s => s.PlaceName).OfType<string>());
+        Assert.Equal(["Grassy plains"], Old.Regions.Values.SelectMany(r => r.Zones).Select(z => z.PlaceName).OfType<string>());
     }
 
     // ---------------- The weathers and climates ----------------
@@ -505,7 +518,7 @@ public class WorldDataTests
         using var pack = PackFile.Open(WorldPak);
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(20 + 15 + 23 + 20 + 4 + 56 + 1 + 1 + 34 + 121 + 1, pack.Entries.Count);
+        Assert.Equal(20 + 20 + 23 + 20 + 4 + 56 + 3 + 1 + 1 + 34 + 121 + 1, pack.Entries.Count);
     }
 
     /// <summary>The game's packs mounted as the game mounts them: the world is world.pak's, and every record of it passes its checks, its references among them.</summary>
@@ -519,7 +532,7 @@ public class WorldDataTests
         using var data = new VirtualFileSystem(Application.DataMounts(new ApplicationOptions(), folder["game"], _ => null));
         Assert.Equal(folder["game/packs/world.pak"], data.Origin(WorldNames.Continent));
         var world = WorldTables.Load(data);
-        Assert.Equal((20, 15, 23, 20, 4, 56, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
+        Assert.Equal((20, 20, 23, 20, 4, 56, 3, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Guides.Count, world.Land.Count));
         Assert.Equal((34, 121), (world.Looks.Count, world.Models.Count));
         // The kinds of what the world's records name: its own, the music's themes and the map's models.
         var lookup = new ModCheck.KindLookup(data.List(WorldNames.Folder).Concat(data.List(MusicNames.Themes)).Concat(data.List("models/map")).ToDictionary(p => p, p => RecordTypes.NameOf(data.Load(GameMods.GameKinds, p).GetType()), StringComparer.Ordinal));
@@ -527,21 +540,15 @@ public class WorldDataTests
             Assert.Equal((path, ""), (path, string.Join("; ", RecordChecks.Check(data.Load(GameMods.GameKinds, path), data, lookup))));
     }
 
-    /// <summary>The records name nothing of the regions without content (GM4-48 to GM4-50 named them; step C8 fills them): an uncharted id stands only in its own file's name, as its climate's there, the converter's row and the map's looks and models (GM4-71 and GM4-72, the user, 2026-12-23: which look every region wears, those three among them; GM4-96, 2026-12-24: each has a house of its own, and its town and castle city).</summary>
+    /// <summary>No region of the game is without content any more, and the working ids the three had in the old game stand in no source of the world and in no code; nor does any code name the three.</summary>
     [Fact]
-    public void AnUnchartedRegionsIdStandsOnlyInItsFilesName()
+    public void NoUnchartedIdIsLeft()
     {
-        var empty = Committed.Regions.Where(r => r.Value.Uncharted).Select(r => r.Key).ToList();
-        Assert.Equal(["hollow-tors", "starpit-plain", "low-city"], empty);
-        foreach (var file in Directory.GetFiles(OldWorldConverter.SourceFolder, "*.json", SearchOption.AllDirectories).Where(f => Path.GetFileName(Path.GetDirectoryName(f)) is not ("looks" or "models")))
-        {
-            var text = File.ReadAllText(file);
-            if (empty.Contains(Path.GetFileNameWithoutExtension(file)))
-                text = text.Replace($"\"climate\": \"{Path.GetFileNameWithoutExtension(file)}\"", "", StringComparison.Ordinal);
-            Assert.All(empty, id => Assert.DoesNotContain(id, text, StringComparison.Ordinal));
-        }
-        // Nor does any code.
+        Assert.DoesNotContain(Committed.Regions, r => r.Value.Uncharted);
+        var files = Directory.GetFiles(OldWorldConverter.SourceFolder, "*.json", SearchOption.AllDirectories);
+        Assert.True(files.Length > 100);
+        Assert.All(files, f => Assert.DoesNotContain("uncharted-", File.ReadAllText(f), StringComparison.Ordinal));
         foreach (var file in Directory.GetFiles(Path.Combine(RaceOracle.Engine, "Game"), "*.cs", SearchOption.AllDirectories).Where(f => !f.Contains($"{Path.DirectorySeparatorChar}obj{Path.DirectorySeparatorChar}", StringComparison.Ordinal)))
-            Assert.All(empty, id => Assert.DoesNotContain(id, File.ReadAllText(file), StringComparison.Ordinal));
+            Assert.All(NewRegionConverter.Ids.Append("uncharted-"), id => Assert.DoesNotContain(id, File.ReadAllText(file), StringComparison.Ordinal));
     }
 }

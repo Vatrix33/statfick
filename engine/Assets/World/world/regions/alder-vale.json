@@ -232,6 +232,24 @@
         }
       ],
       "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 1190,
+        "y": 795
+      },
+      "pieces": [
+        {
+          "$type": "world.path-line",
+          "to": {
+            "x": 1200,
+            "y": 1020
+          },
+          "steps": 1
+        }
+      ],
+      "bridge": 0
     }
   ],
   "rivers": [

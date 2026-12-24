@@ -10,7 +10,7 @@ namespace Statventure.Game.Tests;
 public class ContinentTests
 {
     static WorldTables Game => WorldDataTests.Committed;
-    static Continent World => ContinentOracleTests.World;
+    static Continent World => WorldDataTests.Continent;
 
     static Continent With(Action<TestWorld> change)
     {
@@ -435,8 +435,11 @@ public class ContinentTests
         var battlefield = World.Region("ancient-battlefield");
         Assert.Equal(("crimson-divide", "amberpost"), World.RetreatFrom(battlefield, battlefield.Record.Start) is { } mortal ? (mortal.Region.Id, mortal.Place.Id) : default);
         Assert.Equal(("bloodstone-coast", "nocturne-keep"), World.RetreatFrom(battlefield, battlefield.Record.Start, new HashSet<string> { "vampire" }) is { } vampire ? (vampire.Region.Id, vampire.Place.Id) : default);
-        // In the retreat's region it is the settlement nearest to that region's start, wherever the hero fell.
-        Assert.Equal(("alder-vale", "alderkeep"), World.RetreatFrom(World.Region("starpit-plain"), new(1190, 795)) is { } vales ? (vales.Region.Id, vales.Place.Id) : default);
+        // In the retreat's region it is the settlement nearest to that region's start, wherever the hero fell: here the Starpit Plain's as the old game had it, empty.
+        var empty = With(w => w.Write(WorldNames.RegionPath("starpit-plain"), OldWorldConverter.World.Regions["starpit-plain"]));
+        Assert.Equal(("alder-vale", "alderkeep"), empty.RetreatFrom(empty.Region("starpit-plain"), new(1190, 795)) is { } vales ? (vales.Region.Id, vales.Place.Id) : default);
+        // The new regions bring one to the nearer of their own two towns.
+        Assert.Equal(["rimwatch", "ironfall"], new WorldPoint[] { new(300, 300), new(1190, 795) }.Select(p => World.RetreatFrom(World.Region("starpit-plain"), p)!.Value.Place.Id));
         Assert.Equal("willowford", vale.NearestPlace(new(1190, 795))!.Id);
         // From retreat to retreat; a ring of them without a settlement (which the checks name) ends in none, not in a loop.
         WorldRegion summit = Game.Regions["stoneveil-summit"], high = Game.Regions["high-stoneveil"];

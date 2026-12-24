@@ -2100,7 +2100,8 @@ over; its first field still calls itself a draft, because the approved bytes wer
 - `climate` (percent, adds up to 100), `rare` (Starfall, Blood Moon), `music` (for each piece: title, tempo, tonic, mode
   and room; `meter` is beats and steps a beat, so [3, 4] is 3/2).
 - `elsewhere`: the road and exit the region adds to an old one: Sunward Coast 55 km from Westport, Alder Vale 24 from
-  Willowford, Verdigris Jungle 66 from Canopyhold, Duskpine 56 from Ravenwatch.
+  Willowford, Verdigris Jungle 65 from Canopyhold, Duskpine 55 from Ravenwatch. (C8 corrected the last two, which came
+  from an earlier draft's measuring; the approved files are as they were.)
 - `features` for D9: the Tors' 48 sinkholes, the Plain's 70 pits and 46 rings, the City's 9 bells and 13 milestones.
   `outline` for GM9 to GM11.
 
@@ -2226,15 +2227,15 @@ nearest settlement 0.15. No question takes memory. Making the continent takes 5 
   id under roads and towns too, and whether the point is water is `GroundAt(…).Terrain`.
 - **C7:** `HeightAt` is the ground's height by the region alone. The old fog's wandering line (noise of 12 %) and its
   fall-off over 700 C past the mountain are drawing and stay with the fog.
-- **C8:** the three new regions are empty in the records, so their ground is the last zone's, "Uncharted land". The test
-  puts A6's data files over them, which shows the form their records take.
+- **C8** (done): the three new regions were empty in the records until then, their ground the one zone "Uncharted land".
 
 **Tests:** 38 new, 35 of the game and 3 of the engine (`HypotIsV8s`); 130 mutations, all killed, 27 of them only after
-tests were added for them. `ContinentOracleTests` holds the rules to the old game, `ContinentNewRegionTests` to A6's
-data files (zone, levels, speed and carriage at 12,000 points, towns, roads, rivers, the carriage's open ways), and
-`ContinentTests` has what the old game had no answer to, much of it with one region changed: Cinder Isle moved into the
-open sea shows what ground each kind of place, each road's end and each gap in the roads keeps, which the game's own
-land hides, because it is land there anyway. The full runs' counts follow (B1-COUNTS).
+tests were added for them. `ContinentOracleTests` holds the rules to the old game, `ContinentNewRegionTests`
+(`NewRegionTests` since C8) to A6's data files (zone, levels, speed and carriage at 12,000 points, towns, roads,
+rivers, the carriage's open ways), and `ContinentTests` has what the old game had no answer to, much of it with one
+region changed: Cinder Isle moved into the open sea shows what ground each kind of place, each road's end and each gap
+in the roads keeps, which the game's own land hides, because it is land there anyway. The full runs' counts follow
+(B1-COUNTS).
 
 ### B2: routes, the carriage's planner, caravans
 
@@ -2332,8 +2333,8 @@ of 16 C would take 64 ms at worst for the 0.1 % they save.
 - **Whoever wires the map:** make one `WorldRoutes` beside the `Continent`, on a thread of its own; it keeps 15 MB. It
   may be asked from any thread; two questions at once wait for each other.
 - **C8:** the roads' ends join another road of their region within 280 C. A road's end farther from any other is reached
-  only across country, so only once its region is entered. When a region's ground or roads change, the four sums in
-  `WorldRoutesOracleTests.NoJourneyBetweenPlacesIsSlower` (all ways together) are measured again.
+  only across country, so only once its region is entered. When a region's ground or roads change, the sums in
+  `NewRegionJourneyTests` are measured again; those of `WorldRoutesOracleTests` are of the old game's world and stay (C8).
 
 **Changed in step B1's files,** with the same answers: `Continent.RegionAt` looks at the maps' boxes first, and
 `ContinentRegion` passes over a road or river whose box is far off, which brings a point's ground down to about 0.12 µs;
@@ -3171,7 +3172,101 @@ whose colours hold within 0.002, and is caught by the exact one). C7-COUNTS
 
 ### C8: the new regions' records and roads
 
-*Not done yet.*
+Done on 2026-12-24 (the branch `gm4-regions`, on B5 and B2). The Hollow Tors, the Starpit Plain and the Low City are
+records like the other 17 regions, exactly as approved (GM4-48 to GM4-52); no region is empty any more.
+
+**What is in the records:**
+
+- `world/regions/hollow-tors|starpit-plain|low-city`: name, texts, levels, start, two settlements each, roads, rivers,
+  zones, painted names. Their retreat isn't set: each has a town that lets everyone in, so a beaten hero wakes there.
+- A road more in the Sunward Coast, the Alder Vale, the Verdigris Jungle and Duskpine, the last of each. Nothing else of
+  the 17 old regions or the 15 old links is changed (`TheOldRegionsAndLinksAreWhatTheyWere`).
+- Five links more, with the orders 160 to 200: `alder-vale--starpit-plain`, `sunward-coast--hollow-tors`,
+  `verdigris-jungle--low-city`, `duskpine-forest--low-city`, `hollow-tors--starpit-plain`. So the old roads keep their
+  numbers on the map and the new ones come after them.
+- `world/guides/<region>`, a kind of its own (`world.guide`, "Region guide"): the settlements and the ground in words, the
+  carriage's drawn ways, and Featherfall Head as a place kept free (`world.free-place`). The layouts of a region, a place
+  and a zone are frozen since A5 and have no field for these. Nothing in the game reads them yet.
+
+**Where they come from.** `NewRegionConverter` (the game's tests) reads the approved files in `Docs/Game/New-Regions/`
+over `OldWorldConverter`'s old world; `STATVENTURE_WORLD_DATA=write` writes both, and what later steps put into the
+files stays. Three things in the files needed a decision:
+- `landKind` "coast" is "water" in the records: the classes that read the land count the coast as Water
+  (`Class-Rework-Features.md`, "Ley Lines").
+- Four painted names (The Gulp, The Lostwater, the old cistern, The Kingswater) begin at their point on the approved
+  maps; all names in the records stand by their middle, so these are moved by half their width.
+- A straight piece of a road is one line, as it was when A6 measured it; cut into twelve, as the old modules did, five of
+  the caravans' trips would be 0.1 km longer and one silver dearer.
+
+**The old world is frozen for the tests** (GM4-P28): `OldWorldConverter.World` is the committed world with the old game's
+regions and links in place of today's. The oracle's comparisons ask it, with all their numbers as they were. What today's
+world does is held by the tests named below.
+
+**The ground.** 14 of the 246 tiles changed. In the Jungle the new road runs between pools, which leave it dry (GM4-91);
+the new regions' five rivers have their beds. The coast is the same everywhere: no point of water became land or land
+water. The three regions stay plain grey until D9 brings their pictures.
+
+**Journeys,** asked of B2's planner over the old world and today's; the 435 pairs of A6's table:
+
+| | Same | Beside a new road (under 0.1 % less) | Quicker | Slower | A6, with the old planner |
+| --- | --- | --- | --- | --- | --- |
+| Caravans (55 pairs) | 45 | 0 | 10 | 0 | 45, 10, 0 |
+| On foot, only the two ends' regions entered | 391 | 18 | 26 | 0 | 409, 26, 0 |
+| By carriage, the same | 396 | 15 | 24 | 0 | 411, 24, 0 |
+| On foot, everything entered | 340 | 13 | 58 | 24 | 388, 32, 15 |
+| By carriage, everything entered | 369 | 18 | 46 | 2 | 399, 28, 8 |
+
+- The caravans' ten trips have A6's km and fares to the last one. By road the same journeys are quicker as in A6, all
+  through a new region, Ravenwatch by carriage for the first time among them.
+- *Beside a new road:* B2's planner joins a road anywhere, so a way that crosses the first steps of a new road at Westport
+  or Canopyhold gains up to two and a half minutes. The old planner knew only a road's points.
+- *With everything entered* the numbers differ from A6's because B2's planner is another one (GM4-53): over the old
+  world it already found better ways through the empty regions, and today it uses their roads together with the
+  country. Every slower journey went over the once empty ground, flat and open then. The most is 2.5 % on foot
+  (Millhaven–Lastlight 65.8 → 67.5 hours) and 1.3 % by carriage (Alderkeep–Lastlight 38.7 → 39.2). A6's worst are
+  gone: Seabridge–Lastlight takes 92.6 hours on foot (A6: 97 → 119), Canopyhold and Southwatch to Lastlight by
+  carriage are no slower.
+- All six new settlements are reached from every place on foot, and by carriage from everywhere a carriage goes; only
+  Cinder Isle needs its boat.
+
+**The old working ids.** `uncharted-…` stands in `old-game/`, the oracle's references, the approved files (`replaces`,
+`targetRegionId`) and the tests' converter, and nowhere in the game's data or code (`NoUnchartedIdIsLeft`). The port's
+save (B3) holds only final ids, which the records have had since A5.
+Saves of the old game can name one, and the port doesn't read those. A mod that names one is refused by the reference
+check, as with any id there isn't.
+
+**Joined with the other steps** (the branch `gm4-stack`, 2026-12-25):
+
+- *B9's music:* the three regions play their own themes, `hollow-tors`, `starpit-plain`, `low-city` and `combat@…` of the
+  same names.
+- *A3's and B10's weather:* each has the climate of its name. A climate's spells can name the new regions' zones; none
+  does yet.
+- *B3, C1 and B8:* `ContinentOracleTests.World` and `WorldRoutesOracleTests.Routes` are the old game's world, for what is
+  held to its answers, and for the clock's own tests, whose numbers are of its trips (Westport to Ravenwatch takes about 53 hours
+  now, not 74). The tests of what today's game does (the session, the hero's world in the save, the map's window) ask `WorldDataTests.Continent` and `WorldRoutesTests.Routes`. The window lists one place to go to more
+  where a road was added.
+- *C7's towns:* the three regions' towns and castle cities have their own houses (`WorldTables.ModelIn`).
+
+**What the next steps need to know:**
+
+- **B8, C2:** the old names on the ground are written in capitals in the data ("COASTAL PLAINS"), the new ones as
+  approved ("Stone Pavement"). C2 decides how they are lettered. The new rivers' names begin with "The", so a line
+  made of "Crossing " and the name reads "Crossing The Lostwater".
+- **C2:** numbered destinations: 4 in each new region, the Alder Vale 7, the Sunward Coast 5, the Jungle and Duskpine 3.
+- **D4:** the camp in the Verdigris Jungle at local (760, 700) lies 15.9 units (1.7 km) from the middle of the new road;
+  nothing else that stands alone is within 100. What is strewn keeps clear of the new roads by itself. Nothing is put
+  within a free place's `radius`.
+- **D9:** the regions have no `terrain`, `ground`, `scatter` or `features`. The approved files' `features` (sinkholes,
+  pits, rings, bells, milestones) are not in the records; they are D9's source. Each zone's ground in words is in the
+  guide.
+- **GM16:** Featherfall Head is `world/guides/hollow-tors`, `freePlaces`: 61 km from the nearest road, 67 from the
+  nearest town. The map doesn't show it.
+
+**Tests:** `NewRegionTests` holds the records to the approved files, read there a second time, and A6's rules, each
+shown to notice a copy of the world that breaks it (20 copies, A6's own among them: a road point past the map fails
+instead of being dropped, a missing open way fails instead of being told). `NewRegionJourneyTests` has the table
+above, the caravans' trips and every way to the new towns. `WorldModTests`: a mod changes the new regions like any
+other. 41 new tests for four that are gone; 71 mutations, all killed. The full runs' counts follow (C8-COUNTS).
 
 ### C9: the sounds made
 
@@ -3355,3 +3450,7 @@ What only a person at a real window can check, gathered by the steps as they lan
   changed: `Docs/Engine-Plan.md`, "GM4: the finished steps joined on `main`". JOINED-COUNTS
 - **2026-12-24, C7 done with its third part (the branch `gm4-models`):** 14 towns and 14 castle cities, each of its region's own houses
   (GM4-95, GM4-105 to GM4-107, GM4-121 to GM4-126), the fields through the year (GM4-104). C7-COUNTS
+- **2026-12-24, C8 done (the branch `gm4-regions`):** the Hollow Tors, the Starpit Plain and the Low City are records with
+  settlements, zones, rivers and roads, joined to four old regions by road; no region is empty any more. Ten of the old
+  caravan trips are shorter, no journey by road is slower. Their ground stays grey until D9; their music is B9's,
+  their climates are B10's. The full runs' counts follow (C8-COUNTS).

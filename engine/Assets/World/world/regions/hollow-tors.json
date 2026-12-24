@@ -2,45 +2,377 @@
   "$types": {
     "world.region": 1,
     "world.point": 1,
-    "world.zone": 1
+    "world.levels": 1,
+    "world.place": 1,
+    "world.path": 1,
+    "world.path-piece": 1,
+    "world.path-cubic": 1,
+    "world.path-quadratic": 1,
+    "world.zone": 1,
+    "world.shape": 1,
+    "world.ellipse": 1,
+    "world.lettering": 1
   },
-  "name": "Uncharted land",
+  "name": "The Hollow Tors",
   "order": 180,
-  "uncharted": true,
+  "uncharted": false,
   "origin": {
     "x": 2484,
     "y": -56
   },
   "width": 1600,
   "height": 1000,
-  "title": "Not yet charted",
-  "titleEmphasis": "charted",
-  "description": "Land no map has charted yet.",
-  "start": {
-    "x": 800,
-    "y": 500
+  "title": "Where the stone rings hollow",
+  "titleEmphasis": "rings hollow",
+  "description": "A grey tableland eaten out from below. Its one river drops down a hole and comes out again among the sea caves; Deepgarden hangs its orchards down the walls of the deepest sinkhole.",
+  "levels": {
+    "minimum": 15,
+    "maximum": 30
   },
-  "retreat": "alder-vale",
+  "start": {
+    "x": 602,
+    "y": 68
+  },
   "speed": 5,
   "nearTown": 110,
   "roadReach": 16,
   "riverReach": 27,
   "waterName": "Open Sea",
   "lakes": [],
-  "places": [],
-  "sites": [],
-  "roads": [],
-  "rivers": [],
-  "zones": [
+  "places": [
     {
-      "id": "uncharted-land",
-      "name": "Uncharted land",
-      "shapes": [],
-      "speed": 5,
-      "carriage": true
+      "id": "deepgarden",
+      "name": "Deepgarden",
+      "kind": "castle-city",
+      "at": {
+        "x": 700,
+        "y": 560
+      },
+      "radius": 32
+    },
+    {
+      "id": "skywell",
+      "name": "Skywell",
+      "kind": "town",
+      "at": {
+        "x": 1230,
+        "y": 470
+      },
+      "radius": 32
     }
   ],
-  "lettering": [],
+  "sites": [],
+  "roads": [
+    {
+      "name": "",
+      "start": {
+        "x": 600,
+        "y": -20
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 640,
+            "y": 150
+          },
+          "second": {
+            "x": 560,
+            "y": 380
+          },
+          "to": {
+            "x": 700,
+            "y": 560
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 700,
+        "y": 560
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 860,
+            "y": 470
+          },
+          "second": {
+            "x": 1040,
+            "y": 570
+          },
+          "to": {
+            "x": 1230,
+            "y": 470
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "",
+      "start": {
+        "x": 700,
+        "y": 560
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 560,
+            "y": 700
+          },
+          "second": {
+            "x": 320,
+            "y": 760
+          },
+          "to": {
+            "x": 230,
+            "y": 1020
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "rivers": [
+    {
+      "name": "The Lostwater",
+      "start": {
+        "x": 1110,
+        "y": 170
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 1010,
+            "y": 260
+          },
+          "second": {
+            "x": 1060,
+            "y": 380
+          },
+          "to": {
+            "x": 960,
+            "y": 450
+          },
+          "steps": 42
+        },
+        {
+          "$type": "world.path-quadratic",
+          "control": {
+            "x": 890,
+            "y": 510
+          },
+          "to": {
+            "x": 872,
+            "y": 606
+          },
+          "steps": 28
+        }
+      ],
+      "bridge": 0
+    },
+    {
+      "name": "The Lostwater",
+      "start": {
+        "x": 1420,
+        "y": 700
+      },
+      "pieces": [
+        {
+          "$type": "world.path-cubic",
+          "first": {
+            "x": 1500,
+            "y": 730
+          },
+          "second": {
+            "x": 1560,
+            "y": 650
+          },
+          "to": {
+            "x": 1770,
+            "y": 690
+          },
+          "steps": 42
+        }
+      ],
+      "bridge": 0
+    }
+  ],
+  "zones": [
+    {
+      "id": "sea-caves",
+      "name": "Sea Caves",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1600,
+            "y": 430
+          },
+          "rx": 250,
+          "ry": 430
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1420,
+            "y": 990
+          },
+          "rx": 330,
+          "ry": 170
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 865,
+            "y": 1000
+          },
+          "rx": 232,
+          "ry": 80
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 26,
+        "maximum": 30
+      },
+      "land": "water"
+    },
+    {
+      "id": "the-swallows",
+      "name": "The Swallows",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 790,
+            "y": 690
+          },
+          "rx": 375,
+          "ry": 285
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 22,
+        "maximum": 28
+      },
+      "land": "mountains"
+    },
+    {
+      "id": "tor-field",
+      "name": "Tor Field",
+      "shapes": [
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 980,
+            "y": 260
+          },
+          "rx": 410,
+          "ry": 210
+        },
+        {
+          "$type": "world.ellipse",
+          "at": {
+            "x": 1210,
+            "y": 600
+          },
+          "rx": 250,
+          "ry": 290
+        }
+      ],
+      "speed": 3,
+      "carriage": false,
+      "levels": {
+        "minimum": 18,
+        "maximum": 24
+      },
+      "land": "mountains"
+    },
+    {
+      "id": "stone-pavement",
+      "name": "Stone Pavement",
+      "shapes": [],
+      "speed": 4,
+      "carriage": true,
+      "levels": {
+        "minimum": 15,
+        "maximum": 20
+      },
+      "land": "mountains"
+    }
+  ],
+  "lettering": [
+    {
+      "text": "Stone Pavement",
+      "at": {
+        "x": 400,
+        "y": 85
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Tor Field",
+      "at": {
+        "x": 830,
+        "y": 190
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Swallows",
+      "at": {
+        "x": 660,
+        "y": 846
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "Sea Caves",
+      "at": {
+        "x": 1545,
+        "y": 330
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Gulp",
+      "at": {
+        "x": 946,
+        "y": 604
+      },
+      "angle": 0,
+      "water": false
+    },
+    {
+      "text": "The Lostwater",
+      "at": {
+        "x": 1168,
+        "y": 330
+      },
+      "angle": 0,
+      "water": true
+    }
+  ],
+  "theme": "hollow-tors",
+  "battleTheme": "combat@hollow-tors",
   "climate": "hollow-tors",
   "scatter": [],
   "features": [],

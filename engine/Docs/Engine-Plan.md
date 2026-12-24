@@ -6189,6 +6189,12 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   sheet lies on a mid-toned ground (GM4-108). `Docs/Game/World.md`, "How it works", "C7", with what step D4 keeps clear round a
   town. 17 new tests, 33 breaks, all caught;
   the full runs' counts follow (C7-COUNTS).
+- **GM4 step C8, the three new regions as records** (2026-12-24, the branch `gm4-regions`): the Hollow Tors, the
+  Starpit Plain and the Low City from the approved files (`Docs/Game/New-Regions/`) by a converter of their own, four
+  old regions with a road more, five links more, and a new kind for what a region has beside its map (`world.guide`,
+  "Region guide"). The old game's world is kept for the oracle's tests (GM4-P28). A6's rules and its table of journeys
+  are tests. `Docs/Assets.md`, "The world's records"; `Docs/Game/World.md`, "How it works", "C8". 41 new tests, 71
+  mutations, all killed; the full runs' counts follow (C8-COUNTS).
 
 ## Milestones
 
