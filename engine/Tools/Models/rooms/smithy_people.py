@@ -1,6 +1,6 @@
-# Who is in the town's Blacksmith (GM6 step C1): the smith at his anvil, his apprentice at the bellows, a farmer's wife come for a
-# scythe, and the dog. The old room had the smith, a farmer in a straw hat and the dog; the apprentice stands where its bellows moved by
-# themselves.
+# Who is in the town's Blacksmith (GM6 step C1), as in the old room: the smith at his anvil, his apprentice at the forge (here he works
+# the bellows, so that he has something to do), a farmer with a basket (here a farmer's wife in her straw hat, the first woman at a
+# smith's), and the sleeping dog.
 import math
 
 from mathutils import Matrix, Vector
@@ -34,7 +34,7 @@ def smith(room):
     p.along_arm(edge, 0.86, 0.955, 0.006, lambda t: 0.002 * math.sin(math.pi * t))                         # wrist leathers
     p.trousers(trousers, 0.26, 0.016, lambda t: 0.006 * math.sin(7 * t))
     p.boots(boot, edge, 0.33)
-    p.hang(apron, 1.015, 0.40, lambda t: 0.014 + 0.030 * t, reach=112, folds=5, depth=0.012, edge=edge)
+    p.hang(apron, 1.015, 0.40, lambda t: 0.016 + 0.108 * t ** 0.7, reach=86, folds=5, depth=0.012, edge=edge)
     # Its bib, on two straps that cross behind.
     bib = kit2.MB("bib")
     rows, n = 14, 16
@@ -85,17 +85,17 @@ def smith(room):
     turn = Matrix.Rotation(math.radians(yaw), 4, "Z")
     room_matrix = Matrix.Translation(at) @ turn
     to = room_matrix.inverted()
-    left, right = to @ Vector((0.24, 8.42, 1.02)), to @ Vector((0.80, 8.78, 1.90))
+    left, right = to @ Vector((0.24, 8.42, 1.02)), to @ Vector((0.73, 8.80, 1.885))
     flat = to.to_3x3()
-    pose = Pose(hips=(0.0, 0.01, -0.045), hip=(4, -4, 0), trunk=(11, -10, -2), chest=(4, -8, -3), head=(10, 14, 3),
+    pose = Pose(hips=(0.0, 0.01, -0.045), hip=(4, -4, 0), trunk=(11, -10, -2), chest=(4, -8, -3), head=(7, 25, 3),
                 **{"collar.R": (16, -6), "collar.L": (0, 14),
                    "hand.L": (left, flat @ Vector((0.5, -0.5, -0.8)), flat @ Vector((-0.92, 0.0, -0.32)), flat @ Vector((0.05, 0.92, -0.35))),
-                   "hand.R": (right, flat @ Vector((0.85, 0.25, -0.35)), flat @ Vector((-0.55, -0.10, 0.80)), flat @ Vector((-0.78, 0.10, -0.60))),
+                   "hand.R": (right, flat @ Vector((0.85, 0.25, -0.35)), flat @ Vector((-0.62, -0.10, 0.78)), flat @ Vector((0.13, -0.99, -0.02))),
                    "foot.L": ((0.17, -0.17, 0.108), (0.35, -1, 0), 16), "foot.R": ((-0.15, 0.17, 0.108), (-0.45, -1, 0), -34)})
     bones = p.put(room, pose, room_matrix, "smith")
-    # The hammer: its handle runs from the fist up and back.
+    # The hammer: its handle lies aslant in the fist and runs up and a little back.
     held = room_matrix @ p.held(bones, "R")
-    room.put(things.hammer(0.43, (0.165, 0.060, 0.064)), held @ place(z=-0.09))
+    room.put(things.hammer(0.43, (0.165, 0.060, 0.064)), held @ place(roll=-30) @ place(z=-0.09))
     grip = (room_matrix @ p.held(bones, "L")).translation
     work = smithy.HAMMER_AT + Vector((0.0, 0.0, 0.004))
     tongs = Shape("held-tongs", 1)
@@ -171,11 +171,15 @@ def farmer(room):
     p.trunk(hem, 1.205, 1.219, 0.016, 3, "bodice-edge")
     p.boots(shoe, shoe, 0.16)
     p.hang(skirt, 1.000, 0.10, lambda t: 0.004 + 0.125 * t ** 0.8, folds=11, depth=0.022, rows=30, edge=hem, count=110)
-    p.hang(apron, 1.004, 0.30, lambda t: 0.016 + 0.112 * t ** 0.8, reach=54, folds=7, depth=0.014, rows=24)
+    # The apron follows the skirt's folds a finger's breadth before them: 0.778 of the way down it ends.
+    p.hang(apron, 1.004, 0.30, lambda t: 0.018 + 0.125 * (0.778 * t) ** 0.8, reach=54, folds=11, depth=0.0163, rows=24)
     p.trunk(apron, 0.985, 1.012, 0.022, 4, "apron-band")
     p.add(people.woman_head.cap_mesh(), hair, "head")
     fitbody.drape_on_shoulders()
     long_, _ = people.woman_head.hair_mesh(body.cape, fitbody.clear)
+
+    for i, v in enumerate(long_.v):                                   # before the bodice, not in it
+        long_.v[i] = Vector((v[0], v[1] + math.copysign(0.020, v[1]) * smoothstep(1.335, 1.27, v[2]), v[2]))
 
     def falls(q):
         t = smoothstep(1.395, 1.30, q.z)
@@ -187,8 +191,8 @@ def farmer(room):
     straw.v = [tuple(tip @ (Vector(v) * 1.02) + Vector((0, 0.010, crown - 0.052))) for v in straw.v]
     p.add(straw, hat, "head")
     at = Vector((1.56, 8.52, 0))
-    room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-30), 4, "Z")
-    pose = Pose(hips=(0.012, 0, -0.008), hip=(0, 0, 2), trunk=(2, -6, -2), chest=(0, -4, -2), head=(3, -19, 5),
+    room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-24), 4, "Z")
+    pose = Pose(hips=(0.012, 0, -0.008), hip=(0, 0, 2), trunk=(2, -4, -2), chest=(0, -3, -2), head=(3, -12, 5),
                 **{"hand.L": ((0.215, -0.185, 1.020), (0.8, 0.45, -0.35), (-0.35, -0.90, 0.12), (-0.55, 0.15, 0.80)),
                    "hand.R": ((-0.065, -0.215, 1.045), (-0.8, 0.35, -0.5), (0.80, -0.55, 0.12), (0.2, 0.55, -0.75))})
     p.put(room, pose, room_matrix, "farmer")

@@ -265,8 +265,9 @@ def read_exr(path):
     return np.stack([out[k] for k in order], -1)
 
 
-def render(folder, size, samples, hidden_in_light=()):
-    """The room's passes into `folder`, for a picture `size` times 1280 x 900."""
+def render(folder, size, samples, tones_only=False):
+    """The room's passes into `folder`, for a picture `size` times 1280 x 900. `tones_only`: just the things' two tones (another region's: the
+    light, the places and the edges are the same room's)."""
     os.makedirs(folder, exist_ok=True)
     scene, layer = bpy.context.scene, bpy.context.view_layer
     scene.render.engine = "CYCLES"
@@ -332,9 +333,16 @@ def render(folder, size, samples, hidden_in_light=()):
                 picture = picture[..., :3]
             np.save(os.path.join(folder, name + ".npy"), picture.astype(np.float16 if name not in ("line-numbers",) else np.float32))
 
-    shot([("lit", "lit"), ("alpha", "Alpha"), ("shade", "shade"), ("aux", "aux"), ("place", "Position"), ("turn", "Normal")]
-         + [("light-" + g, "Combined_" + g) for g in groups], round(WIDTH * size), round(HEIGHT * size), samples, False)
     lamps = [o for o in scene.objects if o.type == "LIGHT"]
+    tones = [("lit", "lit"), ("alpha", "Alpha"), ("shade", "shade"), ("aux", "aux")]
+    if tones_only:
+        for obj in lamps:
+            obj.hide_render = True
+        cycles.max_bounces = 0
+        shot(tones, round(WIDTH * size), round(HEIGHT * size), samples, False)
+        return
+    shot(tones + [("place", "Position"), ("turn", "Normal")] + [("light-" + g, "Combined_" + g) for g in groups],
+         round(WIDTH * size), round(HEIGHT * size), samples, False)
     for obj in lamps:
         obj.hide_render = True
     cycles.max_bounces = 0

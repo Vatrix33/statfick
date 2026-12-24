@@ -149,7 +149,7 @@ FACES = {
                        lid=0.0042, iris=0.66, open=0.0062, smile=(0.0120, 0.0040), freckles=((0.026, 1.458), (0.033, 1.4545), (0.040, 1.4585), (0.047, 1.4545)), mouth=1.4215),
     # The farmer's wife come for her scythe: a friendly round face.
     "farmer": dict(skin="#fbdcc4", shade="#e3a18e", hair="#8c5a30", eye=(0.0365, 1.4755, 0.0186, 0.0152), colour=("#33507e", "#7fb0dc"), brow=(0, 0.0270, 0.0055, 0.0032),
-                   lid=0.0042, iris=0.66, lashes=True, nose=1.4395, nose_size=0.8, mouth=1.4175, smile=(0.0118, 0.0046), lips="#b4544e", cheek=("#f58f86", 0.50)),
+                   lid=0.0042, iris=0.66, look=-0.0028, lashes=True, nose=1.4395, nose_size=0.8, mouth=1.4175, smile=(0.0118, 0.0046), lips="#b4544e", cheek=("#f58f86", 0.50)),
 }
 
 

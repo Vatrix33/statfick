@@ -1,5 +1,5 @@
 # Makes a room's passes in Blender (GM6 step C1; Tools/Scripts/make-room.sh runs it, then paint.py):
-#   blender -b --factory-startup --python make.py -- <room> <out folder> [--region oak] [--size 1] [--samples 32] [--no-people] [--save]
+#   blender -b --factory-startup --python make.py -- <room> <out folder> [--region oak] [--size 1] [--samples 32] [--after <passes>] [--no-people] [--save]
 import argparse
 import importlib
 import json
@@ -23,6 +23,7 @@ def main():
     parser.add_argument("--region", default="oak")
     parser.add_argument("--size", type=float, default=1.0)
     parser.add_argument("--samples", type=int, default=32)
+    parser.add_argument("--after", help="the same room's passes in another region: only the tones are made anew, the rest is linked from there")
     parser.add_argument("--no-people", action="store_true")
     parser.add_argument("--save", action="store_true")
     given = parser.parse_args(sys.argv[sys.argv.index("--") + 1:])
@@ -38,7 +39,10 @@ def main():
     if given.save:
         bpy.ops.wm.save_as_mainfile(filepath=os.path.join(given.out, "room.blend"))
     begun = time.time()
-    stage.render(given.out, given.size, given.samples)
+    stage.render(given.out, given.size, given.samples, bool(given.after))
+    for name in os.listdir(given.after) if given.after else ():
+        if name.endswith(".npy") and not os.path.exists(os.path.join(given.out, name)):
+            os.symlink(os.path.join(os.path.abspath(given.after), name), os.path.join(given.out, name))
     with open(os.path.join(given.out, "facts.json"), "w") as file:
         json.dump(room.facts() | {"size": given.size, "region": given.region}, file, indent=1)
     print(f"wrote {given.out} in {time.time() - begun:.0f} s")

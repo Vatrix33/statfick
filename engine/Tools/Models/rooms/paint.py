@@ -102,20 +102,20 @@ def grown(small, shape, k):
 # shadow tones are drawn toward; out: the country's sun and shadow; sky: from the horizon up; air: the shafts' colour and strength.
 HOURS = {
     "day": dict(
-        light={"sky": ("#e9f1ff", 0.80), "day": ("#fff0c4", 1.35), "fire": ("#ff9a45", 0.42), "iron": ("#ffb052", 0.30), "lamp": ("#ffc66e", 0.10), "fill": ("#fff3dd", 0.50)},
-        amb=("#b9b4cf", 0.42), dim=1.0,
+        light={"sky": ("#f1f3f6", 1.05), "day": ("#ffeeb8", 1.70), "fire": ("#ff9a45", 0.50), "iron": ("#ffb052", 0.32), "lamp": ("#ffc66e", 0.12), "fill": ("#ffefd2", 0.58)},
+        amb=("#cdbfc4", 0.40), dim=1.0,
         out=dict(sun="day", **{"from": (-0.62, -0.42, 0.66)}, light=("#fff6da", 1.12), shade=("#b6c6ee", 0.78), haze=("#d5ecf4", 0.72)),
-        sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#fff0c0", 0.62), glow=0.62, vignette=0.16),
+        sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#ffe6b8", 0.95), beam=0.55, glow=0.62, vignette=0.16),
     "dusk": dict(
         light={"sky": ("#ffb07c", 0.62), "dusk": ("#ff9a4a", 1.75), "fire": ("#ff8a3a", 0.86), "iron": ("#ffa748", 0.45), "lamp": ("#ffbf62", 0.50), "fill": ("#c993a8", 0.36)},
         amb=("#8f7bb0", 0.36), dim=0.96,
         out=dict(sun="dusk", light=("#ffb268", 1.10), shade=("#8f76b8", 0.66), haze=("#ffc08a", 0.80)),
-        sky=["#ffd08a", "#ff9d6c", "#d9708c", "#7a5aa6"], cloud=("#ffd9a0", "#c0688c", 0.60), air=("#ff9d50", 0.80), glow=0.95, vignette=0.26),
+        sky=["#ffd08a", "#ff9d6c", "#d9708c", "#7a5aa6"], cloud=("#ffd9a0", "#c0688c", 0.60), air=("#ff9d50", 0.80), beam=0.20, glow=0.95, vignette=0.26),
     "night": dict(
         light={"sky": ("#7f9ae6", 0.34), "moon": ("#9db8ff", 0.72), "fire": ("#ff8432", 1.20), "iron": ("#ffa040", 0.62), "lamp": ("#ffb856", 1.10), "fill": ("#6d74b8", 0.13)},
         amb=("#4a4f9a", 0.26), dim=0.92,
-        out=dict(sun="moon", light=("#8fa9ea", 0.44), shade=("#4a5aa8", 0.26), haze=("#3e5596", 0.72)),
-        sky=["#4c66ac", "#32488c", "#1f2e68", "#141d4a"], cloud=("#6f86c4", "#354a88", 0.35), air=("#a9c0ff", 0.40), glow=1.25, vignette=0.40),
+        out=dict(sun="moon", light=("#8fa9ea", 0.44), shade=("#4a5aa8", 0.26), haze=("#3e5596", 0.72), pale=0.55, panes="#ffbe62"),
+        sky=["#4c66ac", "#32488c", "#1f2e68", "#141d4a"], cloud=("#6f86c4", "#354a88", 0.35), air=("#a9c0ff", 0.30), beam=0.05, glow=1.25, vignette=0.40),
 }
 
 
@@ -267,15 +267,19 @@ class Room:
         h = HOURS[name]
         brush = noise(self.shape, 34 * self.size, 3, 3, 0.55, 1.6)                 # the hand's unevenness
         light = np.zeros((*self.shape, 3), np.float32)
+        beam = 0.0                                                                  # where the sun itself lies: brighter than any lamp
         for group, (colour, power) in h["light"].items():
             if power:
-                light += self.fallen(group, brush)[..., None] * linear(colour) * power
+                fallen = self.fallen(group, brush)[..., None] * linear(colour)
+                light += fallen * power
+                if group == h["out"]["sun"]:
+                    beam = fallen * h["beam"]
         value = light @ np.array([0.30, 0.55, 0.15], np.float32)
-        key = step(value, 0.05, 0.62)[..., None]
+        key = step(value, 0.04, 0.56)[..., None]
         amb = linear(h["amb"][0]) * h["amb"][1] * 1.6
         full = light * 1.10 + amb
         full = np.where(full > 0.8, 0.8 + (full - 0.8) / (1 + 0.55 * (full - 0.8)), full)      # strong light bends over, it does not burn out
-        picture = mix(self.shade * full, self.lit * full, key) * h["dim"]
+        picture = mix(self.shade * full, self.lit * (full + beam), key) * h["dim"]
         picture = self.shine(picture, h, light)
         picture = mix(picture, self.country(name, h), self.outdoors[..., None])
         glowing = self.lit * (1.05 if name == "day" else 1.18)
@@ -328,6 +332,13 @@ class Room:
         else:
             sun = step(self.form(out["sun"])[1], 0.25, 0.45)[..., None]
         picture = mix(self.shade * linear(out["shade"][0]) * out["shade"][1] * 1.25, self.lit * linear(out["light"][0]) * out["light"][1], sun)
+        if "pale" in out:                                       # by moonlight the eye sees little colour
+            grey = (picture @ np.array([0.25, 0.60, 0.15], np.float32))[..., None] * linear(out["light"][0]) * 1.9
+            picture = mix(picture, grey, out["pale"])
+        if "panes" in out:                                      # someone is at home over there
+            for x, y, z in self.facts.get("panes", ()):
+                there = np.abs(self.place - np.array([x, y, z], np.float32)) < np.array([0.36, 0.6, 0.42], np.float32)
+                picture = mix(picture, linear(out["panes"]), there.all(-1)[..., None] * 1.0)
         haze = (1 - np.exp(-np.maximum(self.far - 14, 0) / 190))[..., None] * out["haze"][1]
         return mix(picture, linear(out["haze"][0]), haze)
 
@@ -343,7 +354,7 @@ class Room:
             for _ in range(150):
                 x, y, r, b = rng.uniform(480, 1280), rng.uniform(100, 226), rng.uniform(0.35, 0.95), rng.uniform(0.35, 1.0)
                 picture = self.dot(picture, x, y, r, linear("#eaf0ff"), b)
-            mx, my, mr = 1012, 168, 13.5
+            mx, my, mr = 984, 170, 13.5
             away = np.hypot(self.x - mx, self.y - my)
             picture = picture + linear("#8fa8f0") * (np.exp(-(away / 34) ** 1.3) * 0.55)[..., None]
             disc = step(mr + 0.6 - away, 0, 1.2)

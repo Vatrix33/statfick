@@ -59,8 +59,7 @@ def shell(room):
     # The great beam across the room, and the joists on it.
     s = Shape("tie", 1)
     timber(s, (LEFT, 9.15, 2.49), (RIGHT, 9.15, 2.49), 0.24, 0.25, mat=M.beam, bevel=0.03, wobble=0.012, vary=0.0)
-    for x in (LEFT + 0.75, RIGHT - 0.7):
-        timber(s, (x - math.copysign(0.75, x), 9.15, 1.86), (x + math.copysign(0.05, -x), 9.15, 2.42), 0.13, 0.13, up=Y, mat=M.beam)
+    timber(s, (LEFT + 1.50, 9.15, 1.86), (LEFT + 0.80, 9.15, 2.42), 0.13, 0.13, up=Y, mat=M.beam)
     room.put(s)
     room.joists(LEFT + 0.1, RIGHT, 5.0, WALL, CEILING)
     # The floor: earth, flags round the forge and the anvil, straw by the door and the logs.
@@ -378,7 +377,7 @@ def floor_things(room):
     for area, count, seed in (((0.4, 3.4, 3.6, 5.6), 90, 1), ((1.6, 6.6, 4.2, 10.0), 90, 2), ((-3.2, 3.2, 0.2, 6.6), 60, 3), ((-1.7, 5.2, -0.3, 6.1), 70, 4)):
         room.put(things.straws(area, count, seed), ink=False)
     # A cart wheel waiting for its tyre, and a crate of shoes.
-    at = spot(985, 706, 4.36)
+    at = spot(1004, 722, 4.30)
     room.put(things.wheel(0.35), place(at.x, at.y, 0.345, turn=-24, tip=-13))
     at = spot(770, 822, 3.42)
     base = place(at.x, at.y, 0, turn=9)
@@ -441,9 +440,9 @@ def outside(room):
         for k in range(5):
             clump(s, Vector((x + (k - 2) * r * 0.45, y + 0.1 * k, level(x, min(y, 60)) + r * (0.75 - 0.10 * abs(k - 2)))), r * 0.62, M["leaves-deep"] if k % 2 else M.leaves)
     room.put(s)
-    # A cottage over the fields, smoke for the painter to draw from its chimney.
+    # A cottage over the fields; by night its windows are lit (`facts`, "panes").
     s = Shape("cottage", 1)
-    x, y, z = 17.5, 74.0, 0.75
+    x, y, z = 25.0, 90.0, 0.9
     s.part(0.0)
     a = s.add([(x - 2.4, y, z), (x + 2.4, y, z), (x + 2.4, y, z + 2.2), (x - 2.4, y, z + 2.2)])
     s.face(a, M["wall-far"])
@@ -528,4 +527,4 @@ def facts():
     """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark."""
     return {"wall": WALL, "openings": [DOOR, WINDOW], "suns": {k: list(v) for k, v in SUNS.items()}, "window_bars": {"x": [0.5], "z": [0.36, 0.70], "rect": WINDOW, "wide": 0.034},
             "fire": list(FIRE), "lamps": [[a.x, a.y, a.z - 0.23] for a in LAMPS] + [[FIRE.x + 0.72, HEARTH - 0.12, 1.94]], "work": list(HAMMER_AT),
-            "steam": [-0.99, 8.72, 0.90], "chimney": [18.8, 75.0, 6.3]}
+            "steam": [-0.99, 8.72, 0.90], "panes": [[25.0 + wx, 90.0, 2.1] for wx in (-1.3, 1.2)]}
