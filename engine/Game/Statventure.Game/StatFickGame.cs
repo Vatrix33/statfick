@@ -105,7 +105,7 @@ public sealed class StatFickGame : Application
     {
         // One town for all its shops' windows: where the hero is, its goods, the recipes learned.
         var towns = new Screens.Shops.TownShops();
-        return [new StartScreen(), new SheetScreen(), new MenuScreen(), new AboutScreen(), new SettingsScreen(), new SlotsScreen(), new PickerScreen(), new Screens.Races.RacesScreen(), new Screens.Maker.MakerScreen(), new Screens.Inventory.InventoryScreen(), new Screens.Catalogue.CatalogueScreen(), new Screens.Shops.ShopScreen(towns), new Screens.Shops.ApothecaryScreen(towns), new Screens.Battle.BattleScreen()];
+        return [new StartScreen(), new SheetScreen(), new MenuScreen(), new AboutScreen(), new SettingsScreen(), new SlotsScreen(), new PickerScreen(), new Screens.Races.RacesScreen(), new Screens.Maker.MakerScreen(), new Screens.Inventory.InventoryScreen(), new Screens.Catalogue.CatalogueScreen(), new Screens.Shops.ShopScreen(towns), new Screens.Shops.ApothecaryScreen(towns), new Screens.Battle.BattleScreen(), new Screens.Map.MapScreen()];
     }
 
     /// <summary>What the settings said before <c>Run</c>.</summary>

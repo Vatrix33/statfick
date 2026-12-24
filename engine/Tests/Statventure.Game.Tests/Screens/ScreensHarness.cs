@@ -39,16 +39,19 @@ sealed class ScreensHarness : IDisposable
         Action<GameSession>? before = null, bool standIns = true, bool start = true, bool stepTen = false)
         : this(new GameUiHarness(width, height, scale, theme), leftOut, before, standIns, start, stepTen) => _owned = true;
 
-    /// <summary>The screens on <paramref name="harness"/>'s document (a screen fixture's), which stays the caller's.</summary>
+    /// <summary>
+    /// The screens on <paramref name="harness"/>'s document (a screen fixture's), which stays the caller's; with <paramref name="data"/> the session has the
+    /// game's data as in the game: the continent, and the check of a loaded character's looks.
+    /// </summary>
     public ScreensHarness(GameUiHarness harness, IReadOnlyList<string>? leftOut = null, Action<GameSession>? before = null, bool standIns = true, bool start = true,
-        bool stepTen = false)
+        bool stepTen = false, bool data = false)
     {
         H = harness;
         Mods = new GameMods();
         if (leftOut is { Count: > 0 })
             MountLeftOut(leftOut);
         Mods.Attach(H.Settings);
-        Session = new GameSession(H.Storage, H.Settings);
+        Session = new GameSession(H.Storage, H.Settings, data ? H.Document.Files : null);
         before?.Invoke(Session);
         Parts = new GameParts(H.Settings, Session, Mods, H.Ui, new GameRandom(1), H.Game);
         foreach (var screen in new IGameScreen[] { Start, Sheet, Menu, About })

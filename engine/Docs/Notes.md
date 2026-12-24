@@ -1653,6 +1653,21 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
   - Results of a script in the old game's test client (`--script`, `--call`) come out by an error at its end: the report
     has its message.
   - In the game's tests `Random` is a namespace: `new System.Random(seed)`.
+- 2026-12-24 (the PC, GM4 step A4's worker): **GM4 step B8, the map's window** (`Docs/Game/World.md`, "How it works", "B8").
+  Gotchas:
+  - A screen's comparison with Chromium masks every `surface` whole, and with it all that lies over it. A plain box of
+    the same colour in its place, put in by the fixture, has everything compared (`MapScreenFixtures`).
+  - The engine draws no text inside an SVG (nor `image`, `marker`, `foreignObject`: `UiPainter.Svg.cs`, `SvgSkipped`). A
+    letter in a drawing becomes an element over it.
+  - A capture gives the focus by script, so Chromium draws its ring there. In the engine a fixture that opened something
+    by a click has none, as after a click in Chromium, and the two differ by the ring: open it by its key.
+  - A look written in the old sheet isn't always seen in the old game: `:root :is(…)` counts for as much as the
+    heaviest selector in its list, and its rules for all buttons come later. Look at the state, not at the rule.
+  - A flex column's child with a `min-height` of its own may shrink below its text (`flex: none` keeps it).
+  - `position: fixed` leaves the clipping of the boxes round it, in the engine as in Chromium: a list inside a clipped
+    view can lie over the whole window without another place in the document.
+  - A stage with the world takes 2 to 3 seconds to make: one for a class of tests, put back before each
+    (`MapStageOfAClass`, `Fresh`).
 
 ## Found elsewhere (not fixed)
 

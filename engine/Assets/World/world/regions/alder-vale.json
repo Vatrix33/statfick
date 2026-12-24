@@ -2,6 +2,7 @@
   "$types": {
     "world.region": 1,
     "world.point": 1,
+    "world.levels": 1,
     "world.place": 1,
     "world.path": 1,
     "world.path-piece": 1,
@@ -11,7 +12,6 @@
     "world.zone": 1,
     "world.shape": 1,
     "world.on-river": 1,
-    "world.levels": 1,
     "world.ellipse": 1,
     "world.near-town": 1,
     "world.lettering": 1,
@@ -33,6 +33,10 @@
   "title": "The roads ahead",
   "titleEmphasis": "ahead",
   "description": "Grassy plains, two forests, the River Aster, and four settlements.",
+  "levels": {
+    "minimum": 1,
+    "maximum": 15
+  },
   "start": {
     "x": 420,
     "y": 490

@@ -146,10 +146,10 @@ public class WorldDataTests
             Assert.NotEqual("", region.Description);
             var levels = old.TryGetProperty("levelRange", out var range) && range.ValueKind == JsonValueKind.Object
                 ? new WorldLevels(range.GetProperty("minimum").GetInt32(), range.GetProperty("maximum").GetInt32()) : null;
-            Assert.Equal(levels, region.Levels);
-            // The header's line, which the screen makes from the name and the levels: the old one but for the Alder Vale's, which has none.
-            var eyebrow = region.Name.ToUpperInvariant() + (levels is null ? "" : $" · LEVEL {levels.Minimum}–{levels.Maximum}");
-            Assert.Equal(id == "alder-vale" ? "THE ALDER VALE · REGIONAL MAP" : eyebrow, Old("eyebrow"));
+            // The old Alder Vale had no levels; the new one shows them like the others (W23).
+            Assert.Equal(id == "alder-vale" ? new WorldLevels(1, 15) : levels, region.Levels);
+            // The header's line, which the screen makes from the name and the levels: the old one but for the Alder Vale's.
+            Assert.Equal(id == "alder-vale" ? "THE ALDER VALE · REGIONAL MAP" : Screens.Map.MapTexts.Region(region), Old("eyebrow"));
         }
         Assert.Equal("Grassy plains, two forests, the River Aster, and four settlements.", world.Regions["alder-vale"].Description);
         Assert.StartsWith("Hill-ridden plains at the foot of the Stoneveil Range", world.Regions["stoneveil-foothills"].Description);

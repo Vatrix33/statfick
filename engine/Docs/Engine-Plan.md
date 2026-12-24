@@ -6146,6 +6146,16 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   into the sea; both also for a mod's pack. Up to three regions' grounds at a sample (GM4-75), the Stoneveil in one frame
   (GM4-76), towns and roads dry in their regions' own waters (GM4-91). The smaller levels are
   made at load (`ContinentTiles`), an unbaked mod's land gets plain tiles. `Docs/Assets.md`, "The map's tiles"; `Docs/Game/World.md`, "How it works", "B5". The full runs' counts follow (B5-COUNTS).
+- **GM4 step B8: the map's window (2026-12-24, on the branch `gm4-window`, on step C1's `3a17bb68` with A4's
+  captures):** the old window in every state over a flat stand-in for the land, opened by `open-map`; the sheet's button
+  stays off until D1. Its texts are held to the old game's on 96 cases, its look to Chromium in 18 states and both
+  themes. It changes nothing itself: `IMapTravel` (C1's `WorldClock` fits behind it as it is), `IMapCamera` and
+  `IMapView` are the seams for D1, C2 and C3. It writes only what is different, so a save every 2 seconds doesn't touch
+  it. The user, over the question tool on 2026-12-24: the caravan's list takes the whole height of a low window
+  (GM4-100, "1: Full height (Recommended)"), the carriage's switch shows that it is on (GM4-101, "1: Color and
+  background (Recommended)"). Two more faults of the old game found and repaired (16 and 17). 142 new game tests (72 of
+  them comparisons with Chromium), 161 mutations, all noticed but one that changes nothing; the full runs' counts follow
+  (B8-COUNTS).
 
 ## Milestones
 

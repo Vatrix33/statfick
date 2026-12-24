@@ -230,6 +230,15 @@ Three came with the bake (B5), answered on 2026-12-24 from pictures painted out 
   little (Recommended)".** As in the picture: 50 to 70 C round the town (every settlement, site and start), 6 to 14 C to
   each side of a road, with a shore that wanders. (Not B, 100 to 120 C.)
 
+Two came with B8, asked on 2026-12-24 (with pictures of each choice; "How it works", "B8"):
+- **GM4-100 The caravan's list in a low window: "1: Full height (Recommended)".** The map is so low in the smallest
+  window that not one city has room in the list. In windows up to 820 px high it lies over the map window's whole
+  height, so five cities show at once; it covers part of the header and the buttons while it is open, and its × closes
+  it. Higher windows stay as they are. (Not over the frame alone, with or without the line below the cities.)
+- **GM4-101 The "Carriage" button while the carriage is on: "1: Color and background (Recommended)".** Gold on a warm
+  ground in the dark theme, dark red in the light one, as the old stylesheet meant it ("Faults of the old game", 16).
+  (Not the colour alone; not as in the old game, where on looks like off.)
+
 ### Told to the user, not asked (2026-12-22)
 
 These follow from earlier answers:
@@ -512,9 +521,16 @@ Found by A4 while the old map was captured. The user's decision for 10 to 14 (GM
     fourth entered region near the view it charts the fourth, lets the first go, charts that again and so on: "Charting…"
     stays and the processor is busy as long as the map is open. The new map draws baked tiles, so it can't happen there.
 
-2, 7 and 8 are repaired by C1's rules. 6 to 8 were read in the code, not run. The carriage also can't reach Cairnrest,
-Cinder Isle, the Church of Talos and, until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not
-faults.
+Found by B8:
+
+16. **The "Carriage" button looks the same on and off.** The old sheet has a look for it (`styles.css` 684), but a later
+    rule for all such buttons (3615) counts for as much and draws over it. Repaired (GM4-101).
+17. **The line under the caravan's list shrinks when the list is long** (676: `min-height: 1.2em` in a column), so its
+    text slides towards the panel's edge and, in a low window, out of it. Repaired: it keeps its height.
+
+2, 7 and 8 are repaired by C1's rules; 3 to 6, 13, 16 and 17 by B8's window. 6 to 8 were read in the code, not run. The
+carriage also can't reach Cairnrest, Cinder Isle, the Church of Talos and, until the hero is a Vampire, Nocturne Keep;
+these are rules (W10, W33), not faults.
 
 ### The old map's picture
 
@@ -1103,7 +1119,8 @@ every zoom: a fixed number of particles wrapping round a box about the view.
 - `MapInput`: the mouse and the wheel as a small state machine (idle, held, steering, panning).
 - `MapOverlay`: the marks over the view, placed from the camera; marks out of view hidden.
 - `MapTexts`: the old texts word for word, with region names, water names and refusals from the data.
-- `IMapView`: the seam to the 3D map: camera in, regions entered, time of day, weather.
+- Three seams, which the window asks and never goes round: `IMapTravel` (time and travel: D1, D2), `IMapCamera` (C2) and
+  `IMapView` (the 3D map: C3 on). "How it works", "B8".
 
 **Over or in the view.** In the 3D view: land, sea, settlements, parchment, weather, boat, wagon, waves, the mountain's
 fog, the route. Over it as HTML, from below: the land's lettering, settlement names, guild areas and markers (GM11), the
@@ -1428,7 +1445,7 @@ ready; the weather, the new regions and the sounds come on top; then the cost, t
   gauntlets; the window's layout shown with them. *After:* A7. They answer GM4-40 to GM4-43.
 - **B8 The window** (a worker, L): markup, texts, states, keys; the Map button stays disabled until D1. *After:* A4 and
   B3's form. *Owns:* `Screens/Map/`, `styles/map.css`. *Checked by:* the oracle's texts, the
-  Chromium fixtures, both sets.
+  Chromium fixtures, both sets. **Done 2026-12-24.**
 - **B9 Six pieces of music** (a worker, L, then the user by ear): two or three candidates a region theme. *After:* A6
   approved. *Owns:* `Assets/Audio/themes/`, `make-music-data.sh`. *Checked by:* the theme check, the level, renders of
   the old composer.
@@ -2668,7 +2685,80 @@ beside `ContinentTilesTests` and `LandGrowthTests`; by itself it needs up to 2,8
 
 ### B8: the window
 
-*Not done yet.*
+Done 2026-12-24. The map's window in all its states, over a flat stand-in for the land. It shows the hero's saved world
+and moves nothing yet: the sheet's Map button stays disabled until D1. The command `open-map` opens it
+(`--run open-map` from the command line).
+
+**Where:** `Game/Statventure.Game/Screens/Map/`: `MapScreen` (the window, the mouse, the keys; `MapScreen.Show.cs`: what
+it shows), `MapMarkup` (the old markup with its ids and classes, so `game.css` draws it as the old one), `MapTexts`
+(every text), `MapKeys` (which key presses which button), and the three seams `IMapTravel.cs` and `IMapView.cs`.
+`Assets/UI/styles/map.css` has only what the port changes.
+
+**The three seams.** The window asks them and changes nothing itself. Each is a property of `MapScreen`, set before
+`Attach`; what stands there until then does nothing, and whatever can't be done is off, not only without effect.
+
+| Seam | What it is | Filled by |
+| --- | --- | --- |
+| `IMapTravel` | the world now, the minute shown, travelling or not, the trip under way; set out, go on, stop, clear, speed, carriage, board; `Changed` and `Said(text)` | D1, D2; until then `StandingTravel`: the saved world, `Works` is false |
+| `IMapCamera` | the scale, following, what zooms still go; zoom, whole map, follow, pan by px | C2; until then `StillCamera` |
+| `IMapView` | draws the land in the window's `surface`: open, show a `MapSight` (world, minute, trip, its share), point at a caravan's road, close | C3 to D5; until then `FlatMapView` |
+
+`MapScreen.Weather` gives the weather's name, null for a clear sky (D6).
+
+**For D1 and D2.** `WorldClock` fits behind `IMapTravel` as it is: `World` is its `Now`, `Travelling` whether it has a
+`Travel`, `Trip`, `Shown` and `ShownMinute` are its own. The tests do it so (`ClockTravel` in
+`Tests/Statventure.Game.Tests/Screens/MapStage.cs`), and nearly every test of the window runs on it. What the game's own
+still needs beside that: `Traveller` with the hero's own travel bonus and classes, the refusals from `MapTexts`
+(`NoGround`, `NoWay`, `CarriageStopped`, `CarriageStaysOff`, `CaravanUnpaid`), `Said` with `RouteSet`, `Entered`,
+`Arrived` and the trips' lines, and `Changed` on every frame that moved something and when a trip begins (the caravan's
+list closes on it). `Works` becomes true and the sheet's button is enabled. M then opens the map by itself: it clicks
+that button.
+
+**What it shows** is the old window's, but for these, on purpose:
+- the date and the light from `WorldTime` (GM4-63), the light with the weather (GM4-29), the Alder Vale's levels (W23);
+- "Whole map" (GM4-28), the scale bar up to 500 km, the frame of 18 px round the view, with the compass, the bar and the
+  list as far inside it as they stood inside the view (GM4-40), the light × of the caravan's list (GM4-61), the
+  carriage's switch coloured while it is on (GM4-101);
+- **words of later milestones are left out, each with its milestone:** resting at 0 HP and "You can rest here." (GM6),
+  quest markers (GM11), the pill "Boss · Lv 44" at the Church of Talos, which says "Safe" (GM13), the chance of an
+  encounter in the zone's tooltip (GM10). So are 18 buttons (`MapKeys.All` names them).
+- The compass's N is a letter over the drawing: the engine draws no text inside an SVG.
+
+**It writes only what is different.** `Show` looks through everything at each save and each `Changed`, many times a
+second on a journey, and writes a text or an attribute only when it has another value (`Writes` counts for the tests).
+The caravan's rows are made anew only when they read otherwise. So the open list keeps its scrolling, its focus and the
+row pointed at through every save, and nothing is drawn again for nothing. The view is told of a new `MapSight` only. The
+destinations are made anew when the region changes and at each opening, since who is let in where goes by the classes.
+
+**The keys** have the old listener's conditions: not with Ctrl, Alt or Meta, not in a field, not under another window,
+not while held (but the arrows). A key does what its button would, so nothing for one that is off, away or covered.
+- The speeds go by the key's place (`Digit1` to `Digit4` with Shift), so they work on every layout; the destinations'
+  1 to 9 go by the character, as before.
+- The arrows always move the view, wherever the focus is. Space only pauses the journey and takes it up again and never
+  presses the button that has the focus; Enter does (GM4-28).
+- Escape ends one thing at a time: the trip, the caravan's list, the map.
+- During a trip only skipping it and closing the map work; the other buttons stay where they are, off. A click skips it
+  once 0.12 seconds of it were shown, so the click that began it doesn't.
+
+**The caravan's list in a low window** (GM4-100). Up to 820 px of height (`map.css`, the one place with the number) it is
+a fixed box over the window's whole height. While it lies over more than the map (measured, not by the number):
+- a click on what it covers goes to the list, and a key doesn't press a button whose middle it covers;
+- Tab goes round in the list, and comes back into it from outside; made low with the list open, the window moves the
+  focus into it. Buttons that still show work by click and key.
+- In a higher window it lies in the map and all is as in the old game, where Tab goes on from the list into the rest of
+  the window.
+
+**How it is checked:**
+- **The texts** by the oracle's module `map-window` (96 cases in the old game's own client): each region's header and
+  numbered destinations; the location, zone and pill at a net of points in every region, on foot and with the carriage;
+  42 states with every line and button; the refusals; the scale bar (`MapTextsTests`, `MapWindowOracleTests`).
+- **The window at work** by `MapScreenTests`: the old browser checks' rows for B8, the seams, the keys, the list in a low
+  window, and where frame, compass, bar and list lie (a comparison lets a frame 2 px thinner through).
+- **The look** against Chromium: 18 states in both themes at 1 and 1.65 (`MapScreenFixtures`). A comparison masks a
+  `surface` whole, and nearly everything lies on it, so 17 of the states have a plain box of the land's colour in its
+  place and are compared everywhere (but the sheet's seal); "as it is" keeps the true surface, as the game has it today.
+
+The four states of the list to look at when `map.css` changes: `map-caravans`, `-none`, `-poor`, `map-small-caravans`.
 
 ### B9a: the old themes' chords in their own key
 
@@ -3127,3 +3217,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   over softly, up to three at a place (GM4-75), the Stoneveil is one mountain (GM4-76), and Rainford and the roads that the
   old map paints over pools stand on dry ground (GM4-91). Next on this ground: B6 draws the
   tiles, D4 sets the trees. The full runs' counts follow (B5-COUNTS).
+- **2026-12-24, B8 done (the branch `gm4-window`):** the map's window in every state, its texts held to the old game's and
+  its look to Chromium, over a flat stand-in for the land. Nothing in it moves yet; three seams wait for C2, C3 and D1.
+  The caravan's list takes a low window's whole height and the carriage's switch shows that it is on (GM4-100, GM4-101).

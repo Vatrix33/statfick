@@ -277,7 +277,8 @@ static class OldWorldConverter
         {
             Name = Text(r.GetProperty("name")), Order = order, Uncharted = uncharted, Origin = origin, Title = title, TitleEmphasis = emphasis,
             Description = row.Description ?? Text(r.GetProperty("description")),
-            Levels = r.TryGetProperty("levelRange", out var range) && range.ValueKind == JsonValueKind.Object ? Levels(range) : null,
+            // The Alder Vale had no levels in its header; it shows them now like the others (W23).
+            Levels = r.TryGetProperty("levelRange", out var range) && range.ValueKind == JsonValueKind.Object ? Levels(range) : id == "alder-vale" ? new(1, 15) : null,
             Start = PointOf(r.GetProperty("start")), Retreat = r.TryGetProperty("safeRetreatRegionId", out var retreat) ? retreat.GetString() : null,
             Speed = row.Speed, NearTown = row.NearTown, RoadReach = row.RoadReach, CarriageBarred = row.Barred, Climb = row.Climbs ? Climb(origin) : null,
             WaterName = row.WaterName ?? "Open Sea", WaterRefusal = row.WaterRefusal,

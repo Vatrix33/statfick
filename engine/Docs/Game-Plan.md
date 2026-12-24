@@ -3775,3 +3775,9 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   at a place) and GM4-76 (the Stoneveil's three regions are one mountain) recorded, and GM4-91: towns
   and roads that the old picture had in the water stand dry, with a little land round them. The full runs' counts follow
   (B5-COUNTS). `Docs/Game/World.md`, "How it works", "B5".
+- **2026-12-24, GM4 step B8 done: the map's window (the branch `gm4-window` on step C1's commit):** the window with its
+  header, date, light, places to go to, caravan's list, boat, carriage, frame, compass and scale bar, in every state and
+  both themes, with the four small faults of GM4-28 that are the window's repaired. The land is one colour until the 3D
+  map comes, and the sheet's Map button stays off until D1. The user's answers of 2026-12-24: in a low window the
+  caravan's list takes the whole height (GM4-100), the carriage's button is coloured while the carriage is on (GM4-101).
+  The full runs' counts follow (B8-COUNTS). `Docs/Game/World.md`, "How it works", "B8".

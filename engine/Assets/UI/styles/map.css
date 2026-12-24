@@ -1,0 +1,43 @@
+/* The map's window (GM4 step B8; Docs/Game/World.md, "The window" and "How it works", "B8"): the old window's markup and classes, so game.css draws it as
+   the old one (index.html 734–796, styles.css); these rules only add what the port changes. Loaded after the sheets before it. */
+
+/* The land: a surface the 3D map draws in, in place of the old canvas and drawing; one colour until then. */
+#map-land { position: absolute; inset: 0; display: block; width: 100%; height: 100%; background: #76804f; }
+
+/* The parchment frame round the view, at every zoom (GM4-40): 18 px with two ink lines, a square with a quartered diamond on each corner. */
+.map-frame { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.map-frame::after { content: ""; position: absolute; inset: 18px; box-shadow: inset 0 0 10px #0000008c; }
+.map-frame i {
+  --band: #cfc09b, #dccda7 3px, #4a3326 3px, #4a3326 4px, #e0d0a9 4px, #e6d6b0 13px, #4a3326 13px, #4a3326 16px, #e6d6b0 16px;
+  position: absolute;
+}
+.map-frame i:nth-of-type(1) { left: 0; right: 0; top: 0; height: 18px; background: linear-gradient(to bottom, var(--band)); }
+.map-frame i:nth-of-type(2) { left: 0; right: 0; bottom: 0; height: 18px; background: linear-gradient(to top, var(--band)); }
+.map-frame i:nth-of-type(3) { top: 0; bottom: 0; left: 0; width: 18px; background: linear-gradient(to right, var(--band)); }
+.map-frame i:nth-of-type(4) { top: 0; bottom: 0; right: 0; width: 18px; background: linear-gradient(to left, var(--band)); }
+.map-frame svg { position: absolute; width: 31px; height: 31px; }
+.map-frame svg:nth-of-type(1) { left: 0; top: 0; }
+.map-frame svg:nth-of-type(2) { right: 0; top: 0; }
+.map-frame svg:nth-of-type(3) { left: 0; bottom: 0; }
+.map-frame svg:nth-of-type(4) { right: 0; bottom: 0; }
+
+/* What lies over the view stands as far inside the frame as it stood inside the view. */
+.map-compass { top: 30px; right: 32px; z-index: 3; }
+/* Its N, a letter over the drawing (the engine draws no text in an SVG), where the old one's stood. */
+.map-compass span { position: absolute; left: 0; right: 0; top: -.2px; color: #e6d5ae; font: 11.57px/12px "STIX Two Text", Georgia, serif; text-align: center; }
+.map-scale-bar { left: 34px; bottom: 32px; z-index: 3; }
+.map-caravan-panel { left: 30px; top: 30px; bottom: 30px; width: min(360px, calc(100% - 60px)); }
+
+/* The line under the caravan's list keeps its height: it shrank with a long list, and its text ran out of the panel. */
+.map-caravan-status { flex: none; }
+/* In a low window the map leaves no room for a city: the list takes the window's whole height, over the header and the buttons (GM4-100). */
+@media (max-height: 820px) {
+  .map-caravan-panel { position: fixed; left: 40px; top: 36px; bottom: 36px; background: #120c08; }
+}
+
+/* The × of the caravan's list was dark brown on near black (GM4-61). */
+.map-caravan-header .modal-close { border-color: #e6d5ae88; color: #e6d5ae; }
+.map-caravan-header .modal-close:hover { border-color: #e3b860; color: #e3b860; }
+
+/* The carriage's switch while it is on, as the old sheet meant it: a later rule there drew over it, so on looked like off (GM4-101). */
+.map-dialog .map-zoom .map-carriage-toggle[aria-pressed="true"] { border-color: var(--ember); color: var(--ember-dark); background: #e6b86a33; }
