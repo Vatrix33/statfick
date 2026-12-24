@@ -38,9 +38,12 @@ public sealed partial class Battle
     /// </summary>
     public FighterValues ValuesOf(Fighter fighter) => Seen(fighter) ?? WorkOut(fighter);
 
-    FighterValues WorkOut(Fighter fighter)
+    // In a stance it may not have, if one is given.
+    FighterValues WorkOut(Fighter fighter, Stance? stance = null)
     {
         var context = ContextOf(fighter);
+        if (stance is { } other)
+            context = context with { Battle = new BattleSheet(this, fighter) { Stance = other } };
         var sheet = fighter.Sheet;
         var attributes = AttributesOf(fighter, context);
         var traits = fighter.Traits;
@@ -159,6 +162,8 @@ public sealed partial class Battle
     {
         TimedTotals Timed => fighter.Timed;
 
+        public Stance Stance { get; init; } = fighter.Stance;
+
         public double? ResourceMaximum(ActorResource resource) => resource == ActorResource.Hp ? fighter.MaxHp : fighter.MaxMana;
 
         public double PermanentStatPercent(string attribute) => Timed.StatPermanentPercent[attribute];
@@ -193,7 +198,7 @@ public sealed partial class Battle
             return floorAtZero ? Math.Max(0, changed) : changed;
         }
 
-        double StanceFactor(string defense) => fighter.Stance switch
+        double StanceFactor(string defense) => Stance switch
         {
             Stance.Guard => defense == DefenseKeys.Armor ? Raised : 0.5,
             Stance.Evade => defense == DefenseKeys.Evasion ? Raised : 0.5,

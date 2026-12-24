@@ -107,7 +107,11 @@ public sealed record FootingKept(string Fighter) : BattleEvent;
 public sealed record AttackBegan(string Fighter, string Target, double ActionPoints) : BattleEvent;
 
 /// <summary>A strike landed; what it does follows (<see cref="HpLost"/> with the weapon as its cause; none: it did nothing).</summary>
-public sealed record StrikeLanded(string Fighter, string Target, Weapon Weapon, bool OffHand, bool Critical) : BattleEvent;
+public sealed record StrikeLanded(string Fighter, string Target, Weapon Weapon, bool OffHand, bool Critical) : BattleEvent
+{
+    /// <summary>The one struck guards, and the Armor its guard adds took some of the damage.</summary>
+    public bool Guarded { get; init; }
+}
 
 /// <summary>A strike missed.</summary>
 public sealed record StrikeMissed(string Fighter, string Target, Weapon Weapon, bool OffHand) : BattleEvent;

@@ -218,7 +218,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             return;
         if (lesson.Refusal is not null)
             Render();
-        Answer(lesson.Message, lesson.Refusal is null, SoundNames.Coins);
+        Answer(lesson.Message, lesson.Refusal is null, SoundNames.RecipeLearnt);
     }
 
     /// <summary>Lays something into the boxes, which sounds, or takes it out, where the button's own sound will do; nothing leaves the pack by it.</summary>
@@ -274,7 +274,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
     void Sell(IReadOnlyList<ShopEntry> wanted)
     {
         if (towns.Sell(ShopKind.Apothecary, wanted, _cauldron.Filled) is { } sale)
-            Answer(sale.Message, sale.Count > 0, SoundNames.Coins);
+            Answer(sale.Message, sale.Count > 0, SoundNames.ItemSold);
     }
 
     /// <summary>What she says to a purchase, a lesson, a brew, a sale or what goes into the boxes, with the sound of what was done (none: it had one, or wants none) or the refusal's.</summary>

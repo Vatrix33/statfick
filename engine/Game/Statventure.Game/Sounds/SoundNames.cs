@@ -7,8 +7,8 @@ namespace Statventure.Game.Sounds;
 /// <c>audio/effects/&lt;name&gt;</c> in <c>audio.pak</c> (GM1 step 4's and GM2 step 12's patches), played by name through
 /// <c>GameUi.Sound</c> (a name with no patch in the data is logged once and skipped). Which action plays which of GM2's
 /// seven, and when, is GM2-P17 (Hero.md, "How it works", step 12), wired by GM2's steps 7 and 8; GM3's five, GM3 step 17's
-/// (an equip by the item's category, a shield's as armour's; an unequip; a Forge in Dev Mode's catalogue, a reforge on a shop's anvil: GM6-71). GM6's five for the towns
-/// (GM6-2, GM6-68 to GM6-73; Docs/Game/Towns.md, "How it works", step C7) are asked for by the shops' windows.
+/// (an equip by the item's category, a shield's as armour's; an unequip; a Forge in Dev Mode's catalogue, a reforge on a shop's anvil: GM6-71). GM6's eight for the towns
+/// (GM6-2, GM6-63, GM6-68 to GM6-73; Docs/Game/Towns.md, "How it works", step C7) are asked for by the shops' windows, the last by the pack.
 /// </summary>
 public static class SoundNames
 {
@@ -59,7 +59,7 @@ public static class SoundNames
     /// <summary>A piece forged in Dev Mode's catalogue (Q155), one reforged and paid for on a shop's anvil (GM6-71): one hammer strike.</summary>
     public const string ItemForged = "item-forged";
 
-    /// <summary>Coins change hands in a shop: a purchase, a sale, the carriage, a recipe learnt.</summary>
+    /// <summary>The hero pays in a shop: a purchase, the carriage.</summary>
     public const string Coins = "coins";
 
     /// <summary>A piece laid on a shop's anvil.</summary>
@@ -74,14 +74,23 @@ public static class SoundNames
     /// <summary>A shop entered or left: the little bell over its door, in place of a window's opening and closing (GM6-69, GM6-73).</summary>
     public const string ShopDoor = "shop-door";
 
+    /// <summary>Something sold in a shop, one piece or many (GM6-70): a handful of coins into the purse.</summary>
+    public const string ItemSold = "item-sold";
+
+    /// <summary>A recipe learnt at the Apothecary's (GM6-72): a page turned, the quill writes it down.</summary>
+    public const string RecipeLearnt = "recipe-learnt";
+
+    /// <summary>A potion drunk from the pack, outside a battle (GM6-63): the cork is pulled, one gulp. In a battle it is <see cref="PotionDrunk"/>.</summary>
+    public const string PotionUncorked = "potion-uncorked";
+
     /// <summary>GM2's seven (Q38), in its order: each outweighs every sound of GM1's in an action (GM2-P17).</summary>
     public static IReadOnlyList<string> Hero { get; } = [RaceChosen, MakerChoice, MakerRandom, PointSpent, LevelUp, Respec, HeroConfirmed];
 
     /// <summary>GM3's five (Q13), in the order they were asked (Q151–Q155): each outweighs every sound of GM1's in an action, as GM2's.</summary>
     public static IReadOnlyList<string> Gear { get; } = [WeaponEquipped, ArmorEquipped, ArtifactEquipped, ItemUnequipped, ItemForged];
 
-    /// <summary>GM6's five for the towns, in the order of its candidates: each outweighs every sound of GM1's in an action, as the gear's.</summary>
-    public static IReadOnlyList<string> Towns { get; } = [Coins, PieceLaid, IngredientAdded, PotionBrewed, ShopDoor];
+    /// <summary>GM6's eight for the towns, in the order they were made: each outweighs every sound of GM1's in an action, as the gear's.</summary>
+    public static IReadOnlyList<string> Towns { get; } = [Coins, PieceLaid, IngredientAdded, PotionBrewed, ShopDoor, ItemSold, RecipeLearnt, PotionUncorked];
 
     // ---------- The battle (GM5 step D5) ----------
 
@@ -95,6 +104,8 @@ public static class SoundNames
     public const string FistHits = "hit-fist";
     /// <summary>A blow is critical: laid over its own sound.</summary>
     public const string CriticalHit = "critical-hit";
+    /// <summary>A blow lands on somebody whose guard takes some of it (GM5-116): a wooden shield's knock, laid over its own sound.</summary>
+    public const string BlowGuarded = "blow-guarded";
     /// <summary>A blow or a shot misses.</summary>
     public const string Missed = "miss";
     /// <summary>A bow or a crossbow lets go.</summary>
@@ -111,8 +122,14 @@ public static class SoundNames
     public const string FlaskBroken = "flask-broken";
     /// <summary>A trap laid.</summary>
     public const string TrapLaid = "trap-laid";
-    /// <summary>A trap goes off.</summary>
+    /// <summary>A trap goes off (GM5-117, GM5-122), one with iron jaws: Spring Trap, Sentry Trap, any kind added later.</summary>
     public const string TrapSprung = "trap-sprung";
+    /// <summary>A trap of cords goes off: Tripwire, Weighted Net.</summary>
+    public const string CordSprung = "trap-sprung-cord";
+    /// <summary>A trap of runes goes off: Spell Rune Trap, Frost Glyph, Gravity Well.</summary>
+    public const string RuneSprung = "trap-sprung-rune";
+    /// <summary>A Smoke Trap goes off.</summary>
+    public const string SmokeSprung = "trap-sprung-smoke";
     /// <summary>A battle begins.</summary>
     public const string BattleBegun = "battle-begun";
     /// <summary>The turn of one of the player’s heroes.</summary>
@@ -132,13 +149,13 @@ public static class SoundNames
     public static string Reaction(string id) => "reaction-" + id;
 
     /// <summary>
-    /// The battle's thirty-three (Docs/Game/Combat.md, "How it works", step D5), in the order the listening page asks for
-    /// them; heard through <c>BattleSounds</c>. Chosen by the user by ear.
+    /// The battle's thirty-seven (Docs/Game/Combat.md, "How it works", step D5), in the order the listening page asked for
+    /// them, the four of the second page beside those they go with; heard through <c>BattleSounds</c>. Chosen by the user by ear.
     /// </summary>
     public static IReadOnlyList<string> Battle { get; } =
     [
-        BladeHits, BluntHits, PointHits, FistHits, CriticalHit, Missed, BowReleased,
-        GuardTaken, EvadeTaken, Falls, PotionDrunk, FlaskBroken, TrapLaid, TrapSprung,
+        BladeHits, BluntHits, PointHits, FistHits, CriticalHit, BlowGuarded, Missed, BowReleased,
+        GuardTaken, EvadeTaken, Falls, PotionDrunk, FlaskBroken, TrapLaid, TrapSprung, CordSprung, RuneSprung, SmokeSprung,
         BattleBegun, HeroTurn, Step, Meditated, PartyFlees, Victory, Defeat,
         .. new[] { "resonance", "melt", "steam", "topple", "wildfire", "electrocute", "flash-freeze", "purify", "devour", "overgrowth", "exsanguinate", "blood-harvest" }.Select(Reaction),
     ];
@@ -149,7 +166,7 @@ public static class SoundNames
     /// <summary>Those of <see cref="Battle"/> that aren't asked for: the ones the user wants to be silent.</summary>
     public static IReadOnlyCollection<string> BattleUnheard => [.. Battle.Except(All)];
 
-    /// <summary>All of them: GM1's eight in its design's order, GM2's seven in Q38's, GM3's five, GM6's five, then GM5's 33 for the battle.</summary>
+    /// <summary>All of them: GM1's eight in its design's order, GM2's seven in Q38's, GM3's five, GM6's eight, then GM5's 37 for the battle.</summary>
     public static IReadOnlyList<string> All { get; } = [Press, Toggle, Open, Close, Saved, Opened, Refused, Deleted, .. Hero, .. Gear, .. Towns, .. Battle.Except(BattleSilent)];
 
     /// <summary>Where a sound's patch is in the game's data.</summary>
