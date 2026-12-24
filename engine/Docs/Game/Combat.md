@@ -1440,7 +1440,7 @@ be seen: its line comes with what is shown next).
 - The battle's pictures against Chromium, captured again with the log in them, and a new one, `battle-log-dark` (the history, a line of every kind but the result's).
 - With the stage: `ABlowsLineComesAsItLands` (the line with the number, skipping, leaving the page in the middle of a blow).
 - Run with this step, all passed: 169 cases of the log and the battle's screen (story, old log, log, screen, texts, locks, blows, events), 26 pictures of the battle, 347 of the rules;
-  together with step C4: @@RUN@@.
+  together with step C4: 651 of the battle's rules, screen, stage, log and figures, and all 329 pictures of the game's screens.
 - Rules broken on purpose: 229, all noticed, some only after the table or a test was filled in; what could never matter came out of the code.
 
 Not run: Windows, the user's PC, the whole suite.
