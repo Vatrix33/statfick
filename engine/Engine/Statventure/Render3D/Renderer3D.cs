@@ -392,7 +392,7 @@ public sealed class Renderer3D(GpuDevice device) : IDisposable
     }
 
     /// <summary>The 16 directions over the sun's disc (a Vogel spiral: even over its area), in units of its radius.</summary>
-    static readonly Vector2[] SunDisc = Enumerable.Range(0, 16).Select(i =>
+    internal static readonly Vector2[] SunDisc = Enumerable.Range(0, 16).Select(i =>
     {
         var r = MathF.Sqrt((i + 0.5f) / 16);
         var a = i * 2.39996323f;
