@@ -145,14 +145,17 @@ sealed class StageEffects : IDisposable
                 return;
             case CueKind.Flies when !skipped && beat is { Fighter: { } fighter, Aim: { } aim }:
                 if (beat.Parts[cue.Part].Weapon is { } weapon)
-                    Play(Moments.Blow(Moments.Flies, weapon), aim, fighter, false, flies: cue.Lasts);
+                    Play(Moments.Blow(Moments.Flies, weapon), aim, fighter, false, flies: cue.Lasts, of: beat.Parts[cue.Part]);
                 else if (beat.Opening is ItemUsed thrown)
-                    Play(Moments.Flask(Moments.Flies, thrown.Item.Id), aim, fighter, false, flies: cue.Lasts, thrown: true);
+                    Play(Moments.Flask(Moments.Flies, thrown.Item.Id), aim, fighter, false, flies: cue.Lasts, of: beat.Parts[cue.Part], thrown: true);
                 return;
             case not CueKind.Shows:
                 return;
         }
         var part = beat.Parts[cue.Part];
+        // (What flew is there, to the frame.)
+        foreach (var there in _playing.Where(playing => playing.Of == part).ToList())
+            Stop(there);
         // The trap that has just gone off, and what it does.
         TrapSprung? trap = null;
         string? KeyOf(Cause cause) => cause.Kind == CauseKind.Item ? stage.Fought?.Rules.Items.Get(cause.Id)?.ForgedSpec?.Masterwork : null;
@@ -331,8 +334,8 @@ sealed class StageEffects : IDisposable
     }
 
     // The first of the names there is an entry for. slopes: its drawings are turned as the way from whoever did it leads; flies:
-    // it is on that way for so many seconds, thrown in an arc.
-    void Play(string[] names, string fighter, string? by, bool still, bool already = false, bool slopes = false, double? flies = null, bool thrown = false)
+    // it is on that way for so many seconds, thrown in an arc, until this part of its beat is seen.
+    void Play(string[] names, string fighter, string? by, bool still, bool already = false, bool slopes = false, double? flies = null, BeatPart? of = null, bool thrown = false)
     {
         if (_figures.Scene is not { } scene || _figures.Of(fighter) is not { } on)
             return;
@@ -344,7 +347,7 @@ sealed class StageEffects : IDisposable
                 var way = from is not null && (slopes || flies is not null) ? new Way(from, on, side, flies, thrown) : null;
                 if (flies is not null && way is null)
                     return;
-                var playing = new Playing(this, name, effect, fighter, on, scene, side, way);
+                var playing = new Playing(this, name, effect, fighter, on, scene, side, way) { Of = of };
                 _playing.Add(playing);
                 if (already)
                     playing.Begun();
@@ -574,6 +577,9 @@ sealed class StageEffects : IDisposable
         public string Name { get; }
         public string Fighter { get; }
 
+        /// <summary>The part of a beat whose blow it is on the way to.</summary>
+        public BeatPart? Of { get; init; }
+
         /// <summary>It is seen until what it shows is over.</summary>
         public bool Lasts { get; }
 
@@ -612,9 +618,7 @@ sealed class StageEffects : IDisposable
                 _node.Translation = new(-body.Side * (float)body.Moves.Back, 0, 0);
             if (_way is { Takes: { } takes } way)
             {
-                if (_time >= takes)
-                    return false;
-                var (place, size) = way.At((float)(_time / takes));
+                var (place, size) = way.At((float)Math.Min(1, _time / takes));
                 _node.SetLocal(place, Quaternion.Identity, new Vector3(size * _side, size, size));
             }
             Tinted = default;

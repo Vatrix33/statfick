@@ -80,6 +80,7 @@ public partial class StageEffectsTests
         // (It repeats and would be seen for longer: it is gone when it lands.)
         using var data = Data(("flies-shot", Again(.4, Seen(every: .1) with { Place = new(0, 1.2f, .5f), Colours = Red })), ("hit-shot", Once(Seen() with { Place = new(0, 1.2f, .5f) })), ("miss-shot", Once(Seen() with { Place = new(0, 1.2f, .5f) })));
         using var b = Fought(data);
+        b.S.Session.LeaveBattle();
         b.S.Fight([b.S.Companion("ally-1", "Mira", "elf", Forged("longbow").Item!.Id), b.S.Companion("ally-2", "Osha", "goliath"), Enemy(1, "Bandit"), Enemy(2, "Thief"), Enemy(3, "Cutpurse")]);
         Rest(b);
         b.H.Wait(.5);
@@ -323,7 +324,7 @@ public partial class StageEffectsTests
         using var data = Data(("sparkling", Again(.4, Seen())));
         using var b = Fought(data);
         var (golden, plain) = (Enemy(1, "Bandit", traits: new() { Sparkling = true }), Enemy(2, "Thief"));
-        b.S.Battle.Fighters.ToList().ForEach(fighter => b.Figures.Remove(fighter.Id));
+        b.S.Session.LeaveBattle();
         b.S.Fight([golden, plain]);
         // From the first frame on, while the others still come.
         Assert.False(b.Stage.Idle);
