@@ -95,6 +95,7 @@ public sealed partial class BattleScreen : IGameScreen
                 _log.Show(beat.Parts[cue.Part].Events);
         };
         _stage.Rested += GoOn;
+        BattleSounds.Attach(document, _stage, id => Rules()?.Items.Get(id), ui.SoundNow, () => Showing);
         var field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
         _party = Q("#combat-player");
