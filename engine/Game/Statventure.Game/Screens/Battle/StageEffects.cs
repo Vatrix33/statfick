@@ -25,13 +25,13 @@ sealed class StageEffects : IDisposable
 {
     /// <summary>
     /// The entries' names: a blow, a critical one (each may have an entry for the way it is struck,
-    /// <c>hit-stab</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts and when it
-    /// hurts or heals; a reaction.
+    /// <c>hit-stab</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts, what each
+    /// further stack of it adds (<c>status-chilled-2</c>, seen beside the first), and when it hurts, heals or costs something; a reaction.
     /// </summary>
     public static class Moments
     {
         public const string Hit = "hit", Critical = "critical", Miss = "miss", Fall = "fall", Fades = "fades", Lies = "lies";
-        public static string Status(string id) => "status-" + id;
+        public static string Status(string id, int stack = 1) => "status-" + id + (stack > 1 ? $"-{stack}" : "");
         public static string Acts(string id) => "status-" + id + "-acts";
         public static string Reaction(string id) => "reaction-" + id;
     }
@@ -106,17 +106,21 @@ sealed class StageEffects : IDisposable
                 case HpLost { Amount: > 0, Cause.Kind: CauseKind.Effect } lost when StatusOf(lost.Cause.Id) is { } id:
                     Once(lost.Fighter, null, Moments.Acts(id));
                     break;
-                case HpRestored { Amount: > 0, Cause.Kind: CauseKind.Effect } got when StatusOf(got.Cause.Id) is { } id:
+                // (Not whoever drinks of what a status took from its bearer.)
+                case HpRestored { Amount: > 0, Cause.Kind: CauseKind.Effect } got when StatusOf(got.Cause.Id) is { } id && !part.Events.Any(other => other is HpLost lost && lost.Cause == got.Cause):
                     Once(got.Fighter, null, Moments.Acts(id));
                     break;
                 case EffectBegan { Effect.Effect: BattleEffect.Status status } began:
-                    Last(began.Fighter, Moments.Status(status.Id), stage.Unmoved);
+                    foreach (var name in Stacks(status))
+                        Last(began.Fighter, name, stage.Unmoved);
                     break;
                 case EffectEnded { Effect.Effect: BattleEffect.Status status } ended:
-                    End(ended.Fighter, Moments.Status(status.Id));
+                    End(ended.Fighter, status);
+                    if (Paid(status, ended.Fighter, part.Events))
+                        Once(ended.Fighter, null, Moments.Acts(status.Id));
                     break;
                 case EffectCured { Effect.Effect: BattleEffect.Status status } cured:
-                    End(cured.Fighter, Moments.Status(status.Id));
+                    End(cured.Fighter, status);
                     break;
                 case Fell fell:
                     EndAll(fell.Fighter);
@@ -133,13 +137,20 @@ sealed class StageEffects : IDisposable
     // "status:burning": burning (Battle.Statuses.cs keeps one of each kind on a fighter under that key).
     static string? StatusOf(string key) => key.StartsWith("status:", StringComparison.Ordinal) ? key["status:".Length..] : null;
 
+    // What is seen of a status: its first stack's entry and each further one's beside it.
+    static IEnumerable<string> Stacks(BattleEffect.Status status) => Enumerable.Range(1, Math.Max(1, status.Stacks)).Select(stack => Moments.Status(status.Id, stack));
+
+    // Whether a status went with what it costs: the Action Points of a shock, the turn of a stun. (A steadfast fighter loses neither.)
+    static bool Paid(BattleEffect.Status status, string fighter, List<BattleEvent> events) => events.Any(e =>
+        status.Kind.ActionPoints > 0 && e is ActionPointsLost { Loss: ActionPointLoss.Shock } lost && lost.Fighter == fighter || status.Kind.Stuns && e is TurnLost turn && turn.Fighter == fighter);
+
     /// <summary>Everybody is as the battle has them: what lasts begins or ends with it.</summary>
     public void Settle(bool still)
     {
         foreach (var figure in _figures.All)
         {
             var fighter = figure.Fighter;
-            var lasting = fighter.Alive ? fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => Moments.Status(status.Id)).ToHashSet()
+            var lasting = fighter.Alive ? fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().SelectMany(Stacks).ToHashSet()
                 : fighter.IsHero ? [Moments.Lies] : [];
             foreach (var over in _playing.Where(playing => playing.Fighter == fighter.Id && playing.Lasts && !lasting.Contains(playing.Name)).ToList())
                 Stop(over);
@@ -174,6 +185,12 @@ sealed class StageEffects : IDisposable
     {
         foreach (var playing in _playing.Where(playing => playing.Fighter == fighter && playing.Name == name && playing.Lasts).ToList())
             Stop(playing);
+    }
+
+    void End(string fighter, BattleEffect.Status status)
+    {
+        foreach (var name in Stacks(status))
+            End(fighter, name);
     }
 
     void EndAll(string fighter)
@@ -401,9 +418,10 @@ sealed class StageEffects : IDisposable
             else
             {
                 _time += seconds;
-                if (Lasts && _time >= _effect.Repeats)
+                // (Added up, a whole number of frames may come out a hair short: the last picture would be over and the first not there yet.)
+                if (Lasts && _time >= _effect.Repeats - 1e-6)
                 {
-                    _time = _effect.RepeatsFrom + (_time - _effect.Repeats) % (_effect.Repeats - _effect.RepeatsFrom);
+                    _time = _effect.RepeatsFrom + Math.Max(0, _time - _effect.Repeats) % (_effect.Repeats - _effect.RepeatsFrom);
                     _begun.RemoveWhere(part => part.At >= _effect.RepeatsFrom);
                 }
             }

@@ -1,0 +1,104 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.shard": 1,
+    "particle.sphere": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "shards",
+      "every": 0.07,
+      "size": 2.3,
+      "place": [
+        0,
+        0.95,
+        0.6
+      ],
+      "colours": {
+        "ice": "#bfe4f2",
+        "white": "#ffffff",
+        "shade": "#7db4d0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.1,
+      "colour": "#ffffff",
+      "share": 0.9,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.1,
+      "lasts": 0.25,
+      "colour": "#cfeaf5",
+      "share": 0.5,
+      "eases": 0.3
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.5
+        },
+        "startColor": "#ffffff",
+        "endColor": "#7db4d0",
+        "life": {
+          "min": 0.4,
+          "max": 0.8
+        },
+        "size": {
+          "min": 0.08,
+          "max": 0.18
+        },
+        "speed": {
+          "min": 1.6,
+          "max": 4
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.5
+        },
+        "gravity": [
+          0,
+          -9,
+          0
+        ],
+        "fadeOut": 0.2,
+        "outlineWidth": 1.4,
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -300,
+          "max": 300
+        }
+      },
+      "burst": 14,
+      "rate": 0,
+      "lasts": 0,
+      "place": [
+        0,
+        0.9,
+        0.6
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.08,
+  "stillFor": 0.5
+}

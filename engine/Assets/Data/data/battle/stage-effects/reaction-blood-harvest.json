@@ -1,0 +1,146 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "cut",
+      "every": 0.05,
+      "size": 2.0,
+      "place": [
+        0,
+        1.0,
+        0.75
+      ],
+      "colours": {
+        "paper": "#f3dfe2",
+        "shade": "#d2163a"
+      },
+      "angle": 20
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.06,
+      "drawing": "torn",
+      "every": 0.07,
+      "size": 1.3,
+      "place": [
+        0,
+        1.05,
+        0.6
+      ],
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.14,
+      "drawing": "bead",
+      "every": 0.5,
+      "size": 0.6,
+      "place": [
+        0.25,
+        1.25,
+        1.0
+      ],
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      },
+      "moves": [
+        5.2,
+        0.1,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.24,
+      "drawing": "bead",
+      "every": 0.5,
+      "size": 0.72,
+      "place": [
+        0.25,
+        1.0,
+        1.0
+      ],
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      },
+      "moves": [
+        5.2,
+        0.1,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.34,
+      "drawing": "bead",
+      "every": 0.5,
+      "size": 0.5,
+      "place": [
+        0.25,
+        1.4,
+        1.0
+      ],
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      },
+      "moves": [
+        5.2,
+        0.1,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.44,
+      "drawing": "bead",
+      "every": 0.5,
+      "size": 0.6,
+      "place": [
+        0.25,
+        1.1,
+        1.0
+      ],
+      "colours": {
+        "blood": "#d2163a",
+        "dark": "#6e0b22"
+      },
+      "moves": [
+        5.2,
+        0.1,
+        0
+      ]
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.04,
+      "lasts": 0.3,
+      "colour": "#d2163a",
+      "share": 0.6,
+      "eases": 0.2
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.34,
+      "lasts": 0.4,
+      "colour": "#a99bb0",
+      "share": 0.4,
+      "eases": 0.3
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.6
+}

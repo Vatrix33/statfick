@@ -1,0 +1,163 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.09,
+      "size": 2.3,
+      "place": [
+        0,
+        1.05,
+        -0.5
+      ],
+      "rounds": 2,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "gust",
+      "every": 0.05,
+      "size": 2.0,
+      "place": [
+        0,
+        1.05,
+        0.6
+      ],
+      "colours": {
+        "shade": "#8fd0ab",
+        "paper": "#f4fbef"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "gust-behind",
+      "every": 0.05,
+      "size": 2.0,
+      "place": [
+        0,
+        1.05,
+        -0.55
+      ],
+      "colours": {
+        "shade": "#8fd0ab",
+        "paper": "#f4fbef"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.16,
+      "drawing": "tongue",
+      "every": 0.08,
+      "size": 0.8,
+      "place": [
+        -0.5,
+        0.95,
+        0.7
+      ],
+      "rounds": 2,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      },
+      "moves": [
+        -1.5,
+        0.25,
+        0
+      ],
+      "angle": -62
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.16,
+      "drawing": "tongue",
+      "every": 0.08,
+      "size": 0.8,
+      "place": [
+        0.5,
+        0.95,
+        0.7
+      ],
+      "rounds": 2,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      },
+      "moves": [
+        1.5,
+        0.25,
+        0
+      ],
+      "angle": 62
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.26,
+      "drawing": "tongue",
+      "every": 0.08,
+      "size": 0.6,
+      "place": [
+        -0.4,
+        1.45,
+        0.7
+      ],
+      "rounds": 2,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      },
+      "moves": [
+        -1.2,
+        0.5,
+        0
+      ],
+      "angle": -48
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.26,
+      "drawing": "tongue",
+      "every": 0.08,
+      "size": 0.6,
+      "place": [
+        0.4,
+        1.45,
+        0.7
+      ],
+      "rounds": 2,
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b"
+      },
+      "moves": [
+        1.2,
+        0.5,
+        0
+      ],
+      "angle": 48
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.5,
+      "colour": "#f39a2b",
+      "share": 0.6,
+      "eases": 0.25
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.6
+}

@@ -48,16 +48,7 @@ public sealed partial class ItemRules
         ForgeWeaponItem { Forged: { } forged } => forged.TypeName,
         ForgeArmorItem { Forged: { } forged } => forged.TypeName,
         ForgeRuneItem rune when item.Category == "rune" => rune.KindName,
-        _ => item.Consumable is { } consumable ? ConsumableUse(consumable) : ItemTypeLabel(item.Type),
-    };
-
-    /// <summary>What a consumable is used as: "Potion", "Poison", "Trap", and Camping Supplies' "Supplies".</summary>
-    static string ConsumableUse(ItemConsumable consumable) => consumable.Use switch
-    {
-        ItemConsumable.Potion => "Potion",
-        ItemConsumable.Poison => "Poison",
-        ItemConsumable.Trap => "Trap",
-        _ => "Supplies",
+        _ => item.Consumable is { } consumable ? ConsumableKind(consumable) : ItemTypeLabel(item.Type),
     };
 
     /// <summary>The old <c>itemCategoryLabel</c> (3745–3751).</summary>
@@ -72,12 +63,26 @@ public sealed partial class ItemRules
         _ => "Armor",
     };
 
-    /// <summary>What a consumable is called in its details (4501): "Poison", "Potion", else "Consumable" (a trap, camping supplies).</summary>
+    /// <summary>
+    /// What a row of the pack and of the catalogue calls an item: its category and its kind, or the one word both are ("Ingredient",
+    /// "Artifact", "Key Item"; GM6-74: the old rows said it twice).
+    /// </summary>
+    public static IReadOnlyList<string> ItemWords(GameItem item)
+    {
+        var (category, kind) = (ItemCategoryLabel(item.Category), ItemKindLabel(item));
+        return kind == category ? [category] : [category, kind];
+    }
+
+    /// <summary>
+    /// What a consumable is called in the rows (GM6-65) and in its details (4501): what it is used as, "Potion", "Poison", "Trap", and
+    /// Camping Supplies' "Supplies" (GM6-75: the old details called the last two "Consumable").
+    /// </summary>
     public static string ConsumableKind(ItemConsumable consumable) => consumable.Use switch
     {
-        ItemConsumable.Poison => "Poison",
         ItemConsumable.Potion => "Potion",
-        _ => "Consumable",
+        ItemConsumable.Poison => "Poison",
+        ItemConsumable.Trap => "Trap",
+        _ => "Supplies",
     };
 
     /// <summary>How a consumable is used, its details' first line (4497–4500).</summary>

@@ -1,0 +1,29 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "back",
+          "outline": "M0 -49 A49 49 0 1 1 0 49 A49 49 0 1 1 0 -49 Z"
+        },
+        {
+          "colour": "dark",
+          "outline": "M0 -41 L22 -17 L22 17 L0 41 L-22 17 L-22 -17 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-2.5 -31 L-2.5 31 L-16 14.5 L-16 -14.5 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M3 -31 L16 -14.5 L16 14.5 L3 31 Z"
+        }
+      ]
+    }
+  ]
+}

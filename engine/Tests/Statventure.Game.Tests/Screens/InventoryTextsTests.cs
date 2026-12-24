@@ -99,6 +99,12 @@ public partial class InventoryTextsTests
         Flush();
     }
 
+    /// <summary>The old rows' words with one said twice ("Ingredient · Ingredient", an artifact's, a key item's) said once, as the port's do (GM6-74); how many rows said one twice.</summary>
+    static (string List, int Twice) SaidOnce(string old) => (TwiceInARow().Replace(old, "$1"), TwiceInARow().Count(old));
+
+    [GeneratedRegex("(<span>\n\"(Ingredient|Artifact|Key Item)\"\n</span>\n)<span>\n\"· \\2\"\n</span>\n")]
+    private static partial Regex TwiceInARow();
+
     static string Quote(string text) => "\"" + text.Replace("\\", "\\\\").Replace("\"", "\\\"") + "\"";
 
     /// <summary>The first line where two canonical texts part, with a few lines around it (none: equal).</summary>
@@ -175,16 +181,19 @@ public partial class InventoryTextsTests
         var cases = Part("list").ToList();
         Assert.Equal(35, cases.Count);
         using var window = new Window();
-        var problems = new List<string>();
+        var (problems, twice) = (new List<string>(), 0);
         foreach (var (input, output) in cases)
         {
             window.Open(input);
             var count = window.S.Q("#inventory-count").TextContent;
             if (count != output.GetProperty("count").GetString())
                 problems.Add($"{input}: the count {count}, the old {output.GetProperty("count").GetString()}");
-            if (Difference(output.GetProperty("list").GetString()!, Canon(window.List.Children)) is { } difference)
+            var (old, said) = SaidOnce(output.GetProperty("list").GetString()!);
+            twice += said;
+            if (Difference(old, Canon(window.List.Children)) is { } difference)
                 problems.Add($"{input}: {difference}");
         }
+        Assert.Equal(34, twice);
         Assert.True(problems.Count == 0, $"{problems.Count} of {cases.Count} lists differ:\n" + string.Join("\n\n", problems.Take(5)));
     }
 
@@ -270,14 +279,14 @@ public partial class InventoryTextsTests
             Assert.Equal(output.GetProperty("statusClass").GetString(), status.GetAttribute("class"));
             Assert.Equal(output.GetProperty("favourites").EnumerateArray().Select(f => f.GetString()!), window.S.Session.Current!.Hero!.GearOrEmpty.Favourites);
             Assert.Equal(Text(output, "focused"), window.S.Document.FocusedElement?.GetAttribute("data-favorite-item"));
-            Assert.Null(Difference(output.GetProperty("list").GetString()!, Canon(window.List.Children)));
+            Assert.Null(Difference(SaidOnce(output.GetProperty("list").GetString()!).List, Canon(window.List.Children)));
         }
     }
 
     /// <summary>
     /// The potions' Use, in packs of heroes who gain something from all, from none, from some, and one drunk (GM6 step B5). What the
     /// port says otherwise: no Use for the three cures (GM6-12), that nothing heals an undead (fault A 5), "Consumable · Potion"
-    /// (GM6-65), and a Use that would do nothing says why when it is pressed (GM6-62).
+    /// (GM6-65), a word once in a row (GM6-74), and a Use that would do nothing says why when it is pressed (GM6-62).
     /// </summary>
     [Fact]
     public void APotionIsUsedAsInTheOldPack()
@@ -307,8 +316,8 @@ public partial class InventoryTextsTests
                 cures++;
                 return "";
             });
-            // Its kind is what it is used as (GM6-65); a Use that would do nothing can be pressed (GM6-62).
-            old = OldKind().Replace(old, match =>
+            // A word is said once (GM6-74); a consumable's kind is what it is used as (GM6-65); a Use that would do nothing can be pressed (GM6-62).
+            old = OldKind().Replace(SaidOnce(old).List, match =>
             {
                 kinds++;
                 return $"{match.Groups[1].Value}{ItemRules.ItemKindLabel(ItemRulesTests.Rules.GetOrUnavailable(match.Groups[2].Value))}\"";

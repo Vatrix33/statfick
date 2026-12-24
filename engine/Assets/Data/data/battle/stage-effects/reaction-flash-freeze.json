@@ -1,0 +1,144 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.disc": 1,
+    "particle.sphere": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "snow-star",
+      "every": 0.13,
+      "size": 2.7,
+      "place": [
+        0,
+        1.05,
+        -0.55
+      ],
+      "colours": {
+        "white": "#ffffff"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.05,
+      "drawing": "ice-grows",
+      "every": 0.07,
+      "size": 1.2,
+      "place": [
+        0,
+        0.55,
+        0.6
+      ],
+      "colours": {
+        "ice": "#bfe4f2",
+        "white": "#ffffff",
+        "shade": "#7db4d0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.19,
+      "drawing": "ice",
+      "every": 0.125,
+      "size": 1.2,
+      "place": [
+        0,
+        0.55,
+        0.6
+      ],
+      "colours": {
+        "ice": "#bfe4f2",
+        "white": "#ffffff",
+        "shade": "#7db4d0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.69,
+      "drawing": "shards",
+      "every": 0.08,
+      "size": 1.9,
+      "place": [
+        0,
+        0.8,
+        0.65
+      ],
+      "colours": {
+        "ice": "#bfe4f2",
+        "white": "#ffffff",
+        "shade": "#7db4d0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.14,
+      "colour": "#ffffff",
+      "share": 0.95,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.14,
+      "lasts": 0.6,
+      "colour": "#cfeaf5",
+      "share": 0.75,
+      "eases": 0.2
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.disc"
+        },
+        "startColor": "#ffffff",
+        "endColor": "#bfe4f2",
+        "life": {
+          "min": 0.5,
+          "max": 0.9
+        },
+        "size": {
+          "min": 0.06,
+          "max": 0.11
+        },
+        "speed": {
+          "min": 0.8,
+          "max": 2
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.6
+        },
+        "gravity": [
+          0,
+          -2,
+          0
+        ],
+        "fadeOut": 0.4,
+        "outlineWidth": 1.4
+      },
+      "burst": 12,
+      "rate": 0,
+      "lasts": 0,
+      "place": [
+        0,
+        1.1,
+        0.6
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.6
+}

@@ -87,7 +87,7 @@ public class StageEffectsTests(GpuFixture gpu)
 
     static BattleEvent[] Struck(string by, string whom, bool critical = false) => [new AttackBegan(by, whom, 3), new StrikeLanded(by, whom, Blade, false, critical), new HpLost(whom, 5, 0, null, Something, by)];
 
-    static TimedEffect Status(string id) => new($"status:{id}", id, new BattleEffect.Status(id, BattleElementsRecordTests.Game.Statuses[id], 1, 1, 0, []));
+    static TimedEffect Status(string id, int stacks = 1) => new($"status:{id}", id, new BattleEffect.Status(id, BattleElementsRecordTests.Game.Statuses[id], stacks, 1, 0, []));
 
     static (Vector4 Colour, float Share) TintOf(StagedBattle b, string id) => b.Figures.Of(id)!.Actor.Tint;
 
@@ -105,11 +105,9 @@ public class StageEffectsTests(GpuFixture gpu)
         Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning")), new EffectBegan("enemy-1", Status("chilled")),
             new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "no-such-reaction", "Of a mod's"), ["burning"], 0)]);
         Until(b, () => On(b, "enemy-1").Contains("hit"));
-        // (The first status has its look and its icon, the second waits for them; a reaction without one is named all the same.)
-        Assert.Contains("status-burning", On(b, "enemy-1"));
-        var looks = StageEffectRecordTests.Read<StageEffect>("stage-effects").Keys;
-        Assert.All(On(b, "enemy-1"), name => Assert.Contains(name, looks));
-        Assert.Equal(looks.Contains("status-chilled") ? 2 : 1, Qa(b, ".battle-status.is-drawn svg").Count);
+        // (A reaction without one is named all the same.)
+        Assert.Equal(["hit", "status-burning", "status-chilled"], On(b, "enemy-1").Order());
+        Assert.Equal(2, Qa(b, ".battle-status.is-drawn svg").Count);
         Assert.Equal("Of a mod's", Assert.Single(Qa(b, ".float-reaction")).TextContent);
         Rest(b);
     }
@@ -314,6 +312,84 @@ public class StageEffectsTests(GpuFixture gpu)
         Until(b, () => b.Figures.Effects.Count > 0);
         b.Figures.Clear();
         Assert.Equal(0, b.Figures.Effects.Count);
+    }
+
+    [Fact]
+    public void EachFurtherStackOfAStatusIsSeenBesideTheFirst()
+    {
+        using var data = Data(("status-exposed", Again(.5, Seen())), ("status-exposed-2", Again(.5, Seen())), ("status-exposed-3", Again(.5, Seen())), ("status-cracked", Again(.5, Seen())), ("status-cracked-3", Again(.5, Seen())));
+        using var b = Fought(data);
+        string[] Bearing(params TimedEffect[] effects)
+        {
+            b.S.Battle.Find("enemy-1")!.Effects = effects;
+            b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+            return On(b, "enemy-1");
+        }
+        Assert.Equal(["status-exposed"], Bearing(Status("exposed")));
+        // With its event; what was seen already goes on as it was.
+        var first = Assert.Single(Nodes(b));
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("exposed", 3)];
+        Report(b, [new EffectBegan("enemy-1", Status("exposed", 3)), .. Struck("player", "enemy-2")]);
+        Until(b, () => On(b, "enemy-1").Length > 1);
+        Assert.False(b.Stage.Idle);
+        Assert.Equal(["status-exposed", "status-exposed-2", "status-exposed-3"], On(b, "enemy-1"));
+        Assert.Contains(first, Nodes(b));
+        // All of it goes with its event.
+        b.S.Battle.Find("enemy-1")!.Effects = [];
+        Report(b, [new EffectCured("enemy-1", Status("exposed", 3), Something), .. Struck("player", "enemy-2")]);
+        Until(b, () => On(b, "enemy-1").Length == 0);
+        Assert.False(b.Stage.Idle);
+        Rest(b);
+        // At rest what the battle knows counts, fewer stacks too; a stack without an entry adds nothing.
+        Assert.Equal(["status-exposed", "status-exposed-2"], Bearing(Status("exposed", 2)));
+        Assert.Equal(["status-exposed"], Bearing(Status("exposed")));
+        Assert.Equal(["status-cracked"], Bearing(Status("cracked", 2)));
+        Assert.Equal(["status-cracked", "status-cracked-3"], Bearing(Status("cracked", 3)));
+    }
+
+    [Fact]
+    public void AStatusActsWhereItHurtsHealsOrCostsSomething()
+    {
+        using var data = Data([.. new[] { "bleeding", "blessed", "shocked", "frozen", "chilled" }.Select(id => ($"status-{id}-acts", Once(Seen())))]);
+        using var b = Fought(data, companions: 1);
+        // What is seen of these events, whoever it is seen on.
+        string[] Of(params BattleEvent[] events)
+        {
+            Report(b, events);
+            List<string> seen = [];
+            for (var i = 0; i < 40; i++, b.H.Frame())
+                seen.AddRange(new[] { "player", "ally-1", "enemy-1" }.SelectMany(id => On(b, id).Select(name => $"{id}: {name}")));
+            Rest(b);
+            Until(b, () => b.Figures.Effects.Count == 0);
+            return [.. seen.Distinct().Order()];
+        }
+        Cause From(string id) => new(CauseKind.Effect, $"status:{id}", id);
+        // Healed by a status.
+        Assert.Equal(["ally-1: status-blessed-acts"], Of(new HpRestored("ally-1", 4, From("blessed"), null)));
+        // Whoever drinks of what a status took from another isn't hurt by it; one who is healed of another cause besides is.
+        Assert.Equal(["enemy-1: status-bleeding-acts"], Of(new HpLost("enemy-1", 4, 0, "blood", From("bleeding"), "player"), new HpRestored("player", 2, From("bleeding"), "player")));
+        Assert.Equal(["ally-1: status-blessed-acts", "enemy-1: status-bleeding-acts"], Of(new HpLost("enemy-1", 4, 0, "blood", From("bleeding"), "player"), new HpRestored("ally-1", 2, From("blessed"), null)));
+        // A shock that goes with an Action Point, a stun that goes with the turn: from the one who pays.
+        Assert.Equal(["enemy-1: status-shocked-acts"], Of(new EffectEnded("enemy-1", Status("shocked")), new ActionPointsLost("enemy-1", 1, ActionPointLoss.Shock)));
+        Assert.Equal(["enemy-1: status-frozen-acts"], Of(new EffectEnded("enemy-1", Status("frozen")), new TurnLost("enemy-1")));
+        // Without that nothing is seen: it cost nothing, something else did, somebody else paid, or it has no cost. (A lost turn ends its beat: it comes last.)
+        Assert.Empty(Of(new EffectEnded("enemy-1", Status("shocked"))));
+        Assert.Empty(Of(new EffectEnded("enemy-1", Status("shocked")), new ActionPointsLost("enemy-1", 1, ActionPointLoss.Roots)));
+        Assert.Empty(Of(new EffectEnded("enemy-1", Status("shocked")), new ActionPointsLost("player", 1, ActionPointLoss.Shock), new TurnLost("enemy-1")));
+        Assert.Empty(Of(new EffectEnded("enemy-1", Status("frozen")), new ActionPointsLost("enemy-1", 1, ActionPointLoss.Shock), new TurnLost("player")));
+        Assert.Empty(Of(new EffectEnded("enemy-1", Status("chilled")), new ActionPointsLost("enemy-1", 1, ActionPointLoss.Shock), new TurnLost("enemy-1")));
+    }
+
+    [Fact]
+    public void WhatLastsIsSeenInEveryFrameFromOneEndToTheNext()
+    {
+        using var data = Data(("status-burning", Again(.3, Seen())), ("status-soaked", Again(.6, Seen(every: .2))), ("status-chilled", Again(1.44, Seen(every: .08), Seen(at: .24, every: .4)) with { RepeatsFrom = .24 }));
+        using var b = Fought(data);
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning"), Status("soaked"), Status("chilled")];
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        for (var i = 0; i < 400; i++, b.H.Frame())
+            Assert.All(Nodes(b), effect => Assert.Single(Pictures(effect)));
     }
 
     [Fact]

@@ -1705,7 +1705,7 @@ from the steps, the same day).
 
 - GM5-57 to GM5-121 **The questions of the night, answered on 2026-12-24** (a page with all of them): as built, except sixteen. An enemy goes by its name in the log, not "Enemy 1"
   (GM5-97, replaces GM5-14's example), and its healing has numbers (GM5-102); mannequins until GM9 (GM5-94); a pure side view (GM5-86); in a crowd only the names that matter (GM5-87);
-  "Victory" for 1.4 s (GM5-91); a clip for somebody raised (GM5-92); a Sparkling enemy glows (GM5-93); the enemies' faces the other way (GM5-95); "Mira's turn" (GM5-69); a grey button names
+  "Victory" for 1.4 s (GM5-91); a clip for somebody raised (GM5-92); a Sparkling enemy glows (GM5-93); the enemies' faces the other way (GM5-95; since GM5-124 both sides'); "Mira's turn" (GM5-69); a grey button names
   the class or skill (GM5-74); enemies without spells never drink Mana (GM5-78); World Saver's shield ends with its hero (GM5-61); a running skill can be stopped, free (GM5-62); a guard's
   knock (GM5-116) and the traps by kind (GM5-117) are heard.
 - GM5-105 **A battle's looks: A, drawn.** GM5-112 **Its 33 sounds: the recommended one each.**
@@ -2129,8 +2129,8 @@ replaced).
   figures' new look".)
 - GM10-2 **Ambient sound on the stages** (GM1-6): (a) a quiet ambience per biome (wind, rain, birds,
   surf, embers) [recommended]; (b) none, the battle theme only.
-- **To keep in mind (GM5-97, 2026-12-24):** whoever makes an encounter numbers enemies of one name ("Bandit 1", "Bandit 2") as `TestEnemies` does: the log, the plates and the turn list
-  tell them apart by nothing else.
+- **To keep in mind (GM5-133, 2026-12-24):** whoever makes an encounter gives its enemies their plain names, several of one name too: the battle numbers them itself ("Bandit 1", "Bandit 2"), with whoever is
+  called later. With numbers of its own they would be different names: no "×3" in the log's first line, and one called later would be "Bandit" beside "Bandit 1".
 
 ## GM11 Companions and the Adventurers Guild
 

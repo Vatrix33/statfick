@@ -139,8 +139,8 @@ Two asked before the night of 2026-12-23, for the stage (step C4) and the Chalic
   at once included, as built (GM5-P17). (The question described the bleeding as one of later turns; the user was told what it is right after.)
 
 **The questions of the night of 2026-12-24, answered the same day.** In the night each was built as the first option ("Use my pick for now"); then the user went through a page with
-all of them: "All as built, except: …", and for the pages with the looks and the sounds "take recommended". The last column has the answer. **What is "changed" is decided, not built yet**
-("What the answers change", below the table):
+all of them: "All as built, except: …", and for the pages with the looks and the sounds "take recommended". The last column has the answer. What is "changed" was built the same day,
+but for what is still open in "What the answers change", below the table:
 
 | | Question (step) | Built in the night | The others | Where | The user, 2026-12-24 |
 | --- | --- | --- | --- | --- | --- |
@@ -182,7 +182,7 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-92 | A fighter raised | stands at once | a clip of its own (new: Blender) · it fades in standing | `StageFigure.Rise` | **changed:** a clip of its own (Blender, on the PC); until then at once |
 | GM5-93 | A Sparkling enemy | the old motes and golden name; no glow | a golden glow or ring as well (with D1's sample) | `game.css`, `StageFigures` | **changed:** a golden glow as well (in the drawn manner, seen on a sample first) |
 | GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks.Of` | **changed:** mannequins |
-| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.LightOf` | **changed:** the enemies the other way |
+| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.LightOf` | **changed:** the enemies the other way; since GM5-124 both sides swapped |
 | GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` | as built |
 | GM5-97 | Who an enemy is in the log. (GM5-14's example says "Enemy 1", as the old log did; its plate, the turn list and the window say "Bandit Captain".) | "Enemy 1", as decided. **Recommended now that the names stand beside it:** the plate's name | both, "Bandit Captain (Enemy 1)" | `BattleStory.Named` | **changed:** its name, "Bandit Captain" (this replaces GM5-14's "Enemy 1") |
 | GM5-98 | What a barrier keeps off | told: "5 damage (8 absorbed)" | only what got through, as before | `BattleStory.Notes` | as built |
@@ -216,15 +216,41 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
   Trap, Frost Glyph, Gravity Well. Smoke: Smoke Trap. (Not a low pull of its own for Gravity Well; not the iron jaw.)
 - **GM5-123 A guarded blow is a little louder than another, by its knock: "Leave it so (Recommended)",** as the critical's layer is. (Not the weapon's own hit half as loud under it.)
 
+**Fifteen that came up while the answers were built (asked and answered 2026-12-24, on a page; twelve here).** The user: "All as built, except: GM5-124 b; GM5-133 b; GM6-74 b; GM6-75 b." The third column is what was built before the answer:
+
+| | Question | Built now | The others | Where | The user |
+| --- | --- | --- | --- | --- | --- |
+| GM5-124 | Which way the faces look in the turn list | Enemies to the right, your heroes to the left | Swap both sides: heroes to the right, enemies to the left, as they stand on the stage | `StageFaces.LightOf` | **changed:** both sides swapped, as they stand on the stage |
+| GM5-125 | The button on the character sheet when a companion has their turn | "Mira Fenwick's turn", the full name, as the banner says it | "Mira's turn", only the first name | `BattleTexts.Call` | as built |
+| GM5-126 | Where names in a crowd begin to hide | When the name plates have no room beside each other: from 13 a side in a window 1280 wide, from 15 in a wide one, from 9 in a small one | Always above 12 a side | `BattlePlaces.RoomOf` | as built |
+| GM5-127 | When many of a crowd have fallen | The names stay hidden to the end of the battle | The names come back once there is room | `BattleStage.Render` | as built |
+| GM5-128 | Where a name in a crowd shows up | Under the bars | Above the bars | `battle.css` | as built |
+| GM5-129 | The bars in a very large crowd | As narrow as their room (11 to 17 px at 50 enemies) | All one width, lying over each other | `battle.css` | as built |
+| GM5-130 | Striking somebody who stands further back | The fighter turns toward them, as before | The fighter stays exactly sideways and strikes past them | `StageFigure` | as built |
+| GM5-131 | The mannequins' faces in the turn list, until GM9 | All alike; only the names tell them apart | A colour for each kind of enemy | `StageFaces` | as built |
+| GM5-132 | What a hero summons, until GM9 | Mannequins, like the enemies | People, as before | `StageLooks.Of` | as built |
+| GM5-133 | Two fighters with the same name, for example a summoned Grey Wolf and one that was there already | Both are "Grey Wolf" | **recommended:** Number everybody with the same name: "Grey Wolf 1", "Grey Wolf 2" · Number each side for itself | `Battle.Join` | **changed:** everybody of one name is numbered |
+| GM5-134 | When you stop a running skill yourself | It ends as if it had run out, with everything that comes at its end | It just ends, and nothing more happens · Everything comes, even what only a blow would set off | `Battle.SkillEnds.cs` | as built |
+| GM5-135 | A guarded blow that a barrier soaks up completely | The shield knocks all the same | It knocks only when HP are lost | `Battle.Blows.cs` (`StrikeLanded.Guarded`) | as built |
+
+**Three that came up with the statuses and the reactions (2026-12-24).** The user, after the page with all twenty-four (`statuses-reactions.html`): "All good & recommended".
+
+| | Question | Built now | The others | Where | The user |
+| --- | --- | --- | --- | --- | --- |
+| GM5-136 | How a status shows its stacks | each adds to the drawing: a ring, a crack, an eye, higher ice | a small number on the icon as well · the number alone | `status-<id>-<n>` | as built |
+| GM5-137 | Fire and lightning that reach others (Wildfire, Electrocute) | fly to both sides from the one it happens to | a stroke from them to each one reached: a new kind of part, "to another fighter" (small) | `StagePart` | as built |
+| GM5-138 | A frozen fighter | goes on breathing in the ice | stands still until it breaks: a part that holds a figure (small) | `StagePart` | as built |
+
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
 2. **Done (2026-12-24). The log:** the enemy's name (GM5-97), numbers for every HP it gets back, gives or burns off (GM5-102). `Combat-Log.md` has the sentences.
-3. **Done (2026-12-24). The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
+3. **Done (2026-12-24). The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95; since GM5-124 both sides').
 4. **Done (2026-12-24). Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
 5. **Done (2026-12-24). Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). The kind of skill World Saver needs (GM5-61) is there; GM8 sets it.
 6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
 7. **On the PC:** the clip of somebody raised (GM5-92, Blender).
+8. **Done (2026-12-24). Of the fifteen:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133): "Everybody's name and face".
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -523,8 +549,8 @@ but for the GPU run.
 | --- | --- | --- | --- | --- |
 | **D1** | **Built 2026-12-24; chosen the same day: A, drawn (GM5-105), and on.** Samples: one blow, one status, one reaction, a fall, on the plain stage | M | C4 | yes; the user judges |
 | D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
-| D3 | The twelve statuses on the figures and their icons | L | D1 | yes |
-| D4 | The twelve reactions | L | D1 | yes |
+| **D3** | **Done 2026-12-24, approved the same day.** The twelve statuses on the figures and their icons | L | D1 | yes |
+| **D4** | **Done 2026-12-24, approved the same day.** The twelve reactions | L | D1 | yes |
 | **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), and in the game; four more the same day (GM5-116, GM5-117), 37** | L | C4 | made here, approved by ear on a real device |
 
 ### Wave E: the end
@@ -1465,7 +1491,7 @@ events that are seen now, and of all that was reported before them; `ShowAll()` 
 **Checked:**
 
 - `BattleStoryTests`: the table, letter by letter, and with it that every event has a sentence or a reason.
-- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 52,205 of 53,095 lines are the same; the test counts every
+- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 52,201 of 53,095 lines are the same; the test counts every
   other one by its reason. No line of theirs has an id, "You attacks", "1 turns" or "a 80" in it.
 - `BattleLogTests`: what comes when, toasts, history, pin, keyboard, no work in a frame where nothing comes; and the log beside
   C1's captures (`toasts`, `log-open`, `log-pinned`, `small-window`) with the old lines put in: every element within 0.05 px.
@@ -1524,7 +1550,7 @@ A summon that goes home fades at once.
   All who are due fade together; whoever is due meanwhile, after them.
 - *What can't be shown costs only itself:* gear that doesn't fit, a look that is refused, data without figures: a line in the log, and
   the fighter stands as its plate, the faces as initials.
-- *Faces:* stills like the sheet's portrait, the enemies' the other way (GM5-95), six a frame, one for each figure, given back with the battle.
+- *Faces:* stills, each looking as its fighter stands on the stage, the enemies' to the left as the sheet's portrait (GM5-124), six a frame, one for each figure, given back with the battle.
 
 **Seams:**
 
@@ -1580,7 +1606,7 @@ fighter's number: the sex of the preset that stood there before, slender, averag
 - *Colours:* the pictures' warm grey, with the newer models' lines and shadows. What it holds keeps its own colours and lines.
 - Gear shows as on everybody: the sword and the shield that stand in for every weapon and shield (`WornGear`); armour doesn't show.
 
-**The faces** (GM5-95). `StageFaces.LightOf`: the heroes' as the sheet's portrait, the enemies' turned to the other side, lit by the sun from there
+**The faces** (GM5-95, GM5-124). `StageFaces.LightOf`: the enemies' as the sheet's portrait, the party's turned to the other side, lit by the sun from there
 (`PortraitLight.SunMirrored`; in the sun as it is their faces would lie in the shade). Turned, not mirrored. A mannequin's is its own head (from .87 of its height on).
 
 **The names in a crowd** (GM5-87). `BattlePlaces.RoomOf` says how much room a plate has beside its neighbour's in the two rows more than eight stand in. Under
@@ -1665,7 +1691,7 @@ Four samples: a blow (hit, critical, miss), a status (Burning), a reaction (Stea
 | `Screens/Battle/StageDrawings` | the drawings as flat models, lined with ink as the figures are |
 
 **One more is a file more.** The player goes by the entry's name: `hit`, `critical`, `miss`, `fall`, `fades` (an enemy goes), `lies` (a hero lies there),
-`status-<id>` (while it lasts; its `icon` stands over the fighter), `status-<id>-acts` (it hurts or heals), `reaction-<id>` (its name floats besides).
+`status-<id>` (while it lasts; its `icon` stands over the fighter), `status-<id>-acts` (it hurts, heals, or goes with what it cost), `status-<id>-<n>` (what the n-th stack adds), `reaction-<id>` (its name floats besides).
 `hit-<attack>` (`hit-stab`, `hit-swing`: the clip's name) goes before `hit`, for critical ones as well. Without an entry nothing is seen.
 
 **Parts:** *Drawn* (a drawing: size, place, turn, movement, growth, how long each picture is seen, how often around; ink line, glow, lying on the ground),
@@ -1696,6 +1722,55 @@ noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of 
 **Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
 effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
 warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (two only after their tests were made stricter); that a battle asks for every sound with a patch couldn't show before there was one; its test came with the sounds.
+
+### Steps D3 and D4: the statuses and the reactions (2026-12-24, approved the same day)
+
+Every status and every reaction of the game has its look, all in the manner chosen (GM5-105, drawn). They are on; the user has seen them all on a page (`statuses-reactions.html`, numbered 1 to 24:
+the statuses in the game's order without Burning, then the reactions in theirs). One proposal each: "All good & recommended". A change is a change of a file.
+
+**Data only, but for three rules of the player** (`StageEffects`):
+
+| Rule | Why |
+| --- | --- |
+| `status-<id>-2`, `status-<id>-3`: what each further stack adds, seen beside the first | Exposed, Cracked, Chilled and Hexed have stacks. No new field: a file more. A stack without a file adds nothing |
+| `status-<id>-acts` also when a status goes with what it cost: the Action Point of a shock (`ActionPointLoss.Shock`), the turn of a stun (`TurnLost`) | Shocked and Frozen do nothing else at a turn. Whoever stands fast loses neither, and nothing is seen |
+| Whoever drinks of what a status took from another shows nothing | Bleeding heals whoever caused it, with the same cause: they would have bled as well |
+
+And a mend: what lasts could be gone for one frame between its end and its beginning (the time added up came out a hair short).
+
+**The statuses.** Shape first, colour second. Each has a place of its own on the body, so that three or four fit on one fighter:
+
+| Where | Which |
+| --- | --- |
+| at the feet, on the ground | Soaked's puddle, Chilled's ice (stack 2 higher, behind), Rooted, Frozen's crystals (before and behind) |
+| round the legs | Off-Balance's wind |
+| on the body | Cracked (one crack a stack: chest, thigh, hip), Bleeding's three cuts at the hip, close together (a body from the side is no wider) |
+| behind the body | Burning, Blessed's sun (at the head), Frozen |
+| beside the head | Hexed's eyes (one a stack) |
+| in a ring round the body | Exposed's wedges (one ring a stack), Shocked's strokes (large ones for a moment, a small spark in between) |
+| falling past it | Soaked's drops, Chilled's flakes, Withered's leaves; Blessed's lights rise: only what is good goes up |
+
+**What gives way:** the figure's colour is the strongest tint alone: Frozen .8, Withered .5, Chilled .3 to .6, Soaked and Shocked .3, Hexed .28, Cracked .22, Exposed .16, Bleeding .15, Blessed .12.
+What stands in front (z .9) covers what lies on the body.
+
+**The icons:** harm on paper, the good one gold on dark green. Read at 21 and 34.65 px.
+
+**The reactions** are over in 0.6 to 1.1 s (a test holds them under 1.5). Those that reach others (Wildfire, Electrocute) throw their fire and sparks to both sides on the one it happens to; the
+others are seen to get the status, or their number. Blood Harvest's drops fly toward whoever struck (X), as far as 2.6 m; not to their very place.
+
+**For whoever draws the next ones:** a shape's own lines mustn't cross (its triangles come out as a tangle: the flakes did). The ink is as thick on a small drawing as on a large one:
+below a third of a metre it eats the shape. What lies on the body like a crack goes without ink (`ink: false`) with its own dark line and one light edge.
+
+**Limits:** a part hangs on the figure's place, not on a bone: cracks and cuts stay upright while the body leans into a blow. A frozen figure still breathes. Nothing is drawn between two fighters.
+
+**Cost** (`BattleLooksFilms.Costs`: sixteen fighters, on the processor's Vulkan of a cloud machine under load): all of them burning costs the player's own work 0.03 ms a frame and 0.7 KB; four statuses each
+(64 lasting effects, 899 items instead of 306) 0.05 to 0.07 ms and 2.1 KB. The scene's own preparation stays at 1.3 to 2.1 ms with or without them. What the GPU needs wasn't measured on a real one.
+
+**Checked:** `StageEffectRecordTests` holds the list to the game's own statuses and reactions (a look and an icon for each status, a file for each further stack and none above the most, `-acts` just where a
+status hurts, heals or costs something, a reaction over in under 1.5 s, no drawing unused); 19 broken entries, all noticed. `StageEffectsTests`: three new facts (stacks, what acts, no empty frame in what
+lasts); 18 mutations of the player, all noticed. Every film was looked at in single frames (the reactions' twenty a second, the statuses' five to ten), by day; the walls of many fighters by day and by night, and stills in the pure side view.
+`BattleLooksFilms.Elements` takes the films again: `STATVENTURE_BATTLE_LOOKS=<folder>` and `STATVENTURE_BATTLE_LOOKS_ONLY=<pattern>` with `s-<status>`, `r-<reaction>`, `c-<several>`, `w-<wall>`, `icons`;
+`costs` measures. With the final stage (side view, mannequins) of the same day: 600 tests on lavapipe, all passed.
 
 ### Step D5: the battle's sounds (2026-12-24; chosen the same day: `a` everywhere)
 
@@ -1773,8 +1848,8 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 **In the log** (`BattleStory.cs`; every sentence: `Combat-Log.md`):
 
 - **Names** (GM5-97): an enemy has the name that stands on its plate, in the turn list and in the window: "You attack Bandit Captain with Longsword: 23 damage."
-  `Named` says it for everybody but the hero, who stays "You". Several alike: whoever makes the battle numbers them ("Bandit 1", "Bandit 2", "Bandit 3":
-  `TestEnemies`, later GM9), and "Combat begins against Bandit ×3." folds them. Somebody summoned is "Grey Wolf", the second of its side "Grey Wolf 2" (`Summon`).
+  `Named` says it for everybody but the hero, who stays "You". Several alike have numbers, which the battle gives them (GM5-133,
+  "Everybody's name and face"), and "Combat begins against Bandit ×3." folds them.
 - **Grammar:** names stand without an article, as on the plates (none of the bestiary's 174 begins with one). The possessive is always "'s", after an s too
   ("Goblin Boss's turn"), as the game writes elsewhere. A name with a comma in it (six in the bestiary) is closed by one inside a sentence: "Gaian, Avatar of the Land,
   attacks you", but "You attack …, Avatar of the Land: 5 damage", "…, Avatar of the Land's turn". `Named` marks such a name, `Closed` sets the comma or leaves it.
@@ -1803,9 +1878,9 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 **Checked:**
 
 - `BattleStoryTests` letter by letter, with a boss whose name ends in s and one with a comma in its name in every kind of place.
-- `OldStoryTests`: "Enemy N" of the old log is that very fighter's name now, so the names are compared too. 52,205 of 53,095 old lines are the same (51,355 before, when
+- `OldStoryTests`: "Enemy N" of the old log is that very fighter's name now, so the names are compared too. 52,201 of 53,095 old lines are the same (51,355 before, when
   a summon's name and an enemy's hidden HP were reasons of their own); 230 more are the same but for the number they now have, named and counted (GM5-102), and only a line that hid its
-  HP may differ so. The other 660 by their reasons, the four lines that the hidden HP had covered under their own.
+  HP may differ so. The other 664 by their reasons ("the first of one name has its number too", GM5-133, four of them), the four lines that the hidden HP had covered under their own.
 - `OldMindTests`: the same 1,318 of 1,414 choices as before, as nobody lacks Mana in a recorded fight; a scene by hand shows the difference and its reason (GM5-78).
 - `BattleSkillEndsTests` (stopping, the fall, going home), `BattleSkillsTests.WhoForbidsIt`, `MindTests`, `JudgementTests`, `ClassRecordTests` (the version), `BattleTextsTests`, `BattleScreenTests`.
 - The battle's pictures against Chromium: the three whose log lines changed captured again (`battle-log-dark`, `battle-reaction-dark`, `battle-statuses-light`).
@@ -1813,6 +1888,45 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 - Run with this step: 1,002 of the battle's rules, screen, stage and log and of the game's pictures; 556 of the records, packs, mods and rules.
 
 Not run: Windows, the user's PC, the whole suite.
+
+### Everybody's name and face (2026-12-24)
+
+**One name, several fighters** (GM5-133; `Battle.Names.cs`, `Fighter`). Everybody joins a battle through `Battle.Join`: who begins it (the constructor), who is called
+(`Summon`), a Battle Standard (`Raise`). Nobody else numbers: whoever makes an encounter gives plain names (`TestEnemies`, GM9, GM10).
+
+- Those of one plain name are counted, on either side together, in the order they came: "Grey Wolf 1", "Grey Wolf 2". Alone, none has a number.
+- A second one comes later: the first is "Grey Wolf 1" from then on. That is the only time a name changes; a number never does.
+- The fallen and those who went home keep theirs and are counted, so none is given twice: after 1, 2 and 3 comes 4, whoever still stands.
+- Heroes and companions (`IsHero`) keep the player's names and are counted for nobody: a companion "Grey Wolf" and one wolf "Grey Wolf" have no number.
+- "Sparkling Bandit" and "Bandit" are two names.
+- `Fighter.PlainName` is the name it was made with, `Number` what the battle gave it, `Name` both together: what every screen shows. Two of a kind are compared by `PlainName`
+  or `CalledAs`, never by `Name`.
+- A copy of a battle numbers its own copies: a mind that tries a call names nobody (`BattleNamesTests`).
+
+**Where it shows.** Page, plates and log take the number as soon as the action has happened, so all of them agree: the plate (`BattleStage.Render` writes its name and tooltip again when
+the name has changed, its `aria-label` in each `Render`), the turn list, the cards with their `aria-label`, the initials ("Grey Wolf 2" is "G2"), "… targeted", the question after damage, the log. The newcomer's plate appears with its
+beat, as before. Lines of the log told before stay as they were told. An action's lines are written when all of it has happened, so those of the blow that brings the second one
+have the number already: "Grey Wolf 1 attacks you: 9 damage.", "You summon Grey Wolf 2 with Titanfall."
+"Combat begins against Bandit ×3." counts plain names (`BattleStory.Roster`), so a wolf of theirs is "Grey Wolf" there, whoever has come since.
+A Battle Standard's number stands in its two sentences: "Mira Fenwick's Battle Standard 2 collapses."
+
+**The faces** (GM5-124). `StageFaces.LightOf`: the party's (summons with it) look to the right, the enemies' to the left, as they stand on the stage. The enemies' are turned as the sheet's
+portrait (`Portraits.Light`), the party's to the other side, lit by the sun from there (`PortraitLight.SunMirrored`). The sheet's own portraits are unchanged.
+
+**Beside the old game:** it numbered the enemies who began together by their kind ("Bandit 1", "Sparkling Bandit 2"; `combat.js` 6595–6608), the called of one creature and side apart from them and only
+from the second on ("Adult Bear", "Adult Bear 2"; 2905–2909), and standards never. In the recorded battles only the called show it (its log says "Enemy 1" for an enemy): `OldStoryTests` counts those four lines
+under their own reason. 52,201 of 53,095 old lines are the same.
+
+**Checked:** `BattleNamesTests` (each rule), `BattleStoryTests.ANumberIsPartOfTheName`, `BattleScreenTests.WhoeverStoodThereAloneHasANumberOnceAnotherOfItsNameComes` (Titanfall calls a golem where one stands already, on either side: every place
+above, before and after), `StageFiguresTests.TheFacesOfBothSidesLookAtEachOther` (each face looks where its figure looks on the stage). Rules broken on purpose: 37, all noticed.
+
+**Seams:**
+
+| Step | What |
+|---|---|
+| A11 | the record keeps each fighter's `PlainName` and `Number` and puts them back; the constructor counts anew from the order, which gives the same numbers only if everybody, the fallen and those gone home too, is there in that order |
+| GM8 | whatever calls or raises somebody goes through `Join`, never `_fighters.Add` |
+| GM9, GM10 | encounters give plain names |
 
 ## Checks by hand on Linux
 
@@ -1829,6 +1943,8 @@ Each step that shows or sounds something adds its part here.
 - **C5:** the same tool: "Speed up" at the top right in the middle of a blow, and again; in the settings "Slower · time to read", then "Combat animations" off. Is each what you expect? And `Tools/Scripts/end-to-end.sh --publish --version <v>` once: the lines from "the battles' hero: made" on say "ok".
 - **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
+- **Names and faces:** the Combat tool, three goblins: "Goblin 1" to "Goblin 3" on plates, turn list and log, the log's first line "Goblin ×3". In the turn list and on the cards your side
+  looks to the right, theirs to the left.
 
 ## Status
 
@@ -1873,3 +1989,4 @@ Each step that shows or sounds something adds its part here.
   machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
 - **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.
   Three places where the engine laid text out differently mended with it ("Step C1"). 
+- **2026-12-24, names and faces, the statuses' and the reactions' looks** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-124, GM5-133, D3, D4.

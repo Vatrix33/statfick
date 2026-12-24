@@ -145,10 +145,11 @@ public class InventoryScreenTests
         Assert.Contains("still consumable-antidote", t.Views.Calls);
         Assert.Equal(["item-favorite-button"], t.Row("consumable-antidote").Descendants().Where(e => e.Tag == "button" && !e.HasClass("item-select-button")).Select(e => e.GetAttribute("class")));
         t.H.Click(t.Row("consumable-spring-trap").Descendants().First(e => e.HasClass("item-select-button")));
-        Assert.Contains("CONSUMABLE", t.Details);
+        Assert.StartsWith("TRAPSpring TrapCommonTrap", t.Details);
         Assert.Contains("1 AP in combat", t.Details);
         t.Filter("ingredient");
         Assert.Equal(["ingredient-meadowmint"], t.RowIds);
+        Assert.Equal("CommonIngredient", t.Row("ingredient-meadowmint").Descendants().Single(e => e.HasClass("item-entry-meta")).TextContent);
         t.H.Click(t.Row("ingredient-meadowmint").Descendants().First(e => e.HasClass("item-select-button")));
         Assert.Contains("Dropped by 5 kinds of enemy.", t.Details);
         Assert.DoesNotContain(InventoryMarkup.UnavailableText, t.Details);

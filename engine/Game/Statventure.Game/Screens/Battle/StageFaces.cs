@@ -11,9 +11,10 @@ namespace Statventure.Game.Screens.Battle;
 
 /// <summary>
 /// The faces in the turn list's and the cards' portraits (GM5 step C4): a still of each fighter's own figure, its head as
-/// the sheet's portrait has it (<see cref="Portraits"/>: turned to the left, in the game's sun). The enemies look the other way
-/// (GM5-95): turned there, not mirrored, so their scars and the like stay on their side, with the sun from there too, or
-/// their faces would lie in the shade (<see cref="PortraitLight.SunMirrored"/>). A portrait is an element with
+/// the sheet's portrait frames it (<see cref="Portraits"/>). They look as they stand on the stage (GM5-124): the enemies to the left,
+/// in the game's sun, as the sheet's own portrait does; the heroes and whoever fights for them to the right: turned there, not
+/// mirrored, so their scars and the like stay on their side, with the sun from there too, or their faces would lie in the shade
+/// (<see cref="PortraitLight.SunMirrored"/>). A portrait is an element with
 /// <c>data-face</c>, its fighter's id; whoever has no figure keeps its initials.
 /// </summary>
 sealed class StageFaces(GpuDevice device, SurfaceViews surfaces) : IDisposable
@@ -58,7 +59,7 @@ sealed class StageFaces(GpuDevice device, SurfaceViews surfaces) : IDisposable
             Hide(surface);
     }
 
-    internal static PortraitLight LightOf(Fighter fighter) => fighter.Side == BattleSide.Party ? Portraits.Light : PortraitLight.SunMirrored;
+    internal static PortraitLight LightOf(Fighter fighter) => fighter.Side == BattleSide.Party ? PortraitLight.SunMirrored : Portraits.Light;
 
     View3D Head(StageFigure figure, int width, int height, View3D style)
     {

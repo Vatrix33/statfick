@@ -36,6 +36,7 @@ sealed class StageActor(Fighter fighter, UiElement element)
     public double? Leaves { get; set; }
 
     /// <summary>What the element was written with last.</summary>
+    public string Name { get; set; } = fighter.Name;
     public string Statuses { get; set; } = "";
 
     public UiElement Part(string name) => element.Descendants().First(part => part.HasClass(name));
@@ -212,6 +213,13 @@ sealed class BattleStage : IUiFrameClient
             element.ToggleClass("is-stunned", fighter.Stunned);
             element.ToggleAttribute("disabled", battle.Outcome is not null || !fighter.Alive);
             element.SetAttribute("aria-pressed", fighter == target ? "true" : "false");
+            // It has a number once another of its name has come (GM5-133).
+            if (actor.Name != fighter.Name)
+            {
+                actor.Name = fighter.Name;
+                element.SetAttribute("title", actor.Name);
+                actor.Part("battle-actor-name").TextContent = actor.Name;
+            }
             element.SetAttribute("aria-label", (battle.Outcome is null && fighter.Alive ? "Target " : "") + fighter.Name
                 + (actor.Ally ? $", {fighter.Sheet.Hp} of {SheetTexts.Number(fighter.MaxHp ?? 1)} HP, {fighter.Sheet.Mana} of {SheetTexts.Number(fighter.MaxMana ?? 1)} Mana" : "") + (fighter.Alive ? "" : ", fallen"));
             var statuses = BattleMarkup.Statuses(fighter, fighter == current, Figures?.Effects);

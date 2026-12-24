@@ -1,4 +1,6 @@
+using System.Globalization;
 using System.Numerics;
+using System.Text.RegularExpressions;
 using Statventure.Game.Data.Battles;
 using Statventure.Records;
 using Statventure.Render3D;
@@ -6,7 +8,7 @@ using Statventure.Render3D;
 namespace Statventure.Game.Tests;
 
 /// <summary>What is seen of blows, statuses, reactions and falls as data (GM5 step D1): the game's own entries and what the records refuse.</summary>
-public class StageEffectRecordTests
+public partial class StageEffectRecordTests
 {
     static readonly string Folder = Path.Combine(RaceOracle.Engine, "Assets", "Data", "data", "battle");
 
@@ -29,17 +31,36 @@ public class StageEffectRecordTests
                 Assert.Equal(drawings[drawing].Pictures.SelectMany(picture => picture.Shapes).Select(shape => shape.Colour).Distinct().Order(), colours.Keys.Order());
             // What is shown without movement is there, and what lasts comes again.
             Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
-            Assert.Equal(name == "lies" || name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Repeats > 0);
-            Assert.Equal(name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Icon is not null);
-            if (name.StartsWith("status-", StringComparison.Ordinal))
-                Assert.Contains(name["status-".Length..].Replace("-acts", ""), elements.Statuses.Keys);
-            if (name.StartsWith("reaction-", StringComparison.Ordinal))
-                Assert.Contains(name["reaction-".Length..], elements.Reactions.Keys);
+            var moment = Moment.Match(name);
+            var (status, stack, acts, reaction) = (moment.Groups["status"].Value, moment.Groups["stack"].Value, moment.Groups["acts"].Success, moment.Groups["reaction"].Value);
+            Assert.Equal(name == "lies" || status != "" && !acts, effect.Repeats > 0);
+            Assert.Equal(status != "" && !acts && stack == "", effect.Icon is not null);
+            if (status != "")
+                Assert.True(elements.Statuses.TryGetValue(status, out var kind) && (stack == "" || int.Parse(stack, CultureInfo.InvariantCulture) <= kind.MostStacks), name);
+            // A reaction is over before the next blow asks to be seen.
+            if (reaction != "")
+                Assert.True(elements.Reactions.ContainsKey(reaction) && effect.Parts.Max(part => Over(part, drawings)) < 1.5, name);
         }
-        Assert.Equal(["critical", "fades", "fall", "hit", "lies", "miss", "reaction-steam", "status-burning", "status-burning-acts"], effects.Keys.Order(StringComparer.Ordinal));
+        // Every status has its look, one that hurts, heals or costs something at a turn is seen to, and each further stack; every reaction has its own.
+        string[] of = [.. elements.Statuses.SelectMany(status => new[] { $"status-{status.Key}" }.Concat(Enumerable.Range(2, status.Value.MostStacks - 1).Select(stack => $"status-{status.Key}-{stack}"))
+            .Concat(status.Value is { EachTurn: not BattleStatus.Nothing } or { MaxHpLossPercent: > 0 } or { ActionPoints: > 0 } or { Stuns: true } ? [$"status-{status.Key}-acts"] : [])),
+            .. elements.Reactions.Keys.Select(id => $"reaction-{id}")];
+        Assert.Equal(of.Concat(["critical", "fades", "fall", "hit", "lies", "miss"]).Order(StringComparer.Ordinal), effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal((13, 12), (elements.Statuses.Count, elements.Reactions.Count));
         // No drawing lies there that nothing shows.
         Assert.Equal(effects.Values.SelectMany(effect => effect.Parts.OfType<StagePart.Drawn>().Select(part => part.Drawing).Concat(effect.Icon is { } icon ? [icon.Drawing] : [])).Distinct().Order(StringComparer.Ordinal), drawings.Keys.Order(StringComparer.Ordinal));
     }
+
+    [GeneratedRegex("^(status-(?<status>[a-z-]+?)(-(?<stack>[2-9]))?(?<acts>-acts)?|reaction-(?<reaction>.+))$")]
+    private static partial Regex Moment { get; }
+
+    // When nothing more is seen of a part, seconds after its effect began.
+    static double Over(StagePart part, Dictionary<string, StageDrawing> drawings) => part.At + part switch
+    {
+        StagePart.Drawn drawn => drawn.Runs * drawings[drawn.Drawing].Pictures.Count,
+        StagePart.Sparks sparks => sparks.Lasts + sparks.Effect!.Life.Max,
+        _ => part.Runs,
+    };
 
     static readonly ParticleEffect Dust = new()
     {

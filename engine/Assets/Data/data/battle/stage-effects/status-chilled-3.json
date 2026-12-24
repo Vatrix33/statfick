@@ -1,0 +1,38 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "crystals",
+      "every": 0.28,
+      "size": 2.0,
+      "place": [
+        -0.06,
+        0.9,
+        -0.6
+      ],
+      "colours": {
+        "ice": "#bfe4f2",
+        "white": "#ffffff",
+        "shade": "#7db4d0"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 1.12,
+      "colour": "#bfe4f2",
+      "share": 0.6,
+      "eases": 0
+    }
+  ],
+  "repeats": 1.12,
+  "stillAt": 0,
+  "stillFor": 0
+}

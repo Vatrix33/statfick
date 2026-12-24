@@ -193,6 +193,8 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   `~/.cache/stat-fick-build/electron-44.5.0/node_modules/electron/dist/`, make `dist/electron` executable and write
   `electron` into `node_modules/electron/path.txt`; `node install.js` then sees it installed. The old game's test client
   runs under Xvfb with it (`chromium.sh old-game/test-client --suite=smoke`, or `--script=… --call=…`).
+- 2026-12-24 (a cloud session): **the tests' windows need Xvfb with `-noreset`**: `xvfb-run -a -s "-screen 0 2560x1600x24 -noreset" …`. Without it Xvfb starts itself anew whenever its last client
+  leaves, and a window opened in that moment fails ("GLFW could not start (no display?)", once in `WindowDropTests`). Opening and closing connections for 20 s: 19 of 654 refused without it, none of 261,938 with it.
 - 2026-11-11/12 (a cloud session, port task 12 designed in drafts): **getting data out of the old game's headless test
   client.** A `--script … --call=fn` run reports only pass or fail; to keep what the script measured, call
   `window.statFickDesktop.saveCharacter(JSON.stringify({ stats: {}, measure: data }))` (the test preload's save hook needs

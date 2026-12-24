@@ -258,7 +258,7 @@ public sealed partial class Battle
             MaxHp = Math.Max(1, Math.Floor(MaximaOf(bearer).Hp * Math.Max(1, standard.HpPercent) / 100)), MaxMana = 0,
         };
         Fill(raised);
-        _fighters.Add(raised);
+        Join(raised);
         Tell(new Summoned(raised.Id, bearer.Id, cause));
     }
 

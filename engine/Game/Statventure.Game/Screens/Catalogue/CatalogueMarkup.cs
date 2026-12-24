@@ -82,6 +82,9 @@ static class CatalogueMarkup
 
     static string N(int value) => value.ToString(CultureInfo.InvariantCulture);
 
+    /// <summary>What an item is, as the pack's rows say it: "Weapon · Longsword", "Artifact".</summary>
+    static string Words(GameItem item) => string.Join(" · ", ItemRules.ItemWords(item));
+
     /// <summary>
     /// The level the catalogue forges at: the hero's (the old forge rows', 4316), a masterwork's at most 100 while Limitless
     /// is off (Q5; Arms.md's decision 8: their drops above 100 are GM15's).
@@ -162,7 +165,7 @@ static class CatalogueMarkup
                 continue;
             html.Append("<article class=\"available-spell available-item ").Append(InventoryMarkup.RarityClass(item, limitless)).Append("\">").Append(View)
                 .Append("<div><strong>").Append(E(masterwork.Name)).Append("</strong><span>").Append(InventoryMarkup.RarityTag(item.Rarity)).Append(' ')
-                .Append(E(ItemRules.ItemCategoryLabel(item.Category))).Append(" · ").Append(E(ItemRules.ItemKindLabel(item))).Append(" · Level ")
+                .Append(E(Words(item))).Append(" · Level ")
                 .Append(N(item.ForgedSpec?.Level ?? masterworkLevel)).Append("</span></div>")
                 .Append("<button class=\"available-spell-add\" type=\"button\" data-forge-masterwork=\"").Append(E(key)).Append('"').Append(state.Locked).Append(">Forge</button></article>");
             rows.Add(new CatalogueRow(CatalogueAction.ForgeMasterwork, key, item));
@@ -178,7 +181,7 @@ static class CatalogueMarkup
                 continue;
             html.Append("<article class=\"available-spell available-item ").Append(InventoryMarkup.RarityClass(item, limitless)).Append("\">").Append(View)
                 .Append("<div><strong>").Append(E(item.Name)).Append("</strong><span>").Append(InventoryMarkup.RarityTag(item.Rarity)).Append(' ')
-                .Append(E(ItemRules.ItemCategoryLabel(item.Category))).Append(" · ").Append(E(ItemRules.ItemKindLabel(item))).Append(" · ")
+                .Append(E(Words(item))).Append(" · ")
                 .Append(E(!item.ShopAvailable ? "Not sold by shops" : items.PurchasePriceLabel(item))).Append("</span></div>")
                 .Append("<button class=\"available-spell-add\" type=\"button\" data-item-id=\"").Append(E(item.Id)).Append('"').Append(state.Locked).Append(">Add</button></article>");
             rows.Add(new CatalogueRow(CatalogueAction.Add, item.Id, item));

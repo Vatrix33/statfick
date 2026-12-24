@@ -301,3 +301,5 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-P11 | one frame, a dark ground for the room | built and held | ShopScreenTests and ApothecaryScreenTests over one `ShopFrame` |
 | GM6-P12 | a picture's hour from GM4's clock | open | C1, GM4 |
 | GM6-P13 | the Magic Tower draws too | built and held | OldStockTests |
+| GM6-74 | a word once in the pack's and the catalogue's rows | built and held | AWordIsSaidOnce, ThePackAndTheCatalogueSayTheSameWords |
+| GM6-75 | "Trap" and "Supplies" in the details | built and held | AConsumablesKindIsItsUse, EveryConsumableIsTheOldItemWithItsDetails |

@@ -6,6 +6,7 @@ GM5-97 to GM5-104 there.
 
 "—": the old log had no line for it. "The same": word for word. The names are examples: where the old log said "Enemy 1" the fighter's
 own name stands (GM5-97), and an enemy's HP have their number (GM5-102). Several lines in one cell come of one action.
+Several of one name have numbers, on either side (GM5-133); a Battle Standard too: "Mira Fenwick's Battle Standard 2 collapses." The examples have one.
 
 **The battle and its turns**
 
