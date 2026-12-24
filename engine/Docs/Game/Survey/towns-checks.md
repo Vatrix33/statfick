@@ -280,8 +280,8 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-48 | the pot bubbles 1.2 s | built and held | ThePotBubblesForAMomentAndNothingWaitsForIt |
 | GM6-49 | her new lines | built and held | ItSaysHowManyRecipes, ItSaysHowManyPotions, IngredientsAreCountedAsTheyGo |
 | GM6-51 | inks that can be read | built and held | ItsTextsCanBeRead |
-| GM6-52 | "7 Gold · 20 Silver in all" | built and held | APartThatSavesSaysWhatItAllCosts |
-| GM6-55 | "Becomes …" also when the name stays | built and held | TheChosenPartsArePaidForAndTheNewPieceStaysOnTheAnvil |
+| GM6-52 | "Total 7 Gold · 20 Silver" | built and held | APartThatSavesSaysWhatItAllCosts |
+| GM6-55 | "New: …", the changed parts, when the name stays | built and held | AnvilTabTests.APieceThatKeepsItsNameShowsItsNewParts |
 | GM6-56 | "Choose a piece from the list" | built and held | ItListsEachPieceAndWhereItIs |
 | GM6-57 | a part whose list is open has the old outline alone | **new test** | AnvilTabTests.ThePartWhoseListIsOpenIsOutlinedOnce (before: only that shop.css has no rule of its own) |
 | GM6-59 | Use in a battle: grey, "Locked during a battle" | built and held | BattleLockTests.NothingIsDrunkFromThePackUntilTheBattleIsOver |

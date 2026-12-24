@@ -35,7 +35,7 @@ static class AnvilMarkup
     public static string OptionRow(int index, AnvilOption option, ForgePartText part)
     {
         var key = KeyOf(index, option.Part);
-        var price = option.Chosen ? "Chosen" : E(ShopRules.FormatChange(option.Price)) + (option.Price < 0 ? $"<small>{E(ShopRules.FormatPrice(option.Total))} in all</small>" : "");
+        var price = option.Chosen ? "Chosen" : E(ShopRules.FormatChange(option.Price)) + (option.Price < 0 ? $"<small>Total {E(ShopRules.FormatPrice(option.Total))}</small>" : "");
         var does = part.Effects.Length > 0 ? " · " + E(part.Effects) : "";
         return $"<article class=\"shop-row reforge-option{(option.Chosen ? " is-previewed" : "")}\" data-shop-entry=\"{E(key)}\" tabindex=\"0\" title=\"{E(part.Effects)}\">" +
             $"<span class=\"shop-row-main\"><strong>{E(part.Material)}</strong><small>{Rarity(part)}{E(part.Maker)}{does}</small></span>" +
@@ -63,8 +63,12 @@ static class AnvilMarkup
     /// <param name="described">The three parts as chosen; none where the piece has none.</param>
     /// <param name="changed">Which of them aren't the piece's own.</param>
     /// <param name="becomes">What it would become, if anything changes.</param>
+    /// <param name="changedParts">
+    /// The changed parts in words where it would keep its name, which then says nothing (GM6-55); with its rarity only if that is
+    /// another: a staff's or wand's is its handle's.
+    /// </param>
     /// <param name="open">Whose options the list shows: 1 or 2.</param>
-    public static string Stage(GameItem item, string place, IReadOnlyList<ForgePartText?> described, IReadOnlyList<bool> changed, GameItem? becomes, AnvilOffer offer, int? open)
+    public static string Stage(GameItem item, string place, IReadOnlyList<ForgePartText?> described, IReadOnlyList<bool> changed, GameItem? becomes, string? changedParts, AnvilOffer offer, int? open)
     {
         string Part(int index) => described[index] is not { } part ? "" :
             $"<button type=\"button\" class=\"reforge-part{(index == 0 ? " is-main" : "")}{(changed[index] ? " is-changed" : "")}{(open == index ? " is-choosing" : "")}\" data-reforge-part=\"{index}\" " +
@@ -74,7 +78,9 @@ static class AnvilMarkup
         return $"<div class=\"reforge-stage\">{Anvil}<div class=\"reforge-piece\">" +
             $"<p class=\"reforge-piece-name\">{RarityTag(item.Rarity)} {E(item.Name)} <small>{E(place)}</small></p>" +
             $"{Part(0)}<div class=\"reforge-others\">{Part(1)}{Part(2)}</div>" +
-            (becomes is null ? "" : $"<p class=\"reforge-result\">Becomes {RarityTag(becomes.Rarity)} <strong>{E(becomes.Name)}</strong></p>") +
+            (becomes is null ? "" : "<p class=\"reforge-result\">" +
+                (changedParts is null ? $"Becomes {RarityTag(becomes.Rarity)} <strong>{E(becomes.Name)}</strong>"
+                    : $"New: {(becomes.Rarity == item.Rarity ? "" : RarityTag(becomes.Rarity) + " ")}<strong>{E(changedParts)}</strong>") + "</p>") +
             $"</div><aside class=\"reforge-actions\"><p class=\"reforge-cost\"><span>Cost</span><strong>{E(ShopRules.FormatPrice(offer.Price))}</strong></p>" +
             $"<button type=\"button\" class=\"reforge-button\" id=\"reforge-button\"{(offer.Reason.Length > 0 ? $" disabled title=\"{E(offer.Reason)}\"" : "")}>Reforge</button>" +
             "<button type=\"button\" class=\"reforge-clear\" data-reforge-clear>Take it off the anvil</button>" +

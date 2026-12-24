@@ -47,8 +47,8 @@ sealed class BeatTimes
     /// <summary>A miss is dodged; whoever joins the stage or leaves it; one who falls lies there, then fades away (GM5-55); the others move to other places.</summary>
     public const double Dodge = .38, Appear = .52, Lies = .9, Fades = .6, Move = .42;
 
-    /// <summary>A banner shows; a number floats (their animations' own length, after which they are taken away).</summary>
-    public const double Banner = 1.4, LastBanner = 2.4, Number = 1.25;
+    /// <summary>A banner shows, "Victory" and "Defeat" too (GM5-91); a number floats (their animations' own length, after which they are taken away).</summary>
+    public const double Banner = 1.4, Number = 1.25;
 
     /// <summary>What a shot takes to its foe: at least, more for each px, at most (<c>battle-effects.js</c>, <c>projectile</c>).</summary>
     public static double FlightOf(double distance) => Math.Min(.38, .16 + distance * .0003);

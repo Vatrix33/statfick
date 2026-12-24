@@ -32,6 +32,9 @@ static class BattlePlaces
     /// <summary>The box of a fighter of a human's size at scale 1 and its feet in it, looking right: the old drawn human's. Another's is as much larger or smaller as it is.</summary>
     public static readonly (float Width, float Height, float FeetX, float FeetY) Figure = (91, 114.6f, 31.5f, 110.6f);
 
+    /// <summary>The narrowest plate with a name, px (the old <c>min-width</c>).</summary>
+    public const float Plate = 74;
+
     // Across the side's half from the outer edge (1: the middle of the stage) and depth (0: at the back).
     static readonly (float Across, float Depth)[][] Formations =
     [
@@ -53,7 +56,7 @@ static class BattlePlaces
     public static BattlePlace[] Of(BattleSide side, IReadOnlyList<float> sizes, float width, float height)
     {
         var count = sizes.Count;
-        var half = (width - (width < CompactBelow ? CompactTurnWidth : TurnWidth) - 10) / 2;
+        var half = HalfOf(width);
         float back = height * GroundBack, front = height * GroundFront;
         var crowd = count > 6 ? .72f : count > 4 ? .8f : count > 2 ? .9f : 1;
         var (widest, highest) = count > 4 ? (.44f, .5f) : count > 2 ? (.56f, .58f) : (.86f, .66f);
@@ -74,13 +77,24 @@ static class BattlePlaces
         return places;
     }
 
+    /// <summary>
+    /// How much room the plate of each of a side's <paramref name="count"/> fighters has beside its neighbour's, px. Under
+    /// <see cref="Plate"/> even the narrowest lie over each other: from 13 a side on a stage 1256 px wide (a window of
+    /// 1280), from 15 on the widest (1500), from 9 where it is 940 or narrower. Up to eight have room (they stand in formation).
+    /// </summary>
+    public static float RoomOf(int count, float width) => count <= Formations.Length ? float.PositiveInfinity : HalfOf(width) * Apart(count);
+
+    static float HalfOf(float width) => (width - (width < CompactBelow ? CompactTurnWidth : TurnWidth) - 10) / 2;
+
+    // Between neighbours in one of the two rows, of the side's half.
+    static float Apart(int count) => .74f / ((count + 1) / 2 - 1);
+
     // Up to eight have places of their own; more stand in two staggered rows.
     static (float Across, float Depth) Slot(int index, int count)
     {
         if (count <= Formations.Length)
             return Formations[count - 1][index];
-        var columns = (count + 1) / 2;
         var column = index / 2;
-        return (.84f - column * (.74f / (columns - 1)), index % 2 == 1 ? .82f : .22f + column % 2 * .12f);
+        return (.84f - column * Apart(count), index % 2 == 1 ? .82f : .22f + column % 2 * .12f);
     }
 }

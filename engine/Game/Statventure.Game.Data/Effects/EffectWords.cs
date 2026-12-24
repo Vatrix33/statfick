@@ -4,7 +4,8 @@ namespace Statventure.Game.Data.Effects;
 /// What an applied effect does in a few words (GM6 step A2): the old <c>describeEffect</c> (old-game/scripts/apothecary.js
 /// 64–99), "+10% Strength", "immune to stuns and AP loss", which the old game shared between potions, poisons and an
 /// Assimilator's meals. An artifact's line is another function's (<see cref="EffectLabels"/>). Healing and restoring name
-/// all they give (GM6-42; the old words only the share of the maximum), and a kind without words is its type string (the traps').
+/// all they give (GM6-42; the old words only the share of the maximum), what changes Accuracy says so (GM6-64; the old "hit
+/// chance"), and a kind without words is its type string (the traps').
 /// </summary>
 public static class EffectWords
 {
@@ -29,7 +30,7 @@ public static class EffectWords
         ArmorPiercePercent e => $"weapon attacks ignore {N(e.Amount)}% of Armor",
         OutgoingAttackDamagePercent e => $"{Signed(e.Amount)}% weapon damage dealt",
         EliteDamagePercent e => $"{Signed(e.Amount)}% damage to bosses, Empowered and Sparkling enemies",
-        WeaponHitPercent e => $"{Signed(e.Amount)}% hit chance",
+        WeaponHitPercent e => $"{Signed(e.Amount)}% Accuracy",
         TurnStartRestorePercent e => e.Hp != 0 ? $"heals {N(e.Hp)}% of max HP each turn" : $"restores {N(e.Mana)}% of max Mana each turn",
         BarrierPercent e => $"a barrier of {N(e.Amount)}% of max HP",
         TurnStartAp e => $"+{N(e.Amount)} AP each turn",

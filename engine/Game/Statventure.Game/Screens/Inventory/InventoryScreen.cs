@@ -257,8 +257,9 @@ public sealed class InventoryScreen : IGameScreen
     /// <summary>
     /// "Use" (GM6 step B5; the old <c>usePotionOutsideBattle</c>, 4201–4219): the hero drinks a potion by <see cref="PotionRules"/>,
     /// the save changed (and so the list and the sheet behind it written again), the message in the status line. When it was the last
-    /// one, the details go on to the row now in its place, which has the focus. A refusal changes nothing and says why, whatever the
-    /// button showed; so does a battle, where the battle's own menu hands potions out (GM5-11).
+    /// one, the details go on to the row now in its place, which has the focus. A refusal changes nothing and says why (GM6-62: a
+    /// button that looks off is pressed to hear it); so does a battle, whatever the button showed: the battle's own menu hands
+    /// potions out (GM5-11).
     /// </summary>
     void Drink(string id)
     {

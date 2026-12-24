@@ -1,5 +1,7 @@
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Items;
 using Statventure.Game.Random;
 using Statventure.Game.Screens.Catalogue;
 using Statventure.Game.Screens.Inventory;
@@ -43,7 +45,7 @@ sealed class DrawList : IGameRandom
 /// consumables and ingredients among them (GM6 step A2); each Forge with the case's draws (the piece, the status line,
 /// the pack, the draws taken); Add's words. The rows' picture boxes (Q6) are left out of the port's side.
 /// </summary>
-public class CatalogueTextsTests
+public partial class CatalogueTextsTests
 {
     const string Module = "item-catalogue";
 
@@ -127,6 +129,16 @@ public class CatalogueTextsTests
         public void Dispose() => S.Dispose();
     }
 
+    /// <summary>An old row, a consumable's with what it is used as in place of its category's name a second time (GM6-65).</summary>
+    static string KindOfUse(string row) => OldKind().Replace(row, match =>
+        $"{match.Groups[1].Value} · {ItemRules.ItemKindLabel(ItemRulesTests.Rules.GetOrUnavailable(ItemId().Match(row).Groups[1].Value))}");
+
+    [GeneratedRegex("(\n\" Consumable) · Consumable\\b")]
+    private static partial Regex OldKind();
+
+    [GeneratedRegex("data-item-id=\"(consumable-[^\"]+)\"")]
+    private static partial Regex ItemId();
+
     static bool IsConsumable(string row) => row.Contains("\n\" Consumable · ", StringComparison.Ordinal);
     static bool IsIngredient(string row) => row.Contains("\n\" Ingredient · ", StringComparison.Ordinal);
     static bool IsRune(string row) => row.Contains("\n\" Rune · ", StringComparison.Ordinal);
@@ -147,7 +159,7 @@ public class CatalogueTextsTests
         {
             window.Open(input);
             var port = InventoryTextsTests.Canon(window.List.Children);
-            var (rows, q5, old) = (Rows(port), output.GetProperty("q5").GetString()!, Rows(output.GetProperty("old").GetString()!));
+            var (rows, q5, old) = (Rows(port), output.GetProperty("q5").GetString()!, Rows(output.GetProperty("old").GetString()!).Select(KindOfUse).ToList());
             var goods = rows.Where(row => IsConsumable(row) || IsIngredient(row)).ToList();
             consumables += goods.Count(IsConsumable);
             ingredients += goods.Count(IsIngredient);

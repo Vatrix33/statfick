@@ -238,7 +238,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             Answer(step.Message, step.Refusal is null);
     }
 
-    /// <summary>Brews what lies in the boxes: it goes straight into the pack (GM6-4), and the pot bubbles for a moment.</summary>
+    /// <summary>Brews what lies in the boxes: it goes straight into the pack (GM6-4), and the pot bubbles for a moment and shows it (GM6-48).</summary>
     void Brew()
     {
         if (towns.Look() is not { } state)
@@ -248,7 +248,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         if (brewing.Refusal is null)
         {
             towns.Keep(brewing.Hero);
-            _pot!.Bubble();
+            _pot!.Bubble(state.Items.GetOrUnavailable(brewing.Product!), state.Pack.Context.Limitless);
         }
         Answer(brewing.Message, brewing.Refusal is null, SoundNames.PotionBrewed);
     }

@@ -112,6 +112,41 @@ public class ConsumableTextsTests
         { new TrapWeightedNet(), "trap-weighted-net" },
     };
 
+    /// <summary>
+    /// GM6-64: what changes Accuracy says "Accuracy". Nothing the game has says "hit chance", which is what comes of it against an
+    /// enemy's Evasion, but for the critical hit's.
+    /// </summary>
+    [Fact]
+    public void WhatChangesAccuracySaysSo()
+    {
+        var context = Rules.Context(SheetContext.Plain);
+        var said = 0;
+        foreach (var item in Rules.Catalogue.Consumables.Keys.Concat(Rules.Catalogue.Artifacts.Keys).Select(Rules.GetOrUnavailable))
+        {
+            var effects = item.Effects.Concat(item.Consumable?.Effects.Select(e => e.Effect) ?? []).ToList();
+            var words = item.Description + "\n" + string.Join("\n", effects.Select(effect => EffectWords.Of(effect) + "\n" + Rules.EffectLabel(effect, context)));
+            Assert.DoesNotContain("hit chance", words.Replace("critical hit chance", "", StringComparison.OrdinalIgnoreCase), StringComparison.OrdinalIgnoreCase);
+            if (!effects.Any(effect => effect is WeaponHitFlat or WeaponHitPercent))
+                continue;
+            Assert.Contains("Accuracy", item.Description);
+            said++;
+        }
+        Assert.Equal(6, said);
+        Assert.Equal("+10% Accuracy with weapons. Lasts 3 turns.", Rules.GetOrUnavailable("consumable-hawkeye-drops").Description);
+        Assert.Equal("−15% Accuracy", EffectWords.Of(new WeaponHitPercent { Amount = -15 }));
+    }
+
+    /// <summary>GM6-65: the pack's and the catalogue's rows name what a consumable is used as, once; an ingredient's stays.</summary>
+    [Fact]
+    public void AConsumablesKindIsItsUse()
+    {
+        Assert.Equal(["Poison 12", "Potion 50", "Supplies 1", "Trap 8"], Rules.Catalogue.Consumables.Keys.Select(id => ItemRules.ItemKindLabel(Rules.GetOrUnavailable(id)))
+            .GroupBy(kind => kind).Select(kind => $"{kind.Key} {kind.Count()}").Order(StringComparer.Ordinal));
+        Assert.Equal(["Poison", "Potion", "Supplies", "Trap"],
+            new[] { "consumable-viper-flask", "consumable-antidote", "consumable-camping-supplies", "consumable-spring-trap" }.Select(id => ItemRules.ItemKindLabel(Rules.GetOrUnavailable(id))));
+        Assert.Equal("Ingredient", ItemRules.ItemKindLabel(Rules.GetOrUnavailable(Rules.Catalogue.Ingredients.Keys.First())));
+    }
+
     static string[] Ids<T>(IEnumerable<KeyValuePair<string, T>> entries) => [.. entries.Select(e => e.Key)];
 
     /// <summary>What a General Store can sell beside weapons and armour, and what the Apothecary draws her shelf from, are the old pools in their order; the ten Health and Mana Potions are in neither.</summary>

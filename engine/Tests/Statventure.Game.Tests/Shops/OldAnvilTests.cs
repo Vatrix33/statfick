@@ -258,7 +258,7 @@ public partial class OldAnvilTests
             if (_piece is not null)
             {
                 var offer = _anvil!.Offer(Party.Purse, _piece.Id, _parts);
-                // The old button had this reason only as its title.
+                // The old button had this reason only as its title. (What the line says of a piece that keeps its name is the window's, GM6-55.)
                 var reason = offer.Reason == "Choose a new part first." ? "" : offer.Reason;
                 stage = $"{Named(_piece.Id)}, {_piece.Place}; {(offer.Id is null ? "" : Named(offer.Id))}; {ShopRules.FormatPrice(offer.Price)}; {reason}";
             }

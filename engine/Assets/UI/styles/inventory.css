@@ -24,3 +24,11 @@
 /* The empty list's words as wide as the old game's (game.css's 32ch: 32 of Lato's "0", 0.58 em each; the user's Q92,
    2026-12-12, when the engine's ch was still half an em). */
 #owned-items-list .spell-list-empty p { max-width: 18.56em; }
+
+/* A Use that would do nothing can still be pressed and then says why (GM6-62), so it isn't disabled but looks so, as the cauldron's
+   buttons (apothecary.css): faint, and under the pointer as it is without it (game.css lights up whatever isn't disabled). */
+:root .item-use-button[aria-disabled="true"] { cursor: not-allowed; opacity: .45; }
+:root .inventory-entry .item-use-button[aria-disabled="true"]:hover:not(:disabled) {
+  border-color: var(--line-strong); color: var(--ink);
+  background: linear-gradient(180deg, var(--surface-hi), var(--surface)); box-shadow: inset 0 1px 0 #ffffff14, 0 1px 2px #00000040;
+}

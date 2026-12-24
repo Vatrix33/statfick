@@ -7,7 +7,7 @@
   },
   "name": "Blinding Powder",
   "rarity": "common",
-  "description": "Thrown at an enemy: -15% hit chance. Lasts 2 turns. Bosses take it at half strength.",
+  "description": "Thrown at an enemy: -15% Accuracy. Lasts 2 turns. Bosses take it at half strength.",
   "priceSilver": 300,
   "use": "poison",
   "resource": "none",

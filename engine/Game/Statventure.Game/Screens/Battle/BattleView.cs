@@ -14,8 +14,11 @@ static class BattleView
     /// <summary>How far it looks down, in degrees.</summary>
     public const float Elevation = 16;
 
-    /// <summary>A metre upright at scale 1, in px: the average man (1.84 m with his hair) is as high as the old drawn human (110.6).</summary>
+    /// <summary>A metre upright at scale 1, in px: the average man (<see cref="Man"/>) is as high as the old drawn human (110.6).</summary>
     public const float Metre = 60;
+
+    /// <summary>The average man's height, metres, with his hair.</summary>
+    public const float Man = 1.84f;
 
     /// <summary>The height of the average man's body, metres, without the head: a fighter's size (<see cref="BattlePlaces.Of"/>) is its body's beside it.</summary>
     public const float ManBody = 1.629f;

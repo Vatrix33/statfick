@@ -173,16 +173,16 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-83 | The others' places when an enemy has fallen | they keep them, as in the old game's capture; a summon's place closes | they close up each time | `BattleStage.HasPlace` | as built |
 | GM5-84 | The camera | it never moves | it draws a little nearer at a critical blow and at the end · it leans toward whoever has the turn | `BattleView.Camera` | as built |
 | GM5-85 | How long a fallen enemy lies and fades (GM5-55) | .9 s and .6 s | twice as long · until the next enemy's turn | `BeatTimes.Lies`, `Fades` | as built |
-| GM5-86 | How far the figures are turned to the viewer | 24° | not at all (a pure side view) · 45° | `StageFigure.Toward` | **changed:** not at all, a pure side view |
-| GM5-87 | The names in a crowd (more than about 12 a side) lie over each other, as in the old game | left so | only the pointed-at, targeted and acting fighter's plate shows its name · bars without names | `battle.css`, `BattleStage.Render` | **changed:** only the pointed-at, the targeted and the acting fighter show a name |
+| GM5-86 | How far the figures are turned to the viewer | 24° | not at all (a pure side view) · 45° | `StageFigure.Rests` | **changed:** not at all, a pure side view |
+| GM5-87 | The names in a crowd (more than about 12 a side) lie over each other, as in the old game | left so | only the pointed-at, targeted and acting fighter's plate shows its name · bars without names | `battle.css`, `BattlePlaces.RoomOf` | **changed:** only the pointed-at, the targeted and the acting fighter show a name |
 | GM5-88 | The ink of small figures (a small window, a crowd): 3.5 px as everywhere, heavy at that size | left so | thinner with the figure, down to 2 px | `StageFigures.Open` (the view's style) | as built |
 | GM5-89 | Two blows in one attack (two weapons) | struck one after the other at the foe | home between them, as in the old game | `BeatTimes.Attack` | as built |
 | GM5-90 | Whoever drinks a potion | drinks, whatever the potion | drinks only Health and Mana potions, as in the old game; others: the item's pose | `BattleBeats`, `Drunk` | as built |
-| GM5-91 | "Victory" and "Defeat" on the stage | 2.4 s, as the old style sheet has them (its script took them away after 1.4 s) | 1.4 s | `BeatTimes.LastBanner` | **changed:** 1.4 s |
+| GM5-91 | "Victory" and "Defeat" on the stage | 2.4 s, as the old style sheet has them (its script took them away after 1.4 s) | 1.4 s | `BeatTimes.Banner` | **changed:** 1.4 s |
 | GM5-92 | A fighter raised | stands at once | a clip of its own (new: Blender) · it fades in standing | `StageFigure.Rise` | **changed:** a clip of its own (Blender, on the PC); until then at once |
 | GM5-93 | A Sparkling enemy | the old motes and golden name; no glow | a golden glow or ring as well (with D1's sample) | `game.css`, `StageFigures` | **changed:** a golden glow as well (in the drawn manner, seen on a sample first) |
-| GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks` | **changed:** mannequins |
-| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.Head` | **changed:** the enemies the other way |
+| GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks.Of` | **changed:** mannequins |
+| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.LightOf` | **changed:** the enemies the other way |
 | GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` | as built |
 | GM5-97 | Who an enemy is in the log. (GM5-14's example says "Enemy 1", as the old log did; its plate, the turn list and the window say "Bandit Captain".) | "Enemy 1", as decided. **Recommended now that the names stand beside it:** the plate's name | both, "Bandit Captain (Enemy 1)" | `BattleStory.Named` | **changed:** its name, "Bandit Captain" (this replaces GM5-14's "Enemy 1") |
 | GM5-98 | What a barrier keeps off | told: "5 damage (8 absorbed)" | only what got through, as before | `BattleStory.Notes` | as built |
@@ -220,7 +220,7 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
 2. **Done (2026-12-24). The log:** the enemy's name (GM5-97), numbers for every HP it gets back, gives or burns off (GM5-102). `Combat-Log.md` has the sentences.
-3. **The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
+3. **Done (2026-12-24). The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
 4. **Done (2026-12-24). Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
 5. **Done (2026-12-24). Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). The kind of skill World Saver needs (GM5-61) is there; GM8 sets it.
 6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
@@ -285,8 +285,8 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
   name in ordinal order (the old `localeCompare` depends on the language). The Golden Apex picks three elements without
   repeats, three draws (its old shuffle took 24 to 27, depending on the browser).
 - **GM5-P14 A battle is a part of the save** (`battle` in `save.game`), one step, after GM4's B3, which makes version 3.
-- **GM5-P15 Stand-ins until their milestone:** a plain stage (GM10 brings the regions'), enemies built from the humanoid
-  bodies without classes (GM9), one made-up test spell per element (GM7), flasks and traps as plain shapes (GM6).
+- **GM5-P15 Stand-ins until their milestone:** a plain stage (GM10 brings the regions'), enemies and summons as
+  mannequins without classes (GM9; GM5-94), one made-up test spell per element (GM7), flasks and traps as plain shapes (GM6).
 - **GM5-P16 The old code runs beside the port's tests.** `Tools/OldGameOracle/shared/battle/` loads the old scripts
   unchanged in Node, about a second a start. The oracle's battle modules use it, so a cloud session can make and check
   them. Only screens, waits and real saves still need the headless client.
@@ -1514,8 +1514,8 @@ meditation, a flight or a failed one, the end; what nobody did (poison, a trap) 
 - **Who the player doesn't move** acts once everything before was seen, 420 ms after its turn began and 260 ms from one action to the next, as in the old
   game; unseen or without animations 650 ms after the last (`StagePace.Pause`). The question, the rewards and the result also wait for the stage.
 
-**The figures** are `BattleFigure`s (step B1) of the fighter's look and gear. Until GM9 has enemies' own, `StageLooks` gives them a preset of their
-race (a goblin a hobbit's, a wolf a half-beast's, else a human's), three in turn. They look 24° toward the viewer, turn to their foe, stop where their
+**The figures** are `BattleFigure`s (step B1) of the fighter's look and gear. Until GM9 has enemies' own, `StageLooks` gives them
+mannequins as large as their race (GM5-94; "The answers for the stage" below). They stand along the stage (GM5-86), turn to their foe, stop where their
 weapon reaches it (`BattleStage.ReachOf`: a hand .75 m, a stab 1 m, a swing 1.35 m), step aside from a miss, are dazed while stunned. Each breathes at a
 time of its own. **A fallen enemy** (GM5-55) falls with its clip, lies .9 s and fades in .6 s; heroes stay; one who is raised stands again.
 A summon that goes home fades at once.
@@ -1524,7 +1524,7 @@ A summon that goes home fades at once.
   All who are due fade together; whoever is due meanwhile, after them.
 - *What can't be shown costs only itself:* gear that doesn't fit, a look that is refused, data without figures: a line in the log, and
   the fighter stands as its plate, the faces as initials.
-- *Faces:* stills like the sheet's portrait, six a frame, one for each figure, given back with the battle.
+- *Faces:* stills like the sheet's portrait, the enemies' the other way (GM5-95), six a frame, one for each figure, given back with the battle.
 
 **Seams:**
 
@@ -1562,6 +1562,70 @@ the figures can come one a frame.
 - Rules broken on purpose: 151. 26 weren't noticed at first; 24 are now, by tests written or narrowed for them, and two lines that could never matter are gone.
 
 Not run: Windows, the user's PC, a GPU, the whole suite. Nobody has seen it move: the stills are single frames.
+
+### The answers for the stage (2026-12-24)
+
+**A pure side view** (GM5-86). `StageFigure.Rests` is 90° to the right or left: a fighter stands exactly along the stage. It still turns to its foe while it
+strikes or shoots (at 720° a second), as before: a foe who stands further back is struck there, not past. That way every blow is seen as it was, for a
+striker looked straight at its foe before too; the reach (`BattleStage.ReachOf`) is unchanged.
+
+**Mannequins** (GM5-94). Whoever is no hero (`Fighter.IsHero`: the open character and the companions) is a mannequin until GM9: the enemies, and what a hero summons
+(Game-Plan.md, GM5: a summon shows as a stand-in too). They are the armour pictures' six (`ItemPictures.MannequinFolder`, `models-mannequins.pak`, Arms.md step 2), in turn by the
+fighter's number: the sex of the preset that stood there before, slender, average, strong. They have the humanoids' skeleton, so every clip and socket of the battle fits.
+
+- `StageLooks.Of` gives a `StageLook`: whose look, and the mannequin instead of it. `HeroFigure.Mannequin` builds one with gear as a look's figure is built.
+- *Size:* as before. The look that stood there before says how large (a goblin as a hobbit .51, a wolf as a half-beast .95, else a human);
+  the mannequin, which has its head on it, is drawn so high that it is that share of the average man with his hair (`BattleView.Man`, 1.84 m).
+  What it holds grows and shrinks with it.
+- *Colours:* the pictures' warm grey, with the newer models' lines and shadows. What it holds keeps its own colours and lines.
+- Gear shows as on everybody: the sword and the shield that stand in for every weapon and shield (`WornGear`); armour doesn't show.
+
+**The faces** (GM5-95). `StageFaces.LightOf`: the heroes' as the sheet's portrait, the enemies' turned to the other side, lit by the sun from there
+(`PortraitLight.SunMirrored`; in the sun as it is their faces would lie in the shade). Turned, not mirrored. A mannequin's is its own head (from .87 of its height on).
+
+**The names in a crowd** (GM5-87). `BattlePlaces.RoomOf` says how much room a plate has beside its neighbour's in the two rows more than eight stand in. Under
+`BattlePlaces.Plate` (74 px, the narrowest plate) that side is a crowd:
+
+| The stage is wide | A window of | A crowd from |
+| --- | --- | --- |
+| 1416 px and more | 1440 and more | 15 a side |
+| 1256 px | 1280 | 13 |
+| about 1100 px | 1120 | 11 |
+| 940 px and less | 960 | 9 |
+
+Each side counts for itself, by its places (the fallen keep theirs, GM5-83, so nobody's name comes back in the middle of a fight). In a crowd (`is-crowded`, `--plate-room`; `battle.css`)
+the plates are the bars alone, no wider than their room. Whoever is pointed at, has the keyboard's focus, is the target or has the turn shows its name under its bars, in one
+box over the others. The name lies out of the flow: nothing moves when it comes and goes. Up to eight, and up to these numbers, all is as it was.
+
+**"Victory" and "Defeat"** stand for 1.4 s (GM5-91) like every banner: `BeatTimes.Banner`, and `battle.css` for the fading (the old sheet had 2.4 s, its script took them away after 1.4). Nothing hangs
+on it: the result opens 1.2 s after the last fall (GM5-82, `BeatTimes.Finish`), the sound comes .3 s after the banner began (GM5-121).
+
+**Found on the way:** gear that isn't forged yet (the test enemies' placeholders, `ForgePlaceholderItem`) was held and swung as bare hands: a bandit with a sword punched. `WeaponMoves` now
+takes the first kind it may become.
+
+**What is worse to see than at 24°** (the user has the pictures):
+
+- *At rest* a hero's shield stands edge-on in front of the chest, half behind the sword arm; an enemy's sword is behind its body and its shield. The far arm is hidden on both sides.
+- *The bow's draw* is clearer from the side (the arm lies along the stage), but the sword that stands in for the bow points away from the viewer and is hardly seen until the bows are shown (`WornGear`).
+- *Faces:* a profile; of somebody who looks right, away from the sun, little is lit.
+- *Falls, the dash, being struck, guarding, drinking, meditating, being dazed, fleeing* read as well as before, or better: they move along the stage. The striker looked straight at its
+  foe before, too, so a fist still goes a forearm past the chest it strikes (.75 m, step C4's number).
+- Nothing had to be mended for the side view but the numbers in the tests.
+
+**The drawn looks** (`StageEffects`, the manner `ink`) all fit: a drawing faces the viewer and hangs on the fighter's place, not on the figure. One says less: the pale flash of a
+blow hardly shows on a mannequin, which is as pale; the star, the cut and the number tell it. That ends with GM9.
+
+**What it costs** (the cloud's CPU, a debug build, a busy machine, 1440 × 950, 8 against 8): the scene's own part of a frame 4 to 8 ms instead of 15 to 21 (a mannequin is one model, not a body
+with face, hair and clothes: 194 things drawn instead of 306); drawing 4.2 to 5.4 s instead of 3.5 to 4.4 on the processor, for a mannequin has some 100 000 triangles and shadows on itself. Not measured on a
+graphics card; fifty mannequins are 5 million triangles.
+
+**Checked** (the cloud, CPU Vulkan): 600 tests in parts, every one green in its last run, neither project whole: the stage, its places, figures and faces, the drawn looks, the sounds, the pace, the screens against the
+old page and against Chromium (the battle's pictures of `GameScreenTests`), hero figures, weapon moves, the armour pictures. The battles' part of the end-to-end run (`battle_runs`) on a plain build of this step, not a package: all ok.
+47 rules broken one at a time (37 in the code, 10 in `battle.css` with the pack made anew), all noticed. "Always a crowd" is noticed by `BattleStageTests` only: the old page's scenes have no side between nine
+and the edge. By eye alone: the drawn looks in the side view, the gold ring and the paddings of a crowd's names. Not run: a graphics card, Windows, the packaged game.
+
+`BattleOldStageTests` "crowd" parts from the old page on purpose: there the plates lay over each other with all their names; the test names the answer, leaves the insides of a crowd's plates out and still
+asks that each hangs where the old one did.
 
 ### Step C5: the battle's settings (2026-12-24)
 
@@ -1796,9 +1860,11 @@ Each step that shows or sounds something adds its part here.
   what comes next, then D2 to D4.
 - **2026-12-24, the chosen looks and sounds are on** (the same cloud session): a battle shows a blow, Burning, Steam and a fall drawn on paper and has its 33 sounds. A critical blow holds the stage for .12 s now.
   Tests on lavapipe only, at `035db03f`: the classes the change touches and those around them (Statventure.Tests: the packs, the editor's game views, all of the audio, 1,192; Statventure.Game.Tests: battle screen, shops, settings, catalogue and
-  sounds, 503), all passed. Broken on purpose: 6 rules, all noticed. Not run: the GPU, Windows.
+  sounds, 503), all passed. Broken on purpose: 6 rules, all noticed. Then both whole suites (11,810 and 3,845): six
+  failed, all known ones of that machine. The parts of `end-to-end.sh` with the battles and the town, on a build of its own: 114 of 114. Not run: the GPU, Windows, a package.
 - **2026-12-24, a guard's knock and the traps by kind** (the same cloud session; not heard in a battle on a real device, not run on Windows or the user's PC): the battle has 37 sounds.
 - **2026-12-24, the answers in the log, the words and the rules** (the same cloud session; not run on Windows or the user's PC): GM5-61, 62, 69, 74, 78, 97, 102.
+- **2026-12-24, the answers for the stage** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-86, 87, 91, 94, 95. A battle needs `models-mannequins.pak` until GM9.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

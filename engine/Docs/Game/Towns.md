@@ -122,7 +122,7 @@ then the user went through a page with all of them: "All as built, except: …".
 | GM6-58 | The anvil's panel at 820 × 600, about 130 px high (B3) | it scrolls; decided with the rooms, as GM6-45 | a lower room above already now | `shop.css` | as built |
 | GM6-59 | A potion's Use during a battle (B5) | grey, "Locked during a battle", as everything else the battle locks | the old words, "In battle, use it from the battle's item menu" | `InventoryMarkup.Use`, `InventoryScreen.Drink` | as built |
 | GM6-60 | The details once the last copy is drunk (B5) | those of the item now in its place in the list, which has the focus; the pane's first words when the list is empty | the list's first item, as in the shops (GM6-33); the potion that is gone stays (old) | `InventoryScreen.Drink` | as built |
-| GM6-61 | The focus when Use can't keep it (B5) | on the row itself: the potion's own when its Use turns grey, after the last copy that of the row in its place; never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` | as built |
+| GM6-61 | The focus when Use can't keep it (B5) | after the last copy on the row in its place (when the hero is full, Use keeps it: GM6-62); never on another potion's Use, so that a key pressed once too often drinks nothing | on the next potion's Use | `FocusKept.OverRows` | as built |
 | GM6-62 | A Use that would do nothing (B5) | grey, the reason as its tooltip (old) | faint but pressable, and it says why, as at the cauldron (GM6-47); the reason on the button (GM6-43) | `InventoryMarkup.Use` | **changed:** faint; pressed, it says why |
 | GM6-63 | The sound of drinking (B5) | none but the button's, as in the old game | a cork and a gulp of its own with C7 | `InventoryScreen.Drink` | **changed:** a cork and a gulp |
 | GM6-64 | "+10% hit chance" (Hawkeye Drops), "-15%" (Blinding Powder) and some artifacts change Accuracy: 79 % becomes 81 %, not 89 % (A 8, D1) | as in the old game | **recommended:** the texts say "Accuracy"; or the rule becomes true to the text, as GM5-6 did for others | `EffectWords`, the items' descriptions; `WeaponHitPercent` in `Battles/` | **changed:** the texts say "Accuracy" |
@@ -146,9 +146,9 @@ then the user went through a page with all of them: "All as built, except: …".
 **What the answers change**, in the order it is built; each gets its own test:
 
 1. **Done (2026-12-24). The sounds in** (GM6-68, 69, 71), leaving by the door (GM6-73).
-2. **Texts:** "Accuracy" (GM6-64), "Consumable · Potion" (GM6-65), no capitals (GM6-67), "Total …" (GM6-52), the changed parts in place of "Becomes …" (GM6-55).
-3. **Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
-4. **The potion over the pot** after a brew (GM6-48).
+2. **Done (2026-12-24). Texts:** "Accuracy" (GM6-64), "Consumable · Potion" (GM6-65), no capitals (GM6-67), "Total …" (GM6-52), the changed parts in place of "Becomes …" (GM6-55).
+3. **Done (2026-12-24). Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
+4. **Done (2026-12-24). The potion over the pot** after a brew (GM6-48).
 5. **Done (2026-12-24). New sounds:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
@@ -795,7 +795,7 @@ shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 we
   options and the offer are `Anvil`'s, asked again whenever the window is written. What lay there is looked for again each time and taken off when its
   owner no longer has it. `ShopScreen` empties it when the window opens and when a tab is chosen (T 3); a later shop with an anvil must too.
 - **`AnvilMarkup`** has its rows, the stage and all words.
-- **A cheaper part** (GM6-20) shows its saving, and small under it "7 Gold · 20 Silver in all". Only a staff's or a wand's part can be one, so it is first
+- **A cheaper part** (GM6-20) shows its saving, and small under it "Total 7 Gold · 20 Silver" (GM6-52). Only a staff's or a wand's part can be one, so it is first
   seen in GM7; the tests open an Institute's anvil for it.
 - **The card** of the part pointed at, else of the one the keyboard is on, lies over the window (GM6-34): under its part as in the old
   window, above it where there is no room below, moved with it when a panel scrolls or the window's size changes, and hidden
@@ -843,7 +843,7 @@ Her five menus over B2's window, in the old window's markup and classes: Potions
 - What lies in the boxes stays there through all five menus and is out of what she buys (A 17); when the window closes, the boxes are
   empty.
 - **Brew** puts the potion into the pack at once (GM6-4). The pot bubbles for 1.2 seconds, as the old one, and nothing waits for it: the
-  next brew can follow.
+  next brew can follow. What was brewed comes up over it meanwhile (GM6-48).
 - **`ApothecaryMarkup`** has her rows and words. An entry of the recipes' lists is the recipe's own id, not its potion's: a mod's may differ.
 - **`TownShops`** has more for her: `Learned` (the recipes bought since the character was opened), `Herbs` (her stock here),
   `StockUpApothecary`, `Learn`. One `TownShops` for both screens (`StatFickGame.NewScreens`).
@@ -864,7 +864,7 @@ at 820 × 600 without scrolling, with all 56 ingredients too.
 
 **The seams:** `Learned` and her stock live as long as the character is open until A8 saves them, and A8's counts are one potion for each
 `Brewing.Product` in `ApothecaryScreen.Brew` and `Sale.Count` in `Sell`. The room's place is `#apothecary-scene` (C1, C2). The pot is the old drawing
-in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the moment it bubbles. The potions' and ingredients' pictures
+in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the moment it bubbles, and the potion over it. The potions' and ingredients' pictures
 are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes, on the pot and among the ingredients; until then they
 show their ground with the rarity's glow.
 
@@ -888,14 +888,14 @@ A potion that is drunk outside a battle has **Use** in the inventory, right of i
 (`PotionRules.DrunkOutside`). The three cures have none (GM6-12). Camping Supplies have none either, as in the old game: only the map's Camp
 uses them, and their details say "Used from the regional map". The rest of B5, Rest, Camp and "You can rest here.", waits for GM4's map.
 
-- **The button** is `InventoryMarkup.Use`, the old one's markup and words. On, its tooltip is "Use it now, outside battle"; off, the reason by
+- **The button** is `InventoryMarkup.Use`, the old one's markup and words. On, its tooltip is "Use it now, outside battle"; off, it looks faint, can be pressed and says why (GM6-62), its tooltip the reason by
   `PotionRules.WhyNot`: "Already at full strength", for an undead "Potions can't heal you" (A 5). During a battle it is grey with
   "Locked during a battle" (GM5-11), and free as soon as the battle is decided.
 - **Pressed** (`InventoryScreen.Drink`), the hero drinks by `PotionRules.Drink`: HP and Mana go up, one copy goes, with the last one the star
   too, the save is changed (and with it the list, the sheet's numbers and bars behind the window), and the line under the list says
   "You drink Potion of Health: +84 HP.". Whatever the button shows, a press that would do nothing, or one during a battle, changes nothing: it says why, with
   `ui-refused`.
-- **The focus** stays on Use as long as it can be pressed, so the key pressed again drinks the next one. When the hero is full it goes to the potion's row; when the last
+- **The focus** stays on Use as long as it can be pressed, so the key pressed again drinks the next one. When the hero is full it stays there, and Use then says why (GM6-62); when the last
   copy is gone, to the row now in its place (or the one above, or the category's button), whose details are shown. It never comes to another potion's Use.
   The old game lost it at every use, and kept the details of what was gone. `FocusKept.OverRows` does it for any list whose rows have a key, the shops' too.
 - **In the engine:** an element that a click's own handler took out of the page was entered once more when the button was let go (`mouseenter` on what is
@@ -953,7 +953,7 @@ Each rule, fault and decision with the test that holds it: `Docs/Game/Survey/tow
 - **The old checks** (166 rules, parts 11 and 12 of the two surveys): 108 were held by a test, 16 had none or only a part and have one now, 11 are otherwise on
   purpose and held so, 5 ask for what the old game itself no longer had, 26 belong to steps that aren't built (A7, A8, B5's rest, C, GM4, GM5, GM7 to GM13).
 - **The faults** (T 1 to T 18, A 1 to A 31): 34 mended and held, 3 kept on purpose (A 10, A 27, A 28), 11 open with their steps, and **A 8 came over**: "+10% hit chance with
-  weapons" (Hawkeye Drops) and "-15% hit chance" (Blinding Powder) change Accuracy, not the chance. No decision names it (GM6-64).
+  weapons" (Hawkeye Drops) and "-15% hit chance" (Blinding Powder) change Accuracy, not the chance. (Mended since: GM6-64.)
 - **The decisions**: all that can be built today are built as worded, each held by a test; GM6-57 was the only one without. Open: GM6-1, 2, 9, 15, 16, 45, 58, P10, P12.
 
 New tests: `ShopScreenTests.ACitysOwnOfferIsPaidInCrystalsAlone` (Ravenwatch's Bloody Mary, from the refusal to its resale), `AlchemyContentTests` (what potions, poisons,
@@ -975,7 +975,38 @@ the pack, the focus and the items' rules: 420 of 420. Broken on purpose: 38 plac
 the outline, ten entries of the data); every one is noticed. I looked at the windows of the real program, light and dark, at 1440 × 950 and 820 × 600. Seen and left, for they
 are the old window's or belong to C: at 820 × 600 a shop's list shows less than one row, its Buy below the fold (GM6-45, GM6-58); the pack's rows say "Consumable · Consumable"
 of traps and potions; the countdown is in capitals at the three shops and not at the Apothecary's. Seen and the engine's: a button that turns off under a still
-pointer shows its reason at once, and at the cauldron's lowest row that lies over the message about what was just done.
+pointer shows its reason at once, and at the cauldron's lowest row that lies over the message about what was just done. (Mended since: GM6-65, 66, 67.)
+
+### The answers of 2026-12-24 in the windows and the pack (2026-12-24)
+
+What eight of the user's answers change (GM6-48, 52, 55, 62, 64 to 67; "What the answers change", 2 to 4). The sounds are apart.
+
+- **"Accuracy"** (GM6-64). Hawkeye Drops, Blinding Powder and four artifacts (Steady-Eye Lens, Wraithguard, Sunforged Sigil, Hawkwind Fletch) say
+  Accuracy where they said hit chance, and so does `EffectWords`. The rule is the old one. "Critical hit chance" stays: that is the chance itself. The battle's rules and
+  `AccuracyTitle` still say how a hit chance comes of Accuracy and Evasion. The old results are read with the new words (`OldGameReference.Reworded`), as with the healing gear's.
+- **"Consumable · Potion"** (GM6-65): `ItemRules.ItemKindLabel` says what a consumable is used as: Potion (50), Poison (12), Trap (8), and "Supplies" for Camping
+  Supplies. It shows in the pack's and the catalogue's rows. The details' badges stay ("Potion", "Poison", else "Consumable"), and so do
+  "Ingredient · Ingredient", "Artifact · Artifact" and "Key Item · Key Item".
+- **The countdown** has no capitals in any of the four shops (GM6-67, `shop.css`).
+- **At the anvil** a part's saving has "Total 7 Gold · 20 Silver" under it (GM6-52; only a staff's or a wand's part can save, so GM7 shows it first). Where the
+  piece keeps its name, the line under the parts is "New: Silver Handle, Iron Pommel" in place of "Becomes …" (GM6-55): the words of the message (GM6-35), both from
+  `Anvil.ChangedParts`. A staff's rarity is its handle's and isn't in its name, so another one stands before the parts: "New: Rare Quenchwood Handle".
+- **Use** that would do nothing is faint and can be pressed (GM6-62): `aria-disabled`, as the cauldron's buttons. It then says why in the line under the list, with `ui-refused`; the
+  reason is its tooltip too. It keeps the focus when the hero is full, so the key pressed once more says why. During a battle it is `disabled`, as before (GM6-59).
+- **Tooltips after a move** (GM6-66, the engine's): `UiDocument.TooltipsNeedMoves`, off by default (Chromium's way, which the editor and the comparisons keep); `GameUi` turns it on.
+  *The rule:* the text the pointer came to by moving shows half a second after it rests, as in Chromium, also when its control is written anew meanwhile with the same words. If
+  another text comes under the pointer while it rests, because the control changed, appeared or was scrolled there, the old tooltip goes, and the new one waits until the
+  pointer has moved to another point (or comes back into the window). A move while a scrollbar is held counts.
+- **The potion over the pot** (GM6-48): `CauldronPanel.Bubble` shows what was brewed for the 1.2 seconds the pot bubbles, 42 × 42 as in the boxes, above the field's one line. It
+  comes up from behind that line, stands, and fades; with reduced motion it only stands there. It covers no word, button or box, and the pointer goes through it. If all three boxes
+  are filled again before that, it goes at once, for the field then shows what they make. Until C5's pictures it is the rarity's glow, stronger than in the boxes so that it can be seen over the brew; C3's model replaces it (`Bubble`, `LetBrewedGo`).
+
+**Checked.** Every item has tests of its own (`ConsumableTextsTests`, `AnvilTabTests`, `PackPotionTests`, `ShopScreenTests`, `ApothecaryScreenTests`, `UiTooltipTests`); the comparisons with the
+old game name what now says something else (`OldGameReference.Reworded`, `PackReferenceTests`, `ShopReferenceTests`, `ApothecaryReferenceTests`, `CatalogueTextsTests`). Three of the catalogue's pictures were made
+again in Chromium 152 (`game-screen-catalogue-end-light`, `-filter-consumable-light`, `-plain-dark`). On a busy machine two of them came out before all was painted: a new golden is to be looked at beside the old
+one before it is committed. I looked at the potion over the pot at 1280 × 720 and 820 × 600, light and dark, at four moments: the first look's glow was too faint and too low, and was changed. Broken on
+purpose: 49 places (8 in the rules, 9 in the tooltips, 18 in the screens, 14 in the css); 47 were noticed, a test was added for one (the cursor over a faint Use), and one can't be noticed (three full boxes
+have taken the last potion away before the next is brewed).
 
 ## Checks by hand on Linux
 
@@ -987,10 +1018,10 @@ Each step that shows or sounds something adds its part here.
   Point at a part: its card is whole, at the window's lower edge too. Escape closes the card, then the window.
 - **B4, the Apothecary:** with a character and Dev Mode on in the settings, `--run continue --run open-apothecary`. Buy Meadowmint, Redcap Berry and Riverreed, go to
   Brewing and brew with the keyboard alone (Tab, Enter): the pot bubbles, the potion is in the pack, the focus stays on Brew, pressing it again says why
-  not. Make the window as small as it goes (820 × 600; the first Buy on the shelves is below the fold until the list is scrolled, GM6-45, GM6-58): boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
+  not. The potion appears over the pot for a moment; with the mouse left still on Brew no tooltip comes until it moves. Make the window as small as it goes (820 × 600; the first Buy on the shelves is below the fold until the list is scrolled, GM6-45, GM6-58): boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
 - **B5, Use in the pack:** with Dev Mode on in the settings, buy a Potion of Lesser Health (`--run continue --run open-apothecary`), put on something that gives HP (Titan's Band
-  from the catalogue), open the inventory: Use is on. Press it with the keyboard: the HP behind the window go up, the line says how many, the focus goes to a row, and
-  Enter once more drinks nothing.
+  from the catalogue), open the inventory: Use is on. Press it with the keyboard: the HP behind the window go up, the line says how many. At full HP Use is faint; pressed (mouse or
+  Enter) it says "Already at full strength." with the refusal's sound.
 - **D1, a day in a town:** `Tools/Scripts/end-to-end.sh --publish --version <v>`, or with the two archives already made: the lines from "the town's hero: made" on say "ok", and
   `run/captures/` has a picture of each of the nine starts.
 
@@ -1015,3 +1046,4 @@ Each step that shows or sounds something adds its part here.
   decisions, a day in a town end to end. The rest of D1 waits for A7, A8, B5's rest and C. GM6-64 to GM6-67 asked.
 - **2026-12-24, the night's questions answered** (docs only): GM6-46 to GM6-73, thirteen of them changed from what was built, the towns' sounds chosen. "What the answers change" ("Decisions") comes next.
 - **2026-12-24, C7 done** (the same cloud session; the user heard the sounds on two pages, nobody in the game yet; not run on Windows or the user's PC): eight sounds, one of them the pack's.
+- **2026-12-24, the answers in the windows and the pack** (the same cloud session; not run on Windows or the user's PC): GM6-48, 52, 55, 62, 64 to 67 built. Merged with GM5's answers of the same day: 1,252 tests of both on lavapipe, all passed.

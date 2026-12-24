@@ -1894,6 +1894,9 @@ augmentations, SP16), GM11 (companions learn spells at a tower), GM13 (the Storm
 **Weight: XL.** About 2,000 old lines; 556 spell records from 25 draft files; the Augmentation system; 140 "(new)"
 marks; effects for 12 elements, 12 Tier 10 animations, 12 circles, 2 rooms.
 
+**To keep in mind (GM5 and GM6, 2026-12-24).** Whoever knows a spell counts Mana again when they choose, Mana potions with it (GM5-78; the old measure is in `Docs/Game/Combat.md`, "Step A10", seams).
+One old spell text says "hit chance" where it changes Accuracy (`objects/spells.json` line 1846): by GM6-64 it says Accuracy if its rule is one of Accuracy. A staff's cheaper parts show a saving, seen for the first time then (GM6-52).
+
 **Open questions for the user.**
 - GM7-1 **The spells' effects:** (a) one effect design per element and kind (offensive, support, summon), varied by
   tier and by target count, as the old game's element templates [recommended]; (b) each of the 549 spells an effect of
