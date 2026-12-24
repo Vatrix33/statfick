@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
 using Statventure.UI.Dom;
 
@@ -23,6 +24,7 @@ sealed class AnvilTab
     const string Slot = "[data-reforge-slot]", Commit = "#reforge-button", Clear = "[data-reforge-clear]";
     static string PartOf(int index) => $"[data-reforge-part=\"{index}\"]";
 
+    readonly GameUi _ui;
     readonly ShopFrame _frame;
     readonly TownShops _towns;
     readonly Action<string, bool> _answer;
@@ -37,7 +39,7 @@ sealed class AnvilTab
     /// <param name="answer">Says what came of a reforge, and whether it was done.</param>
     public AnvilTab(GameUi ui, ShopFrame frame, TownShops towns, Action<string, bool> answer)
     {
-        (_frame, _towns, _answer) = (frame, towns, answer);
+        (_ui, _frame, _towns, _answer) = (ui, frame, towns, answer);
         _card = Markup.Element($"<span class=\"reforge-part-card\" id=\"{frame.Detail.Id}-part-card\" role=\"tooltip\"></span>");
         frame.List.AddEventListener("click", Press);
         frame.Detail.AddEventListener("click", Press);
@@ -110,6 +112,7 @@ sealed class AnvilTab
         if (Work() is not var (_, anvil, party) || anvil.Pieces(party).FirstOrDefault(one => AnvilMarkup.KeyOf(one) == key) is not { } piece)
             return;
         _piece = piece;
+        _ui.Sound(SoundNames.PieceLaid);
         Show(null, PartOf(1));
     }
 
@@ -136,6 +139,7 @@ sealed class AnvilTab
             (_piece, _parts, _open) = (done.Piece, default, null);
             // Saved, the window is written again.
             _towns.Keep(done.Party);
+            _ui.Sound(SoundNames.ItemReforged);
         }
         else
             Render();

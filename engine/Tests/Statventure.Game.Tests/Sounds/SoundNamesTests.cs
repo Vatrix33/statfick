@@ -7,7 +7,8 @@ namespace Statventure.Game.Tests.Sounds;
 /// <summary>
 /// The game's sounds' names: GM1's eight interface sounds (GM1-11, Q13; Docs/Game/Foundation.md, "The sounds"), final
 /// since GM1 step 2, GM2's seven for the hero (Q38, GM2 step 12; Docs/Game/Hero.md, "How it works", step 12) and GM3's
-/// five for the gear (Q13, Q151–Q155, GM3 step 17; Docs/Game/Arms.md, "How it works", step 17).
+/// five for the gear (Q13, Q151–Q155, GM3 step 17; Docs/Game/Arms.md, "How it works", step 17), GM6's six for the towns (GM6-2, step
+/// C7; Docs/Game/Towns.md), which have no patches yet.
 /// </summary>
 public class SoundNamesTests
 {
@@ -42,7 +43,18 @@ public class SoundNamesTests
         Assert.Equal("audio/effects/item-forged", SoundNames.PatchPath(SoundNames.ItemForged));
     }
 
-    /// <summary>All of them: GM1's eight in its design's order, then GM2's seven, then GM3's five; no name twice.</summary>
+    /// <summary>GM6's six, in the order of its candidates (coins, a piece on the anvil, a reforge, an ingredient, a brew, a shop's door), none of them a name there was.</summary>
+    [Fact]
+    public void TheTownsSixNames()
+    {
+        Assert.Equal(
+            ["coins", "piece-laid", "item-reforged", "ingredient-added", "potion-brewed", "shop-entered"],
+            [SoundNames.Coins, SoundNames.PieceLaid, SoundNames.ItemReforged, SoundNames.IngredientAdded, SoundNames.PotionBrewed, SoundNames.ShopEntered]);
+        Assert.Equal(["coins", "piece-laid", "item-reforged", "ingredient-added", "potion-brewed", "shop-entered"], SoundNames.Towns);
+        Assert.Equal("audio/effects/shop-entered", SoundNames.PatchPath(SoundNames.ShopEntered));
+    }
+
+    /// <summary>All that have patches: GM1's eight in its design's order, then GM2's seven, then GM3's five; no name twice. GM6's six come when the user has chosen them.</summary>
     [Fact]
     public void AllIsTheTwenty()
     {

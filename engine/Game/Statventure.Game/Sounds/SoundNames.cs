@@ -7,7 +7,9 @@ namespace Statventure.Game.Sounds;
 /// <c>audio/effects/&lt;name&gt;</c> in <c>audio.pak</c> (GM1 step 4's and GM2 step 12's patches), played by name through
 /// <c>GameUi.Sound</c> (a name with no patch in the data is logged once and skipped). Which action plays which of GM2's
 /// seven, and when, is GM2-P17 (Hero.md, "How it works", step 12), wired by GM2's steps 7 and 8; GM3's five, GM3 step 17's
-/// (an equip by the item's category, a shield's as armour's; an unequip; a Forge in Dev Mode's catalogue).
+/// (an equip by the item's category, a shield's as armour's; an unequip; a Forge in Dev Mode's catalogue). GM6's six for the towns
+/// (GM6-2; Docs/Game/Towns.md, "How it works", step C7) are asked for by the shops' windows but have no patches until the user has
+/// chosen them by ear: until then they are skipped as any name without one.
 /// </summary>
 public static class SoundNames
 {
@@ -58,13 +60,34 @@ public static class SoundNames
     /// <summary>A piece forged in Dev Mode's catalogue (Q155): one hammer strike.</summary>
     public const string ItemForged = "item-forged";
 
+    /// <summary>Coins change hands in a shop: a purchase, a sale, the carriage, a recipe learnt.</summary>
+    public const string Coins = "coins";
+
+    /// <summary>A piece laid on a shop's anvil.</summary>
+    public const string PieceLaid = "piece-laid";
+
+    /// <summary>A piece reforged and paid for.</summary>
+    public const string ItemReforged = "item-reforged";
+
+    /// <summary>An ingredient laid into the cauldron's boxes, or a recipe's three at once.</summary>
+    public const string IngredientAdded = "ingredient-added";
+
+    /// <summary>A potion or poison brewed: the pot bubbles as long as it is seen to, 1.2 seconds, the one sound that may last longer than 0.3.</summary>
+    public const string PotionBrewed = "potion-brewed";
+
+    /// <summary>A shop entered: its door, in place of a window's opening.</summary>
+    public const string ShopEntered = "shop-entered";
+
     /// <summary>GM2's seven (Q38), in its order: each outweighs every sound of GM1's in an action (GM2-P17).</summary>
     public static IReadOnlyList<string> Hero { get; } = [RaceChosen, MakerChoice, MakerRandom, PointSpent, LevelUp, Respec, HeroConfirmed];
 
     /// <summary>GM3's five (Q13), in the order they were asked (Q151–Q155): each outweighs every sound of GM1's in an action, as GM2's.</summary>
     public static IReadOnlyList<string> Gear { get; } = [WeaponEquipped, ArmorEquipped, ArtifactEquipped, ItemUnequipped, ItemForged];
 
-    /// <summary>The twenty: GM1's eight in its design's order, GM2's seven in Q38's, then GM3's five.</summary>
+    /// <summary>GM6's six for the towns, in the order of its candidates: each outweighs every sound of GM1's in an action, as the gear's.</summary>
+    public static IReadOnlyList<string> Towns { get; } = [Coins, PieceLaid, ItemReforged, IngredientAdded, PotionBrewed, ShopEntered];
+
+    /// <summary>The twenty that have patches: GM1's eight in its design's order, GM2's seven in Q38's, then GM3's five.</summary>
     public static IReadOnlyList<string> All { get; } = [Press, Toggle, Open, Close, Saved, Opened, Refused, Deleted, .. Hero, .. Gear];
 
     /// <summary>Where a sound's patch is in the game's data.</summary>

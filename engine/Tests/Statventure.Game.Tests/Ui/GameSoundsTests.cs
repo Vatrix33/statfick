@@ -218,6 +218,34 @@ public class GameSoundsTests
     [MemberData(nameof(GearsSounds))]
     public void AClickWhoseActionAsksForOneOfTheGearsFiveSoundsItAlone(string name) => ClickSoundsItAlone(name);
 
+    public static TheoryData<string> TownsSounds => new(SoundNames.Towns);
+
+    /// <summary>GM6's six (step C7; Docs/Game/Towns.md) weigh 5, as the gear's five: a purchase is heard over the question that closes with its yes, a shop's door over its window.</summary>
+    [Fact]
+    public void TheTownsSixWeighAsTheGearsFive() => Assert.Equal([5, 5, 5, 5, 5, 5], SoundNames.Towns.Select(GameSounds.Weight));
+
+    /// <summary>A click on a button whose action asks for one of GM6's six sounds that one, as the gear's.</summary>
+    [Theory]
+    [MemberData(nameof(TownsSounds))]
+    public void AClickWhoseActionAsksForOneOfTheTownsSixSoundsItAlone(string name) => ClickSoundsItAlone(name);
+
+    /// <summary>Until the user has chosen them, GM6's six have no patches: asked for, each is silent and said once, and nothing fails.</summary>
+    [Fact]
+    public void TheTownsSixAreSilentUntilTheyAreChosen()
+    {
+        using var h = new GameUiHarness(sound: true);
+        var log = GameTesting.CaptureLog(() =>
+        {
+            foreach (var name in SoundNames.Towns.Concat(SoundNames.Towns))
+            {
+                h.Ui.Sound(name);
+                h.Frame();
+            }
+        });
+        Assert.Empty(h.Sounds);
+        Assert.Equal(SoundNames.Towns.Select(name => $"Warning [Ui] sound {name}: no patch at audio/effects/{name} in the data, skipped"), log.Where(l => l.Contains("[Ui] sound")));
+    }
+
     /// <summary>
     /// A click on a button whose action asks for one of the seven (the sheet's "+", Level up, Respec; the carousel's
     /// choice; the maker's choices, random and "Begin as …") sounds that one, not the press GM1's listener asks for first;

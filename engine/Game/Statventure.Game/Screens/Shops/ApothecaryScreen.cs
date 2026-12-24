@@ -60,7 +60,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         frame.TabChosen += _ => Render();
         frame.RowPointedAt += _ => RenderDetail();
         frame.List.AddEventListener("click", Press);
-        _pot.IngredientPressed += id => Fill((state, learned) => state.Alchemy.Put(_cauldron, id, state.Hero.GearOrEmpty, learned));
+        _pot.IngredientPressed += id => Fill((state, learned) => state.Alchemy.Put(_cauldron, id, state.Hero.GearOrEmpty, learned), lays: true);
         _pot.BoxPressed += box => Fill((state, _) => state.Alchemy.Take(_cauldron, box));
         _pot.ClearPressed += () => Fill((_, _) => AlchemyRules.Clear());
         _pot.BrewPressed += Brew;
@@ -81,13 +81,14 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         };
     }
 
-    /// <summary>Opens her window on Potions, the focus on its ×.</summary>
+    /// <summary>Opens her window on Potions, the focus on its ×, with her door's sound.</summary>
     public void Open()
     {
         if (!towns.MayTrade)
             return;
         _place = towns.Place;
         Frame.Open(Render);
+        _parts!.Ui.Sound(SoundNames.ShopEntered);
         Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} potions and poisons");
     }
 
@@ -190,7 +191,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             else if (element.GetAttribute("data-learn-recipe") is { } lesson)
                 Learn(lesson);
             else if (element.GetAttribute("data-use-recipe") is { } recipe)
-                Fill((state, learned) => state.Alchemy.Fill(_cauldron, recipe, state.Hero.GearOrEmpty, learned));
+                Fill((state, learned) => state.Alchemy.Fill(_cauldron, recipe, state.Hero.GearOrEmpty, learned), lays: true);
             else if (element.GetAttribute("data-sell-item") is { } one)
                 Sell(SaleScope.One, one);
             else if (element.GetAttribute("data-sell-all-item") is { } copies)
@@ -208,7 +209,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         // Refused, nothing was saved, and the shelf may be another than the one shown.
         if (purchase.Refusal is not null)
             Render();
-        Answer(purchase.Message, purchase.Refusal is null);
+        Answer(purchase.Message, purchase.Refusal is null, SoundNames.Coins);
     }
 
     void Learn(string recipe)
@@ -217,17 +218,19 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             return;
         if (lesson.Refusal is not null)
             Render();
-        Answer(lesson.Message, lesson.Refusal is null);
+        Answer(lesson.Message, lesson.Refusal is null, SoundNames.Coins);
     }
 
-    /// <summary>Lays something into the boxes or takes it out; nothing leaves the pack by it.</summary>
-    void Fill(Func<ShopState, IReadOnlyList<string>, CauldronStep> how)
+    /// <summary>Lays something into the boxes, which sounds, or takes it out, where the button's own sound will do; nothing leaves the pack by it.</summary>
+    void Fill(Func<ShopState, IReadOnlyList<string>, CauldronStep> how, bool lays = false)
     {
         if (towns.Look() is not { } state)
             return;
         var step = how(state, towns.Learned);
         _cauldron = step.Cauldron;
         Render();
+        if (lays && step.Refusal is null)
+            _parts!.Ui.Sound(SoundNames.IngredientAdded);
         // Good news only when the three make something.
         if (step.Refusal is null && state.Alchemy.Makes(_cauldron, towns.Learned) is null)
             Frame.Say(step.Message);
@@ -247,7 +250,7 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
             towns.Keep(brewing.Hero);
             _pot!.Bubble();
         }
-        Answer(brewing.Message, brewing.Refusal is null);
+        Answer(brewing.Message, brewing.Refusal is null, SoundNames.PotionBrewed);
     }
 
     /// <summary>Sells a copy or a row's copies, after the question the rules want (GM6-7), but nothing that lies in a box (fault A 17).</summary>
@@ -271,15 +274,15 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
     void Sell(IReadOnlyList<ShopEntry> wanted)
     {
         if (towns.Sell(ShopKind.Apothecary, wanted, _cauldron.Filled) is { } sale)
-            Answer(sale.Message, sale.Count > 0);
+            Answer(sale.Message, sale.Count > 0, SoundNames.Coins);
     }
 
-    /// <summary>What she says to a purchase, a lesson, a brew or a sale. (Coins, the cauldron and what falls into it are step C7's sounds.)</summary>
-    void Answer(string message, bool done)
+    /// <summary>What she says to a purchase, a lesson, a brew, a sale or what goes into the boxes, with the sound of what was done (none: it had one, or wants none) or the refusal's.</summary>
+    void Answer(string message, bool done, string? sound = null)
     {
         Frame.Say(message, done ? "success" : "error");
-        if (!done)
-            _parts!.Ui.Sound(SoundNames.Refused);
+        if ((done ? sound : SoundNames.Refused) is { } heard)
+            _parts!.Ui.Sound(heard);
         Log.Info("Shops", message);
     }
 }
