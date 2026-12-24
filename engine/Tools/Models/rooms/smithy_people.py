@@ -212,8 +212,15 @@ def dog(room):
     sweep(s, path, Z, lambda i: oval(girth(share[i]) * 0.98, girth(share[i]), 26), mat=coat)
     ellipsoid(s, (0.215, -0.020, 0.100), X * 0.140, Y * 0.095, Z * 0.100, coat, 26, 14)                       # the haunch: of one piece with it
     ellipsoid(s, (-0.235, -0.030, 0.105), X * 0.095, Y * 0.105, Z * 0.092, coat, 22, 12)                      # the shoulder
-    tube(s, [(0.27, -0.10, 0.035), (0.14, -0.135, 0.032), (0.02, -0.150, 0.030)], lambda t: 0.034 - 0.006 * t, 14, pale, 14, tint=0.0)
-    tube(s, [(-0.22, -0.10, 0.045), (-0.14, -0.185, 0.032), (-0.04, -0.215, 0.028)], lambda t: 0.036 - 0.008 * t, 14, pale, 14, tint=0.0)
+    # Two of his paws: a slim leg, a broader foot with a round end, two short lines between the toes.
+    for leg, toes in ((((0.27, -0.10, 0.035), (0.14, -0.135, 0.032), (0.01, -0.152, 0.032)), ((-0.012, 0.010), (-0.012, -0.012))),
+                      (((-0.22, -0.10, 0.045), (-0.14, -0.185, 0.032), (-0.03, -0.218, 0.031)), ((0.012, 0.011), (0.012, -0.011)))):
+        size = Curve1([(0, 0.032), (0.55, 0.026), (0.80, 0.031), (0.92, 0.030), (0.975, 0.021), (1, 0.006)])
+        tube(s, leg, lambda t, size=size: size(t), 16, pale, 30, tint=0.0)
+        end, way = Vector(leg[2]), (Vector(leg[2]) - Vector(leg[1])).normalized()
+        for _, aside in toes:
+            root = end - way * 0.006 + Vector((-way.y, way.x, 0)) * aside + Z * 0.012
+            tube(s, [root, root - way * 0.030 + Z * 0.016], 0.0024, 6, dark, 6, tint=-0.2)
     # The tail round in front of the haunch.
     tube(s, [(0.35, 0.07, 0.10), (0.42, -0.04, 0.050), (0.36, -0.17, 0.034), (0.21, -0.225, 0.030), (0.08, -0.215, 0.030)], lambda t: 0.032 * (1 - 0.55 * t) + 0.004, 14, coat, 26, tint=0.0)
     # The head on the paws: a skull, a muzzle, ears lying down.

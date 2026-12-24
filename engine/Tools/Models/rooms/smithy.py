@@ -527,4 +527,4 @@ def facts():
     """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark."""
     return {"wall": WALL, "openings": [DOOR, WINDOW], "suns": {k: list(v) for k, v in SUNS.items()}, "window_bars": {"x": [0.5], "z": [0.36, 0.70], "rect": WINDOW, "wide": 0.034},
             "fire": list(FIRE), "lamps": [[a.x, a.y, a.z - 0.23] for a in LAMPS] + [[FIRE.x + 0.72, HEARTH - 0.12, 1.94]], "work": list(HAMMER_AT),
-            "steam": [-0.99, 8.72, 0.90], "panes": [[25.0 + wx, 90.0, 2.1] for wx in (-1.3, 1.2)]}
+            "steam": [-0.99, 8.72, 0.90], "moon_from": 0.4, "panes": [[25.0 + wx, 90.0, 2.1] for wx in (-1.3, 1.2)]}

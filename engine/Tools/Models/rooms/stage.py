@@ -265,9 +265,9 @@ def read_exr(path):
     return np.stack([out[k] for k in order], -1)
 
 
-def render(folder, size, samples, tones_only=False):
-    """The room's passes into `folder`, for a picture `size` times 1280 x 900. `tones_only`: just the things' two tones (another region's: the
-    light, the places and the edges are the same room's)."""
+def render(folder, size, samples, parts=("light", "lines")):
+    """The room's passes into `folder`, for a picture `size` times 1280 x 900. `parts`: "light" (the things' tones, the light on them, where
+    they lie), "lines" (what the ink is drawn from), "tones" (just the things' two tones: another region's, the rest being the same room's)."""
     os.makedirs(folder, exist_ok=True)
     scene, layer = bpy.context.scene, bpy.context.view_layer
     scene.render.engine = "CYCLES"
@@ -335,17 +335,19 @@ def render(folder, size, samples, tones_only=False):
 
     lamps = [o for o in scene.objects if o.type == "LIGHT"]
     tones = [("lit", "lit"), ("alpha", "Alpha"), ("shade", "shade"), ("aux", "aux")]
-    if tones_only:
-        for obj in lamps:
-            obj.hide_render = True
-        cycles.max_bounces = 0
-        shot(tones, round(WIDTH * size), round(HEIGHT * size), samples, False)
-        return
-    shot(tones + [("place", "Position"), ("turn", "Normal")] + [("light-" + g, "Combined_" + g) for g in groups],
-         round(WIDTH * size), round(HEIGHT * size), samples, False)
+    if "light" in parts:
+        shot(tones + [("place", "Position"), ("turn", "Normal")] + [("light-" + g, "Combined_" + g) for g in groups],
+             round(WIDTH * size), round(HEIGHT * size), samples, False)
     for obj in lamps:
         obj.hide_render = True
     cycles.max_bounces = 0
+    if "tones" in parts:
+        shot(tones, round(WIDTH * size), round(HEIGHT * size), samples, False)
+    if "lines" not in parts:
+        return
+    # Four times the pixels: only what this shot writes is kept in memory (at size 2 the lamps' passes alone would be 2 GB).
+    for name in groups:
+        layer.lightgroups.remove(layer.lightgroups[name])
+    for name in ("lit", "shade", "aux"):
+        layer.aovs.remove(layer.aovs[name])
     shot([("line-place", "Position"), ("line-turn", "Normal"), ("line-numbers", "numbers")], round(WIDTH * size) * 2, round(HEIGHT * size) * 2, 1, True)
-    for obj in lamps:
-        obj.hide_render = False

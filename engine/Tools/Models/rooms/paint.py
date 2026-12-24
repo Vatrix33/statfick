@@ -198,7 +198,9 @@ class Room:
         if name == "fill":
             return 0.45 * soft + 0.55 * step(form + 0.03 * brush, 0.34, 0.60)
         if name in ("day", "dusk", "moon"):
-            return step(form, 0.22, 0.40) * (0.80 + 0.20 * soft)
+            # The moon lights the doorstep: what comes in by the window would lie about as two white scraps.
+            here = 1.0 if name != "moon" else (self.place[..., 0] > self.facts.get("moon_from", -99)) | (self.far > self.facts["wall"])
+            return step(form, 0.22, 0.40) * (0.80 + 0.20 * soft) * here
         cut = np.where(self.people, step(form, 0.24, 0.34), step(form + 0.025 * brush, 0.20, 0.40))
         lying = 0.38 * soft + 0.50 * cut + 0.12 * step(form, 0.70, 0.85)
         level = np.log2(np.maximum(reach, 1e-4) * 32 + 1) / 5 + 0.030 * brush      # about 1 at the lamp, 0 far away

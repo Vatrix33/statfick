@@ -430,8 +430,9 @@ def log(length=0.62, radius=0.075, seed=0):
     """A split log or a round one, its cut end to the camera."""
     s = Shape("log", seed)
     wedge = s.rng.random() < 0.45
-    seg = 18
-    shape_ = [1 + s.r(0.05) for _ in range(seg)]
+    seg = 40
+    p1, p2 = s.rng.uniform(0, 6), s.rng.uniform(0, 6)
+    shape_ = [1 + 0.035 * math.sin(2 * 2 * math.pi * i / seg + p1) + 0.022 * math.sin(5 * 2 * math.pi * i / seg + p2) for i in range(seg)]
 
     def ring(y, k):
         points = []
@@ -449,7 +450,7 @@ def log(length=0.62, radius=0.075, seed=0):
     for i in range(3):
         for k in range(seg):
             n = (k + 1) % seg
-            u0, u1, v0, v1 = start + i * length / 3, start + (i + 1) * length / 3, k * 0.026, (k + 1) * 0.026
+            u0, u1, v0, v1 = start + i * length / 3, start + (i + 1) * length / 3, k * 0.0117, (k + 1) * 0.0117
             top = wedge and rows and (s.v[rows[0][k]][2] > radius * 0.10 and s.v[rows[0][n]][2] > radius * 0.10)
             s.face((rows[i][k], rows[i][n], rows[i + 1][n], rows[i + 1][k]), M.cut if top else M.bark, ((u0, v0), (u0, v1), (u1, v1), (u1, v0)))
     tone = s.rng.uniform(-0.08, 0.08)
