@@ -188,8 +188,18 @@ public class FigureWorkTests(GpuFixture gpu, ITestOutputHelper output)
         var fin = data.Nodes.Single(n => n.Name == "Fin");
         var box = BoxAt(new(0.7f, 0.5f, 0), 0.4f);
         var finOf = data.Meshes[fin.Mesh].Primitives.Single();
-        ModelPrimitive[] parts = [data.Meshes[tube.Mesh].Primitives.Single(), box,
-            new() { Positions = finOf.Positions, Normals = finOf.Normals, TexCoords = finOf.TexCoords, Joints = finOf.Joints, Weights = finOf.Weights, Indices = finOf.Indices, Material = data.Materials.Count }];
+        var tubeOf = data.Meshes[tube.Mesh].Primitives.Single();
+        ModelPrimitive[] parts =
+        [
+            new()
+            {
+                // Normals of its own, bent off its faces': what the pose turns them by lies at each vertex's place in the mesh too.
+                Positions = tubeOf.Positions, Normals = [.. tubeOf.Normals.Select((n, i) => Vector3.Normalize(n + 0.7f * new Vector3(MathF.Sin(9 * tubeOf.Positions[i].Y), 0.5f, 0)))],
+                TexCoords = tubeOf.TexCoords, Joints = tubeOf.Joints, Weights = tubeOf.Weights, Indices = tubeOf.Indices, Material = tubeOf.Material,
+            },
+            box,
+            new() { Positions = finOf.Positions, Normals = finOf.Normals, TexCoords = finOf.TexCoords, Joints = finOf.Joints, Weights = finOf.Weights, Indices = finOf.Indices, Material = data.Materials.Count },
+        ];
         ModelMaterial[] materials = [.. data.Materials, new("Fin", new(0.8f, 0.3f, 0.1f, 1), true) { Emission = glows ? new(1, 0.4f, 0.1f) : default }];
         var bones = data.Nodes.Select(n => n.Mesh < 0 ? n : n with { Mesh = -1, Skin = -1 }).ToArray();
         ModelNode Node(int mesh) => tube with { Name = $"Part{mesh}", Parent = -1, Children = [], Mesh = mesh };
@@ -281,6 +291,95 @@ public class FigureWorkTests(GpuFixture gpu, ITestOutputHelper output)
         Assert.True(drawn.Work.MapDraws.Distinct().Count() >= 8, "the maps leave out the same boxes");
         view.Items = [items[0]];
         Assert.False(BothWays(view).AsDrawn.Pixels.AsSpan().SequenceEqual(drawn.Pixels), "no box throws a shadow into the view");
+    }
+
+    /// <summary>A small view from above of the ground 6 m below the origin, under a sun 40° wide straight overhead, and boxes that only cast shadows.</summary>
+    View3D UnderAWideSun(Mesh box, params (Vector3 Min, Vector3 Max)[] casters)
+    {
+        DrawItem Item((Vector3 Min, Vector3 Max) at, bool ground) => new(box,
+            Matrix4x4.CreateTranslation(-box.BoundsMin) * Matrix4x4.CreateScale((at.Max - at.Min) / (box.BoundsMax - box.BoundsMin)) * Matrix4x4.CreateTranslation(at.Min), Vector4.One)
+        {
+            Shading = Shading.Cel, Shadow = new Vector4(0.1f, 0.1f, 0.3f, 1), CastsShadow = !ground, ReceivesShadows = ground,
+        };
+        return new View3D(gpu.Device)
+        {
+            Items = [Item((new(-20, -6.1f, -20), new(20, -6, 20)), true), .. casters.Select(caster => Item(caster, false))],
+            Background = Sky, Style = CelStyle.Default with { OutlineWidth = 0, InnerWidth = 0 }, Sun = new SunLight(Vector3.UnitY, 3) { Angle = 40 },
+            Camera = new Camera { Projection = Projection.Orthographic, Position = new(0, 20, 0), Target = Vector3.Zero, Up = -Vector3.UnitZ, OrthographicHeight = 2, Near = 0.1f, Far = 50 },
+        };
+    }
+
+    /// <summary>
+    /// Under a sun straight overhead the light's view is the plan of the scene and its depth the height, so what a map must draw is
+    /// known: a caster at p and height h falls into the map of the sun's point u at p − u·h, the map covers what the camera sees and
+    /// on each side the scene's greatest height × the sun's half angle, and a texel round that. Poles from the ground, 6 m below the
+    /// origin, up to 6 m above it, whose ends fall metres apart, and boxes high up: each map draws exactly those that fall there, and
+    /// the picture is the one with all of them in every map.
+    /// </summary>
+    [Fact]
+    public void AMapDrawsExactlyWhatFallsThere()
+    {
+        using var box = Mesh.FromTriangles(gpu.Device, Shape3D.Cube.Positions, Shape3D.Cube.Triangles);
+        var random = new Random(11);
+        const float Top = 6;
+        var casters = new List<(Vector3 Min, Vector3 Max)>();
+        // Beside the view (3.6 × 2 m), so that none hides it from the camera above.
+        for (var i = 0; i < 240; i++)
+        {
+            var at = new Vector2((random.NextSingle() - 0.5f) * 18, (random.NextSingle() - 0.5f) * 16);
+            if (MathF.Abs(at.X) < 2 && MathF.Abs(at.Y) < 1.2f)
+                continue;
+            var bottom = i % 3 == 0 ? 5 : i % 3 == 1 ? -5.9f : -5.9f + random.NextSingle() * 8;
+            casters.Add((new(at.X - 0.1f, bottom, at.Y - 0.1f), new(at.X + 0.1f, i % 3 == 2 ? bottom + 2 : Top, at.Y + 0.1f)));
+        }
+        using var view = UnderAWideSun(box, [.. casters]);
+        var tan = MathF.Tan(20 * MathF.PI / 180);
+        var covered = new Vector2(16f / 9, 1) + new Vector2((Top + 0.1f) * tan);
+        covered += covered * 2 / RenderTarget3D.ShadowSize;
+        // The light's view has the world's X and Z turned some way; the sun's points are given in it.
+        var toLight = Matrix4x4.CreateLookAt(Vector3.Zero, -Vector3.UnitY, Vector3.UnitZ);
+        var across = Vector3.TransformNormal(Vector3.UnitX, toLight);
+        var along = Vector3.TransformNormal(Vector3.UnitZ, toLight);
+        bool Falls((Vector3 Min, Vector3 Max) c, Vector2 u)
+        {
+            // Where its top and its bottom fall, and everything between.
+            var ends = new[] { c.Min.Y, c.Max.Y }.SelectMany(h => new[] { c.Min.X, c.Max.X }.SelectMany(x => new[] { c.Min.Z, c.Max.Z }.Select(z =>
+                new Vector2(across.X * x + along.X * z, across.Y * x + along.Y * z) - u * h))).ToList();
+            return ends.Min(p => p.X) <= covered.X && ends.Max(p => p.X) >= -covered.X && ends.Min(p => p.Y) <= covered.Y && ends.Max(p => p.Y) >= -covered.Y;
+        }
+        var (drawn, everything) = BothWays(view);
+        output.WriteLine($"poles: {string.Join(" ", drawn.Work.MapDraws)} of {everything.Work.MapDraws[0]}");
+        Assert.All(everything.Work.MapDraws, draws => Assert.Equal(casters.Count, draws));
+        Assert.Equal(Renderer3D.SunDisc.Select(point => casters.Count(c => Falls(c, point * tan))), drawn.Work.MapDraws);
+        Assert.True(drawn.Pixels.AsSpan().SequenceEqual(everything.Pixels), "the picture changed with what the maps leave out");
+        view.Items = [view.Items[0]];
+        Assert.False(BothWays(view).AsDrawn.Pixels.AsSpan().SequenceEqual(drawn.Pixels), "no pole throws a shadow into the view");
+    }
+
+    /// <summary>
+    /// The texel round what a map covers: a plate at the origin's height, whose place no point of the sun moves, is drawn half a
+    /// texel past the map's side and left out three texels past it, on each of the four sides.
+    /// </summary>
+    [Theory]
+    [InlineData(1, 0)]
+    [InlineData(-1, 0)]
+    [InlineData(0, 1)]
+    [InlineData(0, -1)]
+    public void AMapDrawsWhatIsWithinATexelOfIt(int x, int z)
+    {
+        using var box = Mesh.FromTriangles(gpu.Device, Shape3D.Cube.Positions, Shape3D.Cube.Triangles);
+        var covered = new Vector2(16f / 9, 1) + new Vector2(6.1f * MathF.Tan(20 * MathF.PI / 180));
+        int[] Drawn(float texels)
+        {
+            // A plate a metre wide whose near side lies so far past the map's side; as wide as the map the other way.
+            var near = covered + covered * 2 / RenderTarget3D.ShadowSize * texels;
+            var min = new Vector3(x > 0 ? near.X : x < 0 ? -near.X - 1 : -1, -0.0005f, z > 0 ? near.Y : z < 0 ? -near.Y - 1 : -1);
+            var max = new Vector3(x > 0 ? near.X + 1 : x < 0 ? -near.X : 1, 0.0005f, z > 0 ? near.Y + 1 : z < 0 ? -near.Y : 1);
+            using var view = UnderAWideSun(box, (min, max));
+            return Draw(view, 480, 270).MapDraws;
+        }
+        Assert.All(Drawn(0.5f), draws => Assert.Equal(1, draws));
+        Assert.All(Drawn(3), draws => Assert.Equal(0, draws));
     }
 
     /// <summary>
