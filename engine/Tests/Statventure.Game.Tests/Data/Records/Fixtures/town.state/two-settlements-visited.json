@@ -1,0 +1,339 @@
+{
+  "$types": {
+    "town.state": 1,
+    "shop.stocks": 1,
+    "shop.settlement": 1,
+    "shop.entry": 1,
+    "shop.apothecary": 1
+  },
+  "stocks": {
+    "settlements": {
+      "alderkeep": {
+        "window": 6,
+        "blacksmith": [
+          {
+            "item": "weapon-forged-quarterstaff-45-abman-elman-x-s1",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-greataxe-45-dwvul-dwlum-rtrei-s1",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-flail-45-hfiro-hmque-hfoak-s1",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-flail-45-elste-elste-dwoak-s1",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-crossbow-45-hfman-dwmoo-bbelv-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-buckler-45-ctoak-rtiro-rtboi-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-full-plate-45-dwhel-hmvel-hfwol-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-splint-mail-45-ctdam-ctlin-absca-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-scale-armor-45-abhhd-elvoi-elsha-s1",
+            "quantity": 1
+          }
+        ],
+        "tailor": [
+          {
+            "item": "armor-forged-garb-45-elwoo-hmraw-bblin-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-robe-45-bbwma-elwol-bbvul-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-robe-45-ctwoo-bblin-elwoo-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-robe-45-hmlin-hmraw-eliro-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-robe-45-bbslk-ctwol-imdws-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-garb-45-bbwst-ctmag-bbsth-s1",
+            "quantity": 1
+          }
+        ],
+        "general": [
+          {
+            "item": "consumable-sentry-trap",
+            "quantity": 3
+          },
+          {
+            "item": "consumable-weighted-net",
+            "quantity": 3
+          },
+          {
+            "item": "consumable-frost-glyph",
+            "quantity": 6
+          },
+          {
+            "item": "consumable-smoke-trap",
+            "quantity": 4
+          },
+          {
+            "item": "consumable-spell-rune-trap",
+            "quantity": 5
+          },
+          {
+            "item": "consumable-tripwire",
+            "quantity": 6
+          },
+          {
+            "item": "consumable-spring-trap",
+            "quantity": 3
+          },
+          {
+            "item": "consumable-camping-supplies",
+            "quantity": 3
+          }
+        ],
+        "tower": [
+          {
+            "item": "weapon-forged-staff-45-hmcin3-elmoo-hfdrd",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-staff-45-hmrub2-hfman-imdrd",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-staff-45-abcin1-hmlum-imblk",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-wand-45-hmobs1-eloak-ctdrd",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-staff-45-absap2-dwoak-hmwht",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-wand-45-ctjad1-ctman-imcyn",
+            "quantity": 1
+          }
+        ],
+        "spells": [
+          "void-lance-dark-damage",
+          "pressure-wave-water-damage",
+          "hellfire-wave-fire-damage",
+          "solar-lance-fire-damage",
+          "mana-spring-water-support",
+          "grave-sentence-death-damage",
+          "blessing-of-dawn-holy-support",
+          "undertow-spear-water-damage",
+          "frost-prison-ice-damage",
+          "sanguine-lance-blood-damage",
+          "voltage-spike-lightning-damage",
+          "aerial-riposte-wind-support"
+        ]
+      },
+      "millhaven": {
+        "window": 7,
+        "blacksmith": [
+          {
+            "item": "weapon-forged-zweihander-45-hfmoo-bbdam-hmbir-s1",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-greataxe-45-rtdam-bbste-dwque-s1",
+            "quantity": 1
+          },
+          {
+            "item": "weapon-forged-crossbow-45-bboak-bbiro-rtwoo-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-buckler-45-rtiro-hmiro-ctque-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-scale-armor-45-hmmoo-hmmag-hmgma-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-splint-mail-45-ctdws-hflin-abbor-s1",
+            "quantity": 1
+          }
+        ],
+        "tailor": [
+          {
+            "item": "armor-forged-coat-45-elwoo-bbraw-ctste-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-garb-45-hmslk-bbmag-imsth-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-robe-45-bblin-bbraw-hmwoo-s1",
+            "quantity": 1
+          },
+          {
+            "item": "armor-forged-coat-45-ctslk-hmsth-ctslk-s1",
+            "quantity": 1
+          }
+        ],
+        "general": [
+          {
+            "item": "consumable-frost-glyph",
+            "quantity": 4
+          },
+          {
+            "item": "consumable-spring-trap",
+            "quantity": 4
+          },
+          {
+            "item": "consumable-sentry-trap",
+            "quantity": 4
+          },
+          {
+            "item": "consumable-tripwire",
+            "quantity": 4
+          },
+          {
+            "item": "consumable-camping-supplies",
+            "quantity": 2
+          }
+        ],
+        "tower": [],
+        "spells": []
+      }
+    },
+    "apothecaries": {
+      "millhaven": {
+        "window": 7,
+        "potions": [
+          {
+            "item": "consumable-storm-ward",
+            "quantity": 3
+          },
+          {
+            "item": "consumable-prismatic-ward",
+            "quantity": 3
+          },
+          {
+            "item": "consumable-bulwark-potion",
+            "quantity": 3
+          },
+          {
+            "item": "consumable-elixir-of-renewal",
+            "quantity": 2
+          },
+          {
+            "item": "consumable-wyrmbane-venom",
+            "quantity": 3
+          }
+        ],
+        "ingredients": [
+          {
+            "item": "ingredient-meadowmint",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-redcap-berry",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-riverreed",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-clearwater-moss",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-spirit-dew",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-wolf-fang",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-bear-fat",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-griffon-down",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-harpy-feather",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-stonebloom-lichen",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-mire-bulb",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-saltcrust",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-dune-thistle",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-grubroot",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-oakbark",
+            "quantity": 10
+          },
+          {
+            "item": "ingredient-imp-horn",
+            "quantity": 3
+          },
+          {
+            "item": "ingredient-nightshade",
+            "quantity": 5
+          },
+          {
+            "item": "ingredient-treant-heartwood",
+            "quantity": 4
+          }
+        ],
+        "recipes": [
+          "consumable-sorcerers-philtre",
+          "consumable-tidal-ward",
+          "consumable-bulwark-potion"
+        ]
+      }
+    }
+  },
+  "recipes": [
+    "consumable-draught-of-vigor",
+    "consumable-antidote"
+  ],
+  "itemsSold": 41,
+  "potionsBrewed": 12,
+  "itemsReforged": 7,
+  "bowsReforged": 3
+}

@@ -51,9 +51,8 @@ sealed record ShopState(InventoryState Pack, TradeRules Rules)
 /// <see cref="TradeRules"/> and <see cref="StockMaker"/>. One for all the windows, so that they share the goods.
 /// <para>
 /// What later milestones give: the place, the clock, the carriage and whether something keeps the hero from trading
-/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); the goods, the learned recipes
-/// and the counts of what was sold, brewed and reforged in the save (step A8: until then goods, recipes and reforges last as long as the
-/// character is open). The classes' prices (GM8) and the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>,
+/// (<see cref="Place"/>, <see cref="Minutes"/>, <see cref="Carriage"/>, <see cref="Busy"/>: GM4, GM5); a place in the save for
+/// <see cref="State"/> (step A8: until then it lasts as long as the character is open). The classes' prices (GM8) and the companions' Treasure Seekers (GM11) come in <see cref="InventoryState.Bonuses"/>,
 /// for the pack's details too; the companions' gear on the anvil is <see cref="Companions"/>' (GM11).
 /// </para>
 /// </summary>
@@ -110,14 +109,29 @@ public sealed class TownShops
     /// <summary>The companions, whose gear the anvil takes too; none: the hero goes alone.</summary>
     public ICompanionGear? Companions { get; set; }
 
+    /// <summary>What a save keeps of the towns: the goods, the recipes learned, and the counts of what was sold, brewed and reforged.</summary>
+    public TownState State { get; internal set; } = new();
+
     /// <summary>How often this character had something reforged (GM6-11).</summary>
-    public ReforgeCounts Reforged { get; internal set; }
+    public ReforgeCounts Reforged
+    {
+        get => State.Reforged;
+        internal set => State = State.With(value);
+    }
 
-    /// <summary>The goods of the shops looked into since the character was opened.</summary>
-    public ShopStocks Stocks { get; internal set; } = new();
+    /// <summary>The goods of the shops looked into.</summary>
+    public ShopStocks Stocks
+    {
+        get => State.Stocks;
+        internal set => State = State with { Stocks = value };
+    }
 
-    /// <summary>The recipes the hero learned since the character was opened, in the order they were bought (those known from the start aren't among them).</summary>
-    public IReadOnlyList<string> Learned { get; internal set; } = [];
+    /// <summary>The recipes the hero learned, in the order they were bought (those known from the start aren't among them).</summary>
+    public IReadOnlyList<string> Learned
+    {
+        get => State.Recipes;
+        internal set => State = State with { Recipes = value };
+    }
 
     /// <summary>What changes prices, for a test that wants a class's before there are any (GM8); none: the hero's own.</summary>
     internal TradeBonuses? Bonuses { get; set; }
@@ -134,7 +148,7 @@ public sealed class TownShops
         if (_parts is not null)
             return;
         _parts = parts;
-        parts.Session.Opened += () => (Stocks, Learned, Reforged) = (new(), [], default);
+        parts.Session.Opened += () => State = new();
         parts.Settings.Changed += key =>
         {
             if (key == SettingKey.DevMode)
@@ -181,9 +195,7 @@ public sealed class TownShops
     {
         if (Look() is not { } state || Rules() is not { } rules)
             return false;
-        var before = Stocks;
-        Stocks = rules.Stock.StockUp(Stocks, Place!.Settlement, state.Hero.Level, Minutes, _parts!.Random.Next);
-        return !ReferenceEquals(before, Stocks);
+        return Keep(rules.Stock.StockUp(Stocks, Place!.Settlement, state.Hero.Level, Minutes, _parts!.Random.Next), rules.Stock.Settings);
     }
 
     /// <summary>The same for the Apothecary here, whose goods are made apart from the other shops'; her recipes are ones the hero doesn't know.</summary>
@@ -191,9 +203,16 @@ public sealed class TownShops
     {
         if (Look() is not { } state || Rules() is not { } rules)
             return false;
-        var before = Stocks;
-        Stocks = rules.Stock.StockUpApothecary(Stocks, Place!.Settlement, state.Hero.Level, state.Alchemy.Known(Learned), Minutes, _parts!.Random.Next);
-        return !ReferenceEquals(before, Stocks);
+        return Keep(rules.Stock.StockUpApothecary(Stocks, Place!.Settlement, state.Hero.Level, state.Alchemy.Known(Learned), Minutes, _parts!.Random.Next), rules.Stock.Settings);
+    }
+
+    /// <summary>Keeps the goods as they are now; whether there are new ones, with which the last window's of every settlement go.</summary>
+    bool Keep(ShopStocks stocks, StockSettings settings)
+    {
+        if (ReferenceEquals(stocks, Stocks))
+            return false;
+        Stocks = stocks.Current(Minutes, settings.WindowMinutes);
+        return true;
     }
 
     /// <summary>What the Apothecary here has besides <see cref="AlwaysAtApothecary"/>, as it was last stocked up.</summary>
@@ -247,7 +266,10 @@ public sealed class TownShops
             return null;
         var sale = state.Rules.Sell(shop, state.Hero, wanted, state.Bonuses, inUse);
         if (sale.Count > 0)
+        {
+            State = State with { ItemsSold = State.ItemsSold + sale.Count };
             Keep(sale.Hero);
+        }
         return sale;
     }
 
@@ -292,6 +314,13 @@ public sealed class TownShops
         Reforged = party.Counts;
         Companions?.Keep(party.Companions);
         Keep(Look()!.Hero with { Purse = party.Purse, Gear = party.Gear });
+    }
+
+    /// <summary>Keeps the hero as a brew left them, and counts the potion.</summary>
+    internal void Keep(Brewing brewing)
+    {
+        State = State with { PotionsBrewed = State.PotionsBrewed + 1 };
+        Keep(brewing.Hero);
     }
 
     /// <summary>The hero after a purchase, a sale, a brew or a reforge, saved.</summary>
