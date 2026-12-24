@@ -40,7 +40,7 @@ public class BattleOldScreenTests
     }
 
     /// <summary>What the port's page doesn't have, or has instead, in every state: the stage's 3D part, the effects (D1), the log (C3), a portrait's drawing (the figure's picture or its initials here).</summary>
-    static readonly string[] Gone = ["#battle-scenery .", "#battle-figures", ".battle-season-fx", ".sprite-svg", ".battle-initials", "#battle-fx .", "#battle-log", "#battle-speed", "#battle-announcer"];
+    static readonly string[] Gone = ["#battle-scenery .", "#battle-figures", ".battle-season-fx", ".sprite-svg", ".battle-initials", "#battle-fx .", "#battle-log", "#battle-announcer"];
 
     /// <summary>
     /// What differs in every state: the enemies' places (the old stage sorted them by their figures' size: C4), the weapon's
@@ -52,6 +52,8 @@ public class BattleOldScreenTests
     [Theory]
     [InlineData("turn", 130)]
     [InlineData("small-window", 130)]
+    // "Speed up" is on (C5).
+    [InlineData("fast", 130)]
     // Here the old one has companions along: who fights is left out.
     [InlineData("items-empty", 50, "#battle-field ", "#combat-player ", "#battle-turn-list ")]
     [InlineData("spells-empty", 50, "#battle-field ", "#combat-player ", "#battle-turn-list ")]

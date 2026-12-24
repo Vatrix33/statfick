@@ -141,6 +141,9 @@ sealed class BattleStage : IUiFrameClient
             Show.Add(BattleBeat.Of(battle, events));
     }
 
+    /// <summary>The page's own style for a battle at once (<c>is-instant</c>) follows <see cref="Pace"/>.</summary>
+    public void ShowPace() => _stage.ToggleClass("is-instant", Instant);
+
     /// <summary>The page shows (<see cref="Render"/> follows).</summary>
     public void Open()
     {
@@ -189,7 +192,7 @@ sealed class BattleStage : IUiFrameClient
         if (!_shown)
             return;
         _battle = battle;
-        _stage.ToggleClass("is-instant", Instant);
+        ShowPace();
         foreach (var fighter in battle.Fighters.OrderBy(fighter => fighter.Side))
             if (Stands(fighter) && !_actors.ContainsKey(fighter.Id))
                 Add(battle, fighter);
