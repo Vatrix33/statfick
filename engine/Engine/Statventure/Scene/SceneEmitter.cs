@@ -25,7 +25,8 @@ public sealed class SceneEmitter : SceneAttachment
 {
     readonly List<(double Time, Matrix4x4 World)> _samples = [];
     readonly int _burst;
-    readonly float _rate, _duration;
+    readonly float _rate;
+    float _duration;
     ParticleEmitter? _emitter;
     double _time;
     bool _jumped, _started;
@@ -81,6 +82,17 @@ public sealed class SceneEmitter : SceneAttachment
             _started = true;
             _jumped = true;
         }
+    }
+
+    /// <summary>Its stream ends now: what it has released goes on to its end, nothing more is born.</summary>
+    public void EndStream()
+    {
+        if (_rate <= 0 || _time >= _duration)
+            return;
+        // As long as it takes for those born by now, the last of them included (halfway to the next: a whole number of them).
+        var born = _time < 0 ? 0 : (int)Math.Floor(_time * _rate) + 1;
+        _duration = Math.Min(_duration, born == 0 ? 0 : (born + .5f) / _rate);
+        _emitter = null;
     }
 
     /// <summary>Whether none of its particles lives any more, nor will (its time past its last birth plus the longest life).</summary>

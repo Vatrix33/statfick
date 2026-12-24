@@ -67,6 +67,72 @@ public static class SoundNames
     /// <summary>The twenty: GM1's eight in its design's order, GM2's seven in Q38's, then GM3's five.</summary>
     public static IReadOnlyList<string> All { get; } = [Press, Toggle, Open, Close, Saved, Opened, Refused, Deleted, .. Hero, .. Gear];
 
+    // ---------- The battle (GM5 step D5) ----------
+
+    /// <summary>A blow with a blade hits: swords, daggers, axes, claws.</summary>
+    public const string BladeHits = "hit-blade";
+    /// <summary>A blow with something blunt hits: maces, clubs, hammers, flails, staffs, horns.</summary>
+    public const string BluntHits = "hit-blunt";
+    /// <summary>A point hits: spears, lances, rapiers, antlers, arrows and bolts.</summary>
+    public const string PointHits = "hit-point";
+    /// <summary>A blow with the bare hand hits.</summary>
+    public const string FistHits = "hit-fist";
+    /// <summary>A blow is critical: laid over its own sound.</summary>
+    public const string CriticalHit = "critical-hit";
+    /// <summary>A blow or a shot misses.</summary>
+    public const string Missed = "miss";
+    /// <summary>A bow or a crossbow lets go.</summary>
+    public const string BowReleased = "bow-release";
+    /// <summary>Guard is taken.</summary>
+    public const string GuardTaken = "guard";
+    /// <summary>Evade is taken: the leap back and its landing.</summary>
+    public const string EvadeTaken = "evade";
+    /// <summary>Somebody falls.</summary>
+    public const string Falls = "fall";
+    /// <summary>A potion drunk, or given to an ally.</summary>
+    public const string PotionDrunk = "potion-drunk";
+    /// <summary>A poison thrown at an enemy.</summary>
+    public const string FlaskBroken = "flask-broken";
+    /// <summary>A trap laid.</summary>
+    public const string TrapLaid = "trap-laid";
+    /// <summary>A trap goes off.</summary>
+    public const string TrapSprung = "trap-sprung";
+    /// <summary>A battle begins.</summary>
+    public const string BattleBegun = "battle-begun";
+    /// <summary>The turn of one of the player’s heroes.</summary>
+    public const string HeroTurn = "hero-turn";
+    /// <summary>A step of an attack from near: on the way in, and landing back.</summary>
+    public const string Step = "step";
+    /// <summary>Somebody meditates.</summary>
+    public const string Meditated = "meditate";
+    /// <summary>The party flees.</summary>
+    public const string PartyFlees = "flight";
+    /// <summary>A battle won.</summary>
+    public const string Victory = "victory";
+    /// <summary>A battle lost.</summary>
+    public const string Defeat = "defeat";
+
+    /// <summary>An element's reaction: each its own sound, by its id in the data (<c>data/battle/reactions/&lt;id&gt;</c>); a mod's brings its own patch.</summary>
+    public static string Reaction(string id) => "reaction-" + id;
+
+    /// <summary>
+    /// The battle's thirty-three (Docs/Game/Combat.md, "How it works", step D5), in the order the listening page asks for
+    /// them; heard through <c>BattleSounds</c>. Their patches wait for the user's ear: until then the battle is silent.
+    /// </summary>
+    public static IReadOnlyList<string> Battle { get; } =
+    [
+        BladeHits, BluntHits, PointHits, FistHits, CriticalHit, Missed, BowReleased,
+        GuardTaken, EvadeTaken, Falls, PotionDrunk, FlaskBroken, TrapLaid, TrapSprung,
+        BattleBegun, HeroTurn, Step, Meditated, PartyFlees, Victory, Defeat,
+        .. new[] { "resonance", "melt", "steam", "topple", "wildfire", "electrocute", "flash-freeze", "purify", "devour", "overgrowth", "exsanguinate", "blood-harvest" }.Select(Reaction),
+    ];
+
+    /// <summary>Those of <see cref="Battle"/> the user wants to be silent.</summary>
+    public static IReadOnlyList<string> BattleSilent { get; } = [];
+
+    /// <summary>Those of <see cref="Battle"/> that aren't asked for: the ones the user wants to be silent, and all of them until their patches are chosen.</summary>
+    public static IReadOnlyCollection<string> BattleUnheard => [.. Battle.Except(All)];
+
     /// <summary>Where a sound's patch is in the game's data.</summary>
     public static string PatchPath(string name) => "audio/effects/" + name;
 }

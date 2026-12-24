@@ -1,0 +1,6 @@
+battle.stage-part.tint 1
+  1 at: float64 = 0
+  2 lasts: float64 = 0
+  3 colour: string = "#ffffff"
+  4 share: float32 = 1
+  5 eases: float32 = 0

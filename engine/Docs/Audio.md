@@ -742,6 +742,8 @@ as it was (the 61 performances' call logs, the scores and lint, the fixtures).
 
 ### The game's sound effects (GM1 step 4, 2026-11-13)
 
+(The battle's 33 sounds, GM5 step D5, wait for the user's choice: `Docs/Game/Battle-Sounds.md`, `Docs/Game/Combat.md`, "Step D5". `GameUi.SoundNow` plays one at once, past the rule of one sound for each of the player's actions.)
+
 The first sounds the port adds (`Docs/Game/Foundation.md`, "The sounds" and "How it works", step 4; GM1-11, Q13, Q14,
 Q22): GM1's eight interface sounds in a "paper and ink" character, each an effect patch made from the nodes and rules
 above (nothing new in `Engine/Statventure/Audio/`), chosen by the user by ear from two or three candidates each.

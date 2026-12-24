@@ -38,6 +38,40 @@ public class SceneEmitterTests
 {
     static SceneView NewScene() => new(new View3D(null!));
 
+    [Theory]
+    // Born at 0, .1, .2 …: by .25 s three of the stream, by .3 s (a birth's own moment) four; before its start none.
+    [InlineData(.25, 3)]
+    [InlineData(.3, 4)]
+    [InlineData(.95, 10)]
+    [InlineData(2, 10)]
+    [InlineData(-.5, 0)]
+    // One of .95 s has nine, the last at .8 s: ended at .92 s, no tenth comes of it.
+    [InlineData(.92, 9, .95f)]
+    public void AStreamThatEndsReleasesNothingMore(double at, int born, float duration = 1)
+    {
+        var scene = NewScene();
+        var emitter = scene.Root.Add("fx").Attach(new SceneEmitter(Emitters.Still(life: 5)) { Burst = 2, Rate = 10, Duration = duration });
+        emitter.Time = at;
+        scene.Advance(0);
+        var before = scene.View.Particles.ToList();
+        emitter.EndStream();
+        scene.Advance(.001);
+        // Those there are stay the same ones.
+        Assert.Equal(before.Select(one => one.Position), scene.View.Particles.Select(one => one.Position));
+        Assert.Equal(at < 0 ? 0 : 2 + born, before.Count);
+        scene.Advance(2.9);
+        Assert.Equal(2 + born, scene.View.Particles.Count);
+        // It is over once the last of them has died, not when its whole stream's would have.
+        Assert.False(emitter.Done);
+        emitter.Time = (born == 0 ? 0 : (born - 1) / 10.0) + 5.01;
+        Assert.True(emitter.Done);
+        // A burst alone has no stream to end.
+        var burst = scene.Root.Add("burst").Attach(new SceneEmitter(Emitters.Still(life: 5)) { Burst = 2 });
+        burst.EndStream();
+        scene.Advance(.1);
+        Assert.False(burst.Done);
+    }
+
     [Fact]
     public void AnEmittersFirstFrameIsItsStartThenItRunsAtTheScenesRate()
     {

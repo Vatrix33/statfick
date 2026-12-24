@@ -1,0 +1,3 @@
+battle.stage-shape 1
+  1 colour: string (required)
+  2 outline: string (required)

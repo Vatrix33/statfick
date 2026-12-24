@@ -106,7 +106,22 @@ public class PathTests
         Assert.Equal("M0 0 C10 0 20 10 20 20 C20 30 30 40 40 40", smooth.ToString());
         var exponents = Path.ParseSvg("M1e1 -5E-1 l.5.5");
         Assert.Equal("M10 -0.5 L10.5 0", exponents.ToString());
+        // A command after a Z goes on from where the piece began.
+        Assert.Equal("M10 10 L30 10 Z M10 10 L15 15", Path.ParseSvg("M10 10 h20 z l5 5").ToString());
     }
+
+    [Theory]
+    [InlineData("10 10 L20 20")]
+    // Numbers after a Z, which takes none: a second piece without its M.
+    [InlineData("M0 0 L10 0 L0 10 Z 20 20 L30 20 L20 30 Z")]
+    // An arc that stops before its flags, between them, and one whose flag is none.
+    [InlineData("M0 0 A5 5 0")]
+    [InlineData("M0 0 A5 5 0 1")]
+    [InlineData("M0 0 A5 5 0 1 2 9 9")]
+    [InlineData("M0 0 L10")]
+    [InlineData("M0 0 X10 10")]
+    public void SvgPathDataThatCantBeReadIsRefused(string data) =>
+        Assert.True(Task.Run(() => Assert.Throws<FormatException>(() => Path.ParseSvg(data))).Wait(TimeSpan.FromSeconds(10)), "it never ends");
 
     [Fact]
     public void ArcsEndExactlyWhereTheyShould()

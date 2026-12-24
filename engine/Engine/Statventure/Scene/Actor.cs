@@ -25,6 +25,7 @@ public sealed class Actor : SceneAttachment
     ActorItem[] _shownItems = [];
     ActorGarment[] _shownGarments = [];
     Palette? _palette;
+    (Vector4 Colour, float Share) _tint;
     float _ground;
     IReadOnlyDictionary<string, SpringPreset>? _springPresets;
     FigureSprings? _springs;
@@ -48,6 +49,12 @@ public sealed class Actor : SceneAttachment
     /// <summary>The figure's group for the renderer: the actor itself, which picking gives back.</summary>
     public object Owner => this;
     public Palette? Palette { get => _palette; set => Set(ref _palette, value); }
+    /// <summary>
+    /// What all its colours, its gear's too, lean toward, and how far (0: not at all; 1: that colour alone, with the ink's
+    /// lines), mixed in sRGB as colours are painted: a figure struck, burning, turned to stone (GM5 step D1). Linear, as every
+    /// colour here; what glows keeps its glow.
+    /// </summary>
+    public (Vector4 Colour, float Share) Tint { get => _tint; set => Set(ref _tint, value); }
     public List<ActorItem> Items { get; } = [];
     public List<ActorGarment> Garments { get; } = [];
 
@@ -205,8 +212,24 @@ public sealed class Actor : SceneAttachment
         return (pose, [.. Garments.Select(g => g.Garment.WorldMatrices(rest, world, worn?.GetValueOrDefault(g.Garment)))]);
     }
 
-    /// <summary>Adds the figure's and its gear's draw items for the last evaluated poses, placed by its node.</summary>
+    /// <summary>Adds the figure's and its gear's draw items for the last evaluated poses, placed by its node, in its colours as they lean (<see cref="Tint"/>).</summary>
     internal override void Draw(List<DrawItem> items, SceneDrawing drawing)
+    {
+        var first = items.Count;
+        DrawAll(items, drawing);
+        if (_tint.Share <= 0)
+            return;
+        var toward = Colors.ToSrgb(_tint.Colour);
+        Vector4 Leaning(Vector4 colour) => Colors.ToLinear(Vector4.Lerp(Colors.ToSrgb(colour), toward, _tint.Share)) with { W = colour.W };
+        for (var i = first; i < items.Count; i++)
+            items[i] = items[i] with
+            {
+                Color = Leaning(items[i].Color), Shadow = Leaning(items[i].Shadow),
+                Shine = items[i].Shine is { } shine ? shine with { Color = Leaning(shine.Color) } : null,
+            };
+    }
+
+    void DrawAll(List<DrawItem> items, SceneDrawing drawing)
     {
         var placement = Placement;
         var style = drawing.Style;

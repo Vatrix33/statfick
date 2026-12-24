@@ -1,0 +1,2 @@
+battle.stage-drawing 1
+  1 pictures: list<battle.stage-picture> = []

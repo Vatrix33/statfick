@@ -1,0 +1,65 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.puff": 1,
+    "particle.sphere": 1,
+    "battle.stage-part.shake": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0.66,
+      "effect": {
+        "shape": {
+          "$type": "particle.puff",
+          "softness": 1
+        },
+        "startColor": "#efe2bd",
+        "endColor": "#d8c998",
+        "life": {
+          "min": 0.4,
+          "max": 0.8
+        },
+        "size": {
+          "min": 0.3,
+          "max": 0.6
+        },
+        "speed": {
+          "min": 0.5,
+          "max": 1.2
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.3
+        },
+        "opacity": 0.5,
+        "growIn": 0.2,
+        "fadeOut": 0.6,
+        "drag": 2
+      },
+      "burst": 12,
+      "rate": 0,
+      "lasts": 0,
+      "place": [
+        -0.35,
+        0.42,
+        0.4
+      ]
+    },
+    {
+      "$type": "battle.stage-part.shake",
+      "at": 0.64,
+      "lasts": 0.14,
+      "far": 3
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.8,
+  "stillFor": 0.6
+}

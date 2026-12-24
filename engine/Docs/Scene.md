@@ -310,6 +310,8 @@ names. "(Qn)" points to the step detail that settled the point.
   date, and gives the view new draw items only when a pose, a node, an attachment or the list changed
   (as `AnimatedView` did), the view's camera and sun from their nodes, and its particles; then it
   dispatches the animators' events with the frame's animation events.
+- **A tint** (GM5 step D1): `Actor.Tint` leans the colours of a figure and of all it wears toward one, mixed in sRGB; what glows keeps its glow. `ModelInstance.CastsShadows` leaves a
+  placed model out of the shadow maps (a drawing on the battle's stage).
 - **Models in the scene** (Q2): instancing a model under a node makes a scene node for each glTF node
   (names and hierarchy kept); each top-level object with its children is a model of its own for the
   outline, the glow mask and picking (as Blender's own render of the stage draws a Freestyle contour
@@ -1586,7 +1588,8 @@ bounded changes the M10 manager approved: `Scene/SceneView.cs` (emitters and the
   particles are bit for bit as before.
 - **Scene emitters** (`SceneEmitter`, an attachment): an effect (checked when made, an
   `ArgumentException` naming the rule), `Seed`, `Burst`, `Rate`, `Duration` (refused when negative or not
-  finite), `Palette` (null: S5-4) and `Time` (seconds on its own clock). Each refresh the scene records
+  finite), `Palette` (null: S5-4) and `Time` (seconds on its own clock); `EndStream` ends the stream there and
+  then, what it has released going on to its end (GM5 step D1). Each refresh the scene records
   its node's world at its time (`Sample`); its particles are its `ParticleEmitter` (start 0) with the
   recorded worlds as its frame (`WorldAt`: a birth between two records interpolated element by element,
   translation exactly linear; before the first the first, after the last the last). A jump (a seek, a
