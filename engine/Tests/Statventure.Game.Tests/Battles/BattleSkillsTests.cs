@@ -231,6 +231,13 @@ public class BattleSkillsTests
         for (var turn = 0; turn < 5; turn++)
             table.UntilTurnOf(hero);
         Assert.Equal(Math.Floor(Power(table.Battle, hero) * 1.5), table.Blow(foe));
+        // So does what only waits for a moment, whatever it does as it is used.
+        hero = Hero(Skills(Helps with { Triggers = [.. Helps.Triggers, new() { When = ClassTrigger.Hit, Effects = [Self(new GainBloodSupplies { Amount = 1 })] }] }));
+        table = Begun(hero, foe = Foe());
+        table.Use();
+        table.UntilTurnOf(hero);
+        Assert.Equal(Refusal.SkillRuns, table.Battle.WhyNotUseSkill("test:skill"));
+        Assert.Single(table.Do(battle => battle.Attack(foe), Lands).OfType<BloodSuppliesChanged>());
         // One with nothing that stands is over at once.
         hero = Hero(Skills(Helps));
         Begun(hero, Foe()).Use();
@@ -343,8 +350,9 @@ public class BattleSkillsTests
     [Fact]
     public void ASweepIsOneAttack()
     {
-        // Over all enemies, each with its own draws, and guards may step in; it is one of the attacks another skill runs for.
-        var sweep = Does(To(AppliedEffect.AllEnemies, new WeaponStrike()));
+        // Over all enemies, each with its own draws, and guards may step in; it is one of the attacks another skill runs for, whatever else
+        // the skill does with it.
+        var sweep = Does(To(AppliedEffect.AllEnemies, new WeaponStrike()), Self(new GainBloodSupplies { Amount = 1 }));
         var runs = Runs(2, 0, new OutgoingAttackDamagePercent { Amount = 50 }) with
         {
             Id = "test:runs", Triggers = [new() { When = ClassTrigger.AfterAttack, Effects = [Self(new ShiftTurnMeter { Amount = 10 })] }, new() { When = ClassTrigger.Hit, Effects = [Target(new StatPercent { Target = "mind", Amount = -10 }, 5)] }],
@@ -384,6 +392,12 @@ public class BattleSkillsTests
         Assert.Equal((focused, focused), (table.Blow(foe), Losses(table.Use(foe, Lands), "foe").Single().Amount));
         // A skill's own damage isn't a blow's.
         Assert.Equal(100, Losses(table.Do(battle => battle.UseSkill("test:burst", foe)), "foe").Single().Amount);
+        // So does the off hand, as was foretold.
+        var both = Hero(Kit(new OffensePowerPercent { Amount = 100 }), new() { PrimaryHand = Dagger, OffHand = Dagger });
+        table = Begun(both, foe = Foe());
+        var outlook = table.Battle.OutlookOf(both, foe).Select(strike => strike.Damage).ToList();
+        Assert.Equal([2 * Power(table.Battle, both), Math.Floor(2 * Battle.OffHandShare * Power(table.Battle, both))], outlook);
+        Assert.Equal(outlook, Losses(table.Do(battle => battle.Attack(foe), [.. Lands, .. Lands]), "foe").Select(lost => lost.Amount));
     }
 
     // ---------- What a class forbids ----------

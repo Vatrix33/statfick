@@ -53,6 +53,18 @@ public class BattleClassFaultsTests
         Assert.Equal(bare, Holds(While(new() { WeaponType = "melee" }, new NaturalWeapon { Weapon = claws })));
     }
 
+    [Fact]
+    public void WhatStandsForAGroupThereIsntReachesNobody()
+    {
+        var (hero, friend, foe) = (Hero(Aura("everybody", new OutgoingAttackDamagePercent { Amount = 100 })), Friend(worn: new() { PrimaryHand = Sword }), Foe(worn: new() { PrimaryHand = Sword }));
+        var table = Begun(hero, friend, foe);
+        Assert.Equal(Power(table.Battle, hero), table.Blow(foe));
+        table.UntilTurnOf(foe);
+        Assert.Equal(Power(table.Battle, foe), table.Blow(hero));
+        table.UntilTurnOf(friend);
+        Assert.Equal(Power(table.Battle, friend), table.Blow(foe));
+    }
+
     // What happens in a battle that brings every moment to a hero with this passive (or, for a skill's moments, this skill).
     static List<BattleEvent> Everything(string moment, params AppliedEffect[] effects)
     {
@@ -77,10 +89,8 @@ public class BattleClassFaultsTests
 
     static readonly Effect Stronger = new StatPercent { Target = "mind", Amount = 10 };
 
-    public static TheoryData<string> Moments =>
-        [ClassTrigger.Use, ClassTrigger.Hit, ClassTrigger.CriticalHit, ClassTrigger.AfterAttack, ClassTrigger.End, ClassTrigger.BattleStart, ClassTrigger.Kill, ClassTrigger.EnemyFalls, ClassTrigger.SummonFalls, ClassTrigger.LowHp];
-
-    [Theory, MemberData(nameof(Moments))]
+    [Theory, InlineData(ClassTrigger.Use), InlineData(ClassTrigger.Hit), InlineData(ClassTrigger.CriticalHit), InlineData(ClassTrigger.AfterAttack), InlineData(ClassTrigger.End)]
+    [InlineData(ClassTrigger.BattleStart), InlineData(ClassTrigger.Kill), InlineData(ClassTrigger.EnemyFalls), InlineData(ClassTrigger.SummonFalls), InlineData(ClassTrigger.LowHp)]
     public void WhatIsForNobodyIsPassedOver(string moment)
     {
         static List<string> Given(List<BattleEvent> happened) =>

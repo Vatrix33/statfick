@@ -161,6 +161,9 @@ public class BattleClassHitsTests
         Assert.Equal(Outlook(null, Kit(evasive)).HitPercent, Outlook(null, Kit(evasive, new IncomingWeaponHitPercent { Amount = -50, WeaponType = "ranged" })).HitPercent);
         // Its own percentage adds up with what lasts on it; what the target's class says multiplies.
         Assert.Equal(Chance(accuracy * 1.5 * 0.5, evasion / 2), Outlook(null, Kit(evasive, new IncomingWeaponHitPercent { Amount = -50 }), Bow, battle => battle.Fighters[0].Effects = [For(9, new BattleEffect.AccuracyPercent(50))]).HitPercent);
+        // One for ranged weapons alone is for those.
+        foreach (var (ranged, factor) in new[] { (true, 1.5), (false, 1) })
+            Assert.Equal(Chance(accuracy * factor, evasion / 2), Outlook(null, Kit(evasive), Bow, battle => battle.Fighters[0].Effects = [For(9, new BattleEffect.AccuracyPercent(50, ranged))]).HitPercent);
         // Never misses, always critical, never critical.
         Assert.Equal(100, Outlook(Kit(new WeaponHitAlways()), Kit(evasive)).HitPercent);
         Assert.Equal(100, Outlook(null, Kit(evasive, new IncomingWeaponHitAlways())).HitPercent);
@@ -251,9 +254,9 @@ public class BattleClassHitsTests
         Assert.Equal(5, Brawl(null, 0.29, 0));
         // Whole numbers, each as likely: 21 of them, so half of the draws is the eleventh; and parts of one don't count.
         Assert.Equal((5, 6), (Brawl(Sword, 0.29, 0.047), Brawl(Sword, 0.29, 0.048)));
-        var (odd, other) = (Hero(Kit(new MeleeRandomBonusDamage { Chance = 100, Minimum = 5.9, Maximum = 5.95 })), Foe());
+        var (odd, other) = (Hero(Kit(new MeleeRandomBonusDamage { Chance = 100, Minimum = 5.9, Maximum = 5.95 }, new OutgoingAttackDamagePercent { Amount = 900 })), Foe());
         var strikes = Begun(odd, other);
-        Assert.Equal(Power(strikes.Battle, odd) + 5, strikes.Blow(other, [.. Lands, 0, 0.99]));
+        Assert.Equal(10 * (Power(strikes.Battle, odd) + 5), strikes.Blow(other, [.. Lands, 0, 0.99]));
         // They are in the power, so what makes the blow stronger makes them more.
         double Strong(double draw)
         {
@@ -460,12 +463,21 @@ public class BattleClassHitsTests
         var power = Power(table.Battle, hero);
         table.Blow(foe, Misses);
         Assert.True(hero.Classes.Of("test:skill").Running);
-        // A barrier soaks it all the same.
+        // A barrier soaks it all the same, and a hit that does nothing isn't the one.
+        foe.Barrier = 1000;
+        Assert.Equal(0, table.Blow(foe));
+        Assert.True(hero.Classes.Of("test:skill").Running);
+        table.UntilTurnOf(hero);
         foe.Barrier = 10;
         Assert.Equal(power - 10, table.Blow(foe));
         Assert.False(hero.Classes.Of("test:skill").Running);
         table.UntilTurnOf(hero);
         Assert.True(table.Blow(foe) < power / 5);
+        // A critical hit is one all the same.
+        hero = Hero(Skills(Runs(0, 0, new NextDamageUnreducible())));
+        table = Begun(hero, foe = Foe(Kit(new ArmorFlat { Amount = 500 })));
+        table.Use();
+        Assert.Equal(Math.Floor(power * CritRules.CriticalMultiplier(true, table.Battle.LoadoutOf(hero).Primary.Item!.CritDamage)), table.Blow(foe, 0, 0));
     }
 
     [Fact]
