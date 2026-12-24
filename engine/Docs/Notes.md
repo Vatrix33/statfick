@@ -1643,6 +1643,16 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     the save's own number. What a file is of is its whole type table, and that lists only the records the file uses.
   - A file name in `saves/` that ends in `.dat` or `.dat.bak` is a slot (`SaveSlots.List`), dots in the stem allowed:
     what isn't one needs another ending.
+- 2026-12-24 (the PC, the same worker): **GM4 step C1, time, stepping, recovery and trips** (`Docs/Game/World.md`, "How
+  it works", "C1"). Gotchas:
+  - What is to be the same at any frame rate is worked out from all the time since it began. Sums made frame by frame
+    differ in the last bits, and rules asked at the hero's place each frame differ in more than that.
+  - `TimeSpan` counts whole ticks, so differences of its readings add up exactly; seconds as `double` don't.
+  - Once the clock runs, `GameSession.Saved` comes every idle minute. Whatever draws itself anew on it does so every 2
+    seconds.
+  - Results of a script in the old game's test client (`--script`, `--call`) come out by an error at its end: the report
+    has its message.
+  - In the game's tests `Random` is a namespace: `new System.Random(seed)`.
 
 ## Found elsewhere (not fixed)
 

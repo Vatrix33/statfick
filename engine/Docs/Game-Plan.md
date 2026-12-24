@@ -3763,3 +3763,8 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   `ser-alrik.dat.version-2`, and is never overwritten (GM4-90). Renamed back by hand it opens as before. Later changes
   to the save are covered without more work. The full runs' counts follow (B3B-COUNTS). `Docs/Game/World.md`, "How it
   works", "B3", "An older character's file".
+- **2026-12-24, GM4 step C1 done: time, stepping, recovery and trips (the branch `gm4-time` on step B3b's commit):** the
+  rules of the clock and of travel. The hero is at the same place at the same minute at any frame rate, arrives to the
+  minute, gets HP and Mana back by the hour, and a trip by boat or caravan is paid for and made in one, also when the
+  player quits in the middle (GM4-28). The date reads "Summer 12 · 08:00" (GM4-63). Nothing in the game runs it yet: D1
+  does. The full runs' counts follow (C1-COUNTS). `Docs/Game/World.md`, "How it works", "C1".

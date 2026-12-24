@@ -500,8 +500,9 @@ Found by A4 while the old map was captured. The user's decision for 10 to 14 (GM
     fourth entered region near the view it charts the fourth, lets the first go, charts that again and so on: "Charting…"
     stays and the processor is busy as long as the map is open. The new map draws baked tiles, so it can't happen there.
 
-6 to 8 were read in the code, not run. The carriage also can't reach Cairnrest, Cinder Isle, the Church of Talos and,
-until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not faults.
+2, 7 and 8 are repaired by C1's rules. 6 to 8 were read in the code, not run. The carriage also can't reach Cairnrest,
+Cinder Isle, the Church of Talos and, until the hero is a Vampire, Nocturne Keep; these are rules (W10, W33), not
+faults.
 
 ### The old map's picture
 
@@ -672,7 +673,7 @@ Corrected in `Docs/Game-Plan.md` with this doc:
 - The old checks aren't only `map-rework-browser.js`: see "The old checks".
 - The `game-map` comparison masks every inline SVG, so it checks the frame round the map only; captures of the caravan
   panel, a trip, night and a narrow window are missing (A4).
-- `map-speed`'s cause is GM4's to find (C1).
+- `map-speed`'s cause is found: a frame counts at most 0.2 seconds, the check's own time all of it ("How it works", C1).
 - The save's world part also holds the destination and route, the opened caravans and the trips' counts; the fronts'
   state is the seed and the clock (GM4-P10).
 - W7's sample fares moved a few silver with draft 6 (above). The rule is the same.
@@ -691,7 +692,7 @@ Corrected in `Docs/Game-Plan.md` with this doc:
 | Class bonuses to travel | an input of the rules, 0 until then | the travel classes, the surveyor's outlines: GM8 |
 | Nocturne Keep | closed to every hero | opens with the Vampire class: GM8; its forced fight: GM10 |
 | Hourly HP and Mana | the hero's | companions': GM11 |
-| New day, 12-hour windows (GM6-3) | the events and the day count | daily skills GM8; boards and offers GM11; stock GM6 |
+| New day, the shops' 12-hour windows (GM6-3) | the events and the day count | daily skills GM8; boards and offers GM11; stock GM6 |
 | Rest, camp, forage | nothing (GM4-P2) | GM6, GM6, GM10 |
 | Paying | `spend`, for the caravan's fare | the shops: GM6 |
 | Defeat carrying the party to a settlement | the nearest settlement, the retreat region in the data | the defeat: GM5 |
@@ -823,13 +824,14 @@ units beside it, for a region that is gone.
 
 ### The clock (C1, D1)
 
-One `WorldClock` holds the running world beside the open character, not in the window, because time also passes on the
-sheet (GM4-5). It takes real time from the event loop: every frame while travelling, at most 0.2 s a frame; every 250 ms
-idle, in whole minutes. It raises HourPassed, DayChanged, StockWindow (every 12 hours, at 00:00 and 12:00: GM6-3; the
-old game's were 6) and RegionEntered; later milestones listen. It writes through `GameSession.Change` at the old pace:
-every 700 ms while travelling, each idle minute, and at once on arrival, a trip and leaving. It stops for a battle and a
-hidden document. Tests drive it by hand, never by real time, which is also what the flaky `map-speed` check lacks (C1
-finds its cause).
+One `WorldClock` holds what is under way (a journey, a trip) beside the open character, not in the window, because time
+also passes on the sheet (GM4-5). Its rules are C1's ("How it works", C1), the running clock in the game is D1's: it
+takes real time from the event loop, every frame while travelling, at most 0.2 s a frame, else every frame or every 250
+ms, in whole minutes. It raises DayChanged, HourPassed, StockWindow (every 12 hours, at 00:00 and 12:00: GM6-3; the old
+game's were 6) and RegionEntered; later milestones listen. It writes through `GameSession.Change` at the old pace: every
+700 ms while travelling, each idle minute, at once on arrival, a trip and leaving, and before it raises anything. It
+stops for a battle and a hidden window. Tests drive it by hand, never by real time, which is what made the old
+`map-speed` check flaky.
 
 ### The weather (A3, B10, D6)
 
@@ -1278,7 +1280,8 @@ marsh, 2 in the deepest mud.
 
 - **GM5:** the nearest settlement and the retreat region; the weather a battle starts in, through one function; the place
   where a battle stops the clock.
-- **GM6:** the clock's 12-hour event (GM6-3); `spend`; the carriage's state; the buttons' places in the window.
+- **GM6:** the clock's 12-hour event (GM6-3; how the shops take it: "How it works", C1); `spend`; the carriage's state;
+  the buttons' places in the window.
 - **GM7:** the list of weather overrides. **GM8:** counts of caravan trips, boat trips, regions entered and kilometres;
   the weather at any later minute; the slowdown as a number a class can lessen; each zone's kind of land.
 - **GM9–GM11:** the approved outlines of enemies, forage and guild work (`New-Regions/`, `outline` in the data); zone ids
@@ -2368,6 +2371,8 @@ save holds, so a later version needs no code for it:
 - **Going back by hand:** put `ser-alrik.dat` somewhere else and rename `ser-alrik.dat.version-2` to `ser-alrik.dat`.
   The earlier game opens it, and so does this one, which then keeps it again.
 - **Deleting the character** leaves it, as it leaves `ser-alrik.dat.damaged` (M9's Q41).
+- **It belongs to the slot, not to the character.** Kept files stay when a character is deleted. When another character
+  later gets the same slot name and their file is of a version already kept there, theirs isn't kept.
 
 Without that file an earlier game shows such a character as damaged and offers its backup only while that is still the
 older file: B3 writes at the opening and the next write replaces the backup, once the clock runs (C1) seconds later. The
@@ -2471,9 +2476,8 @@ _parts!.Session.Change(save => save with
 - The same holds for the goods, the recipes and the counts once they are saved (A8): what is paid and what is got in one
   change.
 - `Place` is the settlement whose ground the hero stands on (`Continent.GroundAt(World.Standing())` with its zone a
-  town), none during a journey; `Minutes` is `World.Minute`; `Busy` is a battle or a `World.Destination`. All three are
-  read from the open save, not kept beside it, so they are right after every opening. C1 raises what makes an open
-  window look again.
+  town), none while the clock is `Busy`; `Minutes` is `World.Minute`; `Busy` is a battle or the clock's `Busy` (a
+  journey under way or a trip; a paused journey isn't). "How it works", C1, "For the shops", says when each is set.
 
 *A part of the world* (GM6's kilometres at the last rest, GM7's Control Weather, GM10's encounters, GM11's guild, GM13's
 bosses), a nullable field on `world.state`: `WorldState.V1` frozen with today's 14 fields and its `Upgrade()`, the
@@ -2592,7 +2596,141 @@ Done with A3 (its section above).
 
 ### C1: time, stepping, recovery, trips
 
-*Not done yet.*
+Done 2026-12-24. What real time makes of a character's world, as pure rules: the clock, the hero on the way, the hourly
+HP and Mana, the boat's and the caravans' trips. Nothing in the game runs them yet: that is D1's (the clock, the sheet,
+saving) and D2's (the trips).
+
+**Where:** `Game/Statventure.Game.Data/World/`: `WorldTime` (day, date, time, light, what lies between two minutes, real
+time into the game's), `WorldTravel` (a journey), `WorldTrip` (a boat's or caravan's trip), `WorldRecovery` (what an
+hour gives back), `WorldClock` (the running clock's rules, with `WorldStep` and `WorldEvent`). `ShopRules.Spend` is
+`main`'s (GM6's step A5), word for word.
+
+**The date** (`WorldTime`, made from `WorldTables.Seasons`): `Text(minute)` is "Summer 12 · 08:00", from the second year
+on "Summer 12, Year 2 · 08:00" (GM4-63); `DateOf` has the year, the season with its id and the day. A new hero begins on
+"Spring 1 · 08:00". The rest needs no seasons and is static: `DayOf`, `ClockOf`, `LightOf`, `HoursBetween`,
+`DaysBetween`, `StockWindowsBetween`, `MinutesIn`.
+
+**A journey** (`WorldTravel`) is made once, where the hero sets out, from the world and a `WorldRoute` that begins
+there. `GoTo(minutes)` takes them to where they are so many minutes after that and gives the regions they came into;
+`World` is the world then: minute, place, km, the points still to go, regions and caravans opened.
+
+- **The same place and minute at any frame rate.** Everything follows from the time since the start, never from the
+  frame before, and that time from all the real time since the speed last changed. So one step, 144, 60 or 5 pictures a
+  second and uneven ones give the same world to the last bit: 79 journeys, in clear and in bad weather. The old game
+  stepped from where the hero stood, each frame cutting the way into new pieces, so its times hung on the frames (by up
+  to 2 minutes in 814).
+- **It ends exactly at its end:** the clock shows the start's minute and the way's minutes, and what is left of the last
+  frame is no time.
+- **What isn't the same to the last bit:** a journey saved and taken up again (its ground is taken by pieces of 5 C from
+  where the hero stands: within 2 minutes on 3,700), and a region's corner shorter than such a piece, which is noted
+  only when a frame ends in it.
+- **Bad weather** (GM4-P11) is a function, `WorldSlowdown(place, minute, onRoad)`: the share of the speed that is left,
+  asked once for each piece at the minute the hero comes to it. None is given until D6; A3's
+  `WeatherRules.Slowdown(kind, onRoad)` has that form already. `Walked` is the time without what the weather cost: what
+  `WorldRoutes.Replan` and `WorldRoute.At` want.
+
+**A trip** (`WorldTrip.ByBoat`, `ByCaravan`; null where there is none) has its hours, fare, the length of its picture (5
+seconds; a caravan's 4 to 8 by its km) and `Made`, the world after it. Nothing changes until its picture ends; then the
+fare, the hours with what they give back, the place, the count, the end of the old journey and the waiting carriage come
+in one change (GM4-28). So a game that ends hard in the middle has lost neither fare nor time.
+
+**The clock** (`WorldClock`, one for each open character). It is driven by hand and changes nothing itself: it is given
+the open save and answers with a `WorldStep`.
+
+| Asked | What it does |
+| --- | --- |
+| `Pass(save, real)` | time passes: on the way 36 minutes a second, at most 0.2 seconds at once; standing one minute in 2 seconds, whole minutes only; both times the speed 0.5, 1, 1.5 or 2; on a trip only its picture goes on |
+| `SetOut(save, way, …)` | a journey begins, is taken up again or takes another way; null when it can't |
+| `Board(save, trip)` | a trip's picture begins; false when it can't: on the way, in a battle, without HP, without the fare |
+| `Stop(save)` | a trip is made at once, a journey pauses: for Esc and a click during a trip, for closing the map, leaving the character and quitting |
+| `ChangeSpeed(save, speed)` | keeps the part of a minute that has passed; null when it can't |
+
+- **It stands** while the function it was made with says so (a battle, a hidden window): a journey then stops where it
+  is, and the part of an idle minute is gone, as in the old game. With no HP left a journey stops too; standing the hero
+  gets better.
+- **During a trip** `SetOut`, `Board` and `ChangeSpeed` refuse (GM4-28), no idle time passes, and `ShownMinute` runs on
+  with the picture.
+- **What it tells** (`WorldStep.Events`), in this order: `DayChanged`, `HourPassed`, `StockWindow` (each once a step,
+  with how many: a trip crosses many) and `RegionEntered` for every region.
+- **When to save** (`SaveDue`): every 0.7 seconds on the way, on arrival, after a trip, at each idle minute, and
+  whenever there is something to tell. `step.Into(save, context)` is the change: the world, the fare, and HP and Mana
+  for the hours between the save's minute and the step's, so no hour can be given twice or forgotten.
+
+**For D1.** Each frame, and before anything is asked of the clock (a click, another speed, closing the map), give it the
+time since the last call, as the difference of two `TimeSpan` readings of the event loop's time. Then:
+
+```csharp
+var step = clock.Pass(session.Current!, now - last);
+if (step.SaveDue)
+{
+    session.Change(save => step.Into(save, context));
+    foreach (var e in step.Events) …   // told after the save: who listens finds the new time in it
+}
+```
+
+- The map draws `clock.Now(save)`; it is ahead of the save by at most 0.7 seconds.
+- A saved journey is taken up with `World.Resumed`, then `routes.Along(World.Standing(), World.Route, traveller)` and
+  `SetOut`. Another bonus on the way: `Replan(travel.Way, travel.Walked, traveller)` and `SetOut`. The held mouse:
+  `steered: true`, so its many ways aren't each saved.
+- **`Session.Saved` comes every idle minute once the clock runs,** every 2 seconds (at double speed every second). The
+  sheet, the inventory, the catalogue and PR 25's two shop windows draw themselves anew on it: they should do so only
+  when the hero has changed, or an open list loses its scrolling and its focus.
+
+**For the shops** (pull request 25, `Screens/Shops/TownShops.cs`):
+
+- `Minutes` is the save's `World.Minute`, set after every step that was saved, and once when a character opens. Its
+  setter makes an open window look again, and that is what the event is for: at 00:00 and 12:00 a step with
+  `StockWindow` is due, the save has the new minute, `Minutes` gets it, and `StockUp` finds the new window. Nobody has
+  to listen to the event itself.
+- `Busy` is `() => clock.Busy || session.Battle != null` (and GM10's waiting encounter), and it is set anew, which tells
+  the windows, when a journey or a trip begins or ends. A paused journey isn't busy: as in the old game a hero who stops
+  in a town trades there. `Place` is then the town they stand in, and none while `clock.Busy`.
+- The length is the data's: `new WorldClock(continent, stands, goods.WindowMinutes)`. Without it 720
+  (`WorldTime.StockWindow`, the same number as `StockRules.WindowMinutes`).
+- Rest (GM6) is one change of its own: the world 600 minutes on, `WorldRecovery` for its hours, the fare. It needs an
+  event for the hours it crosses, so it goes through the clock; the method for it comes with it.
+
+**Otherwise than the old game, on purpose:**
+
+- A journey's minutes don't hang on the frames, and what lies between two frames is noted: one long step past Alderkeep
+  opens its caravan, one over the Verdant Reach's corner enters it.
+- A journey no way leads to never begins. There the hero walked to the shore, and "The way is blocked." A `WorldRoute`
+  has no such piece, and the ground doesn't change under way, so nothing can block one.
+- For the same reason the carriage never stands on ground it can't drive, so nothing switches it off on the way: every
+  piece of its way was looked at. The old check asked at the hero's very place, where the last units before a wood could
+  switch it off on a way that was allowed. **For D2:** W34 wants it switched off "only when you steer it into rough
+  ground yourself". That is a held mouse over a point no way for it leads to; the old game answered "No way a carriage
+  can drive leads there" there too and never did what W34 says. With the clock it is `Stop`, the carriage off in one
+  `Change`, the way on foot, `SetOut`; the carriage's switch on the way is the same with the way for it.
+- The fare is taken at the trip's end; quitting makes the trip; the idle clock stands meanwhile (faults 2, 7 and 8).
+- New goods every 12 hours instead of 6 (GM6-3).
+- An hour, a day, new goods and another region are saved at once, not up to 0.7 seconds later.
+- A carriage that waits at another port isn't brought along by the boat. There it would have jumped to this one, but the
+  world has only one such port.
+- The clock stops at the last minute there is (10⁹), which there was only held to when a save was opened.
+
+**The flaky `map-speed` check: its cause.** It lets the hero travel for half a second of real time and wants the game's
+minutes within 25 % of 36 a second. But the clock counts less than that half second, always, and on a busy computer much
+less:
+
+- The time from the click to the first frame, the first frame itself (it counts 0) and the time after the last one are
+  in the check's half second and not in the clock's: 20 to 70 milliseconds, 4 to 13 %, on this PC with nothing in the
+  way.
+- A frame counts at most 0.2 seconds, by the old rule. What a hitch takes longer is lost to the clock and not to the
+  check.
+
+Measured in the old game with one hitch put into each run: none 0.88 to 0.97 of the time, 200 ms 0.87, **300 ms 0.70**,
+400 ms 0.58. So one hitch of about 0.3 seconds (another program, a garbage collection) fails it, and run alone it
+passes. Nothing is wrong with the clock. The port's tests give the time by hand and have no such limit; the capped step
+is tested as a rule of its own.
+
+**Checked by:** `WorldTimeTests` (143 cases of the old clock: every minute of a day, moments out of range, real time at
+the four speeds; 108 of the 110 heroes of its recovery, the other two have half an HP, which the port's sheet can't
+hold; the date), `WorldTravelTests` (974 steps of the 80 old journeys, each from where the one before ended: the same
+minutes, places and km within 10⁻⁸, the same regions, caravans and points left; three journeys into water have no way
+now; steps of any size), `WorldTripTests` (the 11 trips of the oracle with hero, purse, carriage and clock after them;
+the 16 cases of paying), `WorldClockTests` (each rule above; a trip over midnight, over new goods and into summer; a
+trip over a border and a journey paused before one with the map closed). 41 tests, 115 mutations, all noticed.
 
 ### C2: camera, mouse, names and marks
 
@@ -2861,3 +2999,6 @@ What only a person at a real window can check, gathered by the steps as they lan
   works", B3, says how).
 - **2026-12-24, B3b done (the branch `gm4-save`):** the file of a character an earlier version made is kept once beside
   the new one, as `<slot>.dat.version-<n>` (GM4-90; "How it works", B3, "An older character's file").
+- **2026-12-24, C1 done (the branch `gm4-time`):** time, the date, journeys, trips, the hourly recovery and the running
+  clock's rules, driven by hand. A journey leads to the same place and minute at any frame rate; a trip's fare, hours
+  and place change together; the old `map-speed` check's cause is found. D1 runs the clock in the game.

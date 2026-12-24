@@ -6132,6 +6132,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   the copy can't be made the slot isn't written. It goes by the versions of all records in the file, so later versions
   of the save need no code (`Docs/Assets.md`, "Save slots"; `Docs/Game/World.md`, "An older character's file").
   16 new tests (10 of the engine, 6 of the game), 21 mutations, all noticed; the full runs' counts follow (B3B-COUNTS).
+- **GM4 step C1: time, stepping, recovery and trips (2026-12-24, on the branch `gm4-time`, on step B3b's `23d9cd76`):**
+  the rules by which real time moves a character's world, driven by hand: the date (GM4-55, GM4-57, GM4-63), journeys,
+  the boat and the caravans, HP and Mana by the hour, and `WorldClock` (four speeds, what stops it, its events, when it
+  saves). A journey is worked out from the time since its start, so any frame rate gives the same place and minute to
+  the last bit; 974 steps of the old game's 80 journeys are held to within 10⁻⁸. A trip's fare, hours and place change
+  in one save (GM4-28). The old `map-speed` check is flaky because a frame counts at most 0.2 seconds and the check's
+  own time all of it. For the shops of pull request 25: `Docs/Game/World.md`, "How it works", "C1". 41 new game tests,
+  115 mutations, all noticed; the full runs' counts follow (C1-COUNTS).
 
 ## Milestones
 
