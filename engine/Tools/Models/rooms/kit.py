@@ -29,13 +29,15 @@ class Shape(kit2.MB):
         self.marks = []                       # (its first face, its number, its tint, smooth or not)
         self.corners = {}                     # a face's corners as (along, across) in metres, where the grain needs them
         self.number = 0
+        self.normals = {}                     # points that are lit as if they faced another way (a leaf as its whole crown does)
 
-    def part(self, tint=None, smooth=False, vary=0.10):
-        """Begins a part: its tint (how much lighter or darker than its material, drawn within `vary` when not given)."""
+    def part(self, tint=None, smooth=False, vary=0.10, line=True):
+        """Begins a part: its tint (how much lighter or darker than its material, drawn within `vary` when not given). `line` False:
+        no ink round it inside its thing (a glint, a painted sign, a fold's shadow); the painter knows such by their negative number."""
         self.number += 1
         if tint is None:
             tint = self.rng.uniform(-vary, vary)
-        self.marks.append((len(self.f), self.number, tint, smooth))
+        self.marks.append((len(self.f), self.number if line else -self.number, tint, smooth))
         return tint
 
     def r(self, spread):
@@ -61,9 +63,12 @@ class Shape(kit2.MB):
         self.m.extend(mats[m] if mats else m for m in other.m)
         for index, corners in other.corners.items():
             self.corners[index + faces] = corners
-        for first, _, tint, smooth in other.marks or [(0, 0, 0.0, True)]:
+        for first, number, tint, smooth in other.marks or [(0, 0, 0.0, True)]:
             self.number += 1
-            self.marks.append((first + faces, self.number, tint, smooth))
+            self.marks.append((first + faces, -self.number if number < 0 else self.number, tint, smooth))
+        turn = matrix.to_3x3() if matrix else None
+        for index, normal in other.normals.items():
+            self.normals[index + points] = (turn @ normal).normalized() if turn else normal
         return self
 
     def build(self, materials, index, matrix=None, flags=None):
@@ -95,6 +100,10 @@ class Shape(kit2.MB):
                 flat += corners[k] if corners else (0.0, 0.0)
         layer.data.foreach_set("uv", flat)
         mesh.update()
+        if self.normals:                      # none given: the face's own
+            turn = matrix.to_3x3() if matrix else None
+            mesh.normals_split_custom_set_from_vertices([(0, 0, 0) if n is None else (turn @ n).normalized() if turn else n
+                                                         for n in (self.normals.get(i) for i in range(len(self.v)))])
         obj = bpy.data.objects.new(self.name, mesh)
         obj.pass_index = index
         bpy.context.scene.collection.objects.link(obj)

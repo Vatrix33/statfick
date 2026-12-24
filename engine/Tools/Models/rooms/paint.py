@@ -107,21 +107,21 @@ HOURS = {
         amb=("#cdbfc4", 0.40), dim=1.0,
         out=dict(sun="day", **{"from": (-0.62, -0.42, 0.66)}, light=("#fff6da", 1.12), shade=("#b6c6ee", 0.78), haze=("#d5ecf4", 0.72)),
         sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#ffe6b8",
-            0.95), beam=0.55, glow=0.62, vignette=0.16),
+            0.95), beam=0.55, glow=0.62, vignette=0.16, faint=0.35),
     "dusk": dict(
         light={"sky": ("#ffb07c", 0.62), "dusk": ("#ff9a4a", 1.75), "fire": ("#ff8a3a", 0.86), "iron": ("#ffa748", 0.45), "lamp": ("#ffbf62", 0.50),
             "fill": ("#c993a8", 0.36)},
         amb=("#8f7bb0", 0.36), dim=0.96,
         out=dict(sun="dusk", light=("#ffb268", 1.10), shade=("#8f76b8", 0.66), haze=("#ffc08a", 0.80)),
         sky=["#ffd08a", "#ff9d6c", "#d9708c", "#7a5aa6"], cloud=("#ffd9a0", "#c0688c", 0.60), air=("#ff9d50",
-            0.80), beam=0.20, glow=0.95, vignette=0.26),
+            0.80), beam=0.20, glow=0.95, vignette=0.26, faint=0.80),
     "night": dict(
         light={"sky": ("#7f9ae6", 0.34), "moon": ("#9db8ff", 0.72), "fire": ("#ff8432", 1.20), "iron": ("#ffa040", 0.62), "lamp": ("#ffb856", 1.10),
             "fill": ("#6d74b8", 0.13)},
         amb=("#4a4f9a", 0.26), dim=0.92,
         out=dict(sun="moon", light=("#8fa9ea", 0.44), shade=("#4a5aa8", 0.26), haze=("#3e5596", 0.72), pale=0.55, panes="#ffbe62"),
         sky=["#4c66ac", "#32488c", "#1f2e68", "#141d4a"], cloud=("#6f86c4", "#354a88", 0.35), air=("#a9c0ff",
-            0.30), beam=0.05, glow=1.25, vignette=0.40),
+            0.30), beam=0.05, glow=1.25, vignette=0.40, faint=1.10),
 }
 
 
@@ -145,7 +145,7 @@ class Room:
         self.size = self.shape[1] / WIDTH
         self.outdoors = self.abroad()
         self.people = self.figure > 0.8
-        self.lights = {name: np.maximum(load("light-" + name), 0) for name in ("sky", "day", "dusk", "moon", "fire", "iron", "lamp", "fill")}
+        self.lights = {name[6:-4]: np.maximum(load(name[:-4]), 0) for name in sorted(os.listdir(folder)) if name.startswith("light-")}
         h, w = self.shape
         y, x = np.mgrid[0:h, 0:w].astype(np.float32)
         self.x, self.y = (x + 0.5) / self.size, (y + 0.5) / self.size              # in the 1280 x 900 picture's points
@@ -157,29 +157,38 @@ class Room:
         """How much of each pixel stands out of doors, from the finer pass, so that a door post's edge against the meadow is smooth."""
         mats = np.rint(np.load(os.path.join(self.folder, "line-numbers.npy"))[..., 2]).astype(int)
         k = mats.shape[0] // self.shape[0]
-        sure = (np.abs(self.figure - 0.5) < 0.02) & (self.cover > 0.99) & (self.place[..., 1] > self.facts["wall"])
+        x0, x1 = self.facts.get("sides", (-99, 99))
+        without = (self.place[..., 1] > self.facts["wall"]) | (self.place[..., 0] < x0) | (self.place[..., 0] > x1)
+        sure = (np.abs(self.figure - 0.5) < 0.02) & (self.cover > 0.99) & without
         values, counts = np.unique(mats[::k, ::k][sure], return_counts=True)
         out = np.isin(mats, values[counts > 40]).astype(np.float32)
         return out.reshape(self.shape[0], k, self.shape[1], k).mean((1, 3))
+
+    def opening(self, hole):
+        """An opening's middle, the way into the room from it, and its plane: the axis it lies across and where."""
+        a0, z0, a1, z1 = hole["rect"]
+        side = hole.get("side", "back")
+        if side == "back":
+            at = np.array([(a0 + a1) / 2, self.facts["wall"], (z0 + z1) / 2], np.float32)
+            return at, np.array([0, -1, 0], np.float32), (1, self.facts["wall"])
+        x = self.facts["sides"][0 if side == "left" else 1]
+        return np.array([x, (a0 + a1) / 2, (z0 + z1) / 2], np.float32), np.array([1 if side == "left" else -1, 0, 0], np.float32), (0, x)
 
     # -- how a light falls ------------------------------------------------------------------------------------------------------------
     def reach(self, name):
         """How strong a group's light would be at each point if it met the surface squarely, by distance alone, 1 near the lamp."""
         p, f = self.place, self.facts
         near = lambda at, a: 1 / (((p - np.array(at, np.float32)) ** 2).sum(-1) + a * a)                                             # noqa: E731
-        if name == "fire":
-            return near(f["fire"], 0.9) * 0.81 * 1.6
-        if name == "lamp":
-            return sum(near(at, 0.55) * 0.30 * (1.0 if i < 2 else 0.25) for i, at in enumerate(f["lamps"])) * 1.7
-        if name == "iron":
-            return near(f["work"], 0.5) * 0.25 * 1.5
+        if name in f["lights"]:                                 # lamps: where they hang, each with its share; how large; how strong
+            lamps = f["lights"][name]
+            return sum(near(at[:3], lamps["size"]) * at[3] for at in lamps["at"]) * lamps["size"] ** 2 * lamps["power"]
         if name == "sky":
             total = 0
-            for (x0, z0, x1, z1), k in zip(f["openings"], (1.0, 0.30)):
-                at = np.array([(x0 + x1) / 2, f["wall"], (z0 + z1) / 2], np.float32)
+            for hole in f["openings"]:
+                at, way, _ = self.opening(hole)
                 d = p - at
                 away = np.sqrt((d ** 2).sum(-1)) + 1e-3
-                total = total + k * (0.35 + 0.65 * np.clip(-d[..., 1] / away, 0, 1)) / (away ** 2 * 0.30 + 1)
+                total = total + hole["sky"] * (0.35 + 0.65 * np.clip((d * way).sum(-1) / away, 0, 1)) / (away ** 2 * 0.30 + 1)
             return total
         return np.ones(self.shape, np.float32)
 
@@ -204,7 +213,7 @@ class Room:
         if name == "fill":
             return 0.45 * soft + 0.55 * step(form + 0.03 * brush, 0.34, 0.60)
         if name in ("day", "dusk", "moon"):
-            # The moon lights the doorstep: what comes in by the window would lie about as two white scraps.
+            # The smithy's moon lights the doorstep: what comes in by the window would lie about as two white scraps.
             here = 1.0 if name != "moon" else (self.place[..., 0] > self.facts.get("moon_from", -99)) | (self.far > self.facts["wall"])
             return step(form, 0.22, 0.40) * (0.80 + 0.20 * soft) * here
         cut = np.where(self.people, step(form, 0.24, 0.34), step(form + 0.025 * brush, 0.20, 0.40))
@@ -236,7 +245,7 @@ class Room:
             a = (slice(None, -1), slice(None)) if axis == 0 else (slice(None), slice(None, -1))
             b = (slice(1, None), slice(None)) if axis == 0 else (slice(None), slice(1, None))
             other = np.rint(thing[a]) != np.rint(thing[b])
-            bare = np.maximum(thing[a], thing[b]) > UNINKED
+            bare = (np.maximum(thing[a], thing[b]) > UNINKED) | (~other & (np.minimum(part[a], part[b]) < 0))
             inner = ~other & (np.abs(part[a] - part[b]) > 0.5)
             gap = np.abs(far[a] - far[b])
             nearest = np.minimum(far[a], far[b])
@@ -273,12 +282,12 @@ class Room:
 
     # -- an hour ----------------------------------------------------------------------------------------------------------------------
     def hour(self, name):
-        h = HOURS[name]
+        h = self.said(name)
         brush = noise(self.shape, 34 * self.size, 3, 3, 0.55, 1.6)                 # the hand's unevenness
         light = np.zeros((*self.shape, 3), np.float32)
         beam = 0.0                                                                  # where the sun itself lies: brighter than any lamp
         for group, (colour, power) in h["light"].items():
-            if power:
+            if power and group in self.lights:
                 fallen = self.fallen(group, brush)[..., None] * linear(colour)
                 light += fallen * power
                 if group == h["out"]["sun"]:
@@ -292,7 +301,8 @@ class Room:
         picture = self.shine(picture, h, light)
         picture = mix(picture, self.country(name, h), self.outdoors[..., None])
         glowing = self.lit * (1.05 if name == "day" else 1.18)
-        picture = mix(picture, glowing, self.glow[..., None])
+        faint = np.where(self.glow > 0.9, self.glow, self.glow * h["faint"])          # a potion's own light tells only in the dark
+        picture = mix(picture, glowing, faint[..., None])
         # The ink takes the colour of what it is drawn on, darkened to the family's.
         ink = self.ink()[..., None]
         under = picture * 0.16 + linear(INK) * mix(0.35, 1.0, np.clip(value, 0, 1))[..., None] * (0.9 if name == "day" else 0.7)
@@ -308,6 +318,13 @@ class Room:
         grain = noise(self.shape, 2.2 * self.size, 8, 2) * 0.006
         return np.clip(shown(picture) + grain[..., None], 0, 1)
 
+    def said(self, name):
+        """An hour as the room would have it: HOURS, and what the room's facts say otherwise."""
+        h = dict(HOURS[name])
+        for key, value in self.facts.get("hours", {}).get(name, {}).items():
+            h[key] = {**h[key], **value} if isinstance(value, dict) else value
+        return h
+
     def shine(self, picture, h, light):
         """Bright marks where metal and glaze throw a lamp back at the eye."""
         if self.gloss.max() <= 0:
@@ -315,11 +332,11 @@ class Room:
         eye = np.array([0, 0, EYE], np.float32) - self.place
         eye /= np.maximum(np.linalg.norm(eye, axis=-1, keepdims=True), 1e-4)
         f = self.facts
-        door = f["openings"][0]
-        lamps = [("fire", f["fire"], 18), ("lamp", f["lamps"][0], 40), ("lamp", f["lamps"][1], 40), ("iron", f["work"], 24),
-                 ("sky", [(door[0] + door[2]) / 2, f["wall"], 1.3], 9), ("fill", [-1.6, 0.4, 2.5], 26)]
+        hard = {"fire": 18, "lamp": 40, "iron": 24}
+        lamps = [(group, at[:3], hard.get(group, 26)) for group, lamps in f["lights"].items() for at in lamps["at"] if at[3] > 0.5]
+        lamps += [("sky", [*self.opening(f["openings"][0])[0][:2], 1.3], 9), ("fill", [-1.6, 0.4, 2.5], 26)]
         for group, at, hard in lamps:
-            if group not in h["light"]:
+            if group not in h["light"] or group not in self.lights:
                 continue
             colour, power = h["light"][group]
             way = np.array(at, np.float32) - self.place
@@ -345,9 +362,9 @@ class Room:
             grey = (picture @ np.array([0.25, 0.60, 0.15], np.float32))[..., None] * linear(out["light"][0]) * 1.9
             picture = mix(picture, grey, out["pale"])
         if "panes" in out:                                      # someone is at home over there
-            for x, y, z in self.facts.get("panes", ()):
-                there = np.abs(self.place - np.array([x, y, z], np.float32)) < np.array([0.36, 0.6, 0.42], np.float32)
-                picture = mix(picture, linear(out["panes"]), there.all(-1)[..., None] * 1.0)
+            for x, y, z, wide, high in self.facts.get("panes", ()):
+                there = (np.hypot(self.place[..., 0] - x, self.place[..., 1] - y) < wide) & (np.abs(self.place[..., 2] - z) < high)
+                picture = mix(picture, linear(out["panes"]), there[..., None] * 1.0)
         haze = (1 - np.exp(-np.maximum(self.far - 14, 0) / 190))[..., None] * out["haze"][1]
         return mix(picture, linear(out["haze"][0]), haze)
 
@@ -360,10 +377,11 @@ class Room:
             picture = mix(picture, stops[i + 1], step(up, at, at + 0.42)[..., None])
         if name == "night":
             rng = np.random.default_rng(11)
+            x0, y0, x1, y1 = self.facts["stars"]
             for _ in range(150):
-                x, y, r, b = rng.uniform(480, 1280), rng.uniform(100, 226), rng.uniform(0.35, 0.95), rng.uniform(0.35, 1.0)
+                x, y, r, b = rng.uniform(x0, x1), rng.uniform(y0, y1), rng.uniform(0.35, 0.95), rng.uniform(0.35, 1.0)
                 picture = self.dot(picture, x, y, r, linear("#eaf0ff"), b)
-            mx, my, mr = 984, 170, 13.5
+            mx, my, mr = self.facts["moon"]
             away = np.hypot(self.x - mx, self.y - my)
             picture = picture + linear("#8fa8f0") * (np.exp(-(away / 34) ** 1.3) * 0.55)[..., None]
             disc = step(mr + 0.6 - away, 0, 1.2)
@@ -372,7 +390,7 @@ class Room:
         light, dark, much = h["cloud"]
         shape = np.zeros(self.shape, np.float32)
         low = np.zeros(self.shape, np.float32)
-        for x, y, wide, seed in ((1062, 186, 62, 1), (975, 206, 46, 2), (1130, 160, 40, 3), (560, 190, 50, 4), (596, 214, 40, 5)):
+        for x, y, wide, seed in self.facts["clouds"]:
             rng = np.random.default_rng(seed)
             for i in range(9):
                 u = (i / 8 - 0.5) * 2
@@ -416,22 +434,22 @@ class Room:
         for i in range(count):
             d = start + length * (i + jitter) / count
             p = eye + ray * d[..., None]
-            back = (f["wall"] - p[..., 1]) / -way[1]                                # how far toward the sun to the wall
-            x, z = p[..., 0] - way[0] * back, p[..., 2] - way[2] * back
-            seen = np.zeros(far.shape, np.float32)
-            for j, (x0, z0, x1, z1) in enumerate(f["openings"]):
-                soft = 0.015 + 0.012 * back
-                inside = step(x, x0 - soft, x0 + soft) * step(-x, -x1 - soft, -x1 + soft) * step(z, z0 - soft, z0 + soft) * step(-z, -z1 - soft,
-                    -z1 + soft)
-                if j == 1:
-                    bars = f["window_bars"]
+            for hole in f["openings"]:
+                _, _, (axis, plane) = self.opening(hole)
+                if abs(way[axis]) < 1e-3 or not hole.get("air", 1.0):
+                    continue
+                back = (p[..., axis] - plane) / way[axis]                           # how far toward the sun to the opening
+                u, v = p[..., 1 - axis] - way[1 - axis] * back, p[..., 2] - way[2] * back
+                (u0, v0, u1, v1), soft = hole["rect"], 0.015 + 0.012 * np.maximum(back, 0)
+                inside = step(u, u0 - soft, u0 + soft) * step(-u, -u1 - soft, -u1 + soft) * step(v, v0 - soft, v0 + soft) * step(-v, -v1 - soft,
+                    -v1 + soft)
+                bars = hole.get("bars")
+                if bars:
                     for t in bars["x"]:
-                        inside = inside * step(np.abs(x - (x0 + (x1 - x0) * t)), bars["wide"] * 0.3, bars["wide"] * 0.8 + soft)
+                        inside = inside * step(np.abs(u - (u0 + (u1 - u0) * t)), bars["wide"] * 0.3, bars["wide"] * 0.8 + soft)
                     for t in bars["z"]:
-                        inside = inside * step(np.abs(z - (z0 + (z1 - z0) * t)), bars["wide"] * 0.3, bars["wide"] * 0.8 + soft)
-                    inside = inside * 1.7
-                seen += inside
-            total += seen * np.exp(-back / 5.5)
+                        inside = inside * step(np.abs(v - (v0 + (v1 - v0) * t)), bars["wide"] * 0.3, bars["wide"] * 0.8 + soft)
+                total += inside * (back > 0) * hole.get("air", 1.0) * np.exp(-np.maximum(back, 0) / 5.5)
         total *= length / count
         smoke = 1 + 0.35 * noise(far.shape, 60 / 2, 9, 3, 0.5, 2.2)
         total = ndimage.gaussian_filter(total * smoke, 1.6)
@@ -442,8 +460,9 @@ class Room:
         picture = picture * (1 - 0.30 * shaft[..., None]) + tint * (shaft * 0.40)[..., None]
         # Dust hanging in it.
         rng = np.random.default_rng(6)
+        x0, y0, x1, y1 = f.get("dust", (300, 140, 1200, 760))
         for _ in range(260):
-            x, y = rng.uniform(300, 1200), rng.uniform(140, 760)
+            x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
             s = shaft[min(int(y * self.size), self.shape[0] - 1), min(int(x * self.size), self.shape[1] - 1)]
             if s > 0.10:
                 picture = self.dot(picture, x, y, rng.uniform(0.45, 1.15), mix(tint, np.ones(3, np.float32), 0.4),
@@ -451,35 +470,42 @@ class Room:
         return picture
 
     def sparks(self, picture, name, h):
-        """What the fire and the hammer throw into the air, and the steam over the trough."""
+        """What the fire and the hammer throw into the air, and the steam over a trough, a kettle or a pot."""
         f = self.facts
         rng = np.random.default_rng(31)
         at = lambda p: (VANISH[0] + LONG * p[0] / p[1], VANISH[1] - LONG * (p[2] - EYE) / p[1])                                       # noqa: E731
-        sx, sy = at(f["steam"])
-        rise = np.zeros(self.shape, np.float32)
-        for i in range(7):
-            t = i / 6
-            cx, cy, r = sx + 9 * math.sin(2.1 * i) * (0.4 + t), sy - 4 - 74 * t, 10 + 13 * t
-            rise = np.maximum(rise, np.exp(-(((self.x - cx) / r) ** 2 + ((self.y - cy) / (r * 1.15)) ** 2) * 1.4) * (1 - t) ** 0.8)
-        wisps = step(noise(self.shape, 26 * self.size, 17, 3, 0.55, 0.7), -0.35, 0.45)
-        rise = rise * (0.35 + 0.65 * wisps) * (self.far > 8.4) * 0.42
-        picture = mix(picture, linear("#fff4e4") * (0.95 if name == "day" else 0.62 if name == "dusk" else 0.36), rise[..., None])
+        for steam in f.get("steam", ()):
+            sx, sy = at(steam["at"])
+            high, wide = steam["high"], steam["wide"]
+            rise = np.zeros(self.shape, np.float32)
+            for i in range(9):
+                t = i / 8
+                cx, cy, r = sx + wide * 0.9 * math.sin(1.6 * i + steam.get("turn", 0)) * (0.4 + t), sy - 4 - high * t, wide * (1 + 1.3 * t)
+                rise = np.maximum(rise, np.exp(-(((self.x - cx) / r) ** 2 + ((self.y - cy) / (r * 1.15)) ** 2) * 1.4) * (1 - t) ** 0.8)
+            wisps = step(noise(self.shape, 2.6 * wide * self.size, 17, 3, 0.55, 0.7), -0.35, 0.45)
+            rise = rise * (0.35 + 0.65 * wisps) * (self.far > steam["at"][1] - 0.32) * steam.get("much", 0.42)
+            light = 0.95 if name == "day" else 0.62 if name == "dusk" else 0.36
+            tint = linear(steam.get("tint", "#fff4e4")) if name != "night" else linear(steam.get("night", steam.get("tint", "#fff4e4")))
+            picture = mix(picture, tint * light * (steam.get("glow", 1.0) if name == "night" else 1.0), rise[..., None])
         hot, warm = linear("#fff0b4"), linear("#ff8a2c")
-        wx, wy = at(f["work"])
-        for i in range(46):                                                         # off the iron, low arcs
-            a = math.radians(rng.uniform(12, 168))
-            far = rng.uniform(8, 74) * (0.6 + 0.4 * abs(math.cos(a)))
-            x, y = wx + far * math.cos(a), wy - far * math.sin(a) * 0.72 + 0.0058 * far * far
-            tail = rng.uniform(1.5, 6.5)
-            dx, dy = math.cos(a), -math.sin(a) * 0.72 + 0.0116 * far
-            size = rng.uniform(0.55, 1.15)
-            for j in range(6):
-                picture = self.dot(picture, x - dx * tail * j / 5, y - dy * tail * j / 5, size * (1 - 0.13 * j), mix(hot, warm, j / 6), 1.0)
-        fx, fy = at(f["fire"])
-        for _ in range(34):                                                         # up from the coals
-            x, y = fx + rng.normal(0, 52), fy - rng.uniform(4, 62)
-            if self.y[0, 0] < y:
-                picture = self.dot(picture, x, y, rng.uniform(0.45, 1.0), mix(hot, warm, rng.random()), rng.uniform(0.6, 1.0))
+        if "work" in f:
+            wx, wy = at(f["work"])
+            for i in range(46):                                                     # off the iron, low arcs
+                a = math.radians(rng.uniform(12, 168))
+                far = rng.uniform(8, 74) * (0.6 + 0.4 * abs(math.cos(a)))
+                x, y = wx + far * math.cos(a), wy - far * math.sin(a) * 0.72 + 0.0058 * far * far
+                tail = rng.uniform(1.5, 6.5)
+                dx, dy = math.cos(a), -math.sin(a) * 0.72 + 0.0116 * far
+                size = rng.uniform(0.55, 1.15)
+                for j in range(6):
+                    picture = self.dot(picture, x - dx * tail * j / 5, y - dy * tail * j / 5, size * (1 - 0.13 * j), mix(hot, warm, j / 6), 1.0)
+        for x, y, z, wide, high, count, colour in f.get("motes", ()):               # up from the coals, or out of a brew
+            fx, fy = at((x, y, z))
+            cold = linear(colour) if colour else warm
+            for _ in range(count):
+                x, y = fx + rng.normal(0, wide), fy - rng.uniform(4, high)
+                if self.y[0, 0] < y:
+                    picture = self.dot(picture, x, y, rng.uniform(0.45, 1.0), mix(hot, cold, rng.random()), rng.uniform(0.6, 1.0))
         return picture
 
     def bloom(self, picture, h):
@@ -487,14 +513,15 @@ class Room:
         source = np.clip(self.lit, 0, 1) * (self.glow * self.cover)[..., None]
         s = self.size
         small = blur(source, 5 * s) * 0.42 + blur(source, 20 * s) * 0.62 + blur(source, 62 * s) * 0.85
-        lamps = np.zeros(self.shape, np.float32)
-        for i, p in enumerate(self.facts["lamps"]):
-            x, y = VANISH[0] + LONG * p[0] / p[1], VANISH[1] - LONG * (p[2] - EYE) / p[1]
-            away = np.hypot(self.x - x, self.y - y)
-            lamps += (1.0 if i < 2 else 0.35) * (0.40 * np.exp(-(away / 26) ** 1.2) + 0.20 * np.exp(-(away / 85) ** 1.4))
-        x, y = VANISH[0] + LONG * self.facts["work"][0] / self.facts["work"][1], VANISH[1] - LONG * (self.facts["work"][2] - EYE) / self.facts["work"][1]
-        lamps += 0.42 * np.exp(-(np.hypot(self.x - x, self.y - y) / 24) ** 1.3)
-        add = small * linear("#ffb468") * 1.15 + lamps[..., None] * linear("#ffb85c") * 0.75
+        halo = np.zeros((*self.shape, 3), np.float32)
+        for x, y, z, size, power, colour in self.facts["halos"]:
+            x, y = VANISH[0] + LONG * x / y, VANISH[1] - LONG * (z - EYE) / y
+            away = np.hypot(self.x - x, self.y - y) / size
+            halo += (power * (0.40 * np.exp(-(away / 26) ** 1.2) + 0.20 * np.exp(-(away / 85) ** 1.4)))[..., None] * linear(colour)
+        # Fire's light is reddened by the smoky air; what glows in another colour keeps it.
+        red = small.max(-1, keepdims=True)
+        cold = step(np.maximum(small[..., 1:2] - small[..., 0:1], small[..., 2:] - small[..., 1:2] * 0.9) / np.maximum(red, 1e-4), 0.0, 0.25)
+        add = small * mix(linear("#ffb468"), np.ones(3, np.float32), cold) * 1.15 + halo * 0.75
         add = add * h["glow"]
         return picture + add * (1 - 0.6 * np.clip(picture, 0, 1))
 

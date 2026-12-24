@@ -61,10 +61,11 @@ def turned(first, second):
 class Person:
     """A body in rest being dressed. Every piece is (points, faces, materials, the points' bones, face corners)."""
 
-    def __init__(self, sex, build, skin, face, size=1.0):
+    def __init__(self, sex, build, skin, face, size=1.0, head_size=1.0, hand_size=1.05):
         detail.use(LEVEL)
         fitbody.configure(sex, build)
         self.sex, self.size = sex, size
+        self.head_size, self.hand_size = head_size, hand_size         # a child's head is large; hands a little, so that they tell at this distance
         self.head = {"woman": woman_head, "man": man_head}[sex]
         body.HAND_SOCKET = skeleton.hand_socket()
         self.pieces = []
@@ -88,6 +89,7 @@ class Person:
         elif weigh is not None:
             mb.w = [weigh(Vector(v)) for v in mb.v]
         for piece in (mb, mb.mirrored()) if both else (mb,):
+            piece.quiet = getattr(mb, "quiet", False)
             self.pieces.append((piece, [mats] if isinstance(mats, int) else mats))
         return mb
 
@@ -99,26 +101,61 @@ class Person:
         self.add(self.head.ear_mesh(), [self.skin, self.inner], "head", both=True)
         self.add(fitbody.neck_mesh(), self.skin, skeleton.neck_weights)
 
-    def arms(self):
-        """The bare arms with their hands."""
-        mb = body.arm_mesh()
-        mb.w = skeleton.arm_weights(mb)
-        self.add(mb, self.skin, None, both=True)
+    def arms(self, left="grip", right="grip"):
+        """The bare arms with their hands, each as it is needed: closed round what it holds ("grip"), open ("open"), or pointing ("point")."""
+        closed = body.arm_mesh()
+        kept, body.HAND_SOCKET = body.HAND_SOCKET, None
+        opened = body.arm_mesh()
+        body.HAND_SOCKET = kept
+        arm, palm, finger = body.arm_points()
+        for side, kind in ((1, left), (-1, right)):
+            mb = kit2.MB("arm")
+            mb.v, mb.f, mb.m = list(closed.v), list(closed.f), list(closed.m)
+            for digit in {"grip": (), "open": range(5), "point": (0,)}[kind]:                     # the forefinger first, the thumb last
+                a = arm + palm + digit * finger
+                mb.v[a:a + finger] = opened.v[a:a + finger]
+            mb.w = skeleton.arm_weights(mb)
+            self.add(mb if side > 0 else mb.mirrored(), self.skin, None)
+
+    def child(self):
+        """A child's trunk: no waist and no bust yet. Before anything is laid on it."""
+        body.BUST = (*body.BUST[:5], 0.0)
+        grown = body.TORSO
+
+        def straight(z):
+            a, df, db, cy = grown(z)
+            k = smoothstep(0.90, 1.00, z) * (1 - smoothstep(1.20, 1.30, z))
+            return a + (0.112 - a) * k, df + (0.078 - df) * k, db + (0.076 - db) * k, cy
+        body.TORSO = straight
 
     def trunk(self, mat, z0, z1, thick, rows=30, name="trunk", caps=False):
         """A garment round the trunk between two heights, `thick` over the skin."""
         return self.add(body.torso_shell(name, z0, z1, thick, rows, caps=caps, count=72), mat, skeleton.trunk_weights)
 
-    def along_arm(self, mat, first, last, thick, swell=None, seg=22, both=True, closed=False):
-        """A sleeve or a cuff over the arm between two shares of its length; `swell(t)` more over the skin along it."""
+    def along_arm(self, mat, first, last, thick, swell=None, seg=22, both=True, closed=False, crumple=0.0):
+        """A sleeve or a cuff over the arm between two shares of its length; `swell(t)` more over the skin along it; `crumple`: how deep the
+        cloth folds in the elbow's bend and over its end."""
         mb = kit2.MB("sleeve")
-        path, share = spline_path(body.ARM, 72)
+        path, share = spline_path(body.ARM, 150 if crumple else 72)
         kept = [i for i, s in enumerate(share) if first <= s <= last]
+        seg = 34 if crumple else seg
 
         def section(k):
+            t = k / (len(kept) - 1)
             rn, rb = body.ARM_RADII(share[kept[k]])
-            more = thick + (swell(k / (len(kept) - 1)) if swell else 0.0)
-            return oval(rb + more, rn + more, seg)
+            more = thick + (swell(t) if swell else 0.0)
+            ring = oval(rb + more, rn + more, seg)
+            if crumple:
+                at = share[kept[k]]
+                near = math.exp(-((at - 0.50) / 0.10) ** 2) + 0.8 * math.exp(-((at - last) / 0.07) ** 2) + 0.45 * math.exp(-((at - 0.16) / 0.07) ** 2)
+                out = []
+                for j, (a, b) in enumerate(ring):
+                    round_ = 2 * math.pi * j / seg
+                    wave = math.sin(2 * math.pi * (at * 15 + 0.24 * math.sin(round_ + 0.8) + 0.13 * math.sin(2 * round_)))
+                    grow = 1 + crumple * near * (wave * 0.75 + 0.25 * abs(wave)) / max(math.hypot(a, b), 0.01)
+                    out.append((a * grow, b * grow))
+                ring = out
+            return ring
         sweep(mb, [path[i] for i in kept], Vector((0, -1, 0)), section, cap_start=closed, cap_end=False)
         lengths = [0.0]
         for a, b in zip(body.ARM, body.ARM[1:]):
@@ -131,7 +168,61 @@ class Person:
                 s = share[kept[0]]
             t0, t1, t2 = smoothstep(shoulder - 0.05, shoulder + 0.05, s), smoothstep(elbow - 0.07, elbow + 0.07, s), smoothstep(0.93, 1.0, s)
             mb.w.append(skeleton.blend([("shoulder.L", 1 - t0), ("upper_arm.L", t0 * (1 - t1)), ("forearm.L", t1 * (1 - t2)), ("hand.L", t2)]))
+        mb.round = seg
         return self.add(mb, mat, None, both=both)
+
+    def creases(self, mb, count, lines, tones, both=False, out=0.0022):
+        """Folds drawn on a garment made of rings of `count` points (a trunk's shell, a sleeve, a skirt): brush strokes in its shadow tone, wide at
+        one end or in the middle and thin where they run out. A line: ([(share of the rings, share of the way round), ...], wide, where
+        it is widest 0 to 1). They lie on the cloth and move with it, and carry no ink."""
+        rows = len(mb.v) // count
+        mat = self.shadow_of(tones)
+
+        def at(u, v):
+            r, k = min(max(u, 0.0), 1.0) * (rows - 1), (v % 1.0) * count
+            r0, k0 = min(int(r), rows - 2), int(k) % count
+            fr, fk = r - r0, k - int(k)
+            ids = (r0 * count + k0, r0 * count + (k0 + 1) % count, (r0 + 1) * count + k0, (r0 + 1) * count + (k0 + 1) % count)
+            w = ((1 - fr) * (1 - fk), (1 - fr) * fk, fr * (1 - fk), fr * fk)
+            q = [Vector(mb.v[i]) for i in ids]
+            point = sum((p * a for p, a in zip(q, w)), Vector((0, 0, 0)))
+            row = {}
+            for i, a in zip(ids, w):
+                for bone, share in mb.w[i].items():
+                    row[bone] = row.get(bone, 0.0) + share * a
+            middle = sum((Vector(mb.v[r0 * count + j]) for j in range(0, count, max(1, count // 8))), Vector((0, 0, 0))) / len(range(0, count, max(1, count // 8)))
+            normal = (q[1] - q[0]).cross(q[2] - q[0])
+            normal = normal.normalized() if normal.length > 1e-12 else (point - middle).normalized()
+            return point, normal if normal.dot(point - middle) > 0 else -normal, row
+        made = kit2.MB("creases")
+        made.w = []
+        for line, wide, fat in lines:
+            path, share = spline_path([Vector((u, v, 0)) for u, v in line], 16)
+            spots = [at(p.x, p.y) for p in path]
+            ring = []
+            for i, (p, n, row) in enumerate(spots):
+                way = spots[min(i + 1, 15)][0] - spots[max(i - 1, 0)][0]
+                side = n.cross(way)
+                side = side.normalized() if side.length > 1e-9 else Vector((1, 0, 0))
+                t = share[i]
+                k = (t / fat if t < fat else 1.0) * ((1 - t) / (1 - fat) if t > fat and fat < 1 else 1.0)
+                half = wide / 2 * max(k, 0.03) ** 0.8
+                ring.append(made.add([p + n * out + side * half, p + n * (out + 0.0006), p + n * out - side * half]))
+                made.w += [row] * 3
+            for a, b in zip(ring, ring[1:]):
+                made.bridge(a, b, 0, closed=False)
+        made.quiet = True
+        return self.add(made, mat, None, both=both)
+
+    def shadow_of(self, tones):
+        """The tone a garment's folds are painted in: its own shadow, a little lighter where the light falls, deeper where none does."""
+        lit, shade = tones
+        mix_ = lambda a, b, t: "#" + "".join(f"{round(int(a[i:i + 2], 16) * (1 - t) + int(b[i:i + 2], 16) * t):02x}" for i in (1, 3, 5))   # noqa: E731
+        return new_tone(f"fold-{lit}", mix_(lit, shade, 0.66), mix_(shade, "#241a30", 0.30), figure=1.0)
+
+    def cloth(self, name, lit, shade, **more):
+        """A garment's material, its two tones kept for its folds."""
+        return new_tone(name, lit, shade, figure=1.0, **more), (lit, shade)
 
     def trousers(self, mat, low, thick=0.012, swell=None):
         """Trousers: the seat, and a leg each side to the height `low`, wider than the leg by `thick` and `swell(t)`."""
@@ -211,9 +302,11 @@ class Person:
         mats, normals = [], []
         bones = pose.solved(self)
         for mb, slots in self.pieces:
-            shape.part(0.0, smooth=True)
+            shape.part(0.0, smooth=True, line=not getattr(mb, "quiet", False))
             first = len(shape.v)
             rest = [lifted(p) for p in mb.v]
+            if self.head_size != 1 or self.hand_size != 1:
+                rest = [self._grown(p, row) for p, row in zip(rest, mb.w)]
             points = [bend(p, row, bones) for p, row in zip(rest, mb.w)]
             shape.add([p * self.size for p in points])
             for index, f in enumerate(mb.f):
@@ -230,6 +323,14 @@ class Person:
         obj.data.normals_split_custom_set_from_vertices([(turn @ n).normalized() for n in normals])
         obj.data.update()
         return bones
+
+    def _grown(self, p, row):
+        """The head and the hands at their own sizes, about their joints."""
+        for bone, joint, size in (("head", "neck1", self.head_size), ("hand.L", "wristL", self.hand_size), ("hand.R", "wristR", self.hand_size)):
+            share = row.get(bone, 0.0)
+            if share and size != 1:
+                p = p + (p - self.joints[joint]) * ((size - 1) * share)
+        return p
 
     def _soft(self, rest, faces):
         """The face lit as a rounder, noseless form, as drawn faces are (figure.soften_face)."""
@@ -395,4 +496,46 @@ def straw_hat(brim=0.215, crown=0.085, droop=0.030, band=None):
     for i, (r0, r1) in enumerate(zip(rings, rings[1:])):
         s.bridge(r0, r1, 1 if i in (3,) else 2 if i % 2 else 0)
     s.f = [tuple(reversed(f)) for f in s.f]
+    return s
+
+
+def felt_hat(brim=0.185, crown=0.115, seg=56):
+    """A traveller's felt hat for a head's crown at the origin: a dented crown, a band, a wide brim turned up at one side."""
+    s = kit2.MB("felt-hat")
+    profile = [(0.0, crown - 0.022, 0), (0.030, crown - 0.012, 0), (0.058, crown, 0), (0.074, crown - 0.006, 0), (0.086, crown - 0.050, 0), (0.095, 0.030, 1), (0.098, 0.026, 1),
+               (0.100, 0.002, 1), (0.099, 0.0, 0)]
+    steps = 8
+    profile += [(0.099 + (brim - 0.099) * i / steps, 0.0, 0) for i in range(1, steps + 1)]
+    profile += [(brim - 0.001, -0.007, 0)] + [(0.099 + (brim - 0.103) * t, -0.007, 0) for t in (0.75, 0.5, 0.25, 0.0)]
+    rings = []
+    for r, z, _ in profile:
+        ring = []
+        out = smoothstep(0.099, brim, r)
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            up = 0.045 * out ** 1.4 * max(0.0, math.sin(a)) ** 1.5 - 0.030 * out * max(0.0, math.cos(a)) + 0.006 * out * math.sin(3 * a)
+            dent = -0.012 * math.exp(-((r - 0.03) / 0.03) ** 2) * (1 + math.cos(2 * a)) if z > 0.06 else 0.0
+            ring.append((r * math.sin(a) * 0.95, -r * math.cos(a) * 1.06, z + up + dent))
+        rings.append(s.add(ring))
+    for (r0, _, m0), (r1, _, m1), a, b in zip(profile, profile[1:], rings, rings[1:]):
+        s.bridge(a, b, 1 if m0 and m1 else 0)
+    s.f = [tuple(reversed(f)) for f in s.f]
+    return s
+
+
+def spectacles(head, radius=0.0165, apart=0.0345, high=None):
+    """Two round glasses on the nose, their bridge and their arms back to the ears (thin wire, to be given a material of its own)."""
+    s = kit2.MB("spectacles")
+    k, ch = head.K, head.CH
+    z = 1.483 if high is None else high                                     # the eyes' height as faces.py has it
+    up = ch + (z - 1.392) * k
+    y = -0.113 * k
+    for side in (1, -1):
+        c = Vector((side * apart * k, y + 0.010, up - 0.002))
+        pts = [c + Vector((radius * k * math.cos(a), 0.10 * radius * abs(math.cos(a)), radius * k * math.sin(a))) for a in (2 * math.pi * i / 22 for i in range(23))]
+        sweep(s, pts, Vector((0, -1, 0)), lambda i: oval(0.0014, 0.0014, 6), cap_start=False, cap_end=False)
+        path, _ = spline_path([c + Vector((side * radius * k, 0, 0.003)), Vector((side * 0.070 * k, y * 0.55, up + 0.004)), Vector((side * 0.079 * k, 0.005, up + 0.002))], 12)
+        sweep(s, path, Z, lambda i: oval(0.0013, 0.0013, 6))
+    path, _ = spline_path([Vector((-(apart - radius) * k, y + 0.009, up)), Vector((0, y - 0.004, up + 0.004)), Vector(((apart - radius) * k, y + 0.009, up))], 9)
+    sweep(s, path, Z, lambda i: oval(0.0014, 0.0014, 6))
     return s

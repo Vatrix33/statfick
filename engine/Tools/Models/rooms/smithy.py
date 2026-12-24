@@ -560,8 +560,16 @@ def build(region="oak", people=True):
 
 
 def facts():
-    """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark."""
-    return {"wall": WALL, "openings": [DOOR, WINDOW], "suns": {k: list(v) for k, v in SUNS.items()},
-        "window_bars": {"x": [0.5], "z": [0.36, 0.70], "rect": WINDOW, "wide": 0.034},
-            "fire": list(FIRE), "lamps": [[a.x, a.y, a.z - 0.23] for a in LAMPS] + [[FIRE.x + 0.72, HEARTH - 0.12, 1.94]], "work": list(HAMMER_AT),
-            "steam": [-0.99, 8.72, 0.90], "moon_from": 0.4, "panes": [[25.0 + wx, 90.0, 2.1] for wx in (-1.3, 1.2)]}
+    """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark (README.md)."""
+    x, y, z = FIRE
+    lamps = [[a.x, a.y, a.z - 0.23, 1.0] for a in LAMPS] + [[x + 0.72, HEARTH - 0.12, 1.94, 0.25]]
+    return {"wall": WALL, "openings": [{"rect": DOOR, "sky": 1.0}, {"rect": WINDOW, "sky": 0.30, "air": 1.7,
+            "bars": {"x": [0.5], "z": [0.36, 0.70], "wide": 0.034}}],
+        "suns": {k: list(v) for k, v in SUNS.items()}, "moon_from": 0.4,
+        "lights": {"fire": {"at": [[x, y, z, 1.0]], "size": 0.9, "power": 1.6}, "lamp": {"at": lamps, "size": 0.55, "power": 1.7},
+            "iron": {"at": [[*HAMMER_AT, 1.0]], "size": 0.5, "power": 1.5}},
+        "halos": [[*at[:3], 1.0, 1.0 if at[3] == 1 else 0.35, "#ffb85c"] for at in lamps] + [[*HAMMER_AT, 0.85, 0.85, "#ffb85c"]],
+        "work": list(HAMMER_AT), "steam": [{"at": [-0.99, 8.72, 0.90], "high": 74, "wide": 10}], "motes": [[x, y, z, 52, 62, 34, None]],
+        "moon": [984, 170, 13.5], "stars": [480, 100, 1280, 226],
+        "clouds": [[1062, 186, 62, 1], [975, 206, 46, 2], [1130, 160, 40, 3], [560, 190, 50, 4], [596, 214, 40, 5]],
+        "panes": [[25.0 + wx, 90.0, 2.1, 0.40, 0.42] for wx in (-1.3, 1.2)]}

@@ -160,6 +160,26 @@ FACES = {
         brow=(0, 0.0270, 0.0055, 0.0032),
                    lid=0.0042, iris=0.66, look=-0.0028, lashes=True, nose=1.4395, nose_size=0.8, mouth=1.4175, smile=(0.0118,
                        0.0046), lips="#b4544e", cheek=("#f58f86", 0.50)),
+    # The storekeeper: old, pink-cheeked, laughing eyes among their lines.
+    "keeper": dict(skin="#f8d3b6", shade="#d8957e", hair="#e9e2da", eye=(0.0345, 1.4815, 0.0160, 0.0092), colour=("#3f5a78", "#8ab0cc"),
+        brow=(0, 0.0165, 0.0055, 0.0010), lid=0.0042, look=0.0030, nose_size=1.45, cheek=("#ee8574", 0.58), smile=(0.0150, 0.0060), mouth=1.4190,
+        lines=((0.056, 1.489, 0.066, 1.496), (0.057, 1.483, 0.068, 1.484), (0.055, 1.477, 0.064, 1.472)), cheek_x=0.043),
+    # The traveller: a level look, brows a little up, half a smile.
+    "traveller": dict(skin="#f3caa6", shade="#cf8d76", hair="#3a2b3c", eye=(0.0360, 1.4770, 0.0178, 0.0138), colour=("#2f5648", "#7cc09a"),
+        brow=(0, 0.0245, 0.0045, 0.0040), lid=0.0044, iris=0.64, tilt=0.0012, look=0.0022, lashes=True, nose=1.4400, nose_size=0.85, mouth=1.4180,
+        smile=(0.0122, 0.0044), lips="#a8504a", cheek=("#e98a76", 0.42)),
+    # The girl: all delight.
+    "girl": dict(skin="#fde0ca", shade="#e8a894", hair="#b86a34", eye=(0.0370, 1.4745, 0.0192, 0.0170), colour=("#5a3a22", "#c08a4a"),
+        brow=(0, 0.0300, 0.0060, 0.0036), lid=0.0042, iris=0.70, look=-0.0030, lashes=True, nose=1.4385, nose_size=0.7, mouth=1.4180, open=0.0072,
+        smile=(0.0125, 0.0046), cheek=("#f78f86", 0.60), freckles=((0.030, 1.4560), (0.038, 1.4525), (0.046, 1.4560))),
+    # The apothecary: a quiet, exact face, her eyes on the brew.
+    "apothecary": dict(skin="#f9dcc6", shade="#dfa08e", hair="#6f3a34", eye=(0.0362, 1.4750, 0.0182, 0.0128), colour=("#3d6a34", "#96c860"),
+        brow=(0, 0.0250, 0.0050, 0.0036), lid=0.0048, iris=0.66, look=0.0026, lashes=True, nose=1.4395, nose_size=0.8, mouth=1.4175, smile=(0.0112,
+            0.0036), lips="#b4544e", cheek=("#f2938a", 0.46)),
+    # The one she mends: young, tired, a scratch on the cheek, a brave smile.
+    "patient": dict(skin="#f4cfae", shade="#cf907a", hair="#caa04e", eye=(0.0345, 1.4800, 0.0165, 0.0104), colour=("#35507e", "#7ba6d8"),
+        brow=(0, 0.0200, 0.0065, 0.0052), lid=0.0042, iris=0.62, tilt=-0.0014, look=-0.0026, nose_size=1.05, cheek=("#e8907a", 0.36), smile=(0.0128,
+            0.0034), mouth=1.4200, stubble="#c99a7e"),
 }
 
 

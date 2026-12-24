@@ -98,12 +98,14 @@ class Room:
             y += wide_
         self.put(s)
 
-    def dark(self, x0, x1, y0, y1, z1):
-        """The rest of the room behind the eye, plain: it only keeps the daylight out and throws the light about."""
+    def dark(self, x0, x1, y0, y1, z1, sides=("near", "left", "right")):
+        """The rest of the room behind the eye, plain: it only keeps the daylight out and throws the light about. `sides`: a wall that has
+        openings of its own (`backing`) is left out."""
         s = Shape("behind")
-        for corners in (((x0, y0, 0), (x1, y0, 0), (x1, y0, z1), (x0, y0, z1)), ((x0, y0, 0), (x0, y1, 0), (x0, y1, z1), (x0, y0, z1)),
-                        ((x1, y0, 0), (x1, y1, 0), (x1, y1, z1), (x1, y0, z1)), ((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)),
-                        ((x0, y0, -0.03), (x1, y0, -0.03), (x1, y1, -0.03), (x0, y1, -0.03))):
+        walls = {"near": ((x0, y0, 0), (x1, y0, 0), (x1, y0, z1), (x0, y0, z1)), "left": ((x0, y0, 0), (x0, y1, 0), (x0, y1, z1), (x0, y0, z1)),
+                 "right": ((x1, y0, 0), (x1, y1, 0), (x1, y1, z1), (x1, y0, z1))}
+        for corners in [walls[side] for side in sides] + [((x0, y0, z1), (x1, y0, z1), (x1, y1, z1), (x0, y1, z1)),
+                                                          ((x0, y0, -0.03), (x1, y0, -0.03), (x1, y1, -0.03), (x0, y1, -0.03))]:
             s.part(0.0)
             s.face(s.add([Vector(c) for c in corners]), M.beam)
         return self.put(s)

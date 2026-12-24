@@ -65,6 +65,8 @@ REGIONS = {
         "flag": ("#b3a38f", "#6f605f", dict(kind="stone", mark="#9f8e7b", mark_shade="#615252")),
         "cloth": ("#b8433a", "#752733", {}),
         "trim": ("#e6bd5c", "#a87438", dict(gloss=0.8)),
+        "board": ("#ead9b6", "#a6909a", dict(kind="wood", mark="#dcc79f", mark_shade="#968089", strength=0.6)),
+        "paint": ("#73947f", "#41595b", dict(kind="wood", mark="#658672", mark_shade="#384e51", strength=0.6)),
     },
     # The dry lands (Saffron Expanse, Deep Desert): dressed yellow sandstone, pale acacia, burnt orange cloth.
     "sandstone": {
@@ -78,6 +80,8 @@ REGIONS = {
         "flag": ("#dcbd8c", "#94705a", dict(kind="stone", mark="#caa876", mark_shade="#84624f")),
         "cloth": ("#d6702f", "#8c3c2c", {}),
         "trim": ("#f0c451", "#b57b32", dict(gloss=0.8)),
+        "board": ("#f5e4bb", "#bd9d8a", dict(kind="wood", mark="#e9d2a2", mark_shade="#ad8c7c", strength=0.6)),
+        "paint": ("#5ea8a0", "#396972", dict(kind="wood", mark="#51988f", mark_shade="#305b66", strength=0.6)),
         "far-hill": ("#e7c79a", "#d0a88c", dict(figure=0.5)),
         "hill": ("#eac78a", "#c89a72", dict(figure=0.5)),
         "meadow": ("#efd294", "#caa070", dict(figure=0.5, kind="earth", mark="#e3c180", mark_shade="#ba9064")),
@@ -97,6 +101,8 @@ REGIONS = {
         "flag": ("#a9adb6", "#646679", dict(kind="stone", mark="#979ba5", mark_shade="#57596c")),
         "cloth": ("#3f6aa6", "#27406f", {}),
         "trim": ("#d8d5c4", "#8f8a90", dict(gloss=0.8)),
+        "board": ("#ddd9cd", "#928ca0", dict(kind="wood", mark="#cbc6b9", mark_shade="#827c91", strength=0.6)),
+        "paint": ("#7b92b0", "#495875", dict(kind="wood", mark="#6b829f", mark_shade="#3f4d68", strength=0.6)),
         "far-hill": ("#dfe8f0", "#9fb2cf", dict(figure=0.5)),
         "hill": ("#93ab9a", "#61808a", dict(figure=0.5)),
         "meadow": ("#a4b68a", "#66836f", dict(figure=0.5, kind="earth", mark="#90a479", mark_shade="#587463")),
