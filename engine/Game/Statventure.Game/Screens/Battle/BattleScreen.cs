@@ -23,8 +23,9 @@ using Battle = Data.Battles.Battle;
 /// (GM5-19). Whoever isn't one of the party's heroes acts by itself (<see cref="Mind"/>), a moment after the other,
 /// whatever the player looks at (GM5-51), up to the next moment that needs them. Then the sheet's button calls them back
 /// (GM5-53, <see cref="BattleTexts.Call"/>); the question's and the result's windows open only over this page, with no other open.</para>
-/// <para><b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order (the stage C4, the sounds D5); the log
-/// (<see cref="BattleLog"/>, C3) has them before they are shown, and tells each as it is. <see cref="BattlePlaces"/> says where the fighters stand (C4). <see cref="Pause"/> is the time between two
+/// <para><b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order (the stage C4, the
+/// sounds D5); <see cref="StageLog"/> has it at once and tells each part as it is shown (<see cref="BattleLog.Show"/>).
+/// <see cref="BattlePlaces"/> says where the fighters stand (C4). <see cref="Pause"/> is the time between two
 /// enemy actions (C4, C5). The windows are in BattleScreen.Windows.cs.</para>
 /// </summary>
 public sealed partial class BattleScreen : IGameScreen
@@ -62,6 +63,9 @@ public sealed partial class BattleScreen : IGameScreen
 
     /// <summary>Whether the battle's page shows.</summary>
     public bool Showing => _view is { Hidden: false };
+
+    /// <summary>The stage's log.</summary>
+    internal BattleLog StageLog => _log!;
 
     Battle? Now => _parts!.Session.Battle;
 

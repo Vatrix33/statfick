@@ -86,7 +86,12 @@ sealed class BattleLog
         _pin.SetAttribute("aria-expanded", open ? "true" : "false");
     }
 
-    void ToEnd() => _document.ScrollTo(_history, _document.MaxScroll(_history), ScrollMode.Instant);
+    void ToEnd()
+    {
+        // The end with the lines that just came.
+        _document.UpdateLayout();
+        _document.ScrollTo(_history, _document.MaxScroll(_history), ScrollMode.Instant);
+    }
 
     /// <summary>What the rules reported of <paramref name="battle"/>: its lines wait until their events are shown.</summary>
     public void Take(Battle battle, IReadOnlyList<BattleEvent> events)
@@ -157,13 +162,13 @@ sealed class BattleLog
         // The oldest go; whoever reads further up keeps their place.
         if (_history.ElementChildren.Count() - MostLines is > 0 and var over)
         {
-            var (first, kept) = (_history.ElementChildren.First(), _history.ElementChildren.ElementAt(over));
-            var gone = atEnd ? 0 : kept.OffsetTop - first.OffsetTop;
-            var top = _history.ScrollTop;
+            var (newest, top) = (_history.ElementChildren.Last(), _history.ScrollTop);
+            float Place() => newest.GetBoundingClientRect().Y + _history.ScrollTop;
+            var before = atEnd ? 0 : Place();
             foreach (var old in _history.ElementChildren.Take(over).ToList())
                 old.Remove();
             if (!atEnd)
-                _document.ScrollTo(_history, new(0, top - gone), ScrollMode.Instant);
+                _document.ScrollTo(_history, new(0, top - (before - Place())), ScrollMode.Instant);
         }
         if (_historyShows && atEnd)
             ToEnd();
