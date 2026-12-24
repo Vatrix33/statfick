@@ -119,6 +119,19 @@ sealed class BattleScreenFixtures : IGameScreenFixtures
             s.Press("#combat-sheet-button");
             s.H.Ui.Commands.Run(Game.Screens.Inventory.InventoryScreen.OpenCommand);
         }),
+        // The history pinned open, a line of every kind but the result's (step C3); the toasts are in the pictures of the stage.
+        Of("log", GameTheme.Dark, s =>
+        {
+            Company(s, [BattleScenes.Health]);
+            Cause haste = new(CauseKind.Class, "x", "Haste"), melt = new(CauseKind.Reaction, "melt", "Melt");
+            s.Screen.StageLog.Take(s.Battle,
+            [
+                new FootingKept("player"), new StrikeMissed("enemy-1", "ally-1", new("Longsword", "longsword", 1, null), false), new HpLost("enemy-1", 23, 8, "fire", haste, "player"), new HpRestored("ally-1", 40, haste, null),
+                new ElementsReacted("ally-1", "enemy-2", melt, ["chilled"], 40), new Fell("enemy-2", "ally-1"), new TurnBegan("player", 5),
+            ]);
+            s.Screen.StageLog.ShowAll();
+            s.Press("#battle-log-pin");
+        }, height: 1200),
     ];
 
     /// <summary>States without a picture, which differ from the others' by a few words: <see cref="BattleOldScreenTests"/> compares their layout with the old page's.</summary>
