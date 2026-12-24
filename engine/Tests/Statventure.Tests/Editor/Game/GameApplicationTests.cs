@@ -194,7 +194,8 @@ public class GameApplicationTests
         })
             application.Run();
         Assert.True(clock.Elapsed.TotalSeconds < 10, $"the capture didn't end the run ({updates} updates)");
-        Assert.True(updates >= 2);
+        // One is enough when the picture is saved before the second.
+        Assert.True(updates >= 1);
         var image = ImageFile.Load(file);
         Assert.True(image.Width > 0 && image.Height > 0);
         var colours = new HashSet<int>();

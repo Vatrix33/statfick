@@ -5910,6 +5910,9 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   Apothecary's window with the cauldron (22 of her 23). `Docs/Game/Towns.md`, "Step B3", "Step B4".
 - **GM6 step B5, its first part (2026-12-24, the same cloud session, at night).** Use in the pack: a potion drunk from the inventory. In the engine an element a click
   took out of the page isn't entered by the pointer any more. `Docs/Game/Towns.md`, "Step B5, first part".
+- **The engine's whole suite (2026-12-24, the same cloud session, on lavapipe, at `4e19e907`):** 11,364 tests, eight failed. Four are this machine's known ones (`SpringReferenceTests`'
+  scenes, one of `HumanoidReferenceTests`' limits, two that need a file root can't write). Mended: the pack's list of stylesheets; the editor's capture test, which asked for two updates
+  where one is enough. Two of `Application…Tests` failed on the busy machine only (four of four passed after it). Not run on a GPU or on Windows.
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 
