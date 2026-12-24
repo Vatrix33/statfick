@@ -65,6 +65,8 @@ static class BattleTexts
         Refusal.NoTarget => ChooseEnemy,
         Refusal.AnswerFirst => "Answer the question first",
         Refusal.HeldFast => $"You can't flee while {battle.Current!.Effects.First(effect => effect.Effect is BattleEffect.Status { Kind.HoldsFast: true }).Name}",
+        Refusal.Forbidden => "A class or a skill forbids it",
+        // What only a skill is refused for gets its words with the skills' row (GM8).
         _ => battle.Outcome is not null ? "The battle is over" : NotYourTurn,
     };
 

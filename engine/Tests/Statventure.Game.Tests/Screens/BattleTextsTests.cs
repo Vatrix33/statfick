@@ -1,5 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
+using Statventure.Game.Data.Effects;
 using Statventure.Game.Screens.Battle;
 using static Statventure.Game.Tests.BattleScenes;
 
@@ -49,6 +51,25 @@ public class BattleTextsTests
         Assert.Equal(new Gathered("Flawless Seventh Cycle", 2, 7, 20), gathered);
         Assert.Equal("Flawless Seventh Cycle · 2/7 charges · +20% next damage", s.Text("#combat-player .combat-buffs"));
         Assert.Matches("^(.+ Dagger) \\+ \\1 \\(off-hand\\)$", s.Text("#combat-equipped-weapon"));
+    }
+
+    /// <summary>What a class forbids says so on the button and in the pickers (step A8's refusal; the same words for whoever has the turn).</summary>
+    [Fact]
+    public void WhatAClassForbidsSaysSo()
+    {
+        var kit = new ClassKit
+        {
+            Passives = [new() { Id = "pacifist", Name = "Pacifist", Effects = [new() { Effect = new ActionRestriction { AllowedActions = [ActionRestriction.Guard, ActionRestriction.Item] } }] }],
+        };
+        using var s = new BattleScenes();
+        s.Open(s.Hero());
+        // The bandit is of Level 10.
+        var rules = new BattleRules(s.Rules.Items, s.Rules.Sheets) { Classes = sheet => sheet.Level == 30 ? kit : ClassKit.None };
+        s.Session.EnterBattle(new Battle(rules, [s.You, Enemy(1, "Bandit")], () => 0.5));
+        s.H.Frame();
+        Assert.True(s.Battle.Current!.IsHero);
+        const string Forbidden = "A class or a skill forbids it";
+        Assert.Equal([Forbidden, null, Forbidden, Forbidden, Forbidden, null], new[] { "attack", "guard", "evade", "meditate", "run", "end" }.Select(action => s.Action(action).GetAttribute("title")));
     }
 
     [Theory]
