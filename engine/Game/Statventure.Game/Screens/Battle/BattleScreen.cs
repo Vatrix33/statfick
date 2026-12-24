@@ -80,6 +80,7 @@ public sealed partial class BattleScreen : IGameScreen
         if (ui.Host is { } host)
             _stage.Figures = new(parts.Game.Gpu, host.Views, document, () => document.Files, _stage.Pace);
         _stage.Rested += GoOn;
+        BattleSounds.Attach(document, _stage, id => Rules()?.Items.Get(id), ui.SoundNow, () => Showing);
         var field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
         _party = Q("#combat-player");

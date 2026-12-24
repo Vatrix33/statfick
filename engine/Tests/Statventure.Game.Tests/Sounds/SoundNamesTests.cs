@@ -54,6 +54,25 @@ public class SoundNamesTests
         Assert.Equal(SoundNames.All.Count, SoundNames.All.Distinct(StringComparer.Ordinal).Count());
     }
 
+    /// <summary>
+    /// GM5's thirty-three for the battle, in the order the user is asked, the last twelve the data's reactions; none is one of
+    /// the interface's. They aren't among <see cref="SoundNames.All"/> until their patches are chosen.
+    /// </summary>
+    [Fact]
+    public void TheBattlesThirtyThree()
+    {
+        Assert.Equal(
+            ["hit-blade", "hit-blunt", "hit-point", "hit-fist", "critical-hit", "miss", "bow-release", "guard", "evade", "fall", "potion-drunk", "flask-broken", "trap-laid", "trap-sprung",
+             "battle-begun", "hero-turn", "step", "meditate", "flight", "victory", "defeat"],
+            SoundNames.Battle.Take(21));
+        using var pack = PackFile.Open(Path.Combine(TestPaths.Packs, "data.pak"));
+        const string reactions = "data/battle/reactions/";
+        Assert.Equal(pack.Entries.Where(e => e.Path.StartsWith(reactions, StringComparison.Ordinal)).Select(e => SoundNames.Reaction(e.Path[reactions.Length..])).Order(StringComparer.Ordinal),
+            SoundNames.Battle.Skip(21).Order(StringComparer.Ordinal));
+        Assert.Equal((33, 0), (SoundNames.Battle.Distinct(StringComparer.Ordinal).Count(), SoundNames.Battle.Intersect(SoundNames.All).Count()));
+        Assert.Empty(SoundNames.BattleSilent);
+    }
+
     /// <summary>The committed <c>audio.pak</c> (GM1 step 4's, GM2 step 12's and GM3 step 17's patches) holds a record at each name's patch path, and no other effect.</summary>
     [Fact]
     public void TheCommittedSoundPackHasAPatchForEachName()

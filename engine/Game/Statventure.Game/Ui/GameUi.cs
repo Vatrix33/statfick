@@ -182,6 +182,9 @@ public sealed class GameUi : IDisposable
     /// </summary>
     public void Sound(string name) => _sounds.Ask(name);
 
+    /// <summary>Plays <paramref name="name"/> now, whatever the player does meanwhile, <paramref name="volume"/> times as loud as its patch (the battle's sounds).</summary>
+    public void SoundNow(string name, double volume = 1) => _sounds.Play(name, volume);
+
     /// <summary>A sound was played (after its action's sounds were weighed), with or without a sound device: the checks count them.</summary>
     public event Action<string>? SoundPlayed;
 
