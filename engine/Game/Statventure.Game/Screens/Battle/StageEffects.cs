@@ -316,7 +316,6 @@ sealed class StageEffects : IDisposable
         _playing.RemoveAll(playing => !playing.Lasts);
         _leaving.Clear();
         _held = 0;
-        _changed = true;
     }
 
     /// <summary>The battle was left.</summary>

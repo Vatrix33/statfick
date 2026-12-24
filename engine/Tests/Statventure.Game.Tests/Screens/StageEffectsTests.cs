@@ -558,16 +558,16 @@ public class StageEffectsTests(GpuFixture gpu)
         b.Stage.Close();
         Assert.Equal(["status-burning"], On(b, "enemy-1"));
         b.Stage.Open();
+        // (Also with nothing left that lasts.)
+        b.S.Battle.Find("enemy-1")!.Effects = [];
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Assert.Equal(0, b.Figures.Effects.Count);
         b.H.Frame();
         // The stage stands where it stood, nobody is white, and the clock goes on.
         Assert.Equal((position, 0f), (camera.Position, TintOf(b, "enemy-1").Share));
         var clock = b.Figures.Of("player")!.Moves.Animator.Time;
         b.H.Wait(.2);
         Assert.NotEqual(clock, b.Figures.Of("player")!.Moves.Animator.Time);
-        b.S.Battle.Find("enemy-1")!.Effects = [];
-        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
-        b.H.Frame();
         Assert.Equal(held, b.Figures.Scene.Root.Descendants().Count());
     }
 
