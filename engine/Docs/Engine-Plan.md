@@ -5930,8 +5930,10 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   where one is enough. Two of `Application…Tests` failed on the busy machine only (four of four passed after it). Not run on a GPU or on Windows.
 - **The game's whole suite (2026-12-24, the same cloud session, on lavapipe, at `f531d806`):** 3,682 tests, two failed, both this machine's known ones (`PickerScreenTests`' file root can write
   anyway, two pixels of `GarmentReferenceTests`' `shield-buckler-roundtable`). Not run on a GPU or on Windows.
-- **Both whole suites with GM5's steps D1 and D5 in (at `f50795ab`): under way,** this time in parts made from the assembly's own list of tests and checked against it at the end. What ran before the
-  last mends (that commit's message calls it "both whole suites") left out `Render3D` and 17 of the game's newer test classes, most of which ran by themselves after the mends.
+- **Both whole suites (2026-12-24, the same cloud session, on lavapipe, at `f50795ab`, GM5's steps D1 and D5 in):** the engine's 11,811 tests, four failed; the game's 3,844, two failed. All six are
+  this machine's known ones: `SpringReferenceTests`' scenes, one of `HumanoidReferenceTests`' limits, two pixels of `GarmentReferenceTests`' `shield-buckler-roundtable`, and three that need a file
+  root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
+  ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 
