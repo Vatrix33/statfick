@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Old weapon",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/weapon-1-near",
+        "models/map/relics/weapon-1-mid",
+        "models/map/relics/weapon-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/relics/weapon-2-near",
+        "models/map/relics/weapon-2-mid",
+        "models/map/relics/weapon-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/relics/weapon-3-near",
+        "models/map/relics/weapon-3-mid",
+        "models/map/relics/weapon-3-far"
+      ]
+    }
+  ]
+}

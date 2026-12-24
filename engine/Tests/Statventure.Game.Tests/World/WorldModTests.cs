@@ -247,7 +247,7 @@ public class WorldModTests
         {
             Assert.Equal([new ModEntry("ember-caps.pak", "Ember Caps", "A Modder", "1.0", "Glowing caps.", ModState.Loaded)], mods.Entries);
             var world = WorldTables.Load(data);
-            Assert.Equal((38, 17, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
+            Assert.Equal((94, 36, 5), (world.Models.Count, world.Looks.Count, world.Seasons.Count));
             // Its one model at every level, all its slots coloured in every region and season.
             var shape = world.Models["tree-glowcap"].Shapes.Single();
             Assert.Equal([CapModel, CapModel], [shape.At(0), shape.At(2)]);
@@ -262,7 +262,7 @@ public class WorldModTests
             Assert.Equal(["#a03040", "#ff6020", "#30a060", "#ff6020", "#30a060", "#a03040"],
                 [Main("alder-vale", "summer"), Main("alder-vale", "embertide"), Main("verdant-reach", "summer"), Main("verdant-reach", "embertide"), Main("verdigris-jungle", "embertide"), Main("gloamfen-marsh", "embertide")]);
             Assert.Equal(("#e08030", "#8fce55"), (looks.In("alder-vale", "embertide").Tones["leaf1"].Lit, looks.In("alder-vale", "summer").Tones["leaf1"].Lit));
-            Assert.Equal(["tree-glowcap", "tree-pine"], looks.In("alder-vale", "embertide").Some.Keys.Order(StringComparer.Ordinal));
+            Assert.Equal(["banner", "tree-glowcap", "tree-pine"], looks.In("alder-vale", "embertide").Some.Keys.Order(StringComparer.Ordinal));
             var gem = MapPalettes.Of(looks.In("alder-vale", "summer").Tones).Slots["gem"];
             var glow = Colors.LinearFromHex("#ff9020");
             Assert.True(Vector3.Distance(new Vector3(glow.X, glow.Y, glow.Z) * 1.5f, gem.Glow!.Value) < 1e-6f);
@@ -300,7 +300,7 @@ public class WorldModTests
         var mods = new GameMods();
         var (data, _) = scratch.Mount(mods);
         using (data)
-            Assert.Equal((37, 14), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
+            Assert.Equal((93, 33), (WorldTables.Load(data).Models.Count, WorldTables.Load(data).Looks.Count));
         var entry = Assert.Single(mods.Entries);
         Assert.Equal((ModState.LeftOut, problem), (entry.State, entry.Problem));
     }

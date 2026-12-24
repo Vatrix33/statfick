@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# The world map's models (GM4 step C7; Tools/Models/map/; Docs/Game/World.md, "How it works", C7): the manager's approved
-# step C6 builders' trees, buildings and landmarks, each at three levels, built in Blender 5.2, headless
+# The world map's models (GM4 step C7; Tools/Models/map/; Docs/Game/World.md, "How it works", C7): the approved
+# builders' trees, buildings, landmarks, relics, rocks, ground cover and houses, each at three levels, built in Blender 5.2, headless
 # (Tools/Scripts/blender.sh: $STATVENTURE_BLENDER, the pinned 5.2.0 by default), always with 8 threads, and packed into
 # Assets/Packs/models-map.pak, each model the record at models/map/<family>/<name>-<level> (the packer's model importer, as
 # make-parts.sh packs the forged items' families). Only the pack is committed: the .glb files are made in a scratch folder

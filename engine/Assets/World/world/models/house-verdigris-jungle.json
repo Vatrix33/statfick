@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Verdigris Jungle",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/verdigris-jungle-near",
+        "models/map/houses/verdigris-jungle-mid",
+        "models/map/houses/verdigris-jungle-far"
+      ]
+    }
+  ]
+}

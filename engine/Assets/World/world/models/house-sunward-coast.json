@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Sunward Coast",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/sunward-coast-near",
+        "models/map/houses/sunward-coast-mid",
+        "models/map/houses/sunward-coast-far"
+      ]
+    }
+  ]
+}

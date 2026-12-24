@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Crevasse",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/crevasse-near",
+        "models/map/rocks/crevasse-mid",
+        "models/map/rocks/crevasse-far"
+      ]
+    }
+  ]
+}

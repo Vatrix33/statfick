@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Windmill",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/windmill-near",
+        "models/map/buildings/windmill-mid",
+        "models/map/buildings/windmill-far"
+      ]
+    }
+  ]
+}

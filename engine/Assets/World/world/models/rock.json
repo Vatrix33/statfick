@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Rock",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/rock-1-near",
+        "models/map/rocks/rock-1-mid",
+        "models/map/rocks/rock-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/rocks/rock-2-near",
+        "models/map/rocks/rock-2-mid",
+        "models/map/rocks/rock-2-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/rocks/rock-3-near",
+        "models/map/rocks/rock-3-mid",
+        "models/map/rocks/rock-3-far"
+      ]
+    }
+  ]
+}

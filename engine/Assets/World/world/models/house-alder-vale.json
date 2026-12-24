@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Alder Vale",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/alder-vale-near",
+        "models/map/houses/alder-vale-mid",
+        "models/map/houses/alder-vale-far"
+      ]
+    }
+  ]
+}

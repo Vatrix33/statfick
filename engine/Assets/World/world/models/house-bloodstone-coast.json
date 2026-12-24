@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Bloodstone Coast",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/bloodstone-coast-near",
+        "models/map/houses/bloodstone-coast-mid",
+        "models/map/houses/bloodstone-coast-far"
+      ]
+    }
+  ]
+}

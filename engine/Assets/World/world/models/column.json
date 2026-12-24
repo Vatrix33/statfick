@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Column of the ancient people",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/column-1-near",
+        "models/map/relics/column-1-mid",
+        "models/map/relics/column-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/relics/column-2-near",
+        "models/map/relics/column-2-mid",
+        "models/map/relics/column-2-far"
+      ]
+    }
+  ]
+}

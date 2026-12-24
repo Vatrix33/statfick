@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Field",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/field-1-near",
+        "models/map/buildings/field-1-mid",
+        "models/map/buildings/field-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/buildings/field-2-near",
+        "models/map/buildings/field-2-mid",
+        "models/map/buildings/field-2-far"
+      ]
+    }
+  ]
+}

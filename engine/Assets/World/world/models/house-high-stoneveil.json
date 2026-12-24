@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the High Stoneveil",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/high-stoneveil-near",
+        "models/map/houses/high-stoneveil-mid",
+        "models/map/houses/high-stoneveil-far"
+      ]
+    }
+  ]
+}

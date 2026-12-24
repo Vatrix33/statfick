@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Ribcage of a great beast",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/ribcage-near",
+        "models/map/relics/ribcage-mid",
+        "models/map/relics/ribcage-far"
+      ]
+    }
+  ]
+}

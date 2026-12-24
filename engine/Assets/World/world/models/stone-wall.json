@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1,
+    "world.model-tile": 1
+  },
+  "name": "Dry-stone wall",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/stone-wall-near",
+        "models/map/buildings/stone-wall-mid",
+        "models/map/buildings/stone-wall-far"
+      ]
+    }
+  ],
+  "tile": {
+    "across": 8
+  }
+}

@@ -1668,6 +1668,15 @@ lavapipe (38 new), tested on `1ebbd537`): **the item pictures**
     view can lie over the whole window without another place in the document.
   - A stage with the world takes 2 to 3 seconds to make: one for a class of tests, put back before each
     (`MapStageOfAClass`, `Fresh`).
+- 2026-12-24 (the PC, step C7's worker on the branch `gm4-models`): **GM4 step C7, part 2, the map's small models** (`Docs/Game/World.md`, "How it
+  works", "C7"). Gotchas:
+  - A colour belongs to its slot's name across every model of the game. A builder's own preview hides a clash (its own table wins
+    there), and the look of a region then repaints an approved model: names are checked across all builders before the build.
+  - Blender splits a matrix set on an object into place, turn and size: a lean after a turn is a shear and is lost. Lean the
+    mesh, or compare unturned.
+  - Seen from above, a door between two windows is a face, and so are two pale flowers, a row of teeth-like slabs, two
+    cushions in a tent: look at each model at its true size on the map before showing it.
+  - Grass, a field, a rope and the light on water are drawn without ink lines: at true size a line is as wide as they are.
 
 ## Found elsewhere (not fixed)
 

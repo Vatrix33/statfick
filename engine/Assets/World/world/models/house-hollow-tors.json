@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Hollow Tors",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/hollow-tors-near",
+        "models/map/houses/hollow-tors-mid",
+        "models/map/houses/hollow-tors-far"
+      ]
+    }
+  ]
+}

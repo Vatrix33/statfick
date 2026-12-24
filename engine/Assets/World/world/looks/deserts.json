@@ -80,6 +80,21 @@
       "lit": "#f7e8c4",
       "shadow": "#d1b684",
       "strength": 1
+    },
+    "floor": {
+      "lit": "#d9bd7c",
+      "shadow": "#ad9058",
+      "strength": 1
+    },
+    "ruin1": {
+      "lit": "#f7ecd6",
+      "shadow": "#b99f7d",
+      "strength": 1
+    },
+    "ruin2": {
+      "lit": "#dfcaa4",
+      "shadow": "#a08560",
+      "strength": 1
     }
   },
   "some": []

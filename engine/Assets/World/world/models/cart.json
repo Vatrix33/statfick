@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Broken cart",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/cart-near",
+        "models/map/relics/cart-mid",
+        "models/map/relics/cart-far"
+      ]
+    }
+  ]
+}

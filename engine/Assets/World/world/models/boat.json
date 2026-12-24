@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Fishing boat",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/boat-near",
+        "models/map/buildings/boat-mid",
+        "models/map/buildings/boat-far"
+      ]
+    }
+  ]
+}

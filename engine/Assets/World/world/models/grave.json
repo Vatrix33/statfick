@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Grave",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/grave-1-near",
+        "models/map/relics/grave-1-mid",
+        "models/map/relics/grave-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/relics/grave-2-near",
+        "models/map/relics/grave-2-mid",
+        "models/map/relics/grave-2-far"
+      ]
+    }
+  ]
+}

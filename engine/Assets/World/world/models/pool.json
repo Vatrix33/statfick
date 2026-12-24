@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Pool",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/ground/pool-near",
+        "models/map/ground/pool-mid",
+        "models/map/ground/pool-far"
+      ]
+    }
+  ]
+}

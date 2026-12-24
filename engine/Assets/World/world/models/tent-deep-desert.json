@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Tent of the Deep Desert",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/tent-deep-desert-near",
+        "models/map/houses/tent-deep-desert-mid",
+        "models/map/houses/tent-deep-desert-far"
+      ]
+    }
+  ]
+}

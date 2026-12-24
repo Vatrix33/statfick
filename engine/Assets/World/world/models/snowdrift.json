@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Snowdrift",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/ground/snowdrift-1-near",
+        "models/map/ground/snowdrift-1-mid",
+        "models/map/ground/snowdrift-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/ground/snowdrift-2-near",
+        "models/map/ground/snowdrift-2-mid",
+        "models/map/ground/snowdrift-2-far"
+      ]
+    }
+  ]
+}

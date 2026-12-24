@@ -81,6 +81,16 @@
       "lit": "#d9d7d0",
       "shadow": "#a9a7a6",
       "strength": 1
+    },
+    "log": {
+      "lit": "#96683f",
+      "shadow": "#624329",
+      "strength": 1
+    },
+    "log2": {
+      "lit": "#b08255",
+      "shadow": "#7a5537",
+      "strength": 1
     }
   },
   "some": []

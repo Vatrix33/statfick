@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Starpit Plain",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/starpit-plain-near",
+        "models/map/houses/starpit-plain-mid",
+        "models/map/houses/starpit-plain-far"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Duskpine Forest",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/duskpine-forest-near",
+        "models/map/houses/duskpine-forest-mid",
+        "models/map/houses/duskpine-forest-far"
+      ]
+    }
+  ]
+}

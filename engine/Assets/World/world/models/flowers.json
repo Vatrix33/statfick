@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Flowers",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/ground/flowers-1-near",
+        "models/map/ground/flowers-1-mid",
+        "models/map/ground/flowers-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/ground/flowers-2-near",
+        "models/map/ground/flowers-2-mid",
+        "models/map/ground/flowers-2-far"
+      ]
+    }
+  ]
+}

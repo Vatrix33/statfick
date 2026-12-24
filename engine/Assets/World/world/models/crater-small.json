@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Small crater",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/crater-near",
+        "models/map/rocks/crater-mid",
+        "models/map/rocks/crater-far"
+      ]
+    }
+  ]
+}

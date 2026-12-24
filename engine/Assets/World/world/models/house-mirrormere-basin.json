@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Mirrormere Basin",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/mirrormere-basin-near",
+        "models/map/houses/mirrormere-basin-mid",
+        "models/map/houses/mirrormere-basin-far"
+      ]
+    }
+  ]
+}

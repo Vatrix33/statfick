@@ -766,7 +766,7 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   model select offers them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
   `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). A clips
   select offers models with clips, which no part has. (Not: every model of the data offered, as before.) Since GM4
-  step C7 the world map's models (`models/map/`, 165 in `models-map.pak`) are left out the same way: they are made for the
+  step C7 the world map's models (`models/map/`, 387 in `models-map.pak`) are left out the same way: they are made for the
   map alone. The manager's
   choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
   `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model select

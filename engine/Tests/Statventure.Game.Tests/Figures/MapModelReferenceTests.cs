@@ -14,7 +14,8 @@ namespace Statventure.Game.Tests;
 /// The world map's models against Blender's renders (GM4 step C7; Docs/Game/World.md, "How it works", C7): every model at
 /// every level, leaned as the approved pictures' camera sees the map (50° down, heights at 0.85), in the colours a region and
 /// a season give it (<see cref="WorldLooks"/>, <see cref="MapPalettes"/>), drawn by the engine in the game's style and held
-/// to Blender's render of the same scene; the castle city and the town in all six regional looks and in winter. The scenes
+/// to Blender's render of the same scene; the castle city and the town in all six regional looks and in winter, a rock, the
+/// grass and a ruin on every kind of ground. The scenes
 /// are written as Blender's harness reads them (<c>Reference/map-scenes.json</c>, git-ignored: only its hash is committed,
 /// <c>Reference/map-scenes.sha256</c>; <c>STATVENTURE_MAP_SCENES=write</c> writes both); the renders are
 /// <c>Golden/r3d-map-*.png</c> and <c>-ink.png</c> (<c>Tools/Scripts/make-map-models.sh sheets</c>, which builds the models
@@ -34,18 +35,23 @@ public class MapModelReferenceTests(GpuFixture gpu)
 
     /// <summary>
     /// How the map shows a model: the ground stretched south and the heights set so that 50° down the ground is seen in its
-    /// own measure and a height at 0.85 of its own, then the 3° every sheet's item leans so no edge runs along the pixels.
+    /// own measure and a height at 0.85 of its own, then the few degrees every sheet's item leans so no edge runs along the pixels.
     /// </summary>
-    static readonly Matrix4x4 Seen = Matrix4x4.CreateScale(1, 0.85f / MathF.Cos(50 * Degrees), 1 / MathF.Sin(50 * Degrees))
-        * Matrix4x4.CreateRotationX(50 * Degrees) * Matrix4x4.CreateRotationZ(3 * Degrees);
+    static Matrix4x4 Seen(float lean) => Matrix4x4.CreateScale(1, 0.85f / MathF.Cos(50 * Degrees), 1 / MathF.Sin(50 * Degrees))
+        * Matrix4x4.CreateRotationX(50 * Degrees) * Matrix4x4.CreateRotationZ(lean * Degrees);
 
     static readonly string[] Levels = ["near", "mid", "far"];
 
-    /// <summary>An item of a sheet: a model at a level, in a region's and a season's colours (<paramref name="Some"/>: those only some of the things <c>tree-broad</c> have).</summary>
-    sealed record Item(string Model, string Level, string Region, string Season = "summer", bool Some = false);
+    /// <summary>An item of a sheet: a model at a level, in a region's and a season's colours (<paramref name="Some"/>: those only some of this thing's places have).</summary>
+    sealed record Item(string Model, string Level, string Region, string Season = "summer", string? Some = null);
 
-    /// <summary>A sheet: its name, its longer side, its rows of items.</summary>
-    sealed record Design(string Name, int LongSide, IReadOnlyList<IReadOnlyList<Item>> Rows);
+    /// <summary>
+    /// A sheet: its name, its longer side, its rows of items. <paramref name="Lean"/>: how far its items lean, 3° unless that
+    /// turns a face onto the very step between light and shade, where a rounding decides. <paramref name="Ground"/>: the colour
+    /// behind them if not the sheets' near black, on which snow and pale sand have twice the contrast of the parts the limits
+    /// were measured on, and the edges' mean difference grows with it.
+    /// </summary>
+    sealed record Design(string Name, int LongSide, IReadOnlyList<IReadOnlyList<Item>> Rows, float Lean = 3, string? Ground = null);
 
     /// <summary>Sheets of so many items at most have them one before the other; the woods' small ones, more than the camera sees in depth, lie side by side.</summary>
     const int Apart = 9;
@@ -75,7 +81,7 @@ public class MapModelReferenceTests(GpuFixture gpu)
         yield return new("map-crowns", 960, ByLevel(("trees/crown-broad", "alder-vale"), ("trees/crown-pine", "high-stoneveil"), ("trees/crown-jungle", "verdigris-jungle"), ("trees/crown-dusk", "duskpine-forest")));
         // The seasons on the woods (GM4-58, GM4-60), the last column spring's blossom.
         yield return new("map-seasons", 1280, [.. new[] { "trees/broad-1", "trees/pine-1", "trees/dusk-1", "trees/scrub-1", "trees/crown-broad" }.Select(model =>
-            new[] { "spring", "summer", "autumn", "winter" }.Select(season => new Item(model, "near", "alder-vale", season)).Append(new Item(model, "near", "alder-vale", "spring", Some: true)).ToArray())]);
+            new[] { "spring", "summer", "autumn", "winter" }.Select(season => new Item(model, "near", "alder-vale", season)).Append(new Item(model, "near", "alder-vale", "spring", Some: "tree-broad")).ToArray())]);
         foreach (var name in new[] { "castle", "town" })
         {
             yield return new($"map-{name}-looks", 1600, [.. Looks.Chunk(4).Select(row => row.Select(l => new Item($"buildings/{name}", "near", l.Region, l.Season)).ToArray())]);
@@ -93,7 +99,49 @@ public class MapModelReferenceTests(GpuFixture gpu)
         yield return new("map-first-pit", 1280, ByLevel(("landmarks/firstpit", "starpit-plain")));
         yield return new("map-rift", 960, [.. ByLevel(("landmarks/rift", "gloamfen-marsh"))[0].Chunk(1)]);
         yield return new("map-lake-of-fire", 1280, ByLevel(("landmarks/lavalake", "cinder-isle")));
+        // Step C7's own, each in the colours of a region it stands in, those of about one size together.
+        yield return new("map-weapons-graves", 1600, ByShape(("relics/weapon-1", "ancient-battlefield"), ("relics/weapon-2", "ancient-battlefield"), ("relics/weapon-3", "ancient-battlefield"), ("relics/bones-1", "stoneveil-summit"),
+            ("relics/bones-2", "saffron-expanse"), ("relics/grave-1", "ancient-battlefield"), ("relics/grave-2", "bloodstone-coast")));
+        yield return new("map-relics", 1600, [.. ByShape(("relics/ribcage", "saffron-expanse"), ("relics/banner", "ancient-battlefield"), ("relics/mound", "deep-desert"), ("relics/cart", "crimson-divide"), ("relics/stones", "gloamfen-marsh"))
+            .Select(row => row.Append(row[1] with { Some = "banner" }).ToArray())]);
+        yield return new("map-ancients", 1280, ByShape(("relics/obelisk", "verdigris-jungle"), ("relics/column-1", "verdigris-jungle"), ("relics/column-2", "deep-desert"), ("relics/statue-bowl", "verdigris-jungle"), ("relics/statue-seated", "deep-desert")));
+        yield return new("map-rocks", 1600, ByShape(("rocks/rock-1", "stormwake-hills"), ("rocks/rock-2", "saffron-expanse"), ("rocks/rock-3", "high-stoneveil"), ("rocks/shard-1", "cinder-isle"), ("rocks/shard-2", "starpit-plain"),
+            ("rocks/crystal-1", "saffron-expanse"), ("rocks/crystal-2", "saffron-expanse"), ("rocks/crater", "ancient-battlefield")));
+        yield return new("map-crags", 1280, ByShape(("rocks/spire-1", "stoneveil-summit"), ("rocks/spire-2", "bloodstone-coast"), ("rocks/tor-1", "hollow-tors"), ("rocks/tor-2", "hollow-tors")));
+        yield return new("map-cliffs", 1600, [.. ByShape(("rocks/cliff-1", "mirrormere-basin"), ("rocks/cliff-2", "crimson-divide"), ("rocks/crevasse", "stoneveil-summit"), ("rocks/split-ground", "hollow-tors"), ("rocks/sea-arch", "hollow-tors"))
+            .Select(row => row.Select(i => i.Model == "rocks/split-ground" ? i with { Some = "split-ground" } : i).ToArray())]);
+        yield return new("map-plants", 1280, ByShape(("ground/tuft-1", "starpit-plain"), ("ground/tuft-2", "sunward-coast"), ("ground/flowers-1", "alder-vale"), ("ground/flowers-2", "high-stoneveil"), ("ground/reeds-1", "gloamfen-marsh"),
+            ("ground/reeds-2", "low-city")));
+        yield return new("map-drifts", 1280, ByShape(("ground/snowdrift-1", "stoneveil-summit"), ("ground/snowdrift-2", "stoneveil-summit"), ("ground/dune", "mirrormere-basin"), ("ground/pool", "verdant-reach")), Ground: "#8c8578");
+        foreach (var (houses, n) in Houses.Chunk(6).Select((houses, i) => (houses, i + 1)))
+            yield return new($"map-houses-{n}", 1280, ByShape([.. houses.Select(h => ($"houses/{h}", h.StartsWith("tent-", StringComparison.Ordinal) ? h["tent-".Length..] : h))]));
+        yield return new("map-farms", 1280, ByShape(("buildings/field-1", "alder-vale"), ("buildings/field-2", "verdant-reach"), ("buildings/stone-wall", "stormwake-hills"), ("buildings/camp", "stoneveil-foothills"), ("buildings/ruin-1", "gloamfen-marsh"),
+            ("buildings/ruin-2", "deep-desert")));
+        yield return new("map-towers", 1280, ByShape(("buildings/watchtower", "alder-vale"), ("buildings/watchtower-empty", "cinder-isle"), ("buildings/windmill", "sunward-coast"), ("buildings/pier", "mirrormere-basin"), ("buildings/boat", "cinder-isle"),
+            ("buildings/claim", "starpit-plain")), Lean: 2);
+        // Every kind of ground on a rock, the grass and a ruin, and the seasons over it.
+        yield return new("map-grounds", 1600, [.. Grounds.Chunk(5).SelectMany(row => new[] { "rocks/rock-1", "ground/tuft-2", "buildings/ruin-1" }.Select(model => row.Select(r => new Item(model, "near", r.Region, r.Season)).ToArray()))]);
     }
+
+    /// <summary>A column for each of <paramref name="models"/>, near over mid over far.</summary>
+    static IReadOnlyList<IReadOnlyList<Item>> ByShape(params (string Model, string Region)[] models) =>
+        [.. Levels.Select(l => models.Select(m => new Item(m.Model, l, m.Region)).ToArray())];
+
+    /// <summary>The houses and tents, each in its own region.</summary>
+    static readonly string[] Houses =
+    [
+        "alder-vale", "stoneveil-foothills", "verdant-reach", "sunward-coast", "stormwake-hills", "gloamfen-marsh", "mirrormere-basin", "duskpine-forest", "high-stoneveil",
+        "hollow-tors", "starpit-plain", "low-city", "verdigris-jungle", "bloodstone-coast", "cinder-isle", "tent-saffron-expanse", "tent-deep-desert", "tent-crimson-divide",
+    ];
+
+    /// <summary>A region of each ground (Tools/Models/map/maptones.py), the greens of the lowlands, and autumn and winter over them.</summary>
+    static readonly (string Region, string Season)[] Grounds =
+    [
+        ("alder-vale", "summer"), ("stoneveil-foothills", "summer"), ("stoneveil-summit", "summer"), ("hollow-tors", "summer"), ("starpit-plain", "summer"),
+        ("sunward-coast", "summer"), ("verdant-reach", "summer"), ("mirrormere-basin", "summer"), ("verdigris-jungle", "summer"), ("gloamfen-marsh", "summer"),
+        ("saffron-expanse", "summer"), ("crimson-divide", "summer"), ("bloodstone-coast", "summer"), ("ancient-battlefield", "summer"), ("cinder-isle", "summer"),
+        ("duskpine-forest", "summer"), ("alder-vale", "autumn"), ("alder-vale", "winter"), ("ancient-battlefield", "winter"), ("verdant-reach", "winter"),
+    ];
 
     /// <summary>The game's packs a sheet needs: the map's models, the world's records, data.pak's style.</summary>
     static VirtualFileSystem Data() => new([.. new[] { "models-map.pak", "world.pak", "data.pak" }.Select(p => Mount.Pack(Path.Combine(TestPaths.Packs, p)))]);
@@ -108,13 +156,13 @@ public class MapModelReferenceTests(GpuFixture gpu)
         var looks = new WorldLooks(WorldTables.Load(data).Looks);
         var models = new Dictionary<string, ModelData>(StringComparer.Ordinal);
         ModelData Load(string name) => models.TryGetValue(name, out var m) ? m : models[name] = ModelData.Load(data, PartModelPaths.Folder + name);
-        var palettes = new Dictionary<(string, string, bool), Palette>();
+        var palettes = new Dictionary<(string, string, string?), Palette>();
         Palette Colours(Item item)
         {
             if (!palettes.TryGetValue((item.Region, item.Season, item.Some), out var palette))
             {
                 var colours = looks.In(item.Region, item.Season);
-                palettes[(item.Region, item.Season, item.Some)] = palette = MapPalettes.Of(item.Some ? colours.Some["tree-broad"].Tones : colours.Tones);
+                palettes[(item.Region, item.Season, item.Some)] = palette = MapPalettes.Of(item.Some is { } thing ? colours.Some[thing].Tones : colours.Tones);
             }
             return palette;
         }
@@ -125,13 +173,13 @@ public class MapModelReferenceTests(GpuFixture gpu)
             var items = design.Rows.SelectMany(r => r).ToList();
             var sizes = items.Select(item =>
             {
-                var points = Load(File(item)).RestPoints(Seen);
+                var points = Load(File(item)).RestPoints(Seen(design.Lean));
                 return points.Aggregate(new Vector3(float.MinValue), Vector3.Max) - points.Aggregate(new Vector3(float.MaxValue), Vector3.Min);
             }).ToList();
             var scale = 4 / sizes.Max(size => MathF.Max(size.X, size.Y));
-            var place = Seen * Matrix4x4.CreateScale(scale);
+            var place = Seen(design.Lean) * Matrix4x4.CreateScale(scale);
             var sheet = PartReferenceTests.Lay(design.Name, [.. design.Rows.SelectMany((row, r) => row.Select((item, c) => new PartReferenceTests.Laid(r, c, [(File(item), place, Colours(item))])))],
-                Load, design.LongSide);
+                Load, design.LongSide) with { Ground = design.Ground ?? PartReferenceTests.Background };
             if (items.Count > Apart)
                 return sheet;
             // Each item stands wholly before the one it follows, so none lies in another's shadow (the sun stands above and to the
@@ -167,8 +215,11 @@ public class MapModelReferenceTests(GpuFixture gpu)
             Sheets.SelectMany(s => s.Models.Select(m => m.Name)).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal));
         Assert.Equal(LazyNames.Value.Count, LazyNames.Value.Distinct().Count());
         var looks = WorldDataTests.Committed.Looks;
-        Assert.Equal(looks.Where(l => l.Value is { Step: 1, Follows: null }).Select(l => l.Key).Order(StringComparer.Ordinal),
-            Looks.Where(l => l.Season == "summer").Select(l => looks.Single(k => k.Value is { Step: 1, Follows: null } && k.Value.Regions.Contains(l.Region)).Key).Order(StringComparer.Ordinal));
+        // Every regional look of the towns' (the ones that colour roofs) on them, and every one of all on the rock, the grass and the ruin.
+        string[] Shown(IEnumerable<(string Region, string Season)> regions, Func<WorldLook, bool> of) =>
+            [.. regions.Where(l => l.Season == "summer").SelectMany(l => looks.Where(k => k.Value is { Step: 1, Follows: null } && of(k.Value) && k.Value.Regions.Contains(l.Region))).Select(k => k.Key).Distinct().Order(StringComparer.Ordinal)];
+        Assert.Equal(["coasts", "dark", "deserts", "forests", "lowlands", "mountains"], Shown(Looks, l => l.Tones.ContainsKey("roof1") || l.Tones.Count == 0));
+        Assert.Equal(looks.Where(l => l.Value is { Step: 1, Follows: null }).Select(l => l.Key).Order(StringComparer.Ordinal), Shown(Grounds, _ => true));
     }
 
     /// <summary>The limits the sheets are held to: the parts' (the user's Q157), the same new-style models at the same size.</summary>

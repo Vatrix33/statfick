@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1,
+    "world.model-tile": 1
+  },
+  "name": "Pier",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/pier-near",
+        "models/map/buildings/pier-mid",
+        "models/map/buildings/pier-far"
+      ]
+    }
+  ],
+  "tile": {
+    "across": 4
+  }
+}

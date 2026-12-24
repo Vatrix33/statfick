@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Split ground",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/split-ground-near",
+        "models/map/rocks/split-ground-mid",
+        "models/map/rocks/split-ground-far"
+      ]
+    }
+  ]
+}

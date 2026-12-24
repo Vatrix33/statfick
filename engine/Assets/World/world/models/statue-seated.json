@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Seated statue",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/statue-seated-near",
+        "models/map/relics/statue-seated-mid",
+        "models/map/relics/statue-seated-far"
+      ]
+    }
+  ]
+}

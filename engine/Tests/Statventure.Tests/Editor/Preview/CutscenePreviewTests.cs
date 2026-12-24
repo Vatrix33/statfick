@@ -34,7 +34,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
     static readonly string[] GameMannequins =
         [.. from sex in new[] { "female", "male" } from build in new[] { "average", "slender", "strong" } select $"models/anime/mannequins/human-{sex}-{build}"];
     /// <summary>The forged items' part models (GM3 step 18: every entry of the two families' packs is one, by path), which no
-    /// role offers (the manager's ruling, 2026-12-14); and the world map's 165 (GM4 step C7), made for the map alone.</summary>
+    /// role offers (the manager's ruling, 2026-12-14); and the world map's 387 (GM4 step C7), made for the map alone.</summary>
     static readonly string[] GameParts = [.. TestPaths.FamilyPackNames.SelectMany(name =>
     {
         using var pack = PackFile.Open(System.IO.Path.Combine(TestPaths.Packs, name));
@@ -418,7 +418,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             w.AddRecord(NotAPart, Glb("figure"));
         }, sound: false, gpu: gpu.Device);
         p.Select("world/cutscenes/demo");
-        Assert.Equal(14654 + 165, GameParts.Length);
+        Assert.Equal(14654 + 387, GameParts.Length);
         Assert.All(GameParts, path => Assert.Equal(typeof(ModelData), p.Session.Entry(path)?.Kind?.Type));
         Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
         foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })

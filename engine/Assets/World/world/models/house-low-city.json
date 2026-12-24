@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Low City",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/low-city-near",
+        "models/map/houses/low-city-mid",
+        "models/map/houses/low-city-far"
+      ]
+    }
+  ]
+}

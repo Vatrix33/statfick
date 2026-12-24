@@ -75,7 +75,7 @@ public class WorldDataTests
     [Fact]
     public void TheFilesThatAreTheirOwnSourceAreInTheRecordsForm()
     {
-        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 20), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 56), (WorldNames.LooksFolder, typeof(WorldLook), 14), (WorldNames.ModelsFolder, typeof(WorldModel), 37) })
+        foreach (var (folder, type, count) in new[] { (WorldNames.WeatherFolder, typeof(WorldWeather), 23), (WorldNames.ClimatesFolder, typeof(WorldClimate), 20), (WorldNames.SeasonsFolder, typeof(WorldSeason), 4), (WorldNames.CoversFolder, typeof(WorldCover), 56), (WorldNames.LooksFolder, typeof(WorldLook), 33), (WorldNames.ModelsFolder, typeof(WorldModel), 93) })
         {
             var files = Directory.GetFiles(Path.Combine(OldWorldConverter.SourceFolder, folder));
             Assert.Equal(count, files.Length);
@@ -505,7 +505,7 @@ public class WorldDataTests
         using var pack = PackFile.Open(WorldPak);
         Assert.Empty(pack.Verify());
         Assert.All(pack.Entries, e => Assert.True(e.IsRecord, e.Path));
-        Assert.Equal(20 + 15 + 23 + 20 + 4 + 56 + 1 + 1 + 14 + 37 + 1, pack.Entries.Count);
+        Assert.Equal(20 + 15 + 23 + 20 + 4 + 56 + 1 + 1 + 33 + 93 + 1, pack.Entries.Count);
     }
 
     /// <summary>The game's packs mounted as the game mounts them: the world is world.pak's, and every record of it passes its checks, its references among them.</summary>
@@ -520,20 +520,20 @@ public class WorldDataTests
         Assert.Equal(folder["game/packs/world.pak"], data.Origin(WorldNames.Continent));
         var world = WorldTables.Load(data);
         Assert.Equal((20, 15, 23, 20, 4, 56, 1), (world.Regions.Count, world.Links.Count, world.Weather.Count, world.Climates.Count, world.Seasons.Count, world.Covers.Count, world.Land.Count));
-        Assert.Equal((14, 37), (world.Looks.Count, world.Models.Count));
+        Assert.Equal((33, 93), (world.Looks.Count, world.Models.Count));
         // The kinds of what the world's records name: its own, the music's themes and the map's models.
         var lookup = new ModCheck.KindLookup(data.List(WorldNames.Folder).Concat(data.List(MusicNames.Themes)).Concat(data.List("models/map")).ToDictionary(p => p, p => RecordTypes.NameOf(data.Load(GameMods.GameKinds, p).GetType()), StringComparer.Ordinal));
         foreach (var path in data.List(WorldNames.Folder))
             Assert.Equal((path, ""), (path, string.Join("; ", RecordChecks.Check(data.Load(GameMods.GameKinds, path), data, lookup))));
     }
 
-    /// <summary>The records name nothing of the regions without content (GM4-48 to GM4-50 named them; step C8 fills them): an uncharted id stands only in its own file's name, as its climate's there, the converter's row and the looks of the map (GM4-71 and GM4-72, the user, 2026-12-23: which look every region wears, those three among them).</summary>
+    /// <summary>The records name nothing of the regions without content (GM4-48 to GM4-50 named them; step C8 fills them): an uncharted id stands only in its own file's name, as its climate's there, the converter's row and the map's looks and models (GM4-71 and GM4-72, the user, 2026-12-23: which look every region wears, those three among them; GM4-96, 2026-12-24: each has a house of its own).</summary>
     [Fact]
     public void AnUnchartedRegionsIdStandsOnlyInItsFilesName()
     {
         var empty = Committed.Regions.Where(r => r.Value.Uncharted).Select(r => r.Key).ToList();
         Assert.Equal(["hollow-tors", "starpit-plain", "low-city"], empty);
-        foreach (var file in Directory.GetFiles(OldWorldConverter.SourceFolder, "*.json", SearchOption.AllDirectories).Where(f => Path.GetFileName(Path.GetDirectoryName(f)) != "looks"))
+        foreach (var file in Directory.GetFiles(OldWorldConverter.SourceFolder, "*.json", SearchOption.AllDirectories).Where(f => Path.GetFileName(Path.GetDirectoryName(f)) is not ("looks" or "models")))
         {
             var text = File.ReadAllText(file);
             if (empty.Contains(Path.GetFileNameWithoutExtension(file)))

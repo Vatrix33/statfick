@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Verdant Reach",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/verdant-reach-near",
+        "models/map/houses/verdant-reach-mid",
+        "models/map/houses/verdant-reach-far"
+      ]
+    }
+  ]
+}

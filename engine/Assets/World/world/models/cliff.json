@@ -1,0 +1,23 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Cliff",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/rocks/cliff-1-near",
+        "models/map/rocks/cliff-1-mid",
+        "models/map/rocks/cliff-1-far"
+      ]
+    },
+    {
+      "levels": [
+        "models/map/rocks/cliff-2-near",
+        "models/map/rocks/cliff-2-mid",
+        "models/map/rocks/cliff-2-far"
+      ]
+    }
+  ]
+}

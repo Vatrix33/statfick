@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "House of the Stoneveil Foothills",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/stoneveil-foothills-near",
+        "models/map/houses/stoneveil-foothills-mid",
+        "models/map/houses/stoneveil-foothills-far"
+      ]
+    }
+  ]
+}

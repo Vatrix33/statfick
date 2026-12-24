@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Ring of standing stones",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/stones-near",
+        "models/map/relics/stones-mid",
+        "models/map/relics/stones-far"
+      ]
+    }
+  ]
+}

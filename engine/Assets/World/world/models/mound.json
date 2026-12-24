@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Burial mound",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/mound-near",
+        "models/map/relics/mound-mid",
+        "models/map/relics/mound-far"
+      ]
+    }
+  ]
+}

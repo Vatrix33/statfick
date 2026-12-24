@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Tent of the Crimson Divide",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/houses/tent-crimson-divide-near",
+        "models/map/houses/tent-crimson-divide-mid",
+        "models/map/houses/tent-crimson-divide-far"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Statue of the bowl-bearer",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/relics/statue-bowl-near",
+        "models/map/relics/statue-bowl-mid",
+        "models/map/relics/statue-bowl-far"
+      ]
+    }
+  ]
+}

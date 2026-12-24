@@ -53,6 +53,21 @@
       "lit": "#f4c64a",
       "shadow": "#bf862e",
       "strength": 1
+    },
+    "grass1": {
+      "lit": "#a08a3e",
+      "shadow": "#73602e",
+      "strength": 1
+    },
+    "grass2": {
+      "lit": "#b9a04c",
+      "shadow": "#877136",
+      "strength": 1
+    },
+    "leaf": {
+      "lit": "#a08a3e",
+      "shadow": "#73602e",
+      "strength": 1
     }
   },
   "some": []

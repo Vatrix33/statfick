@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Empty watchtower",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/watchtower-empty-near",
+        "models/map/buildings/watchtower-empty-mid",
+        "models/map/buildings/watchtower-empty-far"
+      ]
+    }
+  ]
+}

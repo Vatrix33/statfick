@@ -82,6 +82,31 @@
       "lit": "#bdb4be",
       "shadow": "#857c8a",
       "strength": 1
+    },
+    "floor": {
+      "lit": "#75835a",
+      "shadow": "#515e40",
+      "strength": 1
+    },
+    "log": {
+      "lit": "#6f5a5c",
+      "shadow": "#483a40",
+      "strength": 1
+    },
+    "log2": {
+      "lit": "#8a7274",
+      "shadow": "#5b4a50",
+      "strength": 1
+    },
+    "ruin1": {
+      "lit": "#a9a5b5",
+      "shadow": "#6e6a80",
+      "strength": 1
+    },
+    "ruin2": {
+      "lit": "#8f8a9e",
+      "shadow": "#585369",
+      "strength": 1
     }
   },
   "some": []

@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Traveller's camp",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/camp-near",
+        "models/map/buildings/camp-mid",
+        "models/map/buildings/camp-far"
+      ]
+    }
+  ]
+}

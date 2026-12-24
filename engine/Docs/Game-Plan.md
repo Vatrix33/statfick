@@ -3781,3 +3781,10 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   map comes, and the sheet's Map button stays off until D1. The user's answers of 2026-12-24: in a low window the
   caravan's list takes the whole height (GM4-100), the carriage's button is coloured while the carriage is on (GM4-101).
   The full runs' counts follow (B8-COUNTS). `Docs/Game/World.md`, "How it works", "B8".
+- **2026-12-24, GM4 step C7's second part (the same branch):** the map's 74 small models are in the game's packs, each group
+  approved by the user the same day: relics (GM4-83, GM4-84 graves without a sign, GM4-88, GM4-89 banners red and blue mixed),
+  rocks (GM4-93), grass, flowers, reeds, drifts, dunes and pool (GM4-94), and the houses, tents, fields, ruins and towers
+  (GM4-99, with a darker roof in the Verdant Reach). Every region people live in has a house or tent of its own, seven of them new
+  (GM4-96); the lone watchtowers are manned in seven regions and empty in four (GM4-97). Next: each region's town and castle city
+  built of its own houses (GM4-95, "C: own houses inside"), shown to the user before they go in. The full runs' counts follow
+  (C7-COUNTS). `Docs/Game/World.md`, "How it works", "C7".

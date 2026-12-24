@@ -1,0 +1,16 @@
+{
+  "$types": {
+    "world.model": 1,
+    "world.model-shape": 1
+  },
+  "name": "Claim stake",
+  "shapes": [
+    {
+      "levels": [
+        "models/map/buildings/claim-near",
+        "models/map/buildings/claim-mid",
+        "models/map/buildings/claim-far"
+      ]
+    }
+  ]
+}

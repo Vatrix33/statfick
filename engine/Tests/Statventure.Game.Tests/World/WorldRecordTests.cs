@@ -46,7 +46,7 @@ public class WorldRecordTests
     {
         using var world = new TestWorld();
         Assert.Empty(world.AllProblems());
-        Assert.Equal(140 + 14 + 37 + 1, world.Data.List(WorldNames.Folder).Count);
+        Assert.Equal(140 + 33 + 93 + 1, world.Data.List(WorldNames.Folder).Count);
     }
 
     // ---------------- A region alone ----------------

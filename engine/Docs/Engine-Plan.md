@@ -6156,6 +6156,15 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   background (Recommended)"). Two more faults of the old game found and repaired (16 and 17). 142 new game tests (72 of
   them comparisons with Chromium), 161 mutations, all noticed but one that changes nothing; the full runs' counts follow
   (B8-COUNTS).
+- **GM4 step C7, part 2: the map's small models (2026-12-24, on the branch `gm4-models`):** 74 models at three levels, built by
+  script and approved by the user group by group (the question tool, all 2026-12-24): the relics (GM4-83, GM4-88; graves without a
+  sign, GM4-84; banners half red, half blue, GM4-89), the rocks (GM4-93), the ground's grass, flowers, reeds, drifts and pool
+  (GM4-94), a house or tent of its own for each of 18 regions, and fields, ruins, towers, a windmill, a pier, a boat (GM4-95 to
+  GM4-97, GM4-99, the Verdant Reach's roof darker). In `models-map.pak` with the others; what a region's stone, grass and sand look
+  like is data (19 more looks, 56 more things on the map). `build.py` stops when two builders give a colour one name. Next: part 3,
+  each region's town and castle city built of its own houses (GM4-95), shown to the user before they go in.
+  `Docs/Game/World.md`, "How it works", "C7". 29 new tests, 31 breaks, all caught;
+  the full runs' counts follow (C7-COUNTS).
 
 ## Milestones
 
