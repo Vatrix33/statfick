@@ -322,6 +322,11 @@ public class AnvilTabTests
         var prices = frame.List.ElementChildren.Select(row => In(row, ".shop-row-price")).ToList();
         Assert.Contains(prices, price => price.TextContent == "−10 Gold · 80 Silver7 Gold · 20 Silver in all" && price.ElementChildren.Single() is { Tag: "small", TextContent: "7 Gold · 20 Silver in all" });
         Assert.All(prices, price => Assert.Equal(price.TextContent.StartsWith('−'), price.ElementChildren.Any()));
+        // Small, on a line of its own under the saving.
+        var saving = prices.First(price => price.ElementChildren.Any());
+        var total = saving.ElementChildren.Single();
+        Assert.Equal(11, total.Style!.FontSize);
+        Assert.True(total.GetBoundingClientRect().Top > saving.GetBoundingClientRect().Top + saving.Style!.FontSize, $"{total.GetBoundingClientRect()} {saving.GetBoundingClientRect()}");
 
         void Press(string selector)
         {
@@ -375,8 +380,18 @@ public class AnvilTabTests
                 }
                 Assert.Equal(under.Left + border, at.Left, 0.05);
                 Assert.Equal(MathF.Max(240, under.Width - 2 * border), at.Width, 0.05);
-                // What lies under it can be pressed through it.
-                Assert.NotSame(card, w.Document.HitTest(at.Center * w.Document.Zoom)!.Value.Element);
+                // What lies under it can be pressed through it; the card is on top all the same.
+                Assert.False(OnTheCard());
+                card.SetStyle("pointer-events", "auto");
+                w.Document.UpdateLayout();
+                Assert.True(OnTheCard());
+                card.SetStyle("pointer-events", null);
+
+                bool OnTheCard()
+                {
+                    var hit = w.Document.HitTest(at.Center * w.Document.Zoom)!.Value.Element;
+                    return hit == card || hit.Parent == card;
+                }
             }
         }
         Assert.Equal(height == 600, above > 0);
