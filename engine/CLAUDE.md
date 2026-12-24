@@ -287,7 +287,7 @@ the user and wait for their go-ahead before starting the next one.
   save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
   `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
 - GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the user's GM5-1 to
-  GM5-74, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
+  GM5-79, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
   `Tools/OldGameOracle/shared/battle/` (`kit.cjs`: a hero, a battle, scripted draws, the log; `node faults.cjs` there shows
   29 of the faults, about a second); step A1's eight modules `battle-*` play whole scenes in it (`scene.cjs`: fighters and
@@ -295,7 +295,7 @@ the user and wait for their go-ahead before starting the next one.
   `Game/Statventure.Game.Data/Battles/` (step A2: the formulas, a battle's fighters and their numbers; step A3: the
   turn, lasting effects, healing and loss, each action's list of events; step A4: attacks, what is worn, falls; step A5: items, traps,
   stances, Run; step A6: the elements' statuses and reactions, `battle.status` and `battle.reaction`, which `BattleElements.Load` gives to
-  `BattleRules`; step A9: rewards and the end), without clock,
+  `BattleRules`; step A9: rewards and the end; step A10, `Mind/`: how enemies choose, by trying each action on copies of the battle), without clock,
   screen or sound; the tests' `OldScenes` turns a scene into a `Battle`, `OldBlowsTests` names each place the port parts from
   the old game on purpose. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
   The battle's screen (step C2) is `Game/Statventure.Game/Screens/Battle/`, opened in Dev Mode by the sheet's Combat tool or the

@@ -1703,7 +1703,7 @@ from the steps, the same day).
   recommendation); then "Return to combat" pulses and says "Your turn".
 - GM5-55, GM5-56 A fallen enemy falls, lies there for a moment and fades out, heroes stay lying; the Bloodmoon Chalice drinks from Exsanguinate too.
 
-**Open questions for the user.** GM5-57 to GM5-74, built with the recommendation for now (`Docs/Game/Combat.md`, "Decisions").
+**Open questions for the user.** GM5-57 to GM5-79, built with the recommendation for now (`Docs/Game/Combat.md`, "Decisions").
 
 ## GM6 Towns: the shops, the Apothecary and resting
 
