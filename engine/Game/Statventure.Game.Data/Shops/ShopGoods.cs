@@ -73,5 +73,5 @@ public sealed record StockSettings
     public double WindowMinutes { get; init; } = StockRules.WindowMinutes;
 
     /// <summary>What every General Store has besides what it draws, by id: the Camping Supplies (GM6-8, GM6-P7).</summary>
-    public IReadOnlyList<string> AlwaysInGeneralStores { get; init; } = ["consumable-camping-supplies"];
+    public IReadOnlyList<string> AlwaysInGeneralStores { get; init; } = [RestRules.CampingSupplies];
 }

@@ -1,0 +1,7 @@
+town.state 1
+  1 stocks: shop.stocks = {"settlements":{},"apothecaries":{}}
+  2 recipes: list<string> = []
+  3 itemsSold: int32 = 0
+  4 potionsBrewed: int32 = 0
+  5 itemsReforged: int32 = 0
+  6 bowsReforged: int32 = 0
