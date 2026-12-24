@@ -2,6 +2,7 @@ using System.Collections;
 using System.Reflection;
 using System.Text.Json;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
 using Statventure.Records;
@@ -339,6 +340,21 @@ public class TownStateTests
         var herbs = new ShopStocks().With("nowhere", new ApothecaryStock { Recipes = ["consumable-antidote", "a-mods-recipe", "consumable-antidote", ""] });
         Assert.Equal(["consumable-antidote", "a-mods-recipe"], herbs.Corrected().Apothecaries["nowhere"].Recipes);
         Assert.Equal(["consumable-antidote"], herbs.Corrected(Items).Apothecaries["nowhere"].Recipes);
+    }
+
+    /// <summary>What no shop sells lies on no shelf, though the shops would buy it: the masterworks nobody offers (clothes, wands and staffs among them) and an Outlaw's work.</summary>
+    [Fact]
+    public void WhatIsOnlyFoundLiesOnNoShelf()
+    {
+        var (forge, draws) = (Items.Forge, Draws.From(21));
+        List<ForgeSpec> found = [.. forge.Tables.Masterworks.Where(one => one.Value.ShopOffer is null).Select(one => forge.GenerateMasterwork(one.Key, 45, draws.Next)!),
+            .. Enumerable.Range(0, 400).Select(_ => forge.Generate(new() { Level = 30, Source = "loot" }, draws.Next)).Where(spec => spec.Parts[0]!.Maker == "outlaw").Take(5)];
+        var pieces = found.Select(spec => Items.Get(forge.Encode(spec))!).ToList();
+        Assert.Equal((true, true, true), (pieces.Any(piece => piece.Type == "clothing"), pieces.Any(piece => piece.Type is "magic-wand" or "spell-staff"), pieces.Any(piece => piece.ForgedSpec!.Masterwork is null)));
+        IReadOnlyList<ShopEntry> shelf = [.. pieces.Select(piece => new ShopEntry { Item = piece.Id, Quantity = 1 })];
+        var stocks = new ShopStocks().With("nowhere", new SettlementStock { Blacksmith = shelf, Tailor = shelf, Tower = shelf });
+        Assert.Same(stocks, stocks.Corrected());
+        Assert.Equal(new SettlementStock(), stocks.Corrected(Items).Settlements["nowhere"]);
     }
 
     [Fact]

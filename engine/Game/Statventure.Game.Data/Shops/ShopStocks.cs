@@ -41,9 +41,10 @@ public sealed record ShopStocks
 
     /// <summary>
     /// The goods as the game opens them: no count below 0, and nothing twice on a shelf. With the item rules a shelf also loses what
-    /// can't lie on it: what the game doesn't know (its mod is gone), another shop's goods, and another settlement's own offer (the
-    /// old game made the whole stock anew for any of these, and for a missing piece too; a short shelf stays, GM6-P5). A
-    /// settlement the world doesn't have harms nothing. The very same when nothing was wrong.
+    /// can't lie on it: what the game doesn't know (its mod is gone), another shop's goods, what no shop sells (a masterwork nobody
+    /// offers any more), and an offer that is another settlement's or would give the piece away (the old game made the whole stock
+    /// anew for any of these, and for a missing piece too; a short shelf stays, GM6-P5). A settlement the world doesn't have
+    /// harms nothing. The very same when nothing was wrong.
     /// </summary>
     public ShopStocks Corrected(ItemRules? items = null)
     {
@@ -66,9 +67,12 @@ public sealed record ShopStocks
         };
         return corrected == this ? this : corrected;
 
-        // A settlement's own offers lie on its Blacksmith's rack alone (GM6-17), whatever they are.
+        // A settlement's own offers lie on its Blacksmith's rack alone (GM6-17), whatever they are, for a whole number of their item (as
+        // ShopOffers.In). Ingredients are marked as no shop's goods: the Apothecary has them all the same.
         IReadOnlyList<ShopEntry> Shelf(IReadOnlyList<ShopEntry> shelf, Func<GameItem, bool> belongs, string? offersOf = null) =>
-            [.. shelf.Where(entry => entry.Item.Length > 0 && (items?.GetOrUnavailable(entry.Item) is not { } item || (item.ShopOffer is { } offer ? offer.SettlementId == offersOf : belongs(item))))
+            [.. shelf.Where(entry => entry.Item.Length > 0 && (items?.GetOrUnavailable(entry.Item) is not { } item || (item.ShopOffer is { } offer
+                    ? offer.SettlementId == offersOf && ItemChecks.IsWholeAtLeast(offer.CostQuantity, 1)
+                    : (item.ShopAvailable || item.Ingredient is not null) && belongs(item))))
                 .DistinctBy(entry => entry.Item, StringComparer.Ordinal).Select(entry => entry.Quantity < 0 ? entry with { Quantity = 0 } : entry)];
         static IReadOnlyList<string> Once(IEnumerable<string> ids) => [.. ids.Where(id => id.Length > 0).Distinct(StringComparer.Ordinal)];
     }

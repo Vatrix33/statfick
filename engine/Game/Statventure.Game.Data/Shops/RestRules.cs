@@ -31,7 +31,7 @@ public sealed record Rested(ActorSheet Hero, IReadOnlyList<Drinker> Companions, 
 /// Resting at an inn and camping (GM6 step A7; Docs/Game/Towns.md, "How it works"; the old <c>rest</c> and <c>camp</c>,
 /// <c>old-game/scripts/map.js</c> 976–992 and 1019–1034): who may, what it costs, how long it takes and what everybody gets back.
 /// Pure: sheets in, sheets out. What the hours do besides (the clock, a new day, the shelves' next goods, the 5 % an hour)
-/// and what a rest does to a journey (its destination goes, the kilometres at the last rest are set) are the caller's, whenever
+/// and what a rest or a camp does to a journey (its destination goes, the kilometres at the last rest are set) are the caller's, whenever
 /// <see cref="Rested.Refusal"/> is none.
 /// </summary>
 /// <param name="sheets">What the sheets are read with, no battle's.</param>
