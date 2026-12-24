@@ -1,0 +1,30 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.03,
+      "drawing": "fan",
+      "every": 0.07,
+      "size": 2.4,
+      "place": [
+        -0.55,
+        1.2,
+        0.78
+      ],
+      "colours": {
+        "one": "#fbf3df",
+        "two": "#e8553d",
+        "three": "#5fb35a",
+        "four": "#4f9fe0"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.12,
+  "stillFor": 0.6
+}

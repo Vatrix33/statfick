@@ -47,6 +47,9 @@ sealed class BeatPart(BattleEvent? blow = null)
     }
 
     public bool OffHand => Blow is StrikeLanded { OffHand: true } or StrikeMissed { OffHand: true };
+
+    /// <summary>What it is struck with.</summary>
+    public Weapon? Weapon => (Blow as StrikeLanded)?.Weapon ?? (Blow as StrikeMissed)?.Weapon;
 }
 
 /// <summary>
@@ -65,6 +68,24 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
 
     /// <summary>Whether it strikes from where it stands.</summary>
     public bool Ranged => Moves is { Hold: WeaponHold.Bow or WeaponHold.Crossbow };
+
+    /// <summary>Whether what is used flies to whoever it strikes and breaks there (a poison).</summary>
+    public bool Thrown { get; init; }
+
+    /// <summary>Whom something is done to: whoever was chosen, else (a flask for all of them) the middle one of those it strikes.</summary>
+    public string? Aim => Target ?? (StruckBy(0) is { Count: > 0 } struck ? struck[struck.Count / 2] : null);
+
+    /// <summary>Everyone but its fighter whom a part's events do some harm or would have, in their order.</summary>
+    public List<string> StruckBy(int part) => [.. Parts[part].Events.Select(e => e switch
+    {
+        HpLost lost => lost.Fighter,
+        ManaLost lost => lost.Fighter,
+        EffectBegan began => began.Fighter,
+        EffectRefused refused => refused.Fighter,
+        LossAwaits awaits => awaits.Fighter,
+        LossRefused refused => refused.Fighter,
+        _ => null,
+    }).OfType<string>().Where(id => id != Fighter).Distinct()];
 
     /// <summary>How <paramref name="fighter"/> holds its weapon now and strikes with it.</summary>
     public static WeaponMoves MovesOf(Battle battle, Fighter fighter) =>
@@ -106,7 +127,7 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
             {
                 TurnBegan began => new(BeatKind.Turn, began.Fighter),
                 AttackBegan attack => Attack(attack.Fighter, attack.Target),
-                ItemUsed used => new(Drunk(used) ? BeatKind.Drink : BeatKind.Item, used.Fighter, used.Target),
+                ItemUsed used => new(Drunk(used) ? BeatKind.Drink : BeatKind.Item, used.Fighter, used.Target) { Thrown = UseOf(used) == ItemConsumable.Poison },
                 SkillUsed used => new(BeatKind.Skill, used.Fighter, used.Target),
                 StanceTaken taken => new(BeatKind.Stance, taken.Fighter),
                 Meditated meditated => new(BeatKind.Meditate, meditated.Fighter),
@@ -132,6 +153,8 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
 
         BattleBeat Attack(string who, string whom) => new(BeatKind.Attack, who, whom) { Moves = MovesOf(battle, battle.Find(who)!) };
 
-        bool Drunk(ItemUsed used) => (used.Target is null || used.Target == used.Fighter) && battle.Rules.Items.Get(used.Item.Id)?.Consumable is { Use: ItemConsumable.Potion };
+        string? UseOf(ItemUsed used) => battle.Rules.Items.Get(used.Item.Id)?.Consumable?.Use;
+
+        bool Drunk(ItemUsed used) => (used.Target is null || used.Target == used.Fighter) && UseOf(used) == ItemConsumable.Potion;
     }
 }

@@ -1,0 +1,317 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-36.7 35.1 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-36.7 35.1 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L38.1 33.6 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L38.1 33.6 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-18.8 27.1 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-18.8 27.1 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L21.7 24.9 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L21.7 24.9 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L1 20.4 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L1 20.4 L-0.5 48 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-41.3 13.6 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-41.3 13.6 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L45 9.5 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L45 9.5 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-21.9 -7.8 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-21.9 -7.8 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L27.8 -13.6 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L27.8 -13.6 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L2.6 -25.6 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L2.6 -25.6 L-0.5 48 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-43.3 4.1 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-43.3 4.1 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L48.1 -1 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L48.1 -1 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-23.2 -23.1 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-23.2 -23.1 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L30.4 -30.6 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L30.4 -30.6 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L3.3 -45.8 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L3.3 -45.8 L-0.5 48 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-43 5.8 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-43 5.8 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L47.5 0.9 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L47.5 0.9 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-23 -20.3 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-23 -20.3 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L30 -27.5 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L30 -27.5 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L3.1 -42.1 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L3.1 -42.1 L-0.5 48 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-43 5.8 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-43 5.8 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L47.5 0.9 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L47.5 0.9 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-23 -20.3 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-23 -20.3 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L30 -27.5 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L30 -27.5 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L3.1 -42.1 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L3.1 -42.1 L-0.5 48 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-43 5.8 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-43 5.8 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L47.5 0.9 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L47.5 0.9 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-23 -20.3 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-23 -20.3 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L30 -27.5 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L30 -27.5 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L3.1 -42.1 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L3.1 -42.1 L-0.5 48 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "ice",
+          "outline": "M-41.3 49.6 L-39 24.3 L-26.7 46.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-39.4 49.1 L-39 24.3 L-34.3 48.1 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M26.3 45.8 L41.6 21.6 L41.7 50.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M28.2 46.3 L41.6 21.6 L33.7 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-26.5 48.8 L-20.4 9.6 L-7.5 47.2 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-24.5 48.7 L-20.4 9.6 L-17.4 48 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M8.1 46.4 L24.7 5.6 L27.9 49.6 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M10.1 46.7 L24.7 5.6 L17.6 47.9 Z"
+        },
+        {
+          "colour": "ice",
+          "outline": "M-11.5 47.6 L1.8 -2.6 L11.5 48.4 Z"
+        },
+        {
+          "colour": "white",
+          "outline": "M-9.5 47.7 L1.8 -2.6 L-0.5 48 Z"
+        }
+      ]
+    }
+  ]
+}

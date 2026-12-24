@@ -6,7 +6,7 @@ using Statventure.Render3D;
 namespace Statventure.Game.Tests;
 
 /// <summary>What is seen of blows, statuses, reactions and falls as data (GM5 step D1): the game's own entries and what the records refuse.</summary>
-public class StageEffectRecordTests
+public partial class StageEffectRecordTests
 {
     static readonly string Folder = Path.Combine(RaceOracle.Engine, "Assets", "Data", "data", "battle");
 
@@ -29,14 +29,14 @@ public class StageEffectRecordTests
                 Assert.Equal(drawings[drawing].Pictures.SelectMany(picture => picture.Shapes).Select(shape => shape.Colour).Distinct().Order(), colours.Keys.Order());
             // What is shown without movement is there, and what lasts comes again.
             Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
-            Assert.Equal(name == "lies" || name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Repeats > 0);
+            Assert.Equal(name == "lies" || ActsThatLast.Contains(name) || name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Repeats > 0);
             Assert.Equal(name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Icon is not null);
             if (name.StartsWith("status-", StringComparison.Ordinal))
                 Assert.Contains(name["status-".Length..].Replace("-acts", ""), elements.Statuses.Keys);
             if (name.StartsWith("reaction-", StringComparison.Ordinal))
                 Assert.Contains(name["reaction-".Length..], elements.Reactions.Keys);
         }
-        Assert.Equal(["critical", "fades", "fall", "hit", "lies", "miss", "reaction-steam", "status-burning", "status-burning-acts"], effects.Keys.Order(StringComparer.Ordinal));
+        Assert.Equal(["critical", "fades", "fall", "hit", "lies", "miss", "reaction-steam", "status-burning", "status-burning-acts"], effects.Keys.Except(Acts).Order(StringComparer.Ordinal));
         // No drawing lies there that nothing shows.
         Assert.Equal(effects.Values.SelectMany(effect => effect.Parts.OfType<StagePart.Drawn>().Select(part => part.Drawing).Concat(effect.Icon is { } icon ? [icon.Drawing] : [])).Distinct().Order(StringComparer.Ordinal), drawings.Keys.Order(StringComparer.Ordinal));
     }

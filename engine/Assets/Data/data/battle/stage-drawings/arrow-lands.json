@@ -1,0 +1,105 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-6 -2.5 L44 -2.5 L44 2.5 L-6 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M26 -2.5 L33 -10 L49 -10 L43 -2.5 Z M26 2.5 L33 10 L49 10 L43 2.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-5.6 -2.5 L43.8 5.4 L43 10.3 L-6.4 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M26 2.5 L34.1 -3.8 L49.9 -1.3 L42.8 5.2 Z M25.2 7.5 L31 16 L46.8 18.5 L42 10.1 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-6.3 -2.5 L43.3 -8.6 L43.9 -3.6 L-5.7 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M25.5 -6.4 L31.5 -14.7 L47.4 -16.6 L42.3 -8.5 Z M26.1 -1.4 L33.9 5.2 L49.8 3.2 L42.9 -3.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-5.8 -2.5 L44 1.9 L43.6 6.8 L-6.2 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M26.1 0.3 L33.7 -6.6 L49.7 -5.2 L43 1.8 Z M25.7 5.3 L32 13.4 L47.9 14.8 L42.6 6.8 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-6.1 -2.5 L43.8 -5.1 L44.1 -0.1 L-5.9 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M25.8 -4.2 L32.4 -12 L48.4 -12.9 L42.8 -5.1 Z M26.1 0.8 L33.5 7.9 L49.4 7.1 L43.1 -0.1 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-6 -2.5 L44 -1.6 L43.9 3.4 L-6 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M26 -1.9 L33.2 -9.3 L49.2 -9 L43 -1.6 Z M26 3.1 L32.8 10.7 L48.8 11 L42.9 3.4 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-6 -2.5 L44 -2.5 L44 2.5 L-6 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M26 -2.5 L33 -10 L49 -10 L43 -2.5 Z M26 2.5 L33 10 L49 10 L43 2.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-6 -2.5 L44 -2.5 L44 2.5 L-6 2.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M26 -2.5 L33 -10 L49 -10 L43 -2.5 Z M26 2.5 L33 10 L49 10 L43 2.5 Z"
+        }
+      ]
+    }
+  ]
+}

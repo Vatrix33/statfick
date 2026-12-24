@@ -1,0 +1,28 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "mark",
+      "every": 0.11,
+      "size": 0.62,
+      "place": [
+        0,
+        2.05,
+        0.8
+      ],
+      "colours": {
+        "ring": "#6f86d6",
+        "bolt": "#ffe66b"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.3,
+  "stillFor": 0.8
+}

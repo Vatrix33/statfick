@@ -1,0 +1,50 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.06,
+      "drawing": "drops",
+      "every": 0.06,
+      "size": 1.6,
+      "place": [
+        0.1,
+        1.2,
+        0.9
+      ],
+      "colours": {
+        "dark": "#2c6ea8",
+        "light": "#a9dcef"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.12,
+      "drawing": "wisps",
+      "every": 0.05,
+      "size": 0.9,
+      "place": [
+        0.5,
+        1.2,
+        0.9
+      ],
+      "moves": [
+        3.2,
+        0.3,
+        0
+      ],
+      "angle": -90,
+      "colours": {
+        "deep": "#3f86b8",
+        "light": "#d6f0fa"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.2,
+  "stillFor": 0.6
+}

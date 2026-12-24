@@ -1,0 +1,49 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-33 -2.5 L20 -2.5 L20 2.5 L-33 2.5 Z"
+        },
+        {
+          "colour": "steel",
+          "outline": "M-46 0 L-29 -7.5 L-33 0 L-29 7.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M2 -2.5 L9 -10 L25 -10 L19 -2.5 Z M2 2.5 L9 10 L25 10 L19 2.5 Z"
+        },
+        {
+          "colour": "paper",
+          "outline": "M50 0 L38 -1.8 L26 0 L38 1.8 Z M46 -16 L25 -17.5 L4 -16 L25 -14.5 Z M50 16 L32 14.5 L14 16 L32 17.5 Z"
+        }
+      ]
+    },
+    {
+      "shapes": [
+        {
+          "colour": "wood",
+          "outline": "M-33 -2.5 L20 -2.5 L20 2.5 L-33 2.5 Z"
+        },
+        {
+          "colour": "steel",
+          "outline": "M-46 0 L-29 -7.5 L-33 0 L-29 7.5 Z"
+        },
+        {
+          "colour": "feather",
+          "outline": "M2 -2.5 L9 -10 L25 -10 L19 -2.5 Z M2 2.5 L9 10 L25 10 L19 2.5 Z"
+        },
+        {
+          "colour": "paper",
+          "outline": "M50 1 L38.5 -0.5 L27 1 L38.5 2.5 Z M50 -15 L31 -16.5 L12 -15 L31 -13.5 Z M42 17 L22 15.5 L2 17 L22 18.5 Z"
+        }
+      ]
+    }
+  ]
+}

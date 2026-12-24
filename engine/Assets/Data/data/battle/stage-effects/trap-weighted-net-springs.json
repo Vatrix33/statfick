@@ -1,0 +1,33 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.0,
+      "drawing": "net-flies",
+      "every": 0.06,
+      "size": 1.35,
+      "place": [
+        0.67,
+        0.5,
+        0.35
+      ],
+      "moves": [
+        3.2,
+        3.2,
+        0
+      ],
+      "colours": {
+        "cord": "#efe0b8",
+        "stone": "#8d8f96"
+      }
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.1,
+  "stillFor": 0.6
+}

@@ -10,30 +10,63 @@ using Statventure.Scene;
 namespace Statventure.Game.Screens.Battle;
 
 /// <summary>
-/// What is seen on the stage of blows, statuses, reactions and falls (GM5 step D1): the one player of the data's
-/// <see cref="StageEffect"/>s. The show's cues say when (<see cref="Cued"/>), the event which one, by its entry's name
+/// What is seen on the stage of blows, statuses, reactions and falls (GM5 step D1), of shots, thrown flasks, stances, traps and
+/// masterworks (step D2): the one player of the data's <see cref="StageEffect"/>s. The show's cues say when (<see cref="Cued"/>), the event which one, by its entry's name
 /// (<see cref="Moments"/>); it is played on the figure it happens to, on the stage's clock.
 /// <para>
 /// <b>The manner</b> (the user's GM5-105): a blow is a drawing, paper, ink lines and a few plain colours, seen in three or four
 /// pictures and gone, with the same line as the figures.
 /// </para>
 /// <para>
-/// <b>One more</b> status, reaction or blow is a file more; an event without an entry shows nothing.
+/// <b>One more</b> status, reaction, blow, trap or masterwork is a file more; an event without an entry shows nothing.
 /// </para>
 /// </summary>
 sealed class StageEffects : IDisposable
 {
     /// <summary>
-    /// The entries' names: a blow, a critical one (each may have an entry for the way it is struck,
-    /// <c>hit-stab</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts and when it
-    /// hurts or heals; a reaction.
+    /// The entries' names. Of several the first there is an entry for is seen, from the most particular to the plainest: a blow has
+    /// <c>hit-mace</c> (the weapon's own kind), <c>hit-blunt</c> (what it strikes like, <see cref="Blows"/>), <c>hit</c>.
     /// </summary>
     public static class Moments
     {
-        public const string Hit = "hit", Critical = "critical", Miss = "miss", Fall = "fall", Fades = "fades", Lies = "lies";
+        /// <summary>A blow, a critical one, a miss, what a blow does to others beside its foe; a fall, whoever fades away, a hero who lies there.</summary>
+        public const string Hit = "hit", Critical = "critical", Miss = "miss", Cleaved = "cleaved", Fall = "fall", Fades = "fades", Lies = "lies";
+
+        /// <summary>A guard raised and a blow it took, a leap back and a miss it made; meditation; a flight and one that fails; a Sparkling enemy, as long as it stands.</summary>
+        public const string Guard = "guard", Guarded = "guarded", Evade = "evade", Evaded = "evaded", Meditates = "meditates", Flees = "flees", Stumbles = "stumbles", Sparkling = "sparkling";
+
+        /// <summary>A status while it lasts and when it hurts or heals; a reaction.</summary>
         public static string Status(string id) => "status-" + id;
         public static string Acts(string id) => "status-" + id + "-acts";
         public static string Reaction(string id) => "reaction-" + id;
+
+        /// <summary>A moment of a blow (<see cref="Hit"/>, <see cref="Flies"/> …) with this weapon.</summary>
+        public static string[] Blow(string moment, Weapon weapon) =>
+            Blows.Of(weapon) is var (kind, like) && kind is null ? [$"{moment}-{Lower(like)}", moment] : [$"{moment}-{kind}", $"{moment}-{Lower(like)}", moment];
+
+        /// <summary>What was shot or thrown, on its way; a flask that breaks on somebody.</summary>
+        public const string Flies = "flies", Breaks = "breaks";
+        public static string[] Flask(string moment, string item) => [$"{moment}-{item}", moment == Flies ? "flies-flask" : moment];
+
+        /// <summary>A trap while it waits on its bearer, going off there, what it does to somebody at that moment and for as long as that lasts.</summary>
+        public static string Trap(TrapKind kind) => "trap-" + Lower(kind);
+        public static string Springs(TrapKind kind) => Trap(kind) + "-springs";
+        public static string Catches(TrapKind kind) => Trap(kind) + "-catches";
+        public static string Holds(TrapKind kind) => Trap(kind) + "-holds";
+
+        /// <summary>
+        /// A masterwork by its key: a blow with it, beside the weapon's own (one without an entry has <see cref="Masterwork"/>); a blow
+        /// its wearer took; what it does by itself; a charge it gathers, and all of them let go.
+        /// </summary>
+        public const string Masterwork = "masterwork";
+        public static string Of(string masterwork) => $"{Masterwork}-{masterwork}";
+        public static string Struck(string masterwork) => Of(masterwork) + "-struck";
+        public static string ActsOf(string masterwork) => Of(masterwork) + "-acts";
+        public static string Gathers(string masterwork) => Of(masterwork) + "-gathers";
+        public static string LetsGo(string masterwork) => Of(masterwork) + "-lets-go";
+
+        // "SpellRune": "spell-rune".
+        static string Lower<T>(T name) where T : struct, Enum => string.Concat(name.ToString().Select((c, i) => char.IsUpper(c) ? (i > 0 ? "-" : "") + char.ToLowerInvariant(c) : c.ToString()));
     }
 
     /// <summary>How the drawings are tilted to face the stage's camera, which looks down a little (<see cref="BattleView.Elevation"/>).</summary>
@@ -44,6 +77,12 @@ sealed class StageEffects : IDisposable
 
     /// <summary>Toward the camera: a drawing before a figure is moved along it, so that it stays where it is on the stage.</summary>
     static readonly Vector3 Nearer = Vector3.Transform(Vector3.UnitZ, Facing);
+
+    /// <summary>
+    /// The way of what flies, metres: how far before whoever shoots or throws it leaves the hand, how far before its foe's feet it
+    /// arrives, and how high both are; how high a flask is thrown over the straight line, and more for each metre it flies.
+    /// </summary>
+    const float Leaves = .7f, Arrives = .3f, Aim = 1.2f, Arc = .35f, ArcMore = .1f;
 
     /// <summary>How long the stage shakes one way, seconds.</summary>
     const double Shakes = 1 / 30.0;
@@ -79,24 +118,91 @@ sealed class StageEffects : IDisposable
     /// </summary>
     public void Cued(BattleBeat beat, Cue cue, BattleStage stage, bool skipped)
     {
-        if (cue.Kind != CueKind.Shows)
-            return;
         var seen = !skipped || stage.Unmoved && !stage.Pace.Fast;
         void Once(string whom, string? by, params string[] names)
         {
             if (seen)
                 Play(names, whom, by, stage.Unmoved);
         }
+        // (A shot comes as its way leads, also as it lands and goes by.)
+        void Blow(string moment, string whom, string by, Weapon weapon)
+        {
+            if (seen)
+                Play(Moments.Blow(moment, weapon), whom, by, stage.Unmoved, slopes: beat.Ranged);
+        }
+        switch (cue.Kind)
+        {
+            case CueKind.Begins when beat.Fighter is { } fighter:
+                if (beat.Kind == BeatKind.Meditate)
+                    Once(fighter, null, Moments.Meditates);
+                else if (beat.Kind == BeatKind.Stumble)
+                    Once(fighter, null, Moments.Stumbles);
+                else if (beat.Opening is StanceTaken { Stance: Stance.Evade })
+                    Once(fighter, null, Moments.Evade);
+                else if (beat.Kind == BeatKind.Flight && _figures.Of(fighter) is { } first)
+                    foreach (var each in _figures.All.Where(each => each.Side == first.Side && !each.Moves.Fallen))
+                        Once(each.Fighter.Id, null, Moments.Flees);
+                return;
+            case CueKind.Flies when !skipped && beat is { Fighter: { } fighter, Aim: { } aim }:
+                if (beat.Parts[cue.Part].Weapon is { } weapon)
+                    Play(Moments.Blow(Moments.Flies, weapon), aim, fighter, false, flies: cue.Lasts);
+                else if (beat.Opening is ItemUsed thrown)
+                    Play(Moments.Flask(Moments.Flies, thrown.Item.Id), aim, fighter, false, flies: cue.Lasts, thrown: true);
+                return;
+            case not CueKind.Shows:
+                return;
+        }
         var part = beat.Parts[cue.Part];
+        // The trap that has just gone off, and what it does.
+        TrapSprung? trap = null;
+        string? KeyOf(Cause cause) => cause.Kind == CauseKind.Item ? stage.Fought?.Rules.Items.Get(cause.Id)?.ForgedSpec?.Masterwork : null;
         foreach (var e in part.Events)
+        {
+            if (trap is not null && CaughtBy(trap, e) is { } caught)
+                Once(caught, trap.Fighter, Moments.Catches(trap.Trap));
             switch (e)
             {
                 case StrikeLanded landed:
-                    var kind = landed.Critical ? Moments.Critical : Moments.Hit;
-                    Once(landed.Target, landed.Fighter, $"{kind}-{beat.Moves?.Attack}", kind);
+                    Blow(landed.Critical ? Moments.Critical : Moments.Hit, landed.Target, landed.Fighter, landed.Weapon);
+                    if (landed.Weapon.Item?.ForgedSpec?.Masterwork is { } struckWith)
+                        Once(landed.Target, landed.Fighter, Moments.Of(struckWith), Moments.Masterwork);
+                    if (landed.Guarded)
+                        Once(landed.Target, landed.Fighter, Moments.Guarded);
+                    if (stage.Fought is { } battle && battle.Find(landed.Target) is { } wearer)
+                        foreach (var worn in battle.Rules.Items.WornDefenseItems(wearer.Sheet).Select(item => item.ForgedSpec?.Masterwork).OfType<string>())
+                            Once(landed.Target, landed.Fighter, Moments.Struck(worn));
                     break;
                 case StrikeMissed missed:
-                    Once(missed.Target, missed.Fighter, Moments.Miss);
+                    Blow(Moments.Miss, missed.Target, missed.Fighter, missed.Weapon);
+                    // (What its figure shows: the battle may have gone on.)
+                    if (_figures.Of(missed.Target)?.Moves.Stance == Stance.Evade)
+                        Once(missed.Target, missed.Fighter, Moments.Evaded);
+                    break;
+                // The weapon does something to another one too.
+                case HpLost { Amount: > 0 } lost when part.Blow is StrikeLanded { Weapon.Item: { } weapon } blow && lost.Cause.Id == weapon.Id && lost.Fighter != blow.Target:
+                    Once(lost.Fighter, blow.Fighter, Moments.Cleaved);
+                    break;
+                case ItemUsed used when beat.Thrown:
+                    foreach (var struck in beat.StruckBy(cue.Part))
+                        Once(struck, used.Fighter, Moments.Flask(Moments.Breaks, used.Item.Id));
+                    break;
+                case StanceTaken { Stance: Stance.Guard } taken:
+                    Once(taken.Fighter, null, Moments.Guard);
+                    break;
+                case TrapSprung sprung:
+                    trap = sprung;
+                    // (One that goes off again is there again once all of it was seen.)
+                    End(sprung.Fighter, Moments.Trap(sprung.Trap));
+                    Once(sprung.Fighter, sprung.Attacker, Moments.Springs(sprung.Trap));
+                    break;
+                case Reacted { Reaction: var answer } when KeyOf(answer.Item) is { } key:
+                    Once(answer.Attacker, answer.Fighter, Moments.ActsOf(key));
+                    break;
+                case Charged charged when KeyOf(charged.Cause) is { } key:
+                    Once(charged.Fighter, null, Moments.Gathers(key));
+                    break;
+                case PowerReleased released when KeyOf(released.Cause) is { } key:
+                    Once(released.Fighter, null, Moments.LetsGo(key));
                     break;
                 case ElementsReacted reacted:
                     Once(reacted.Target, reacted.Fighter, Moments.Reaction(reacted.Reaction.Id));
@@ -118,6 +224,19 @@ sealed class StageEffects : IDisposable
                 case EffectCured { Effect.Effect: BattleEffect.Status status } cured:
                     End(cured.Fighter, Moments.Status(status.Id));
                     break;
+                case EffectBegan began when Lasting(began.Effect) is { } name:
+                    Last(began.Fighter, name, stage.Unmoved);
+                    break;
+                // What a masterwork puts on somebody ("equipment:<item>:mark").
+                case EffectBegan began when began.Effect.Key.Split(':') is ["equipment", var item, ..] && KeyOf(new(CauseKind.Item, item, "")) is { } key:
+                    Once(began.Fighter, began.Effect.By, Moments.ActsOf(key));
+                    break;
+                case EffectEnded ended when Lasting(ended.Effect) is { } name:
+                    End(ended.Fighter, name);
+                    break;
+                case EffectCured cured when Lasting(cured.Effect) is { } name:
+                    End(cured.Fighter, name);
+                    break;
                 case Fell fell:
                     EndAll(fell.Fighter);
                     Once(fell.Fighter, fell.By, Moments.Fall);
@@ -128,10 +247,28 @@ sealed class StageEffects : IDisposable
                     End(rose.Fighter, Moments.Lies);
                     break;
             }
+        }
     }
 
     // "status:burning": burning (Battle.Statuses.cs keeps one of each kind on a fighter under that key).
     static string? StatusOf(string key) => key.StartsWith("status:", StringComparison.Ordinal) ? key["status:".Length..] : null;
+
+    // What else is seen for as long as it is there: a trap that waits, the net over whoever it caught.
+    static string? Lasting(TimedEffect timed) => timed.Effect switch
+    {
+        BattleEffect.Trap trap => Moments.Trap(trap.Kind),
+        BattleEffect.Stun when timed.Key.StartsWith("trap:", StringComparison.Ordinal) => Moments.Holds(TrapKind.WeightedNet),
+        _ => null,
+    };
+
+    // Whom a trap that has gone off does something to with this event: it is the event's cause, or lays an effect on them ("trap:<bearer>:smoke").
+    static string? CaughtBy(TrapSprung trap, BattleEvent e) => e switch
+    {
+        HpLost lost when lost.Cause == trap.Cause => lost.Fighter,
+        LossAwaits awaits when awaits.Cause == trap.Cause => awaits.Fighter,
+        EffectBegan began when began.Effect.Key.StartsWith($"trap:{trap.Fighter}:", StringComparison.Ordinal) => began.Fighter,
+        _ => null,
+    };
 
     /// <summary>Everybody is as the battle has them: what lasts begins or ends with it.</summary>
     public void Settle(bool still)
@@ -141,11 +278,22 @@ sealed class StageEffects : IDisposable
             var fighter = figure.Fighter;
             var lasting = fighter.Alive ? fighter.Effects.Select(timed => timed.Effect).OfType<BattleEffect.Status>().Select(status => Moments.Status(status.Id)).ToHashSet()
                 : fighter.IsHero ? [Moments.Lies] : [];
+            if (fighter.Alive)
+                lasting.UnionWith(fighter.Effects.Select(Lasting).OfType<string>());
+            if (fighter is { Alive: true, Traits.Sparkling: true })
+                lasting.Add(Moments.Sparkling);
             foreach (var over in _playing.Where(playing => playing.Fighter == fighter.Id && playing.Lasts && !lasting.Contains(playing.Name)).ToList())
                 Stop(over);
             foreach (var name in lasting)
                 Last(fighter.Id, name, still, already: true);
         }
+    }
+
+    /// <summary><paramref name="fighter"/> has come: what is seen of it from the first moment on.</summary>
+    public void Come(Fighter fighter, bool still)
+    {
+        if (fighter.Traits.Sparkling)
+            Last(fighter.Id, Moments.Sparkling, still);
     }
 
     /// <summary><paramref name="gone"/> fade away now.</summary>
@@ -182,22 +330,67 @@ sealed class StageEffects : IDisposable
             Stop(playing);
     }
 
-    // The first of the names there is an entry for.
-    void Play(string[] names, string fighter, string? by, bool still, bool already = false)
+    // The first of the names there is an entry for. slopes: its drawings are turned as the way from whoever did it leads; flies:
+    // it is on that way for so many seconds, thrown in an arc.
+    void Play(string[] names, string fighter, string? by, bool still, bool already = false, bool slopes = false, double? flies = null, bool thrown = false)
     {
         if (_figures.Scene is not { } scene || _figures.Of(fighter) is not { } on)
             return;
         foreach (var name in names)
             if (Effect(name) is { } effect)
             {
-                var side = _figures.Of(by) is { } other && other != on && Math.Abs(other.Place.At.X - on.Place.At.X) > 1 ? Math.Sign(other.Place.At.X - on.Place.At.X) : on.Side;
-                var playing = new Playing(this, name, effect, fighter, on, scene, side);
+                var from = _figures.Of(by) is { } other && other != on ? other : null;
+                var side = from is not null && Math.Abs(from.Place.At.X - on.Place.At.X) > 1 ? Math.Sign(from.Place.At.X - on.Place.At.X) : on.Side;
+                var way = from is not null && (slopes || flies is not null) ? new Way(from, on, side, flies, thrown) : null;
+                if (flies is not null && way is null)
+                    return;
+                var playing = new Playing(this, name, effect, fighter, on, scene, side, way);
                 _playing.Add(playing);
                 if (already)
                     playing.Begun();
                 playing.Advance(0, still);
                 return;
             }
+    }
+
+    // Where the feet of a figure's body are: behind its place once it has evaded.
+    static Vector3 BodyOf(StageFigure figure) => figure.Ground.World.Translation - new Vector3(figure.Side * (float)figure.Moves.Back * figure.Ground.World.M11, 0, 0);
+
+    // What belongs to a fighter's place and not to its body: a trap that waits there or goes off, and where it was as it leapt back.
+    static bool Stays(string name) => name.StartsWith("trap-", StringComparison.Ordinal) ? !name.EndsWith("-holds", StringComparison.Ordinal) && !name.EndsWith("-catches", StringComparison.Ordinal)
+        : name is Moments.Evade or Moments.Evaded || name.StartsWith(Moments.Miss, StringComparison.Ordinal);
+
+    /// <summary>The way of what flies from one figure to another, as both stand when it leaves; the stage's metres.</summary>
+    sealed class Way
+    {
+        readonly Vector3 _from, _to;
+        readonly float _fromSize, _toSize, _arc;
+
+        /// <param name="side">Which way whoever shot stands.</param>
+        /// <param name="takes">How long it flies, seconds; none: it is there.</param>
+        public Way(StageFigure from, StageFigure to, int side, double? takes, bool thrown)
+        {
+            Takes = takes;
+            // As large as whoever shot it, and smaller or larger as the place it comes to.
+            (_fromSize, _toSize) = (from.Size * from.Ground.World.M11, from.Size * to.Ground.World.M11);
+            Vector3 High(StageFigure figure, float aside) => BodyOf(figure) + new Vector3(side * aside, Aim, 0) * figure.Size * figure.Ground.World.M11;
+            (_from, _to) = (High(from, -Leaves), High(to, Arrives));
+            var way = BattleView.SeenAt(_to, 1, 1) - BattleView.SeenAt(_from, 1, 1);
+            Slope = thrown ? 0 : MathF.Atan2(way.Y, MathF.Abs(way.X)) * 180 / MathF.PI;
+            _arc = thrown ? Arc * _fromSize + ArcMore * Vector3.Distance(_from, _to) : 0;
+        }
+
+        public double? Takes { get; }
+
+        /// <summary>How far it leads down as it is seen, degrees.</summary>
+        public float Slope { get; }
+
+        /// <summary>Where the feet of what flies would be after this share of the way, and how large it is there.</summary>
+        public (Vector3 Place, float Size) At(float share)
+        {
+            var size = float.Lerp(_fromSize, _toSize, share);
+            return (Vector3.Lerp(_from, _to, share) + new Vector3(0, _arc * 4 * share * (1 - share) - Aim * size, 0), size);
+        }
     }
 
     // Its drawings go at once; the particles that fly already go on, and no more come.
@@ -339,18 +532,26 @@ sealed class StageEffects : IDisposable
         readonly List<(SceneEmitter Emitter, SceneNode Node)> _emitters = [];
         // (Each by itself: two parts may be alike.)
         readonly HashSet<StagePart> _begun = new(ReferenceEqualityComparer.Instance);
+        readonly Way? _way;
+        // The figure whose body it follows.
+        readonly StageFigure? _goes;
+        readonly int _side;
         double _time, _left;
 
         /// <param name="side">Which way X goes on the stage: 1 to the right.</param>
-        public Playing(StageEffects owner, string name, StageEffect effect, string fighter, StageFigure on, SceneView scene, int side)
+        /// <param name="way">The way it comes from whoever did it, if it is turned or flies as that leads.</param>
+        public Playing(StageEffects owner, string name, StageEffect effect, string fighter, StageFigure on, SceneView scene, int side, Way? way = null)
         {
-            (_owner, _effect, Name, Fighter, Lasts) = (owner, effect, name, fighter, effect.Repeats > 0);
+            // (What flies is seen for as long as it flies, whatever repeats.)
+            (_owner, _effect, Name, Fighter, Lasts) = (owner, effect, name, fighter, effect.Repeats > 0 && way?.Takes is null);
+            (_side, _way) = (side, way);
             _left = effect.StillFor;
             // What lasts goes where the figure goes; the rest stays where it happened.
             var place = on.Ground;
             _node = (Lasts ? place : scene.Root).Add("effect");
+            _goes = Lasts && !Stays(name) ? on : null;
             if (!Lasts)
-                _node.Translation = place.World.Translation;
+                _node.Translation = Stays(name) ? place.World.Translation : BodyOf(on);
             _size = on.Size * (Lasts ? 1 : place.World.M11);
             _node.Scale = new(_size * side, _size, _size);
             foreach (var part in effect.Parts.OfType<StagePart.Drawn>())
@@ -407,14 +608,23 @@ sealed class StageEffects : IDisposable
                     _begun.RemoveWhere(part => part.At >= _effect.RepeatsFrom);
                 }
             }
+            if (_goes is { } body)
+                _node.Translation = new(-body.Side * (float)body.Moves.Back, 0, 0);
+            if (_way is { Takes: { } takes } way)
+            {
+                if (_time >= takes)
+                    return false;
+                var (place, size) = way.At((float)(_time / takes));
+                _node.SetLocal(place, Quaternion.Identity, new Vector3(size * _side, size, size));
+            }
             Tinted = default;
             Shaken = default;
             foreach (var part in _effect.Parts)
                 if (_time >= part.At)
                     Show(part, _time - part.At, still);
             foreach (var (part, node, pictures) in _drawn)
-                Picture(part, node, pictures, _time - part.At);
-            return !Spent() || still || Lasts || _time < End;
+                Picture(part, node, pictures, _time - part.At, _way?.Slope ?? 0);
+            return !Spent() || still || Lasts || _way?.Takes is not null || _time < End;
         }
 
         /// <summary>Whether none of its particles flies any more (the scene takes an emitter off its node then).</summary>
@@ -478,7 +688,7 @@ sealed class StageEffects : IDisposable
             return effect with { Size = Of(effect.Size), Speed = Of(effect.Speed), Gravity = effect.Gravity * scale };
         }
 
-        static void Picture(StagePart.Drawn part, SceneNode node, SceneNode?[] pictures, double since)
+        static void Picture(StagePart.Drawn part, SceneNode node, SceneNode?[] pictures, double since, float slope)
         {
             var now = since < 0 ? -1 : (int)Math.Floor(since / part.Every + 1e-6);
             var shown = now >= 0 && now < pictures.Length * part.Rounds ? now % pictures.Length : -1;
@@ -488,8 +698,12 @@ sealed class StageEffects : IDisposable
             if (shown < 0)
                 return;
             var share = (float)(since / (part.Every * part.Rounds * pictures.Length));
-            var turned = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, part.Angle * MathF.PI / 180);
-            node.SetLocal(At(part.Place + part.Moves * (float)since), (part.Lies ? Lying : Facing) * turned, new Vector3(part.Size * float.Lerp(1, part.Grows, share)));
+            var turned = Quaternion.CreateFromAxisAngle(Vector3.UnitZ, (part.Angle + slope) * MathF.PI / 180);
+            // (All of it turns about the height at which a shot arrives.)
+            var place = part.Place + part.Moves * (float)since;
+            if (slope != 0)
+                place = Vector3.Transform(place - new Vector3(0, Aim, 0), Quaternion.CreateFromAxisAngle(Vector3.UnitZ, slope * MathF.PI / 180)) + new Vector3(0, Aim, 0);
+            node.SetLocal(At(place), (part.Lies ? Lying : Facing) * turned, new Vector3(part.Size * float.Lerp(1, part.Grows, share)));
         }
 
         /// <summary>It is over: its drawings go at once, and no more particles come.</summary>

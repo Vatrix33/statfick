@@ -1,0 +1,66 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "dust",
+      "every": 0.05,
+      "size": 0.9,
+      "place": [
+        0.72,
+        0.36,
+        0.4
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "sentry",
+      "every": 0.055,
+      "size": 0.57,
+      "place": [
+        0.72,
+        0.276,
+        0.35
+      ],
+      "grows": 1.5,
+      "colours": {
+        "wood": "#a8713f",
+        "cord": "#fbf3df",
+        "steel": "#7f95a5",
+        "bolt": "#fbf3df"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.22,
+      "drawing": "sentry",
+      "every": 0.3,
+      "size": 0.95,
+      "place": [
+        0.72,
+        0.46,
+        0.35
+      ],
+      "rounds": 1,
+      "colours": {
+        "wood": "#a8713f",
+        "cord": "#fbf3df",
+        "steel": "#7f95a5",
+        "bolt": "#fbf3df"
+      }
+    }
+  ],
+  "repeats": 1.42,
+  "stillAt": 0.27,
+  "stillFor": 0,
+  "repeatsFrom": 0.22
+}
