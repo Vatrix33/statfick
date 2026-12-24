@@ -106,12 +106,14 @@ public class StartSequenceTests
         bool? Open() => (parts.Ui.Commands.IsEnabled(Screens.Shops.ShopScreen.OpenCommand), parts.Ui.Commands.IsEnabled(Screens.Shops.ApothecaryScreen.OpenCommand)) is var (shop, hers) && shop == hers ? shop : null;
         Assert.True(Open());
         var battle = new Battle(OldScenes.Rules, [new("player", "You", BattleSide.Party, parts.Session.Current!.Hero with { Hp = 50 }), BattleScenes.Enemy(1, "Bandit")], () => 0.01);
-        // A window that stands open shuts as the battle begins.
-        var log = GameTesting.CaptureLog(() => parts.Ui.Commands.Run(Screens.Shops.ShopScreen.OpenCommand, "general"));
+        // The windows that stand open shut as the battle begins.
+        var log = GameTesting.CaptureLog(() => Assert.True(parts.Ui.Commands.Run(Screens.Shops.ApothecaryScreen.OpenCommand) && parts.Ui.Commands.Run(Screens.Shops.ShopScreen.OpenCommand, "general")));
+        Assert.Contains("Info [Shops] Apothecary in Nowhere: 10 potions and poisons; the purse 5 Gold", log);
         Assert.Contains("Info [Shops] General Store in Nowhere: buy, 9 rows; the purse 5 Gold", log);
-        var shop = Assert.Single(parts.Ui.Windows.Layers);
+        var shops = parts.Ui.Windows.Layers.ToList();
+        Assert.Equal(2, shops.Count);
         parts.Session.EnterBattle(battle);
-        Assert.False(parts.Ui.Windows.IsOpen(shop));
+        Assert.DoesNotContain(shops, parts.Ui.Windows.IsOpen);
         Assert.False(Open());
         while (battle.Current is { IsHero: false })
             battle.EndTurn();
