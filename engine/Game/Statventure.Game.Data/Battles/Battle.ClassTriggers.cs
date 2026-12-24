@@ -118,6 +118,9 @@ public sealed partial class Battle
             case PredictAction foretelling:
                 Put(fighter, new($"foretold:{user.Id}", cause.Name, new BattleEffect.Foretold(source.Foretelling, foretelling.DefensePercent, foretelling.DamageTakenPercent, foretelling.Turns, foretelling.WrongDefensePercent)) { By = user.Id });
                 return true;
+            case ReadIntent:
+                ReadMind(user, fighter, cause);
+                return true;
             case RaiseStandard standard:
                 Raise(user, standard, cause);
                 return true;
@@ -268,7 +271,7 @@ public sealed partial class Battle
         var able = Rules.Creatures().Where(creature => creature.Sheet.Level >= animals.MinimumLevel && creature.Sheet.Level <= Math.Min(highest, animals.MaximumLevel ?? double.PositiveInfinity)
             && (animals.RaceIds.Count == 0 || creature.Sheet.Race is { } race && animals.RaceIds.Contains(race)) && Rules.Classes(creature.Sheet).Has(animals.ClassId)).ToList();
         for (var i = 0; i < Math.Max(1, animals.Count) && able.Count > 0; i++)
-            Summon(summoner, able[(int)(_random() * able.Count)].Id, 100, cause);
+            Summon(summoner, Pick(able).Id, 100, cause);
     }
 
     // ---------- The moments ----------

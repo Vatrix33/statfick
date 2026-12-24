@@ -59,6 +59,8 @@ public sealed record AppliedEffect
         [typeof(ShiftTurnMeter)] = false, [typeof(Dispel)] = false, [typeof(StealWeapon)] = false, [typeof(GainBloodSupplies)] = false, [typeof(SetResources)] = false,
         [typeof(RefreshSkills)] = false, [typeof(SpreadAffliction)] = false, [typeof(MarkTarget)] = false, [typeof(PredictAction)] = false, [typeof(RaiseStandard)] = false,
         [typeof(SummonCreature)] = false, [typeof(SummonAnimals)] = false,
+        // The two that have to do with how others choose (GM5 step A10).
+        [typeof(TargetPriorityFlat)] = true, [typeof(ReadIntent)] = false,
     };
 
     /// <summary>A kind that can be applied, its values as the old battle took them, a duration where it lasts and only there, a Sentry Trap laid around whom the user picks (combat.js 2872), an aftermath only of what lasts.</summary>

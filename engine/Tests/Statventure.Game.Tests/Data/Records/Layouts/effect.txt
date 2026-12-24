@@ -549,3 +549,5 @@ effect 4 union
   240 effect.raise-standard
   241 effect.summon-creature
   242 effect.summon-animals
+  243 effect.target-priority-flat
+  244 effect.read-intent

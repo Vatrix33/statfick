@@ -32,7 +32,9 @@
     "effect.predict-action": 1,
     "effect.raise-standard": 1,
     "effect.summon-creature": 1,
-    "effect.summon-animals": 1
+    "effect.summon-animals": 1,
+    "effect.target-priority-flat": 1,
+    "effect.read-intent": 1
   },
   "id": "test:everything",
   "name": "Everything it does",
@@ -341,6 +343,22 @@
             "count": 2
           },
           "recipient": "summons",
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.target-priority-flat",
+            "amount": -10
+          },
+          "recipient": "target",
+          "durationTurns": 2,
+          "aftermath": []
+        },
+        {
+          "effect": {
+            "$type": "effect.read-intent"
+          },
+          "recipient": "self",
           "aftermath": []
         }
       ]
