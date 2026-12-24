@@ -213,7 +213,7 @@ public partial class ApothecaryReferenceTests
     /// <summary>
     /// Puts what is the port's own back as it was, so that all around it can be compared: the line about the tab where the port says
     /// something else (GM6-3's 12 hours), the words about the next goods (GM6-26), the line for messages (fault A 22), the plain Brew and
-    /// Clear, the pot without what was just brewed over it (GM6-48), and the rows and the pot of a cauldron that had no room (GM6-36; <see cref="ApothecaryScreenTests"/> has what the port does).
+    /// Clear, the pot without what was just brewed over it (GM6-48), what the rows call a consumable (GM6-77), and the rows and the pot of a cauldron that had no room (GM6-36; <see cref="ApothecaryScreenTests"/> has what the port does).
     /// </summary>
     static void LikeTheOld(ShopWindow w, Scene scene, JsonElement state)
     {
@@ -236,6 +236,7 @@ public partial class ApothecaryReferenceTests
         brewed.Remove();
         if (scene.OldPot)
             w.Document.AddStylesheet(":root .cauldron-panel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .cauldron-pot { position: static; height: auto; margin: 0; }", "old pot");
+        OldRows(w.Q("#apothecary-modal"));
         if (w.Q("#apothecary-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
     }

@@ -24,9 +24,6 @@ sealed record InventoryState(ItemRules Items, ActorSheet Hero, SheetContext Cont
     /// <summary>What changes prices for the hero: the details say what a sale really pays, in a shop and outside (GM6-29).</summary>
     public TradeBonuses Bonuses { get; init; } = new TradeRules(Items).BonusesOf([Hero]);
 
-    /// <summary>An artifact is called one once in a shop, not by its category and its type both (GM6-32).</summary>
-    public bool ArtifactBadgeOnce { get; init; }
-
     /// <summary>A settlement's name by its region's id and its own, for a piece only one sells; none known: the piece's details name no place.</summary>
     public Func<string, string, string?>? SettlementName { get; init; }
 
@@ -462,7 +459,7 @@ static class InventoryMarkup
         return "<div class=\"spell-detail item-detail " + RarityClass(item, limitless) + "\">" +
             "<div class=\"spell-detail-heading\"><div><p class=\"eyebrow\">ITEM DETAIL</p><h3>" + E(item.Name) + "</h3></div><span class=\"spell-detail-symbol\" aria-hidden=\"true\">◫</span></div>" +
             "<div class=\"spell-badges\">" + RarityTag(item.Rarity) + "<span>" + E(ItemRules.ItemCategoryLabel(item.Category)) + "</span>" +
-            (artifact && state.ArtifactBadgeOnce ? "" : "<span>" + E(ItemRules.ItemTypeLabel(item.Type)) + "</span>") +
+            (artifact ? "" : "<span>" + E(ItemRules.ItemTypeLabel(item.Type)) + "</span>") +
             (artifact && item.ArtifactBaseId is not null ? "<span>Level " + E(item.ArtifactLevel is { } level ? N(level) : "undefined") + "</span>" : "") + "</div>" + LimitlessNote(item, limitless) +
             (artifact ? ArtBox("artifact-art", "is-goods") : "") +
             "<div class=\"spell-detail-cost\"><span>" + (item.ShopAvailable ? "Shop price" : "Shop availability") + "</span><strong>" +

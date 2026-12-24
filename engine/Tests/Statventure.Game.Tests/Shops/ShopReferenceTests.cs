@@ -335,7 +335,7 @@ public partial class ShopReferenceTests
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
     /// goods (a countdown now, GM6-26, shorter than the old line, and without capitals, GM6-67), why nothing can be sold at once, which the button says itself
     /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), what a
-    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75), and the
+    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75, GM6-78), what the rows call a consumable, and the
     /// line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, JsonElement state)
@@ -361,10 +361,27 @@ public partial class ShopReferenceTests
             var (over, badge) = (w.Q("#shop-detail .spell-detail-heading .eyebrow"), w.Q("#shop-detail .spell-badges > span:last-child"));
             Assert.Equal(("TRAP", "Trap"), (over.TextContent, badge.TextContent));
             (over.TextContent, badge.TextContent) = ("CONSUMABLE", "Consumable");
+            var line = w.Q("#shop-detail .spell-badges").NextElementSibling!;
+            Assert.Equal("Trap · 1 AP in battle", line.TextContent);
+            line.TextContent = "Consumable · 1 AP in combat";
         }
+        OldRows(w.Q("#shop-modal"));
         if (w.Q("#shop-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
     }
+
+    /// <summary>The rows say of a consumable what it is used as, as the pack does (GM6-77): the old words, "Consumable" alone, put back; how many rows had more.</summary>
+    internal static int OldRows(UiElement window)
+    {
+        var rows = window.Descendants().Where(e => e.HasAttribute("data-shop-entry")).SelectMany(row => row.Descendants().Where(e => e.Tag == "small")).SelectMany(e => e.Children.OfType<UiText>())
+            .Where(text => Used().IsMatch(text.Text)).ToList();
+        foreach (var text in rows)
+            text.Text = Used().Replace(text.Text, "Consumable");
+        return rows.Count;
+    }
+
+    [GeneratedRegex("Consumable · (Potion|Poison|Trap|Supplies)")]
+    private static partial Regex Used();
 
     /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5).</summary>
     const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; }";

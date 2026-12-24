@@ -73,9 +73,8 @@ static class ShopMarkup
     /// <summary>A row's button: <paramref name="attribute"/> says what it does, with <paramref name="value"/> to which entry.</summary>
     public static string Button(string attribute, string value, string text, bool off = false) => $"<button type=\"button\" {attribute}=\"{E(value)}\"{(off ? " disabled" : "")}>{E(text)}</button>";
 
-    /// <summary>The rarity, the category, the kind and a forged piece's level (<c>itemTypeMetadata</c>, 319).</summary>
-    static string Kind(GameItem item) => $"{RarityTag(item.Rarity)} {E(ItemRules.ItemCategoryLabel(item.Category))}" +
-        (item.Category is "weapon" or "armor" or "rune" ? $" · {E(ItemRules.ItemKindLabel(item))}{(item.ForgedSpec is { } spec ? $" · Lv {spec.Level}" : "")}" : "");
+    /// <summary>The rarity, the pack's words for the item (GM6-77: the old rows said only "Consumable" of one) and a forged piece's level (<c>itemTypeMetadata</c>, 319).</summary>
+    static string Kind(GameItem item) => $"{RarityTag(item.Rarity)} {E(string.Join(" · ", ItemRules.ItemWords(item)))}{(item.ForgedSpec is { } spec ? $" · Lv {spec.Level}" : "")}";
 
     /// <summary>A good on the shelf (<c>buyRow</c>, 415): its button says why it is off.</summary>
     public static string BuyRow(ShopEntry entry, ShopState state)

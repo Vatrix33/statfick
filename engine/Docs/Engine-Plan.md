@@ -5940,8 +5940,13 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   root can't write (`SavingViewTests`, `ApplicationCrashTests`, `PickerScreenTests`). Run in parts made from the assemblies' own lists of tests and checked against them at the end: every class
   ran. (That commit's message speaks of an earlier run, which left out `Render3D` and 17 of the game's newer classes.) Not run on a GPU or on Windows.
   The battles', the towns' and the game's parts of `end-to-end.sh` on a development build of it: all checks held. The packaged program not (publishing needs a download the network refuses).
+- **Both whole suites with the user's answers in (2026-12-24, the same cloud session, on lavapipe):** the engine's 11,832 tests at `23067a00`, five failed: four of this machine's known ones, and `WindowDropTests`
+  once ("GLFW could not start": Xvfb started itself anew, `Docs/Notes.md`; three of three passed after it). The game's 3,925 at `2fb2f1d5` (the list has 3,913: one line of it is 13 cases), two failed, both known. After
+  them, on their own: the engine's tests that read the packs and show the game in the editor (402), and those of GM6-77 to GM6-79 (373), all passed. The battles', the towns' and the game's parts of `end-to-end.sh` on a
+  development build at `78d0df1b`: 114 of 114. Not run on a GPU or on Windows; the packaged program not.
 - **The chosen looks and sounds on: GM5 steps D1 and D5, GM6 step C7 (2026-12-24, the same cloud session).** A battle's blows, Burning, Steam and falls are drawn on paper, its 33 sounds and the towns' five are in
   `audio.pak`; a reforge has the forge's sound, a shop is entered and left by its door. `Docs/Game/Combat.md`, "Step D1", "Step D5"; `Docs/Game/Towns.md`, "Step C7"; `Docs/Audio.md`, "The game's sound effects".
+- **Three more words (2026-12-24, asked at once, each as recommended):** the shops' rows call a consumable what the pack does (GM6-77), a trap's line begins with "Trap" (GM6-78), an artifact's badge once in the pack too (GM6-79).
 - **The statuses and the reactions, seen (2026-12-24, a page with all twenty-four): "All good & recommended".** GM5's D3 and D4 are approved as drawn; each stack adds to its drawing (GM5-136), fire and lightning
   that reach others fly to both sides (GM5-137), a frozen fighter goes on breathing (GM5-138). `Docs/Game/Combat.md`, "Steps D3 and D4".
 - **Fifteen small questions (2026-12-24, a page): "All as built, except: GM5-124 b; GM5-133 b; GM6-74 b; GM6-75 b."** The faces in the turn list look as both sides stand on the stage, everybody of one name is

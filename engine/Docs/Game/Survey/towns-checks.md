@@ -303,3 +303,6 @@ A test without a class belongs to the class named before it, or its name is the 
 | GM6-P13 | the Magic Tower draws too | built and held | OldStockTests |
 | GM6-74 | a word once in the pack's and the catalogue's rows | built and held | AWordIsSaidOnce, ThePackAndTheCatalogueSayTheSameWords |
 | GM6-75 | "Trap" and "Supplies" in the details | built and held | AConsumablesKindIsItsUse, EveryConsumableIsTheOldItemWithItsDetails |
+| GM6-77 | the pack's words in the shops' rows | built and held | TheRowsSayWhatThePackSays |
+| GM6-78 | "Trap · 1 AP in battle", "Supplies · …" | built and held | EveryConsumableIsTheOldItemWithItsDetails |
+| GM6-79 | an artifact's badge once in the pack | built and held | TheDetailsAreTheOldOnes, AnItemHasOnePictureInItsDetails |

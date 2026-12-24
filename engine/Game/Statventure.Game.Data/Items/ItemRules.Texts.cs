@@ -64,7 +64,7 @@ public sealed partial class ItemRules
     };
 
     /// <summary>
-    /// What a row of the pack and of the catalogue calls an item: its category and its kind, or the one word both are ("Ingredient",
+    /// What a row of the pack, the catalogue and the shops calls an item: its category and its kind, or the one word both are ("Ingredient",
     /// "Artifact", "Key Item"; GM6-74: the old rows said it twice).
     /// </summary>
     public static IReadOnlyList<string> ItemWords(GameItem item)
@@ -85,13 +85,13 @@ public sealed partial class ItemRules
         _ => "Supplies",
     };
 
-    /// <summary>How a consumable is used, its details' first line (4497–4500).</summary>
+    /// <summary>How a consumable is used, its details' first line (4497–4500), which begins with what it is called (GM6-78: the old one said "Consumable" of a trap, "Travel consumable" of Camping Supplies).</summary>
     public static string ConsumableUsage(ItemConsumable consumable) => consumable.Use switch
     {
-        ItemConsumable.Camp => "Travel consumable · Used from the regional map",
+        ItemConsumable.Camp => "Supplies · Used from the regional map",
         ItemConsumable.Poison => $"Poison · thrown at {(consumable.Effects.Any(e => e.Recipient == AppliedEffect.AllEnemies) ? "every enemy" : "an enemy")} · 1 AP in battle · half strength on bosses",
         ItemConsumable.Potion => "Potion · drink it or hand it to an ally · 1 AP in battle" + (consumable.OutsideBattle ? " · also outside battle, from your pack" : ""),
-        _ => "Consumable · 1 AP in combat",
+        _ => "Trap · 1 AP in battle",
     };
 
     /// <summary>The old <c>isMasterworkEquipment</c> (3754–3756): a masterwork weapon, armour or artifact.</summary>

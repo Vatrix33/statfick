@@ -29,7 +29,7 @@ public class ConsumableTextsTests
     /// <summary>
     /// Every consumable is the old game's item (its name, rarity, price, category and labels; in the shops, sold by the hero for
     /// half) with the old details; the three cures' with GM6-12's description and without "also outside battle, from your pack", a
-    /// trap's and Camping Supplies' with what they are in place of "Consumable", over the name and as the badge (GM6-75).
+    /// trap's and Camping Supplies' with what they are in place of "Consumable", over the name, as the badge (GM6-75) and in the line under it (GM6-78).
     /// </summary>
     [Fact]
     public void EveryConsumableIsTheOldItemWithItsDetails()
@@ -51,7 +51,14 @@ public class ConsumableTextsTests
             {
                 var kind = id == "consumable-camping-supplies" ? "Supplies" : "Trap";
                 Assert.Equal(["CONSUMABLE", "Consumable"], expected.Where(text => text.Equals("Consumable", StringComparison.OrdinalIgnoreCase)));
-                expected = [.. expected.Select(text => text switch { "Consumable" => kind, "CONSUMABLE" => kind.ToUpperInvariant(), _ => text })];
+                expected = [.. expected.Select(text => text switch
+                {
+                    "Consumable" => kind,
+                    "CONSUMABLE" => kind.ToUpperInvariant(),
+                    "Consumable · 1 AP in combat" => "Trap · 1 AP in battle",
+                    "Travel consumable · Used from the regional map" => "Supplies · Used from the regional map",
+                    _ => text,
+                })];
                 named.Add(kind);
             }
             Assert.Equal(expected, Details(id));

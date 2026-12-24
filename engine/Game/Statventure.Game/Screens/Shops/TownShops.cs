@@ -168,7 +168,6 @@ public sealed class TownShops
         var place = Place!;
         var pack = new InventoryState(rules.Items, hero, rules.Context, _parts.Settings.DevMode)
         {
-            ArtifactBadgeOnce = true,
             SettlementName = (_, id) => id == place.Settlement.Id ? place.Name : null,
         };
         return new(Bonuses is { } given ? pack with { Bonuses = given } : pack, rules.Trade);
