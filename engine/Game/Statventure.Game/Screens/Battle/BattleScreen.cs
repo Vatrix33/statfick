@@ -5,6 +5,7 @@ using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Screens.Sheet;
 using Statventure.Game.Session;
+using Statventure.Game.Settings;
 using Statventure.Packs;
 using Statventure.UI.Dom;
 
@@ -25,9 +26,9 @@ using Battle = Data.Battles.Battle;
 /// (GM5-53, <see cref="BattleTexts.Call"/>); the question's and the result's windows open only over this page, with no other open.</para>
 /// <para><b>The stage</b> (<see cref="BattleStage"/>, step C4) shows what happened after the fact, one beat after another; the next
 /// enemy's action and the windows wait until it rests. Its log (<see cref="BattleLog"/>, step C3) tells each part as it is shown.
-/// <b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order; the stage's
-/// <see cref="BattleStage.Pace"/> is the settings' (C5), its show's <see cref="BattleShow.Cued"/> the effects' and the sounds'
-/// (D1–D5). The windows are in BattleScreen.Windows.cs.</para>
+/// How fast it all goes is the settings' (step C5, <see cref="ApplyPace"/>), "Speed up" the stage's own button.
+/// <b>For the next steps:</b> <see cref="Happened"/> tells what the rules reported, in order; the show's
+/// <see cref="BattleShow.Cued"/> is the effects' and the sounds' (D1–D5). The windows are in BattleScreen.Windows.cs.</para>
 /// </summary>
 public sealed partial class BattleScreen : IGameScreen
 {
@@ -42,6 +43,9 @@ public sealed partial class BattleScreen : IGameScreen
 
     /// <summary>The body's class while the battle shows: the sheet's page is hidden by it (game.css).</summary>
     public const string ViewClass = "in-combat-view";
+
+    /// <summary>The body's class without combat animations: nothing of the battle's page and windows moves by it (game.css).</summary>
+    public const string StillClass = "combat-animations-off";
 
     GameParts? _parts;
     UiDocument? _document;
@@ -90,8 +94,6 @@ public sealed partial class BattleScreen : IGameScreen
             if (cue.Kind == CueKind.Shows)
                 _log.Show(beat.Parts[cue.Part].Events);
         };
-        // The rest of its lines first: what comes next has lines of its own.
-        _stage.Rested += _log.ShowAll;
         _stage.Rested += GoOn;
         var field = Q("#battle-field");
         _turns = Q("#battle-turn-list");
@@ -110,12 +112,38 @@ public sealed partial class BattleScreen : IGameScreen
             Choose(e);
         });
         AttachWindows();
+        Q("#battle-speed").AddEventListener("click", _ =>
+            parts.Settings.BattleSpeed = parts.Settings.BattleSpeed == BattleSpeed.Instant ? BattleSpeed.Normal : BattleSpeed.Instant);
+        ApplyPace();
+        parts.Settings.Changed += key =>
+        {
+            if (key is not (SettingKey.BattlePace or SettingKey.CombatAnimations or SettingKey.BattleSpeed))
+                return;
+            ApplyPace();
+            // An enemy that waits to act begins again, at the new pace.
+            GoOn();
+        };
         ui.Commands.Register(OpenCommand, _ => Show(), () => Now is not null);
         ui.Commands.Register(SetupCommand, _ => OpenSetup(), () => parts.Session.Current is not null && parts.Settings.DevMode);
         parts.Session.BattleChanged += Changed;
         parts.Session.Closed += Hide;
         // What waited for the last window to close.
         ui.Windows.Closed += _ => AskThePlayer();
+    }
+
+    // The settings' pace on the stage, and on its button.
+    void ApplyPace()
+    {
+        var settings = _parts!.Settings;
+        var fast = settings.BattleSpeed == BattleSpeed.Instant;
+        var pace = _stage!.Pace;
+        (pace.Slow, pace.Still, pace.Fast) = (settings.BattlePace == BattlePace.Slow, !settings.CombatAnimations, fast);
+        _document!.Body.ToggleClass(StillClass, pace.Still);
+        var button = Q("#battle-speed");
+        button.ToggleClass("is-on", fast);
+        button.SetAttribute("aria-pressed", fast ? "true" : "false");
+        button.SetAttribute("title", fast ? "Speed up is on: animations are skipped" : "Speed up: skip battle animations");
+        _stage.ShowPace();
     }
 
     UiElement Q(string selector) => _document!.QuerySelector(selector) ?? throw new InvalidOperationException($"the battle has no {selector}");
@@ -226,11 +254,9 @@ public sealed partial class BattleScreen : IGameScreen
         _begins = events.Any(e => e is TurnBegan);
         _parts!.Session.SaveBattle();
         Happened?.Invoke(battle, events);
-        // The lines are made first; the stage shows them.
+        // The lines wait for the stage. (Every action has a beat; a line of what has nothing to be seen comes with the next part shown.)
         _log!.Take(battle, events);
         _stage!.Report(battle, events);
-        if (_stage.Idle)
-            _log.ShowAll();
         if (battle.Outcome is not null)
             Log.Info("Battle", BattleTexts.Result(battle, _escapeChance));
         Render();

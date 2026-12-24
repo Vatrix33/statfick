@@ -12,8 +12,7 @@ using Battle = Data.Battles.Battle;
 /// <summary>
 /// The battle's document (GM5 step C2; Docs/Game/Combat.md): the old page's markup (<c>old-game/index.html</c>,
 /// <c>#combat-view</c> and the <c>#combat-…</c> windows) with its stage view alone (GM5-1), so <c>game.css</c> draws it as
-/// the old page. The log puts itself into <c>#battle-stage</c> (<see cref="BattleLog"/>). <b>Left out until its step:</b> "Speed up"
-/// (<c>#battle-speed</c> before the banner, C5).
+/// the old page. The log puts itself into <c>#battle-stage</c> (<see cref="BattleLog"/>).
 /// </summary>
 static class BattleMarkup
 {
@@ -26,6 +25,7 @@ static class BattleMarkup
             <div class="battle-field" id="battle-field"></div>
             <div class="battle-fx" id="battle-fx" aria-hidden="true"></div>
             <aside class="battle-turns" aria-labelledby="battle-turns-title"><p class="battle-turns-title" id="battle-turns-title">Turn order</p><ol id="battle-turn-list"></ol></aside>
+            <button id="battle-speed" class="battle-speed" type="button" aria-pressed="false" title="Speed up: skip battle animations"><span aria-hidden="true">»</span><span class="battle-speed-label">Speed up</span></button>
             <p class="battle-banner" id="battle-banner" aria-hidden="true"></p>
           </section>
           <p id="combat-turn-status" class="combat-turn-status" role="status"></p>

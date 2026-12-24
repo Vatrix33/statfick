@@ -40,6 +40,8 @@ what it holds).
 GM6's day in a town (GM6 step D1, `town_runs`): on a per-user folder of its own, a human hero with money and arms buys at
 every shop, sells a favorite after being asked, has the worn sword reforged, learns a recipe, brews a potion and drinks it,
 begins a battle over an open shop, and is opened again with the same purse and pack (`town_runs` says what it holds).
+GM5's battles (GM5 step C5, `battle_runs`): on a per-user folder of its own, a human hero made strong and quick in Dev Mode wins a
+battle with one blow and runs from another, each to its last window; what was won is there when the hero is opened again.
 """
 import datetime
 import json
@@ -78,7 +80,7 @@ LOADED_STRIPE = (0x9c, 0xbc, 0xa1)
 OFF_STRIPE = (0xa8, 0x97, 0x7a)
 LEFT_OUT_STRIPE = (0xb0, 0x3a, 0x2e)
 STRIPE_RUN = 60                     # a stripe's least height (px): a row is taller; nothing else on the screen is a bar of those colours
-FIRST_VALUES = "master 100%, music 100%, effects 60%, theme Dark, zoom 100%, full screen off, Dev Mode off"  # Q22, GM1-4, GM1-12
+FIRST_VALUES = "master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, theme Dark, zoom 100%, full screen off, Dev Mode off"  # Q22, GM1-4, GM1-12
 FORWARDED = "Stat Fick is already running for this player: its window was asked to come forward."
 # What the game's test makes (PlayerFolderTests): the character, its slot, the setting, the files.
 CHARACTER, SLOT, CHARACTER_FILE, ODD_MOD = "Ser Alrik", "ser-alrik", "stat-fick-character.json", "odd-charms.pak"
@@ -324,8 +326,9 @@ def light_text(found):
 
 def window_over_start(found):
     """A window of the game's over the start screen (the settings screen, About): the page darkened by its backdrop over
-    half the picture, the dialog's ground over a twelfth (the start screen alone: 11 % that dark)."""
-    return share(found, lambda c: max(c) <= DARKENED) > 0.5 and share(found, lambda c: near(c, ABOUT_GROUND)) > 0.08
+    nearly half the picture (About in the game's own 1440 x 950, as under Xvfb: 49.97 %), the dialog's ground over a twelfth
+    (the start screen alone: 11 % that dark)."""
+    return share(found, lambda c: max(c) <= DARKENED) > 0.45 and share(found, lambda c: near(c, ABOUT_GROUND)) > 0.08
 
 
 def stripes(path, colour):
@@ -1410,6 +1413,73 @@ def town_runs(flow, p):
     no_warnings(flow, name, log)
 
 
+def experience(words):
+    """The EXP in what a battle's end says, "… 15 EXP earned. …"."""
+    found = re.search(r"(\d+) EXP earned\.", words)
+    return int(found.group(1)) if found else None
+
+
+def battle_runs(flow, p):
+    """GM5's battles (Docs/Game/Combat.md, "How it works", steps C2 to C5), on a per-user folder of its own. A battle's course is
+    drawn, so the hero's Strength, Dexterity and Speed are set so high in Dev Mode that chance has no say (at 900 a blow
+    still misses one time in twenty): every blow hits and kills a goblin, the hero acts first, and running succeeds (100 %). A human hero made. Dev Mode's test
+    against a goblin, begun from the sheet's Combat tool: "Speed up" switched on, one attack, the victory, its
+    window's items kept, the sheet back. Opened again: the hero with the EXP, the money and the items won, and "Speed up"
+    still on, so a second battle, against four goblins, needs no waiting: run from, the result's window closed, nothing won
+    and nothing lost."""
+    h = Heroes(flow, p, "battle-player")
+    name = "the battles' hero: made"
+    steps = name_steps("Battle Hero") + ['click=.races-strip-item[data-race="human"]', "click=#races-choose", "click=#maker-begin"]
+    log = h.run(name, ["--run", "new-character"] + do(*steps))
+    given(flow, name, log, steps)
+    # (The page small, so that all of the sheet is in the window: a click doesn't scroll. The keyboard chooses the enemy:
+    # Goblin is the list's fifth.)
+    h.settings(devMode=True, zoomLevel=-5)
+    name = "a battle won"
+    against = ["click=#combat-open-button"] + ["key=ArrowDown"] * 4
+    steps = [step for stat in ("strength", "dexterity", "speed") for step in (f"click=#stat-{stat}", "key=Control+a", "type=99999", "key=Tab")] + against + [
+        "click=#combat-start", "click=#battle-speed", 'click=[data-action="attack"]', "click=#combat-loot-keep", "click=#inventory-open-button"]
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    sheet, fight = messages(log, "Sheet"), [m for m in messages(log, "Battle") if " on the stage: " not in m]
+    earned, found = experience(fight[-1]) if fight else None, silver(fight[-1].split("earned.")[-1]) if fight else 0
+    flow.check(f"{name}: Strength, Dexterity and Speed set to 99999 (the log)", bool(sheet) and "; STR 99999 " in sheet[-1] and " DEX 99999 " in sheet[-1] and " SPD 99999 " in sheet[-1],
+               sheet[-1][:160] if sheet else "")
+    won = flow.check(f"{name}: a goblin met and felled with one blow, EXP and money for it (the log)",
+                     len(fight) == 2 and fight[0] == "Battle Hero against 1 × Goblin" and fight[1].startswith("Victory — all enemies defeated. ")
+                     and earned is not None and found > 0, " | ".join(fight))
+    flow.check(f"{name}: both fighters' figures on the stage (the log)", len([m for m in messages(log, "Battle") if " on the stage: " in m]) == 2,
+               " | ".join(messages(log, "Battle")))
+    in_order(flow, name, log, "each step before what it set off, the sheet's tools usable again after the rewards", [
+        "--do click #combat-open-button", "--do click #combat-start", "Battle Hero against 1 × Goblin", '--do click [data-action="attack"]', "Victory",
+        "--do click #combat-loot-keep", "--do click #inventory-open-button", "the inventory opened: "])
+    kept = json.load(open(os.path.join(h.player, "settings.json"), encoding="utf-8")).get("battleSpeed")
+    flow.check(f"{name}: \"Speed up\" kept in settings.json", kept == "instant", str(kept))
+    no_warnings(flow, name, log)
+    if not won:
+        return
+
+    # Opened again; four goblins, and away.
+    name = "a battle run from"
+    steps = against + ["key=Tab", "key=Control+a", "type=4", "click=#combat-start", 'click=[data-action="run"]', "click=#combat-result-continue",
+                       "click=#inventory-open-button"]
+    log = h.run(name, ["--run", "continue"] + do(*steps))
+    given(flow, name, log, steps)
+    shown, fight = messages(log, "Sheet"), [m for m in messages(log, "Battle") if " on the stage: " not in m]
+    flow.check(f"{name}: the hero as the won battle left it, with its {earned} EXP (the log)", bool(shown) and f"; level 1, EXP {earned}, " in shown[0], shown[0][:160] if shown else "")
+    flow.check(f"{name}: four goblins met, the hero away (the log)",
+               fight == ["Battle Hero against 4 × Goblin", "Escaped — you fled the battle (100% chance)."], " | ".join(fight))
+    no_warnings(flow, name, log)
+
+    name = "the battles' hero continued"
+    log = h.run(name, ["--run", "continue", "--run", "open-shop=general"])
+    again = messages(log, "Sheet")
+    held, _ = town_visit(log, "General Store")
+    flow.check(f"{name}: the EXP and the money of the one battle won, nothing of the other (the log)",
+               bool(again) and f"; level 1, EXP {earned}, " in again[0] and held == silver("5 Gold") + found, f"{held} | {again[0][:160] if again else ''}")
+    no_warnings(flow, name, log)
+
+
 def rotation(flow, p):
     """Each program started until it has run RUNS times (the game has by now): at its 10th and 11th run `start` checks
     the logs kept."""
@@ -1487,7 +1557,8 @@ def main(argv):
                        ("the logs kept", lambda: rotation(flow, p)),
                        ("the new hero's flow", lambda: hero_runs(flow, p, build, logs)),
                        ("the forge and the equip", lambda: gear_runs(flow, p)),
-                       ("a day in a town", lambda: town_runs(flow, p))):
+                       ("a day in a town", lambda: town_runs(flow, p)),
+                       ("the battles", lambda: battle_runs(flow, p))):
         try:
             call()
         except Exception as error:  # noqa: BLE001 (any of the flow's own problems is reported, not raised)

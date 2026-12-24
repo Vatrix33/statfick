@@ -51,9 +51,10 @@ public class GameSettingsTests
     /// <summary>Every value of the settings, to compare two at once.</summary>
     static object Values(GameSettings s) =>
         (s.MasterVolume, s.MusicVolume, s.EffectsVolume, s.Theme, s.ZoomLevel, s.Fullscreen, s.Window, s.DevMode, s.LastCharacter,
-            string.Join(",", new[] { "a.pak", "b.pak", "c.pak", "d.pak" }.Where(m => !s.IsModOn(m))), string.Join(",", s.RecentPlaces));
+            string.Join(",", new[] { "a.pak", "b.pak", "c.pak", "d.pak" }.Where(m => !s.IsModOn(m))), string.Join(",", s.RecentPlaces),
+            (s.BattlePace, s.CombatAnimations, s.BattleSpeed));
 
-    static readonly object FirstStart = (1.0, 1.0, 0.6, GameTheme.Dark, 0.0, false, (WindowState?)null, false, (string?)null, "", "");
+    static readonly object FirstStart = (1.0, 1.0, 0.6, GameTheme.Dark, 0.0, false, (WindowState?)null, false, (string?)null, "", "", (BattlePace.Fast, true, BattleSpeed.Normal));
 
     [Fact]
     public void AFirstStartHasTheDesignsDefaultsAndWritesNothing()
@@ -61,7 +62,8 @@ public class GameSettingsTests
         using var folder = new Folder();
         var settings = folder.Load();
         // Q22: effects at 60 %, the master and music volumes at 100 %; zoom 100 %, windowed, the window never kept;
-        // dark (GM1-4); Dev Mode off (GM1-12); no last character; every mod on; no recent places.
+        // dark (GM1-4); Dev Mode off (GM1-12); no last character; every mod on; no recent places; a battle quick, animated, at its
+        // own speed (the old settings').
         Assert.Equal(FirstStart, Values(settings));
         Assert.Equal((1.0, 1.0, 0.6), (GameSettings.FirstMasterVolume, GameSettings.FirstMusicVolume, GameSettings.FirstEffectsVolume));
         Assert.True(settings.IsModOn("anything.pak"));
@@ -83,7 +85,10 @@ public class GameSettingsTests
           "devMode": true,
           "lastCharacter": "ser-alrik",
           "mods": { "a.pak": { "on": false }, "b.pak": { "on": true }, "c.pak": { }, "d.pak": { "on": false } },
-          "recentPlaces": [ "/srv/one", "/srv/two" ]
+          "recentPlaces": [ "/srv/one", "/srv/two" ],
+          "battlePace": "slow",
+          "combatAnimations": false,
+          "battleSpeed": "instant"
         }
         """;
 
@@ -93,7 +98,8 @@ public class GameSettingsTests
         using var folder = new Folder();
         folder.Write(EveryKey);
         var log = GameTesting.CaptureLog(() => Assert.Equal(
-            (0.25, 0.0, 1.0, GameTheme.Light, -1.5, true, (WindowState?)new WindowState(1000, 700, true), true, (string?)"ser-alrik", "a.pak,d.pak", "/srv/one,/srv/two"),
+            (0.25, 0.0, 1.0, GameTheme.Light, -1.5, true, (WindowState?)new WindowState(1000, 700, true), true, (string?)"ser-alrik", "a.pak,d.pak", "/srv/one,/srv/two",
+                (BattlePace.Slow, false, BattleSpeed.Instant)),
             Values(folder.Load())));
         Assert.Empty(log);
         Assert.Equal(new SettingsSnapshot(new WindowState(1000, 700, true), true, new HashSet<string> { "a.pak", "d.pak" }), GameSettings.Peek(folder.Path));
@@ -122,6 +128,11 @@ public class GameSettingsTests
         { "mods", "{ \"a.pak\": false }" },
         { "recentPlaces", "\"/srv\"" },
         { "recentPlaces", "[ 1 ]" },
+        { "battlePace", "\"slower\"" },
+        { "battlePace", "true" },
+        { "combatAnimations", "\"off\"" },
+        { "battleSpeed", "2" },
+        { "battleSpeed", "\"slow\"" },
     };
 
     [Theory]
@@ -145,7 +156,8 @@ public class GameSettingsTests
         (key == "masterVolume" ? 1.0 : 0.25, key == "musicVolume" ? 1.0 : 0.0, key == "effectsVolume" ? 0.6 : 1.0,
             key == "theme" ? GameTheme.Dark : GameTheme.Light, key == "zoomLevel" ? 0.0 : -1.5, key != "fullscreen",
             key == "window" ? null : (WindowState?)new WindowState(1000, 700, true), key != "devMode", key == "lastCharacter" ? null : (string?)"ser-alrik",
-            key == "mods" ? "" : "a.pak,d.pak", key == "recentPlaces" ? "" : "/srv/one,/srv/two");
+            key == "mods" ? "" : "a.pak,d.pak", key == "recentPlaces" ? "" : "/srv/one,/srv/two",
+            (key == "battlePace" ? BattlePace.Fast : BattlePace.Slow, key == "combatAnimations", key == "battleSpeed" ? BattleSpeed.Normal : BattleSpeed.Instant));
 
     /// <summary>Each key with a value of the right type outside its range.</summary>
     public static TheoryData<string, string, string> OutOfRange => new()
@@ -220,14 +232,14 @@ public class GameSettingsTests
     public void UnknownKeysAreKeptAndAChangedValueWritesOnlyItsKey()
     {
         using var folder = new Folder();
-        folder.Write("""{ "battlePace": "slow", "version": 1, "future": { "x": [1, 2] }, "theme": "dark" }""");
+        folder.Write("""{ "battleUi": "classic", "version": 1, "future": { "x": [1, 2] }, "theme": "dark" }""");
         var settings = folder.Load();
         settings.Theme = GameTheme.Light;
         settings.MasterVolume = 0.5;
         Assert.Equal("""
             {
               "version": 1,
-              "battlePace": "slow",
+              "battleUi": "classic",
               "future": {
                 "x": [
                   1,
@@ -259,6 +271,9 @@ public class GameSettingsTests
         settings.LastCharacter = "ser-alrik";
         settings.SetModOn("ember-rite.pak", false);
         settings.AddRecentPlace("/srv/saves");
+        settings.BattlePace = BattlePace.Slow;
+        settings.CombatAnimations = false;
+        settings.BattleSpeed = BattleSpeed.Instant;
         Assert.Equal(Enum.GetValues<SettingKey>(), changes);
         Assert.Equal("""
             {
@@ -283,12 +298,16 @@ public class GameSettingsTests
               },
               "recentPlaces": [
                 "/srv/saves"
-              ]
+              ],
+              "battlePace": "slow",
+              "combatAnimations": false,
+              "battleSpeed": "instant"
             }
 
             """, folder.Text());
         // Read back: every value as set.
-        Assert.Equal((0.5, 0.25, 0.75, GameTheme.Light, 1.5, true, (WindowState?)new WindowState(1200, 900, true), true, (string?)"ser-alrik", "", "/srv/saves"),
+        Assert.Equal((0.5, 0.25, 0.75, GameTheme.Light, 1.5, true, (WindowState?)new WindowState(1200, 900, true), true, (string?)"ser-alrik", "", "/srv/saves",
+                (BattlePace.Slow, false, BattleSpeed.Instant)),
             Values(folder.Load()));
         Assert.False(folder.Load().IsModOn("ember-rite.pak"));
     }
@@ -309,6 +328,9 @@ public class GameSettingsTests
         settings.DevMode = false;
         settings.LastCharacter = null;
         settings.SetModOn("ember-rite.pak", true);
+        settings.BattlePace = BattlePace.Fast;
+        settings.CombatAnimations = true;
+        settings.BattleSpeed = BattleSpeed.Normal;
         Assert.Empty(changes);
         folder.Storage.Flush();
         Assert.False(File.Exists(folder.File));
@@ -343,6 +365,8 @@ public class GameSettingsTests
         foreach (var level in new[] { 0.25, 9, -8, GameSettings.MaxZoomLevel - 0.25, double.NaN, double.PositiveInfinity })
             Assert.Throws<ArgumentOutOfRangeException>(() => settings.ZoomLevel = level);
         Assert.Throws<ArgumentOutOfRangeException>(() => settings.Theme = (GameTheme)7);
+        Assert.Throws<ArgumentOutOfRangeException>(() => settings.BattlePace = (BattlePace)2);
+        Assert.Throws<ArgumentOutOfRangeException>(() => settings.BattleSpeed = (BattleSpeed)2);
         Assert.Throws<ArgumentException>(() => settings.LastCharacter = "Ser Alrik");
         Assert.Throws<ArgumentException>(() => settings.LastCharacter = "");
         Assert.Throws<ArgumentNullException>(() => settings.Window = null);

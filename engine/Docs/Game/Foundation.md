@@ -659,7 +659,7 @@ upgrade.
 - `lastCharacter`: the slot Continue opens, or absent.
 - `mods`: `{ "<file name>": { "on": false } }` for each mod switched off (Q3).
 - `recentPlaces`: the file picker's last ten folders (GM1-P15).
-- GM5 adds the battle settings (`battlePace`, `combatAnimations`, `battleSpeed`, the old names; no `battleUi`, since the 3D
+- The battle settings (GM5 step C5: `battlePace`, `combatAnimations`, `battleSpeed`, the old names; no `battleUi`, since the 3D
   stage is the only view, GM5-1).
 
 ### The program's flow
@@ -732,8 +732,8 @@ M9), Settings, Start screen (saves and goes back), the zoom's reset, in and out,
 music and effects volumes (what the music row says with no theme playing, Q15, is part of its captures), the theme (here
 only, Q6), the zoom, full screen, Dev Mode (off; what it unlocks said in a line), and the mods with their switches ("Mods"
 below; where a switch was changed this run the list says it takes effect at the next start, Q18). Every change applies at
-once, the mods' at the next start, and is written to `settings.json`. Its layout is shown as captures (GM1-8). The battle
-rows join it in GM5.
+once, the mods' at the next start, and is written to `settings.json`. Its layout is shown as captures (GM1-8). The battle's
+pace and animations stand after the volumes (GM5 step C5).
 
 **About** (Q20, from the start screen and the menu): a dialog in the game's parchment look holding the engine's credits
 (`Credits.Components`, BRUTAL's copyright line and `NOTICE.txt`, the pointer to `licenses/`, the program's version), the

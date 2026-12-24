@@ -119,7 +119,7 @@ sealed class BattleScreenFixtures : IGameScreenFixtures
             s.Press("#combat-sheet-button");
             s.H.Ui.Commands.Run(Game.Screens.Inventory.InventoryScreen.OpenCommand);
         }),
-        // The history pinned open, a line of every kind but the result's (step C3); the toasts are in the pictures of the stage.
+        // The history pinned open, a line of every kind but the result's (step C3); the toasts are in the pictures of the stage. "Speed up" is on (C5).
         Of("log", GameTheme.Dark, s =>
         {
             Company(s, [BattleScenes.Health]);
@@ -131,12 +131,18 @@ sealed class BattleScreenFixtures : IGameScreenFixtures
             ]);
             s.Screen.StageLog.ShowAll();
             s.Press("#battle-log-pin");
+            s.Press("#battle-speed");
         }, height: 1200),
     ];
 
     /// <summary>States without a picture, which differ from the others' by a few words: <see cref="BattleOldScreenTests"/> compares their layout with the old page's.</summary>
     public static IEnumerable<GameScreenFixture> WithoutPicture =>
     [
+        Of("fast", GameTheme.Dark, s =>
+        {
+            Two(s);
+            s.Press("#battle-speed");
+        }),
         Of("items-empty", GameTheme.Dark, s =>
         {
             Two(s);
