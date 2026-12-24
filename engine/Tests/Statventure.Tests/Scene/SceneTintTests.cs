@@ -25,12 +25,16 @@ public class SceneTintTests(GpuFixture gpu)
         var skeleton = new Skeleton(model.Data);
         var actor = new Actor(model, new Animator(new AnimationStack(skeleton)));
         actor.Items.Add(new ActorItem(sword, new Socket(skeleton, "socket.hand.R")));
+        scene.Root.Add("before").Instance(sword);
         scene.Root.Add("figure").Attach(actor);
         var beside = scene.Root.Add("beside").Instance(sword);
         scene.Refresh();
         var plain = view.Items.ToList();
-        Assert.Contains(plain, item => item.Mesh != plain[0].Mesh && item.Group == plain[0].Group);
-        var red = new Vector4(1, 0, 0, 1);
+        Assert.NotSame(actor, plain[0].Group);
+        Assert.NotSame(actor, plain[^1].Group);
+        Assert.True(plain.Where(item => item.Group == (object)actor).Select(item => item.Mesh).Distinct().Count() > 1);
+        // (Its own opacity doesn't count.)
+        var red = new Vector4(1, 0, 0, .5f);
 
         actor.Tint = (red, .5f);
         Assert.True(scene.Refresh());
@@ -45,7 +49,7 @@ public class SceneTintTests(GpuFixture gpu)
         }
         actor.Tint = (red, 1);
         scene.Refresh();
-        Assert.All(view.Items.Where(item => item.Group == (object)actor), item => Assert.True(Vector4.Distance(red, item.Color) < 1e-4f));
+        Assert.All(view.Items.Where(item => item.Group == (object)actor), item => Assert.True(Vector4.Distance(new(1, 0, 0, 1), item.Color) < 1e-4f));
         actor.Tint = default;
         Assert.True(scene.Refresh());
         Assert.Equal(plain.Select(item => (item.Color, item.Shadow)), view.Items.Select(item => (item.Color, item.Shadow)));
@@ -54,6 +58,7 @@ public class SceneTintTests(GpuFixture gpu)
         Assert.All(view.Items, item => Assert.True(item.CastsShadow));
         beside.CastsShadows = false;
         Assert.True(scene.Refresh());
-        Assert.All(view.Items, item => Assert.Equal(item.Group == (object)actor, item.CastsShadow));
+        Assert.False(view.Items[^1].CastsShadow);
+        Assert.All(view.Items.Where(item => item.Group == plain[0].Group || item.Group == (object)actor), item => Assert.True(item.CastsShadow));
     }
 }

@@ -174,7 +174,7 @@ def drawings():
     ]
 
     # A blow's force running outward, as light: a ring that grows thinner.
-    found["wave"] = [[shape("ring", *ring(radius, thick))] for radius, thick in ((16, 8), (28, 7), (37, 5), (43.5, 3), (48, 1.4))]
+    found["wave"] = [[shape("ring", *ring(radius, thick))] for radius, thick in ((16, 5), (28, 4.2), (37, 3.2), (43.5, 2.1), (48, 1.1))]
 
     # ---------- fire ----------
     def fire(lean, tall, wide, sway):

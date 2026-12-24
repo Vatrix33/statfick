@@ -127,6 +127,9 @@ public class StageEffectsTests(GpuFixture gpu)
         Assert.Empty(On(b, "player"));
         var effect = Assert.Single(Nodes(b));
         Assert.Equal((b.Figures.Scene.Root, place.Translation), (effect.Parent, effect.World.Translation));
+        // A drawing in the air throws no shadow.
+        Assert.All(effect.Descendants().SelectMany(node => node.Attachments).OfType<ModelInstance>().ToList(), model => Assert.False(model.CastsShadows));
+        Assert.Equal(6, effect.Descendants().SelectMany(node => node.Attachments).OfType<ModelInstance>().Count());
         // Each picture its tenth of a second, the second drawing's twice around from its own time on.
         List<int[]> seen = [];
         for (var frame = 0; frame < 49; frame++, b.H.Frame())
@@ -205,14 +208,16 @@ public class StageEffectsTests(GpuFixture gpu)
     [Fact]
     public void AStatusIsSeenOnItsFigureUntilItEndsAndComesAgainAndAgain()
     {
-        using var data = Data(("status-burning", Again(.5, Seen(), new StagePart.Sparks { Effect = Dust, Burst = 1, Place = new(0, 1, 0) }) with { Icon = new("three", Blue) }), ("status-burning-acts", Once(Seen())), ("lies", Again(1, Seen())));
+        using var data = Data(("status-burning", Again(.5, Seen(), new StagePart.Sparks { Effect = Dust, Burst = 1, Place = new(0, 1, 0) }) with { Icon = new("three", Blue) }), ("status-burning-acts", Once(Seen())), ("status-soaked", Again(.5, Seen())), ("lies", Again(1, Seen())));
         using var b = Fought(data);
         var burning = Status("burning");
         void Bears(string id, params TimedEffect[] effects) => b.S.Battle.Find(id)!.Effects = effects;
         Bears("enemy-1", burning);
-        Report(b, new EffectBegan("enemy-1", burning));
+        // (A blow at somebody else goes on after it.)
+        Report(b, [new EffectBegan("enemy-1", burning), .. Struck("player", "enemy-2")]);
         Until(b, () => b.Figures.Effects.Count > 0);
-        // It hangs on the figure's own place and goes where that goes.
+        // With its event, not only when the stage has come to rest. It hangs on the figure's own place and goes where that goes.
+        Assert.False(b.Stage.Idle);
         var figure = b.Figures.Of("enemy-1")!;
         Assert.Equal(figure.Ground, Assert.Single(Nodes(b)).Parent);
         // Its own icon stands where the plain one was, in its own colours, with the same words.
@@ -238,21 +243,36 @@ public class StageEffectsTests(GpuFixture gpu)
         Until(b, () => b.Figures.Effects.Count == 2);
         Assert.Equal(["status-burning", "status-burning-acts"], On(b, "enemy-1"));
         Until(b, () => b.Figures.Effects.Count == 1);
-        // Another cause's harm isn't the status's.
-        Report(b, new HpLost("enemy-1", 3, 0, "fire", Something, null));
-        Rest(b);
-        Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        // Another cause's harm isn't the status's: an item's, an effect's that is no status.
+        foreach (var cause in new[] { Something, new Cause(CauseKind.Effect, "thorns", "Thorns") })
+        {
+            Report(b, new HpLost("enemy-1", 3, 0, "fire", cause, null));
+            for (var i = 0; i < 30; i++, b.H.Frame())
+                Assert.Equal(["status-burning"], On(b, "enemy-1"));
+            Rest(b);
+        }
         // It ends with its event, however that comes.
         foreach (var end in new BattleEvent[] { new EffectEnded("enemy-1", burning), new EffectCured("enemy-1", burning, Something) })
         {
             Bears("enemy-1");
-            Report(b, end);
+            Report(b, [end, .. Struck("player", "enemy-2")]);
             Until(b, () => b.Figures.Effects.Count == 0);
+            Assert.False(b.Stage.Idle);
             Bears("enemy-1", burning);
             Report(b, new EffectBegan("enemy-1", burning));
             Rest(b);
             Assert.Equal(["status-burning"], On(b, "enemy-1"));
         }
+        // Another one stays.
+        Bears("enemy-1", burning, Status("soaked"));
+        Report(b, new EffectBegan("enemy-1", Status("soaked")));
+        Rest(b);
+        Assert.Equal(["status-burning", "status-soaked"], On(b, "enemy-1"));
+        Bears("enemy-1", Status("soaked"));
+        Report(b, new EffectEnded("enemy-1", burning));
+        Until(b, () => On(b, "enemy-1") is ["status-soaked"]);
+        Rest(b);
+        Assert.Equal(["status-soaked"], On(b, "enemy-1"));
         // What the battle knows counts at rest, whatever was reported.
         Bears("enemy-1");
         Bears("enemy-2", burning);
@@ -264,17 +284,27 @@ public class StageEffectsTests(GpuFixture gpu)
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         Hp(b, "player", 0);
         Report(b, new Fell("player", "enemy-1"));
-        Until(b, () => On(b, "player") is ["lies"]);
+        // (With the fall itself: before the stage rests.)
+        Until(b, () => On(b, "player").Contains("lies"));
+        Assert.Equal(["lies"], On(b, "player"));
+        Assert.False(b.Stage.Idle);
         Rest(b);
         Assert.Equal(["lies"], On(b, "player"));
         Hp(b, "player", 10);
         Bears("player");
         Report(b, new RoseAgain("player", 10, Something));
         Until(b, () => On(b, "player").Length == 0);
+        Assert.False(b.Stage.Idle);
         Hp(b, "enemy-2", 0);
         Report(b, new Fell("enemy-2", "player"));
         Rest(b);
         Assert.Empty(On(b, "enemy-2"));
+        // Whoever goes home takes along what hung on them.
+        Bears("player", burning);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Assert.Equal(["status-burning"], On(b, "player"));
+        b.Figures.Remove("player");
+        Assert.Empty(On(b, "player"));
         // The battle left, nothing is held.
         b.Figures.Clear();
         Assert.Equal(0, b.Figures.Effects.Count);
@@ -327,12 +357,22 @@ public class StageEffectsTests(GpuFixture gpu)
         Assert.Equal(["reaction-steam"], On(b, "enemy-2"));
         var name = Assert.Single(Qa(b, ".float-reaction"));
         Assert.Equal(("Steam", true), (name.TextContent, name.HasClass("manner-test")));
+        // Toward whoever did it, also from behind; without anybody else, the way the figure looks.
+        float At(string id) => b.Figures.Of(id)!.Place.At.X;
+        foreach (var (by, whom, toward) in new[] { ("enemy-1", "enemy-2", MathF.Sign(At("enemy-1") - At("enemy-2"))), ("enemy-2", "enemy-1", MathF.Sign(At("enemy-2") - At("enemy-1"))), ("enemy-1", "enemy-1", -1), ("player", "player", 1) })
+        {
+            Rest(b);
+            Until(b, () => b.Figures.Effects.Count == 0);
+            Report(b, new ElementsReacted(by, whom, new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0));
+            Until(b, () => b.Figures.Effects.Count > 0);
+            Assert.Equal(toward, MathF.Sign(Nodes(b)[0].Scale.X));
+        }
     }
 
     [Fact]
     public void WhoeverFallsAndFadesIsSeenToOnce()
     {
-        using var data = Data(("fall", Once(Seen())), ("fades", Once(Seen(every: .01))), ("lies", Again(1, Seen())));
+        using var data = Data(("fall", Once(Seen())), ("fades", Once(Seen(every: .05), new StagePart.Sparks { Effect = Dust, Burst = 3 })), ("lies", Again(1, Seen())));
         using var b = Fought(data);
         Hp(b, "enemy-1", 0);
         Report(b, new Fell("enemy-1", "player"));
@@ -351,6 +391,13 @@ public class StageEffectsTests(GpuFixture gpu)
         Hp(b, "enemy-2", 0);
         Report(b, new Fell("enemy-2", "player"));
         Until(b, () => On(b, "enemy-2") is ["fades"]);
+        // Its particles don't fade with the figure: they are in the picture under it too, and gone from there with it.
+        b.H.Frame();
+        Assert.NotEmpty(b.Figures.Rest!.Particles);
+        Assert.Equal(b.Figures.Scene!.View.Particles, b.Figures.Rest!.Particles);
+        Until(b, () => b.Figures.Of("enemy-2") is null);
+        b.H.Frame();
+        Assert.Empty(b.Figures.Rest!.Particles);
     }
 
     [Fact]
@@ -364,14 +411,16 @@ public class StageEffectsTests(GpuFixture gpu)
         Until(b, () => b.Figures.Effects.Count > 0);
         List<float> shares = [];
         for (var i = 0; i < 40; i++, b.H.Frame())
+        {
             shares.Add(TintOf(b, "enemy-1").Share);
+            Assert.Equal(0, TintOf(b, "enemy-2").Share);
+        }
         // It comes in a quarter of its time, stays, and goes in the last quarter.
         Assert.Equal(0, shares[4]);
         Assert.InRange(shares[9], .3f, .55f);
         Assert.Equal(.8f, shares[18], 3);
         Assert.InRange(shares[27], .2f, .5f);
         Assert.Equal(0, shares[32]);
-        Assert.Equal(0, TintOf(b, "enemy-2").Share);
         Rest(b);
         // Over a weaker one the stronger is seen, and then the weaker again.
         b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
@@ -387,6 +436,12 @@ public class StageEffectsTests(GpuFixture gpu)
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         b.H.Frame();
         Assert.Equal(0, TintOf(b, "enemy-1").Share);
+        // Also when the weaker one comes after it.
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
+        Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning"))]);
+        Until(b, () => b.Figures.Effects.Count == 2);
+        Assert.Equal(["hit", "status-burning"], On(b, "enemy-1"));
+        Until(b, () => TintOf(b, "enemy-1") is { Share: > .7f, Colour: { X: 1, Y: 1, Z: 1 } });
     }
 
     [Fact]

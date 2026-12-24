@@ -9,8 +9,6 @@ using Statventure.Scene;
 
 namespace Statventure.Game.Screens.Battle;
 
-using Battle = Data.Battles.Battle;
-
 /// <summary>
 /// What is seen on the stage of blows, statuses, reactions and falls (GM5 step D1): the one player of the data's
 /// <see cref="StageEffect"/>s. The show's cues say when (<see cref="Cued"/>), the event which one, by its entry's name
@@ -33,7 +31,7 @@ sealed class StageEffects : IDisposable
 
     /// <summary>
     /// The entries' names under the manner's folder: a blow, a critical one (each may have an entry for the way it is struck,
-    /// <c>hit-thrust</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts and when it
+    /// <c>hit-stab</c>, that goes before it), a miss; a fall, whoever fades away, a hero who lies there; a status while it lasts and when it
     /// hurts or heals; a reaction.
     /// </summary>
     public static class Moments
