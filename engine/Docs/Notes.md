@@ -197,6 +197,10 @@ The 43 MP3s in `Stats/music/` are not referenced by the game; music is composed 
   leaves, and a window opened in that moment fails ("GLFW could not start (no display?)", once in `WindowDropTests`). Opening and closing connections for 20 s: 19 of 654 refused without it, none of 261,938 with it.
 - 2026-12-24 (a cloud session): **a capture made while the machine is overloaded can come out spoilt**, and the capture script reports success all the same: `catalogue-searched-dark` at 1.65 came out once without its texts
   and its window (the committed picture is whole). Look at every picture captured under load, or let its painting test run on it, before it is committed.
+- 2026-12-24 (a cloud session): **Blender 5.2.0 runs in a cloud session** as PyPI's module: `python3.13 -m venv <dir>`, `<dir>/bin/pip install bpy==5.2.0` (382 MB), and for EEVEE and Freestyle `apt-get install libegl1 libegl-mesa0`
+  (Mesa paints on the CPU; "EGL_BAD_MATCH" lines are harmless). `$STATVENTURE_BLENDER` must be a program that takes Blender's arguments: a small starter that calls `bpy.ops.wm.read_factory_settings()`, sets `sys.argv` and
+  runs the script after `--python` (the module has no `-t`: as many threads as processors it is bound to). Tried with `make-blender-references.sh --out <folder> emblem-human`: the picture differs from the PC's by at most 8 of 255
+  (161 of 409,600 pixels by more than 2), 28 of the 34 test models are byte for byte the PC's, six differ in the last digits. So new models, pictures and samples can be made here; what is committed is made anew only on the PC.
 - 2026-11-11/12 (a cloud session, port task 12 designed in drafts): **getting data out of the old game's headless test
   client.** A `--script … --call=fn` run reports only pass or fail; to keep what the script measured, call
   `window.statFickDesktop.saveCharacter(JSON.stringify({ stats: {}, measure: data }))` (the test preload's save hook needs
