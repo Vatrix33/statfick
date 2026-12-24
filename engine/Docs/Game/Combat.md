@@ -199,7 +199,7 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-109 | A fallen hero | the colours leave them once the body lies (A), or turn pale and blue (B) | as before · half seen through | `stage-effects/<manner>/lies` | as built |
 | GM5-110 | What is seen when sped up | only what lasts, and a reaction's name | each blow's one still moment · nothing | `StageEffects.Cued` | as built |
 | GM5-111 | The number over the target's ▼ | covers it for a moment | it begins higher · ▼ goes while a number stands there | `BattleStage.Float` | as built |
-| GM5-112 | The battle's 33 sounds, chosen by ear on a page (`Battle-Sounds.md`) | silent until chosen | **A everywhere** (recommended) · other letters · none for some | `SoundNames.Battle` | **A everywhere** |
+| GM5-112 | The battle's 33 sounds, chosen by ear on a page | silent until chosen | **A everywhere** (recommended) · other letters · none for some | `SoundNames.Battle` | **A everywhere** |
 | GM5-113 | The twelve reactions' sounds (heard from GM7 on) | each its own | six pairs · left until GM7 | the patches | as built |
 | GM5-114 | A critical hit's sound | a layer over the weapon's own hit | a sound in its place | `BattleSounds.Of` | as built |
 | GM5-115 | Steps as somebody dashes in and lands back | both, very soft | the dash alone · none | `BattleSounds.Of` | as built |
@@ -210,9 +210,15 @@ all of them: "All as built, except: …", and for the pages with the looks and t
 | GM5-120 | Left and right | everything from the middle, as the interface | a little to the side where it happens | `BattleSounds` | as built |
 | GM5-121 | Victory's and Defeat's sound | .3 s after the banner, once the last one is down | with the banner | `BattleSounds` | as built |
 
+Two more, asked with the page of the seven new sounds (2026-12-24, "Take all recommended"; so candidate `a` for each: a guard's hollow knock, a cord that snaps, a rune that glows up and discharges, a pop of smoke):
+
+- **GM5-122 The traps' groups: "Gravity Well with the runes (Recommended)".** Iron jaw (`trap-sprung`): Spring Trap, Sentry Trap and any kind added later. Cord: Tripwire, Weighted Net. Rune: Spell Rune
+  Trap, Frost Glyph, Gravity Well. Smoke: Smoke Trap. (Not a low pull of its own for Gravity Well; not the iron jaw.)
+- **GM5-123 A guarded blow is a little louder than another, by its knock: "Leave it so (Recommended)",** as the critical's layer is. (Not the weapon's own hit half as loud under it.)
+
 **What the answers change**, in the order it is built; each gets its own test:
 
-1. **Looks and sounds on:** the drawn manner chosen, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
+1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
 2. **The log:** the enemy's name (GM5-97), numbers for every HP it gets back, gives or burns off (GM5-102). `Combat-Log.md` follows.
 3. **The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
 4. **Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
@@ -515,11 +521,11 @@ but for the GPU run.
 
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
-| **D1** | **Built 2026-12-24; chosen the same day: A, drawn (GM5-105), to be switched on.** Samples: one blow, one status, one reaction, a fall, on the plain stage | M | C4 | yes; the user judges |
+| **D1** | **Built 2026-12-24; chosen the same day: A, drawn (GM5-105), and on.** Samples: one blow, one status, one reaction, a fall, on the plain stage | M | C4 | yes; the user judges |
 | D2 | Hits, criticals, misses, arrows and flasks, Guard, Evade, Meditate, fleeing, traps, 22 masterworks | L | D1 | yes |
 | D3 | The twelve statuses on the figures and their icons | L | D1 | yes |
 | D4 | The twelve reactions | L | D1 | yes |
-| **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), to be put in** | L | C4 | made here, approved by ear on a real device |
+| **D5** | **Made and wired 2026-12-24: 87 candidates for 33 sounds, chosen the same day: `a` everywhere (GM5-112), and in the game** | L | C4 | made here, approved by ear on a real device |
 
 ### Wave E: the end
 
@@ -1582,15 +1588,15 @@ where more than half was asked; 45 % is asked now.
 
 Not run: the packaged game (`end-to-end.sh` whole), Windows, the user's PC, a GPU.
 
-### Step D1: the first looks (2026-12-24, waiting for the user's choice)
+### Step D1: the first looks (2026-12-24; chosen the same day: A, drawn)
 
-Four samples in two manners, on one page for the user: a blow (hit, critical, miss), a status (Burning), a reaction (Steam), a fall.
-**A, `ink`:** a blow is a drawing: paper, ink lines, a few plain colours, three or four pictures and gone. **B, `light`:** glow, sparks, soft smoke, a shaken
-stage. The page is made from the game's own frames (`BattleLooksFilms`, a sample harness: `STATVENTURE_BATTLE_LOOKS=<folder>`). **Nothing of it is on in the game:** `StageEffects.Chosen` is null. Switched on by naming a manner there (`"ink"`); the other manner's folder is then deleted.
+Four samples: a blow (hit, critical, miss), a status (Burning), a reaction (Steam), a fall. The user saw each in two manners on a page made from the game's own frames and chose **A, drawn**
+(GM5-105): a blow is a drawing, paper, ink lines, a few plain colours, three or four pictures and gone. (Not B, light: glow, sparks, soft smoke, a shaken stage; its data are gone, in the history at
+`d786b3ae`.) `BattleLooksFilms` makes such pages (`STATVENTURE_BATTLE_LOOKS=<folder>`), for the looks still to come.
 
 | Where | What it is |
 | --- | --- |
-| `Assets/Data/data/battle/stage-effects/<manner>/<name>` (`StageEffect`) | what is seen at one moment: parts, each from its own time on |
+| `Assets/Data/data/battle/stage-effects/<name>` (`StageEffect`) | what is seen at one moment: parts, each from its own time on |
 | `Assets/Data/data/battle/stage-drawings/<name>` (`StageDrawing`) | a drawing in a few pictures, each flat shapes as SVG paths; written by `Tools/Models/stage-drawings/draw.py`, or by hand |
 | `Screens/Battle/StageEffects` | the one player: which entry belongs to which moment, and its parts on the stage's clock |
 | `Screens/Battle/StageDrawings` | the drawings as flat models, lined with ink as the figures are |
@@ -1615,21 +1621,20 @@ said once in the log. One without parts shows nothing: so a mod silences a momen
 light, so patches of the far one would lie on the body. A drawing's thin tips need no care; an outline has no holes (a ring is two halves: `ring` in `draw.py`).
 
 **Changed elsewhere:** `Actor.Tint` (its metal's hard highlights lean with it), `ModelInstance.CastsShadows`, `SceneEmitter.EndStream` (a status that is over gives off nothing more), SVG path
-data with numbers after a `Z` or an arc cut off is refused (it hung, or ended in an index error); `BattleMarkup.Statuses` takes the icons once a manner is chosen.
+data with numbers after a `Z` or an arc cut off is refused (it hung, or ended in an index error); `BattleMarkup.Statuses` takes a status's own icon.
 
-**Still to do when a manner is chosen:** `[Kind]` on `StageEffect` and `StageDrawing` for the editor's New entry; the other manner's folder, its rules in `battle.css`
-(`manner-…`) and its drawings away.
+Both are kinds of the editor's ("Stage effect", "Stage drawing" in New entry).
 
 **Cost** (Release, CPU Vulkan, 1440 × 950, 16 fighters who all burn beside nobody burning): the player 0.015 to 0.03 ms a frame and 0.7 KB of garbage; the scene
-up to 0.5 ms more; drawing (1.9 s a frame there) 1 to 9 % more in A, 6 to 20 % in B. Not measured on a graphics card.
+up to 0.5 ms more; drawing (1.9 s a frame there) 1 to 9 % more. Not measured on a graphics card.
 
 **Checked:** `StageEffectsTests` (17), `StageDrawingsTests` (2), `StageEffectRecordTests` (5), `SceneTintTests` (1), the records' layouts and fixtures; 120 mutations, all
 noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of the records' checks, 8 of the engine). The looks themselves are judged by eye.
 **Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
 effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
-warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (two only after their tests were made stricter); that a battle asks for every sound with a patch can't show before there is one: `choose.sh` brings its test.
+warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (two only after their tests were made stricter); that a battle asks for every sound with a patch couldn't show before there was one; its test came with the sounds.
 
-### Step D5: the battle's sounds (2026-12-24; made and wired; chosen the same day: `a` everywhere)
+### Step D5: the battle's sounds (2026-12-24; chosen the same day: `a` everywhere)
 
 **The list.** One sound for each thing that happens on the stage, as few as say it; none for what has one (the buttons `ui-press`, the windows `ui-open` and `ui-close`, a refusal
 `ui-refused`):
@@ -1661,8 +1666,8 @@ sounds fall on the figures' moves; an `Actor`'s own sound table (`Actor.Sounds`,
 
 **The wiring** (`Screens/Battle/BattleSounds.cs`, one line in `BattleScreen.Attach`): `BattleSounds.Of(beat, cue, skipped, …)` gives a moment's sounds, `HitOf(weapon)` the group of a weapon (a
 mod's unknown one cuts, or pierces if it is a bow), the rest is when and how loud. `SoundNames.Battle` lists the thirty-three in the page's order; `SoundNames.BattleSilent` those the user
-wants none of. `GameUi.SoundNow(name, volume)` plays at once, past `GameSounds`' "one sound for each action": what happens on the stage isn't what the player did. **Until the
-patches are chosen the battle is silent**, without a word in the log (`SoundNames.BattleUnheard`: those of `Battle` that `All`, the sounds with a patch, doesn't have). `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
+wants none of. `GameUi.SoundNow(name, volume)` plays at once, past `GameSounds`' "one sound for each action": what happens on the stage isn't what the player did. A sound of `Battle` without a patch in
+`All` is left out without a word in the log (`SoundNames.BattleUnheard`): none today. `BeatTimes` knows two markers more (`death`'s `fall`, `stumble`'s `step`).
 
 **Thinning**, all in `BattleSounds` as named numbers:
 
@@ -1681,16 +1686,10 @@ so some short or low ones stay a little under their mark (the table): the mix ha
 peaks at −7.4 dBFS, −2.9 with effects at 100 %; only four at once at "Speed up", each many times over, at 100 % could touch the top. Hits vary by chance by ±5 % in pitch and ±10 % in loudness, a miss ±8 %, steps ±10 % and ±20 %, the others ±3 to 6 %.
 Most are over within .3 s; evade, fall, potion, flask, reactions, the beginning, the flight, meditate and the ends take longer, at most 1.2 s (the table).
 
-**The candidates**, 87, three for each sound and two for each reaction, each with what it is, its level and its measures: `Battle-Sounds.md`. `a` is the recommended one.
+**The patches** are the first of two or three candidates each, 87 in all, heard on a page (GM5-112); what each is, its level and its measures: `Docs/Audio.md`, "The game's sound effects". The others are in the
+history (`Docs/Game/Battle-Sounds.md` at `d786b3ae`; their files on the branch `claude/eloquent-planck-snimdz-wip`, `wip-d5-sounds/`).
 
-**Choosing is pasting the page's answer:** `choose.sh <checkout> 1a 2c 3a … 33a` ("17 none" is silent; `all=a` for those not named). It copies the patches to
-`Assets/Audio/effects/`, puts them into `SoundNames.All` (and "none" into `BattleSilent`), brings up to date the tests that count the sounds and say how long each may last, makes `audio.pak` and
-`data.pak`'s check file, renders them in Chromium as their fixtures' goldens, captures the editor's `preview-effect` again (its list gets longer) and runs the tests concerned. It commits nothing, and is meant to work with the towns' six
-(GM6 C7) in already or not. Tried from end to end once with A everywhere, then taken back: 326 of 326 tests in Statventure.Tests and 43 of 43 in Statventure.Game.Tests. A "none", other letters and the towns' six already in were tried
-only on copies of the source files, read and not built. By hand: the table of the chosen in `Docs/Audio.md`, "The game's sound effects", its counts there, and this entry.
-A sound the user wants otherwise ("like 2b but softer") is changed in its candidate's file first.
-
-**Checked.** Nobody has heard them. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: all 87 the same within Chromium's summing order (at most 1.2e-7). Spectrograms of all
+**Checked.** The user heard them on the page, nobody in a battle yet. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: all 87 the same within Chromium's summing order (at most 1.2e-7). Spectrograms of all
 looked at. By octave bands and envelope (the towns' measure) the recommended ones are at least as far apart as the nearest two of today's twenty (6.1); of all 87 the nearest pair of two different sounds is `hit-blunt-c` and `step-c` (5.3: wood on wood, 11 dB apart in loudness).
 `BattleSoundsTests` (14): each moment's sound and frame, what is silent, what is left when skipped, every weapon type of the data, a fight as heard, a refusal, the thinning, "Speed up", no animations, the hidden
 page, a battle without patches; `SoundNamesTests`: the thirty-three, the last twelve the data's reactions. A sound asked for now has its volume and isn't weighed with the player's action (`GameSoundsTests`). Broken on purpose: 91 places, all noticed in the end (four first
@@ -1741,6 +1740,7 @@ Each step that shows or sounds something adds its part here.
   for all of them; 33 sounds in 87 candidates and their wiring. Both are off until the user has chosen (GM5-105 to GM5-121). Next, after the choice: D2 to D4. A7 and A11 wait for GM4.
 - **2026-12-24, the night's questions answered** (docs only): GM5-57 to GM5-121, sixteen of them changed, the drawn looks and the sounds `a`. "What the answers change" ("Decisions") is
   what comes next, then D2 to D4.
+- **2026-12-24, the chosen looks and sounds are on** (the same cloud session): a battle shows a blow, Burning, Steam and a fall drawn on paper and has its 33 sounds. A critical blow holds the stage for .12 s now.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

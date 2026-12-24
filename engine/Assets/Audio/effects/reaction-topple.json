@@ -1,0 +1,203 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1,
+    "audio.effect-range": 1
+  },
+  "layers": [
+    {
+      "source": "sine",
+      "frequency": 98,
+      "frequencyTo": 44,
+      "delay": 0,
+      "attack": 0.0015,
+      "level": 0.8,
+      "length": 0.17
+    },
+    {
+      "source": "sine",
+      "frequency": 274.4,
+      "frequencyTo": 140.8,
+      "delay": 0,
+      "attack": 0.0015,
+      "level": 0.165,
+      "length": 0.0578
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "lowpass",
+        "frequency": 520,
+        "q": 1
+      },
+      "delay": 0,
+      "attack": 0.002,
+      "level": 1,
+      "length": 0.085
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 780,
+        "q": 0.8
+      },
+      "delay": 0,
+      "attack": 0.0015,
+      "level": 0.55,
+      "length": 0.045
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1200,
+        "q": 0.8
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.8,
+      "length": 0.022
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2600,
+        "q": 3
+      },
+      "delay": 0.082835,
+      "attack": 0.0005,
+      "level": 2.0186,
+      "length": 0.007996
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2142.1,
+        "q": 3
+      },
+      "delay": 0.115307,
+      "attack": 0.0005,
+      "level": 1.4079,
+      "length": 0.010318
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2064.5,
+        "q": 3
+      },
+      "delay": 0.146993,
+      "attack": 0.0005,
+      "level": 1.5231,
+      "length": 0.011687
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2013.9,
+        "q": 3
+      },
+      "delay": 0.177842,
+      "attack": 0.0005,
+      "level": 1.0157,
+      "length": 0.00793
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 2106,
+        "q": 3
+      },
+      "delay": 0.204617,
+      "attack": 0.0005,
+      "level": 1.2385,
+      "length": 0.010928
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1392.2,
+        "q": 3
+      },
+      "delay": 0.221427,
+      "attack": 0.0005,
+      "level": 1.2613,
+      "length": 0.007198
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1696.7,
+        "q": 3
+      },
+      "delay": 0.26454,
+      "attack": 0.0005,
+      "level": 1.0467,
+      "length": 0.011357
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1219.9,
+        "q": 3
+      },
+      "delay": 0.280397,
+      "attack": 0.0005,
+      "level": 0.9978,
+      "length": 0.007743
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1100,
+        "q": 3
+      },
+      "delay": 0.319548,
+      "attack": 0.0005,
+      "level": 0.6145,
+      "length": 0.007321
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1100,
+        "q": 3
+      },
+      "delay": 0.347182,
+      "attack": 0.0005,
+      "level": 0.6979,
+      "length": 0.008093
+    }
+  ],
+  "level": 0.5731,
+  "maxVoices": 2,
+  "pitch": {
+    "min": 0.97,
+    "max": 1.03
+  }
+}

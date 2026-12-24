@@ -135,15 +135,17 @@ then the user went through a page with all of them: "All as built, except: …".
 - **GM6-68 The sounds: `a` each (Recommended):** two coins on the counter (`coins-a`), a dull clank for a piece laid on the anvil, an herb dropped into a wooden bowl, a lively boil and then the
   cork, the little bell over the door. The sixth, a reforge's own two hammer strikes, isn't used: see GM6-71.
 - **GM6-69 Entering a shop: as built,** the door's sound in place of the window's rustle. (Not both; not only at the first shop of a visit.)
-- **GM6-70 Buying and selling: "Two sounds", not the recommendation.** (Not one for both.) The second one is new, chosen by ear.
+- **GM6-70 Buying and selling: "Two sounds", not the recommendation.** (Not one for both.) The second one, chosen by ear on 2026-12-24 (`a`, recommended): a handful of
+  coins into the purse. (Not goods set down and one coin; not the counting frame.)
 - **GM6-71 A reforged piece: "The forge's sound", not the recommendation:** `item-forged`, as in Dev Mode's forge. (Not a sound of its own.) It is the more exact of two answers: the page of the
   sounds, taken as recommended, had proposed a sound of its own.
-- **GM6-72 A recipe learnt: "A page", not the recommendation.** (Not coins.)
+- **GM6-72 A recipe learnt: "A page", not the recommendation.** (Not coins.) By ear (`a`, recommended): a page turned, and the quill writes it down. (Not parchment unrolled; not a leaf slipped in.)
+  Drinking from the pack (GM6-63) likewise `a`: the cork is pulled, and one gulp.
 - **GM6-73 Leaving a shop: "The door", not the recommendation.** (Not the window's closing sound.)
 
 **What the answers change**, in the order it is built; each gets its own test:
 
-1. **The sounds in** (GM6-68, 69, 71), leaving by the door (GM6-73).
+1. **Done (2026-12-24). The sounds in** (GM6-68, 69, 71), leaving by the door (GM6-73).
 2. **Texts:** "Accuracy" (GM6-64), "Consumable · Potion" (GM6-65), no capitals (GM6-67), "Total …" (GM6-52), the changed parts in place of "Becomes …" (GM6-55).
 3. **Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
 4. **The potion over the pot** after a brew (GM6-48).
@@ -274,7 +276,7 @@ do all of it.
 | C4 | 62 flasks | L | | no |
 | C5 | 56 ingredients | L | | no |
 | C6 | Traps, Camping Supplies, the carriage, the shops' goods | M | | no |
-| C7 | The sounds: coins, anvil, cauldron, door | M | | made anywhere, heard on the PC |
+| **C7** | **Done 2026-12-24, but for three new ones to be chosen (selling, a recipe learnt, drinking from the pack).** The sounds: coins, anvil, cauldron, door | M | B2, B3, B4 | made anywhere, heard on the PC |
 
 ### Wave D: the end
 
@@ -918,6 +920,31 @@ the cures (GM6-12) and the undead's words (A 5), counted. `PackPotionTests` has 
 the engine's. I looked at the four states, light and dark, and ran the real program: a potion bought, Use grey at full HP, Titan's Band put on (32 of 36 HP), Use
 pressed ("+4 HP."), and 36 of 36 with the potion gone after a new start. Broken on purpose: 53 places; three weren't noticed at first, tests were added for two, the third
 was one that a test of the equip buttons notices.
+
+### Step C7: the towns' sounds (2026-12-24)
+
+One sound for each thing that is done, none for what has one (GM6-2, GM6-68 to GM6-73):
+
+| Moment | Sound | Why |
+| --- | --- | --- |
+| Something bought or sold (one, a row's all, all non-favourites), the carriage, a recipe learnt | `coins` | Heard often, so 3 dB softer, its pitch ±3 % by chance. Selling and a recipe get their own once the user has chosen them (GM6-70, GM6-72) |
+| A shop entered or left, all four, however its window closes | `shop-door` | In place of `ui-open` and `ui-close`: one goes through a door, and one action makes one sound |
+| A piece laid on the anvil | `piece-laid` | |
+| A reforge paid and done | `item-forged` | The one hammer strike of Dev Mode's forge (GM6-71) |
+| An ingredient laid in a box; a recipe's three at once | `ingredient-added` | Once for the three. Heard often, so as `coins` |
+| A brew | `potion-brewed` | The bubbling and its end in one sound, 1.2 s, as long as the pot bubbles; one voice, so the next brew takes over from the last |
+
+As they were: every refusal (`ui-refused`), tabs, parts and options, a piece taken off the anvil, an ingredient taken out and "Clear" (`ui-press`), the question before a favourite is sold (`ui-open`,
+`ui-close`). New goods arriving in an open window are silent: nobody did anything.
+
+**The wiring.** `SoundNames.Towns` lists the five; `GameSounds.Weight` gives them 5, as the gear's, so each is heard instead of the click or the window it comes with. `ShopScreen` and `ApothecaryScreen` ask for the
+door as they open, `ShopFrame` as its window closes; their `Answer(message, done, sound)` asks for the thing's sound when it is done and for the refusal's when not. `AnvilTab` asks for its two itself, so a later shop
+with an anvil (the Institute, Hearth Home) has them. What each patch is: `Docs/Audio.md`, "The game's sound effects".
+
+**Checked.** The user heard them on a page of three candidates each, nobody in the game yet. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: the same within Chromium's summing order.
+`TownSoundsTests` (6): what is heard at each moment in the three windows, once, and the refusal's sound when it is refused; `SoundNamesTests`, `GameSoundsTests`: the names, the weight, each alone over its click.
+
+**Worth knowing.** A window closed while the pot bubbles doesn't stop the sound; it runs out within 1.2 s (an effect can't be stopped). `coins` could serve the inn's 25 Silver (A7) too.
 
 ### Step D1, first part: the towns checked and played (2026-12-24)
 

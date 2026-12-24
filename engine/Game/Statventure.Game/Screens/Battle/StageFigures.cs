@@ -74,7 +74,7 @@ sealed class StageFigures : IDisposable
         _restSurface = document.QuerySelector("#battle-figures-rest")!;
     }
 
-    /// <summary>What is seen of blows, statuses, reactions and falls (step D1); nothing before a manner is chosen.</summary>
+    /// <summary>What is seen of blows, statuses, reactions and falls (step D1).</summary>
     public StageEffects Effects { get; }
 
     /// <summary>The data the figures come from; none before the first battle.</summary>

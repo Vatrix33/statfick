@@ -131,11 +131,11 @@ static class BattleMarkup
     public static string Team(Fighter fighter) => fighter.Side == BattleSide.Party ? "team-ally" : "team-enemy";
 
     /// <summary>The icons over a fighter, six at most (the old <c>stageStatuses</c>), each with its name and time as its tooltip.</summary>
-    /// <param name="effects">Has the elements' own icons, once a manner is chosen (step D1); none: the plain ones.</param>
+    /// <param name="effects">Has the statuses' own icons (step D1); without it the plain ones.</param>
     public static string Statuses(Fighter fighter, bool acting, StageEffects? effects = null) => string.Concat(fighter.Effects.Take(6).Select(effect =>
     {
         var icon = effect.Effect is BattleEffect.Status status && effects?.IconOf(status.Id) is { } own && effects.Drawing(own.Drawing) is { } drawing ? Icon(drawing, own.Colours) : "";
-        return $"<span class=\"battle-status kind-{Kind(effect.Effect)}{(icon.Length > 0 ? $" is-drawn manner-{effects!.Manner}" : "")}\" title=\"{E(BattleTexts.Effect(effect, fighter, acting))}\">{icon}</span>";
+        return $"<span class=\"battle-status kind-{Kind(effect.Effect)}{(icon.Length > 0 ? " is-drawn" : "")}\" title=\"{E(BattleTexts.Effect(effect, fighter, acting))}\">{icon}</span>";
     }));
 
     /// <summary>The first picture of a drawing as an icon.</summary>

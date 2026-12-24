@@ -219,6 +219,17 @@ public class GameSoundsTests
     [MemberData(nameof(GearsSounds))]
     public void AClickWhoseActionAsksForOneOfTheGearsFiveSoundsItAlone(string name) => ClickSoundsItAlone(name);
 
+    public static TheoryData<string> TownsSounds => new(SoundNames.Towns);
+
+    /// <summary>GM6's five (step C7; Docs/Game/Towns.md) weigh 5, as the gear's five: a purchase is heard over the question that closes with its yes, a shop's door over its window.</summary>
+    [Fact]
+    public void TheTownsFiveWeighAsTheGears() => Assert.Equal([5, 5, 5, 5, 5], SoundNames.Towns.Select(GameSounds.Weight));
+
+    /// <summary>A click on a button whose action asks for one of GM6's five sounds that one, as the gear's.</summary>
+    [Theory]
+    [MemberData(nameof(TownsSounds))]
+    public void AClickWhoseActionAsksForOneOfTheTownsFiveSoundsItAlone(string name) => ClickSoundsItAlone(name);
+
     /// <summary>
     /// A click on a button whose action asks for one of the seven (the sheet's "+", Level up, Respec; the carousel's
     /// choice; the maker's choices, random and "Begin as …") sounds that one, not the press GM1's listener asks for first;

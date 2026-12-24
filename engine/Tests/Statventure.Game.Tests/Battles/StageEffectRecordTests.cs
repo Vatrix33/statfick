@@ -16,33 +16,29 @@ public class StageEffectRecordTests
     static string[] Problems(object record) => [.. RecordChecks.Check(record).Select(problem => problem.ToString())];
 
     [Fact]
-    public void BothMannersShowTheSameMomentsWithDrawingsAndColoursThatAreThere()
+    public void TheGamesEntriesAreForMomentsThatAreThereWithDrawingsAndColoursThatAre()
     {
         var drawings = Read<StageDrawing>("stage-drawings");
         Assert.All(drawings, drawing => Assert.Empty(Problems(drawing.Value)));
         var elements = BattleElementsRecordTests.Game;
-        var moments = new List<string[]>();
-        foreach (var manner in new[] { "ink", "light" })
+        var effects = Read<StageEffect>("stage-effects");
+        foreach (var (name, effect) in effects)
         {
-            var effects = Read<StageEffect>("stage-effects/" + manner);
-            moments.Add([.. effects.Keys.Order(StringComparer.Ordinal)]);
-            foreach (var (name, effect) in effects)
-            {
-                Assert.True(Problems(effect).Length == 0, $"{manner}/{name}: {string.Join("; ", Problems(effect))}");
-                foreach (var (drawing, colours) in effect.Parts.OfType<StagePart.Drawn>().Select(part => (part.Drawing, part.Colours)).Concat(effect.Icon is { } icon ? [(icon.Drawing, icon.Colours)] : []))
-                    Assert.Equal(drawings[drawing].Pictures.SelectMany(picture => picture.Shapes).Select(shape => shape.Colour).Distinct().Order(), colours.Keys.Order());
-                // What is shown without movement is there, and what lasts comes again.
-                Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
-                Assert.Equal(name == "lies" || name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Repeats > 0);
-                Assert.Equal(name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Icon is not null);
-                if (name.StartsWith("status-", StringComparison.Ordinal))
-                    Assert.Contains(name["status-".Length..].Replace("-acts", ""), elements.Statuses.Keys);
-                if (name.StartsWith("reaction-", StringComparison.Ordinal))
-                    Assert.Contains(name["reaction-".Length..], elements.Reactions.Keys);
-            }
+            Assert.True(Problems(effect).Length == 0, $"{name}: {string.Join("; ", Problems(effect))}");
+            foreach (var (drawing, colours) in effect.Parts.OfType<StagePart.Drawn>().Select(part => (part.Drawing, part.Colours)).Concat(effect.Icon is { } icon ? [(icon.Drawing, icon.Colours)] : []))
+                Assert.Equal(drawings[drawing].Pictures.SelectMany(picture => picture.Shapes).Select(shape => shape.Colour).Distinct().Order(), colours.Keys.Order());
+            // What is shown without movement is there, and what lasts comes again.
+            Assert.True(effect.StillFor > 0 != effect.Repeats > 0, name);
+            Assert.Equal(name == "lies" || name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Repeats > 0);
+            Assert.Equal(name.StartsWith("status-", StringComparison.Ordinal) && !name.EndsWith("-acts", StringComparison.Ordinal), effect.Icon is not null);
+            if (name.StartsWith("status-", StringComparison.Ordinal))
+                Assert.Contains(name["status-".Length..].Replace("-acts", ""), elements.Statuses.Keys);
+            if (name.StartsWith("reaction-", StringComparison.Ordinal))
+                Assert.Contains(name["reaction-".Length..], elements.Reactions.Keys);
         }
-        Assert.Equal(moments[0], moments[1]);
-        Assert.Equal(["critical", "fades", "fall", "hit", "lies", "miss", "reaction-steam", "status-burning", "status-burning-acts"], moments[0]);
+        Assert.Equal(["critical", "fades", "fall", "hit", "lies", "miss", "reaction-steam", "status-burning", "status-burning-acts"], effects.Keys.Order(StringComparer.Ordinal));
+        // No drawing lies there that nothing shows.
+        Assert.Equal(effects.Values.SelectMany(effect => effect.Parts.OfType<StagePart.Drawn>().Select(part => part.Drawing).Concat(effect.Icon is { } icon ? [icon.Drawing] : [])).Distinct().Order(StringComparer.Ordinal), drawings.Keys.Order(StringComparer.Ordinal));
     }
 
     static readonly ParticleEffect Dust = new()

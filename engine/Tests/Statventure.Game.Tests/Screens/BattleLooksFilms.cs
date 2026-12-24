@@ -17,8 +17,8 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The looks of a battle as films to judge (GM5 step D1; not a check): with <c>STATVENTURE_BATTLE_LOOKS</c> set to a folder,
-/// the stage's own frames of each sample in each manner, thirty a second, cut to the two who fight, as PNGs in a folder each; a
-/// still at twice the size beside them. <c>STATVENTURE_BATTLE_LOOKS_ONLY</c>: a pattern for the names. The manners' data are read
+/// the stage's own frames of each sample, thirty a second, cut to the two who fight, as PNGs in a folder each; a
+/// still at twice the size beside them. <c>STATVENTURE_BATTLE_LOOKS_ONLY</c>: a pattern for the names. The looks' data are read
 /// from the development folder, so a change there needs no build.
 /// </summary>
 [Collection("GPU")]
@@ -94,42 +94,38 @@ public class BattleLooksFilms(GpuFixture gpu)
         // A sample: from when to when it is filmed and every how many of the sixty frames a second, the moment of its still (seconds after the first thing is seen), and what happens at which second.
         void Sample(string name, double from, double lasts, int step, double still, Cut cut, Action<StagedBattle> before, GameTheme theme, params (double At, Action<StagedBattle> Does)[] happens)
         {
-            foreach (var manner in new[] { "ink", "light" })
+            if (!Regex.IsMatch(name, only))
+                return;
+            foreach (var scale in films ? new[] { 1, 2 } : [2])
             {
-                if (!Regex.IsMatch($"{name}-{manner}", only))
-                    continue;
-                foreach (var scale in films ? new[] { 1, 2 } : [2])
+                using var b = new StagedBattle(gpu.Device, Window.Width, Window.Height, theme, data: data, files: files, scale: scale);
+                b.Fight(0, 1);
+                before(b);
+                Rest(b);
+                b.H.Wait(1.5);
+                using var camera = new Camera(b, Window.Width * scale, Window.Height * scale);
+                var where = new Cut(cut.Left * scale, cut.Top * scale, cut.Width * scale, cut.Height * scale);
+                var film = Path.Combine(folder, name);
+                if (scale == 1)
                 {
-                    using var b = new StagedBattle(gpu.Device, Window.Width, Window.Height, theme, data: data, files: files, scale: scale);
-                    b.Figures.Effects.Manner = manner;
-                    b.Fight(0, 1);
-                    before(b);
-                    Rest(b);
-                    b.H.Wait(1.5);
-                    using var camera = new Camera(b, Window.Width * scale, Window.Height * scale);
-                    var where = new Cut(cut.Left * scale, cut.Top * scale, cut.Width * scale, cut.Height * scale);
-                    var film = Path.Combine(folder, $"{name}-{manner}");
-                    if (scale == 1)
+                    Directory.CreateDirectory(film);
+                    foreach (var old in Directory.GetFiles(film))
+                        File.Delete(old);
+                    camera.Take(where, 3);
+                }
+                var (next, seen, frame) = (0, -1, 0);
+                b.Stage.Show.Cued += (_, cue, _) => seen = seen < 0 && cue.Kind == CueKind.Shows ? frame : seen;
+                for (; frame <= lasts * 60; frame++)
+                {
+                    while (next < happens.Length && happens[next].At * 60 <= frame)
+                        happens[next++].Does(b);
+                    b.H.Frame();
+                    if (scale == 1 && frame >= from * 60 && frame % step == 0)
+                        ImageFile.SavePng(Path.Combine(film, $"{frame:000}.png"), camera.Take(where));
+                    if (scale == 2 && seen >= 0 && frame >= seen + still * 60)
                     {
-                        Directory.CreateDirectory(film);
-                        foreach (var old in Directory.GetFiles(film))
-                            File.Delete(old);
-                        camera.Take(where, 3);
-                    }
-                    var (next, seen, frame) = (0, -1, 0);
-                    b.Stage.Show.Cued += (_, cue, _) => seen = seen < 0 && cue.Kind == CueKind.Shows ? frame : seen;
-                    for (; frame <= lasts * 60; frame++)
-                    {
-                        while (next < happens.Length && happens[next].At * 60 <= frame)
-                            happens[next++].Does(b);
-                        b.H.Frame();
-                        if (scale == 1 && frame >= from * 60 && frame % step == 0)
-                            ImageFile.SavePng(Path.Combine(film, $"{frame:000}.png"), camera.Take(where));
-                        if (scale == 2 && seen >= 0 && frame >= seen + still * 60)
-                        {
-                            ImageFile.SavePng(film + ".png", camera.Take(where, 3));
-                            break;
-                        }
+                        ImageFile.SavePng(film + ".png", camera.Take(where, 3));
+                        break;
                     }
                 }
             }
@@ -193,21 +189,19 @@ public class BattleLooksFilms(GpuFixture gpu)
         films = false;
         Sample("4-night", 0, 3.2, 2, 1.1, foe, Night, GameTheme.Dark, (.3, Burn), (1.9, Smoulder));
         Sample("8-calm", 0, 1, 2, .1, two, b => b.H.Document.Styles.SetEnvironment(b.H.Document.Styles.Environment with { ReducedMotion = true }), GameTheme.Dark, (.1, b => Hurt(b, 46, false)));
-        foreach (var manner in new[] { "none", "ink", "light" })
-            foreach (var scale in new[] { 1, 1.65f })
-                if (Regex.IsMatch($"icon-{manner}", only))
-                {
-                    using var b = new StagedBattle(gpu.Device, Window.Width, Window.Height, GameTheme.Dark, data: data, files: files, scale: scale);
-                    b.Figures.Effects.Manner = manner == "none" ? null : manner;
-                    b.Fight(0, 1);
-                    Burn(b);
-                    Rest(b);
-                    b.H.Wait(1.5);
-                    using var camera = new Camera(b, (int)(Window.Width * scale), (int)(Window.Height * scale));
-                    var (left, top) = b.Stage.Actors["enemy-1"].Part("battle-status").GetBoundingClientRect() is var at ? (at.X + at.Width / 2, at.Y + at.Height / 2) : default;
-                    ImageFile.SavePng(Path.Combine(folder, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"icon-{manner}-{scale}.png")),
-                        camera.Take(new((int)((left - 48) * scale), (int)((top - 30) * scale), (int)(96 * scale), (int)(90 * scale)), 4));
-                }
+        foreach (var scale in new[] { 1, 1.65f })
+            if (Regex.IsMatch("icon", only))
+            {
+                using var b = new StagedBattle(gpu.Device, Window.Width, Window.Height, GameTheme.Dark, data: data, files: files, scale: scale);
+                b.Fight(0, 1);
+                Burn(b);
+                Rest(b);
+                b.H.Wait(1.5);
+                using var camera = new Camera(b, (int)(Window.Width * scale), (int)(Window.Height * scale));
+                var (left, top) = b.Stage.Actors["enemy-1"].Part("battle-status").GetBoundingClientRect() is var at ? (at.X + at.Width / 2, at.Y + at.Height / 2) : default;
+                ImageFile.SavePng(Path.Combine(folder, string.Create(System.Globalization.CultureInfo.InvariantCulture, $"icon-{scale}.png")),
+                    camera.Take(new((int)((left - 48) * scale), (int)((top - 30) * scale), (int)(96 * scale), (int)(90 * scale)), 4));
+            }
     }
 
     /// <summary>What sixteen fighters who all burn cost a frame, beside nobody burning: written to <c>costs.txt</c> in the same folder.</summary>
@@ -223,14 +217,13 @@ public class BattleLooksFilms(GpuFixture gpu)
         using var b = new StagedBattle(gpu.Device, 1440, 950, data: data, files: files);
         b.Fight(7, 8);
         Rest(b);
-        foreach (var manner in new[] { null, "ink", "light", null, "ink", "light", null, "ink", "light" })
+        foreach (var burn in new[] { false, true, false, true, false, true })
         {
             foreach (var fighter in b.S.Battle.Fighters)
                 fighter.Effects = [];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
-            b.Figures.Effects.Manner = manner;
             foreach (var fighter in b.S.Battle.Fighters)
-                fighter.Effects = manner is null ? [] : [burning];
+                fighter.Effects = burn ? [burning] : [];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
             b.H.Wait(1.5);
             var (own, scene, drawn) = (new List<double>(), new List<double>(), new List<double>());
@@ -256,7 +249,7 @@ public class BattleLooksFilms(GpuFixture gpu)
             }
             static double Middle(List<double> of) => of.Order().ElementAt(of.Count / 2);
             lines.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{manner ?? "none",-6} {b.Figures.Effects.Count} seen: its own {Middle(own):0.000} ms and {garbage / 60} bytes, the scene {Middle(scene):0.0} ms, drawn {Middle(drawn):0} ms, {b.Figures.Scene!.View.Items.Count} items"));
+                $"{(burn ? "burning" : "none"),-7} {b.Figures.Effects.Count} seen: its own {Middle(own):0.000} ms and {garbage / 60} bytes, the scene {Middle(scene):0.0} ms, drawn {Middle(drawn):0} ms, {b.Figures.Scene!.View.Items.Count} items"));
         }
         File.WriteAllLines(Path.Combine(folder, "costs.txt"), lines);
     }

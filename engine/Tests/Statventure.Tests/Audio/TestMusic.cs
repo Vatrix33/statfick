@@ -28,12 +28,17 @@ internal static class TestMusic
 internal static class GameSounds
 {
     /// <summary>
-    /// GM1's Q13 eight in its order, then GM2's Q38 seven in its, then GM3's five (Q151–Q155) in theirs (the game names them
+    /// GM1's Q13 eight in its order, then GM2's Q38 seven in its, then GM3's five (Q151–Q155) and GM6's five (step C7) in theirs (the game names them
     /// in Game/Statventure.Game/Sounds/SoundNames).
     /// </summary>
     public static readonly string[] Names = ["ui-press", "ui-toggle", "ui-open", "ui-close", "game-saved", "game-opened", "ui-refused", "game-deleted",
         "race-chosen", "maker-choice", "maker-random", "point-spent", "level-up", "respec", "hero-confirmed",
-        "weapon-equipped", "armor-equipped", "artifact-equipped", "item-unequipped", "item-forged"];
+        "weapon-equipped", "armor-equipped", "artifact-equipped", "item-unequipped", "item-forged",
+        "coins", "piece-laid", "ingredient-added", "potion-brewed", "shop-door",
+        "hit-blade", "hit-blunt", "hit-point", "hit-fist", "critical-hit", "miss", "bow-release", "guard", "evade", "fall", "potion-drunk",
+        "flask-broken", "trap-laid", "trap-sprung", "battle-begun", "hero-turn", "step", "meditate", "flight", "victory", "defeat", "reaction-resonance",
+        "reaction-melt", "reaction-steam", "reaction-topple", "reaction-wildfire", "reaction-electrocute", "reaction-flash-freeze", "reaction-purify",
+        "reaction-devour", "reaction-overgrowth", "reaction-exsanguinate", "reaction-blood-harvest"];
 
     /// <summary>engine/Assets/Audio/effects/.</summary>
     public static string Folder => Path.GetFullPath(Path.Combine(TestPaths.Packs, "..", "Audio", "effects"));
@@ -41,6 +46,15 @@ internal static class GameSounds
     /// <summary>The source of <paramref name="name"/>: its patch's JSON form.</summary>
     public static string Source(string name) => File.ReadAllText(Path.Combine(Folder, name + ".json"));
 
-    /// <summary>How long any of them may sound, from the play to its last sample (GM1's rule, Q14: each under 0.3 s; GM2's seven keep it).</summary>
-    public const double MaxSeconds = 0.3;
+    /// <summary>How long any of them may sound, from the play to its last sample (GM1's rule, Q14: each under 0.3 s; GM2's seven keep it), the brew as long as the pot bubbles (GM6 step C7).</summary>
+    public static double MaxSeconds(string name) => name switch
+    {
+        "potion-brewed" => 1.2,
+        "evade" or "fall" or "potion-drunk" or "flask-broken" or "reaction-melt" or "reaction-steam" or "reaction-devour" or "reaction-overgrowth" or "reaction-blood-harvest" => 0.4,
+        "reaction-resonance" or "reaction-topple" or "reaction-wildfire" or "reaction-purify" or "reaction-exsanguinate" => 0.5,
+        "battle-begun" => 0.6,
+        "flight" => 0.9,
+        "meditate" or "victory" or "defeat" => 1.2,
+        _ => 0.3,
+    };
 }

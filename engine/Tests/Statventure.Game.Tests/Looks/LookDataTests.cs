@@ -223,7 +223,7 @@ public class LookDataTests
     /// GameStyleTests), since GM3 step 3 the forge's eleven tables, each kind directly in its folder (ForgeDataTests), since
     /// GM3 step 8 the artifacts and key items and since GM6 step A2 the consumables, ingredients and recipes, likewise
     /// (ItemDataTests), since GM5 step A6 the elements' statuses and reactions, likewise (BattleElementsFilesTests), since GM5 step D1 the
-    /// battle's looks, a folder for each manner, and their drawings (StageEffectRecordTests), since GM3 step 5 the
+    /// battle's looks and their drawings (StageEffectRecordTests), since GM3 step 5 the
     /// tails' spring presets
     /// (data/springs, Docs/Game/Arms.md, "How it works", step 5), and since GM3 step 18's batch 2a the mod check's game
     /// side that make-data-pack.sh writes over the packs (data/mods/game-results, the user's Q196; GameCheckResultsTests).
@@ -235,12 +235,11 @@ public class LookDataTests
             ForgeNames.ArmorsFolder, ForgeNames.StonesFolder, ForgeNames.InksFolder, ForgeNames.RunesFolder, ForgeNames.MasterworksFolder, ForgeNames.NaturalWeaponsFolder,
             Data.Items.ItemNames.ArtifactsFolder, Data.Items.ItemNames.KeyItemsFolder,
             Data.Items.ItemNames.ConsumablesFolder, Data.Items.ItemNames.IngredientsFolder, Data.Items.ItemNames.RecipesFolder,
-            Data.Battles.BattleStatus.Folder, Data.Battles.BattleReaction.Folder, Data.Battles.StageDrawing.Folder];
+            Data.Battles.BattleStatus.Folder, Data.Battles.BattleReaction.Folder, Data.Battles.StageEffect.Folder, Data.Battles.StageDrawing.Folder];
         foreach (var file in Directory.GetFiles(DataFolder, "*", SearchOption.AllDirectories).Select(f => Path.GetRelativePath(DataFolder, f).Replace('\\', '/')))
             Assert.True(file.StartsWith("data/races/", StringComparison.Ordinal) || file.StartsWith("data/looks/bodies/", StringComparison.Ordinal)
                 || file.StartsWith("data/looks/parts/", StringComparison.Ordinal) || file.StartsWith("data/looks/presets/", StringComparison.Ordinal)
                 || file == "render/styles/game.json" || forge.Contains(Path.GetDirectoryName(file)!.Replace('\\', '/'))
-                || file.StartsWith(Data.Battles.StageEffect.Folder + "/", StringComparison.Ordinal)
                 || Path.GetDirectoryName(file)!.Replace('\\', '/') == "data/springs" || file == Statventure.Packs.GameCheckResults.Path + ".json", file);
     }
 

@@ -7,7 +7,8 @@ namespace Statventure.Game.Sounds;
 /// <c>audio/effects/&lt;name&gt;</c> in <c>audio.pak</c> (GM1 step 4's and GM2 step 12's patches), played by name through
 /// <c>GameUi.Sound</c> (a name with no patch in the data is logged once and skipped). Which action plays which of GM2's
 /// seven, and when, is GM2-P17 (Hero.md, "How it works", step 12), wired by GM2's steps 7 and 8; GM3's five, GM3 step 17's
-/// (an equip by the item's category, a shield's as armour's; an unequip; a Forge in Dev Mode's catalogue).
+/// (an equip by the item's category, a shield's as armour's; an unequip; a Forge in Dev Mode's catalogue, a reforge on a shop's anvil: GM6-71). GM6's five for the towns
+/// (GM6-2, GM6-68 to GM6-73; Docs/Game/Towns.md, "How it works", step C7) are asked for by the shops' windows.
 /// </summary>
 public static class SoundNames
 {
@@ -55,8 +56,23 @@ public static class SoundNames
     /// <summary>A slot's item taken off (Q154): a buckle undone, the piece set down.</summary>
     public const string ItemUnequipped = "item-unequipped";
 
-    /// <summary>A piece forged in Dev Mode's catalogue (Q155): one hammer strike.</summary>
+    /// <summary>A piece forged in Dev Mode's catalogue (Q155), one reforged and paid for on a shop's anvil (GM6-71): one hammer strike.</summary>
     public const string ItemForged = "item-forged";
+
+    /// <summary>Coins change hands in a shop: a purchase, a sale, the carriage, a recipe learnt.</summary>
+    public const string Coins = "coins";
+
+    /// <summary>A piece laid on a shop's anvil.</summary>
+    public const string PieceLaid = "piece-laid";
+
+    /// <summary>An ingredient laid into the cauldron's boxes, or a recipe's three at once.</summary>
+    public const string IngredientAdded = "ingredient-added";
+
+    /// <summary>A potion or poison brewed: the pot bubbles as long as it is seen to, 1.2 seconds, the one sound that may last longer than 0.3.</summary>
+    public const string PotionBrewed = "potion-brewed";
+
+    /// <summary>A shop entered or left: the little bell over its door, in place of a window's opening and closing (GM6-69, GM6-73).</summary>
+    public const string ShopDoor = "shop-door";
 
     /// <summary>GM2's seven (Q38), in its order: each outweighs every sound of GM1's in an action (GM2-P17).</summary>
     public static IReadOnlyList<string> Hero { get; } = [RaceChosen, MakerChoice, MakerRandom, PointSpent, LevelUp, Respec, HeroConfirmed];
@@ -64,8 +80,8 @@ public static class SoundNames
     /// <summary>GM3's five (Q13), in the order they were asked (Q151–Q155): each outweighs every sound of GM1's in an action, as GM2's.</summary>
     public static IReadOnlyList<string> Gear { get; } = [WeaponEquipped, ArmorEquipped, ArtifactEquipped, ItemUnequipped, ItemForged];
 
-    /// <summary>The twenty: GM1's eight in its design's order, GM2's seven in Q38's, then GM3's five.</summary>
-    public static IReadOnlyList<string> All { get; } = [Press, Toggle, Open, Close, Saved, Opened, Refused, Deleted, .. Hero, .. Gear];
+    /// <summary>GM6's five for the towns, in the order of its candidates: each outweighs every sound of GM1's in an action, as the gear's.</summary>
+    public static IReadOnlyList<string> Towns { get; } = [Coins, PieceLaid, IngredientAdded, PotionBrewed, ShopDoor];
 
     // ---------- The battle (GM5 step D5) ----------
 
@@ -117,7 +133,7 @@ public static class SoundNames
 
     /// <summary>
     /// The battle's thirty-three (Docs/Game/Combat.md, "How it works", step D5), in the order the listening page asks for
-    /// them; heard through <c>BattleSounds</c>. Their patches wait for the user's ear: until then the battle is silent.
+    /// them; heard through <c>BattleSounds</c>. Chosen by the user by ear.
     /// </summary>
     public static IReadOnlyList<string> Battle { get; } =
     [
@@ -130,8 +146,11 @@ public static class SoundNames
     /// <summary>Those of <see cref="Battle"/> the user wants to be silent.</summary>
     public static IReadOnlyList<string> BattleSilent { get; } = [];
 
-    /// <summary>Those of <see cref="Battle"/> that aren't asked for: the ones the user wants to be silent, and all of them until their patches are chosen.</summary>
+    /// <summary>Those of <see cref="Battle"/> that aren't asked for: the ones the user wants to be silent.</summary>
     public static IReadOnlyCollection<string> BattleUnheard => [.. Battle.Except(All)];
+
+    /// <summary>All of them: GM1's eight in its design's order, GM2's seven in Q38's, GM3's five, GM6's five, then GM5's 33 for the battle.</summary>
+    public static IReadOnlyList<string> All { get; } = [Press, Toggle, Open, Close, Saved, Opened, Refused, Deleted, .. Hero, .. Gear, .. Towns, .. Battle.Except(BattleSilent)];
 
     /// <summary>Where a sound's patch is in the game's data.</summary>
     public static string PatchPath(string name) => "audio/effects/" + name;

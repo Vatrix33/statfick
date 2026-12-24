@@ -302,8 +302,8 @@ the user and wait for their go-ahead before starting the next one.
   command `open-battle-setup`.
   Its stage (step C4) plays what the rules reported as beats (`BattleStage`, `BattleShow`; all times in `BeatTimes`; the effects' and sounds' entrance is `BattleShow.Cued`).
   Its log (step C3): the sentences in `BattleStory` (a new event of the rules needs one, or a reason why not; each beside the old line in `Docs/Game/Combat-Log.md`), shown by `BattleLog`.
-  Its looks (step D1): `StageEffects` plays the entries `data/battle/stage-effects/<manner>/<name>` with the drawings of `Tools/Models/stage-drawings/draw.py`; the user chose the drawn one, `ink` (GM5-105); still off (`Chosen` null) until it is switched on.
-  Its sounds (step D5): `BattleSounds.Of`; the user chose `a` everywhere from `Docs/Game/Battle-Sounds.md` (GM5-112); silent until they are put in.
+  Its looks (step D1): `StageEffects` plays the entries `data/battle/stage-effects/<name>` with the drawings of `Tools/Models/stage-drawings/draw.py`; one more status, reaction or blow is a file more, drawn on paper (GM5-105).
+  Its sounds (step D5): `BattleSounds.Of`; what each patch is: `Docs/Audio.md`, "The game's sound effects".
   Its figures (step B1): the machine `Assets/Models/humanoid/machines/battle.json`, played by `Figures/BattleFigure.cs`, on the stage by `StageFigures`.
 - GM6 (Towns), started 2026-12-23 on the user's go, beside GM5: its design doc `Docs/Game/Towns.md` (the user's GM6-1 to
   GM6-73, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in

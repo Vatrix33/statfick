@@ -1,0 +1,165 @@
+{
+  "$types": {
+    "audio.effect": 1,
+    "audio.effect-layer": 1,
+    "audio.effect-filter": 1
+  },
+  "layers": [
+    {
+      "source": "sine",
+      "frequency": 82.9,
+      "frequencyTo": 74,
+      "sweepTime": 0.168,
+      "delay": 0,
+      "attack": 0.0015,
+      "level": 0.62,
+      "length": 0.42
+    },
+    {
+      "source": "sine",
+      "frequency": 123.5,
+      "frequencyTo": 117.7,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.42,
+      "length": 0.294
+    },
+    {
+      "source": "sine",
+      "frequency": 158.4,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.34,
+      "length": 0.21
+    },
+    {
+      "source": "sine",
+      "frequency": 196.1,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.26,
+      "length": 0.168
+    },
+    {
+      "source": "sine",
+      "frequency": 266.4,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.2,
+      "length": 0.126
+    },
+    {
+      "source": "sine",
+      "frequency": 362.6,
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.13,
+      "length": 0.084
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 700,
+        "q": 0.7
+      },
+      "delay": 0,
+      "attack": 0.001,
+      "level": 0.75,
+      "length": 0.042
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1900,
+        "q": 0.8
+      },
+      "delay": 0,
+      "attack": 0.0005,
+      "level": 0.5,
+      "length": 0.012
+    },
+    {
+      "source": "sine",
+      "frequency": 73.9,
+      "frequencyTo": 66,
+      "sweepTime": 0.168,
+      "delay": 0.48,
+      "attack": 0.0015,
+      "level": 0.31,
+      "length": 0.42
+    },
+    {
+      "source": "sine",
+      "frequency": 110.2,
+      "frequencyTo": 104.9,
+      "delay": 0.48,
+      "attack": 0.001,
+      "level": 0.21,
+      "length": 0.294
+    },
+    {
+      "source": "sine",
+      "frequency": 141.2,
+      "delay": 0.48,
+      "attack": 0.001,
+      "level": 0.17,
+      "length": 0.21
+    },
+    {
+      "source": "sine",
+      "frequency": 174.9,
+      "delay": 0.48,
+      "attack": 0.001,
+      "level": 0.13,
+      "length": 0.168
+    },
+    {
+      "source": "sine",
+      "frequency": 237.6,
+      "delay": 0.48,
+      "attack": 0.001,
+      "level": 0.1,
+      "length": 0.126
+    },
+    {
+      "source": "sine",
+      "frequency": 323.4,
+      "delay": 0.48,
+      "attack": 0.001,
+      "level": 0.065,
+      "length": 0.084
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 700,
+        "q": 0.7
+      },
+      "delay": 0.48,
+      "attack": 0.001,
+      "level": 0.375,
+      "length": 0.042
+    },
+    {
+      "source": "noise",
+      "frequency": 440,
+      "filter": {
+        "type": "bandpass",
+        "frequency": 1900,
+        "q": 0.8
+      },
+      "delay": 0.48,
+      "attack": 0.0005,
+      "level": 0.25,
+      "length": 0.012
+    }
+  ],
+  "level": 0.3766,
+  "maxVoices": 1
+}

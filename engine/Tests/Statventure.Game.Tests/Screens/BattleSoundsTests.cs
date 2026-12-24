@@ -10,8 +10,8 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// What is heard of a battle (GM5 step D5): each moment's sound and when, what strikes deciding how a hit sounds, nothing
-/// twice, nothing for a refusal, and how much is left of what comes at once. The patches wait for the user's ear, so
-/// without them the battle goes on silent.
+/// twice, nothing for a refusal, and how much is left of what comes at once. Its patches are the
+/// user's choice.
 /// </summary>
 [Collection("Game log")]
 public class BattleSoundsTests
@@ -419,24 +419,23 @@ public class BattleSoundsTests
     }
 
     [Fact]
-    public void UntilTheirPatchesAreChosenABattleIsSilentAndNothingIsMissed()
+    public void ABattlePlaysItsPatches()
     {
-        // (audio.pak holds none of the battle's yet: a warning for each would stand in every log.)
         using var h = new GameUiHarness(1440, 960, sound: true);
-        using var s = new BattleScenes(h, played: true);
-        s.Open(s.Hero(strength: 60));
         var log = GameTesting.CaptureLog(() =>
         {
-            s.Fight([Enemy(1, "Bandit", vitality: 200)]);
-            for (var i = 0; i < 2; i++)
-            {
-                s.Until("player");
-                s.Press(s.Action("attack"));
-                h.Wait(3);
-                s.Press(s.Action("end"));
-            }
+            foreach (var name in SoundNames.Battle.Except(SoundNames.BattleSilent))
+                h.Ui.SoundNow(name, .8);
         });
-        Assert.All(h.Sounds, sound => Assert.Contains(sound, SoundNames.All));
+        Assert.Equal(SoundNames.Battle.Except(SoundNames.BattleSilent), h.Sounds);
         Assert.DoesNotContain(log, line => line.Contains("[Ui] sound"));
+        // And a battle asks for them.
+        h.Sounds.Clear();
+        using var s = new BattleScenes(h, played: true);
+        s.Open(s.Hero(strength: 60));
+        s.Fight([Enemy(1, "Bandit", vitality: 200)]);
+        s.Until("player");
+        h.Wait(1);
+        Assert.Contains(h.Sounds, sound => SoundNames.Battle.Contains(sound));
     }
 }

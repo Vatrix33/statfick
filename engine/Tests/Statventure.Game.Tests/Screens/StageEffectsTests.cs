@@ -9,7 +9,7 @@ using static Statventure.Game.Tests.BattleScenes;
 
 namespace Statventure.Game.Tests;
 
-/// <summary>What is seen of blows, statuses, reactions and falls on the stage (GM5 step D1), with a manner of the test's own.</summary>
+/// <summary>What is seen of blows, statuses, reactions and falls on the stage (GM5 step D1), with entries of the test's own.</summary>
 [Collection("GPU")]
 public class StageEffectsTests(GpuFixture gpu)
 {
@@ -40,10 +40,11 @@ public class StageEffectsTests(GpuFixture gpu)
         return new(shipped: true, extra: records);
     }
 
-    StagedBattle Fought(LiveViewData data, int companions = 0, int enemies = 2, string? manner = "test")
+    StagedBattle Fought(LiveViewData data, int companions = 0, int enemies = 2, bool own = true)
     {
         var b = new StagedBattle(gpu.Device, data: data);
-        b.Figures.Effects.Manner = manner;
+        if (own)
+            b.Figures.Effects.Folder = StageEffect.Folder + "/test";
         b.Fight(companions, enemies);
         b.S.Until("player");
         Rest(b);
@@ -95,21 +96,22 @@ public class StageEffectsTests(GpuFixture gpu)
     static void Hp(StagedBattle b, string id, int hp) => b.S.Battle.Find(id)!.Sheet = b.S.Battle.Find(id)!.Sheet with { Hp = hp };
 
     [Fact]
-    public void NothingIsSeenBeforeTheUserHasChosenAManner()
+    public void TheGameShowsItsOwnEntriesAndNothingWhereThereIsNone()
     {
-        Assert.Null(StageEffects.Chosen);
-        using var data = Data(("hit", Once(Seen())), ("status-burning", Again(1, Seen()) with { Icon = new("three", Red) }), ("reaction-steam", Once(Seen())), ("lies", Again(1, Seen())), ("fades", Once(Seen())));
-        using var b = Fought(data, manner: null);
-        var held = b.Figures.Scene!.Root.Descendants().Count();
-        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning")];
-        Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning")), new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0)]);
-        Until(b, () => Qa(b, ".battle-float").Count > 0);
-        Assert.Equal((0, held), (b.Figures.Effects.Count, b.Figures.Scene!.Root.Descendants().Count()));
-        Assert.Empty(Qa(b, ".float-reaction"));
-        Assert.Empty(Qa(b, ".battle-status svg"));
+        using var data = new LiveViewData(shipped: true);
+        using var b = Fought(data, own: false);
+        Assert.Equal(StageEffect.Folder, b.Figures.Effects.Folder);
+        b.S.Battle.Find("enemy-1")!.Effects = [Status("burning"), Status("chilled")];
+        Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning")), new EffectBegan("enemy-1", Status("chilled")),
+            new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "no-such-reaction", "Of a mod's"), ["burning"], 0)]);
+        Until(b, () => On(b, "enemy-1").Contains("hit"));
+        // (The first status has its look and its icon, the second waits for them; a reaction without one is named all the same.)
+        Assert.Contains("status-burning", On(b, "enemy-1"));
+        var looks = StageEffectRecordTests.Read<StageEffect>("stage-effects").Keys;
+        Assert.All(On(b, "enemy-1"), name => Assert.Contains(name, looks));
+        Assert.Equal(looks.Contains("status-chilled") ? 2 : 1, Qa(b, ".battle-status.is-drawn svg").Count);
+        Assert.Equal("Of a mod's", Assert.Single(Qa(b, ".float-reaction")).TextContent);
         Rest(b);
-        Assert.Equal(0, b.Figures.Effects.Count);
-        Assert.Equal(default, TintOf(b, "enemy-1"));
     }
 
     [Fact]
@@ -222,7 +224,7 @@ public class StageEffectsTests(GpuFixture gpu)
         Assert.Equal(figure.Ground, Assert.Single(Nodes(b)).Parent);
         // Its own icon stands where the plain one was, in its own colours, with the same words.
         var icon = Assert.Single(Qa(b, ".battle-status"));
-        Assert.True(icon.HasClass("is-drawn") && icon.HasClass("manner-test") && icon.HasClass("kind-debuff"));
+        Assert.True(icon.HasClass("is-drawn") && icon.HasClass("kind-debuff"));
         Assert.Equal("#0000ff", Assert.Single(Qa(b, ".battle-status svg path")).GetAttribute("fill"));
         // From one end to the next: seen again each half second, with new particles, and never two of it.
         List<bool> seen = [];
@@ -360,7 +362,7 @@ public class StageEffectsTests(GpuFixture gpu)
         Until(b, () => b.Figures.Effects.Count > 0);
         Assert.Equal(["reaction-steam"], On(b, "enemy-2"));
         var name = Assert.Single(Qa(b, ".float-reaction"));
-        Assert.Equal(("Steam", true), (name.TextContent, name.HasClass("manner-test")));
+        Assert.Equal("Steam", name.TextContent);
         // Toward whoever did it, also from behind; without anybody else, the way the figure looks.
         float At(string id) => b.Figures.Of(id)!.Place.At.X;
         foreach (var (by, whom, toward) in new[] { ("enemy-1", "enemy-2", MathF.Sign(At("enemy-1") - At("enemy-2"))), ("enemy-2", "enemy-1", MathF.Sign(At("enemy-2") - At("enemy-1"))), ("enemy-1", "enemy-1", -1), ("player", "player", 1) })
@@ -575,16 +577,13 @@ public class StageEffectsTests(GpuFixture gpu)
     public void WithoutMovementAReactionsNameStandsOverItsNumber()
     {
         using var data = Data(("reaction-steam", Once(Seen())));
-        foreach (var manner in new[] { "ink", "light" })
-        {
-            using var b = Fought(data, manner: manner);
-            b.H.Document.Body.AddClass("combat-animations-off");
-            b.Stage.Pace.Still = true;
-            Report(b, [.. Struck("player", "enemy-1"), new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0)]);
-            Until(b, () => Qa(b, ".float-reaction").Count > 0);
-            var (name, number) = (Assert.Single(Qa(b, ".float-reaction")).GetBoundingClientRect(), Assert.Single(Qa(b, ".float-damage")).GetBoundingClientRect());
-            Assert.True(name.Bottom < number.Top && number.Top - name.Bottom < 60, $"{manner}: {name} {number}");
-        }
+        using var b = Fought(data);
+        b.H.Document.Body.AddClass("combat-animations-off");
+        b.Stage.Pace.Still = true;
+        Report(b, [.. Struck("player", "enemy-1"), new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "steam", "Steam"), ["burning"], 0)]);
+        Until(b, () => Qa(b, ".float-reaction").Count > 0);
+        var (name, number) = (Assert.Single(Qa(b, ".float-reaction")).GetBoundingClientRect(), Assert.Single(Qa(b, ".float-damage")).GetBoundingClientRect());
+        Assert.True(name.Bottom < number.Top && number.Top - name.Bottom < 60, $"{name} {number}");
     }
 
     [Fact]
