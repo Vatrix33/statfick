@@ -43,6 +43,25 @@ public sealed record TimedTotals
     /// <summary>The stance: the first one found, as the old game looks for it.</summary>
     public Stance Stance { get; init; }
 
+    /// <summary>These and <paramref name="other"/>'s together, in the stance these have.</summary>
+    public TimedTotals And(TimedTotals other)
+    {
+        static AttributeValues Sum(AttributeValues one, AttributeValues two) => AttributeValues.Of(key => one[key] + two[key]);
+        static DefenseValues Both(DefenseValues one, DefenseValues two) => new(one.Armor + two.Armor, one.Evasion + two.Evasion);
+        return this with
+        {
+            StatPercent = Sum(StatPercent, other.StatPercent),
+            SpeedPercentRaised = SpeedPercentRaised + other.SpeedPercentRaised,
+            StatPermanentPercent = Sum(StatPermanentPercent, other.StatPermanentPercent),
+            DefensePercent = Both(DefensePercent, other.DefensePercent),
+            DefenseFlat = Both(DefenseFlat, other.DefenseFlat),
+            DefensePermanentPercent = Both(DefensePermanentPercent, other.DefensePermanentPercent),
+            Accuracy = Accuracy + other.Accuracy,
+            ActionPoints = ActionPoints + other.ActionPoints,
+            HealingPercent = HealingPercent + other.HealingPercent,
+        };
+    }
+
     /// <summary>What <paramref name="effects"/> add up to. A target nobody knows counts for nothing.</summary>
     public static TimedTotals Of(IEnumerable<TimedEffect> effects)
     {

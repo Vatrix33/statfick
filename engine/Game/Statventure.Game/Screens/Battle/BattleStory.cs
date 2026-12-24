@@ -284,6 +284,7 @@ sealed class BattleStory
             + $"({All([.. statuses.Select(status => _battle.Rules.Elements.Statuses.GetValueOrDefault(status)?.Name ?? status)])}){(percent > 0 ? $": +{Number(percent)}% damage" : "")}."),
         StanceTaken(var id, var stance, _) => Note($"{Named(id).Subject} {Named(id).Does("use")} {stance} until {Named(id).Their} next turn."),
         SeasonTurned(var id, var season, var cause) => Note($"{Named(id).Whose} {cause.Name} turns to {season}."),
+        WeatherSet(var id, var weather, var cause) => Note($"{Named(id).Subject} {Named(id).Does("change")} the weather to {weather.Name} with {cause.Name}."),
         Summoned(var id, var summoner, var cause) => (LineKind.Spell, Called(id, Named(summoner), cause)),
         // Who got away is told as the battle's result.
         EscapeTried(var id, var chance, false, _) => (LineKind.Miss, $"{Named(id).Subject} {Named(id).Does("fail")} to escape ({Number(chance)}% chance)."),

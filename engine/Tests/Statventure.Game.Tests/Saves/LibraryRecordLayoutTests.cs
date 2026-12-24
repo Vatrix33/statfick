@@ -32,7 +32,8 @@ public class LibraryRecordLayoutTests
     /// since GM5 step A8 the union's 89 kinds of the classes (242) with the power of a skill, and what a class is made of: the
     /// passive, the skill (its version 2 says what ends with its user, GM5-61), the effect that stands, the trigger and the condition;
     /// since GM5 step A10 the union's two kinds for how others choose (244), still of its version 4;
-    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing.
+    /// since GM5 step D1 what is seen on the battle's stage: the effect with its parts and icon, and the drawing;
+    /// since GM5 step A7 what a kind of weather does in a battle.
     /// </summary>
     [Fact]
     public void TheGuardCoversEveryRecordTypeOfTheLibrary()
@@ -41,7 +42,7 @@ public class LibraryRecordLayoutTests
             ["actor.attributes", "actor.bonuses", "actor.equipment", "actor.gear", "actor.purse", "actor.sheet", "alchemy.recipe",
              "battle.reaction", "battle.stage-drawing", "battle.stage-effect", "battle.stage-icon", "battle.stage-part", "battle.stage-part.drawn",
              "battle.stage-part.hold", "battle.stage-part.shake", "battle.stage-part.sparks", "battle.stage-part.tint", "battle.stage-picture",
-             "battle.stage-shape", "battle.status", "battle.status.respite",
+             "battle.stage-shape", "battle.status", "battle.status.respite", "battle.weather",
              "class.condition", "class.passive", "class.skill", "class.standing", "class.trigger",
              "effect", .. Data.Effects.Effect.Types.Keys.Select(t => "effect." + t).Concat(["effect.aftermath", "effect.applied", "effect.skill-power", "effect.turning-seasons.season", "effect.turning-seasons.timed"]).Order(StringComparer.Ordinal),
              "forge.armor", "forge.armor-part", "forge.bonus", "forge.caster-effect", "forge.garment", "forge.ink", "forge.maker", "forge.maker.armor", "forge.maker.caster",

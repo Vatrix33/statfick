@@ -32,7 +32,7 @@ public sealed class BattleRules(ItemRules items, SheetContext sheets)
 }
 
 /// <summary>
-/// A battle's state and its rules (GM5 steps A2 to A6, A8 and A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
+/// A battle's state and its rules (GM5 steps A2 to A9; Docs/Game/Combat.md, "How the parts fit together"): who fights and
 /// whose turn it is. It has no clock, no screen and no sound (GM5-P1): what is asked of it changes the state at once and
 /// gives back what happened, in order (GM5-P2). A fighter's numbers are computed when asked (<see cref="ValuesOf"/> and its
 /// kin, in Battle.Values.cs), so none can be out of date.
@@ -81,11 +81,13 @@ public sealed partial class Battle
     /// 6634–6641), and enemies start full; the others keep what they have. Nobody has the turn before <see cref="Start"/>.
     /// </summary>
     /// <param name="random">Every draw of the rules, 0 up to 1 (GM5-P3). Without it, a rule that draws throws.</param>
-    public Battle(BattleRules rules, IEnumerable<Fighter> fighters, Func<double>? random = null)
+    /// <param name="weather">The weather where it is fought (GM5-P9); none: there is none (a cave, a house).</param>
+    public Battle(BattleRules rules, IEnumerable<Fighter> fighters, Func<double>? random = null, BattleWeather? weather = null)
     {
         Rules = rules;
         _random = random ?? NoDraws;
         _fighters = [];
+        TakeWeather(weather, null);
         foreach (var fighter in fighters)
             Join(fighter);
         if (_fighters.GroupBy(fighter => fighter.Id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice)
@@ -110,10 +112,14 @@ public sealed partial class Battle
             fighter.NaturalArmor = Rules.Items.WornDefenseItems(fighter.Sheet).Count > 0 ? 0 : CombatRules.NaturalArmor(fighter.Sheet.Level);
     }
 
+    // As they are without any weather: a summon's too, which comes in the middle of one.
     void FixMaxima(Fighter fighter)
     {
+        var air = _air;
+        _air = Air.Still;
         var values = ValuesOf(fighter);
         (fighter.MaxHp, fighter.MaxMana) = (values.MaxHp, values.MaxMana);
+        _air = air;
     }
 
     static void Fill(Fighter fighter) =>
@@ -131,6 +137,7 @@ public sealed partial class Battle
         (_current, ActionPoints) = (other._current, other.ActionPoints);
         (_summoned, _armorBreaks) = (other._summoned, other._armorBreaks);
         (Outcome, Spoils) = (other.Outcome, other.Spoils);
+        (_sky, _set, _air) = (other._sky, other._set, other._air);
     }
 
     static double NoDraws() => throw new InvalidOperationException("this battle has no random numbers: a preview, or a battle made without them, drew one");
