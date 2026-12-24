@@ -1612,11 +1612,11 @@ data with numbers after a `Z` or an arc cut off is refused (it hung, or ended in
 **Cost** (Release, CPU Vulkan, 1440 × 950, 16 fighters who all burn beside nobody burning): the player 0.015 to 0.03 ms a frame and 0.7 KB of garbage; the scene
 up to 0.5 ms more; drawing (1.9 s a frame there) 1 to 9 % more in A, 6 to 20 % in B. Not measured on a graphics card.
 
-**Checked:** `StageEffectsTests` (14), `StageDrawingsTests` (2), `StageEffectRecordTests` (5), `SceneTintTests` (1), the records' layouts and fixtures; 120 mutations, all
+**Checked:** `StageEffectsTests` (17), `StageDrawingsTests` (2), `StageEffectRecordTests` (5), `SceneTintTests` (1), the records' layouts and fixtures; 120 mutations, all
 noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of the records' checks, 8 of the engine). The looks themselves are judged by eye.
 **Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
 effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
-warnings for patches nobody has chosen yet). The rules broken on purpose for them: still running.
+warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (one only after its test was made stricter); that a battle asks for every sound with a patch can't show before there is one: `choose.sh` brings its test.
 
 ### Step D5: the battle's sounds (2026-12-24; made and wired, not chosen yet)
 
@@ -1681,7 +1681,7 @@ A sound the user wants otherwise ("like 2b but softer") is changed in its candid
 
 **Checked.** Nobody has heard them. Rendered by the engine's own graph and in Chromium's OfflineAudioContext: all 87 the same within Chromium's summing order (at most 1.2e-7). Spectrograms of all
 looked at. By octave bands and envelope (the towns' measure) the recommended ones are at least as far apart as the nearest two of today's twenty (6.1); of all 87 the nearest pair of two different sounds is `hit-blunt-c` and `step-c` (5.3: wood on wood, 11 dB apart in loudness).
-`BattleSoundsTests` (13): each moment's sound and frame, what is silent, what is left when skipped, every weapon type of the data, a fight as heard, a refusal, the thinning, "Speed up", no animations, the hidden
+`BattleSoundsTests` (14): each moment's sound and frame, what is silent, what is left when skipped, every weapon type of the data, a fight as heard, a refusal, the thinning, "Speed up", no animations, the hidden
 page, a battle without patches; `SoundNamesTests`: the thirty-three, the last twelve the data's reactions. A sound asked for now has its volume and isn't weighed with the player's action (`GameSoundsTests`). Broken on purpose: 91 places, all noticed in the end (four first
 showed a missing test, two rules that did nothing were taken out). The page: all buttons play and end in Chromium (Electron); looked at at a phone's 390 and 340 px, light and dark.
 

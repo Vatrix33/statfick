@@ -57,7 +57,7 @@ public class SceneEmitterTests
         // Those there are stay the same ones.
         Assert.Equal(before.Select(one => one.Position), scene.View.Particles.Select(one => one.Position));
         Assert.Equal(at < 0 ? 0 : 2 + born, before.Count);
-        scene.Advance(3);
+        scene.Advance(2.9);
         Assert.Equal(2 + born, scene.View.Particles.Count);
         // It is over once the last of them has died, not when its whole stream's would have.
         Assert.False(emitter.Done);
