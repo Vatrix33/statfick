@@ -1,4 +1,5 @@
 using System.Numerics;
+using System.Text.Json.Nodes;
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Items;
@@ -6,6 +7,7 @@ using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Shops;
 using Statventure.Game.Settings;
 using Statventure.Game.Sounds;
+using Statventure.Packs;
 using Statventure.UI.Dom;
 
 namespace Statventure.Game.Tests;
@@ -282,6 +284,36 @@ public class ApothecaryScreenTests
         var before = ShopRules.WalletValue(w.Now.Purse);
         w.Click(Learn(Vigor));
         Assert.Equal(before - 3150, ShopRules.WalletValue(w.Now.Purse));
+    }
+
+    [Fact]
+    public void AModsRecipeOfAnotherNameShowsWhatItMakes()
+    {
+        const string Cheaper = "a-cheaper-vigor", folder = "data/alchemy/recipes";
+        using var scratch = new ScratchFolder();
+        var assets = Path.Combine(RaceOracle.Engine, "Assets", "Data");
+        Directory.CreateDirectory(scratch["overlay/" + folder]);
+        var recipe = JsonNode.Parse(File.ReadAllText(Path.Combine(assets, folder, Vigor + ".json")))!.AsObject();
+        recipe["ingredients"] = new JsonArray(Reed, Mint, Reed);
+        File.WriteAllText(Path.Combine(scratch["overlay/" + folder], Cheaper + ".json"), recipe.ToJsonString());
+        using var data = new VirtualFileSystem([Mount.Folder(assets), Mount.Folder(scratch["overlay"])]);
+        var rules = ItemRules.Load(data);
+        ShopState Of(params string[] pack) => new(new(rules, ShopWindow.Hero(pack), rules.Context(SheetContext.Plain), DevMode: false), new TradeRules(rules));
+
+        Assert.Equal(Vigor, ApothecaryMarkup.ProductOf(Cheaper, Of()).Id);
+        var offer = Markup.Element(ApothecaryMarkup.OfferRow(Cheaper, Of()));
+        Assert.Equal((Cheaper, "Recipe: Draught of Vigor"), (offer.GetAttribute("data-shop-entry"), ShopWindow.Name(offer)));
+        Assert.Equal(Cheaper, offer.Descendants().Single(e => e.Tag == "button").GetAttribute("data-learn-recipe"));
+        // Two of one ingredient: one isn't enough for "Use".
+        Assert.Equal((Cheaper, "Draught of Vigor", "View"), Known(Of(Reed, Mint)));
+        Assert.Equal((Cheaper, "Draught of Vigor", "Use"), Known(Of(Reed, Mint, Reed)));
+
+        static (string?, string, string) Known(ShopState state)
+        {
+            var row = Markup.Element(ApothecaryMarkup.KnownRow(Cheaper, state));
+            var button = row.Descendants().Single(e => e.Tag == "button");
+            return (button.GetAttribute("data-use-recipe"), ShopWindow.Name(row), button.TextContent);
+        }
     }
 
     // ---------- The cauldron ----------

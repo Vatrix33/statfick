@@ -81,18 +81,15 @@ public sealed class ApothecaryScreen(TownShops towns) : IGameScreen
         };
     }
 
-    /// <summary>Opens her window on Potions with empty boxes, the focus on its ×.</summary>
+    /// <summary>Opens her window on Potions, the focus on its ×.</summary>
     public void Open()
     {
         if (!towns.MayTrade)
             return;
-        (_place, _cauldron) = (towns.Place, Cauldron.Empty);
+        _place = towns.Place;
         Frame.Open(Render);
-        Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Shown()}");
+        Log.Info("Shops", $"{TradeRules.NameOf(ShopKind.Apothecary)} in {_place!.Name}: {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} potions and poisons");
     }
-
-    /// <summary>What the list shows, as the log says it.</summary>
-    internal string Shown() => $"{Frame.Mode}, {Frame.List.ElementChildren.Count(row => row.HasClass("shop-row"))} rows";
 
     /// <summary>The place, the clock or the lock changed under the window.</summary>
     void LookAgain()
