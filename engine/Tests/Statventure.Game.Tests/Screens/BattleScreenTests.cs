@@ -115,9 +115,10 @@ public class BattleScreenTests
         battle.Start();
         while (battle.Current!.IsHero)
             battle.EndTurn();
+        var chosen = Mind.Choices(battle)[0];
         s.Session.EnterBattle(battle);
         s.Wait();
-        Assert.Contains(s.Events, e => e is AttackBegan { Fighter: "enemy-1" });
+        Assert.Equal(chosen.Key, battle.Find("enemy-1")!.Memory.History.Single().Key);
     }
 
     [Fact]
@@ -542,26 +543,28 @@ public class BattleScreenTests
     // ---------- Whoever acts by itself ----------
 
     [Fact]
-    public void AnEnemyStrikesTheFirstOfThePartyAMomentLaterWhileItCanThenEndsItsTurn()
+    public void AnEnemyDoesWhatItHoldsBestAMomentLaterWhileItCanThenEndsItsTurn()
     {
         using var s = Opened();
         s.Fight([s.Mira(), Enemy(1, "Bandit"), Enemy(2, "Archer")]);
         s.Theirs();
-        var id = s.Battle.Current!.Id;
+        var enemy = s.Battle.Current!;
         var before = s.Events.Count;
         s.H.Wait(BattleScreen.Pause / 1000 - 0.1);
         Assert.Equal(before, s.Events.Count);
-        s.H.Wait(0.12);
-        Assert.Contains(s.Events.Skip(before), e => e is AttackBegan { Target: "player" } began && began.Fighter == id);
-        // Bare hands: a point a blow, five blows.
-        for (var points = 4; points > 0; points--)
+        // One action at a time, each what the rules would choose for it (step A10), until nothing is worth doing.
+        var deeds = 0;
+        for (; Mind.Choices(s.Battle).FirstOrDefault() is { } best; deeds++)
         {
-            Assert.Equal((points, id), (s.Battle.ActionPoints, s.Battle.Current!.Id));
-            s.Wait();
+            Assert.Equal(deeds, enemy.Memory.History.Count);
+            s.H.Wait(deeds == 0 ? 0.12 : BattleScreen.Pause / 1000 + 0.02);
+            Assert.Equal((best.Key, best.Tactics.AtEnemy ? best.Target : enemy.Memory.Focus), (enemy.Memory.History[^1].Key, enemy.Memory.Focus));
+            Assert.DoesNotContain(s.Events, e => e is TurnEnded ended && ended.Fighter == enemy.Id);
         }
-        Assert.Equal((0, id), (s.Battle.ActionPoints, s.Battle.Current!.Id));
+        Assert.Contains(enemy.Memory.History, deed => deed.Kind == ChoiceKind.Attack);
+        Assert.InRange(deeds, 2, 5);
         s.Wait();
-        Assert.Contains(s.Events, e => e is TurnEnded ended && ended.Fighter == id);
+        Assert.Contains(s.Events, e => e is TurnEnded ended && ended.Fighter == enemy.Id);
     }
 
     [Theory]
