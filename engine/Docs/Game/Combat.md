@@ -1616,7 +1616,7 @@ up to 0.5 ms more; drawing (1.9 s a frame there) 1 to 9 % more in A, 6 to 20 % i
 noticed in the end (88 of the player, the drawings and the stage's hooks, 24 of the records' checks, 8 of the engine). The looks themselves are judged by eye.
 **Read again by two others the same night** (D1, D5 and C5): twelve faults, all mended with a test each: three of them could end or freeze the game on a mod's entry; the rest were
 effects that went on or came again when they shouldn't, the light manner's name on top of its number, and the sounds' three (a first turn announced twice, a fallen attacker's landing,
-warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (one only after its test was made stricter); that a battle asks for every sound with a patch can't show before there is one: `choose.sh` brings its test.
+warnings for patches nobody has chosen yet). Of 35 rules broken for them 34 were noticed (two only after their tests were made stricter); that a battle asks for every sound with a patch can't show before there is one: `choose.sh` brings its test.
 
 ### Step D5: the battle's sounds (2026-12-24; made and wired, not chosen yet)
 

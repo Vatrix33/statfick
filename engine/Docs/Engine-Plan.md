@@ -5924,14 +5924,14 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   no test and have one, one fault had come over (GM6-64). A day in a town in `end-to-end.sh`. `Docs/Game/Towns.md`, "Step D1, first part".
 - **GM5 step A10 (2026-12-24, the same cloud session, at night).** The enemies' judgement: every action tried on copies by the real rules, every way its draws can go; of the old
   game's 1,414 choices in 60 fights 1,318 are the same, the others named by what is mended. `Docs/Game/Combat.md`, "Step A10".
-- **The engine's whole suite (2026-12-24, the same cloud session, on lavapipe, at `4e19e907`):** 11,364 tests, eight failed. Four are this machine's known ones (`SpringReferenceTests`'
+- **The engine's suite but for the 3D renderer (2026-12-24, the same cloud session, on lavapipe, at `4e19e907`; written down as whole at first: a wrong filter left out `Render3D`'s
+  419 tests, found the same morning):** 11,364 tests, eight failed. Four are this machine's known ones (`SpringReferenceTests`'
   scenes, one of `HumanoidReferenceTests`' limits, two that need a file root can't write). Mended: the pack's list of stylesheets; the editor's capture test, which asked for two updates
   where one is enough. Two of `Application…Tests` failed on the busy machine only (four of four passed after it). Not run on a GPU or on Windows.
 - **The game's whole suite (2026-12-24, the same cloud session, on lavapipe, at `f531d806`):** 3,682 tests, two failed, both this machine's known ones (`PickerScreenTests`' file root can write
   anyway, two pixels of `GarmentReferenceTests`' `shield-buckler-roundtable`). Not run on a GPU or on Windows.
-- **Both whole suites again (2026-12-24, the same cloud session, on lavapipe), with GM5's steps D1 and D5 in, before what the review of them mended:** the engine's 11,379 tests, five failed; the
-  game's 3,696, four failed. Six are this machine's known ones (`SpringReferenceTests`' scenes, one of `HumanoidReferenceTests`' limits, the shield's two pixels, three that need a file root can't
-  write). The other three counted or listed what the data and its library hold (the kinds of records, the data's folders) and know the new ones now. Not run on a GPU or on Windows.
+- **Both whole suites with GM5's steps D1 and D5 in (at `f50795ab`): under way,** this time in parts made from the assembly's own list of tests and checked against it at the end. What ran before the
+  last mends (that commit's message calls it "both whole suites") left out `Render3D` and 17 of the game's newer test classes, most of which ran by themselves after the mends.
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 
