@@ -317,10 +317,14 @@ public class BattleScreenTests
     }
 
     /// <summary>A turn ended by the keyboard: the button greys out and loses the focus, and has it again when the player acts next (GM5-73).</summary>
-    [Fact]
-    public void TheBarsButtonHasTheFocusAgainOnThePlayersNextTurn()
+    [Theory]
+    [InlineData("#combat-actions [data-action=end]")]
+    [InlineData("#combat-item-button")]
+    [InlineData("#combat-spell-button")]
+    public void TheBarsButtonHasTheFocusAgainOnThePlayersNextTurn(string selector)
     {
         using var s = Two();
+        var button = s.Q(selector);
         void PlayOn()
         {
             Assert.False(s.Battle.Current!.IsHero);
@@ -330,12 +334,15 @@ public class BattleScreenTests
         }
         void End()
         {
-            s.Action("end").Focus();
+            button.Focus();
             // A fast hero can have two turns in a row: the button isn't grey between them, and keeps the focus.
             while (s.Battle.Current!.IsHero)
             {
-                Assert.Same(s.Action("end"), s.H.Document.FocusedElement);
-                s.H.Key("Enter", "Enter");
+                Assert.Same(button, s.H.Document.FocusedElement);
+                if (button == s.Action("end"))
+                    s.H.Key("Enter", "Enter");
+                else
+                    s.Action("end").Click();
             }
             // The frame that writes the bar, and the one after it, which takes the focus from what can't have it.
             s.H.Frame();
@@ -345,17 +352,18 @@ public class BattleScreenTests
 
         End();
         PlayOn();
-        Assert.Same(s.Action("end"), s.H.Document.FocusedElement);
+        Assert.Same(button, s.H.Document.FocusedElement);
 
-        // What the player went to in the meantime keeps it, then and later.
+        // What the player went to in the meantime keeps it, and the button doesn't take it later either.
         End();
         var card = s.Q("#combat-player [data-combat-target=\"player\"]");
         card.Focus();
         PlayOn();
         Assert.Same(card, s.H.Document.FocusedElement);
         card.Blur();
-        s.Press(s.Actor("enemy-2"));
-        Assert.NotSame(s.Action("end"), s.H.Document.FocusedElement);
+        s.Actor("enemy-2").Click();
+        s.H.Frame();
+        Assert.Null(s.H.Document.FocusedElement);
 
         // A battle that is over leaves nothing to the next.
         End();
