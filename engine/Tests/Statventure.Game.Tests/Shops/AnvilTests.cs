@@ -107,7 +107,7 @@ public class AnvilTests
         Assert.Equal(bow, smith.Reforge(bow, new(null, Sword, null, 1, ""), Iron).Party);
     }
 
-    /// <summary>The new name and the price; where the name stays, the changed parts in their order, whoever makes them (GM6-35).</summary>
+    /// <summary>The new name and the price; where the name stays, the changed parts in their order (GM6-35).</summary>
     [Fact]
     public void AReforgeSaysWhatCameOfIt()
     {
@@ -116,9 +116,9 @@ public class AnvilTests
         Assert.Equal("Surehit Damascus Steel Greataxe was reforged into Empowered Damascus Steel Greataxe for 3 Gold · 6 Silver.", Said(new(null, Part("elven", "quenchwood"))));
         Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Iron Pommel, Boreum Long Handle.", Said(new(Part("roundtable", "iron"), Part("dwarven", "boreum"))));
         Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Boreum Long Handle.", Said(new(null, Part("dwarven", "boreum"))));
-        // The part it has, chosen again, isn't one that changed; the same material by another maker is.
+        // The part it has, chosen again, isn't one that changed; the same material by another maker is, and says whose.
         Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Boreum Long Handle.", Said(new(Part("elven", "quenchwood"), Part("dwarven", "boreum"))));
-        Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Quenchwood Pommel.", Said(new(Part("dwarven", "quenchwood"))));
+        Assert.Equal("Surehit Damascus Steel Greataxe was reforged: Quenchwood Pommel by Dwarven.", Said(new(Part("dwarven", "quenchwood"))));
     }
 
     [Fact]

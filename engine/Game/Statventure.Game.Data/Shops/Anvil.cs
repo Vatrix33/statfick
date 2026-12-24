@@ -112,7 +112,10 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
         return new AnvilResult(after, Find(after, piece with { Id = id }), Told(items.GetOrUnavailable(piece.Id), made, offer.Price), true);
     }
 
-    /// <summary>What a reforge is told as: the new name and the price or, where the name stays as it was, the changed parts (GM6-35).</summary>
+    /// <summary>
+    /// What a reforge is told as: the new name and the price or, where the name stays as it was, the changed parts (GM6-35), with the
+    /// maker where only that is another.
+    /// </summary>
     string Told(GameItem old, GameItem made, double price)
     {
         if (made.Name != old.Name)
@@ -121,7 +124,7 @@ public sealed class Anvil(ItemRules items, ForgeAnvil kind, double discountPerce
         var changed = from index in (int[])[1, 2]
                       where before.Parts[index] != now.Parts[index]
                       let part = items.Forge.DescribePart(now, index)
-                      select $"{part.Material} {part.Shape}";
+                      select $"{part.Material} {part.Shape}{(before.Parts[index]!.Material == now.Parts[index]!.Material ? $" by {part.Maker}" : "")}";
         return $"{made.Name} was reforged: {string.Join(", ", changed)}.";
     }
 

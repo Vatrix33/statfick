@@ -53,7 +53,7 @@ static class AnvilMarkup
     /// <param name="choosing">Whether the list shows the pieces.</param>
     public static string EmptyStage(bool choosing) =>
         $"<div class=\"reforge-stage is-empty\">{Anvil}<button type=\"button\" class=\"reforge-slot\" data-reforge-slot aria-pressed=\"{(choosing ? "true" : "false")}\">" +
-        (choosing ? "Choose a piece from the list on the left" : "Place a piece on the anvil") + "</button>" +
+        (choosing ? "Choose a piece from the list" : "Place a piece on the anvil") + "</button>" +
         "<p class=\"reforge-note\">Reforging keeps the main part, level, rune slots and runes, and replaces the two other parts. Each changed part costs three times its rarity's part price.</p></div>";
 
     /// <summary>

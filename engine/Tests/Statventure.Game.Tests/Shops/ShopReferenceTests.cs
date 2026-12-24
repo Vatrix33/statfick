@@ -334,10 +334,13 @@ public partial class ShopReferenceTests
     /// <summary>
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
     /// goods (a countdown now, GM6-26, shorter than the old line), why nothing can be sold at once, which the button says itself
-    /// (GM6-43), why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), and the line for messages.
+    /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), and the line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, JsonElement state)
     {
+        // In a narrow window the list isn't on the left.
+        if (w.S.Find("[data-reforge-slot]") is { TextContent: "Choose a piece from the list" } slot)
+            slot.TextContent = "Choose a piece from the list on the left";
         if (w.S.Find(".reforge-reason") is { TextContent: "Choose a new part first." } reason)
             reason.Remove();
         Assert.Equal("New goods in 2 hours", w.Q("#shop-refresh").TextContent);

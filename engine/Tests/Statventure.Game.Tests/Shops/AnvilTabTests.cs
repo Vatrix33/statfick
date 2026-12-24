@@ -88,7 +88,7 @@ public class AnvilTabTests
         Assert.Equal("Click the anvil's free slot to choose a piece.", w.Q(List).TextContent);
         Assert.Equal(("Place a piece on the anvil", "false"), (Stage(w), w.Q(Slot).GetAttribute("aria-pressed")));
         w.Click(Slot);
-        Assert.Equal(("Choose a piece from the list on the left", "true"), (Stage(w), w.Q(Slot).GetAttribute("aria-pressed")));
+        Assert.Equal(("Choose a piece from the list", "true"), (Stage(w), w.Q(Slot).GetAttribute("aria-pressed")));
         Assert.Equal(
         [
             "Empowered Damascus Steel Longsword: Uncommon Your pack · equipped", "Empowered Damascus Steel Longsword: Uncommon Your pack",
@@ -473,7 +473,7 @@ public class AnvilTabTests
         w.H.Frame();
         Placed();
         // Nor where the whole window scrolls, as a narrow one does; and Escape then has no card to close.
-        w.Document.SetViewport(800, 400);
+        w.Document.SetViewport(800, 280);
         w.H.Frame();
         w.Q(Part(1)).ScrollIntoView(ScrollAlign.Center);
         w.H.Frame();
@@ -481,7 +481,7 @@ public class AnvilTabTests
         var hall = w.Q("#shop-modal .shop-hall");
         hall.ScrollTop = 0;
         w.H.Frame();
-        Assert.True(w.Q(Part(1)).GetBoundingClientRect().Top > hall.GetBoundingClientRect().Bottom);
+        Assert.True(detail.GetBoundingClientRect().Top > hall.GetBoundingClientRect().Bottom);
         Assert.Equal(Visibility.Hidden, w.Q(Card).Style!.Visibility);
         Key(w, "Escape");
         Assert.False(w.Screen.IsOpen);
