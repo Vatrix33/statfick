@@ -32,7 +32,7 @@ namespace Statventure.Game.Tests;
 /// is a pattern of the files' names, <c>STATVENTURE_THING_LOOK</c> names things to be seen in every box on one sheet (<c>look.png</c>).
 /// </summary>
 [Collection("GPU")]
-public class ThingSamples(GpuFixture gpu)
+public partial class ThingSamples(GpuFixture gpu)
 {
     static string? Setting(string name) => Environment.GetEnvironmentVariable("STATVENTURE_THING_" + name) is { Length: > 0 } value ? value : null;
 
@@ -52,7 +52,15 @@ public class ThingSamples(GpuFixture gpu)
         public bool Has(string name) => _record.TryGetProperty(name, out _);
         public string Rarity(string name) => _record.GetProperty(name).GetProperty("rarity").GetString()!;
 
-        Thing Read(string name)
+        public GpuDevice Device => device;
+        public VirtualFileSystem Data => data;
+        public CelStyle Style => _style;
+        public string Family(string name) => _record.GetProperty(name).GetProperty("family").GetString()!;
+
+        /// <summary>A slot's lit colour ("#rrggbb").</summary>
+        public string Lit(string name, string slot) => _record.GetProperty(name).GetProperty("tones").GetProperty(slot).GetProperty("lit").GetString()!;
+
+        public Thing Read(string name)
         {
             if (_read.TryGetValue(name, out var read))
                 return read;
@@ -69,7 +77,11 @@ public class ThingSamples(GpuFixture gpu)
         static PaletteTone Tone(JsonElement tone)
         {
             static Vector4 Colour(JsonElement hex) => Colors.LinearFromHex(hex.GetString()!);
-            var made = new PaletteTone(Colour(tone.GetProperty("lit")), Colour(tone.GetProperty("shadow"))) { Band = tone.GetProperty("band").GetSingle() };
+            var made = new PaletteTone(Colour(tone.GetProperty("lit")), Colour(tone.GetProperty("shadow")))
+            {
+                Band = tone.GetProperty("band").GetSingle(),
+                CastsNoShadow = tone.TryGetProperty("castsNoShadow", out var glass) && glass.GetBoolean(),
+            };
             if (tone.TryGetProperty("shine", out var shine))
                 made = made with { Shine = new Shine(Colour(shine[0]), shine[1].GetSingle(), shine[2].GetSingle()) };
             if (tone.TryGetProperty("glow", out var glow))
@@ -80,30 +92,43 @@ public class ThingSamples(GpuFixture gpu)
             return made;
         }
 
-        /// <summary>A thing's picture, rocked by <paramref name="turn"/> degrees; the large one framed for the whole rocking, as the details' is.</summary>
-        public StillPicture Picture(string name, ItemPictureSize size, float turn = 0) => Stills.Show((name, size, turn), (width, height, _) =>
+        /// <summary>It stands turned by its own pose, seen a little from above, and rocks about its own upright.</summary>
+        static Matrix4x4 Placed(Thing thing, float rock)
+        {
+            var (low, high) = (thing.Points.Aggregate(Vector3.Min), thing.Points.Aggregate(Vector3.Max));
+            return Matrix4x4.CreateTranslation(-(low + high) / 2) * Matrix4x4.CreateRotationY((thing.Yaw + rock) * MathF.PI / 180) * Matrix4x4.CreateRotationX(thing.Pitch * MathF.PI / 180);
+        }
+
+        public List<DrawItem> ItemsOf(string name, ItemPictureSize size, float turn)
         {
             var thing = Read(name);
-            var (low, high) = (thing.Points.Aggregate(Vector3.Min), thing.Points.Aggregate(Vector3.Max));
-            // It stands turned by its own pose, seen a little from above, and rocks about its own upright.
-            Matrix4x4 Placed(float rock) => Matrix4x4.CreateTranslation(-(low + high) / 2) * Matrix4x4.CreateRotationY((thing.Yaw + rock) * MathF.PI / 180)
-                * Matrix4x4.CreateRotationX(thing.Pitch * MathF.PI / 180);
-            var points = size == ItemPictureSize.Small ? thing.Points.Select(p => Vector3.Transform(p, Placed(0))).ToList()
-                : [.. Enumerable.Range(-6, 13).SelectMany(step => thing.Points.Select(p => Vector3.Transform(p, Placed(ItemPictureRules.Sway * step / 6f))))];
-            var style = ItemPictureRules.StyleOf(_style, size);
             var items = new List<DrawItem>();
-            thing.Model.Draw(items, Placed(turn), thing.Palette, style, owner: thing, anchor: Vector3.Zero);
-            // Glass casts no shadow (kit.py): the items come a node at a time, each its mesh's primitives in their order.
-            var slots = thing.Model.Data.Nodes.Where(node => node.Mesh >= 0).SelectMany(node => thing.Model.Data.Meshes[node.Mesh].Primitives).Select(p => thing.Model.Data.MaterialOf(p).Slot).ToList();
-            for (var i = 0; i < items.Count; i++)
-                if (slots[i].EndsWith(".far", StringComparison.Ordinal))
-                    items[i] = items[i] with { CastsShadow = false };
+            thing.Model.Draw(items, Placed(thing, turn), thing.Palette, ItemPictureRules.StyleOf(_style, size), owner: thing, anchor: Vector3.Zero);
+            return items;
+        }
+
+        /// <summary>A thing rocked by <paramref name="turn"/> degrees; the large one framed for the whole rocking, as the details' is.</summary>
+        public View3D ViewOf(string name, ItemPictureSize size, float turn, int width, int height)
+        {
+            var thing = Read(name);
+            var points = size == ItemPictureSize.Small ? thing.Points.Select(p => Vector3.Transform(p, Placed(thing, 0))).ToList()
+                : [.. Enumerable.Range(-6, 13).SelectMany(step => thing.Points.Select(p => Vector3.Transform(p, Placed(thing, ItemPictureRules.Sway * step / 6f))))];
             return new View3D(device)
             {
-                Items = items, Background = null, Sun = ItemPictureRules.Light, Style = style,
+                Items = ItemsOf(name, size, turn), Background = null, Sun = ItemPictureRules.Light, Style = ItemPictureRules.StyleOf(_style, size),
                 Camera = ItemPictureRules.CameraFor(points, width, height, size == ItemPictureSize.Small ? ItemPictureRules.SmallMargin : ItemPictureRules.LargeMargin),
             };
-        });
+        }
+
+        public StillPicture Picture(string name, ItemPictureSize size, float turn = 0) => Stills.Show((name, size, turn), (width, height, _) => ViewOf(name, size, turn, width, height));
+
+        /// <summary>Lets a thing's model go.</summary>
+        public void Forget(string name)
+        {
+            device.WaitIdle();
+            if (_read.Remove(name, out var thing))
+                thing.Model.Dispose();
+        }
 
         public void Dispose()
         {
@@ -227,7 +252,7 @@ public class ThingSamples(GpuFixture gpu)
         }
         // Each thing in a row's box, all of them on one sheet in the order of names.txt, ten in a line without a gap; then the
         // other small boxes; then each sample large, and at every second degree of its rocking as in the details.
-        var all = things.Names.ToList();
+        var all = things.Names.Where(name => things.Family(name) is not ("fixtures" or "vehicles")).ToList();
         File.WriteAllLines(Path.Combine(folder, "names.txt"), all);
         if (Setting("ONLY") == "sizes")
             File.WriteAllLines(Path.Combine(folder, "sizes.txt"), all.Select(name =>

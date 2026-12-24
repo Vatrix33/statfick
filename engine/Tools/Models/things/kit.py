@@ -3,9 +3,9 @@
 #
 # How glass is drawn without transparency (the engine's cel materials are opaque): the glass is a shell of which only the far
 # side is drawn (its faces turned inward, backface culling on), so that what is inside stands in front of its pale far wall and
-# the wall shows as a rim around it; the glints on its near side are small marks of their own. Glass casts no shadow: its
-# materials are the slots ending in ".far", which whoever draws a thing must leave out of the shadow map (the samples' harness
-# does; the engine has no mark for it yet, README.md).
+# the wall shows as a rim around it; the glints on its near side are small marks of their own. Glass casts no shadow, or it would
+# keep the sun from what is in it: its materials are the slots ending in ".far", and their tones say so (the engine's
+# PaletteTone.CastsNoShadow; Docs/Renderer-3D.md, "Glass").
 #
 # Axes: x to the right, z up, the front toward -y, in metres; exported as glTF, whose front is then +z.
 import colorsys
@@ -69,6 +69,8 @@ class Tones(dict):
             self[slot]["shine"] = list(shine)
         if glow and glow[1] > 0:
             self[slot]["glow"] = list(glow)
+        if slot.endswith(".far"):
+            self[slot]["castsNoShadow"] = True
         return slot
 
     def flat(self, slot, colour, glow=None):
@@ -108,6 +110,30 @@ def smooth(points, per=8, closed=False):
 
 def lerp(a, b, t):
     return a + (b - a) * t
+
+
+# How far a flat face may lie off the round it stands for, in a thing's units (a flask is some two wide): half a pixel in the
+# details' picture. The number of faces round everything comes from it; what is small inside its own ink may lie off half more.
+EVEN = 0.004
+
+
+def around(radius, even=EVEN):
+    """How many flat faces go round a circle of this radius."""
+    return max(6, 2 * math.ceil(math.pi / math.acos(1 - min(even / radius, 0.5)) / 2))
+
+
+def thinned(points, even=EVEN * 0.75):
+    """A curve with the points left out that it hardly bends at: what is left lies no farther off than `even`."""
+    if len(points) < 3:
+        return list(points)
+    (x0, z0), (x1, z1) = points[0], points[-1]
+    dx, dz = x1 - x0, z1 - z0
+    length = math.hypot(dx, dz)
+    off = [abs((x - x0) * dz - (z - z0) * dx) / length if length > 1e-9 else math.hypot(x - x0, z - z0) for x, z in points]
+    k = max(range(len(points)), key=off.__getitem__)
+    if off[k] <= even:
+        return [points[0], points[-1]]
+    return thinned(points[:k + 1], even)[:-1] + thinned(points[k:], even)
 
 
 # ------------------------------------------------------------------------------------------------- a thing
@@ -225,7 +251,7 @@ class Revolved:
         self.sides, self.power, self.deep, self.turn = sides, power, deep, turn
         self.bottom, self.top = self.curve[0][1], self.curve[-1][1]
         self.width = max(r for r, _ in self.curve)
-        self.seg = sides or 48
+        self.seg = sides or around(self.width)
 
     def half(self, z):
         """The half width at a height."""
@@ -256,7 +282,7 @@ class Revolved:
 
     def skin(self, im, mat, inset=0.0, grow=0.0):
         """The closed skin, `inset` inside it (or `grow` outside)."""
-        curve = self.offset(inset - grow)
+        curve = thinned(self.offset(inset - grow))
         rings = [im.add(self.ring(max(r, 1e-4), z)) for r, z in curve]
         for a, b in zip(rings, rings[1:]):
             im.bridge(a, b, mat)
@@ -317,7 +343,7 @@ class Blown:
     """A body blown up from a front outline: `depth` its half depth in the middle, `flat` how flat its face is (2 a cushion,
     more a plate with a round rim). The outline must be seen whole from its centre."""
 
-    def __init__(self, outline, centre=(0.0, 0.0), depth=0.5, flat=2.0, per=8, rings=9):
+    def __init__(self, outline, centre=(0.0, 0.0), depth=0.5, flat=2.0, per=8, rings=7):
         self.outline = smooth(outline, per, closed=True)
         self.centre, self.depth, self.flat, self.rings = centre, depth, flat, rings
         self.bottom, self.top = min(z for _, z in self.outline), max(z for _, z in self.outline)
@@ -378,6 +404,8 @@ class Blown:
         inset -= grow
         cx, cz = self.centre
         outline = self.moved(inset) if abs(inset) > 1e-9 else self.outline
+        half = len(outline) // 2
+        outline = thinned(outline[:half + 1])[:-1] + thinned(outline[half:] + outline[:1])[:-1]
         depth = self.depth - inset
         shares = [math.sin(math.pi / 2 * k / self.rings) for k in range(1, self.rings + 1)]
         for side in (-1, 1):
@@ -408,7 +436,7 @@ class Blown:
 class Puffed:
     """A body all round about its centre, given by how far it reaches in a direction (a unit vector: x right, y back, z up)."""
 
-    def __init__(self, reach, centre=(0.0, 0.0), rings=40, seg=64):
+    def __init__(self, reach, centre=(0.0, 0.0), rings=26, seg=48):
         self.reach3, self.centre, self.rings, self.seg = reach, centre, rings, seg
         table = [self._at(a, 90) for a in range(0, 360, 2)]
         self.outline = [(p.x, p.z) for p in table]
@@ -475,6 +503,14 @@ def hoop(im, points, radius, mat, seg=8, up=(0, 1, 0)):
         im.bridge(rings[i], rings[(i + 1) % n], mat)
 
 
+def bead(im, centre, radius, mat):
+    """A small ball."""
+    n = around(radius, EVEN * 1.5)
+    rows = max(4, n // 2)
+    profile = [(radius * math.sin(math.pi * i / rows), -radius * math.cos(math.pi * i / rows)) for i in range(1, rows)]
+    K.lathe(im, [(0.0, -radius)] + profile + [(0.0, radius)], seg=n, mat=mat, axis_matrix=K.MOVE(*centre))
+
+
 def filled(im, body, inset, level, mat, top, wave=0.0):
     """What a body holds: its skin `inset` inside, up to a height, with a surface of its own on top."""
     whole = K.IM("fill")
@@ -528,7 +564,7 @@ def sheet(loops, fine):
     return out
 
 
-def lay(im, body, loops, mat, lift=0.0008, fine=0.09):
+def lay(im, body, loops, mat, lift=0.0008, fine=0.16):
     """A flat shape laid on a body's front."""
     points, faces = sheet(loops, fine)
     start = im.add([body.front(x, z, lift) for x, z in points])[0]
@@ -540,7 +576,7 @@ def lay(im, body, loops, mat, lift=0.0008, fine=0.09):
     im.faced = True
 
 
-def plate(im, body, loops, mat, lift=0.012, side=None, fine=0.09, sink=0.02):
+def plate(im, body, loops, mat, lift=0.012, side=None, fine=0.22, sink=0.02):
     """A flat shape laid on a body's front as a thin plate with a rim."""
     lay(im, body, loops, mat, lift, fine)
     im.faced = False
@@ -580,4 +616,4 @@ def stroke(points, widths):
 def glint(im, body, mat, a0, a1, s=0.8, width=0.05, lift=0.004):
     """A glint on the glass, along the outline from one angle to another (degrees)."""
     points = [body.polar(lerp(a0, a1, k / 8), s) for k in range(9)]
-    lay(im, body, [stroke(points, width)], mat, lift, fine=0.06)
+    lay(im, body, [stroke(points, width)], mat, lift, fine=0.12)

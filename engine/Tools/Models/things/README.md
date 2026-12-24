@@ -37,6 +37,10 @@ The engine's cel materials are opaque. So the glass is a shell of which only the
 and its material (a slot ending in `.far`) is culled from behind. What is inside stands before the pale far wall, which shows as
 a rim round it, and the glints on the near side are marks of their own (an object with `ink` 0).
 
-Such a shell must cast no shadow, or it keeps the sun from what is inside. The engine has no mark for that yet: the samples'
-test takes the slots ending in `.far` out of the shadow map itself (`DrawItem.CastsShadow`). For the game, a material's `shadow`
-0, read as `hatch` is, would do it.
+Such a shell must cast no shadow, or it keeps the sun from what is inside: the tones of the slots ending in `.far` say
+`castsNoShadow`, which the palette takes over (`PaletteTone.CastsNoShadow`; Docs/Renderer-3D.md, "Glass").
+
+## How finely a thing is made
+
+`kit.EVEN` is how far a flat face may lie off the round it stands for: half a pixel in the details' picture. The faces round a
+body (`around`), the points along its curves (`thinned`) and small balls (`bead`) come from it. A flask is about 6,000 triangles.
