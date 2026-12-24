@@ -17,6 +17,7 @@
         0.35
       ],
       "grows": 2,
+      "ink": false,
       "colours": {
         "shade": "#3f7fb0",
         "ice": "#bfe4f2"

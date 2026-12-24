@@ -377,16 +377,18 @@ def acts():
         if gleam is not None:
             shapes.append(shape("light", path(put([(gleam - 5, -27), (gleam + 5, -29), (gleam - 5, 18), (gleam - 13, 12)], x, 0, 0, size * wide, size))))
         return shapes + list(more)
-    corners = lambda far, size: [line(bow(put(points, dx * far, dy * far)), 4.5 * size, 2) for points, dx, dy in (
-        ([(-26, -44), (-34, -40), (-34, -24)], -1, -1), ([(26, -44), (34, -40), (34, -24)], 1, -1), ([(-12, 36), (0, 48), (12, 36)], 0, 1))]
-    found["shield"] = [shield(.62, .7), shield(1, .86, 14), shield(1, .86, 2), shield(.97, .86, -8), shield(.95, .86), [shape("rim", *corners(1, 1))], [shape("rim", *corners(4, .7))]]
+    def outline(size, on, off, thick):
+        """What is left of a shield: its edge, in strokes."""
+        edge = bow(put(heater, 0, 0, 0, size) + put(heater[:1], 0, 0, 0, size), 4)
+        return shape("rim", *[line(edge[i:i + on + 1], thick) for i in range(1, len(edge) - on, on + off)])
+    found["shield"] = [shield(.62, .7), shield(1, .86, 14), shield(1, .86, 2), shield(.97, .86, -8), shield(.95, .86), [outline(.96, 3, 1, 5)], [outline(1.04, 2, 2, 3.6)]]
     dice = random.Random(41)
     found["shield-struck"] = [
         shield(1, .8, x=-4, more=[shape("paper", star(dice, 8, 24, 11, turn=.2)), shape("core", star(dice, 8, 12, 6, turn=.2))]),
         shield(1.02, .7, x=-8, more=[shape("paper", star(dice, 9, 38, 14, turn=.5)), shape("core", star(dice, 8, 19, 9, turn=.4))]),
         shield(1, .8, 6, x=-5, more=[shape("paper", *rays(dice, 8, 20, 44, 6, turn=.4))]),
         shield(.98, .86, x=-1),
-        [shape("rim", *corners(2, .9))],
+        [outline(1, 2, 2, 4.4)],
     ]
     # Where somebody was: an outline in strokes, as a body leaves it that is gone.
     body = bow([(0, -48), (9, -44), (11, -36), (7, -28), (16, -23), (20, -10), (18, 8), (15, 28), (16, 47), (0, 47), (-16, 47), (-15, 28), (-18, 8), (-20, -10), (-16, -23), (-7, -28), (-11, -36), (-9, -44), (0, -48)], 6)
@@ -418,7 +420,7 @@ def acts():
             if high < -44:
                 continue
             x += math.sin((step + begins) * .9) * sway
-            shapes += [shape("deep", drop(x, high, r * 1.25, 0, 2.6)), shape("light", drop(x, high + r * .1, r * .66, 0, 2))]
+            shapes += [shape(name, path(put([(0, -2.6), (.62, -.6), (0, 3.4), (-.62, -.6)], x, high, 0, r * k))) for name, k in (("deep", 1.45), ("light", .85))]
         return shapes
     found["wisps"] = [wisps(step) for step in range(8)]
     # Beads of sweat that fly off a head.
@@ -450,10 +452,10 @@ def acts():
     found["jaws-open"] = [jaws(1)]
     found["jaws-shut"] = [jaws(1), jaws(.35), jaws(0), jaws(.1), jaws(0), jaws(0), jaws(0)]
     # A rune in a ring, drawn on the ground (it lies); the sign itself hovers over it.
-    found["rune-ring"] = [[shape("light", *ring(46, w), *ring(33, 3.4), *[path(put([(-3.4, -4), (3.4, -4), (0, 5)], math.cos(a) * 40, math.sin(a) * 40, math.degrees(a) + 90)) for a in (math.tau * (i + turn) / 8 for i in range(8))])] for w, turn in ((5, 0), (6, .25), (5, .5), (6, .75))]
-    def rune(size, thick=8.0):
+    found["rune-ring"] = [[shape("dark", *ring(49, w + 5), *ring(36, 8)), shape("light", *ring(46.4, w), *ring(34, 4), *[path(put([(-3.4, -4), (3.4, -4), (0, 5)], math.cos(a) * 40, math.sin(a) * 40, math.degrees(a) + 90)) for a in (math.tau * (i + turn) / 8 for i in range(8))])] for w, turn in ((5, 0), (6.4, .25), (5, .5), (6.4, .75))]
+    def rune(size, thick=11.0):
         strokes = [[(0, 42), (0, -42)], [(0, -42), (24, -20), (0, 0)], [(0, 0), (-24, 18)], [(0, 16), (22, 34)]]
-        return [shape("dark", *[line(put(points, 0, 0, 0, size), (thick + 6) * size) for points in strokes]), shape("light", *[line(put(points, 0, 0, 0, size), thick * .8 * size) for points in strokes])]
+        return [shape("dark", *[line(put(points, 0, 0, 0, size), (thick + 9) * size, (thick + 6) * size) for points in strokes]), shape("light", *[line(put(points, 0, 0, 0, size), thick * size, thick * .7 * size) for points in strokes])]
     found["rune"] = [rune(.94), rune(1), rune(.96), rune(.9)]
     # It answers: a pane of the same light stands up in the way of a spell and breaks it.
     def pane(size, thick, *more):
@@ -531,7 +533,7 @@ def acts():
         return cords + [line([at(k / 8, i / down) for k in range(9)], thick) for i in range(down + 1)]
     stones = lambda r, *those: shape("stone", *[disc(x, y, r) for x, y in those])
     flat = [(-34, 24), (34, 24), (46, 42), (-46, 42)]
-    found["net-lies"] = [[shape("cord", *net(flat, 7, 3, 2.4)), stones(6.4, *flat)]]
+    found["net-lies"] = [[shape("dark", *net(flat, 5, 2, 6.4), *[disc(x, y, 8) for x, y in flat]), shape("cord", *net(flat, 5, 2, 2.8)), stones(5.8, *flat)]]
     def thrown(turn, size, squeeze):
         four = put([(-40, -36), (40, -40), (44, 36), (-42, 40)], 0, 0, turn, size, size * squeeze)
         return [shape("cord", *net(four, 6, 5, 3)), stones(6, *four)]
@@ -556,8 +558,8 @@ def acts():
         winding = []
         for i in range(arms):
             points = [(math.cos(math.radians(turn + 360 * i / arms + k * 24)) * (44 - k * 3.7) * size, math.sin(math.radians(turn + 360 * i / arms + k * 24)) * (44 - k * 3.7) * size) for k in range(11)]
-            winding.append(line(points, 9 * size, 2))
-        return shapes + [shape("light", *winding), shape("core", disc(0, 0, 7 * size))]
+            winding.append(line(points, 13 * size, 3))
+        return shapes + [shape("light", *winding), shape("core", disc(0, 0, 8 * size))]
     found["well"] = [well(-30 * i) for i in range(4)]
     def sinks(radii):
         return [shape("dark", *[half for r, w in radii for half in ring(r, w)]), shape("light", *[half for r, w in radii for half in ring(r - w * .3, w * .4)])]
@@ -565,7 +567,7 @@ def acts():
     # Weight from above: strokes that press down.
     def press(y, long, thick):
         points = lambda x, k: [(x - thick, y - long * k), (x + thick, y - long * k), (x + thick, y - thick * 2.2), (x + thick * 2.6, y - thick * 2.2), (x, y + thick * 1.6), (x - thick * 2.6, y - thick * 2.2), (x - thick, y - thick * 2.2)]
-        return [shape("dark", path(points(-32, .8)), path(points(0, 1)), path(points(32, .8)))]
+        return [shape("light", path(points(-32, .8)), path(points(0, 1)), path(points(32, .8)))]
     found["presses"] = [press(-24, 18, 4), press(-2, 38, 5), press(22, 52, 5), press(36, 40, 4.4), press(44, 20, 3)]
 
     # ---------- masterworks ----------
@@ -638,16 +640,16 @@ def acts():
     found["heave"] = [[shape("dark", *ring(r, w)), shape("light", *ring(r - w * .3, w * .4))] for r, w in ((22, 14), (36, 12), (45, 8), (49, 4))]
 
     # ---------- a Sparkling enemy ----------
-    # Light that goes around the whole body, its edge never at rest.
-    def aura(step, size, name="glow"):
-        points = []
-        for i in range(26):
-            a = math.tau * i / 26
-            wave_ = 1 + .05 * math.sin(a * 5 + step * math.tau / 4) + .035 * math.sin(a * 8 - step * math.tau / 4)
-            x, y = math.sin(a), -math.cos(a)
-            points.append((x * abs(x) ** -.25 * 25 * size * wave_ if x else 0, y * 47 * (size + (1 - size) * .3) * wave_))
-        return shape(name, smooth(points))
-    found["aura"] = [[aura(step, 1), aura(step + 1, .84, "light")] for step in range(4)]
+    # Light close around the whole body, its edge never at rest.
+    around = [(-48, 5), (-44, 11), (-36, 14.5), (-27, 17), (-16, 20.5), (-4, 22), (10, 21.5), (24, 20), (36, 19), (45, 16), (48, 9)]
+    def aura(step, more, thick, name="glow"):
+        def side(way, turn, more):
+            return [(way * (wide + more) * (1 + .07 * math.sin(i * 1.9 + turn + step * math.tau / 4)), y * (1 + more / 90)) for i, (y, wide) in enumerate(around)]
+        # (A band in two halves, for an outline has no holes: they meet a little over the middle, above and below.)
+        half = lambda way, turn: [(-way, y0 - thick / 2), *side(way, turn, more), (-way, y1), (-way, y1 - thick / 2), *side(way, turn, more - thick)[::-1], (-way, y0 + thick / 2)]
+        y0, y1 = around[0][0] * (1 + more / 90), around[-1][0]
+        return shape(name, smooth(half(1, 0)), smooth(half(-1, 2)))
+    found["aura"] = [[aura(step, 5, 5), aura(step + 1, 1.5, 2.6, "light")] for step in range(4)]
     def glints(*those):
         return [shape("edge", *[glint(x, y, r) for x, y, r in those]), shape("light", *[glint(x, y, r * .55, .28) for x, y, r in those])]
     spots = ((-31, -30, 0), (30, -12, 3), (-34, 14, 5), (25, 34, 1), (4, -46, 4), (33, -38, 6), (-22, 40, 2))

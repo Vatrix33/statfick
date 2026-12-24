@@ -19,9 +19,10 @@
       "rounds": 3,
       "lies": true,
       "grows": 2.2,
+      "ink": false,
       "colours": {
         "dark": "#1c1633",
-        "light": "#7d6bd6",
+        "light": "#8f7cf0",
         "core": "#f3efff"
       }
     },
@@ -37,9 +38,10 @@
         0.35
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "dark": "#1c1633",
-        "light": "#7d6bd6"
+        "light": "#8f7cf0"
       }
     }
   ],

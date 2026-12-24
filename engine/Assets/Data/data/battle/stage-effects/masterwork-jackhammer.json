@@ -17,14 +17,15 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.0,
       "drawing": "heave",
-      "every": 0.07,
-      "size": 0.9,
+      "every": 0.075,
+      "size": 1.2,
       "place": [
-        1.15,
+        1.1,
         0.02,
         0.1
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "dark": "#8a5a30",
         "light": "#ffd45a"
@@ -34,14 +35,15 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.08,
       "drawing": "heave",
-      "every": 0.07,
-      "size": 0.9,
+      "every": 0.075,
+      "size": 1.6,
       "place": [
-        0.5,
+        0.45,
         0.02,
         0.1
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "dark": "#8a5a30",
         "light": "#ffd45a"
@@ -51,14 +53,15 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.16,
       "drawing": "heave",
-      "every": 0.07,
-      "size": 0.9,
+      "every": 0.075,
+      "size": 2.0,
       "place": [
-        -0.2,
+        -0.35,
         0.02,
         0.1
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "dark": "#8a5a30",
         "light": "#ffd45a"
@@ -68,17 +71,63 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.24,
       "drawing": "heave",
-      "every": 0.07,
-      "size": 0.9,
+      "every": 0.075,
+      "size": 2.4,
       "place": [
-        -1.0,
+        -1.25,
         0.02,
         0.1
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "dark": "#8a5a30",
         "light": "#ffd45a"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.04,
+      "drawing": "dust",
+      "every": 0.06,
+      "size": 0.9,
+      "place": [
+        0.9,
+        0.378,
+        0.4
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.16,
+      "drawing": "dust",
+      "every": 0.06,
+      "size": 1.1,
+      "place": [
+        0.1,
+        0.462,
+        0.4
+      ],
+      "colours": {
+        "dust": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.28,
+      "drawing": "dust",
+      "every": 0.06,
+      "size": 1.3,
+      "place": [
+        -0.9,
+        0.546,
+        0.4
+      ],
+      "colours": {
+        "dust": "#dcc391"
       }
     },
     {

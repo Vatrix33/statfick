@@ -24,18 +24,17 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "jaws-open",
-      "every": 0.06,
+      "every": 0.22,
       "size": 0.44,
       "place": [
         0.72,
-        0.405,
+        0.521,
         0.35
       ],
-      "rounds": 1,
-      "grows": 1.4,
+      "grows": 1.8182,
       "moves": [
         0,
-        -1.6,
+        -1.3681818181818184,
         0
       ],
       "colours": {
@@ -52,7 +51,7 @@
       "size": 0.8,
       "place": [
         0.72,
-        0.1,
+        0.22,
         0.35
       ],
       "rounds": 2,

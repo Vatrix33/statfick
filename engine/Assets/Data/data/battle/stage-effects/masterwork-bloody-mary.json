@@ -16,6 +16,7 @@
         1.2,
         0.95
       ],
+      "ink": false,
       "colours": {
         "dark": "#a31327",
         "light": "#f0586a"
@@ -33,6 +34,7 @@
         0.9
       ],
       "angle": 22,
+      "ink": false,
       "colours": {
         "dark": "#a31327",
         "light": "#f0586a"

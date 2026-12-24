@@ -19,7 +19,8 @@
       "colours": {
         "edge": "#4f8a2a",
         "light": "#dcff9e"
-      }
+      },
+      "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
@@ -35,7 +36,8 @@
       "colours": {
         "edge": "#4f8a2a",
         "light": "#dcff9e"
-      }
+      },
+      "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
@@ -51,7 +53,8 @@
       "colours": {
         "edge": "#4f8a2a",
         "light": "#dcff9e"
-      }
+      },
+      "ink": false
     }
   ],
   "repeats": 0,

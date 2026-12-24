@@ -24,21 +24,22 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "net-lies",
-      "every": 0.06,
-      "size": 0.55,
+      "every": 0.22,
+      "size": 0.5775,
       "place": [
         0.72,
-        0.361,
+        0.5815,
         0.35
       ],
-      "rounds": 1,
-      "grows": 1.4,
+      "grows": 1.8182,
       "moves": [
         0,
-        -1.6,
+        -1.143181818181818,
         0
       ],
+      "ink": false,
       "colours": {
+        "dark": "#3a2a1c",
         "cord": "#efe0b8",
         "stone": "#8d8f96"
       }
@@ -48,14 +49,16 @@
       "at": 0.22,
       "drawing": "net-lies",
       "every": 0.6,
-      "size": 1.0,
+      "size": 1.05,
       "place": [
         0.72,
-        0.02,
+        0.33,
         0.35
       ],
       "rounds": 2,
+      "ink": false,
       "colours": {
+        "dark": "#3a2a1c",
         "cord": "#efe0b8",
         "stone": "#8d8f96"
       }

@@ -24,18 +24,17 @@
       "$type": "battle.stage-part.drawn",
       "at": 0,
       "drawing": "wire",
-      "every": 0.06,
+      "every": 0.22,
       "size": 0.5225,
       "place": [
         0.72,
-        0.548,
+        0.598,
         0.35
       ],
-      "rounds": 1,
-      "grows": 1.4,
+      "grows": 1.8182,
       "moves": [
         0,
-        -1.6,
+        -1.0818181818181818,
         0
       ],
       "colours": {

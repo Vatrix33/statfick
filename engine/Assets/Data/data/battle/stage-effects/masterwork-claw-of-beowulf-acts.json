@@ -10,11 +10,11 @@
       "at": 0.1,
       "drawing": "mark",
       "every": 0.11,
-      "size": 0.62,
+      "size": 0.72,
       "place": [
         0,
-        2.05,
-        0.8
+        1.2,
+        0.9
       ],
       "colours": {
         "ring": "#6f86d6",

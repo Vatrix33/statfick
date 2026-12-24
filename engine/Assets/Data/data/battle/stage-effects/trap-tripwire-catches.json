@@ -16,6 +16,7 @@
         1.75,
         0.7
       ],
+      "ink": false,
       "colours": {
         "deep": "#3f86b8",
         "light": "#d6f0fa"

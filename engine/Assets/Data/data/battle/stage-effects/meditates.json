@@ -18,6 +18,7 @@
         0
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "deep": "#3f86b8",
         "light": "#d6f0fa"
@@ -34,6 +35,7 @@
         0.95,
         0.55
       ],
+      "ink": false,
       "colours": {
         "deep": "#3f86b8",
         "light": "#d6f0fa"

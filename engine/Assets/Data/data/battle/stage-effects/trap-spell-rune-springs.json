@@ -19,7 +19,9 @@
       ],
       "grows": 1.5,
       "lies": true,
+      "ink": false,
       "colours": {
+        "dark": "#4a2f8f",
         "light": "#c9b2ff"
       }
     },
@@ -28,13 +30,14 @@
       "at": 0,
       "drawing": "rune",
       "every": 0.03,
-      "size": 0.4,
+      "size": 0.52,
       "place": [
         0.72,
-        0.5,
+        0.55,
         0.35
       ],
       "rounds": 1,
+      "ink": false,
       "colours": {
         "dark": "#4a2f8f",
         "light": "#c9b2ff"

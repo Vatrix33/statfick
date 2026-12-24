@@ -88,7 +88,7 @@ public partial class BattleLooksFilms
 
     static readonly (string Name, string? Weapon)[] Arms =
     [
-        ("sword", Sword30), ("spear", "weapon-forged-spear-1-ababy-rtiro-rtoak-s0"), ("mace", "weapon-forged-mace-1-dwiro-dwste-rtoak-s0"), ("greathammer", "weapon-forged-greathammer-1-dwste-dwque-hmque-s0"), ("staff", BattleScenes.Staff), ("fist", null),
+        ("sword", Sword30), ("rapier", "weapon-forged-rapier-1-abbla-rtiro-rtoak-s0"), ("mace", "weapon-forged-mace-1-dwiro-dwste-rtoak-s0"), ("fist", null),
         ("bow", "weapon-forged-longbow-1-bboak-elste-hmelv-s0"), ("crossbow", "weapon-forged-crossbow-1-bbpin-rtiro-rtwoo-s0"),
     ];
 
@@ -120,13 +120,13 @@ public partial class BattleLooksFilms
         {
             var shot = name is "bow" or "crossbow";
             void Is(StagedBattle b) => Arm(b, weapon);
-            studio.Sample($"h-{name}", .1, shot ? 1.9 : 1.7, 2, .1, two, Is, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
-            studio.Sample($"k-{name}", .1, shot ? 2.1 : 1.9, 2, .12, two, Is, (.1, b => Report(b, Struck(b, "player", "enemy-1", 118, critical: true))));
-            studio.Sample($"m-{name}", .1, shot ? 1.9 : 1.7, 2, .08, two, Is, (.1, b => Report(b, Missed(b, "player", "enemy-1"))));
+            studio.Sample($"h-{name}", .1, shot ? 1.9 : 1.7, 3, .1, two, Is, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
+            studio.Sample($"k-{name}", .1, shot ? 2.1 : 1.9, 3, .12, two, Is, (.1, b => Report(b, Struck(b, "player", "enemy-1", 118, critical: true))));
+            studio.Sample($"m-{name}", .1, shot ? 1.9 : 1.7, 3, .08, two, Is, (.1, b => Report(b, Missed(b, "player", "enemy-1"))));
         }
         void Wolf(StagedBattle b) => Arm(b, enemy: "Adult Wolf");
-        studio.Sample("h-claws", .1, 1.7, 2, .1, two, Wolf, (.1, b => Report(b, Struck(b, "enemy-1", "player", 33))));
-        studio.Sample("k-claws", .1, 1.9, 2, .12, two, Wolf, (.1, b => Report(b, Struck(b, "enemy-1", "player", 71, critical: true))));
+        studio.Sample("h-claws", .1, 1.7, 3, .1, two, Wolf, (.1, b => Report(b, Struck(b, "enemy-1", "player", 33))));
+        studio.Sample("k-claws", .1, 1.9, 3, .12, two, Wolf, (.1, b => Report(b, Struck(b, "enemy-1", "player", 71, critical: true))));
 
         // A flask at one, and one for everybody.
         void Throw(StagedBattle b, string item, string? target)
@@ -135,8 +135,8 @@ public partial class BattleLooksFilms
             var poison = new TimedEffect($"item:{item}", "Poison", new BattleEffect.Poison(0, 4)) { By = "player" };
             Report(b, [new ItemUsed("player", target, new(CauseKind.Item, item, "Flask"), 3), .. hit.Select(one => new EffectBegan(one, poison))]);
         }
-        studio.Sample("f-flask", .1, 2, 2, .2, two, b => Arm(b), (.1, b => Throw(b, BattleScenes.Viper, "enemy-1")));
-        studio.Sample("f-bomb", .1, 2, 2, .2, all, b => Arm(b, enemies: 3), (.1, b => Throw(b, "consumable-plague-bomb", null)));
+        studio.Sample("f-flask", .1, 2, 3, .2, two, b => Arm(b), (.1, b => Throw(b, BattleScenes.Viper, "enemy-1")));
+        studio.Sample("f-bomb", .1, 2, 3, .2, all, b => Arm(b, enemies: 3), (.1, b => Throw(b, "consumable-plague-bomb", null)));
 
         // Stances, meditation, a flight.
         void Take(StagedBattle b, string who, Stance stance)
@@ -144,14 +144,14 @@ public partial class BattleLooksFilms
             b.S.Battle.Find(who)!.Effects = [new("stance", stance.ToString(), new BattleEffect.Stanced(stance)) { Ends = 9 }];
             Report(b, new StanceTaken(who, stance, 1));
         }
-        studio.Sample("a-guard", .1, 1.6, 2, .1, two, b => Arm(b), (.1, b => Take(b, "player", Stance.Guard)));
-        studio.Sample("a-guarded", .1, 1.9, 2, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Guard); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 14, guarded: true))));
-        studio.Sample("a-evade", .1, 1.6, 2, -.1, two, b => Arm(b), (.1, b => Take(b, "player", Stance.Evade)));
-        studio.Sample("a-evaded", .1, 1.9, 2, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Missed(b, "player", "enemy-1"))));
-        studio.Sample("a-evader-hit", .1, 1.9, 2, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
-        studio.Sample("a-meditate", .1, 1.9, 2, -.1, two, b => Arm(b), (.1, b => Report(b, new Meditated("player", 0), new ManaRestored("player", 34, new(CauseKind.Nature, "player", "Meditation")))));
-        studio.Sample("a-flees", .1, 1.5, 2, -.3, all, b => Arm(b, companions: 2), (.1, b => Report(b, new EscapeTried("player", 60, true, 0))));
-        studio.Sample("a-stumbles", .1, 1.4, 2, 0, two, b => Arm(b), (.1, b => Report(b, new EscapeTried("player", 60, false, 0))));
+        studio.Sample("a-guard", .1, 1.6, 3, .1, two, b => Arm(b), (.1, b => Take(b, "player", Stance.Guard)));
+        studio.Sample("a-guarded", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Guard); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 14, guarded: true))));
+        studio.Sample("a-evade", .1, 1.6, 3, -.1, two, b => Arm(b), (.1, b => Take(b, "player", Stance.Evade)));
+        studio.Sample("a-evaded", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Missed(b, "player", "enemy-1"))));
+        studio.Sample("a-evader-hit", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
+        studio.Sample("a-meditate", .1, 1.9, 3, -.1, two, b => Arm(b), (.1, b => Report(b, new Meditated("player", 0), new ManaRestored("player", 34, new(CauseKind.Nature, "player", "Meditation")))));
+        studio.Sample("a-flees", .1, 1.5, 3, -.3, all, b => Arm(b, companions: 2), (.1, b => Report(b, new EscapeTried("player", 60, true, 0))));
+        studio.Sample("a-stumbles", .1, 1.4, 3, 0, two, b => Arm(b), (.1, b => Report(b, new EscapeTried("player", 60, false, 0))));
 
         foreach (var kind in Enum.GetValues<TrapKind>())
         {
@@ -160,25 +160,25 @@ public partial class BattleLooksFilms
         }
 
         foreach (var (name, weapon, then) in Masters)
-            studio.Sample($"w-{name}", .1, 1.9, 2, .18, name is "keening" or "jackhammer" ? all : two, b => Arm(b, weapon, enemies: name is "keening" or "jackhammer" ? 3 : 1),
+            studio.Sample($"w-{name}", .1, 1.9, 3, .18, name is "keening" or "jackhammer" ? all : two, b => Arm(b, weapon, enemies: name is "keening" or "jackhammer" ? 3 : 1),
                 (.1, b => Report(b, Struck(b, "player", "enemy-1", 46, then: then?.Invoke(b) ?? []))));
         const string Trident = "weapon-masterwork-royal-trident-1-hmmyt-ababy-dwman-s0", Rebuke = "weapon-masterwork-hellish-rebuke-1-hmrub3-dwsta-hmred",
             Cycle = "armor-masterwork-seventh-cycle-1-hmmyt-abmyt-dwwyv-s0", Godforged = "armor-masterwork-godforged-plate-0-hfmyt-dwlin-rtmyt-s1";
-        studio.Sample("w-royal-trident", .1, 2.1, 2, .3, two, b => Arm(b, Trident), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24, then: new EffectBegan("player", new($"equipment:{Trident}:damage-buff", "Royal Trident", new BattleEffect.AttributePercent(null, 5)) { By = "player" })))));
-        studio.Sample("w-hellish-rebuke", .1, 2.1, 2, .25, two, b => Arm(b, Rebuke), (.1, b =>
+        studio.Sample("w-royal-trident", .1, 2.1, 3, .3, two, b => Arm(b, Trident), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24, then: new EffectBegan("player", new($"equipment:{Trident}:damage-buff", "Royal Trident", new BattleEffect.AttributePercent(null, 5)) { By = "player" })))));
+        studio.Sample("w-hellish-rebuke", .1, 2.1, 3, .25, two, b => Arm(b, Rebuke), (.1, b =>
         {
             var cause = new Cause(CauseKind.Item, Rebuke, "Hellish Rebuke");
             Report(b, Struck(b, "enemy-1", "player", 24, then: [new Reacted(new("player", "enemy-1", cause, 24, 5, "fire", 50)), new ManaLost("player", 50, cause, "player"), Hurts(b, "enemy-1", 31, cause, "player", "fire")]));
         }));
-        studio.Sample("w-seventh-cycle", .1, 3.6, 2, .2, two, b => Arm(b, armor: Cycle), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24, then: new Charged("player", 7, 7, new(CauseKind.Item, Cycle, "Seventh Cycle"))))),
+        studio.Sample("w-seventh-cycle", .1, 3.6, 3, .2, two, b => Arm(b, armor: Cycle), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24, then: new Charged("player", 7, 7, new(CauseKind.Item, Cycle, "Seventh Cycle"))))),
             (1.7, b => Report(b, [new AttackBegan("player", "enemy-1", 3), new PowerReleased("player", 200, new(CauseKind.Item, Cycle, "Seventh Cycle")), .. Struck(b, "player", "enemy-1", 138)[1..]])));
-        studio.Sample("w-godforged-plate", .1, 1.9, 2, .12, two, b => Arm(b, armor: Godforged), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24))));
+        studio.Sample("w-godforged-plate", .1, 1.9, 3, .12, two, b => Arm(b, armor: Godforged), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24))));
 
         // A Sparkling enemy: alone, with statuses, struck, by night.
         var one = new Cut(430, 134, 330, 350);
         void Golden(StagedBattle b) => Arm(b, traits: new() { Sparkling = true });
         studio.Sample("s-sparkling", .1, 3, 3, .5, one, Golden, (.1, _ => { }));
-        studio.Sample("s-struck", .1, 1.9, 2, .1, two, Golden, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
+        studio.Sample("s-struck", .1, 1.9, 3, .1, two, Golden, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
         studio.Sample("s-plain", .1, .4, 3, .1, one, b => Arm(b), (.1, _ => { }));
         studio.Sample("s-burning", .1, 3, 3, .5, one, b => { Golden(b); b.S.Battle.Find("enemy-1")!.Effects = [new("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []))]; Report(b); }, (.1, _ => { }));
         studio.Sample("s-night", .1, 1, 3, .5, one, b => { Golden(b); Night(b); }, (.1, _ => { }));

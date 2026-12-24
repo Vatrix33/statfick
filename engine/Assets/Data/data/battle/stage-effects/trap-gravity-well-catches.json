@@ -18,9 +18,10 @@
         0
       ],
       "lies": true,
+      "ink": false,
       "colours": {
         "dark": "#1c1633",
-        "light": "#7d6bd6"
+        "light": "#8f7cf0"
       }
     },
     {
@@ -35,7 +36,7 @@
         0.85
       ],
       "colours": {
-        "dark": "#1c1633"
+        "light": "#8f7cf0"
       }
     },
     {

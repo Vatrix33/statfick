@@ -19,8 +19,10 @@
       "grows": 1.6,
       "lies": true,
       "colours": {
-        "light": "#7fc0e0"
-      }
+        "dark": "#2f6fa0",
+        "light": "#bfe4f2"
+      },
+      "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
@@ -34,6 +36,7 @@
         0.35
       ],
       "grows": 1.8,
+      "ink": false,
       "colours": {
         "shade": "#3f7fb0",
         "ice": "#bfe4f2"
@@ -52,8 +55,10 @@
       ],
       "lies": true,
       "colours": {
-        "light": "#7fc0e0"
-      }
+        "dark": "#2f6fa0",
+        "light": "#bfe4f2"
+      },
+      "ink": false
     },
     {
       "$type": "battle.stage-part.drawn",
@@ -66,6 +71,7 @@
         0.42,
         0.35
       ],
+      "ink": false,
       "colours": {
         "shade": "#3f7fb0",
         "ice": "#bfe4f2"
