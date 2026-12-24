@@ -416,7 +416,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | **B1** | **Done 2026-12-23.** Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
-| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC and 37 broken rules to try | M | | in part: its times need the PC |
+| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC | M | | in part: its times need the PC |
 | B3 | The bodies' "battle" detail level (GM2-P20) | M | | no: Blender on the PC |
 
 ### Wave C: the screen
@@ -864,14 +864,10 @@ How it works and what it costs: `Docs/Renderer-3D.md`, "GPU skinning, how it's d
 **Checked** (`FigureWorkTests`): the counts for one, four and sixteen figures; pictures with and without what the maps leave out;
 a mesh's parts drawn as if each were a mesh of its own. Once, in a scratch copy, the shadow maps themselves read back: the
 same with and without what is left out, texel for texel.
-Of 47 broken rules listed, 15 were tried before the day ended: ten were noticed; for the other five the tests were extended,
-but those five weren't tried again. **Still to do** (`mutate.py`): those five, and the 32 not tried.
-
-| Tried, survived, tests extended since | Not tried yet |
-| --- | --- |
-| A shadow map draws a part from the mesh's first triangle; joins parts with other vertices; joins parts whose triangles don't follow on | The sides of what reaches into a map: each side's move, each of the four limits, the margin (none, inwards, eight texels) |
-| What a map leaves out goes without its shear, or with the shear turned round | The own shadow map part by part; posed meshes overlapping in memory; one skinning job for each node, or for all skins; rest bounds for a posed mesh |
-| | A mesh's shared buffers: a part without joints skinned, or given no place among the fans, normals, vertices or triangles; fans, influences, indices, bounds and ink edges counted from the part's own start; the main and both glow passes drawing from the first triangle |
+All 47 broken rules listed were tried (15 on 2026-12-23, the rest the night after): 32 were noticed at once. For the other fifteen
+the tests were made stricter, and now all are: what each map draws is counted exactly under a sun straight overhead, where it can be
+told by hand (`AMapDrawsExactlyWhatFallsThere`, `AMapDrawsWhatIsWithinATexelOfIt`), and the primitives drawn as one mesh have normals of
+their own. One of the 47, no place for a rigid part among the fans, ends the test run itself on lavapipe (it reads past a buffer).
 
 ### Step B1: the figures' battle machine (2026-12-23)
 
@@ -1068,6 +1064,7 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").
+- **2026-12-24, B2's broken rules all tried** (the same cloud session, on lavapipe): only its times on the PC are owed.
 - **2026-12-23, B1 done** (the same cloud session; not run on Windows or the user's PC): bone masks, the figures' battle
   machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
 - **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.
