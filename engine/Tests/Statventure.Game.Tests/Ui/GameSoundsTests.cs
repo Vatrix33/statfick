@@ -1,3 +1,4 @@
+using Statventure.Audio;
 using Statventure.Game.Sounds;
 using Statventure.Game.Ui;
 using Statventure.Platform;
@@ -290,6 +291,38 @@ public class GameSoundsTests
         Assert.Empty(log.Where(l => l.Contains("[Ui] sound")));
         foreach (var name in SoundNames.Gear)
             Assert.NotNull(h.Audio!.Effects.Find(name));
+    }
+
+    /// <summary>What happens on the battle's stage (GM5 step D5) sounds beside what the player does, as loud as it is told to.</summary>
+    [Fact]
+    public void WhatSoundsNowIsNoActionsSoundAndHasAVolume()
+    {
+        using var h = new GameUiHarness(sound: true);
+        double Peak()
+        {
+            var bus = new AudioBus(2, AudioGraph.RenderQuantumFrames);
+            var peak = 0f;
+            for (var quantum = 0; quantum < 100; quantum++)
+            {
+                h.Audio!.BeforeQuantum();
+                h.Audio.Graph.RenderQuantum(bus);
+                foreach (var sample in bus.Channel(0).Data)
+                    peak = Math.Max(peak, Math.Abs(sample));
+            }
+            return peak;
+        }
+        h.Ui.Sound(SoundNames.Open);
+        h.Ui.SoundNow(SoundNames.Press);
+        h.Ui.SoundNow(SoundNames.Press, .5);
+        Assert.Equal([SoundNames.Press, SoundNames.Press], h.Sounds);
+        h.Frame();
+        Assert.Equal([SoundNames.Press, SoundNames.Press, SoundNames.Open], h.Sounds);
+        Peak();
+        h.Ui.SoundNow(SoundNames.Toggle);
+        var loud = Peak();
+        h.Ui.SoundNow(SoundNames.Toggle, .5);
+        Assert.InRange(Peak() / loud, .3, .7);
+        Assert.True(loud > .01);
     }
 
     [Fact]

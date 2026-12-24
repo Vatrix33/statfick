@@ -291,6 +291,11 @@ public class BattleSoundsTests
         h.Report(new TurnBegan("player", 5), Reacts("melt"), Reacts("steam"), Reacts("purify"), Reacts("devour"));
         h.Frames(30);
         Assert.Equal("reaction-melt, reaction-steam, reaction-purify, reaction-devour", h.Names);
+        // The beginning stands for the first turn, and for nothing else.
+        h.Rest();
+        h.Report(new BattleBegan(), new TurnBegan("player", 5), Reacts("melt"));
+        h.Frames(30);
+        Assert.Equal("battle-begun, reaction-melt", h.Names);
     }
 
     [Fact]
