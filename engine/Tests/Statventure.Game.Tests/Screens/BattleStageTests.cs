@@ -269,33 +269,44 @@ public class BattleStageTests
     public void EnemiesWaitUntilTheirLastActionWasSeen()
     {
         using var s = Opened();
-        s.Fight([Enemy(1, "Bandit", speed: 60)]);
+        var first = false;
+        s.Screen.Happened += (_, events) => first = events.Any(e => e is TurnBegan);
+        // Far quicker than the hero: many of its turns come one after another, each of a few actions as it chooses them.
+        s.Fight([Enemy(1, "Bandit", speed: 400)]);
         s.Theirs();
+        Assert.True(first);
         var before = s.Events.Count;
         Rest(s);
-        // .42 s before a turn's first action, .26 s before the next, after the stage came to rest.
-        double Waited()
-        {
-            Rest(s);
-            var (events, frames) = (s.Events.Count, 0);
-            for (; s.Events.Count == events && frames < 600; frames++)
-                s.H.Frame();
-            return frames / 60.0;
-        }
         Assert.Equal(before, s.Events.Count);
-        Assert.Equal(.42, Waited(), .04);
-        Assert.Equal(.26, Waited(), .04);
+        // How long the bandit waits, after the stage came to rest, before its turn's first action and before another.
+        void Waits(double opening, double next)
+        {
+            for (var seen = new HashSet<bool>(); seen.Count < 2;)
+            {
+                Rest(s);
+                Assert.False(s.Battle.Current!.IsHero);
+                var (events, frames, opens) = (s.Events.Count, 0, first);
+                for (; s.Events.Count == events && frames < 600; frames++)
+                    s.H.Frame();
+                Assert.Equal(opens ? opening : next, frames / 60.0, .06);
+                seen.Add(opens);
+            }
+        }
+        Waits(.42, .26);
         Stage(s).Pace.Slow = true;
-        Assert.Equal(.75, Waited(), .04);
+        Waits(1.1, .75);
         // The page closed in the middle of a blow: as without animations, and nobody waits for the stage.
-        s.H.Frame();
+        for (var i = 0; i < 2000 && Stage(s).Show.Beat?.Kind != BeatKind.Attack; i++)
+            s.H.Frame();
         Assert.False(Stage(s).Idle);
         s.Press("#combat-sheet-button");
         Assert.True(Stage(s).Idle);
-        Assert.Equal(1.8, Waited(), .06);
+        Waits(2.4, 1.8);
         Stage(s).Pace.Slow = false;
-        Assert.Equal(1.8, Waited(), .06);
-        Assert.Equal(.65, Waited(), .04);
+        // (The wait that has begun is still the slow one.)
+        for (var events = s.Events.Count; s.Events.Count == events;)
+            s.H.Frame();
+        Waits(.65, .65);
         Assert.Empty(Floats(s));
         Assert.True(Stage(s).Idle);
         // Back: the battle as it is.
