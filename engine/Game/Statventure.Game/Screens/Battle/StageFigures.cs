@@ -69,9 +69,19 @@ sealed class StageFigures : IDisposable
         // What nobody uses is given back at once: a battle's models are many, and the next one's are others.
         _shelf = new(device) { Bound = 0 };
         _faces = new(device, surfaces);
+        Effects = new(device, this);
         _surface = document.QuerySelector("#battle-figures")!;
         _restSurface = document.QuerySelector("#battle-figures-rest")!;
     }
+
+    /// <summary>What is seen of blows, statuses, reactions and falls (step D1); nothing before a manner is chosen.</summary>
+    public StageEffects Effects { get; }
+
+    /// <summary>The data the figures come from; none before the first battle.</summary>
+    internal VirtualFileSystem? Data => _library?.Data;
+
+    /// <summary>Every fighter's figure.</summary>
+    internal IReadOnlyCollection<StageFigure> All => _figures.Values;
 
     /// <summary>The scene, while a battle is fought.</summary>
     public SceneView? Scene => _scene;
@@ -213,6 +223,7 @@ sealed class StageFigures : IDisposable
     /// <summary>A fighter is gone.</summary>
     public void Remove(string fighter)
     {
+        Effects.Remove(fighter);
         if (_figures.Remove(fighter, out var figure))
             figure.Dispose();
     }
@@ -227,6 +238,7 @@ sealed class StageFigures : IDisposable
             return;
         _surfaces.Hide(_surface);
         EndFade();
+        Effects.Clear();
         _view.Dispose();
         _rest?.Dispose();
         foreach (var model in _own)
@@ -440,7 +452,17 @@ sealed class StageFigures : IDisposable
             _surfaces.Show(_restSurface, _rest);
         }
         _rest.Items = [.. _view.Items.Where(item => !gone.Any(fighter => Of(fighter)?.Actor == item.Group))];
+        // (In both, so that they don't fade with the figure.)
+        _rest.Particles = _view.Particles;
         _surface.SetStyle("opacity", share.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>The camera a little aside, px of the stage: what a heavy blow does (<see cref="StagePart.Shake"/>).</summary>
+    internal void Shake(Vector2 px)
+    {
+        foreach (var view in new[] { _view, _rest })
+            if (view is not null)
+                BattleView.Look(view.Camera, px, _size.Height);
     }
 
     void EndFade()
@@ -451,11 +473,13 @@ sealed class StageFigures : IDisposable
         _surfaces.Hide(_restSurface);
         _surface.SetStyle("opacity", "1");
         _rest!.Items = [];
+        _rest.Particles = [];
     }
 
     public void Dispose()
     {
         Clear();
+        Effects.Dispose();
         _faces.Dispose();
         _shelf.Dispose();
     }

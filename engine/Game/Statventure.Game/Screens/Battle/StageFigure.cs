@@ -79,6 +79,12 @@ sealed class StageFigure
         }
     }
 
+    /// <summary>The node that stands at its feet, not turned, as large as a man's metre is there: the effects hang on it (<see cref="StageEffects"/>).</summary>
+    public SceneNode Ground => _place;
+
+    /// <summary>The way it looks along the stage: 1 to the right, -1 to the left.</summary>
+    public int Side => (int)_side;
+
     /// <summary>Whether it is to be seen.</summary>
     public bool Hidden { get => _place.Hidden; set => _place.Hidden = value; }
 

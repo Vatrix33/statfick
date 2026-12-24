@@ -1,0 +1,20 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 60,
+      "colour": "#b9ab8e",
+      "share": 0.72,
+      "eases": 0
+    }
+  ],
+  "repeats": 60,
+  "stillAt": 0,
+  "stillFor": 0
+}

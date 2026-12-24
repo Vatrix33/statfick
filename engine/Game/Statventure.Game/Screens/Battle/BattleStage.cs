@@ -207,7 +207,7 @@ sealed class BattleStage : IUiFrameClient
             element.SetAttribute("aria-pressed", fighter == target ? "true" : "false");
             element.SetAttribute("aria-label", (battle.Outcome is null && fighter.Alive ? "Target " : "") + fighter.Name
                 + (actor.Ally ? $", {fighter.Sheet.Hp} of {SheetTexts.Number(fighter.MaxHp ?? 1)} HP, {fighter.Sheet.Mana} of {SheetTexts.Number(fighter.MaxMana ?? 1)} Mana" : "") + (fighter.Alive ? "" : ", fallen"));
-            var statuses = BattleMarkup.Statuses(fighter, fighter == current);
+            var statuses = BattleMarkup.Statuses(fighter, fighter == current, Figures?.Effects);
             if (actor.Statuses != statuses)
                 Markup.SetInnerHtml(actor.Part("battle-actor-status"), actor.Statuses = statuses);
         }
@@ -262,7 +262,10 @@ sealed class BattleStage : IUiFrameClient
         }
         Place();
         if (_battle is { } battle)
+        {
             Figures?.Settle(battle, still: _skipped || Instant);
+            Figures?.Effects.Settle(Unmoved);
+        }
         _skipped = false;
     }
 
@@ -343,11 +346,16 @@ sealed class BattleStage : IUiFrameClient
 
     void IUiFrameClient.AdvanceFrame(double seconds)
     {
+        // (A heavy blow holds the stage for a moment.)
+        if (Figures is { } held)
+            seconds = held.Effects.Held(seconds * Pace.Rate) / Pace.Rate;
         if (Plays)
             Show.Advance(seconds);
         else
             Show.Skip();
         Go(seconds * Pace.Rate);
+        Figures?.Effects.Fade(_fading, Unmoved);
+        Figures?.Effects.Advance(seconds * Pace.Rate, Unmoved);
         Figures?.Advance(Unmoved ? 0 : seconds);
         Figures?.Fade(_fading, 1 - _faded / BeatTimes.Fades);
     }
@@ -381,6 +389,7 @@ sealed class BattleStage : IUiFrameClient
             _skipped = true;
         else
             Figures?.Cued(beat, cue, this);
+        Figures?.Effects.Cued(beat, cue, this, skipped);
         if (cue.Kind != CueKind.Shows)
             return;
         var part = beat.Parts[cue.Part];
@@ -453,7 +462,8 @@ sealed class BattleStage : IUiFrameClient
         _ => "",
     };
 
-    void Float(StageSign sign)
+    /// <summary>A number or a word floats up over a fighter.</summary>
+    internal void Float(StageSign sign)
     {
         if (_actors.GetValueOrDefault(sign.Fighter) is not { Place: { } place } actor)
             return;

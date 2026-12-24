@@ -1,0 +1,39 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.06,
+      "size": 1.9,
+      "place": [
+        0,
+        1.15,
+        0.6
+      ],
+      "colours": {
+        "dark": "#d8432f",
+        "flame": "#f39a2b",
+        "light": "#ffe9a0"
+      },
+      "rounds": 1
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.2,
+      "colour": "#f39a2b",
+      "share": 0.6,
+      "eases": 0.3
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.02,
+  "stillFor": 0.5
+}
