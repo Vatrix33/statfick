@@ -1,0 +1,7 @@
+battle.stage-effect 1
+  1 parts: list<battle.stage-part> = []
+  2 repeats: float64 = 0
+  3 stillAt: float64 = 0
+  4 stillFor: float64 = 0
+  5 repeatsFrom: float64 = 0
+  6 icon: battle.stage-icon? = null

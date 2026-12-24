@@ -153,7 +153,7 @@ sealed class StageEffects : IDisposable
             foreach (var over in _playing.Where(playing => playing.Fighter == fighter.Id && playing.Lasts && !lasting.Contains(playing.Name)).ToList())
                 Stop(over);
             foreach (var name in lasting)
-                Last(fighter.Id, name, still);
+                Last(fighter.Id, name, still, already: true);
         }
     }
 
@@ -170,10 +170,11 @@ sealed class StageEffects : IDisposable
 
     // ---------- Beginning and ending ----------
 
-    void Last(string fighter, string name, bool still)
+    // (already: it began before anybody looked, so its beginning isn't seen.)
+    void Last(string fighter, string name, bool still, bool already = false)
     {
         if (!_playing.Any(playing => playing.Fighter == fighter && playing.Name == name && playing.Lasts))
-            Play([name], fighter, null, still);
+            Play([name], fighter, null, still, already);
     }
 
     void End(string fighter, string name)
@@ -189,7 +190,7 @@ sealed class StageEffects : IDisposable
     }
 
     // The first of the names there is an entry for.
-    void Play(string[] names, string fighter, string? by, bool still)
+    void Play(string[] names, string fighter, string? by, bool still, bool already = false)
     {
         if (_figures.Scene is not { } scene || _figures.Of(fighter) is not { } on)
             return;
@@ -197,8 +198,10 @@ sealed class StageEffects : IDisposable
             if (Effect(name) is { } effect)
             {
                 var side = _figures.Of(by) is { } other && other != on && Math.Abs(other.Place.At.X - on.Place.At.X) > 1 ? Math.Sign(other.Place.At.X - on.Place.At.X) : on.Side;
-                var playing = new Playing(this, name, effect, fighter, on, scene, side, still);
+                var playing = new Playing(this, name, effect, fighter, on, scene, side);
                 _playing.Add(playing);
+                if (already)
+                    playing.Begun();
                 playing.Advance(0, still);
                 return;
             }
@@ -327,7 +330,7 @@ sealed class StageEffects : IDisposable
         double _time, _left;
 
         /// <param name="side">Which way X goes on the stage: 1 to the right.</param>
-        public Playing(StageEffects owner, string name, StageEffect effect, string fighter, StageFigure on, SceneView scene, int side, bool still)
+        public Playing(StageEffects owner, string name, StageEffect effect, string fighter, StageFigure on, SceneView scene, int side)
         {
             (_owner, _effect, Name, Fighter, Lasts) = (owner, effect, name, fighter, effect.Repeats > 0);
             _left = effect.StillFor;
@@ -367,6 +370,13 @@ sealed class StageEffects : IDisposable
         /// <summary>How far the stage is shaken now, px.</summary>
         public Vector2 Shaken { get; private set; }
 
+        /// <summary>Its beginning is over: only what repeats is seen.</summary>
+        public void Begun()
+        {
+            _time = _effect.RepeatsFrom;
+            _begun.UnionWith(_effect.Parts.Where(part => part.At < _effect.RepeatsFrom));
+        }
+
         /// <summary>Goes on; false: it is over.</summary>
         public bool Advance(double seconds, bool still)
         {
@@ -381,8 +391,8 @@ sealed class StageEffects : IDisposable
                 _time += seconds;
                 if (Lasts && _time >= _effect.Repeats)
                 {
-                    _time %= _effect.Repeats;
-                    _begun.Clear();
+                    _time = _effect.RepeatsFrom + (_time - _effect.Repeats) % (_effect.Repeats - _effect.RepeatsFrom);
+                    _begun.RemoveWhere(part => part.At >= _effect.RepeatsFrom);
                 }
             }
             Tinted = default;

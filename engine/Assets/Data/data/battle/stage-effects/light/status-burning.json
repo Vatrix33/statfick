@@ -71,8 +71,7 @@
       "rounds": 4,
       "colours": {
         "dark": "#ff5a24",
-        "flame": "#ff9a3c",
-        "light": "#fff6d8"
+        "flame": "#ff9a3c"
       },
       "ink": false,
       "glows": true,
@@ -95,8 +94,7 @@
         "flame": "#ff9a3c",
         "light": "#fff6d8"
       },
-      "ink": false,
-      "glows": true
+      "ink": false
     },
     {
       "$type": "battle.stage-part.sparks",
@@ -169,7 +167,6 @@
           "$type": "particle.sphere",
           "radius": 0.4
         },
-        "glow": true,
         "gravity": [
           0,
           1.2,

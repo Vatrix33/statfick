@@ -66,8 +66,7 @@
       "rounds": 4,
       "colours": {
         "dark": "#d8432f",
-        "flame": "#f39a2b",
-        "light": "#ffe9a0"
+        "flame": "#f39a2b"
       },
       "angle": 10
     },
@@ -85,8 +84,7 @@
       "rounds": 4,
       "colours": {
         "dark": "#d8432f",
-        "flame": "#f39a2b",
-        "light": "#ffe9a0"
+        "flame": "#f39a2b"
       },
       "angle": 6
     },
@@ -122,8 +120,7 @@
       "rounds": 4,
       "colours": {
         "dark": "#d8432f",
-        "flame": "#f39a2b",
-        "light": "#ffe9a0"
+        "flame": "#f39a2b"
       }
     },
     {

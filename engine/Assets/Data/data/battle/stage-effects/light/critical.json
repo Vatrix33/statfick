@@ -11,7 +11,6 @@
     "particle.range": 1,
     "particle.puff": 1,
     "particle.point": 1,
-    "particle.ring": 1,
     "particle.spark": 1,
     "particle.sphere": 1,
     "battle.stage-part.shake": 1
@@ -102,41 +101,21 @@
       ]
     },
     {
-      "$type": "battle.stage-part.sparks",
+      "$type": "battle.stage-part.drawn",
       "at": 0.06,
-      "effect": {
-        "shape": {
-          "$type": "particle.ring",
-          "thickness": 0.12
-        },
-        "startColor": "#fff6d8",
-        "endColor": "#ff5a24",
-        "life": {
-          "min": 0.32,
-          "max": 0.32
-        },
-        "size": {
-          "min": 2.6,
-          "max": 2.6
-        },
-        "speed": {
-          "min": 0,
-          "max": 0
-        },
-        "spawn": {
-          "$type": "particle.point"
-        },
-        "glow": true,
-        "growIn": 1
-      },
-      "burst": 1,
-      "rate": 0,
-      "lasts": 0,
+      "drawing": "wave",
+      "every": 0.045,
+      "size": 2.7,
       "place": [
         0,
         1.1,
         0.8
-      ]
+      ],
+      "colours": {
+        "ring": "#ffc95e"
+      },
+      "ink": false,
+      "glows": true
     },
     {
       "$type": "battle.stage-part.sparks",

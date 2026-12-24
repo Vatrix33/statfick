@@ -1,0 +1,114 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.disc": 1,
+    "particle.range": 1,
+    "particle.spawn": 1,
+    "particle.point": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.shake": 1,
+    "battle.stage-part.hold": 1,
+    "battle.stage-icon": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.1,
+      "drawing": "slash",
+      "every": 0.045,
+      "rounds": 2,
+      "size": 1.75,
+      "grows": 1.5,
+      "place": [0.5, 1.1, 0.7],
+      "moves": [0, 0.35, 0],
+      "angle": 8,
+      "lies": true,
+      "ink": false,
+      "glows": true,
+      "colours": {
+        "paper": "#fbf3df",
+        "shade": "#dcc391"
+      }
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0.07,
+      "effect": {
+        "shape": {
+          "$type": "particle.disc"
+        },
+        "startColor": "#ffffff",
+        "endColor": "#ffffff",
+        "opacity": 1,
+        "outlineWidth": 0,
+        "glow": false,
+        "life": {
+          "min": 1,
+          "max": 1
+        },
+        "size": {
+          "min": 1,
+          "max": 1
+        },
+        "speed": {
+          "min": 1,
+          "max": 1
+        },
+        "spawn": {
+          "$type": "particle.point"
+        },
+        "growIn": 0,
+        "fadeOut": 0,
+        "gravity": [0, 0, 0],
+        "drag": 0,
+        "angle": {
+          "min": 0,
+          "max": 0
+        },
+        "spin": {
+          "min": 0,
+          "max": 0
+        },
+        "inherit": 0
+      },
+      "burst": 7,
+      "rate": 5,
+      "lasts": 1.44,
+      "place": [0, 1.2, 0.8]
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.09,
+      "lasts": 0.1,
+      "colour": "#fbf3df",
+      "share": 0.95,
+      "eases": 0.2
+    },
+    {
+      "$type": "battle.stage-part.shake",
+      "at": 0.04,
+      "lasts": 0.16,
+      "far": 4
+    },
+    {
+      "$type": "battle.stage-part.hold",
+      "at": 0.12,
+      "lasts": 0.1
+    }
+  ],
+  "repeats": 1.44,
+  "stillAt": 0.15,
+  "stillFor": 0.5,
+  "repeatsFrom": 0.25,
+  "icon": {
+    "drawing": "flame",
+    "colours": {
+      "dark": "#d8432f"
+    }
+  }
+}

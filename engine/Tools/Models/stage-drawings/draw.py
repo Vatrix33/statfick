@@ -70,6 +70,15 @@ def star(dice, points, long, short, spread=.35, turn=0.0, squeeze=1.0):
     return path(corners)
 
 
+def ring(radius, thick, steps=20):
+    """A ring as its two halves (an outline has no holes)."""
+    halves = []
+    for turn in (0, math.pi):
+        at = [turn + math.pi * i / steps for i in range(steps + 1)]
+        halves.append(path([(math.cos(a) * radius, math.sin(a) * radius) for a in at] + [(math.cos(a) * (radius - thick), math.sin(a) * (radius - thick)) for a in reversed(at)]))
+    return halves
+
+
 def rays(dice, count, near, far, wide, turn=0.0):
     """Long shards pointing away from the middle."""
     found = []
@@ -163,6 +172,9 @@ def drawings():
         [shape("edge", *rays(dice, 12, 22, 50, 10, turn=.36))],
         [shape("edge", *rays(dice, 10, 34, 50, 6, turn=.4))],
     ]
+
+    # A blow's force running outward, as light: a ring that grows thinner.
+    found["wave"] = [[shape("ring", *ring(radius, thick))] for radius, thick in ((16, 8), (28, 7), (37, 5), (43.5, 3), (48, 1.4))]
 
     # ---------- fire ----------
     def fire(lean, tall, wide, sway):

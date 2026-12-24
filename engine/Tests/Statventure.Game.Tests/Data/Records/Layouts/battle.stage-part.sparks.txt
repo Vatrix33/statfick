@@ -1,0 +1,7 @@
+battle.stage-part.sparks 1
+  1 at: float64 = 0
+  2 effect: particle.effect? = null
+  3 burst: int32 = 0
+  4 rate: float32 = 0
+  5 lasts: float32 = 0
+  6 place: vector3 = [0, 0, 0]

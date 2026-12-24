@@ -55,34 +55,37 @@ public class StageEffectRecordTests
     {
         string[] Of(StagePart part) => Problems(new StageEffect { Parts = [part] });
         Assert.Empty(Of(new StagePart.Drawn { Drawing = "slash", Colours = new Dictionary<string, string> { ["paper"] = "#fbf3df" } }));
-        Assert.Equal(["it names no drawing (at parts[0])"], Of(new StagePart.Drawn()));
-        Assert.Equal(["the colour of \"paper\" isn't a colour: \"white\" (at parts[0])"], Of(new StagePart.Drawn { Drawing = "slash", Colours = new Dictionary<string, string> { ["paper"] = "white" } }));
+        Assert.Equal(["it names no drawing (at $.parts[0])"], Of(new StagePart.Drawn()));
+        Assert.Equal(["the colour of \"paper\" isn't a colour: \"white\" (at $.parts[0])"], Of(new StagePart.Drawn { Drawing = "slash", Colours = new Dictionary<string, string> { ["paper"] = "white" } }));
         foreach (var colour in new[] { "", "ffffff0", "#fffff", "#fffffff", "#ggffff" })
-            Assert.Equal([$"\"{colour}\" isn't a colour (at parts[0])"], Of(new StagePart.Tint { Colour = colour }));
+            Assert.Equal([$"\"{colour}\" isn't a colour (at $.parts[0])"], Of(new StagePart.Tint { Colour = colour }));
         Assert.Empty(Of(new StagePart.Tint { Colour = "#0aF9bE" }));
-        Assert.Equal(["it has no particles (at parts[0])"], Of(new StagePart.Sparks()));
+        Assert.Equal(["it has no particles (at $.parts[0])"], Of(new StagePart.Sparks()));
         Assert.Empty(Of(new StagePart.Sparks { Effect = Dust }));
-        Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { StartColor = "ember" } }));
-        Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { EndColor = "ember" } }));
+        Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { StartColor = "ember" } }));
+        Assert.Equal(["its particles' colour isn't a colour: \"ember\" (at $.parts[0])"], Of(new StagePart.Sparks { Effect = Dust with { EndColor = "ember" } }));
         // (The particles' own rules.)
         Assert.Contains("its life's min", Assert.Single(Of(new StagePart.Sparks { Effect = Dust with { Life = new(2, 1) } })));
         // The part that has the problem is the one named.
-        Assert.Equal(["it names no drawing (at parts[1])"], Problems(new StageEffect { Parts = [new StagePart.Shake(), new StagePart.Drawn()] }));
-        Assert.Equal(["the moment without movement is shown for no time (at stillFor)"], Problems(new StageEffect { StillAt = 1 }));
+        Assert.Equal(["it names no drawing (at $.parts[1])"], Problems(new StageEffect { Parts = [new StagePart.Shake(), new StagePart.Drawn()] }));
+        Assert.Equal(["the moment without movement is shown for no time (at $.stillFor)"], Problems(new StageEffect { StillAt = 1 }));
         Assert.Empty(Problems(new StageEffect { StillAt = 1, StillFor = 1 }));
         Assert.Empty(Problems(new StageEffect { StillAt = 1, Repeats = 2 }));
-        Assert.Equal(["the icon names no drawing (at icon)"], Problems(new StageEffect { Icon = new("", new Dictionary<string, string>()) }));
-        Assert.Equal(["the icon's colour of \"back\" isn't a colour: \"red\" (at icon)"], Problems(new StageEffect { Icon = new("flame", new Dictionary<string, string> { ["back"] = "red" }) }));
+        foreach (var (from, repeats) in new[] { (1d, 0d), (1, 1), (1.5, 1) })
+            Assert.Equal(["it would go on from a moment that never comes: it must be before the time it repeats after (at $.repeatsFrom)"], Problems(new StageEffect { RepeatsFrom = from, Repeats = repeats }));
+        Assert.Empty(Problems(new StageEffect { RepeatsFrom = .9, Repeats = 1 }));
+        Assert.Equal(["the icon names no drawing (at $.icon)"], Problems(new StageEffect { Icon = new("", new Dictionary<string, string>()) }));
+        Assert.Equal(["the icon's colour of \"back\" isn't a colour: \"red\" (at $.icon)"], Problems(new StageEffect { Icon = new("flame", new Dictionary<string, string> { ["back"] = "red" }) }));
     }
 
     [Fact]
     public void ADrawingNeedsPicturesWhoseShapesEncloseSomething()
     {
         string[] Of(params StageShape[] shapes) => Problems(new StageDrawing { Pictures = [new([]), new(shapes)] });
-        Assert.Equal(["it has no picture (at pictures)"], Problems(new StageDrawing()));
+        Assert.Equal(["it has no picture (at $.pictures)"], Problems(new StageDrawing()));
         Assert.Empty(Of(new StageShape("paper", "M0 0 L10 0 L0 10 Z")));
-        Assert.Equal(["its colour has no name (at pictures[1].shapes[0])"], Of(new StageShape("", "M0 0 L10 0 L0 10 Z")));
-        Assert.Equal(["its outline encloses nothing (at pictures[1].shapes[1])"], Of(new("paper", "M0 0 L10 0 L0 10 Z"), new("paper", "M0 0 L10 0")));
+        Assert.Equal(["its colour has no name (at $.pictures[1].shapes[0])"], Of(new StageShape("", "M0 0 L10 0 L0 10 Z")));
+        Assert.Equal(["its outline encloses nothing (at $.pictures[1].shapes[1])"], Of(new("paper", "M0 0 L10 0 L0 10 Z"), new("paper", "M0 0 L10 0")));
         Assert.StartsWith("its outline can't be read: ", Assert.Single(Of(new StageShape("paper", "M0 0 L10 zero"))));
     }
 
@@ -105,7 +108,7 @@ public class StageEffectRecordTests
         LibraryRecords.Ensure("every-field", new StageDrawing { Pictures = [new([new("paper", "M0 0 L10 0 L0 10 Z"), new("ink", "M0 0 L-10 0 L0 -10 Z")]), new([])] });
         LibraryRecords.Ensure("every-field", new StageEffect
         {
-            Repeats = 1.44, StillAt = .15, StillFor = .5, Icon = new("flame", new Dictionary<string, string> { ["dark"] = "#d8432f" }),
+            Repeats = 1.44, RepeatsFrom = .25, StillAt = .15, StillFor = .5, Icon = new("flame", new Dictionary<string, string> { ["dark"] = "#d8432f" }),
             Parts =
             [
                 new StagePart.Drawn

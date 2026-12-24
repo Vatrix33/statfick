@@ -26,7 +26,8 @@ public sealed record StageEffect
     [Field(2)] [Help("It begins anew after this time for as long as what it shows lasts (0: it is seen once).")] [Unit("s")] [Limits(0, 60)] public double Repeats { get; init; }
     [Field(3)] [Help("The moment that is shown when nothing may move.")] [Unit("s")] [Limits(0, 60)] public double StillAt { get; init; }
     [Field(4)] [Help("How long that moment is shown (one that repeats: as long as what it shows lasts).")] [Unit("s")] [Limits(0, 60)] public double StillFor { get; init; }
-    [Field(5)] [Help("A status's icon over the fighter (not set: the plain one).")] public StageIcon? Icon { get; init; }
+    [Field(5)] [Help("What repeats goes on from here each time: what comes before is its beginning, seen once.")] [Unit("s")] [Limits(0, 60)] public double RepeatsFrom { get; init; }
+    [Field(6)] [Help("A status's icon over the fighter (not set: the plain one).")] public StageIcon? Icon { get; init; }
 
     /// <summary>Every part and the icon can be shown, and the still moment has a time.</summary>
     [Check]
@@ -37,6 +38,8 @@ public sealed record StageEffect
                 check.Report(RecordPath.Root.Field("parts").Index(i), problem);
         if (effect.StillAt > 0 && effect.StillFor <= 0 && effect.Repeats <= 0)
             check.Report(RecordPath.Root.Field("stillFor"), "the moment without movement is shown for no time");
+        if (effect.RepeatsFrom > 0 && effect.RepeatsFrom >= effect.Repeats)
+            check.Report(RecordPath.Root.Field("repeatsFrom"), "it would go on from a moment that never comes: it must be before the time it repeats after");
         if (effect.Icon is not { } icon)
             return;
         if (icon.Drawing.Length == 0)

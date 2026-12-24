@@ -1,0 +1,3 @@
+battle.stage-icon 1
+  1 drawing: string (required)
+  2 colours: map<string, string> (required)

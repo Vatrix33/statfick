@@ -277,6 +277,43 @@ public class StageEffectsTests(GpuFixture gpu)
     }
 
     [Fact]
+    public void WhatLastsHasABeginningThatIsSeenOnce()
+    {
+        using var data = Data(("lies", Again(.6, new StagePart.Tint { Lasts = .3, Colour = "#ffffff", Share = .5f }, new StagePart.Tint { At = .3, Lasts = .3, Colour = "#ff0000", Share = .25f },
+            new StagePart.Sparks { Effect = Dust, Burst = 1 }, new StagePart.Sparks { At = .4, Effect = Dust, Burst = 1 }) with { RepeatsFrom = .3 }));
+        using var b = Fought(data);
+        Hp(b, "player", 0);
+        Report(b, new Fell("player", "enemy-1"));
+        Until(b, () => b.Figures.Effects.Count > 0);
+        // White for three tenths of a second and never again; its particles too.
+        List<float> shares = [];
+        var (bursts, before) = (0, 0);
+        void Go(int frames)
+        {
+            (shares, bursts, before) = ([], 0, 0);
+            for (var i = 0; i < frames; i++, b.H.Frame())
+            {
+                shares.Add(TintOf(b, "player").Share);
+                var now = Nodes(b).Sum(node => node.Children.Count(child => child.Name == "sparks"));
+                bursts += Math.Max(0, now - before);
+                before = now;
+            }
+        }
+        Go(82);
+        Assert.InRange(shares.Count(share => share == .5f), 16, 19);
+        Assert.All(shares.Skip(20), share => Assert.Equal(.25f, share));
+        // One at the beginning, then one at .4 s, .7 s, 1 s and 1.3 s.
+        Assert.Equal(5, bursts);
+        // Whoever lies there already has no beginning.
+        b.Figures.Effects.Clear();
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        b.H.Frame();
+        Go(16);
+        Assert.All(shares, share => Assert.Equal(.25f, share));
+        Assert.Equal(1, bursts);
+    }
+
+    [Fact]
     public void AReactionIsSeenWithItsNameOverWhoeverItStrikes()
     {
         using var data = Data(("reaction-steam", Once(Seen())));

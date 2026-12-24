@@ -7,14 +7,31 @@
   "parts": [
     {
       "$type": "battle.stage-part.tint",
-      "at": 0,
-      "lasts": 60,
-      "colour": "#b9ab8e",
+      "at": 0.72,
+      "lasts": 0.12,
+      "colour": "#dccfb0",
+      "share": 0.25,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.84,
+      "lasts": 0.12,
+      "colour": "#dccfb0",
+      "share": 0.5,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.96,
+      "lasts": 59.04,
+      "colour": "#dccfb0",
       "share": 0.72,
       "eases": 0
     }
   ],
   "repeats": 60,
-  "stillAt": 0,
-  "stillFor": 0
+  "stillAt": 1,
+  "stillFor": 0,
+  "repeatsFrom": 1
 }

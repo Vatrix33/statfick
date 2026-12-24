@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "paper",
+          "outline": "M0 0 L10 0 L0 10 Z"
+        },
+        {
+          "colour": "ink",
+          "outline": "M0 0 L-10 0 L0 -10 Z"
+        }
+      ]
+    },
+    {
+      "shapes": []
+    }
+  ]
+}

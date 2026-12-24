@@ -8,7 +8,7 @@
     "particle.spawn": 1,
     "particle.range": 1,
     "particle.puff": 1,
-    "particle.cone": 1,
+    "particle.sphere": 1,
     "battle.stage-part.shake": 1
   },
   "parts": [
@@ -35,25 +35,20 @@
           "max": 1.2
         },
         "spawn": {
-          "$type": "particle.cone",
-          "axis": [
-            0,
-            0.25,
-            1
-          ],
-          "halfAngle": 80
+          "$type": "particle.sphere",
+          "radius": 0.38
         },
         "opacity": 0.5,
         "growIn": 0.2,
         "fadeOut": 0.6,
         "drag": 2
       },
-      "burst": 9,
+      "burst": 12,
       "rate": 0,
       "lasts": 0,
       "place": [
-        -0.3,
-        0.12,
+        -0.35,
+        0.3,
         0.4
       ]
     },
