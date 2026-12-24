@@ -1,0 +1,394 @@
+# The people in the rooms (GM6 step C1): the project's own anime bodies (Tools/Models/anime: the approved fit bodies with their heads,
+# hands and feet, and the look study's hair) dressed and posed for a picture. Nothing here is a model for the game: a person is bent
+# into one pose, turned to the light and drawn, so the skeleton is only what a pose needs, worked out here: a trunk that leans and
+# turns, and arms and legs that reach a place (two bones and a hinge), the skin following in the way that keeps an elbow's thickness.
+#
+# A person is made in rest, piece by piece (`add`, `trunk`, `sleeve`, ...), then posed (`Pose`), then put into the room.
+# Lengths in a figure's own metres as modelled; kit2.lifted stretches them as the family's builders do.
+import importlib.util
+import math
+import os
+import sys
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+import kit
+import stage
+from kit import Curve1, Shape, X, Y, Z, ellipsoid, kit2, oval, smoothstep, spline_path, sweep
+from tones import M, add as new_tone, material
+
+ANIME = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "anime"))
+STUDY = os.path.normpath(os.path.join(ANIME, "..", "anime-study"))
+import body                                                       # noqa: E402  (Tools/Models/anime, on the path through kit.py)
+import detail                                                     # noqa: E402
+import fitbody                                                    # noqa: E402
+import head as woman_head                                         # noqa: E402
+import man_head                                                   # noqa: E402
+import skeleton                                                   # noqa: E402
+
+# A picture of a person at eight metres needs no more points than this.
+LEVEL = {**detail.FULL, "head": {"around": 112, "rows": 44, "crown": 16, "rows.man": 44}, "torso": {"around": 72, "rows": 40},
+         "leg": {"rings": 70, "around": 20}, "lock": {"rings": 0.8, "around": 8}, "cap": {"around": 96, "rows": 24}}
+
+
+def study(name):
+    """A module of the look study under a name of its own (its files share their names with the family's)."""
+    woman_head.strand = woman_head.lock                           # what the study calls a lock
+    spec = importlib.util.spec_from_file_location("study_" + name, os.path.join(STUDY, name + ".py"))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def lifted(p):
+    return Vector((p[0], p[1], kit2.lifted(p[2])))
+
+
+def frame(along, beside):
+    """The turn whose first axis is `along`, its third as near `beside` as it can be."""
+    a = Vector(along).normalized()
+    c = Vector(beside) - a * Vector(beside).dot(a)
+    c.normalize()
+    return Matrix((a, c.cross(a), c)).transposed()
+
+
+def turned(first, second):
+    """The turn that takes one pair of directions (along, beside) onto another."""
+    return frame(*second) @ frame(*first).transposed()
+
+
+class Person:
+    """A body in rest being dressed. Every piece is (points, faces, materials, the points' bones, face corners)."""
+
+    def __init__(self, sex, build, skin, face, size=1.0):
+        detail.use(LEVEL)
+        fitbody.configure(sex, build)
+        self.sex, self.size = sex, size
+        self.head = {"woman": woman_head, "man": man_head}[sex]
+        body.HAND_SOCKET = skeleton.hand_socket()
+        self.pieces = []
+        self.joints = fitbody.joints()
+        self.skin = new_tone("skin-" + face, skin[0], skin[1], figure=1.0)
+        self.inner = new_tone("ear-" + face, skin[1], skin[1], figure=1.0)
+        # The hand's socket and how the hand lies, in rest.
+        wrist, elbow = lifted(body.ARM[5]), lifted(body.ARM[3])
+        self.along = (wrist - elbow).normalized()
+        self.palm = (Vector((-1, 0, 0)) + self.along * self.along.x).normalized()
+        self.grip = lifted(body.ARM[5] + body.HAND_SOCKET)
+        picture = os.path.join(os.environ["ROOM_OUT"], f"face-{face}.png")
+        self.face = new_tone("face-" + face, skin[0], skin[2], figure=1.0, picture=picture)
+        self._head()
+
+    # -- making -----------------------------------------------------------------------------------------------------------------------
+    def add(self, mb, mats, weigh, both=False):
+        """A piece: `mats` its materials by its own numbers; `weigh` a bone, a rule from a point to bones, or None when laid on."""
+        if isinstance(weigh, str):
+            mb.w = [{weigh: 1.0} for _ in mb.v]
+        elif weigh is not None:
+            mb.w = [weigh(Vector(v)) for v in mb.v]
+        for piece in (mb, mb.mirrored()) if both else (mb,):
+            self.pieces.append((piece, [mats] if isinstance(mats, int) else mats))
+        return mb
+
+    def _head(self):
+        mb = self.head.head_mesh()
+        k, ch = self.head.K, self.head.CH
+        mb.uv = {i: (0.5 + x / k / 0.28, (ch + (z - ch) / k - 1.36) / 0.28) if y < 0.012 else (-5.0, 0.5) for i, (x, y, z) in enumerate(mb.v)}
+        self.add(mb, self.face, "head")
+        self.add(self.head.ear_mesh(), [self.skin, self.inner], "head", both=True)
+        self.add(fitbody.neck_mesh(), self.skin, skeleton.neck_weights)
+
+    def arms(self):
+        """The bare arms with their hands."""
+        mb = body.arm_mesh()
+        mb.w = skeleton.arm_weights(mb)
+        self.add(mb, self.skin, None, both=True)
+
+    def trunk(self, mat, z0, z1, thick, rows=30, name="trunk", caps=False):
+        """A garment round the trunk between two heights, `thick` over the skin."""
+        return self.add(body.torso_shell(name, z0, z1, thick, rows, caps=caps, count=72), mat, skeleton.trunk_weights)
+
+    def along_arm(self, mat, first, last, thick, swell=None, seg=22, both=True, closed=False):
+        """A sleeve or a cuff over the arm between two shares of its length; `swell(t)` more over the skin along it."""
+        mb = kit2.MB("sleeve")
+        path, share = spline_path(body.ARM, 72)
+        kept = [i for i, s in enumerate(share) if first <= s <= last]
+
+        def section(k):
+            rn, rb = body.ARM_RADII(share[kept[k]])
+            more = thick + (swell(k / (len(kept) - 1)) if swell else 0.0)
+            return oval(rb + more, rn + more, seg)
+        sweep(mb, [path[i] for i in kept], Vector((0, -1, 0)), section, cap_start=closed, cap_end=False)
+        lengths = [0.0]
+        for a, b in zip(body.ARM, body.ARM[1:]):
+            lengths.append(lengths[-1] + (b - a).length)
+        shoulder, elbow = lengths[1] / lengths[-1], lengths[3] / lengths[-1]
+        mb.w = []
+        for index in range(len(mb.v)):
+            s = share[kept[min(index // seg, len(kept) - 1)]]
+            if closed and index == len(mb.v) - 1:
+                s = share[kept[0]]
+            t0, t1, t2 = smoothstep(shoulder - 0.05, shoulder + 0.05, s), smoothstep(elbow - 0.07, elbow + 0.07, s), smoothstep(0.93, 1.0, s)
+            mb.w.append(skeleton.blend([("shoulder.L", 1 - t0), ("upper_arm.L", t0 * (1 - t1)), ("forearm.L", t1 * (1 - t2)), ("hand.L", t2)]))
+        return self.add(mb, mat, None, both=both)
+
+    def trousers(self, mat, low, thick=0.012, swell=None):
+        """Trousers: the seat, and a leg each side to the height `low`, wider than the leg by `thick` and `swell(t)`."""
+        self.trunk(mat, 0.79, 1.00, 0.008, 14)
+        mb = kit2.MB("trouser-leg")
+        points = [p for p in body.leg_path() if low <= p.z <= 0.885]
+        sweep(mb, points, X, lambda i: oval(*(r + thick * smoothstep(0.885, 0.78, points[i].z) + 0.004 + (swell(i / (len(points) - 1)) if swell else 0) for r in body.LEG_RADII(points[i].z)), 22),
+              cap_start=False, cap_end=False)
+        self.add(mb, mat, skeleton.leg_weights, both=True)
+
+    def boots(self, mat, cuff, top=0.34, sole=None):
+        """Boots to the height `top`, their cuffs turned down."""
+        mb = kit2.MB("boot")
+        points = [p for p in body.leg_path() if p.z <= top]
+        sweep(mb, points, X, lambda i: oval(*(r + 0.010 + 0.004 * math.sin(points[i].z * 60) for r in body.LEG_RADII(points[i].z)), 22), cap_start=False)
+        mb.merge(body.foot_part())
+        self.add(mb, mat, skeleton.leg_weights, both=True)
+        mb = kit2.MB("cuff")
+        points = [p for p in body.leg_path() if top - 0.055 <= p.z <= top + 0.012]
+        sweep(mb, points, X, lambda i: oval(*(r + 0.016 + 0.006 * math.sin(math.pi * i / max(len(points) - 1, 1)) for r in body.LEG_RADII(points[i].z)), 22), cap_start=False, cap_end=False)
+        self.add(mb, cuff, skeleton.leg_weights, both=True)
+
+    def hang(self, mat, z0, z1, wide, reach=180.0, folds=0, depth=0.0, start=None, weigh=None, rows=22, edge=None, count=72, thick=0.012, back=None):
+        """Cloth hanging from the trunk at z0 down to z1: a skirt (reach 180, all round) or an apron (its half reach in degrees from
+        the front). `wide(t)`: how far it stands out over the hips' line from top to hem; `folds` with a `depth` at the hem."""
+        mb = kit2.MB("hanging")
+        whole = reach >= 180
+        n = count if whole else max(12, round(count * reach / 180))
+        lines = []
+        hip = body.TORSO(0.88)
+        for i in range(rows + 1):
+            t = i / rows
+            z = z0 + (z1 - z0) * t
+            a, df, db, cy = body.TORSO(max(z, 0.78))
+            if z < 0.90:                                              # below the hips it hangs, it does not follow the legs
+                a, df, db = max(a, hip[0]), max(df, hip[1]), max(db, hip[2])
+            line = []
+            for k in range(n if whole else n + 1):
+                th = 2 * math.pi * k / n if whole else math.radians(-reach + 2 * reach * k / n)
+                s, c = math.sin(th), math.cos(th)
+                out = wide(t) + thick + depth * t ** 1.2 * math.cos(folds * th + 0.7) if folds else wide(t) + thick
+                front = df if c >= 0 else db
+                if back is not None and c < 0:
+                    out *= back
+                x = (a + out) * math.copysign(abs(s) ** 0.87, s)
+                y = cy - (front + out) * math.copysign(abs(c) ** 0.87, c)
+                if c >= 0:
+                    y -= body.bust(x, z) * smoothstep(0.0, 0.25, c)
+                line.append(Vector((x, y, z)))
+            lines.append(mb.add(line))
+        for r0, r1 in zip(lines[1:], lines):                          # upward, so that the outside is out
+            mb.bridge(r0, r1, 0, closed=whole)
+        if edge:
+            for f in range(len(mb.f) - 2 * (n if whole else n)):
+                pass
+            per = n
+            for index in range(len(mb.f)):
+                if index // per >= rows - 2:
+                    mb.m[index] = 1
+
+        def rule(p):
+            if p.z > 0.90:
+                return skeleton.trunk_weights(p)
+            down = smoothstep(0.90, 0.72, p.z)
+            side = smoothstep(-0.10, 0.10, p.x)
+            legs = 0.55 * down
+            return skeleton.blend([("hips", 1 - legs), ("thigh.L", legs * side), ("thigh.R", legs * (1 - side))])
+        return self.add(mb, [mat, edge or mat], weigh or rule)
+
+    # -- the room's ------------------------------------------------------------------------------------------------------------------
+    def put(self, room, pose, matrix, name):
+        """The person posed and drawn into the room, one object: ink round it, thin lines between its pieces."""
+        shape = Shape(name)
+        mats, normals = [], []
+        bones = pose.solved(self)
+        for mb, slots in self.pieces:
+            shape.part(0.0, smooth=True)
+            first = len(shape.v)
+            rest = [lifted(p) for p in mb.v]
+            points = [bend(p, row, bones) for p, row in zip(rest, mb.w)]
+            shape.add([p * self.size for p in points])
+            for index, f in enumerate(mb.f):
+                corners = [mb.uv.get(i, (-5.0, 0.5)) for i in f] if mb.uv else [(0.0, 0.0)] * len(f)
+                if mb.uv and any(c[0] < -1 for c in corners):
+                    corners = [(-5.0, 0.5)] * len(f)
+                shape.face([i + first for i in f], slots[mb.m[index]], corners)
+            if mb.uv:
+                normals += [(bones["head"][0] @ n).normalized() for n in self._soft(rest, mb.f)]
+            else:
+                normals += round_normals(points, mb.f)
+        obj = room.put(shape, matrix)
+        turn = matrix.to_3x3().normalized()
+        obj.data.normals_split_custom_set_from_vertices([(turn @ n).normalized() for n in normals])
+        obj.data.update()
+        return bones
+
+    def _soft(self, rest, faces):
+        """The face lit as a rounder, noseless form, as drawn faces are (figure.soften_face)."""
+        out = []
+        head, lift = self.head, kit2.HEAD_LIFT
+        for p, n in zip(rest, round_normals(rest, faces)):
+            q = Vector((p.x, p.y, p.z - lift))
+            ball = Vector((q.x, q.y, (q.z - 1.497) * 0.9)).normalized()
+            life = (q - head.PIVOT) / head.K + head.PIVOT
+            share = 0.55 + 0.45 * min(1.0, head.nose(life.x, life.z - head.CH) / 0.0020) if q.y < 0 else 0.40
+            out.append(n.lerp(ball, share).normalized())
+        return out
+
+    def held(self, bones, side="R"):
+        """Where a thing in a hand lies: the matrix that takes a thing made along +z, its grip at the origin, its working side
+        toward -x, into the closed hand (in the figure's metres; the room's matrix goes before it)."""
+        turn, start, at = bones["hand." + side]
+        s = 1 if side == "L" else -1
+        grip = Vector((s * self.grip.x, self.grip.y, self.grip.z))
+        along = Vector((s * self.along.x, self.along.y, self.along.z))
+        palm = Vector((s * self.palm.x, self.palm.y, self.palm.z))
+        up = palm.cross(along) * s
+        point = turn @ (grip - start) + at
+        axes = Matrix((-(turn @ along), (turn @ up).cross(-(turn @ along)), turn @ up)).transposed()
+        return Matrix.Translation(point * self.size) @ axes.to_4x4()
+
+
+def round_normals(points, faces):
+    out = [Vector((0, 0, 0)) for _ in points]
+    for f in faces:
+        a, b, c = points[f[0]], points[f[1]], points[f[2]]
+        n = (b - a).cross(c - a)
+        if len(f) > 3:
+            n += (c - a).cross(points[f[3]] - a)
+        for i in f:
+            out[i] += n
+    return [n.normalized() if n.length > 1e-14 else Vector((0, 0, 1)) for n in out]
+
+
+def bend(p, row, bones):
+    """A point carried by its bones: their turns blended as turns (so a bent elbow keeps its thickness), about their joints."""
+    items = [(w, *bones[name]) for name, w in row.items() if name in bones]
+    if len(items) == 1:
+        _, turn, start, at = items[0]
+        return turn @ (p - start) + at
+    total = sum(i[0] for i in items)
+    items.sort(key=lambda i: -i[0])
+    main = items[0][1].to_quaternion()
+    q = [0.0] * 4
+    place = Vector((0, 0, 0))
+    for w, turn, start, at in items:
+        r = turn.to_quaternion()
+        k = w / total * (1 if r.dot(main) >= 0 else -1)
+        for i in range(4):
+            q[i] += k * r[i]
+    turn = Quaternion(q).normalized().to_matrix()
+    # The point of rest the bones agree on best: their joint nearest it.
+    for w, r, start, at in items:
+        place += (r @ (p - start) + at) * (w / total)
+    pivot = Vector((0, 0, 0))
+    moved = Vector((0, 0, 0))
+    joint = items[1][2] if (items[1][2] - p).length < (items[0][2] - p).length else items[0][2]
+    for w, r, start, at in items:
+        moved += (r @ (joint - start) + at) * (w / total)
+    pivot = joint
+    return (turn @ (p - pivot) + moved).lerp(place, 0.35)
+
+
+class Pose:
+    """A pose in the figure's own space (it stands at the origin and looks toward -y; x is its left):
+    hips: (x, y, z) the pelvis moved; trunk, chest, neck, head: (forward, turn to its left, tilt to its left) in degrees, each on top of
+    the one below; hand.L / hand.R: (the wrist's place, where the elbow points, the hand's direction, the palm's); foot.L / foot.R: (the
+    ankle's place, where the knee points, the toes' turn)."""
+
+    def __init__(self, **given):
+        self.given = given
+
+    def solved(self, person):
+        """Each bone's (turn, its joint in rest, its joint now)."""
+        j, g = person.joints, self.given
+        # A shorter or taller person's places are given in the room's metres: here in the body's.
+        near = lambda p: Vector(p) / person.size                                                      # noqa: E731
+
+        def turn(angles):
+            forward, left, tilt = (math.radians(a) for a in angles)
+            return Matrix.Rotation(left, 3, "Z") @ Matrix.Rotation(forward, 3, "X") @ Matrix.Rotation(tilt, 3, "Y")
+        bones = {}
+        hips = turn(g.get("hip", (0, 0, 0)))
+        at = j["pelvis"] + near(g.get("hips", (0, 0, 0)))
+        bones["hips"] = (hips, j["pelvis"], at)
+
+        def follow(parent, joint):
+            r, start, now = bones[parent]
+            return r @ (joint - start) + now
+        t = g.get("trunk", (0, 0, 0))
+        bones["spine"] = (hips @ turn([a * 0.5 for a in t]), j["belly"], follow("hips", j["belly"]))
+        bones["chest"] = (hips @ turn(t) @ turn(g.get("chest", (0, 0, 0))), j["ribs"], follow("spine", j["ribs"]))
+        chest = bones["chest"][0]
+        bones["neck"] = (chest @ turn([a * 0.45 for a in g.get("head", (0, 0, 0))]), j["neck0"], follow("chest", j["neck0"]))
+        bones["head"] = (chest @ turn(g.get("head", (0, 0, 0))), j["neck1"], follow("neck", j["neck1"]))
+        for tag, s in (("L", 1), ("R", -1)):
+            collar = Vector((s * 0.03, 0.01, j["neck0"].z - 0.02))
+            up, front = g.get("collar." + tag, (0, 0))
+            lift_ = Matrix.Rotation(math.radians(-s * up), 3, "Y") @ Matrix.Rotation(math.radians(-s * front), 3, "Z")
+            bones["shoulder." + tag] = (chest @ lift_, collar, follow("chest", collar))
+            top, elbow, wrist = j["shoulder" + tag], j["elbow" + tag], j["wrist" + tag]
+            start = follow("shoulder." + tag, top)
+            place, pole, along, palm = g["hand." + tag]
+            upper, fore, middle, end = reach(start, near(place), Vector(pole), (elbow - top).length, (wrist - elbow).length)
+            hinge = Vector((0, 1, 0.0))                                                                 # in rest the elbow looks back
+            bones["upper_arm." + tag] = (turned((elbow - top, hinge), (upper, Vector(pole))), top, start)
+            bones["forearm." + tag] = (turned((wrist - elbow, hinge), (fore, Vector(pole))), elbow, middle)
+            if along is None:
+                hand = bones["forearm." + tag][0]
+            else:
+                a, p = Vector((s * person.along.x, person.along.y, person.along.z)), Vector((s * person.palm.x, person.palm.y, person.palm.z))
+                hand = turned((a, p), (Vector(along), Vector(palm)))
+            bones["hand." + tag] = (hand, wrist, end)
+            hip, knee, ankle = j["hip" + tag], j["knee" + tag], j["ankle" + tag]
+            start = follow("hips", hip)
+            place, pole, out = g.get("foot." + tag, ((ankle.x * person.size, ankle.y * person.size, ankle.z * person.size), (s * 0.1, -1, 0), s * 8))
+            upper, fore, middle, end = reach(start, near(place), Vector(pole), (knee - hip).length, (ankle - knee).length)
+            front = Vector((0, -1, 0))
+            bones["thigh." + tag] = (turned((knee - hip, front), (upper, Vector(pole))), hip, start)
+            bones["shin." + tag] = (turned((ankle - knee, front), (fore, Vector(pole))), knee, middle)
+            bones["foot." + tag] = (Matrix.Rotation(math.radians(out), 3, "Z") @ Matrix.Rotation(math.radians(-g.get("heel." + tag, 0)), 3, "X"), ankle, end)
+        return bones
+
+
+def reach(start, end, pole, first, second):
+    """Two bones from start to end, their joint toward the pole: (first's direction, second's, the joint, where the end came to)."""
+    way = end - start
+    far = way.length
+    kept = min(max(far, abs(first - second) + 0.01), (first + second) * 0.998)
+    d = way.normalized()
+    end = start + d * kept
+    share = (first * first - second * second + kept * kept) / (2 * kept)
+    out = pole - d * pole.dot(d)
+    out.normalize()
+    joint = start + d * share + out * math.sqrt(max(first * first - share * share, 0.0))
+    return (joint - start).normalized(), (end - joint).normalized(), joint, end
+
+
+def straw_hat(brim=0.215, crown=0.085, droop=0.030, band=None):
+    """A straw hat for a head's crown at the origin: rings of plait, a brim that droops, a ribbon."""
+    s = kit2.MB("straw-hat")
+    seg = 56
+    profile = [(0.0, crown), (0.040, crown - 0.003), (0.072, crown - 0.016), (0.090, crown - 0.045), (0.097, 0.012), (0.099, 0.0)]
+    steps = 9
+    for i in range(1, steps + 1):
+        t = i / steps
+        profile.append((0.099 + (brim - 0.099) * t, 0.004 - droop * t ** 1.8))
+    profile += [(brim - 0.002, -droop - 0.006)] + [(0.099 + (brim - 0.103) * t, -0.004 - droop * t ** 1.8) for t in (0.8, 0.5, 0.2, 0.0)]
+    rings = []
+    for r, z in profile:
+        ring = []
+        for k in range(seg):
+            a = 2 * math.pi * k / seg
+            wave = 0.010 * smoothstep(0.099, brim, r) * math.sin(2 * a + 0.6) + 0.005 * smoothstep(0.12, brim, r) * math.sin(5 * a)
+            ring.append((r * math.sin(a) * 0.94, -r * math.cos(a) * 1.06, z + wave))
+        rings.append(s.add(ring))
+    for i, (r0, r1) in enumerate(zip(rings, rings[1:])):
+        s.bridge(r0, r1, 1 if i in (3,) else 2 if i % 2 else 0)
+    s.f = [tuple(reversed(f)) for f in s.f]
+    return s
