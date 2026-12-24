@@ -363,6 +363,9 @@ sealed class StageEffects : IDisposable
     static bool Stays(string name) => name.StartsWith("trap-", StringComparison.Ordinal) ? !name.EndsWith("-holds", StringComparison.Ordinal) && !name.EndsWith("-catches", StringComparison.Ordinal)
         : name is Moments.Evade or Moments.Evaded || name.StartsWith(Moments.Miss, StringComparison.Ordinal);
 
+    // What is seen once and goes with the figure all the same: what a trap or a masterwork does to whoever struck, who is on the way home.
+    static bool Along(string name) => name.EndsWith("-catches", StringComparison.Ordinal) || name.StartsWith(Moments.Masterwork, StringComparison.Ordinal) && name.EndsWith("-acts", StringComparison.Ordinal);
+
     /// <summary>The way of what flies from one figure to another, as both stand when it leaves; the stage's metres.</summary>
     sealed class Way
     {
@@ -495,7 +498,7 @@ sealed class StageEffects : IDisposable
     public void Remove(string fighter)
     {
         foreach (var on in new[] { _playing, _leaving })
-            on.RemoveAll(playing => playing.Fighter == fighter && playing.Lasts);
+            on.RemoveAll(playing => playing.Fighter == fighter && playing.Hangs);
         _fading.Remove(fighter);
     }
 
@@ -550,12 +553,13 @@ sealed class StageEffects : IDisposable
             (_side, _way) = (side, way);
             _left = effect.StillFor;
             // What lasts goes where the figure goes; the rest stays where it happened.
+            Hangs = Lasts || Along(name);
             var place = on.Ground;
-            _node = (Lasts ? place : scene.Root).Add("effect");
-            _goes = Lasts && !Stays(name) ? on : null;
-            if (!Lasts)
+            _node = (Hangs ? place : scene.Root).Add("effect");
+            _goes = Hangs && !Stays(name) ? on : null;
+            if (!Hangs)
                 _node.Translation = Stays(name) ? place.World.Translation : BodyOf(on);
-            _size = on.Size * (Lasts ? 1 : place.World.M11);
+            _size = on.Size * (Hangs ? 1 : place.World.M11);
             _node.Scale = new(_size * side, _size, _size);
             foreach (var part in effect.Parts.OfType<StagePart.Drawn>())
                 if (owner.Drawing(part.Drawing) is { } drawing)
@@ -576,6 +580,9 @@ sealed class StageEffects : IDisposable
 
         public string Name { get; }
         public string Fighter { get; }
+
+        /// <summary>It hangs on the figure and is gone with it.</summary>
+        public bool Hangs { get; }
 
         /// <summary>The part of a beat whose blow it is on the way to.</summary>
         public BeatPart? Of { get; init; }

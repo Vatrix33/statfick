@@ -580,8 +580,8 @@ def acts():
         return [shape("edge", *[path([(-24 * k, y + 14 * k), (0, y - 10 * k), (24 * k, y + 14 * k), (24 * k, y + 27 * k), (0, y + 3 * k), (-24 * k, y + 27 * k)]) for y, k in those]),
                 shape("light", *[path([(-20 * k, y + 15.5 * k), (0, y - 5 * k), (20 * k, y + 15.5 * k), (20 * k, y + 20 * k), (0, y - .5 * k), (-20 * k, y + 20 * k)]) for y, k in those])]
     found["chevrons"] = [chevrons((24, .7)), chevrons((12, .9), (34, .7)), chevrons((-8, 1), (14, 1), (35, .8)), chevrons((-26, 1), (-4, 1), (18, .9)), chevrons((-36, .9), (-15, .8)), chevrons((-40, .6))]
-    # A cry: thin rings that go out one after another.
-    found["cry"] = [[shape("light", *[half for r, w in radii for half in ring(r, w)])] for radii in (((12, 5),), ((24, 5),), ((36, 5), (14, 5)), ((46, 4), (26, 5)), ((49, 2.4), (38, 4), (16, 5)), ((47, 3), (28, 4)), ((40, 3),), ((49, 2),))]
+    # A cry: rings that go out one after another.
+    found["cry"] = [[shape("edge", *[half for r, w in radii for half in ring(r, w)]), shape("light", *[half for r, w in radii for half in ring(r - w * .3, w * .4)])] for radii in (((12, 5),), ((24, 5),), ((36, 5), (14, 5)), ((46, 4), (26, 5)), ((49, 2.4), (38, 4), (16, 5)), ((47, 3), (28, 4)), ((40, 3),), ((49, 2),))]
     # Drops thrown out around a wound, or torn out of somebody.
     dice = random.Random(61)
     those = [(dice.uniform(-14, 14) + 45 * i, dice.uniform(.72, 1), dice.uniform(.8, 1.25)) for i in range(8)]

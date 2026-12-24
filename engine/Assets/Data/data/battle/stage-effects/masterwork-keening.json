@@ -18,7 +18,8 @@
       ],
       "ink": false,
       "colours": {
-        "light": "#cfeaff"
+        "edge": "#2f7fb5",
+        "light": "#bfe8ff"
       }
     }
   ],

@@ -25,21 +25,21 @@
     },
     {
       "$type": "battle.stage-part.drawn",
-      "at": 0.1,
+      "at": 0.08,
       "drawing": "quarrel",
-      "every": 0.05,
+      "every": 0.03,
       "size": 0.5,
       "place": [
-        1.02,
-        0.62,
+        0.87,
+        0.66,
         0.35
       ],
       "moves": [
-        9,
-        0,
+        4.5,
+        2.4,
         0
       ],
-      "angle": 180,
+      "angle": 208,
       "colours": {
         "wood": "#a8713f",
         "steel": "#cfdbe3",

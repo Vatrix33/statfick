@@ -288,6 +288,32 @@ public partial class StageEffectsTests
     }
 
     [Fact]
+    public void WhatIsDoneToWhoeverStruckGoesHomeWithThem()
+    {
+        using var data = Data(("masterwork-keening", Once(Seen(rounds: 40))), ("trap-spring-catches", Once(Seen(rounds: 40))), ("masterwork-hellish-rebuke-acts", Once(Seen(rounds: 40))));
+        using var b = Fought(data);
+        var cause = new Cause(CauseKind.Effect, "trap:Spring", "Trap");
+        var rebuke = ItemRulesTests.Rules.Forge.Encode(ItemRulesTests.Rules.Forge.GenerateMasterwork("hellish-rebuke", 30, () => .5)!);
+        Report(b, [.. StruckWith(Master("keening"), "enemy-1", "player"), new TrapSprung("player", "enemy-1", TrapKind.Spring, cause), new HpLost("enemy-1", 9, 0, null, cause, "player"), new Reacted(new("player", "enemy-1", new(CauseKind.Item, rebuke, "Rebuke"), 24, 5, "fire", 50))]);
+        Until(b, () => b.Figures.Effects.Count == 3);
+        // (The figure's own two, the blow's own on the stage.)
+        var place = b.Figures.Of("enemy-1")!.Ground;
+        var (goes, stays) = (Nodes(b).Where(node => node.Parent == place).ToList(), Nodes(b).Single(node => node.Parent != place));
+        var (begun, struck) = (place.World.Translation.X, stays.World.Translation.X);
+        Assert.Equal(2, goes.Count);
+        Rest(b);
+        b.H.Wait(1);
+        Assert.Equal(3, b.Figures.Effects.Count);
+        Assert.InRange(place.World.Translation.X - begun, 1, 9);
+        Assert.All(goes, node => Assert.Equal(place.World.Translation.X, node.World.Translation.X, 3));
+        Assert.Equal(struck, stays.World.Translation.X, 3);
+        // And is gone with them.
+        b.Figures.Remove("enemy-1");
+        Assert.Equal(["masterwork-keening"], On(b, "player"));
+        Assert.Equal(1, b.Figures.Effects.Count);
+    }
+
+    [Fact]
     public void AMasterworkIsSeenBesideItsBlowAndInWhatItDoes()
     {
         using var data = Data(Plain("hit", "miss", "cleaved", "masterwork", "masterwork-keening", "masterwork-godforged-plate-struck", "masterwork-claw-of-beowulf-acts", "masterwork-hellish-rebuke-acts", "masterwork-seventh-cycle-gathers", "masterwork-seventh-cycle-lets-go"));

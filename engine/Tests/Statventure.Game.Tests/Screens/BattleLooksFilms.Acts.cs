@@ -95,14 +95,14 @@ public partial class BattleLooksFilms
     static readonly (string Name, string Weapon, Func<StagedBattle, BattleEvent[]>? Then)[] Masters =
     [
         ("anvil-hammer", "weapon-masterwork-anvil-hammer-1-hfmyt-bbmyt-hmmyt-s0", b => [Hurts(b, "enemy-1", 12, CauseOf(Held(b, "player")), "player")]),
-        ("giantslayer", "weapon-masterwork-giantslayer-0-rtmyt-dwmyt-eloak-s2", null),
+        ("giantslayer", "weapon-masterwork-giantslayer-1-rtmyt-hfdws-hmque-s0", null),
         ("stunted-sword", "weapon-masterwork-stunted-sword-1-olmyt-bbque-dwmyt-s0", null),
         ("keening", "weapon-masterwork-keening-1-elmyt-abbla-hfrei-s0", b => [Hurts(b, "enemy-2", 18, CauseOf(Held(b, "player")), "player"), Hurts(b, "enemy-3", 18, CauseOf(Held(b, "player")), "player")]),
         ("sunder", "weapon-masterwork-sunder-1-hfmyt-abrei-hfque-s0", b => [new ManaLost("enemy-1", 9, CauseOf(Held(b, "player")), "player"), new ManaRestored("player", 9, CauseOf(Held(b, "player")))]),
         ("jackhammer", "weapon-masterwork-jackhammer-1-elmyt-abbla-abfou-s0", b => [Hurts(b, "enemy-2", 5, CauseOf(Held(b, "player")), "player"), Hurts(b, "enemy-3", 5, CauseOf(Held(b, "player")), "player")]),
         ("heartless-enricher", "weapon-masterwork-heartless-enricher-1-abmyt-abnul-elque-s0", null),
         ("bloody-mary", "weapon-masterwork-bloody-mary-1-bbmyt-abrei-rtrei-s0", null),
-        ("golden-apex", "weapon-masterwork-golden-apex-0-imdia3-ellif-hmwht", null),
+        ("golden-apex", "weapon-masterwork-golden-apex-1-imdia3-ctlif-imwht", null),
         ("claw-of-beowulf", "weapon-masterwork-claw-of-beowulf-1-bbmyt-bbste-hmmyt-s0", b => [new EffectBegan("enemy-1", new($"equipment:{Held(b, "player").Item!.Id}:mark", "Beowulf's Mark", new BattleEffect.WeaponDamageTakenPercent(20)) { By = "player" })]),
         ("others", "weapon-masterwork-winged-hussar-1-rtexi-bbste-hfque-s0", null),
     ];
@@ -151,7 +151,7 @@ public partial class BattleLooksFilms
         studio.Sample("a-evaded", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Missed(b, "player", "enemy-1"))));
         studio.Sample("a-evader-hit", .1, 1.9, 3, .1, two, b => { Arm(b); Take(b, "enemy-1", Stance.Evade); }, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
         studio.Sample("a-meditate", .1, 1.9, 3, -.1, left, b => Arm(b), (.1, b => Report(b, new Meditated("player", 0), new ManaRestored("player", 34, new(CauseKind.Nature, "player", "Meditation")))));
-        studio.Sample("a-flees", .1, 1.5, 3, -.3, all, b => Arm(b, companions: 2), (.1, b => Report(b, new EscapeTried("player", 60, true, 0))));
+        studio.Sample("a-flees", .1, 1.5, 3, -.3, new Cut(20, 100, 700, 450), b => Arm(b, companions: 2), (.1, b => Report(b, new EscapeTried("player", 60, true, 0))));
         studio.Sample("a-stumbles", .1, 1.4, 3, 0, left, b => Arm(b), (.1, b => Report(b, new EscapeTried("player", 60, false, 0))));
 
         foreach (var kind in Enum.GetValues<TrapKind>())
@@ -164,7 +164,7 @@ public partial class BattleLooksFilms
             studio.Sample($"w-{name}", .1, 1.9, 3, .18, name is "keening" or "jackhammer" ? all : two, b => Arm(b, weapon, enemies: name is "keening" or "jackhammer" ? 3 : 1),
                 (.1, b => Report(b, Struck(b, "player", "enemy-1", 46, then: then?.Invoke(b) ?? []))));
         const string Trident = "weapon-masterwork-royal-trident-1-hmmyt-ababy-dwman-s0", Rebuke = "weapon-masterwork-hellish-rebuke-1-hmrub3-dwsta-hmred",
-            Cycle = "armor-masterwork-seventh-cycle-1-hmmyt-abmyt-dwwyv-s0", Godforged = "armor-masterwork-godforged-plate-0-hfmyt-dwlin-rtmyt-s1";
+            Cycle = "armor-masterwork-seventh-cycle-1-hmmyt-abmyt-dwwyv-s0", Godforged = "armor-masterwork-godforged-plate-1-hfmyt-absth-ctmyt-s0";
         studio.Sample("w-royal-trident", .1, 2.1, 3, .3, left, b => Arm(b, Trident), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24, then: new EffectBegan("player", new($"equipment:{Trident}:damage-buff", "Royal Trident", new BattleEffect.AttributePercent(null, 5)) { By = "player" })))));
         studio.Sample("w-hellish-rebuke", .1, 2.1, 3, .25, left, b => Arm(b, Rebuke), (.1, b =>
         {
@@ -172,7 +172,7 @@ public partial class BattleLooksFilms
             Report(b, Struck(b, "enemy-1", "player", 24, then: [new Reacted(new("player", "enemy-1", cause, 24, 5, "fire", 50)), new ManaLost("player", 50, cause, "player"), Hurts(b, "enemy-1", 31, cause, "player", "fire")]));
         }));
         studio.Sample("w-seventh-cycle", .1, 3.6, 3, .2, left, b => Arm(b, armor: Cycle), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24, then: new Charged("player", 7, 7, new(CauseKind.Item, Cycle, "Seventh Cycle"))))),
-            (1.7, b => Report(b, [new AttackBegan("player", "enemy-1", 3), new PowerReleased("player", 200, new(CauseKind.Item, Cycle, "Seventh Cycle")), .. Struck(b, "player", "enemy-1", 138)[1..]])));
+            (1.7, b => Report(b, [new AttackBegan("player", "enemy-1", 3), new PowerReleased("player", 200, new(CauseKind.Item, Cycle, "Seventh Cycle")), .. Struck(b, "player", "enemy-1", 96)[1..]])));
         studio.Sample("w-godforged-plate", .1, 1.9, 3, .12, left, b => Arm(b, armor: Godforged), (.1, b => Report(b, Struck(b, "enemy-1", "player", 24))));
 
         // A Sparkling enemy: alone, with statuses, struck, by night.
