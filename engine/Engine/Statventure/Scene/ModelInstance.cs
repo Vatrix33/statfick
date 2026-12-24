@@ -29,6 +29,7 @@ public sealed class ModelInstance : SceneAttachment
     PoseBuffer? _buffer;
     Palette? _palette;
     bool _scenery;
+    bool _castsShadows = true;
 
     internal ModelInstance(SceneNode under, ModelData data, Model? model)
     {
@@ -98,6 +99,8 @@ public sealed class ModelInstance : SceneAttachment
     public Palette? Palette { get => _palette; set => Set(ref _palette, value); }
     /// <summary>Whether it receives shadows (the stage).</summary>
     public bool Scenery { get => _scenery; set => Set(ref _scenery, value); }
+    /// <summary>Whether it casts shadows, as everything does by default; a drawn flame or a blade's stroke in the air doesn't (GM5 step D1).</summary>
+    public bool CastsShadows { get => _castsShadows; set => Set(ref _castsShadows, value); }
     /// <summary>The scene nodes made for the model's roots: its top-level objects.</summary>
     public IReadOnlyList<SceneNode> Roots { get; }
     /// <summary>The cameras on its nodes (the model's nodes in file order; nodes its scene doesn't reach have none).</summary>
@@ -190,7 +193,7 @@ public sealed class ModelInstance : SceneAttachment
             if (_nodes[node] is not { } drawn || drawn.Root != root || !drawn.Shown)
                 continue;
             var top = _nodes[_top[node]]!;
-            items.Add(item with { Group = top, Anchor = top.World.Translation });
+            items.Add(item with { Group = top, Anchor = top.World.Translation, CastsShadow = item.CastsShadow && _castsShadows });
         }
     }
 }

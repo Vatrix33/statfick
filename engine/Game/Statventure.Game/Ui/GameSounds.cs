@@ -71,7 +71,11 @@ sealed class GameSounds(UiDocument document, SoundEffects? effects)
         Play(chosen);
     }
 
-    void Play(string name)
+    /// <summary>
+    /// Plays <paramref name="name"/> now, outside the action going on, <paramref name="volume"/> times as loud as its patch:
+    /// what happens on the stage (GM5 step D5) isn't what the player did.
+    /// </summary>
+    public void Play(string name, double volume = 1)
     {
         if (_missing.Contains(name))
             return;
@@ -79,7 +83,7 @@ sealed class GameSounds(UiDocument document, SoundEffects? effects)
         {
             try
             {
-                effects.Play(name);
+                effects.Play(name, volume);
             }
             catch (ArgumentException)
             {

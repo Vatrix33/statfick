@@ -1,0 +1,78 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.shard": 1,
+    "particle.sphere": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.6,
+      "colour": "#fbf3df",
+      "share": 0.85,
+      "eases": 0.5
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.6
+        },
+        "startColor": "#fbf3df",
+        "endColor": "#dcc391",
+        "life": {
+          "min": 0.5,
+          "max": 0.9
+        },
+        "size": {
+          "min": 0.08,
+          "max": 0.16
+        },
+        "speed": {
+          "min": 0.3,
+          "max": 0.9
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.6
+        },
+        "outlineWidth": 1.4,
+        "gravity": [
+          0,
+          1.4,
+          0
+        ],
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -200,
+          "max": 200
+        },
+        "fadeOut": 0.4
+      },
+      "burst": 9,
+      "rate": 14,
+      "lasts": 0.4,
+      "place": [
+        -0.5,
+        0.25,
+        0.4
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.2,
+  "stillFor": 0.4
+}

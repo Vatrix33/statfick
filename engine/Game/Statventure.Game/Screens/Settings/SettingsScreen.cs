@@ -12,7 +12,8 @@ namespace Statventure.Game.Screens.Settings;
 /// Docs/Game/Foundation.md, "The settings screen" and "Mods: the list and the check at start"; step 10); its command
 /// <c>open-settings</c>. The old settings window (<c>old-game/index.html</c> 26–62: its header, and its "Sound volume" row's
 /// look for each volume) grown: the master, music and effects volumes (a slider applies at once while it moves; let go,
-/// the press sounds once at the new level, Q13), the music row's line for the theme playing (none in GM1, Q15), the theme,
+/// the press sounds once at the new level, Q13), the music row's line for the theme playing (none in GM1, Q15), the battles' pace and
+/// animations (the old window's rows and words; GM5 step C5), the theme,
 /// the zoom (the menu's zoom commands, Electron's half levels), full screen, Dev Mode (with what it unlocks) and the mods
 /// (<see cref="GameMods.Entries"/>: each in mounting order with its name, version, author, description, file, state and
 /// switch, <see cref="GameMods.Switch"/>; a switch changed since the start says when it takes effect). Every change goes
@@ -56,6 +57,10 @@ public sealed class SettingsScreen : IGameScreen
         Volume(parts, "master-volume", v => parts.Settings.MasterVolume = v);
         Volume(parts, "music-volume", v => parts.Settings.MusicVolume = v);
         Volume(parts, "effects-volume", v => parts.Settings.EffectsVolume = v);
+        var pace = Find("battle-pace");
+        pace.AddEventListener("change", _ => parts.Settings.BattlePace = pace.Value == "slow" ? BattlePace.Slow : BattlePace.Fast);
+        var animations = Find("combat-animations");
+        animations.AddEventListener("change", _ => parts.Settings.CombatAnimations = animations.Checked);
         var theme = Find("game-theme");
         theme.AddEventListener("change", _ => parts.Settings.Theme = theme.Value == "light" ? GameTheme.Light : GameTheme.Dark);
         Find("zoom-out").AddEventListener("click", _ => parts.Ui.Commands.Run("zoom-out"));
@@ -87,8 +92,8 @@ public sealed class SettingsScreen : IGameScreen
 
     /// <summary>
     /// What the window shows, as the log says it, read from its elements (so the log can't say one thing and the screen
-    /// another): the values ("master 100%, music 100%, effects 60%, theme Dark, zoom 100%, full screen off, Dev Mode off":
-    /// the percentages' texts, the theme's option, the boxes), then the mod list: "the mod list: none" when it says there
+    /// another): the values ("master 100%, music 100%, effects 60%, battle pace Fast-paced, combat animations on, theme Dark, zoom 100%,
+    /// full screen off, Dev Mode off": the percentages' texts, the chosen options, the boxes), then the mod list: "the mod list: none" when it says there
     /// are none, else a line per row in its order, "mod &lt;file&gt;: &lt;its state's words&gt;", and "; &lt;the next-start
     /// line&gt;" where the row shows it.
     /// </summary>
@@ -96,7 +101,8 @@ public sealed class SettingsScreen : IGameScreen
     {
         static string OnOff(bool on) => on ? "on" : "off";
         yield return $"master {Find("master-volume-value").TextContent}, music {Find("music-volume-value").TextContent}, " +
-            $"effects {Find("effects-volume-value").TextContent}, theme {Find("game-theme").SelectedOption?.TextContent}, " +
+            $"effects {Find("effects-volume-value").TextContent}, battle pace {Find("battle-pace").SelectedOption?.TextContent}, " +
+            $"combat animations {OnOff(Find("combat-animations").Checked)}, theme {Find("game-theme").SelectedOption?.TextContent}, " +
             $"zoom {Find("zoom-value").TextContent}, full screen {OnOff(Find("game-fullscreen").Checked)}, Dev Mode {OnOff(Find("dev-mode").Checked)}";
         var list = Find("settings-mod-list");
         if (list.ElementChildren.Any(e => e.HasClass("settings-mods-empty")))
@@ -140,6 +146,12 @@ public sealed class SettingsScreen : IGameScreen
             case SettingKey.EffectsVolume:
                 ShowVolume("effects-volume", settings.EffectsVolume);
                 break;
+            case SettingKey.BattlePace:
+                ShowPace();
+                break;
+            case SettingKey.CombatAnimations:
+                Find("combat-animations").Checked = settings.CombatAnimations;
+                break;
             case SettingKey.Theme:
                 ShowTheme();
                 break;
@@ -166,12 +178,16 @@ public sealed class SettingsScreen : IGameScreen
         ShowVolume("music-volume", settings.MusicVolume);
         ShowVolume("effects-volume", settings.EffectsVolume);
         Find("settings-current-track").TextContent = NoTheme;
+        ShowPace();
+        Find("combat-animations").Checked = settings.CombatAnimations;
         ShowTheme();
         ShowZoom();
         Find("game-fullscreen").Checked = settings.Fullscreen;
         Find("dev-mode").Checked = settings.DevMode;
         ShowMods();
     }
+
+    void ShowPace() => Find("battle-pace").Value = _parts!.Settings.BattlePace == BattlePace.Slow ? "slow" : "fast";
 
     void ShowTheme() => Find("game-theme").Value = _parts!.Settings.Theme == GameTheme.Light ? "light" : "dark";
 
@@ -287,7 +303,7 @@ public sealed class SettingsScreen : IGameScreen
 
     /// <summary>
     /// The window: the old settings window's (<c>old-game/index.html</c> 26–62) header and frame, its "Sound volume" row's
-    /// look for each of the three volumes, its sections' look for the rest; the battle rows join it in GM5.
+    /// look for each of the three volumes, its rows for a battle's pace and animations ("Battle interface" is gone: GM5-1), its sections' look for the rest.
     /// </summary>
     const string Frame = $$"""
         <div class="modal-layer settings-layer" id="settings-modal" hidden>
@@ -320,6 +336,18 @@ public sealed class SettingsScreen : IGameScreen
                 </div>
                 <input id="effects-volume" class="settings-volume-slider" type="range" min="0" max="100" step="1" value="60" aria-describedby="effects-volume-help" />
                 <p id="effects-volume-help">Buttons, windows and the game's events. 0% is silent.</p>
+              </div>
+              <div class="settings-section">
+                <label for="battle-pace">Battle pace</label>
+                <select id="battle-pace" aria-describedby="battle-pace-help">
+                  <option value="fast">Fast-paced</option>
+                  <option value="slow">Slower · time to read</option>
+                </select>
+                <p id="battle-pace-help">Slower battles pause longer between enemy actions and turns.</p>
+              </div>
+              <div class="settings-section">
+                <label class="settings-check" for="combat-animations"><input id="combat-animations" type="checkbox" checked aria-describedby="combat-animations-help" />Combat animations</label>
+                <p id="combat-animations-help">Turn off spell cinematics, boss transitions and battle UI animations. Combat effects still apply.</p>
               </div>
               <div class="settings-section">
                 <label for="game-theme">Theme</label>

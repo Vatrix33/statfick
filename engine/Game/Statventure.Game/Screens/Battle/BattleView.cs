@@ -39,6 +39,13 @@ static class BattleView
         Far = Distance * 2,
     };
 
+    /// <summary>Puts <paramref name="camera"/> <paramref name="aside"/> of its place, px of a stage <paramref name="height"/> px high; zero: at its place.</summary>
+    public static void Look(Camera camera, Vector2 aside, float height)
+    {
+        var away = height <= 0 ? Vector3.Zero : new Vector3(-aside.X, aside.Y * Up, -aside.Y * Down) * (Height / height);
+        (camera.Position, camera.Target) = (new Vector3(0, Down, Up) * Distance + away, away);
+    }
+
     /// <summary>The point of the ground seen at <paramref name="at"/> on a stage <paramref name="width"/> × <paramref name="height"/> (px).</summary>
     public static Vector3 GroundAt(Vector2 at, float width, float height)
     {

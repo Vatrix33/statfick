@@ -14,6 +14,20 @@ public enum GameTheme
     Light,
 }
 
+/// <summary>How long a battle takes over what happens and over an enemy's next action (GM5 step C5).</summary>
+public enum BattlePace
+{
+    Fast,
+    Slow,
+}
+
+/// <summary>The stage's "Speed up": normal, or everything shown at once (GM5 step C5).</summary>
+public enum BattleSpeed
+{
+    Normal,
+    Instant,
+}
+
 /// <summary>Which setting <see cref="GameSettings.Changed"/> says changed.</summary>
 public enum SettingKey
 {
@@ -28,6 +42,9 @@ public enum SettingKey
     LastCharacter,
     Mods,
     RecentPlaces,
+    BattlePace,
+    CombatAnimations,
+    BattleSpeed,
 }
 
 /// <summary>The window as the player left it (Q19): its size in logical units (the size it is restored to when maximized) and whether it is maximized.</summary>
@@ -78,7 +95,8 @@ public sealed class GameSettings
     /// <summary>The keys in <c>settings.json</c> (camelCase, as the engine writes them).</summary>
     public const string MasterVolumeKey = "masterVolume", MusicVolumeKey = "musicVolume", EffectsVolumeKey = "effectsVolume",
         ThemeKey = "theme", ZoomLevelKey = "zoomLevel", FullscreenKey = "fullscreen", WindowKey = "window", DevModeKey = "devMode",
-        LastCharacterKey = "lastCharacter", ModsKey = "mods", RecentPlacesKey = "recentPlaces";
+        LastCharacterKey = "lastCharacter", ModsKey = "mods", RecentPlacesKey = "recentPlaces",
+        BattlePaceKey = "battlePace", CombatAnimationsKey = "combatAnimations", BattleSpeedKey = "battleSpeed";
 
     /// <summary>The first start's volumes (Q22): the effects lower.</summary>
     public const double FirstMasterVolume = 1, FirstMusicVolume = 1, FirstEffectsVolume = 0.6;
@@ -102,7 +120,9 @@ public sealed class GameSettings
     readonly Statventure.Storage.Settings _file;
     double _master, _music, _effects, _zoom;
     GameTheme _theme;
-    bool _fullscreen, _devMode;
+    bool _fullscreen, _devMode, _combatAnimations;
+    BattlePace _battlePace;
+    BattleSpeed _battleSpeed;
     WindowState? _window;
     string? _lastCharacter;
     SortedSet<string> _modsOff;
@@ -125,6 +145,9 @@ public sealed class GameSettings
         _lastCharacter = values.Get<string?>(LastCharacterKey, null);
         if (_lastCharacter is { } slot && !SaveSlots.IsValidName(slot))
             _lastCharacter = values.OutOfRange<string?>(LastCharacterKey, slot, "a slot's name", null);
+        _battlePace = values.Get(BattlePaceKey, BattlePace.Fast);
+        _combatAnimations = values.Get(CombatAnimationsKey, true);
+        _battleSpeed = values.Get(BattleSpeedKey, BattleSpeed.Normal);
         _modsOff = ReadModsOff(values);
         _recentPlaces = new RecentPlaces(values.Get<List<string>?>(RecentPlacesKey, null)).Folders.ToList();
     }
@@ -217,6 +240,23 @@ public sealed class GameSettings
 
     /// <summary>Dev Mode (off by default, GM1-12; the same for every character, GM1-13).</summary>
     public bool DevMode { get => _devMode; set => Store(ref _devMode, value, DevModeKey, SettingKey.DevMode); }
+
+    /// <summary>The battles' pace (the old settings' names and defaults: fast); <c>"fast"</c> or <c>"slow"</c> in the file.</summary>
+    public BattlePace BattlePace
+    {
+        get => _battlePace;
+        set => Store(ref _battlePace, Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "not a pace"), BattlePaceKey, SettingKey.BattlePace);
+    }
+
+    /// <summary>Whether a battle is animated (on by default).</summary>
+    public bool CombatAnimations { get => _combatAnimations; set => Store(ref _combatAnimations, value, CombatAnimationsKey, SettingKey.CombatAnimations); }
+
+    /// <summary>The stage's "Speed up", which stays as the player left it (normal by default); <c>"normal"</c> or <c>"instant"</c> in the file.</summary>
+    public BattleSpeed BattleSpeed
+    {
+        get => _battleSpeed;
+        set => Store(ref _battleSpeed, Enum.IsDefined(value) ? value : throw new ArgumentOutOfRangeException(nameof(value), value, "not a speed"), BattleSpeedKey, SettingKey.BattleSpeed);
+    }
 
     /// <summary>
     /// The slot Continue opens (a slot's name, <see cref="SaveSlots.IsValidName"/>), or null. Cleared (null), it changes

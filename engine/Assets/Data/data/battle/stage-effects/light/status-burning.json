@@ -1,0 +1,207 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.puff": 1,
+    "particle.sphere": 1,
+    "particle.spark": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.12,
+      "size": 1.15,
+      "place": [
+        -0.16,
+        1.5,
+        -0.45
+      ],
+      "rounds": 3,
+      "colours": {
+        "dark": "#ff5a24",
+        "flame": "#ff9a3c",
+        "light": "#fff6d8"
+      },
+      "ink": false,
+      "glows": true,
+      "angle": 5
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.09,
+      "size": 0.8,
+      "place": [
+        0.2,
+        1.12,
+        -0.5
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#ff5a24",
+        "flame": "#ff9a3c",
+        "light": "#fff6d8"
+      },
+      "ink": false,
+      "glows": true,
+      "angle": -8
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "tongue",
+      "every": 0.09,
+      "size": 0.85,
+      "place": [
+        -0.36,
+        0.98,
+        -0.4
+      ],
+      "rounds": 4,
+      "colours": {
+        "dark": "#ff5a24",
+        "flame": "#ff9a3c"
+      },
+      "ink": false,
+      "glows": true,
+      "angle": 10
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "flame",
+      "every": 0.12,
+      "size": 0.42,
+      "place": [
+        -0.03,
+        0.74,
+        0.55
+      ],
+      "rounds": 3,
+      "colours": {
+        "dark": "#ff5a24",
+        "flame": "#ff9a3c",
+        "light": "#fff6d8"
+      },
+      "ink": false
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.puff",
+          "softness": 1
+        },
+        "startColor": "#ffc95e",
+        "endColor": "#ff5a24",
+        "life": {
+          "min": 0.5,
+          "max": 0.8
+        },
+        "size": {
+          "min": 0.3,
+          "max": 0.55
+        },
+        "speed": {
+          "min": 0.2,
+          "max": 0.5
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.25
+        },
+        "opacity": 0.5,
+        "growIn": 0.2,
+        "fadeOut": 0.7,
+        "gravity": [
+          0,
+          3,
+          0
+        ]
+      },
+      "burst": 0,
+      "rate": 16,
+      "lasts": 1.44,
+      "place": [
+        -0.05,
+        1.0,
+        -0.3
+      ]
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.spark",
+          "width": 0.45,
+          "stretch": 0.04
+        },
+        "startColor": "#fff6d8",
+        "endColor": "#ff5a24",
+        "life": {
+          "min": 0.7,
+          "max": 1.3
+        },
+        "size": {
+          "min": 0.03,
+          "max": 0.06
+        },
+        "speed": {
+          "min": 0.5,
+          "max": 1.2
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.4
+        },
+        "gravity": [
+          0,
+          1.2,
+          0
+        ],
+        "drag": 0.6,
+        "fadeOut": 0.5
+      },
+      "burst": 0,
+      "rate": 13,
+      "lasts": 1.44,
+      "place": [
+        0,
+        1.1,
+        0.5
+      ]
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 1.44,
+      "colour": "#ff9a3c",
+      "share": 0.24,
+      "eases": 0
+    }
+  ],
+  "repeats": 1.44,
+  "stillAt": 0.8,
+  "stillFor": 0,
+  "icon": {
+    "drawing": "icon-burning",
+    "colours": {
+      "back": "#3a1a10",
+      "dark": "#ff7a2e",
+      "flame": "#ffe08a"
+    }
+  }
+}
