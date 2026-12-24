@@ -1,12 +1,13 @@
 // Captures the old towns' windows in the states a player meets (GM6 step B1; Docs/Game/Towns.md, "How it works", "Step B1"):
-// the shop window with its anvil, and the Apothecary. The game's files run unchanged; this script plays them: it makes a
-// hero, stands them in a settlement, opens a shop as the map's button does and presses the window's own buttons. What is
-// the script's, so that every run gives the same:
+// the shop window with its anvil, and the Apothecary; and the pack, where potions are drunk (step B5). The game's files run
+// unchanged; this script plays them: it makes a hero, stands them in a settlement, opens a shop as the map's button does and
+// presses the window's own buttons. What is the script's, so that every run gives the same:
 //   - the draws: Math.random is a seeded generator (mulberry32) begun anew for each state, which fills the shelves;
 //   - the clock: 10:00 on day 1 (Tools/GameReference stops the world's clock);
 //   - the question before a sale (window.confirm, a window of the system's, on no picture) is written down and answered;
 //   - an anvil listens only in the state that opened it: in the old game every anvil opened since the start works in every
 //     other's tab (fault T 3), so a state would show what ran before it;
+//   - the pack's line for messages begins empty (it holds what was said last, at first how many items were loaded);
 //   - CSS animations and transitions are off (FREEZE below).
 // Run by Tools/Scripts/make-town-references.sh, which puts `TOWN_STATES = ["name", …]` before it to take only some.
 "use strict";
@@ -102,6 +103,7 @@ function enter(character, seed) {
   document.activeElement?.blur();
   for (const scrolled of document.querySelectorAll(".modal-layer:not([hidden]) *")) if (scrolled.scrollTop) scrolled.scrollTop = 0;
   if (!must("#apothecary-modal").hidden) Apothecary.close();
+  if (!inventoryModal.hidden) press("#inventory-modal .modal-close");
   for (const kind of anvils.keys()) bind(kind, "remove");
   applyCharacter(normalizeCharacter(character));
   Math.random = mulberry32(seed);
@@ -128,6 +130,15 @@ function apothecary(character, { seed = 3, to = "potions" } = {}) {
   opened(false);
   if (to !== "potions") menu(to);
 }
+// The pack's consumables, the details those of the item pointed at.
+function pack(character, item) {
+  enter(character, 3);
+  setInventoryStatus("");
+  press("#inventory-open-button");
+  opened(false);
+  press('[data-item-filter="consumable"]');
+  must(`#owned-items-list [data-item-id="${item}"]`).dispatchEvent(new MouseEvent("mouseenter"));
+}
 // The anvil's free slot is clicked and a piece from its list laid on it.
 const anvil = (character, how = {}) => shop(how.kind || "blacksmith", character, { ...how, mode: "reforge" });
 function lay(id, owner = "player") { press("[data-reforge-slot]"); press(`[data-reforge-piece="${owner}|${id}"]`); }
@@ -144,6 +155,9 @@ const robe = () => forged("robe", 4), clothes = () => [robe(), ...some(2, forged
 const wares = () => [...some(3, goods("camping-supplies")), ...some(2, goods("spring-trap")), goods("spell-rune-trap"), artifact("crown-of-the-archmagus"), artifact("copper-clover")];
 const herbs = () => [...some(4, herb("meadowmint")), ...some(3, herb("redcap-berry")), herb("riverreed"), ...some(2, herb("clearwater-moss")), herb("troll-blood"), herb("cloudbreak-edelweiss")];
 const flasks = () => [...some(3, goods("potion-of-lesser-health")), goods("elixir-of-the-unbroken"), ...some(2, goods("viper-flask"))];
+// Things to drink, and what the pack only shows; the three cures aren't among them (the port has no Use for them, GM6-12).
+const drinks = () => [...some(3, goods("potion-of-health")), goods("potion-of-lesser-mana"), goods("panacea"), goods("elixir-of-might"), ...some(2, goods("viper-flask")), goods("spring-trap"), goods("camping-supplies")];
+const drinker = more => hero({ pack: drinks(), favorites: [goods("potion-of-health")], currentHp: 60, currentMana: 90, ...more });
 
 const STATES = {
   // The Blacksmith: Buy and Sell.
@@ -223,6 +237,12 @@ const STATES = {
   "brewing-collected": async () => { await STATES["brewing-ready"](); press("[data-cauldron-collect]"); says("#apothecary-status", "goes into your pack."); },
   "brewing-full-dark": () => { apothecary(hero({ pack: everyHerb(), recipes: everyRecipe(), darkMode: true }), { to: "brewing" }); press(`[data-apothecary-pick="${goods("panacea")}"]`); toEnd(SHELF); },
   "brewing-small": [() => { apothecary(hero({ pack: herbs() }), { to: "brewing" }); put("meadowmint", "redcap-berry"); }, SMALL],
+
+  // The pack: Use.
+  "pack-use": () => { pack(drinker(), goods("potion-of-health")); if (document.querySelectorAll("[data-use-item]:not(:disabled)").length !== 3) throw new Error("not three to drink"); },
+  "pack-use-full-dark": () => { pack(drinker({ currentHp: 9999, currentMana: 9999, darkMode: true }), goods("panacea")); off("[data-use-item]"); },
+  "pack-used": () => { STATES["pack-use"](); press(`[data-use-item="${goods("potion-of-health")}"]`); says("#inventory-status", "You drink Potion of Health: +"); },
+  "pack-use-small": [() => pack(drinker(), goods("potion-of-lesser-mana")), SMALL],
 };
 
 /* ---------------- Taking one ---------------- */
@@ -239,7 +259,8 @@ const boxOf = e => {
 };
 const same = (one, other) => JSON.stringify(one) === JSON.stringify(other);
 
-// Leaves only the open window in the page and gives back a function that puts the rest in again: out go the page behind it,
+// Leaves only the open window in the page (and what it stands in: the pack's is a part of the sheet's page) and gives back a
+// function that puts the rest in again: out go the page behind it,
 // what it doesn't show itself (display: none) and the insides of its drawings. The window must lie exactly where it lay.
 function prune(layer) {
   const before = new Map([layer, ...layer.querySelectorAll("*")].map(e => [e, boxOf(e)])), taken = [];
@@ -252,7 +273,7 @@ function prune(layer) {
     }
   };
   visit(layer);
-  [...document.body.childNodes].filter(node => node !== layer).forEach(takeOut);
+  for (let kept = layer; kept !== document.body; kept = kept.parentNode) [...kept.parentNode.childNodes].filter(node => node !== kept).forEach(takeOut);
   for (const [e, was] of before) if (e.isConnected && !same(boxOf(e), was)) throw new Error(`alone, ${e.tagName}.${e.className} moved from ${was} to ${boxOf(e)}`);
   return () => { for (const [node, parent, next] of taken.reverse()) parent.insertBefore(node, next); };
 }

@@ -15,10 +15,10 @@ namespace Statventure.Game.Tests;
 /// oracle's <c>inventoryCanon</c>): the list (<c>renderOwnedItems</c>) through the screen itself on Ser Alrik's sheet with
 /// each case's gear, filter, slot and Dev Mode; the details (<c>itemDetailMarkup</c>) of every family's ids on sheets
 /// wearing gear; a favourite toggled through a row's ★/☆ (<c>toggleItemFavorite</c>: the status line, the favourites, the
-/// focus, the list after). The port's own boxes (a row's still, Q6; the key item's picture box, Q90) are left out of its
+/// focus, the list after); the potions' Use (GM6 step B5) and one drunk (<c>usePotionOutsideBattle</c>). The port's own boxes (a row's still, Q6; the key item's picture box, Q90) are left out of its
 /// side; the old drawn art inside a <c>.forged-art</c> box out of both.
 /// </summary>
-public class InventoryTextsTests
+public partial class InventoryTextsTests
 {
     const string Module = "inventory";
 
@@ -273,4 +273,55 @@ public class InventoryTextsTests
             Assert.Null(Difference(output.GetProperty("list").GetString()!, Canon(window.List.Children)));
         }
     }
+
+    /// <summary>
+    /// The potions' Use, in packs of heroes who gain something from all, from none, from some, and one drunk (GM6 step B5). What the
+    /// port says otherwise: no Use for the three cures (GM6-12), and that nothing heals an undead (fault A 5).
+    /// </summary>
+    [Fact]
+    public void APotionIsUsedAsInTheOldPack()
+    {
+        var cases = Part("potions").ToList();
+        Assert.Equal(12, cases.Count);
+        using var window = new Window();
+        var (cures, undead) = (0, 0);
+        foreach (var (input, output) in cases)
+        {
+            window.Open(input);
+            window.Inventory.SetStatus("");
+            if (Text(input, "use") is { } id)
+            {
+                window.List.Descendants().Single(b => b.GetAttribute("data-use-item") == id).Click();
+                window.S.H.Frame();
+                var status = window.S.Q("#inventory-status");
+                Assert.Equal(output.GetProperty("status").GetString(), status.TextContent);
+                Assert.Equal(output.GetProperty("statusClass").GetString(), status.GetAttribute("class"));
+                var hero = window.S.Session.Current!.Hero;
+                Assert.Equal((output.GetProperty("hp").GetInt32(), output.GetProperty("mana").GetInt32()), (hero.Hp, hero.Mana));
+                Assert.Equal(output.GetProperty("items").EnumerateArray().Select(f => f.GetString()!), hero.GearOrEmpty.Items);
+                Assert.Equal(output.GetProperty("favourites").EnumerateArray().Select(f => f.GetString()!), hero.GearOrEmpty.Favourites);
+            }
+            var old = UseOfACure().Replace(output.GetProperty("list").GetString()!, _ =>
+            {
+                cures++;
+                return "";
+            });
+            if (window.S.Session.Current!.Hero.Race == "undead")
+                old = HealthRefused().Replace(old, match =>
+                {
+                    undead++;
+                    return match.Value.Replace("Already at full strength", "Potions can't heal you" + (match.Value.Contains("panacea") ? ", and your Mana is full" : ""));
+                });
+            Assert.Equal(output.GetProperty("count").GetString(), window.S.Q("#inventory-count").TextContent);
+            Assert.True(Difference(old, Canon(window.List.Children)) is null, $"{input}: {Difference(old, Canon(window.List.Children))}");
+        }
+        // Three in each of the five packs with all of them; five Health Potions of each undead, and the Panacea of the one full of Mana.
+        Assert.Equal((15, 11), (cures, undead));
+    }
+
+    [GeneratedRegex("<button [^\n]*data-use-item=\"consumable-(antidote|clarity-draught|purging-elixir)\"[^\n]*>\n\"Use\"\n</button>\n")]
+    private static partial Regex UseOfACure();
+
+    [GeneratedRegex("<button [^\n]*data-use-item=\"consumable-(potion-of-(\\w+-)?health|panacea)\"[^\n]* title=\"Already at full strength\"")]
+    private static partial Regex HealthRefused();
 }

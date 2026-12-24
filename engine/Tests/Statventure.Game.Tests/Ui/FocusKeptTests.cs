@@ -57,4 +57,49 @@ public class FocusKeptTests
         FocusKept.Over(part, () => Markup.SetInnerHtml(part, List), other);
         Assert.Null(h.Document.FocusedElement);
     }
+
+    /// <summary>Rows of a list, "id: buttons" each, a button "off" by a "-" before its name.</summary>
+    static string Rows(params string[] rows) => string.Concat(rows.Select(row => row.Split(": ") is var parts
+        ? $"<div data-id=\"{parts[0]}\"><p>{parts[0]}</p>{string.Concat(parts[1].Split(' ').Select(name => $"<button id=\"{parts[0]}-{name.TrimStart('-')}\"{(name[0] == '-' ? " disabled" : "")}>{name}</button>"))}</div>" : ""));
+
+    [Theory]
+    // The same control of the same row, wherever the row is now.
+    [InlineData("b-use", "a: see use|b: see use|c: see use", "b-use")]
+    [InlineData("b-use", "b: see use|a: see use", "b-use")]
+    [InlineData("b-use", "x: see use|a: see use|b: see use", "b-use")]
+    // It can't have the focus any more, or isn't there: the row's first that can.
+    [InlineData("b-use", "a: see use|b: see -use|c: see use", "b-see")]
+    [InlineData("b-use", "a: see use|b: see", "b-see")]
+    [InlineData("b-use", "a: see use|b: -see -use other", "b-other")]
+    // The row is gone: the first one of the row now in its place, or of the last.
+    [InlineData("b-use", "a: see use|c: see use|d: see use", "c-see")]
+    [InlineData("b-use", "a: see use", "a-see")]
+    [InlineData("a-use", "b: see use|c: see use", "b-see")]
+    // No row, or none with anything to focus.
+    [InlineData("b-use", "", "other")]
+    [InlineData("b-use", "b: -see -use", "other")]
+    public void InAListTheFocusStaysWithItsRow(string focused, string after, string expected)
+    {
+        var (h, part, other) = Page();
+        using var _ = h;
+        Markup.SetInnerHtml(part, Rows("a: see use", "b: see use", "c: see use"));
+        h.Frame();
+        h.Q("#" + focused).Focus();
+        FocusKept.OverRows(part, "data-id", () => Markup.SetInnerHtml(part, after.Length > 0 ? Rows(after.Split('|')) : "<p>none</p>"), other);
+        Assert.Same(expected == "other" ? other : h.Q("#" + expected), h.Document.FocusedElement);
+    }
+
+    [Fact]
+    public void AFocusOutsideTheRowsIsLeftAlone()
+    {
+        var (h, part, other) = Page();
+        using var _ = h;
+        other.Focus();
+        FocusKept.OverRows(part, "data-id", () => Markup.SetInnerHtml(part, Rows("a: see use")), h.Document.Body);
+        Assert.Same(other, h.Document.FocusedElement);
+        other.Blur();
+        FocusKept.OverRows(part, "data-id", () => Markup.SetInnerHtml(part, Rows("b: see use")), other);
+        Assert.Null(h.Document.FocusedElement);
+        Assert.NotNull(h.Q("#b-use"));
+    }
 }
