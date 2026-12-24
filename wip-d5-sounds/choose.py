@@ -45,6 +45,7 @@ names = 'Game/Statventure.Game/Sounds/SoundNames.cs'
 resub(names, r"Their patches wait for the user's ear: until\s+(?:/// )?then the battle is silent\.", 'Chosen by the user by ear.')
 sub(names, '.. Gear, .. Towns];' if towns else '.. Hero, .. Gear];', '.. Gear, .. Towns, .. Battle.Except(BattleSilent)];' if towns else '.. Hero, .. Gear, .. Battle.Except(BattleSilent)];')
 sub(names, 'BattleSilent { get; } = [];', f'BattleSilent {{ get; }} = [{quote(silent)}];')
+sub(names, 'the ones the user wants to be silent, and all of them until their patches are chosen.', 'the ones the user wants to be silent.')
 # (Static properties are made in the order they are written: All reads Battle and BattleSilent, so it comes after them.)
 text = text_of(names); m = re.search(r'    /// <summary>[^\n]*\n    public static IReadOnlyList<string> All \{[^\n]*\n\n', text); assert m, 'All'
 line = re.sub(r'<summary>[^:]*:', '<summary>All of them:', m[0]).replace(', then GM', ', GM').replace(".</summary>", f", then GM5's {len(chosen)} for the battle.</summary>")
@@ -70,6 +71,14 @@ resub(b, r'    \[Fact\]\n    public void UntilTheirPatchesAreChosenABattleIsSile
         });
         Assert.Equal(SoundNames.Battle.Except(SoundNames.BattleSilent), h.Sounds);
         Assert.DoesNotContain(log, line => line.Contains("[Ui] sound"));
+        // And a battle asks for them.
+        h.Sounds.Clear();
+        using var s = new BattleScenes(h, played: true);
+        s.Open(s.Hero(strength: 60));
+        s.Fight([Enemy(1, "Bandit", vitality: 200)]);
+        s.Until("player");
+        h.Wait(1);
+        Assert.Contains(h.Sounds, sound => SoundNames.Battle.Contains(sound));
     }
 ''')
 sub(b, 'The patches wait for the user\'s ear, so\n/// without them the battle goes on silent.', 'Its patches are the\n/// user\'s choice.')
