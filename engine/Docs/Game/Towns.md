@@ -103,7 +103,7 @@ Eighteen from step B1 and the review of the rules, asked the same day:
   one row; asked again with the pictures of the rooms, C1 to C6.
 
 **The questions of the night of 2026-12-24, answered the same day.** In the night each was built as the first option ("Use my pick for now"; GM6-64 to GM6-67 left as in the old game);
-then the user went through a page with all of them: "All as built, except: …". The last column has the answer. **What is "changed" is decided, not built yet.**
+then the user went through a page with all of them: "All as built, except: …". The last column has the answer. What is "changed" was built the same day ("What the answers change").
 
 | | Question (step) | Built in the night | The others | Where | The user, 2026-12-24 |
 | --- | --- | --- | --- | --- | --- |
@@ -142,6 +142,14 @@ then the user went through a page with all of them: "All as built, except: …".
 - **GM6-72 A recipe learnt: "A page", not the recommendation.** (Not coins.) By ear (`a`, recommended): a page turned, and the quill writes it down. (Not parchment unrolled; not a leaf slipped in.)
   Drinking from the pack (GM6-63) likewise `a`: the cork is pulled, and one gulp.
 - **GM6-73 Leaving a shop: "The door", not the recommendation.** (Not the window's closing sound.)
+
+**Fifteen that came up while the answers were built (asked 2026-12-24 on a page; three here).** Built as the first option until the user has answered:
+
+| | Question | Built now | The others | Where | The user |
+| --- | --- | --- | --- | --- | --- |
+| GM6-74 | Rows in the pack that say the same word twice: "Ingredient · Ingredient", "Artifact · Artifact", "Key Item · Key Item" | Leave them | **recommended:** Say it once: "Ingredient" | `ItemRules.ItemKindLabel`, `InventoryMarkup` | asked |
+| GM6-75 | The label in the details of traps and Camping Supplies | "Consumable" | **recommended:** "Trap" and "Supplies", as the rows say now | `InventoryMarkup` | asked |
+| GM6-76 | At the anvil, before the changed parts | "New: Damascus Steel Reinforcement" | Only the parts, without a word before them · "Changes: Damascus Steel Reinforcement" | `AnvilMarkup.Stage` | asked |
 
 **What the answers change**, in the order it is built; each gets its own test:
 

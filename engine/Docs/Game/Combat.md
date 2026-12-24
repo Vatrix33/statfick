@@ -139,8 +139,8 @@ Two asked before the night of 2026-12-23, for the stage (step C4) and the Chalic
   at once included, as built (GM5-P17). (The question described the bleeding as one of later turns; the user was told what it is right after.)
 
 **The questions of the night of 2026-12-24, answered the same day.** In the night each was built as the first option ("Use my pick for now"); then the user went through a page with
-all of them: "All as built, except: …", and for the pages with the looks and the sounds "take recommended". The last column has the answer. **What is "changed" is decided, not built yet**
-("What the answers change", below the table):
+all of them: "All as built, except: …", and for the pages with the looks and the sounds "take recommended". The last column has the answer. What is "changed" was built the same day,
+but for what is still open in "What the answers change", below the table:
 
 | | Question (step) | Built in the night | The others | Where | The user, 2026-12-24 |
 | --- | --- | --- | --- | --- | --- |
@@ -215,6 +215,23 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 - **GM5-122 The traps' groups: "Gravity Well with the runes (Recommended)".** Iron jaw (`trap-sprung`): Spring Trap, Sentry Trap and any kind added later. Cord: Tripwire, Weighted Net. Rune: Spell Rune
   Trap, Frost Glyph, Gravity Well. Smoke: Smoke Trap. (Not a low pull of its own for Gravity Well; not the iron jaw.)
 - **GM5-123 A guarded blow is a little louder than another, by its knock: "Leave it so (Recommended)",** as the critical's layer is. (Not the weapon's own hit half as loud under it.)
+
+**Fifteen that came up while the answers were built (asked 2026-12-24 on a page; twelve here).** Built as the first option until the user has answered:
+
+| | Question | Built now | The others | Where | The user |
+| --- | --- | --- | --- | --- | --- |
+| GM5-124 | Which way the faces look in the turn list | Enemies to the right, your heroes to the left | Swap both sides: heroes to the right, enemies to the left, as they stand on the stage | `StageFaces.LightOf` | asked |
+| GM5-125 | The button on the character sheet when a companion has their turn | "Mira Fenwick's turn", the full name, as the banner says it | "Mira's turn", only the first name | `BattleTexts.Call` | asked |
+| GM5-126 | Where names in a crowd begin to hide | When the name plates have no room beside each other: from 13 a side in a window 1280 wide, from 15 in a wide one, from 9 in a small one | Always above 12 a side | `BattlePlaces.RoomOf` | asked |
+| GM5-127 | When many of a crowd have fallen | The names stay hidden to the end of the battle | The names come back once there is room | `BattleStage.Render` | asked |
+| GM5-128 | Where a name in a crowd shows up | Under the bars | Above the bars | `battle.css` | asked |
+| GM5-129 | The bars in a very large crowd | As narrow as their room (11 to 17 px at 50 enemies) | All one width, lying over each other | `battle.css` | asked |
+| GM5-130 | Striking somebody who stands further back | The fighter turns toward them, as before | The fighter stays exactly sideways and strikes past them | `StageFigure` | asked |
+| GM5-131 | The mannequins' faces in the turn list, until GM9 | All alike; only the names tell them apart | A colour for each kind of enemy | `StageFaces` | asked |
+| GM5-132 | What a hero summons, until GM9 | Mannequins, like the enemies | People, as before | `StageLooks.Of` | asked |
+| GM5-133 | Two fighters with the same name, for example a summoned Grey Wolf and one that was there already | Both are "Grey Wolf" | **recommended:** Number everybody with the same name: "Grey Wolf 1", "Grey Wolf 2" · Number each side for itself | `TestEnemies`, `Battle.Summon` | asked |
+| GM5-134 | When you stop a running skill yourself | It ends as if it had run out, with everything that comes at its end | It just ends, and nothing more happens · Everything comes, even what only a blow would set off | `Battle.SkillEnds.cs` | asked |
+| GM5-135 | A guarded blow that a barrier soaks up completely | The shield knocks all the same | It knocks only when HP are lost | `Battle.Blows.cs` (`StrikeLanded.Guarded`) | asked |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
