@@ -1005,8 +1005,8 @@ What eight of the user's answers change (GM6-48, 52, 55, 62, 64 to 67; "What the
   Supplies. It shows in the pack's and the catalogue's rows.
 - **A word once** (GM6-74): `ItemRules.ItemWords` says what a row calls an item: its category and its kind, or the one word both are. The pack (`InventoryMarkup.Row`) and the catalogue (`CatalogueMarkup.Words`)
   both take it from there, so they can't part. It changes the rows of the 85 artifacts (a masterwork artifact at any level too), the 5 key items and the 56 ingredients: "Artifact", "Key Item", "Ingredient"
-  in the pack; "Artifact · 1 Platinum · 60 Gold", "Key Item · Not sold by shops", "Ingredient · Not sold by shops" in the catalogue. A long rarity no longer breaks the line there ("Masterwork" before "Artifact · Artifact"), so
-  such a row is lower. Nothing else changes: a consumable has "Consumable · Trap", a rune "Rune · Scaling rune", an id that nothing loaded knows "Artifact · Unavailable", and no weapon type, armour type or masterwork of the
+  in the pack; "Artifact · 1 Platinum · 60 Gold", "Key Item · Not sold by shops", "Ingredient · Not sold by shops" in the catalogue. In the pack a masterwork artifact's words took
+  two lines (in a window 1440 wide the second "Artifact" didn't fit beside "Masterwork"); they take one now, and the row is 22 px lower. Nothing else changes: a consumable has "Consumable · Trap", a rune "Rune · Scaling rune", an id that nothing loaded knows "Artifact · Unavailable", and no weapon type, armour type or masterwork of the
   forge is called "Weapon" or "Armor".
 - **"Trap" and "Supplies" in the details** (GM6-75), over the name in capitals and as the badge, in the pack and in the General Store: `ItemRules.ConsumableKind` is the one place that says what a consumable is
   called (`ConsumableUse`, the same by now, is gone). The Apothecary has only potions and poisons, and the battle's item picker names no kind: nothing changes there.
