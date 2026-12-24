@@ -471,6 +471,27 @@ public class ShopScreenTests
         Assert.Equal(["Legendary", "Artifact"], w.Q("#shop-detail .spell-badges").ElementChildren.Select(e => e.TextContent));
     }
 
+    /// <summary>GM6-77: the rows of every shop, to buy and to sell, call an item what the pack's do, with a forged piece's level after it.</summary>
+    [Theory]
+    [InlineData("general", "buy", "Consumable · Trap", "Consumable · Supplies")]
+    [InlineData("general", "sell", "Consumable · Trap", "Consumable · Supplies", "Artifact")]
+    [InlineData("apothecary", "sell", "Consumable · Potion", "Consumable · Poison", "Ingredient")]
+    [InlineData("blacksmith", "sell", "Weapon · Dagger")]
+    public void TheRowsSayWhatThePackSays(string kind, string mode, params string[] among)
+    {
+        using var w = new ShopWindow(hero: ShopWindow.Hero([Trap, ShopWindow.Crown, "consumable-antidote", "consumable-viper-flask", "consumable-camping-supplies", "ingredient-meadowmint", ShopWindow.Dagger, ShopWindow.Shield]));
+        _ = kind == "apothecary" ? w.OpenApothecary(mode) : w.Open(kind, mode);
+        var said = new List<string>();
+        foreach (var row in w.Rows.Where(row => row.HasAttribute("data-shop-entry")))
+        {
+            var item = ItemRulesTests.Rules.GetOrUnavailable(row.GetAttribute("data-shop-entry")!);
+            var words = string.Join(" · ", ItemRules.ItemWords(item));
+            said.Add(words);
+            Assert.StartsWith($"{ItemRules.ItemRarityLabel(item.Rarity)} {words} · {(item.ForgedSpec is { } spec ? $"Lv {spec.Level} · " : "")}", row.Descendants().First(e => e.Tag == "small").TextContent, StringComparison.Ordinal);
+        }
+        Assert.Empty(among.Except(said));
+    }
+
     [Fact]
     public void TheDetailsNameTheHerosOwnPrices()
     {

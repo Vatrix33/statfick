@@ -213,15 +213,20 @@ public partial class InventoryTextsTests
             var details = output.GetProperty("details").EnumerateArray().Select(d => d.GetString()!).ToList();
             Assert.Equal(ids.Count, details.Count);
             for (var i = 0; i < ids.Count; i++, compared++)
-                if (Difference(Unavailable(details[i]), Canon(Markup.Parse(InventoryMarkup.Details(rules.GetOrUnavailable(ids[i]), state)))) is { } difference)
+                if (Difference(OldDetails(details[i]), Canon(Markup.Parse(InventoryMarkup.Details(rules.GetOrUnavailable(ids[i]), state)))) is { } difference)
                     problems.Add($"{ids[i]}: {difference}");
         }
         Assert.Equal(383, compared);
         Assert.True(problems.Count == 0, $"{problems.Count} of {compared} details differ:\n" + string.Join("\n\n", problems.Take(5)));
     }
 
-    /// <summary>The old details with Q11's words for an item nothing loaded knows (the user, 2026-12-05) in place of the old sentence.</summary>
-    static string Unavailable(string old) => old.Replace("\"Load the item catalogue to reveal this item's details.\"", Quote(InventoryMarkup.UnavailableText));
+    /// <summary>
+    /// The old details with what the port says otherwise: Q11's words for an item nothing loaded knows (the user, 2026-12-05), and an
+    /// artifact's badge once (GM6-32 in the shops, GM6-79 here).
+    /// </summary>
+    static string OldDetails(string old) => old.Replace("\"Load the item catalogue to reveal this item's details.\"", Quote(InventoryMarkup.UnavailableText)).Replace(Badge + Badge, Badge);
+
+    const string Badge = "<span>\n\"Artifact\"\n</span>\n";
 
     [Fact]
     public void TheScreensDetailsLeaveTheTwoNamesForLater()
@@ -231,7 +236,7 @@ public partial class InventoryTextsTests
         // " · Ravenwatch blacksmith", its effect with the class's id for its name. No other line differs.
         var (input, output) = Part("details").First();
         var ids = input.GetProperty("ids").EnumerateArray().Select(id => id.GetString()!).ToList();
-        var old = output.GetProperty("details")[ids.IndexOf(InventoryItems.Masterwork)].GetString()!;
+        var old = OldDetails(output.GetProperty("details")[ids.IndexOf(InventoryItems.Masterwork)].GetString()!);
         Assert.Contains("Ravenwatch blacksmith", old);
         using var window = new Window();
         window.Open(input);
