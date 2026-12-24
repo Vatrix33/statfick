@@ -104,9 +104,9 @@ public partial class StageEffectsTests(GpuFixture gpu)
         b.S.Battle.Find("enemy-1")!.Effects = [Status("burning"), Status("chilled")];
         Report(b, [.. Struck("player", "enemy-1"), new EffectBegan("enemy-1", Status("burning")), new EffectBegan("enemy-1", Status("chilled")),
             new ElementsReacted("player", "enemy-1", new Cause(CauseKind.Effect, "no-such-reaction", "Of a mod's"), ["burning"], 0)]);
-        Until(b, () => On(b, "enemy-1").Contains("hit"));
-        // (A reaction without one is named all the same.)
-        Assert.Equal(["hit", "status-burning", "status-chilled"], On(b, "enemy-1").Order());
+        Until(b, () => On(b, "enemy-1").Contains("hit-fist"));
+        // (A weapon that is no item is a bare hand; a reaction without an entry is named all the same.)
+        Assert.Equal(["hit-fist", "status-burning", "status-chilled"], On(b, "enemy-1").Order());
         Assert.Equal(2, Qa(b, ".battle-status.is-drawn svg").Count);
         Assert.Equal("Of a mod's", Assert.Single(Qa(b, ".float-reaction")).TextContent);
         Rest(b);

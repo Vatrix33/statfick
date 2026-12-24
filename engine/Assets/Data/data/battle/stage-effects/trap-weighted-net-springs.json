@@ -9,19 +9,21 @@
       "$type": "battle.stage-part.drawn",
       "at": 0.0,
       "drawing": "net-flies",
-      "every": 0.06,
+      "every": 0.053,
       "size": 1.35,
       "place": [
         0.67,
         0.5,
         0.35
       ],
+      "ink": false,
       "moves": [
         3.2,
         3.2,
         0
       ],
       "colours": {
+        "dark": "#3a2a1c",
         "cord": "#efe0b8",
         "stone": "#8d8f96"
       }

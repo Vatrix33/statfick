@@ -664,20 +664,22 @@ def acts():
     found["net-lies"] = [[shape("dark", *net(flat, 5, 2, 6.4), *[disc(x, y, 8) for x, y in flat]), shape("cord", *net(flat, 5, 2, 2.8)), stones(5.8, *flat)]]
     def thrown(turn, size, squeeze):
         four = put([(-40, -36), (40, -40), (44, 36), (-42, 40)], 0, 0, turn, size, size * squeeze)
-        return [shape("cord", *net(four, 6, 5, 3)), stones(6, *four)]
+        return [shape("dark", *net(four, 5, 4, 5), *[disc(x, y, 7.6) for x, y in four]), shape("cord", *net(four, 5, 4, 2.4)), stones(6, *four)]
     found["net-flies"] = [thrown(-30, .45, .5), thrown(-12, .8, .8), thrown(4, 1.05, 1)]
     def draped(high, wide, sway=0.0):
         """It hangs from a head down to the knees."""
-        top, bottom, cords, rows = -47, high, [], []
+        top, bottom, cords = -47, high, []
         def at(u, v):
             half = wide * (.34 + .66 * v ** .55)
             return (u * half + sway * v, top + (bottom - top) * v - (1 - abs(u) ** 2) * 4 * (1 - v) + (1 - u * u) * 9 * v)
-        for i in range(-3, 4):
-            cords.append(line([at(i / 3, k / 9) for k in range(10)], 2.6))
-        for v in (.02, .2, .38, .56, .74, .92):
-            rows.append(line([at(u / 5, v) for u in range(-5, 6)], 2.6))
+        # Slanting cords make meshes: upright ones would be the bars of a cage.
+        for begins in (-2.5, -1.9, -1.3, -.7, -.1, .5):
+            for way in (1, -1):
+                first, last = max(0, (-1 - begins) / 1.6), min(1, (1 - begins) / 1.6)
+                cords.append([at(way * (begins + 1.6 * (first + (last - first) * k / 9)), first + (last - first) * k / 9) for k in range(10)])
+        cords += [[at(u / 5, v) for u in range(-5, 6)] for v in (0, 1)] + [[at(u, k / 9) for k in range(10)] for u in (-1, 1)]
         ends = [at(i / 3, 1) for i in range(-3, 4)]
-        return [shape("cord", *cords, *rows), stones(4.6, *ends)]
+        return [shape("dark", *[line(cord, 3.1) for cord in cords], *[disc(x, y, 6) for x, y in ends]), shape("cord", *[line(cord, 1.5) for cord in cords]), stones(4.6, *ends)]
     found["net-falls"] = [draped(-22, 40), draped(4, 42), draped(34, 40)]
     found["net-holds"] = [draped(30, 36), draped(31, 37, 1.6), draped(30, 36), draped(31, 37, -1.6)]
     # A hole that everything falls into (it lies): arms that wind inward.

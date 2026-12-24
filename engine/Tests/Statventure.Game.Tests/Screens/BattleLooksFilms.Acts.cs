@@ -178,10 +178,27 @@ public partial class BattleLooksFilms
         // A Sparkling enemy: alone, with statuses, struck, by night.
         var one = new Cut(430, 134, 330, 350);
         void Golden(StagedBattle b) => Arm(b, traits: new() { Sparkling = true });
-        studio.Sample("s-sparkling", .1, 3, 3, .5, one, Golden, (.1, _ => { }));
-        studio.Sample("s-struck", .1, 1.9, 3, .1, two, Golden, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
-        studio.Sample("s-plain", .1, .4, 3, .1, one, b => Arm(b), (.1, _ => { }));
-        studio.Sample("s-burning", .1, 3, 3, .5, one, b => { Golden(b); b.S.Battle.Find("enemy-1")!.Effects = [new("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []))]; Report(b); }, (.1, _ => { }));
-        studio.Sample("s-night", .1, 1, 3, .5, one, b => { Golden(b); Night(b); }, (.1, _ => { }));
+        studio.Sample("g-sparkling", .1, 3, 3, .5, one, Golden, (.1, _ => { }));
+        studio.Sample("g-struck", .1, 1.9, 3, .1, two, Golden, (.1, b => Report(b, Struck(b, "player", "enemy-1", 46))));
+        studio.Sample("g-plain", .1, .4, 3, .1, one, b => Arm(b), (.1, _ => { }));
+        studio.Sample("g-burning", .1, 3, 3, .5, one, b => { Golden(b); b.S.Battle.Find("enemy-1")!.Effects = [new("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []))]; Report(b); }, (.1, _ => { }));
+        studio.Sample("g-night", .1, 1, 3, .5, one, b => { Golden(b); Night(b); }, (.1, _ => { }));
+
+        // Together with a status, on one body: the net over somebody Frozen, gold round somebody Blessed or Frozen, a guard while it burns.
+        void Both(StagedBattle b, string status, params TimedEffect[] besides)
+        {
+            b.S.Battle.Find("enemy-1")!.Effects = [.. All(status), .. besides];
+            Report(b);
+        }
+        var net = new TimedEffect("trap:player:net-stun", "Weighted Net", new BattleEffect.Stun()) { By = "player" };
+        studio.Sample("x-net-frozen", .1, 1.3, 3, .5, one, b => { Arm(b); Both(b, "frozen", net); }, (.1, _ => { }));
+        studio.Sample("x-sparkling-blessed", .1, 1.3, 3, .5, one, b => { Golden(b); Both(b, "blessed"); }, (.1, _ => { }));
+        studio.Sample("x-sparkling-frozen", .1, 1.3, 3, .5, one, b => { Golden(b); Both(b, "frozen"); }, (.1, _ => { }));
+        studio.Sample("x-guard-burning", .1, 3.2, 3, .1, two, b => { Arm(b); Both(b, "burning"); }, (.1, b =>
+        {
+            var guard = new TimedEffect("stance", "Guard", new BattleEffect.Stanced(Stance.Guard)) { Ends = 9 };
+            b.S.Battle.Find("enemy-1")!.Effects = [.. All("burning"), guard];
+            Report(b, new StanceTaken("enemy-1", Stance.Guard, 1));
+        }), (1.3, b => Report(b, Struck(b, "player", "enemy-1", 14, guarded: true))));
     }
 }
