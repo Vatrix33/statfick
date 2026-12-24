@@ -170,8 +170,8 @@ public class UiResourcesTests
         ("ui/fonts/stixtwotext-regular.otf", "STIXTwoText-Regular.otf"),
     ];
 
-    /// <summary>The port's stylesheets in the pack (GM1-P8): each compiled from engine/Assets/UI/styles/&lt;name&gt;.css (GM1 step 8's document, dialogs and controls beside step 1a's game; step 10's picker, settings and slots; step 9's start, sheet, menu and about; GM3 step 15's inventory, step 17's catalogue).</summary>
-    public static readonly string[] Stylesheets = ["about", "catalogue", "controls", "dialogs", "document", "game", "inventory", "maker", "menu", "picker", "races", "settings", "sheet", "slots", "start"];
+    /// <summary>The port's stylesheets in the pack (GM1-P8): each compiled from engine/Assets/UI/styles/&lt;name&gt;.css (GM1 step 8's document, dialogs and controls beside step 1a's game; step 10's picker, settings and slots; step 9's start, sheet, menu and about; GM3 step 15's inventory, step 17's catalogue; GM5 step C2's battle; GM6 step B2's shop, step B4's apothecary).</summary>
+    public static readonly string[] Stylesheets = ["about", "apothecary", "battle", "catalogue", "controls", "dialogs", "document", "game", "inventory", "maker", "menu", "picker", "races", "settings", "sheet", "shop", "slots", "start"];
 
     static string StylesheetSource(string name) => Path.Combine(TestPaths.Packs, "..", "UI", "styles", name + ".css");
 
