@@ -216,22 +216,22 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
   Trap, Frost Glyph, Gravity Well. Smoke: Smoke Trap. (Not a low pull of its own for Gravity Well; not the iron jaw.)
 - **GM5-123 A guarded blow is a little louder than another, by its knock: "Leave it so (Recommended)",** as the critical's layer is. (Not the weapon's own hit half as loud under it.)
 
-**Fifteen that came up while the answers were built (asked 2026-12-24 on a page; twelve here).** Built as the first option until the user has answered:
+**Fifteen that came up while the answers were built (asked and answered 2026-12-24, on a page; twelve here).** The user: "All as built, except: GM5-124 b; GM5-133 b; GM6-74 b; GM6-75 b." The third column is what was built before the answer:
 
 | | Question | Built now | The others | Where | The user |
 | --- | --- | --- | --- | --- | --- |
-| GM5-124 | Which way the faces look in the turn list | Enemies to the right, your heroes to the left | Swap both sides: heroes to the right, enemies to the left, as they stand on the stage | `StageFaces.LightOf` | asked |
-| GM5-125 | The button on the character sheet when a companion has their turn | "Mira Fenwick's turn", the full name, as the banner says it | "Mira's turn", only the first name | `BattleTexts.Call` | asked |
-| GM5-126 | Where names in a crowd begin to hide | When the name plates have no room beside each other: from 13 a side in a window 1280 wide, from 15 in a wide one, from 9 in a small one | Always above 12 a side | `BattlePlaces.RoomOf` | asked |
-| GM5-127 | When many of a crowd have fallen | The names stay hidden to the end of the battle | The names come back once there is room | `BattleStage.Render` | asked |
-| GM5-128 | Where a name in a crowd shows up | Under the bars | Above the bars | `battle.css` | asked |
-| GM5-129 | The bars in a very large crowd | As narrow as their room (11 to 17 px at 50 enemies) | All one width, lying over each other | `battle.css` | asked |
-| GM5-130 | Striking somebody who stands further back | The fighter turns toward them, as before | The fighter stays exactly sideways and strikes past them | `StageFigure` | asked |
-| GM5-131 | The mannequins' faces in the turn list, until GM9 | All alike; only the names tell them apart | A colour for each kind of enemy | `StageFaces` | asked |
-| GM5-132 | What a hero summons, until GM9 | Mannequins, like the enemies | People, as before | `StageLooks.Of` | asked |
-| GM5-133 | Two fighters with the same name, for example a summoned Grey Wolf and one that was there already | Both are "Grey Wolf" | **recommended:** Number everybody with the same name: "Grey Wolf 1", "Grey Wolf 2" · Number each side for itself | `TestEnemies`, `Battle.Summon` | asked |
-| GM5-134 | When you stop a running skill yourself | It ends as if it had run out, with everything that comes at its end | It just ends, and nothing more happens · Everything comes, even what only a blow would set off | `Battle.SkillEnds.cs` | asked |
-| GM5-135 | A guarded blow that a barrier soaks up completely | The shield knocks all the same | It knocks only when HP are lost | `Battle.Blows.cs` (`StrikeLanded.Guarded`) | asked |
+| GM5-124 | Which way the faces look in the turn list | Enemies to the right, your heroes to the left | Swap both sides: heroes to the right, enemies to the left, as they stand on the stage | `StageFaces.LightOf` | **changed:** both sides swapped, as they stand on the stage |
+| GM5-125 | The button on the character sheet when a companion has their turn | "Mira Fenwick's turn", the full name, as the banner says it | "Mira's turn", only the first name | `BattleTexts.Call` | as built |
+| GM5-126 | Where names in a crowd begin to hide | When the name plates have no room beside each other: from 13 a side in a window 1280 wide, from 15 in a wide one, from 9 in a small one | Always above 12 a side | `BattlePlaces.RoomOf` | as built |
+| GM5-127 | When many of a crowd have fallen | The names stay hidden to the end of the battle | The names come back once there is room | `BattleStage.Render` | as built |
+| GM5-128 | Where a name in a crowd shows up | Under the bars | Above the bars | `battle.css` | as built |
+| GM5-129 | The bars in a very large crowd | As narrow as their room (11 to 17 px at 50 enemies) | All one width, lying over each other | `battle.css` | as built |
+| GM5-130 | Striking somebody who stands further back | The fighter turns toward them, as before | The fighter stays exactly sideways and strikes past them | `StageFigure` | as built |
+| GM5-131 | The mannequins' faces in the turn list, until GM9 | All alike; only the names tell them apart | A colour for each kind of enemy | `StageFaces` | as built |
+| GM5-132 | What a hero summons, until GM9 | Mannequins, like the enemies | People, as before | `StageLooks.Of` | as built |
+| GM5-133 | Two fighters with the same name, for example a summoned Grey Wolf and one that was there already | Both are "Grey Wolf" | **recommended:** Number everybody with the same name: "Grey Wolf 1", "Grey Wolf 2" · Number each side for itself | `TestEnemies`, `Battle.Summon` | **changed:** everybody of one name is numbered |
+| GM5-134 | When you stop a running skill yourself | It ends as if it had run out, with everything that comes at its end | It just ends, and nothing more happens · Everything comes, even what only a blow would set off | `Battle.SkillEnds.cs` | as built |
+| GM5-135 | A guarded blow that a barrier soaks up completely | The shield knocks all the same | It knocks only when HP are lost | `Battle.Blows.cs` (`StrikeLanded.Guarded`) | as built |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -242,6 +242,7 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 5. **Done (2026-12-24). Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). The kind of skill World Saver needs (GM5-61) is there; GM8 sets it.
 6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
 7. **On the PC:** the clip of somebody raised (GM5-92, Blender).
+8. **Of the fifteen, in work:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133).
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,

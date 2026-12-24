@@ -143,13 +143,13 @@ then the user went through a page with all of them: "All as built, except: …".
   Drinking from the pack (GM6-63) likewise `a`: the cork is pulled, and one gulp.
 - **GM6-73 Leaving a shop: "The door", not the recommendation.** (Not the window's closing sound.)
 
-**Fifteen that came up while the answers were built (asked 2026-12-24 on a page; three here).** Built as the first option until the user has answered:
+**Fifteen that came up while the answers were built (asked and answered 2026-12-24, on a page; three here).** The user: "All as built, except: GM5-124 b; GM5-133 b; GM6-74 b; GM6-75 b." The third column is what was built before the answer:
 
 | | Question | Built now | The others | Where | The user |
 | --- | --- | --- | --- | --- | --- |
-| GM6-74 | Rows in the pack that say the same word twice: "Ingredient · Ingredient", "Artifact · Artifact", "Key Item · Key Item" | Leave them | **recommended:** Say it once: "Ingredient" | `ItemRules.ItemKindLabel`, `InventoryMarkup` | asked |
-| GM6-75 | The label in the details of traps and Camping Supplies | "Consumable" | **recommended:** "Trap" and "Supplies", as the rows say now | `InventoryMarkup` | asked |
-| GM6-76 | At the anvil, before the changed parts | "New: Damascus Steel Reinforcement" | Only the parts, without a word before them · "Changes: Damascus Steel Reinforcement" | `AnvilMarkup.Stage` | asked |
+| GM6-74 | Rows in the pack that say the same word twice: "Ingredient · Ingredient", "Artifact · Artifact", "Key Item · Key Item" | Leave them | **recommended:** Say it once: "Ingredient" | `ItemRules.ItemKindLabel`, `InventoryMarkup` | **changed:** once |
+| GM6-75 | The label in the details of traps and Camping Supplies | "Consumable" | **recommended:** "Trap" and "Supplies", as the rows say now | `InventoryMarkup` | **changed:** "Trap", "Supplies" |
+| GM6-76 | At the anvil, before the changed parts | "New: Damascus Steel Reinforcement" | Only the parts, without a word before them · "Changes: Damascus Steel Reinforcement" | `AnvilMarkup.Stage` | as built |
 
 **What the answers change**, in the order it is built; each gets its own test:
 
@@ -158,6 +158,7 @@ then the user went through a page with all of them: "All as built, except: …".
 3. **Done (2026-12-24). Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
 4. **Done (2026-12-24). The potion over the pot** after a brew (GM6-48).
 5. **Done (2026-12-24). New sounds:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
+6. **Of the fifteen, in work:** a word said once in the rows (GM6-74), "Trap" and "Supplies" in the details (GM6-75).
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
