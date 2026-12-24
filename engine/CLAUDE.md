@@ -287,7 +287,7 @@ the user and wait for their go-ahead before starting the next one.
   save has the same weather on every machine) on a made-up world in the tests; a changed rule changes the digests in
   `WeatherSimulationTests`, whose message has the new ones. The kinds' and climates' numbers are step B10's.
 - GM5 (Combat core), started 2026-12-23 on the user's go: its design doc `Docs/Game/Combat.md` (the user's GM5-1 to
-  GM5-54, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
+  GM5-74, the manager's GM5-P1 to GM5-P17, the old battle's 32 faults, the weather in battle, the steps); the old
   rules in full in `Docs/Game/Survey/combat-rules-a.md` and `-b.md`. The old battle runs in plain Node, no Electron:
   `Tools/OldGameOracle/shared/battle/` (`kit.cjs`: a hero, a battle, scripted draws, the log; `node faults.cjs` there shows
   29 of the faults, about a second); step A1's eight modules `battle-*` play whole scenes in it (`scene.cjs`: fighters and
@@ -298,6 +298,8 @@ the user and wait for their go-ahead before starting the next one.
   `BattleRules`; step A9: rewards and the end), without clock,
   screen or sound; the tests' `OldScenes` turns a scene into a `Battle`, `OldBlowsTests` names each place the port parts from
   the old game on purpose. How long an effect lasts is counted in one place, `Battle.EndsAfter` (GM5-16).
+  The battle's screen (step C2) is `Game/Statventure.Game/Screens/Battle/`, opened in Dev Mode by the sheet's Combat tool or the
+  command `open-battle-setup`.
   Its figures (step B1): the machine `Assets/Models/humanoid/machines/battle.json`, played by `Figures/BattleFigure.cs`.
 - GM6 (Towns), started 2026-12-23 on the user's go, beside GM5: its design doc `Docs/Game/Towns.md` (the user's GM6-1 to
   GM6-45, the manager's GM6-P1 to GM6-P13, the faults mended, the steps); the old rules in full in
@@ -306,7 +308,8 @@ the user and wait for their go-ahead before starting the next one.
   step A4: buying and selling, `TradeRules`; step A5: the anvil at work, `Anvil`, over `Forge/ForgeRules.Reforge.cs`; step A6: the Apothecary, `AlchemyRules`, `Cauldron`,
   and `Items/PotionRules`) and the
   records of step A2 in `Items/` (`item.consumable`, `item.ingredient`, `alchemy.recipe`; what they do: `effect.applied`).
-  The shops' windows (step B2) are `Game/Statventure.Game/Screens/Shops/`, opened in Dev Mode by the command `open-shop <blacksmith|tailor|general>`.
+  The shops' windows (steps B2, B4) are `Game/Statventure.Game/Screens/Shops/`, opened in Dev Mode by the commands
+  `open-shop <blacksmith|tailor|general>` and `open-apothecary`.
   The old windows (step B1): `Tools/Scripts/make-town-references.sh [<folder> [state ...]]` captures them in 58 states, which
   `TownReferenceTests` reads (`Golden/town-*`).
 - The symbols' icons (GM1-7, `Docs/Game/Foundation.md`, "How it works", step 3): the outlines and their box table in

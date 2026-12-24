@@ -688,7 +688,7 @@ opens; a damaged or unreadable one gives the damaged-save question; `lastCharact
 **What the player sees in a character in GM1** (Q5): the old page's frame: the top bar (below) over an empty parchment
 page where GM2's sheet goes, the status line under the top bar for the file messages, the ⚙ Settings button at the bottom
 right. Its later parts are inert until their milestones (GP-3): the world clock shows "Day 1 · 08:00" (GM4 runs it),
-"Return to combat" stays disabled (GM5).
+"Return to combat" is enabled while a battle is on (GM5 step C2).
 
 **Saving.** The game keeps the open character's `save.game` value; every change saves it to its slot (`SaveSlots.Save`:
 serialized at once, written by the background writer, the latest state winning) and lights the autosave dot ember for
@@ -756,7 +756,7 @@ Tab kept inside an open dialog and Enter and Space on buttons (the engine's).
 
 A changed screen (Q6, Q7, Q11): the old markup (`index.html` 65–88) built by the game, in the old game's words and
 classes, without the theme toggle and the three character buttons, with the Menu button:
-- "Return to combat": disabled (GM5).
+- "Return to combat": disabled outside a battle (GM5 step C2).
 - The ✦ (Q11): the brand mark only, always lit (the old mark's full look, never the dimmed one), not a button any more:
   no pointer, no hover tilt, not focusable, no tooltip, nothing to do with Dev Mode.
 - "Stat Fick"; the world clock; "Autosaved locally" with its dot.

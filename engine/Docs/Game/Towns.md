@@ -102,6 +102,18 @@ Eighteen from step B1 and the review of the rules, asked the same day:
 - **GM6-45 The room above a shop at 820 × 600: "When the rooms exist (Recommended)".** It keeps its 90 px for now, though the list then shows barely
   one row; asked again with the pictures of the rooms, C1 to C6.
 
+**For now, to be confirmed** (the night of 2026-12-24, the user: "Use my pick for now"). Each is built as the first option; the
+other options, and where to change it:
+
+| | Question (step) | Built for now | The others | Where |
+| --- | --- | --- | --- | --- |
+| GM6-46 | The look of Brew and Clear (B4) | in the window's dress, like the menus and "Sell all non-favorites" | the browser's plain grey buttons (old) | `apothecary.css`, `.cauldron-action` |
+| GM6-47 | A button that is off at the cauldron (B4) | faint; pressed, it says why; also as a tooltip | the reason on the button, as in GM6-43; it can't be pressed at all (old) | `CauldronPanel.SetOff` |
+| GM6-48 | After a brew (B4) | the message, and the pot bubbles for 1.2 s | also the potion shown on the pot for that time (with C3) | `CauldronPanel.Bubble` |
+| GM6-49 | The window's new lines (B4) | "You have learned every recipe here. New goods bring others.", "You know all 62 recipes.", "One recipe you don't know yet. …", "Every common ingredient. This region has no rarer ones of its own.", "1 other potion or poison, …", "Sold out" in the details | other words | `ApothecaryMarkup` |
+| GM6-50 | How low the pot may get (B4) | 160 px, 108 px in a window up to 700 px high: Brew shows without scrolling | 160 px always, Brew then below the fold in a small window | `apothecary.css` |
+| GM6-51 | Inks that can't be read in the old window (B4) | light rarity colours on the dark pot, dark green and red for a recipe's counts on parchment | the old ones | `apothecary.css` |
+
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
 
@@ -172,6 +184,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
 
 ## Open questions
 
+- GM6-46 to GM6-51 are built "for now" and wait for the user's word ("Decisions").
 - **GM6-15 How many pictures of each room?** Follows from GM6-1; asked before the rooms are begun (step C1), with samples.
 - For GM8, when eating comes: the three ingredients that do nothing before Assimilator Level 6 (A 2), and three that get
   worse there (A 3).
@@ -213,7 +226,7 @@ do all of it.
 | **B1** | **Done 2026-12-23.** Captures of the old windows: every shop, tab and state, the rooms masked ("Step B1") | M | | yes; the PC's Chromium makes the ones the repo keeps |
 | **B2** | **Done 2026-12-23.** The shop window: Buy and Sell for the Blacksmith, Tailor and General Store; the hero's own prices in the details (T 8); the horse carriage: its purchase, "Owned", its two messages (survey, 4.3) | L | A4, B1; the carriage GM4's B3 | yes |
 | B3 | The anvil's tab, a cheaper part's saving and the new total in it (GM6-20) | M | A5, B2 | yes |
-| B4 | The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
+| **B4** | **Done 2026-12-24.** The Apothecary's window; the hero's own prices in the details (T 8); "restocked every 12 hours" (GM6-3); no "Sell all non-favorites", as in the old window | L | A6, B2 | yes |
 | B5 | Use in the pack; the map's buttons, Rest and Camp; the arrival's "You can rest here." (GM4-P2) | M | A6, A7; GM4's D1 | yes |
 
 ### Wave C: looks and sounds (each a sample first, approved, then the rest)
@@ -735,12 +748,74 @@ rows ask before a click (`PriceLabelOf`, `CanPay`). I looked at 11 of the states
 820 × 600, two of them also at 1.65). Broken on purpose: 107 places in the
 shops' code and rules, 3 rules of `shop.css`, 2 in the painter. 13 of the 107 weren't noticed at first, so tests were added for them; now every one is.
 
+### Step B4: the Apothecary's window (2026-12-24)
+
+Her five menus over B2's window, in the old window's markup and classes: Potions, Ingredients, Brewing, Recipes, Sell. All in
+`Statventure.Game/Screens/Shops/`; the few rules of its own style are in `Assets/UI/styles/apothecary.css`.
+
+- **`ApothecaryScreen`** is the window: the command `open-apothecary`, on only where `MayTrade` says so, as `open-shop`. It opens on Potions
+  with nothing in the details ("Hover over an entry …", as the old one); from the first row pointed at on, what is gone gives way to
+  the first entry (GM6-33). It shuts when the hero can't trade here any more.
+- **`CauldronPanel`** is the cauldron: the three boxes, the pot with its field, Brew, Clear, the pack's ingredients. It shows and passes on
+  what is pressed; the rules are `AlchemyRules`'. **Everything is a button, so mouse and keyboard do the same** (the old window had no
+  dragging either). What is off looks so (`aria-disabled`) but isn't `disabled`: it can be pressed and says why (A 21), and it keeps the
+  focus when a press turns it off, as Brew does by brewing and an ingredient by its last copy (A 19). The boxes, the pot and the two
+  buttons stay the same elements while the window lives; only the ingredients are written again.
+- What lies in the boxes stays there through all five menus and is out of what she buys (A 17); when the window closes, the boxes are
+  empty.
+- **Brew** puts the potion into the pack at once (GM6-4). The pot bubbles for 1.2 seconds, as the old one, and nothing waits for it: the
+  next brew can follow.
+- **`ApothecaryMarkup`** has her rows and words. An entry of the recipes' lists is the recipe's own id, not its potion's: a mod's may differ.
+- **`TownShops`** has more for her: `Learned` (the recipes bought since the character was opened), `Herbs` (her stock here),
+  `StockUpApothecary`, `Learn`. One `TownShops` for both screens (`StatFickGame.NewScreens`).
+
+**In the shared window** four things are new: a `ShopTab` can name the `data-mode` its panels lie by (hers are "buy", "brewing" and "sell"); `ShopFrame.ShowPart`
+writes a part of a shop's own with its pictures and lets the old ones go; every picture in the window is let go when it closes,
+not only the list's and the details'; a row can have no price (a recipe the hero knows).
+
+**What a player sees that the old window hadn't:** how many recipes she still offers (GM6-24) and lines for none, how many of the region's rarer
+ingredients she has, none too (GM6-14), "restocked every 12 hours" (GM6-3), the countdown (GM6-26), "Sold out" in the details, a question before a
+favourite is sold, a word for every button that does nothing. Inks that can be read: the potion's name on the pot and "You carry no
+ingredients." on the dark panel, the recipes' counts on the parchment (A 20). Brew and Clear in the window's dress (they were the browser's
+grey buttons).
+
+**The cauldron's room** (GM6-36): the pot's row is never lower than 160 px, in a window under 700 px high 108, which is what the field on the
+pot needs; the drawing is as high as its row, at most the old 210 px; the panel scrolls to the ingredients. So boxes, pot, Brew and Clear show
+at 820 × 600 without scrolling, with all 56 ingredients too.
+
+**The seams:** `Learned` and her stock live as long as the character is open until A8 saves them, and A8's counts are one potion for each
+`Brewing.Product` in `ApothecaryScreen.Brew` and `Sale.Count` in `Sell`. The room's place is `#apothecary-scene` (C1, C2). The pot is the old drawing
+in `CauldronPanel.Html` until C3's model; `Bubble` and `Rest` begin and end the moment it bubbles. The potions' and ingredients' pictures
+are `surface`s asked for by `IItemViews` (C4, C5): 66 × 42 in the rows, 42 × 42 round in the boxes, on the pot and among the ingredients; until then they
+show their ground with the rarity's glow.
+
+**Moments that want a sound (C7),** all in `ApothecaryScreen`: coins in `Buy`, `Learn` and `Sell` (a recipe learnt could have a page's rustle of its own); in
+`Fill` an ingredient falling into a box, one taken out, three laid in by a recipe; in `Brew` the bubbling, 1.2 seconds, and the potion's cork; the
+door in `Open`. A refusal plays `ui-refused` already.
+
+**Left out, each where it belongs:** what Alchemists read and Assimilators ate in an ingredient's details (GM8), Use in the pack (B5), the save (A8).
+
+**Checked.** `ApothecaryReferenceTests`: 22 of her 23 captured states (all but `brewing-ready`, GM6-4), at 1 and 1.65, brought about in the port's window
+with the same hero, goods and presses; every element lies within half a pixel of the old one's and every text says the same. What differs on
+purpose is named there. Not compared: the details in `recipes-learned` and `apothecary-sold` (GM6-33) and in `ingredients-lore` (GM8). Put back before
+the comparison, so that all around it can be compared: the line about the menu where the port has its own, the words about the next goods, the
+line for messages without its room, the plain Brew and Clear, the pot without room in `brewing-full-dark` and `brewing-small`.
+`ApothecaryScreenTests`: the window's own behaviour, the pointer reaching all of the cauldron at both sizes, the inks' contrast (4.5 : 1) in both
+themes, Brew and Clear in the menus' colours. I looked at 16 of the states beside their pictures (light and dark, 1440 × 950 and 820 × 600, two
+of them also at 1.65), and ran the real program: a hero made, her window opened by the command, an ingredient bought, the cauldron shown. Broken
+on purpose: 144 places in the code; 16 weren't noticed at first. Tests were added for 14 of them, one was a line that did nothing (taken
+out), and one can't be noticed (the panels' layout before the window was ever opened). 16 more in `apothecary.css`: 15 noticed, one
+a number the old sheet already had (taken out).
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
 
 - **B2, the shop window:** with a character and Dev Mode on in the settings, start the game with `--run continue --run open-shop=blacksmith` (then
   `tailor`, `general`). Buy with the keyboard until a row says "Sold out": the focus stays, Escape closes. Star something in the pack and sell it: it asks.
+- **B4, the Apothecary:** with a character and Dev Mode on in the settings, `--run continue --run open-apothecary`. Buy Meadowmint, Redcap Berry and Riverreed, go to
+  Brewing and brew with the keyboard alone (Tab, Enter): the pot bubbles, the potion is in the pack, the focus stays on Brew, pressing it again says why
+  not. Make the window as small as it goes: boxes, pot, Brew and Clear can all be pressed; the ingredients are below, by scrolling.
 
 ## Status
 
@@ -753,4 +828,6 @@ Each step that shows or sounds something adds its part here.
   GM6-24 answered.
 - **2026-12-23, B1 done** (the same cloud session): the old windows captured in 58 states; the engine lays each out as Chromium did.
 - **2026-12-23, B2 done** (the same cloud session; not run on Windows or the user's PC): the shop window, Buy and Sell. GM6-43 to GM6-45 answered. What only a mod's
-  data can break in the shops mended ("A mod's faults in the shops"). Next: B3 and B4.
+  data can break in the shops mended ("A mod's faults in the shops").
+- **2026-12-24, B4 done** (the same cloud session; not run on Windows or the user's PC): the Apothecary's window. GM6-46 to GM6-51 built for now.
+  Next: B3 (begun), then B5; A7 and A8 wait for GM4.

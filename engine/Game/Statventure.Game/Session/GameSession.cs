@@ -66,7 +66,7 @@ public sealed record ImportResult(string? Slot, string? Problem);
 /// autosave dot: making and loading a character too, as the old game's <c>saveCharacter</c>), after
 /// <see cref="Opened"/> when it opens one. Used on the game's thread.
 /// </summary>
-public sealed class GameSession
+public sealed partial class GameSession
 {
     /// <summary>The old game's words for a file that isn't a character (Q23: every kind of wrong file, an old game's too).</summary>
     public const string NotACharacterSave = "That file is not a valid character save";
@@ -223,7 +223,7 @@ public sealed class GameSession
     {
         if (CurrentSlot == slot)
         {
-            (Current, CurrentSlot) = (null, null);
+            (Current, CurrentSlot, Battle) = (null, null, null);
             Closed?.Invoke();
         }
         Saves.Delete(slot);
@@ -254,7 +254,7 @@ public sealed class GameSession
         if (Current is null || CurrentSlot is null)
             return;
         Write(CurrentSlot, Current);
-        (Current, CurrentSlot) = (null, null);
+        (Current, CurrentSlot, Battle) = (null, null, null);
         Closed?.Invoke();
     }
 

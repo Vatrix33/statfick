@@ -1703,7 +1703,7 @@ from the steps, the same day).
   recommendation); then "Return to combat" pulses and says "Your turn".
 - GM5-55, GM5-56 A fallen enemy falls, lies there for a moment and fades out, heroes stay lying; the Bloodmoon Chalice drinks from Exsanguinate too.
 
-**Open questions for the user.** GM5-57 to GM5-68, built with the recommendation for now (`Docs/Game/Combat.md`, "Decisions").
+**Open questions for the user.** GM5-57 to GM5-74, built with the recommendation for now (`Docs/Game/Combat.md`, "Decisions").
 
 ## GM6 Towns: the shops, the Apothecary and resting
 
@@ -1806,7 +1806,8 @@ came from the steps and a review, the same day).
 - GM6-43 **"Sell all non-favorites" says on the button why it is off.** GM6-44 **The shops' lines for one or no goods left.** GM6-45 **The room above
   a shop in a tiny window** is decided with its pictures.
 
-**Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun.
+**Open questions for the user.** GM6-15, how many pictures of each room, asked with samples before the rooms are begun. GM6-46 to
+GM6-51, built with the recommendation for now (`Docs/Game/Towns.md`, "Decisions").
 
 ## GM7 Spells and magic: the spell book, Spell Augmentation and the Magic Towers
 

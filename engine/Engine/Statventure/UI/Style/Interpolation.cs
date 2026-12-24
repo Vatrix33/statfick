@@ -16,6 +16,9 @@ public static class Interpolation
     static readonly Dictionary<string, Blend> Blends = new(StringComparer.Ordinal);
     static readonly Dictionary<string, Func<ComputedStyle, ComputedStyle, bool>> Equal = new(StringComparer.Ordinal);
 
+    /// <summary>Per property with values that don't blend (keywords): whether a value is one that does.</summary>
+    static readonly Dictionary<string, Func<ComputedStyle, bool>> Blending = new(StringComparer.Ordinal);
+
     /// <summary>Properties whose changes only repaint (no relayout).</summary>
     public static readonly HashSet<string> PaintOnly =
     [
@@ -93,11 +96,16 @@ public static class Interpolation
             ("flex-basis", s => s.FlexBasis, (s, v) => s.FlexBasis = v),
             ("row-gap", s => s.RowGap, (s, v) => s.RowGap = v), ("column-gap", s => s.ColumnGap, (s, v) => s.ColumnGap = v),
         })
+        {
             Add(name, get, set, Len);
+            Blending[name] = style => get(style).IsDefinite;
+        }
         // Thickness interpolates between lengths (auto and from-font flip at the midpoint); an underline offset likewise.
         Add("text-decoration-thickness", s => s.TextDecorationThickness, (s, v) => s.TextDecorationThickness = v,
             (a, b, t) => a.Kind == DecorationThicknessKind.Length && b.Kind == DecorationThicknessKind.Length ? a with { Length = Len(a.Length, b.Length, t) } : t < 0.5f ? a : b);
         Add("text-underline-offset", s => s.TextUnderlineOffset, (s, v) => s.TextUnderlineOffset = v, Len);
+        Blending["text-decoration-thickness"] = style => style.TextDecorationThickness.Kind == DecorationThicknessKind.Length;
+        Blending["text-underline-offset"] = style => style.TextUnderlineOffset.IsDefinite;
         Add("letter-spacing", s => s.LetterSpacing, (s, v) => s.LetterSpacing = v, Num);
         Add("word-spacing", s => s.WordSpacing, (s, v) => s.WordSpacing = v, Num);
         Add("font-size", s => s.FontSize, (s, v) =>
@@ -120,6 +128,7 @@ public static class Interpolation
         Add("scale", s => (s.ScaleX, s.ScaleY), (s, v) => (s.ScaleX, s.ScaleY) = v, (a, b, t) => (Num(a.Item1, b.Item1, t), Num(a.Item2, b.Item2, t)));
         Add("transform-origin", s => (s.TransformOriginX, s.TransformOriginY), (s, v) => (s.TransformOriginX, s.TransformOriginY) = v, (a, b, t) => (Len(a.Item1, b.Item1, t), Len(a.Item2, b.Item2, t)));
         Add("z-index", s => s.ZIndex, (s, v) => s.ZIndex = v, (a, b, t) => a is { } x && b is { } y ? (int)MathF.Round(Num(x, y, t)) : t < 0.5f ? a : b);
+        Blending["z-index"] = style => style.ZIndex is not null;
 
         Blends["transform"] = (from, to, t, target) => target.Transform = TransformLists(from.Transform, to.Transform, t);
         Equal["transform"] = (a, b) => a.Transform.SequenceEqual(b.Transform, TransformComparer.Instance);
@@ -136,6 +145,7 @@ public static class Interpolation
                 a.Radii.Zip(b.Radii, (x, y) => new Corner(Len(x.X, y.X, t), Len(x.Y, y.Y, t))).ToArray())
             : t < 0.5f ? from.ClipPath : to.ClipPath;
         Equal["clip-path"] = (a, b) => Equals(a.ClipPath, b.ClipPath) || (a.ClipPath is { } x && b.ClipPath is { } y && x.Top.Equals(y.Top) && x.Right.Equals(y.Right) && x.Bottom.Equals(y.Bottom) && x.Left.Equals(y.Left) && x.Radii.SequenceEqual(y.Radii));
+        Blending["clip-path"] = style => style.ClipPath is not null;
         Blends["background-position"] = (from, to, t, target) =>
         {
             var a = from.BackgroundPositions;
@@ -212,6 +222,13 @@ public static class Interpolation
     }
 
     public static bool IsInterpolable(string property) => Blends.ContainsKey(property);
+
+    /// <summary>
+    /// Whether the property's two values blend. To or from a keyword (auto, none) they don't: an animation flips half way,
+    /// a transition doesn't start (CSSAnimations::CalculateTransitionUpdateForPropertyHandle: discrete_interpolation).
+    /// </summary>
+    public static bool Interpolates(string property, ComputedStyle a, ComputedStyle b) =>
+        IsInterpolable(property) && (!Blending.TryGetValue(property, out var blends) || (blends(a) && blends(b)));
 
     // ---------- Transforms ----------
 

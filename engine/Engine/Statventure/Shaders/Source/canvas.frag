@@ -69,7 +69,8 @@ void main()
             bool dashed = (p.flags & FLAG_DASHED) != 0u;
             if (p.pad0 != NO_INDEX)
             {
-                // Sides of different colours meet on the diagonals from the outer to the inner corners.
+                // Sides of different colours meet on the diagonals from the outer to the inner corners, which Blink draws
+                // antialiased (BoxBorderPainter's soft miters): on the line the two nearest sides' colours blend.
                 Gradient sides = pc.gradients.items[p.pad0];
                 vec4 w = p.border;
                 float big = 1e9;
@@ -77,13 +78,23 @@ void main()
                 float dr = w.y > 0.0 ? (p.size.x - local.x) / w.y : big;
                 float db = w.z > 0.0 ? (p.size.y - local.y) / w.z : big;
                 float dl = w.w > 0.0 ? local.x / w.w : big;
+                float d[4] = float[4](dt, dr, db, dl);
+                vec2 slope[4] = vec2[4](vec2(0.0, 1.0 / max(w.x, 1e-6)), vec2(-1.0 / max(w.y, 1e-6), 0.0),
+                    vec2(0.0, -1.0 / max(w.z, 1e-6)), vec2(1.0 / max(w.w, 1e-6), 0.0));
                 uint side = 0u;
-                float best = dt;
-                if (dr < best) { best = dr; side = 1u; }
-                if (db < best) { best = db; side = 2u; }
-                if (dl < best) { best = dl; side = 3u; }
+                for (uint i = 1u; i < 4u; i++)
+                    if (d[i] < d[side]) side = i;
+                uint next = side == 0u ? 1u : 0u;
+                for (uint i = 0u; i < 4u; i++)
+                    if (i != side && d[i] < d[next]) next = i;
                 borderColor = sides.colors[side];
                 dashed = ((sides.pad >> side) & 1u) != 0u;
+                if (d[next] < big && sides.pad == 0u)
+                {
+                    vec2 across = slope[next] - slope[side];
+                    float perPixel = length(vec2(dot(across, dFdx(local)), dot(across, dFdy(local))));
+                    borderColor = mix(sides.colors[next], borderColor, clamp(0.5 + (d[next] - d[side]) / max(perPixel, 1e-6), 0.0, 1.0));
+                }
             }
             if (dashed)
                 band *= dashMask(local, p.size, p.border, p.params.x, p.params.y);

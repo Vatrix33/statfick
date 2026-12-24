@@ -90,5 +90,24 @@ public static class AnimationFixtures
             .go #t4 { color: rgb(255, 255, 255); }
             """, """<div id="t1"></div><div id="t2"></div><div id="t3"></div><div id="t4"><span id="t4span">inherits</span></div>""",
             ["opacity", "transform", "width", "background-color", "color"], Trigger: "go"),
+        // To or from a keyword nothing blends, so there is no transition: the value is there at once. #both shows one that has both ends.
+        new("transitions-keywords", """
+            div { height: 20px; transition: all 1s linear; }
+            #left { position: absolute; }
+            #width, #auto { width: auto; }
+            #auto { width: 40px; }
+            #max { max-height: none; }
+            #index { position: relative; }
+            #clip { clip-path: none; }
+            #both { width: 40px; max-height: 10px; z-index: 2; clip-path: inset(0px 40px 0px 0px); }
+            .go #left { left: 100px; }
+            .go #width { width: 100px; }
+            .go #auto { width: auto; }
+            .go #max { max-height: 50px; }
+            .go #index { z-index: 10; }
+            .go #clip { clip-path: inset(0px 10px 0px 0px); }
+            .go #both { width: 100px; max-height: 50px; z-index: 10; clip-path: inset(0px 10px 0px 0px); }
+            """, """<div id="left"></div><div id="width"></div><div id="auto"></div><div id="max"></div><div id="index"></div><div id="clip"></div><div id="both"></div>""",
+            ["left", "width", "max-height", "z-index", "clip-path"], Trigger: "go"),
     ];
 }

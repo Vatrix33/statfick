@@ -155,6 +155,12 @@ other options, and where to change it:
 | GM5-66 | "Can't be chosen while its summon stands", which the drafts drop (A8) | the kind stays, for mods and bosses | it goes | `Battle.Guards.cs`, `IsHidden` |
 | GM5-67 | Animals called by chance (A8) | by level from all the game's creatures (GM9) | the skill names them | `Battle.ClassTriggers.cs`, `CallAnimals` |
 | GM5-68 | Ki and Blood Supplies between battles (A8) | Ki is full at each battle's start, Blood Supplies are kept | both are kept | `Battles/ClassState.cs` |
+| GM5-69 | The sheet's button at a companion's turn (C2) | "Your turn", as at the hero's | the companion's name: "Mira's turn" | `BattleTexts.Call` |
+| GM5-70 | The window after an escape or a defeat (C2) | title "Battle over", the small line over it says "Escaped" or "Defeat" | the result itself is the title | `BattleMarkup.ResultWindow` |
+| GM5-71 | The rules' text about pausing, which GM5-51 made untrue (C2) | "Enemies go on while you are on your character sheet or in a window." | other words | `BattleMarkup.View` |
+| GM5-72 | The sheet's button pulses (C2) | only while the battle waits for the player | during the whole battle (old) | `SheetScreen.Render` |
+| GM5-73 | The keyboard's focus on a button of the bar that greys out as the turn passes (C2) | the button has it again when it can be pressed next | it stays lost (old, as Chromium does) | `BattleScreen.AllowInBar` |
+| GM5-74 | What a grey button says when a class forbids the action (A8, C2) | "A class or a skill forbids it" | the class or skill by name | `BattleTexts.Why` |
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -235,7 +241,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-GM5-57 to GM5-68 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
+GM5-57 to GM5-74 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -442,7 +448,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | **C1** | **Done 2026-12-23.** Captures of the old battle's stage view in 40 states | S | | yes |
-| C2 | The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test; the sheet and the inventory locked | L | A9, C1 | yes |
+| **C2** | **Done 2026-12-24.** The screen, its controls and pickers, the reaction prompt, the rewards; Dev Mode's combat test; the sheet and the inventory locked | L | A9, C1 | yes |
 | C3 | The log: its sentences, toasts, the history that opens and pins | S | C2 | yes |
 | C4 | The stage: formations, camera, beats, floating numbers, turn list, banners | L | B1, C2 | yes |
 | C5 | The battle's settings: pace, speed, animations | S | C3, C4 | yes |
@@ -1203,9 +1209,107 @@ things broken on purpose (a state missing at 1.65, a picture missing from the li
 another size, a changed source, a box moved by 3 px) were each noticed. Not run: the rest of the tests, Windows, the
 user's PC.
 
+### Step C2: the battle's screen (2026-12-24)
+
+`Game/Statventure.Game/Screens/Battle/`, its style `Assets/UI/styles/battle.css` (little: the old rules in `game.css` do the rest).
+A battle can be played from start to end; without figures, log and sound.
+
+**Who holds the battle:** `GameSession.Battle` (`Session/GameSession.Battle.cs`). `EnterBattle(battle)` starts one for the open
+character, whose fighter is `player`; the screen shows itself, begins it, and saves the hero after every action (`SaveBattle`; the
+favourites stay the save's own, for they can be set during a battle). `LeaveBattle` ends it. `InBattle` is true while it is
+undecided, and locks. Closing or deleting the character ends it too.
+
+**The screen** (`BattleScreen`) decides nothing: it asks `Battle` what can be done, does what is pressed and shows what came of it. The
+order after every action: the rules, the hero saved, `Happened` told, the page written. So the page may be left, closed or skipped
+at any moment.
+
+- **The page** is the old one: header, stage, party's cards, turn line, bar, rules. Elements are kept from one writing to the next (`Keep`,
+  `Write`), so focus, hover and movement go on. A fallen enemy is gone, a companion stays where they fell.
+- **The target:** a press on a fighter or a card, Enter or Space on a card; else the first enemy that stands.
+- **What can't be done is grey and says why** in its tooltip (GM5-19, `BattleTexts.Why` from the rules' `Refusal`): "You need 4 AP, you
+  have 3", "Choose an enemy", "It isn't your turn", "Answer the question first", "The battle is over", "A class or a skill
+  forbids it" (A8's `Refusal.Forbidden`, GM5-74), and for Run "You can't flee while
+  Rooted" (A6's `Refusal.HeldFast`; the name is the status's own, so a mod's status that holds fast is named too).
+- **The pickers** (`BattleScreen.Windows.cs`): items with copies, price, text and a button that says why not; Camping Supplies aren't
+  listed. Spells: the frame and "No spells learned yet." A picker that is open when the turn is over stays and is written anew: its line
+  and its buttons say "It isn't your turn", and the focus stays in it (on the × when its button can't have it any more).
+- **The focus of a button that greys out** goes, as in Chromium; the button has it again as soon as it can be pressed, unless something else
+  has it by then (GM5-73, `AllowInBar`).
+- **The question after damage** (GM5-20): the pickers' frame, "Decline" and "Retaliate · 50 Mana"; × and Escape decline.
+- **The rewards** (GM5-21, GM5-27): after every victory. Loot: "Discard items" and "Keep all items", and Escape does nothing. No loot:
+  "Continue", which Escape does too. Each hero's EXP in a line of its own; a hero alone has the old single number.
+- **After an escape or a defeat** (GM5-49): a window in the rewards' frame, "Battle over", with the page's own sentence and "Continue", which Enter
+  and Escape do too: the battle is left, the sheet shows. The page behind keeps the sentence.
+- **Who the player doesn't move** acts 650 ms after the last action (`Pause`), whatever the player looks at (GM5-51): the battle's page, the
+  sheet, any window; up to the next moment that needs the player (a hero's or companion's turn, the question, the end).
+- **Called back** (GM5-53): then the sheet's button says "Your turn", "Retaliate?" or "Battle over" (`BattleTexts.Call`) and pulses, with
+  the old `is-active` of `game.css` (its reduced-motion form and `combat-animations-off` come with it); while the battle goes on
+  by itself it says "Return to combat" and is still. The question's, the rewards' and the result's windows open only over the battle's
+  page with no other window open (`AskThePlayer`: on coming back, and when the last window closes). Nothing else opens or closes by itself.
+
+**Locked during a battle** (GM5-11, GM5-15): every control of the sheet, the seal, the doll's slots, the inventory's equip buttons, the
+catalogue's rows: grey, with the tooltip "Locked during a battle". The races' screen doesn't open. A slot can still be read: it says "Locked"
+instead of "Remove", and pressed it gives the refusal's sound and the sentence. Whatever a control shows, `SheetScreen.Refused` stops the
+change itself. Favourites, tabs and searches stay open. The locks end as the battle is decided, also under the player's eyes: the sheet, the
+inventory and the catalogue look again at every save (`Session.Saved`), and write their lists only when they would say something else, so
+that the pointer and the focus keep what they are on while the enemies act; what is written anew under the focus gives it back
+(`Ui/FocusKept.cs`). No shop can be used in a battle: `StatFickGame` gives `TownShops.Busy` the session's `InBattle`.
+
+**Dev Mode's combat test** (`open-battle-setup`, the rail's Combat tool): the old window. Six enemies with the old files' attributes and
+gear as far as the port's data has them (`TestEnemies`), 1 to 50.
+
+**Seams:**
+
+| For | What |
+| --- | --- |
+| C3, C4, D5 | `BattleScreen.Happened(battle, events)`: everything the rules report, in order, before the page shows it. The log's place in the page (`#battle-log`), the speed button, the banner and the announcer aren't in the markup yet |
+| C4 | `BattlePlaces` (where the old stage put a human's figure; the old one sorts enemies by size), the empty `.battle-actor-body` of each fighter, `BattleMarkup.Portrait` (initials until a figure is drawn there), `BattleScreen.Pause` |
+| A10 | `EnemyStandIn.Act`: strikes the first foe while it can, then ends its turn. The only place that decides for them |
+| A11 | the battle isn't in the save: closing the game or the character ends it, the hero as the last action left them, the loot not taken lost |
+| GM4 | between the end and "Continue" the hero is free (`InBattle` is false, `Battle` still there): what must wait until the result was seen asks `Session.Battle`. After `Defeat`: the way to a settlement, and the sentence's end "You were returned to …" (`BattleTexts.Result`); starting a battle: `EnterBattle` |
+| GM7, D | a status's stacks aren't shown (only its name and turns: "Chilled · 2 turns"), and each harmful one has the plain debuff icon, a stunning one (Frozen) the stun's; their own icons are GM5-3's (`BattleMarkup.Kind`, `BattleTexts.Effect`). The screen gives the rules the game's statuses and reactions (`BattleElements.Read`: a mod's bad entry costs itself only); nothing puts one on before spells exist |
+| GM7 | `FillPicker` with `_items` false: the spells. A foe behind its summon ("Protected by summon", old `protectedByOwnedSummon`) isn't in the rules yet; as a `Refusal` it shows by itself |
+| GM8 | the skills' row (`#combat-skills`: "No skills unlocked.") |
+| GM9 | replaces `TestEnemies` by the bestiary in `OpenSetup` |
+
+**Changed in the engine**, each after Blink's source and held to Chromium by a fixture of its own:
+
+- *Borders:* a side with a transparent colour keeps its width, so the others end on the corners' diagonals. The target's marker, a triangle
+  made of borders, was a rectangle (`box_border_painter.cc`; paint fixture `border-transparent-sides`).
+- *Transitions:* none starts to or from a keyword (`auto`, `none`): the value is there at once. A fighter just placed stood in the
+  corner for 210 ms (`CSSAnimations::CalculateTransitionUpdateForPropertyHandle`; animation fixture `transitions-keywords`).
+
+**Checked:**
+
+- `BattleOldScreenTests`: the port's page beside C1's captures, element by element to 1/20 px, in `turn`, `small-window`, `items-empty`,
+  `spells-empty`, `defeat`, `escaped`, `victory-empty`, `setup` and `setup-fallen`. What differs on purpose is named in the test: the 3D
+  stage and what lies over it, the log, initials, the enemies' places, another weapon's name, GM5-21, GM5-27, GM5-49. The states with skills,
+  spells, weather or bosses can't be compared before those exist.
+- Twelve fixtures `battle-*` against Chromium at 1 and 1.65 (24 pictures, 32 MB): `turn`, `small-window`, `party`, `refused`, `statuses`, `items`,
+  `reaction`, `victory-party`, `escaped`, `setup`, `paused`, `paused-inventory`. Without a picture, held only by the layout test above:
+  `items-empty`, `spells-empty`, `victory-empty`, `defeat`, `setup-fallen` (`BattleScreenFixtures.WithoutPicture`). Pictures of the turn in the
+  dark theme, few Action Points, an ally as target, an enemy's turn, the question in the light theme, the open rules and a victory of the
+  hero alone were cut: the behaviour tests read those.
+- Behaviour (`BattleScreenTests`, `BattleLockTests`, `BattleTextsTests`, `GameSessionBattleTests`, `FocusKeptTests`): clicks, keys, focus, Escape,
+  every action, both pickers, the question, the rewards, the result, enemies going on behind the sheet and windows, the call back, the locks and
+  their end. The shops' lock: `StartSequenceTests.NoShopCanBeUsedInABattle`, on the game's own composition.
+- Run on d3fd47bc with this step, all passed: 112 cases of the battle's screen; 385 of the sheet, inventory, catalogue, doll, menu, races, maker,
+  start, settings, slots, shops, the program and the mods' check; 184 pictures of the game's screens against Chromium (24 battle, 36 sheet
+  and page, 98 inventory and catalogue, 26 doll); in the engine 554 (borders, painting, animations, transitions, C1's layout) and 258 (canvas, layout).
+- Rules broken on purpose: 217 of the screen, the session, the locks, the shops' lock and `FocusKept`, after the user's answers. Two stay unnoticed
+  and can't matter: the picker and the catalogue aren't written while they are closed (it only saves work; opening writes them). Six
+  were noticed only after a test was filled in; checks that could never matter came out of the code. The 12 of `GatheredBy` and the two
+  engine mends ran before the rebase and weren't repeated.
+
+Not run: Windows, the user's PC, the whole suite.
+
 ## Checks by hand on Linux
 
 Each step that shows or sounds something adds its part here.
+
+- **C2:** Dev Mode on, open a character, the sheet's Combat tool: three goblins. Attack, guard, use an item, point at what is grey;
+  "Character sheet", try to change a weapon there; end your turn, go to the sheet at once and wait: "Return to combat" becomes "Your
+  turn" and pulses; win and take the loot; once more, and run: a window says so. Dark and light, and at your screen's scale.
 
 ## Status
 
@@ -1221,8 +1325,10 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A6 done** (the same cloud session; not run on Windows or the user's PC): the statuses and reactions, as records.
   GM5-29 to GM5-44 answered.
 - **2026-12-24, A8 done** (the same cloud session; not run on Windows or the user's PC): the classes' effect kinds as records, and the
-  battle's side of each: guards, duels, skills, foretelling. GM5-57 to GM5-68 built for now. Next: C2 and A10 (both begun), C3, C4,
-  then A7 and A11 (they wait for GM4).
+  battle's side of each: guards, duels, skills, foretelling. GM5-57 to GM5-68 built for now.
+- **2026-12-24, C2 done** (the same cloud session; not run on Windows or the user's PC): the battle's screen, playable from start to end
+  without figures, log and sound. Two engine mends with it ("Step C2"). GM5-69 to GM5-74 built for now. Next: A10 and C4 (both begun),
+  C3, then A7 and A11 (they wait for GM4).
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").

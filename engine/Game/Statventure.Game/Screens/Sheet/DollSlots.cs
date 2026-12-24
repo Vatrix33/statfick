@@ -43,16 +43,17 @@ static class DollSlots
     /// What a slot shows for <paramref name="sheet"/> (its gear's id there, the rules' numbers with
     /// <paramref name="context"/>, the items' seams filled): its content's markup, whether it is blocked (the off hand
     /// under a two-handed weapon) and the item its picture shows (an unavailable one as <see cref="ItemRules.Unavailable"/>
-    /// makes it), if any.
+    /// makes it), if any. <paramref name="locked"/>: a battle is fought, nothing comes off (GM5-11), and a filled slot says
+    /// "Locked" where it says "Remove".
     /// </summary>
-    public static (string Markup, bool Blocked, GameItem? Item) Content(EquipmentSlot slot, ActorSheet sheet, ItemRules items, SheetContext context)
+    public static (string Markup, bool Blocked, GameItem? Item) Content(EquipmentSlot slot, ActorSheet sheet, ItemRules items, SheetContext context, bool locked = false)
     {
         var equipment = sheet.GearOrEmpty.Equipment;
         if (slot == EquipmentSlot.OffHand && items.IsTwoHandedEquipped(equipment))
             return (Blocked, true, null);
         if (equipment[slot] is not { } id)
             return (Empty, false, null);
-        return items.Get(id) is { } item ? (Filled(slot, item, sheet, items, context), false, item) : (Unavailable(slot, ItemRules.Unavailable(id)), false, ItemRules.Unavailable(id));
+        return items.Get(id) is { } item ? (Filled(slot, item, sheet, items, context, locked), false, item) : (Unavailable(slot, ItemRules.Unavailable(id)), false, ItemRules.Unavailable(id));
     }
 
     /// <summary>The numbers a compact slot shows of an item's rows (Q15), in the rows' order; the rows it has of them.</summary>
@@ -75,7 +76,7 @@ static class DollSlots
     static string Key(EquipmentSlot slot) => EquipmentSlots.Key(slot);
 
     /// <summary>A filled slot (Q15's compact one; the old control's classes and attributes).</summary>
-    static string Filled(EquipmentSlot slot, GameItem item, ActorSheet sheet, ItemRules items, SheetContext context)
+    static string Filled(EquipmentSlot slot, GameItem item, ActorSheet sheet, ItemRules items, SheetContext context, bool locked)
     {
         var key = Key(slot);
         var forged = ForgedOf(item);
@@ -84,10 +85,10 @@ static class DollSlots
             ? Tooltip(items.Forge, item, f, Stats(item, rows)).Replace("class=\"forged-tooltip\"", $"class=\"forged-tooltip\" id=\"forged-tip-{key}\"")
             : "";
         return $"<button class=\"equipment-slot-control is-compact {InventoryMarkup.RarityClass(item, context.Limitless)}{(forged is null ? "" : " is-forged")}\" type=\"button\" "
-            + $"data-item-category=\"{item.Category}\" data-unequip-slot=\"{key}\"{(forged is null ? "" : $" aria-describedby=\"forged-tip-{key}\"")}>"
+            + $"data-item-category=\"{item.Category}\" data-unequip-slot=\"{key}\"{(locked ? " aria-disabled=\"true\"" : "")}{(forged is null ? "" : $" aria-describedby=\"forged-tip-{key}\"")}>"
             + Picture(slot)
             + $"<span class=\"equipment-slot-item-name\">{InventoryMarkup.E(item.Name)}</span>"
-            + $"<span class=\"equipment-slot-item-meta\">{InventoryMarkup.RarityTag(item.Rarity)}{InventoryMarkup.E(" · Remove")}</span>"
+            + $"<span class=\"equipment-slot-item-meta\">{InventoryMarkup.RarityTag(item.Rarity)}{InventoryMarkup.E(locked ? " · Locked" : " · Remove")}</span>"
             + Stats(item, KeyRows(item, rows))
             + tooltip
             + "</button>";

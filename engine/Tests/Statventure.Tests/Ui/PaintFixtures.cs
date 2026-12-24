@@ -165,6 +165,30 @@ public static class PaintFixtures
               <svg viewBox="0 0 40 40" style="margin-left: 10px"><defs><rect id="tile" width="10" height="6" fill="#875"/></defs><use href="#tile" x="6" y="4" transform="rotate(20)"/><use href="#tile" x="20" y="24"/></svg>
             </div>
             """, Tolerance: 60),
+        // Borders with sides that are there but transparent (GM5 step C2: the marker over a battle's target): the others
+        // end on the corners' diagonals, antialiased, as where two colours meet; a side of no width leaves the end square.
+        new("border-transparent-sides", 700, 200, """
+            div { position: absolute; }
+            .down { width: 0; height: 0; border-left: 13px solid transparent; border-right: 13px solid transparent; border-top: 18px solid #d9a520; }
+            .box { width: 60px; height: 40px; background: #f4ecdd; }
+            """, """
+            <div class="down" style="left: 10px; top: 10px"></div>
+            <div class="down" style="left: 50px; top: 10px; filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5))"></div>
+            <div style="left: 90px; top: 10px; width: 0; height: 0; border: 20px solid transparent; border-right-color: #356"></div>
+            <div style="left: 140px; top: 10px; width: 0; height: 0; border-style: solid; border-width: 0 0 30px 44px; border-color: transparent transparent #853 transparent"></div>
+            <div style="left: 200px; top: 10px; width: 0; height: 0; border: 20px solid; border-color: #a33 #3a3 #33a #aa3"></div>
+            <div class="box" style="left: 260px; top: 10px; border: 8px solid transparent; border-bottom-color: #a33"></div>
+            <div class="box" style="left: 350px; top: 10px; border: 8px solid transparent; border-left-color: rgba(40, 60, 160, 0.5); border-top-color: #283"></div>
+            <div class="box" style="left: 440px; top: 10px; border: 8px solid transparent; border-bottom: 8px solid #a33; border-left-width: 0"></div>
+            <div class="box" style="left: 530px; top: 10px; border: 1px solid transparent; border-bottom-color: #a33"></div>
+            <div class="box" style="left: 610px; top: 10px; border: 2px solid #333; border-top: 5px solid #c60"></div>
+            <div class="box" style="left: 10px; top: 100px; border: 6px solid transparent; border-top-color: #a33; border-radius: 16px"></div>
+            <div class="box" style="left: 100px; top: 100px; border: 6px solid #cba; border-left-color: #a33; border-radius: 26px"></div>
+            <div style="left: 200px; top: 100px; width: 40px; height: 40px; border: 6px solid rgba(0, 0, 0, 0.2); border-top-color: #35a; border-radius: 50%"></div>
+            <div style="left: 270px; top: 100px; width: 40px; height: 40px; border: 6px solid transparent; border-top-color: #35a; border-right-color: #35a; border-radius: 50%"></div>
+            <div class="box" style="left: 350px; top: 100px; border: 3px solid transparent; border-left: 3px solid #a33"></div>
+            <div class="box" style="left: 440px; top: 100px; border: 5px solid #a33; border-right-color: transparent"></div>
+            """),
     ];
 
     const string ControlsCss = """
