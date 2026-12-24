@@ -25,7 +25,10 @@
 # maker refusing an enemy-only race in Dev Mode and outside it. Then GM3's forge and equip (GM3 step 17) on a per-user
 # folder of its own: a human hero made, in Dev Mode a longsword forged in the item catalogue and put in the hand from
 # the inventory, the sheet's slot judged by the approved rarity colours, the sword still worn when opened again, a full
-# plate forged and put on. Every stage read from the game's log.
+# plate forged and put on. Then GM6's day in a town (GM6 step D1), in Dev Mode on a per-user folder of its own: a purchase at
+# the blacksmith's, the tailor's, the general store and the Apothecary's, a favorite sold after its question, a reforge, a
+# recipe learnt, a potion brewed and drunk, a battle begun over an open shop, the purse reckoned after from shop to shop.
+# Every stage read from the game's log.
 # The two in-process tests are built from this tree with the packages' version. One line per expectation, "ok" or
 # "FAIL"; it fails if any fails. Its pictures and logs stay in <work>/run/ (by default $STATVENTURE_CACHE/end-to-end/;
 # <work>/build and <work>/other-build keep its two builds for the next run). Linux only, never the player's real

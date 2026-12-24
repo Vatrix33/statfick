@@ -37,6 +37,9 @@ GM3's forge and equip (GM3 step 17, `gear_runs`): on a per-user folder of its ow
 longsword forged in the item catalogue and put in the hero's hand, the sheet's slot judged by the approved look's rarity
 colours, the sword still worn when the hero is opened again, and an armour piece forged and put on (`gear_runs` says
 what it holds).
+GM6's day in a town (GM6 step D1, `town_runs`): on a per-user folder of its own, a human hero with money and arms buys at
+every shop, sells a favorite after being asked, has the worn sword reforged, learns a recipe, brews a potion and drinks it,
+begins a battle over an open shop, and is opened again with the same purse and pack (`town_runs` says what it holds).
 """
 import datetime
 import json
