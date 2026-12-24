@@ -41,6 +41,9 @@ public sealed record FighterTally
     internal const string BellRung = "bell";
     internal const string FirstStrikeMade = "first-strike";
 
+    /// <summary>It has attacked in this battle.</summary>
+    internal const string FirstAttackMade = "first-attack";
+
     /// <summary>Its fall was counted for whoever caused it.</summary>
     internal const string Credited = "credited";
 

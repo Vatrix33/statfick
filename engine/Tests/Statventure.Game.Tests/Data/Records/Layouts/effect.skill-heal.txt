@@ -1,0 +1,2 @@
+effect.skill-heal 1
+  1 power: effect.skill-power = {"base":0,"primary":"","primaryRatio":0,"secondary":"","secondaryRatio":0}

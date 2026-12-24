@@ -1703,7 +1703,7 @@ from the steps, the same day).
   recommendation); then "Return to combat" pulses and says "Your turn".
 - GM5-55, GM5-56 A fallen enemy falls, lies there for a moment and fades out, heroes stay lying; the Bloodmoon Chalice drinks from Exsanguinate too.
 
-**Open questions for the user.** None.
+**Open questions for the user.** GM5-57 to GM5-68, built with the recommendation for now (`Docs/Game/Combat.md`, "Decisions").
 
 ## GM6 Towns: the shops, the Apothecary and resting
 
@@ -1908,6 +1908,10 @@ and the passives' triggers throughout. `classes/*.json`: 130 files, 738 class le
 daily 54, none 4, item 2), 127 passives, maximum levels 1–10, 260 distinct `type` strings (139 of them inside `effects`
 lists); they stay as they are (C32 (1), C23) and are the reference for every feature task 10 keeps ("the old beside the
 remade" in the features file). Screens 9–12; captures `game-classes`, `game-skills`, `game-passives`.
+
+**What GM5 made for it (step A8, 2026-12-24).** The effect kinds are records in `Statventure.Game.Data/Classes/` and `Effects/`:
+passives, skills, triggers, conditions, with the battle's side of each; `OldClasses.cs` in the game's tests shows every old class written
+in them, and `Docs/Game/Combat.md`, "Step A8", lists what of a battle the drafts still need (twelve families) and what GM8 hands over.
 
 **What the engine provides.** The `classes/` mount (above the packs, below the mods; Q2); loose records (a `.json` whose
 object starts with `"$types"`, `Packs/LooseRecord.cs`; the old files don't); M9's Q27 ("the class record and loader

@@ -1,7 +1,7 @@
 {
   "$types": {
     "forge.masterwork": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.cleave-percent": 1,
     "effect.spell-cost-mark-on-damage": 1
   },

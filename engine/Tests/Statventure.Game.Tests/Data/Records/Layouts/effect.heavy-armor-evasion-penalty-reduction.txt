@@ -1,0 +1,2 @@
+effect.heavy-armor-evasion-penalty-reduction 1
+  1 amount: float64 = 0

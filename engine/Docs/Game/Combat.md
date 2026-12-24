@@ -138,6 +138,24 @@ Two asked before the night of 2026-12-23, for the stage (step C4) and the Chalic
 - **GM5-56 The Bloodmoon Chalice and Exsanguinate: "Yes, it heals (Recommended)".** It drinks from all damage its bearer's spells do, the bleeding dealt
   at once included, as built (GM5-P17). (The question described the bleeding as one of later turns; the user was told what it is right after.)
 
+**For now, to be confirmed** (the night of 2026-12-24, the user: "Use my pick for now"). Each is built as the first option; the
+other options, and where to change it:
+
+| | Question (step) | Built for now | The others | Where |
+| --- | --- | --- | --- | --- |
+| GM5-57 | Class data: an effect that reaches others or holds only sometimes (A8) | one effect with "whom it reaches", "of which races", "while what holds" around it | a kind for each combination, as the old game | `Classes/StandingEffect.cs`, `EffectCondition.cs` |
+| GM5-58 | What a class's data looks like (A8) | passives and skills as records of their own; GM8 decides the files | one record for a whole class | `Classes/ClassPassive.cs`, `ClassSkill.cs` |
+| GM5-59 | A skill that needs days of rest (A8) | once in a battle, then it rests; the days are counted on the save (GM8) | a number of battles; once a battle, no days | `ClassSkill.RestDays`, `Battle.Skills.cs` |
+| GM5-60 | Bonuses for "every weapon" and bare hands (A8) | power in percent and Crit Rating count, the rest only if it names them (old) | all count; none does | `ClassFold.For` |
+| GM5-61 | World Saver's shield (A8) | on each ally who stands then, for its turns | it ends when its hero falls | GM8's data, both kinds are there |
+| GM5-62 | Stopping a running skill by hand (A8) | no: it runs its turns | free; for 1 AP | `Battle.Skills.cs` |
+| GM5-63 | An enemy that restores itself fully (A8) | a fifth of its maximum HP, as every healing of an enemy is a fifth | a fifth of what it lacks (old); truly full | `Battle.Health.cs`, `Heal` |
+| GM5-64 | A skill's own damage (A8) | like a spell for resistances and what lowers spells; it can't miss like one, sets off no reaction | wholly a spell; not at all | `Battle.ClassTriggers.cs`, `SkillDamage` |
+| GM5-65 | Dispel and Contagion on Burning, Chilled and the like (A8) | they leave them alone | they take or spread them too | `Battle.ClassTriggers.cs`, `IsEnhancement`, `Spread` |
+| GM5-66 | "Can't be chosen while its summon stands", which the drafts drop (A8) | the kind stays, for mods and bosses | it goes | `Battle.Guards.cs`, `IsHidden` |
+| GM5-67 | Animals called by chance (A8) | by level from all the game's creatures (GM9) | the skill names them | `Battle.ClassTriggers.cs`, `CallAnimals` |
+| GM5-68 | Ki and Blood Supplies between battles (A8) | Ki is full at each battle's start, Blood Supplies are kept | both are kept | `Battles/ClassState.cs` |
+
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
 one kill credited to whoever caused it, then nothing more happens to them or through them. Instant death goes past barriers
@@ -217,7 +235,7 @@ Internal: no player sees them, or an earlier decision already fixes what is seen
 
 ## Open questions
 
-None. What a step finds is asked then and added above.
+GM5-57 to GM5-68 are built "for now" and wait for the user's word ("Decisions"). What a step finds is asked then and added above.
 
 ### The weather in battle (GM5-13, approved 2026-12-23)
 
@@ -406,7 +424,7 @@ but for the GPU run.
 | **A5** | **Done 2026-12-23.** Effects and items: potions, poisons, traps, stances, Meditate, Run | L | A4 | yes |
 | **A6** | **Done 2026-12-23.** The twelve statuses and twelve reactions, as records | M | A5 | yes |
 | A7 | The weather in battle, as records | S | A5; the kinds' file is GM4's B10, whichever comes first makes it | yes |
-| A8 | The classes' old effect kinds (about 116) | L | A5 | yes |
+| **A8** | **Done 2026-12-24.** The classes' old effect kinds, as records: passives, skills, guards, duels | L | A5 | yes |
 | **A9** | **Done 2026-12-23.** Rewards, defeat, escape | M | A4 | yes |
 | A10 | The AI | L | A5, A6 | yes |
 | A11 | The battle in the save | M | A5, GM4's B3 | yes |
@@ -416,7 +434,7 @@ but for the GPU run.
 | Step | What | Size | Needs | Cloud |
 | --- | --- | --- | --- | --- |
 | **B1** | **Done 2026-12-23.** Bone masks; the battle's state machine; `evade`'s leap | M | | yes |
-| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC and 37 broken rules to try | M | | in part: its times need the PC |
+| B2 | Skinning once per mesh; figures in the shadow maps. Done but for its times on the PC | M | | in part: its times need the PC |
 | B3 | The bodies' "battle" detail level (GM2-P20) | M | | no: Blender on the PC |
 
 ### Wave C: the screen
@@ -465,7 +483,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 | --- | --- | --- |
 | `potion-rework` | `checkPotionsInBattle` (36 checks), `checkPoisons` (14) | A5 ✓; barrier and debuffs by GM5-6, GM5-8 |
 | | `checkIngredientDrops` | A9 ✓ |
-| | `checkAssimilator`, `checkAlchemyClasses` | A8, GM8 |
+| | `checkAssimilator`, `checkAlchemyClasses` | GM8 (their effect kinds A8, done) |
 | | `checkAlchemySaves`: the active buff in a saved battle | A11; the rest GM6 |
 | | `checkAlchemyContent`, `checkApothecaryShop`, `checkRecipeOffers`, `checkBrewing`, `checkForaging`, `checkCollectQuests` | GM6, GM11 |
 | `trap` | the whole file | A5 ✓ (what classes add: GM8); the picker's trap count C2 |
@@ -500,7 +518,7 @@ rules ticks (✓) its functions here, where they stand for it. A check a decisio
 
 | Files not read by function, whole for a later milestone | For |
 | --- | --- |
-| `companion-class-features`, `class-revisions`, `newc` | GM8 (their effect kinds A8) |
+| `companion-class-features`, `class-revisions`, `newc` | GM8 (their effect kinds A8, done) |
 | `talos-edge` | GM8, GM13 |
 | `shop` | GM6 |
 | `map`, `map-rework`, `map-speed`, `new-areas` | GM4, GM10 |
@@ -645,8 +663,8 @@ In the same folder. The one whose turn it is can now attack, and everything a bl
 - **A marked enemy pays more through its whole next turn** (Kugelblitz, fault 25), and no armour heals an Undead (26).
 
 **Seams for later steps:** `BattleRules.Creature` (who comes when a creature is called: the enemy files are GM9's; until then
-Titanfall's golem doesn't come and isn't used up) and `BattleRules.HasClass` (Bloody Mary against monsters; the classes
-are GM8's).
+Titanfall's golem doesn't come and isn't used up) and `BattleRules.Classes` (Bloody Mary against monsters asks the fighter's
+kit; step A8, the classes themselves are GM8's).
 
 **Left out, each where it belongs:** traps and potions (A5), classes and guards who step between (A8), what a fall earns,
 victory and defeat (A9), spells (GM7: `SpellPowerPercent` and `SpellCostPercent` are there for them), the bosses' rules
@@ -789,6 +807,147 @@ every pair of element and status (156), who can't have what, the order at a turn
 25 records to the approved list, line by line. 218 broken rules tried, all noticed. The old scenes answer as before.
 The folder `data/battle` gives the editor's list a row: `list-marks` is 1100 px tall now, and seven more pictures were captured again.
 
+### Step A8: what classes are made of (2026-12-24)
+
+In the same folder and in `Classes/` and `Effects/`. The old classes aren't ported (GP-1); every effect kind one of them has in a
+battle is, as records, with the battle's side of each. GM8 writes its classes as data out of these. Rules only: no window, no
+class file, no text.
+
+**What a class consists of** (`Classes/`, all records with help texts for the editor):
+
+- **A passive** (`ClassPassive`, `class.passive`): what stands as long as its bearer has it (`StandingEffect`s) and what it does
+  at a moment (`ClassTrigger`s).
+- **A standing effect** (`class.standing`) is an effect with three things around it: *whom it reaches* (the bearer, its whole
+  side, its side without it, all enemies, enemies of a lower level, its side's summons), *of which races*, and *while what holds*
+  (`EffectCondition`, `class.condition`: worn armour, held weapon, a fencer's hands, an enemy's race, how many enemies, alone, low
+  HP, a stance, artifacts worn, a place or a time). About 40 old kinds are such a wrapper around another one
+  (`party-…`, `allied-…`, `conditional-…`, `fencer-…`, `daylight-…`), so they have no kind of their own here.
+- **A trigger** (`class.trigger`): when (used, a hit, a critical hit, an attack is over, the end; the battle's start, a kill, any
+  enemy's fall, a summon's fall, HP below a share), and which effects on whom, as an item's are written (`AppliedEffect`).
+- **A skill** (`ClassSkill`, `class.skill`): whom the user picks, its costs (AP, a share of Mana or HP, Ki, silver, an item),
+  what it needs (Blood Supplies, the target's race, a condition), how often (a battle, a turn, days of rest), a die that must
+  show its highest number, how long it runs (turns, more of them by an attribute, or attacks with a weapon of a type), what
+  stands while it runs and what it does at its moments. It is not mixed up with the figures' `ClassSkill` of an editor list.
+- **`ClassKit`** (no record) is what one fighter has of all that: levels, passives, skills, Blood Supplies, what rests. The
+  battle asks for it once as it takes a fighter in (`BattleRules.Classes`, a function GM8 gives; empty until then).
+- **The effect union is version 4** with 89 new kinds: `Effects/ClassEffects.cs` (154–220, what stands) and `SkillEffects.cs`
+  (221–242, what acts once or is put on somebody for some turns). The data files carry the new version, nothing else in them changed.
+
+**What the battle does with it:**
+
+- **One place asks** (`ClassEffects<T>` and `ClassTotal<T>`, Battle.Classes.cs): all effects of a kind that reach a fighter now: its
+  own passives' and running skills', those of others who stand, in the battle's order, then what is held on it
+  (`BattleEffect.Held`). Conditions are asked at that moment; an aura ends with its bearer's fall.
+- **Numbers:** `ClassFold` makes the totals the sheet reads (`SheetContext.Classes`), `Battle.Values.cs` adds what only counts in a
+  battle; a blow's share is in Battle.ClassHits.cs. GM5-5 holds: a bonus counts for each held weapon it fits (`WeaponFit`).
+- **Who can be chosen** (`OpponentsOf`, Battle.Guards.cs): not one its summon hides; in a duel only the partner, whom nobody else can
+  choose. **Who is struck** (`Redirected`): a taunt first, then whoever guards the one meant, then somebody who steps in by chance. The
+  draws come only when the attack surely happens (fault 18). `SteppedIn` tells of it.
+- **Skills** (Battle.Skills.cs): `WhyNotUseSkill(id, target, foretelling)`, `UseSkill(…)`, `ManaCostOf`, `TurnsOf`. A refused skill
+  draws and costs nothing. One that runs goes on for full turns (GM5-16) and can't be used again meanwhile. `SkillUsed`, `DieRolled`,
+  `SkillEnded` tell of it. What it does goes through `Battle.Applied.cs` with the skill as `Cause`; its strikes are blows like any
+  other (critical hits, spikes, guards, charges).
+- **What a class forbids** (`ActionRestriction`) is asked in `WhyNotAct` and `WhyNotUse`.
+- **Foretelling** (`PredictAction`): `Battle.Foretellable` lists what can be foretold (attack, spell, skill, defend, meditate, item), the
+  user names one with the skill, and what the enemy does first in its next turn settles it (`ForetellingTold`).
+- **Creatures:** `RaiseStandard` and `SummonAnimals`/`SummonCreature` add summons through A5's way; the animals of a level come from
+  `BattleRules.Creatures`, a function (the oracle's scenes give the old list; GM9 the enemies' files). The standard is a fighter with a
+  passive of its own, never acts and falls with its owner. It has base 10 in everything but Speed.
+- **`ClassState`** (a value on the fighter, so `Copy` and the forecast need nothing more): Ki, Blood Supplies, skills' states, who was
+  struck this turn and the last, echoes and ripostes of a turn, what rests.
+- **The elements' statuses (A6):** a class immune to stuns (`StunImmunity`) can't be Frozen, its third Chill stays a Chill, but it can be
+  Shocked (`CannotBeStunned`); a class's resistances count toward the 100 that keep a status off, but what makes spells hurt somebody
+  more by a running skill or an enemy's class opens no way for one (`OpenedTo`), as Exposed doesn't. Of "forbidden" and "held
+  fast" Run says the first. Only a cast spell reacts: a skill's damage sets no reaction off, though it counts as a spell's hit
+  for resistances and runes.
+- **Data nobody checked can't stop a battle** (GM6-38). The records' checks refuse, and the battle passes over: a standing effect that
+  would ask for itself without end (hiding, or claws of its own, while so many can be fought or such a weapon is held:
+  `StandingEffect.AsksForItself`); an effect on a target at a moment that has none (`ClassTrigger.WithTarget` names those that have one),
+  or on a picked friend at any moment but a skill's use (`RecipientsOf` gives nobody); a strike set off by a hit, which would set itself
+  off (`EchoWeaponHit` is the way to strike again). What low HP sets off is marked as done before it acts, so its own damage can't
+  call it again.
+- **An item a skill uses up** (`UseUp`) goes as any last copy does, with its star; of what is worn no more stays than there are
+  copies, the first slots first.
+- **New events** beside those: `KiRestored`, `BloodSuppliesChanged`, `MeterPushed`, `EffectDispelled`, `SkillsRefreshed`,
+  `WeaponStolen`, `TurnForfeited`; `CauseKind.Class` names the passive or skill, not only the class.
+
+**What it mends** (GM5-6, true to text; each named and counted by the scenes): a mark counts though its skill is over at once
+(Hexbrand, Drake's Tell); a timed "takes less damage" counts (Pontifical Decree, Sanctuary); Lullaby stuns its target, not its user;
+scaling "for bows" finds forged bows; an enemy sees Your race, not its own, where a skill asks for the enemy's; Call of the Ancient Pack
+keeps to its levels; asking the race of a Battle Standard no longer breaks the battle off; over-healing wards wherever the healing
+comes from and never lowers a bigger barrier (fault 11).
+
+**How it is checked.** Two oracle modules: `battle-classes` (every old class at its ranks, on the hero, a companion and an enemy, in
+blows; 327 cases) and `battle-skills` (every old skill, used by a hero and by an enemy, refusals too; 307), over `shared/battle/classes.cjs`.
+`OldClasses` (tests) translates each old class into the port's records and throws at a kind it doesn't know, so it proves that every
+kind has its place or its milestone. `OldClassesTests` plays the scenes with the old draws: 529 to their end, 18,020 steps, no
+unexplained difference; 104 stop at a named intended one. By hand: `BattleClassValuesTests`, `BattleClassHitsTests`,
+`BattleClassTriggersTests`, `BattleGuardsTests`, `BattleSkillsTests`, `BattleClassElementsTests`,
+`BattleClassFaultsTests` (unchecked data), `ClassRecordTests`; `ClassScenes`/`ClassTable` hold the
+fighters.
+
+**Left out, each where it belongs:** what strengthens spells and what a spell sets off (GM7; a class's "spells do x % more" that the
+old game gave some skills too is with it, and so is whether a skill may miss as a spell can: here none does); what a class does outside a
+battle (GM8); a choice by the computer that knows skills (A10: it uses none yet); bosses' laws (GM13); the Assimilator's Devour (GM8);
+undead thralls and golems come as the plain creature until GM9 has their files; days of rest and Blood Supplies on the save (GM8).
+
+**Seams:**
+
+- `BattleRules.Classes(sheet)`: the kit (in place of A4's `BattleRules.HasClass`: a kit knows its classes and their levels). GM8 folds upgrades of a passive or a skill (`passive-upgrade`, `skill-upgrade`,
+  `prediction-upgrade`) into its numbers before the battle, as `OldClasses.Improve` shows.
+- `BattleRules.World(condition)`: whether a place or time holds (river, forest, journey, a travelling quest, day, night); GM4 and
+  GM10 give it; no by default.
+- `BattleRules.Creatures`: the creatures a random summon can choose from.
+- `ClassState.BloodSupplies` and `Resting` are what stays after a battle (GM8 takes them); a skill with `RestDays` counts as once a battle
+  and is then in `Resting`.
+- A spell asks the same places: `Redirected(…, guarded: true)` for whom it strikes, `ClassEffects<T>` for what lowers it.
+- A boss's law or a stance of a draft is another condition or kind in the union, not another list.
+
+**The old classes' 217 effect kinds:** 49 were there as records (for races, items and potions), 105 became the 89 new ones
+(`OldClasses` in the tests has each beside its old name), and 63 aren't built here:
+
+**Of a later milestone (57), and why** (`OldClasses.Later` is the same list as code):
+
+- **GM7** (they change what a spell costs, does or sets off; there are no spells yet), 27: additional-summon-count, archive-enemy-spells,
+  attune-last-hit-element, cast-random-spell, combat-start-random-summon-spell, copy-enemy-spell, daylight-spell-cost-percent,
+  daylight-spell-power-percent, guard-spell-interrupt-percent, incoming-spell-damage-percent-per-sorcery-points, mute-next-spell-percent,
+  null-next-spell-percent, party-spell-cost-percent, persistent-summon, repeat-spell, single-spell-turn-mana-refund-percent,
+  sorcery-point-on-spell, spell-action-points-flat, spell-action-points-set, spell-add-elements, spell-cost-multiplier, spell-cost-percent,
+  spell-damage-percent, spell-power-percent, storm-alternation-charge, stormburst, summon-spells-treated-as-element.
+- **GM8** (outside a battle: the road, camps, shops, the guild, learning), 27: camping-supply-retention-chance, choose-random-spells,
+  class-requirement-bypass, devour-ready, encounter-chance-percent, enemy-money-percent, experience-reward-multiplier, forage-extra-one,
+  forage-find-percent, grant-camping-supplies, guild-quest-choice-flat, ingredient-lore, ingredient-retention-chance, keen-harvest,
+  map-track-enemies, masterwork-drop-chance-flat, party-spell-learning-cost-percent, quest-money-percent, quest-reputation-percent,
+  raw-assimilation, river-speed-flat, sale-price-percent, salvage-supply-chance, spell-learning-cost-percent, surveyors-eye, track-quarry,
+  travel-speed-flat.
+- **GM10**: damage-percent-vs-quest-target (needs the Guild's quest). **GM5 step A10** (the computer's choice): read-intent,
+  target-priority-flat.
+- **No kinds at all:** apply-skill-effects (a trigger's effects), passive-upgrade, skill-upgrade, prediction-upgrade (folded into the kit).
+- Bosses' own (skills sealed, no flight, healing that hurts …) are no class's: GM13.
+
+**What the drafts of tasks 10 and 13 still need in a battle.** They mark 284 mechanics "(new)"; read through, about 200 of them are of
+a battle. They fall into these families; GM8 builds them with the classes that have them (nothing of them is built here):
+
+1. *Counters that grow* (per spell cast, hit, dodge, turn, kill, full cycle; with a cap, some lost by a miss or an idle turn): Hierophant, Aeromancer,
+   Blade Dancer, Acrobat, Bruiser, Cycle, Skald, Skirmisher, Twinblade, Reaper's souls, Conqueror's streak.
+2. *The next blow or spell is stronger* once something happened (a spell taken, a stance changed, a switch, a miss): Monk, Martial Artist, Ranger, Seeker,
+   Warcaster, Stormcaller, Hedge Witch. `NextDamageOverload` is the only one of that sort now.
+3. *Scaling with another number* (own maximum HP, own Armor, the target's missing or larger HP, runes worn, empty slots, classes finished): Bruiser,
+   Juggernaut, Giantslayer, Rune Knight, Ascetic, Awakened, Paragon, Daredevil.
+4. *More conditions*: own HP or Mana above a share, first turns of a battle, few companions, by water or on an element's land, target
+   without buffs, with a status, cast a spell last turn, not attacking you, hurt an ally: Sage, Vanguard, Hermit, Corsair, Nullblade, Avenger, Shadow.
+5. *Statuses by class* (Bleed, Burning, Slowed, Frozen, Rooted, Hexed, Exposed, Withered) and reactions set off by weapons: step A6 has the statuses,
+   Bleeding too, but no effect kind puts one on somebody by a skill or a blow yet (it would hand a `StatusChance` to `Lay`): Cutthroat, Cinderblade, Harrier, Frostwarden, Prism Archer, Catalyst, Transmuter.
+6. *Things that stand* (totems, turrets, decoys, glyphs, golems, spirits, images): a Battle Standard is the first of them: Shaman, Tinkerer, Glyphmage,
+   Golemancer, Illusionist, Flagbearer.
+7. *Changing sides or shapes* (tame, charm, copy a skill, take a form): Beast Tamer, Beguiler, Mimic, Doppelganger, Lycanthrope, Spellthief.
+8. *Answers outside one's turn* (strike first, bash back, carry on to the next target, ricochet, shoot at a stunned one): Sentinel, Shieldmaster, Lancer,
+   Rearguard, Opportunist, Arbalest, Trickshot. `Riposte` and `EchoWeaponHit` are the pattern.
+9. *Away or sealed*: sent into a rift, skills sealed, a turn lost, turn meters filled at the start: Riftmage, Warden, Trickster, Ambusher, Traveler.
+10. *Not falling*: keep 1 HP, raise the fallen, undo damage: Fateweaver, Surgeon, Soul Shepherd, Unreality, Limitbreaker.
+11. *Enchanted weapons, wards against an element, damage shared by the party*: Enchanter, Artificer, Abjurer, Soulbinder.
+12. *AP that is kept or lost, free actions, throwing several things*: Schemer, Hotshot, Field Medic, Throwing Specialist.
+
 ### Step A9: rewards, defeat, escape (2026-12-23)
 
 In the same folder. A battle now ends, and what the fallen are worth reaches the heroes. Rules only: no window and no text.
@@ -864,14 +1023,10 @@ How it works and what it costs: `Docs/Renderer-3D.md`, "GPU skinning, how it's d
 **Checked** (`FigureWorkTests`): the counts for one, four and sixteen figures; pictures with and without what the maps leave out;
 a mesh's parts drawn as if each were a mesh of its own. Once, in a scratch copy, the shadow maps themselves read back: the
 same with and without what is left out, texel for texel.
-Of 47 broken rules listed, 15 were tried before the day ended: ten were noticed; for the other five the tests were extended,
-but those five weren't tried again. **Still to do** (`mutate.py`): those five, and the 32 not tried.
-
-| Tried, survived, tests extended since | Not tried yet |
-| --- | --- |
-| A shadow map draws a part from the mesh's first triangle; joins parts with other vertices; joins parts whose triangles don't follow on | The sides of what reaches into a map: each side's move, each of the four limits, the margin (none, inwards, eight texels) |
-| What a map leaves out goes without its shear, or with the shear turned round | The own shadow map part by part; posed meshes overlapping in memory; one skinning job for each node, or for all skins; rest bounds for a posed mesh |
-| | A mesh's shared buffers: a part without joints skinned, or given no place among the fans, normals, vertices or triangles; fans, influences, indices, bounds and ink edges counted from the part's own start; the main and both glow passes drawing from the first triangle |
+All 47 broken rules listed were tried (15 on 2026-12-23, the rest the night after): 32 were noticed at once. For the other fifteen
+the tests were made stricter, and now all are: what each map draws is counted exactly under a sun straight overhead, where it can be
+told by hand (`AMapDrawsExactlyWhatFallsThere`, `AMapDrawsWhatIsWithinATexelOfIt`), and the primitives drawn as one mesh have normals of
+their own. One of the 47, no place for a rigid part among the fans, ends the test run itself on lavapipe (it reads past a buffer).
 
 ### Step B1: the figures' battle machine (2026-12-23)
 
@@ -1064,10 +1219,14 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-23, A5 and A9 done** (the same cloud session; not run on Windows or the user's PC): items, traps, stances, Meditate, Run;
   rewards, defeat, escape. GM5-22 to GM5-28 answered.
 - **2026-12-23, A6 done** (the same cloud session; not run on Windows or the user's PC): the statuses and reactions, as records.
-  GM5-29 to GM5-44 answered. Next: A8, C2 (both begun), A10, then A7 and A11 (they wait for GM4).
+  GM5-29 to GM5-44 answered.
+- **2026-12-24, A8 done** (the same cloud session; not run on Windows or the user's PC): the classes' effect kinds as records, and the
+  battle's side of each: guards, duels, skills, foretelling. GM5-57 to GM5-68 built for now. Next: C2 and A10 (both begun), C3, C4,
+  then A7 and A11 (they wait for GM4).
 - **2026-12-23, B2 built, two things owed** (the same cloud session, on lavapipe; not run on Windows or the user's PC):
   skinning once per mesh, fewer draws in the shadow maps. Owed: `figure-benchmark.sh` on the PC, before and
   after; 37 broken rules to try ("Step B2").
+- **2026-12-24, B2's broken rules all tried** (the same cloud session, on lavapipe): only its times on the PC are owed.
 - **2026-12-23, B1 done** (the same cloud session; not run on Windows or the user's PC): bone masks, the figures' battle
   machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
 - **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.

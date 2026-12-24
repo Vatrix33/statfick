@@ -1,6 +1,8 @@
 using System.Text.Json;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Classes;
+using Statventure.Game.Data.Effects;
 
 namespace Statventure.Game.Tests;
 
@@ -22,8 +24,41 @@ static class OldScenes
     /// <summary>The battle a scene starts, every draw the middle: the hero <c>player</c>, companions <c>ally-1</c> …, enemies <c>enemy-1</c> ….</summary>
     public static Battle Battle(JsonElement scene) => Start(scene, () => 0.5).Battle;
 
+    /// <summary>
+    /// The rules of a scene with classes (GM5 step A8): the old classes as <see cref="OldClasses"/> has them, the beasts a skill can call,
+    /// and the scene's hour. A sheet has no classes yet (GM8), so it carries the number of what it has where nothing in a battle looks.
+    /// </summary>
+    public static BattleRules RulesWith(JsonElement scene, IReadOnlyList<Creature> beasts)
+    {
+        var minutes = Number(scene, "minutes", 480) % 1440;
+        return new(ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
+        {
+            Classes = sheet => sheet.FreePoints > 0 ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
+            Creatures = () => beasts, Creature = id => beasts.FirstOrDefault(beast => beast.Id == id),
+            World = place => place == EffectCondition.Day ? minutes is >= 360 and < 1080 : place == EffectCondition.Night && minutes is < 360 or >= 1080,
+        };
+    }
+
+    // What fighters of the scenes have of classes, by the number their sheet carries.
+    static readonly List<Lazy<ClassKit>> LazyKits = [];
+
+    static int NumberOfClasses(JsonElement form)
+    {
+        if (!form.TryGetProperty("classes", out var classes))
+            return 0;
+        var (levels, supplies) = (classes.EnumerateObject().ToDictionary(one => one.Name, one => one.Value.GetInt32()), (int)Number(form, "bloodSupplies"));
+        lock (LazyKits)
+        {
+            LazyKits.Add(new(() => OldClasses.Kit(levels, supplies)));
+            return LazyKits.Count;
+        }
+    }
+
+    /// <summary>A creature as the old game arms it (the first case of battle-skills).</summary>
+    public static Creature Creature(JsonElement form) => new(Text(form, "id")!, Text(form, "name")!, Sheet(form), Traits(form));
+
     /// <summary>The same, with the draws its rules take and what happened as it began.</summary>
-    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null)
+    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null, BattleRules? rules = null)
     {
         var party = scene.GetProperty("party").EnumerateArray().Select((f, i) => Fighter(f, i == 0 ? "player" : $"ally-{i}", BattleSide.Party, i == 0 ? "You" : $"Ally {i}"));
         var sparkling = scene.TryGetProperty("sparkling", out var indexes) ? indexes.EnumerateArray().Select(index => index.GetInt32()).ToHashSet() : [];
@@ -31,7 +66,7 @@ static class OldScenes
         var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) =>
             Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, $"Enemy {i + 1}", sparkling.Contains(i), empowered: hunted && i == 0));
         var fighters = party.Concat(enemies).ToList();
-        var battle = new Battle(Rules, fighters.Select(f => f.Fighter), random);
+        var battle = new Battle(rules ?? Rules, fighters.Select(f => f.Fighter), random);
         // A scene's companions come with more HP and Mana than they can have, so they are full by the battle's own maxima.
         foreach (var ally in battle.Fighters.Where(fighter => fighter.Side == BattleSide.Party).Skip(1))
             ally.Sheet = ally.Sheet with { Hp = (int)ally.MaxHp!.Value, Mana = (int)ally.MaxMana!.Value };
@@ -60,6 +95,9 @@ static class OldScenes
     static (Fighter Fighter, JsonElement Form) Fighter(JsonElement form, string id, BattleSide side, string name, bool sparkling = false, bool empowered = false)
     {
         var sheet = Sheet(form);
+        // Whoever isn't You and has classes and no purse has what the old game gives a sheet that names none: 5 gold, which a Salesman counts.
+        if (id != "player" && form.TryGetProperty("classes", out _) && !form.TryGetProperty("purse", out _))
+            sheet = sheet with { Purse = new() { Gold = 5 } };
         name = Text(form, "name") ?? name;
         // A hunt's raise comes first; its word stands first too.
         if (empowered)
@@ -95,7 +133,9 @@ static class OldScenes
                     bonuses = bonuses.With(bonus.Name, bonus.Value.GetDouble());
         return new ActorSheet
         {
-            Race = Text(form, "race"), Level = form.GetProperty("level").GetInt32(), Attributes = AttributeSet.From(key => attributes.GetProperty(key).GetInt32()), Bonuses = bonuses, Purse = new(),
+            Race = Text(form, "race"), Level = form.GetProperty("level").GetInt32(), Attributes = AttributeSet.From(key => attributes.GetProperty(key).GetInt32()), Bonuses = bonuses,
+            Purse = form.TryGetProperty("purse", out var purse) ? new() { Silver = (int)Number(purse, "silver"), Gold = (int)Number(purse, "gold"), Platinum = (int)Number(purse, "platinum") } : new(),
+            FreePoints = NumberOfClasses(form),
             // The pack in the old order, which is the loot's: what is carried, then what is worn as the scene lists it.
             Gear = new ActorGear
             {
@@ -206,8 +246,16 @@ static class OldScenes
             "healing-received-percent" => new BattleEffect.HealingPercent(amount),
             "incoming-spell-damage-percent" => new BattleEffect.SpellDamageTakenPercent(amount),
             "incoming-spell-miss-chance" => new BattleEffect.SpellsMissPercent(amount),
-            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount),
+            "spell-power-percent" => new BattleEffect.SpellPowerPercent(amount, Text(form, "element")),
             "spell-cost-percent" => new BattleEffect.SpellCostPercent(amount),
+            "hunter-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), Number(form, "hitPercent"), false, 0, Text(form, "skillKey")),
+            "tactical-mark" => new BattleEffect.Mark(Number(form, "damagePercent"), 0, true, Number(form, "turnAdvance"), null),
+            "duel-lock" => new BattleEffect.Duel(Text(form, "partnerId")!),
+            "guardian-ward" => new BattleEffect.Guarded(),
+            "incoming-damage-percent" or "incoming-attack-damage-percent" => new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = amount, AttackKinds = List("attackKinds") },
+                form.TryGetProperty("remainingHits", out var hits) ? hits.GetInt32() : null),
+            "incoming-weapon-hit-always" => new BattleEffect.Held(new IncomingWeaponHitAlways()),
+            "taunt-chance" => new BattleEffect.Held(new TauntChance { Amount = amount }),
             "trap-spring" => Trap(TrapKind.Spring),
             "trap-spell-rune" => Trap(TrapKind.SpellRune),
             "trap-sentry" => Trap(TrapKind.Sentry),

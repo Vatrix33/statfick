@@ -42,16 +42,17 @@ public sealed partial class Battle
 
     /// <summary>
     /// One kill for each fall of somebody who came by themselves, to whoever caused it, however it came (GM5-7); a summon's
-    /// goes to who called it. Whoever rises and falls again counts once.
+    /// goes to who called it. Whoever rises and falls again counts once. Gives who has it; none: nobody.
     /// </summary>
-    void Credit(Fighter fallen, Fighter? by)
+    Fighter? Credit(Fighter fallen, Fighter? by)
     {
         if (by is null || by.Side == fallen.Side || fallen.SummonedBy is not null || fallen.Tally.Once.Contains(FighterTally.Credited))
-            return;
+            return null;
         fallen.Tally = fallen.Tally.Mark(FighterTally.Credited);
         var killer = by.SummonedBy is { } caller ? Find(caller)! : by;
         killer.Tally = killer.Tally with { Kills = killer.Tally.Kills + 1 };
         Tell(new KillCredited(killer.Id, fallen.Id, killer.Tally.Kills));
+        return killer;
     }
 
     // After every action: whoever has fallen pays, then the battle may be over.

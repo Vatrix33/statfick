@@ -1,0 +1,4 @@
+effect.random-damage-percent 1
+  1 chancePerLuck: float64 = 0
+  2 minimumPerLuck: float64 = 0
+  3 maximumPerLuck: float64 = 0

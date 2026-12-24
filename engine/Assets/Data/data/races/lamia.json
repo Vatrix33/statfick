@@ -3,7 +3,7 @@
     "race": 3,
     "race.modifiers": 1,
     "race.passive": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.conditional-stats-percent-vs-higher-max-hp": 1
   },
   "name": "Lamia",

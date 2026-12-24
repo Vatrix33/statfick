@@ -1,0 +1,2 @@
+effect.ki-pool-percent-level 1
+  1 amount: float64 = 0

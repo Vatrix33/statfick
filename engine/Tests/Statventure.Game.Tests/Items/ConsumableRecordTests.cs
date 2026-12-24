@@ -9,7 +9,7 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The consumables', the ingredients' and the recipes' kinds and the <c>effect</c> union's version 3 as records (GM6 step A2;
-/// Docs/Game/Towns.md, "How it works", step A2): their fixtures for the layout guard, version 2's values read as version 3,
+/// Docs/Game/Towns.md, "How it works", step A2): their fixtures for the layout guard, version 2's values read as today's,
 /// the kinds as the editor sees them, their name rules, what their checks refuse, and the catalogue's order and what it
 /// leaves out.
 /// </summary>
@@ -29,7 +29,7 @@ public class ConsumableRecordTests
     ];
 
     /// <summary>A consumable with an effect of each kind that can be applied: the 27 and the 13 the union had, its elements and Mana share (version 2 of those two) set, each receiver, an aftermath.</summary>
-    static ItemConsumable EveryApplied()
+    internal static ItemConsumable EveryApplied()
     {
         IReadOnlyList<Effect> earlier =
         [
@@ -56,7 +56,8 @@ public class ConsumableRecordTests
     public void TheKindsFixturesExist()
     {
         var every = EveryApplied();
-        Assert.Equal(AppliedEffect.Kinds.Keys.OrderBy(t => t.Name), every.Effects.Select(e => e.Effect.GetType()).OrderBy(t => t.Name));
+        // All but what the classes brought (version 4: ClassRecordTests).
+        Assert.Equal(AppliedEffect.Kinds.Keys.Intersect(Effect.Types.Values.Take(153)).OrderBy(t => t.Name), every.Effects.Select(e => e.Effect.GetType()).OrderBy(t => t.Name));
         Assert.Empty(RecordChecks.Check(every));
         LibraryRecords.Ensure("every-applied-effect", every);
         // The game's own: a trap, the Elixir of Ascendance with its toll, an ingredient and a recipe known from the start.
@@ -71,12 +72,12 @@ public class ConsumableRecordTests
     }
 
     /// <summary>
-    /// The union's version 2 (the fixture of an artifact with one of each of its 126 kinds, GM3 step 8) read as version 3: every
-    /// effect kept, a restore's Mana share 0 and a resistance's elements none; written again at version 3. The 27 new kinds are
+    /// The union's version 2 (the fixture of an artifact with one of each of its 126 kinds, GM3 step 8) read as today's, 4: every
+    /// effect kept, a restore's Mana share 0 and a resistance's elements none; written again at version 4. The 27 new kinds are
     /// no kinds of version 2's: data that says it holds version 2 can't name one.
     /// </summary>
     [Fact]
-    public void TheVersion2EffectsReadAsVersion3()
+    public void TheVersion2EffectsReadAsToday()
     {
         foreach (var form in new[] { ".json", ".rec" })
         {
@@ -91,14 +92,14 @@ public class ConsumableRecordTests
             Assert.Empty(resistance.Elements);
             Assert.NotEqual("", resistance.Element);
             var again = RecordSerializer.ToJson(typeof(ItemArtifact), read);
-            Assert.Contains("\"effect\": 3", again);
+            Assert.Contains("\"effect\": 4", again);
             Assert.Contains("\"effect.turn-start-restore-percent\": 2", again);
             Assert.Contains("\"effect.element-resistance-percent\": 2", again);
         }
-        Assert.Equal(Version3Kinds.Select(e => e.GetType()), Effect.Types.Values.Skip(126));
+        Assert.Equal(Version3Kinds.Select(e => e.GetType()), Effect.Types.Values.Skip(126).Take(27));
         var trap = RecordSerializer.ToJson(typeof(ItemConsumable), new ItemConsumable { Name = "Net", Use = "trap", Effects = [new AppliedEffect { Effect = new TrapWeightedNet() }] });
         Assert.Single(((ItemConsumable)RecordSerializer.FromJson(typeof(ItemConsumable), System.Text.Encoding.UTF8.GetBytes(trap))).Effects);
-        Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson(typeof(ItemConsumable), System.Text.Encoding.UTF8.GetBytes(trap.Replace("\"effect\": 3", "\"effect\": 2"))));
+        Assert.Throws<RecordFormatException>(() => RecordSerializer.FromJson(typeof(ItemConsumable), System.Text.Encoding.UTF8.GetBytes(trap.Replace("\"effect\": 4", "\"effect\": 2"))));
     }
 
     /// <summary>The kinds as the editor sees them: their names, folders and fields in order, their lists of choices.</summary>
@@ -120,7 +121,7 @@ public class ConsumableRecordTests
         Assert.Equal(["none", "health", "mana"], consumable.Field("resource")!.Choices);
         Assert.Equal(ItemNames.Rarities, consumable.Field("rarity")!.Choices);
         Assert.Equal(ItemNames.Rarities, RecordShape.Of(typeof(ItemIngredient)).Field("rarity")!.Choices);
-        Assert.Equal(["self", "friendly-target", "target", "all-allies", "all-enemies"], RecordShape.Of(typeof(AppliedEffect)).Field("recipient")!.Choices);
+        Assert.Equal(["self", "friendly-target", "target", "all-allies", "all-enemies", "summons"], RecordShape.Of(typeof(AppliedEffect)).Field("recipient")!.Choices);
         // Neither part has a folder of its own: it is written inside a consumable.
         Assert.Null(RecordShape.Of(typeof(AppliedEffect)).Folder);
         Assert.Null(RecordShape.Of(typeof(EffectAftermath)).Folder);

@@ -1,7 +1,7 @@
 {
   "$types": {
     "item.artifact": 1,
-    "effect": 3,
+    "effect": 4,
     "effect.first-strike-damage-percent": 1
   },
   "name": "First Light Pin",

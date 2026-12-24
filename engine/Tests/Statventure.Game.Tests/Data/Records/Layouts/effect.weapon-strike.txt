@@ -1,0 +1,7 @@
+effect.weapon-strike 1
+  1 powerPercent: float64 = 0
+  2 hitPercent: float64 = 0
+  3 thresholdPercent: float64 = 0
+  4 thresholdPowerPercent: float64 = 0
+  5 refundAp: float64 = 0
+  6 missEndsTurn: bool = false

@@ -74,8 +74,9 @@ machine without a GPU can make; every design doc has its steps with what each ne
 - **GM4** (`Docs/Game/World.md`): the weather's rules (step A3) and the three new regions' designs (A6) are there. Open:
   GM4-19 to GM4-47.
 - **GM5** (`Docs/Game/Combat.md`): the old battle's results, a fighter's numbers, the turn, the blows, items and traps (A1 to A5), rewards and the end (A9), the figures'
-  battle machine (B1), skinning once a mesh (B2: owed are its times on the PC and 37 broken rules to try), the old
-  screen's captures (C1). **Next:** A6 (statuses and reactions), A8 (the classes' effects), C2 (the screen).
+  battle machine (B1), skinning once a mesh (B2: its times on the PC are owed), the old
+  screen's captures (C1), statuses and reactions (A6), the classes' effect kinds (A8). **Next:** C2 (the screen) and A10 (the enemies' judgement),
+  both begun, then C3, C4. GM5-57 and after are built for now and wait for the user.
 - **GM6** (`Docs/Game/Towns.md`): the old towns' results, the records of consumables, ingredients and recipes, the shops' goods,
   buying and selling, the anvil, the Apothecary (A1 to A6), the old windows' captures (B1). **Next:** B2 (the shop window).
   Open: GM6-15.
@@ -5862,7 +5863,7 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **GM5 step B2: skinning once a mesh, fewer shadow draws (2026-12-23, the same cloud session, lavapipe).** A mesh in a pose is
   skinned once a frame for all its materials, shadow maps and views (sixteen figures: 160 dispatches, 528 before), and each
   of the sun's maps draws a mesh once and only if it can fall there. The engine's tests' 344 pictures are the same, byte for
-  byte. Owed: its times on the PC (`Tools/Scripts/figure-benchmark.sh`) and 37 broken rules to try. `Docs/Renderer-3D.md`, "Skinned meshes and shadow
+  byte. Owed: its times on the PC (`Tools/Scripts/figure-benchmark.sh`). `Docs/Renderer-3D.md`, "Skinned meshes and shadow
   maps, what they cost".
 - **GM6 started beside GM5 (2026-12-23, docs only, the same cloud session).** The user's go: "Take 2 more agents and start with GM6
   while GM5 works". `Docs/Game/Towns.md` is the design: the user's GM6-1 to GM6-14, 49 faults of the old towns, 22 steps in
