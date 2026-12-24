@@ -138,7 +138,8 @@ class Person:
         self.trunk(mat, 0.79, 1.00, 0.008, 14)
         mb = kit2.MB("trouser-leg")
         points = [p for p in body.leg_path() if low <= p.z <= 0.885]
-        sweep(mb, points, X, lambda i: oval(*(r + thick * smoothstep(0.885, 0.78, points[i].z) + 0.004 + (swell(i / (len(points) - 1)) if swell else 0) for r in body.LEG_RADII(points[i].z)), 22),
+        sweep(mb, points, X, lambda i: oval(*(r + thick * smoothstep(0.885, 0.78,
+            points[i].z) + 0.004 + (swell(i / (len(points) - 1)) if swell else 0) for r in body.LEG_RADII(points[i].z)), 22),
               cap_start=False, cap_end=False)
         self.add(mb, mat, skeleton.leg_weights, both=True)
 
@@ -146,12 +147,14 @@ class Person:
         """Boots to the height `top`, their cuffs turned down."""
         mb = kit2.MB("boot")
         points = [p for p in body.leg_path() if p.z <= top]
-        sweep(mb, points, X, lambda i: oval(*(r + 0.010 + 0.004 * math.sin(points[i].z * 60) for r in body.LEG_RADII(points[i].z)), 22), cap_start=False)
+        sweep(mb, points, X, lambda i: oval(*(r + 0.010 + 0.004 * math.sin(points[i].z * 60) for r in body.LEG_RADII(points[i].z)), 22),
+            cap_start=False)
         mb.merge(body.foot_part())
         self.add(mb, mat, skeleton.leg_weights, both=True)
         mb = kit2.MB("cuff")
         points = [p for p in body.leg_path() if top - 0.055 <= p.z <= top + 0.012]
-        sweep(mb, points, X, lambda i: oval(*(r + 0.016 + 0.006 * math.sin(math.pi * i / max(len(points) - 1, 1)) for r in body.LEG_RADII(points[i].z)), 22), cap_start=False, cap_end=False)
+        sweep(mb, points, X, lambda i: oval(*(r + 0.016 + 0.006 * math.sin(math.pi * i / max(len(points) - 1,
+            1)) for r in body.LEG_RADII(points[i].z)), 22), cap_start=False, cap_end=False)
         self.add(mb, cuff, skeleton.leg_weights, both=True)
 
     def hang(self, mat, z0, z1, wide, reach=180.0, folds=0, depth=0.0, start=None, weigh=None, rows=22, edge=None, count=72, thick=0.012, back=None):
@@ -352,7 +355,8 @@ class Pose:
             front = Vector((0, -1, 0))
             bones["thigh." + tag] = (turned((knee - hip, front), (upper, Vector(pole))), hip, start)
             bones["shin." + tag] = (turned((ankle - knee, front), (fore, Vector(pole))), knee, middle)
-            bones["foot." + tag] = (Matrix.Rotation(math.radians(out), 3, "Z") @ Matrix.Rotation(math.radians(-g.get("heel." + tag, 0)), 3, "X"), ankle, end)
+            bones["foot." + tag] = (Matrix.Rotation(math.radians(out), 3, "Z") @ Matrix.Rotation(math.radians(-g.get("heel." + tag, 0)), 3, "X"),
+                ankle, end)
         return bones
 
 

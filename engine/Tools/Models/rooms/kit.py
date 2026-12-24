@@ -239,7 +239,8 @@ def stone(shape, outline, place, depth, mat=0, tint=None, vary=0.16, bulge=0.35,
     rings = []
     for scale, out in ((1.0, 0.0), (0.985, depth * 0.55), (0.93, depth * 0.86), (0.80, depth), (0.45, depth * (1 + bulge * 0.3))):
         rings.append(shape.add([place(cx + (x - cx) * scale, cz + (z - cz) * scale,
-                                      out + (lean_x * (x - cx) + lean_z * (z - cz)) / max(size, 0.02) * (out > 0) + shape.r(depth * 0.05) * (scale < 0.95))
+                                      out + (lean_x * (x - cx) + lean_z * (z - cz)) / max(size,
+                                          0.02) * (out > 0) + shape.r(depth * 0.05) * (scale < 0.95))
                                 for x, z in outline]))
     for r0, r1 in zip(rings, rings[1:]):
         shape.bridge(r0, r1, mat)
@@ -272,10 +273,12 @@ def bricks(shape, rect, place, length=0.215, height=0.068, joint=0.009, depth=0.
 
 def tube(shape, points, radius, seg=10, mat=0, rings=None, tint=None, smooth=True, caps=True, vary=0.08, reference=None, flat=1.0):
     """A rod, a pole or a rope through the points: `radius` a number, or a function of the share of the way."""
-    path, share = spline_path([Vector(p) for p in points], rings or max(2, len(points) * 5)) if rings or len(points) > 2 else ([Vector(p) for p in points], [0, 1])
+    path, share = spline_path([Vector(p) for p in points], rings or max(2,
+        len(points) * 5)) if rings or len(points) > 2 else ([Vector(p) for p in points], [0, 1])
     shape.part(tint, smooth=smooth, vary=vary)
     size = radius if callable(radius) else (lambda s: radius)
-    sweep(shape, path, reference or axes(path[0], path[-1])[2], lambda i: oval(size(share[i]), size(share[i]) * flat, seg), mat=mat, cap_start=caps, cap_end=caps)
+    sweep(shape, path, reference or axes(path[0], path[-1])[2], lambda i: oval(size(share[i]), size(share[i]) * flat, seg), mat=mat, cap_start=caps,
+        cap_end=caps)
 
 
 def lathe(shape, profile, matrix=None, seg=28, mat=0, tint=None, smooth=True, vary=0.08, closed=False):
@@ -319,7 +322,8 @@ def plate(shape, outline, thickness, matrix, mat=0, tint=None, vary=0.08, bevel=
             d = max(math.hypot(x - cx, z - cz), 1e-6)
             points.append(matrix @ Vector((cx + (x - cx) * (1 - inset / d), y, cz + (z - cz) * (1 - inset / d))))
         return shape.add(points)
-    rings = [ring(-half, bevel), ring(-half + bevel * 0.7, 0), ring(half - bevel * 0.7, 0), ring(half, bevel)] if bevel else [ring(-half, 0), ring(half, 0)]
+    rings = [ring(-half, bevel), ring(-half + bevel * 0.7, 0), ring(half - bevel * 0.7, 0), ring(half, bevel)] if bevel else [ring(-half, 0),
+        ring(half, 0)]
     shape.face(rings[0][::-1], mat)
     shape.face(rings[-1], mat)
     shape.marks.append((len(shape.f), shape.number, tone + edge, smooth))

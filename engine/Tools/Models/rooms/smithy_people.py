@@ -65,7 +65,8 @@ def smith(room):
     beard = kit2.MB("beard")
     H, lock = study.H, people.woman_head.lock
     down = Vector((0, -0.55, -1)).normalized()
-    for row, (h0, long_, count, reach, off) in enumerate(((0.052, 0.052, 13, 86, 0.004), (0.034, 0.066, 11, 72, 0.010), (0.022, 0.082, 8, 50, 0.014))):
+    for row, (h0, long_, count, reach, off) in enumerate(((0.052, 0.052, 13, 86, 0.004), (0.034, 0.066, 11, 72, 0.010),
+            (0.022, 0.082, 8, 50, 0.014))):
         for i in range(count):
             a = -reach + 2 * reach * i / (count - 1)
             h = h0 + (0.030 if row == 0 else 0.0) * abs(a / reach) ** 2.2
@@ -102,7 +103,8 @@ def smith(room):
     way = (work + Vector((0.09, 0, 0.012)) - grip)
     side_ = Vector((0, 0, 1)).cross(way.normalized()).normalized()
     for s in (1, -1):
-        tube(tongs, [grip - way * 0.30 + Z * (0.018 * s), grip + Z * (0.012 * s), grip + way * 0.62 + Z * (0.006 * s), grip + way * 0.72 - Z * (0.006 * s), grip + way * 1.0 - Z * (0.009 * s)], 0.0085, 8, M["iron"], 18)
+        tube(tongs, [grip - way * 0.30 + Z * (0.018 * s), grip + Z * (0.012 * s), grip + way * 0.62 + Z * (0.006 * s),
+            grip + way * 0.72 - Z * (0.006 * s), grip + way * 1.0 - Z * (0.009 * s)], 0.0085, 8, M["iron"], 18)
     room.put(tongs)
     blade = Shape("work", 1)
     kit.timber(blade, work + Vector((-0.17, 0.0, 0.0)), work + Vector((0.10, 0.0, 0.004)), 0.036, 0.013, mat=M["hot"], bevel=0.004, wobble=0, rings=2)
@@ -141,8 +143,10 @@ def apprentice(room, rope):
     pole = to @ rope
     pose = Pose(hips=(0.0, 0.03, -0.06), hip=(-3, 0, 0), trunk=(9, 2, 0), chest=(2, 2, 0), head=(0, 20, 3),
                 **{"collar.L": (8, 8), "collar.R": (4, 10),
-                   "hand.L": (to @ (rope + Vector((0.00, 0.0, -0.72))), flat @ Vector((0.6, -0.4, -0.8)), flat @ Vector((0.35, 0.05, 0.9)), flat @ Vector((0.0, 0.95, -0.1))),
-                   "hand.R": (to @ (rope + Vector((-0.02, 0.0, -0.98))), flat @ Vector((-0.4, -0.5, -0.9)), flat @ Vector((0.75, 0.05, 0.6)), flat @ Vector((0.35, 0.80, -0.45))),
+                   "hand.L": (to @ (rope + Vector((0.00, 0.0, -0.72))), flat @ Vector((0.6, -0.4, -0.8)), flat @ Vector((0.35, 0.05, 0.9)),
+                       flat @ Vector((0.0, 0.95, -0.1))),
+                   "hand.R": (to @ (rope + Vector((-0.02, 0.0, -0.98))), flat @ Vector((-0.4, -0.5, -0.9)), flat @ Vector((0.75, 0.05, 0.6)),
+                       flat @ Vector((0.35, 0.80, -0.45))),
                    "foot.L": ((0.13, -0.10, 0.09), (0.3, -1, 0), 14), "foot.R": ((-0.12, 0.13, 0.09), (-0.4, -1, 0), -26)})
     bones = p.put(room, pose, room_matrix, "apprentice")
     a, b = ((room_matrix @ p.held(bones, s)).translation for s in ("L", "R"))
@@ -162,7 +166,8 @@ def farmer(room):
     apron = add("farmer-apron", "#f6ead2", "#b7a3a8", figure=1.0)
     shoe = add("farmer-shoe", "#6b4636", "#3c2729", figure=1.0)
     hair = add("farmer-hair", "#b87a40", "#70432f", figure=1.0)
-    hat = [add("hat-straw", "#efd083", "#ad8048", figure=1.0), add("hat-ribbon", "#4a6fa5", "#2b3f72", figure=1.0), add("hat-plait", "#e3bf6c", "#9c7040", figure=1.0)]
+    hat = [add("hat-straw", "#efd083", "#ad8048", figure=1.0), add("hat-ribbon", "#4a6fa5", "#2b3f72", figure=1.0),
+        add("hat-plait", "#e3bf6c", "#9c7040", figure=1.0)]
     p.arms()
     p.trunk(blouse, 1.10, 1.340, 0.008, 30)
     p.along_arm(blouse, 0.0, 0.60, 0.014, lambda t: 0.020 * math.sin(math.pi * min(1, t * 1.05)) ** 0.8 + 0.003 * math.sin(14 * t), closed=True)
@@ -206,7 +211,8 @@ def dog(room):
     dark = add("dog-dark", "#6e452f", "#412a29")
     s = Shape("dog", 1)
     # The body: a bent loaf from the haunch round to the shoulder.
-    path, share = spline_path([Vector(q) for q in ((0.30, 0.05, 0.135), (0.20, 0.13, 0.155), (0.02, 0.17, 0.160), (-0.16, 0.12, 0.150), (-0.27, 0.00, 0.135), (-0.30, -0.10, 0.125))], 34)
+    path, share = spline_path([Vector(q) for q in ((0.30, 0.05, 0.135), (0.20, 0.13, 0.155), (0.02, 0.17, 0.160), (-0.16, 0.12, 0.150),
+        (-0.27, 0.00, 0.135), (-0.30, -0.10, 0.125))], 34)
     girth = Curve1([(0, 0.050), (0.10, 0.100), (0.26, 0.124), (0.50, 0.112), (0.74, 0.124), (0.88, 0.102), (1, 0.074)])
     s.part(0.0, smooth=True)
     sweep(s, path, Z, lambda i: oval(girth(share[i]) * 0.98, girth(share[i]), 26), mat=coat)
@@ -222,7 +228,8 @@ def dog(room):
             root = end - way * 0.006 + Vector((-way.y, way.x, 0)) * aside + Z * 0.012
             tube(s, [root, root - way * 0.030 + Z * 0.016], 0.0024, 6, dark, 6, tint=-0.2)
     # The tail round in front of the haunch.
-    tube(s, [(0.35, 0.07, 0.10), (0.42, -0.04, 0.050), (0.36, -0.17, 0.034), (0.21, -0.225, 0.030), (0.08, -0.215, 0.030)], lambda t: 0.032 * (1 - 0.55 * t) + 0.004, 14, coat, 26, tint=0.0)
+    tube(s, [(0.35, 0.07, 0.10), (0.42, -0.04, 0.050), (0.36, -0.17, 0.034), (0.21, -0.225, 0.030), (0.08, -0.215, 0.030)],
+        lambda t: 0.032 * (1 - 0.55 * t) + 0.004, 14, coat, 26, tint=0.0)
     # The head on the paws: a skull, a muzzle, ears lying down.
     c = Vector((-0.235, -0.175, 0.128))
     s.part(0.0, smooth=True)
@@ -234,12 +241,14 @@ def dog(room):
     ellipsoid(s, c + Vector((0.163, -0.108, -0.040)), X * 0.016, Y * 0.015, Z * 0.013, dark, 12, 7)
     for x, y, lean in ((-0.045, -0.070, -0.5), (0.020, 0.066, 0.5)):
         s.part(0.0, smooth=True)
-        path, share = spline_path([c + Vector((x * 0.6, y * 0.6, 0.062)), c + Vector((x * 1.2, y * 1.25, 0.040)), c + Vector((x * 1.35 + 0.015, y * 1.42, -0.022)), c + Vector((x * 1.2 + 0.03, y * 1.35, -0.066))], 14)
+        path, share = spline_path([c + Vector((x * 0.6, y * 0.6, 0.062)), c + Vector((x * 1.2, y * 1.25, 0.040)),
+            c + Vector((x * 1.35 + 0.015, y * 1.42, -0.022)), c + Vector((x * 1.2 + 0.03, y * 1.35, -0.066))], 14)
         ear = Curve1([(0, 0.022), (0.45, 0.044), (0.8, 0.040), (1, 0.014)])
         sweep(s, path, Vector((x, y, 0.02)), lambda i: oval(0.010, ear(share[i]), 14), mat=dark)
     # Eyes shut, a line each.
     for x, y in ((0.060, -0.066),):
-        tube(s, [c + Vector((x - 0.022, y - 0.008, 0.028)), c + Vector((x - 0.002, y - 0.012, 0.016)), c + Vector((x + 0.020, y - 0.004, 0.018))], 0.0038, 6, dark, 8, tint=-0.3)
+        tube(s, [c + Vector((x - 0.022, y - 0.008, 0.028)), c + Vector((x - 0.002, y - 0.012, 0.016)), c + Vector((x + 0.020, y - 0.004, 0.018))],
+            0.0038, 6, dark, 8, tint=-0.3)
     at = stage_spot(442, 612, 5.45)
     room.put(s, place(at.x, at.y, 0.0, turn=-14, size=1.12))
 

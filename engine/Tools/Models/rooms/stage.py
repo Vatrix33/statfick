@@ -350,4 +350,5 @@ def render(folder, size, samples, parts=("light", "lines")):
         layer.lightgroups.remove(layer.lightgroups[name])
     for name in ("lit", "shade", "aux"):
         layer.aovs.remove(layer.aovs[name])
-    shot([("line-place", "Position"), ("line-turn", "Normal"), ("line-numbers", "numbers")], round(WIDTH * size) * 2, round(HEIGHT * size) * 2, 1, True)
+    shot([("line-place", "Position"), ("line-turn", "Normal"), ("line-numbers", "numbers")], round(WIDTH * size) * 2, round(HEIGHT * size) * 2, 1,
+        True)

@@ -33,7 +33,8 @@ class Room:
         s = Shape(name)
         x0, z0, x1, z1 = rect
         z0 = -0.12 if z0 == 0 else z0                  # down into the ground: no gap over an uneven floor
-        xs = sorted({x0, x1} | {v for h in holes for v in (h[0], h[2]) if x0 < v < x1} | {x0 + step * i for i in range(1, int((x1 - x0) / step) + 1) if x0 + step * i < x1})
+        xs = sorted({x0, x1} | {v for h in holes for v in (h[0], h[2]) if x0 < v < x1} | {x0 + step * i for i in range(1,
+            int((x1 - x0) / step) + 1) if x0 + step * i < x1})
         zs = sorted({z0, z1} | {v for h in holes for v in (h[1], h[3]) if z0 < v < z1})
         s.part(0.0)
         for a, b in zip(xs, xs[1:]):
@@ -64,7 +65,8 @@ class Room:
 
         def high(x, y):
             return sum(math.sin(a * x + b * y + c) for a, b, c in waves) * swell / 3
-        rows = [s.add([(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, high(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny) - swell) for i in range(nx + 1)]) for j in range(ny + 1)]
+        rows = [s.add([(x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, high(x0 + (x1 - x0) * i / nx,
+            y0 + (y1 - y0) * j / ny) - swell) for i in range(nx + 1)]) for j in range(ny + 1)]
         for r0, r1 in zip(rows, rows[1:]):
             s.bridge(r0, r1, mat, closed=False)
         return self.put(s)
@@ -75,7 +77,8 @@ class Room:
         for cell in kit.cells(s.rng, *rect, wide, deep):
             cx, cy = sum(p[0] for p in cell) / len(cell), sum(p[1] for p in cell) / len(cell)
             if keep(cx, cy):
-                stone(s, rounded(cell, 0.018, 0.05), lambda x, y, out: Vector((x, y, out - 0.006)), 0.022 * s.rng.uniform(0.7, 1.4), M.flag, vary=0.12, bulge=0.0, tilt=0.002)
+                stone(s, rounded(cell, 0.018, 0.05), lambda x, y, out: Vector((x, y, out - 0.006)), 0.022 * s.rng.uniform(0.7, 1.4), M.flag,
+                    vary=0.12, bulge=0.0, tilt=0.002)
         return self.put(s)
 
     def joists(self, x0, x1, y0, y1, z, wide=0.13, high=0.17, apart=0.62, seed=0):
@@ -90,7 +93,8 @@ class Room:
         y = y0
         while y < y1:
             wide_ = s.rng.uniform(0.17, 0.26)
-            timber(s, (x0 - 0.3, y + wide_ / 2, z + high + 0.02), (x1 + 0.3, y + wide_ / 2, z + high + 0.02), wide_ - 0.012, 0.03, mat=M.wood, bevel=0.004, vary=0.14)
+            timber(s, (x0 - 0.3, y + wide_ / 2, z + high + 0.02), (x1 + 0.3, y + wide_ / 2, z + high + 0.02), wide_ - 0.012, 0.03, mat=M.wood,
+                bevel=0.004, vary=0.14)
             y += wide_
         self.put(s)
 

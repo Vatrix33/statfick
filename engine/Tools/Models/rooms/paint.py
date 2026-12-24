@@ -102,20 +102,26 @@ def grown(small, shape, k):
 # shadow tones are drawn toward; out: the country's sun and shadow; sky: from the horizon up; air: the shafts' colour and strength.
 HOURS = {
     "day": dict(
-        light={"sky": ("#f1f3f6", 1.05), "day": ("#ffeeb8", 1.70), "fire": ("#ff9a45", 0.50), "iron": ("#ffb052", 0.32), "lamp": ("#ffc66e", 0.12), "fill": ("#ffefd2", 0.58)},
+        light={"sky": ("#f1f3f6", 1.05), "day": ("#ffeeb8", 1.70), "fire": ("#ff9a45", 0.50), "iron": ("#ffb052", 0.32), "lamp": ("#ffc66e", 0.12),
+            "fill": ("#ffefd2", 0.58)},
         amb=("#cdbfc4", 0.40), dim=1.0,
         out=dict(sun="day", **{"from": (-0.62, -0.42, 0.66)}, light=("#fff6da", 1.12), shade=("#b6c6ee", 0.78), haze=("#d5ecf4", 0.72)),
-        sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#ffe6b8", 0.95), beam=0.55, glow=0.62, vignette=0.16),
+        sky=["#d9f2f5", "#a5dcf2", "#6cbdec", "#4aa0e0"], cloud=("#ffffff", "#c9dff2", 0.50), air=("#ffe6b8",
+            0.95), beam=0.55, glow=0.62, vignette=0.16),
     "dusk": dict(
-        light={"sky": ("#ffb07c", 0.62), "dusk": ("#ff9a4a", 1.75), "fire": ("#ff8a3a", 0.86), "iron": ("#ffa748", 0.45), "lamp": ("#ffbf62", 0.50), "fill": ("#c993a8", 0.36)},
+        light={"sky": ("#ffb07c", 0.62), "dusk": ("#ff9a4a", 1.75), "fire": ("#ff8a3a", 0.86), "iron": ("#ffa748", 0.45), "lamp": ("#ffbf62", 0.50),
+            "fill": ("#c993a8", 0.36)},
         amb=("#8f7bb0", 0.36), dim=0.96,
         out=dict(sun="dusk", light=("#ffb268", 1.10), shade=("#8f76b8", 0.66), haze=("#ffc08a", 0.80)),
-        sky=["#ffd08a", "#ff9d6c", "#d9708c", "#7a5aa6"], cloud=("#ffd9a0", "#c0688c", 0.60), air=("#ff9d50", 0.80), beam=0.20, glow=0.95, vignette=0.26),
+        sky=["#ffd08a", "#ff9d6c", "#d9708c", "#7a5aa6"], cloud=("#ffd9a0", "#c0688c", 0.60), air=("#ff9d50",
+            0.80), beam=0.20, glow=0.95, vignette=0.26),
     "night": dict(
-        light={"sky": ("#7f9ae6", 0.34), "moon": ("#9db8ff", 0.72), "fire": ("#ff8432", 1.20), "iron": ("#ffa040", 0.62), "lamp": ("#ffb856", 1.10), "fill": ("#6d74b8", 0.13)},
+        light={"sky": ("#7f9ae6", 0.34), "moon": ("#9db8ff", 0.72), "fire": ("#ff8432", 1.20), "iron": ("#ffa040", 0.62), "lamp": ("#ffb856", 1.10),
+            "fill": ("#6d74b8", 0.13)},
         amb=("#4a4f9a", 0.26), dim=0.92,
         out=dict(sun="moon", light=("#8fa9ea", 0.44), shade=("#4a5aa8", 0.26), haze=("#3e5596", 0.72), pale=0.55, panes="#ffbe62"),
-        sky=["#4c66ac", "#32488c", "#1f2e68", "#141d4a"], cloud=("#6f86c4", "#354a88", 0.35), air=("#a9c0ff", 0.30), beam=0.05, glow=1.25, vignette=0.40),
+        sky=["#4c66ac", "#32488c", "#1f2e68", "#141d4a"], cloud=("#6f86c4", "#354a88", 0.35), air=("#a9c0ff",
+            0.30), beam=0.05, glow=1.25, vignette=0.40),
 }
 
 
@@ -238,7 +244,8 @@ class Room:
             jump = ~other & (gap > 0.035 * nearest) & (nearest < 30)
             shine = glowing[a] | glowing[b] | bare
             deep = np.clip(gap / 0.5, 0, 1)
-            for edge, target, power in ((other & ~shine, strong, 0.72 + 0.28 * deep), ((inner | fold) & ~shine, thin, np.full(gap.shape, 0.55, np.float32)), (jump & ~shine, thin, np.full(gap.shape, 0.9, np.float32))):
+            for edge, target, power in ((other & ~shine, strong, 0.72 + 0.28 * deep), ((inner | fold) & ~shine, thin,
+                    np.full(gap.shape, 0.55, np.float32)), (jump & ~shine, thin, np.full(gap.shape, 0.9, np.float32))):
                 front = far[a] <= far[b]
                 for side, cut in ((a, edge & front), (b, edge & ~front)):
                     target[side] |= cut
@@ -414,7 +421,8 @@ class Room:
             seen = np.zeros(far.shape, np.float32)
             for j, (x0, z0, x1, z1) in enumerate(f["openings"]):
                 soft = 0.015 + 0.012 * back
-                inside = step(x, x0 - soft, x0 + soft) * step(-x, -x1 - soft, -x1 + soft) * step(z, z0 - soft, z0 + soft) * step(-z, -z1 - soft, -z1 + soft)
+                inside = step(x, x0 - soft, x0 + soft) * step(-x, -x1 - soft, -x1 + soft) * step(z, z0 - soft, z0 + soft) * step(-z, -z1 - soft,
+                    -z1 + soft)
                 if j == 1:
                     bars = f["window_bars"]
                     for t in bars["x"]:
@@ -438,7 +446,8 @@ class Room:
             x, y = rng.uniform(300, 1200), rng.uniform(140, 760)
             s = shaft[min(int(y * self.size), self.shape[0] - 1), min(int(x * self.size), self.shape[1] - 1)]
             if s > 0.10:
-                picture = self.dot(picture, x, y, rng.uniform(0.45, 1.15), mix(tint, np.ones(3, np.float32), 0.4), min(0.9, s * 1.6) * rng.uniform(0.4, 1.0))
+                picture = self.dot(picture, x, y, rng.uniform(0.45, 1.15), mix(tint, np.ones(3, np.float32), 0.4),
+                    min(0.9, s * 1.6) * rng.uniform(0.4, 1.0))
         return picture
 
     def sparks(self, picture, name, h):

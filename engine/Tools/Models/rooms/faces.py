@@ -75,7 +75,8 @@ def eye(face, side, f):
             x, z = lid[int(len(lid) * k)]
             stroke(draw, [(x, z), (x + side * 0.0030, z - 0.0036)], 0.0018, line, (0.0, 0.8))
     else:
-        top = curve([at(-wide, -high * 0.15), at(-wide * 0.55, high * 1.15), at(wide * 0.55, high * 1.25 + tilt), at(wide * 1.05, high * 0.10 + tilt)])
+        top = curve([at(-wide, -high * 0.15), at(-wide * 0.55, high * 1.15), at(wide * 0.55, high * 1.25 + tilt),
+            at(wide * 1.05, high * 0.10 + tilt)])
         low = curve([at(-wide, -high * 0.15), at(-wide * 0.5, -high * 1.05), at(wide * 0.6, -high * 1.10), at(wide * 1.05, high * 0.10 + tilt)])
         shape = Image.new("L", face.size, 0)
         ImageDraw.Draw(shape).polygon([px(*p) for p in top + low[::-1]], fill=255)
@@ -115,8 +116,10 @@ def face(f):
     shade = rgb(f["shade"])
     nz = f.get("nose", 1.4425)
     big = f.get("nose_size", 1.0)
-    draw.polygon([px(x * big, nz + z * big) for x, z in ((-0.0052, -0.0005), (-0.0010, 0.0028), (0.0046, 0.0026), (0.0074, -0.0006), (0.0036, -0.0042), (-0.0020, -0.0040))], fill=shade)
-    stroke(draw, curve([(0.0048 * big, nz + 0.022), (0.0062 * big, nz + 0.014), (0.0084 * big, nz + 0.006), (0.0074 * big, nz)]), 0.0020, shade, (0.7, 0.2))
+    draw.polygon([px(x * big, nz + z * big) for x, z in ((-0.0052, -0.0005), (-0.0010, 0.0028), (0.0046, 0.0026), (0.0074, -0.0006),
+        (0.0036, -0.0042), (-0.0020, -0.0040))], fill=shade)
+    stroke(draw, curve([(0.0048 * big, nz + 0.022), (0.0062 * big, nz + 0.014), (0.0084 * big, nz + 0.006), (0.0074 * big, nz)]), 0.0020, shade,
+        (0.7, 0.2))
     mz = f.get("mouth", 1.4205)
     wide, bend = f.get("smile", (0.0145, 0.0035))
     lips = rgb(f.get("lips", "#a5524a"))
@@ -129,7 +132,8 @@ def face(f):
         draw.polygon([px(*p) for p in upper[8:41]] + [px(x, z - 0.0026) for x, z in upper[8:41][::-1]], fill=(255, 250, 244))
         stroke(draw, upper, 0.0024, lips, (0.15, 0.15))
     else:
-        stroke(draw, curve([(-wide, mz + bend), (-wide * 0.4, mz - bend * 0.4), (wide * 0.4, mz - bend * 0.4), (wide, mz + bend)]), 0.0027, lips, (0.2, 0.2))
+        stroke(draw, curve([(-wide, mz + bend), (-wide * 0.4, mz - bend * 0.4), (wide * 0.4, mz - bend * 0.4), (wide, mz + bend)]), 0.0027, lips,
+            (0.2, 0.2))
         stroke(draw, curve([(-0.0050, mz - 0.0082), (-0.0015, mz - 0.0094), (0.0015, mz - 0.0094), (0.0050, mz - 0.0082)]), 0.0018, shade, (0.4, 0.4))
     for x0, z0, x1, z1 in f.get("lines", ()):                                           # an old face's lines, both sides
         for s in (-1, 1):
@@ -142,14 +146,20 @@ def face(f):
 
 FACES = {
     # The smith: weathered, bent on his work, thick brows drawn together.
-    "smith": dict(skin="#eebd98", shade="#c67f66", hair="#5a3a2c", eye=(0.0345, 1.4830, 0.0160, 0.0086), colour=("#4a3426", "#9a6a3e"), brow=(0, 0.0140, 0.0050, 0.0098), tilt=0.0,
-                  lid=0.0042, look=0.0, nose_size=1.35, cheek=("#dc7f66", 0.40), smile=(0.0150, 0.0012), lines=((0.058, 1.492, 0.066, 1.497), (0.058, 1.486, 0.067, 1.485)), cheek_x=0.043),
+    "smith": dict(skin="#eebd98", shade="#c67f66", hair="#5a3a2c", eye=(0.0345, 1.4830, 0.0160, 0.0086), colour=("#4a3426", "#9a6a3e"),
+        brow=(0, 0.0140, 0.0050, 0.0098), tilt=0.0,
+                  lid=0.0042, look=0.0, nose_size=1.35, cheek=("#dc7f66", 0.40), smile=(0.0150, 0.0012), lines=((0.058, 1.492, 0.066, 1.497),
+                      (0.058, 1.486, 0.067, 1.485)), cheek_x=0.043),
     # The apprentice: a boy of fourteen, all eyes.
-    "apprentice": dict(skin="#fbdcc2", shade="#e2a08a", hair="#a2582c", eye=(0.0355, 1.4790, 0.0178, 0.0142), colour=("#2f5a3a", "#78b45c"), brow=(0, 0.0235, 0.0050, 0.0046),
-                       lid=0.0042, iris=0.66, open=0.0062, smile=(0.0120, 0.0040), freckles=((0.026, 1.458), (0.033, 1.4545), (0.040, 1.4585), (0.047, 1.4545)), mouth=1.4215),
+    "apprentice": dict(skin="#fbdcc2", shade="#e2a08a", hair="#a2582c", eye=(0.0355, 1.4790, 0.0178, 0.0142), colour=("#2f5a3a", "#78b45c"),
+        brow=(0, 0.0235, 0.0050, 0.0046),
+                       lid=0.0042, iris=0.66, open=0.0062, smile=(0.0120, 0.0040), freckles=((0.026, 1.458), (0.033, 1.4545), (0.040, 1.4585),
+                           (0.047, 1.4545)), mouth=1.4215),
     # The farmer's wife come for her scythe: a friendly round face.
-    "farmer": dict(skin="#fbdcc4", shade="#e3a18e", hair="#8c5a30", eye=(0.0365, 1.4755, 0.0186, 0.0152), colour=("#33507e", "#7fb0dc"), brow=(0, 0.0270, 0.0055, 0.0032),
-                   lid=0.0042, iris=0.66, look=-0.0028, lashes=True, nose=1.4395, nose_size=0.8, mouth=1.4175, smile=(0.0118, 0.0046), lips="#b4544e", cheek=("#f58f86", 0.50)),
+    "farmer": dict(skin="#fbdcc4", shade="#e3a18e", hair="#8c5a30", eye=(0.0365, 1.4755, 0.0186, 0.0152), colour=("#33507e", "#7fb0dc"),
+        brow=(0, 0.0270, 0.0055, 0.0032),
+                   lid=0.0042, iris=0.66, look=-0.0028, lashes=True, nose=1.4395, nose_size=0.8, mouth=1.4175, smile=(0.0118,
+                       0.0046), lips="#b4544e", cheek=("#f58f86", 0.50)),
 }
 
 

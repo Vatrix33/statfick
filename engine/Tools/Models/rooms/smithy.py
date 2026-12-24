@@ -40,7 +40,8 @@ def shell(room):
     room.backing("lime", lambda x, z, out: back(x, z, out + 0.012), (LEFT, 1.55, RIGHT, 2.95), holes, M.plaster)
     room.backing("wall-left", left, (7.0, 0, WALL, 1.55), [], M.mortar)
     room.backing("lime-left", lambda y, z, out: left(y, z, out + 0.012), (7.0, 1.55, WALL, 2.95), [], M.plaster)
-    room.stones("stones", back, [(LEFT, 0, WINDOW[0] - 0.10, 1.52), (WINDOW[0] - 0.10, 0, WINDOW[2] + 0.10, WINDOW[1] - 0.12), (WINDOW[2] + 0.10, 0, DOOR[0] - 0.14, 1.52),
+    room.stones("stones", back, [(LEFT, 0, WINDOW[0] - 0.10, 1.52), (WINDOW[0] - 0.10, 0, WINDOW[2] + 0.10, WINDOW[1] - 0.12),
+        (WINDOW[2] + 0.10, 0, DOOR[0] - 0.14, 1.52),
                                  (DOOR[2] + 0.14, 0, RIGHT, 1.52)], seed=2)
     room.stones("stones-left", left, [(8.6, 0, WALL - 0.03, 1.52)], seed=3)
     # The frame: a rail on the stones, posts, braces, the plate under the joists.
@@ -130,14 +131,19 @@ def forge(room):
         s.face(s.add([front(a, 0, 0), front(b, 0, 0), front(b, top - 0.06, 0), front(a, top - 0.06, 0)]), M.mortar)
     s.face(s.add([front(cx - 0.36, 0.50, 0), front(cx + 0.36, 0.50, 0), front(cx + 0.36, top - 0.06, 0), front(cx - 0.36, top - 0.06, 0)]), M.mortar)
     for side in (-1, 1):
-        s.face(s.add([Vector((cx + side * half, HEARTH, 0)), Vector((cx + side * half, WALL, 0)), Vector((cx + side * half, WALL, 1.6)), Vector((cx + side * half, HEARTH, 1.6))]), M.mortar)
+        s.face(s.add([Vector((cx + side * half, HEARTH, 0)), Vector((cx + side * half, WALL, 0)), Vector((cx + side * half, WALL, 1.6)),
+            Vector((cx + side * half, HEARTH, 1.6))]), M.mortar)
         s.part(-0.35)
-        s.face(s.add([Vector((cx + side * 0.36, HEARTH, 0)), Vector((cx + side * 0.36, WALL - 0.3, 0)), Vector((cx + side * 0.36, WALL - 0.3, 0.5)), Vector((cx + side * 0.36, HEARTH, 0.5))]), M.mortar)
+        s.face(s.add([Vector((cx + side * 0.36, HEARTH, 0)), Vector((cx + side * 0.36, WALL - 0.3, 0)), Vector((cx + side * 0.36, WALL - 0.3, 0.5)),
+            Vector((cx + side * 0.36, HEARTH, 0.5))]), M.mortar)
     s.part(-0.4)
-    s.face(s.add([Vector((cx - 0.36, WALL - 0.3, 0)), Vector((cx + 0.36, WALL - 0.3, 0)), Vector((cx + 0.36, WALL - 0.3, 0.5)), Vector((cx - 0.36, WALL - 0.3, 0.5))]), M.coal)
-    s.face(s.add([Vector((cx - 0.36, HEARTH, 0.5)), Vector((cx + 0.36, HEARTH, 0.5)), Vector((cx + 0.36, WALL - 0.3, 0.5)), Vector((cx - 0.36, WALL - 0.3, 0.5))]), M.coal)
+    s.face(s.add([Vector((cx - 0.36, WALL - 0.3, 0)), Vector((cx + 0.36, WALL - 0.3, 0)), Vector((cx + 0.36, WALL - 0.3, 0.5)),
+        Vector((cx - 0.36, WALL - 0.3, 0.5))]), M.coal)
+    s.face(s.add([Vector((cx - 0.36, HEARTH, 0.5)), Vector((cx + 0.36, HEARTH, 0.5)), Vector((cx + 0.36, WALL - 0.3, 0.5)),
+        Vector((cx - 0.36, WALL - 0.3, 0.5))]), M.coal)
     room.put(s)
-    room.stones("forge-foot", front, [(cx - half, 0, cx - 0.40, top - 0.07), (cx + 0.40, 0, cx + half, top - 0.07), (cx - 0.40, 0.56, cx + 0.40, top - 0.07)], wide=0.30, tall=0.20, seed=5)
+    room.stones("forge-foot", front, [(cx - half, 0, cx - 0.40, top - 0.07), (cx + 0.40, 0, cx + half, top - 0.07),
+        (cx - 0.40, 0.56, cx + 0.40, top - 0.07)], wide=0.30, tall=0.20, seed=5)
     s = Shape("forge-side", 6)
     bricks(s, (HEARTH, 0.0, WALL, 1.62), lambda y, z, out: Vector((cx + half + out, y, z)), mat=M.brick, depth=0.020)
     room.put(s)
@@ -165,28 +171,34 @@ def forge(room):
         ring = [(cx + (inner + k) * math.cos(a), spring + (rise + k) * math.sin(a)) for k, a in ((0.0, a0), (0.0, a1), (0.125, a1), (0.125, a0))]
         stone(s, rounded(ring, 0.0, 0.010, 2), front, 0.040, M.brick, vary=0.18, bulge=0.0)
     room.put(s)
-    s = Shape("forge-face", 1)                                                                          # the mortar behind the bricks, the vault's inside
+    # the mortar behind the bricks, the vault's inside
+    s = Shape("forge-face", 1)
     n = 24
     lower = [(cx + inner * math.cos(math.pi * i / n), spring + rise * math.sin(math.pi * i / n)) for i in range(n + 1)]
     s.part(0.0)
     for (ax, az), (bx, bz) in zip(lower, lower[1:]):
         s.face(s.add([front(ax, az, 0), front(bx, bz, 0), front(bx, 1.64, 0), front(ax, 1.64, 0)]), M.mortar)
     for side in (-1, 1):
-        s.face(s.add([front(cx + side * inner, top, 0), front(cx + side * half, top, 0), front(cx + side * half, 1.64, 0), front(cx + side * inner, 1.64, 0)]), M.mortar)
+        s.face(s.add([front(cx + side * inner, top, 0), front(cx + side * half, top, 0), front(cx + side * half, 1.64, 0),
+            front(cx + side * inner, 1.64, 0)]), M.mortar)
         s.part(-0.1)
-        s.face(s.add([front(cx + side * inner, top, 0), front(cx + side * inner, spring, 0), Vector((cx + side * inner * 0.9, WALL - 0.12, spring)), Vector((cx + side * inner * 0.9, WALL - 0.12, top))]), M.brick)
+        s.face(s.add([front(cx + side * inner, top, 0), front(cx + side * inner, spring, 0), Vector((cx + side * inner * 0.9, WALL - 0.12, spring)),
+            Vector((cx + side * inner * 0.9, WALL - 0.12, top))]), M.brick)
     s.part(-0.2)
     for (ax, az), (bx, bz) in zip(lower, lower[1:]):
-        s.face(s.add([front(ax, az, 0), front(bx, bz, 0), Vector((cx + (bx - cx) * 0.9, WALL - 0.12, bz)), Vector((cx + (ax - cx) * 0.9, WALL - 0.12, az))]), M.brick)
+        s.face(s.add([front(ax, az, 0), front(bx, bz, 0), Vector((cx + (bx - cx) * 0.9, WALL - 0.12, bz)),
+            Vector((cx + (ax - cx) * 0.9, WALL - 0.12, az))]), M.brick)
     room.put(s)
     s = Shape("forge-back", 1)
     bricks(s, (cx - inner, top, cx + inner, spring + rise), lambda x, z, out: Vector((x, WALL - 0.13 - out, z)), mat=M.brick, depth=0.012, vary=0.2)
     s.part(-0.3)
-    s.face(s.add([Vector((cx - inner, WALL - 0.13, top)), Vector((cx + inner, WALL - 0.13, top)), Vector((cx + inner, WALL - 0.13, 1.6)), Vector((cx - inner, WALL - 0.13, 1.6))]), M.coal)
+    s.face(s.add([Vector((cx - inner, WALL - 0.13, top)), Vector((cx + inner, WALL - 0.13, top)), Vector((cx + inner, WALL - 0.13, 1.6)),
+        Vector((cx - inner, WALL - 0.13, 1.6))]), M.coal)
     room.put(s)
     # The mantel, a beam as thick as a man's thigh, and what stands on it.
     s = Shape("mantel", 1)
-    timber(s, (cx - half - 0.14, HEARTH - 0.07, 1.70), (cx + half + 0.14, HEARTH - 0.07, 1.70), 0.24, 0.17, mat=M.beam, bevel=0.022, wobble=0.008, vary=0.0)
+    timber(s, (cx - half - 0.14, HEARTH - 0.07, 1.70), (cx + half + 0.14, HEARTH - 0.07, 1.70), 0.24, 0.17, mat=M.beam, bevel=0.022, wobble=0.008,
+        vary=0.0)
     for side in (-1, 1):
         x = cx + side * (half - 0.06)
         s.part(0.05)
@@ -242,16 +254,19 @@ def forge(room):
         z = top + 0.015 + 0.085 * (1 - r * r) + s.r(0.012)
         size = s.rng.uniform(0.022, 0.042)
         hot = s.rng.random() < 0.55 * (1.15 - r)
-        block(s, (x, y, z), (size, size * s.rng.uniform(0.7, 1.1), size * s.rng.uniform(0.6, 0.9)), Matrix.Rotation(s.rng.uniform(0, 3), 3, "Z") @ Matrix.Rotation(s.r(0.7), 3, "X"),
+        block(s, (x, y, z), (size, size * s.rng.uniform(0.7, 1.1), size * s.rng.uniform(0.6, 0.9)),
+            Matrix.Rotation(s.rng.uniform(0, 3), 3, "Z") @ Matrix.Rotation(s.r(0.7), 3, "X"),
               M["ember"] if hot else M.coal, bevel=size * 0.22, vary=0.2)
     room.put(s)
     fire = Shape("fire", 1)
     rng = fire.rng
-    for mat, count, tall, wide, y, spread in (("flame-out", 11, 0.42, 0.21, 0.10, 0.50), ("flame-mid", 9, 0.31, 0.155, 0.0, 0.42), ("flame-in", 6, 0.19, 0.115, -0.09, 0.27)):
+    for mat, count, tall, wide, y, spread in (("flame-out", 11, 0.42, 0.21, 0.10, 0.50), ("flame-mid", 9, 0.31, 0.155, 0.0, 0.42),
+            ("flame-in", 6, 0.19, 0.115, -0.09, 0.27)):
         for i in range(count):
             u = (i + 0.5) / count * 2 - 1
             high_ = tall * (1 - 0.50 * u * u) * rng.uniform(0.72, 1.12)
-            tongue = things.flame(high_, wide * rng.uniform(0.85, 1.15), lean=0.05 * u * -1 + rng.uniform(-0.035, 0.035), mat=mat, seed=i * 7 + len(mat), turns=rng.choice((-1, 1)))
+            tongue = things.flame(high_, wide * rng.uniform(0.85, 1.15), lean=0.05 * u * -1 + rng.uniform(-0.035, 0.035), mat=mat,
+                seed=i * 7 + len(mat), turns=rng.choice((-1, 1)))
             fire.take(tongue, place(cx + u * spread, FIRE.y + 0.02 + y + rng.uniform(-0.015, 0.015), top + 0.035))
     room.put(fire, shadow=False)
     # Irons heating in it, their handles out over the hearth's edge.
@@ -297,7 +312,8 @@ def wall_things(room):
         if tool[0] == "tongs":
             room.put(things.tongs(tool[1], tool[2], seed=round(tool[1] * 100)), place(peg, y - 0.070, z - 0.005, roll=tool[3]))
         elif tool[0] == "hammer":
-            room.put(things.hammer(tool[1], (tool[2], 0.050, 0.054), seed=round(tool[1] * 100)), place(peg, y - 0.075, z + 0.035 - tool[1] + 0.02) @ Matrix.Identity(4))
+            room.put(things.hammer(tool[1], (tool[2], 0.050, 0.054), seed=round(tool[1] * 100)),
+                place(peg, y - 0.075, z + 0.035 - tool[1] + 0.02) @ Matrix.Identity(4))
         else:
             room.put(things.horseshoe(tool[1]), place(peg, y - 0.058, z - 0.060))
     room.put(things.heater(0.46, 0.56), place(1.26, WALL - 0.075, 2.02))
@@ -305,7 +321,8 @@ def wall_things(room):
     # The rack behind the smith: what is for sale.
     at = place(1.10, 9.62, 0, turn=-4)
     room.put(things.rack(0.92, 1.16), at)
-    for x, thing, lean in ((-0.38, things.sword(1.04, seed=1), 3), (-0.20, things.sword(0.92, 0.060, 0.18, seed=2, grip=M.red), 2), (0.03, things.mace(0.80), 0),
+    for x, thing, lean in ((-0.38, things.sword(1.04, seed=1), 3), (-0.20, things.sword(0.92, 0.060, 0.18, seed=2, grip=M.red), 2),
+        (0.03, things.mace(0.80), 0),
                            (0.21, things.sword(0.84, 0.066, 0.17, seed=4), 0), (0.38, things.sword(1.02, 0.048, 0.25, seed=3), -3)):
         room.put(thing, at @ place(x, -0.085, 0.175, tip=-3, roll=lean))
     # Right of the door: scythe and fork, a yoke of herbs from the beam, a lantern on a hook.
@@ -331,7 +348,8 @@ def lanterns(room):
     s = Shape("lantern-hooks", 1)
     chain(s, LAMPS[0] + Z * 0.0, (LAMPS[0].x, LAMPS[0].y + 0.08, 2.40), mat=M["iron-dark"])
     x, y, z = LAMPS[1]
-    tube(s, [(x, WALL - 0.10, z + 0.02), (x, y + 0.10, z + 0.06), (x, y, z + 0.03), (x, y - 0.03, z + 0.01), (x, y - 0.01, z - 0.005)], 0.0085, 8, M["iron-dark"], 18)
+    tube(s, [(x, WALL - 0.10, z + 0.02), (x, y + 0.10, z + 0.06), (x, y, z + 0.03), (x, y - 0.03, z + 0.01), (x, y - 0.01, z - 0.005)], 0.0085, 8,
+        M["iron-dark"], 18)
     room.put(s)
 
 
@@ -349,17 +367,20 @@ def floor_things(room):
         a, r = s.rng.uniform(0, 2 * math.pi), math.sqrt(s.rng.random())
         size = s.rng.uniform(0.035, 0.075)
         x, y_ = -4.02 + 0.40 * r * math.cos(a), 8.70 + 0.26 * r * math.sin(a)
-        block(s, (x, y_, 0.02 + 0.22 * (1 - r) + s.r(0.01)), (size, size * 0.9, size * 0.75), Matrix.Rotation(s.rng.uniform(0, 3), 3, "Z") @ Matrix.Rotation(s.r(0.8), 3, "X"),
+        block(s, (x, y_, 0.02 + 0.22 * (1 - r) + s.r(0.01)), (size, size * 0.9, size * 0.75),
+            Matrix.Rotation(s.rng.uniform(0, 3), 3, "Z") @ Matrix.Rotation(s.r(0.8), 3, "X"),
               M.coal, bevel=size * 0.2, vary=0.35, edge=0.25)
     room.put(s)
     # Near the eye: the chopping block with its axe, the logs.
     at = spot(108, 706, 4.40)
     room.put(things.stump(0.215, 0.36), place(at.x, at.y, 0))
-    room.put(things.axe(0.70), place(at.x + 0.03, at.y - 0.03, 0.40) @ Matrix.Rotation(math.radians(-128), 4, "Y") @ Matrix.Translation((0.135, 0, -0.655)))
+    room.put(things.axe(0.70), place(at.x + 0.03, at.y - 0.03, 0.40) @ Matrix.Rotation(math.radians(-128), 4,
+        "Y") @ Matrix.Translation((0.135, 0, -0.655)))
     s = Shape("chips", 5)
     for i in range(38):
         a, r = s.rng.uniform(0, 2 * math.pi), s.rng.uniform(0.26, 0.62)
-        block(s, (at.x + r * math.cos(a), at.y + r * math.sin(a) * 0.9, 0.006), (s.rng.uniform(0.03, 0.08), s.rng.uniform(0.012, 0.03), 0.009), Matrix.Rotation(s.rng.uniform(0, 3), 3, "Z"), M.cut,
+        block(s, (at.x + r * math.cos(a), at.y + r * math.sin(a) * 0.9, 0.006), (s.rng.uniform(0.03, 0.08), s.rng.uniform(0.012, 0.03), 0.009),
+            Matrix.Rotation(s.rng.uniform(0, 3), 3, "Z"), M.cut,
               bevel=0.003, vary=0.15)
     room.put(s)
     at = spot(1100, 716, 4.28)
@@ -370,11 +391,13 @@ def floor_things(room):
             x = at.x + 0.10 + (i + shift) * r * 2.04
             if x > at.x + 1.0:
                 continue
-            room.put(things.log(0.50, r * (0.96 + 0.05 * ((i * 7 + row * 3) % 3)), seed=row * 10 + i), place(x, at.y + 0.02 * ((i + row) % 3), r + row * r * 1.74, roll=(i * 53 + row * 31) % 360))
+            room.put(things.log(0.50, r * (0.96 + 0.05 * ((i * 7 + row * 3) % 3)), seed=row * 10 + i),
+                place(x, at.y + 0.02 * ((i + row) % 3), r + row * r * 1.74, roll=(i * 53 + row * 31) % 360))
     s = Shape("log-stake", 1)
     timber(s, (at.x - 0.01, at.y + 0.12, 0), (at.x - 0.04, at.y + 0.12, 0.74), 0.05, 0.05, up=Y, mat=M.wood)
     room.put(s)
-    for area, count, seed in (((0.4, 3.4, 3.6, 5.6), 90, 1), ((1.6, 6.6, 4.2, 10.0), 90, 2), ((-3.2, 3.2, 0.2, 6.6), 60, 3), ((-1.7, 5.2, -0.3, 6.1), 70, 4)):
+    for area, count, seed in (((0.4, 3.4, 3.6, 5.6), 90, 1), ((1.6, 6.6, 4.2, 10.0), 90, 2), ((-3.2, 3.2, 0.2, 6.6), 60, 3),
+            ((-1.7, 5.2, -0.3, 6.1), 70, 4)):
         room.put(things.straws(area, count, seed), ink=False)
     # A cart wheel waiting for its tyre, and a crate of shoes.
     at = spot(1004, 722, 4.30)
@@ -382,8 +405,9 @@ def floor_things(room):
     at = spot(770, 822, 3.42)
     base = place(at.x, at.y, 0, turn=9)
     room.put(things.crate(), base)
-    for i, (x, y, z, turn, tip, roll) in enumerate(((-0.15, -0.02, 0.235, 14, -62, 20), (-0.02, 0.05, 0.255, -30, -48, -40), (0.13, -0.03, 0.245, 40, -66, 70), (0.05, -0.08, 0.250, 5, -30, 160),
-                                                   (0.17, 0.07, 0.250, -15, -40, 10), (-0.17, 0.09, 0.240, 60, -50, 30))):
+    for i, (x, y, z, turn, tip, roll) in enumerate((
+            (-0.15, -0.02, 0.235, 14, -62, 20), (-0.02, 0.05, 0.255, -30, -48, -40), (0.13, -0.03, 0.245, 40, -66, 70),
+            (0.05, -0.08, 0.250, 5, -30, 160), (0.17, 0.07, 0.250, -15, -40, 10), (-0.17, 0.09, 0.240, 60, -50, 30))):
         room.put(things.horseshoe(0.135, i, M.steel if i % 3 == 0 else None), base @ place(x, y, z, turn, tip, roll))
     room.put(things.horseshoe(0.135, 9), place(at.x - 0.52, at.y - 0.03, 0.010, turn=35, tip=-90))
     room.put(things.tongs(0.40, 0.08, seed=4), place(at.x + 0.46, at.y + 0.16, 0.014, turn=120, tip=-90))
@@ -397,7 +421,9 @@ def outside(room):
     grid = []
     for j in range(rows + 1):
         y = WALL + 0.32 + (150 - WALL) * (j / rows) ** 2.6
-        grid.append(s.add([((-0.9 + 2.1 * i / cols) * y * 0.55 - 2, y, -0.06 + (0.010 * (y - 11) + 0.35 * math.sin(0.21 * y + 5 * (-0.5 + 2.1 * i / cols) / 1.6)) * min(1, (y - WALL) / 20)) for i in range(cols + 1)]))
+        grid.append(s.add([((-0.9 + 2.1 * i / cols) * y * 0.55 - 2, y,
+            -0.06 + (0.010 * (y - 11) + 0.35 * math.sin(0.21 * y + 5 * (-0.5 + 2.1 * i / cols) / 1.6)) * min(1,
+            (y - WALL) / 20)) for i in range(cols + 1)]))
     for r0, r1 in zip(grid, grid[1:]):
         s.bridge(r0, r1, M.meadow, closed=False)
     room.put(s)
@@ -405,8 +431,10 @@ def outside(room):
     s.part(0.0, smooth=True)
     line = [(2.55, WALL + 0.3, 0.75), (2.7, 13, 0.8), (3.5, 17, 0.8), (5.6, 24, 0.85), (6.6, 34, 1.0), (4.0, 50, 1.2), (6.0, 70, 1.4)]
     pts, _ = kit.spline_path([Vector((x, y, 0)) for x, y, _ in line], 40)
-    size, _ = kit.spline_path([Vector((w, 0, 0)) for _, _, w in line], 40) if False else ([Vector((0.8 + 0.6 * i / 39, 0, 0)) for i in range(40)], None)
-    level = lambda x, y: -0.045 + (0.010 * (y - 11) + 0.35 * math.sin(0.21 * y + 5 * ((x + 2) / (y * 0.55) + 0.4) / 1.6)) * min(1, (y - WALL) / 20)      # noqa: E731
+    size, _ = kit.spline_path([Vector((w, 0, 0)) for _, _, w in line], 40) if False else ([Vector((0.8 + 0.6 * i / 39, 0, 0)) for i in range(40)],
+        None)
+    level = lambda x, y: -0.045 + (0.010 * (y - 11) + 0.35 * math.sin(0.21 * y + 5 * ((x + 2) / (y * 0.55) + 0.4) / 1.6)) * min(1,
+        (y - WALL) / 20)      # noqa: E731
     a = s.add([(p.x - w.x, p.y, level(p.x - w.x, p.y) + 0.03) for p, w in zip(pts, size)])
     b = s.add([(p.x + w.x, p.y, level(p.x + w.x, p.y) + 0.03) for p, w in zip(pts, size)])
     s.bridge(a, b, M.path, closed=False)
@@ -425,20 +453,25 @@ def outside(room):
     # The tree: a trunk, boughs, and leaves in clumps, light ones before dark ones.
     base = Vector((8.35, 27.0, level(8.35, 27.0)))
     s = Shape("tree-trunk", 1)
-    tube(s, [base, base + Vector((0.12, 0, 1.2)), base + Vector((-0.05, 0, 2.5)), base + Vector((0.15, 0, 3.8))], lambda t: 0.30 - 0.18 * t, 12, M.trunk, 16)
+    tube(s, [base, base + Vector((0.12, 0, 1.2)), base + Vector((-0.05, 0, 2.5)), base + Vector((0.15, 0, 3.8))], lambda t: 0.30 - 0.18 * t, 12,
+        M.trunk, 16)
     for dx, dz in ((-1.1, 3.2), (1.2, 3.4)):
-        tube(s, [base + Vector((0, 0, 2.0)), base + Vector((dx * 0.5, 0, 2.7)), base + Vector((dx, 0, dz))], lambda t: 0.13 - 0.08 * t, 8, M.trunk, 10)
+        tube(s, [base + Vector((0, 0, 2.0)), base + Vector((dx * 0.5, 0, 2.7)), base + Vector((dx, 0, dz))], lambda t: 0.13 - 0.08 * t, 8, M.trunk,
+            10)
     room.put(s)
     s = Shape("tree-leaves", 6)
     for i in range(46):
         a, r = 2.399 * i, math.sqrt((i + 0.5) / 46)
         x, z = 1.95 * r * math.cos(a), 1.55 * r * math.sin(a)
-        clump(s, base + Vector((x, -0.9 * (1 - r) + s.r(0.2), 3.75 + z)), 0.52 * s.rng.uniform(0.75, 1.15), M.leaves if s.rng.random() < 0.72 else M["leaves-deep"])
+        clump(s, base + Vector((x, -0.9 * (1 - r) + s.r(0.2), 3.75 + z)), 0.52 * s.rng.uniform(0.75, 1.15),
+            M.leaves if s.rng.random() < 0.72 else M["leaves-deep"])
     room.put(s)
     s = Shape("bushes", 7)
-    for x, y, r in ((2.6, 18.9, 0.42), (2.1, 19.0, 0.55), (1.5, 19.1, 0.40), (9.8, 24, 0.9), (8.4, 58, 0.9), (10.6, 60, 1.2), (-8.0, 60, 1.0), (13.4, 61, 1.0), (19, 60, 1.4)):
+    for x, y, r in ((2.6, 18.9, 0.42), (2.1, 19.0, 0.55), (1.5, 19.1, 0.40), (9.8, 24, 0.9), (8.4, 58, 0.9), (10.6, 60, 1.2), (-8.0, 60, 1.0),
+            (13.4, 61, 1.0), (19, 60, 1.4)):
         for k in range(5):
-            clump(s, Vector((x + (k - 2) * r * 0.45, y + 0.1 * k, level(x, min(y, 60)) + r * (0.75 - 0.10 * abs(k - 2)))), r * 0.62, M["leaves-deep"] if k % 2 else M.leaves)
+            clump(s, Vector((x + (k - 2) * r * 0.45, y + 0.1 * k, level(x, min(y, 60)) + r * (0.75 - 0.10 * abs(k - 2)))), r * 0.62,
+                M["leaves-deep"] if k % 2 else M.leaves)
     room.put(s)
     # A cottage over the fields; by night its windows are lit (`facts`, "panes").
     s = Shape("cottage", 1)
@@ -452,13 +485,15 @@ def outside(room):
     for wx in (-1.3, 1.2):
         block(s, (x + wx, y - 0.02, z + 1.2), (0.7, 0.1, 0.8), mat=M.trunk, bevel=0.02)
     room.put(s)
-    for name, mat, y, high, wave, seed in (("hill-near", M.hill, 95, 2.3, 0.075, 1), ("hill-mid", M.hill, 170, 5.6, 0.040, 2), ("hill-far", M["far-hill"], 420, 21, 0.0150, 3)):
+    for name, mat, y, high, wave, seed in (("hill-near", M.hill, 95, 2.3, 0.075, 1), ("hill-mid", M.hill, 170, 5.6, 0.040, 2),
+            ("hill-far", M["far-hill"], 420, 21, 0.0150, 3)):
         s = Shape(name, seed)
         s.part(0.05 * (2 - seed), smooth=True)
         p, q = s.rng.uniform(0, 6), s.rng.uniform(0, 6)
         xs = [y * (-0.30 + 0.95 * i / 110) for i in range(111)]
         tops = [high * (0.62 + 0.26 * math.sin(wave * x + p) + 0.14 * math.sin(wave * 2.7 * x + q)) for x in xs]
-        rings = [s.add([(x, y + (1 - k) * y * 0.10 - 0.1 * y * 0, t * math.sin(k * math.pi / 2)) for x, t in zip(xs, tops)]) for k in (0.0, 0.35, 0.65, 0.85, 1.0)]
+        rings = [s.add([(x, y + (1 - k) * y * 0.10 - 0.1 * y * 0, t * math.sin(k * math.pi / 2)) for x, t in zip(xs, tops)]) for k in (0.0, 0.35,
+            0.65, 0.85, 1.0)]
         # The slope toward us, so that its light changes as it climbs.
         for k, ring in zip((0.0, 0.35, 0.65, 0.85, 1.0), rings):
             for i, index in enumerate(ring):
@@ -480,7 +515,8 @@ def clump(s, centre, radius, mat):
 
 
 def lights():
-    sky = lambda at, toward, size, power: stage.lamp("sky", "AREA", at, power, toward, shape="RECTANGLE", size=size[0], size_y=size[1])      # noqa: E731
+    sky = lambda at, toward, size, power: stage.lamp("sky", "AREA", at, power, toward, shape="RECTANGLE", size=size[0],
+        size_y=size[1])      # noqa: E731
     x0, z0, x1, z1 = DOOR
     sky(((x0 + x1) / 2, WALL + 0.25, 1.05), ((x0 + x1) / 2 - 0.5, 6, 0.6), (1.4, 1.95), 110)
     x0, z0, x1, z1 = WINDOW
@@ -525,6 +561,7 @@ def build(region="oak", people=True):
 
 def facts():
     """What the painter must know of the room's shape: where light comes in and from where, where things glow, smoke and spark."""
-    return {"wall": WALL, "openings": [DOOR, WINDOW], "suns": {k: list(v) for k, v in SUNS.items()}, "window_bars": {"x": [0.5], "z": [0.36, 0.70], "rect": WINDOW, "wide": 0.034},
+    return {"wall": WALL, "openings": [DOOR, WINDOW], "suns": {k: list(v) for k, v in SUNS.items()},
+        "window_bars": {"x": [0.5], "z": [0.36, 0.70], "rect": WINDOW, "wide": 0.034},
             "fire": list(FIRE), "lamps": [[a.x, a.y, a.z - 0.23] for a in LAMPS] + [[FIRE.x + 0.72, HEARTH - 0.12, 1.94]], "work": list(HAMMER_AT),
             "steam": [-0.99, 8.72, 0.90], "moon_from": 0.4, "panes": [[25.0 + wx, 90.0, 2.1] for wx in (-1.3, 1.2)]}
