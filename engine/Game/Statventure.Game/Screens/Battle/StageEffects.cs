@@ -3,6 +3,7 @@ using Statventure.Core;
 using Statventure.Game.Data.Battles;
 using Statventure.Graphics;
 using Statventure.Packs;
+using Statventure.Records;
 using Statventure.Render3D;
 using Statventure.Scene;
 
@@ -215,10 +216,11 @@ sealed class StageEffects : IDisposable
         _leaving.Add(playing);
     }
 
-    void Leave()
+    // (Still, no particle ever comes to its end: they go at once as well.)
+    void Leave(bool still)
     {
         for (var i = _leaving.Count - 1; i >= 0; i--)
-            if (_leaving[i].Spent())
+            if (still || _leaving[i].Spent())
             {
                 _leaving[i].Remove();
                 _leaving.RemoveAt(i);
@@ -249,13 +251,21 @@ sealed class StageEffects : IDisposable
         try
         {
             entry = data.Exists(path) ? data.Load<T>(path) : null;
+            // (A mod's file may hold what can't be shown: a colour that isn't one.)
+            if (entry is not null && RecordChecks.Check(entry).FirstOrDefault() is { } wrong)
+            {
+                entry = null;
+                Unshown($"{path}: {wrong}");
+            }
         }
         catch (DataFileException problem)
         {
-            Log.Warning("Battle", $"an effect isn't shown: {problem.Message}");
+            Unshown(problem.Message);
         }
         return known[path] = entry;
     }
+
+    static void Unshown(string why) => Log.Warning("Battle", $"an effect isn't shown: {why}");
 
     // ---------- The clock ----------
 
@@ -270,7 +280,7 @@ sealed class StageEffects : IDisposable
     /// <summary>Goes on by <paramref name="seconds"/> of the stage's clock; <paramref name="still"/>: nothing may move, only time passes.</summary>
     public void Advance(double seconds, bool still)
     {
-        Leave();
+        Leave(still);
         if (_playing.Count == 0 && !_changed)
             return;
         for (var i = _playing.Count - 1; i >= 0; i--)

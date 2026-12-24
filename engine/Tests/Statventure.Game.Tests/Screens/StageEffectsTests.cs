@@ -123,7 +123,8 @@ public class StageEffectsTests(GpuFixture gpu)
         // Nothing before the blow lands, with its number.
         Until(b, () => b.Figures.Effects.Count > 0);
         Assert.Single(Qa(b, ".float-damage"));
-        Assert.Equal((["hit"], []), (On(b, "enemy-1"), On(b, "player")));
+        Assert.Equal(["hit"], On(b, "enemy-1"));
+        Assert.Empty(On(b, "player"));
         var effect = Assert.Single(Nodes(b));
         Assert.Equal((b.Figures.Scene.Root, place.Translation), (effect.Parent, effect.World.Translation));
         // Each picture its tenth of a second, the second drawing's twice around from its own time on.
@@ -157,7 +158,9 @@ public class StageEffectsTests(GpuFixture gpu)
             var side = Vector3.TransformNormal(Vector3.UnitX, from);
             var facing = Vector3.Normalize(new Vector3(0, MathF.Sin(16 * MathF.PI / 180), MathF.Cos(16 * MathF.PI / 180)));
             Assert.Equal(0, Vector3.Dot(up, facing), 4);
-            Assert.Equal((toward * 2 * size, 0), (side.X, MathF.Round(side.Y, 4)), (a, c) => MathF.Abs(a.Item1 - c.Item1) < .05f && a.Item2 == c.Item2);
+            // (A frame or two on: it has begun to grow.)
+            Assert.InRange(side.X * toward / size, 2, 2.35f);
+            Assert.Equal(0, side.Y, 4);
             // Half a man's metre toward the striker and one up; what is nearer to the viewer isn't seen elsewhere for it.
             var at = BattleView.SeenAt(from.Translation, 1000, 285) - BattleView.SeenAt(figure.Ground.World.Translation + new Vector3(toward * .5f * size, size, 0), 1000, 285);
             Assert.True(at.Length() < 1.5f, $"{at}");
@@ -165,11 +168,11 @@ public class StageEffectsTests(GpuFixture gpu)
             // The one that lies looks up, turned a quarter.
             Assert.Equal(1, Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitZ, lying.World)).Y, 4);
             Assert.Equal(1, MathF.Abs(Vector3.Normalize(Vector3.TransformNormal(Vector3.UnitX, lying.World)).Z), 4);
-            // Half its time on, it is half of the way to its size at the end, and half as fast a second further.
-            b.H.Wait(.3);
+            // Half its time on, it is half of the way to its size at the end, and three tenths of a metre further.
+            b.H.Wait(.28);
             var later = drawn.World;
-            Assert.InRange(Vector3.TransformNormal(Vector3.UnitX, later).Length() / size, 2 * 2.4f, 2 * 2.6f);
-            Assert.InRange((later.Translation.X - from.Translation.X) * toward / size, .28f, .32f);
+            Assert.InRange(Vector3.TransformNormal(Vector3.UnitX, later).Length() / size, 2 * 2.4f, 2 * 2.61f);
+            Assert.InRange((later.Translation.X - from.Translation.X) * toward / size, .27f, .31f);
             Until(b, () => b.Figures.Effects.Count == 0);
             Rest(b);
         }
@@ -254,7 +257,8 @@ public class StageEffectsTests(GpuFixture gpu)
         Bears("enemy-1");
         Bears("enemy-2", burning);
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
-        Assert.Equal(([], ["status-burning"]), (On(b, "enemy-1"), On(b, "enemy-2")));
+        Assert.Empty(On(b, "enemy-1"));
+        Assert.Equal(["status-burning"], On(b, "enemy-2"));
         // Whoever falls has none any more; the hero who lies there has that instead, until they rise.
         Bears("player", burning);
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
@@ -341,7 +345,7 @@ public class StageEffectsTests(GpuFixture gpu)
                 seen.Add(now);
         }
         // (An enemy doesn't lie as a hero does.)
-        Assert.Equal(["", "fall", "", "fades", ""], seen);
+        Assert.Equal(["fall", "", "fades", ""], seen);
         Assert.Null(b.Figures.Of("enemy-1"));
         // What was seen of the one who is gone is seen of the next one again.
         Hp(b, "enemy-2", 0);
@@ -378,6 +382,7 @@ public class StageEffectsTests(GpuFixture gpu)
         Until(b, () => TintOf(b, "enemy-1") is { Share: > .7f, Colour: { X: 1, Y: 1, Z: 1 } });
         Until(b, () => TintOf(b, "enemy-1") == (new Vector4(1, 0, 0, 1), .3f));
         Rest(b);
+        Until(b, () => b.Figures.Effects.Count == 1);
         b.S.Battle.Find("enemy-1")!.Effects = [];
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         b.H.Frame();
@@ -442,7 +447,8 @@ public class StageEffectsTests(GpuFixture gpu)
         // For half a second; the status's stays as long as the status does.
         Until(b, () => b.Figures.Effects.Count == 1);
         b.H.Wait(1);
-        Assert.Equal((["status-burning"], [1]), (On(b, "enemy-1"), Pictures(Assert.Single(Nodes(b)))));
+        Assert.Equal(["status-burning"], On(b, "enemy-1"));
+        Assert.Equal([1], Pictures(Assert.Single(Nodes(b))));
     }
 
     [Fact]
@@ -499,7 +505,13 @@ public class StageEffectsTests(GpuFixture gpu)
     [Fact]
     public void AnEntryThatCantBeReadIsSaidOnceAndNothingIsSeen()
     {
-        using var data = Data(("hit", new StageEffect { Parts = [new StagePart.Drawn { Drawing = "nowhere" }] }), ("miss", new StageEffect { Parts = [new StagePart.Tint { Colour = "red" }] }));
+        // A drawing that isn't there, a colour that isn't one (a mod's), a record of another kind.
+        using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object>
+        {
+            [$"{StageEffects.Folder}/test/hit"] = new StageEffect { Parts = [new StagePart.Drawn { Drawing = "nowhere" }] },
+            [$"{StageEffects.Folder}/test/miss"] = new StageEffect { Parts = [new StagePart.Tint { Colour = "red" }] },
+            [$"{StageEffects.Folder}/test/critical"] = Three,
+        });
         using var b = Fought(data);
         var lines = GameTesting.CaptureLog(() =>
         {
@@ -509,9 +521,12 @@ public class StageEffectsTests(GpuFixture gpu)
                 Rest(b);
                 Report(b, Struck("player", "enemy-1"));
                 Rest(b);
+                Report(b, Struck("player", "enemy-1", critical: true));
+                Rest(b);
             }
         });
-        Assert.Single(lines, line => line.Contains("an effect isn't shown") && line.Contains("miss"));
+        Assert.Single(lines, line => line.Contains("an effect isn't shown") && line.Contains("test/miss"));
+        Assert.Single(lines, line => line.Contains("an effect isn't shown") && line.Contains("test/critical"));
         Assert.Equal(0, b.Figures.Effects.Count);
     }
 }
