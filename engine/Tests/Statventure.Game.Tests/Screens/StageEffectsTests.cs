@@ -269,8 +269,10 @@ public class StageEffectsTests(GpuFixture gpu)
         Rest(b);
         Assert.Equal(["status-burning", "status-soaked"], On(b, "enemy-1"));
         Bears("enemy-1", Status("soaked"));
-        Report(b, new EffectEnded("enemy-1", burning));
-        Until(b, () => On(b, "enemy-1") is ["status-soaked"]);
+        Report(b, [new EffectEnded("enemy-1", burning), .. Struck("player", "enemy-2")]);
+        Until(b, () => !On(b, "enemy-1").Contains("status-burning"));
+        Assert.Equal(["status-soaked"], On(b, "enemy-1"));
+        Assert.False(b.Stage.Idle);
         Rest(b);
         Assert.Equal(["status-soaked"], On(b, "enemy-1"));
         // What the battle knows counts at rest, whatever was reported.
@@ -374,7 +376,7 @@ public class StageEffectsTests(GpuFixture gpu)
     [Fact]
     public void WhoeverFallsAndFadesIsSeenToOnce()
     {
-        using var data = Data(("fall", Once(Seen())), ("fades", Once(Seen(every: .05), new StagePart.Sparks { Effect = Dust, Burst = 3 })), ("lies", Again(1, Seen())));
+        using var data = Data(("fall", Once(Seen())), ("fades", Once(Seen(every: .05), new StagePart.Sparks { Effect = Dust with { Life = 3 }, Burst = 3 })), ("lies", Again(1, Seen())));
         using var b = Fought(data);
         Hp(b, "enemy-1", 0);
         Report(b, new Fell("enemy-1", "player"));
@@ -399,6 +401,7 @@ public class StageEffectsTests(GpuFixture gpu)
         Assert.Equal(b.Figures.Scene!.View.Particles, b.Figures.Rest!.Particles);
         Until(b, () => b.Figures.Of("enemy-2") is null);
         b.H.Frame();
+        Assert.NotEmpty(b.Figures.Scene.View.Particles);
         Assert.Empty(b.Figures.Rest!.Particles);
     }
 
