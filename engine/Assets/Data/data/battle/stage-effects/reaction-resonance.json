@@ -1,0 +1,114 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1,
+    "battle.stage-part.sparks": 1,
+    "particle.effect": 1,
+    "particle.shape": 1,
+    "particle.spawn": 1,
+    "particle.range": 1,
+    "particle.shard": 1,
+    "particle.sphere": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "rings",
+      "every": 0.09,
+      "size": 2.6,
+      "place": [
+        0,
+        1.2,
+        -0.5
+      ],
+      "colours": {
+        "steel": "#8fb0c6",
+        "light": "#e6f1f7"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.12,
+      "colour": "#e6f1f7",
+      "share": 0.85,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.12,
+      "lasts": 0.15,
+      "colour": "#8fb0c6",
+      "share": 0.35,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.27,
+      "lasts": 0.12,
+      "colour": "#e6f1f7",
+      "share": 0.75,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0.39,
+      "lasts": 0.15,
+      "colour": "#8fb0c6",
+      "share": 0.3,
+      "eases": 0
+    },
+    {
+      "$type": "battle.stage-part.sparks",
+      "at": 0,
+      "effect": {
+        "shape": {
+          "$type": "particle.shard",
+          "width": 0.4
+        },
+        "startColor": "#ffffff",
+        "endColor": "#8fb0c6",
+        "life": {
+          "min": 0.3,
+          "max": 0.55
+        },
+        "size": {
+          "min": 0.07,
+          "max": 0.13
+        },
+        "speed": {
+          "min": 2,
+          "max": 3.6
+        },
+        "spawn": {
+          "$type": "particle.sphere",
+          "radius": 0.4
+        },
+        "fadeOut": 0.4,
+        "outlineWidth": 1.4,
+        "angle": {
+          "min": 0,
+          "max": 360
+        },
+        "spin": {
+          "min": -300,
+          "max": 300
+        }
+      },
+      "burst": 10,
+      "rate": 0,
+      "lasts": 0,
+      "place": [
+        0,
+        1.05,
+        0.9
+      ]
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.28,
+  "stillFor": 0.6
+}

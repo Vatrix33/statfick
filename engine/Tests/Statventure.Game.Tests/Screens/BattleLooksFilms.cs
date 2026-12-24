@@ -22,7 +22,7 @@ namespace Statventure.Game.Tests;
 /// from the development folder, so a change there needs no build.
 /// </summary>
 [Collection("GPU")]
-public class BattleLooksFilms(GpuFixture gpu)
+public partial class BattleLooksFilms(GpuFixture gpu)
 {
     static readonly Weapon Longsword = new("Longsword", "melee", 1, null);
 
@@ -81,24 +81,41 @@ public class BattleLooksFilms(GpuFixture gpu)
             b.H.Frame();
     }
 
-    [Fact]
-    public void Taken()
+    /// <summary>A dark stage, as a region's will be: a night sky and dark grass.</summary>
+    static void Night(StagedBattle b)
     {
-        if (Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS") is not { Length: > 0 } folder || Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_ONLY") == "costs")
-            return;
-        var only = Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_ONLY") ?? ".";
-        var films = Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_STILLS") is null;
-        using var data = new LiveViewData(shipped: true);
-        using var files = Data();
+        b.H.Document.QuerySelector(".battle-scenery")!.SetStyle("background", "linear-gradient(#12182a, #3d4a68 47%)");
+        b.Figures.Scene!.Root.Child("ground")!.Attachments.OfType<ModelInstance>().Single().Palette = new Palette(new Dictionary<string, string> { ["grass"] = "#2c3d38" });
+    }
 
-        // A sample: from when to when it is filmed and every how many of the sixty frames a second, the moment of its still (seconds after the first thing is seen), and what happens at which second.
-        void Sample(string name, double from, double lasts, int step, double still, Cut cut, Action<StagedBattle> before, GameTheme theme, params (double At, Action<StagedBattle> Does)[] happens)
+    /// <summary>Where the samples go and which are wanted; the data they are made of.</summary>
+    sealed class Studio(GpuDevice device, string folder) : IDisposable
+    {
+        readonly LiveViewData _data = new(shipped: true);
+        readonly VirtualFileSystem _files = Data();
+        readonly string _only = Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_ONLY") ?? ".";
+
+        public string Folder => folder;
+
+        /// <summary>Films and stills; else stills alone.</summary>
+        public bool Films { get; set; } = Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_STILLS") is null;
+
+        public bool Wants(string name) => Regex.IsMatch(name, _only);
+
+        public StagedBattle Stage(float scale = 1, (int Width, int Height)? window = null) =>
+            new(device, (window ?? Window).Width, (window ?? Window).Height, GameTheme.Dark, data: _data, files: _files, scale: scale);
+
+        /// <summary>
+        /// A sample: from when to when it is filmed and every how many of the sixty frames a second, the moment of its still (seconds after the first thing is seen), and
+        /// what happens at which second.
+        /// </summary>
+        public void Sample(string name, double from, double lasts, int step, double still, Cut cut, Action<StagedBattle> before, params (double At, Action<StagedBattle> Does)[] happens)
         {
-            if (!Regex.IsMatch(name, only))
+            if (!Wants(name))
                 return;
-            foreach (var scale in films ? new[] { 1, 2 } : [2])
+            foreach (var scale in Films ? new[] { 1, 2 } : [2])
             {
-                using var b = new StagedBattle(gpu.Device, Window.Width, Window.Height, theme, data: data, files: files, scale: scale);
+                using var b = Stage(scale);
                 b.Fight(0, 1);
                 before(b);
                 Rest(b);
@@ -131,15 +148,31 @@ public class BattleLooksFilms(GpuFixture gpu)
             }
         }
 
+        public void Dispose()
+        {
+            _files.Dispose();
+            _data.Dispose();
+        }
+    }
+
+    static void Lose(StagedBattle b, double amount) => ElementScenes.Hurt(b.S.Battle.Find("enemy-1")!, b.S.Battle.Find("enemy-1")!.Sheet.Hp - amount);
+
+    /// <summary>The hero's sword hits the enemy.</summary>
+    static void Hurt(StagedBattle b, double amount, bool critical)
+    {
+        Lose(b, amount);
+        Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Longsword, false, critical),
+            new HpLost("enemy-1", amount, 0, null, new Cause(CauseKind.Item, "longsword", "Longsword"), "player"));
+    }
+
+    [Fact]
+    public void Taken()
+    {
+        if (Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS") is not { Length: > 0 } folder || Environment.GetEnvironmentVariable("STATVENTURE_BATTLE_LOOKS_ONLY") == "costs")
+            return;
+        using var studio = new Studio(gpu.Device, folder);
         var two = new Cut(215, 130, 540, 380);
         var foe = new Cut(400, 150, 390, 330);
-        void Lose(StagedBattle b, double amount) => ElementScenes.Hurt(b.S.Battle.Find("enemy-1")!, b.S.Battle.Find("enemy-1")!.Sheet.Hp - amount);
-        void Hurt(StagedBattle b, double amount, bool critical)
-        {
-            Lose(b, amount);
-            Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeLanded("player", "enemy-1", Longsword, false, critical),
-                new HpLost("enemy-1", amount, 0, null, new Cause(CauseKind.Item, "longsword", "Longsword"), "player"));
-        }
         void Nothing(StagedBattle b) { }
         var burning = new TimedEffect("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []));
         void Burn(StagedBattle b)
@@ -151,12 +184,6 @@ public class BattleLooksFilms(GpuFixture gpu)
         {
             Lose(b, 14);
             Report(b, new HpLost("enemy-1", 14, 0, "fire", new Cause(CauseKind.Effect, "status:burning", "Burning"), null));
-        }
-        // (A dark stage, as a region's will be: a night sky and dark grass.)
-        void Night(StagedBattle b)
-        {
-            b.H.Document.QuerySelector(".battle-scenery")!.SetStyle("background", "linear-gradient(#12182a, #3d4a68 47%)");
-            b.Figures.Scene!.Root.Child("ground")!.Attachments.OfType<ModelInstance>().Single().Palette = new Palette(new Dictionary<string, string> { ["grass"] = "#2c3d38" });
         }
         void Steam(StagedBattle b)
         {
@@ -178,21 +205,21 @@ public class BattleLooksFilms(GpuFixture gpu)
                 new HpLost("player", 61, 0, null, new Cause(CauseKind.Item, "longsword", "Longsword"), "enemy-1"), new Fell("player", "enemy-1"));
         }
 
-        Sample("1-hit", .1, 2, 2, .1, two, Nothing, GameTheme.Dark, (.1, b => Hurt(b, 46, false)));
-        Sample("2-critical", .1, 2.2, 2, .12, two, Nothing, GameTheme.Dark, (.1, b => Hurt(b, 118, true)));
-        Sample("3-miss", .1, 2, 2, .1, two, Nothing, GameTheme.Dark, (.1, b => Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Longsword, false))));
-        Sample("4-burning", .1, 2.6, 3, 1.1, foe, Nothing, GameTheme.Dark, (.2, Burn), (1.5, Smoulder));
-        Sample("5-steam", .1, 2.3, 2, .4, two, Burn, GameTheme.Dark, (.1, b => b.Figures.Of("player")!.Moves.Play(BattleMove.Cast)), (.65, Steam));
-        Sample("6-fall", .5, 3.5, 3, .95, two, Nothing, GameTheme.Dark, (.1, Kill));
-        Sample("7-lies", .5, 2.8, 3, 1.8, new(130, 130, 540, 380), Nothing, GameTheme.Dark, (.1, Fall));
+        studio.Sample("1-hit", .1, 2, 2, .1, two, Nothing, (.1, b => Hurt(b, 46, false)));
+        studio.Sample("2-critical", .1, 2.2, 2, .12, two, Nothing, (.1, b => Hurt(b, 118, true)));
+        studio.Sample("3-miss", .1, 2, 2, .1, two, Nothing, (.1, b => Report(b, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Longsword, false))));
+        studio.Sample("4-burning", .1, 2.6, 3, 1.1, foe, Nothing, (.2, Burn), (1.5, Smoulder));
+        studio.Sample("5-steam", .1, 2.3, 2, .4, two, Burn, (.1, b => b.Figures.Of("player")!.Moves.Play(BattleMove.Cast)), (.65, Steam));
+        studio.Sample("6-fall", .5, 3.5, 3, .95, two, Nothing, (.1, Kill));
+        studio.Sample("7-lies", .5, 2.8, 3, 1.8, new(130, 130, 540, 380), Nothing, (.1, Fall));
         // Stills alone: a dark stage, a blow without movement, the icon over a fighter at two of the interface's scales.
-        films = false;
-        Sample("4-night", 0, 3.2, 2, 1.1, foe, Night, GameTheme.Dark, (.3, Burn), (1.9, Smoulder));
-        Sample("8-calm", 0, 1, 2, .1, two, b => b.H.Document.Styles.SetEnvironment(b.H.Document.Styles.Environment with { ReducedMotion = true }), GameTheme.Dark, (.1, b => Hurt(b, 46, false)));
+        studio.Films = false;
+        studio.Sample("4-night", 0, 3.2, 2, 1.1, foe, Night, (.3, Burn), (1.9, Smoulder));
+        studio.Sample("8-calm", 0, 1, 2, .1, two, b => b.H.Document.Styles.SetEnvironment(b.H.Document.Styles.Environment with { ReducedMotion = true }), (.1, b => Hurt(b, 46, false)));
         foreach (var scale in new[] { 1, 1.65f })
-            if (Regex.IsMatch("icon", only))
+            if (studio.Wants("icon"))
             {
-                using var b = new StagedBattle(gpu.Device, Window.Width, Window.Height, GameTheme.Dark, data: data, files: files, scale: scale);
+                using var b = studio.Stage(scale);
                 b.Fight(0, 1);
                 Burn(b);
                 Rest(b);
@@ -204,7 +231,7 @@ public class BattleLooksFilms(GpuFixture gpu)
             }
     }
 
-    /// <summary>What sixteen fighters who all burn cost a frame, beside nobody burning: written to <c>costs.txt</c> in the same folder.</summary>
+    /// <summary>What sixteen fighters cost a frame who all burn, or bear four statuses each, beside none: written to <c>costs.txt</c> in the same folder.</summary>
     [Fact]
     public void Costs()
     {
@@ -212,18 +239,19 @@ public class BattleLooksFilms(GpuFixture gpu)
             return;
         using var data = new LiveViewData(shipped: true);
         using var files = Data();
-        var burning = new TimedEffect("status:burning", "Burning", new BattleEffect.Status("burning", BattleElementsRecordTests.Game.Statuses["burning"], 1, 1, 0, []));
+        // (Every status but the good one and the frozen, whose bearers are few.)
+        string[] each = [.. BattleElementsRecordTests.Game.Statuses.Keys.Except(["blessed", "frozen"])];
         List<string> lines = [];
         using var b = new StagedBattle(gpu.Device, 1440, 950, data: data, files: files);
         b.Fight(7, 8);
         Rest(b);
-        foreach (var burn in new[] { false, true, false, true, false, true })
+        foreach (var (what, many) in Enumerable.Repeat(new[] { ("none", 0), ("burning", 1), ("four", 4) }, 3).SelectMany(round => round))
         {
             foreach (var fighter in b.S.Battle.Fighters)
                 fighter.Effects = [];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
-            foreach (var fighter in b.S.Battle.Fighters)
-                fighter.Effects = burn ? [burning] : [];
+            foreach (var (i, fighter) in b.S.Battle.Fighters.Index())
+                fighter.Effects = [.. Enumerable.Range(0, many).Select(k => Bears(many == 1 ? "burning" : each[(i + k * 3) % each.Length]))];
             b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
             b.H.Wait(1.5);
             var (own, scene, drawn) = (new List<double>(), new List<double>(), new List<double>());
@@ -249,7 +277,7 @@ public class BattleLooksFilms(GpuFixture gpu)
             }
             static double Middle(List<double> of) => of.Order().ElementAt(of.Count / 2);
             lines.Add(string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{(burn ? "burning" : "none"),-7} {b.Figures.Effects.Count} seen: its own {Middle(own):0.000} ms and {garbage / 60} bytes, the scene {Middle(scene):0.0} ms, drawn {Middle(drawn):0} ms, {b.Figures.Scene!.View.Items.Count} items"));
+                $"{what,-7} {b.Figures.Effects.Count} seen: its own {Middle(own):0.000} ms and {garbage / 60} bytes, the scene {Middle(scene):0.0} ms, drawn {Middle(drawn):0} ms, {b.Figures.Scene!.View.Items.Count} items"));
         }
         File.WriteAllLines(Path.Combine(folder, "costs.txt"), lines);
     }

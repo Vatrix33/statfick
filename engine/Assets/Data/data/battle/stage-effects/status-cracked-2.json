@@ -1,0 +1,32 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "cracks",
+      "every": 0.14,
+      "size": 0.46,
+      "place": [
+        0.06,
+        0.5,
+        0.88
+      ],
+      "angle": 20,
+      "rounds": 2,
+      "colours": {
+        "edge": "#d5c4b0",
+        "crack": "#2a1a14",
+        "stone": "#a8713f"
+      },
+      "ink": false
+    }
+  ],
+  "repeats": 1.12,
+  "stillAt": 0,
+  "stillFor": 0
+}

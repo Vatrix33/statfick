@@ -1,0 +1,55 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-icon": 1,
+    "battle.stage-part.drawn": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "roots-grow",
+      "every": 0.08,
+      "size": 1.0,
+      "place": [
+        0,
+        0.47,
+        0.5
+      ],
+      "colours": {
+        "bark": "#5b4327",
+        "moss": "#7fb04a"
+      }
+    },
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0.24,
+      "drawing": "roots",
+      "every": 0.6,
+      "size": 1.0,
+      "place": [
+        0,
+        0.47,
+        0.5
+      ],
+      "colours": {
+        "bark": "#5b4327",
+        "moss": "#7fb04a",
+        "leaf": "#2f6b3c"
+      }
+    }
+  ],
+  "repeats": 1.44,
+  "stillAt": 0.3,
+  "stillFor": 0,
+  "repeatsFrom": 0.24,
+  "icon": {
+    "drawing": "icon-rooted",
+    "colours": {
+      "back": "#f3e6c4",
+      "bark": "#2f6b3c",
+      "leaf": "#7fb04a"
+    }
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "$types": {
+    "battle.stage-effect": 1,
+    "battle.stage-part": 1,
+    "battle.stage-part.drawn": 1,
+    "battle.stage-part.tint": 1
+  },
+  "parts": [
+    {
+      "$type": "battle.stage-part.drawn",
+      "at": 0,
+      "drawing": "spurt",
+      "every": 0.07,
+      "size": 1.5,
+      "place": [
+        -0.02,
+        1.1,
+        0.6
+      ],
+      "colours": {
+        "blood": "#d2163a"
+      }
+    },
+    {
+      "$type": "battle.stage-part.tint",
+      "at": 0,
+      "lasts": 0.25,
+      "colour": "#d2163a",
+      "share": 0.6,
+      "eases": 0.3
+    }
+  ],
+  "repeats": 0,
+  "stillAt": 0.08,
+  "stillFor": 0.5
+}

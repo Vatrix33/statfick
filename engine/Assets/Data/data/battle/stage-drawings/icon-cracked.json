@@ -1,0 +1,25 @@
+{
+  "$types": {
+    "battle.stage-drawing": 1,
+    "battle.stage-picture": 1,
+    "battle.stage-shape": 1
+  },
+  "pictures": [
+    {
+      "shapes": [
+        {
+          "colour": "back",
+          "outline": "M0 -49 A49 49 0 1 1 0 49 A49 49 0 1 1 0 -49 Z"
+        },
+        {
+          "colour": "stone",
+          "outline": "M-28 -28 L0 -38 L28 -28 L27 6 L0 38 L-27 6 Z"
+        },
+        {
+          "colour": "back",
+          "outline": "M2.1 -42.2 L-11.5 -16.6 L4.5 -3.1 L-12.5 13.4 L-1.1 41.8 L7.1 38.2 L-3.5 14.6 L13.5 -2.9 L-2.5 -17.4 L9.9 -37.8 Z"
+        }
+      ]
+    }
+  ]
+}
