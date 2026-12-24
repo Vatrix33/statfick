@@ -699,14 +699,13 @@ public class ApothecaryScreenTests
     {
         using var w = Window(Mint, Berry, Reed);
         w.OpenApothecary("brewing");
-        // The menu's button takes on its colours in a moment.
+        Assert.Equal((0.45f, 0.45f, 1f), (Shows(Brew), Shows(Clear), Shows(Herb(Reed))));
+        w.Click(Use(Health));
+        Assert.Equal((1f, 1f, 0.45f), (Shows(Brew), Shows(Clear), Shows(Herb(Reed))));
+        // The pointer has left the menus, and their colours change in a moment.
         w.H.Wait(1);
         Assert.Equal(Dress("#apothecary-brewing-mode"), Dress(Brew));
         Assert.Equal(Dress("#apothecary-sell-mode"), Dress(Clear));
-        Assert.Equal((0.45f, 0.45f, 1f), (Shows(Brew), Shows(Clear), Shows(Herb(Reed))));
-        w.Click(Use(Health));
-        w.H.Wait(1);
-        Assert.Equal((1f, 1f, 0.45f), (Shows(Brew), Shows(Clear), Shows(Herb(Reed))));
 
         (Color, Color) Dress(string selector) => (w.Q(selector).Style!.Color, w.Q(selector).Style!.BackgroundColor);
         float Shows(string selector) => w.Q(selector).Style!.Opacity;
