@@ -40,7 +40,7 @@ static class TestEnemies
             },
         }, new FighterTraits { NaturalWeapon = claws });
 
-    /// <summary><paramref name="count"/> of <paramref name="enemy"/> as fighters: "Goblin", or "Goblin 1", "Goblin 2" …</summary>
+    /// <summary><paramref name="count"/> of <paramref name="enemy"/> as fighters, all of one name: the battle numbers them (GM5-133).</summary>
     public static IEnumerable<Fighter> Fighters(TestEnemy enemy, int count) => Enumerable.Range(1, count).Select(number =>
-        new Fighter($"enemy-{number}", count > 1 ? $"{enemy.Name} {number}" : enemy.Name, BattleSide.Enemies, enemy.Sheet) { Traits = enemy.Traits });
+        new Fighter($"enemy-{number}", enemy.Name, BattleSide.Enemies, enemy.Sheet) { Traits = enemy.Traits });
 }

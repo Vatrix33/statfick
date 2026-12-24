@@ -242,7 +242,7 @@ public class BattleStageTests
     {
         using var s = Opened();
         s.H.Document.SetViewport(1280, 720);
-        s.Fight([s.Mira(), .. Enumerable.Range(1, 13).Select(i => Enemy(i, $"Highway Bandit {i}"))]);
+        s.Fight([s.Mira(), .. Enumerable.Range(1, 13).Select(i => Enemy(i, "Highway Bandit"))]);
         s.Until("player");
         Rest(s);
         s.H.Move(default);
@@ -287,7 +287,7 @@ public class BattleStageTests
         // One fewer has room: every name, as ever. (The fallen keep their places: nobody's name comes back in the middle of a fight.)
         using var fewer = Opened();
         fewer.H.Document.SetViewport(1280, 720);
-        fewer.Fight(Enumerable.Range(1, 12).Select(i => Enemy(i, $"Highway Bandit {i}")));
+        fewer.Fight(Enumerable.Range(1, 12).Select(i => Enemy(i, "Highway Bandit")));
         fewer.Until("player");
         fewer.H.Frame();
         Assert.All(fewer.Q("#battle-field").Descendants().Where(e => e.HasClass("battle-actor-name")), e => Assert.Equal(Visibility.Visible, e.Style!.Visibility));

@@ -9,7 +9,8 @@ namespace Statventure.Game.Tests;
 /// <summary>
 /// The log's sentences (GM5 step C3) against the old log: every battle recorded of the old game (Reference/old-game/battle-*.json) is
 /// played with its draws, and what the port tells of each step is held against the old lines. GM5-14 mends the grammar and nothing else, so the
-/// comparison is of the words without theirs, and of the names: what the old log calls "Enemy 1" has the name of that very fighter here (GM5-97).
+/// comparison is of the words without theirs, and of the names: what the old log calls "Enemy 1" has the name of that very fighter here (GM5-97), and
+/// the "Adult Bear" beside its "Adult Bear 2" is "Adult Bear 1" (GM5-133).
 /// Every old line that isn't told so is counted here by the reason. (The sentences themselves, letter by letter: BattleStoryTests.)
 /// </summary>
 public partial class OldStoryTests
@@ -120,13 +121,17 @@ public partial class OldStoryTests
 
     // The old line with everybody's own name. A comma that closes a name ("Gaian, Avatar of the Land, attacks") is grammar, so it is left out on either side.
     static string Known(string line, Battle battle) =>
-        Numbered().Replace(line, enemy => battle.Find(char.IsDigit(enemy.Groups[1].Value[0]) ? $"enemy-{enemy.Groups[1].Value}" : enemy.Groups[1].Value)?.Name ?? enemy.Value);
+        NumberedEnemy().Replace(line, enemy => battle.Find(char.IsDigit(enemy.Groups[1].Value[0]) ? $"enemy-{enemy.Groups[1].Value}" : enemy.Groups[1].Value)?.Name ?? enemy.Value);
+
+    // The old line with the first of several of one name as it is called now, "Adult Bear 1": the old log numbered only those after it.
+    static string Numbered(string line, Battle battle) => battle.Fighters.Where(fighter => fighter.Number == 1)
+        .Aggregate(line, (text, first) => Regex.Replace(text, Regex.Escape(first.PlainName) + "(?! [0-9])", first.Name));
 
     static string Plain(string line, Battle battle) =>
         Bare(battle.Fighters.Select(fighter => fighter.Name).Where(name => name.Contains(", ")).Aggregate(line, (text, name) => text.Replace(name + ", ", name + " ")));
 
     [GeneratedRegex("(?:(?:Empowered|Sparkling) )*Enemy ([0-9]+|summon-[0-9]+)")]
-    private static partial Regex Numbered();
+    private static partial Regex NumberedEnemy();
 
     // A line of the port's about an enemy's HP as the old log had it, without the number and what a barrier kept off.
     static string Numberless(string line) => Numbers().Replace(line, "");
@@ -172,6 +177,8 @@ public partial class OldStoryTests
 
     const string Counted = "an enemy's HP have their number (GM5-102)";
 
+    const string First = "the first of one name has its number too (GM5-133)";
+
     /// <summary>What no sentence may be, whatever happens: an id in it, "You attacks", "1 turns", "a 80", a number that is none, no full stop.</summary>
     [GeneratedRegex(@"(enemy|ally|summon|item|status|artifact|weapon|armor|consumable)-[a-z0-9]|player|\b[Yy]ou (\w*[^s\W]s|is)\b|[Yy]ou's|\b1 (turns|allies|charges)\b|\ba (8|11|18)\d* |\ban (?!8|11|18)\d|  |NaN|∞|\d\.\d{3}|[^.!]$")]
     private static partial Regex Broken();
@@ -195,6 +202,8 @@ public partial class OldStoryTests
                     var (bare, known) = (Bare(line), Plain(Known(line, battle), battle));
                     if (ours.Remove(known))
                         same++;
+                    else if (ours.Remove(Plain(Numbered(Known(line, battle), battle), battle)))
+                        otherwise[First] = otherwise.GetValueOrDefault(First) + 1;
                     // Told in the same words, and how much it was (GM5-102).
                     else if (Unsaid().IsMatch(known) && ours.FindIndex(one => Numberless(one) == known) is >= 0 and var at)
                     {
@@ -220,7 +229,7 @@ public partial class OldStoryTests
             battle-items: 7384 of 7488 lines, a poison and what else a flask does are one line 53, nothing restored is no line 16, several effects of one thing are one line 21, the first turn's AP are what there are 1, the last of a list has an "and" 9, what a barrier keeps off is told 4
             battle-rewards: 2355 of 2361 lines, rewards by the mended rules 2, the way to a settlement (GM4) 1, weapon power "is" higher 1, what a barrier keeps off is told 2
             battle-classes: 15119 of 15152 lines, an enemy's HP have their number (GM5-102) 6, its companion is in the line before 8, nothing restored is no line 7, rewards by the mended rules 4, the way to a settlement (GM4) 8
-            battle-skills: 11748 of 11875 lines, Lullaby stuns its target, not its user (GM5-6) 5, a poison and what else a flask does are one line 2, a skill's Mana is told with its AP 43, it says whom it hurts 9, its companion is in the line before 8, nothing restored is no line 22, several effects of one thing are one line 5, the Mana that was restored, not what could be 6, the fallen's spikes don't strike (fault 20) 2, the way to a settlement (GM4) 8, what a barrier keeps off is told 2, who steps in is struck at 2, words 13
+            battle-skills: 11744 of 11875 lines, Lullaby stuns its target, not its user (GM5-6) 5, a poison and what else a flask does are one line 2, a skill's Mana is told with its AP 43, it says whom it hurts 9, its companion is in the line before 8, nothing restored is no line 22, several effects of one thing are one line 5, the Mana that was restored, not what could be 6, the fallen's spikes don't strike (fault 20) 2, the first of one name has its number too (GM5-133) 4, the way to a settlement (GM4) 8, what a barrier keeps off is told 2, who steps in is struck at 2, words 13
             """, string.Join("\n", told));
     }
 }

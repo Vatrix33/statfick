@@ -423,12 +423,12 @@ public sealed partial class BattleScreen : IGameScreen
         {
             var card = Markup.Element("<article class=\"combatant combat-friendly-target\" role=\"button\" tabindex=\"0\"></article>");
             card.SetAttribute("data-combat-target", fighter.Id);
-            card.SetAttribute("aria-label", "Target " + fighter.Name);
             return card;
         });
         foreach (var fighter in there)
         {
             var card = _cards[fighter.Id];
+            card.SetAttribute("aria-label", "Target " + fighter.Name);
             card.ToggleClass("is-current", fighter == current);
             card.ToggleClass("is-targeted", fighter == target);
             card.SetAttribute("aria-pressed", fighter == target ? "true" : "false");

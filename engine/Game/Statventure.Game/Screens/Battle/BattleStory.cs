@@ -231,7 +231,7 @@ sealed class BattleStory
         AttackReadied(var id, var percent, var cause) => Note($"{cause.Name}: {Named(id).Theirs} next weapon attack deals +{Number(percent)}% damage."),
 
         HpLost lost => Lost(lost),
-        Fell(var id, _) => (LineKind.Fall, Of(id)?.CalledAs == Battle.StandardId && Of(id)!.SummonedBy is { } bearer ? $"{Named(bearer).Whose} Battle Standard collapses." : $"{Named(id).Subject} {Named(id).Does("fall")}."),
+        Fell(var id, _) => (LineKind.Fall, Of(id) is { CalledAs: Battle.StandardId, SummonedBy: { } bearer } standard ? $"{Named(bearer).Whose} {standard.Name} collapses." : $"{Named(id).Subject} {Named(id).Does("fall")}."),
         Saved(var id, var hp, var cause) { Chance: var chance } => Note(cause.Kind switch
         {
             CauseKind.Race => $"{Named(id).Subject} {Named(id).Does("defy")} death ({Number(chance ?? 0)}% chance).",
@@ -312,12 +312,9 @@ sealed class BattleStory
 
     static string Capital(string text) => char.ToUpperInvariant(text[0]) + text[1..];
 
-    /// <summary>"Bandit Captain, Highway Bandit ×2": the enemies by name, several of a kind as one (their names end with a number).</summary>
-    string Roster()
-    {
-        var names = _battle.Fighters.Where(fighter => fighter is { Side: BattleSide.Enemies, SummonedBy: null }).Select(fighter => fighter.Name).ToList();
-        return string.Join(", ", names.GroupBy(name => name.TrimEnd("0123456789".ToCharArray()).TrimEnd()).Select(kind => kind.Count() > 1 ? $"{kind.Key} ×{kind.Count()}" : kind.Single()));
-    }
+    /// <summary>"Bandit Captain, Highway Bandit ×2": the enemies by name, several of one name together, without their numbers.</summary>
+    string Roster() => string.Join(", ", _battle.Fighters.Where(fighter => fighter is { Side: BattleSide.Enemies, SummonedBy: null }).GroupBy(fighter => fighter.PlainName)
+        .Select(kind => kind.Count() > 1 ? $"{kind.Key} ×{kind.Count()}" : kind.Key));
 
     string With(string id, Weapon weapon, bool offHand) => OfParty(id) ? $" with {weapon.Name}{(offHand ? " (off-hand)" : "")}" : "";
 
@@ -638,7 +635,7 @@ sealed class BattleStory
     string Called(string id, Who summoner, Cause cause)
     {
         var called = Of(id);
-        return called?.CalledAs == Battle.StandardId ? $"{summoner.Subject} {summoner.Does("raise")} a vulnerable Battle Standard ({Number(called.MaxHp ?? 0)} HP)."
+        return called?.CalledAs == Battle.StandardId ? $"{summoner.Subject} {summoner.Does("raise")} a vulnerable {called.Name} ({Number(called.MaxHp ?? 0)} HP)."
             : $"{summoner.Subject} {summoner.Does("summon")} {Named(id).Them}{Turns(called?.Traits.StaysTurns)} with {cause.Name}.";
     }
 

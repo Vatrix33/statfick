@@ -85,7 +85,9 @@ public sealed partial class Battle
     {
         Rules = rules;
         _random = random ?? NoDraws;
-        _fighters = [.. fighters];
+        _fighters = [];
+        foreach (var fighter in fighters)
+            Join(fighter);
         if (_fighters.GroupBy(fighter => fighter.Id, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice)
             throw new ArgumentException($"two fighters have the id \"{twice.Key}\"", nameof(fighters));
         foreach (var fighter in _fighters)

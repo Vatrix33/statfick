@@ -3,6 +3,7 @@ using System.Text.RegularExpressions;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Screens.Catalogue;
 using Statventure.Game.Screens.Inventory;
 
 namespace Statventure.Game.Tests;
@@ -27,11 +28,13 @@ public class ConsumableTextsTests
 
     /// <summary>
     /// Every consumable is the old game's item (its name, rarity, price, category and labels; in the shops, sold by the hero for
-    /// half) with the old details; the three cures' with GM6-12's description and without "also outside battle, from your pack".
+    /// half) with the old details; the three cures' with GM6-12's description and without "also outside battle, from your pack", a
+    /// trap's and Camping Supplies' with what they are in place of "Consumable", over the name and as the badge (GM6-75).
     /// </summary>
     [Fact]
     public void EveryConsumableIsTheOldItemWithItsDetails()
     {
+        var named = new List<string>();
         foreach (var shown in AlchemyOracle.ShownConsumables)
         {
             var id = shown.GetProperty("id").GetString()!;
@@ -44,8 +47,16 @@ public class ConsumableTextsTests
             var expected = AlchemyOracle.Details(shown);
             if (OldItemFiles.Cures.TryGetValue(id, out var old))
                 expected = [.. expected.Select(text => text == old ? OldItemFiles.CureText(id) : text.Replace(" · also outside battle, from your pack", ""))];
+            if (expected.Contains("Consumable"))
+            {
+                var kind = id == "consumable-camping-supplies" ? "Supplies" : "Trap";
+                Assert.Equal(["CONSUMABLE", "Consumable"], expected.Where(text => text.Equals("Consumable", StringComparison.OrdinalIgnoreCase)));
+                expected = [.. expected.Select(text => text switch { "Consumable" => kind, "CONSUMABLE" => kind.ToUpperInvariant(), _ => text })];
+                named.Add(kind);
+            }
             Assert.Equal(expected, Details(id));
         }
+        Assert.Equal((8, 1), (named.Count(kind => kind == "Trap"), named.Count(kind => kind == "Supplies")));
         Assert.Equal(71, AlchemyOracle.ShownConsumables.Count);
     }
 
@@ -136,15 +147,49 @@ public class ConsumableTextsTests
         Assert.Equal("−15% Accuracy", EffectWords.Of(new WeaponHitPercent { Amount = -15 }));
     }
 
-    /// <summary>GM6-65: the pack's and the catalogue's rows name what a consumable is used as, once; an ingredient's stays.</summary>
+    /// <summary>GM6-65, GM6-75: a consumable is called what it is used as, in the rows and in its details: over the name and as the badge.</summary>
     [Fact]
     public void AConsumablesKindIsItsUse()
     {
         Assert.Equal(["Poison 12", "Potion 50", "Supplies 1", "Trap 8"], Rules.Catalogue.Consumables.Keys.Select(id => ItemRules.ItemKindLabel(Rules.GetOrUnavailable(id)))
             .GroupBy(kind => kind).Select(kind => $"{kind.Key} {kind.Count()}").Order(StringComparer.Ordinal));
-        Assert.Equal(["Poison", "Potion", "Supplies", "Trap"],
-            new[] { "consumable-viper-flask", "consumable-antidote", "consumable-camping-supplies", "consumable-spring-trap" }.Select(id => ItemRules.ItemKindLabel(Rules.GetOrUnavailable(id))));
-        Assert.Equal("Ingredient", ItemRules.ItemKindLabel(Rules.GetOrUnavailable(Rules.Catalogue.Ingredients.Keys.First())));
+        string[] ids = ["consumable-viper-flask", "consumable-antidote", "consumable-camping-supplies", "consumable-spring-trap"];
+        Assert.Equal(["Poison", "Potion", "Supplies", "Trap"], ids.Select(id => ItemRules.ItemKindLabel(Rules.GetOrUnavailable(id))));
+        Assert.Equal(["POISON | Viper Flask | Uncommon | Poison", "POTION | Antidote | Common | Potion", "SUPPLIES | Camping Supplies | Common | Supplies", "TRAP | Spring Trap | Common | Trap"],
+            ids.Select(id => string.Join(" | ", Details(id).Take(4))));
+    }
+
+    /// <summary>
+    /// GM6-74: what a row calls an item is its category and its kind, or the one word both are: that is so of every artifact, key item
+    /// and ingredient the game has, a masterwork artifact of a level among them, and of nothing else, nor of anything the forge makes.
+    /// </summary>
+    [Fact]
+    public void AWordIsSaidOnce()
+    {
+        var (items, forge) = (Rules.Catalogue, Rules.Forge);
+        static string Words(GameItem item) => string.Join(" · ", ItemRules.ItemWords(item));
+        string[] Kinds(IEnumerable<string> ids) => [.. ids.Select(id => Words(Rules.GetOrUnavailable(id))).GroupBy(words => words).Select(words => $"{words.Key} {words.Count()}").Order(StringComparer.Ordinal)];
+        Assert.Equal(["Artifact 85"], Kinds(items.Artifacts.Keys));
+        Assert.Equal("Artifact", Words(Rules.GetOrUnavailable(MasterworkArtifacts.IdAt(items.Artifacts.First(artifact => artifact.Value.Levelled).Key, 33))));
+        Assert.Equal(["Key Item 5"], Kinds(items.KeyItems.Keys));
+        Assert.Equal(["Ingredient 56"], Kinds(items.Ingredients.Keys));
+        Assert.Equal(["Consumable · Poison 12", "Consumable · Potion 50", "Consumable · Supplies 1", "Consumable · Trap 8"], Kinds(items.Consumables.Keys));
+        Assert.Equal(["Rune · Elemental rune", "Rune · Empowering rune", "Rune · Scaling rune"], Kinds(forge.RuneIds.Select(rune => forge.RuneItemId(rune)!)).Select(kind => kind[..kind.LastIndexOf(' ')]));
+
+        // What the forge makes: a piece of every type and every masterwork, each named by its type.
+        var samples = new CatalogueSamples(Rules);
+        var made = forge.WeaponIds.Select(type => (Category: "Weapon", Item: samples.Weapon(type, 40))).Concat(forge.ArmorIds.Select(type => (Category: "Armor", Item: samples.Armour(type, 40))))
+            .Concat(forge.Tables.Masterworks.Keys.Select(key => samples.Masterwork(key, 40)).Select(item => (Category: item!.Category == "weapon" ? "Weapon" : "Armor", Item: item))).ToList();
+        Assert.Equal(forge.WeaponIds.Count + forge.ArmorIds.Count + forge.Tables.Masterworks.Count, made.Count);
+        Assert.All(made, piece =>
+        {
+            var words = ItemRules.ItemWords(piece.Item!);
+            Assert.Equal(2, words.Count);
+            Assert.Equal(piece.Category, words[0]);
+            Assert.NotEqual(words[0], words[1]);
+        });
+        // What nothing loaded knows is no kind of its category.
+        Assert.Equal("Artifact · Unavailable", Words(Rules.GetOrUnavailable("artifact-of-another-mod-artifact")));
     }
 
     static string[] Ids<T>(IEnumerable<KeyValuePair<string, T>> entries) => [.. entries.Select(e => e.Key)];

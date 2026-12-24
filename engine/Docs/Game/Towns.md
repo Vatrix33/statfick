@@ -147,8 +147,8 @@ then the user went through a page with all of them: "All as built, except: …".
 
 | | Question | Built now | The others | Where | The user |
 | --- | --- | --- | --- | --- | --- |
-| GM6-74 | Rows in the pack that say the same word twice: "Ingredient · Ingredient", "Artifact · Artifact", "Key Item · Key Item" | Leave them | **recommended:** Say it once: "Ingredient" | `ItemRules.ItemKindLabel`, `InventoryMarkup` | **changed:** once |
-| GM6-75 | The label in the details of traps and Camping Supplies | "Consumable" | **recommended:** "Trap" and "Supplies", as the rows say now | `InventoryMarkup` | **changed:** "Trap", "Supplies" |
+| GM6-74 | Rows in the pack that say the same word twice: "Ingredient · Ingredient", "Artifact · Artifact", "Key Item · Key Item" | Leave them | **recommended:** Say it once: "Ingredient" | `ItemRules.ItemWords` | **changed:** once |
+| GM6-75 | The label in the details of traps and Camping Supplies | "Consumable" | **recommended:** "Trap" and "Supplies", as the rows say now | `ItemRules.ConsumableKind` | **changed:** "Trap", "Supplies" |
 | GM6-76 | At the anvil, before the changed parts | "New: Damascus Steel Reinforcement" | Only the parts, without a word before them · "Changes: Damascus Steel Reinforcement" | `AnvilMarkup.Stage` | as built |
 
 **What the answers change**, in the order it is built; each gets its own test:
@@ -158,7 +158,7 @@ then the user went through a page with all of them: "All as built, except: …".
 3. **Done (2026-12-24). Use in the pack** faint, and it says why (GM6-62); a tooltip under a still pointer only after it has moved (GM6-66, in the engine).
 4. **Done (2026-12-24). The potion over the pot** after a brew (GM6-48).
 5. **Done (2026-12-24). New sounds:** selling (GM6-70), a page for a recipe (GM6-72), a cork and a gulp in the pack (GM6-63).
-6. **Of the fifteen, in work:** a word said once in the rows (GM6-74), "Trap" and "Supplies" in the details (GM6-75).
+6. **Done (2026-12-24). Of the fifteen:** a word said once in the rows (GM6-74), "Trap" and "Supplies" in the details (GM6-75).
 
 Two answers of the same round are GM5's (`Combat.md`): GM5-16, effects last as many whole turns as their text says, thrown
 poisons among them, and GM5-17, the turn list knows what is certain.
@@ -994,8 +994,15 @@ What eight of the user's answers change (GM6-48, 52, 55, 62, 64 to 67; "What the
   Accuracy where they said hit chance, and so does `EffectWords`. The rule is the old one. "Critical hit chance" stays: that is the chance itself. The battle's rules and
   `AccuracyTitle` still say how a hit chance comes of Accuracy and Evasion. The old results are read with the new words (`OldGameReference.Reworded`), as with the healing gear's.
 - **"Consumable · Potion"** (GM6-65): `ItemRules.ItemKindLabel` says what a consumable is used as: Potion (50), Poison (12), Trap (8), and "Supplies" for Camping
-  Supplies. It shows in the pack's and the catalogue's rows. The details' badges stay ("Potion", "Poison", else "Consumable"), and so do
-  "Ingredient · Ingredient", "Artifact · Artifact" and "Key Item · Key Item".
+  Supplies. It shows in the pack's and the catalogue's rows.
+- **A word once** (GM6-74): `ItemRules.ItemWords` says what a row calls an item: its category and its kind, or the one word both are. The pack (`InventoryMarkup.Row`) and the catalogue (`CatalogueMarkup.Words`)
+  both take it from there, so they can't part. It changes the rows of the 85 artifacts (a masterwork artifact at any level too), the 5 key items and the 56 ingredients: "Artifact", "Key Item", "Ingredient"
+  in the pack; "Artifact · 1 Platinum · 60 Gold", "Key Item · Not sold by shops", "Ingredient · Not sold by shops" in the catalogue. A long rarity no longer breaks the line there ("Masterwork" before "Artifact · Artifact"), so
+  such a row is lower. Nothing else changes: a consumable has "Consumable · Trap", a rune "Rune · Scaling rune", an id that nothing loaded knows "Artifact · Unavailable", and no weapon type, armour type or masterwork of the
+  forge is called "Weapon" or "Armor". The shops' rows have words of their own (`ShopMarkup.Kind`) and stay.
+- **"Trap" and "Supplies" in the details** (GM6-75), over the name in capitals and as the badge, in the pack and in the General Store: `ItemRules.ConsumableKind` is the one place that says what a consumable is
+  called (`ConsumableUse`, the same by now, is gone). The Apothecary has only potions and poisons, and the battle's item picker names no kind: nothing changes there. The line under the badge is the old one:
+  "Consumable · 1 AP in combat" of a trap, "Travel consumable · Used from the regional map" of Camping Supplies.
 - **The countdown** has no capitals in any of the four shops (GM6-67, `shop.css`).
 - **At the anvil** a part's saving has "Total 7 Gold · 20 Silver" under it (GM6-52; only a staff's or a wand's part can save, so GM7 shows it first). Where the
   piece keeps its name, the line under the parts is "New: Silver Handle, Iron Pommel" in place of "Becomes …" (GM6-55): the words of the message (GM6-35), both from
@@ -1016,6 +1023,14 @@ again in Chromium 152 (`game-screen-catalogue-end-light`, `-filter-consumable-li
 one before it is committed. I looked at the potion over the pot at 1280 × 720 and 820 × 600, light and dark, at four moments: the first look's glow was too faint and too low, and was changed. Broken on
 purpose: 49 places (8 in the rules, 9 in the tooltips, 18 in the screens, 14 in the css); 47 were noticed, a test was added for one (the cursor over a faint Use), and one can't be noticed (three full boxes
 have taken the last potion away before the next is brewed).
+
+**Checked (GM6-74, GM6-75).** `ConsumableTextsTests.AWordIsSaidOnce` looks at every item of the data, every type and every masterwork; `CatalogueTextsTests.ThePackAndTheCatalogueSayTheSameWords` holds each item's row in one
+window against the other's. The comparisons with the old game name both: `InventoryTextsTests` and `CatalogueTextsTests` (`SaidOnce`: 34 and 1,274 old rows said a word twice), `ConsumableTextsTests` (eight traps and
+Camping Supplies), `ShopReferenceTests.LikeTheOld` (the Smoke Trap's details in three states). Five of the screens' pictures were made again in Chromium 152 (`game-screen-inventory-filter-artifact-dark`,
+`-inventory-slot-artifact-light`, `-inventory-long-name-end-light`, `-catalogue-filter-artifact-dark`, `-catalogue-slot-artifact-light`), and looked at beside the old ones. The list of the fixtures changes for 32 more, whose
+changed rows are out of sight: captured again too, they differ from the committed
+ones by more than 12 levels in at most 34 pixels of the list's scrollbar, and in the hero's Armor and Evasion, dimmed behind the window, which count what is worn since an earlier step; those pictures stay. Broken
+on purpose: 25 places (13 in the rules, 12 in the windows), every one noticed.
 
 ## Checks by hand on Linux
 
@@ -1056,3 +1071,4 @@ Each step that shows or sounds something adds its part here.
 - **2026-12-24, the night's questions answered** (docs only): GM6-46 to GM6-73, thirteen of them changed from what was built, the towns' sounds chosen. "What the answers change" ("Decisions") comes next.
 - **2026-12-24, C7 done** (the same cloud session; the user heard the sounds on two pages, nobody in the game yet; not run on Windows or the user's PC): eight sounds, one of them the pack's.
 - **2026-12-24, the answers in the windows and the pack** (the same cloud session; not run on Windows or the user's PC): GM6-48, 52, 55, 62, 64 to 67 built. Merged with GM5's answers of the same day: 1,252 tests of both on lavapipe, all passed.
+- **2026-12-24, two of the fifteen answers** (the same cloud session; not run on Windows or the user's PC): GM6-74 and GM6-75 built.

@@ -335,7 +335,8 @@ public partial class ShopReferenceTests
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
     /// goods (a countdown now, GM6-26, shorter than the old line, and without capitals, GM6-67), why nothing can be sold at once, which the button says itself
     /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), what a
-    /// piece that keeps its name becomes (its new parts now, GM6-55), and the line for messages.
+    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75), and the
+    /// line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, JsonElement state)
     {
@@ -355,6 +356,12 @@ public partial class ShopReferenceTests
         w.Q("#shop-refresh").SetAttribute("style", "text-transform: uppercase");
         if (w.Q("#shop-sell-unfavorited") is { TextContent: "No non-favorites to sell" } nothing)
             nothing.TextContent = "Sell all non-favorites";
+        if (state.GetProperty("markup").GetString()!.Contains("<p class=\"eyebrow\">CONSUMABLE</p>", StringComparison.Ordinal))
+        {
+            var (over, badge) = (w.Q("#shop-detail .spell-detail-heading .eyebrow"), w.Q("#shop-detail .spell-badges > span:last-child"));
+            Assert.Equal(("TRAP", "Trap"), (over.TextContent, badge.TextContent));
+            (over.TextContent, badge.TextContent) = ("CONSUMABLE", "Consumable");
+        }
         if (w.Q("#shop-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
     }

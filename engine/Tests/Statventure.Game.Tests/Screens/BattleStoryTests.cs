@@ -47,8 +47,8 @@ public class BattleStoryTests
         var battle = new Battle(Rules,
         [
             One(You, "Noor", BattleSide.Party, worn), One(Mira, "Mira Fenwick", BattleSide.Party, new() { PrimaryHand = Sword }), One(Wolf, "Grey Wolf", BattleSide.Party, summonedBy: You, stays: 3),
-            One(Standard, "Battle Standard", BattleSide.Party, summonedBy: Mira, calledAs: Battle.StandardId), One(Foe, "Bandit Captain", BattleSide.Enemies), One(Other, "Highway Bandit 1", BattleSide.Enemies),
-            One("enemy-3", "Highway Bandit 2", BattleSide.Enemies), One(Bones, "Bone Servant", BattleSide.Enemies, summonedBy: Foe),
+            One(Standard, "Battle Standard", BattleSide.Party, summonedBy: Mira, calledAs: Battle.StandardId), One(Foe, "Bandit Captain", BattleSide.Enemies), One(Other, "Highway Bandit", BattleSide.Enemies),
+            One("enemy-3", "Highway Bandit", BattleSide.Enemies), One(Bones, "Bone Servant", BattleSide.Enemies, summonedBy: Foe),
             One(Boss, "Goblin Boss", BattleSide.Enemies, summonedBy: Foe), One(Gaian, "Gaian, Avatar of the Land", BattleSide.Enemies, summonedBy: Foe),
         ], () => 0.5);
         battle.Start();
@@ -396,6 +396,26 @@ public class BattleStoryTests
     {
         var wrong = Table.Where(entry => !Told(entry.Happened).SequenceEqual(entry.Lines)).Select(entry => $"{string.Join(" / ", entry.Lines)}\n    told: {string.Join(" / ", Told(entry.Happened))}").ToList();
         Assert.True(wrong.Count == 0, $"{wrong.Count} of {Table.Count} differ\n{string.Join("\n", wrong)}");
+    }
+
+    /// <summary>GM5-133: a number is part of a name, of a Battle Standard's too. A battle begins against so many of a name, whoever of that name has come since.</summary>
+    [Fact]
+    public void ANumberIsPartOfTheName()
+    {
+        static Fighter One(string id, string name, BattleSide side, string? summonedBy = null, string? calledAs = null) =>
+            new(id, name, side, ClassScenes.One(id, side, 50).Sheet) { SummonedBy = summonedBy, CalledAs = calledAs };
+        static string[] Told(IEnumerable<Fighter> others, params BattleEvent[] happened) =>
+            [.. BattleStory.Tell(new(Rules, [One(You, "Noor", BattleSide.Party), One(Mira, "Mira Fenwick", BattleSide.Party), .. others], () => 0.5), happened).Select(line => line.Text)];
+
+        Fighter[] raised = [One("summon-1", "Battle Standard", BattleSide.Party, You, Battle.StandardId), One("summon-2", "Battle Standard", BattleSide.Party, Mira, Battle.StandardId)];
+        var hp = BattleTexts.Number(new Battle(Rules, [One("summon-1", "", BattleSide.Party)]).Fighters[0].MaxHp!.Value);
+        Assert.Equal([$"You raise a vulnerable Battle Standard 1 ({hp} HP).", "Mira Fenwick's Battle Standard 2 collapses."],
+            Told([.. raised, One(Foe, "Bandit", BattleSide.Enemies)], new Summoned("summon-1", You, Rally), new Fell("summon-2", Foe)));
+
+        Fighter Of(string id, bool summoned = false) => One(id, "Grey Wolf", summoned ? BattleSide.Party : BattleSide.Enemies, summoned ? You : null);
+        Assert.Equal(["Combat begins against Grey Wolf.", "You summon Grey Wolf 2 with Rally the Line.", "Grey Wolf 2 attacks Grey Wolf 1 with Longsword: 23 damage.", "Grey Wolf 1's turn — 5 AP."],
+            Told([Of(Foe), Of(Wolf, summoned: true)], new BattleBegan(), new Summoned(Wolf, You, Rally), Lands(Wolf, Foe), Cut(Foe, 23, Wolf), new TurnBegan(Foe, 5)));
+        Assert.Equal(["Combat begins against Grey Wolf ×2, Bandit."], Told([Of(Foe), One("enemy-2", "Bandit", BattleSide.Enemies), Of("enemy-3")], new BattleBegan()));
     }
 
     // What says nothing in the log, and where a player sees it instead.

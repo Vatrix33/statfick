@@ -136,8 +136,8 @@ static class InventoryMarkup
         ItemRules.LimitlessNote(item, limitless) is { } note ? $"<span class=\"needs-limitless-note\">{note}</span>" : "";
 
     /// <summary>
-    /// A row (4268–4276): the picture box (Q6, the port's), the name and the copies, the rarity tag, category, kind and a
-    /// forged piece's level, "Level N required", ★/☆, and the equip buttons (none for an unavailable item).
+    /// A row (4268–4276): the picture box (Q6, the port's), the name and the copies, the rarity tag, category, kind (one word where
+    /// both are the same, GM6-74) and a forged piece's level, "Level N required", ★/☆, and the equip buttons (none for an unavailable item).
     /// </summary>
     public static string Row(GameItem item, int quantity, bool favourite, EquipmentSlot? slotFilter, InventoryState state)
     {
@@ -149,8 +149,8 @@ static class InventoryMarkup
         builder.Append("<button class=\"spell-select-button item-select-button\" type=\"button\">");
         builder.Append("<span class=\"spell-entry-name\"><span>").Append(E(name)).Append("</span><span class=\"item-quantity\" aria-label=\"Quantity ")
             .Append(quantity).Append("\">×").Append(quantity).Append("</span></span>");
-        builder.Append("<span class=\"spell-entry-meta item-entry-meta\">").Append(RarityTag(item.Rarity)).Append("<span>").Append(E(ItemRules.ItemCategoryLabel(item.Category)))
-            .Append("</span><span>· ").Append(E(ItemRules.ItemKindLabel(item))).Append("</span>");
+        builder.Append("<span class=\"spell-entry-meta item-entry-meta\">").Append(RarityTag(item.Rarity)).Append("<span>")
+            .AppendJoin("</span><span>· ", ItemRules.ItemWords(item).Select(E)).Append("</span>");
         if (item.ForgedSpec is { } spec)
             builder.Append("<span>· Lv ").Append(spec.Level).Append("</span>");
         builder.Append(LimitlessNote(item, limitless)).Append("</span>");

@@ -94,7 +94,18 @@ public sealed class Fighter(string id, string name, BattleSide side, ActorSheet 
     /// <summary>Its id in the battle (<c>player</c>, <c>enemy-1</c> …), nobody else's.</summary>
     public string Id { get; } = id;
 
-    public string Name { get; } = name;
+    /// <summary>What it is called: <see cref="PlainName"/>, with its <see cref="Number"/> if it has one ("Grey Wolf", "Grey Wolf 2").</summary>
+    public string Name => Number is { } number ? $"{PlainName} {number}" : PlainName;
+
+    /// <summary>Its name without a number, the same for all of a kind.</summary>
+    public string PlainName { get; } = name;
+
+    /// <summary>
+    /// Its number among everybody of its name in the battle, from 1 in the order they came; none: it has the name alone, or is a hero or
+    /// companion. The battle gives it (GM5-133), to one already there as a second comes: a name can change once, in the middle of a battle.
+    /// </summary>
+    public int? Number { get; internal set; }
+
     public BattleSide Side { get; } = side;
     public FighterTraits Traits { get; init; } = FighterTraits.None;
 

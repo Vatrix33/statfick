@@ -655,7 +655,10 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal((0, 0, 0L), (faces.Shown.Count, faces.Stills.Shown, faces.Stills.Bytes));
     }
 
-    /// <summary>GM5-95: the enemies' faces look the other way than the heroes', turned there and lit from there: two like mannequins on both sides are each other's mirror images.</summary>
+    /// <summary>
+    /// GM5-95 and GM5-124: both sides' faces look as they stand on the stage, the heroes' to the right, turned there and lit from there, the
+    /// enemies' to the left: two like mannequins on both sides are each other's mirror images.
+    /// </summary>
     [Fact]
     public void TheFacesOfBothSidesLookAtEachOther()
     {
@@ -684,10 +687,13 @@ public class StageFiguresTests(GpuFixture gpu)
             return sum / (double)ours.Length;
         }
         Assert.True(Apart(mirrored: true) < 4 && Apart(mirrored: false) > 12, $"mirrored {Apart(true):0.0}, as they are {Apart(false):0.0} apart");
-        // It is the enemies' that are turned: the heroes' look as the sheet's portraits do.
-        Assert.Equal(Portraits.Light, StageFaces.LightOf(wolf));
-        Assert.Equal(Portraits.Light, StageFaces.LightOf(b.S.Battle.Find("player")!));
-        Assert.Equal(PortraitLight.SunMirrored, StageFaces.LightOf(b.S.Battle.Find("enemy-1")!));
+        // Where the figure looks there, its face does.
+        foreach (var id in new[] { "player", "summon-1", "enemy-1" })
+            Assert.Equal(MathF.Sign(Looks(b, id).X), MathF.Sign(Portraits.TurnOf(StageFaces.LightOf(b.S.Battle.Find(id)!))));
+        // It is the heroes' that are turned: the enemies' look as the sheet's own portrait does.
+        Assert.Equal(PortraitLight.SunMirrored, StageFaces.LightOf(wolf));
+        Assert.Equal(PortraitLight.SunMirrored, StageFaces.LightOf(b.S.Battle.Find("player")!));
+        Assert.Equal(Portraits.Light, StageFaces.LightOf(b.S.Battle.Find("enemy-1")!));
     }
 
     [Fact]

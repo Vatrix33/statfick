@@ -182,7 +182,7 @@ but for what is still open in "What the answers change", below the table:
 | GM5-92 | A fighter raised | stands at once | a clip of its own (new: Blender) · it fades in standing | `StageFigure.Rise` | **changed:** a clip of its own (Blender, on the PC); until then at once |
 | GM5-93 | A Sparkling enemy | the old motes and golden name; no glow | a golden glow or ring as well (with D1's sample) | `game.css`, `StageFigures` | **changed:** a golden glow as well (in the drawn manner, seen on a sample first) |
 | GM5-94 | The enemies' figures until GM9 | presets of the nearest race | mannequins, so that nobody takes a wolf for a person · plates alone | `StageLooks.Of` | **changed:** mannequins |
-| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.LightOf` | **changed:** the enemies the other way |
+| GM5-95 | The faces in the turn list and the cards | all look the same way as the sheet's portrait | the enemies the other way | `StageFaces.LightOf` | **changed:** the enemies the other way; since GM5-124 both sides swapped |
 | GM5-96 | The wait as a large battle begins (see "What it costs") | everything in one frame, to be measured on the PC first | the plates at once, the figures one a frame · a short curtain | `BattleStage.Render`, `StageFigures.Add` | as built |
 | GM5-97 | Who an enemy is in the log. (GM5-14's example says "Enemy 1", as the old log did; its plate, the turn list and the window say "Bandit Captain".) | "Enemy 1", as decided. **Recommended now that the names stand beside it:** the plate's name | both, "Bandit Captain (Enemy 1)" | `BattleStory.Named` | **changed:** its name, "Bandit Captain" (this replaces GM5-14's "Enemy 1") |
 | GM5-98 | What a barrier keeps off | told: "5 damage (8 absorbed)" | only what got through, as before | `BattleStory.Notes` | as built |
@@ -229,7 +229,7 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 | GM5-130 | Striking somebody who stands further back | The fighter turns toward them, as before | The fighter stays exactly sideways and strikes past them | `StageFigure` | as built |
 | GM5-131 | The mannequins' faces in the turn list, until GM9 | All alike; only the names tell them apart | A colour for each kind of enemy | `StageFaces` | as built |
 | GM5-132 | What a hero summons, until GM9 | Mannequins, like the enemies | People, as before | `StageLooks.Of` | as built |
-| GM5-133 | Two fighters with the same name, for example a summoned Grey Wolf and one that was there already | Both are "Grey Wolf" | **recommended:** Number everybody with the same name: "Grey Wolf 1", "Grey Wolf 2" · Number each side for itself | `TestEnemies`, `Battle.Summon` | **changed:** everybody of one name is numbered |
+| GM5-133 | Two fighters with the same name, for example a summoned Grey Wolf and one that was there already | Both are "Grey Wolf" | **recommended:** Number everybody with the same name: "Grey Wolf 1", "Grey Wolf 2" · Number each side for itself | `Battle.Join` | **changed:** everybody of one name is numbered |
 | GM5-134 | When you stop a running skill yourself | It ends as if it had run out, with everything that comes at its end | It just ends, and nothing more happens · Everything comes, even what only a blow would set off | `Battle.SkillEnds.cs` | as built |
 | GM5-135 | A guarded blow that a barrier soaks up completely | The shield knocks all the same | It knocks only when HP are lost | `Battle.Blows.cs` (`StrikeLanded.Guarded`) | as built |
 
@@ -245,12 +245,12 @@ Two more, asked with the page of the seven new sounds (2026-12-24, "Take all rec
 
 1. **Done (2026-12-24). Looks and sounds on:** the drawn manner, the light one's data gone (GM5-105); the 33 sounds, candidate `a` each (GM5-112).
 2. **Done (2026-12-24). The log:** the enemy's name (GM5-97), numbers for every HP it gets back, gives or burns off (GM5-102). `Combat-Log.md` has the sentences.
-3. **Done (2026-12-24). The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95).
+3. **Done (2026-12-24). The stage:** a pure side view (GM5-86), names in a crowd (GM5-87), the banner's 1.4 s (GM5-91), mannequins for enemies until GM9 (GM5-94), the enemies' faces the other way (GM5-95; since GM5-124 both sides').
 4. **Done (2026-12-24). Words:** "Mira's turn" on the sheet's button (GM5-69), the class or skill by name on a grey button (GM5-74).
 5. **Done (2026-12-24). Rules:** enemies without spells never drink Mana (GM5-78); a running skill can be stopped, free (GM5-62). The kind of skill World Saver needs (GM5-61) is there; GM8 sets it.
 6. **New, to be seen or heard first:** a Sparkling enemy's golden glow (GM5-93). **Done (2026-12-24):** a guard's knock (GM5-116, GM5-123), the traps by kind (GM5-117, GM5-122).
 7. **On the PC:** the clip of somebody raised (GM5-92, Blender).
-8. **Of the fifteen, in work:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133).
+8. **Done (2026-12-24). Of the fifteen:** the faces in the turn list as both sides stand on the stage (GM5-124), everybody of one name numbered (GM5-133): "Everybody's name and face".
 
 **What GM5-7's one rule means.** Whoever reaches 0 HP by anything, a blow, a burn, a poison, a delayed loss or an instant
 death, first gets what is meant to save them (the Undead's save, a Phoenix, a phase of a boss), and else falls once: one line,
@@ -1491,7 +1491,7 @@ events that are seen now, and of all that was reported before them; `ShowAll()` 
 **Checked:**
 
 - `BattleStoryTests`: the table, letter by letter, and with it that every event has a sentence or a reason.
-- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 52,205 of 53,095 lines are the same; the test counts every
+- `OldStoryTests`: every battle recorded of the old game is told beside its old log, grammar aside. 52,201 of 53,095 lines are the same; the test counts every
   other one by its reason. No line of theirs has an id, "You attacks", "1 turns" or "a 80" in it.
 - `BattleLogTests`: what comes when, toasts, history, pin, keyboard, no work in a frame where nothing comes; and the log beside
   C1's captures (`toasts`, `log-open`, `log-pinned`, `small-window`) with the old lines put in: every element within 0.05 px.
@@ -1550,7 +1550,7 @@ A summon that goes home fades at once.
   All who are due fade together; whoever is due meanwhile, after them.
 - *What can't be shown costs only itself:* gear that doesn't fit, a look that is refused, data without figures: a line in the log, and
   the fighter stands as its plate, the faces as initials.
-- *Faces:* stills like the sheet's portrait, the enemies' the other way (GM5-95), six a frame, one for each figure, given back with the battle.
+- *Faces:* stills, each looking as its fighter stands on the stage, the enemies' to the left as the sheet's portrait (GM5-124), six a frame, one for each figure, given back with the battle.
 
 **Seams:**
 
@@ -1606,7 +1606,7 @@ fighter's number: the sex of the preset that stood there before, slender, averag
 - *Colours:* the pictures' warm grey, with the newer models' lines and shadows. What it holds keeps its own colours and lines.
 - Gear shows as on everybody: the sword and the shield that stand in for every weapon and shield (`WornGear`); armour doesn't show.
 
-**The faces** (GM5-95). `StageFaces.LightOf`: the heroes' as the sheet's portrait, the enemies' turned to the other side, lit by the sun from there
+**The faces** (GM5-95, GM5-124). `StageFaces.LightOf`: the enemies' as the sheet's portrait, the party's turned to the other side, lit by the sun from there
 (`PortraitLight.SunMirrored`; in the sun as it is their faces would lie in the shade). Turned, not mirrored. A mannequin's is its own head (from .87 of its height on).
 
 **The names in a crowd** (GM5-87). `BattlePlaces.RoomOf` says how much room a plate has beside its neighbour's in the two rows more than eight stand in. Under
@@ -1848,8 +1848,8 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 **In the log** (`BattleStory.cs`; every sentence: `Combat-Log.md`):
 
 - **Names** (GM5-97): an enemy has the name that stands on its plate, in the turn list and in the window: "You attack Bandit Captain with Longsword: 23 damage."
-  `Named` says it for everybody but the hero, who stays "You". Several alike: whoever makes the battle numbers them ("Bandit 1", "Bandit 2", "Bandit 3":
-  `TestEnemies`, later GM9), and "Combat begins against Bandit ×3." folds them. Somebody summoned is "Grey Wolf", the second of its side "Grey Wolf 2" (`Summon`).
+  `Named` says it for everybody but the hero, who stays "You". Several alike have numbers, which the battle gives them (GM5-133,
+  "Everybody's name and face"), and "Combat begins against Bandit ×3." folds them.
 - **Grammar:** names stand without an article, as on the plates (none of the bestiary's 174 begins with one). The possessive is always "'s", after an s too
   ("Goblin Boss's turn"), as the game writes elsewhere. A name with a comma in it (six in the bestiary) is closed by one inside a sentence: "Gaian, Avatar of the Land,
   attacks you", but "You attack …, Avatar of the Land: 5 damage", "…, Avatar of the Land's turn". `Named` marks such a name, `Closed` sets the comma or leaves it.
@@ -1878,9 +1878,9 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 **Checked:**
 
 - `BattleStoryTests` letter by letter, with a boss whose name ends in s and one with a comma in its name in every kind of place.
-- `OldStoryTests`: "Enemy N" of the old log is that very fighter's name now, so the names are compared too. 52,205 of 53,095 old lines are the same (51,355 before, when
+- `OldStoryTests`: "Enemy N" of the old log is that very fighter's name now, so the names are compared too. 52,201 of 53,095 old lines are the same (51,355 before, when
   a summon's name and an enemy's hidden HP were reasons of their own); 230 more are the same but for the number they now have, named and counted (GM5-102), and only a line that hid its
-  HP may differ so. The other 660 by their reasons, the four lines that the hidden HP had covered under their own.
+  HP may differ so. The other 664 by their reasons ("the first of one name has its number too", GM5-133, four of them), the four lines that the hidden HP had covered under their own.
 - `OldMindTests`: the same 1,318 of 1,414 choices as before, as nobody lacks Mana in a recorded fight; a scene by hand shows the difference and its reason (GM5-78).
 - `BattleSkillEndsTests` (stopping, the fall, going home), `BattleSkillsTests.WhoForbidsIt`, `MindTests`, `JudgementTests`, `ClassRecordTests` (the version), `BattleTextsTests`, `BattleScreenTests`.
 - The battle's pictures against Chromium: the three whose log lines changed captured again (`battle-log-dark`, `battle-reaction-dark`, `battle-statuses-light`).
@@ -1888,6 +1888,45 @@ For the knock and the traps 44 more places, all noticed but two that change noth
 - Run with this step: 1,002 of the battle's rules, screen, stage and log and of the game's pictures; 556 of the records, packs, mods and rules.
 
 Not run: Windows, the user's PC, the whole suite.
+
+### Everybody's name and face (2026-12-24)
+
+**One name, several fighters** (GM5-133; `Battle.Names.cs`, `Fighter`). Everybody joins a battle through `Battle.Join`: who begins it (the constructor), who is called
+(`Summon`), a Battle Standard (`Raise`). Nobody else numbers: whoever makes an encounter gives plain names (`TestEnemies`, GM9, GM10).
+
+- Those of one plain name are counted, on either side together, in the order they came: "Grey Wolf 1", "Grey Wolf 2". Alone, none has a number.
+- A second one comes later: the first is "Grey Wolf 1" from then on. That is the only time a name changes; a number never does.
+- The fallen and those who went home keep theirs and are counted, so none is given twice: after 1, 2 and 3 comes 4, whoever still stands.
+- Heroes and companions (`IsHero`) keep the player's names and are counted for nobody: a companion "Grey Wolf" and one wolf "Grey Wolf" have no number.
+- "Sparkling Bandit" and "Bandit" are two names.
+- `Fighter.PlainName` is the name it was made with, `Number` what the battle gave it, `Name` both together: what every screen shows. Two of a kind are compared by `PlainName`
+  or `CalledAs`, never by `Name`.
+- A copy of a battle numbers its own copies: a mind that tries a call names nobody (`BattleNamesTests`).
+
+**Where it shows.** Page, plates and log take the number as soon as the action has happened, so all of them agree: the plate (`BattleStage.Render` writes its name and tooltip again when
+the name has changed, its `aria-label` in each `Render`), the turn list, the cards with their `aria-label`, the initials ("Grey Wolf 2" is "G2"), "… targeted", the question after damage, the log. The newcomer's plate appears with its
+beat, as before. Lines of the log told before stay as they were told. An action's lines are written when all of it has happened, so those of the blow that brings the second one
+have the number already: "Grey Wolf 1 attacks you: 9 damage.", "You summon Grey Wolf 2 with Titanfall."
+"Combat begins against Bandit ×3." counts plain names (`BattleStory.Roster`), so a wolf of theirs is "Grey Wolf" there, whoever has come since.
+A Battle Standard's number stands in its two sentences: "Mira Fenwick's Battle Standard 2 collapses."
+
+**The faces** (GM5-124). `StageFaces.LightOf`: the party's (summons with it) look to the right, the enemies' to the left, as they stand on the stage. The enemies' are turned as the sheet's
+portrait (`Portraits.Light`), the party's to the other side, lit by the sun from there (`PortraitLight.SunMirrored`). The sheet's own portraits are unchanged.
+
+**Beside the old game:** it numbered the enemies who began together by their kind ("Bandit 1", "Sparkling Bandit 2"; `combat.js` 6595–6608), the called of one creature and side apart from them and only
+from the second on ("Adult Bear", "Adult Bear 2"; 2905–2909), and standards never. In the recorded battles only the called show it (its log says "Enemy 1" for an enemy): `OldStoryTests` counts those four lines
+under their own reason. 52,201 of 53,095 old lines are the same.
+
+**Checked:** `BattleNamesTests` (each rule), `BattleStoryTests.ANumberIsPartOfTheName`, `BattleScreenTests.WhoeverStoodThereAloneHasANumberOnceAnotherOfItsNameComes` (Titanfall calls a golem where one stands already, on either side: every place
+above, before and after), `StageFiguresTests.TheFacesOfBothSidesLookAtEachOther` (each face looks where its figure looks on the stage). Rules broken on purpose: 37, all noticed.
+
+**Seams:**
+
+| Step | What |
+|---|---|
+| A11 | the record keeps each fighter's `PlainName` and `Number` and puts them back; the constructor counts anew from the order, which gives the same numbers only if everybody, the fallen and those gone home too, is there in that order |
+| GM8 | whatever calls or raises somebody goes through `Join`, never `_fighters.Add` |
+| GM9, GM10 | encounters give plain names |
 
 ## Checks by hand on Linux
 
@@ -1904,6 +1943,8 @@ Each step that shows or sounds something adds its part here.
 - **C5:** the same tool: "Speed up" at the top right in the middle of a blow, and again; in the settings "Slower · time to read", then "Combat animations" off. Is each what you expect? And `Tools/Scripts/end-to-end.sh --publish --version <v>` once: the lines from "the battles' hero: made" on say "ok".
 - **C4:** the same tool, three goblins. Attack, guard, evade, drink a potion; watch a goblin fall, lie and fade; press the sheet's button in the middle of a blow and come back; make the
   window small and large; run. Once more with 16 and with 50 enemies: does it begin quickly enough, does it run smoothly?
+- **Names and faces:** the Combat tool, three goblins: "Goblin 1" to "Goblin 3" on plates, turn list and log, the log's first line "Goblin ×3". In the turn list and on the cards your side
+  looks to the right, theirs to the left.
 
 ## Status
 
@@ -1948,3 +1989,4 @@ Each step that shows or sounds something adds its part here.
   machine, `evade`'s leap. No Blender reference of a masked layer yet (`Docs/Animation.md`, "Bone masks").
 - **2026-12-23, C1 done** (the same cloud session): the old battle screen captured in 40 states.
   Three places where the engine laid text out differently mended with it ("Step C1"). 
+- **2026-12-24, names and faces, the statuses' and the reactions' looks** (the same cloud session; not run on a graphics card, Windows or the user's PC): GM5-124, GM5-133, D3, D4.
