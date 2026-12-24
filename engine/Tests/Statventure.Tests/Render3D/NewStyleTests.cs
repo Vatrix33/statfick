@@ -189,6 +189,68 @@ public class NewStyleTests(GpuFixture gpu)
     }
 
     /// <summary>
+    /// A palette's slot marked to cast no shadow (<see cref="PaletteTone.CastsNoShadow"/>; "Glass"): in a new-style palette
+    /// and an old-style one, what the slot covers doesn't cast and everything else does; nothing else about any item
+    /// changes (it receives as before); and unmarked, marked in a slot the model hasn't got, or without tones, everything casts.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void OnlyAMarkedSlotCastsNoShadow(bool newStyle)
+    {
+        using var model = Model.Load(gpu.Device, Path.Combine(Render3DReferenceTests.ModelDirectory, "new-style-glass.glb"));
+        var slots = model.Data.Materials.Select(m => m.Slot).Distinct().ToList();
+        Assert.Equal(["glass", "main", "main.trim"], slots.Order(StringComparer.Ordinal));
+        List<DrawItem> Drawn(params string[] marked)
+        {
+            var palette = new Palette { NewStyle = newStyle };
+            foreach (var (slot, i) in slots.Append("not-there").Select((slot, i) => (slot, i)))
+                palette.Set(slot, new PaletteTone(new Vector4(i, 0, 0, 1), Vector4.One) { CastsNoShadow = marked.Contains(slot) });
+            var items = new List<DrawItem>();
+            model.Draw(items, Matrix4x4.Identity, palette, scenery: true, owner: slots);
+            return items;
+        }
+        var plain = Drawn();
+        Assert.True(plain.Count >= 5 && plain.All(item => item.CastsShadow));
+        Assert.Equal(plain, Drawn("not-there"));
+        for (var i = 0; i < slots.Count; i++)
+        {
+            Assert.Contains(plain, item => item.Color.X == i);
+            Assert.Equal(plain.Select(item => item.Color.X == i ? item with { CastsShadow = false } : item), Drawn(slots[i]));
+        }
+        Assert.All(plain, item => Assert.Equal((true, newStyle), (item.ReceivesShadows, item.OwnShadows)));
+        var bare = new List<DrawItem>();
+        model.Draw(bare, Matrix4x4.Identity, new Palette { NewStyle = newStyle });
+        Assert.All(bare, item => Assert.True(item.CastsShadow));
+    }
+
+    /// <summary>
+    /// What casts no shadow shades nothing: the glass ball on ground that receives and itself casts none (the stage, its
+    /// slots marked), every slot of the ball marked, is the picture without any shadow, on the ground and on the ball. With
+    /// the glass alone marked the rest shades still, and less than the whole ball does. A scene's model the same.
+    /// </summary>
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WhatCastsNoShadowShadesNeitherTheGroundNorItself(bool instance)
+    {
+        var scene = Scenes3D.All.Single(s => s.Name == "new-style-glass");
+        var ground = new ModelObject3D("stage.glb", Vector3.Zero, Vector3.Zero, Scenery: true)
+        {
+            Tones = new() { ["ground"] = new("#9a8a68", "#5f5a50") { CastsNoShadow = true }, ["stone"] = new("#6b6258", "#403c40") { CastsNoShadow = true } },
+        };
+        var tests = new Render3DReferenceTests(gpu);
+        byte[] Drawn(Func<string, bool> marked, bool shadows = true)
+        {
+            var ball = scene.Models[0] with { Objects = instance, Tones = NewStyle.GlassTones.ToDictionary(t => t.Key, t => t.Value with { CastsNoShadow = marked(t.Key) }) };
+            return tests.Render(scene with { Models = [ground, ball], Style = scene.Style with { OutlineWidth = 0, InnerWidth = 0 } }, shadows: shadows).Pixels;
+        }
+        var none = Drawn(_ => true, shadows: false);
+        int all = Differing(Drawn(_ => true), none), glass = Differing(Drawn(slot => slot == "glass"), none), ball = Differing(Drawn(_ => false), none);
+        Assert.True(all == 0 && glass > 1000 && ball > glass + 3000, $"shaded with every slot marked: {all} pixels, with the glass alone: {glass}, with none: {ball}");
+    }
+
+    /// <summary>
     /// A new-style model's own shadows (O2, step 6b) don't fall on its own lit side where nothing of it lies toward the sun:
     /// GM2's test shapes drawn new-style, each its own model (a scene's objects), the ball, the box and the spike convex, in
     /// tones of their own, lines off, under a sun from high above so that none shadows another (the own map holds every
