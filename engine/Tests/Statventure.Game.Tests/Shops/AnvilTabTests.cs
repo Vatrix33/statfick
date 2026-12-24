@@ -131,9 +131,11 @@ public class AnvilTabTests
         Pick(w, "Golden Thread", "Elven");
         var said = Stage(w);
         Assert.StartsWith("Rare Critical Gold-Manyullin Alloy Compound Bow Your pack; 2* 3* Becomes Rare ", said);
+        w.Click(Part(2));
         var before = w.Now;
         w.Click(Commit);
-        // The purse, the pack, the count and the message; the new piece lies there, no part chosen.
+        // The purse, the pack, the count and the message; the new piece lies there, no part chosen and no list open.
+        Assert.Equal("Click part 2 or part 3 on the anvil to see every part that can take its place.", w.Q(List).TextContent);
         var made = w.Now.GearOrEmpty.Items.Except(before.GearOrEmpty.Items).Single();
         Assert.Equal(before.GearOrEmpty.Items.Select(id => id == ShopWindow.Bow ? made : id), w.Now.GearOrEmpty.Items);
         var paid = ShopRules.WalletValue(before.Purse) - ShopRules.WalletValue(w.Now.Purse);
@@ -202,6 +204,14 @@ public class AnvilTabTests
         w.Towns.Minutes = 13 * 60;
         Assert.Equal("Place a piece on the anvil", Stage(w));
         Assert.Equal("Click the anvil's free slot to choose a piece.", w.Q(List).TextContent);
+        // What was chosen for it isn't for the next one.
+        w.Towns.Companions = new ShopWindow.Party(ShopWindow.Torvald);
+        w.Lay(axe, "companion-torvald", "PrimaryHand");
+        w.Choose(1, "Iron", "Roundtable");
+        w.Towns.Companions = null;
+        w.Towns.Minutes = 25 * 60;
+        w.Lay(ShopWindow.Bow);
+        Assert.EndsWith("; 0 Silver; Choose a new part first.", Stage(w));
     }
 
     /// <summary>Fault A 21: why the button is off stands beside it, whatever the reason (<see cref="Stage"/> holds it to the button's own).</summary>
@@ -258,6 +268,10 @@ public class AnvilTabTests
         // The main part has no list.
         w.Click(Part(0));
         Assert.Empty(w.Rows);
+        // None of the pieces is marked.
+        w.Click(Clear);
+        w.Click(Slot);
+        Assert.DoesNotContain(w.Rows, row => row.HasClass("is-previewed"));
 
         void Marks(string material, string maker)
         {
@@ -447,18 +461,26 @@ public class AnvilTabTests
         Assert.Null(w.S.Find(Card));
         Key(w, "Tab");
         Assert.NotNull(w.S.Find(Card));
+        // The next part's is written again with the stage.
+        w.Towns.Minutes = 25 * 60;
+        w.H.Frame();
+        Assert.Equal(w.Q(Card).Id, w.Q(Part(2)).GetAttribute("aria-describedby"));
         w.H.Key("Tab", "Tab", Statventure.Platform.KeyModifiers.Shift);
         Assert.Equal("Steel", w.Q(Card).ElementChildren.First().TextContent);
         Key(w, "Escape");
         Key(w, "Escape");
         Assert.False(w.Screen.IsOpen);
-        // Open and closed with a card on, none is left behind.
-        w.Open("blacksmith");
-        w.Press("#shop-reforge-mode");
-        w.Lay(ShopWindow.Bow);
-        Assert.NotNull(w.S.Find(Card));
-        w.Screen.Frame.Close();
-        Assert.Null(w.S.Find(Card));
+        // Another shop opened over a card, or the same one again, shows none.
+        foreach (var leave in new Action[] { () => { }, w.Screen.Frame.Close })
+        {
+            w.Open("blacksmith");
+            w.Press("#shop-reforge-mode");
+            w.Lay(ShopWindow.Bow);
+            Assert.NotNull(w.S.Find(Card));
+            leave();
+            w.Open("tailor");
+            Assert.Null(w.S.Find(Card));
+        }
     }
 
     [Fact]
@@ -477,6 +499,24 @@ public class AnvilTabTests
         w.Document.SetViewport(960, 540);
         w.H.Frame();
         Placed();
+        // In a window of any height it is 8 px off the lower edge, and below its part where there is room.
+        var (below, above) = (0, 0);
+        for (var height = 540; height < 840; height += 5)
+        {
+            w.Document.SetViewport(960, height);
+            w.H.Frame();
+            Placed();
+            var (at, part) = (w.Q(Card).GetBoundingClientRect(), w.Q(Part(1)).GetBoundingClientRect());
+            Assert.True(at.Bottom <= height - 8 && (at.Top > part.Top || part.Bottom + 3 + at.Height > height - 8), $"{height}: {at} {part}");
+            _ = at.Top > part.Top ? below++ : above++;
+        }
+        Assert.True(below > 0 && above > 0, $"{below} {above}");
+        // Where there is room neither below nor above, it stays in the window.
+        w.Document.SetViewport(960, 170);
+        w.H.Frame();
+        w.Q(Part(1)).ScrollIntoView(ScrollAlign.Center);
+        w.H.Frame();
+        Assert.Equal(8, w.Q(Card).GetBoundingClientRect().Top, 0.05);
         // Out of the panel's sight it isn't shown, and it comes back with it.
         w.Document.SetViewport(960, 440);
         w.H.Frame();
@@ -519,7 +559,7 @@ public class AnvilTabTests
     {
         using var w = Smith();
         w.Q("#shop-reforge-mode").Focus();
-        // Past the panels' order: the anvil's slot is the next control.
+        // The anvil's slot is the next control.
         Key(w, "Tab");
         Focuses(w, Slot);
         Key(w, "Enter");
@@ -543,6 +583,12 @@ public class AnvilTabTests
         // The button is off again.
         Assert.True(w.Q(Commit).IsDisabled);
         Focuses(w, Part(1));
+        w.Q(Part(2)).Focus();
+        Key(w, "Enter");
+        Focuses(w, Part(2));
+        Key(w, "Enter");
+        Assert.Empty(w.Rows);
+        Focuses(w, Part(2));
         w.Q(Clear).Focus();
         Key(w, "Enter");
         Focuses(w, Slot);
@@ -636,5 +682,13 @@ public class AnvilTabTests
         // No part chosen before is chosen for the next piece.
         w.Lay(ShopWindow.Bow);
         Assert.EndsWith("; 0 Silver; Choose a new part first.", Stage(w));
+        // Nor is a list left open.
+        w.Press(Clear);
+        w.Press(Slot);
+        Assert.NotEmpty(w.Rows);
+        w.Press("#shop-sell-mode");
+        w.Press("#shop-reforge-mode");
+        Assert.Empty(w.Rows);
+        Assert.Equal("Place a piece on the anvil", Stage(w));
     }
 }

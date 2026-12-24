@@ -50,17 +50,12 @@ sealed class AnvilTab
         frame.Hall.AddEventListener("scroll", _ => PlaceCard());
         ui.Document.AddEventListener("resize", _ => PlaceCard());
         frame.BeforeEscape += ShutCard;
-        ui.Windows.Closed += closed =>
-        {
-            if (closed == frame.Layer)
-                Empty();
-        };
     }
 
     /// <summary>Whose anvil it is, which says what it takes.</summary>
     public ForgeAnvil Kind { get; set; }
 
-    /// <summary>Takes off what lies on it and forgets what was chosen: before the tab is shown, and when it is left.</summary>
+    /// <summary>Takes off what lies on it and forgets what was chosen: when the window opens, and when a tab is chosen.</summary>
     public void Empty()
     {
         (_piece, _parts, _open) = (null, default, null);
@@ -77,7 +72,7 @@ sealed class AnvilTab
         for (var element = e.Target; element is not null && element != _frame.List && element != _frame.Detail; element = element.Parent)
         {
             if (element.HasAttribute("data-reforge-slot"))
-                Show(0, Slot);
+                Show(0);
             else if (element.GetAttribute("data-reforge-part") is { } index)
                 OpenPart(int.Parse(index));
             else if (element.GetAttribute("data-reforge-piece") is { } piece)
@@ -87,7 +82,7 @@ sealed class AnvilTab
             else if (element.HasAttribute("data-reforge-clear"))
             {
                 Empty();
-                Render(Slot);
+                Render();
             }
             else if (element.Matches(Commit))
                 Reforge();
@@ -97,7 +92,7 @@ sealed class AnvilTab
         }
     }
 
-    void Show(int? list, string focus)
+    void Show(int? list, string? focus = null)
     {
         _open = list;
         Render(focus);
@@ -107,14 +102,14 @@ sealed class AnvilTab
     void OpenPart(int index)
     {
         if (index > 0)
-            Show(_open == index ? null : index, PartOf(index));
+            Show(_open == index ? null : index);
     }
 
     void Place(string key)
     {
         if (Work() is not var (_, anvil, party) || anvil.Pieces(party).FirstOrDefault(one => AnvilMarkup.KeyOf(one) == key) is not { } piece)
             return;
-        (_piece, _parts) = (piece, default);
+        _piece = piece;
         Show(null, PartOf(1));
     }
 
@@ -136,12 +131,12 @@ sealed class AnvilTab
         if (_piece is not { } piece || Work() is not var (_, anvil, party))
             return;
         var done = anvil.Reforge(party, piece, _parts);
-        _piece = done.Piece;
-        if (done.Success || _piece is null)
-            (_parts, _open) = (default, null);
-        // Saved, the window is written again.
         if (done.Success)
+        {
+            (_piece, _parts, _open) = (done.Piece, default, null);
+            // Saved, the window is written again.
             _towns.Keep(done.Party);
+        }
         else
             Render();
         _answer(done.Message, done.Success);
