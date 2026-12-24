@@ -20,7 +20,7 @@ public class ScratchArena
                 var won = 0;
                 for (var seed = 1; seed <= seeds; seed++)
                 {
-                    var random = new Random(seed * 1000 + index);
+                    var random = new System.Random(seed * 1000 + index);
                     var battle = OldScenes.Start(input, random.NextDouble).Battle;
                     var most = battle.Fighters.ToDictionary(f => f.Id, f => f.MaxHp!.Value);
                     var n = 0;

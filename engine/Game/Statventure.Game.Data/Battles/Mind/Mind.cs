@@ -89,7 +89,7 @@ public static class Mind
     internal static IEnumerable<Choice> Attacks(Judgement judgement)
     {
         var (battle, cost) = (judgement.Battle, judgement.Battle.LoadoutOf(judgement.Actor).Cost);
-        foreach (var target in battle.FoesOf(judgement.Actor).Where(foe => battle.WhyNotAttack(foe) is null))
+        foreach (var target in battle.OpponentsOf(judgement.Actor).Where(foe => battle.WhyNotAttack(foe) is null))
         {
             var choice = new Choice(ChoiceKind.Attack, null, target.Id, 0, new(cost));
             var outcome = judgement.Try(trying => Do(trying, choice), target.Id);
@@ -113,7 +113,7 @@ public static class Mind
             if (battle.Rules.Items.Get(item)?.Consumable is not { Effects: { Count: > 0 } effects })
                 continue;
             bool For(string recipient) => effects.Any(applied => applied.Recipient == recipient);
-            var targets = For(AppliedEffect.Target) ? battle.FoesOf(actor) : For(AppliedEffect.FriendlyTarget) ? battle.Fighters.Where(ally => ally.Side == actor.Side) : new Fighter?[] { null };
+            var targets = For(AppliedEffect.Target) ? battle.OpponentsOf(actor) : For(AppliedEffect.FriendlyTarget) ? battle.Fighters.Where(ally => ally.Side == actor.Side) : new Fighter?[] { null };
             foreach (var target in targets.Where(target => battle.WhyNotUse(item, target) is null))
                 if (UseOf(judgement, new(ChoiceKind.Item, item, target?.Id, 0, new(Battle.ItemCost)), target) is { } choice)
                     yield return choice;
@@ -164,7 +164,7 @@ public static class Mind
         var (pressure, health) = (judgement.PressureNow, Judgement.Health(actor));
         var kept = pressure - left!.Value;
         var deadly = pressure >= actor.Sheet.Hp;
-        var outnumbered = battle.FoesOf(actor).Count() > battle.Fighters.Count(ally => ally.Alive && ally.Side == actor.Side);
+        var outnumbered = battle.OpponentsOf(actor).Count() > battle.Fighters.Count(ally => ally.Alive && ally.Side == actor.Side);
         if (!(deadly || health < 0.62 || outnumbered || pressure > actor.MaxHp * 0.22) || kept < 0.45)
             yield break;
         var score = kept * 2 + (1 - health) * 12 + (deadly ? 24 : 0);
@@ -179,7 +179,7 @@ public static class Mind
     {
         var (battle, actor) = (judgement.Battle, judgement.Actor);
         var allies = battle.Fighters.Where(ally => ally.Alive && ally.Side == actor.Side).ToList();
-        var foes = battle.FoesOf(actor).Select(foe => foe.Id).ToList();
+        var foes = battle.OpponentsOf(actor).Select(foe => foe.Id).ToList();
         return new()
         {
             Turn = actor.Turns, ActionPoints = battle.ActionPoints, Role = Role, Enemies = foes.Count, Pressure = judgement.PressureNow, Memory = actor.Memory,

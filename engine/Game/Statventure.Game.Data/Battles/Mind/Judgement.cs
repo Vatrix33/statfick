@@ -95,8 +95,8 @@ sealed class Judgement(Battle battle, Fighter actor)
     /// <param name="whole">Between two of its turns, not from now on.</param>
     double Pressure(Battle battle, Fighter fighter, bool whole = false)
     {
-        var allies = battle.Fighters.Where(other => other.Alive && other.Side == fighter.Side).ToList();
-        var armor = allies.Select(ally => battle.ValuesOf(ally).Armor).ToList();
+        var armor = new Dictionary<string, double>();
+        double ArmorOf(Fighter ally) => armor.TryGetValue(ally.Id, out var known) ? known : armor[ally.Id] = battle.ValuesOf(ally).Armor;
         double Wait(Fighter one) => Math.Max(0.1, (TurnMeter.Full - (whole ? 0 : Math.Min(TurnMeter.Pushed, one.Meter))) / Math.Max(1, battle.AttributesOf(one).Speed));
         var wait = Wait(fighter);
         var pressure = 0.0;
@@ -105,10 +105,11 @@ sealed class Judgement(Battle battle, Fighter actor)
             if (battle.AttributesOf(foe).Speed <= 0 && foe.Meter < TurnMeter.Full)
                 continue;
             var (points, acts) = NextTurn(foe);
-            if (acts == 0)
+            var open = battle.OpponentsOf(foe).ToList();
+            if (acts == 0 || !open.Contains(fighter))
                 continue;
-            double Weight(int ally) => (foe.Memory.Focus == allies[ally].Id ? 3 : 1) * (0.55 + (1 - Health(allies[ally])) * 1.5) * (1 + Math.Min(0.8, 100 / Math.Max(100, armor[ally])));
-            var share = Weight(allies.IndexOf(fighter)) / Math.Max(1, Enumerable.Range(0, allies.Count).Sum(Weight));
+            double Weight(Fighter ally) => (foe.Memory.Focus == ally.Id ? 3 : 1) * (0.55 + (1 - Health(ally)) * 1.5) * (1 + Math.Min(0.8, 100 / Math.Max(100, ArmorOf(ally))));
+            var share = Weight(fighter) / Math.Max(1, open.Sum(Weight));
             var blow = ReferenceEquals(battle, Battle) ? Blow(foe, fighter) : Blow(battle, foe, fighter);
             pressure += blow * Attacks(points, battle.LoadoutOf(foe).Cost) * acts * share * Math.Clamp(wait / Wait(foe), 0.2, 1.25);
         }
@@ -265,9 +266,8 @@ sealed class Judgement(Battle battle, Fighter actor)
     {
         if (_help.TryGetValue(fighter.Id, out var help))
             return help;
-        var foes = battle.FoesOf(fighter).ToList();
-        help = foes.Count == 0 ? 0 : battle.Fighters.Where(ally => ally.Alive && ally.Side == fighter.Side && ally.Id != fighter.Id)
-            .Sum(ally => foes.Average(foe => Blow(ally, foe)) * Attacks(battle.ActionPointsOf(ally), battle.LoadoutOf(ally).Cost) * Quicker(ally, fighter));
+        help = battle.Fighters.Where(ally => ally.Alive && ally.Side == fighter.Side && ally.Id != fighter.Id)
+            .Sum(ally => battle.OpponentsOf(ally).Select(foe => Blow(ally, foe)).DefaultIfEmpty(0).Average() * Attacks(battle.ActionPointsOf(ally), battle.LoadoutOf(ally).Cost) * Quicker(ally, fighter));
         return _help[fighter.Id] = help;
     }
 
@@ -287,10 +287,9 @@ sealed class Judgement(Battle battle, Fighter actor)
         var copy = battle.Copy();
         var one = copy.Find(fighter.Id)!;
         one.Effects = fighter.Effects;
-        var foes = copy.FoesOf(one).ToList();
         // A quicker one has more turns in the same time.
         var haste = copy.AttributesOf(one).Speed / Math.Max(1, battle.AttributesOf(battle.Find(fighter.Id)!).Speed);
-        var pace = new Pace(foes.Count == 0 ? 0 : foes.Average(foe => Blow(copy, one, foe)) * haste, copy.LoadoutOf(one).Cost, Pressure(copy, one, whole: true));
+        var pace = new Pace(copy.OpponentsOf(one).Select(foe => Blow(copy, one, foe)).DefaultIfEmpty(0).Average() * haste, copy.LoadoutOf(one).Cost, Pressure(copy, one, whole: true));
         known.Add((effects, pace));
         return pace;
     }
