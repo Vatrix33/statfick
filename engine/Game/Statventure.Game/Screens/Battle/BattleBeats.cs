@@ -1,0 +1,137 @@
+using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Battles;
+using Statventure.Game.Data.Items;
+using Statventure.Game.Figures;
+
+namespace Statventure.Game.Screens.Battle;
+
+using Battle = Data.Battles.Battle;
+
+/// <summary>What a beat shows its fighter do.</summary>
+enum BeatKind
+{
+    /// <summary>Nobody does anything: what happened by itself (a poison at the start of a turn, a turn lost, an answer to a blow).</summary>
+    Loose,
+    /// <summary>A turn begins.</summary>
+    Turn,
+    /// <summary>One or more blows of an attack on one foe, a part for each.</summary>
+    Attack,
+    /// <summary>An item is used on somebody; drunk.</summary>
+    Item, Drink,
+    Skill,
+    /// <summary>Guard or Evade is taken.</summary>
+    Stance,
+    Meditate,
+    /// <summary>A try to flee that fails, and the flight.</summary>
+    Stumble, Flight,
+    /// <summary>The battle is over.</summary>
+    Finish,
+}
+
+/// <summary>What is shown at one moment of a beat: the blow that did it, if one did, and the events in their order.</summary>
+sealed class BeatPart(BattleEvent? blow = null)
+{
+    /// <summary>The blow (<see cref="StrikeLanded"/>, <see cref="StrikeMissed"/>); none: the beat's one part.</summary>
+    public BattleEvent? Blow { get; private set; } = blow;
+
+    public List<BattleEvent> Events { get; } = blow is null ? [] : [blow];
+
+    /// <summary>What came before a beat's first blow belongs to it.</summary>
+    public bool Struck(BattleEvent blow)
+    {
+        if (Blow is not null)
+            return false;
+        Blow = blow;
+        Events.Add(blow);
+        return true;
+    }
+
+    public bool OffHand => Blow is StrikeLanded { OffHand: true } or StrikeMissed { OffHand: true };
+}
+
+/// <summary>
+/// One action as the stage shows it (GM5 step C4; the old stage's <c>beat</c>): who does it, to whom, and what came of it.
+/// Beats are only shown, one after another: the battle has gone on long since.
+/// </summary>
+sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target = null)
+{
+    /// <summary>What it began with (<see cref="AttackBegan"/>, <see cref="ItemUsed"/>, <see cref="TurnBegan"/> …); none: nobody did anything.</summary>
+    public BattleEvent? Opening { get; init; }
+
+    public List<BeatPart> Parts { get; } = [new()];
+
+    /// <summary>How the fighter strikes with the weapon in its right hand (an attack).</summary>
+    public WeaponMoves? Moves { get; init; }
+
+    /// <summary>Whether it strikes from where it stands.</summary>
+    public bool Ranged => Moves is { Hold: WeaponHold.Bow or WeaponHold.Crossbow };
+
+    /// <summary>How <paramref name="fighter"/> holds its weapon now and strikes with it.</summary>
+    public static WeaponMoves MovesOf(Battle battle, Fighter fighter) =>
+        WeaponMoves.Of(battle.LoadoutOf(fighter).Primary, battle.Rules.Items.Worn(fighter.Sheet, EquipmentSlot.OffHand) is null);
+
+    /// <summary>
+    /// The beats of what the rules reported at once, in its order: each action begins one, and everything until the next
+    /// comes of it. An attack goes on while the same fighter strikes the same foe. What happens after a turn's end or a
+    /// lost turn is nobody's action.
+    /// </summary>
+    public static List<BattleBeat> Of(Battle battle, IReadOnlyList<BattleEvent> events)
+    {
+        List<BattleBeat> beats = [];
+        BattleBeat? open = null;
+        BattleBeat Begin(BattleBeat beat)
+        {
+            beats.Add(open = beat);
+            return beat;
+        }
+        foreach (var e in events)
+        {
+            switch (e)
+            {
+                case StrikeLanded { Fighter: var who, Target: var whom }:
+                    Blow(who, whom, e);
+                    continue;
+                case StrikeMissed { Fighter: var who, Target: var whom }:
+                    Blow(who, whom, e);
+                    continue;
+                case TurnEnded:
+                    open = null;
+                    continue;
+                case TurnLost lost:
+                    (open is { Kind: BeatKind.Loose } ? open : Begin(new(BeatKind.Loose))).Parts[^1].Events.Add(lost);
+                    open = null;
+                    continue;
+            }
+            BattleBeat? next = e switch
+            {
+                TurnBegan began => new(BeatKind.Turn, began.Fighter),
+                AttackBegan attack => Attack(attack.Fighter, attack.Target),
+                ItemUsed used => new(Drunk(used) ? BeatKind.Drink : BeatKind.Item, used.Fighter, used.Target),
+                SkillUsed used => new(BeatKind.Skill, used.Fighter, used.Target),
+                StanceTaken taken => new(BeatKind.Stance, taken.Fighter),
+                Meditated meditated => new(BeatKind.Meditate, meditated.Fighter),
+                EscapeTried tried => new(tried.Escaped ? BeatKind.Flight : BeatKind.Stumble, tried.Fighter),
+                BattleEnded => new(BeatKind.Finish),
+                _ => null,
+            };
+            if (next is not null)
+                Begin(next with { Opening = e });
+            else if (open is null)
+                Begin(new(BeatKind.Loose));
+            open!.Parts[^1].Events.Add(e);
+        }
+        return beats;
+
+        // A blow of the attack that is open, or of one nobody announced (a skill's, an answer).
+        void Blow(string who, string whom, BattleEvent blow)
+        {
+            var beat = open is { Kind: BeatKind.Attack } && open.Fighter == who && open.Target == whom ? open : Begin(Attack(who, whom));
+            if (!beat.Parts[^1].Struck(blow))
+                beat.Parts.Add(new(blow));
+        }
+
+        BattleBeat Attack(string who, string whom) => new(BeatKind.Attack, who, whom) { Moves = MovesOf(battle, battle.Find(who)!) };
+
+        bool Drunk(ItemUsed used) => (used.Target is null || used.Target == used.Fighter) && battle.Rules.Items.Get(used.Item.Id)?.Consumable is { Use: ItemConsumable.Potion };
+    }
+}

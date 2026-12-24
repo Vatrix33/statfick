@@ -22,7 +22,7 @@ public sealed partial class Battle
             return false;
         fighter.Effects = [.. fighter.Effects.Where(other => stun ? other.Effect is not BattleEffect.Stun
             : other.Key != effect.Key || !other.Effect.Slot.Equals(effect.Effect.Slot)), effect];
-        Tell(new EffectBegan(fighter.Id, effect));
+        Tell(new EffectBegan(fighter.Id, effect) { Turns = effect.Ends is null ? null : TurnsLeft(fighter, effect) });
         return true;
     }
 

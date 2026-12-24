@@ -225,7 +225,7 @@ public class BattleScreenTests
     }
 
     [Fact]
-    public void AFallenEnemyIsGoneAndTheOthersCloseUpAFallenCompanionStays()
+    public void AFallenEnemyIsGoneAndTheOthersKeepTheirPlacesAFallenCompanionStays()
     {
         using var s = Opened();
         s.Fight([s.Mira(), Enemy(1, "Bandit", vitality: 1), Enemy(2, "Archer")], draw: 0.01);
@@ -244,7 +244,8 @@ public class BattleScreenTests
         // The same elements as before, so nothing that moves or has the focus begins anew.
         Assert.Same(archer, s.Actor("enemy-2"));
         Assert.Same(hero, s.Q("#combat-player [data-combat-target=\"player\"]"));
-        var place = BattlePlaces.Of(BattleSide.Enemies, 0, 1, s.Q("#battle-stage").ClientWidth, s.Q("#battle-stage").ClientHeight);
+        // Its place stays free, as on the old stage (its capture "fallen").
+        var place = BattlePlaces.Of(BattleSide.Enemies, [1, 1], s.Q("#battle-stage").ClientWidth, s.Q("#battle-stage").ClientHeight)[1];
         Assert.Equal(place.Left, float.Parse(archer.GetStyle("left")!.Replace("px", "", StringComparison.Ordinal), System.Globalization.CultureInfo.InvariantCulture), 2);
         // The one left is the target now; the companion lies there.
         Assert.True(archer.HasClass("is-targeted"));
@@ -550,14 +551,14 @@ public class BattleScreenTests
         s.Theirs();
         var enemy = s.Battle.Current!;
         var before = s.Events.Count;
-        s.H.Wait(BattleScreen.Pause / 1000 - 0.1);
+        s.H.Wait(BattleScenes.Pause - 0.1);
         Assert.Equal(before, s.Events.Count);
         // One action at a time, each what the rules would choose for it (step A10), until nothing is worth doing.
         var deeds = 0;
         for (; Mind.Choices(s.Battle).FirstOrDefault() is { } best; deeds++)
         {
             Assert.Equal(deeds, enemy.Memory.History.Count);
-            s.H.Wait(deeds == 0 ? 0.12 : BattleScreen.Pause / 1000 + 0.02);
+            s.H.Wait(deeds == 0 ? 0.12 : BattleScenes.Pause + 0.02);
             Assert.Equal((best.Key, best.Tactics.AtEnemy ? best.Target : enemy.Memory.Focus), (enemy.Memory.History[^1].Key, enemy.Memory.Focus));
             Assert.DoesNotContain(s.Events, e => e is TurnEnded ended && ended.Fighter == enemy.Id);
         }
@@ -582,7 +583,7 @@ public class BattleScreenTests
         if (looksAt != "the sheet")
             s.H.Ui.Windows.Open(layer);
         var before = s.Events.Count;
-        s.H.Wait(BattleScreen.Pause / 1000 - 0.2);
+        s.H.Wait(BattleScenes.Pause - 0.2);
         Assert.Equal(before, s.Events.Count);
         s.H.Wait(0.25);
         Assert.True(s.Events.Count > before);

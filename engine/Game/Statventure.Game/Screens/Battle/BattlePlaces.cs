@@ -4,14 +4,17 @@ using Statventure.Game.Data.Battles;
 namespace Statventure.Game.Screens.Battle;
 
 /// <summary>Where a fighter stands on the stage, CSS px: its box, its feet in the box, the figure's scale and its depth (what is nearer lies over what is farther).</summary>
-readonly record struct BattlePlace(float Left, float Top, float Width, float Height, Vector2 Feet, float Scale, int Depth);
+readonly record struct BattlePlace(float Left, float Top, float Width, float Height, Vector2 Feet, float Scale, int Depth)
+{
+    /// <summary>Where its feet are on the stage.</summary>
+    public Vector2 Ground => new(Left + Feet.X, Top + Feet.Y);
+}
 
 /// <summary>
-/// Where the fighters stand (GM5 step C2; the old stage's <c>FORMATIONS</c> and <c>layout</c>,
-/// <c>old-game/scripts/battle-stage.js</c>): the party on the left, the enemies on the right, each side in its formation by
-/// its number, the ones behind smaller. <b>Step C4 replaces this</b> by the stage's own: there a figure stands in 3D and its
-/// plate follows it. Until then no figure is there, and every plate stands where an old figure of a human's size had it
-/// (<see cref="Figure"/>).
+/// Where the fighters stand (GM5 step C4; the old stage's <c>FORMATIONS</c> and <c>layout</c>,
+/// <c>old-game/scripts/battle-stage.js</c>, held to it number by number): the party on the left, the enemies on the right,
+/// each side in its formation by its number, the ones behind smaller, more of them smaller still. The plates stand by these
+/// numbers, and the figures by the same on the ground (<see cref="BattleView"/>). A scale of 1 is a stage 285 px high.
 /// </summary>
 static class BattlePlaces
 {
@@ -20,8 +23,14 @@ static class BattlePlaces
 
     public const int CompactBelow = 760;
 
-    /// <summary>The old drawn human's box and feet at scale 1, looking right.</summary>
-    static readonly (float Width, float Height, float FeetX, float FeetY) Figure = (91, 114.6f, 31.5f, 110.6f);
+    /// <summary>The height of the stage at which a scale of 1 is 1 px (<c>unit</c>).</summary>
+    public const float StageHeight = 285;
+
+    /// <summary>The ground the fighters stand on: from its back to its front, as shares of the stage's height.</summary>
+    public const float GroundBack = .47f, GroundFront = .9f;
+
+    /// <summary>The box of a fighter of a human's size at scale 1 and its feet in it, looking right: the old drawn human's. Another's is as much larger or smaller as it is.</summary>
+    public static readonly (float Width, float Height, float FeetX, float FeetY) Figure = (91, 114.6f, 31.5f, 110.6f);
 
     // Across the side's half from the outer edge (1: the middle of the stage) and depth (0: at the back).
     static readonly (float Across, float Depth)[][] Formations =
@@ -36,28 +45,42 @@ static class BattlePlaces
         [(.8f, .28f), (.78f, .84f), (.6f, .06f), (.58f, .56f), (.4f, .3f), (.38f, .9f), (.2f, .08f), (.18f, .6f)],
     ];
 
-    /// <summary>The place of the <paramref name="index"/>th of <paramref name="count"/> on a side of a stage <paramref name="width"/> × <paramref name="height"/>.</summary>
-    public static BattlePlace Of(BattleSide side, int index, int count, float width, float height)
+    /// <summary>
+    /// The places of a side's fighters on a stage <paramref name="width"/> × <paramref name="height"/>, in the order given;
+    /// <paramref name="sizes"/>: each one's size beside a human's (1). The party takes the formation's places in its own
+    /// order, the enemies by their size, the smallest first, so that the large ones stand behind.
+    /// </summary>
+    public static BattlePlace[] Of(BattleSide side, IReadOnlyList<float> sizes, float width, float height)
     {
+        var count = sizes.Count;
         var half = (width - (width < CompactBelow ? CompactTurnWidth : TurnWidth) - 10) / 2;
-        float groundTop = height * .47f, groundBottom = height * .9f;
-        var (across, depth) = Slot(index, count);
+        float back = height * GroundBack, front = height * GroundFront;
         var crowd = count > 6 ? .72f : count > 4 ? .8f : count > 2 ? .9f : 1;
         var (widest, highest) = count > 4 ? (.44f, .5f) : count > 2 ? (.56f, .58f) : (.86f, .66f);
-        var scale = MathF.Min(height / 285 * crowd * (.88f + .12f * depth), MathF.Min(half * widest / Figure.Width, height * highest / Figure.Height));
-        var x = side == BattleSide.Party ? half * across : half * 2 - half * across;
-        var y = groundTop + (groundBottom - groundTop) * MathF.Min(1, depth);
-        // The enemies look left: mirrored.
-        var feet = new Vector2(side == BattleSide.Party ? Figure.FeetX : Figure.Width - Figure.FeetX, Figure.FeetY) * scale;
-        return new(x - feet.X, y - feet.Y, Figure.Width * scale, Figure.Height * scale, feet, scale, 10 + (int)MathF.Round(depth * 100));
+        var most = MathF.Min(half * widest / Figure.Width, height * highest / Figure.Height);
+        var places = new BattlePlace[count];
+        var order = Enumerable.Range(0, count);
+        var slot = 0;
+        foreach (var i in side == BattleSide.Party ? order : order.OrderBy(i => sizes[i]))
+        {
+            var (across, depth) = Slot(slot++, count);
+            var scale = MathF.Min(height / StageHeight * sizes[i] * crowd * (.88f + .12f * depth), most);
+            var x = side == BattleSide.Party ? half * across : half * 2 - half * across;
+            var y = back + (front - back) * depth;
+            // The enemies look left: mirrored.
+            var feet = new Vector2(side == BattleSide.Party ? Figure.FeetX : Figure.Width - Figure.FeetX, Figure.FeetY) * scale;
+            places[i] = new(x - feet.X, y - feet.Y, Figure.Width * scale, Figure.Height * scale, feet, scale, 10 + (int)MathF.Round(depth * 100));
+        }
+        return places;
     }
 
+    // Up to eight have places of their own; more stand in two staggered rows.
     static (float Across, float Depth) Slot(int index, int count)
     {
         if (count <= Formations.Length)
             return Formations[count - 1][index];
         var columns = (count + 1) / 2;
         var column = index / 2;
-        return (.84f - column * (.74f / Math.Max(1, columns - 1)), index % 2 == 1 ? .82f : .22f + column % 2 * .12f);
+        return (.84f - column * (.74f / (columns - 1)), index % 2 == 1 ? .82f : .22f + column % 2 * .12f);
     }
 }

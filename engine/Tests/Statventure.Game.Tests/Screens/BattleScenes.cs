@@ -25,10 +25,10 @@ sealed class BattleScenes : IDisposable
 
     readonly bool _owned;
 
-    public BattleScenes(float width = 1440, float height = 960, bool dev = true) : this(new GameUiHarness(width, height), dev) => _owned = true;
+    public BattleScenes(float width = 1440, float height = 960, bool dev = true, bool played = false) : this(new GameUiHarness(width, height), dev, played) => _owned = true;
 
     /// <summary>The screens on <paramref name="h"/>'s document, which stays the caller's.</summary>
-    public BattleScenes(GameUiHarness h, bool dev = true)
+    public BattleScenes(GameUiHarness h, bool dev = true, bool played = false)
     {
         h.Settings.DevMode = dev;
         S = new ScreensHarness(h);
@@ -36,6 +36,8 @@ sealed class BattleScenes : IDisposable
         Catalogue.Attach(S.Parts);
         Screen.Attach(S.Parts);
         Screen.Happened += (_, events) => Events.AddRange(events);
+        // Without combat animations what happens is shown at once; the stage's own tests play it.
+        Screen.Stage.Pace.Still = !played;
         h.Frame();
     }
 
@@ -161,8 +163,11 @@ sealed class BattleScenes : IDisposable
             throw new InvalidOperationException("the enemies never get a turn");
     }
 
-    /// <summary>The time an enemy takes before it acts passes.</summary>
-    public void Wait() => H.Wait(BattleScreen.Pause / 1000 + 0.02);
+    /// <summary>Seconds before each action of a fighter that acts by itself, with nothing animated.</summary>
+    public const double Pause = 0.65;
+
+    /// <summary>The time an enemy takes before it acts passes, with nothing animated: the frame that shows what happened, and the pause.</summary>
+    public void Wait() => H.Wait(Pause + 0.04);
 
     /// <summary>Nothing moves, as with the old game's combat animations off, and the pointer rests where no hover look shows.</summary>
     public void Still()

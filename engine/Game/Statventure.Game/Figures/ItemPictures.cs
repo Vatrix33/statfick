@@ -566,6 +566,8 @@ public sealed class ModelShelf(GpuDevice device) : IDisposable
         public int Rented;
         public long Used;
         public bool Current = true;
+        // As a body: its skeletons, by what it wears.
+        public readonly List<Skeleton> Skeletons = [];
     }
 
     readonly Dictionary<string, Shelved> _models = new(StringComparer.Ordinal);
@@ -605,6 +607,19 @@ public sealed class ModelShelf(GpuDevice device) : IDisposable
         found.Rented++;
         found.Used = ++_clock;
         return found.Model;
+    }
+
+    /// <summary>
+    /// The skeleton of a rented <paramref name="body"/> that wears <paramref name="worn"/>, shared by all who are the same: what
+    /// a clip's contacts and grip change on it is worked out once for them, not once a figure (tens of milliseconds a clip).
+    /// </summary>
+    public Skeleton SkeletonOf(Model body, IReadOnlyList<Model> worn)
+    {
+        var known = _held[body].Skeletons;
+        var found = known.Find(skeleton => skeleton.Worn.SequenceEqual(worn.Select(model => model.Data)));
+        if (found is null)
+            known.Add(found = new Skeleton(body.Data, worn.Select(model => model.Data)));
+        return found;
     }
 
     /// <summary><paramref name="model"/> given back by a scene.</summary>

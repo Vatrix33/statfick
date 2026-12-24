@@ -76,7 +76,11 @@ public sealed record HpLost(string Fighter, double Amount, double Absorbed, stri
 public sealed record Fell(string Fighter, string? By) : BattleEvent;
 
 /// <summary>An effect took hold.</summary>
-public sealed record EffectBegan(string Fighter, TimedEffect Effect) : BattleEvent;
+public sealed record EffectBegan(string Fighter, TimedEffect Effect) : BattleEvent
+{
+    /// <summary>How many turns of the fighter's it lasts, counted as it began; none: no turn ends it.</summary>
+    public int? Turns { get; init; }
+}
 
 /// <summary>An effect's time is over.</summary>
 public sealed record EffectEnded(string Fighter, TimedEffect Effect) : BattleEvent;
@@ -118,7 +122,11 @@ public readonly record struct LightPart(string Element, double Amount);
 public sealed record LightSplit(string Fighter, string Target, IReadOnlyList<LightPart> Parts) : BattleEvent;
 
 /// <summary>What would have brought a fighter down leaves it at <paramref name="Hp"/> HP.</summary>
-public sealed record Saved(string Fighter, double Hp, Cause Cause) : BattleEvent;
+public sealed record Saved(string Fighter, double Hp, Cause Cause) : BattleEvent
+{
+    /// <summary>The chance in percent it came true at; none: it was certain.</summary>
+    public double? Chance { get; init; }
+}
 
 /// <summary>A fighter that was down stands again, with <paramref name="Hp"/> HP.</summary>
 public sealed record RoseAgain(string Fighter, double Hp, Cause Cause) : BattleEvent;
