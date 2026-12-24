@@ -17,6 +17,7 @@ import fitkit as G
 import forge as F
 import itemkit as K
 import rt13
+import tucked13
 from arm13 import P, gauntlets, sabatons
 from fitkit import L, arm, arm_at, both, chest, front, leg, plate, trunk
 from itemkit import IM, MOVE, ROT, smoothstep
@@ -248,6 +249,10 @@ def tassets(m, tier):
     return P(both(im), "leg")
 
 
+HELM = {"grow": 0.0, "lift": 0.040, "round": False, "shift": 0.016, "crest": False}     # (the remake's kettle: round, crested)
+CREST = {"tall": 0.084, "half": 0.0068, "base": (-0.62, 0.72), "crown": (-0.40, 0.46)}   # (base, crown: front and back, shares of the skull's radius)
+
+
 # ------------------------------------------------------------------------------------------------ the bascinet
 
 def bascinet(ctx, m, tier):
@@ -260,8 +265,8 @@ def bascinet(ctx, m, tier):
     h = box["z1"] - box["z0"]
     brow = box["z0"] + h * 0.70 - 0.008
     jaw = box["z0"] + h * 0.15
-    g = 0.0235
-    top = box["z1"] + g + 0.040
+    g = 0.0235 + HELM["grow"]
+    top = box["z1"] + g + HELM["lift"]
     cy = head.cy
     steel, trim = m["steel"], m["trim"]
     im = IM("hf.helm")
@@ -276,10 +281,12 @@ def bascinet(ctx, m, tier):
     base = [radius_at(brow, 360.0 * k / count) + g for k in range(count)]
 
     def shape(u):
+        if HELM["round"]:
+            return max(1.0 - u ** 2.2, 0.0) ** 0.5
         return max(math.cos(math.pi * u / 2), 0.0) ** 0.92
 
     def back_shift(u):
-        return 0.016 * u ** 1.5
+        return HELM["shift"] * u ** 1.5
 
     def dome_r(k, z):
         u = min(max((z - brow) / (top - brow), 0.0), 1.0)
@@ -382,7 +389,61 @@ def bascinet(ctx, m, tier):
         flame_band(im, lambda lift, extra: foot(lift, extra), 0.022, 11, m["flame"])
         if tier >= 4:
             embers(im, lambda lift, extra, at=None: foot(lift, extra, at), 0.022, 11, m["burn"])
+    if HELM["crest"]:
+        flue_crest(im, m, tier, brow, top, cy, back_shift, dome_r, count)
     return P(im, "head", 30.0)
+
+
+def flue_crest(im, m, tier, brow, top, cy, back_shift, dome_r, count):
+    """The flue crest (Q284): a tall flat comb on the top like a chimney's flue, its sides sloping in a little toward a
+    flat top under a capping slab (copper from uncommon), three vents in each side; the cap glowing ember-red at
+    legendary. Its foot lies inside the skull."""
+    steel = m["steel"]
+    R = dome_r(0, brow + (top - brow) * 0.35)
+    c = cy + back_shift(0.6)
+    foot = brow + (top - brow) * 0.40
+    high = top + CREST["tall"]
+    half = CREST["half"]
+    base, crown = CREST["base"], CREST["crown"]
+
+    def at(v, t, x):
+        y = c + R * ((base[0] + (base[1] - base[0]) * v) * (1 - t) + (crown[0] + (crown[1] - crown[0]) * v) * t)
+        return Vector((x, y, foot + (high - foot) * t))
+    cols, rows = 25, 9
+    sides = []
+    for side in (-1, 1):
+        grid = [[at(j / (cols - 1), i / (rows - 1), side * half * (1.0 + 0.35 * (1 - i / (rows - 1)))) for j in range(cols)] for i in range(rows)]
+        made = [im.add(r) for r in grid]
+        for a, b in zip(made, made[1:]):
+            (im.bridge(a, b, steel, closed=False) if side > 0 else im.bridge(b, a, steel, closed=False))
+        sides.append(made)
+    for v in (0, -1):
+        a = [sides[0][i][v] for i in range(rows)]
+        b = [sides[1][i][v] for i in range(rows)]
+        (im.bridge(a, b, steel, closed=False) if v == 0 else im.bridge(b, a, steel, closed=False))
+    # the capping slab: wider than the flue, its edges rolled
+    cap = m["burn"] if tier >= 4 else m["trim"]
+    lip = 0.0040
+    y0, y1 = c + R * crown[0] - lip, c + R * crown[1] + lip
+    slab = [[Vector((sx * (half + lip), y0 + (y1 - y0) * j / 12, high + dz)) for j in range(13)] for sx, dz in ((-1, 0.0), (-1, 0.0070), (1, 0.0070), (1, 0.0))]
+    made = [im.add(r) for r in slab]
+    for a, b in zip(made, made[1:] + made[:1]):
+        im.bridge(a, b, cap, closed=False)
+    for v in (0, -1):
+        ring = [slab[k][v] for k in range(4)]
+        mid = sum(ring, Vector()) / 4
+        im.fan(im.add(ring if v == 0 else ring[::-1]), tuple(mid), cap)
+    rim = [Vector((sx * (half + lip), y, high + 0.0035)) for sx, y in ((-1, y0), (-1, y1), (1, y1), (1, y0))]
+    ring_ = []
+    for a, b in zip(rim, rim[1:] + rim[:1]):
+        ring_ += [a.lerp(b, k / 8) for k in range(8)]
+    K.tube(im, ring_ + ring_[:1], 0.0040, seg=8, mat=cap, caps=False)
+    # the vents: three slots across each side under the cap
+    for side in (-1, 1):
+        for k in range(3):
+            v = 0.26 + 0.24 * k
+            q = at(v, 0.62, side * half * (1.0 + 0.35 * 0.38) + side * 0.0006)
+            K.tube(im, [q + Vector((0.0, -0.0075, 0.0)), q + Vector((0.0, 0.0075, 0.0))], 0.0034, seg=8, mat=m["soot"], flat=0.70)
 
 
 # ------------------------------------------------------------------------------------------------ the surcoat
@@ -485,7 +546,7 @@ def surcoat(m, tier):
             flame_band(im, hem_ring, 0.052, n, m["flame"], rows=10)
             if tier >= 4:
                 embers(im, hem_ring, 0.052, n, m["burn"])
-    out.append(P(im, "hanging", 40.0))
+    out.append(P(im, rt13.HELD, 40.0))
     belt = IM("hf.belt")
 
     def band(t, e):
@@ -501,7 +562,7 @@ def surcoat(m, tier):
 
 # ------------------------------------------------------------------------------------------------ the three armours
 
-def full_plate(ctx, tier):
+def full_plate_old(ctx, tier):
     m = materials(tier)
     out = rt13.plate_linings(ctx, m)
     plates = IM("rt.cuirass")
@@ -516,7 +577,7 @@ def full_plate(ctx, tier):
     out.append(tassets(m, tier))
     out += gauntlets(ctx, m["steel"])
     out += sabatons(ctx, m["steel"])
-    out += rt13.mail_skirt(m["steel"], 0.905, 0.650, 0.0170, 12, 0.10, name="hf.mail-skirt", seat=True)
+    out += rt13.mail_skirt(m["steel"], 0.905, 0.650, 0.0170, 12, 0.10, name="hf.mail-skirt", seat=True, rules=rt13.STRIDE)
     out.append(rt13.coif(ctx, m, tier, m["steel"], cape=False))
     out.append(bascinet(ctx, m, tier))
     if tier >= 2:
@@ -564,7 +625,216 @@ def splint_mail(ctx, tier):
     return out
 
 
-TYPES = {"full-plate": full_plate, "chainmail": chainmail, "splint-mail": splint_mail}
+# ------------------------------------------------------------------------------------------------ the remake (Q282-Q285)
+# Kettle bulk (Q282): thick rounded plate, a deep barrel chest, big round shoulders sitting LOW (Q299), a short skirt of
+# wide lames; heavy and squat, ROUND everywhere (Dwarven's bulk is angular, Q293). On a round skull the flue crest (Q284);
+# the hearth-red tabard short to the hips from rare (Q285).
+KETTLE = dict(trunk=0.016, deep=0.008, limb=0.0135, thick=1.7, roll=0.0052, square=0.0, limb_square=0.0)
+BARREL = (0.036, 0.900, 1.050, 1.150, 1.290)  # the barrel's most; it swells from 0.900 to 1.050, is most to 1.150, ends at 1.290
+WOMAN_BARREL = 0.50                           # (a woman's bust already stands out: half the barrel over it, all of it below)
+LEG_MORE = 0.0080
+WRIST = (0.760, 0.860)   # the arms' bulk given back between these shares (none left at the wrist)
+SKIRT = ((0.884, 0.796, 0.0320, 0.018), (0.810, 0.712, 0.0440, 0.024))      # (top, foot, standing off, flaring)
+
+
+class kettle:
+    """with kettle(m): the trunk swells round like a barrel (most in front, at the chest), the limbs and plates thicker,
+    every plate's ends rolled."""
+    def __init__(self, m, ctx):
+        self.m = m
+        self.woman = "female" in ctx.get("name", "")
+
+    def __enter__(self):
+        self.keep = G.trunk_point
+
+        woman = self.woman
+
+        def swollen(z, k, g, hull=True, keel=0.0, orig=self.keep):
+            a0, a1, b0, b1 = BARREL[1:]
+            bump = smoothstep(a0, a1, z) * smoothstep(b1, b0, z)
+            most = BARREL[0] * (WOMAN_BARREL + (1 - WOMAN_BARREL) * smoothstep(1.120, 1.040, z) if woman else 1.0)
+            a = 2 * math.pi * k / G.COUNT
+            return orig(z, k, g + most * bump * (0.45 + 0.55 * max(0.0, math.cos(a)) ** 1.2), hull, keel)
+        G.trunk_point = swollen
+        self.ring = G._ring
+
+        def thick_legs(p, n, b, rx, ry, g, arc, count, lift=None, up=None, inward=1.0, orig=self.ring):
+            if inward < 1.0:      # a leg's ring: the legs' plates stand further out too (outward, as the bulk does)
+                def more(d, g=g):
+                    c = math.cos(math.radians(d))
+                    return (g(d) if callable(g) else g) + LEG_MORE * (inward + (1 - inward) * smoothstep(-0.75, -0.1, c))
+                return orig(p, n, b, rx, ry, more, arc, count, lift, up, inward)
+            # an arm's: the bulk given back toward the wrist, so the sleeves' and the cuffs' ends close on the gloves as
+            # Roundtable's do (the wrist showed inside the swollen ends)
+            share = G.arm_share(Vector((abs(p.x), p.y, p.z)))
+            less = KETTLE["limb"] * smoothstep(WRIST[0], WRIST[1], share)
+            if less:
+                return orig(p, n, b, rx, ry, (lambda d, g=g: (g(d) if callable(g) else g) - less), arc, count, lift, up, inward)
+            return orig(p, n, b, rx, ry, g, arc, count, lift, up, inward)
+        G._ring = thick_legs
+        self.bulk = G.bulk(**dict(KETTLE, roll_mat=self.m["trim"]))
+        self.bulk.__enter__()
+        return self
+
+    def __exit__(self, *a):
+        self.bulk.__exit__(*a)
+        G.trunk_point = self.keep
+        G._ring = self.ring
+
+
+def low_pauldrons(m, tier):
+    """Big round pauldrons sitting low (Q299): a deep dome over the shoulder's ball and down the upper arm, no standing
+    guard at the neck, three round lames under it; rolled rims, copper rivets from uncommon, copper flames from epic."""
+    out = []
+    steel, trim = m["steel"], m["trim"]
+    shoulder = IM("hf.pauldron")
+    p, tangent, n, b = arm_at(0.10)
+    big = (body.ARM_RADII(0.10)[0] / 0.046) ** 0.5
+    radius, tall = 0.120 * big, 0.106 * big
+    centre = L(p) + Vector((0.020, 0.0, -0.034))
+    lay = MOVE(*centre) @ ROT("Y", 36)
+    outer = [(radius * math.sin(math.radians(a)), tall * math.cos(math.radians(a))) for a in range(0, 103, 6)]
+    outer[0] = (0.0, tall)
+    inner = [(max(radius * math.sin(math.radians(a)) - 0.0050, 0.0), tall * math.cos(math.radians(a)) - 0.0050) for a in range(102, -1, -6)]
+    inner[-1] = (0.0, tall - 0.0050)
+    K.lathe(shoulder, outer + inner, seg=56, mat=steel, axis_matrix=lay)
+    rim = radius * math.sin(math.radians(102))
+    K.torus(shoulder, rim, 0.0050, trim, seg=56, around=8, matrix=lay @ MOVE(0.0, 0.0, tall * math.cos(math.radians(102))))
+    if tier >= 1:
+        for i in range(10):
+            f = 2 * math.pi * (i + 0.5) / 10
+            q = lay @ Vector((radius * 0.93 * math.cos(f), radius * 0.93 * math.sin(f), tall * 0.30))
+            r_dir = (q - lay @ Vector((0, 0, 0))).normalized()
+            K.bead(shoulder, q + r_dir * 0.0024, 0.0036, m["rivet"])
+    out.append(P(both(shoulder), "mix:shoulder.{s}=0.15,upper_arm.{s}=0.85"))
+    lames = IM("hf.spaulder")
+    for i in range(3):
+        s0 = 0.185 + 0.050 * i
+        g = 0.0240 - 0.0030 * i
+
+        def lame(t, e, s0=s0, g=g):
+            return arm(s0 + 0.064 * t, g + 0.0032 * t + e, arc=(-128, 128), count=61)
+        plate(lames, lame, 9, steel, trim, ("end",), closed=False, wide=0.20)
+        if tier >= 3:
+            def edge(lift, extra, s0=s0, g=g, at=None):
+                arc = (-124 + 248 * at, -124 + 248 * at) if at is not None else (-124, 124)
+                return arm(s0 + 0.064, g + 0.0032 + 0.0050 + extra, arc=arc, count=1 if at is not None else 121,
+                           lift=lambda d: lift((d + 124) / 248))
+            flame_band(lames, edge, 0.020, 9, m["flame"])
+            if tier >= 4:
+                embers(lames, edge, 0.020, 9, m["burn"])
+    out.append(P(both(lames), "arm"))
+    return out
+
+
+def lame_skirt(m, tier):
+    """The short skirt of wide lames (Q282): two broad round lames over each thigh, front, side and back, flaring; copper
+    rivets from uncommon, flames from epic."""
+    im = IM("hf.tasset")
+    arc = (-168.0, 132.0)
+    for z0, z1, g0, fl in SKIRT:
+        def lame(t, e, z0=z0, z1=z1, g0=g0, fl=fl):
+            return leg(z0 + (z1 - z0) * t, g0 + fl * t + e, arc=arc, count=81)
+        plate(im, lame, 10, m["steel"], m["trim"], ("end",), closed=False, wide=0.18)
+        if tier >= 1:
+            for d in (-150.0, -112.0, -74.0, -36.0, 2.0, 40.0, 78.0, 116.0):
+                q = leg(z0 + (z1 - z0) * 0.20, g0 + 0.0018 + 0.0036 * KETTLE["thick"], arc=(d, d), count=1)[0][0]
+                K.bead(im, q, 0.0032, m["rivet"])
+        if tier >= 3:
+            def edge(lift, extra, z1=z1, g0=g0, fl=fl, at=None):
+                a = (arc[0] + 6 + (arc[1] - arc[0] - 12) * at,) * 2 if at is not None else (arc[0] + 6, arc[1] - 6)
+                return leg(z1, g0 + fl + 0.0060 + extra, arc=a, count=1 if at is not None else 121,
+                           lift=lambda d: lift((d - arc[0] - 6) / (arc[1] - arc[0] - 12)))
+            flame_band(im, edge, 0.026, 9, m["flame"])
+            if tier >= 4:
+                embers(im, edge, 0.026, 9, m["burn"])
+    return P(both(im), "leg")
+
+
+def kettle_helm(ctx, m, tier):
+    keep = dict(HELM)
+    HELM.update(grow=0.004, lift=0.010, round=True, shift=0.006, crest=True)
+    try:
+        return bascinet(ctx, m, tier)
+    finally:
+        HELM.clear()
+        HELM.update(keep)
+
+
+def short_tabard(m, tier):
+    global HEM
+    keep = HEM
+    HEM = TABARD_HEM
+    try:
+        return surcoat(m, tier)
+    finally:
+        HEM = keep
+
+
+TABARD_HEM = 0.872
+
+
+def full_plate(ctx, tier):
+    m = materials(tier)
+    out = rt13.plate_linings(ctx, m)
+    with kettle(m, ctx):
+        plates = IM("rt.cuirass")
+        with tucked13.tucked():          # (Q343: the lames' hidden top rolls left off)
+            rt13.cuirass(m, tier, plates)
+        out.append(P(plates, "trunk"))
+        neck = IM("hf.collar")
+        rt13.collar(m, min(tier, 2), neck)
+        out.append(P(neck, "trunk"))
+        out += [p for p in rt13.arms_and_legs(m, tier) if p["im"].name not in ("rt.spaulder", "rt.tasset", "rt.knee-wing", "rt.elbow-wing")]
+        out.append(rt13.gauntlet_cuffs(m, tier))
+        out += low_pauldrons(m, tier)
+        out.append(lame_skirt(m, tier))
+        out += rt13.mail_skirt(m["steel"], 0.905, 0.728, 0.0170, 8, 0.07, name="hf.mail-skirt", seat=True, rules=rt13.STRIDE)   # the seat and the groin
+        out += gauntlets(ctx, m["steel"])
+        out += sabatons(ctx, m["steel"])
+        out.append(rt13.coif(ctx, m, tier, m["steel"], cape=False))
+        out.append(kettle_helm(ctx, m, tier))
+        if tier >= 2:
+            out += short_tabard(m, tier)
+        else:
+            out.append(chest_bands(m, tier))
+    return out
+
+
+def chainmail_kettle(ctx, tier):
+    """Roundtable's chain in Hearthforge's materials, swollen round like the plate (the barrel, thick sleeves and
+    chausses), its low round pauldrons over the mantle, the hearth-red tabard to the hips from rare."""
+    m = materials(tier)
+    with kettle(m, ctx):
+        out = keep(rt13.chainmail(ctx, tier), also={"rt.mail-belt"} if tier >= 2 else ())
+        out += low_pauldrons(m, tier)
+        if tier >= 2:
+            out += short_tabard(m, tier)
+    return out
+
+
+def splint_kettle(ctx, tier):
+    """Roundtable's splints over the quilted coat, swollen round like the plate, with the low round pauldrons, the
+    kettle helm with its flue crest over the coif, and the hearth-red tabard to the hips from rare."""
+    m = materials(tier)
+    with kettle(m, ctx):
+        out = keep(rt13.splint_mail(ctx, tier))
+        neck = IM("hf.collar")
+        rt13.collar(m, min(tier, 2), neck)
+        out.append(P(neck, "trunk"))
+        out += low_pauldrons(m, tier)
+        out.append(rt13.coif(ctx, m, tier, m["steel"], cape=False))
+        out.append(kettle_helm(ctx, m, tier))
+        if tier >= 2:
+            COAT["over"] = 0.0070
+            try:
+                out += short_tabard(m, tier)
+            finally:
+                COAT["over"] = 0.0
+    return out
+
+
+TYPES = {"full-plate": full_plate, "chainmail": chainmail_kettle, "splint-mail": splint_kettle}
 
 
 def outfit(kind, tier, ctx):

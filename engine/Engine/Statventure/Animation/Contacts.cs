@@ -127,6 +127,8 @@ sealed class ContactShape
     readonly int[] _slotNode;
     readonly float[] _x, _y, _z, _w;
     readonly int[] _s;
+    /// <summary>The joints a vertex has in <see cref="_s"/> and <see cref="_w"/>: four, or eight when one of them follows more (GM3 step 18).</summary>
+    readonly int _k;
     readonly byte[] _group;
     readonly ConcurrentDictionary<AnimationClip, Lazy<ContactCorrection?>> _corrections = new();
 
@@ -142,13 +144,14 @@ sealed class ContactShape
         _slotNode = [.. slots.Select(s => s.Node)];
         var n = vertices.Count;
         (_x, _y, _z, _group) = (new float[n], new float[n], new float[n], new byte[n]);
-        (_w, _s) = (new float[4 * n], new int[4 * n]);
+        _k = vertices.Any(v => v.Slots.Length > 4) ? 8 : 4;
+        (_w, _s) = (new float[_k * n], new int[_k * n]);
         for (var v = 0; v < n; v++)
         {
             var (p, s, w, g) = vertices[v];
             (_x[v], _y[v], _z[v], _group[v]) = (p.X, p.Y, p.Z, g);
-            for (var k = 0; k < 4; k++)
-                (_s[4 * v + k], _w[4 * v + k]) = (s[k], w[k]);
+            for (var k = 0; k < s.Length; k++)
+                (_s[_k * v + k], _w[_k * v + k]) = (s[k], w[k]);
         }
     }
 
@@ -160,7 +163,7 @@ sealed class ContactShape
     public int Groups { get; }
     public int Count => _x.Length;
     /// <summary>What the shape keeps (bytes, its arrays): its vertices' places, joints, weights and groups and its joints' matrices.</summary>
-    public long Bytes => _x.Length * (3L * 4 + 4 * 4 + 4 * 4 + 1) + _slotNode.Length * (64L + 4);
+    public long Bytes => _x.Length * (3L * 4 + _k * 4 + _k * 4 + 1) + _slotNode.Length * (64L + 4);
 
     public static int EndGroup(int chain) => 1 + 2 * chain;
     public static int UpperGroup(int chain) => 2 + 2 * chain;
@@ -235,18 +238,23 @@ sealed class ContactShape
             slots.Add(slotOf(j));
         foreach (var primitive in model.Meshes[node.Mesh].Primitives)
         {
-            if (primitive.Joints is not { } joints || primitive.Weights is not { } weights)
+            var count = primitive.Influences;
+            if (count == 0)
                 continue;
             for (var v = 0; v < primitive.Positions.Length; v++)
             {
-                var (j, w) = (joints[v], weights[v]);
-                int[] js = [first + j.J0, first + j.J1, first + j.J2, first + j.J3];
-                float[] ws = [w.X, w.Y, w.Z, w.W];
-                if (Enumerable.Range(0, 4).Any(k => ws[k] != 0 && moved[skin.Joints[js[k] - first]]))
+                var js = new int[count];
+                var ws = new float[count];
+                for (var k = 0; k < count; k++)
+                {
+                    var (joint, weight) = primitive.Influence(v, k);
+                    (js[k], ws[k]) = (first + joint, weight);
+                }
+                if (Enumerable.Range(0, count).Any(k => ws[k] != 0 && moved[skin.Joints[js[k] - first]]))
                     continue;
                 // The bone it follows most (the first of equal weights, in the file's order).
                 var most = 0;
-                for (var k = 1; k < 4; k++)
+                for (var k = 1; k < count; k++)
                     if (ws[k] > ws[most])
                         most = k;
                 var bone = slots[js[most]].Node;
@@ -257,7 +265,7 @@ sealed class ContactShape
 
     /// <summary>
     /// Each group's clearance in a pose (<paramref name="world"/>: the skeleton's posed node matrices): its lowest vertex's
-    /// height (glTF's Y, the vertices skinned by linear blending, four joints) over the ground; +∞ for a group with no vertex.
+    /// height (glTF's Y, the vertices skinned by linear blending, four joints or eight) over the ground; +∞ for a group with no vertex.
     /// </summary>
     public double[] Clearances(Matrix4x4[] world)
     {
@@ -273,7 +281,7 @@ sealed class ContactShape
         for (var v = 0; v < _x.Length; v++)
         {
             var y = 0f;
-            for (var k = 4 * v; k < 4 * v + 4; k++)
+            for (var k = _k * v; k < _k * v + _k; k++)
             {
                 var weight = _w[k];
                 if (weight == 0)

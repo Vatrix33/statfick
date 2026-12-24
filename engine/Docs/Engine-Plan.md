@@ -12,62 +12,62 @@ GM12 dissolved, the three new regions built by GM4 and filled in by GM6, GM9, GM
 Weather, the user's new task, designed (WX1–WX17, "Decisions for task 15, Weather" below; `Docs/Port-Tasks/15_Weather/`;
 GP-10), with three weather classes for GM8 (GM8-4). 36 of the plan's questions remain open.
 
-**Current task (2026-12-15): GM3 (Arms and armour: the forge, artifacts and the inventory), started on the user's go on
-2026-12-04; waves 1 and 2 are done, waves 3 and 4 are running.** The user's go: "Go ahead" (2026-12-04, the question
-tool, after GM2's tick the same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept;
-`Docs/Game-Plan.md`, "Decisions for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch `gm3-design`
-from `2c652631`), written from two surveys made that day for the manager (the rules, the data and the screens; the
-engine and the art; in `claude-work/gm3/design/` on the PC), each checked against the code: the user's detail round
-Q1–Q16 (2026-12-04; Q15 not the recommendation: the doll's slots compact), picture round O1–O3 (2026-12-04, asked by the
-manager with step 4's samples, all as recommended) and questions from the steps Q17–Q210 (2026-12-05 to 14, the next
-free Q211, with step 9's and step 13's batches, step 2's comparison sheets and steps 5's, 6's, 11's, 12's, 14's to 18's
-and 22's reports; Q17 not the recommendation: the fit bodies' hands modelled closed, their fingers weighted to the hand
-by Q20; on the art Q34, Q35, Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q107, Q112, Q115, Q117, Q123, Q127,
-Q128, Q175, Q179, Q183, Q205 and Q206 not the recommendation either), the manager's GM3-P1–GM3-P73 (GM3-P1–GM3-P38 with
-the design, GM3-P46 with the picture round, the rest on the steps' work; GM3-P54–GM3-P56 on steps 7 and 8's branches),
-what exists with the plan's errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the
-`effect` union v2, `ForgeRules` and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game`
-staying at v2 (GM3-P30 amended), the screens, the spring bones, the item model families, the item pictures, the fit
-bodies as mannequins, the look for new-style models), the counts and 23 steps in five waves (step 22, the second hand's
-grip, in wave 3, GM3-P51; step 23, the scroller's end and the credits, in wave 2, GM3-P57), and since then step 24, the
-engine gaps steps 15 and 16 found (GM3-P69). In short: armour is fitted to the six fit bodies now and to the 54 bodies
-at their rework; until then the hero's figure keeps its plain outfit and holds its weapons and shield, scaled to its
-race (Q1, Q2); armour's large picture is worn by a plain mannequin in a warm light grey (Q8, GM3-P46, confirmed by Q68);
-pictures in the rows, the details and the doll's slots, drawn once into stills, the details' turning (Q6, Q7, GM3-P19);
-the painter's long lists fixed in the engine (Q12); new-style items in the study's look everywhere, also in an old-style
-hero's hand (bright tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet;
-O1); new-style figures casting shadows on themselves on every view (O2, so step 6b is made); one shape per part and
-maker, each rarity adding finish and pieces, every part shaped by the item's rarity and coloured by its own material
-(O3); pictures on materials and painted faces wait for the first milestone that shows a new-style face (GM3-P21).
-**Landed:** step 3, the forge's tables as records (`5b29c1b5`); step 1, the springs in the engine (`d9b2146d`); step 2,
-the fit bodies in the repo as mannequins (`8afef84e`); step 7, `ForgeRules` (`68a51036`); step 8, artifacts, key items
-and the effect kinds (`e07f188b`); step 23, the scroller's end and the credits (`1d599a69`); step 6, the tones and the
-ink for new-style models (`1606ebec`); step 12, the item rules and the gear in the save (`f0340f80`); step 10, the
-painter's long lists (`88cb6ac6`); step 5, the springs on the figures (`6e186471`); step 11, composite items
-(`8815a5b9`); step 15, the inventory and the details (`8fc17151`); step 22, the second hand's grip (`9c73e6f5`); step
-16, the paper doll and equipping (`45c1996c`); step 24 (`71163b39`); step 14, the item pictures (`5b010955`); step 17,
-the Dev catalogue and the sounds (`67e12547`); step 18's batch 1, step 9's weapons and casters (`2042444d`), and batch
-2a, step 13's heavy armour and shields (`dc7707df`); step 4, the manager's samples, done before (scratch on the PC,
-`claude-work/gm3/samples/`). **The manager's step 9** (weapon and caster parts, Blender) is done in his scratch on the
-PC (2026-12-11; `~/.cache/stat-fick-build/claude-work/gm3/step9/`, its `RESUME.md`) and in the repo since step 18's
-batch 1: all eight makers' weapon parts approved (Roundtable as the pattern, Q19; Dwarven Q21, Elven Q22, Boreal Bolt
-Q23, Abyss Q29, Hellmade Q32, Hearthforge after a rework Q33–Q36, Outlaw Q37–Q39), the casters' parts (Q45–Q55), the
-club and the arrows (Q56–Q62), the flail's spring chain (Q18) and the weapons in GM2 heroes' hands (Q63). **The
-manager's step 13** (armour, helmets and shields, Blender) is running in his scratch since 2026-12-11
-(`claude-work/gm3/step13/`): the heavy armour of all six makers that make it and five makers' shields are approved
-(Roundtable's Q68, Q69, Dwarven's Q77, the Church of Talos's Q85, Abyss's Q114, Hearthforge's Q122, Hellmade's Q161) and
-in the repo; the light armour is approved for all seven makers that make it (Q168, Q171, Q185, Q189, Q197, Q198, Q209);
-the clothing frame is in progress on the Institute of Magic (Q199–Q208). **Next:** the Institute's clothing approved,
-the other six makers' clothing, Outlaw's shields, step 18's batch 2b (the light armour) and its clothing batch; then
-step 19 (masterworks, Exotics, artifacts, key items, natural weapons and glyphs), step 20 (the live pictures in the
-screens) and step 21 (end to end and GM3's close). Where the manager's art lives, its pinned Blender and lock, its tools
-and what step 18 must take from it: `Docs/Game/Arms.md`, "How it works", "The manager's art in scratch". **Waiting on
-the user, none blocking:** the checks by hand on Linux, GM1's eight (`Docs/Game/Foundation.md`) and GM2's eight
-(`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11. **When GM3 is ticked, stop and wait for the
-user's go for GM4.** **Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps", "How it works"), then
-`Docs/Game/Style.md`; the fit bodies are in the repo (`Tools/Models/anime/`, `Assets/Models/anime/`, packed as
-mannequins since step 18's batch 2a), and step 4's samples and steps 9's and 13's work in `claude-work/gm3/` on the PC
-(a cloud session can't see them).
+**Current task (2026-12-25): GM3 (Arms and armour), step 18 done; left are step 20 (the live pictures in the screens),
+step 19 (masterworks, Exotics, artifacts, key items, natural weapons and glyphs) and step 21 (end to end and GM3's
+close).** Beside it on the user's PC GM4: steps A1 to A8, B1 to B5, B8 to B10, C1 and C7 to C9 are done in their own
+branches; of all this only the cloud's own A3 is on `main`, which ours replaces. GM5 and GM6 are built in the cloud
+session; all of pull requests 25 and 26 is on `main` (`91f5b61c`). **When GM3 is ticked, stop and wait for the user's
+word on what follows.**
+
+**GM3 in short.** Started on 2026-12-04; the user's go: "Go ahead" (2026-12-04, the question tool, after GM2's tick the
+same day), with GM3-7 (armour and items in the anime style too, the rarity ladder kept; `Docs/Game-Plan.md`, "Decisions
+for GM3"). **The design doc `Docs/Game/Arms.md`** (docs only, the branch `gm3-design` from `2c652631`), written from two
+surveys made that day for the manager (the rules, the data and the screens; the engine and the art; in
+`claude-work/gm3/design/` on the PC), each checked against the code: the user's detail round Q1–Q16 (2026-12-04; Q15 not
+the recommendation: the doll's slots compact), picture round O1–O3 (2026-12-04, asked by the manager with step 4's
+samples, all as recommended) and questions from the steps Q17–Q343 and Q383 (2026-12-05 to 23, with step 9's and step
+13's batches, step 2's comparison sheets and steps 5's, 6's, 11's, 12's, 14's to 18's and 22's reports; Q17 not the
+recommendation: the fit bodies' hands modelled closed, their fingers weighted to the hand by Q20; on the art Q34, Q35,
+Q47, Q58, Q60, Q61, Q66, Q67, Q75, Q79, Q84, Q86, Q88, Q107, Q112, Q115, Q117, Q123, Q127, Q128, Q175, Q179, Q183, Q205
+and Q206 not the recommendation either), the manager's GM3-P1–GM3-P73 (GM3-P1–GM3-P38 with the design, GM3-P46 with the
+picture round, the rest on the steps' work; GM3-P54–GM3-P56 on steps 7 and 8's branches), what exists with the plan's
+errors, the boundary, the method, the design (the forge's 13 kinds and 310 entries, the `effect` union v2, `ForgeRules`
+and `ItemRules` held to the oracle, `actor.gear` in `actor.sheet` v2 with `save.game` staying at v2 (GM3-P30 amended),
+the screens, the spring bones, the item model families, the item pictures, the fit bodies as mannequins, the look for
+new-style models), the counts and 23 steps in five waves (step 22, the second hand's grip, in wave 3, GM3-P51; step 23,
+the scroller's end and the credits, in wave 2, GM3-P57), and since then step 24, the engine gaps steps 15 and 16 found
+(GM3-P69). In short: armour is fitted to the six fit bodies now and to the 54 bodies at their rework; until then the
+hero's figure keeps its plain outfit and holds its weapons and shield, scaled to its race (Q1, Q2); armour's large
+picture is worn by a plain mannequin in a warm light grey (Q8, GM3-P46, confirmed by Q68); pictures in the rows, the
+details and the doll's slots, drawn once into stills, the details' turning (Q6, Q7, GM3-P19); the painter's long lists
+fixed in the engine (Q12); new-style items in the study's look everywhere, also in an old-style hero's hand (bright
+tones with each material's own shadow tone, no hatching, warm brown ink, lines where materials meet; O1); new-style
+figures casting shadows on themselves on every view (O2, so step 6b is made); one shape per part and maker, each rarity
+adding finish and pieces, every part shaped by the item's rarity and coloured by its own material (O3); pictures on
+materials and painted faces wait for the first milestone that shows a new-style face (GM3-P21). **Landed:** step 3, the
+forge's tables as records (`5b29c1b5`); step 1, the springs in the engine (`d9b2146d`); step 2, the fit bodies in the
+repo as mannequins (`8afef84e`); step 7, `ForgeRules` (`68a51036`); step 8, artifacts, key items and the effect kinds
+(`e07f188b`); step 23, the scroller's end and the credits (`1d599a69`); step 6, the tones and the ink for new-style
+models (`1606ebec`); step 12, the item rules and the gear in the save (`f0340f80`); step 10, the painter's long lists
+(`88cb6ac6`); step 5, the springs on the figures (`6e186471`); step 11, composite items (`8815a5b9`); step 15, the
+inventory and the details (`8fc17151`); step 22, the second hand's grip (`9c73e6f5`); step 16, the paper doll and
+equipping (`45c1996c`); step 24 (`71163b39`); step 14, the item pictures (`5b010955`); step 17, the Dev catalogue and
+the sounds (`67e12547`); step 18's batch 1, step 9's weapons and casters (`2042444d`), batch 2a, step 13's heavy armour
+and shields (`dc7707df`), and batches 2b and 2c with the remakes (2026-12-24); step 4, the manager's samples, done
+before (scratch on the PC, `claude-work/gm3/samples/`). **The manager's step 9** (weapon and caster parts, Blender) is
+done in his scratch on the PC (2026-12-11; `~/.cache/stat-fick-build/claude-work/gm3/step9/`, its `RESUME.md`) and in
+the repo since step 18's batch 1: all eight makers' weapon parts approved (Roundtable as the pattern, Q19; Dwarven Q21,
+Elven Q22, Boreal Bolt Q23, Abyss Q29, Hellmade Q32, Hearthforge after a rework Q33–Q36, Outlaw Q37–Q39), the casters'
+parts (Q45–Q55), the club and the arrows (Q56–Q62), the flail's spring chain (Q18) and the weapons in GM2 heroes' hands
+(Q63). **The manager's step 13** (armour, clothing, helmets and shields, Blender; 2026-12-11 to 21,
+`claude-work/gm3/step13/`) is approved in full and in the repo since step 18: all the armour in its remade form
+(Q278–Q338, Q343, Q383), the clothing of seven makers, the shields of six. Where the manager's art lives, its pinned
+Blender and lock, its tools and what step 18 must take from it: `Docs/Game/Arms.md`, "How it works", "The manager's art
+in scratch". **Waiting on the user, none blocking:** the checks by hand on Linux, GM1's eight
+(`Docs/Game/Foundation.md`) and GM2's eight (`Docs/Game/Hero.md`), none run yet; "Windows check" below, items 1–11.
+**Read next:** `Docs/Game/Arms.md` ("Decisions", "Steps", "How it works"), then `Docs/Game/Style.md`; the fit bodies are
+in the repo (`Tools/Models/anime/`, `Assets/Models/anime/`, packed as mannequins since step 18's batch 2a), and step 4's
+samples and steps 9's and 13's work in `claude-work/gm3/` on the PC (a cloud session can't see them).
 
 **Beside it, in cloud sessions (2026-12-23): GM4, GM5 and GM6, each on the user's go.** All of it is code, data and docs a
 machine without a GPU can make; every design doc has its steps with what each needs, its open questions and a Status.
@@ -825,6 +825,15 @@ what needs the user's machines):**
   - *The question for GM4,* when the game first plays music: whether the warm-up still earns its cost, and which themes
     it should warm.
   - *Where to start:* `AudioSystem.WarmUp` and the first theme change's time on the audio thread with and without it.
+- The editor's save can fail without a word (found 2026-12-22 by GM3 step 18; open, no go yet).
+  - *What happens:* `SavingPart.Save` (`Tools/Editor/Saving/SavingPart.cs`) runs as a task of the document's loop. Its
+    check (`Session.SaveProblems`) isn't inside the `try`, and the write's `catch` takes a file's error alone, so
+    anything else thrown ends the task: nothing is saved, no dialog opens and the status line keeps its last text.
+  - *Where it showed:* the plain mod check ran out of memory under a test's heap limit; `DevSetupTests` waited for
+    "Saved audio.pak." and found "Opened audio.pak". A person would see the same on a PC short of memory. Since
+    `e851ad19` the check needs a fraction of that memory; that the failure is silent stays.
+  - *Where to start:* a test whose check throws, then the failure told in the "Can't save" dialog as a file's error is;
+    `SaveAs` and the other tasks started the same way (`_ = …`) looked at with it.
 - Five differences found beside GM2's engine fixes (2026-11-17, `gm2-engine-fixes`; each with its Blink source and
   numbers in `Docs/Compositing-Port.md`, "Three text rules", "Left as they were"). The manager's word (2026-11-17): known
   differences, not fixed there; the fifth an engine task.
@@ -1642,40 +1651,40 @@ the design and the tests):
   5's, 2026-12-06 to 11: a seek's replay rising from the body's rest, a bone's colliders a list, a hung garment's top on
   the body's skin, the springs' broad phase, every step in two parts, the ties between a garment's chains) and GM3-P67
   (2026-12-11: the canvas's coverage atlas never cleared in the middle of a frame, fixed by step 10): GM3-P1–GM3-P67 in
-  all, and **GM3's questions from the steps** (Q17–Q210, the user, 2026-12-05 to 14; Q17 not the recommendation: the fit
-  bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the flail's chain swinging by
-  the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19); Dwarven's weapons approved
-  (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06); Boreal Bolt's weapons approved,
-  the hunters' maker (Q23, 2026-12-06); step 2's mannequins match the approved fit models (Q24, 2026-12-06); from step
-  6's reports, all as recommended: the new-style ink `#43282a` for every new-style model (Q25), old-style figures
-  without shadows of their own as GM2 approved them (Q26), an item in an old-style hand shadowed by its hero's whole
-  group (Q27), a new-style glow by step 9's rule, its spread per kind of view (Q28), that spread 4.7 times the view's
-  outline, 14 px in the game's look (Q30, 2026-12-07); Abyss's weapons approved (Q29, 2026-12-07); from step 5's films
-  and measures, all as recommended: every garment chain hinged, the one-piece skirt the form (Q31, 2026-12-07), the
-  skirt's soft front 4.5 cm out (Q40), the cape's hit radius 3 cm and the garments' rule "nothing pushed more than 10 mm
-  at rest" (Q41), the split steps (Q42) replaced by every step in two parts (Q43), the neighbouring chains tied (Q44),
-  the films made again approved (Q70) and the cape tied too (Q71), 2026-12-11; from step 12's report, 2026-12-11: an
-  unknown worn id kept in its slot as the old `unequipItem` (Q72) and the checks' messages kept as written (Q73); from
-  step 9, 2026-12-11: Hellmade's (Q32), Hearthforge's after a rework (Q33–Q36: heavier and tempered, Q34, with straight
-  double-edged blades, Q35, neither the recommendation; the temper colours then taken out on the user's word, Q36) and
-  Outlaw's (Q37–Q39) weapon parts approved, so all eight makers'; the casters' looks, ladders, stones and inscriptions
-  approved (Q45–Q55; the Vampiric's thorns and roses, Q47, not the recommendation); the club, a knotted cudgel of about
-  60 cm, and the arrows, in the bow maker's style, the limbs' maker's, one per maker, the crossbow's plain bolt kept
-  (Q56–Q62; Q58, Q60 and Q61 not the recommendation); the weapons in GM2 heroes' hands approved (Q63); from step 13,
-  2026-12-11 to 14: Roundtable first, the whole outfit, a helmet with every heavy armour as the old game's and
-  Roundtable's blue tabard from rare (Q64–Q67; Q66 and Q67 not the recommendation), Roundtable's armours and shields
-  approved (Q68, Q69, confirming GM3-P46's tone), Dwarven's rejected, made bulkier with the mail skirt kept (Q75, not
-  the recommendation) and angular shields, and approved (Q74–Q77), the Church of Talos's design (Q78–Q81: a storm
-  templar with a cape, its cloth the Apostles' blood red, Q79, not the recommendation; a gold bolt crest; jagged storm
-  shields), approved (Q85), Abyss's a creature's carapace of bare metal, made more monstrous twice and approved
-  (Q86–Q88, Q107, Q112–Q114; Q86, Q88, Q107 and Q112 not the recommendation, Q113 the recommendation with two more
-  picked), Hearthforge's plain perfect plate with a hearth-red surcoat from rare and arched, fluted shields approved
-  (Q115–Q118, Q122; Q115 and Q117 not the recommendation), Hellmade's infernal and ornate, its shields flame-cut and
-  always crimson (Q123–Q128; Q123, Q127 and Q128 not the recommendation), rejected as not royal enough (Q130), made
-  royal (Q131, Q132) and approved (Q161), so all six makers' heavy armour; the light armour of all seven makers that
-  make it approved (Q162–Q189, Q197, Q198, Q209; Q175, Q179 and Q183 not the recommendation); the clothing's first
-  questions, the Institute of Magic first, its hood down or up by a switch per hero (Q199–Q208; Q205 and Q206 not the
-  recommendation, Q201, Q202 and Q204 the user's own answers); from step 15, 2026-12-12, all as recommended: the
+  all, and **GM3's questions from the steps** (Q17–Q343 and Q383, the user, 2026-12-05 to 23; Q17 not the
+  recommendation: the fit bodies' hands modelled closed round a grip, their fingers weighted to the hand (Q20); the
+  flail's chain swinging by the springs (Q18); Roundtable's weapons approved as the pattern for the other makers (Q19);
+  Dwarven's weapons approved (Q21); Elven's weapons approved, Elven making every part of them (Q22, 2026-12-06); Boreal
+  Bolt's weapons approved, the hunters' maker (Q23, 2026-12-06); step 2's mannequins match the approved fit models (Q24,
+  2026-12-06); from step 6's reports, all as recommended: the new-style ink `#43282a` for every new-style model (Q25),
+  old-style figures without shadows of their own as GM2 approved them (Q26), an item in an old-style hand shadowed by
+  its hero's whole group (Q27), a new-style glow by step 9's rule, its spread per kind of view (Q28), that spread 4.7
+  times the view's outline, 14 px in the game's look (Q30, 2026-12-07); Abyss's weapons approved (Q29, 2026-12-07); from
+  step 5's films and measures, all as recommended: every garment chain hinged, the one-piece skirt the form (Q31,
+  2026-12-07), the skirt's soft front 4.5 cm out (Q40), the cape's hit radius 3 cm and the garments' rule "nothing
+  pushed more than 10 mm at rest" (Q41), the split steps (Q42) replaced by every step in two parts (Q43), the
+  neighbouring chains tied (Q44), the films made again approved (Q70) and the cape tied too (Q71), 2026-12-11; from step
+  12's report, 2026-12-11: an unknown worn id kept in its slot as the old `unequipItem` (Q72) and the checks' messages
+  kept as written (Q73); from step 9, 2026-12-11: Hellmade's (Q32), Hearthforge's after a rework (Q33–Q36: heavier and
+  tempered, Q34, with straight double-edged blades, Q35, neither the recommendation; the temper colours then taken out
+  on the user's word, Q36) and Outlaw's (Q37–Q39) weapon parts approved, so all eight makers'; the casters' looks,
+  ladders, stones and inscriptions approved (Q45–Q55; the Vampiric's thorns and roses, Q47, not the recommendation); the
+  club, a knotted cudgel of about 60 cm, and the arrows, in the bow maker's style, the limbs' maker's, one per maker,
+  the crossbow's plain bolt kept (Q56–Q62; Q58, Q60 and Q61 not the recommendation); the weapons in GM2 heroes' hands
+  approved (Q63); from step 13, 2026-12-11 to 14: Roundtable first, the whole outfit, a helmet with every heavy armour
+  as the old game's and Roundtable's blue tabard from rare (Q64–Q67; Q66 and Q67 not the recommendation), Roundtable's
+  armours and shields approved (Q68, Q69, confirming GM3-P46's tone), Dwarven's rejected, made bulkier with the mail
+  skirt kept (Q75, not the recommendation) and angular shields, and approved (Q74–Q77), the Church of Talos's design
+  (Q78–Q81: a storm templar with a cape, its cloth the Apostles' blood red, Q79, not the recommendation; a gold bolt
+  crest; jagged storm shields), approved (Q85), Abyss's a creature's carapace of bare metal, made more monstrous twice
+  and approved (Q86–Q88, Q107, Q112–Q114; Q86, Q88, Q107 and Q112 not the recommendation, Q113 the recommendation with
+  two more picked), Hearthforge's plain perfect plate with a hearth-red surcoat from rare and arched, fluted shields
+  approved (Q115–Q118, Q122; Q115 and Q117 not the recommendation), Hellmade's infernal and ornate, its shields
+  flame-cut and always crimson (Q123–Q128; Q123, Q127 and Q128 not the recommendation), rejected as not royal enough
+  (Q130), made royal (Q131, Q132) and approved (Q161), so all six makers' heavy armour; the light armour of all seven
+  makers that make it approved (Q162–Q189, Q197, Q198, Q209; Q175, Q179 and Q183 not the recommendation); the clothing's
+  first questions, the Institute of Magic first, its hood down or up by a switch per hero (Q199–Q208; Q205 and Q206 not
+  the recommendation, Q201, Q202 and Q204 the user's own answers); from step 15, 2026-12-12, all as recommended: the
   inventory's look approved (Q89), a key item's picture box like an artifact's (Q90), the status line empty at first
   (Q91), the empty list's old width in the stylesheet with the engine's `ch` left open (Q92), the SVG painter's
   stylesheet fill and stroke and its `stroke-dasharray` (Q93), the scrollbar's arrows in an unused gutter (Q94) and the
@@ -1696,10 +1705,11 @@ the design and the tests):
   strings glowing (Q148) but unlit as a lining (Q192), the flail's chain as filmed (Q156), the parts', the garments' and
   the shields' own limits (Q157, Q210), the armour's pieces shared, in git (Q190), step 13's tones for the cloths
   (Q191), the `bust` preset at variant B for now (Q193), the editor reading a game record only when used (Q194, Q195)
-  and the mod check's game side shipped (Q196)), in `Docs/Game/Arms.md` ("Decisions"; Q72 and Q73 in "How it works",
-  step 12).
-  Q12 gives the go for the engine item "The painter paints every row of a scroll container" ("Small tasks left from
-  earlier milestones"), built by GM3's step 10 (done 2026-12-12).
+  and the mod check's game side shipped (Q196); from step 13's clothing and the armour's remakes and step 18's later
+  batches, 2026-12-15 to 23, Q211–Q343 and Q383, summed up in `Docs/Game-Plan.md`, "Decisions for GM3"), in
+  `Docs/Game/Arms.md` ("Decisions"; Q72 and Q73 in "How it works", step 12). Q12 gives the go for the engine item "The
+  painter paints every row of a scroll container" ("Small tasks left from earlier milestones"), built by GM3's step 10
+  (done 2026-12-12).
 - **GP-9, GM12 dissolved (the user, 2026-11-20):** `Docs/Game-Plan.md`, "Decisions for the plan": the three new
   regions designed and built by GM4 as far as the map goes and filled in by GM6, GM9, GM10 and GM11 with their systems;
   GM4-4 answered by it, GM12's questions moved (GM4-9, GM4-10, GM9-6); 17 milestones, the numbers kept.
@@ -1926,7 +1936,11 @@ Source tree:
 - Particles (step 8): flat camera-facing shapes drawn in the shader (disc, ring, spark stretched along its motion, puff with a soft edge, shard), in palette colours, optionally ink-outlined, glowing through the glow pass; size and opacity follow each particle's age (grow in, shrink and fade out), blended over the scene. Asked on 2026-10-31: motion computed from age (start, velocity, gravity, drag, spin; deterministic, rewindable, no collisions); sizes in world units; each effect sets its shapes' proportions (ring thickness, spark width and stretch, shard length and width, puff softness) and its ink line's width (pixels times the device scale, centred on the shape's edge); growing in and shrinking/fading out eased (smoothstep); colour from a start to an end palette slot, mixed in sRGB evenly over the life; depth-tested, no shadows, not hatched; emitters: bursts, steady streams and trails (following a moving object), from a point, sphere or cone, with ranges drawn from a fixed seed.
 - 3D views in the UI (step 9, asked 2026-10-31): every 3D view is a `surface` element, the battle and the map included (one path); a background colour or transparent per view; rendered only when its scene, camera or size changes or the game asks; picking: a view says which model and part (and how deep) is under a point.
 - Ink lines, mesh feature edges (decided during step 7): where a part lies on another (an armour plate on a body, a strap, a belt) the per-pixel tests see one surface, but Freestyle inks the plate's own creases and open edges; so each mesh's feature edges are found at load and inked where they lie on the visible surface (intersections still get none).
-- GPU skinning (step 7): linear blend skinning (glTF's and Blender's default), 4 influences per vertex (JOINTS_0/WEIGHTS_0, Blender's export default). A posed mesh's normals are recomputed from its bent surface as Blender does (measured: Blender's posed normals are the deformed mesh's own smooth normals, each vertex averaging its faces weighted by their corner angles, sharp edges kept), not turned with the bone matrices (up to about 4° off at a bend).
+- GPU skinning (step 7): linear blend skinning (glTF's and Blender's default), 4 influences per vertex
+  (JOINTS_0/WEIGHTS_0, Blender's export default), or 8 where the file has a second set (the manager's, GM3 step 18,
+  2026-12-17). A posed mesh's normals are recomputed from its bent surface as Blender does (measured: Blender's posed
+  normals are the deformed mesh's own smooth normals, each vertex averaging its faces weighted by their corner angles,
+  sharp edges kept), not turned with the bone matrices (up to about 4° off at a bend).
 - Hatching (step 6): in every shadow-tone area (a model's shadow side and cast shadows on scenery), as the lizardman hatched: lines 6 px apart, 1 px wide, at 72°, 35% toward the ink (the old game's battle sprites in a 1080p window), at device scale 1 times the device scale. The pattern is screen-aligned and moves with its model (anchored to the model's origin on screen), so a moving character carries its hatching. A material with the custom property `hatch = 0` (glTF material extras) has none (the lizardman turned it off for its crest and blade).
 - Glow (step 6): marked by the Blender shader, through glTF's standard fields: a Principled BSDF with emission is cel-shaded and glows in its emission colour (the lizardman's blade); an Emission shader alone is drawn flat in that colour and glows (its badge and emblem); a Background shader is drawn flat without glow (its pupils; KHR_materials_unlit). The glow looks like the lizardman's halo (its compose.py): the glowing parts in their glow colours blurred by 8 px (alpha boosted 2.2×) with a 2.5 px core over it, behind the whole model (it shows around the model's outline, never over its own parts), sizes at device scale 1 times the device scale.
 - Shadows (step 5): everything casts shadows; only scenery (the battle stage, the map terrain and its features; the game marks scenery models) receives them. Characters, enemies and items keep the lizardman's shading (no shadows on them, not even their own). Shadow edges are softened by the sun's size (Blender's sun angle, 3° by default, settable) as Blender renders it: across a shadow's fringe the shadow tone and the lit tone blend by how much of the sun is visible (EEVEE thresholds each sample's hard shadow, then averages), sharp near the caster, softer further away; everything else stays two-tone. (First answered after my wrong description, "crisp edge moved inward"; asked again on 2026-10-30.) No ink outline on cast shadows. Shadow maps fitted to the visible area (orthographic views of bounded areas need no cascades): first decided as one 2048² map; after the soft-shadow correction (a single map can't tell "under" from "behind" for floating parts), 16 maps of 1024², one per direction over the sun's disc as Blender renders a sized sun (it uses 64), in one 4096² atlas (64 MB).
@@ -5959,6 +5973,32 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   (`Docs/Game/Towns.md`, "The answers of 2026-12-24 in the windows and the pack"). Left of them: a Sparkling enemy's glow (GM5-93, with D2) and the raised fighter's clip (GM5-92, on the PC).
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user answered it, all of them on 2026-12-24.
+- **GM3 step 18: the families in the repo, batches 2b and 2c and the remakes** (2026-12-16 to 25, a worker on the branch
+  `gm3-step18e`; the user's Q236, Q276, Q277, Q320, Q321, Q330, Q339–Q343 and Q383, the manager's choices): step 13's
+  light armour, clothing and Outlaw's shields, and all its armour as remade (Q278–Q338).
+    - 3,690 garments (heavy armour by six makers, light armour and clothing by seven, the clothing with each kind of
+      trim and the hood down and up) on the six fit bodies; each shape on a body stored once whoever wears it (Q276):
+      11,260 models in 96 packs, 1,337 MB, the light armour and the clothing a pack per maker and body (Q321, Q339),
+      none past 50 MB. Outlaw's 30 shields in `models-shields.pak`.
+    - `forge.garment` 3: a piece's own slots, and the body's pieces the garment hides (the mannequins keep the top and
+      the shorts as nodes of their own); of the armour only Hearthforge's light may hide (Q341).
+    - The engine: `model.primitive` 2, a vertex with up to eight joints (`JOINTS_1`, `WEIGHTS_1`), skinned on the GPU
+      and followed by the ground contacts; the exporter writes up to eight for every garment.
+    - The women's bodies with the bust as Q275 has it, and everything made on them; the stand-in breastplate now records
+      the body it was fitted on, and a test holds it.
+    - Held to Blender: 65 sheets (18 heavy, 8 light, 21 clothing, 18 shields), a check of their own for the hidden
+      pieces, Blender's renders a figure at a time (1.75 to 2.94 GB a clothing sheet; 9 to 15.7 before); Q342's four
+      limits, Q330's narrowed back.
+    - Q211–Q343 and Q383 recorded in `Docs/Game/Arms.md`, "Questions from the steps", and summed up in
+      `Docs/Game-Plan.md`.
+    - 11,932 + 4,008 = 15,940 tests on the GPU and on lavapipe, in parts, tested on `5473ea4a` (the commit's files but
+      the docs), and the end-to-end flow 752 of 752 on the GPU (1323 s). Breaks 19, 18 caught; one that the committed
+      packs can't show, shown on packs made in scratch; and Elven's shoulder guard on the wrong shoulder, which its
+      light sheet alone notices.
+    - Found: with these packs the plain mod check held 6.8 GB of decoded records at once (mended on `main` before this
+      step, `e851ad19`), and the editor's save that fails without a word ("Small tasks left from earlier milestones").
+
+    (`Docs/Game/Arms.md`, "How it works", step 18, batches 2b and 2c and the remakes.)
 
 ## Milestones
 

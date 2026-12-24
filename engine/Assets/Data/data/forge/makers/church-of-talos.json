@@ -91,6 +91,26 @@
       "lit": "#323a58",
       "shadow": "#1c2236",
       "strength": 1
+    },
+    "mantle": {
+      "lit": "#9a2428",
+      "shadow": "#5e1016",
+      "strength": 1
+    },
+    "mantle-lining": {
+      "lit": "#5a1218",
+      "shadow": "#36080d",
+      "strength": 1
+    },
+    "gold-thread": {
+      "lit": "#f0cf68",
+      "shadow": "#b08a30",
+      "strength": 1
+    },
+    "gold-plain": {
+      "lit": "#f0cf68",
+      "shadow": "#b08a30",
+      "strength": 1
     }
   }
 }

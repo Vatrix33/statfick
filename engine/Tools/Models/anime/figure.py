@@ -236,10 +236,18 @@ def join(objects, name):
     return objects[0]
 
 
+# The body's pieces a mannequin keeps as nodes of their own (GM3 step 18, batch 2c; the manager's answer): clothing worn in
+# their place hides them (forge.garment's hides: Elven's women's coat and garb the shorts, an open neckline the top).
+APART = ("top", "shorts")
+
+
 def mannequin_model(path, name, level):
-    """The mannequin of the fit body `name` (manifest.json: "figure:mannequin_model", args [name], its level)."""
+    """The mannequin of the fit body `name` (manifest.json: "figure:mannequin_model", args [name], its level): the body one
+    surface, named `name`, but for its top and shorts, each a node of its own of its piece's name (APART)."""
     rig, made = build(name, level)
-    join(made, name)
+    if sorted(obj.name for obj in made if obj.name in APART) != sorted(APART):
+        raise ValueError(f"{name}: the body has no {' or '.join(APART)} to keep apart")
+    join([obj for obj in made if obj.name not in APART], name)
     export(path, export_skins=True)
 
 

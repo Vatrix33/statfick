@@ -1198,6 +1198,10 @@ No pack is committed (Q1).
   seconds). Derived values aren't stored: a material's slot and whether it is emission only, a primitive's
   `FlatVertices` (made by `Model`). Floats go bit for bit, so a model from a pack, or from its JSON form (shortest
   round-trip numbers), is `GltfImport`'s bit for bit.
+- **`model.primitive` 2** (GM3 step 18, 2026-12-17): `moreJoints` and `moreWeights`, a vertex's next four joints and
+  their weights (glTF's JOINTS_1 and WEIGHTS_1), both or neither, and only with the first four; version 1 reads as
+  before. The humanoids' and the mannequins' packs were written again with it; the parts' (weapons, casters, the first
+  150 shields) keep version 1 until they are built again.
 - **The model record, version 2** (M10 step 3, `Docs/Scene.md`, "How it works", step 3, S3-4): `model` 2 adds
   `cameras` (`model.camera`: name, projection `orthographic`/`perspective`, verticalFieldOfView in radians (default
   0), orthographicHeight (default 0), near, far) and `lights` (`model.light`: name, strength in raw units, angle in
@@ -1300,6 +1304,11 @@ No pack is committed (Q1).
   (`models/shields/…`), by the same script; and the fit bodies the armour is made on, `models-mannequins.pak`
   (`models/anime/mannequins/…`), by `make-models-pack.sh` from `Assets/Models/anime/mannequins/`, a humanoid share as
   `HumanoidPackTests` holds it. Their sizes: `Docs/Game/Arms.md`, "How it works", step 18, batch 2a.
+  **Since its batches 2b and 2c and the remakes** (2026-12-22; the user's Q276, Q321 and Q339): the light armour and the
+  clothing a pack per maker and body, `models-garments-light-<maker>-<body>.pak` and
+  `models-garments-clothing-<maker>-<body>.pak` (42 each), the heavy armour's twelve as they were named; `forge.garment`
+  3 lists each piece as a model with the slots it colours otherwise (a shape is stored once a body, whoever wears it, so
+  a garment's pieces can lie under another maker's folder and in another pack) and the body's pieces it hides.
 - **Sizes of a model's JSON form** (a fact for the editor's and the dump's later work: a committed
   `models.pak` shows in `git diff` as this): `figure.glb` (105 KB) is a 123 KB record, 24 KB stored, and its JSON
   form (extract, the development folder, the dump) is 22,286 lines and 700 KB: each vertex's joints an object of

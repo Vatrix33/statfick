@@ -1,0 +1,14 @@
+{
+  "$types": {
+    "forge.garment": 3,
+    "forge.garment.piece": 1
+  },
+  "pieces": [
+    {
+      "model": "models/garments/vampiric/human-female-average/pieces-clothing/vp.robe-dress/robe-common-fabric"
+    }
+  ],
+  "hides": [
+    "top"
+  ]
+}

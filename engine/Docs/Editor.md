@@ -760,15 +760,15 @@ at the manager's discretion), every one as recommended: the option marked "(a, d
   game's format: would be a question for the user).
   The manager's ruling, 2026-12-14 (GM3 step 18): part models are not offered as a cutscene role's model. The game's
   part families (`models/weapon-parts/` and `models/caster-parts/`, and since step 18's batch 2a the armour's pieces,
-  `models/garments/`, and the shields, `models/shields/`: 8,500 models in `models-weapons.pak`, `models-casters.pak`,
-  the twelve `models-garments-<maker>-<sex>.pak` and `models-shields.pak`) are pieces the game puts together into
-  items, not models a role can stand as, and so many would make the selects unusable; no role's model select offers
-  them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
+  `models/garments/`, and the shields, `models/shields/`: 14,654 models since its batches 2b and 2c and the remakes, in
+  `models-weapons.pak`, `models-casters.pak`, the 96 `models-garments-….pak` and `models-shields.pak`) are pieces the
+  game puts together into items, not models a role can stand as, and so many would make the selects unusable; no role's
+  model select offers them (`CutscenePreview.PartFolders`: their data marks nothing as a part, so the folders name them;
   `CutscenePreviewTests.NoRoleOffersThePartFamiliesModels`; a garment's record, `forge.garment`, is no model). A clips
-  select offers models with clips, which no part has. (Not: every model of the data offered, as before.)
-  The manager's choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
-  `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model
-  select (`CutscenePreviewTests`).
+  select offers models with clips, which no part has. (Not: every model of the data offered, as before.) The manager's
+  choice, 2026-12-14 (batch 2a): the six fit bodies, packed since then (`models/anime/mannequins/`,
+  `models-mannequins.pak`), are offered as figures are, in an actor role's figure select and a model role's model select
+  (`CutscenePreviewTests`).
 - **Q194 (the user, 2026-12-14, GM3 step 18's batch 2a; `Docs/Game/Arms.md`, "Questions from the steps"): the game's
   own packs' files listed unread at an open, "List them unread (Recommended)".** Its premise was wrong: it took the
   game's models for files, but every model in the game's packs is a record (kind `model`); the only files are `ui.pak`'s

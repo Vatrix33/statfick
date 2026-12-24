@@ -186,14 +186,17 @@ the user and wait for their go-ahead before starting the next one.
   `.glb` files into its own scratch to render both. Since its batch 2a (2026-12-14) also step 13's heavy armour and
   shields: `Tools/Models/garments/` (each heavy armour, the whole outfit with its helmet, by its maker on each of the six
   fit bodies: a `forge.garment` record listing its pieces' models, each piece stored once per maker and body, the user's
-  Q190; built a Blender run per maker and body, `build.py --units`, about three hours in all, a unit two to ten minutes) and
+  Q190; built a Blender run per maker and body, `build.py --units`, about three hours in all, a unit two to ten minutes;
+  since 2026-12-22 the remade heavy and light armour and the clothing, a run per maker, category and body) and
   `Tools/Models/shields/` (by the kind of the face), packed by `make-parts.sh` as `models-garments-<maker>-<sex>.pak`
-  and `models-shields.pak` (every pack file under 50 MB), and `make-parts.sh pack [--check] <folder> [family ...]` packs
-  what `glb` built apart from Blender; the six mannequins are `models-mannequins.pak` (`make-models-pack.sh`). The game
-  wears them through `ItemFigures.Armour` and `Shield`; a sample of them (each type by each maker on one body, the
-  manager's choice) and every shield are held to Blender on sheets (`GarmentReferenceTests`,
-  `Reference/garment-scenes.json` written with `STATVENTURE_GARMENT_SCENES=write`, git-ignored, its hash committed;
-  `make-blender-references.sh [--parts <glb build>]`, which takes a build given instead of making one).
+  (the light armour and the clothing, since 2026-12-22, `models-garments-light-<maker>-<body>.pak` and `-clothing-`) and
+  `models-shields.pak` (every pack file under 50 MB), and `make-parts.sh share <folder>` stores each shape on a body
+  once whoever wears it, `make-parts.sh pack [--check] <folder> [family ...]` packs what `glb` built apart from Blender;
+  the six mannequins are `models-mannequins.pak` (`make-models-pack.sh`). The game wears them through
+  `ItemFigures.Armour` and `Shield`; a sample of them (each type by each maker on one body, the manager's choice) and
+  every shield are held to Blender on sheets (`GarmentReferenceTests`, `Reference/garment-scenes.json` written with
+  `STATVENTURE_GARMENT_SCENES=write`, git-ignored, its hash committed; `make-blender-references.sh [--parts <glb
+  build>]`, which takes a build given instead of making one).
 - The spring bones (GM3 step 1, `Docs/Animation.md`, "Spring bones"): `Tools/Scripts/make-spring-references.sh` writes
   the test scenes (`Reference/spring-scenes.json`, from the test models `make_models.py` makes: `springs`,
   `springs-cape`, `springs-pendulum`, `springs-limits`) and runs pixiv's three-vrm on them in Node
@@ -268,7 +271,7 @@ the user and wait for their go-ahead before starting the next one.
   3a. The next, GM3, started on the user's go (below).
 - GM3 (Arms and armour: the forge, artifacts and the inventory), started 2026-12-04 on the user's go: its design doc
   `Docs/Game/Arms.md` (the user's GM3-1–GM3-7, detail round Q1–Q16, picture round O1–O3 (answered with the manager's
-  samples) and questions from the steps Q17–Q161, Q190–Q196 and Q210, the manager's GM3-P1–GM3-P73; what exists, the
+  samples) and questions from the steps Q17–Q343 and Q383, the manager's GM3-P1–GM3-P73; what exists, the
   boundary, the method, the design, what GM3 makes with its counts, 23 steps in five waves, how each works, the user's
   "Checks by hand on Linux"). Its first work is the spring bones (step 1, `VRMC_springBone` 1.0 held to three-vrm run in
   Node, GM3-P2;

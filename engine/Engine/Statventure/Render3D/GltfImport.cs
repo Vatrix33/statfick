@@ -530,7 +530,14 @@ public static class GltfImport
         Vector2[]? texCoords = attributes.TryGetValue("TEXCOORD_0", out var t) ? ToVector2(reader.Floats(t, Accessor.TypeEnum.Vec2)) : null;
         JointIndices[]? joints = attributes.TryGetValue("JOINTS_0", out var j) ? ToJoints(reader.UInts(j, Accessor.TypeEnum.Vec4)) : null;
         Vector4[]? weights = attributes.TryGetValue("WEIGHTS_0", out var w) ? ToVector4(reader.Floats(w, Accessor.TypeEnum.Vec4)) : null;
-        foreach (var (name, length) in new[] { ("NORMAL", normals?.Length), ("TEXCOORD_0", texCoords?.Length), ("JOINTS_0", joints?.Length), ("WEIGHTS_0", weights?.Length) })
+        // The second set, a vertex's next four joints (eight at most, GM3 step 18), with the first; a third set and beyond are
+        // left out, as the second was before.
+        JointIndices[]? moreJoints = null;
+        Vector4[]? moreWeights = null;
+        if (joints != null && weights != null && attributes.TryGetValue("JOINTS_1", out var mj) && attributes.TryGetValue("WEIGHTS_1", out var mw))
+            (moreJoints, moreWeights) = (ToJoints(reader.UInts(mj, Accessor.TypeEnum.Vec4)), ToVector4(reader.Floats(mw, Accessor.TypeEnum.Vec4)));
+        foreach (var (name, length) in new[] { ("NORMAL", normals?.Length), ("TEXCOORD_0", texCoords?.Length), ("JOINTS_0", joints?.Length), ("WEIGHTS_0", weights?.Length),
+                     ("JOINTS_1", moreJoints?.Length), ("WEIGHTS_1", moreWeights?.Length) })
             if (length is { } l && l != vertexCount)
                 throw new InvalidDataException($"{reader.Path}: {name} has {l} values for {vertexCount} vertices");
         if (normals == null)
@@ -540,6 +547,8 @@ public static class GltfImport
             texCoords = texCoords == null ? null : Unweld(texCoords, indices);
             joints = joints == null ? null : Unweld(joints, indices);
             weights = weights == null ? null : Unweld(weights, indices);
+            moreJoints = moreJoints == null ? null : Unweld(moreJoints, indices);
+            moreWeights = moreWeights == null ? null : Unweld(moreWeights, indices);
             normals = new Vector3[positions.Length];
             for (var i = 0; i < positions.Length; i += 3)
             {
@@ -558,6 +567,8 @@ public static class GltfImport
             Weights = weights,
             Indices = indices,
             Material = p.Material ?? -1,
+            MoreJoints = moreJoints,
+            MoreWeights = moreWeights,
         };
     }
 

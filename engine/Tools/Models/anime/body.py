@@ -21,7 +21,9 @@ TORSO = Curve1([(0.78, (0.130, 0.076, 0.092, 0.005)), (0.83, (0.150, 0.082, 0.10
                 (1.36, (0.038, 0.035, 0.038, 0.012))])
 
 
-BUST = (0.058, 1.160, 0.066, 0.082, 0.062, 0.066)      # each breast: middle (x, z), half width, reach up and down, depth
+# Each breast: middle (x, z), half width, reach up and down, depth. Its height is the user's D of four (Q275, 2026-12-16,
+# GM3 step 18): 4 cm above the fit builders' 1.160 as the women are built (0.04 over their STRETCH, 1.065).
+BUST = (0.058, 1.1976, 0.066, 0.082, 0.062, 0.066)
 
 
 def bust(x, z):

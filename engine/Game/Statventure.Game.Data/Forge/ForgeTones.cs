@@ -87,13 +87,52 @@ public static class ForgeToneRoles
     /// name of the maker with that code, whoever made the piece (Dwarven's gold studs on every maker's shields). Roundtable's
     /// tabard, belt, field and table; Dwarven's gold, horn, hex, mountain and anvil; the Church of Talos's cape, thread and
     /// navy cloth; Hearthforge's surcoat and core; Hellmade's skirt and its folds, cape and its inside, black cape and its
-    /// inside, and field.
+    /// inside, and field. The light armour's (batch 2b): a vest's cover (Boreal Bolt's, Elven's, Vampiric's) and its edge
+    /// (Hearthforge's); Boreal Bolt's fur and darker fur, pouch and facing; Elven's silver and sash; Outlaw's four kinds of
+    /// scrap and their dents, its rope's lines, rags, canvas, green and blue cloths and three hides; the Vampiric's iron and
+    /// leather with their edges and dark channels, its vine, rose of glass, cape and the cape's lining. The clothing's and
+    /// Outlaw's shields' (batch 2c): the Institute's stole, silver and preaching tabs; the Church's mantle and its lining, its
+    /// gold thread and plain gold; Elven's folds of silk, gold, gold thread and silver thread; Boreal Bolt's two patches,
+    /// hide, leather, parka, two pelts and horn; Outlaw's canvas inside, boots, belt, pouches, thread and deep red, and on
+    /// its stolen shields the red paint and its shade, the old crest's faded blue, brown and gold, the gouges, the raw
+    /// metal and the charm's glass. Hellmade's and the Vampiric's clothing (batch 2c, the user's Q281, Q303, Q304–Q319):
+    /// Hellmade's court black and its shade, its court crimson and its shade, gold thread, black boots, gold buttons, the
+    /// white neckcloth and the rubies; the Vampiric's black and its shade, the gown, the lace, the jabot, the red cord, the
+    /// under-layer, the rose's silk and its middle, the thorns, the leaves, gold thread, the men's hose, the women's
+    /// stockings, the fur and its darker locks, the plain wool and its shade, the shoes, their red heels and the eyelets.
+    /// The armour remakes' (the user's Q322–Q338): Hearthforge's work shirt, its seams, the trousers, the brown leather, its
+    /// darker leather and the boot laces; Outlaw's green and amber vials, their corks, the bronze lame and the leg wraps;
+    /// the Vampiric's corset: its busk, its lacing cord and the heels' glossed red.
     /// </summary>
     public static readonly IReadOnlyList<string> Design =
     [
         "tabard", "belt", "field", "table", "gold", "horn", "hex", "mountain", "anvil", "cape", "thread", "navy-cloth", "surcoat", "core", "skirt",
         "skirt-fold", "cape-in", "cape-black", "cape-black-in",
+        "cover", "cover-edge", "fur", "fur-dark", "pouch", "facing", "silver", "sash", "scrap-a", "scrap-b", "scrap-c", "scrap-d", "dent",
+        "rope-line", "rag", "canvas", "cloth-green", "cloth-blue", "hide-a", "hide-b", "hide-c", "iron", "iron-edge", "iron-deep", "leather",
+        "leather-edge", "leather-deep", "vine", "rose-glass", "cape-lining",
+        "stole", "tab", "mantle", "mantle-lining", "gold-thread", "gold-plain", "silk-fold", "silver-thread", "patch", "patch-dark", "hide", "parka",
+        "pelt", "pelt-dark", "canvas-in", "boot", "red-deep", "paint", "paint-deep", "faded-blue", "faded-brown", "old-gold", "gouge", "raw", "glass",
+        "court-black", "court-black-deep", "court", "court-deep", "button", "neckcloth", "ruby",
+        "black", "black-deep", "gown", "lace", "jabot", "cord", "under", "rose-silk", "rose-mid", "thorn", "leaf", "hose", "stocking", "wool", "wool-dark",
+        "shoe", "heel", "eyelet",
+        "shirt", "shirt-seam", "trousers", "leather-dark", "vial-green", "vial-amber", "cork", "bronze", "leg-wrap", "busk", "lacing-cord", "heel-shine",
     ];
+
+    /// <summary>
+    /// The design colours (<see cref="Design"/>) whose highlight is a metal's, small and hard (GM3 step 18, batch 2b; step
+    /// 13's): Outlaw's two scraps of metal and its charm's glass, the Vampiric's iron with its edge, its vine and its rose of
+    /// glass, Hellmade's rubies, Outlaw's bronze lame (the armour remake's), and by its slot (a name two makers have) the
+    /// Institute's silver; a glossed one's is smaller still (<see cref="DesignGloss"/>); any other's is a trim's (Dwarven's
+    /// gold, Elven's silver, Hellmade's gold buttons).
+    /// </summary>
+    public static readonly IReadOnlyList<string> DesignMetals = ["scrap-a", "scrap-c", "iron", "iron-edge", "vine", "rose-glass", "glass", "ruby", "bronze", "im.silver"];
+
+    /// <summary>
+    /// The design colours (<see cref="Design"/>) whose highlight is a glossed one's, smaller than a metal's (the armour
+    /// remakes', step 13's): Outlaw's glass vials, the Vampiric corset's lacing cord and its heels.
+    /// </summary>
+    public static readonly IReadOnlyList<string> DesignGloss = ["vial-green", "vial-amber", "lacing-cord", "heel-shine"];
 
     /// <summary>Whether <paramref name="name"/> is a maker's tone: one of its parts' roles (<see cref="Maker"/>) or a design colour (<see cref="Design"/>).</summary>
     public static bool IsMakers(string name) => Maker.Contains(name, StringComparer.Ordinal) || Design.Contains(name, StringComparer.Ordinal);

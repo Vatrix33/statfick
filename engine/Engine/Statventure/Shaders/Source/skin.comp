@@ -1,6 +1,7 @@
 #version 460
 // GPU skinning, pass 1 (Docs/Renderer-3D.md, "GPU skinning"): each vertex moved by its four joints'
-// matrices blended by its weights (linear blend skinning, as glTF and Blender's Armature modifier).
+// matrices blended by its weights (linear blend skinning, as glTF and Blender's Armature modifier), or its
+// eight where the model has a second set (GM3 step 18).
 // Normals are recomputed from the moved surface in pass 2 (normals.comp).
 #include "common.glsl"
 struct MeshVertex { vec3 position; vec3 normal; vec2 uv; };
@@ -12,7 +13,7 @@ struct SkinVertex { uint joints01; uint joints23; vec4 weights; };
 layout(buffer_reference, scalar) readonly buffer SkinVertices { SkinVertex items[]; };
 layout(buffer_reference, scalar) readonly buffer JointMatrices { mat4 items[]; };
 layout(buffer_reference, scalar) writeonly buffer OutVertices { MeshVertex items[]; };
-layout(push_constant, scalar) uniform SkinPush { MeshVertices rest; SkinVertices skin; JointMatrices joints; OutVertices posed; uint count; } skinning;
+layout(push_constant, scalar) uniform SkinPush { MeshVertices rest; SkinVertices skin; SkinVertices more; JointMatrices joints; OutVertices posed; uint count; uint eight; } skinning;
 
 void main()
 {
@@ -26,6 +27,14 @@ void main()
         + s.weights.y * skinning.joints.items[s.joints01 >> 16]
         + s.weights.z * skinning.joints.items[s.joints23 & 0xffffu]
         + s.weights.w * skinning.joints.items[s.joints23 >> 16];
+    if (skinning.eight != 0u)
+    {
+        SkinVertex t = skinning.more.items[i];
+        m += t.weights.x * skinning.joints.items[t.joints01 & 0xffffu]
+            + t.weights.y * skinning.joints.items[t.joints01 >> 16]
+            + t.weights.z * skinning.joints.items[t.joints23 & 0xffffu]
+            + t.weights.w * skinning.joints.items[t.joints23 >> 16];
+    }
     MeshVertex o;
     o.position = (m * vec4(v.position, 1.0)).xyz;
     o.normal = v.normal;

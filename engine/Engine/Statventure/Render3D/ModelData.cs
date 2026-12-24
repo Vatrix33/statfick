@@ -11,13 +11,18 @@ namespace Statventure.Render3D;
 // meshes, skins, channels, the hierarchy's indices and transforms), shown as a summary; the materials'
 // colours; the sun's limits its rule already holds (G4). The model's check reports the path of what it names.
 
-/// <summary>The four joints a skinned vertex follows (glTF's JOINTS_0), as indices into its skin's joints.</summary>
+/// <summary>Four joints a skinned vertex follows (glTF's JOINTS_0, or JOINTS_1 for its next four), as indices into its skin's joints.</summary>
 [Record("model.joints", 1)]
 public readonly record struct JointIndices([property: Field(1)] ushort J0, [property: Field(2)] ushort J1, [property: Field(3)] ushort J2,
     [property: Field(4)] ushort J3);
 
-/// <summary>Triangles with one material: vertex attributes as glTF gives them, 32-bit indices.</summary>
-[Record("model.primitive", 1)]
+/// <summary>
+/// Triangles with one material: vertex attributes as glTF gives them, 32-bit indices. A skinned vertex follows four joints
+/// (<see cref="Joints"/>, <see cref="Weights"/>: glTF's first set), or eight where the file has a second set (since version
+/// 2, GM3 step 18: <see cref="MoreJoints"/>, <see cref="MoreWeights"/>, glTF's JOINTS_1 and WEIGHTS_1; the clothing's long
+/// skirts follow more than four bones about the knees, and the four largest of them moved the cloth by centimetres).
+/// </summary>
+[Record("model.primitive", 2)]
 public sealed class ModelPrimitive
 {
     [Field(1)] public required Vector3[] Positions { get; init; }
@@ -30,6 +35,54 @@ public sealed class ModelPrimitive
     [Field(6)] public required uint[] Indices { get; init; }
     /// <summary>An index into <see cref="ModelData.Materials"/>, or −1 for glTF's default material.</summary>
     [Field(7)] public int Material { get; init; } = -1;
+    /// <summary>Each vertex's next four joints (glTF's JOINTS_1), or null: it follows the four of <see cref="Joints"/> alone.</summary>
+    [Field(8)] public JointIndices[]? MoreJoints { get; init; }
+    /// <summary>Their weights (glTF's WEIGHTS_1), with <see cref="MoreJoints"/>.</summary>
+    [Field(9)] public Vector4[]? MoreWeights { get; init; }
+
+    /// <summary>How many joints and weights a vertex has: none unskinned, four, or eight with <see cref="MoreJoints"/>.</summary>
+    public int Influences => Joints is null || Weights is null ? 0 : MoreJoints is null || MoreWeights is null ? 4 : 8;
+
+    /// <summary>A vertex's joint and weight <paramref name="k"/> (from 0, below <see cref="Influences"/>), in the file's order.</summary>
+    public (ushort Joint, float Weight) Influence(int vertex, int k)
+    {
+        var (joints, weights) = k < 4 ? (Joints!, Weights!) : (MoreJoints!, MoreWeights!);
+        var (j, w) = (joints[vertex], weights[vertex]);
+        return (k % 4) switch
+        {
+            0 => (j.J0, w.X),
+            1 => (j.J1, w.Y),
+            2 => (j.J2, w.Z),
+            _ => (j.J3, w.W),
+        };
+    }
+
+    /// <summary>A vertex's joints and weights, every one of its <see cref="Influences"/>, in the file's order.</summary>
+    public (int Joint, float Weight)[] InfluencesOf(int vertex)
+    {
+        var pairs = new (int Joint, float Weight)[Influences];
+        for (var k = 0; k < pairs.Length; k++)
+            pairs[k] = Influence(vertex, k);
+        return pairs;
+    }
+
+    /// <summary>Version 1 (M9): four joints a vertex.</summary>
+    [Record("model.primitive", 1)]
+    public sealed class V1
+    {
+        [Field(1)] public required Vector3[] Positions { get; init; }
+        [Field(2)] public required Vector3[] Normals { get; init; }
+        [Field(3)] public Vector2[]? TexCoords { get; init; }
+        [Field(4)] public JointIndices[]? Joints { get; init; }
+        [Field(5)] public Vector4[]? Weights { get; init; }
+        [Field(6)] public required uint[] Indices { get; init; }
+        [Field(7)] public int Material { get; init; } = -1;
+
+        public ModelPrimitive Upgrade() => new()
+        {
+            Positions = Positions, Normals = Normals, TexCoords = TexCoords, Joints = Joints, Weights = Weights, Indices = Indices, Material = Material,
+        };
+    }
 }
 
 [Record("model.mesh", 1)]
@@ -498,8 +551,8 @@ public sealed class ModelData
     /// <see cref="GltfImport"/> keeps (Docs/Assets.md, S5-1): each node the child of at most one node,
     /// never its own, its parent the node that lists it; nodes' meshes and skins, primitives' materials,
     /// roots (nodes without a parent), skins' joints and skeletons and channels' nodes that exist; a
-    /// primitive's attributes one per vertex, whole triangles, indices within its vertices, and joint
-    /// indices within the skin of every node that shows it; a skin's inverse bind matrices for all its
+    /// primitive's attributes one per vertex, whole triangles, indices within its vertices, the next four joints with their
+    /// weights and after the first four, and joint indices within the skin of every node that shows it; a skin's inverse bind matrices for all its
     /// joints; a channel's values as many as its keys need, a cubic spline at least two keys, and key
     /// times that increase; nodes' cameras and lights that exist, one light at most and on one node at
     /// most (one sun per view), and cameras and lights whose values make a projection and a sun
@@ -586,9 +639,22 @@ public sealed class ModelData
                 var where = $"mesh {m} ({model.Meshes[m].Name}), primitive {p}";
                 var vertices = primitive.Positions.Length;
                 foreach (var (name, length) in new[] { ("normals", (int?)primitive.Normals.Length), ("texCoords", primitive.TexCoords?.Length),
-                             ("joints", primitive.Joints?.Length), ("weights", primitive.Weights?.Length) })
+                             ("joints", primitive.Joints?.Length), ("weights", primitive.Weights?.Length),
+                             ("moreJoints", primitive.MoreJoints?.Length), ("moreWeights", primitive.MoreWeights?.Length) })
                     if (length is { } l && l != vertices)
                         check.Report(at.Field(name), $"{where} has {l} {name} for {vertices} vertices");
+                // The next four joints come with their weights, after the first four's.
+                foreach (var (name, has, other, otherHas) in new[]
+                         {
+                             ("moreJoints", primitive.MoreJoints != null, "moreWeights", primitive.MoreWeights != null),
+                             ("moreWeights", primitive.MoreWeights != null, "moreJoints", primitive.MoreJoints != null),
+                             ("moreJoints", primitive.MoreJoints != null, "joints and weights", primitive.Joints != null && primitive.Weights != null),
+                         })
+                    if (has && !otherHas)
+                    {
+                        check.Report(at.Field(name), $"{where} has {name} but no {other}");
+                        break;
+                    }
                 if (primitive.Indices.Length % 3 != 0)
                     check.Report(at.Field("indices"), $"{where} has {primitive.Indices.Length} indices, not whole triangles");
                 // The first index past the vertices (the message names one).
@@ -619,19 +685,17 @@ public sealed class ModelData
             var joints = model.Skins[skin].Joints.Count;
             var primitives = model.Meshes[mesh].Primitives;
             for (var p = 0; p < primitives.Count; p++)
-            {
-                var vertexJoints = primitives[p].Joints ?? [];
-                for (var v = 0; v < vertexJoints.Length; v++)
-                {
-                    var j = vertexJoints[v];
-                    if (Math.Max(Math.Max(j.J0, j.J1), Math.Max(j.J2, j.J3)) is var highest && highest >= joints)
+                foreach (var (field, vertexJoints) in new[] { ("joints", primitives[p].Joints), ("moreJoints", primitives[p].MoreJoints) })
+                    for (var v = 0; v < (vertexJoints?.Length ?? 0); v++)
                     {
-                        check.Report(F("meshes").Index(mesh).Field("primitives").Index(p).Field("joints").Index(v),
-                            $"node {i} ({nodes[i].Name}) shows mesh {mesh}, whose primitive {p} has the joint index {highest} beyond its skin's {joints} joints");
-                        break;
+                        var j = vertexJoints![v];
+                        if (Math.Max(Math.Max(j.J0, j.J1), Math.Max(j.J2, j.J3)) is var highest && highest >= joints)
+                        {
+                            check.Report(F("meshes").Index(mesh).Field("primitives").Index(p).Field(field).Index(v),
+                                $"node {i} ({nodes[i].Name}) shows mesh {mesh}, whose primitive {p} has the joint index {highest} beyond its skin's {joints} joints");
+                            break;
+                        }
                     }
-                }
-            }
         }
         for (var a = 0; a < model.Animations.Count; a++)
             for (var c = 0; c < model.Animations[a].Channels.Count; c++)
@@ -933,10 +997,17 @@ public sealed class ModelData
     public List<Vector3> RestPoints(Matrix4x4 placement) => RestPoints(placement, null);
 
     /// <summary>
-    /// <see cref="RestPoints(Matrix4x4)"/> without the vertices that follow a node <paramref name="leaveOut"/> marks: a skinned
-    /// one with any weight on such a joint, every vertex of a mesh on such a node.
+    /// <see cref="RestPoints(Matrix4x4)"/> without the meshes of the nodes <paramref name="meshesLeftOut"/> marks, skinned
+    /// or not (a body's pieces a garment takes the place of: GM3 step 18, batch 2c).
     /// </summary>
-    List<Vector3> RestPoints(Matrix4x4 placement, bool[]? leaveOut)
+    public List<Vector3> RestPointsWithout(Matrix4x4 placement, bool[] meshesLeftOut) => RestPoints(placement, null, meshesLeftOut);
+
+    /// <summary>
+    /// <see cref="RestPoints(Matrix4x4)"/> without the vertices that follow a node <paramref name="leaveOut"/> marks: a skinned
+    /// one with any weight on such a joint, every vertex of a mesh on such a node; and without every mesh on a node
+    /// <paramref name="meshesLeftOut"/> marks.
+    /// </summary>
+    List<Vector3> RestPoints(Matrix4x4 placement, bool[]? leaveOut, bool[]? meshesLeftOut = null)
     {
         var world = WorldMatrices();
         var points = new List<Vector3>();
@@ -946,20 +1017,19 @@ public sealed class ModelData
             if (node.Mesh < 0)
                 continue;
             var skinned = node.Skin >= 0;
-            if (!skinned && leaveOut is { } rigid && rigid[n])
+            if (!skinned && leaveOut is { } rigid && rigid[n] || meshesLeftOut is { } hidden && hidden[n])
                 continue;
             foreach (var primitive in Meshes[node.Mesh].Primitives)
                 for (var v = 0; v < primitive.Positions.Length; v++)
                 {
                     var p = primitive.Positions[v];
-                    if (skinned && primitive.Joints is { } joints && primitive.Weights is { } weights)
+                    if (skinned && primitive.Influences > 0)
                     {
                         var skin = Skins[node.Skin];
-                        var (j, w) = (joints[v], weights[v]);
                         var sum = Vector3.Zero;
                         var left = false;
-                        foreach (var (joint, weight) in new[] { (j.J0, w.X), (j.J1, w.Y), (j.J2, w.Z), (j.J3, w.W) })
-                            if (weight != 0)
+                        for (var k = 0; k < primitive.Influences; k++)
+                            if (primitive.Influence(v, k) is var (joint, weight) && weight != 0)
                             {
                                 left |= leaveOut is { } chain && chain[skin.Joints[joint]];
                                 sum += weight * Vector3.Transform(p, skin.InverseBindMatrices[joint] * world[skin.Joints[joint]]);

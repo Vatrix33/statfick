@@ -1,5 +1,6 @@
 using System.Numerics;
 using Statventure.Animation;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Figures;
 using Statventure.Packs;
@@ -455,5 +456,60 @@ public class HeroFigureTests(GpuFixture gpu)
         }
         Assert.Equal(["the mannequin: no model \"models/anime/mannequins/nobody\"", "a garment: no model \"models/nothing\"", "an item on socket.hand.R: no model \"models/nothing-either\""],
             Assert.Throws<LookRefusedException>(() => HeroFigure.Mannequin(gpu.Device, data, "models/anime/mannequins/nobody", new FigureGear { Garments = ["models/nothing"], Items = [new("models/nothing-either", "socket.hand.R")] })).Problems);
+    }
+
+    /// <summary>
+    /// A figure in the forge's armour is the same whether its models are its own or rented from a shelf many figures share, as a
+    /// battle's stage builds them (<see cref="ModelShelf"/>, GM5 step C4): the same plan, the same ground, the same skeleton
+    /// worn models included, and in a clip the same picture, byte for byte. Two figures dressed alike share their skeleton; one
+    /// in another armour, or in none, has its own, so no clip is fitted to what somebody else wears. Everything rented goes back.
+    /// (On a game's body: the armour is made on the fit bodies, whose bones have the same names. No figure of the game wears it
+    /// yet, Q1.) The armours: Hearthforge's light one, whose garment hides pieces of the body; the Vampiric robe, whose points
+    /// follow up to eight joints; Outlaw's shield in the hand.
+    /// </summary>
+    [Fact]
+    public void AFigureInArmourIsTheSameRentedFromAShelf()
+    {
+        using var data = new VirtualFileSystem([.. Core.Application.GamePackFiles(TestPaths.Packs).Select(Mount.Pack)]);
+        var looks = LookData.Load(data).Presets;
+        AssemblyTests.Sample Dressed(string type, string maker, string rarity, string sex, string? trim = null) =>
+            AssemblyTests.Samples.First(s => s.Clip is not null) with
+            {
+                Look = looks[$"human-{sex}-1"].Look,
+                Gear = new FigureGear
+                {
+                    Garments = [.. data.Load<ForgeGarment>(PartModelPaths.Folder + PartModelPaths.Garment(type, maker, rarity, $"human-{sex}-average", trim)).Pieces.Select(p => p.Model)],
+                    Items = [new FigureItem(PartModelPaths.Folder + PartModelPaths.Shield("buckler", "outlaw", "rare", "wood"), "socket.shield.L")],
+                },
+            };
+        var samples = new[] { Dressed("leather-armor", "hearthforge", "legendary", "male"), Dressed("robe", "vampiric", "epic", "female", "fabric"), Dressed("leather-armor", "vampiric", "epic", "female") };
+        Assert.Contains(samples[1].Gear.Garments, g => ModelData.Load(data, g).Meshes.Any(m => m.Primitives.Any(p => p.Influences == 8)));
+        using var shelf = new ModelShelf(gpu.Device) { Bound = 0 };
+        var shown = new List<AssemblyTests.Shown>();
+        foreach (var sample in samples)
+        {
+            using var own = new AssemblyTests.Shown(gpu.Device, data, sample);
+            var rented = new AssemblyTests.Shown(gpu.Device, data, sample, shelf);
+            shown.Add(rented);
+            var (a, b) = (own.Figure, rented.Figure);
+            Assert.Equal(a.Plan.GarmentModels, b.Plan.GarmentModels);
+            Assert.Equal(sample.Gear.Garments, b.Plan.Garments);
+            Assert.Equal(a.Actor.Ground, b.Actor.Ground);
+            Assert.Equal(b.Actor.Garments.Select(g => g.Model.Data), b.Skeleton.Worn);
+            Assert.Equal(a.Skeleton.Worn.Count, b.Skeleton.Worn.Count);
+            var (mine, shelfs) = (AssemblyTests.Render(gpu.Device, own.View, sample.Width, sample.Height), AssemblyTests.Render(gpu.Device, rented.View, sample.Width, sample.Height));
+            Assert.True(mine.Pixels.AsSpan().SequenceEqual(shelfs.Pixels), $"{sample.Gear.Garments[0]}: another picture from the shelf");
+        }
+        using (var twin = HeroFigure.Build(gpu.Device, data, samples[1].Look, samples[1].Gear, shelf))
+        using (var bare = HeroFigure.Build(gpu.Device, data, samples[1].Look, null, shelf))
+        {
+            Assert.Same(shown[1].Figure.Skeleton, twin.Skeleton);
+            Assert.Same(shown[1].Figure.Actor.Model, bare.Actor.Model);
+            Assert.Equal(3, new[] { twin.Skeleton, bare.Skeleton, shown[2].Figure.Skeleton }.Distinct().Count());
+            Assert.DoesNotContain(bare.Skeleton.Worn, twin.Skeleton.Worn.Skip(bare.Skeleton.Worn.Count).Contains);
+        }
+        foreach (var figure in shown)
+            figure.Dispose();
+        Assert.Equal((0, 0), (shelf.Rented, shelf.Count));
     }
 }

@@ -42,7 +42,8 @@ public class CutscenePreviewTests(GpuFixture gpu)
     }).Order(StringComparer.Ordinal)];
 
     /// <summary>A garment's record (<c>models/garments/&lt;maker&gt;/&lt;body&gt;/&lt;type&gt;/&lt;rarity&gt;</c>, GM3 step 18, batch 2a): the list of its pieces' models, no model itself.</summary>
-    static bool IsGarment(string path) => path.StartsWith("models/garments/", StringComparison.Ordinal) && path.Split('/')[4] != "pieces";
+    static bool IsGarment(string path) => path.StartsWith("models/garments/", StringComparison.Ordinal) && path.Split('/')[4] is not ("pieces" or "pieces-light" or "pieces-clothing");
+
     /// <summary>The game's clip libraries (models with animations in models.pak: the humanoid family's, GM2 step 4b), which every clips role offers too.</summary>
     static readonly string[] GameLibraries = ["models/humanoid/clips"];
 
@@ -402,7 +403,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
 
     /// <summary>
     /// The part families' models (GM3 step 18: <c>models-weapons.pak</c> and <c>models-casters.pak</c>, pieces the game
-    /// puts together into items; since batch 2a the armour's pieces and the shields) are models of the data, but no
+    /// puts together into items; since batch 2a the armour's pieces and the shields, since 2c the clothing's) are models of the data, but no
     /// role's select offers them, an actor's figure or clips nor a model role's model (the manager's ruling, 2026-12-14:
     /// part models are not offered as a cutscene role's model).
     /// </summary>
@@ -417,7 +418,7 @@ public class CutscenePreviewTests(GpuFixture gpu)
             w.AddRecord(NotAPart, Glb("figure"));
         }, sound: false, gpu: gpu.Device);
         p.Select("world/cutscenes/demo");
-        Assert.Equal(8500, GameParts.Length);
+        Assert.Equal(14654, GameParts.Length);
         Assert.All(GameParts, path => Assert.Equal(typeof(ModelData), p.Session.Entry(path)?.Kind?.Type));
         Assert.All(GameParts, path => Assert.True(CutscenePreview.IsPart(path), path));
         foreach (var (role, select, offers) in new[] { ("hero", "model", "models/figure"), ("hero", "clips", "models/humanoid/clips"), ("crowd", "model", "models/figure") })
