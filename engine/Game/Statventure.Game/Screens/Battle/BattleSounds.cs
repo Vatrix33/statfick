@@ -1,7 +1,6 @@
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
-using Statventure.Game.Figures;
 using Statventure.Game.Sounds;
 using Statventure.UI.Dom;
 
@@ -30,9 +29,6 @@ sealed class BattleSounds
     /// <summary>The most different sounds of one moment, those that say most; more than <see cref="Full"/> of them are each a little softer.</summary>
     public const int AtOnce = 4, Full = 2;
 
-    /// <summary>The battle's beginning stands for the first turn: no turn is heard for so many seconds after it.</summary>
-    public const double Beginning = 1;
-
     /// <summary>The end is heard so many seconds after its banner came: once the last one to fall is down.</summary>
     public const double End = .3;
 
@@ -45,21 +41,24 @@ sealed class BattleSounds
     readonly UiDocument _document;
     readonly Action<string, double> _play;
     readonly Func<bool> _heard;
+    readonly IReadOnlyCollection<string> _silent;
     // What this moment asks for: how often, and how loud at most.
     readonly Dictionary<string, (int Times, double Volume)> _asked = new(StringComparer.Ordinal);
     readonly Dictionary<string, double> _played = new(StringComparer.Ordinal);
     double _last = double.NegativeInfinity;
     bool _waits;
 
-    BattleSounds(UiDocument document, Action<string, double> play, Func<bool> heard) => (_document, _play, _heard) = (document, play, heard);
+    BattleSounds(UiDocument document, Action<string, double> play, Func<bool> heard, IReadOnlyCollection<string> silent) =>
+        (_document, _play, _heard, _silent) = (document, play, heard, silent);
 
     /// <summary>
     /// Hangs the sounds on <paramref name="stage"/>'s show: <paramref name="item"/> an item of the game by its id,
-    /// <paramref name="play"/> a sound's name and how loud, <paramref name="heard"/> whether the battle's page shows.
+    /// <paramref name="play"/> a sound's name and how loud, <paramref name="heard"/> whether the battle's page shows,
+    /// <paramref name="silent"/> the sounds nobody wants (<see cref="SoundNames.BattleSilent"/>).
     /// </summary>
-    public static void Attach(UiDocument document, BattleStage stage, Func<string, GameItem?> item, Action<string, double> play, Func<bool> heard)
+    public static void Attach(UiDocument document, BattleStage stage, Func<string, GameItem?> item, Action<string, double> play, Func<bool> heard, IReadOnlyCollection<string>? silent = null)
     {
-        var sounds = new BattleSounds(document, play, heard);
+        var sounds = new BattleSounds(document, play, heard, silent ?? SoundNames.BattleSilent);
         stage.Show.Cued += (beat, cue, skipped) =>
         {
             foreach (var sound in Of(beat, cue, skipped, stage.Show.Times, id => stage.Actors.GetValueOrDefault(id)?.Fighter.IsHero ?? false, item))
@@ -135,6 +134,7 @@ sealed class BattleSounds
         var kind = weapon.Item!.Forge switch
         {
             ForgeNaturalWeaponItem natural => natural.Natural,
+            // (A crossbow is one too.)
             ForgeWeaponItem { IsBow: true } => "bow",
             ForgeWeaponItem forged => forged.AttacksAs ?? weapon.Item.ForgedSpec?.Type,
             _ => null,
@@ -143,7 +143,6 @@ sealed class BattleSounds
         {
             "mace" or "club" or "greatclub" or "greathammer" or "flail" or "quarterstaff" or "staff" or "wand" or "vulcanic-ram-horns" => SoundNames.BluntHits,
             "bow" or "spear" or "lance" or "rapier" or "sunhorn-antlers" => SoundNames.PointHits,
-            { } type when PartModelPaths.Crossbows.Contains(type) => SoundNames.PointHits,
             _ => SoundNames.BladeHits,
         };
     }
@@ -170,7 +169,7 @@ sealed class BattleSounds
             _document.SetTimeout(() => Ask(sound with { After = 0 }, false, rate), sound.After / rate * 1000);
             return;
         }
-        if (SoundNames.BattleSilent.Contains(sound.Name))
+        if (_silent.Contains(sound.Name))
             return;
         var (times, volume) = _asked.GetValueOrDefault(sound.Name);
         _asked[sound.Name] = (times + 1, Math.Max(volume, sound.Volume));
@@ -192,7 +191,8 @@ sealed class BattleSounds
         if (!_heard())
             return;
         double Since(string name) => Now - _played.GetValueOrDefault(name, double.NegativeInfinity);
-        var begins = asked.Any(sound => sound.Key == SoundNames.BattleBegun) || Since(SoundNames.BattleBegun) < Beginning;
+        // The beginning stands for the first turn.
+        var begins = asked.Any(sound => sound.Key == SoundNames.BattleBegun);
         var heard = asked.Where(sound => Since(sound.Key) > Again - .001 && !(begins && sound.Key == SoundNames.HeroTurn))
             .OrderByDescending(sound => Weight(sound.Key)).Take(AtOnce).ToList();
         foreach (var (name, (times, volume)) in heard)

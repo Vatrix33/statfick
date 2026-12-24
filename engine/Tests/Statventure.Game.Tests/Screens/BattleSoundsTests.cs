@@ -157,11 +157,11 @@ public class BattleSoundsTests
         readonly Dictionary<string, int> _times = [];
         int _frame;
 
-        public Heard(bool played = true, Fighter[]? foes = null)
+        public Heard(bool played = true, Fighter[]? foes = null, params string[] silent)
         {
             S = new BattleScenes(played: played);
             S.Open(S.Hero(strength: 60));
-            BattleSounds.Attach(S.H.Document, S.Screen.Stage, id => S.Rules.Items.Get(id), (name, volume) => All.Add((name, _frame, Math.Round(volume, 3))), () => S.Screen.Showing);
+            BattleSounds.Attach(S.H.Document, S.Screen.Stage, id => S.Rules.Items.Get(id), (name, volume) => All.Add((name, _frame, Math.Round(volume, 3))), () => S.Screen.Showing, silent);
             S.Fight(foes ?? [Enemy(1, "Bandit", vitality: 200)]);
             _frame = 1;
         }
@@ -216,7 +216,7 @@ public class BattleSoundsTests
         var hit = s.Events.Skip(before).OfType<StrikeLanded>().Single();
         Assert.Equal(["step", "hit-blade", .. hit.Critical ? ["critical-hit"] : Array.Empty<string>(), "step"], h.All.Select(sound => sound.Name));
         // The press of the button before them, and each reaches the player's ears through the game's own sounds.
-        Assert.Equal(["ui-press", .. h.All.Select(sound => sound.Name)], s.H.Sounds);
+        Assert.Equal(["ui-press", .. h.All.Select(sound => sound.Name).Where(name => !SoundNames.BattleSilent.Contains(name))], s.H.Sounds);
         // The enemy's turn passes unannounced, the hero's next one is announced.
         h.Rest();
         s.Press(s.Action("end"));
@@ -226,6 +226,17 @@ public class BattleSoundsTests
         Assert.Equal(1, h.All.Count(sound => sound.Name == "hero-turn"));
         Assert.Equal("hero-turn", h.All[^1].Name);
         Assert.Equal(s.Events.Skip(before).Count(e => e is StrikeLanded { Fighter: "enemy-1" }), h.All.Count(sound => sound.Name == "hit-fist"));
+    }
+
+    [Fact]
+    public void WhatNobodyWantsToHearIsSilent()
+    {
+        using var h = new Heard(silent: ["step", "hero-turn"]);
+        h.S.Until("player");
+        h.Rest();
+        h.S.Press(h.S.Action("attack"));
+        h.Frames(120);
+        Assert.Equal("hit-blade", h.Names);
     }
 
     [Fact]
