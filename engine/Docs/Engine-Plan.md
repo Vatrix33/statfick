@@ -5917,6 +5917,8 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
 - **The engine's whole suite (2026-12-24, the same cloud session, on lavapipe, at `4e19e907`):** 11,364 tests, eight failed. Four are this machine's known ones (`SpringReferenceTests`'
   scenes, one of `HumanoidReferenceTests`' limits, two that need a file root can't write). Mended: the pack's list of stylesheets; the editor's capture test, which asked for two updates
   where one is enough. Two of `Application…Tests` failed on the busy machine only (four of four passed after it). Not run on a GPU or on Windows.
+- **The game's whole suite (2026-12-24, the same cloud session, on lavapipe, at `f531d806`):** 3,682 tests, two failed, both this machine's known ones (`PickerScreenTests`' file root can write
+  anyway, two pixels of `GarmentReferenceTests`' `shield-buckler-roundtable`). Not run on a GPU or on Windows.
 - **How the night's questions were handled:** each is built as recommended and stands in a table "For now, to be confirmed" (GM5-57 and after in `Combat.md`,
   GM6-46 and after in `Towns.md`) until the user has answered it.
 
