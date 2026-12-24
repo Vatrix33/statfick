@@ -63,36 +63,31 @@ def leaf(im, marks, base, along, up, length, width, mat="leaf", vein="vein", dro
 def meadowmint():
     t = Thing("meadowmint", SCALE)
     tone = t.tones.tone
-    tone("leaf", "#5cc272", "#2b8268")
-    tone("leaf.young", "#93dc7c", "#4aa468")
-    tone("stem", "#7fae5a", "#4c7a50")
-    tone("twine", "#d9bd8c", "#a07c54")
-    t.tones.flat("vein", "#b4ecb0")
-    tone("flower", "#c9a6ec", "#8d6cc4")
-    leaves, marks, stems, tie = t.piece(sharp=70), t.marks(), t.piece(), t.piece()
-    # Three sprigs from one knot, fanned out; on each the leaves stand in pairs, each pair across the one below, smaller upward.
-    for turn, tall, near, order in ((-50, 1.42, 0.10, 0), (52, 1.38, 0.06, 1), (1, 1.62, -0.10, 0)):
-        a = math.radians(turn)
-        line = [Vector((math.sin(a * (0.35 + 0.65 * u)) * tall * u, near * (1 + u), 0.32 + math.cos(a * (0.35 + 0.65 * u)) * tall * u)) for u in (k / 12 for k in range(13))]
-        K.tube(stems, [Vector((-0.10 * math.sin(a), near * 0.4, -0.22))] + line, [0.055] + [lerp(0.055, 0.028, k / 12) for k in range(13)], seg=8, mat="stem")
-        for pair, (u, size) in enumerate(((0.34, 1.02), (0.64, 0.84), (0.88, 0.60))):
-            p = line[round(u * 12)]
-            t_up = (line[min(round(u * 12) + 1, 12)] - line[round(u * 12) - 1]).normalized()
-            side = Vector((t_up.z, 0, -t_up.x))
-            for s in (-1, 1):
-                if (pair + order) % 2 == 0:
-                    along, up, long = side * s + t_up * 0.42 + Vector((0, -0.12, 0)), Vector((0, -1, 0.55)), size
-                else:
-                    along, up, long = side * s * 0.72 + t_up * 0.62 + Vector((0, -0.55, 0)), Vector((-s * 0.1, -0.9, 0.6)), size * 0.86
-                leaf(leaves, marks, p, along, up, long, long * 0.40, "leaf" if pair < 2 else "leaf.young", droop=0.55)
-        top = line[-1]
-        for k in range(4):                                  # the young leaves at the tip, about the flower
-            b = math.radians(-60 + 40 * k)
-            leaf(leaves, marks, top - Vector((0, 0, 0.03)), (math.sin(b + a) * 0.9, -0.35, math.cos(b + a)), (0, -1, 0.3), 0.40, 0.15, "leaf.young", droop=0.3, teeth=5)
-    for z in (0.0, 0.09, 0.18):
-        K.torus(tie, 0.155, 0.05, "twine", seg=20, around=8, matrix=Matrix.Translation((0, 0.02, z + 0.02)))
-    K.tube(tie, [(0.08, -0.13, 0.1), (0.24, -0.22, 0.02), (0.30, -0.24, -0.20)], [0.035, 0.035, 0.026], seg=8, mat="twine")
-    K.tube(tie, [(0.04, -0.14, 0.1), (0.08, -0.25, -0.02), (0.02, -0.26, -0.24)], [0.035, 0.035, 0.026], seg=8, mat="twine")
+    tone("leaf", "#56c07c", "#24806c")
+    tone("leaf.young", "#9be07e", "#4aa86c")
+    tone("stem", "#86a85c", "#54785a")
+    t.tones.flat("vein", "#bdf0b8")
+    tone("flower", "#d2b4f4", "#9272cc")
+    leaves, marks, stems, buds = t.piece(sharp=70), t.marks(), t.piece(), t.piece()
+    # One sprig, picked: few leaves, each big enough to be seen for what it is, in pairs from a square stem, smaller upward.
+    line = [Vector((0.16 * math.sin(2.2 * u + 0.3) - 0.05, 0.12 * u, lerp(-0.42, 1.36, u))) for u in (k / 16 for k in range(17))]
+    K.tube(stems, line, [lerp(0.075, 0.040, k / 16) for k in range(17)], seg=8, mat="stem")
+
+    def pair(u, long, wide, rise, mat, turn=0.0, back=0.0):
+        p = line[round(u * 16)]
+        for s in (-1, 1):
+            a = math.radians(rise + s * turn)
+            leaf(leaves, marks, p, (s * math.cos(a), -0.22 + back, math.sin(a)), (0, -1, 0.42), long, long * wide, mat, droop=0.55, teeth=8, bite=0.17)
+    pair(0.62, 0.62, 0.40, 52, "leaf", 5, back=0.75)
+    pair(0.40, 1.34, 0.36, 10, "leaf", 5)
+    pair(0.72, 1.00, 0.37, 30, "leaf", -5)
+    pair(0.92, 0.62, 0.38, 50, "leaf.young", 4)
+    leaf(leaves, marks, line[-1] - Vector((0, 0, 0.06)), (0.06, -0.12, 1), (0, -1, 0.1), 0.62, 0.23, "leaf.young", droop=0.25, teeth=7, bite=0.17)
+    # Its flowers sit where the leaves leave the stem.
+    for u, n in ((0.42, 5), (0.74, 4)):
+        for k in range(n):
+            a = math.radians(-150 + 120 * k / (n - 1))
+            K.bead(buds, line[round(u * 16)] + Vector((0.13 * math.cos(a), 0.15 * math.sin(a) - 0.03, 0.04 + 0.03 * (k % 2))), 0.070, "flower", seg=10)
     return t
 
 
@@ -314,12 +309,28 @@ def troll_blood():
         ids = marks.add([on(a - da, 0.60), on(a, 0.61), on(a + da, 0.60), on(a, 0.40)])
         marks.face((ids[0], ids[3], ids[2], ids[1]), "clay.dark")
     K.lathe(blood, [(0.0, 0.93), (0.60, 0.925), (1.00, 0.90), (1.19, 0.865)], seg=48, mat="blood.top")
-    # It is thick: it hangs over the lip, and closes what was cut: a cross of new skin rises in it.
-    for a, long, r in ((-116, 0.66, 0.110), (-107, 0.40, 0.085), (-64, 0.50, 0.095)):
+    # It is thick: it has run over the lip and hangs there.
+    over = [Vector(p) for p in K.curve_points([(1.06, 0.890), (1.20, 0.915), (1.32, 0.915), (1.39, 0.84), (1.37, 0.68), (1.24, 0.47), (1.08, 0.31), (0.92, 0.20)], 60)]
+    spill = t.piece(sharp=180)
+    columns = 72
+    rows = []
+    for k in range(columns + 1):
+        a = lerp(-134, -40, k / columns)
+        long = 14 + 32 * math.exp(-((a + 114) / 6.5) ** 2) + 13 * math.exp(-((a + 95) / 5.5) ** 2) + 25 * math.exp(-((a + 63) / 6.0) ** 2) - 10 * (abs(k / columns * 2 - 1) ** 6)
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
-        line = K.curve_points([(0.96, 0.76), (1.12, 0.82), (1.26, 0.865), (1.35, 0.79), (1.34 - 0.16 * long, 0.84 - long * 0.6), (1.32 - 0.40 * long, 0.84 - long)], 16)
-        K.tube(blood, [(c * q, s * q, z) for q, z in line], [r * (1.15 - 0.35 * math.sin(math.pi * k / 15)) for k in range(16)], seg=12, mat="blood")
-        K.bead(blood, (c * line[-1][0], s * line[-1][0], line[-1][1]), r * 1.18, "blood", seg=14)
+        row = []
+        for i in range(25):
+            q = min(2.0 * i, long)
+            p = over[int(q)].lerp(over[min(int(q) + 1, 59)], q % 1.0)
+            f, g = min(int(q), 57), q % 1.0
+            n = (over[f + 1] - over[max(f - 1, 0)]).lerp(over[f + 2] - over[f], g).normalized()
+            fat = 0.05 * math.sin(math.pi * min((q / 47) ** 1.6, 1.0))
+            rr, zz = p.x - n.y * fat, p.y + n.x * fat
+            row.append(Vector((c * rr, s * rr, zz)))
+        rows.append(spill.add(row))
+    for a, b in zip(rows, rows[1:]):
+        for i in range(24):
+            spill.face((a[i], a[i + 1], b[i + 1], b[i]), "blood")
     for x, y, r in ((-0.36, 0.10, 0.20), (0.30, -0.26, 0.15), (0.46, 0.26, 0.12), (-0.62, -0.28, 0.10)):
         K.lathe(blood, [(r * math.cos(b), 0.91 + r * 0.8 * math.sin(b)) for b in (math.pi / 2 * k / 6 for k in range(6))] + [(0.0, 0.91 + r * 0.8)], seg=20, mat="blood", axis_matrix=Matrix.Translation((x, y, 0)))
     for x0, y0, x1, y1 in ((-0.95, -0.30, -0.30, -0.62), (0.20, 0.55, 0.80, 0.42)):

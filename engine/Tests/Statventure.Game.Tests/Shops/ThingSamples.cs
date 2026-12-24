@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.RegularExpressions;
@@ -7,10 +8,12 @@ using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Figures;
 using Statventure.Game.Screens.Inventory;
+using Statventure.Game.Screens.Shops;
 using Statventure.Game.Settings;
 using Statventure.Graphics;
 using Statventure.Imaging;
 using Statventure.Packs;
+using Statventure.Records;
 using Statventure.Render3D;
 using Statventure.Tests.Canvas;
 using Statventure.Tests.Infrastructure;
@@ -222,5 +225,112 @@ public class ThingSamples(GpuFixture gpu)
             Save("look-pot", () => Sheet(things, data, [.. names.Select(Pot)], 16, 1.65f));
             return;
         }
+        // Each thing in a row's box, all of them on one sheet in the order of names.txt, ten in a line without a gap; then the
+        // other small boxes; then each sample large, and at every second degree of its rocking as in the details.
+        var all = things.Names.ToList();
+        File.WriteAllLines(Path.Combine(folder, "names.txt"), all);
+        if (Setting("ONLY") == "sizes")
+            File.WriteAllLines(Path.Combine(folder, "sizes.txt"), all.Select(name =>
+            {
+                // As the packs keep them: the record's binary form, by Brotli.
+                var record = RecordSerializer.ToBinary(ModelData.Load(Path.Combine(models, name + ".glb")));
+                var packed = new byte[BrotliEncoder.GetMaxCompressedLength(record.Length)];
+                Assert.True(BrotliEncoder.TryCompress(record, packed, out var written, PackFormat.BrotliQuality, PackFormat.BrotliWindow));
+                return $"{name} {record.Length} {written}";
+            }));
+        Save("rows", () => Sheet(things, data, [.. all.Select(name => Row(name))], 10, 2, gap: 0));
+        Save("rows-1", () => Sheet(things, data, [.. all.Select(name => Row(name))], 10, 1, gap: 0));
+        // As the item pictures' rule has every other thing, turned to the left; the flasks from the front.
+        Save("turned", () => Sheet(things, data, [.. new[] { "storm-ward", "potion-of-health", "viper-flask", "draught-of-haste", "tidal-ward" }.SelectMany(name => new[] { Row(name), Row(name) with { Turn = -30 } })], 2, 2, gap: 0));
+        foreach (var name in Samples)
+        {
+            Save($"large-{name}", () => Sheet(things, data, [Large(name, 320, 260)], 1, 2, gap: 0));
+            Save($"small-{name}", () => Sheet(things, data, [Row(name), Pack(name), Pot(name)], 3, 2, gap: 0));
+            Save($"turn-{name}", () => Sheet(things, data, [.. Enumerable.Range(0, 31).Select(step => Large(name, 220, 128, 2 * step - 30))], 1, 1.5f, gap: 0));
+        }
+        Windows(things, Save);
+    }
+
+    /// <summary>The samples the page shows large.</summary>
+    static readonly string[] Samples =
+    [
+        "potion-of-lesser-health", "storm-ward", "potion-of-ultimate-mana", "viper-flask", "meadowmint", "redcap-berry", "old-growth-amber", "imp-horn",
+        "spring-trap", "gravity-well", "camping-supplies", "draught-of-haste", "plague-bomb", "troll-blood",
+    ];
+
+    static string Flask(string name) => "consumable-" + name;
+    static string Herb(string name) => "ingredient-" + name;
+
+    /// <summary>The game's own windows with the samples in them.</summary>
+    void Windows(Things things, Action<string, Func<RgbaImage>> save)
+    {
+        const float scale = 1.25f;
+        const int width = 1500, height = 1125;
+        RgbaImage Shop(Action<ShopWindow> act, float seconds = 1)
+        {
+            var hero = ShopWindow.Hero(
+            [
+                .. Enumerable.Repeat(Flask("potion-of-lesser-health"), 3), Flask("viper-flask"), Flask("storm-ward"), Flask("camping-supplies"), Flask("spring-trap"),
+                .. Enumerable.Repeat(Herb("meadowmint"), 4), .. Enumerable.Repeat(Herb("redcap-berry"), 3), Herb("troll-blood"), Herb("troll-blood"), Herb("old-growth-amber"), Herb("imp-horn"),
+            ], purse: (75, 40, 60));
+            using var w = new ShopWindow(width / scale, height / scale, scale, GameTheme.Dark, hero);
+            var surfaces = new SurfaceViews(w.Document);
+            var shown = new SampleViews(things, surfaces);
+            w.Screen.Views = shown;
+            w.Apothecary.Views = shown;
+            act(w);
+            w.H.Wait(seconds);
+            return Paint(w.Document, surfaces, width, height, w.H.Image);
+        }
+        void Point(ShopWindow w, string id) => w.H.Move(w.H.Middle(w.Q($"[data-shop-entry=\"{id}\"]")));
+        save("window-general", () => Shop(w =>
+        {
+            w.Stock(ShopKind.General, (Flask("spring-trap"), 3), (Flask("gravity-well"), 1), (Flask("camping-supplies"), 4));
+            w.Open("general");
+            Point(w, Flask("gravity-well"));
+        }));
+        save("window-potions", () => Shop(w =>
+        {
+            w.Stock(new ApothecaryStock
+            {
+                Potions = [.. new[] { "storm-ward", "viper-flask", "draught-of-haste", "bulwark-potion", "arcane-draught", "toxic-vial", "elixir-of-ascendance", "mending-draught" }.Select(name => new ShopEntry { Item = Flask(name), Quantity = 2 })],
+            });
+            w.OpenApothecary();
+            Point(w, Flask("storm-ward"));
+        }));
+        save("window-ingredients", () => Shop(w =>
+        {
+            w.Stock(new ApothecaryStock { Ingredients = [.. new[] { "meadowmint", "redcap-berry", "imp-horn", "troll-blood", "old-growth-amber" }.Select(name => new ShopEntry { Item = Herb(name), Quantity = 3 })] });
+            w.OpenApothecary("ingredients");
+            Point(w, Herb("old-growth-amber"));
+        }));
+        RgbaImage Pot(float seconds, bool brew) => Shop(w =>
+        {
+            w.Towns.Learned = [Flask("potion-of-greater-health"), Flask("potion-of-lesser-health")];
+            w.OpenApothecary("brewing");
+            foreach (var herb in new[] { "redcap-berry", "troll-blood", "old-growth-amber" })
+                w.Press($"[data-cauldron-add=\"{Herb(herb)}\"]");
+            if (brew)
+                w.Press("[data-cauldron-brew]");
+        }, seconds);
+        save("window-pot", () => Pot(1, brew: false));
+        save("window-brewed", () => Pot(0.7f, brew: true));
+        save("window-pack", () =>
+        {
+            using var s = new ScreensHarness(width / scale, height / scale, scale, GameTheme.Dark);
+            s.H.Commands(s.Ran, InventoryScreen.CatalogueCommand);
+            var screen = new InventoryScreen();
+            var surfaces = new SurfaceViews(s.Document);
+            screen.Views = new SampleViews(things, surfaces);
+            screen.Attach(s.Parts);
+            SheetHeroes.Open(s, "Ser Alrik", ShopWindow.Hero([Flask("potion-of-lesser-health"), Flask("potion-of-ultimate-mana"), Flask("viper-flask"), Flask("storm-ward"), Flask("camping-supplies"),
+                Flask("spring-trap"), Flask("gravity-well"), Herb("meadowmint"), Herb("redcap-berry"), Herb("old-growth-amber"), Herb("imp-horn")]), SheetHeroes.Look("human"));
+            s.H.Ui.Commands.Run(InventoryScreen.OpenCommand);
+            s.H.Frame();
+            s.H.Click(s.Q("#inventory-modal [data-item-filter=\"consumable\"]"));
+            s.H.Click(s.Q($"#owned-items-list [data-item-id=\"{Flask("potion-of-ultimate-mana")}\"] .spell-select-button"));
+            s.H.Wait(1);
+            return Paint(s.Document, surfaces, width, height, s.H.Image);
+        });
     }
 }

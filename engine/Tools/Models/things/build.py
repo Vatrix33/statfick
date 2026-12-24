@@ -1,6 +1,6 @@
 # The things a town sells, as models (GM6 steps C4 to C6; samples until the user has chosen: README.md here). Inside Blender 5.2,
 # headless, by Tools/Scripts/make-things.sh:
-#   blender -b --factory-startup --python build.py -- <out folder> [name ...]
+#   blender -b --factory-startup --python build.py -- <out folder> [name or family or "variants" ...]
 # Writes <out>/<name>.glb for each thing and <out>/things.json: each one's family, rarity, tones, pose and number of triangles.
 import json
 import os
@@ -22,13 +22,15 @@ def main(out, wanted):
     record = os.path.join(out, "things.json")
     known = json.load(open(record)) if os.path.exists(record) else {}
     for family, module in FAMILIES.items():
-        for name in module.NAMES:
-            if wanted and name not in wanted and family not in wanted:
+        others = getattr(module, "VARIANTS", [])
+        for name in module.NAMES + others:
+            # The variants for the page's questions only when asked for.
+            if (wanted or name in others) and name not in wanted and not (family in wanted and name not in others) and not ("variants" in wanted and name in others):
                 continue
             thing = module.make(name)
             triangles = thing.write(os.path.join(out, name + ".glb"))
-            rarity = module.FLASKS[name][1] if family == "flasks" else module.RARITY[name]
-            known[name] = {"family": family, "rarity": flasks.RARITIES[rarity], "triangles": triangles,
+            kind, rarity = module.described(name)[:2] if family == "flasks" else (family, module.RARITY[name])
+            known[name] = {"family": "variants" if name in others else family, "order": (module.NAMES + others).index(name), "kind": kind, "rarity": flasks.RARITIES[rarity], "triangles": triangles,
                            "pose": getattr(module, "POSES", {}).get(name) or getattr(module, "POSE", {"yaw": 0, "pitch": 12}), "tones": thing.tones}
             print(f"made {name}: {triangles} triangles")
     with open(record, "w") as f:

@@ -40,12 +40,12 @@ FLASKS = {
     "draught-of-vigor": ("might", 0, "#e8963c", "hammer", {}),
     "elixir-of-might": ("might", 1, "#e06c2c", "bull", {}),
     "berserkers-brew": ("might", 2, "#c43a24", "axe", {"foam": True}),
-    "piercing-draught": ("might", 2, "#c9a25e", "pierce", {}),
+    "piercing-draught": ("might", 2, "#a8743a", "pierce", {}),
     "duelists-draught": ("might", 2, "#ecc53e", "swords", {}),
     "potion-of-precision": ("might", 1, "#f0d872", "target", {}),
     "hawkeye-drops": ("might", 0, "#e6d9a2", "eye", {}),
     "titans-draught": ("might", 3, "#c05a30", "mountain", {}),
-    "giantsbane-draught": ("might", 3, "#8e2c40", "sword", {}),
+    "giantsbane-draught": ("might", 3, "#742442", "sword", {}),
     "elixir-of-ascendance": ("might", 4, "#ffc83c", "crown", {"swirl": True}),
 
     "mindspark-tonic": ("magic", 0, "#b58cf0", "spark", {}),
@@ -56,14 +56,14 @@ FLASKS = {
     "barkskin-tonic": ("guard", 0, "#96793e", "tree", {}),
     "stoneskin-potion": ("guard", 1, "#98a0ae", "bricks", {}),
     "spellward-potion": ("guard", 1, "#7488dc", "barred", {}),
-    "potion-of-steadfastness": ("guard", 2, "#4a7396", "anchor", {}),
-    "bulwark-potion": ("guard", 2, "#62a0c4", "tower", {}),
+    "potion-of-steadfastness": ("guard", 2, "#33608e", "anchor", {}),
+    "bulwark-potion": ("guard", 2, "#8ccbe6", "tower", {}),
     "elixir-of-the-unbroken": ("guard", 3, "#d4e4ec", "diamond", {}),
 
     "emberward-tonic": ("ward", 0, "#f0602c", "flame", {}),
     "tidal-ward": ("ward", 1, "#46b4e0", "wave", {}),
     "storm-ward": ("ward", 1, "#f2dc4a", "bolt", {}),
-    "grave-ward": ("ward", 1, "#a6b49a", "tomb", {}),
+    "grave-ward": ("ward", 1, "#7f8f7a", "tomb", {}),
     "prismatic-ward": ("ward", 2, "#5ac8a0", "prism", {"bands": ["#8a5ae0", "#4a8cf0", "#4cc48a", "#f2d848", "#f08a3a", "#e84a52"]}),
 
     "swiftwind-draught": ("speed", 0, "#9ee6c6", "whirl", {}),
@@ -75,7 +75,7 @@ FLASKS = {
     "clarity-draught": ("cure", 1, "#e4f2fa", "sun", {}),
     "purging-elixir": ("cure", 2, "#f6efd2", "chalice", {}),
     "panacea": ("cure", 4, "#fff0a4", "flower", {"stars": True}),
-    "elixir-of-kinship": ("cure", 4, "#ffb2be", "kin", {"swirl": True}),
+    "elixir-of-kinship": ("cure", 4, "#f0709c", "kin", {"swirl": True}),
 
     "toxic-vial": ("poison", 0, "#86cc3c", "skull", {}),
     "blinding-powder": ("poison", 0, "#e0d2a4", "blind", {"powder": True}),
@@ -83,13 +83,31 @@ FLASKS = {
     "enfeebling-vial": ("poison", 1, "#a08a62", "broken", {}),
     "viper-flask": ("poison", 1, "#4cb848", "snake", {}),
     "sluggards-dust": ("poison", 1, "#9aa8b0", "snail", {"powder": True}),
-    "paralytic-toxin": ("poison", 2, "#3cc8b8", "spider", {}),
+    "paralytic-toxin": ("poison", 2, "#86ecdc", "spider", {}),
     "hexing-vial": ("poison", 2, "#b45ae0", "hex", {}),
-    "wyrmbane-venom": ("poison", 2, "#d84a4a", "claws", {}),
-    "mindrot-toxin": ("poison", 2, "#8a4ec4", "mind", {"swirl": True}),
+    "wyrmbane-venom": ("poison", 2, "#b02c38", "claws", {}),
+    "mindrot-toxin": ("poison", 2, "#e08cb4", "mind", {"swirl": True}),
     "plague-bomb": ("poison", 3, "#a8b43a", "fly", {}),
     "deathcap-essence": ("poison", 3, "#dcd2ee", "deathcap", {}),
 }
+
+
+# What the page's questions show beside them: the shape by rarity as the old game had it (`@tier`), no label (`@bare`), and an
+# ingredient's liquid in a flask.
+TIERS = ["cure", "might", "magic", "ward", "guard"]
+OTHERS = {"troll-blood@flask": ("cure", 0, "#338054", None, {})}
+
+
+def described(name):
+    if name in OTHERS:
+        return OTHERS[name]
+    name, _, other = name.partition("@")
+    shape, step, colour, sign, special = FLASKS[name]
+    if other == "tier":
+        shape = TIERS[step]
+    if other == "bare":
+        sign = None
+    return shape, step, colour, sign, special
 
 
 # ------------------------------------------------------------------------------------------------- the shapes
@@ -115,10 +133,10 @@ def heart():
 
 SHAPES = {
     # body, neck (its foot's height), label (its middle's height, its half size), the fill's height
-    "life": (heart, 1.66, (0.86, 0.48), 1.66),
+    "life": (heart, 1.66, (0.98, 0.47), 1.66),
     "mana": (lambda: Revolved([(0.46, 0.0), (0.80, 0.06), (1.08, 0.40), (1.04, 0.78), (0.72, 1.14), (0.44, 1.42), (0.30, 1.64)]), 1.58, (0.62, 0.52), 1.00),
     "might": (lambda: Revolved([(0.80, 0.0, True), (0.92, 0.10), (0.96, 0.30), (0.96, 1.02), (0.88, 1.26), (0.52, 1.42), (0.30, 1.50)], power=5.0, deep=0.72), 1.46, (0.68, 0.54), 1.10),
-    "magic": (lambda: Revolved([(0.98, 0.0, True), (1.20, 0.10), (1.18, 0.26), (0.86, 0.72), (0.54, 1.16), (0.33, 1.46), (0.30, 1.60)]), 1.54, (0.56, 0.44), 0.96),
+    "magic": (lambda: Revolved([(0.98, 0.0, True), (1.20, 0.10), (1.18, 0.26), (0.86, 0.72), (0.54, 1.16), (0.33, 1.46), (0.30, 1.60)]), 1.54, (0.62, 0.42), 0.96),
     "guard": (lambda: Blown([(0.0, 1.56), (0.52, 1.54), (0.98, 1.62, True), (1.02, 1.0), (0.78, 0.42), (0.34, 0.03), (0.0, -0.02), (-0.34, 0.03), (-0.78, 0.42), (-1.02, 1.0),
                              (-0.98, 1.62, True), (-0.52, 1.54)], centre=(0, 0.92), depth=0.50, flat=4.0, rings=10), 1.50, (0.94, 0.54), 1.30),
     "ward": (lambda: Revolved([(0.52, 0.0, True), (0.98, 0.44, True), (0.98, 1.14, True), (0.60, 1.52, True), (0.30, 1.66, True)], sides=6, per=1), 1.62, (0.79, 0.46), 1.16),
@@ -168,14 +186,14 @@ def turned(im, start, matrix):
 
 class Flask:
     def __init__(self, name):
-        self.family, self.step, self.colour, self.sign, self.special = FLASKS[name]
+        self.family, self.step, self.colour, self.sign, self.special = described(name)
         self.t = Thing(name, SCALE)
         make, self.neck, self.label, self.level = SHAPES[self.family]
         self.body = make()
         self.poison = self.family == "poison"
         lean = isinstance(self.body, Leaning)
         # What stands on the neck stands on this: straight up, or along the lean.
-        self.up = Matrix.Translation((self.body.shift(self.neck) if lean else 0.0, 0, self.neck)) @ Matrix.Rotation(math.radians(24 if lean else 0), 4, "Y") @ Matrix.Diagonal((1, 1, 1, 1) if self.step < 3 else (0.90, 0.90, 0.88, 1))
+        self.up = Matrix.Translation((self.body.shift(self.neck) if lean else 0.0, 0, self.neck)) @ Matrix.Rotation(math.radians(24 if lean else 0), 4, "Y") @ Matrix.Diagonal((1, 1, 1, 1) if self.step < 3 else (0.84, 0.84, 0.76, 1))
         self.lip = 0.29         # the neck's height over its foot
         self.tones()
         self.glass()
@@ -310,7 +328,7 @@ class Flask:
         base = self.body.half(self.body.bottom + 0.1)
         x = self.body.shift(0) if isinstance(self.body, Leaning) else 0.0
         r = max(min(r, base * 1.02), 0.34)
-        K.lathe(im, [(0.0, -h), (r + 0.10, -h), (r + 0.12, -h + 0.05), (r + 0.02, -h * 0.45), (r + 0.02, 0.05), (r - 0.10, 0.10), (0.0, 0.10)], seg=40, mat=metal,
+        K.lathe(im, [(0.0, -h), (r + 0.13, -h), (r + 0.15, -h + 0.05), (r + 0.05, -h + 0.075), (r + 0.03, -h + 0.10), (r + 0.02, 0.03), (r - 0.01, 0.07), (r - 0.06, 0.095), (0.0, 0.10)], seg=40, mat=metal,
                 axis_matrix=Matrix.Translation((x, 0, 0)))
 
     def dress(self):
@@ -331,9 +349,9 @@ class Flask:
         if self.poison and step == 1:
             metal = IRON
         collar = t.piece()
-        K.lathe(collar, [(0.31, -0.06), (0.40, -0.05), (0.43, 0.02), (0.38, 0.10), (0.36, 0.17), (0.40, 0.21), (0.31, 0.22)], seg=36, mat=metal, axis_matrix=up)
+        K.lathe(collar, [(0.31, -0.06), (0.39, -0.055), (0.415, -0.03), (0.425, 0.01), (0.415, 0.05), (0.385, 0.10), (0.365, 0.15), (0.375, 0.185), (0.395, 0.205), (0.31, 0.225)], seg=36, mat=metal, axis_matrix=up)
         if step >= 2:
-            self.foot(metal, 0.52, 0.12 if step == 2 else 0.16)
+            self.foot(metal, 0.52, 0.08 if step == 2 else 0.11)
         if step == 3:
             self.scrolls(metal, 1.0)
         if step == 4:
@@ -363,7 +381,7 @@ class Flask:
         count = 12
         for k in range(count):
             a = 2 * math.pi * k / count + math.pi / 2
-            long = 0.76 if k % 2 == 0 else 0.60
+            long = 0.72 if k % 2 == 0 else 0.58
             half = math.pi / count
             outline.append((0.44 * math.cos(a - half), cz + 0.44 * math.sin(a - half)))
             outline.append((long * math.cos(a), cz + long * math.sin(a)))
@@ -408,7 +426,7 @@ class Flask:
         K.lathe(cup, [(0.0, lip - 0.05), (0.34, lip - 0.02), (0.41, lip + 0.05), (0.37, lip + 0.11), (0.20, lip + 0.14), (0.0, lip + 0.14)], seg=32, mat=metal, axis_matrix=up)
         if step == 2:
             ball = t.piece()
-            K.lathe(ball, [(0.27 * math.sin(math.pi * k / 20), lip + 0.36 - 0.27 * math.cos(math.pi * k / 20)) for k in range(21)], seg=40, mat="gem", axis_matrix=up)
+            K.lathe(ball, [(0.27 * math.sin(math.pi * k / 20), lip + 0.33 - 0.27 * math.cos(math.pi * k / 20)) for k in range(21)], seg=40, mat="gem", axis_matrix=up)
             return
         big = 1.0 if step == 3 else 1.12
         stone = t.piece(sharp=8)
@@ -440,9 +458,10 @@ class Flask:
             self.frame(x, z, r * 1.04, 0.035, COPPER if not self.poison else IRON, None)
         else:
             metal = SILVER if step == 2 else GOLD
+            r *= 1.08
             plate(im, body, [disc(x, z, r, 40)], "label", lift=0.020)
-            self.frame(x, z, r * 1.05, 0.060, metal, {2: None, 3: 8, 4: 12}[step])
-        size = r * (0.80 if step == 0 else 0.76)
+            self.frame(x, z, r * 1.04, 0.052, metal, {2: None, 3: 8, 4: 12}[step])
+        size = r * (0.86 if step == 0 else 0.82)
         marks = t.marks()
         for shape in emblems.shapes(self.sign):
             lay(marks, body, [[(x + px * size, z + pz * size) for px, pz in loop] for loop in shape], "sign", lift=0.030, fine=0.10)
@@ -462,3 +481,6 @@ def make(name):
 
 
 NAMES = list(FLASKS)
+VARIANTS = [name + "@tier" for name in ("potion-of-lesser-health", "potion-of-health", "potion-of-greater-health", "potion-of-superior-health", "potion-of-ultimate-health",
+                                        "draught-of-vigor", "storm-ward", "bulwark-potion", "draught-of-haste", "elixir-of-ascendance")] \
+    + [name + "@bare" for name in ("draught-of-vigor", "hawkeye-drops", "storm-ward", "tidal-ward", "viper-flask", "toxic-vial")] + list(OTHERS)
