@@ -1053,7 +1053,8 @@ from two each (GM4-79 to GM4-81; the Starpit Plain's a semitone above its draft,
 - **Where they are:** the sources are the records' JSON forms in `engine/Assets/Audio/themes/<name>.json`, each exactly as
   `RecordSerializer.ToJson` writes it. `make-music-data.sh` copies them in beside the importer's, as it does the sound
   effects, and stops if one has an old theme's name. The theme order doesn't name them, so the library lists them after
-  the old game's 55, in path order. `audio.pak` held 145 entries with them (163 since step C9).
+  the old game's 55, in path order. `audio.pak` holds 208 entries: the old game's 118 of
+  music, these seven, the game's 65 sounds and the map's 18.
 - **The seed** (`ThemeSpec.Seed`, `audio.theme` version 2; a version 1 theme reads as one without): a theme's draws, the small
   unevenness of its notes in time and loudness, its textures and drips, come from its id. A piece approved as the draft
   `tors-1` would sound a little different as `hollow-tors`. With the seed Hash(new id) ^ Hash(old id) it draws what the draft

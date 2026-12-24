@@ -3292,3 +3292,6 @@ What only a person at a real window can check, gathered by the steps as they lan
 - **2026-12-24, C7's second part (the same branch):** the 74 small models (relics, rocks, ground, houses and other small
   buildings), approved group by group (GM4-83, GM4-84, GM4-88, GM4-89, GM4-93 to GM4-97, GM4-99), in the pack with their colours by
   region and season as records. The regions' towns follow as part 3. C7-COUNTS
+- **2026-12-24, the finished steps joined on `main` (the branch `gm4-stack`):** A1 to A5, A8, B1 to B5, B8, B9, C1, C7's first two
+  parts and C9, one commit each. The branches the entries above name are where each step was built. What the joining itself
+  changed: `Docs/Engine-Plan.md`, "GM4: the finished steps joined on `main`". JOINED-COUNTS

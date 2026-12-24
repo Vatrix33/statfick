@@ -3788,3 +3788,7 @@ GM14 1, GM15 2, GM16 3, GM17 2, GM18 2: 32 in all (55 when the plan was written)
   (GM4-96); the lone watchtowers are manned in seven regions and empty in four (GM4-97). Next: each region's town and castle city
   built of its own houses (GM4-95, "C: own houses inside"), shown to the user before they go in. The full runs' counts follow
   (C7-COUNTS). `Docs/Game/World.md`, "How it works", "C7".
+- **2026-12-24, GM4's finished steps joined on `main` (the branch `gm4-stack`; JOINED-COUNTS):** steps A1 to A5, A8, B1 to B5, B8,
+  B9, C1, C7's first two parts and C9, one commit each, on top of GM5's and GM6's steps and GM3's armour. No decision of the
+  user's changed by it. C7's third part and C8 follow on top of it, C2 when it is done. `Docs/Engine-Plan.md` says what the
+  joining itself changed.

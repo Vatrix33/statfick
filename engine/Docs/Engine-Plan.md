@@ -6165,6 +6165,22 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   each region's town and castle city built of its own houses (GM4-95), shown to the user before they go in.
   `Docs/Game/World.md`, "How it works", "C7". 29 new tests, 31 breaks, all caught;
   the full runs' counts follow (C7-COUNTS).
+- **GM4: the finished steps joined on `main` (2026-12-24, on the branch `gm4-stack`, on GM3 step 18; JOINED-COUNTS):** steps A1 to
+  A5, A8, B1 to B5, B8, B9, C1, C7 (parts 1 and 2) and C9, which grew on branches of their own beside pull requests 24 to 26,
+  one commit a step, nothing designed anew. (The commit ids in the entries above are those of the steps' own branches; here a
+  step is found by its commit's subject.) What the joining itself changed:
+  - Two steps had a record `world.tile`: B5's baked tile keeps the name, C7's, how far apart a piece's copies are laid, is
+    `world.model-tile` (`WorldModelTile`).
+  - The weather's rules a cloud session had built beside step A3 are gone with their tests; `SplitMix64` and `GameRandom` stay.
+  - The 45 sounds GM5 and GM6 brought are in step A8's form (`audio.effect` version 2, not held): they sound as before.
+  - `WorldTables.With` and `Without` (B5) keep C7's looks and models too, and the tiles' name rule says what a tile's name is.
+  - The weather after a reload is held as the weather itself over 24 hours, and a character left in a battle opens without
+    it, in the same world.
+  - The packs, the mod check's results, the fixtures' lists and twelve of the editor's screens were made again: the screens show
+    the new folders and entries of the map in the editor's lists.
+  - Two lists in the tests had missed something in the steps' own branches: the two records of the world in a save (B3) in the
+    count of the library's kinds, and the map's stylesheet (B8) among the pack's.
+  Buying the carriage stays off ("Not sold yet") until step D2 makes it one change of the save (`Docs/Game/World.md`, "B3").
 
 ## Milestones
 
