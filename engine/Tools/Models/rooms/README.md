@@ -8,8 +8,8 @@ The rooms behind the shops' windows (GM6-1: finished pictures from Blender, by d
 Needs Blender 5.2 (`blender.sh`) and the system's Python with numpy, scipy and Pillow. A picture is 1280 x 900 times `--size`.
 
 For a look: `--size 0.75 --samples 12`, a minute in all. Finished: `--size 2 --samples 32`, on the four shared cores of the cloud machine a quarter of an
-hour for the room, then some 15 seconds an hour of the day; another region after it at the same size 4 minutes (its tones alone). Needs about 5 GB
-of memory and 700 MB of disk for what is measured. The same machine gives the same passes byte for byte.
+hour for the room, then some 15 seconds an hour of the day; another region after it at the same size 4 minutes (its tones alone). Keep several GB of memory
+free (its need wasn't measured) and 700 MB of disk for what is measured. The same machine gives the same passes byte for byte (tried at size 0.3).
 
 ## How a picture is made
 
