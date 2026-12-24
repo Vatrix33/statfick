@@ -5,6 +5,7 @@ using Statventure.Game.Data.Forge;
 using Statventure.Game.Screens.Battle;
 using Statventure.Render3D;
 using Statventure.Scene;
+using Statventure.UI.Dom;
 using static Statventure.Game.Tests.BattleScenes;
 
 namespace Statventure.Game.Tests;
@@ -81,10 +82,12 @@ public partial class StageEffectsTests
         using var data = Data(("flies-shot", Again(.4, Seen(every: .1) with { Place = new(0, 1.2f, .5f), Colours = Red })), ("hit-shot", Once(Seen() with { Place = new(0, 1.2f, .5f) })), ("miss-shot", Once(Seen() with { Place = new(0, 1.2f, .5f) })));
         using var b = Fought(data);
         b.S.Session.LeaveBattle();
-        b.S.Fight([b.S.Companion("ally-1", "Mira", "elf", Forged("longbow").Item!.Id), b.S.Companion("ally-2", "Osha", "goliath"), Enemy(1, "Bandit"), Enemy(2, "Thief"), Enemy(3, "Cutpurse")]);
+        b.S.Fight([b.S.Companion("ally-1", "Mira", "elf", Forged("longbow").Item!.Id), b.S.Companion("ally-2", "Osha", "goliath", Forged("longbow").Item!.Id), Enemy(1, "Bandit"), Enemy(2, "Thief"), Enemy(3, "Cutpurse")]);
         Rest(b);
         b.H.Wait(.5);
         var bow = Forged("longbow");
+        float Near(string id) => b.Figures.Of(id)!.Ground.World.M11;
+        Assert.InRange(MathF.Abs(Near("enemy-3") / Near("ally-1") - 1), .02f, 1);
         foreach (var (whom, lands) in new[] { ("enemy-1", true), ("enemy-3", true), ("enemy-2", false) })
         {
             Report(b, new AttackBegan("ally-1", whom, 3), lands ? new StrikeLanded("ally-1", whom, bow, false, false) : new StrikeMissed("ally-1", whom, bow, false));
@@ -99,6 +102,10 @@ public partial class StageEffectsTests
                 way.Add(flies.World.Translation);
                 drawn.Add(flies.Children[0].World);
             }
+            // As far away as it is, it is as large.
+            Assert.InRange(drawn[^1].M22 / drawn[0].M22, 1 + Math.Min(0, Near(whom) / Near("ally-1") - 1) - .005f, 1 + Math.Max(0, Near(whom) / Near("ally-1") - 1) + .005f);
+            if (whom == "enemy-3")
+                Assert.InRange((drawn[^1].M22 / drawn[0].M22 - 1) / (Near(whom) / Near("ally-1") - 1), (way.Count - 1f) / (way.Count + 1f) - .1f, 1.05f);
             // As it is gone the blow is there, in the same frame.
             Assert.Equal([lands ? "hit-shot" : "miss-shot"], On(b, whom));
             var (from, to, small, large) = (PlaceOf(b, "ally-1"), PlaceOf(b, whom), SizeOf(b, "ally-1"), SizeOf(b, whom));
@@ -118,9 +125,55 @@ public partial class StageEffectsTests
             Rest(b);
             Until(b, () => b.Figures.Effects.Count == 0);
         }
+        // A large one aims at the chest of a smaller one.
+        Report(b, StruckWith(bow, "ally-2", "enemy-1"));
+        Until(b, () => On(b, "enemy-1") is ["flies-shot"]);
+        var arrow = Assert.Single(Nodes(b));
+        float Chest(string id) => PlaceOf(b, id).Y + 1.2f * SizeOf(b, id);
+        Assert.InRange(SizeOf(b, "ally-2") / SizeOf(b, "enemy-1"), 1.1f, 2);
+        List<float> high = [];
+        for (; On(b, "enemy-1") is ["flies-shot"]; b.H.Frame())
+            high.Add(arrow.World.Translation.Y + 1.2f * arrow.World.M22);
+        Assert.InRange(high[0] - Chest("ally-2"), -.05f, .05f);
+        Assert.InRange(high[^1] - Chest("enemy-1"), -.05f, .05f);
+        Rest(b);
+        Until(b, () => b.Figures.Effects.Count == 0);
         // Skipped, or without movement: only that it has landed.
         b.Stage.Pace.Still = true;
         Assert.Equal(["enemy-1: hit-shot"], SeenOf(b, StruckWith(bow, "ally-1", "enemy-1")));
+    }
+
+    [Fact]
+    public void AShotStopsAtItsFoeHoweverLongAFrameTakesAndSkippedItNeverLeaves()
+    {
+        using var data = Data(("flies-shot", Once(Seen(), new StagePart.Sparks { Effect = Dust, Burst = 1 })), ("hit-shot", Once(Seen())));
+        using var b = Fought(data);
+        b.S.Session.LeaveBattle();
+        b.S.Fight([b.S.Companion("ally-1", "Mira", "elf", Forged("longbow").Item!.Id), Enemy(1, "Bandit")]);
+        Rest(b);
+        b.H.Wait(.5);
+        var there = PlaceOf(b, "enemy-1").X - .3f * SizeOf(b, "enemy-1");
+        foreach (var seconds in new[] { .03, .05, .07, .09, .11 })
+        {
+            Report(b, StruckWith(Forged("longbow"), "ally-1", "enemy-1"));
+            List<float> way = [];
+            for (var i = 0; i < 200 && !b.Stage.Idle; i++)
+            {
+                ((IUiFrameClient)b.Stage).AdvanceFrame(seconds);
+                if (On(b, "enemy-1") is ["flies-shot"])
+                    way.Add(Assert.Single(Nodes(b)).World.Translation.X);
+            }
+            Assert.NotEmpty(way);
+            Assert.All(way, x => Assert.InRange(x, there - 20, there + .001f));
+            b.H.Wait(1);
+        }
+        // Sped up nothing leaves the bow, not even what would fly on by itself.
+        b.Stage.Pace.Fast = true;
+        Report(b, StruckWith(Forged("longbow"), "ally-1", "enemy-1"));
+        b.H.Frame();
+        Assert.True(b.Stage.Idle);
+        Assert.Empty(On(b, "enemy-1"));
+        Assert.DoesNotContain(b.Figures.Scene!.Root.Descendants(), node => node.Name == "sparks");
     }
 
     [Fact]
@@ -152,8 +205,21 @@ public partial class StageEffectsTests
         // One for all of them flies to the middle one and breaks on each, also on whoever it can't harm; it has a look of its own.
         Assert.Equal(["enemy-1: breaks-consumable-plague-bomb", "enemy-2: breaks-consumable-plague-bomb", "enemy-2: flies-flask", "enemy-3: breaks-consumable-plague-bomb"],
             SeenOf(b, Threw("consumable-plague-bomb", null), new EffectBegan("enemy-1", poison), new EffectRefused("enemy-2", poison, Something), new EffectBegan("enemy-3", poison), new EffectBegan("enemy-3", poison)));
+        // It takes as long as one thrown at that one alone.
+        int Flies(string item, string? at, params string[] struck)
+        {
+            Report(b, [Threw(item, at), .. struck.Select(id => new EffectBegan(id, poison))]);
+            Until(b, () => On(b, "enemy-2") is ["flies-flask"]);
+            var frames = Until(b, () => On(b, "enemy-2") is not ["flies-flask"]);
+            Rest(b);
+            Until(b, () => b.Figures.Effects.Count == 0);
+            return frames;
+        }
+        var far = Flies(Viper, "enemy-2", "enemy-2");
+        Assert.InRange(far, 12, 24);
+        Assert.Equal(far, Flies("consumable-plague-bomb", null, "enemy-1", "enemy-2", "enemy-3"));
         // A potion for somebody else isn't thrown.
-        Assert.Empty(SeenOf(b, Threw(Health, "ally-1"), new HpRestored("ally-1", 5, Something, null)));
+        Assert.Empty(SeenOf(b, Threw(Health, "ally-1"), new HpRestored("ally-1", 5, Something, null), new EffectBegan("ally-1", poison)));
     }
 
     [Fact]
@@ -178,7 +244,7 @@ public partial class StageEffectsTests
     [Fact]
     public void WhatHappensToABodyThatLeaptBackIsSeenWhereTheBodyIs()
     {
-        using var data = Data([.. Plain("hit", "miss", "evaded"), ("status-burning", Again(.4, Seen())), ("trap-spring", Again(.4, Seen()))]);
+        using var data = Data([.. Plain("hit", "miss", "evaded", "trap-spring-catches"), .. new[] { "status-burning", "trap-spring", "trap-weighted-net-holds" }.Select(name => (name, Again(.4, Seen())))]);
         using var b = Fought(data);
         Takes(b, "enemy-1", Stance.Evade);
         var figure = b.Figures.Of("enemy-1")!;
@@ -196,13 +262,17 @@ public partial class StageEffectsTests
         }
         var burning = Status("burning");
         Assert.Equal(place.X + back, Where("hit", Struck("player", "enemy-1")).X, 3);
-        Assert.Equal(place.X, Where("miss", new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false)).X, 3);
-        b.S.Battle.Find("enemy-1")!.Effects = [.. b.S.Battle.Find("enemy-1")!.Effects, burning, new("trap:Spring", "Spring", new BattleEffect.Trap(TrapKind.Spring, 1))];
+        foreach (var name in new[] { "miss", "evaded" })
+            Assert.Equal(place.X, Where(name, new AttackBegan("player", "enemy-1", 3), new StrikeMissed("player", "enemy-1", Blade, false)).X, 3);
+        var cause = new Cause(CauseKind.Effect, "trap:Spring", "Trap");
+        Assert.Equal(place.X + back, Where("trap-spring-catches", new TrapSprung("player", "enemy-1", TrapKind.Spring, cause), new HpLost("enemy-1", 9, 0, null, cause, "player")).X, 3);
+        b.S.Battle.Find("enemy-1")!.Effects = [.. b.S.Battle.Find("enemy-1")!.Effects, burning, new("trap:Spring", "Spring", new BattleEffect.Trap(TrapKind.Spring, 1)), new("trap:player:net-stun", "Net", new BattleEffect.Stun())];
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         b.H.Frame();
         // What lasts goes with the body, a trap waits where it was laid.
         var lasting = On(b, "enemy-1").Zip(Nodes(b)).ToDictionary(one => one.First, one => one.Second);
-        Assert.Equal((place.X + back, place.X), (lasting["status-burning"].World.Translation.X, lasting["trap-spring"].World.Translation.X), (a, c) => MathF.Abs(a.Item1 - c.Item1) + MathF.Abs(a.Item2 - c.Item2) < 1e-3f);
+        Assert.Equal(["status-burning", "trap-spring", "trap-weighted-net-holds"], lasting.Keys.Order());
+        Assert.All(lasting, one => Assert.Equal(one.Key == "trap-spring" ? place.X : place.X + back, one.Value.World.Translation.X, 3));
         // And back with it.
         b.S.Battle.Find("enemy-1")!.Effects = [burning];
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
@@ -236,7 +306,9 @@ public partial class StageEffectsTests
         string[] SprungBy(TrapKind kind, params BattleEvent[] then)
         {
             hero.Effects = [Laid(kind)];
-            Report(b, new ItemUsed("player", null, new(CauseKind.Item, Trap, "Trap"), 3), new EffectBegan("player", Laid(kind)));
+            Report(b, [new ItemUsed("player", null, new(CauseKind.Item, Trap, "Trap"), 3), new EffectBegan("player", Laid(kind)), .. Struck("ally-1", "enemy-2")]);
+            Until(b, () => On(b, "player").Length > 0);
+            Assert.False(b.Stage.Idle);
             Rest(b);
             // It waits for as long as it takes.
             b.H.Wait(1);
@@ -261,7 +333,7 @@ public partial class StageEffectsTests
         Assert.Equal(["enemy-1: trap-spring-catches"], SprungBy(TrapKind.Spring, new HpLost("enemy-1", 9, 0, null, By(TrapKind.Spring), "player"), new HpLost("enemy-2", 9, 0, null, Something, "player"), new EffectBegan("enemy-2", Does("ally-1", "smoke", hides))));
         Assert.Equal(["ally-1: trap-smoke-catches", "player: trap-smoke-catches"], SprungBy(TrapKind.Smoke, new EffectBegan("player", Does("player", "smoke", hides)), new EffectBegan("ally-1", Does("player", "smoke", hides))));
         Assert.Equal(["enemy-1: trap-gravity-well-catches", "enemy-2: trap-gravity-well-catches"],
-            SprungBy(TrapKind.GravityWell, new LossAwaits("enemy-1", 1, ActionPointLoss.Traps, By(TrapKind.GravityWell)), new LossAwaits("enemy-2", 1, ActionPointLoss.Traps, By(TrapKind.GravityWell))));
+            SprungBy(TrapKind.GravityWell, new LossAwaits("enemy-1", 1, ActionPointLoss.Traps, By(TrapKind.GravityWell)), new LossAwaits("enemy-2", 1, ActionPointLoss.Traps, By(TrapKind.GravityWell)), new LossAwaits("ally-1", 1, ActionPointLoss.Traps, Something)));
         // The net lies over them until they are free, however that comes.
         var net = Does("player", "net-stun", new BattleEffect.Stun());
         var foe = b.S.Battle.Find("enemy-1")!;
@@ -298,7 +370,7 @@ public partial class StageEffectsTests
         Until(b, () => b.Figures.Effects.Count == 3);
         // (The figure's own two, the blow's own on the stage.)
         var place = b.Figures.Of("enemy-1")!.Ground;
-        var (goes, stays) = (Nodes(b).Where(node => node.Parent == place).ToList(), Nodes(b).Single(node => node.Parent != place));
+        var (goes, stays) = (Nodes(b).Where(node => node.Parent == place).ToList(), Nodes(b).Single(node => node.Parent == b.Figures.Scene!.Root));
         var (begun, struck) = (place.World.Translation.X, stays.World.Translation.X);
         Assert.Equal(2, goes.Count);
         Rest(b);
@@ -363,10 +435,20 @@ public partial class StageEffectsTests
         b.Stage.Open();
         b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
         Assert.Equal(["sparkling"], On(b, "enemy-1"));
+        // It comes while something else is to be seen yet.
+        b.Stage.Clear();
+        Report(b, new Meditated("player", 1));
+        Assert.False(b.Stage.Idle);
+        Assert.Equal(["sparkling"], On(b, "enemy-1"));
+        Assert.Empty(On(b, "enemy-2"));
         Hp(b, "enemy-1", 0);
         Report(b, new Fell("enemy-1", "player"));
         Until(b, () => On(b, "enemy-1").Length == 0);
         Assert.False(b.Stage.Idle);
-        Assert.Empty(On(b, "enemy-2"));
+        // Nor does it as it lies there.
+        Rest(b);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Assert.NotNull(b.Figures.Of("enemy-1"));
+        Assert.Empty(On(b, "enemy-1"));
     }
 }

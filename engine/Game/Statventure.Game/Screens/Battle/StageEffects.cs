@@ -145,16 +145,16 @@ sealed class StageEffects : IDisposable
                 return;
             case CueKind.Flies when !skipped && beat is { Fighter: { } fighter, Aim: { } aim }:
                 if (beat.Parts[cue.Part].Weapon is { } weapon)
-                    Play(Moments.Blow(Moments.Flies, weapon), aim, fighter, false, flies: cue.Lasts, of: beat.Parts[cue.Part]);
+                    Play(Moments.Blow(Moments.Flies, weapon), aim, fighter, false, flies: cue.Lasts);
                 else if (beat.Opening is ItemUsed thrown)
-                    Play(Moments.Flask(Moments.Flies, thrown.Item.Id), aim, fighter, false, flies: cue.Lasts, of: beat.Parts[cue.Part], thrown: true);
+                    Play(Moments.Flask(Moments.Flies, thrown.Item.Id), aim, fighter, false, flies: cue.Lasts, thrown: true);
                 return;
             case not CueKind.Shows:
                 return;
         }
         var part = beat.Parts[cue.Part];
-        // (What flew is there, to the frame.)
-        foreach (var there in _playing.Where(playing => playing.Of == part).ToList())
+        // (What flew is there, to the frame. One blow is shown after the other, so no more than one thing flies.)
+        foreach (var there in _playing.Where(playing => playing.Flies).ToList())
             Stop(there);
         // The trap that has just gone off, and what it does.
         TrapSprung? trap = null;
@@ -334,8 +334,8 @@ sealed class StageEffects : IDisposable
     }
 
     // The first of the names there is an entry for. slopes: its drawings are turned as the way from whoever did it leads; flies:
-    // it is on that way for so many seconds, thrown in an arc, until this part of its beat is seen.
-    void Play(string[] names, string fighter, string? by, bool still, bool already = false, bool slopes = false, double? flies = null, BeatPart? of = null, bool thrown = false)
+    // it is on that way for so many seconds, thrown in an arc, until its blow is seen.
+    void Play(string[] names, string fighter, string? by, bool still, bool already = false, bool slopes = false, double? flies = null, bool thrown = false)
     {
         if (_figures.Scene is not { } scene || _figures.Of(fighter) is not { } on)
             return;
@@ -347,7 +347,7 @@ sealed class StageEffects : IDisposable
                 var way = from is not null && (slopes || flies is not null) ? new Way(from, on, side, flies, thrown) : null;
                 if (flies is not null && way is null)
                     return;
-                var playing = new Playing(this, name, effect, fighter, on, scene, side, way) { Of = of };
+                var playing = new Playing(this, name, effect, fighter, on, scene, side, way);
                 _playing.Add(playing);
                 if (already)
                     playing.Begun();
@@ -584,8 +584,8 @@ sealed class StageEffects : IDisposable
         /// <summary>It hangs on the figure and is gone with it.</summary>
         public bool Hangs { get; }
 
-        /// <summary>The part of a beat whose blow it is on the way to.</summary>
-        public BeatPart? Of { get; init; }
+        /// <summary>It is on its way, until the blow it is for is seen.</summary>
+        public bool Flies => _way?.Takes is not null;
 
         /// <summary>It is seen until what it shows is over.</summary>
         public bool Lasts { get; }
@@ -635,7 +635,7 @@ sealed class StageEffects : IDisposable
                     Show(part, _time - part.At, still);
             foreach (var (part, node, pictures) in _drawn)
                 Picture(part, node, pictures, _time - part.At, _way?.Slope ?? 0);
-            return !Spent() || still || Lasts || _way?.Takes is not null || _time < End;
+            return !Spent() || still || Lasts || Flies || _time < End;
         }
 
         /// <summary>Whether none of its particles flies any more (the scene takes an emitter off its node then).</summary>
