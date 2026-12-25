@@ -324,7 +324,7 @@ sealed class AnvilTab
 
     /// <summary>
     /// Under its part as the old card stood (as wide as the part within its border, at least 240 px, and 4 px off it), above it where
-    /// there is no room below: whole in the program's window. A part scrolled out of sight has none.
+    /// there is no room below, and further left where the window ends: whole in the program's window. A part scrolled out of sight has none.
     /// </summary>
     void PlaceCard()
     {
@@ -337,9 +337,9 @@ sealed class AnvilTab
         _card.SetStyle("visibility", InSight(part) ? null : "hidden");
         _card.SetStyle("width", Px(MathF.Max(at.Width, least)));
         document.UpdateLayout();
-        var height = _card.GetBoundingClientRect().Height;
-        var top = at.Bottom + gap + height <= document.ViewportSize.Y / document.Zoom - margin ? at.Bottom + gap : MathF.Max(margin, at.Top - gap - height);
-        _card.SetStyle("left", Px(at.Left - origin.Left));
+        var (window, card) = (document.ViewportSize / document.Zoom, _card.GetBoundingClientRect());
+        var top = at.Bottom + gap + card.Height <= window.Y - margin ? at.Bottom + gap : MathF.Max(margin, at.Top - gap - card.Height);
+        _card.SetStyle("left", Px(MathF.Min(at.Left, window.X - margin - card.Width) - origin.Left));
         _card.SetStyle("top", Px(top - origin.Top));
     }
 

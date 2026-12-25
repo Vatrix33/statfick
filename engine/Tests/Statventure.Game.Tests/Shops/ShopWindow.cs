@@ -236,6 +236,13 @@ sealed class ShopWindow : IDisposable
         H.Frame();
     }
 
+    /// <summary>
+    /// Takes off what the painted rooms change in the windows' layout (GM6 step C2: the panels over the lower half, the line about the goods
+    /// on a dark strip, side by side in the small window, a line of its own for a price: GM6-45, GM6-113, GM6-114), so that all else can be
+    /// compared with the old window; <see cref="ShopRoomLayoutTests"/> has the rooms' own.
+    /// </summary>
+    public void WithoutTheRoomsLayout() => Document.RemoveStylesheet(Document.Styles.Sheets.Single(sheet => sheet.Name == ShopFrame.RoomsStylesheet));
+
     /// <summary>Opens a shop as the map's button will, on a tab.</summary>
     public ShopWindow Open(string shop, string tab = "buy")
     {

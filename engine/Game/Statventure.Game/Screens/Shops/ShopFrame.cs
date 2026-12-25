@@ -27,6 +27,9 @@ sealed record ShopTab(string Key, string Text, string? Layout = null)
 /// </summary>
 sealed class ShopFrame
 {
+    /// <summary>What the painted rooms change in the windows' layout: a sheet of its own, after the shops'.</summary>
+    internal const string RoomsStylesheet = "ui/styles/shop-rooms";
+
     readonly GameUi _ui;
     readonly IReadOnlyList<ShopTab> _tabs;
     readonly HashSet<UiElement> _pictured = [];
@@ -40,6 +43,7 @@ sealed class ShopFrame
     public ShopFrame(GameUi ui, TownRooms rooms, string prefix, string closeLabel, string tabsLabel, IReadOnlyList<ShopTab> tabs)
     {
         (_ui, _tabs) = (ui, tabs);
+        ui.UseStylesheet(RoomsStylesheet);
         Layer = Markup.Element(MarkupOf(prefix, closeLabel, tabsLabel, tabs));
         UiElement Find(string id) => Layer.Descendants().First(e => e.Id == $"{prefix}-{id}");
         (_eyebrow, _title, _purse) = (Find("eyebrow"), Find("title"), Find("purse"));
