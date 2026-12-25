@@ -238,7 +238,7 @@ public partial class ApothecaryReferenceTests
         w.Document.AddStylesheet("""
             .cauldron-body { grid-template: none; width: min(100%, 360px); }
             .cauldron-pot { position: absolute; inset: 0; }
-            .cauldron-result { position: absolute; justify-self: center; justify-items: center; text-align: center; }
+            .cauldron-result { position: absolute; justify-self: center; justify-items: center; max-height: none; text-align: center; overflow: visible; }
             """, "words over the pot");
         if (scene.OldPot)
             w.Document.AddStylesheet(":root .cauldron-panel { grid-template-rows: auto minmax(0, 1fr) auto auto; } .cauldron-pot { position: static; height: auto; aspect-ratio: 4 / 3; }", "old pot");

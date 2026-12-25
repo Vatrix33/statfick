@@ -60,12 +60,12 @@ sealed class ShopFrame
                 ShowTab(tab.Key);
                 TabChosen?.Invoke(tab.Key);
             });
-        // What the keyboard reaches is brought into view, as a browser's focus does and the engine's doesn't; a list written again
-        // stays where it was.
+        // Also what the window itself moves the keyboard's focus to is brought into view, as a browser's focus() does and the engine's
+        // doesn't; a list written again stays where it was.
         Layer.AddEventListener("focusin", e =>
         {
             if (!_givingFocusBack && e.Target is { } reached && reached.Matches(":focus-visible"))
-                reached.ScrollIntoView(ScrollAlign.Nearest);
+                reached.ScrollFocusedIntoView();
         }, capture: true);
         List.AddEventListener("mouseover", Point);
         List.AddEventListener("focusin", Point);

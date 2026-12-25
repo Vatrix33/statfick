@@ -656,9 +656,13 @@ public sealed partial class UiInput
                 element.SelectAllForFocus();
             else if (origin != FocusOrigin.Pointer)
                 _document.SelectionMoved(element);
-            // HTMLInputElement::UpdateSelectionOnFocus: unless a click focused it, the selection is revealed.
+            // UpdateSelectionOnFocus: unless a click focused it, an input is shown, and then the caret in it; of a textarea only the caret.
             if (origin != FocusOrigin.Pointer)
-                _document.RevealSelection(element, SelectionReveal.IfNeeded);
+            {
+                if (element.Tag == "input")
+                    _document.ScrollIntoView(element, ScrollAlign.CenterIfNeeded, ScrollAlign.CenterIfNeeded);
+                _document.RevealSelection(element, SelectionReveal.Focus);
+            }
         }
     }
 
@@ -697,7 +701,10 @@ public sealed partial class UiInput
             next = backwards ? order.Count - 1 : 0;
         else
             next = (index + (backwards ? order.Count - 1 : 1)) % order.Count;
-        Focus(order[next], FocusOrigin.Keyboard);
+        var reached = order[next];
+        Focus(reached, FocusOrigin.Keyboard);
+        // Where the keyboard is, is to be seen. (A script's Focus() leaves the page where it is.)
+        _document.RevealFocused(reached);
     }
 
     // ---------- Keyboard ----------

@@ -152,6 +152,21 @@ public class AnvilTabTests
         Assert.Equal(default, w.Towns.Reforged);
     }
 
+    /// <summary>A worn piece reforged without the part that gave HP: the hero has no more than the maximum it leaves them.</summary>
+    [Fact]
+    public void TheHerosHpGoWithThePartThatGaveThem()
+    {
+        var plate = ShopWindow.Forged("full-plate", 4);
+        using var w = new ShopWindow(hero: ShopWindow.Hero() with { Hp = 259, Gear = new() { Items = [plate], Equipment = new() { Armor = plate } } });
+        Assert.Equal("259", w.S.Q("#hp-max").TextContent);
+        w.Open("blacksmith").Press("#shop-reforge-mode");
+        w.Lay(plate, slot: "Armor");
+        w.Choose(1, "Linen", "Roundtable");
+        w.Press(Commit);
+        Assert.Equal("240", w.S.Q("#hp-max").TextContent);
+        Assert.Equal(240, w.Now.Hp);
+    }
+
     /// <summary>GM6-10: of the worn one and its spare, the row says which is reforged.</summary>
     [Fact]
     public void TheWornOneAndTheSpareAreTwo()
@@ -800,7 +815,27 @@ public class AnvilTabTests
         static UiElement RowOrButton(ShopWindow w) => w.Document.FocusedElement!;
     }
 
-    /// <summary>What the keyboard reaches is in view: the engine's focus scrolls nothing, a browser's does.</summary>
+    /// <summary>What the window itself moves the keyboard's focus to is in view too: a piece placed from the list hands it to its first part.</summary>
+    [Fact]
+    public void APlacedPiecesFirstPartIsInView()
+    {
+        using var w = Smith();
+        w.Document.SetViewport(960, 440);
+        w.H.Frame();
+        w.Q(Slot).Focus();
+        Key(w, "Enter");
+        ButtonOf(w.Rows.First(row => row.GetAttribute("data-shop-entry")!.Split('|')[1] == ShopWindow.Bow)).Focus();
+        var detail = w.Q("#shop-detail");
+        Assert.Equal(0, detail.ScrollTop);
+        Key(w, "Enter");
+        Focuses(w, Part(1));
+        var (at, view) = (w.Q(Part(1)).GetBoundingClientRect(), detail.GetBoundingClientRect());
+        Assert.True(detail.ScrollTop > 0);
+        // The scrolling stops at whole pixels.
+        Assert.True(at.Top >= view.Top - 0.5 && at.Bottom <= view.Bottom + 0.5, $"{at} in {view}");
+    }
+
+    /// <summary>What the keyboard reaches in the list is in view, and what is written again or pressed with the mouse stays where it is.</summary>
     [Fact]
     public void TheListFollowsTheKeyboard()
     {

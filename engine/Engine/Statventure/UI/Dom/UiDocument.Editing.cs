@@ -80,7 +80,8 @@ public sealed partial class UiDocument
     /// Keeps the focused field's caret (the selection's moving end) in view, as
     /// FrameSelection::RevealSelection scrolls its rect into view: in the field (a one-line field's
     /// editor sideways, a textarea's box), then in every scroller around it out to the document;
-    /// the least scroll that shows it, or with it at the top (after a page move).
+    /// the least scroll that shows it, with it at the top (after a page move), or in the middle when it
+    /// was out of sight (as the field got the focus: RevealSelection's CenterIfNeeded).
     /// </summary>
     internal void RevealSelection(UiElement field, SelectionReveal reveal)
     {
@@ -89,25 +90,35 @@ public sealed partial class UiDocument
         UpdateLayout();
         if (FieldGeometry.Of(this, box, field) is not { } geometry)
             return;
-        var (_, focus) = field.EditorAnchorAndFocus;
+        var (anchor, focus) = field.EditorAnchorAndFocus;
+        // A selected range isn't gone to as the field gets the focus: Chromium takes its rect, which is empty at that moment.
+        if (reveal == SelectionReveal.Focus && anchor != focus)
+            return;
         var exact = geometry.CaretRect(focus);
         // AbsoluteCaretBounds: on whole pixels around the caret.
         var caret = RectF.FromEdges(MathF.Floor(exact.Left), MathF.Floor(exact.Top), MathF.Ceiling(exact.Right), MathF.Ceiling(exact.Bottom));
-        var align = reveal == SelectionReveal.Top ? ScrollAlign.Start : ScrollAlign.Nearest;
+        var align = reveal switch
+        {
+            SelectionReveal.Top => ScrollAlign.Start,
+            SelectionReveal.Focus => ScrollAlign.CenterIfNeeded,
+            _ => ScrollAlign.Nearest,
+        };
         if (field.Tag == "textarea")
             caret = ScrollIntoViewIn(field, geometry.Clip, caret, default, align, align, ScrollMode.Auto);
         else
-            caret = RevealInEditor(field, geometry, caret);
+            caret = RevealInEditor(field, geometry, caret, center: reveal == SelectionReveal.Focus);
         ScrollRectIntoView(box, caret, default, align, align, ScrollMode.Auto);
     }
 
-    /// <summary>Scrolls a one-line field's editor sideways by the least that shows the caret; returns where the caret shows then.</summary>
-    RectF RevealInEditor(UiElement field, FieldGeometry geometry, RectF caret)
+    /// <summary>Scrolls a one-line field's editor sideways by the least that shows the caret, or brings a hidden one to the middle; returns where the caret shows then.</summary>
+    RectF RevealInEditor(UiElement field, FieldGeometry geometry, RectF caret, bool center)
     {
         var scroll = field.EditorScrollLeft;
         var left = geometry.Editor.X;
         var right = geometry.Editor.Right;
-        if (caret.Right > right)
+        if (center && (caret.X >= right || caret.Right <= left))
+            scroll += (caret.X + caret.Right - (left + right)) / 2;
+        else if (caret.Right > right)
             scroll += caret.Right - right;
         else if (caret.X < left)
             scroll -= left - caret.X;

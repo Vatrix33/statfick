@@ -12,6 +12,9 @@
 .cauldron-pot { width: 100%; height: 100%; }
 .cauldron-result { position: static; justify-self: start; justify-items: start; text-align: start; background: none; }
 
+/* A mod's long name goes on in the next lines, and what the pot's height has no room for is cut off: it covered Brew. */
+.cauldron-result { max-height: 100%; overflow: hidden; }
+
 /* An ingredient or a potion in the size of the old drawing: a surface the item's view draws in; until the views it shows its
    ground, with the rarity's glow. */
 .cauldron-view { display: block; width: 42px; height: 42px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--rarity, #8a7a5a) 34%, transparent), transparent 70%); }

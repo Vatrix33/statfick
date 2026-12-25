@@ -66,11 +66,15 @@ public class GameSessionBattleTests
         s.Session.EnterBattle(Battle(s));
         var hero = s.Session.Battle!.Find(GameSession.HeroInBattle)!;
         s.Session.Change(save => save with { Hero = save.Hero with { Gear = save.Hero.GearOrEmpty with { Favourites = [Health] } } });
-        hero.Sheet = hero.Sheet with { Hp = 7, Gear = hero.Sheet.GearOrEmpty with { Items = [Sword, Plate] } };
+        hero.Sheet = hero.Sheet with { Hp = 7, Gear = hero.Sheet.GearOrEmpty with { Items = [Sword, Plate, Health] } };
         s.Session.SaveBattle();
         Assert.Equal(7, s.Saved.Hp);
-        Assert.Equal([Sword, Plate], s.Saved.GearOrEmpty.Items);
+        Assert.Equal([Sword, Plate, Health], s.Saved.GearOrEmpty.Items);
         Assert.Equal([Health], s.Saved.GearOrEmpty.Favourites);
+        // The last one drunk, its star goes with it (fault T 12).
+        hero.Sheet = hero.Sheet with { Gear = hero.Sheet.GearOrEmpty with { Items = [Sword, Plate] } };
+        s.Session.SaveBattle();
+        Assert.Empty(s.Saved.GearOrEmpty.Favourites);
     }
 
     /// <summary>What the battle's page showed goes with the battle, not with the character (step A11).</summary>

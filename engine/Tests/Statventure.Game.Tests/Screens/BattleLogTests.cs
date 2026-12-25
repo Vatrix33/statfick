@@ -1,3 +1,4 @@
+using System.Numerics;
 using System.Text.Json;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Screens.Battle;
@@ -360,6 +361,25 @@ public class BattleLogTests
         s.H.Move(new(2, 2));
         Assert.Same(pin, s.H.Document.FocusedElement);
         Assert.False(IsOpen(s));
+    }
+
+    /// <summary>A battle just begun has a line or two, which is lower than the closed log is: open, it still lies under the pointer that opened it.</summary>
+    [Fact]
+    public void WhereverThePointerRestsOnItItStaysOpen()
+    {
+        using var s = Fighting();
+        s.H.Move(new(2, 2));
+        var closed = s.Q("#battle-log").GetBoundingClientRect();
+        for (var y = closed.Y + 1; y < closed.Bottom; y += 7)
+        {
+            s.H.Move(new Vector2(closed.X + closed.Width / 2, y) * s.H.Document.PageZoom);
+            for (var frame = 0; frame < 6; frame++)
+            {
+                Assert.True(s.Q("#battle-log").HasClass("is-open"), $"{y - closed.Y} px down, frame {frame}");
+                s.H.Frame();
+            }
+            s.H.Move(new(2, 2));
+        }
     }
 
     [Fact]

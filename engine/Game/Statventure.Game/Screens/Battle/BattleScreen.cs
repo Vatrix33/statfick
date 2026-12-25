@@ -129,7 +129,11 @@ public sealed partial class BattleScreen : IGameScreen
         parts.Session.BattleChanged += Changed;
         parts.Session.Closed += Hide;
         // What waited for the last window to close.
-        ui.Windows.Closed += _ => AskThePlayer();
+        ui.Windows.Closed += _ =>
+        {
+            AskThePlayer();
+            GiveFocusBack();
+        };
     }
 
     // The settings' pace on the stage, and on its button.
@@ -427,7 +431,14 @@ public sealed partial class BattleScreen : IGameScreen
         if (why is not null && button.IsFocused)
             _greyed = button;
         Allow(button, why);
-        if (why is not null || button != _greyed)
+        if (button == _greyed)
+            GiveFocusBack();
+    }
+
+    // Not behind a window: once it is closed.
+    void GiveFocusBack()
+    {
+        if (_greyed is not { IsDisabled: false } button || _parts!.Ui.Windows.Top is not null)
             return;
         _greyed = null;
         if (_document!.FocusedElement is null)
