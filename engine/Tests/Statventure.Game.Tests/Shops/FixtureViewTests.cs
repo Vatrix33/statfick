@@ -4,6 +4,7 @@ using Statventure.Game.Data.Shops;
 using Statventure.Game.Data.Things;
 using Statventure.Game.Figures;
 using Statventure.Game.Screens.Shops;
+using Statventure.Records;
 using Statventure.Render3D;
 using Statventure.Tests.Canvas;
 using Statventure.Tests.Infrastructure;
@@ -92,10 +93,13 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         using var shop = Brewing(Health);
         string[] all = [.. Three.Select(Herb), Health, Mint];
         shop.Put(Three);
+        // A few bubbles at rest, many more while it is stirred.
+        Assert.Equal(3, shop.In(shop.Pot, ThingLooks.Bubble).Count);
         shop.W.Press("[data-cauldron-brew]");
         Assert.Contains("Greater Health", shop.W.Said);
         Assert.Equal(3, shop.In(shop.Pot, all).Count(name => name != Health));
         shop.Play(0.3);
+        Assert.InRange(shop.In(shop.Pot, ThingLooks.Bubble).Count, 5, 10);
         // Nothing waits: the next one goes in at once.
         shop.Put("meadowmint");
         Assert.Contains("Meadowmint", shop.W.Q("[data-cauldron-slot=\"0\"]").TextContent);
@@ -136,9 +140,24 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         shop.Put(Three);
         shop.Play(0.5);
         Assert.Equal(2, view.RenderCount);
+        // The window written again with the same in the boxes.
+        shop.Pot.Show(new PotContents([.. Three.Select(Herb)], Health));
+        shop.Play(0.1);
+        Assert.Equal(2, view.RenderCount);
+        // In a narrower place: once, seen from farther off, so that it is whole.
+        (Vector3, Vector3, float, float) From() => (view.Camera.Position, view.Camera.Target, view.Camera.VerticalFieldOfView, view.Camera.OrthographicHeight);
+        var seen = From();
+        shop.PotSurface.SetStyle("width", "120px");
+        shop.Play(0.1);
+        Assert.Equal(3, view.RenderCount);
+        Assert.NotEqual(seen, From());
+        shop.PotSurface.SetStyle("width", null);
+        shop.Play(0.1);
+        Assert.Equal(4, view.RenderCount);
+        Assert.Equal(seen, From());
         shop.W.Press("[data-cauldron-brew]");
         shop.Play(1);
-        Assert.InRange(view.RenderCount, 60, 64);
+        Assert.InRange(view.RenderCount, 62, 66);
         shop.Play(0.5);
         var over = view.RenderCount;
         shop.Play(0.5);
@@ -161,6 +180,58 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         shop.Play(0.4);
         Assert.Equal(before + 2, shop.Pot.View.RenderCount);
         Assert.Empty(shop.In(shop.Pot, [.. Three.Select(Herb), Health]));
+    }
+
+    /// <summary>Movements switched off in the middle of one: the pot shows at once what stands still for it, and the hammer goes.</summary>
+    [Fact]
+    public void AMovementEndsWhereNothingMayMoveAnyMore()
+    {
+        using (var shop = Brewing(Health))
+        {
+            shop.Put(Three);
+            shop.W.Press("[data-cauldron-brew]");
+            shop.Play(0.3);
+            string[] all = [.. Three.Select(Herb), Health];
+            Assert.DoesNotContain(Health, shop.In(shop.Pot, all));
+            shop.Unmoved = true;
+            Assert.Equal([Health], shop.In(shop.Pot, all));
+            var drawn = shop.Pot.View.RenderCount;
+            shop.Play(0.5);
+            Assert.Equal(drawn, shop.Pot.View.RenderCount);
+            shop.Play(0.5);
+            Assert.Empty(shop.In(shop.Pot, all));
+        }
+        using (var shop = Reforging())
+        {
+            shop.W.Lay(ShopWindow.Dagger);
+            Reforge(shop);
+            shop.Play(0.2);
+            Assert.NotEmpty(shop.In(shop.Anvil, ThingLooks.Hammer));
+            shop.Unmoved = true;
+            Assert.Empty(shop.In(shop.Anvil, ThingLooks.Hammer, ThingLooks.Spark));
+        }
+    }
+
+    /// <summary>A mod's model without a mesh, which its check lets pass, isn't seen, and nothing else is the worse for it.</summary>
+    [Fact]
+    public void AModelWithoutAMeshIsNotSeen()
+    {
+        const string empty = "ingredient-empty";
+        var model = new ModelData { Nodes = [], Meshes = [], Materials = [], Skins = [], Roots = [] };
+        Assert.Empty(RecordChecks.Check(model));
+        using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object> { [ThingLooks.PathOf(empty)] = new ThingLook { Model = "models/things/empty/model" }, ["models/things/empty/model"] = model });
+        using var shop = new LiveShop(gpu.Device, data.Data);
+        shop.W.OpenApothecary("brewing");
+        string[] all = [ThingLooks.Cauldron, ThingLooks.Fire, Mint];
+        var log = GameTesting.CaptureLog(() =>
+        {
+            shop.Pot.Show(new PotContents([empty, Mint]));
+            Assert.Equal(all, shop.In(shop.Pot, all));
+        });
+        Assert.Contains(log, line => line.Contains(empty, StringComparison.Ordinal));
+        shop.W.H.Key("Escape", "Escape");
+        shop.Play(0.1);
+        Assert.Equal(0, shop.Pictures.Items.Pictures.Shelf.Rented);
     }
 
     /// <summary>What a mod adds without a look takes part without being seen: it leaves the water as it is, and what it makes doesn't come up.</summary>
@@ -189,10 +260,12 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         shop.Put(Three);
         shop.W.Press("[data-cauldron-brew]");
         shop.Play(0.2);
-        var pot = shop.PotSurface;
+        var (pot, view) = (shop.PotSurface, shop.Pot);
         Assert.True(shelf.Rented > 0);
         shop.W.H.Key("Escape", "Escape");
+        var at = view.At;
         shop.Play(0.1);
+        Assert.Equal(at, view.At);
         Assert.Null(shop.Pictures.Fixtures.In(pot));
         Assert.Equal(0, shelf.Rented);
 
@@ -245,6 +318,32 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         shop.W.Press("[data-reforge-clear]");
         shop.Play(1);
         Assert.Equal((null, bare), (shop.Anvil.Piece, shop.Anvil.View.Items.Count));
+    }
+
+    /// <summary>What a piece on the anvil is made of is given back when it is taken off, when another one lies there, and with the window.</summary>
+    [Fact]
+    public void WhatLayOnTheAnvilIsGivenBack()
+    {
+        using var shop = Reforging();
+        var shelf = shop.Pictures.Items.Pictures.Shelf;
+        shop.Draw();
+        var bare = shelf.Rented;
+        shop.W.Lay(ShopWindow.Dagger);
+        shop.Draw();
+        var laid = shelf.Rented;
+        Assert.True(laid > bare);
+        Reforge(shop);
+        shop.Play(1);
+        // As many parts as before; and by now the hammer and the sparks.
+        Assert.InRange(shelf.Rented, laid, laid + 2);
+        var moved = shelf.Rented - laid;
+        shop.W.Press("[data-reforge-clear]");
+        Assert.Equal(bare + moved, shelf.Rented);
+        shop.W.Lay(Sword);
+        Assert.True(shelf.Rented > bare + moved);
+        shop.W.H.Key("Escape", "Escape");
+        shop.Play(0.1);
+        Assert.Equal(0, shelf.Rented);
     }
 
     static void Reforge(LiveShop shop)

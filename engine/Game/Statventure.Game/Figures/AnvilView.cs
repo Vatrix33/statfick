@@ -119,7 +119,7 @@ sealed class AnvilView(ItemPictures pictures, VirtualFileSystem data, UiDocument
     {
         scene.Add(table ? ThingLooks.Table : ThingLooks.Anvil, Matrix4x4.Identity);
         scene.Add(_laid);
-        if (At is not { } t)
+        if (At is not { } t || Unmoved)
             return;
         // The hammer comes from above on the right, turning about its grip, strikes twice and is gone.
         var height = t < Blows[0] ? 1 - MathF.Pow((float)(t / Blows[0]), 2.2f)

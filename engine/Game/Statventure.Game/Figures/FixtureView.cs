@@ -30,8 +30,14 @@ sealed class FixtureParts(ItemPictures pictures, VirtualFileSystem data) : IDisp
             try
             {
                 var model = pictures.Shelf.Rent(data, look.Model);
-                var points = model.Data.RestPoints(Matrix4x4.Identity);
-                part = new Part(model, ThingLooks.PaletteOf(look), points.Aggregate(Vector3.Min), points.Aggregate(Vector3.Max));
+                if (model.Data.RestPoints(Matrix4x4.Identity) is { Count: > 0 } points)
+                    part = new Part(model, ThingLooks.PaletteOf(look), points.Aggregate(Vector3.Min), points.Aggregate(Vector3.Max));
+                else
+                {
+                    // A mod's: there is nothing of it to see, and no place to put it by.
+                    pictures.Shelf.Return(model);
+                    Log.Warning("Items", $"{name} can't be shown ({look.Model} has no points)");
+                }
             }
             catch (Exception problem) when (ItemPictures.CantBeMade(problem))
             {
@@ -74,7 +80,7 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
     readonly float _margin;
     double? _at;
     bool _over, _changed = true;
-    (int Width, int Height, bool Thin) _drawnFor;
+    (int Width, int Height, bool Thin, bool Still) _drawnFor;
 
     /// <param name="stands">The thing whose look says how all of it stands.</param>
     /// <param name="frame">What the picture must hold, whatever happens in it: nothing jumps.</param>
@@ -162,7 +168,8 @@ abstract class FixtureView : ISurfacePicture, IUiFrameClient, IDisposable
         if (!inView || width <= 0 || height <= 0)
             return;
         var thin = height < ThinUnder * scale;
-        var drawnFor = (width, height, thin);
+        // Movements switched off in the middle of one: what stands still in its place is shown at once.
+        var drawnFor = (width, height, thin, _at is not null && Unmoved);
         if (_changed || drawnFor != _drawnFor)
         {
             var style = ItemPictureRules.StyleOf(_style, ItemPictureSize.Small);

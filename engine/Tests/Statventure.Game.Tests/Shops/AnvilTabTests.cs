@@ -189,9 +189,11 @@ public class AnvilTabTests
         w.Towns.Companions = null;
         w.H.Sounds.Clear();
         before = w.Now;
+        var told = w.Fixtures.Told.Count;
         w.Q(Commit).Focus();
         w.Press(Commit);
         Assert.Equal("is-error: That piece is no longer there.", w.Said);
+        Assert.Equal(["anvil: "], w.Fixtures.Told.Skip(told));
         Assert.Contains(SoundNames.Refused, w.H.Sounds);
         Assert.Same(before, w.Now);
         Assert.Equal("Place a piece on the anvil", Stage(w));

@@ -88,12 +88,15 @@ public class ThingLookTests
 
     /// <summary>What a look can't say is said in words: a colour that is none, wherever it stands.</summary>
     [Theory]
-    [InlineData("red", "#ffffff", "#ffffff", "red")]
-    [InlineData("#ffffff", "#12345", "#ffffff", "#12345")]
-    [InlineData("#ffffff", "#ffffff", "green", "green")]
-    public void AColourThatIsNoneIsSaid(string brew, string lit, string glow, string named)
+    [InlineData("red", "#ffffff", "#ffffff", "#ffffff", "#ffffff", "red")]
+    [InlineData("#ffffff", "#12345", "#ffffff", "#ffffff", "#ffffff", "#12345")]
+    [InlineData("#ffffff", "#ffffff", "blue", "#ffffff", "#ffffff", "blue")]
+    [InlineData("#ffffff", "#ffffff", "#ffffff", "", "#ffffff", "")]
+    [InlineData("#ffffff", "#ffffff", "#ffffff", "#ffffff", "green", "green")]
+    public void AColourThatIsNoneIsSaid(string brew, string lit, string shadow, string shine, string glow, string named)
     {
-        var look = new ThingLook { Model = "models/things/flask/model", Brew = brew, Tones = new Dictionary<string, ThingTone> { ["cork"] = new() { Lit = lit, Glow = glow } } };
+        var tone = new ThingTone { Lit = lit, Shadow = shadow, Shine = shine, Glow = glow };
+        var look = new ThingLook { Model = "models/things/flask/model", Brew = brew, Tones = new Dictionary<string, ThingTone> { ["cork"] = tone } };
         Assert.StartsWith($"\"{named}\" isn't a colour (#rrggbb) (at $.", Assert.Single(RecordChecks.Check(look)).ToString());
     }
 }

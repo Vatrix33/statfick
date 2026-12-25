@@ -2,6 +2,7 @@ using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Data.Things;
 using Statventure.Game.Figures;
+using Statventure.Game.Screens.Catalogue;
 using Statventure.Game.Screens.Inventory;
 using Statventure.Game.Screens.Shops;
 using Statventure.UI;
@@ -94,6 +95,97 @@ public class LiveItemViewsTests(GpuFixture gpu)
             Assert.Equal(["live " + item], Shown(pictures, s.Q("#inventory-modal .item-detail")));
         }
         gpu.Device.WaitIdle();
+    }
+
+    /// <summary>What was drawn once isn't drawn again while its window is open: a list written anew shows its new pictures before it lets the old ones go.</summary>
+    [Fact]
+    public void AListWrittenAnewDrawsNothingAgain()
+    {
+        using var data = new LiveViewData(shipped: true);
+        using var shop = new LiveShop(gpu.Device, data.Data, hero: ShopWindow.Hero([Flask("spell-rune-trap")], purse: (0, 0, 60)));
+        var (w, stills) = (shop.W, shop.Pictures.Items.Pictures.Stills);
+        w.Stock(ShopKind.General, (Flask("spring-trap"), 3), (Flask("gravity-well"), 3), (Flask("camping-supplies"), 4));
+        w.Open("general");
+        shop.Play(0.1);
+        // The carriage and the three wares.
+        Assert.Equal(4, stills.DrawCount);
+        w.Press($"[data-buy-item=\"{Flask("spring-trap")}\"]");
+        Assert.Contains("is-success", w.Said);
+        shop.Play(0.1);
+        Assert.Equal(4, stills.DrawCount);
+        w.Click("#shop-sell-mode");
+        shop.Play(0.1);
+        // The Spell Rune Trap; the trap just bought has its picture.
+        Assert.Equal(5, stills.DrawCount);
+        w.Click("#shop-buy-mode");
+        shop.Play(0.1);
+        Assert.Equal(5, stills.DrawCount);
+        w.H.Key("Escape", "Escape");
+        shop.Play(0.1);
+        Assert.Equal(0, stills.Count);
+    }
+
+    /// <summary>The pack and its catalogue: a star draws nothing again; closed, neither holds a picture or a model; opened again, the pack shows its rows' and the details' as they stood.</summary>
+    [Fact]
+    public void AClosedPackHoldsNoPicture()
+    {
+        using var data = new LiveViewData(shipped: true);
+        using var s = new ScreensHarness(1440, 900);
+        s.H.Commands(s.Ran, "nothing");
+        s.Parts.Settings.DevMode = true;
+        var (screen, catalogue, surfaces) = (new InventoryScreen(), new CatalogueScreen(), new SurfaceViews(s.Document));
+        screen.Attach(s.Parts);
+        catalogue.Attach(s.Parts);
+        using var pictures = new ScreenPictures(gpu.Device, surfaces, s.Document, () => data.Data, [screen, catalogue]);
+        var (stills, shelf) = (pictures.Items.Pictures.Stills, pictures.Items.Pictures.Shelf);
+        void Play()
+        {
+            for (var i = 0; i < 6; i++)
+            {
+                s.H.Frame();
+                var frame = gpu.Device.BeginFrame();
+                surfaces.Update(frame);
+                gpu.Device.EndFrame(frame);
+                gpu.Device.WaitIdle();
+            }
+        }
+        (int, int, int, int) Held() => (pictures.Items.Stills.Count, pictures.Items.Live.Count, stills.Count, shelf.Rented);
+        string[] pack = [Flask("storm-ward"), Herb("imp-horn"), Flask("viper-flask")];
+        SheetHeroes.Open(s, "Ser Alrik", ShopWindow.Hero(pack), SheetHeroes.Look("human"));
+        s.H.Ui.Commands.Run(InventoryScreen.OpenCommand);
+        Play();
+        s.H.Click(s.Q($"#owned-items-list [data-item-id=\"{pack[0]}\"] .spell-select-button"));
+        Play();
+        // Those in view.
+        var drawn = stills.DrawCount;
+        Assert.InRange(drawn, 1, pack.Length);
+        Assert.Equal((pack.Length, 1, drawn, 1), Held());
+        s.H.Click(s.Q($"#owned-items-list [data-favorite-item=\"{pack[0]}\"]"));
+        Play();
+        Assert.Equal(drawn, stills.DrawCount);
+
+        s.H.Key("Escape", "Escape");
+        Play();
+        Assert.False(screen.IsOpen);
+        Assert.Equal((0, 0, 0, 0), Held());
+        // The catalogue's details stand in the pack's window: closed, it takes them without a picture. (The pointer on no row.)
+        s.H.Move(new(2, 2));
+        s.H.Ui.Commands.Run(InventoryScreen.DetailsCommand, pack[1]);
+        Assert.Equal((0, 0, 0, 0), Held());
+        s.H.Ui.Commands.Run(InventoryScreen.OpenCommand);
+        Play();
+        Assert.Equal(["live " + pack[1]], Shown(pictures, s.Q("#inventory-modal .item-detail")));
+        Assert.Equal(pack.Select(id => "still " + id), Shown(pictures, s.Q("#owned-items-list")).Where(shown => shown != "-"));
+        s.H.Key("Escape", "Escape");
+
+        s.H.Ui.Commands.Run(InventoryScreen.CatalogueCommand);
+        Play();
+        Assert.True(catalogue.IsOpen);
+        Assert.True(pictures.Items.Stills.Count > 100);
+        s.H.Key("Escape", "Escape");
+        Play();
+        Assert.False(catalogue.IsOpen);
+        Assert.Equal((0, 0, 0, 0), Held());
     }
 
     /// <summary>

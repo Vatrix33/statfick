@@ -215,11 +215,38 @@ public class InventoryScreenTests
         Assert.Contains(InventoryMarkup.UnavailableText, t.Details);
         Assert.Equal("hide", t.Views.Calls[^1]);
         Assert.Null(t.S.Document.QuerySelector("#item-detail-panel surface"));
-        // The list written again: its stills let go and shown again (the rows', the details' kept).
+        // The list written again: its stills shown and then the old ones let go (the last still gone, what was drawn would go too).
         t.Views.Calls.Clear();
         t.Filter("rune");
-        Assert.Equal([.. Enumerable.Repeat("hide", Unique.Length), $"still {InventoryItems.Rune}"], t.Views.Calls);
+        Assert.Equal([$"still {InventoryItems.Rune}", .. Enumerable.Repeat("hide", Unique.Length)], t.Views.Calls);
         Assert.Single(t.Views.Shown);
+    }
+
+    [Fact]
+    public void ClosedItLetsItsPicturesGoAndOpenedAgainShowsThem()
+    {
+        using var t = new Inventory();
+        t.Open();
+        t.H.Ui.Commands.Run(InventoryScreen.DetailsCommand, InventoryItems.Caster);
+        t.Views.Calls.Clear();
+        t.H.Ui.Windows.Close(t.Screen.Layer);
+        Assert.Equal(Enumerable.Repeat("hide", Unique.Length + 1), t.Views.Calls);
+        Assert.Empty(t.Views.Shown);
+        // The details still stand there, with their picture again.
+        t.Views.Calls.Clear();
+        t.Open();
+        Assert.Equal([.. Unique.Select(id => $"still {id}"), $"large {InventoryItems.Caster} human"], t.Views.Calls);
+        // Opened for a slot while it is open: the details keep theirs.
+        t.Views.Calls.Clear();
+        t.Open("artifact2");
+        Assert.DoesNotContain(t.Views.Calls, call => call.StartsWith("large", StringComparison.Ordinal));
+        Assert.Equal(3, t.Views.Shown.Count);
+        // Another character: nobody's details, and no picture.
+        t.H.Ui.Windows.Close(t.Screen.Layer);
+        SheetHeroes.Open(t.S, "Dame Isa", InventoryScreenFixtures.Hero(t.H, empty: false), SheetHeroes.Look("human"));
+        t.Views.Calls.Clear();
+        t.Open();
+        Assert.Equal(Unique.Select(id => $"still {id}"), t.Views.Calls);
     }
 
     [Fact]
