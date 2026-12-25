@@ -118,7 +118,7 @@ sealed class BattleStory
     static string Turns(int? turns) => turns is { } count ? " for " + Count(count, "turn") : "";
 
     /// <summary>"Bandit 1", "Bandit 1 and Bandit 2", "you, Mira Fenwick and Torvald".</summary>
-    static string All(IReadOnlyList<string> names) => names.Count < 2 ? string.Concat(names) : string.Join(", ", names.SkipLast(1)) + " and " + names[^1];
+    internal static string All(IReadOnlyList<string> names) => names.Count < 2 ? string.Concat(names) : string.Join(", ", names.SkipLast(1)) + " and " + names[^1];
 
     static string Signed(double value) => (value < 0 ? "−" : "+") + Number(Math.Abs(value));
 

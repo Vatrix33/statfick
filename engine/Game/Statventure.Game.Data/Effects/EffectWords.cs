@@ -5,7 +5,8 @@ namespace Statventure.Game.Data.Effects;
 /// 64–99), "+10% Strength", "immune to stuns and AP loss", which the old game shared between potions, poisons and an
 /// Assimilator's meals. An artifact's line is another function's (<see cref="EffectLabels"/>). Healing and restoring name
 /// all they give (GM6-42; the old words only the share of the maximum), what changes Accuracy says so (GM6-64; the old "hit
-/// chance"), and a kind without words is its type string (the traps').
+/// chance"), and a kind without words is its type string (the traps'). What only some weapons or spells have is said of those
+/// (GM5-154, for the weathers: no consumable has such a one).
 /// </summary>
 public static class EffectWords
 {
@@ -15,22 +16,24 @@ public static class EffectWords
     /// <summary>One effect's words.</summary>
     public static string Of(Effect effect) => effect switch
     {
-        StatPercent e => $"{Signed(e.Amount)}% {(AttributeKeys.All.Contains(e.Target) ? EffectLabels.Capital(e.Target) : e.Target)}",
+        StatPercent e => $"{Signed(e.Amount)}% {Attribute(e.Target)}",
+        StatPermanentPercent e => $"{Signed(e.Amount)}% {Attribute(e.Target)}",
         AllStatsPercent e => $"{Signed(e.Amount)}% to every attribute",
-        DefensePercent e => $"{Signed(e.Amount)}% {(e.Target == DefenseKeys.Evasion ? "Evasion" : "Armor")}",
-        SpellPowerPercent e => $"{Signed(e.Amount)}% spell power",
-        SpellCostPercent e => $"spells cost {N(e.Amount)}% less Mana",
+        DefensePercent e => $"{Signed(e.Amount)}% {Defense(e.Target)}",
+        DefensePermanentPercent e => $"{Signed(e.Amount)}% {Defense(e.Target)}",
+        SpellPowerPercent e => $"{Signed(e.Amount)}% {(e.Element is "" or "all" ? "spell power" : $"power for {EffectLabels.Capital(e.Element)} spells")}",
+        SpellCostPercent e => $"{(e.Element is "" or "all" ? "spells" : EffectLabels.Capital(e.Element) + " spells")} cost {N(Math.Abs(e.Amount))}% {(e.Amount < 0 ? "more" : "less")} Mana",
         IncomingWeaponDamagePercent e => $"{Signed(e.Amount)}% weapon damage taken",
-        IncomingSpellDamagePercent e => $"{Signed(e.Amount)}% spell damage taken",
+        IncomingSpellDamagePercent e => $"{Signed(e.Amount)}% {(e.Element is "" or "all" ? "" : EffectLabels.Capital(e.Element) + " ")}spell damage taken",
         IncomingSpellMissChance e => $"spells aimed at you miss {N(e.Amount)}% of the time",
         HealingReceivedPercent e => $"{Signed(e.Amount)}% healing received",
         ElementResistancePercent e => $"{Signed(e.Amount)}% {(e.Elements.Count > 0 ? string.Join(" and ", e.Elements.Select(EffectLabels.Capital)) : "every element's")} resistance",
         CritChancePercent e => $"{Signed(e.Amount)}% critical hit chance",
         CritDamagePercent e => $"{Signed(e.Amount)}% critical damage",
         ArmorPiercePercent e => $"weapon attacks ignore {N(e.Amount)}% of Armor",
-        OutgoingAttackDamagePercent e => $"{Signed(e.Amount)}% weapon damage dealt",
+        OutgoingAttackDamagePercent e => $"{Signed(e.Amount)}% {Attacks(e.AttackKinds)} damage dealt",
         EliteDamagePercent e => $"{Signed(e.Amount)}% damage to bosses, Empowered and Sparkling enemies",
-        WeaponHitPercent e => $"{Signed(e.Amount)}% Accuracy",
+        WeaponHitPercent e => $"{Signed(e.Amount)}% Accuracy{(e.WeaponType.Length == 0 ? "" : Items.ArtifactFold.NormalizeWeaponType(e.WeaponType) == "ranged" ? " with ranged weapons" : " with melee weapons")}",
         TurnStartRestorePercent e => e.Hp != 0 ? $"heals {N(e.Hp)}% of max HP each turn" : $"restores {N(e.Mana)}% of max Mana each turn",
         BarrierPercent e => $"a barrier of {N(e.Amount)}% of max HP",
         TurnStartAp e => $"+{N(e.Amount)} AP each turn",
@@ -49,6 +52,12 @@ public static class EffectWords
 
     static string Restored(double amount, double percent, string what) =>
         amount == 0 ? $"{N(percent)}% of max {what}" : percent == 0 ? $"{N(amount)} {what}" : $"{N(amount)} {what} + {N(percent)}% of max {what}";
+
+    static string Attacks(IReadOnlyList<string> kinds) => kinds.Count == 1 ? kinds[0] : "weapon";
+
+    static string Attribute(string target) => AttributeKeys.All.Contains(target) ? EffectLabels.Capital(target) : target;
+
+    static string Defense(string target) => target == DefenseKeys.Evasion ? "Evasion" : "Armor";
 
     static string Signed(double value) => (value > 0 ? "+" : "−") + N(Math.Abs(value));
 
