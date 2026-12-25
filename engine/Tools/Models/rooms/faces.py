@@ -68,7 +68,7 @@ def eye(face, side, f):
     at = lambda x, z: (side * (ex + x), ez + z)                                         # noqa: E731
     tilt = f.get("tilt", 0.0)
     line = rgb(f.get("line", "#3a2226"))
-    if f.get("closed"):
+    if f.get("closed") or f.get("wink") == side:
         lid = curve([at(-wide, 0.0), at(-wide * 0.5, -high * 0.9), at(wide * 0.5, -high * 0.9), at(wide * 1.1, 0.001)])
         stroke(draw, lid, 0.0034, line)
         for k in (0.55, 0.85):
@@ -228,6 +228,31 @@ FACES = {
     "alchemist": dict(skin="#a8765a", shade="#774c44", hair="#d9d4d6", eye=(0.0345, 1.4790, 0.0160, 0.0096), colour=("#4a3426", "#b08a4e"),
         brow=(0, 0.0185, 0.0050, 0.0020), lid=0.0044, look=-0.0032, nose_size=1.10, cheek=("#b86a52", 0.34), smile=(0.0130, 0.0040), mouth=1.4195,
         lines=((0.056, 1.488, 0.066, 1.494), (0.057, 1.481, 0.068, 1.481), (0.030, 1.448, 0.036, 1.430)), cheek_x=0.043),
+}
+
+# The same people at another hour (GM6-164): what differs from the face above.
+FACES["stitcher-asleep"] = FACES["stitcher"] | dict(closed=True, open=0.0036, smile=(0.0080, 0.0010))
+FACES["shopboy-asleep"] = FACES["shopboy"] | dict(closed=True, open=0.0034, smile=(0.0085, 0.0016))
+FACES |= {
+    # The castle's guards after their watch: the sergeant grim, one eye narrowed; his comrade worn out.
+    "sergeant": dict(skin="#e9b48c", shade="#b27260", hair="#4a3632", eye=(0.0345, 1.4805, 0.0162, 0.0088), colour=("#3a3a30", "#8a8a64"),
+        brow=(0, 0.0165, 0.0030, 0.0070), lid=0.0046, look=0.0030, nose_size=1.35, cheek=("#d3765c", 0.44), smile=(0.0130, -0.0010), mouth=1.4190,
+        lines=((0.056, 1.488, 0.065, 1.492),)),
+    "guard": dict(skin="#f3cfae", shade="#cb9078", hair="#3a2e3a", eye=(0.0358, 1.4765, 0.0180, 0.0104), colour=("#3b2c24", "#8a6644"),
+        brow=(0, 0.0225, 0.0040, 0.0036), lid=0.0050, iris=0.66, look=0.0030, lashes=True, nose=1.4400, nose_size=0.85, mouth=1.4180,
+        smile=(0.0112, 0.0008), lips="#a8504a", cheek=("#e88f78", 0.42)),
+    # The captain at the spyglass: burnt by the sun, the eye that doesn't look shut.
+    "captain": dict(skin="#dd9f77", shade="#a5654f", hair="#a8763e", eye=(0.0345, 1.4810, 0.0162, 0.0096), colour=("#2f5a78", "#7fc0dc"),
+        brow=(0, 0.0175, 0.0055, 0.0040), lid=0.0044, wink=1, look=0.0, nose_size=1.30, cheek=("#cf6d50", 0.50), smile=(0.0145, 0.0044), mouth=1.4190,
+        lines=((0.056, 1.489, 0.066, 1.495), (0.057, 1.482, 0.067, 1.482))),
+    # The old master's apprentice: pale, all eyes behind her glasses.
+    "novice": dict(skin="#fbe0cb", shade="#e0a494", hair="#5c3e36", eye=(0.0368, 1.4745, 0.0184, 0.0150), colour=("#3c4a2c", "#8fae5c"),
+        brow=(0, 0.0275, 0.0055, 0.0038), lid=0.0042, iris=0.68, look=0.0, lashes=True, nose=1.4388, nose_size=0.72, mouth=1.4180,
+        smile=(0.0112, 0.0026), cheek=("#f29a90", 0.50)),
+    # The messenger: wind in his face, a gap of boredom, one brow up.
+    "messenger": dict(skin="#efc39c", shade="#c78a70", hair="#a8683a", eye=(0.0350, 1.4790, 0.0172, 0.0122), colour=("#3a5a34", "#86b45c"),
+        brow=(0, 0.0230, 0.0050, 0.0040), lid=0.0044, iris=0.64, look=0.0030, nose_size=1.0, cheek=("#e88a72", 0.48), smile=(0.0118, 0.0030),
+        mouth=1.4195, freckles=((0.026, 1.4580), (0.033, 1.4545), (0.040, 1.4580))),
 }
 
 

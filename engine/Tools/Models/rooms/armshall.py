@@ -33,6 +33,9 @@ WORK = ANVIL + Vector((0.02, -0.02, 0.875))
 COUNTER = (0.42, 3.05, 6.86, 7.50)
 HIGH = 0.98
 CANDLE = Vector((2.72, 7.10, HIGH))
+NIGHT_CANDLE = Vector((0.98, 7.06, HIGH))                         # by night before the helm the keeper polishes
+TUB = Vector((-2.22, 13.05, 0.0))                                 # where the quench stands when it is used
+REGION = "oak"
 LIGHTS = (Vector((-0.92, 8.7, 2.50)), Vector((1.42, 8.7, 2.50)))
 
 STONE = {"oak": ("#ccbda4", "#877a84", "#bcab91", "#7a6d78"), "sandstone": ("#efd3a0", "#ad8468", "#e0c08a", "#9d755c"),
@@ -126,7 +129,7 @@ def windows(room):
     del green
 
 
-def forge(room):
+def forge(room, hour):
     """The room behind the arch: a hearth of brick under a wide hood, the fire, the bellows' pipe, tools on the wall, the quench."""
     lime = M["forge-lime"]
     room.backing("forge-back", lambda x, z, out: Vector((x, FAR - out, z)), (-6.2, 0, -0.4, TOPMOST), [], lime)
@@ -190,7 +193,7 @@ def forge(room):
             block(s, (x, FAR - 0.13, 1.94), (0.17, 0.07, 0.075), mat=M.iron, bevel=0.012, tint=0.0)
     room.put(s)
     room.put(things.anvil(1), place(ANVIL.x, ANVIL.y, 0, turn=6))
-    room.put(things.barrel(0.72, 0.30, True, 4), place(-1.72, 15.2, 0))
+    room.put(things.barrel(0.72, 0.30, True, 4), place(*TUB) if hour == "night" else place(-1.72, 15.2, 0))
     room.put(things.bucket(2), place(-3.80, 14.15, 0, size=1.0))
     s = Shape("step", 1)                                                    # the sill of the arch
     block(s, ((ARCH[0] + ARCH[2]) / 2, WALL + 0.22, 0.02), (ARCH[2] - ARCH[0], 0.60, 0.05), mat=M.ashlar, bevel=0.012, tint=0.05)
@@ -267,7 +270,7 @@ def suits(room):
         room.put(sword.shape(Matrix.Translation(Vector((grip.x, grip.y, foot + sword.high.z))) @ place(turn=turn) @ Matrix.Rotation(math.pi, 4, "Y")))
 
 
-def counter(room):
+def counter(room, hour):
     x0, x1, y0, y1 = COUNTER
     wares.counter(room, x0, x1, y0, y1, HIGH, 5, front=M["dark-oak"], mat=M.wood)
     top = lambda x, y=y0 + 0.20, turn=0.0, z=HIGH: place(x, y, z, turn=turn)                                                              # noqa: E731
@@ -288,8 +291,9 @@ def counter(room):
     room.put(wares.open_book(0.34, 0.24, 1), top(2.18, y0 + 0.20, -6))
     room.put(wares.scales(0.30), top(0.70, y0 + 0.34, 8))
     dish, flame = things.candle()
-    room.put(dish, place(*CANDLE))
-    room.put(flame, place(*CANDLE), shadow=False)
+    at = NIGHT_CANDLE if hour == "night" else CANDLE
+    room.put(dish, place(*at))
+    room.put(flame, place(*at), shadow=False)
     s = Shape("coins", 1)
     for i, (dx, dy, n) in enumerate(((0, 0, 6), (0.045, 0.02, 4), (0.02, -0.04, 2), (0.09, -0.02, 3), (-0.05, -0.03, 1), (0.13, 0.03, 1))):
         for k in range(n):
@@ -364,11 +368,11 @@ def floor_things(room):
     room.put(s, here)
 
 
-def lamps(room):
+def lamps(room, hour):
     global SPOTS
     SPOTS = []
     for i, at in enumerate(LIGHTS):
-        SPOTS += masonry.chandelier(room, at.x, at.y, at.z, 0.42, 8, i)
+        SPOTS += masonry.chandelier(room, at.x, at.y, at.z, 0.42, 8, i, lit=hour != "night")        # by night the rings are out
     badge = masonry.sword_badge(-0.10, 0.02, 1.0, 38) + masonry.sword_badge(0.10, 0.02, 1.0, -38)
     anvil = [[(-0.27, 0.10), (0.20, 0.10), (0.20, 0.01), (0.07, -0.03), (0.06, -0.12), (0.16, -0.19), (-0.16, -0.19), (-0.06, -0.12), (-0.06, -0.03),
         (-0.15, 0.01)]]
@@ -388,7 +392,7 @@ def way(side, steep):
 SUNS = {"day": way(31, 22), "dusk": way(27, 10), "night": way(24, 27)}
 
 
-def lights():
+def lights(hour):
     for (x0, z0, x1, spring, rise), power in zip(LANCETS, (85, 120, 85)):
         stage.lamp("sky", "AREA", ((x0 + x1) / 2, WALL + 0.05, (z0 + spring + rise * 0.6) / 2), power, ((x0 + x1) / 2 - 1.2, 6.0, 0.7),
             shape="RECTANGLE",
@@ -398,13 +402,22 @@ def lights():
     stage.sun("moon", SUNS["night"], 3.2, 0.6)
     stage.lamp("fire", "POINT", FIRE + Vector((0.05, -0.35, 0.20)), 130, shadow_soft_size=0.12)
     stage.lamp("fire", "AREA", ((ARCH[0] + ARCH[2]) / 2 - 0.3, 13.0, 1.5), 60, (-1.4, 7.0, 0.4), shape="RECTANGLE", size=1.2, size_y=1.4)
-    stage.lamp("iron", "POINT", WORK + Vector((-0.02, -0.06, 0.12)), 12, shadow_soft_size=0.04)
-    for at in LIGHTS:
-        stage.lamp("lamp", "POINT", at + Vector((0, 0, -0.08)), 120, shadow_soft_size=0.22)
-    stage.lamp("lamp", "POINT", (-0.5, 4.6, 2.9), 130, shadow_soft_size=0.35)                    # a third ring, over the picture's edge
-    stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.24)), 12, shadow_soft_size=0.03)
-    # What the counter throws back into the keeper's face.
-    stage.lamp("lamp", "POINT", (1.20, 6.55, 1.62), 30, shadow_soft_size=0.30)
+    if hour == "night":
+        stage.lamp("iron", "POINT", TUB + Vector((0.15, -0.20, 1.05)), 12, shadow_soft_size=0.04)
+        stage.lamp("lamp", "POINT", NIGHT_CANDLE + Vector((0, -0.03, 0.24)), 60, shadow_soft_size=0.03)
+        stage.lamp("lamp", "POINT", (1.25, 6.60, 1.55), 22, shadow_soft_size=0.30)               # what the counter throws back into his face
+    else:
+        if hour == "day":
+            stage.lamp("iron", "POINT", WORK + Vector((-0.02, -0.06, 0.12)), 12, shadow_soft_size=0.04)
+        for at in LIGHTS:
+            stage.lamp("lamp", "POINT", at + Vector((0, 0, -0.08)), 120, shadow_soft_size=0.22)
+        stage.lamp("lamp", "POINT", (-0.5, 4.6, 2.9), 130, shadow_soft_size=0.35)                # a third ring, over the picture's edge
+        stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.24)), 12, shadow_soft_size=0.03)
+        # What the counter throws back into the keeper's face.
+        stage.lamp("lamp", "POINT", (1.20, 6.55, 1.62), 30, shadow_soft_size=0.30)
+        if hour == "dusk":                                                                       # the same for the two guards
+            for at, power in (((-0.45, 5.10, 1.75), 16), ((0.62, 6.30, 1.60), 14)):
+                stage.lamp("lamp", "POINT", at, power, shadow_soft_size=0.30)
     stage.lamp("fill", "AREA", (-0.6, 0.4, 2.6), 420, (0.0, 11.0, 1.4), shape="RECTANGLE", size=5.0, size_y=2.2)
 
 
@@ -424,36 +437,41 @@ def tones(region):
 
 
 def build(region="oak", people=True, hour="day"):
+    global REGION
+    REGION = region
     room = Room(region)
     tones(region)
     del country.panes[:]
     shell(room)
     windows(room)
-    forge(room)
+    forge(room, hour)
     hung_arms(room)
     suits(room)
-    counter(room)
-    lamps(room)
+    counter(room, hour)
+    lamps(room, hour)
     floor_things(room)
     if people:
         import armshall_people
         armshall_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
 def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     x, y, z = FIRE
-    candles = [[CANDLE.x, CANDLE.y, CANDLE.z + 0.21, 0.5]]
+    candle = NIGHT_CANDLE if hour == "night" else CANDLE
+    candles = [[candle.x, candle.y, candle.z + 0.21, 0.5]]
     rings = [[at.x, at.y, at.z, 1.0] for at in LIGHTS] + [[-0.5, 4.6, 2.9, 1.0]]
+    if hour == "night":
+        candles[0][3], rings = 1.0, []
     grid = [["#ff6f58", "#74acff", "#ffca45"], ["#74acff", "#fff2c8", "#74acff"], ["#ffca45", "#6a8cf0", "#ff6f58"],
         ["#74acff", "#fff2c8", "#74acff"],
         ["#ff6f58", "#ffca45", "#ff6f58"]]
     openings = [{"rect": [x0, z0, x1, spring + rise * 0.72], "sky": 0.7, "air": 1.0, "bars": {"x": [], "z": [0.33, 0.66], "wide": 0.03},
         "stain": grid,
         "much": 0.85} for x0, z0, x1, spring, rise in LANCETS]
-    return {"wall": WALL + 0.10, "sides": [LEFT - 0.2, RIGHT + 0.2], "openings": openings, "suns": {k: list(v) for k, v in SUNS.items()},
+    told = {"wall": WALL + 0.10, "sides": [LEFT - 0.2, RIGHT + 0.2], "openings": openings, "suns": {k: list(v) for k, v in SUNS.items()},
         "lights": {"fire": {"at": [[x, y - 0.35, z + 0.20, 1.0], [-2.4, 13.0, 1.5, 0.30]], "size": 1.3, "power": 1.5},
             "iron": {"at": [[*WORK, 1.0]], "size": 0.5, "power": 1.3}, "lamp": {"at": rings + candles, "size": 0.80, "power": 1.7}},
         "halos": [[*p, 0.30, 0.42, "#ffb85c"] for p in SPOTS] + [[*candles[0][:3], 0.6, 0.7, "#ffb85c"], [x, y - 0.4, z + 0.2, 1.6, 0.9, "#ff9a45"],
@@ -461,3 +479,12 @@ def facts(hour="day"):
         "work": list(WORK), "motes": [[x, y - 0.3, z + 0.1, 26, 70, 22, None]], "dust": [360, 120, 1240, 760],
         "hours": {"day": {"light": {"fire": ["#ff9a45", 0.80]}}, "night": {"air": ["#a9c0ff", 0.26]}},
         "moon": [-50, -50, 1.0], "stars": [-20, -20, -10, -10], "clouds": [], "panes": []}
+    if hour != "day":                                                     # no iron on the anvil: its glow and its sparks belong to the day
+        del told["work"], told["halos"][-1], told["lights"]["iron"]
+    if hour == "night":
+        dip = TUB + Vector((0.10, -0.10, 0.80))
+        told["lights"]["iron"] = {"at": [[*dip, 1.0]], "size": 0.5, "power": 1.3}
+        told["halos"].append([*dip, 0.9, 0.9, "#ffb85c"])
+        told["steam"] = [{"at": [TUB.x, TUB.y - 0.32, 0.74], "high": 200, "wide": 36, "turn": 0.5, "much": 1.05, "tint": "#fff1e0",
+            "night": "#ffcf9c", "glow": 1.5}]
+    return told
