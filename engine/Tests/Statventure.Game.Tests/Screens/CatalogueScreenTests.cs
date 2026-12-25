@@ -339,6 +339,8 @@ public class CatalogueScreenTests
         Assert.Equal(expected.Take(23).Concat(expected.Skip(35).Take(37).Where(id => id.StartsWith("weapon-", StringComparison.Ordinal))),
             t.Views.Calls.Where(c => c.StartsWith("still ", StringComparison.Ordinal)).Select(c => c[6..]));
         Assert.Equal(shown - 313 + 48, t.Views.Shown.Count);
+        // The new ones first (the last still gone, what was drawn would go too).
+        Assert.StartsWith("still ", t.Views.Calls[0]);
 
         // At another level the forge rows' samples are made at it (kept by level as well as by type). At Level 60 a piece has
         // two rune slots, which the draws of 0.5 leave empty with the old forge rows' fill chance of 0.3.
@@ -347,6 +349,11 @@ public class CatalogueScreenTests
         t.Filter("weapon");
         Assert.Equal(forge.WeaponIds.Select(type => forge.Encode(forge.Generate(new ForgeWeaponOptions { Type = type, Level = 60, Source = "loot", RuneFillChance = 0.3 }, Half))),
             t.Views.Calls.Where(c => c.StartsWith("still ", StringComparison.Ordinal)).Select(c => c[6..]).Take(23));
+
+        // Closed, it keeps none.
+        var pack = t.Views.Shown.Count - 48;
+        t.H.Ui.Windows.Close(t.Screen.Layer);
+        Assert.Equal(pack, t.Views.Shown.Count);
     }
 
     [Fact]

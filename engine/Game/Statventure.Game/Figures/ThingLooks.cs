@@ -2,6 +2,7 @@ using System.Numerics;
 using Statventure.Core;
 using Statventure.Game.Data.Things;
 using Statventure.Packs;
+using Statventure.Records;
 using Statventure.Render3D;
 
 namespace Statventure.Game.Figures;
@@ -23,21 +24,28 @@ public static class ThingLooks
 
     public static string PathOf(string name) => $"{Folder}{name}/look";
 
-    /// <summary>The look of <paramref name="name"/> in <paramref name="data"/>; null when there is none, or it can't be read (logged).</summary>
+    /// <summary>The look of <paramref name="name"/> in <paramref name="data"/>; null when there is none, or it can't be used (logged): not readable, or against its own rules, as a colour that is none.</summary>
     public static ThingLook? Of(VirtualFileSystem data, string name)
     {
         var path = PathOf(name);
-        if (!data.Exists(path))
+        // (An item's id may have in it what no path may.)
+        if (!PackPath.IsValid(path) || !data.Exists(path))
             return null;
+        string why;
         try
         {
-            return data.Load<ThingLook>(path);
+            var look = data.Load<ThingLook>(path);
+            // A mod's needn't have been through the mod check.
+            if (RecordChecks.Check(look).FirstOrDefault() is not { } wrong)
+                return look;
+            why = wrong.ToString();
         }
         catch (DataFileException problem)
         {
-            Log.Warning("Items", $"{path} can't be read ({problem.Message}): its box stays empty");
-            return null;
+            why = problem.Message;
         }
+        Log.Warning("Items", $"{path} can't be used ({why}): its box stays empty");
+        return null;
     }
 
     /// <summary>The look's colours as its model takes them.</summary>

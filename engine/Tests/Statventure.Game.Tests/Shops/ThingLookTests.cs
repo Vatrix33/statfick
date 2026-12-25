@@ -86,6 +86,28 @@ public class ThingLookTests
         });
     }
 
+    /// <summary>A mod's look with a colour that is none is none itself, said in the log; and an id that can be no path has none.</summary>
+    [Fact]
+    public void ALookThatCantBeUsedIsNone()
+    {
+        const string wrong = "consumable-of-a-mod";
+        var look = new ThingLook { Model = "models/things/anvil/model" };
+        foreach (var (named, broken) in new[]
+        {
+            ("red", look with { Brew = "red" }),
+            ("green", look with { Tones = new Dictionary<string, ThingTone> { ["cork"] = new() { Lit = "green" } } }),
+            ("#1122334455", look with { Tones = new Dictionary<string, ThingTone> { ["cork"] = new() { Shine = "#1122334455" } } }),
+        })
+        {
+            using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object> { [ThingLooks.PathOf(wrong)] = broken });
+            ThingLook? got = look;
+            var log = GameTesting.CaptureLog(() => got = ThingLooks.Of(data.Data, wrong));
+            Assert.Null(got);
+            Assert.Contains(log, line => line.Contains(wrong, StringComparison.Ordinal) && line.Contains($"\"{named}\" isn't a colour", StringComparison.Ordinal));
+        }
+        Assert.All(new[] { "Big One", "", "a/../b" }, id => Assert.Null(ThingLooks.Of(Data, id)));
+    }
+
     /// <summary>What a look can't say is said in words: a colour that is none, wherever it stands.</summary>
     [Theory]
     [InlineData("red", "#ffffff", "#ffffff", "red")]

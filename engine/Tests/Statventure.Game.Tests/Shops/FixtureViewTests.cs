@@ -163,6 +163,60 @@ public class FixtureViewTests(GpuFixture gpu) : IDisposable
         Assert.Empty(shop.In(shop.Pot, [.. Three.Select(Herb), Health]));
     }
 
+    /// <summary>Movements switched off in the middle of one: the pot shows at once what stands still for it, and the hammer goes.</summary>
+    [Fact]
+    public void AMovementEndsWhereNothingMayMoveAnyMore()
+    {
+        using (var shop = Brewing(Health))
+        {
+            shop.Put(Three);
+            shop.W.Press("[data-cauldron-brew]");
+            shop.Play(0.3);
+            string[] all = [.. Three.Select(Herb), Health];
+            Assert.DoesNotContain(Health, shop.In(shop.Pot, all));
+            shop.Unmoved = true;
+            Assert.Equal([Health], shop.In(shop.Pot, all));
+            var drawn = shop.Pot.View.RenderCount;
+            shop.Play(0.5);
+            Assert.Equal(drawn, shop.Pot.View.RenderCount);
+            shop.Play(0.5);
+            Assert.Empty(shop.In(shop.Pot, all));
+        }
+        using (var shop = Reforging())
+        {
+            shop.W.Lay(ShopWindow.Dagger);
+            Reforge(shop);
+            shop.Play(0.2);
+            Assert.NotEmpty(shop.In(shop.Anvil, ThingLooks.Hammer));
+            shop.Unmoved = true;
+            Assert.Empty(shop.In(shop.Anvil, ThingLooks.Hammer, ThingLooks.Spark));
+        }
+    }
+
+    /// <summary>A mod's model without a point, or its look with a colour that is none, isn't seen, and nothing else is the worse for it.</summary>
+    [Fact]
+    public void WhatCantBeDrawnIsNotSeen()
+    {
+        const string empty = "ingredient-empty", red = "ingredient-red";
+        using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object>
+        {
+            [ThingLooks.PathOf(empty)] = new ThingLook { Model = "models/things/empty/model" }, [ThingLooks.PathOf(red)] = new ThingLook { Model = "models/things/anvil/model", Brew = "red" },
+            ["models/things/empty/model"] = new ModelData { Nodes = [], Meshes = [], Materials = [], Skins = [], Roots = [] },
+        });
+        using var shop = new LiveShop(gpu.Device, data.Data);
+        shop.W.OpenApothecary("brewing");
+        string[] all = [ThingLooks.Cauldron, ThingLooks.Fire, Mint];
+        var log = GameTesting.CaptureLog(() =>
+        {
+            shop.Pot.Show(new PotContents([empty, red, Mint]));
+            Assert.Equal(all, shop.In(shop.Pot, all));
+        });
+        Assert.All(new[] { empty, red }, id => Assert.Contains(log, line => line.Contains(id, StringComparison.Ordinal)));
+        shop.W.H.Key("Escape", "Escape");
+        shop.Play(0.1);
+        Assert.Equal(0, shop.Pictures.Items.Pictures.Shelf.Rented);
+    }
+
     /// <summary>What a mod adds without a look takes part without being seen: it leaves the water as it is, and what it makes doesn't come up.</summary>
     [Fact]
     public void WhatHasNoLookIsNotSeen()
