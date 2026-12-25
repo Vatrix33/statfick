@@ -4,7 +4,7 @@ import math
 
 from mathutils import Matrix, Vector
 
-from people import Pose
+from people import Pose, lifted
 
 
 class LowHead(Pose):
@@ -104,7 +104,8 @@ class Actor:
         """The figure moved until one of its eyes ("L", "R") lies at a place while it looks at another (at a spyglass); after `body`, before the
         hands: he shifts on the floor and bends or stretches his knees."""
         joint, size = self.person.joints["neck1"], self.person.head_size
-        eye = Vector((0.036 if side == "L" else -0.036, -0.088, 1.481))
+        head = self.person.head
+        eye = lifted(((1 if side == "L" else -1) * 0.0345 * head.K, -0.100 * head.K, head.CH + (1.481 - 1.392) * head.K))
         eye = joint + (eye - joint) * size
         for _ in range(8):
             self.look(looking, tilt)

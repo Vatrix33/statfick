@@ -12,9 +12,9 @@ import kit
 import laboratory
 import people
 from acting import Actor
-from emporium_people import ring_of
+from emporium_people import parted, ring_of
 from kit import Shape, X, Y, Z, ellipsoid, kit2, lathe, oval, place, smoothstep, sweep, tube
-from people import SLEEVE, Person, Pose, body_folds
+from people import SLEEVE, Person, Pose, body_folds, lifted
 from tones import M, add
 
 weights = people.skeleton
@@ -60,8 +60,9 @@ def stars(p, mesh, size, spots, tones):
     p.creases(mesh, size, marks, tones, out=0.004)
 
 
-def master(left="open", right="open"):
-    """The old master: tall, thin and dark, white hair, a short white beard, a robe of wine-red wool with silver stars."""
+def master(left="open", right="open", neat=True):
+    """The old master: tall, thin and dark, white hair, a short white beard, a robe of wine-red wool with silver stars. `neat`: the robe runs up to
+    its braid; without it the robe's edge is in steps beside it, as in the picture of the night that was kept."""
     p = Person("man", "slender", ("#a8765a", "#6c4440", "#8a5c4c"), "alchemist", 1.07)
     robe, robe_ = p.cloth("master-robe", "#a8404f", "#642440")
     inner, inner_ = p.cloth("master-inner", "#d9dff0", "#8f95bc")
@@ -75,9 +76,12 @@ def master(left="open", right="open"):
     long_ = body.torso_shell("robe", 0.93, 1.345, 0.024, 40, count=72)
     gap = lambda i: ((i // 72) - 14) * 0.26                                       # noqa: E731, how far the robe stands open on this row
     front = {i for i in range(len(long_.f)) if i // 72 >= 14 and (i % 72 < 2 + gap(i) or i % 72 > 69 - gap(i))}
-    long_.m = [m for i, m in enumerate(long_.m) if i not in front]
-    long_.f = [f for i, f in enumerate(long_.f) if i not in front]
+    if not neat:
+        long_.m = [m for i, m in enumerate(long_.m) if i not in front]
+        long_.f = [f for i, f in enumerate(long_.f) if i not in front]
     p.add(long_, robe, weights.trunk_weights)
+    if neat:
+        parted(long_, 72, lambda t: smoothstep(1.00, 1.03, 0.93 + 0.415 * t) * (2 + max(0.0, 5.2 * (1 - 13 * (0.405 - 0.415 * t) / 0.32 / 9))))
     p.creases(long_, 72, body_folds(0.16, 1.0, 0.011), robe_)
     stars(p, long_, 72, ((0.10, 0.80), (0.17, 0.52), (0.08, 0.50), (0.90, 0.74), (0.83, 0.50), (0.93, 0.44), (0.24, 0.78), (0.76, 0.80),
         (0.30, 0.45), (0.70, 0.42)),
@@ -111,7 +115,7 @@ def master(left="open", right="open"):
 
 def dropping(room):
     """By night the master lets one drop fall from a glass rod into a flask."""
-    p = master()
+    p = master(neat=False)
     at = Vector((1.60, 7.78, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-22), 4, "Z")
     to = room_matrix.inverted()
@@ -179,8 +183,8 @@ def pounding(room):
     foot = laboratory.MORTAR + Z * 0.070
     top = foot + Vector((0.050, 0.035, 0.400))
     stick = (top - foot).normalized()
-    her = Actor(p, (1.40, 7.62, 0.10), -2)
-    her.body(hips=(0, 0, 0), hip=(3, 0, 0), trunk=(12, 0, 0), chest=(6, 0, 0), collar_L=(16, 16), collar_R=(12, 16))
+    her = Actor(p, (1.40, 7.47, 0.10), -2)
+    her.body(hips=(0, 0, 0), hip=(4, 0, 0), trunk=(13, 0, 0), chest=(7, 0, 0), collar_L=(16, 18), collar_R=(12, 20))
     her.grip("R", foot + stick * 0.265, (-0.9, 0.3, -0.4), (0.45, -0.85, -0.10), stick, -1)
     her.grip("L", foot + stick * 0.355, (0.9, 0.3, -0.3), (-0.45, -0.85, -0.10), stick)
     her.look(foot + Z * 0.10, 4)
@@ -198,7 +202,7 @@ def teaching(room):
     him = Actor(p, (2.02, 7.76, 0), -34)
     m = laboratory.MORTAR
     him.body(hips=(0, 0, 0), hip=(2, 0, 0), trunk=(8, -4, 0), chest=(4, -4, 0), collar_L=(8, 6), collar_R=(6, 14))
-    him.hand("R", m + Vector((0.350, 0.080, 0.370)), (-0.3, 0.5, -1.0), (-0.86, -0.30, -0.10), (-0.10, -0.15, -0.95))
+    him.hand("R", m + Vector((0.345, 0.060, 0.345)), (-0.3, 0.5, -1.0), (-0.90, -0.10, 0.05), (-0.05, -0.72, 0.70))
     him.hand("L", (2.36, 7.36, 1.475), (0.8, 0.3, -0.9), (0.06, -0.10, 1.0), (-0.75, -0.60, 0.0))
     him.look(m + Vector((-0.02, 0.10, 0.22)), -5)
     him.put(room, "alchemist")
@@ -235,11 +239,15 @@ def messenger(room):
         cape.v[i] = Vector((v[0] * (1 + 0.42 * t ** 0.8), v[1] * (1 + 0.36 * t), v[2] - 0.010 * math.cos(6 * math.atan2(v[0], -v[1])) * t))
     p.add(cape, yellow, lambda q: weights.trunk_weights(q))
     p.creases(cape, 72, body_folds(0.0, 0.9, 0.012), yellow_)
-    strap, path = kit2.MB("strap"), []
-    for k in range(37):
-        i = round(180 * k / 36) % 180
-        z = 1.160 + 0.170 * math.cos(math.radians(2 * i) - 0.62)
-        path.append(Vector(body.torso_ring(z, 0.040 + 0.030 * smoothstep(1.16, 1.28, z), 180)[i]))
+    clasp = kit2.MB("clasp")                                                     # what holds the cape before his throat
+    q = Vector(body.torso_ring(1.318, 0.046, 180)[0])
+    ellipsoid(clasp, q, X * 0.020, Y * 0.009, Z * 0.020, 0, 16, 8)
+    p.add(clasp, red, weights.trunk_weights)
+    def strapped(i):                                                             # the bag's strap: from his right shoulder to his left hip
+        z = 1.170 + 0.170 * math.cos(math.radians(2 * i) + 1.25)
+        out = 0.044 + 0.080 * max(0.0, 1.352 - z) / 0.202 * smoothstep(1.09, 1.15, z)          # over the cape, that widens to its hem
+        return Vector(body.torso_ring(z, out, 180)[i % 180])
+    strap, path = kit2.MB("strap"), [strapped(round(180 * k / 36)) for k in range(37)]
     sweep(strap, path, [Z.cross((path[(k + 1) % 36] - path[k % 36]).normalized()).normalized() for k in range(37)], lambda i: oval(0.005, 0.016, 8))
     p.add(strap, leather, weights.trunk_weights)
     study = people.study("man_head")
@@ -250,7 +258,7 @@ def messenger(room):
     for i in range(9):
         t = i / 8
         rows.append(cap.add([H(7.5 * k, (0.170 - 0.052 * smoothstep(40, 170, abs((7.5 * k + 180) % 360 - 180))) * (1 - t) + 0.226 * t,
-            0.032 + 0.026 * math.sin(math.pi * min(1, t * 1.25)) + 0.014 * t * math.sin(math.radians(7.5 * k)))[0] for k in range(48)]))
+            0.037 + 0.026 * math.sin(math.pi * min(1, t * 1.25)) + 0.014 * t * math.sin(math.radians(7.5 * k)))[0] for k in range(48)]))
     for i, (a, b) in enumerate(zip(rows, rows[1:])):
         cap.bridge(a, b, 1 if i == 0 else 0)
     cap.fan(rows[-1], H(0, 0.228, 0.046)[0] * 0.5 + H(180, 0.228, 0.046)[0] * 0.5)
@@ -260,14 +268,15 @@ def messenger(room):
     line = [root, root + Vector((0.020, 0.030, 0.070)), root + Vector((0.038, 0.090, 0.130)), root + Vector((0.040, 0.165, 0.140))]
     hair.lock(feather, [(q, Vector((1, -0.2, 0.2)).normalized()) for q in line], 0.046, 0.007, rings=24, taper=0.55, root=0.25)
     p.add(feather, red, "head")
-    him = Actor(p, (0.22, 6.42, 0), 24)
+    him = Actor(p, (0.22, 6.42, 0), 20, short=0.008)
     turn_ = him.matrix.to_3x3()
     letter = Vector((0.485, 6.045, 1.245))
     him.body(hips=(-0.022, 0, -0.006), hip=(0, 0, 4), trunk=(0, 0, -5), chest=(-1, 0, -1), collar_L=(2, 10), collar_R=(2, 6))
-    him.grip("L", letter + Vector((-0.015, 0.045, -0.075)), (0.7, 0.4, -0.9), (-0.25, -0.35, 0.85), (0.10, -0.50, 0.30))
-    him.grip("R", him.matrix @ Vector((-0.085, -0.195, 1.180)), turn_ @ Vector((-0.8, 0.3, -0.7)), turn_ @ Vector((0.55, 0.05, 0.80)),
-        turn_ @ Vector((0.72, 0.0, -0.62)))
-    him.look((1.45, 6.95, 1.36), 5)
+    him.grip("L", letter + Vector((-0.012, 0.012, -0.082)), (0.7, 0.4, -0.9), (-0.85, -0.40, 0.25), (0.16, -0.10, 1.0))
+    a, b = lifted(strapped(170)) * p.size, lifted(strapped(176)) * p.size
+    him.grip("R", him.matrix @ (a.lerp(b, 0.5) + Vector((0, -0.012, 0))), turn_ @ Vector((-0.8, 0.3, -0.9)), turn_ @ Vector((0.70, 0.10, 0.70)),
+        turn_ @ (a - b))
+    him.look((1.05, 5.72, 1.56), 4)
     him.put(room, "messenger")
     # The letter with its seal; the bag on his hip.
     s = Shape("letter", 1)
@@ -362,14 +371,14 @@ def reading(room):
     """At dusk the master reads to her out of a great book that lies on his arm, a finger raised where she must take care."""
     p = master("open", "point")
     him = Actor(p, (0.72, 6.52, 0), -26)
-    c = him.matrix @ Vector((0.045, -0.345, 1.115))                                       # the book's middle, before his breast
+    c = him.matrix @ Vector((0.045, -0.365, 1.135))                                       # the book's middle, before his breast
     turn_ = him.matrix.to_3x3()
     him.body(hips=(0, 0, 0), hip=(1, 0, 0), trunk=(5, 0, 0), chest=(3, 0, 0), collar_L=(4, 14), collar_R=(6, 8))
     him.hand("L", c + turn_ @ Vector((0.095, 0.075, -0.075)), turn_ @ Vector((0.9, 0.3, -0.6)), turn_ @ Vector((-0.75, -0.55, 0.20)),
         turn_ @ Vector((-0.10, 0.35, 0.92)))
     him.hand("R", him.matrix @ Vector((-0.300, -0.235, 1.395)), turn_ @ Vector((-0.8, 0.3, -0.9)), turn_ @ Vector((-0.05, -0.12, 1.0)),
-        turn_ @ Vector((0.55, -0.80, 0.0)))
-    him.look(c + turn_ @ Vector((-0.03, 0.02, 0.03)), 3)
+        turn_ @ Vector((0.90, -0.40, 0.0)))
+    him.look(c + turn_ @ Vector((-0.05, -0.30, 0.20)), 4)
     him.put(room, "alchemist")
     room.put(great_book(), Matrix.Translation(c) @ turn_.to_4x4() @ place(tip=30))
 

@@ -395,7 +395,7 @@ GLASS_AT = Vector((-1.4512, 6.90, 0.0))
 
 def spyglass_stands(hour):
     """How the spyglass is set: (its turn, how much higher than at dusk, how far from upright): by day drawn up for the captain's eye."""
-    return (-10, 0.470, 81) if hour == "day" else (24, 0.0, 66)
+    return {"day": (-10, 0.470, 81), "dusk": (24, 0.0, 66), "night": (125, 0.0, 66)}[hour]
 
 
 def eyepiece(hour):

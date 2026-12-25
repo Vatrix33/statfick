@@ -311,7 +311,9 @@ def battered_shield(name, seed, dents, claws=(), bent=(), arrow=None, high=0.68)
     def sprung(c, r):                                              # where the paint has sprung off
         def field(u, v):
             q = plain(u, v)
-            return math.hypot(q.x - c.x, q.z - c.z) - r * 0.42 * (1 + 0.25 * math.sin(5 * math.atan2(q.z - c.z, q.x - c.x) + seed))
+            a = math.atan2(q.z - c.z, q.x - c.x)
+            return math.hypot(q.x - c.x, q.z - c.z) - r * 0.44 * (1 + 0.16 * math.sin(2 * a + seed) + 0.13 * math.sin(3 * a + 2 * seed)
+                + 0.09 * math.sin(7 * a + seed))
         return field
     s.part(0.0, smooth=True)
     for j in range(rows):
@@ -384,12 +386,12 @@ def guard(sex, face, skin, size, left, right):
     gold, belt = add("guard-gold", "#ecc458", "#a4733a", figure=1.0), add("guard-belt", "#6d4635", "#3c2729", figure=1.0)
     p.arms(left, right)
     arms.wear(p, suit, () if sex == "man" else ("coif",))
-    chest = p.trunk(tabard, 0.965, 1.318, 0.047, 32, "tabard")
+    chest = p.trunk(tabard, 0.965, 1.318, 0.053, 32, "tabard")
     p.creases(chest, 72, body_folds(0.12, 1.0, 0.010), tabard_)
-    skirt = p.hang(tabard, 1.000, 0.54, lambda t: 0.042 + 0.055 * t, folds=7, depth=0.014, rows=20, edge=gold, count=98)
+    skirt = p.hang(tabard, 1.000, 0.54, lambda t: 0.048 + 0.052 * t, folds=7, depth=0.014, rows=20, edge=gold, count=98)
     p.creases(skirt, 98, skirt_folds(7, 0.014), tabard_)
-    p.trunk(belt, 0.985, 1.016, 0.056, 4, "belt")
-    p.trunk(gold, 1.306, 1.322, 0.050, 3, "neck")
+    p.trunk(belt, 0.985, 1.016, 0.062, 4, "belt")
+    p.trunk(gold, 1.306, 1.322, 0.056, 3, "neck")
     return p
 
 
@@ -439,7 +441,7 @@ def tired_guard(room):
     for a, b in zip(rows, rows[1:]):
         band.bridge(a, b)
     p.add(band, linen, "head")
-    her = Actor(p, (-0.62, 6.45, 0), 14)
+    her = Actor(p, (-0.62, 6.45, 0), 14, short=0.014)
     middle = Vector((-0.36, 6.05, 1.02))
     foot, point = Vector((-0.96, 6.18, 0.0)), Vector((-0.92, 6.26, 2.12))
     stick = (point - foot).normalized()
@@ -523,7 +525,7 @@ def polishing(room):
     c = Vector((1.38, 7.36, armshall.HIGH + 0.186))                                          # the helm's middle: it stands on the counter
     him.body(hips=(0, -0.02, 0), hip=(5, 0, 0), trunk=(15, -2, 0), chest=(8, -2, 0), collar_L=(4, 14), collar_R=(10, 16))
     him.hand("L", c + Vector((0.215, 0.115, 0.060)), (0.9, 0.3, -0.4), (-0.55, -0.80, -0.12), (-0.85, 0.35, -0.35))
-    him.hand("R", c + Vector((-0.155, 0.095, 0.178)), (-0.9, 0.3, -0.1), (0.62, -0.66, -0.28), (0.25, -0.10, -0.96))
+    him.hand("R", c + Vector((-0.140, 0.100, 0.216)), (-0.9, 0.3, 0.2), (0.60, -0.60, -0.53), (0.45, -0.15, -0.88))
     him.look(c + Vector((-0.04, 0, 0.10)), 4)
     him.put(room, "weaponsmith")
     keepers_step(room, at)

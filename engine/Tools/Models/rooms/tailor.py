@@ -219,13 +219,13 @@ def table():
     return goods.good("fixtures", "tailor-table").shape(place(*TABLE) @ Matrix.Rotation(math.radians(-3), 4, "Z") @ Matrix.Scale(UNIT / 0.05, 4))
 
 
-def bolt_on_the_table():
-    """Points on the crimson bolt that lies on the table, in the room, close enough for a cloth to lie on (acting.Ground)."""
+def bolts_on_the_table():
+    """Points on the bolts that lie at the table's back, in the room, close enough for a cloth to lie on them (acting.Ground)."""
     s, points = table(), []
     v = [Vector(p) for p in s.v]
     for f in s.f:
         q = [v[i] for i in f]
-        if all(1.02 < p.x < 1.95 and p.y > 5.04 and p.z > TOP + 0.05 for p in q) and max(p.z for p in q) < TOP + 0.45:
+        if all(p.y > 5.10 and p.z > TOP + 0.010 for p in q):
             for a, b in zip(q, q[1:] + q[:1]):
                 n = max(1, round((b - a).length / 0.02))
                 points += [a.lerp(b, k / n) for k in range(n)]

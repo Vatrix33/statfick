@@ -424,9 +424,8 @@ def captain(room):
     p.along_arm(linen, 0.86, 0.945, 0.014, lambda t: 0.012 * t)
     open_ = lambda k: 6 + 5 * smoothstep(12, 34, k)                                                                                    # noqa: E731
     shell = body.torso_shell("coat", 0.93, 1.346, 0.028, 40, count=72)
-    cut = {i for i in range(len(shell.f)) if min(i % 72, 71 - i % 72) < open_(i // 72)}
-    shell.m, shell.f = [m for i, m in enumerate(shell.m) if i not in cut], [f for i, f in enumerate(shell.f) if i not in cut]
     p.add(shell, coat, weights.trunk_weights)
+    parted(shell, 72, lambda t: open_(40 * t))
     p.creases(shell, 72, body_folds(0.14, 1.0, 0.011), coat_)
     skirts = p.hang(coat, 0.985, 0.42, lambda t: 0.034 + 0.125 * t ** 0.9, folds=7, depth=0.020, rows=26, edge=gold, count=108)
     parted(skirts, 108, lambda t: 10 + 8 * t)
@@ -489,8 +488,8 @@ def captain(room):
     him.body(hips=(0, 0, 0), hip=(4, 0, 0), trunk=(11, -10, 0), chest=(6, -8, 0), collar_L=(18, 18), collar_R=(2, -8))
     him.bring("R", eye - way * 0.012, eye + way * 3.0)
     him.grip("L", eye + way * 0.24 + Vector((0, 0, -0.012)), side * 0.6 - Z, side * -0.5 + Z * 0.8 + flat_way * 0.3, way)
-    hip = him.matrix @ Vector((-0.205, -0.050, 1.075))
-    him.hand("R", hip, side * -0.9 - flat_way * 0.45, flat_way * 0.75 + side * 0.35 - Z * 0.35, side * 0.55 - Z * 0.6 + flat_way * -0.2)
+    hip = him.matrix @ (Vector((-0.262, 0.000, 1.085)) + him.given["hips"])
+    him.hand("R", hip, side * -0.9 - flat_way * 0.45, flat_way * 0.70 + side * 0.18 - Z * 0.50, side * 0.95 - Z * 0.2 + flat_way * -0.1)
     him.put(room, "captain")
 
 
@@ -499,7 +498,7 @@ def watching(room):
     p = merchant()
     him = Actor(p, (-0.62, 8.06, 0), -26)
     him.body(hips=(0, 0, 0), hip=(3, 0, 2), trunk=(9, -2, 2), chest=(4, -2, 0), collar_L=(10, 8), collar_R=(4, 10))
-    him.hand("L", (-0.30, 7.50, 1.022), (0.8, 0.4, 0.2), (-0.35, -0.93, 0.0), (0.05, 0.0, -1.0))
+    him.hand("L", (-0.32, 7.50, 1.012), (0.8, 0.4, 0.2), (-0.35, -0.93, 0.0), (0.05, 0.0, -1.0))
     him.hand("R", (-1.08, 7.50, 1.335), (-0.6, 0.5, -0.8), (-0.88, -0.35, 0.10), (-0.10, -0.35, 0.93))
     him.look((-1.95, 6.80, 1.50), -4)
     him.put(room, "merchant")
@@ -512,7 +511,7 @@ def carrying(room):
     turn_ = him.matrix.to_3x3()
     him.body(hips=(0, 0, -0.016), hip=(1, 0, 0), trunk=(5, 4, -7), chest=(2, 3, -4), collar_L=(16, 6), collar_R=(-4, 4))
     box = him.matrix @ Vector((0.215, 0.010, 1.545))                                        # the shoulder's crate: its middle
-    him.hand("L", box + turn_ @ Vector((0.176, -0.100, 0.000)), turn_ @ Vector((0.9, -0.5, -0.5)), turn_ @ Vector((-0.45, -0.10, 0.88)),
+    him.hand("L", box + turn_ @ Vector((0.188, -0.108, -0.010)), turn_ @ Vector((0.9, -0.5, -0.5)), turn_ @ Vector((-0.45, -0.10, 0.88)),
         turn_ @ Vector((-0.95, 0.15, -0.20)))
     low = him.matrix @ Vector((-0.330, -0.030, 1.010))                                      # the arm's: its middle
     him.hand("R", low + turn_ @ Vector((-0.110, -0.110, -0.105)), turn_ @ Vector((-0.8, 0.7, -0.2)), turn_ @ Vector((0.55, -0.55, -0.30)),
@@ -534,7 +533,7 @@ def writing(room):
     him.body(hips=(0, 0, 0), hip=(4, 0, 0), trunk=(14, 0, 0), chest=(7, 0, 0), collar_L=(12, 14), collar_R=(6, 16))
     nib = Vector((-0.965, 7.200, emporium.HIGH + 0.050))
     him.hand("R", nib + Vector((-0.050, 0.110, 0.060)), (-0.9, 0.3, -0.3), (0.25, -0.85, -0.38), (0.55, 0.25, -0.75))
-    him.hand("L", (-0.60, 7.38, emporium.HIGH + 0.060), (0.9, 0.3, -0.1), (-0.72, -0.62, -0.10), (0.05, -0.12, -0.98))
+    him.hand("L", (-0.61, 7.50, emporium.HIGH + 0.030), (0.9, 0.3, -0.1), (-0.78, -0.62, 0.02), (0.02, -0.02, -1.0))
     him.look(nib + Vector((0.03, 0, 0)), -4)
     him.put(room, "merchant")
     held = him.held("R").translation
@@ -577,13 +576,13 @@ def asleep_on_the_crates(room):
     him.given |= {"hand.R": ((-0.105, -0.235, 1.165), (-0.35, -0.7, -1.0), (0.10, 0.45, 0.88), (0.85, 0.40, -0.20)),
         "hand.L": ((-0.060, -0.320, 0.950), (0.8, -0.2, -0.6), (-0.55, -0.70, 0.35), (-0.80, 0.50, -0.20)),
         "foot.L": ((0.030, 0.040, 0.345), (0.10, -1, 0), 6), "foot.R": ((-0.060, 0.100, 0.310), (-0.05, -1, 0), -6)}
-    him.face(14, 4, 7)
+    him.face(10, 4, -4)
     him.put(room, "shopboy")
     s = Shape("pillow-sack", 3)                                                               # his pillow
     linen = add("pillow-sack", "#dcc49a", "#94785f")
     c = him.matrix @ (him.bones["head"][2] * p.size + Vector((-0.115, 0.0, 0.110)))
     s.part(0.0, smooth=True)
-    ellipsoid(s, Vector((c.x - 0.02, c.y, top + 0.045)), Vector((0.21, 0.0, 0.0)), Y * 0.17, Z * 0.052, linen, 30, 14)
+    ellipsoid(s, Vector((c.x - 0.02, c.y, top + 0.058)), Vector((0.20, 0.0, 0.0)), Y * 0.17, Z * 0.066, linen, 30, 14)
     room.put(s)
     rug(room, x0, y, top, him)
 
@@ -595,8 +594,8 @@ def rug(room, x0, y0, top, him):
     cols, rows, grid = 56, 58, []
     for j in range(rows + 1):
         y = y0 + 0.250 - 0.62 * j / rows
-        edge = max(0.0, (y0 - 0.272) - y)                                                     # beyond the crates' edge: down
-        grid.append([Vector((a + (b - a) * i / cols, y if edge == 0 else y0 - 0.288 - 0.06 * edge - 0.010 * math.sin(i / 3.4),
+        edge = max(0.0, (y0 - 0.296) - y)                                                     # beyond the crates' edge: down
+        grid.append([Vector((a + (b - a) * i / cols, y if edge == 0 else y0 - 0.314 - 0.06 * edge - 0.010 * math.sin(i / 3.4),
             top + 0.010 - 1.9 * edge)) for i in range(cols + 1)])
     settle(grid, Ground(him.points("spine", "hips", "thigh", "shin", "foot")), 0.012, 0.035, 8, lambda p: p.z > top)
     s = Shape("night-rug", 1)

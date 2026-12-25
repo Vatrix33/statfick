@@ -133,6 +133,10 @@ def fitted(room):
     breast = body.torso_shell("breast", 1.200, 1.360, 0.0, 20, caps=True, count=72)
     breast.quiet = True                                                              # one skin with neck and arms: no line where they meet
     p.add(breast, p.skin, weights.trunk_weights)
+    slope = kit2.MB("slope")                                                         # from the neck to the shoulder, where the raised arm left a notch
+    ellipsoid(slope, Vector((0.084, 0.014, 1.317)), Vector((0.048, 0, -0.012)), Y * 0.030, Vector((0.006, 0, 0.029)), 0, 22, 12)
+    slope.quiet = True
+    p.add(slope, p.skin, "shoulder.L", both=True)
     gold = gown(p, p.cloth("fitted-linen", "#fbf4e6", "#bcaab8"))
     p.boots(boots, cuff, 0.36)
     p.add(people.woman_head.cap_mesh(), black, "head")
@@ -380,7 +384,7 @@ def sewing_on(room):
     him.hand("R", needle + Vector((-0.020, 0.085, -0.045)), (-0.9, 0.2, -0.6), (0.10, -0.62, 0.72), (0.80, -0.30, -0.35))
     him.look(seam.lerp(needle, 0.30), -5)
     him.put(room, "tailor")
-    under = him.points("thigh", "shin", "foot") + tailor.bolt_on_the_table()
+    under = him.points("thigh", "shin", "foot") + [p for p in tailor.bolts_on_the_table() if p.x > 1.02]
     shared_cloak(room, seam + Vector((0.0, 0.0, -0.03)), under)
     pinch = him.held("R").translation
     s = Shape("needle", 1)

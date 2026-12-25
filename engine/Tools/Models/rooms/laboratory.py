@@ -578,7 +578,7 @@ def way(side, steep):
 SUNS = {"day": way(-20, 24), "dusk": way(-26, 12), "night": way(-16, 27)}
 
 
-def lights():
+def lights(hour):
     x0, z0, x1, spring, rise = WINDOW
     c, wall_ = MIDDLE.x, MIDDLE.y + ROUND
     stage.lamp("sky", "AREA", (c, wall_ + 0.12, (z0 + spring + rise * 0.6) / 2), 330, (c + 0.4, 5.0, 0.7), shape="RECTANGLE", size=x1 - x0 - 0.1,
@@ -592,6 +592,8 @@ def lights():
     for at in CANDLES:
         stage.lamp("lamp", "POINT", at + Vector((0, -0.03, 0.27)), 24, shadow_soft_size=0.03)
     stage.lamp("lamp", "POINT", (0.62, 6.0, 1.95), 12, shadow_soft_size=0.25)            # what the hall throws back into her face
+    if hour == "dusk":                                                                   # what the great book's pages throw back into his face
+        stage.lamp("lamp", "POINT", (0.30, 5.55, 1.30), 9, shadow_soft_size=0.25)
     for hole in NICHES:
         u = (hole[0] + hole[2]) / 2
         a, b = on_wall(u, 1.5, 0.55), on_wall(u, 1.5, -0.3)
@@ -631,7 +633,7 @@ def build(region="oak", people=True, hour="night"):
     if people:
         import laboratory_people
         laboratory_people.build(room, hour)
-    lights()
+    lights(hour)
     return room
 
 
