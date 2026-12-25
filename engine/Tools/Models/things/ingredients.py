@@ -6,6 +6,7 @@ import math
 from mathutils import Matrix, Vector
 
 import kit as W
+from growths import leaf
 from kit import Puffed, Thing, bright, disc, glint, lay, lerp, mix, shade, star, stroke
 
 K = W.K
@@ -13,51 +14,6 @@ SCALE = 0.05
 RARITY = {"meadowmint": 0, "redcap-berry": 0, "imp-horn": 1, "troll-blood": 1, "old-growth-amber": 2}
 POSES = {"meadowmint": {"yaw": 0, "pitch": 8}, "redcap-berry": {"yaw": 0, "pitch": 12}, "imp-horn": {"yaw": 0, "pitch": 6},
          "troll-blood": {"yaw": 0, "pitch": 26}, "old-growth-amber": {"yaw": 0, "pitch": 10}}
-
-
-def leaf(im, marks, base, along, up, length, width, mat="leaf", vein="vein", droop=0.6, fold=0.22, teeth=9, bite=0.13, full=0.42):
-    """A toothed leaf from its foot `base`, growing `along`, its upper face toward `up`; it bends down toward its tip, its
-    halves folded up from the middle rib. `full`: how far along it is widest."""
-    base, t = Vector(base), Vector(along).normalized()
-    n = (Vector(up) - Vector(up).dot(t) * t).normalized()
-    s = t.cross(n)
-    steps = teeth * 4
-    middle, rows = [], []
-    p = base.copy()
-    for i in range(steps + 1):
-        u = i / steps
-        turn = droop * u
-        d = t * math.cos(turn) - n * math.sin(turn)
-        up_here = n * math.cos(turn) + t * math.sin(turn)
-        if i:
-            p = p + d * (length / steps)
-        x = u ** (math.log(0.5) / math.log(full))          # its widest at `full`
-        w = width * math.sin(math.pi * min(max(x, 0.0), 1.0)) ** 0.82
-        tooth = 1 - bite * (((u * teeth) % 1.0) if 0.06 < u < 0.97 else 0.5)
-        w *= tooth
-        middle.append((p.copy(), up_here))
-        rows.append([p + s * (w * k) + up_here * (fold * w * abs(k) ** 1.4) for k in (-1, -0.55, 0, 0.55, 1)])
-    made = [im.add(row) for row in rows]
-    for a, b in zip(made, made[1:]):
-        for k in range(4):
-            im.face((a[k], a[k + 1], b[k + 1], b[k]), mat)
-    # The middle rib and its side veins, painted just over the upper face.
-    lift = 0.012
-
-    def strip(points, wide):
-        a = marks.add([q + s * wide * (1 - i / len(points)) for i, q in enumerate(points)])
-        b = marks.add([q - s * wide * (1 - i / len(points)) for i, q in enumerate(points)])
-        for i in range(len(points) - 1):
-            marks.face((a[i], a[i + 1], b[i + 1], b[i]), vein)
-    strip([q + h * (lift + 0.01) for q, h in middle[1:-3]], width * 0.055)
-    for i in range(teeth // 2 + 1, steps - teeth, 5):
-        for side in (0, 1):
-            root, tip = rows[i][2], rows[min(i + 4, steps)][0 if side == 0 else 4]
-            h = middle[i][1]
-            a, b = root + h * (lift + 0.004), root.lerp(tip, 0.72) + h * (lift + 0.02)
-            q = marks.add([a + t * width * 0.035, a - t * width * 0.035, b])
-            marks.face(tuple(q), vein)
-    im.faced = marks.faced = True
 
 
 def meadowmint():
@@ -344,8 +300,3 @@ def troll_blood():
 
 
 MAKERS = {"meadowmint": meadowmint, "redcap-berry": redcap_berry, "imp-horn": imp_horn, "old-growth-amber": old_growth_amber, "troll-blood": troll_blood}
-NAMES = list(MAKERS)
-
-
-def make(name):
-    return MAKERS[name]()

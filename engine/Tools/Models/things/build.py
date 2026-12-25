@@ -13,10 +13,25 @@ sys.path.insert(0, HERE)
 import fixtures  # noqa: E402
 import flasks  # noqa: E402
 import ingredients  # noqa: E402
+import plants  # noqa: E402
 import supplies  # noqa: E402
 import vehicles  # noqa: E402
 
-FAMILIES = {"flasks": flasks, "ingredients": ingredients, "supplies": supplies, "vehicles": vehicles, "fixtures": fixtures}
+
+class Several:
+    """The modules that make one family's things together."""
+
+    def __init__(self, *modules):
+        self.makers = {name: maker for module in modules for name, maker in module.MAKERS.items()}
+        self.NAMES = list(self.makers)
+        self.RARITY = {name: rarity for module in modules for name, rarity in module.RARITY.items()}
+        self.POSES = {name: pose for module in modules for name, pose in module.POSES.items()}
+
+    def make(self, name):
+        return self.makers[name]()
+
+
+FAMILIES = {"flasks": flasks, "ingredients": Several(ingredients, plants), "supplies": Several(supplies), "vehicles": vehicles, "fixtures": fixtures}
 
 
 def main(out, wanted):

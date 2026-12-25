@@ -264,8 +264,3 @@ def camping_supplies():
 
 
 MAKERS = {"spring-trap": spring_trap, "gravity-well": gravity_well, "camping-supplies": camping_supplies}
-NAMES = list(MAKERS)
-
-
-def make(name):
-    return MAKERS[name]()
