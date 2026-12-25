@@ -1,6 +1,7 @@
 using System.Numerics;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Forge;
+using Statventure.Game.Figures;
 using Statventure.Game.Screens.Battle;
 using Statventure.Game.Sounds;
 using Statventure.Render3D;
@@ -317,5 +318,70 @@ public partial class StageEffectsTests
         Assert.True(seen.IsSupersetOf(among), string.Join(", ", seen));
         b.Stage.Clear();
         Assert.Equal((0, 0), (b.Figures.Effects.Count, b.Figures.Scene is { } left ? left.Root.Descendants().Count(node => node.Name == "effect") : 0));
+    }
+
+    /// <summary>With their newer clips on (GM5-92, GM5-144): what is seen of whoever gets up, and of a thrust with both hands.</summary>
+    [Fact]
+    public void WhatWaitsAtTheirPlaceIsThereAgainOnceWhoeverIsRaisedStands()
+    {
+        using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object>(Plain("rises", "trap-spring-springs", "hit").Append(("trap-spring", Again(.4, Seen()))).Append(("status-burning", Again(.4, Seen()))).Append(("lies", Again(.4, Seen())))
+            .ToDictionary(effect => $"{StageEffect.Folder}/test/{effect.Item1}", effect => (object)effect.Item2)) { [$"{StageDrawing.Folder}/three"] = Three, [LiveHeroViews.ClipsPath] = NewerClips.Library });
+        using var b = Fought(data, companions: 1);
+        b.Figures.Newer.Add(BattleFigure.GetsUp);
+        var ally = b.S.Battle.Find("ally-1")!;
+        ally.Effects = [Laid(TrapKind.Spring), Status("burning")];
+        Report(b);
+        Assert.Equal(["status-burning", "trap-spring"], On(b, "ally-1").Order());
+        var home = PlaceOf(b, "ally-1");
+        // They fall beside a foe; the trap goes with its bearer's life, the rules may keep it for whoever rises.
+        Hp(b, "ally-1", 0);
+        Report(b, [.. Struck("ally-1", "enemy-1"), new Fell("ally-1", "enemy-1")]);
+        Rest(b);
+        b.H.Wait(1.5);
+        Assert.Equal(["lies"], On(b, "ally-1"));
+        // (Whoever falls beside its foe goes home while it falls: GM5-176.)
+        Assert.Equal(home, PlaceOf(b, "ally-1"));
+        Hp(b, "ally-1", 100);
+        // Whoever strikes them waits until they stand, and sets it off then.
+        Report(b, [new RoseAgain("ally-1", 100, Something), .. Struck("enemy-1", "ally-1"), new TrapSprung("ally-1", "enemy-1", TrapKind.Spring, new(CauseKind.Effect, "trap:Spring", "Trap"))]);
+        Until(b, () => On(b, "ally-1") is ["rises"]);
+        Assert.Equal(home, Nodes(b).Single().World.Translation);
+        for (var i = 0; i < 60; i++, b.H.Frame())
+            Assert.DoesNotContain(On(b, "ally-1"), name => name is "hit" or "trap-spring-springs");
+        Assert.False(b.Figures.Of("ally-1")!.Moves.Fallen);
+        Until(b, () => On(b, "ally-1").Contains("trap-spring-springs"));
+        Assert.Equal(home, Nodes(b)[On(b, "ally-1").ToList().IndexOf("trap-spring-springs")].World.Translation);
+        // At rest they have what the battle says, at their place and once.
+        Rest(b);
+        b.H.Wait(1.5);
+        Assert.Equal(["status-burning", "trap-spring"], On(b, "ally-1").Order());
+        Assert.Equal(2, Nodes(b).Count);
+        Assert.All(Nodes(b), node => Assert.Equal(home.X, node.World.Translation.X, 3));
+    }
+
+    [Fact]
+    public void AThrustWithBothHandsReachesItsFoeAndIsSeenAsOneAlsoWithGearThatIsNotForged()
+    {
+        using var data = new LiveViewData(shipped: true, extra: new Dictionary<string, object>(Plain("hit-point", "hit").ToDictionary(effect => $"{StageEffect.Folder}/test/{effect.Item1}", effect => (object)effect.Item2)) { [$"{StageDrawing.Folder}/three"] = Three, [LiveHeroViews.ClipsPath] = NewerClips.Library });
+        using var b = Fought(data, companions: 1);
+        b.Figures.Newer.Add(WeaponMoves.BothHandsThrust);
+        var ally = b.S.Battle.Find("ally-1")!;
+        foreach (var (weapon, clip) in new[] { (Forged("lance").Item!.Id, WeaponMoves.BothHandsThrust), ("forge-weapon-2-lance", WeaponMoves.BothHandsThrust), (Forged("spear").Item!.Id, WeaponMoves.BothHandsThrust), ("forge-weapon-1-longsword+rapier", "swing"), ("forge-weapon-2-greatsword", "swing-two-handed") })
+        {
+            ally.Sheet = ally.Sheet with { Gear = new() { Items = [weapon], Equipment = new() { PrimaryHand = weapon } } };
+            var held = b.S.Battle.LoadoutOf(ally).Primary;
+            Assert.Equal(clip, BattleBeat.MovesOf(b.S.Battle, ally, thrusts: true).Attack);
+            Report(b, StruckWith(held, "ally-1", "enemy-1"));
+            var looks = clip == WeaponMoves.BothHandsThrust ? "hit-point" : "hit";
+            Until(b, () => On(b, "enemy-1") is [var name] && name == looks);
+            // As the blow lands, its point is at the foe: whoever strikes stands as far off as that reaches.
+            var (from, to) = (b.Figures.Of("ally-1")!, b.Figures.Of("enemy-1")!);
+            var apart = SeenAt(b, PlaceOf(b, "enemy-1")).X - SeenAt(b, PlaceOf(b, "ally-1")).X;
+            Assert.InRange(apart / (BattleView.Metre * from.Place.Scale) - BattleStage.ReachOf(clip), -.05f, .05f);
+            Assert.True(to.Place.At.X > from.Place.At.X);
+            Rest(b);
+            b.H.Wait(1);
+        }
+        Assert.True(BattleStage.ReachOf(WeaponMoves.BothHandsThrust) > BattleStage.ReachOf("swing-two-handed"));
     }
 }
