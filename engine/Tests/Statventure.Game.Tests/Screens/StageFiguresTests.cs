@@ -516,6 +516,76 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal(("victory", "victory", "none"), (Playing(b, "player", "action"), Playing(b, "ally-1", "action"), Playing(b, "enemy-1", "action")));
     }
 
+    /// <summary>
+    /// A number, a word and a reaction's name float over the body, wherever it is (GM5-173; the old stage had them over the place).
+    /// Skipped, over where the body is then: nobody is on the way any more.
+    /// </summary>
+    [Fact]
+    public void WhatFloatsIsOverTheBodyWhereverItIs()
+    {
+        using var b = Fought(1, 1);
+        b.S.Until("player");
+        Rest(b);
+        b.H.Wait(3);
+        // How far from the place its sign began, less where the head is over the feet and a number's own step aside.
+        void Over(string id, string text, Vector2 feet)
+        {
+            var sign = b.S.Q("#battle-fx").ElementChildren.Last(each => each.TextContent == text);
+            float Px(string name) => float.Parse(sign.GetStyle(name)!.Replace("px", "", StringComparison.Ordinal), CultureInfo.InvariantCulture);
+            var place = b.Stage.Actors[id].Place!.Value;
+            var head = new Vector2((id == "enemy-1" ? 1 : -1) * (31.5f - 31.72f), 6 - 110.6f) * place.Scale;
+            var off = new Vector2(Px("left"), Px("top")) + new Vector2(0, 6) - head - feet;
+            Assert.True(MathF.Abs(off.X) <= 13.1f && MathF.Abs(off.Y) < .1f, $"{text} is {off} beside {id}'s head");
+        }
+        bool Shows(string text) => b.S.Q("#battle-fx").ElementChildren.Any(each => each.TextContent == text);
+        void Wait(string text)
+        {
+            for (var i = 0; i < 400 && !Shows(text); i++)
+                b.H.Frame();
+            Assert.True(Shows(text), $"no {text}");
+        }
+        BattleEvent[] thorns = [new AttackBegan("player", "enemy-1", 2), new StrikeLanded("player", "enemy-1", Blade, false, false), new HpLost("enemy-1", 51, 0, null, Something, "player"), new HpLost("player", 52, 0, null, Something, "enemy-1")];
+        var steam = new ElementsReacted("enemy-1", "player", new(CauseKind.Effect, "steam", "Steam"), ["burning"], 0);
+        // Whoever struck and is hurt by it: beside its foe.
+        Report(b, thorns);
+        Wait("52");
+        var player = At(b, "player");
+        Assert.True(player.X - Place(b, "player").X > 200);
+        Over("player", "52", player);
+        Over("enemy-1", "51", Place(b, "enemy-1"));
+        Rest(b);
+        b.H.Wait(3);
+        Near(Place(b, "player"), At(b, "player"));
+        // Whoever leapt back: behind its place, also what its elements do there.
+        Report(b, new StanceTaken("player", Stance.Evade, 3), new AttackBegan("enemy-1", "player", 2), new StrikeMissed("enemy-1", "player", Blade, false), steam);
+        Wait("Miss");
+        var back = new Vector2((float)(BattleFigure.Leap * BattleView.Metre / Math.Cos(BattleView.Elevation * Math.PI / 180)) * b.Stage.Actors["player"].Place!.Value.Scale / b.Figures.SizeOf("player"), 0);
+        Assert.Equal(BattleFigure.Leap, b.Figures.Of("player")!.Moves.Back, 6);
+        Over("player", "Miss", Place(b, "player") - back);
+        Wait("Steam");
+        Over("player", "Steam", Place(b, "player") - back);
+        Rest(b);
+        b.H.Wait(3);
+        // Skipped on the way: it is at its place again.
+        Report(b, [.. thorns, steam]);
+        for (var i = 0; i < 400 && At(b, "player").X < player.X - 50; i++)
+            b.H.Frame();
+        Assert.False(Shows("52") || Shows("Steam"));
+        b.Stage.Show.Skip();
+        Over("player", "52", Place(b, "player"));
+        Over("player", "Steam", Place(b, "player"));
+        b.H.Frame();
+        Near(Place(b, "player"), At(b, "player"));
+        // At once as the battle begins, before the first frame of its figures.
+        b.S.Session.LeaveBattle();
+        b.H.Frame();
+        b.S.Session.EnterBattle(new Battle(b.S.Rules, [b.S.You, Enemy(1, "Bandit")], () => .5));
+        b.Stage.Report(b.S.Battle, [new HpLost("enemy-1", 53, 0, null, Something, null)]);
+        b.Stage.Render(b.S.Battle, null, b.S.Battle.Current);
+        Wait("53");
+        Over("enemy-1", "53", Place(b, "enemy-1"));
+    }
+
     [Fact]
     public void WhoeverFleesRunsOffTheStage()
     {

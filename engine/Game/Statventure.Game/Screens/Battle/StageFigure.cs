@@ -89,6 +89,18 @@ sealed class StageFigure
     /// <summary>The same on its place, wherever it dashes, dodges or flees: a trap lies there.</summary>
     public SceneNode Home => _home;
 
+    /// <summary>Where the feet of its body are, the world's metres: behind <see cref="Ground"/> once it has evaded.</summary>
+    public Vector3 Body => _place.World.Translation - new Vector3(Back, 0, 0);
+
+    // How far its leap took it from where it would stand, the world's metres.
+    float Back => _side * (float)Moves.Back * _place.World.M11;
+
+    /// <summary>
+    /// Where they are seen on a stage <paramref name="height"/> px high: at its place, at a foe's or on the way there and back,
+    /// aside from a miss, behind its place after a leap. <paramref name="settled"/>: once it is on no way any more.
+    /// </summary>
+    public Vector2 Feet(float height, bool settled) => (settled ? _to : _at) - new Vector2(Back * height / BattleView.Height, 0);
+
     /// <summary>The way it looks along the stage: 1 to the right, -1 to the left.</summary>
     public int Side => (int)_side;
 
@@ -137,6 +149,8 @@ sealed class StageFigure
         }
         else
             _moved = BeatTimes.Move;
+        if (!_placed)
+            _at = place.Ground;
         (_to, _toScale, _placed) = (place.Ground, place.Scale, true);
     }
 
