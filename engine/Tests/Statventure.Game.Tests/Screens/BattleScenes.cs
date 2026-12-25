@@ -132,9 +132,9 @@ sealed class BattleScenes : IDisposable
 
     /// <summary>The open hero enters a battle, every draw <paramref name="draw"/>, the open hero first.</summary>
     /// <param name="rules">Whose creatures can be called; none: the screen's own, which know nobody yet (GM9).</param>
-    public Battle Fight(IEnumerable<Fighter> others, double draw = 0.5, BattleRules? rules = null)
+    public Battle Fight(IEnumerable<Fighter> others, double draw = 0.5, BattleRules? rules = null, BattleWeather? weather = null)
     {
-        var battle = new Battle(rules ?? Rules, others.Prepend(You), () => draw);
+        var battle = new Battle(rules ?? Rules, others.Prepend(You), () => draw, weather);
         Session.EnterBattle(battle);
         H.Frame();
         return battle;
