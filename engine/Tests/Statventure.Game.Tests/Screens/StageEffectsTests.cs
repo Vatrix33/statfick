@@ -484,6 +484,31 @@ public partial class StageEffectsTests(GpuFixture gpu)
     }
 
     [Fact]
+    public void WhoeverIsRaisedIsSeenToOnce()
+    {
+        using var data = Data(("lies", Again(1, Seen())), ("rises", Once(Seen())));
+        using var b = Fought(data, companions: 1);
+        foreach (var id in new[] { "player", "ally-1" })
+        {
+            Hp(b, id, 0);
+            Report(b, new Fell(id, "enemy-1"));
+        }
+        Rest(b);
+        Hp(b, "player", 10);
+        Report(b, new RoseAgain("player", 10, Something));
+        List<string> seen = [];
+        for (var i = 0; i < 90; i++)
+        {
+            b.H.Frame();
+            Assert.Equal(["lies"], On(b, "ally-1"));
+            var now = string.Join(' ', On(b, "player"));
+            if (seen.Count == 0 || seen[^1] != now)
+                seen.Add(now);
+        }
+        Assert.Equal(["lies", "rises", ""], seen.SkipWhile(one => one == "lies").Prepend("lies"));
+    }
+
+    [Fact]
     public void TheFiguresColoursLeanTowardTheStrongestAndComeBack()
     {
         using var data = Data(

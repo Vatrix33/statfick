@@ -65,7 +65,18 @@ public static class HumanoidClipList
         new("hold-crossbow", 120, true, 12),
     ];
 
-    public static Entry Of(string name) => All.Single(e => e.Name == name);
+    /// <summary>
+    /// The clips the battle's machine has states for and the library not yet: somebody raised gets up (GM5-92), a spear in both
+    /// hands thrusts (GM5-144). Their sources are the keying kit's samples (<c>sources.py</c>, <c>samples()</c>); once they are in
+    /// the library they belong in <see cref="All"/>.
+    /// </summary>
+    public static readonly Entry[] Awaited =
+    [
+        new("rise", 78, false, 21, ("stands", 64)),
+        new("thrust-two-handed", 46, false, 21, ("hit", 16), ("step", 14)),
+    ];
+
+    public static Entry Of(string name) => All.Concat(Awaited).Single(e => e.Name == name);
 
     /// <summary>The family's clip files (library.py's form), Tools/Models/humanoid/clips/&lt;name&gt;.json.</summary>
     public static string Folder => Path.Combine(HumanoidFiles.Scripts, "clips");
@@ -80,6 +91,34 @@ public static class HumanoidClipList
     public static AnimationClip[] Clips() => _clips ??= AnimationClip.AllOf(Library);
 
     public static AnimationClip Clip(string name) => Clips().Single(c => c.Name == name);
+
+    /// <summary>
+    /// A clip of the library, or for one of <see cref="Awaited"/> a stand-in as long as it and with its markers: the fall
+    /// backwards for whoever gets up, a swing in both hands for the thrust in them.
+    /// </summary>
+    public static AnimationClip ClipOrStandIn(string name)
+    {
+        if (Clips().SingleOrDefault(c => c.Name == name) is { } made)
+            return made;
+        var (entry, like) = (Awaited.Single(e => e.Name == name), Clip(name == "rise" ? "death" : "swing-two-handed"));
+        var backwards = name == "rise";
+        AnimationCurve? Curve(AnimationCurve? curve)
+        {
+            if (curve is null)
+                return null;
+            var (n, c) = (curve.Times.Length, curve.Components);
+            var (times, values) = (new float[n], new float[n * c]);
+            for (var k = 0; k < n; k++)
+            {
+                var from = backwards ? n - 1 - k : k;
+                times[k] = (float)((backwards ? like.Duration - curve.Times[from] : curve.Times[from]) * entry.Seconds / like.Duration);
+                curve.Values.AsSpan(from * c, c).CopyTo(values.AsSpan(k * c));
+            }
+            return new(curve.Path, curve.Interpolation, times, values);
+        }
+        return new(name, [.. like.Tracks.Select(t => t with { Translation = Curve(t.Translation), Rotation = Curve(t.Rotation) })],
+            [.. entry.Markers.Select(m => new ModelAnimationEvent(m.Event, m.Frame / 60.0)).OrderBy(e => e.Time)], like.Measure);
+    }
 
     /// <summary>A clip as GM2-P22 plays it: its measure kept, its contacts (GM2-P37) left out (for the measure's own rule).</summary>
     public static AnimationClip Measured(string name) => Clip(name) is var c ? new AnimationClip(c.Name, c.Tracks, c.Events, c.Measure) : null!;
@@ -270,16 +309,18 @@ public class HumanoidClipTests(ITestOutputHelper output)
     }
 
     /// <summary>
-    /// A clip entered and then held ends where its hold begins (guard then guard-hold, evade then evade-hold): every bone
+    /// A clip entered and then held ends where its hold begins (guard then guard-hold, evade then evade-hold), and the fall
+    /// where whoever is raised gets up from: every bone
     /// either turns within <see cref="HoldJoinDegrees"/> of the other's (a bone one of them leaves alone at rest there), the
     /// hips' place within <see cref="HoldJoinMetres"/>.
     /// </summary>
     [Theory]
     [InlineData("guard", "guard-hold")]
     [InlineData("evade", "evade-hold")]
+    [InlineData("death", "rise")]
     public void AClipEndsWhereItsHoldBegins(string clip, string hold)
     {
-        var (end, start) = (HumanoidClipList.Clip(clip), HumanoidClipList.Clip(hold));
+        var (end, start) = (HumanoidClipList.Clip(clip), HumanoidClipList.ClipOrStandIn(hold));
         var (angle, bone, gap) = Join(end, end.Duration, start, 0);
         output.WriteLine($"{clip} → {hold}: the largest turn apart {angle:F3}° ({bone}), the hips {gap * 1000:F3} mm apart");
         Assert.True(angle <= HoldJoinDegrees, $"{clip} ends {angle:F3}° from where {hold} begins ({bone})");

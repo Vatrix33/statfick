@@ -101,7 +101,7 @@ sealed class StageFigure
     // Along the stage: seen from the side (GM5-86).
     float Rests => _side * 90;
 
-    // A new body on the same place: standing, whatever the one before did (no clip raises a fallen one).
+    // A new body on the same place: standing, whatever the one before did.
     BattleFigure Begin()
     {
         if (_own is not null)
@@ -118,8 +118,14 @@ sealed class StageFigure
         return moves;
     }
 
-    /// <summary>It stands again after a fall.</summary>
-    public void Rise() => Moves = Begin();
+    /// <summary>It stands again after a fall: at once, else it gets up (<see cref="BattleFigure.Rise"/>).</summary>
+    public void Rise(bool atOnce)
+    {
+        if (atOnce)
+            Moves = Begin();
+        else
+            Moves.Rise();
+    }
 
     /// <summary>Its place; <paramref name="glides"/>: it goes there, else it is there at once.</summary>
     public void Stand(BattlePlace place, bool glides)

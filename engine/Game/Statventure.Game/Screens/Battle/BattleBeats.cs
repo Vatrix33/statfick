@@ -87,16 +87,16 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
         _ => null,
     }).OfType<string>().Where(id => id != Fighter).Distinct()];
 
-    /// <summary>How <paramref name="fighter"/> holds its weapon now and strikes with it.</summary>
-    public static WeaponMoves MovesOf(Battle battle, Fighter fighter) =>
-        WeaponMoves.Of(battle.LoadoutOf(fighter).Primary, battle.Rules.Items.Worn(fighter.Sheet, EquipmentSlot.OffHand) is null);
+    /// <summary>How <paramref name="fighter"/> holds its weapon now and strikes with it; <paramref name="thrusts"/>: a spear in both hands thrusts.</summary>
+    public static WeaponMoves MovesOf(Battle battle, Fighter fighter, bool thrusts = false) =>
+        WeaponMoves.Of(battle.LoadoutOf(fighter).Primary, battle.Rules.Items.Worn(fighter.Sheet, EquipmentSlot.OffHand) is null, thrusts);
 
     /// <summary>
     /// The beats of what the rules reported at once, in its order: each action begins one, and everything until the next
     /// comes of it. An attack goes on while the same fighter strikes the same foe. What happens after a turn's end or a
-    /// lost turn is nobody's action.
+    /// lost turn is nobody's action. <paramref name="thrusts"/> as for <see cref="MovesOf"/>.
     /// </summary>
-    public static List<BattleBeat> Of(Battle battle, IReadOnlyList<BattleEvent> events)
+    public static List<BattleBeat> Of(Battle battle, IReadOnlyList<BattleEvent> events, bool thrusts = false)
     {
         List<BattleBeat> beats = [];
         BattleBeat? open = null;
@@ -151,7 +151,7 @@ sealed record BattleBeat(BeatKind Kind, string? Fighter = null, string? Target =
                 beat.Parts.Add(new(blow));
         }
 
-        BattleBeat Attack(string who, string whom) => new(BeatKind.Attack, who, whom) { Moves = MovesOf(battle, battle.Find(who)!) };
+        BattleBeat Attack(string who, string whom) => new(BeatKind.Attack, who, whom) { Moves = MovesOf(battle, battle.Find(who)!, thrusts) };
 
         string? UseOf(ItemUsed used) => battle.Rules.Items.Get(used.Item.Id)?.Consumable?.Use;
 

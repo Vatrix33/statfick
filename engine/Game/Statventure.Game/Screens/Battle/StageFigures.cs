@@ -100,6 +100,18 @@ sealed class StageFigures : IDisposable
     /// <summary>How large a fighter is beside the average man (1 without a figure).</summary>
     public float SizeOf(string fighter) => Of(fighter)?.Size ?? 1;
 
+    /// <summary>
+    /// The newer clips the stage plays, if the library has them: <see cref="BattleFigure.GetsUp"/> (GM5-92; else whoever is raised
+    /// stands at once) and <see cref="WeaponMoves.BothHandsThrust"/> (GM5-144; else a spear in both hands is swung).
+    /// </summary>
+    public HashSet<string> Newer { get; } = [];
+
+    /// <summary>Whether a newer clip is played.</summary>
+    public bool Plays(string clip) => Newer.Contains(clip) && _library?.Clips.Any(has => has.Name == clip) == true;
+
+    /// <summary>How long <paramref name="fighter"/> takes to stand if it is raised now, seconds: until it lies there, and up; 0: at once.</summary>
+    public double RisesIn(string fighter) => Of(fighter) is { Moves: { Fallen: true } moves } && Plays(BattleFigure.GetsUp) ? moves.Falls + Times!.At(BattleFigure.GetsUp, "stands") : 0;
+
     // ---------- Who is there ----------
 
     /// <summary>Everything a battle needs that isn't a fighter; false: the data has it not.</summary>
@@ -175,7 +187,7 @@ sealed class StageFigures : IDisposable
             return;
         }
         var (_, machine, clips, _) = _library!.Value;
-        var moves = BattleBeat.MovesOf(battle, fighter);
+        var moves = BattleBeat.MovesOf(battle, fighter, Plays(WeaponMoves.BothHandsThrust));
         var model = built.Actor.Model.Data;
         var (size, drawn) = (1f, 1f);
         if (look.Mannequin is null)
@@ -366,7 +378,7 @@ sealed class StageFigures : IDisposable
                 Of(fell.Fighter)?.Moves.Fall();
                 break;
             case RoseAgain rose when Of(rose.Fighter) is { Moves.Fallen: true } raised:
-                raised.Rise();
+                raised.Rise(atOnce: !Plays(BattleFigure.GetsUp));
                 break;
             case TurnBegan began:
                 // What it took lasts until its next turn.
@@ -401,7 +413,7 @@ sealed class StageFigures : IDisposable
             var fighter = figure.Fighter;
             figure.Hidden = false;
             if (fighter.Alive && figure.Moves.Fallen)
-                figure.Rise();
+                figure.Rise(atOnce: true);
             // (Whoever has gone home isn't fallen; no longer in the battle's eyes, it is on its way out.)
             if (!fighter.Alive && fighter.IsHero)
                 figure.Moves.Fall();

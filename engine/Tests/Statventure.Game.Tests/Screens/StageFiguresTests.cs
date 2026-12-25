@@ -19,6 +19,7 @@ public class StageFiguresTests(GpuFixture gpu)
 {
     static readonly Cause Something = new(CauseKind.Item, "x", "X");
     static readonly Weapon Blade = new("Sword", "melee", 1, null);
+    const string Spear = "weapon-forged-spear-30-hflum-rtiro-rtpin-s2";
 
     StagedBattle Fought(int companions, int enemies, bool played = true, LiveViewData? data = null)
     {
@@ -223,6 +224,7 @@ public class StageFiguresTests(GpuFixture gpu)
     [InlineData("stab", 1f)]
     [InlineData("swing", 1.35f)]
     [InlineData("swing-two-handed", 1.35f)]
+    [InlineData("thrust-two-handed", 2.1f)]
     public void AFighterStrikesFromWhereItsWeaponReaches(string attack, float metres) => Assert.Equal(metres, BattleStage.ReachOf(attack));
 
     [Fact]
@@ -339,6 +341,135 @@ public class StageFiguresTests(GpuFixture gpu)
         Assert.Equal((true, "1"), (b.S.Q("#battle-figures-rest").HasAttribute("hidden"), b.S.Q("#battle-figures").GetStyle("opacity")));
         b.H.Wait(1);
         Assert.False(b.Figures.Of("enemy-2")!.Moves.Fallen);
+    }
+
+    // Falls, and lies there.
+    static void Fall(StagedBattle b, string id)
+    {
+        Hp(b, id, 0);
+        Report(b, new Fell(id, "player"));
+        Rest(b);
+        b.H.Wait(1);
+        Assert.Equal("death", Playing(b, id, "action"));
+    }
+
+    static void Raise(StagedBattle b, string id)
+    {
+        Hp(b, id, 100);
+        Report(b, new RoseAgain(id, 100, Something), new TurnBegan("player", 5));
+    }
+
+    /// <summary>GM5-92: with its clip switched on, whoever is raised gets up from where they lie, and what comes next waits until they stand.</summary>
+    [Fact]
+    public void WhoeverIsRaisedGetsUp()
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(1, 2, data: data);
+        b.S.Until("player");
+        Rest(b);
+        b.Figures.Newer.Add(BattleFigure.GetsUp);
+        Fall(b, "ally-1");
+        var moves = b.Figures.Of("ally-1")!.Moves;
+        Raise(b, "ally-1");
+        b.H.Frame();
+        var beat = b.Stage.Show.Beat;
+        Assert.NotNull(beat);
+        b.H.Frame();
+        Assert.Same(moves, b.Figures.Of("ally-1")!.Moves);
+        Assert.Equal((false, "rise"), (moves.Fallen, Playing(b, "ally-1", "action")));
+        Near(Place(b, "ally-1"), At(b, "ally-1"));
+        b.H.Wait(60 / 60.0);
+        Assert.Same(beat, b.Stage.Show.Beat);
+        Assert.True(moves.Busy);
+        b.H.Wait(6 / 60.0);
+        Assert.NotSame(beat, b.Stage.Show.Beat);
+        Assert.False(moves.Busy);
+        Rest(b);
+        b.H.Wait(.5);
+        Assert.Equal(("none", "idle"), (Playing(b, "ally-1", "action"), Playing(b, "ally-1")));
+        // Skipped, they stand at once; and also whoever was still getting up.
+        Fall(b, "ally-1");
+        Raise(b, "ally-1");
+        b.Stage.Show.Skip();
+        b.H.Frame();
+        Assert.Equal((false, "none"), (b.Figures.Of("ally-1")!.Moves.Fallen, Playing(b, "ally-1", "action")));
+        // Told while they still fall, they lie there first.
+        Hp(b, "ally-1", 0);
+        Report(b, new Fell("ally-1", "player"));
+        b.H.Wait(.7);
+        Raise(b, "ally-1");
+        b.H.Wait(2 / 60.0);
+        Assert.Equal((false, "death"), (b.Figures.Of("ally-1")!.Moves.Fallen, Playing(b, "ally-1", "action")));
+        b.H.Wait(.4);
+        Assert.Equal("rise", Playing(b, "ally-1", "action"));
+        Rest(b);
+        Assert.False(b.Figures.Of("ally-1")!.Moves.Busy);
+        // A foe that was fading away is whole again as it gets up.
+        Hp(b, "enemy-2", 0);
+        Report(b, new Fell("enemy-2", "player"));
+        b.H.Wait(34 / 60.0 + .9 + .3);
+        Assert.False(b.S.Q("#battle-figures-rest").HasAttribute("hidden"));
+        Raise(b, "enemy-2");
+        b.H.Wait(.2);
+        Assert.Equal((true, "1", "rise"), (b.S.Q("#battle-figures-rest").HasAttribute("hidden"), b.S.Q("#battle-figures").GetStyle("opacity"), Playing(b, "enemy-2", "action")));
+        Rest(b);
+        b.H.Wait(1.5);
+        Assert.False(b.Figures.Of("enemy-2")!.Moves.Fallen);
+    }
+
+    /// <summary>GM5-144: with its clip switched on, a spear in both hands thrusts.</summary>
+    [Fact]
+    public void ASpearInBothHandsThrusts()
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(1, 1, data: data);
+        b.S.Until("player");
+        Rest(b);
+        var ally = b.S.Battle.Find("ally-1")!;
+        ally.Sheet = ally.Sheet with { Gear = new() { Items = [Spear], Equipment = new() { PrimaryHand = Spear } } };
+        void Strikes(string clip)
+        {
+            Report(b, new AttackBegan("ally-1", "enemy-1", 2), new StrikeLanded("ally-1", "enemy-1", Blade, false, false));
+            b.H.Wait(.5);
+            Assert.Equal(clip, Playing(b, "ally-1", "action"));
+            Rest(b);
+            b.H.Wait(1);
+        }
+        Strikes("swing-two-handed");
+        b.Figures.Newer.Add(WeaponMoves.BothHandsThrust);
+        Strikes("thrust-two-handed");
+    }
+
+    /// <summary>The newer clips are played once they are switched on and in the library: until then whoever is raised stands at once.</summary>
+    [Fact]
+    public void ANewerClipIsPlayedOnceItIsSwitchedOnAndThere()
+    {
+        using var data = NewerClips.Data();
+        using var b = Fought(1, 1, data: data);
+        // What is only a sample stays off until the user has chosen it.
+        Assert.Empty(b.Figures.Newer);
+        Assert.Contains(BattleFigure.GetsUp, NewerClips.Library.Animations.Select(a => a.Name));
+        b.S.Until("player");
+        Rest(b);
+        void StandsAtOnce()
+        {
+            Fall(b, "ally-1");
+            Assert.Equal(0, b.Figures.RisesIn("ally-1"));
+            Raise(b, "ally-1");
+            b.H.Frame();
+            b.H.Frame();
+            Assert.Equal((false, "none"), (b.Figures.Of("ally-1")!.Moves.Fallen, Playing(b, "ally-1", "action")));
+            Rest(b);
+        }
+        StandsAtOnce();
+        b.Figures.Newer.UnionWith(["nobody has it", WeaponMoves.BothHandsThrust]);
+        StandsAtOnce();
+        Assert.False(b.Figures.Plays("nobody has it"));
+        Assert.True(b.Figures.Plays(WeaponMoves.BothHandsThrust));
+        b.Figures.Newer.Add(BattleFigure.GetsUp);
+        Fall(b, "ally-1");
+        Assert.Equal(64 / 60.0, b.Figures.RisesIn("ally-1"), 6);
+        Assert.Equal(0, b.Figures.RisesIn("player"));
     }
 
     [Fact]

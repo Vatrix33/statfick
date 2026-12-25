@@ -1,6 +1,7 @@
 using System.Numerics;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Looks;
+using Statventure.Game.Figures;
 using Statventure.Game.Screens.Sheet;
 using Statventure.UI.Dom;
 
@@ -64,9 +65,9 @@ sealed class BattleStage : IUiFrameClient
     /// <summary>
     /// How far from a foe's feet a blow from near is struck, metres for the average man: where the hand or the tip of a sword is
     /// when the clip's blow lands (.93, 1.28 and 1.7), less what a body is deep. (The old stage's cards stood nearer: their
-    /// weapons were drawn over the foe.)
+    /// weapons were drawn over the foe.) A spear in both hands reaches farther than a sword: its point is 2.1 m ahead.
     /// </summary>
-    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, _ => 1.35f };
+    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, WeaponMoves.BothHandsThrust => 2.1f, _ => 1.35f };
 
     /// <summary>A number is taken away after so many milliseconds if its animation doesn't end.</summary>
     const double FloatsAtMost = 2600;
@@ -95,7 +96,7 @@ sealed class BattleStage : IUiFrameClient
         _field = Q("#battle-field");
         _fx = Q("#battle-fx");
         _banner = Q("#battle-banner");
-        Show = new(Pace) { Distance = beat => DistanceOf(beat) };
+        Show = new(Pace) { Distance = beat => DistanceOf(beat), Rising = fighter => Figures?.RisesIn(fighter) ?? 0 };
         Show.Cued += Cued;
         Show.Rested += () =>
         {
@@ -145,7 +146,7 @@ sealed class BattleStage : IUiFrameClient
     public void Report(Battle battle, IReadOnlyList<BattleEvent> events)
     {
         if (_shown)
-            Show.Add(BattleBeat.Of(battle, events));
+            Show.Add(BattleBeat.Of(battle, events, Figures?.Plays(WeaponMoves.BothHandsThrust) == true));
     }
 
     /// <summary>The page's own style for a battle at once (<c>is-instant</c>) follows <see cref="Pace"/>.</summary>

@@ -79,6 +79,7 @@ CHAINS = [["thigh.L", "shin.L", "foot.L"], ["thigh.R", "shin.R", "foot.R"],
 GRIPS = {
     "hold-two-handed": {"main": "socket.hand.R", "side": "L"},
     "swing-two-handed": {"main": "socket.hand.R", "side": "L"},
+    "thrust-two-handed": {"main": "socket.hand.R", "side": "L"},
     "hold-crossbow": {"main": "socket.hand.R", "side": "L"},
     "crossbow": {"main": "socket.hand.R", "side": "L"},
     "hold-bow": {"main": "socket.hand.L", "side": "R"},
