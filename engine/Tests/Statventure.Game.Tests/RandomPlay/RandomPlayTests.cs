@@ -25,6 +25,41 @@ public class RandomPlayTests(ITestOutputHelper output)
         Assert.True(game.Steps.Count > 20, $"only {game.Steps.Count} steps");
     }
 
+    /// <summary>What the rules once took for faults and is none: a sheet changed while a battle that is over still shows, and a UI scale that leaves the smallest window less than 320 px. And a double click on the rewards' button, whose second press levelled the hero up below (GM5-189).</summary>
+    [Theory]
+    [InlineData("a double click on the rewards")]
+    [InlineData("a stat changed after the battle")]
+    [InlineData("the smallest window at 358 %")]
+    public void NoRuleIsTooStrict(string what)
+    {
+        const string run = "#combat-actions button[data-action=\"run\"]", attack = "#combat-actions button[data-action=\"attack\"]";
+        var (setup, steps) = what switch
+        {
+            "a double click on the rewards" => (new PlaySetup(3640) { First = "apothecary", Width = 820, Height = 600, Hero = "mighty", Pack = 1, Companions = 7 },
+                new PlayStep[] { new("fight"), new("click", "#battle-speed"), new("click", attack), new("twice", "#combat-loot-keep") }),
+            "a stat changed after the battle" => (new PlaySetup(3235) { First = "blacksmith", Race = "vampire", Pack = 0, Fight = "test", Enemies = 1 },
+                [new("fight"), new("click", run), new("click", "#combat-sheet-button"), new("click", "#stats-grid button.stat-stepper@@10"), new("reopen")]),
+            _ => (new(3523) { Width = 820, Height = 600, Hero = "weak", Fight = "test", Companions = 7 }, [new("set", "zoom", 7)]),
+        };
+        using var world = new PlayWorld(setup);
+        var rules = new PlayRules(world);
+        foreach (var step in steps)
+        {
+            rules.Look(step);
+            var did = false;
+            var log = GameTesting.CaptureLog(() => did = world.Do(step));
+            Assert.True(did, step.ToString());
+            Assert.Empty(rules.Check(step, did, log, closely: true));
+        }
+        // It came to what is meant.
+        if (what.StartsWith("a double", StringComparison.Ordinal))
+            Assert.True(world.Session.Battle is null && world.Session.Current!.Hero is { Level: 60, Experience: 340 }, $"{world.Session.Current?.Hero.Level}, {world.Session.Current?.Hero.Experience}");
+        else if (what.StartsWith("a stat", StringComparison.Ordinal))
+            Assert.True(world.Session.Battle!.Find("player")!.Sheet.Mana == 96, $"{world.Session.Battle.Find("player")!.Sheet.Mana}");
+        else
+            Assert.True(world.Document.Zoom > 3.5f, $"{world.Document.Zoom}");
+    }
+
     /// <summary>Each rule notices what it stands for, here done behind the page's back after a step in which nothing is wrong.</summary>
     [Fact]
     public void EveryRuleNoticesWhatItStandsFor()
@@ -53,6 +88,7 @@ public class RandomPlayTests(ITestOutputHelper output)
             text.SetStyle("width", "20px");
             text.SetStyle("white-space", "nowrap");
         }));
+        Assert.Contains("fits", Found("pack", wait, world => world.S.Q(".spell-entry-name > span").SetStyle("max-width", "9px")));
         Assert.Contains("accounts", Found("apothecary", wait, world => Change(world, hero => hero with { Purse = hero.Purse with { Gold = hero.Purse.Gold + 1 } })));
         Assert.Contains("truth", Found("battle", wait, world => world.S.Q("#combat-ap").TextContent = "9 / 9"));
         Assert.Contains("off", Found("general", new("click", "#shop-stock-list button[data-buy-item]"), world => Change(world, hero => hero with { Purse = hero.Purse with { Gold = 7 } })));

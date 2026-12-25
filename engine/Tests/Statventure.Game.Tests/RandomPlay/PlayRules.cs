@@ -33,7 +33,7 @@ sealed partial record PlayFault(string Rule, string What)
 sealed class PlayRules(PlayWorld world)
 {
     readonly PlayWorld _w = world;
-    double _since;
+    double _since, _idle;
     string? _waits;
     SaveGame? _ended;
     Before _before = null!;
@@ -161,8 +161,11 @@ sealed class PlayRules(PlayWorld world)
             _ => "nobody's turn",
         };
         if (waits is null || waits != _waits || _w.Events.Count > 0 || Document.Hidden)
-            (_waits, _since) = (waits, now);
-        else if (now - _since > (_w.Battles.Stage.Idle ? 5 : 40))
+            (_waits, _since, _idle) = (waits, now, now);
+        // (What was done before it is shown first, however long that takes.)
+        else if (!_w.Battles.Stage.Idle)
+            _idle = now;
+        if (now - _idle > 5 || now - _since > 40)
             yield return new("alive", $"{waits} doesn't come for {now - _since:0} s, the stage {(_w.Battles.Stage.Idle ? "idle" : "busy")}");
         if (battle is { Outcome: null, Waiting: null, Current.IsHero: true } && _w.Battles.Showing && Q("#combat-actions [data-action=end]") is { IsDisabled: true })
             yield return new("alive", "a hero's turn can't be ended");
@@ -428,10 +431,12 @@ sealed class PlayRules(PlayWorld world)
             yield break;
         if (step.Act == "reopen")
         {
-            string Of(Battle? one) => one is null ? "no battle" : string.Join("; ", one.Fighters.Select(who => $"{who.Id} {who.Sheet.Hp}/{who.Sheet.Mana}/{who.Effects.Count}/{who.Stance}")) + $"; {one.Current?.Id}, {one.ActionPoints} AP, {one.Outcome?.ToString() ?? "going on"}";
+            // (Once it is over the sheet goes on: its hero is the save's.)
+            string Of(Battle? one, ActorSheet? hero = null) => one is null ? "no battle" : string.Join("; ", one.Fighters.Select(who => (Who: who, Sheet: who.Id == "player" && hero is not null ? hero : who.Sheet))
+                .Select(it => $"{it.Who.Id} {it.Sheet.Hp}/{it.Sheet.Mana}/{it.Who.Effects.Count}/{it.Who.Stance}")) + $"; {one.Current?.Id}, {one.ActionPoints} AP, {one.Outcome?.ToString() ?? "going on"}";
             // (An enemy whose turn it is goes on with it.)
-            if (battle is not { Outcome: null, Waiting: null, Current.IsHero: false } && Of(battle) != Of(_w.Session.Battle))
-                yield return new("end", $"begun again, the battle is another ~ {Of(battle)} ~ {Of(_w.Session.Battle)}");
+            if (battle is not { Outcome: null, Waiting: null, Current.IsHero: false } && Of(battle, battle.Outcome is null ? null : save.Hero) is var was && was != Of(_w.Session.Battle))
+                yield return new("end", $"begun again, the battle is another ~ {was} ~ {Of(_w.Session.Battle)}");
             yield break;
         }
         var left = battle.Find("player")!.Sheet;
@@ -523,14 +528,22 @@ sealed class PlayRules(PlayWorld world)
             || top?.Descendants().Any(one => one.Id == "picker-listing") == true)
             yield break;
         var view = Document.ViewportSize / Document.Zoom;
+        // (No page is laid out narrower than 320 px: with a UI scale that leaves less, the smallest window shows a part of it.)
+        if (view.X < 320)
+            yield break;
         foreach (var element in looked.Descendants().ToList())
         {
             if (!PlayWorld.Laid(element) || element.Style is not { IsInert: false } style)
                 continue;
             // (For screen readers alone.)
-            if (element.OffsetWidth <= 1 || element.Ancestors().Prepend(element).Any(up => up.HasClass("visually-hidden") || up.HasClass("sr-only")))
+            if (element.Ancestors().Prepend(element).Any(up => up.HasClass("visually-hidden") || up.HasClass("sr-only")))
                 continue;
             var text = element.Children.Any(node => node is UiText { Text: var words } && !string.IsNullOrWhiteSpace(words));
+            // Words in a box without room for one: letter under letter, or beside it.
+            if (text && element.TextContent.Trim().Length > 5 && element.OffsetWidth < 24 && element.OffsetHeight > 60)
+                yield return new("fits", $"{Where(element)} has {element.OffsetWidth} px for its words ~ {element.TextContent}");
+            if (element.OffsetWidth <= 1)
+                continue;
             var (wide, high) = (element.ScrollWidth - element.ClientWidth, element.ScrollHeight - element.ClientHeight);
             if (text && element.ClientWidth > 0 && wide > 1 && !(style.TextOverflow == TextOverflow.Ellipsis && Told(element)))
                 yield return new("fits", $"{Where(element)} is {wide} px too wide{(style.TextOverflow == TextOverflow.Ellipsis ? ", cut with nothing that says it" : "")} ~ {element.TextContent}");
