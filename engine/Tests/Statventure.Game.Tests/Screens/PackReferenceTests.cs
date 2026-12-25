@@ -76,7 +76,7 @@ public class PackReferenceTests
 
     /// <summary>
     /// Puts what is the port's own back as it was, so that all around it can be compared: the line with "Refresh files" (GM3-P38), the
-    /// rows without their pictures (Q6), and "Consumable" said twice of a consumable, where it says what it is used as (GM6-65).
+    /// rows without their pictures (Q6), the details without theirs, and "Consumable" said twice of a consumable, where it says what it is used as (GM6-65).
     /// </summary>
     static void LikeTheOld(ShopWindow w, UiElement old)
     {
@@ -84,6 +84,8 @@ public class PackReferenceTests
         content.Parent!.InsertBefore(Markup.Element(Markup.Serialize(old.Descendants().Single(e => e.HasClass("item-source-line")))), content);
         foreach (var picture in content.Descendants().Where(e => e.HasClass("item-row-view")).ToList())
             picture.Remove();
+        // The details of a consumable have a picture (GM6-85).
+        Assert.Single(content.Descendants(), e => e.HasClass("goods-art")).Remove();
         var kinds = content.Descendants().Where(e => e.Matches(".item-entry-meta > span:last-child")).ToList();
         Assert.Equal(["· Potion", "· Potion", "· Potion", "· Potion", "· Poison", "· Trap", "· Supplies"], kinds.Select(kind => kind.TextContent).TakeLast(7));
         foreach (var kind in kinds)

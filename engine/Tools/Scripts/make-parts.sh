@@ -1,16 +1,17 @@
 #!/usr/bin/env bash
-# The forged items' model families (GM3 step 18; Tools/Models/weapon-parts/, caster-parts/, shields/, garments/;
-# Docs/Game/Arms.md, "How it works", step 18): the manager's approved step 9 and step 13 builders, each family's models
+# The items' model families: the forged ones' (GM3 step 18; Tools/Models/weapon-parts/, caster-parts/, shields/, garments/;
+# Docs/Game/Arms.md, "How it works", step 18), the manager's approved step 9 and step 13 builders, and the things a town
+# sells and works with (GM6 steps C3 to C6; Tools/Models/things/; Docs/Game/Towns.md, "How it works"): each family's models
 # built in Blender 5.2, headless (Tools/Scripts/blender.sh: $STATVENTURE_BLENDER, the pinned 5.2.0 by default), always with
 # 8 threads, and packed, a pack per family (the user's Q138): weapon-parts into Assets/Packs/models-weapons.pak,
-# caster-parts into models-casters.pak, shields into models-shields.pak, and the garments (the user's Q190: each armour
-# a list of its pieces' models, a piece stored once per maker and body) a pack per maker and sex,
-# models-garments-<maker>-<sex>.pak, so that no pack file is past 50 MB (the manager, 2026-12-14); each model the record
-# at models/<its path> (the packer's model importer, as make-models-pack.sh packs Assets/Models), each garment the
-# forge.garment record at models/garments/<maker>/<body>/<type>/<rarity> (its .json). Only the packs are committed (the
-# user's Q139): the .glb files are made in a scratch folder of the run's own and removed after. On the PC only (no
-# Blender in the cloud: the tests read the packs).
-#   make-parts.sh build [family ...]        builds the families (all four by default) and writes their packs (each made
+# caster-parts into models-casters.pak, shields into models-shields.pak, things into models-things.pak, and the garments
+# (the user's Q190: each armour a list of its pieces' models, a piece stored once per maker and body) a pack per maker and
+# sex, models-garments-<maker>-<sex>.pak, so that no pack file is past 50 MB (the manager, 2026-12-14); each model the
+# record at models/<its path> (the packer's model importer, as make-models-pack.sh packs Assets/Models), each garment the
+# forge.garment record at models/garments/<maker>/<body>/<type>/<rarity> (its .json), each thing's thing.look record beside
+# its model. Only the packs are committed (the user's Q139): the .glb files are made in a scratch folder of the run's own
+# and removed after. On the PC only (no Blender in the cloud: the tests read the packs).
+#   make-parts.sh build [family ...]        builds the families (all five by default) and writes their packs (each made
 #                                           anew, into a new file put in the old one's place)
 #   make-parts.sh check [family ...]        builds them afresh into scratch, packs them there and proves each committed
 #                                           pack the same bytes; fails on any difference
@@ -27,8 +28,8 @@ source "$(dirname "$0")/env.sh"
 MODELS="$STATVENTURE_SOURCE/Tools/Models"
 PACKS="$STATVENTURE_SOURCE/Assets/Packs"
 BLENDER_THREADS=8
-declare -A PACK_OF=([weapon-parts]=models-weapons [caster-parts]=models-casters [shields]=models-shields [garments]=models-garments)
-ALL_FAMILIES="weapon-parts caster-parts shields garments"
+declare -A PACK_OF=([weapon-parts]=models-weapons [caster-parts]=models-casters [shields]=models-shields [garments]=models-garments [things]=models-things)
+ALL_FAMILIES="weapon-parts caster-parts shields garments things"
 command="${1:-}"
 [ -n "$command" ] && shift
 

@@ -302,7 +302,24 @@ def new_style_material(name, source, slot_name, base, emission, tones, style, ha
     glow = tuple(tone["glow"]) if tone and tone.get("glow") else emission
     if any(glow):
         NEW_GLOWS[material] = glow
+    if tone and tone.get("castsNoShadow"):
+        let_light_through(material)
     return material
+
+
+def let_light_through(material):
+    """A slot that casts no shadow (PaletteTone.CastsNoShadow: glass): transparent to the shadow's rays alone. For the
+    lines it is marked: Freestyle takes a face for solid from both sides, so bake_model takes away what is culled of it."""
+    nodes, links = material.node_tree.nodes, material.node_tree.links
+    output = next(n for n in nodes if n.type == "OUTPUT_MATERIAL")
+    drawn = output.inputs["Surface"].links[0].from_socket
+    mix = nodes.new("ShaderNodeMixShader")
+    links.new(nodes.new("ShaderNodeLightPath").outputs["Is Shadow Ray"], mix.inputs["Fac"])
+    links.new(drawn, mix.inputs[1])
+    links.new(nodes.new("ShaderNodeBsdfTransparent").outputs[0], mix.inputs[2])
+    links.new(mix.outputs[0], output.inputs["Surface"])
+    material.use_transparent_shadow = True
+    material["seen_through"] = 1
 
 
 # The scene's sun (its direction toward the light, glTF's, and its strength), for the highlights (set per scene).
@@ -391,6 +408,15 @@ def bake_model(objects, noink):
         bm = bmesh.new()
         bm.from_mesh(o.data)
         bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-5)
+        through = {i for i, m in enumerate(o.data.materials) if m and m.get("seen_through")}
+        if through:
+            # let_light_through: the side of it that is turned away from the camera isn't drawn, so it hides no line.
+            camera = bpy.context.scene.camera
+            place, along = camera.matrix_world.translation, camera.matrix_world.to_3x3() @ Vector((0, 0, 1))
+            normal = o.matrix_world.to_3x3()
+            behind = [f for f in bm.faces if f.material_index in through
+                      and (normal @ f.normal).dot(along if camera.data.type == "ORTHO" else place - o.matrix_world @ f.calc_center_median()) <= 0]
+            bmesh.ops.delete(bm, geom=behind, context="FACES")
         bm.to_mesh(o.data)
         bm.free()
 

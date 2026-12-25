@@ -20,8 +20,10 @@
 
 /* ---- The anvil's tab (step B3; the old .reforge-* rules in game.css draw the rest) ---- */
 
-/* The anvil's place, on the pictures' dark ground, until its model stands there (step C3). */
-.reforge-anvil-art { border: 1px solid var(--line); border-radius: 4px; background: #17110d; box-shadow: inset 0 0 10px #000c; }
+/* The anvil's living picture (step C3), on the pictures' dark ground: large (GM6-89), but in a low window as low as the old drawing,
+   so that the parts and Reforge still show. */
+.reforge-anvil-art { width: 100%; max-width: 420px; height: 150px; border: 1px solid var(--line); border-radius: 4px; background: #17110d; box-shadow: inset 0 0 10px #000c; }
+@media (max-height: 700px) { .reforge-anvil-art { height: 88px; } }
 
 /* A part on offer has no picture, so its words have the row's whole width (fault T 5), in a narrow window too. */
 :root .shop-row.reforge-option { grid-template-columns: minmax(0, 1fr) auto auto; }

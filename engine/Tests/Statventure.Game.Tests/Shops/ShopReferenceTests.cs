@@ -185,6 +185,8 @@ public partial class ShopReferenceTests
                 w.Lay(ShopWindow.Robe);
                 w.Press(ShopWindow.Part(2));
             },
+            // The Tailor works at a table (GM6-91).
+            Says = ["Take it off the anvil → Take it off the table", "On the anvil → On the table"],
         },
         ["general-buy"] = new("general"),
         ["general-bought"] = new("general")
@@ -335,8 +337,8 @@ public partial class ShopReferenceTests
     /// Puts what is the port's own in every state back as it was, so that all around it can be compared: the words about the next
     /// goods (a countdown now, GM6-26, shorter than the old line, and without capitals, GM6-67), why nothing can be sold at once, which the button says itself
     /// (GM6-43), where the pieces are to choose from, why nothing can be reforged before a part is chosen (a line of its own now, fault A 21), what a
-    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75, GM6-78), what the rows call a consumable, and the
-    /// line for messages.
+    /// piece that keeps its name becomes (its new parts now, GM6-55), what a trap is called in its details ("Trap" now, GM6-75, GM6-78), what the rows call a consumable, where
+    /// its picture stands, and the line for messages.
     /// </summary>
     static void LikeTheOld(ShopWindow w, JsonElement state)
     {
@@ -356,6 +358,7 @@ public partial class ShopReferenceTests
         w.Q("#shop-refresh").SetAttribute("style", "text-transform: uppercase");
         if (w.Q("#shop-sell-unfavorited") is { TextContent: "No non-favorites to sell" } nothing)
             nothing.TextContent = "Sell all non-favorites";
+        PictureAbove(w.Q("#shop-detail"));
         if (state.GetProperty("markup").GetString()!.Contains("<p class=\"eyebrow\">CONSUMABLE</p>", StringComparison.Ordinal))
         {
             var (over, badge) = (w.Q("#shop-detail .spell-detail-heading .eyebrow"), w.Q("#shop-detail .spell-badges > span:last-child"));
@@ -368,6 +371,16 @@ public partial class ShopReferenceTests
         OldRows(w.Q("#shop-modal"));
         if (w.Q("#shop-status").TextContent.Length == 0)
             w.Document.AddStylesheet(OldMessageLine, "old message line");
+    }
+
+    /// <summary>The picture of a consumable or an ingredient stood above its details; now it is in them, as the pack's (GM6-85).</summary>
+    internal static void PictureAbove(UiElement detail)
+    {
+        if (detail.Descendants().FirstOrDefault(e => e.HasClass("goods-art")) is not { } picture)
+            return;
+        Assert.True(picture.Parent!.HasClass("item-detail"));
+        picture.Remove();
+        detail.InsertBefore(picture, detail.ElementChildren.First(e => e.HasClass("item-detail")));
     }
 
     /// <summary>The rows say of a consumable what it is used as, as the pack does (GM6-77): the old words, "Consumable" alone, put back; how many rows had more.</summary>
@@ -383,8 +396,8 @@ public partial class ShopReferenceTests
     [GeneratedRegex("Consumable · (Potion|Poison|Trap|Supplies)")]
     private static partial Regex Used();
 
-    /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5).</summary>
-    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; }";
+    /// <summary>The words of a part on offer were squeezed into the place of a picture it hasn't got (fault T 5), and the anvil was a small drawing (GM6-89).</summary>
+    const string OldOptions = ":root .shop-row.reforge-option { grid-template-columns: 66px minmax(0, 1fr) auto auto; } .reforge-anvil-art { width: 160px; height: 88px; }";
 
     [GeneratedRegex("<p class=\"reforge-result\">(.+?)</p>")]
     private static partial Regex Result();

@@ -68,6 +68,7 @@ file packs/models-lizardman.pak
 file packs/models-mannequins.pak
 file packs/models-merfolk.pak
 file packs/models-shields.pak
+file packs/models-things.pak
 file packs/models-weapons.pak
 file packs/models.pak
 file packs/ui.pak

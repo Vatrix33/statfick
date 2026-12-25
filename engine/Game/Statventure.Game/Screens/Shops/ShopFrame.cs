@@ -125,6 +125,9 @@ sealed class ShopFrame
     /// <summary>The item pictures (GM3-P36): none until the live views.</summary>
     public IItemViews Views { get; set; } = NoItemViews.Instance;
 
+    /// <summary>The cauldron's and the anvil's pictures: none until the live views.</summary>
+    public IFixtureViews Fixtures { get; set; } = NoFixtureViews.Instance;
+
     /// <summary>What Escape does before it closes the window (an open card goes first); true when it did something.</summary>
     public Func<bool>? BeforeEscape { get; set; }
 

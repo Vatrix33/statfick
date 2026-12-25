@@ -1,5 +1,6 @@
 using System.Numerics;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Shops;
@@ -30,6 +31,29 @@ sealed class ShopWindow : IDisposable
         public void Hide(UiElement surface) => Assert.True(Shown.Remove(surface), "a surface hidden that shows nothing");
     }
 
+    /// <summary>What the windows told the cauldron's and the anvil's pictures, a line each time it was something new, and the surfaces that show one.</summary>
+    public sealed class RecordingFixtures : IFixtureViews
+    {
+        public List<string> Told { get; } = [];
+        public HashSet<UiElement> Shown { get; } = [];
+
+        void Tell(UiElement surface, string what)
+        {
+            Shown.Add(surface);
+            if (Told.LastOrDefault() != what)
+                Told.Add(what);
+        }
+
+        static string Words(PotContents contents) => string.Join(", ", contents.In.Select(NameOf)) + (contents.Makes is { } made ? " → " + NameOf(made) : "");
+
+        public void ShowPot(UiElement surface, PotContents contents) => Tell(surface, "pot: " + Words(contents));
+        public void Brew(UiElement surface, PotContents contents) => Tell(surface, "brewed: " + Words(contents));
+        public void ShowAnvil(UiElement surface, GameItem? piece, ForgeTables tables) => Tell(surface, "anvil: " + piece?.Name);
+        public void ShowTable(UiElement surface) => Tell(surface, "table");
+        public void Strike(UiElement surface) => Tell(surface, "struck");
+        public void Hide(UiElement surface) => Shown.Remove(surface);
+    }
+
     public sealed class Horse : ICarriage
     {
         public bool Owned { get; set; }
@@ -48,10 +72,10 @@ sealed class ShopWindow : IDisposable
         S = new ScreensHarness(width, height, scale, theme);
         Screen = new ShopScreen(Towns);
         Screen.Attach(S.Parts);
-        Screen.Views = Views;
+        (Screen.Views, Screen.Fixtures) = (Views, Fixtures);
         Apothecary = new ApothecaryScreen(Towns);
         Apothecary.Attach(S.Parts);
-        Apothecary.Views = Views;
+        (Apothecary.Views, Apothecary.Fixtures) = (Views, Fixtures);
         SheetHeroes.Open(S, "Ser Alrik", hero ?? Hero(), SheetHeroes.Look("human"));
         Towns.Place = place ?? Alderkeep;
         Towns.Minutes = 600;
@@ -66,6 +90,7 @@ sealed class ShopWindow : IDisposable
     /// <summary>What the open window's ids begin with.</summary>
     public string Prefix { get; private set; } = "shop";
     public RecordingViews Views { get; } = new();
+    public RecordingFixtures Fixtures { get; } = new();
     public UiDocument Document => S.Document;
 
     static ItemRules Rules => ItemRulesTests.Rules;
