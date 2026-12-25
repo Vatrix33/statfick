@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 using Statventure.Core;
 using Statventure.Tests.Infrastructure;
 using Statventure.UI.Dom;
@@ -53,6 +54,7 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
     [InlineData(1000, 1300, 1f)]
     [InlineData(820, 600, 1f)]
     [InlineData(820, 600, 1.25f)]
+    [InlineData(820, 600, 1.35f)]
     [InlineData(820, 600, 1.5f)]
     public void NothingLiesOverAnythingElse(int width, int height, float scale)
     {
@@ -82,11 +84,17 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
             Check(panels.Count == 2, $"{panels.Count} panels");
             var (one, other) = (Box(panels[0]), Box(panels[1]));
             Check(!Meet(one, other) && (beside ? Math.Abs(one.Top - other.Top) < 1 : Math.Abs(one.Left - other.Left) < 1), $"panels {F(one)} and {F(other)}");
+            // In Buy the list stands on the right, in a small window as in a large one.
+            if (beside && In(w, ".shop-workspace")!.GetAttribute("data-mode") == "buy")
+                Check(Box(panels.Single(panel => panel.HasClass("shop-list-panel"))).Left > Math.Min(one.Left, other.Left), "the list on the left");
             foreach (var panel in panels)
             {
                 Check(Box(panel).Height >= (beside ? 280 : 100), $"a panel only {Box(panel).Height} high");
                 Check(Box(panel).Top >= workspace.Top - 1 && Box(panel).Bottom <= workspace.Bottom + 1, $"panel {F(Box(panel))} sticks out of {F(workspace)}");
             }
+            // A list with more than it shows reaches down to its panel's edge.
+            if (beside && In(w, ".shop-stock-list") is { } list && list.ScrollHeight > list.ClientHeight + 1)
+                Check(Math.Abs(Box(list.ParentElement!).Bottom - Box(list).Bottom) < 2, $"the list {F(Box(list))} in its panel {F(Box(list.ParentElement!))}");
             // Every row's words and buttons lie in the row, the name with room to be read.
             foreach (var row in w.Rows)
             {
@@ -200,6 +208,12 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
             Assert.True(Math.Abs(room.Left - outside.Left) <= 1.5 && Math.Abs(room.Top - outside.Top) <= 1.5 && Math.Abs(room.Bottom - outside.Bottom) <= 1.5, $"scrolled to {hall.ScrollTop}: the room {F(room)} in {F(outside)}");
             Assert.InRange(outside.Right - room.Right, 0, scrolls ? 20 : 1.5);
         }
+        Assert.Equal(scrolls, hall.ScrollTop > 0);
+        // By the wheel too, over the title.
+        hall.ScrollTop = 0;
+        w.H.Frame();
+        w.Document.Input.Wheel(w.H.Middle(In(w, "h2")!), new Vector2(0, 120));
+        w.H.Wait(0.5);
         Assert.Equal(scrolls, hall.ScrollTop > 0);
     }
 

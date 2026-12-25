@@ -166,7 +166,7 @@ public class UiResourcesTests
         { "a restart outside a scan", [0xFF, 0xD8, 0xFF, 0xD3, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a marker without a segment", [0xFF, 0xD8, 0xFF, 0x01, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a restart within its scan", [.. Jpeg("baseline")[..^400], 0xFF, 0xD0, .. Jpeg("baseline")[^400..]], null },
-        { "more EXIF entries promised than there are", With(Exif(true, 1, entries: 9)), null },
+        { "more EXIF entries promised than there are", With(Exif(true, 9, entries: 9)), null },
         { "no marker where one belongs", [0xFF, 0xD8, .. Segment(0xE0, [1, 2]), 7, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a segment shorter than its length", [0xFF, 0xD8, 0xFF, 0xE0, 0, 1, .. Jpeg("baseline")[2..]], "is a damaged JPEG" },
         { "a frame without its header", [0xFF, 0xD8, .. Segment(0xC0, [8, 0])], "is a damaged JPEG" },

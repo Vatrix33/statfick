@@ -361,6 +361,7 @@ public class AnvilTabTests
             {
                 Assert.Equal(inside.Width - 5 - 20, words.Width, 0.1);
                 Assert.True(words.Bottom < price.Top && words.Bottom < button.Top);
+                Assert.Equal(inside.Right - 11, button.Right, 0.1);
             }
             Assert.True(price.Right < button.Left && button.Right < inside.Right);
             Assert.True(words.Width > 250, $"{words.Width}");

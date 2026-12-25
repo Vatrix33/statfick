@@ -43,11 +43,9 @@
   :root .shop-row { grid-template-columns: 48px minmax(0, 1fr) auto; }
   .shop-row-actions { grid-column: auto; }
   :root .shop-row:has(> .shop-row-price):not(.reforge-option) { display: flex; flex-wrap: wrap; }
-  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-main { flex: 1 0 calc(100% - 58px); max-width: calc(100% - 58px); }
+  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-main { flex: 1 0 calc(100% - 58px); }
   .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-price { margin-left: 58px; }
-  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-actions { flex-wrap: wrap; justify-content: flex-end; margin-left: auto; }
+  .shop-row:has(> .shop-row-price):not(.reforge-option) .shop-row-actions { margin-left: auto; }
   :root .shop-row.reforge-option { grid-template-columns: minmax(0, 1fr) auto; }
   .reforge-option .shop-row-main { grid-column: 1 / -1; }
-  .reforge-option .shop-row-price { grid-column: 1; }
-  :root .reforge-option .shop-row-actions { grid-column: 2; }
 }
