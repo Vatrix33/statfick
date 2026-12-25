@@ -768,7 +768,7 @@ public class AnvilTabTests
         Focuses(w, Slot);
         Key(w, "Tab");
         Assert.Same(w.Rows[0], RowOrButton(w));
-        while (w.Rows.First(row => RowOrButton(w) is { } on && (on == row || on.Parent!.Parent == row)).GetAttribute("data-shop-entry")!.Split('|')[1] != ShopWindow.Bow || RowOrButton(w).Tag != "button")
+        while (w.Rows.First(row => RowOrButton(w) is { } on && (on == row || on.IsDescendantOf(row))).GetAttribute("data-shop-entry")!.Split('|')[1] != ShopWindow.Bow || RowOrButton(w).Tag != "button")
             Key(w, "Tab");
         Key(w, " ");
         Focuses(w, Part(1));

@@ -404,9 +404,9 @@ public partial class ShopReferenceTests
     /// <summary>In a window hardly wide enough for two lists the price stood beside the words, which had no room (GM6-140).</summary>
     const string OldNarrowRows = """
         :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) { display: grid; }
-        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-main { max-width: none; }
-        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-price { margin-left: 0; text-align: right; }
-        :is(#shop-stock-list, #apothecary-stock-list) .shop-row:not(.reforge-option) .shop-row-actions { margin-left: 0; }
+        .shop-row:not(.reforge-option) .shop-row-main { max-width: none; min-width: 0; }
+        .shop-row:not(.reforge-option) .shop-row-main small { width: auto; min-width: auto; }
+        .shop-row-end { display: contents; }
         """;
 
     [GeneratedRegex("<p class=\"reforge-result\">(.+?)</p>")]
@@ -503,7 +503,9 @@ public partial class ShopReferenceTests
         static string Says(RectF r) => string.Create(CultureInfo.InvariantCulture, $"{r.X:0.##} {r.Y:0.##} {r.Width:0.##} × {r.Height:0.##}");
 
         static float Off(RectF a, RectF b) => new[] { a.X - b.X, a.Y - b.Y, a.Width - b.Width, a.Height - b.Height }.Max(MathF.Abs);
-        static List<UiElement> Shown(UiElement element) => [.. element.ElementChildren.Where(child => !child.Hidden && !child.HasClass("reforge-part-card"))];
+        // The frame around a row's price and buttons has no box of its own here.
+        static List<UiElement> Shown(UiElement element) =>
+            [.. element.ElementChildren.SelectMany(child => child.HasClass("shop-row-end") ? child.ElementChildren : [child]).Where(child => !child.Hidden && !child.HasClass("reforge-part-card"))];
         static List<UiText> Words(UiElement element) => [.. element.Children.OfType<UiText>().Where(text => !string.IsNullOrWhiteSpace(text.Text))];
     }
 
