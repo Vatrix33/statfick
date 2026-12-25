@@ -398,11 +398,17 @@ public sealed partial class UiDocument
             ScrollIntoView(element, ScrollAlign.CenterIfNeeded, ScrollAlign.CenterIfHidden);
     }
 
-    /// <summary>Scrolls every scroller around a box, from the nearest out to the document, to show a rectangle (viewport units) inside the box.</summary>
+    /// <summary>
+    /// Scrolls every scroller around a box, from the nearest out to the document, to show a rectangle (viewport units) inside the box. It ends at
+    /// a box fixed to the viewport, the first one too: that doesn't move with the document.
+    /// </summary>
     internal void ScrollRectIntoView(LayoutBox box, RectF rect, Edges margin, ScrollAlign block, ScrollAlign inline, ScrollMode mode)
     {
-        for (var container = box.Container; ; container = container?.Container)
+        for (LayoutBox? inner = box, container; ; inner = container)
         {
+            if (inner is { Container: null } && inner.Style.Position == PositionKind.Fixed)
+                break;
+            container = inner?.Container;
             UiElement scroller;
             RectF scrollport;
             if (container is null || container.IsViewport)
@@ -422,9 +428,6 @@ public sealed partial class UiDocument
                 continue;
             rect = ScrollIntoViewIn(scroller, scrollport, rect, margin, block, inline, mode);
             if (scroller == Root)
-                break;
-            // A fixed box doesn't move with the document.
-            if (container!.Style.Position == PositionKind.Fixed && container.Container is null)
                 break;
         }
     }

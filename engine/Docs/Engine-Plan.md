@@ -5949,6 +5949,16 @@ each, Druid, Ki Warrior, Paladin, Psykic, Sharpshooter, Summoner). 174 enemy fil
   rewards' button also pressed what lay below (GM5-189). Both mended, both asked.
   Then 355 with the painted rooms too: HP above the sheet's maximum after a battle left in the middle, the battle's stage pushed aside by the Tab key just after the window changed its size (the engine let a box scroll that
   only clips), the rewards' buttons below the edge of a low window (GM5-190). All mended.
+  The battles', the towns' and the game's parts of `end-to-end.sh` on a development build at `b4f51ca0`, all of it mended: 114 of 114. The packaged program not.
+- **The night's work read once more by fresh eyes (2026-12-25, the same cloud session):** four readers, each part's findings tried to be refuted by another reader; seven faults held and are mended. The double click's rule (GM5-189) had
+  three gaps (`Docs/Game/Combat.md`, "The random player"); the Tab key and the focus scrolled the page for what is fixed to the window (the sheet's "Field tools" button: 10 px at every Tab), which Chromium never does; a saved battle whose
+  maximum is broken kept HP above the one worked out anew; with a UI scale a window could be 820.8 px wide in the page, where neither the shops' rule for medium windows nor the one for narrow ones held (the pack's the same at 650);
+  one sentence in `Towns.md` was out of date.
+- **What the user is asked, on one page (2026-12-25, the same cloud session, at the user's word "place all open questions into a single .html file"):** the 108 open questions of GM5 and GM6 with their pictures and films, the recommended
+  answer marked. Beside those of the tables in `Combat.md` and `Towns.md`: the looks and moves of GM5's D2 (GM5-139 to GM5-144, GM5-173 to GM5-188), the things' pictures (GM6-80 to GM6-94, GM6-120 to GM6-136) and the painted shops
+  (GM6-110 to GM6-119, GM6-150 to GM6-163), whose work waits on the branch `claude/eloquent-planck-snimdz-wip` and comes in as the user chooses. New on the page: a lighter version of the bodies for battles (GM5-191,
+  recommended: together with the reworked bodies on the PC), and for GM6-157 a suggestion which regions are the dark lands: Cinder Isle, Crimson Divide, Bloodstone Coast, Duskpine Forest. GM4's open questions
+  (GM4-19 to GM4-47) belong to the session that works on it and are not on the page.
 - **The game's whole suite (2026-12-25, the same cloud session, on lavapipe, at `104c396e`):** 4,134 tests ran, five failed: two of this machine's known ones, and three that clicked the same place twice within 0.4 s, which the new
   rule of the double click took for one (the rule made more exact at `765920e7`; they pass). After the later mends 903 of the battles, sessions and screens and 2,528 of the engine's interface and editor, one failed, a known one.
   Not run on a GPU or on Windows.

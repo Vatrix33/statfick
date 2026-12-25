@@ -565,6 +565,55 @@ public class UiScrollingTests
         Assert.Equal(set, $"{box.ScrollLeft} {box.ScrollTop}");
     }
 
+    /// <summary>
+    /// What is fixed to the viewport, or stands in a box that is, scrolls the page for nobody: not for the Tab key, a script's focus of a text field or scrollIntoView. The page is
+    /// scrolled to 300 and keeps 24 px free at its top; the numbers are Chromium's, the page's and the fixed box's own.
+    /// </summary>
+    [Theory]
+    [InlineData("<button id='b' style='position: absolute; top: 314px'>x</button>", 290, 290, 0, 0)]
+    [InlineData("<button id='b' style='position: fixed; top: 14px'>x</button>", 300, 300, 0, 0)]
+    [InlineData("<input id='b' style='position: fixed; top: 14px'>", 300, 300, 0, 0)]
+    [InlineData("<textarea id='b' style='position: fixed; top: 14px'></textarea>", 300, 300, 0, 0)]
+    [InlineData("<div class='low'><button id='b'>x</button></div>", 300, 300, 0, 0)]
+    [InlineData("<div class='low' style='overflow: clip'><button id='b'>x</button></div>", 300, 300, 0, 0)]
+    [InlineData("<div class='low'><input id='b'></div>", 300, 300, 0, 0)]
+    [InlineData("<div id='scrolls' class='low' style='top: 0; overflow: hidden'><div style='height: 900px'></div><button id='b' style='top: 400px'>x</button></div>", 300, 300, 369, 338)]
+    [InlineData("<div style='position: absolute; top: 0; width: 300px; height: 900px; transform: translateX(1px)'><button id='b' style='position: fixed; top: 314px'>x</button></div>", 290, 290, 0, 0)]
+    public void NothingFixedScrollsThePage(string markup, float focused, float shown, float boxFocused, float boxShown)
+    {
+        var document = Make(markup + "<div style='height: 3000px'></div>", """
+            html { scroll-padding-top: 24px }
+            body { margin: 0 }
+            button, input, textarea { margin: 0; padding: 0; border: 0; left: 0; width: 60px; height: 38px; position: absolute; top: 10px }
+            .low { position: fixed; top: 570px; left: 0; width: 100px; height: 100px }
+            """);
+        var (page, there) = (document.Root, Get(document, "b"));
+        (float, float) At() => (document.ScrollOffsetOf(page).Y, document.GetElementById("scrolls") is { } box ? document.ScrollOffsetOf(box).Y : 0);
+        void Back()
+        {
+            page.ScrollTop = 300;
+            if (document.GetElementById("scrolls") is { } box)
+                box.ScrollTop = 0;
+            document.Update();
+        }
+        Back();
+        new UiInput(document).KeyDown("Tab", "Tab");
+        document.Update();
+        Assert.Same(there, document.FocusedElement);
+        Assert.Equal((focused, boxFocused), At());
+        there.Blur();
+        Back();
+        there.ScrollIntoView(ScrollAlign.Nearest);
+        document.Update();
+        Assert.Equal((shown, boxShown), At());
+        if (!there.IsTextField)
+            return;
+        Back();
+        there.Focus();
+        document.Update();
+        Assert.Equal((focused, boxFocused), At());
+    }
+
     [Fact]
     public void StickyBoxesFollowScrollingWithinTheirContainingBlock()
     {

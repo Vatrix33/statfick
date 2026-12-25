@@ -606,9 +606,14 @@ public class ShopScreenTests
     [InlineData("apothecary", 821)]
     [InlineData("apothecary", 1240)]
     [InlineData("apothecary", 1241)]
-    public void ARowsWordsHaveRoomBesideItsPrice(string shop, int width)
+    [InlineData("blacksmith", 985, 1)] // 820.8 px in the page with a UI scale of 120 %
+    [InlineData("blacksmith", 1181, 2)] // 820.1 with 144 %
+    [InlineData("apothecary", 985, 1)]
+    public void ARowsWordsHaveRoomBesideItsPrice(string shop, int width, double zoom = 0)
     {
         using var w = new ShopWindow(width, 900);
+        w.H.Settings.ZoomLevel = zoom;
+        w.H.Frame();
         _ = shop == "apothecary" ? w.OpenApothecary() : w.Open(shop);
         // The longest price there is, as a dear piece at a high Level has it, and what its button says then.
         foreach (var price in w.Q($"#{w.Prefix}-stock-list").Descendants().Where(one => one.HasClass("shop-row-price")))
