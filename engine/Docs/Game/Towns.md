@@ -248,7 +248,7 @@ Not mended, because they are balance: A 28 (the Ultimate Mana Potion's worth), A
   | GM6-96 | Rest while too poor | faint, the reason in its tooltip, and in the status line when pressed / the reason on the button, as GM6-43 / it can't be pressed |
   | GM6-97 | The arrival's sentence while too poor | "Arrived in X. You need 25 Silver to rest here." / always "You can rest here." / only "Arrived in X." |
   | GM6-98 | A saved shelf with something broken or no longer sold on it | only that goes / the whole stock is made anew, as in the old game / it stays |
-  | GM6-140 | A shop's row in a window between 821 and 1,240 px, where a price of three coins ran over the words | price and buttons under the words / the old one line, the name cut off / one list under the other already up to 1,240 px |
+  | GM6-140 | A shop's row in a window between 821 and 1,240 px, where a price of three coins ran over the words | price and buttons together, beside the name while the whole name fits, else under it / always under it / the old one line, the name cut off / one list under the other already up to 1,240 px |
   | GM6-141 | The shops at 820 × 600 with a UI scale over 100 %, where the list was 20 px high at 120 % | the two panels keep 240 px and the window scrolls / as before / the room above goes there (GM6-45) |
   | GM6-99 | Do the clock's hours heal an undead companion? (not built; GM4's clock) | no, the hero's rule for all, as GM6-16 / yes, but not during a rest or camp / always, as in the old game |
 
