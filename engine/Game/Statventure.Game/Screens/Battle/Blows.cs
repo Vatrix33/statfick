@@ -14,7 +14,8 @@ static class Blows
 {
     /// <summary>
     /// The weapon's own kind ("mace", "beast-claws"; none for bare hands) and what it strikes like: one the lists don't name (a
-    /// mod's) cuts, or pierces if it is shot.
+    /// mod's) cuts, or pierces if it is shot. Gear that isn't forged yet (the test enemies') is the first kind it may become, as
+    /// it is held (<see cref="Figures.WeaponMoves"/>).
     /// </summary>
     public static (string? Kind, BlowKind Like) Of(Weapon weapon)
     {
@@ -25,6 +26,7 @@ static class Blows
         {
             ForgeNaturalWeaponItem natural => (natural.Natural, false),
             ForgeWeaponItem forged => (forged.AttacksAs ?? weapon.Item.ForgedSpec?.Type, forged.IsBow),
+            ForgePlaceholderItem unforged => (unforged.ForgedAs.FirstOrDefault(), weapon.Type == "ranged"),
             _ => (null, false),
         };
         return (kind, kind switch

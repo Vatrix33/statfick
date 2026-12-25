@@ -186,7 +186,8 @@ sealed class StageEffects : IDisposable
                     Once(lost.Fighter, blow.Fighter, Moments.Cleaved);
                     break;
                 case ItemUsed used when beat.Thrown:
-                    foreach (var struck in beat.StruckBy(cue.Part))
+                    // (Also on whom it did nothing to: a mod's, whose every chance may fail.)
+                    foreach (var struck in beat.StruckBy(cue.Part).Concat(used.Target is { } at ? [at] : []).Distinct())
                         Once(struck, used.Fighter, Moments.Flask(Moments.Breaks, used.Item.Id));
                     break;
                 case StanceTaken { Stance: Stance.Guard } taken:
@@ -377,8 +378,10 @@ sealed class StageEffects : IDisposable
     static Vector3 BodyOf(StageFigure figure) => figure.Ground.World.Translation - new Vector3(figure.Side * (float)figure.Moves.Back * figure.Ground.World.M11, 0, 0);
 
     // What belongs to a fighter's place and not to its body: a trap that waits there or goes off, and where it was as it leapt back.
-    static bool Stays(string name) => name.StartsWith("trap-", StringComparison.Ordinal) ? !name.EndsWith("-holds", StringComparison.Ordinal) && !name.EndsWith("-catches", StringComparison.Ordinal)
-        : name is Moments.Evade or Moments.Evaded || name.StartsWith(Moments.Miss, StringComparison.Ordinal);
+    static bool Stays(string name) => Laid(name) || name is Moments.Evade or Moments.Evaded || name.StartsWith(Moments.Miss, StringComparison.Ordinal);
+
+    // Of those a trap doesn't go with its bearer either who dashes to a foe, steps aside or flees.
+    static bool Laid(string name) => name.StartsWith("trap-", StringComparison.Ordinal) && !name.EndsWith("-holds", StringComparison.Ordinal) && !name.EndsWith("-catches", StringComparison.Ordinal);
 
     // What is seen once and goes with the figure all the same: what a trap or a masterwork does to whoever struck, who is on the way home.
     static bool Along(string name) => name.EndsWith("-catches", StringComparison.Ordinal) || name.StartsWith(Moments.Masterwork, StringComparison.Ordinal) && name.EndsWith("-acts", StringComparison.Ordinal);
@@ -569,9 +572,9 @@ sealed class StageEffects : IDisposable
             (_owner, _effect, Name, Fighter, Lasts) = (owner, effect, name, fighter, effect.Repeats > 0 && way?.Takes is null);
             (_side, _way) = (side, way);
             _left = effect.StillFor;
-            // What lasts goes where the figure goes; the rest stays where it happened.
+            // What lasts goes where the figure goes (a trap: where its place goes); the rest stays where it happened.
             Hangs = Lasts || Along(name);
-            var place = on.Ground;
+            var place = Laid(name) ? on.Home : on.Ground;
             _node = (Hangs ? place : scene.Root).Add("effect");
             _goes = Hangs && !Stays(name) ? on : null;
             if (!Hangs)
