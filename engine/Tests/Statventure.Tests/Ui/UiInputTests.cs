@@ -237,6 +237,65 @@ public class UiInputTests
         Assert.Equal(0, document.ScrollOffsetOf(document.Root).Y);
     }
 
+    /// <summary>
+    /// A text field that gets the focus, by Tab or from a script, in such a box (HTMLInputElement's and HTMLTextAreaElement's UpdateSelectionOnFocus):
+    /// an input is shown whole and then its caret, of a textarea only the caret, and neither goes to a selected range (Tab selects an input's text).
+    /// How far the box went, and the text in the field, are Chromium's numbers.
+    /// </summary>
+    [Theory]
+    [InlineData("input", 0, 0, 40, 40, true, 0, 0, 0)]
+    [InlineData("input", 80, 80, 40, 40, true, 40, 20, 0)]
+    [InlineData("input", 300, 300, 40, 40, true, 280, 270, 0)]
+    [InlineData("textarea", 0, 0, 80, 80, true, 0, 0, 199)]
+    [InlineData("textarea", 80, 80, 80, 80, true, 0, 9, 199)]
+    [InlineData("textarea", 300, 300, 80, 80, true, 258, 270, 199)]
+    [InlineData("input", 0, 0, 0, 0, false, 0, 0, 0)]
+    [InlineData("input", 0, 0, 30, 30, false, 0, 0, 174)]
+    [InlineData("input", 0, 0, 40, 40, false, 0, 0, 243)]
+    [InlineData("input", 0, 0, 3, 30, false, 0, 0, 0)]
+    [InlineData("input", 80, 80, 0, 0, false, 40, 20, 0)]
+    [InlineData("input", 80, 80, 30, 30, false, 40, 20, 174)]
+    [InlineData("input", 80, 80, 40, 40, false, 40, 20, 243)]
+    [InlineData("input", 80, 80, 3, 30, false, 40, 20, 0)]
+    [InlineData("input", 300, 300, 0, 0, false, 280, 270, 0)]
+    [InlineData("input", 300, 300, 30, 30, false, 280, 270, 174)]
+    [InlineData("input", 300, 300, 40, 40, false, 280, 270, 243)]
+    [InlineData("input", 300, 300, 3, 30, false, 280, 270, 0)]
+    [InlineData("textarea", 0, 0, 0, 0, false, 0, 0, 0)]
+    [InlineData("textarea", 0, 0, 60, 60, false, 0, 0, 142)]
+    [InlineData("textarea", 0, 0, 149, 149, false, 0, 0, 340)]
+    [InlineData("textarea", 0, 0, 20, 80, false, 0, 0, 0)]
+    [InlineData("textarea", 80, 80, 0, 0, false, 0, 0, 0)]
+    [InlineData("textarea", 80, 80, 60, 60, false, 55, 9, 142)]
+    [InlineData("textarea", 80, 80, 149, 149, false, 78, 61, 340)]
+    [InlineData("textarea", 80, 80, 20, 80, false, 0, 0, 0)]
+    [InlineData("textarea", 300, 300, 0, 0, false, 251, 260, 0)]
+    [InlineData("textarea", 300, 300, 60, 60, false, 275, 270, 142)]
+    [InlineData("textarea", 300, 300, 149, 149, false, 298, 281, 340)]
+    [InlineData("textarea", 300, 300, 20, 80, false, 0, 0, 0)]
+    public void ATextFieldThatGetsTheFocusShows(string tag, float left, float top, int start, int end, bool tab, float boxX, float boxY, float inner)
+    {
+        var document = Make($"""
+            <button id="before">1</button>
+            <div id="box" style="position: relative; width: 100px; height: 100px; overflow: hidden">
+            <div style="width: 900px; height: 900px"></div>
+            <{tag} id="there" style="position: absolute; margin: 0; padding: 0; border: 0; width: 60px; height: 40px; font: 16px Lato; resize: none; scrollbar-width: none; left: {left}px; top: {top}px"></{tag}></div>
+            """);
+        var there = document.GetElementById("there")!;
+        there.Value = tag == "input" ? "one two three four five six seven eight nine ten" : string.Join('\n', Enumerable.Range(0, 20).Select(line => $"line {line}"));
+        there.SetSelectionRange(start, end);
+        document.GetElementById("before")!.Focus();
+        document.Update();
+        if (tab)
+            document.Input.KeyDown("Tab", "Tab");
+        else
+            there.Focus();
+        document.Update();
+        Assert.Same(there, document.FocusedElement);
+        var box = document.ScrollOffsetOf(document.GetElementById("box")!);
+        Assert.Equal((boxX, boxY, inner), (box.X, box.Y, tag == "input" ? there.EditorScrollLeft : document.ScrollOffsetOf(there).Y));
+    }
+
     /// <summary>In a box of 100 × 100 that scrolls: where Tab leads to, and how far the box went for it.</summary>
     [Theory]
     [InlineData("left: 0; top: 60px", 0, 0)] // in sight

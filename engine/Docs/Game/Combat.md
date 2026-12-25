@@ -2269,7 +2269,9 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 - Tab and Shift+Tab bring what they reach into view, as Chromium's sequential focus does (`UiInput.MoveFocus`; in a window `GameWindows.Tab`): the focus went to
   controls nobody saw. `UiDocument.RevealFocused` aligns as `Element::UpdateSelectionOnFocus` (152's source; nine cases tried in Chromium 159): in the middle when it
   was out of sight, only as far as needed when a part of it showed, and then not sideways (`ScrollAlign.CenterIfNeeded`, `CenterIfHidden`). The shops use it also for the
-  focus they move themselves. A script's `Focus()` still leaves the page where it is, unlike Chromium's.
+  focus they move themselves. A script's `Focus()` still leaves the page where it is, unlike Chromium's, except on a text field.
+- A text field that gets the focus, by Tab or from a script, goes to the middle too when it was out of sight (`SelectionReveal.Focus`): an input whole and then its caret, of a textarea only the caret; to a selected range neither goes.
+  Until then only the caret came into view, at the edge, and an input's selected text scrolled to its end. 30 cases with Chromium's numbers (`ATextFieldThatGetsTheFocusShows`).
 - Tab in a window from what is no control of it (its backdrop, pressed and let go elsewhere; a list at its end) stays in it (`GameWindows.IsLast`).
 - A star goes with the last copy of an item also when a battle used it up (`GameSession.SaveBattle`; fault T 12 only had the shops and the pack).
 - HP and Mana are held to their maxima when a piece that gave some is taken off or on (`SheetScreen.Gear`) and when a worn one is reforged without the part that gave them
@@ -2287,8 +2289,8 @@ with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithF
 
 The comparisons with the old shops put the old rows back for what the port has otherwise (`ShopReferenceTests.OldNarrowRows`, `OldOptions`).
 
-**Checked.** 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed. The tests around the mends together on lavapipe, with the Tab key's part changed afterwards:
-792 of the engine's and 1,540 of the game's, two failed, both this machine's known ones. Not run on a GPU or on Windows.
+**Checked.** 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed. The tests around the mends together on lavapipe:
+792 of the engine's and 1,540 of the game's; again for the text fields' focus, 2,524 and 1,057. In each round two failed, all of them this machine's known ones. Not run on a GPU or on Windows.
 
 ## Checks by hand on Linux
 
