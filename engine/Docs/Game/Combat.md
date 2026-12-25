@@ -346,6 +346,7 @@ GM5-57 to GM5-138 were answered on 2026-12-24 ("Decisions"). What a step finds i
 | GM5-153 | A weather somebody set, as they fall | it ends with them / it runs out its turns / it stays to the battle's end |
 | GM5-155 | The end of a set weather in the log | not told, as GM5-103 / "The Heavy Rain passes." |
 | GM5-160 | A saved battle's weather whose mod is gone | none from then on, as with statuses / its id stays and does nothing until the mod is back |
+| GM5-161 | How long an enemy may think, once GM9 gives enemies things to carry (two elixirs in a crowd of ten on each side: 0.75 s of standstill) | no limit, GM9 measures it / in the pause before the action, beside the picture / an immunity judged by the three likeliest strikers / no more than some uses a choice |
 
 **The numbers (step E1), nothing of them built or changed:**
 
@@ -937,7 +938,7 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 - **`WeatherInBattle`** (record `battle.weather`, version 1, a part without a folder of its own): `spellDamage` (element → percent), `everySpellDamage` (percent for all),
   `effects` (the same effect records a status has: they only change numbers). A check refuses an unknown element, less than −100 % and an effect that does more than change a number.
 - **`BattleWeather(Id, Name, Does)`**, with `By` and `Ends` if somebody set it. `new Battle(rules, fighters, random, weather)`; without one there is none (a cave, a house: WX17).
-  `Battle.Weather` is what a somebody set, else the place's own.
+  `Battle.Weather` is what somebody set, else the place's own.
 - **It belongs to the battle, not to the fighters** (GM5-P9): whoever's numbers are asked for gets the weather's part with them. So a summon that comes later has it (fault 14), nothing is
   left behind when it ends, no immunity keeps it off, no cure takes it away. Its percentages add to the others of their sort (Accuracy, Speed, Dexterity, healing, spells' cost and failing), as the
   old Control Weather's did. The maxima of HP and Mana are fixed without it, for a summon too.
@@ -958,9 +959,12 @@ Rules only, in `Battles/`. A battle can have a weather: everybody in it feels it
 | A11 | done: `battle.weather-state` keeps the place's kind by id, and if somebody set one, its kind, `By` and `Ends`; what a kind does is asked of `BattleRules.Weather` (B10 sets it) |
 | GM7 | a spell's damage has the weather by itself (`HitKind.Spell`); its cost: `Total<BattleEffect.SpellCostPercent>(caster)`, its failing: `Total<BattleEffect.SpellsMissPercent>(target)`, both hold the weather's part; whether a helpful spell can fail in a Mana Storm is GM7's to ask. Control Weather calls `SetWeather`. `Judgement.Change` compares only what fighters bear, so changing the weather is worth nothing to an enemy until GM7 says what |
 
-**Checked.** `BattleWeatherTests` (26): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
+**Checked.** `BattleWeatherTests` (35): each of the 23 kinds' numbers by hand, both ways (hero on enemy, enemy on hero), a summon that comes later, the maxima, two weathers one after the other, the setter's fall, a copy of the battle, the
 enemies' choice. `WeatherInBattleRecordTests` (3), the record's layout and fixtures. 77 broken rules tried: one fell away with code that did nothing, 75 noticed; one changes no answer (a barrier's percent
 where nobody bears it: a weather can't have one).
+
+**Looked at a second time (2026-12-25).** The rules hold (the 23 kinds one by one against GM5-13's table, GM5-P8 to P10, GM5-16, fault 14, WX17); no library code changed. The tests had holes: of 16 more rules broken 13 went
+unnoticed; nine tests more notice all 16. A Mana Storm's +20 % already acts; that a tenth of the spells fails, and any weather's change of a spell's cost, is read by nothing until GM7 casts spells.
 
 ### Step A8: what classes are made of (2026-12-24)
 
@@ -1215,10 +1219,22 @@ does what `Mind.Choices` says, one action after the other, then ends its turn (`
 A little better on either side. 47 of the 60 always end the same way, by the numbers of who fights; in the 13 open ones the enemies win 56 %
 (old/old), 67 % (old/new), 51 % (new/old) and 65 % (new/new). No fight stood still.
 
-**Time for a choice** (debug build, four cores shared with other work): 3 ms on average in those fights; one against one 4 to 13 ms, five on each side
-70 to 120, ten on each side 170 to 420, growing with the kinds of items carried. The old suite's bound was a second.
-`MindTests.TwentyFightersChooseInTime` holds only 10 s. It is one call: if a big battle ever hitches, it can be thought out in the
-650 ms before the action.
+**Time for a choice** (Release build, cloud machine shared with other work, 2026-12-25): ten on each side without items take 7 ms a choice, with Health, Titan's Draught and Toxic Vial 33 (most 76), five on each side 5 (14),
+three 1 (4). The old suite's bound was a second; `MindTests.TwentyFightersChooseInTime` holds only 10 s. The picture stands still for as long as a choice takes (`BattleScreen.GoOn` asks the mind on the program's own thread).
+
+- **What takes everything away goes one way** where ways are tried (`Battle.CureUpTo`): a Purging Elixir and a Panacea take every harm away, each by a draw, and the mind followed every order of the draws (336 for eight harms, all
+  ending alike): 0.3 to 1.2 s a choice. A real battle still draws the order, as the log tells it. The same choices as before in all 31,345 moments of the 60 fights and of the old scenes played on (100,444 choices); 343 worths
+  differ in the last digit. An effect to come that takes everything away by draws should go one way too (`WaysOf`).
+
+  | | Before | After |
+  | --- | --- | --- |
+  | those moments: mean | 3.6 ms | 2.5 ms |
+  | over 50 ms / over 100 / the longest | 140 / 86 / 497 ms | 18 / 0 / 98 ms |
+  | fights with Jesters, Gladiators, Summoners (150 choices): mean / the longest | 182 / 1,188 ms | 20 / 121 ms |
+
+- **What still grows** is an item that makes immune: each enemy's blow is tried against each of its allies, with it and without. Ten on each side take 350 ms for one of the two, 750 for both. None of the old game's 175 enemies carries
+  anything to use, and they come in groups of 1 to 4; GM9 measures with the packs it gives (GM5-161).
+- Tried and left out: keeping what a ward keeps off for each bearer (750 → 615 ms in that crowd, nothing elsewhere), `CombatRules.MomentumStep` without its lock (no difference).
 
 ### Step A11: the battle in the save, the part without the save (2026-12-24)
 
