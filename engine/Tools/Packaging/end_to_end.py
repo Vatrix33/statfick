@@ -1514,12 +1514,12 @@ def iron_before_the_hero(path):
 def battle_shown(flow, h):
     """What a battle looks and sounds like (Docs/Game/Combat.md, "How it works", steps D1 to D5), in one that isn't sped up:
     the game's log says what is seen and heard the first time it is, and who falls or rises again (`[Stage]`). `h`'s hero,
-    made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (the test's enemies with
-    weapons do no damage before GM9 forges those). First a trap laid, and the picture of it. Then all of a battle: the
-    hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the trap, the tonic
-    raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here, since nothing
-    in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a companion who
-    falls and is raised (GM11)."""
+    made weak but quick in Dev Mode, with a bow and items of its catalogue, against four wolves (their claws are the same
+    each time; an enemy with a weapon comes with another one). First a trap laid, and the picture of it. Then all of a
+    battle: the hero drinks a Phoenix Tonic, lays a trap, throws a flask, shoots and waits; the first blow springs the
+    trap, the tonic raises them once, a later blow fells them for good (so in each of 300 battles by the rules). Not here,
+    since nothing in the game brings them yet: an element's status and a reaction (spells, GM7), the weather (GM4), a
+    companion who falls and is raised (GM11)."""
     name = "a battle shown, its trap laid"
     h.settings(devMode=True, zoomLevel=-5, battleSpeed="normal", battlePace="fast")
     bow, trap, flask, tonic = "shortbow", "consumable-spring-trap", "consumable-toxic-vial", "consumable-phoenix-tonic"

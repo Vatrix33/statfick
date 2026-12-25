@@ -1,4 +1,5 @@
 using Statventure.Packs;
+using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Forge;
 
@@ -88,6 +89,30 @@ public sealed partial class ItemRules
         catch (ForgeRulesException)
         {
             return null;
+        }
+    }
+
+    /// <summary>
+    /// <paramref name="sheet"/> with its placeholders forged (<see cref="ForgeRules.ArmCharacter"/> at its own level, as the old <c>armEnemy</c>,
+    /// combat.js 1387–1394): what an enemy wears as it comes into a battle; until then such gear has no power and no armour. The same sheet
+    /// when it carries none, or when the forge can't make one, which only a mod's data does. (With GM8's classes and GM9's files: a vampire's
+    /// parts, and the marks of what is never left behind, which follow the pieces.)
+    /// </summary>
+    public ActorSheet Armed(ActorSheet sheet, Func<double> random)
+    {
+        var (gear, worn) = (sheet.GearOrEmpty, sheet.GearOrEmpty.Equipment);
+        try
+        {
+            var bearer = new ForgeBearer { Equipment = new(worn.PrimaryHand, worn.OffHand, worn.Armor), Inventory = gear.Items };
+            var armed = Forge.ArmCharacter(bearer, sheet.Level, id => Get(id)?.Forge, random);
+            return ReferenceEquals(armed, bearer) ? sheet : sheet with
+            {
+                Gear = gear with { Items = armed.Inventory!, Equipment = worn with { PrimaryHand = armed.Equipment!.PrimaryHand, OffHand = armed.Equipment.OffHand, Armor = armed.Equipment.Armor } },
+            };
+        }
+        catch (ForgeRulesException)
+        {
+            return sheet;
         }
     }
 

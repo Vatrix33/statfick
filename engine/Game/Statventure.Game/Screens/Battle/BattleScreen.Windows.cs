@@ -200,7 +200,7 @@ public sealed partial class BattleScreen
             return false;
         var hero = new Fighter(GameSession.HeroInBattle, "You", BattleSide.Party, save.Hero);
         Log.Info("Battle", $"{save.Name} against {count} × {enemy.Name}");
-        session.EnterBattle(new Battle(rules, TestEnemies.Fighters(enemy, count).Prepend(hero), _parts.Random.Next));
+        session.EnterBattle(new Battle(rules, TestEnemies.Fighters(enemy, count, rules.Items, _parts.Random.Next).Prepend(hero), _parts.Random.Next));
         return true;
     }
 }

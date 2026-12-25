@@ -4,6 +4,7 @@ using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Forge;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Shops;
+using Statventure.Game.Screens.Battle;
 using Statventure.Packs;
 using Statventure.Records;
 
@@ -277,6 +278,17 @@ public class ModFaultTests
             Assert.Equal((gift, own.BasePower, own.Handed, own.Primary, own.Secondary, null), (id, item.BasePower, item.Handed, item.Primary, item.Secondary, item.AttacksAs));
         }
         Assert.Equal("longsword", Made(attacks, out _).AttacksAs);
+    }
+
+    /// <summary>An enemy whose weapon nobody can forge comes into its battle with what its file gives it, and the battle begins (GM5-186).</summary>
+    [Fact]
+    public void AnEnemyWhoseWeaponNobodyMakesKeepsItsPlaceholder()
+    {
+        var goblin = TestEnemies.All.Single(enemy => enemy.Name == "Goblin").Sheet;
+        using var mod = new Modded((ForgeNames.MakersFolder, "sun-lodge", new ForgeMaker { Name = "Sun Lodge", Code = "zq", Roles = ["handle"], Order = 5000 }),
+            (ForgeNames.WeaponsFolder, "club", Weapon("club") with { OnlyMaker = "sun-lodge" }));
+        Assert.Same(goblin, mod.Rules.Armed(goblin, Draws.From(1).Next));
+        Assert.Equal("club", ItemRulesTests.Rules.Get(ItemRulesTests.Rules.Armed(goblin, Draws.From(1).Next).Gear!.Equipment.PrimaryHand)!.ForgedSpec!.Type);
     }
 
     // ---- Makers found only as loot (GM6-39) ----

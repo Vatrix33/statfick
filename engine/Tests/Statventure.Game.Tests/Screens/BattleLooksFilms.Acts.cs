@@ -23,7 +23,7 @@ public partial class BattleLooksFilms
         });
         var allies = new[] { b.S.Mira(), b.S.Torvald };
         var foes = enemy is null ? Enumerable.Range(1, enemies).Select(i => BattleScenes.Enemy(i, i == 1 ? "Bandit Captain" : $"Bandit {i}", 15, 47, 44, 34, traits)).ToArray()
-            : TestEnemies.Fighters(TestEnemies.All.Single(one => one.Name == enemy), 1).ToArray();
+            : [.. TestEnemies.Fighters(TestEnemies.All.Single(one => one.Name == enemy), 1, b.S.Rules.Items, new Random.GameRandom(1).Next)];
         b.S.Fight([.. allies.Take(companions), .. foes]);
     }
 
