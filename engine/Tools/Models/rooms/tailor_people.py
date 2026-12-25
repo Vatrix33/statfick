@@ -358,6 +358,8 @@ def shared_cloak(room, peak, under):
     settle(grid, Ground(under), 0.012, 0.040, 7, lambda p: p.z > top)
     for row in grid:
         for p in row:
+            if p.y > 5.02:                                                          # it runs down smoothly off the crimson bolt beside the blue one
+                p.z += (top + 0.040 - p.z) * smoothstep(0.80, 0.95, p.x) * (1 - smoothstep(0.92, 1.20, p.x + 0.10 * (p.y - 5.02)))
             far = math.hypot((p.x - peak.x) / 0.13, (p.y - peak.y - 0.02) / 0.12)
             if far < 2.5 and p.z > top:
                 p.z = max(p.z, top + (peak.z - top + 0.012) * math.exp(-far ** 1.15 * 1.35) + 0.02)
@@ -384,7 +386,7 @@ def sewing_on(room):
     him.hand("R", needle + Vector((-0.020, 0.085, -0.045)), (-0.9, 0.2, -0.6), (0.10, -0.62, 0.72), (0.80, -0.30, -0.35))
     him.look(seam.lerp(needle, 0.30), -5)
     him.put(room, "tailor")
-    under = him.points("thigh", "shin", "foot") + [p for p in tailor.bolts_on_the_table() if p.x > 1.02]
+    under = him.points("thigh", "shin", "foot") + [p for p in tailor.bolts_on_the_table() if p.x > 0.92]
     shared_cloak(room, seam + Vector((0.0, 0.0, -0.03)), under)
     pinch = him.held("R").translation
     s = Shape("needle", 1)

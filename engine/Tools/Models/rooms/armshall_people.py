@@ -525,7 +525,7 @@ def polishing(room):
     c = Vector((1.38, 7.36, armshall.HIGH + 0.186))                                          # the helm's middle: it stands on the counter
     him.body(hips=(0, -0.02, 0), hip=(5, 0, 0), trunk=(15, -2, 0), chest=(8, -2, 0), collar_L=(4, 14), collar_R=(10, 16))
     him.hand("L", c + Vector((0.215, 0.115, 0.060)), (0.9, 0.3, -0.4), (-0.55, -0.80, -0.12), (-0.85, 0.35, -0.35))
-    him.hand("R", c + Vector((-0.140, 0.100, 0.216)), (-0.9, 0.3, 0.2), (0.60, -0.60, -0.53), (0.45, -0.15, -0.88))
+    him.hand("R", c + Vector((-0.070, 0.095, 0.222)), (-1.0, 0.1, 0.0), (0.42, -0.85, -0.30), (0.10, -0.28, -0.95))
     him.look(c + Vector((-0.04, 0, 0.10)), 4)
     him.put(room, "weaponsmith")
     keepers_step(room, at)
@@ -541,7 +541,7 @@ def polishing(room):
     # The rag in his hand.
     s = Shape("rag", 3)
     rag = add("rag", "#f2e7cf", "#a8979e", figure=0.6)
-    hand = c + Vector((-0.050, 0.010, 0.176))
+    hand = c + Vector((-0.036, 0.005, 0.180))
     s.part(0.0, smooth=True)
     n, rings = 26, []
     for i in range(8):
