@@ -293,10 +293,10 @@ internal sealed class UiResources(UiDocument document, Action<string> report)
     static readonly byte[] PngSignature = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A];
 
     /// <summary>
-    /// The most pixels an image may have, 8192 × 4096: an 8K screen's. A file says itself how large it is, and 700 bytes that say 23,000 × 23,000
-    /// took 2.8 GB to decode.
+    /// The most pixels an image may have, 4096 × 4096 (GM6-160): a town's four rooms from a mod are then at most some 340 MB of a graphics card's
+    /// memory. A file says itself how large it is, and 700 bytes that say 23,000 × 23,000 took 2.8 GB to decode.
     /// </summary>
-    internal const int MostPixels = 8192 * 4096;
+    internal const int MostPixels = 4096 * 4096;
 
     /// <summary>The most an image may measure on one side: a texture of more many graphics cards don't take.</summary>
     internal const int MostOnASide = 16384;

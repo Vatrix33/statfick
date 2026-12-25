@@ -252,9 +252,9 @@ public class UiResourcesTests
 
     /// <summary>The largest images that are read, and the smallest that aren't: by the size a file names, before anything is made of it.</summary>
     [Theory]
-    [InlineData(8192, 4096, true)]
-    [InlineData(8192, 4097, false)]
-    [InlineData(16384, 2048, true)]
+    [InlineData(4096, 4096, true)]
+    [InlineData(4096, 4097, false)]
+    [InlineData(16384, 1024, true)]
     [InlineData(16385, 1, false)]
     [InlineData(1, 16385, false)]
     [InlineData(65535, 65535, false)]
@@ -275,7 +275,7 @@ public class UiResourcesTests
         {
             var image = setup.Resources.Image($"ui/images/{name}");
             var report = setup.Reports.LastOrDefault() ?? "";
-            var tooLarge = $"'ui/images/{name}' is {width} × {height} pixels, more than the engine shows (16384 on a side, 33 million in all): it shows nothing";
+            var tooLarge = $"'ui/images/{name}' is {width} × {height} pixels, more than the engine shows (16384 on a side, 16 million in all): it shows nothing";
             // What it holds is too little for the size it names: a decoder may make something of it or not.
             Assert.True(read ? report != tooLarge : image is null && report == tooLarge, $"{name}: {report}");
         }
