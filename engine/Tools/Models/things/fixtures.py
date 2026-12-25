@@ -47,15 +47,16 @@ def cauldron():
     pot, inside, brass, feet, logs, stones, marks = t.piece(sharp=50), t.piece(sharp=180), t.piece(), t.piece(), t.piece(sharp=50), t.piece(sharp=180), t.marks()
     # The pot: full-bellied, drawn in at its neck, a rolled rim that flares.
     outer = W.smooth([(0.0, 0.26, True), (0.58, 0.29), (1.12, 0.52), (1.43, 0.94), (1.36, 1.28), (1.10, 1.48), (1.00, 1.57)], per=7)
-    K.lathe(pot, outer, seg=64, mat="iron")
-    rolled = [(1.08 + 0.105 * math.cos(a), 1.645 + 0.07 * math.sin(a)) for a in (math.radians(-140 + 320 * k / 14) for k in range(15))]
-    K.lathe(pot, [(1.00, 1.57)] + rolled + [(0.96, 1.62)], seg=64, mat="rim")
-    K.lathe(inside, [(0.965, 1.65), (0.97, 1.56), (0.95, 1.42), (0.0, 1.40)], seg=64, mat="inside")
+    round_ = W.around(1.47)
+    K.lathe(pot, W.thinned(outer), seg=round_, mat="iron")
+    rolled = [(1.08 + 0.105 * math.cos(a), 1.645 + 0.07 * math.sin(a)) for a in (math.radians(-140 + 320 * k / 9) for k in range(10))]
+    K.lathe(pot, [(1.00, 1.57)] + rolled + [(0.96, 1.62)], seg=round_, mat="rim")
+    K.lathe(inside, [(0.965, 1.65), (0.97, 1.56), (0.95, 1.42), (0.0, 1.40)], seg=round_, mat="inside")
     # A brass band about its belly with a stud at every step, and a moon and stars between them.
-    K.lathe(brass, [(1.405, 0.88), (1.465, 0.895), (1.470, 0.985), (1.415, 1.00)], seg=64, mat=GOLD)
+    K.lathe(brass, [(1.405, 0.88), (1.465, 0.895), (1.470, 0.985), (1.415, 1.00)], seg=round_, mat=GOLD)
     for k in range(16):
         a = 2 * math.pi * (k + 0.5) / 16
-        K.bead(brass, (1.465 * math.cos(a), 1.465 * math.sin(a), 0.94), 0.048, GOLD, seg=10)
+        W.bead(brass, (1.465 * math.cos(a), 1.465 * math.sin(a), 0.94), 0.048, GOLD)
     curve = [(r, z) for r, z in W.smooth([(1.12, 0.52), (1.43, 0.94), (1.36, 1.28), (1.10, 1.48)], per=12)]
 
     def belly(a, up):
@@ -73,16 +74,16 @@ def cauldron():
             flat_marks(marks, [star(0, 0, 0.070, 0.36)], GOLD, lambda x, y, a=a: belly(a + math.degrees(x / 1.4), 1.205 + y))
     # A ring to carry it by on each side, in an eye.
     for side in (-1, 1):
-        K.bead(brass, (side * 1.37, 0, 1.30), 0.115, GOLD, seg=16)
+        W.bead(brass, (side * 1.37, 0, 1.30), 0.115, GOLD)
         turn = Matrix.Translation((side * 1.47, 0, 1.24)) @ Matrix.Rotation(math.radians(side * 16), 4, "Y")
-        W.hoop(feet, [turn @ Vector((0, 0.24 * math.sin(2 * math.pi * k / 32), -0.24 + 0.24 * math.cos(2 * math.pi * k / 32))) for k in range(32)], 0.052, "rim", up=(1, 0, 0))
+        W.hoop(feet, [turn @ Vector((0, 0.24 * math.sin(2 * math.pi * k / 20), -0.24 + 0.24 * math.cos(2 * math.pi * k / 20))) for k in range(20)], 0.052, "rim", up=(1, 0, 0))
     # Three claws for feet.
     for deg in (-118, -62, 90):
         a = math.radians(deg)
         c, s = math.cos(a), math.sin(a)
-        line = K.curve_points([(0.78, 0.46), (1.10, 0.38), (1.22, 0.19), (1.15, 0.02)], 13)
-        K.tube(feet, [(c * r, s * r, z) for r, z in line], [lerp(0.155, 0.062, (i / 12) ** 0.8) for i in range(13)], seg=12, mat="iron")
-        K.bead(feet, (c * 1.16, s * 1.16, 0.055), 0.095, "rim", seg=12)
+        line = K.curve_points([(0.78, 0.46), (1.10, 0.38), (1.22, 0.19), (1.15, 0.02)], 9)
+        K.tube(feet, [(c * r, s * r, z) for r, z in line], [lerp(0.155, 0.062, (i / 8) ** 0.8) for i in range(9)], seg=10, mat="iron")
+        W.bead(feet, (c * 1.16, s * 1.16, 0.055), 0.095, "rim")
     # Under it a small hearth: four split logs, embers between them, a ring of stones.
     for k, deg in enumerate((-160, -122, -90, -55, -18, 30, 150)):
         a = math.radians(deg)

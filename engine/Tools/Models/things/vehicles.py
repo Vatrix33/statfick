@@ -68,11 +68,12 @@ def wagon(t, at):
             d = sag(x)
             box(iron, (0.085, 0.045, 0.62), IRON, Matrix.Translation((at + x, side * (half + 0.045), 1.13 + d)), 0.015)
             for z in (0.90, 1.37):
-                K.bead(iron, (at + x, side * (half + 0.075), z + d), 0.034, GOLD, seg=10)
+                W.bead(iron, (at + x, side * (half + 0.075), z + d), 0.034, GOLD)
     # The cover over five hoops, bellied between them, reaching forward over the driver, a red hem at both ends.
     stations = []
-    for i in range(33):
-        u = i / 32
+    shares = [0.0, 1 / 32] + [k / 16 for k in range(1, 16)] + [31 / 32, 1.0]
+    across, last = 18, len(shares) - 1
+    for u in shares:
         x = lerp(-long - 0.16, long + 0.22, u)
         hoop = (u * 4) % 1.0
         belly = 0.035 * math.sin(math.pi * hoop) if 0 < u < 1 else 0
@@ -82,8 +83,8 @@ def wagon(t, at):
     def arch(x, belly, lean, thick):
         points = []
         foot = 1.36 + sag(max(-long, min(long, x)))
-        for i in range(25):
-            a = math.pi * i / 24
+        for i in range(across + 1):
+            a = math.pi * i / across
             c, s = math.cos(a), math.sin(a)
             w = (half + 0.07 - belly - thick) * math.copysign(abs(c) ** 0.72, c)
             h = (0.98 + lean - belly - thick) * abs(s) ** 0.84
@@ -93,26 +94,27 @@ def wagon(t, at):
     inner = [arch(x, b, l, 0.045) for x, b, l in stations]
     ids_o = [cover.add(r) for r in outer]
     ids_i = [cover.add(r) for r in inner]
-    for i in range(32):
-        slot = "canvas.edge" if i in (0, 31) else "canvas"
-        for j in range(24):
+    for i in range(last):
+        slot = "canvas.edge" if i in (0, last - 1) else "canvas"
+        for j in range(across):
             cover.face((ids_o[i][j], ids_o[i + 1][j], ids_o[i + 1][j + 1], ids_o[i][j + 1]), slot)
             cover.face((ids_i[i][j + 1], ids_i[i + 1][j + 1], ids_i[i + 1][j], ids_i[i][j]), "inside")
-        for j in (0, 24):
+        for j in (0, across):
             cover.face((ids_o[i][j], ids_i[i][j], ids_i[i + 1][j], ids_o[i + 1][j]), slot)
-    for i in (0, 32):
-        for j in range(24):
+    for i in (0, last):
+        for j in range(across):
             cover.face((ids_o[i][j], ids_i[i][j], ids_i[i][j + 1], ids_o[i][j + 1]), "canvas.edge")
     # A star painted on the canvas.
     def on_cover(x, z):
-        i = (x + long + 0.16) / (2 * long + 0.38) * 32
-        k = min(max(int(i), 0), 31)
-        ring = [outer[k][j].lerp(outer[k + 1][j], i - k) for j in range(25)]
-        for a, b in zip(ring[:12], ring[1:13]):
+        u = (x + long + 0.16) / (2 * long + 0.38)
+        k = next(k for k in range(last) if u <= shares[k + 1])
+        ring = [a.lerp(b, (u - shares[k]) / (shares[k + 1] - shares[k])) for a, b in zip(outer[k], outer[k + 1])]
+        middle = across // 2
+        for a, b in zip(ring[:middle], ring[1:middle + 1]):
             if a.z <= z <= b.z:
                 p = a.lerp(b, (z - a.z) / max(b.z - a.z, 1e-6))
                 return Vector((at + x, p.y - 0.012, z))
-        return Vector((at + x, ring[12].y, z))
+        return Vector((at + x, ring[middle].y, z))
     flat_marks(marks, [W.disc(-0.02, 1.86, 0.235, 32), W.disc(-0.02, 1.86, 0.195, 32)], "canvas.edge", on_cover, fine=0.1)
     flat_marks(marks, [star(-0.02, 1.86, 0.17, 0.42, 8)], "canvas.edge", on_cover, fine=0.08)
     # Wheels: the hind ones larger, spokes in front of the dark behind.
@@ -120,10 +122,10 @@ def wagon(t, at):
         box(wood, (0.13, 1.5, 0.13), "wood.dark", Matrix.Translation((at + x, 0, r)), 0.02)
         for side in (-1, 1):
             hub = Matrix.Translation((at + x, side * 0.80, r)) @ Matrix.Rotation(math.radians(90), 4, "X")
-            K.lathe(iron, [(r, -0.055), (r + 0.035, -0.055), (r + 0.035, 0.055), (r, 0.055), (r, -0.055)], seg=48, mat=IRON, axis_matrix=hub)
-            K.lathe(wood, [(r - 0.10, -0.05), (r, -0.05), (r, 0.05), (r - 0.10, 0.05), (r - 0.10, -0.05)], seg=48, mat="wheel", axis_matrix=hub)
-            K.lathe(wood, [(0.0, -0.10), (0.115, -0.09), (0.13, 0.0), (0.115, 0.09), (0.0, 0.10)], seg=20, mat="wheel", axis_matrix=hub)
-            K.bead(iron, (at + x, side * 0.90, r), 0.066, GOLD, seg=14)
+            K.lathe(iron, [(r, -0.055), (r + 0.035, -0.055), (r + 0.035, 0.055), (r, 0.055), (r, -0.055)], seg=W.around(r), mat=IRON, axis_matrix=hub)
+            K.lathe(wood, [(r - 0.10, -0.05), (r, -0.05), (r, 0.05), (r - 0.10, 0.05), (r - 0.10, -0.05)], seg=W.around(r), mat="wheel", axis_matrix=hub)
+            K.lathe(wood, [(0.0, -0.10), (0.115, -0.09), (0.13, 0.0), (0.115, 0.09), (0.0, 0.10)], seg=14, mat="wheel", axis_matrix=hub)
+            W.bead(iron, (at + x, side * 0.90, r), 0.066, GOLD)
             for k in range(10 if r > 0.6 else 8):
                 a = 2 * math.pi * k / (10 if r > 0.6 else 8) + 0.2
                 K.tube(wood, [hub @ Vector((math.cos(a) * q, math.sin(a) * q, 0)) for q in (0.08, r * 0.55, r - 0.06)], [0.044, 0.034, 0.040], seg=8, mat="wheel")
@@ -136,9 +138,9 @@ def wagon(t, at):
     K.lathe(lamp, [(0.095, 0.06), (0.128, 0.12), (0.128, 0.24), (0.095, 0.30)], seg=20, mat="lamp", axis_matrix=m)
     K.lathe(iron, [(0.10, 0.295), (0.14, 0.31), (0.05, 0.41), (0.0, 0.42)], seg=20, mat=IRON, axis_matrix=m)
     cask = Matrix.Translation((at - long - 0.24, -0.20, 1.16)) @ Matrix.Rotation(math.radians(90), 4, "X")
-    K.lathe(wood, W.smooth([(0.0, -0.27, True), (0.165, -0.27, True), (0.215, 0.0), (0.165, 0.27, True), (0.0, 0.27)], per=6), seg=28, mat="wood", axis_matrix=cask)
+    K.lathe(wood, W.smooth([(0.0, -0.27, True), (0.165, -0.27, True), (0.215, 0.0), (0.165, 0.27, True), (0.0, 0.27)], per=6), seg=20, mat="wood", axis_matrix=cask)
     for z in (-0.15, 0.15):
-        K.lathe(iron, [(0.19, z - 0.03), (0.212, z - 0.03), (0.212, z + 0.03), (0.19, z + 0.03)], seg=28, mat=IRON, axis_matrix=cask)
+        K.lathe(iron, [(0.19, z - 0.03), (0.212, z - 0.03), (0.212, z + 0.03), (0.19, z + 0.03)], seg=20, mat=IRON, axis_matrix=cask)
     box(wood, (0.50, 1.0, 0.05), "wood.dark", Matrix.Translation((at - long - 0.20, 0, 0.92)), 0.02)
     # A word of the grain on the planks.
     for k, (x, z, w) in enumerate(((-1.2, 0.945, 0.26), (-0.66, 0.945, 0.34), (0.02, 0.95, 0.30), (0.70, 0.945, 0.30), (-0.72, 1.33, 0.30), (0.05, 1.33, 0.26), (0.72, 1.335, 0.28))):
@@ -179,7 +181,7 @@ def horse(t, at):
     def slot(middle):
         x, y, z = middle[0] - at, middle[1], middle[2]
         return "muzzle" if x > 1.43 and z < 2.0 else "coat"
-    f.skin(coat, slot, cell=0.045)
+    f.skin(coat, slot, cell=0.058)
     # Each hoof, with the long hair of a draught horse over it.
     for (foot, down), (y, *_), front in zip(ends, legs, (True, True, False, False)):
         level = Vector((0, 0, -1))
@@ -188,11 +190,11 @@ def horse(t, at):
         K.lathe(hair, [(0.060, -0.10), (0.095, -0.02), (0.135, 0.09), (0.150, 0.17), (0.10, 0.175)], seg=20, mat="hair", axis_matrix=turn)
         K.lathe(hoofs, [(0.0, 0.12), (0.095, 0.12), (0.125, 0.26), (0.115, 0.275), (0.0, 0.275)], seg=20, mat="hoof", axis_matrix=turn)
 
-    def lock(points, wide, slot="hair", flat=0.55, n=17, reference=(0, 1, 0)):
+    def lock(points, wide, slot="hair", flat=0.55, n=11, reference=(0, 1, 0)):
         """A lock of hair: full in its first half, then to a point."""
         line = K.curve_points(points, n)
         K.tube(hair, line, [wide * (0.45 + 0.55 * math.sin(math.pi * min(i / (n - 1) * 1.35, 1.0) ** 0.8)) if i / (n - 1) < 0.45 else
-                            max(wide * (1 - ((i / (n - 1) - 0.45) / 0.55) ** 1.7), 0.004) for i in range(n)], seg=10, mat=slot, flat=flat, reference=reference)
+                            max(wide * (1 - ((i / (n - 1) - 0.45) / 0.55) ** 1.7), 0.004) for i in range(n)], seg=8, mat=slot, flat=flat, reference=reference)
     # The mane falls to the near side and blows back; the forelock; the tail held high.
     crest = K.curve_points([(1.10, 2.28), (0.96, 2.26), (0.80, 2.06), (0.64, 1.84), (0.50, 1.68)], 8)
     for i, (x, z) in enumerate(crest):
@@ -201,10 +203,10 @@ def horse(t, at):
         lock([p(x + 0.04, -0.02, z - 0.06), p(x - 0.05, 0.13, z + 0.01), p(x - 0.15, 0.20, z - long * 0.45), p(x - 0.26, 0.20, z - long * 0.80)], 0.10)
     lock([p(1.06, 0, 2.26), p(1.18, -0.06, 2.30), p(1.28, -0.10, 2.17), p(1.27, -0.12, 2.05)], 0.070)
     for y, drop, back in ((0.0, 0.0, 0.0), (-0.07, 0.10, -0.05), (0.07, 0.07, 0.04), (0.0, 0.20, 0.13)):
-        lock([p(-0.92, y * 0.3, 1.52), p(-1.12, y * 0.8, 1.62 - drop * 0.3), p(-1.32 + back, y, 1.40 - drop * 0.6), p(-1.38 + back, y * 1.2, 1.06 - drop), p(-1.52 + back, y * 1.3, 0.76 - drop * 0.6)], 0.135, flat=0.8, n=21)
+        lock([p(-0.92, y * 0.3, 1.52), p(-1.12, y * 0.8, 1.62 - drop * 0.3), p(-1.32 + back, y, 1.40 - drop * 0.6), p(-1.38 + back, y * 1.2, 1.06 - drop), p(-1.52 + back, y * 1.3, 0.76 - drop * 0.6)], 0.135, flat=0.8, n=13)
     # Ears.
     for side in (-1, 1):
-        lock([p(1.02, side * 0.085, 2.22), p(1.01, side * 0.13, 2.38), p(1.06, side * 0.14, 2.56)], 0.078, slot="coat", flat=0.6, n=11)
+        lock([p(1.02, side * 0.085, 2.22), p(1.01, side * 0.13, 2.38), p(1.06, side * 0.14, 2.56)], 0.078, slot="coat", flat=0.6, n=7)
     # Its face: an eye on each side, a nostril, a white blaze.
     for side in (-1, 1):
         for q, slot_, dx, dz, squash in ((0.050, "eye", 0, 0, 1.30), (0.017, "glint", -0.012, 0.028, 1.0)):
@@ -217,7 +219,7 @@ def horse(t, at):
     flat_marks(marks, [blaze], "hair", lambda u, y: f.onto(Vector(p(1.12, 0, 2.24)) + Vector((0.855, 0, -0.52)) * u + Vector((0, y, 0)) + down * 0.12, 0.007, toward=tuple(-down)), fine=0.05)
 
     # The harness: a padded collar with brass, a girth and a saddle cloth, a breeching round the hind quarters, the bridle and reins.
-    def round_body(x, lean, lift, z0=1.40, n=40, tall=0.66):
+    def round_body(x, lean, lift, z0=1.40, n=28, tall=0.66):
         """A loop about the body, seen along x: each point brought onto the skin."""
         out = []
         for k in range(n):
@@ -226,10 +228,10 @@ def horse(t, at):
             middle = Vector(p(x + lean * math.sin(a) * 0.1, 0, z0))
             out.append(trunk.onto(start, lift, toward=tuple((middle - start).normalized())))
         return out
-    W.hoop(straps, round_body(0.72, -0.40, 0.045, z0=1.60, tall=0.66), 0.085, "leather", seg=10, up=(1, 0, 0))
-    W.hoop(brass, round_body(0.72, -0.40, 0.115, z0=1.60, tall=0.66), 0.026, GOLD, seg=8, up=(1, 0, 0))
+    W.hoop(straps, round_body(0.72, -0.40, 0.045, z0=1.60, tall=0.66), 0.085, "leather", seg=8, up=(1, 0, 0))
+    W.hoop(brass, round_body(0.72, -0.40, 0.115, z0=1.60, tall=0.66), 0.026, GOLD, seg=6, up=(1, 0, 0))
     for y in (-1, 1):
-        K.bead(brass, trunk.onto(p(0.52, y * 0.10, 2.4), 0.13, toward=(0, 0, -1)), 0.045, GOLD, seg=12)
+        W.bead(brass, trunk.onto(p(0.52, y * 0.10, 2.4), 0.13, toward=(0, 0, -1)), 0.045, GOLD)
 
     def band(points, half_wide, slot, lift, along=(1, 0, 0), im=None):
         """A flat strap along points on the skin."""
@@ -239,9 +241,9 @@ def horse(t, at):
             im.face((near[0][k], near[0][k + 1], near[1][k + 1], near[1][k]), slot)
     for x, wide, slot_, lift, share in ((0.02, 0.27, "cloth", 0.020, 0.62), (0.02, 0.060, "leather", 0.045, 1.0)):
         rows = []
-        n = 44
-        for u in range(5):
-            dx = lerp(-wide, wide, u / 4)
+        n = 30
+        for u in range(4):
+            dx = lerp(-wide, wide, u / 3)
             row = []
             for k in range(n + 1):
                 a = math.pi / 2 + math.pi * 2 * (k / n - 0.5) * share
@@ -270,7 +272,7 @@ def horse(t, at):
         ring = cheek(1.385, 1.835, 0.030)
         W.hoop(brass, [ring + Vector((0.040 * math.cos(2 * math.pi * k / 16), 0, 0.040 * math.sin(2 * math.pi * k / 16))) for k in range(16)], 0.013, GOLD, seg=6)
         rein = [ring, Vector(p(1.10, side * 0.29, 1.70)), Vector(p(0.62, side * 0.40, 1.78)), Vector(p(0.0, side * 0.41, 1.80)), Vector(p(-0.75, side * 0.36, 1.78)), Vector(p(-1.40, side * 0.22, 1.62))]
-        K.tube(straps, K.curve_points([tuple(q) for q in rein], 33), 0.016, seg=6, mat="leather")
+        K.tube(straps, K.curve_points([tuple(q) for q in rein], 17), 0.016, seg=6, mat="leather")
     nose = [trunk.onto(Vector((at + 1.30 - 0.05 * math.sin(a), 0.4 * math.cos(a), 1.95 + 0.4 * math.sin(a))), 0.014, toward=tuple((Vector((0.02, -math.cos(a), -math.sin(a)))).normalized())) for a in (2 * math.pi * k / 28 for k in range(28))]
     W.hoop(straps, nose, 0.019, "leather", seg=6, up=(1, 0, 0))
     # The shafts, from the wagon along both flanks to the collar.
@@ -286,11 +288,11 @@ def carriage(with_horse=True):
         for tip in horse(t, 1.52):
             side = math.copysign(1, tip[1])
             K.tube(shafts, K.curve_points([(front - 0.30, side * 0.40, 0.66), (front + 0.45, side * 0.47, 0.86), (front + 1.4, side * 0.50, 1.16), tip], 21), [lerp(0.055, 0.038, i / 20) for i in range(21)], seg=10, mat="wood.dark")
-            K.bead(shafts, tip, 0.055, GOLD, seg=12)
+            W.bead(shafts, tip, 0.055, GOLD)
     else:
         for side in (-1, 1):
             K.tube(shafts, K.curve_points([(front - 0.30, side * 0.40, 0.66), (front + 0.6, side * 0.45, 0.62), (front + 1.55, side * 0.44, 0.10)], 17), [lerp(0.055, 0.040, i / 16) for i in range(17)], seg=10, mat="wood.dark")
-            K.bead(shafts, (front + 1.55, side * 0.44, 0.10), 0.055, GOLD, seg=12)
+            W.bead(shafts, (front + 1.55, side * 0.44, 0.10), 0.055, GOLD)
     return t
 
 
