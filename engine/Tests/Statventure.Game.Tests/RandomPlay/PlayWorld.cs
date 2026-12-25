@@ -337,7 +337,7 @@ sealed class PlayWorld : IDisposable
         {
             case "test":
                 var enemy = TestEnemies.All[_random.Next(TestEnemies.All.Count)];
-                Session.EnterBattle(new Battle(_rules, TestEnemies.Fighters(enemy, Setup.Enemies).Prepend(you), draws));
+                Session.EnterBattle(new Battle(_rules, TestEnemies.Fighters(enemy, Setup.Enemies, _rules.Items, draws).Prepend(you), draws));
                 break;
             case "scene":
                 Battle battle;
