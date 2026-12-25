@@ -164,10 +164,10 @@ public class SettingsScreenTests
         Assert.Equal((BattlePace.Slow, false), (h.Settings.BattlePace, h.Settings.CombatAnimations));
         var file = File(h);
         Assert.Equal(("slow", false), (file["battlePace"]!.GetValue<string>(), file["combatAnimations"]!.GetValue<bool>()));
-        // Closed and opened again.
+        // Closed and opened again, after longer than a double click takes.
         h.Ui.Windows.Close(s.Settings.Layer);
         s.Run(SettingsScreen.OpenCommand);
-        h.Frame();
+        h.Wait(1);
         Assert.Equal(("slow", false), (s.Q("#battle-pace").Value, s.Q("#combat-animations").Checked));
         Choose("fast");
         ClickInView(h, s.Q("#combat-animations"));
