@@ -7,6 +7,15 @@
 .shop-room.is-coming { animation: shop-room-in 1s ease-in-out; }
 @keyframes shop-room-in { from { opacity: 0; } }
 
+/* The shadow at the top is the heading's, not the room's: as deep under the title's last line however many it has (GM6-163). With one
+   line it is the old one, 220 px, at the title's lower edge (27 px over the heading's own) as dark as there. */
+.shop-scene::after { background: linear-gradient(180deg, transparent 55%, #0d0907a0 100%); }
+:root .shop-hall > .dialog-header::before {
+  --under: 110px; display: block; inset: 0 0 auto; z-index: -1; height: max(220px, 100% + var(--under)); border: 0; border-radius: 0;
+  background: linear-gradient(180deg, #0d0907d0 0, #0d09076b calc(100% - 136px), #0d090740 calc(100% - 100px), transparent 100%);
+}
+@media (max-width: 820px) { :root .shop-hall > .dialog-header::before { --under: 119px; } }
+
 /* So that one sees it, the panels are half the window high (GM6-113), but keep 400 px as long as the old 58 % give them, and are never
    lower than two rows of goods: a window too low for that (a large UI scale) scrolls as a whole, over its room. */
 .shop-workspace { min-height: 290px; }

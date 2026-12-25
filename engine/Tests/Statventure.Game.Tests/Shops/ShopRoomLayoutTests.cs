@@ -498,4 +498,45 @@ public class ShopRoomLayoutTests(GpuFixture gpu)
         Say(w, "New goods.");
         Assert.Equal(0, hall.ScrollTop);
     }
+
+    /// <summary>
+    /// GM6-163: beside the title's last line the room is as dark in a window whose title has two lines as in one whose title has one; there the
+    /// shadow is the old one, and under the tabs it ends.
+    /// </summary>
+    [Theory]
+    [InlineData(1440, 950, 1f, 1)]
+    [InlineData(1280, 720, 1.5f, 1)]
+    [InlineData(820, 600, 1f, 1)]
+    [InlineData(820, 600, 1.25f, 2)]
+    [InlineData(820, 600, 1.5f, 2)]
+    [InlineData(820, 1400, 1.5f, 2)]
+    public void TheShadowReachesAsLowAsTheTitle(int width, int height, float scale, int lines)
+    {
+        using var w = Over(width, height, scale, "day", shop: "tailor", tab: "buy");
+        var (hall, title) = (Box(Hall(w)), Box(In(w, "h2")!));
+        Assert.Equal(lines, (int)Math.Round(title.Height / 32));
+        // Only the room and the heading: the panels have shadows of their own.
+        w.Document.AddStylesheet(".shop-hall > :is(.shop-toolbar, .shop-workspace, .shop-status) { visibility: hidden; }", "alone");
+        w.H.Frame();
+        var picture = GameScreenTests.Render(gpu.Device, w.H, width, height);
+        // The room is white here: how much of the shadow's near black lies over it, at the window's left edge, where nothing else is.
+        double Shadow(double y) => (255 - picture.Pixels[((int)((hall.Top + 1 + y) * scale) * width + (int)((hall.Left + 6) * scale)) * 4]) / 242.0;
+        var last = title.Bottom - hall.Top - title.Height / lines / 2;
+        Assert.InRange(Shadow(last), 0.47, 0.60);
+        Assert.InRange(Shadow(title.Bottom - hall.Top - 1), 0.40, 0.46);
+        // The words are over it, as light as they are.
+        var letters = 0;
+        for (var y = (int)(title.Top * scale); y < (int)(title.Bottom * scale); y++)
+            for (var x = (int)(title.Left * scale); x < (int)((title.Left + 60) * scale); x++)
+                letters += picture.Pixels[(y * width + x) * 4 + 1] is > 218 and < 235 ? 1 : 0;
+        Assert.True(letters > 40, $"{letters} pixels of the title's cream");
+        // The room's other shadow, at its foot, begins at 55 % of its height.
+        var foot = 0.55 * Box(In(w, ".shop-scene")!).Height;
+        Assert.InRange(Shadow(foot / 0.55 * 0.9), 0.47, 0.51);
+        if (lines == 1)
+            foreach (var (y, shadow) in ((double, double)[])[(5, 0.79), (60, 0.533), (100, 0.345), (120, 0.251), (170, 0.125), (215, 0.0125)])
+                Assert.InRange(Shadow(y), shadow - 0.02, shadow + 0.02);
+        var end = lines == 1 ? 222 : 268;
+        Assert.InRange(Shadow(end), 0, 0.01 + Math.Max(0, end - foot) / foot * 0.55 / 0.45 * 0.628);
+    }
 }

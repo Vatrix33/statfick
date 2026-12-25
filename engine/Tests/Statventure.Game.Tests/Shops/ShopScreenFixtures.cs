@@ -8,9 +8,9 @@ namespace Statventure.Game.Tests;
 
 /// <summary>
 /// The shops' windows over a painted room, compared with Chromium (GM6 step C2; <c>shop-rooms.css</c>): the first window's size and a wide low
-/// one, the small window, and one so narrow (a large UI scale) that it scrolls over its room; a tab of each shop, the anvil and the cauldron,
-/// both themes. The room is the tests' own picture (<c>Data/Images/room.jpg</c>): the painted ones lie in <c>rooms.pak</c>. The things'
-/// pictures are masked (GM2-P12), and the sheet's seal under the window (Q50).
+/// one, the small window, and one so narrow (a large UI scale) that it scrolls over its room, a message at its lower edge; a tab of each shop,
+/// the anvil and the cauldron, both themes. The room is the tests' own picture (<c>Data/Images/room.jpg</c>): the painted ones lie in
+/// <c>rooms.pak</c>. The things' pictures are masked (GM2-P12), and the sheet's seal under the window (Q50).
 /// </summary>
 sealed class ShopScreenFixtures : IGameScreenFixtures
 {
@@ -28,6 +28,7 @@ sealed class ShopScreenFixtures : IGameScreenFixtures
         {
             w.Open("tailor");
             w.Q("#shop-modal .shop-hall").ScrollTop = 60;
+            w.Screen.Frame.Say("Sold 3 items for 2 Gold · 25 Silver.", "success");
         }),
     ];
 
