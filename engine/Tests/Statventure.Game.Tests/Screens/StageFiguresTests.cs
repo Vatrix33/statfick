@@ -224,6 +224,7 @@ public class StageFiguresTests(GpuFixture gpu)
     [InlineData("stab", 1f)]
     [InlineData("swing", 1.35f)]
     [InlineData("swing-two-handed", 1.35f)]
+    [InlineData("thrust-two-handed", 2.1f)]
     public void AFighterStrikesFromWhereItsWeaponReaches(string attack, float metres) => Assert.Equal(metres, BattleStage.ReachOf(attack));
 
     [Fact]

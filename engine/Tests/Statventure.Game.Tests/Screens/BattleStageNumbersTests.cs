@@ -248,17 +248,17 @@ public class BattleStageNumbersTests
     public void WhatComesNextWaitsForWhoeverGetsUp()
     {
         var item = new Cause(CauseKind.Item, "x", "X");
-        // How long the beat of these events takes, with somebody who takes so long to stand.
-        double Takes(double rising, params BattleEvent[] events)
+        // How long the beat of this event takes, with somebody who takes so long to stand.
+        double Takes(double rising, BattleEvent e, BeatKind kind = BeatKind.Loose)
         {
             var asked = new List<string>();
             var show = new BattleShow(new StagePace()) { Rising = fighter => { asked.Add(fighter); return rising; } };
-            var beat = new BattleBeat(BeatKind.Loose);
-            beat.Parts[0].Events.AddRange(events);
+            var beat = new BattleBeat(kind, "b");
+            beat.Parts[0].Events.Add(e);
             show.Add([beat]);
             show.Add([new BattleBeat(BeatKind.Loose) { Opening = new TurnBegan("b", 5) }]);
             show.Advance(.001);
-            Assert.Equal(events.OfType<RoseAgain>().Select(e => e.Fighter), asked);
+            Assert.Equal(e is RoseAgain rose ? [rose.Fighter] : [], asked);
             for (var i = 1; i < 600; i++)
             {
                 if (show.Beat != beat)
@@ -269,6 +269,8 @@ public class BattleStageNumbersTests
         }
         var rose = new RoseAgain("a", 3, item);
         Assert.Equal(.16, Takes(0, rose), .02);
+        // From when they are seen to be raised: an item is used first.
+        Assert.Equal(23 / 60.0 + 1.07, Takes(1.07, rose, BeatKind.Item), .02);
         Assert.Equal(1.07, Takes(1.07, rose), .02);
         Assert.Equal(.16, Takes(.1, rose), .02);
         Assert.Equal(.16, Takes(1.07, new HpRestored("a", 3, item, null)), .02);

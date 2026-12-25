@@ -65,9 +65,9 @@ sealed class BattleStage : IUiFrameClient
     /// <summary>
     /// How far from a foe's feet a blow from near is struck, metres for the average man: where the hand or the tip of a sword is
     /// when the clip's blow lands (.93, 1.28 and 1.7), less what a body is deep. (The old stage's cards stood nearer: their
-    /// weapons were drawn over the foe.)
+    /// weapons were drawn over the foe.) A spear in both hands reaches farther than a sword: its point is 2.1 m ahead.
     /// </summary>
-    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, _ => 1.35f };
+    internal static float ReachOf(string attack) => attack switch { "punch" => .75f, "stab" => 1, WeaponMoves.BothHandsThrust => 2.1f, _ => 1.35f };
 
     /// <summary>A number is taken away after so many milliseconds if its animation doesn't end.</summary>
     const double FloatsAtMost = 2600;
