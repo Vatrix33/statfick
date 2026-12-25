@@ -128,12 +128,20 @@ public sealed partial class Battle
         if (!standing.Where((fighter, i) => !fighter.Traits.Inert && speeds[i] > 0).Any())
             for (var i = 0; i < speeds.Length; i++)
                 speeds[i] = standing[i].Traits.Inert ? speeds[i] : 1;
+        // Turns that only pass come no more often than this for each one somebody can act in, however quick the thing is.
+        var quickest = standing.Zip(speeds).Max(one => one.First.Traits.Inert ? 0 : one.Second);
+        for (var i = 0; i < speeds.Length; i++)
+            if (standing[i].Traits.Inert)
+                speeds[i] = Math.Min(speeds[i], quickest * MostIdleTurns);
         var meters = standing.Select(fighter => fighter.Meter).ToArray();
         var next = TurnMeter.Next(meters, speeds);
         for (var i = 0; i < meters.Length; i++)
             standing[i].Meter = meters[i];
         return standing[next];
     }
+
+    // Far beyond any thing's real Speed: only so that no broken save and no mod can make a battle stand still.
+    const double MostIdleTurns = 1000;
 
     // How fast the fighter's turn meter fills: its Speed, and what classes give for this alone (1237).
     internal double MeterSpeedOf(Fighter fighter) => AttributesOf(fighter).Speed * (1 + ClassTotal<TurnMeterGainPercent>(fighter, effect => effect.Amount) / 100);
@@ -196,6 +204,7 @@ public sealed partial class Battle
         Artifacts(fighter);
         CallStars(fighter);
         EndEffects(fighter);
+        EndWeatherOf(fighter);
         EndSkills(fighter);
         TurnSeason(fighter);
     }

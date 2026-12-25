@@ -1,0 +1,3 @@
+battle.effect.regeneration 1
+  1 hp: float64 (required)
+  2 mana: float64 (required)

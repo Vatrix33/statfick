@@ -1,0 +1,8 @@
+battle.answer 1
+  1 fighter: string (required)
+  2 attacker: string (required)
+  3 item: battle.cause (required)
+  4 damage: float64 (required)
+  5 power: float64 (required)
+  6 element: string (required)
+  7 manaCost: float64 (required)

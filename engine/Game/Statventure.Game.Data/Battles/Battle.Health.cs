@@ -9,7 +9,7 @@ namespace Statventure.Game.Data.Battles;
 // damage holds for all of it (GM5-6, GM5-7).
 public sealed partial class Battle
 {
-    const int DamageRemembered = 30;
+    internal const int DamageRemembered = 30;
 
     /// <summary>
     /// Heals: <paramref name="amount"/> × the bonuses of what the fighter wears and, if <paramref name="healer"/> is known, of
@@ -24,7 +24,7 @@ public sealed partial class Battle
         var burden = TakeBurden(fighter, amount);
         amount = burden?.Kept ?? amount;
         var triage = healer is null || healer == fighter ? 0 : ClassTotal<LowHpHealingPercent>(healer, effect => IsWounded(healer, effect.ThresholdPercent) ? effect.Amount : 0);
-        var healed = Math.Max(0, Math.Floor(amount * HealingFactor(fighter, healer) * Math.Max(0, 1 + (fighter.Timed.HealingPercent + triage) / 100)));
+        var healed = Math.Max(0, Math.Floor(amount * HealingFactor(fighter, healer) * Math.Max(0, 1 + (TimedOf(fighter).HealingPercent + triage) / 100)));
         if (fighter.Side == BattleSide.Enemies)
             healed = Math.Floor(healed / 5);
         var gain = Math.Max(0, Math.Min(MaximaOf(fighter).Hp - fighter.Sheet.Hp, healed));

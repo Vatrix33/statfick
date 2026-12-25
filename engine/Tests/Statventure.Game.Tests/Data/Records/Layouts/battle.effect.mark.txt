@@ -1,0 +1,6 @@
+battle.effect.mark 1
+  1 moreDamage: float64 (required)
+  2 moreAccuracy: float64 (required)
+  3 shared: bool (required)
+  4 advance: float64 (required)
+  5 skill: string? (required)

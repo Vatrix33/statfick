@@ -14,13 +14,16 @@ public sealed class BattleElements
     /// <summary>No statuses and no reactions: a battle without them.</summary>
     public static BattleElements None { get; } = new(new Dictionary<string, BattleStatus>(), new Dictionary<string, BattleReaction>());
 
-    BattleElements(IReadOnlyDictionary<string, BattleStatus> statuses, IReadOnlyDictionary<string, BattleReaction> reactions) => (Statuses, Reactions) = (statuses, reactions);
+    internal BattleElements(IReadOnlyDictionary<string, BattleStatus> statuses, IReadOnlyDictionary<string, BattleReaction> reactions) => (Statuses, Reactions) = (statuses, reactions);
 
     /// <summary>The statuses by id, in their order.</summary>
     public IReadOnlyDictionary<string, BattleStatus> Statuses { get; }
 
     /// <summary>The reactions by id, in their order.</summary>
     public IReadOnlyDictionary<string, BattleReaction> Reactions { get; }
+
+    /// <summary>The same without the reaction <paramref name="id"/>: what it is worth is the difference (Tools/BattleStudy).</summary>
+    internal BattleElements Without(string id) => new(Statuses, new OrderedDictionary<string, BattleReaction>(Reactions.Where(reaction => reaction.Key != id), StringComparer.Ordinal));
 
     /// <summary>The game's: an entry in their folders that isn't of its folder's kind, or names a status there isn't, is the data's <see cref="DataFileException"/>.</summary>
     public static BattleElements Load(VirtualFileSystem data) => From(data, strict: true);

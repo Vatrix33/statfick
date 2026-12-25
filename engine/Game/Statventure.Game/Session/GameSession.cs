@@ -1,6 +1,7 @@
 using System.Reflection;
 using Statventure.Core;
 using Statventure.Game.Data.Actors;
+using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
 using Statventure.Game.Data.Races;
 using Statventure.Game.Data.Saves;
@@ -223,7 +224,7 @@ public sealed partial class GameSession
     {
         if (CurrentSlot == slot)
         {
-            (Current, CurrentSlot, Battle) = (null, null, null);
+            (Current, CurrentSlot, Battle, BattlePage) = (null, null, null, BattlePage.Empty);
             Closed?.Invoke();
         }
         Saves.Delete(slot);
@@ -254,7 +255,7 @@ public sealed partial class GameSession
         if (Current is null || CurrentSlot is null)
             return;
         Write(CurrentSlot, Current);
-        (Current, CurrentSlot, Battle) = (null, null, null);
+        (Current, CurrentSlot, Battle, BattlePage) = (null, null, null, BattlePage.Empty);
         Closed?.Invoke();
     }
 

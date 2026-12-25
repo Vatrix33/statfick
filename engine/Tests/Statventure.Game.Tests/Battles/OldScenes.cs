@@ -33,7 +33,7 @@ static class OldScenes
         var minutes = Number(scene, "minutes", 480) % 1440;
         return new(ItemRulesTests.Rules, SheetContext.Plain.WithRaces(SheetCases.ShippedRaces))
         {
-            Classes = sheet => sheet.FreePoints > 0 ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
+            Classes = sheet => sheet.FreePoints > 0 && sheet.FreePoints <= LazyKits.Count ? LazyKits[sheet.FreePoints - 1].Value : ClassKit.None,
             Creatures = () => beasts, Creature = id => beasts.FirstOrDefault(beast => beast.Id == id),
             World = place => place == EffectCondition.Day ? minutes is >= 360 and < 1080 : place == EffectCondition.Night && minutes is < 360 or >= 1080,
         };
@@ -59,7 +59,7 @@ static class OldScenes
 
     /// <summary>The same, with the draws its rules take and what happened as it began.</summary>
     /// <param name="names">What the enemies are called that the scene gives no name, by their place from 0 on; none: as the old log called them, "Enemy 1".</param>
-    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null, BattleRules? rules = null, Func<int, string>? names = null)
+    public static (Battle Battle, IReadOnlyList<BattleEvent> Began) Start(JsonElement scene, Func<double>? random = null, BattleRules? rules = null, Func<int, string>? names = null, BattleWeather? weather = null)
     {
         var party = scene.GetProperty("party").EnumerateArray().Select((f, i) => Fighter(f, i == 0 ? "player" : $"ally-{i}", BattleSide.Party, i == 0 ? "You" : $"Ally {i}"));
         var sparkling = scene.TryGetProperty("sparkling", out var indexes) ? indexes.EnumerateArray().Select(index => index.GetInt32()).ToHashSet() : [];
@@ -67,7 +67,7 @@ static class OldScenes
         var enemies = scene.GetProperty("enemies").EnumerateArray().Select((f, i) =>
             Fighter(f, $"enemy-{i + 1}", BattleSide.Enemies, names?.Invoke(i) ?? $"Enemy {i + 1}", sparkling.Contains(i), empowered: hunted && i == 0));
         var fighters = party.Concat(enemies).ToList();
-        var battle = new Battle(rules ?? Rules, fighters.Select(f => f.Fighter), random);
+        var battle = new Battle(rules ?? Rules, fighters.Select(f => f.Fighter), random, weather);
         // A scene's companions come with more HP and Mana than they can have, so they are full by the battle's own maxima.
         foreach (var ally in battle.Fighters.Where(fighter => fighter.Side == BattleSide.Party).Skip(1))
             ally.Sheet = ally.Sheet with { Hp = (int)ally.MaxHp!.Value, Mana = (int)ally.MaxMana!.Value };

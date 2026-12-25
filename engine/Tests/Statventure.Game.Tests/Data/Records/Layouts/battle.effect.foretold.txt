@@ -1,0 +1,6 @@
+battle.effect.foretold 1
+  1 action: string (required)
+  2 defense: float64 (required)
+  3 damageTaken: float64 (required)
+  4 turns: int32 (required)
+  5 wrongDefense: float64 (required)

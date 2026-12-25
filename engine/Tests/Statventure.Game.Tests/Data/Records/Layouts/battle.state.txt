@@ -1,0 +1,13 @@
+battle.state 1
+  1 fighters: list<battle.fighter> = []
+  2 current: string? = null
+  3 actionPoints: float64 = 0
+  4 banners: map<enum int32 {party = 0, enemies = 1}, battle.banner> = {}
+  5 plumes: map<string, battle.plume> = {}
+  6 answers: list<battle.answer> = []
+  7 summoned: int32 = 0
+  8 armorBreaks: int32 = 0
+  9 outcome: enum int32 {victory = 0, defeat = 1, escaped = 2}? = null
+  10 spoils: battle.spoils = {"experience":0,"learned":{},"silver":0,"loot":[]}
+  11 weather: battle.weather-state? = null
+  12 page: battle.page = {"log":[]}

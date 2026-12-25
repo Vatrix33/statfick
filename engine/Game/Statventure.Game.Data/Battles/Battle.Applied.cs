@@ -82,10 +82,10 @@ public sealed partial class Battle
     }
 
     /// <summary>
-    /// An effect of the data that lasts, in the battle's own terms, on this bearer; a kind that isn't put on anybody for a while
-    /// gives nothing (<see cref="AppliedEffect.Kinds"/> refuses those before).
+    /// An effect of the data that lasts, in the battle's own terms, on this bearer (nobody: what everybody has, the weather's); a kind
+    /// that isn't put on anybody for a while gives nothing (<see cref="AppliedEffect.Kinds"/> refuses those before).
     /// </summary>
-    static IEnumerable<BattleEffect> LastingIn(Effect effect, Fighter bearer, Source source)
+    static IEnumerable<BattleEffect> LastingIn(Effect effect, Fighter? bearer, Source source)
     {
         double Of(double amount) => source.Of(amount);
         static string? Only(string element) => element is "" or "all" ? null : element;
@@ -113,7 +113,7 @@ public sealed partial class Battle
             TurnStartRestorePercent e => [new BattleEffect.Regeneration(Of(e.Hp), Of(e.Mana))],
             TurnStartAp e => [new BattleEffect.TurnActionPoints(Of(e.Amount))],
             PoisonDot e => [new BattleEffect.Poison(Math.Max(0, Of(e.Amount)), Math.Max(0, Of(e.PercentMaxHp)), Resisted: true)],
-            BarrierPercent e => [new BattleEffect.TimedBarrier(Share(MaximaOf(bearer).Hp, Math.Max(0, Of(e.Amount))))],
+            BarrierPercent e when bearer is not null => [new BattleEffect.TimedBarrier(Share(MaximaOf(bearer).Hp, Math.Max(0, Of(e.Amount))))],
             RiseAgainPercent e => [new BattleEffect.RiseAgain(Of(e.Amount))],
             Undying e => [new BattleEffect.Undying(Of(e.HealPercent))],
             ControlImmune => [new BattleEffect.Steadfast()],
@@ -123,6 +123,10 @@ public sealed partial class Battle
             _ => [],
         };
     }
+
+    // Those of the data's effects that only change a number while they last (BattleStatus.Kinds): all a status or a weather does so.
+    static IEnumerable<BattleEffect> ChangesIn(IEnumerable<Effect> effects, Fighter? bearer, Source source) =>
+        effects.Where(effect => BattleStatus.Kinds.Contains(effect.GetType())).SelectMany(effect => LastingIn(effect, bearer, source));
 
     // Percent for the damage dealt with attacks of some kinds; none named: with everything.
     static IEnumerable<BattleEffect> DealtWith(IReadOnlyList<string> kinds, double amount)
@@ -157,7 +161,8 @@ public sealed partial class Battle
             }
             var poisons = harmful.Where(timed => timed.Effect is BattleEffect.Poison).ToList();
             var among = poisonFirst && poisons.Count > 0 ? poisons : harmful;
-            Wash(fighter, Pick(among), cause);
+            // In which order everything goes is only told: no way of its own where every way is tried (eight harms had 336).
+            Wash(fighter, _ways is not null && most - cured >= harmful.Count ? harmful[0] : Pick(among), cause);
         }
     }
 

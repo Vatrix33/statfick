@@ -1,0 +1,5 @@
+battle.bounty.drop 1
+  1 item: string (required)
+  2 chance: float64 (required)
+  3 minimum: int32 = 1
+  4 maximum: int32 = 1

@@ -1,0 +1,7 @@
+battle.bounty 1
+  1 experienceFactor: float64 = 1
+  2 silverFactor: float64 = 1
+  3 drops: list<battle.bounty.drop> = []
+  4 keeps: list<string> = []
+  5 ingredients: list<battle.bounty.ingredient> = []
+  6 sureIngredients: list<string> = []

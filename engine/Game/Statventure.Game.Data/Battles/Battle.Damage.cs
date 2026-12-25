@@ -47,6 +47,9 @@ sealed record Hit(double Power, IReadOnlyList<string> Elements, HitKind Kind, Fi
     /// <summary>A share of a hit that has landed: the striker's bonuses are in it, and aren't counted again (GM5-9).</summary>
     public bool Settled { get; init; }
 
+    /// <summary>The weather's factor is in it already: a spell a coat sends back.</summary>
+    public bool Weathered { get; init; }
+
     /// <summary>Reckoned as if the one it lands on took no stance: what its guard keeps off is the difference.</summary>
     public bool PastStance { get; init; }
 
@@ -107,9 +110,9 @@ public sealed partial class Battle
         var critical = (hit.OfWeapon ? hit.CriticalPercent + Total<BattleEffect.CritDamagePercent>(hit.By, effect => effect.Amount) : 0)
             + ArtifactEffects<CritDamagePercent>(hit.By).Sum(ember => ember.Effect.Amount) + ClassTotal<CritDamagePercent>(hit.By, effect => effect.Amount);
         if (UnreducibleBy(hit) is not null)
-            return Math.Floor(Math.Max(0, power) * CritRules.CriticalMultiplier(hit.Critical, critical));
+            return Math.Floor(Math.Max(0, power) * CritRules.CriticalMultiplier(hit.Critical, critical) * Math.Max(1, WeatherFactor(hit, elements)));
         var damage = CombatRules.Damage(power, armor, ResistanceTo(hit, target, elements), hit.Critical, critical);
-        var factor = TakenFactor(hit, target, elements);
+        var factor = TakenFactor(hit, target, elements) * WeatherFactor(hit, elements);
         return damage > 0 && factor > 0 ? Math.Max(1, Math.Floor(damage * factor)) : 0;
     }
 
@@ -209,7 +212,7 @@ public sealed partial class Battle
             if (coat.Effect is { Amount: > 0 } reflect && !_reflecting && hit.By.Alive)
             {
                 _reflecting = true;
-                Hurt(new(lost * reflect.Amount / 100, hit.Elements, HitKind.Spell, target, Of(coat.Item)), hit.By);
+                Hurt(new(lost * reflect.Amount / 100, hit.Elements, HitKind.Spell, target, Of(coat.Item)) { Weathered = true }, hit.By);
                 _reflecting = false;
             }
         }
@@ -253,8 +256,9 @@ public sealed partial class Battle
         return AmountOf(hit, target, BasicLight, quarter) + 3 * OtherElements().Average(element => AmountOf(hit, target, [element], quarter));
     }
 
-    static double Total<T>(Fighter fighter, Func<T, double> amount) where T : BattleEffect =>
-        fighter.Effects.Sum(timed => timed.Effect.Of<T>().Sum(amount));
+    /// <summary>What the lasting effects of a kind on a fighter add up to, the weather's with them.</summary>
+    internal double Total<T>(Fighter fighter, Func<T, double> amount) where T : BattleEffect =>
+        fighter.Effects.Sum(timed => timed.Effect.Of<T>().Sum(amount)) + _air.Parts.Sum(part => part.Of<T>().Sum(amount));
 
     /// <summary>The effects of a kind on the armour and shield the fighter wears, each with its item.</summary>
     IEnumerable<(GameItem Item, T Effect)> DefenseEffects<T>(Fighter fighter) where T : Effect => EffectsOn<T>(Rules.Items.WornDefenseItems(fighter.Sheet));

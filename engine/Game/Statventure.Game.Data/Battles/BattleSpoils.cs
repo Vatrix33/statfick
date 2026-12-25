@@ -1,4 +1,5 @@
 using Statventure.Game.Data.Actors;
+using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -16,33 +17,37 @@ public enum BattleOutcome
 }
 
 /// <summary>A piece of loot: the item's id, and the id of the fighter that left it.</summary>
-public sealed record Loot(string Item, string From);
+[NotAPackKind]
+[Record("battle.loot", 1)]
+public sealed record Loot([property: Field(1)] string Item, [property: Field(2)] string From);
 
 /// <summary>
 /// What a battle has brought (GM5 step A9; the old <c>experienceEarned</c>, <c>moneyEarned</c> and <c>lootItems</c>). The EXP and
 /// the silver are on the heroes' sheets already and are here only to be shown; the loot waits. After a victory whoever shows
 /// the rewards keeps this until the player has taken the loot (<see cref="Take"/>) or left it, also over a save (GM5-2, fault
-/// 21; the record is step A11's), and then lets it go. It names items by their ids and asks no data for them, so nothing is
+/// 21; step A11), and then lets it go. It names items by their ids and asks no data for them, so nothing is
 /// lost from it when a mod is gone or the items aren't loaded yet.
 /// </summary>
+[NotAPackKind]
+[Record("battle.spoils", 1)]
 public sealed record BattleSpoils
 {
     public static BattleSpoils None { get; } = new();
 
     /// <summary>The EXP of all the fallen, as each hero gets it before their own bonus.</summary>
-    public double Experience { get; init; }
+    [Field(1)] public double Experience { get; init; }
 
     /// <summary>
     /// What each hero got of it, by their ids: their own bonus in it (Studious Quill), and only what was paid while they could learn.
     /// This is what the rewards show (GM5-27). Whoever got nothing isn't in it.
     /// </summary>
-    public IReadOnlyDictionary<string, double> Learned { get; init; } = new Dictionary<string, double>();
+    [Field(2)] public IReadOnlyDictionary<string, double> Learned { get; init; } = new Dictionary<string, double>();
 
     /// <summary>The silver of all the fallen, the party's bonuses in it.</summary>
-    public double Silver { get; init; }
+    [Field(3)] public double Silver { get; init; }
 
     /// <summary>What they left, in the order it was found, a piece once for each copy. Empty after a defeat or an escape.</summary>
-    public IReadOnlyList<Loot> Loot { get; init; } = [];
+    [Field(4)] public IReadOnlyList<Loot> Loot { get; init; } = [];
 
     /// <summary>The hero with all of the loot at the end of the pack.</summary>
     public ActorSheet Take(ActorSheet hero) => Loot.Count == 0 ? hero

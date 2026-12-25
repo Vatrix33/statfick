@@ -106,8 +106,8 @@ public sealed partial class Battle
     /// </summary>
     public Cause? ForbiddenBy(string action) => Current is { } fighter ? ForbidderOf(fighter, action) : null;
 
-    // The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.
-    Fighter Pay(double cost, Refusal? why, string what)
+    /// <summary>The one whose turn it is pays for something. What can't be done throws, and has drawn and changed nothing.</summary>
+    internal Fighter Pay(double cost, Refusal? why, string what)
     {
         if (why is { } reason)
             throw new InvalidOperationException($"{what} can't be done: {reason}");
@@ -151,9 +151,8 @@ public sealed partial class Battle
             landed |= Strike(attacker, target, second, true, OffHandShare * factor, charge);
         if (!landed)
             Consoled(attacker);
-        attacker.Classes = attacker.Classes with { StruckThisTurn = attacker.Classes.StruckThisTurn.Add(target.Id) };
+        attacker.Classes = attacker.Classes.Strike(target.Id);
         Aftermath(attacker, ranForIt);
-        Began(null);
     });
 
     /// <summary>What each strike of an attack by <paramref name="attacker"/> on <paramref name="target"/> would do, as both are now.</summary>

@@ -1,0 +1,24 @@
+{
+  "$types": {
+    "battle.weather": 1,
+    "effect": 4,
+    "effect.stat-percent": 1
+  },
+  "spellDamage": {
+    "ice": 25,
+    "fire": -15
+  },
+  "everySpellDamage": 0,
+  "effects": [
+    {
+      "$type": "effect.stat-percent",
+      "target": "speed",
+      "amount": -10
+    },
+    {
+      "$type": "effect.stat-percent",
+      "target": "dexterity",
+      "amount": -10
+    }
+  ]
+}

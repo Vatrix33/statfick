@@ -1,0 +1,10 @@
+battle.tally 1
+  1 hitsWithoutCrit: int32 = 0
+  2 critsInARow: int32 = 0
+  3 countedAttacks: int32 = 0
+  4 evadedPercent: float64 = 0
+  5 defyChance: float64? = null
+  6 season: int32? = null
+  7 kills: int32 = 0
+  8 once: list<string> = []
+  9 charges: map<string, int32> = {}

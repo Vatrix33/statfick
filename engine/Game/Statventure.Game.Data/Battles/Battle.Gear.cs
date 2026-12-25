@@ -1,6 +1,7 @@
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Effects;
 using Statventure.Game.Data.Items;
+using Statventure.Records;
 
 namespace Statventure.Game.Data.Battles;
 
@@ -8,14 +9,17 @@ namespace Statventure.Game.Data.Battles;
 /// An answer to damage that its bearer may pay for (Greater Hellish Rebuke): <paramref name="Power"/> of an element at whoever
 /// did it, for Mana. A hero's waits for the player's word (<see cref="Battle.Waiting"/>); the others decide at once.
 /// </summary>
-public sealed record Reaction(string Fighter, string Attacker, Cause Item, double Damage, double Power, string Element, double ManaCost);
+[NotAPackKind]
+[Record("battle.answer", 1)]
+public sealed record Reaction([property: Field(1)] string Fighter, [property: Field(2)] string Attacker, [property: Field(3)] Cause Item, [property: Field(4)] double Damage,
+    [property: Field(5)] double Power, [property: Field(6)] string Element, [property: Field(7)] double ManaCost);
 
 // What worn things do when their wearer is hurt, and what they do by themselves (GM5 step A4; the old ringWardensBell,
 // triggerDamageTakenEquipment, addAvalancheCounter, equipmentChargeBonuses, the equipment reactions, triggerLowHealthEquipment
 // and wearerSeasonTurn, combat.js 773–903, 3861–3886 and 3962–3978).
 public sealed partial class Battle
 {
-    const int MostReactions = 32;
+    internal const int MostReactions = 32;
 
     // Damage was taken and the fighter stands.
     void AnswerDamage(Fighter fighter, double lost, IReadOnlyList<string> elements, Fighter? by)
@@ -102,7 +106,7 @@ public sealed partial class Battle
     string? _acting;
     double? _letGo;
 
-    // An attack or a skill begins; none: it is over, and with it the first blow that all of it was.
+    // An attack or a skill begins; none: the action is over, whatever it was, and with it the first blow that all of it was.
     void Began(Fighter? fighter)
     {
         (_acting, _letGo) = (fighter?.Id, null);
