@@ -8,6 +8,7 @@ using Statventure.Core;
 using Statventure.Game.Data.Actors;
 using Statventure.Game.Data.Battles;
 using Statventure.Game.Data.Items;
+using Statventure.Game.Data.Looks;
 using Statventure.Game.Data.Saves;
 using Statventure.Game.Data.Shops;
 using Statventure.Game.Screens.Battle;
@@ -111,12 +112,16 @@ sealed class PlayWorld : IDisposable
     readonly System.Random _random;
     readonly Lazy<IReadOnlyList<(string Name, JsonElement Scene)>> _scenes = new(() => [.. SeededPlay.Scenes(7)]);
     int _fights;
+    IReadOnlyList<string> _learned = [];
 
     /// <param name="drawn">With the battle's figures: the test's GPU, and the game's own data.</param>
     public PlayWorld(PlaySetup setup, (GpuDevice Device, LiveViewData Data)? drawn = null)
     {
-        Setup = setup;
         _drawn = drawn;
+        // The races without a model yet have no figure to look for.
+        if (drawn is not null && PresetOf(setup.Race) is null)
+            setup = setup with { Race = "human" };
+        Setup = setup;
         _random = new(setup.Seed * 31 + 7);
         var mod = _folder["mod.pak"];
         if (setup.Mod.Length > 0)
@@ -159,7 +164,8 @@ sealed class PlayWorld : IDisposable
         _rules = Battles.Rules()!;
         H.Wait(1);
         Alive = Lives();
-        SheetHeroes.Open(S, setup.LongNames ? "Ser Alrik Wolframius von und zu Hohenfels-Sturmwacht the Third of That Name" : "Ser Alrik", HeroOf(setup), SheetHeroes.Look(setup.Race));
+        SheetHeroes.Open(S, setup.LongNames ? "Ser Alrik Wolframius von und zu Hohenfels-Sturmwacht the Third of That Name" : "Ser Alrik", HeroOf(setup), LookOf(setup.Race));
+        Towns.Learned = _learned;
         switch (setup.First)
         {
             case "battle":
@@ -262,6 +268,14 @@ sealed class PlayWorld : IDisposable
         var pack = new List<string>();
         while (pack.Count < setup.Pack)
             pack.AddRange(Enumerable.Repeat(Something(level), 1 + (_random.Next(3) == 0 ? _random.Next(4) : 0)));
+        // Who goes to an Apothecary can brew something there.
+        if (setup.First == "apothecary")
+        {
+            var recipes = Items.Catalogue.Recipes.OrderBy(one => one.Key, StringComparer.Ordinal).ToList();
+            _learned = [.. Enumerable.Range(0, 5).Select(_ => recipes[_random.Next(recipes.Count)]).Where((_, at) => at < setup.Seed % 7).Select(one => one.Key).Distinct()];
+            foreach (var recipe in _learned.Take(3))
+                pack.AddRange(Items.Catalogue.Recipes[recipe].Ingredients.Concat(Items.Catalogue.Recipes[recipe].Ingredients));
+        }
         string? Artifact() => _random.Next(3) == 0 ? Items.Catalogue.Artifacts.Keys.Order(StringComparer.Ordinal).ElementAt(_random.Next(Items.Catalogue.Artifacts.Count)) : null;
         var worn = new ActorEquipment { PrimaryHand = weapon, Armor = armour, Artifact1 = Artifact(), Artifact2 = Artifact() };
         if (worn.Artifact1 == worn.Artifact2)
@@ -284,6 +298,11 @@ sealed class PlayWorld : IDisposable
 
     static readonly string[] Races = ["elf", "dwarf", "goliath", "hobbit", "dark-elf", "lizardman", "merfolk"];
     static readonly string[] Names = ["Mira Fenwick", "Torvald", "Osha", "Pip", "Sereth", "Karsk", "Nerida"];
+
+    // One the figures can be built from, where there are figures.
+    LookHero LookOf(string race) => PresetOf(race)?.Look ?? SheetHeroes.Look(race);
+
+    LookPreset? PresetOf(string race) => _drawn is { } drawn ? LookData.Read(drawn.Data.Data).Presets.Values.FirstOrDefault(preset => preset.Look.Race == race) : null;
 
     ActorSheet Full(ActorSheet sheet) => ActorRules.RestoreBoth(sheet, _rules.Sheets);
 
@@ -390,8 +409,12 @@ sealed class PlayWorld : IDisposable
 
     static string CodeOf(string key) => key switch { " " => "Space", { Length: 1 } => "Key" + key.ToUpperInvariant(), _ => key };
 
+    /// <summary>What lay under the last press: something else than was aimed at, where that is covered (the narrow window's drawer has a shade).</summary>
+    public UiElement? Pressed { get; private set; }
+
     void Press(Vector2 at)
     {
+        Pressed = HitAt(at);
         H.Input.PointerMove(at);
         H.Input.PointerDown(at, MouseButton.Left);
         H.Input.PointerUp(at, MouseButton.Left);
@@ -580,7 +603,7 @@ sealed class PlayWorld : IDisposable
         // A new character would go to the carousel and the maker, which aren't here: it has a race and a look at once.
         if (Session.Current is { Look: null })
         {
-            Session.Change(save => ScreensHarness.Ready(save) is var ready ? ready with { Hero = Full(ready.Hero) } : save);
+            Session.Change(save => ScreensHarness.Ready(save) is var ready ? ready with { Hero = Full(ready.Hero), Look = LookOf(ready.Hero.Race!) } : save);
             H.Ui.Commands.Run(Screens.Sheet.SheetScreen.OpenCommand);
             H.Frame();
         }

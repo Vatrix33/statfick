@@ -157,7 +157,10 @@ public sealed class GameWindows
         return true;
     }
 
-    /// <summary>Whether nothing Tab reaches comes after the focused element in the window (backwards: before it): on the backdrop, or on the dialog itself, which are no controls, Shift+Tab led out behind the window.</summary>
+    /// <summary>
+    /// Whether nothing Tab reaches comes after the focused element in the window (backwards: before it): on the backdrop, or on the dialog
+    /// itself, which are no controls, Shift+Tab led out behind the window.
+    /// </summary>
     static bool IsLast(UiElement top, UiElement focused, bool backwards)
     {
         var inOrder = top.Descendants().Prepend(top).ToList();

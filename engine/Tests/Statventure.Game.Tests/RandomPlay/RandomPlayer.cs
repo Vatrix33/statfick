@@ -37,6 +37,13 @@ static class RandomPlayer
         clock.Restart();
     }
 
+    // What the windows are there for.
+    static readonly string[] Wanted = ["data-action", "data-combat-ability", "data-buy-item", "data-sell-item", "data-shop-tab", "data-reforge-slot", "data-reforge-piece", "data-reforge-part", "data-use-recipe", "data-cauldron-add",
+        "data-cauldron-pack", "data-cauldron-brew"];
+
+    static readonly string[] Making = ["#reforge-button", "[data-cauldron-brew]", "[data-reforge-choose]", "[data-reforge-part]", "[data-reforge-piece]", "[data-reforge-slot]", "[data-use-recipe]", "#shop-reforge-mode",
+        "#apothecary-brewing-mode", "[data-shop-tab=\"sell\"]"];
+
     // The race's seal leads to the carousel, which this world hasn't; the picker's files and the save's import would leave the game.
     static readonly string[] NotPressed = ["race-select-button"];
 
@@ -190,9 +197,13 @@ static class RandomPlayer
             var scope = top ?? world.Document.Body;
             var there = scope.Descendants().Where(one => one.Tag is "button" or "input" or "select" or "summary" or "a" or "option" || one.HasAttribute("tabindex"))
                 .Where(one => PlayWorld.Laid(one) && one.Style is { IsInert: false } && !NotPressed.Contains(one.Id) && !(fights && one.GetAttribute("data-action") == "run" && dice % 9 > 0) && (top is not null || !one.Ancestors().Any(up => up.HasClass("modal-layer")))).ToList();
+            // A reforge and a brew take presses in their order: now and then the furthest there is.
+            if (top is { Id: "shop-modal" or "apothecary-modal" } && random.Next(4) == 0)
+                foreach (var next in Making)
+                    if (there.Where(one => one.Matches(next) && one.GetAttribute("aria-disabled") != "true").ToList() is { Count: > 0 } on && random.Next(3) > 0 && world.Name(on[random.Next(on.Count)]) is { } made)
+                        return new("click", made);
             // What closes the window is one of many, so that something else is done in it; what it is there for comes more often.
-            var wanted = there.Where(one => one.HasAttribute("data-action") || one.HasAttribute("data-combat-ability") || one.HasAttribute("data-buy-item") || one.HasAttribute("data-sell-item") || one.HasAttribute("data-reforge-piece")
-                || one.HasAttribute("data-reforge-choose") || one.HasAttribute("data-use-recipe") || one.HasAttribute("data-cauldron-brew") || one.HasClass("item-use-button") || one.Id is "reforge-button" or "combat-item-button").ToList();
+            var wanted = there.Where(one => Wanted.Any(one.HasAttribute) || one.HasClass("item-use-button") || one.Id is "reforge-button" or "combat-item-button" || one.Ancestors().Any(up => up.HasClass("reforge-option"))).ToList();
             var from = wanted.Count > 0 && random.Next(3) == 0 ? wanted : there;
             if (from.Count > 0 && world.Name(from[random.Next(from.Count)]) is { } name)
                 return random.Next(13) switch

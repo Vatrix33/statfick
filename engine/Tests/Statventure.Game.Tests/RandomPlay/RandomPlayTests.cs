@@ -51,6 +51,7 @@ public class RandomPlayTests(ITestOutputHelper output)
         {
             var text = world.S.Q("#combat-view").Append("p", "too-long", "Unbreakable");
             text.SetStyle("width", "20px");
+            text.SetStyle("white-space", "nowrap");
         }));
         Assert.Contains("accounts", Found("apothecary", wait, world => Change(world, hero => hero with { Purse = hero.Purse with { Gold = hero.Purse.Gold + 1 } })));
         Assert.Contains("truth", Found("battle", wait, world => world.S.Q("#combat-ap").TextContent = "9 / 9"));

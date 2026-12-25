@@ -77,7 +77,7 @@ sealed class PlayRules(PlayWorld world)
             yield return new("quiet", line.Split('\n')[0]);
         foreach (var line in _w.H.Reported)
             yield return new("quiet", $"reported: {line}");
-        foreach (var fault in Bounds().Concat(Alive()).Concat(Focus(step)).Concat(Escape(step)).Concat(OffDoesNothing(did)).Concat(Accounts(step)).Concat(Truth()).Concat(End(step)).Concat(Closed(step)).Concat(Figures()))
+        foreach (var fault in Bounds().Concat(Alive()).Concat(Focus(step)).Concat(Escape(step)).Concat(OffDoesNothing(step, did)).Concat(Accounts(step)).Concat(Truth()).Concat(End(step)).Concat(Closed(step)).Concat(Figures()))
             yield return fault;
         if (closely)
             foreach (var fault in Fits())
@@ -92,6 +92,10 @@ sealed class PlayRules(PlayWorld world)
         void One(string what) => Met[what] = Met.GetValueOrDefault(what) + 1;
         if (_w.H.Ui.Windows.Top is { } top && top != _before.Top)
             One("window " + top.Id);
+        var (town, was) = (_w.Towns.State, _before.Town);
+        foreach (var (what, more) in new[] { ("sold", town.ItemsSold - was.ItemsSold), ("brewed", town.PotionsBrewed - was.PotionsBrewed), ("reforged", town.ItemsReforged - was.ItemsReforged), ("learned", town.Recipes.Count - was.Recipes.Count) })
+            if (more > 0)
+                One(what);
         if (_before.Battle is { Outcome: { } outcome } && _before.Outcome is null)
             One("battle ended: " + outcome);
         if (_before.Save?.Hero is not { } then || _w.Session.Current?.Hero is not { } now || _before.Top?.Id is not { Length: > 0 } window)
@@ -246,7 +250,7 @@ sealed class PlayRules(PlayWorld world)
 
     // ---------- off ----------
 
-    IEnumerable<PlayFault> OffDoesNothing(bool did)
+    IEnumerable<PlayFault> OffDoesNothing(PlayStep step, bool did)
     {
         if (!did || !_before.Off || _before.On is not { } on)
             yield break;
@@ -255,7 +259,7 @@ sealed class PlayRules(PlayWorld world)
             yield return new("off", $"{name} is off and changed the save");
         if (!ReferenceEquals(_before.Town, _w.Towns.State))
             yield return new("off", $"{name} is off and changed the town");
-        if (_before.Disabled)
+        if (_before.Disabled || step.Act != "key" && _w.Pressed is { } pressed && pressed != on && !pressed.IsDescendantOf(on))
             yield break;
         // One that can be pressed to hear why says it.
         if (_before.Said == Said() && Said().Trim('|').Length == 0 && on.Ancestors().Prepend(on).All(up => up.GetAttribute("title") is not { Length: > 0 }))
@@ -422,7 +426,8 @@ sealed class PlayRules(PlayWorld world)
         if (step.Act == "reopen")
         {
             string Of(Battle? one) => one is null ? "no battle" : string.Join("; ", one.Fighters.Select(who => $"{who.Id} {who.Sheet.Hp}/{who.Sheet.Mana}/{who.Effects.Count}/{who.Stance}")) + $"; {one.Current?.Id}, {one.ActionPoints} AP, {one.Outcome?.ToString() ?? "going on"}";
-            if (Of(battle) != Of(_w.Session.Battle))
+            // (An enemy whose turn it is goes on with it.)
+            if (battle is not { Outcome: null, Waiting: null, Current.IsHero: false } && Of(battle) != Of(_w.Session.Battle))
                 yield return new("end", $"begun again, the battle is another ~ {Of(battle)} ~ {Of(_w.Session.Battle)}");
             yield break;
         }
