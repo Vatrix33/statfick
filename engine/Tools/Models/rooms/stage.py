@@ -1,11 +1,11 @@
 # The rooms' stage (GM6 step C1): the materials, the camera, the lamps and what Blender is asked for. It does not make the picture: it
-# makes what the picture is painted from (paint.py), once for all three hours of the day. Cycles gives, for each point of the picture:
+# makes what the picture is painted from (paint.py), once for each hour of the day, whose scene is its own (GM6-164). Cycles gives, for each point of the picture:
 #   lit, shade   the material's own colour in the light and in the shadow (GP-11's two tones), with its painted grain, unlit by anything
 #   light-<g>    how much light each group of lamps throws there (the sun, the fire, the lanterns ... each apart), on white
 #   aux          what it is: r it glows by itself, g a figure (1) or out of doors (0.5), b how much it shines
 #   place, turn  where it is and which way it faces
 #   line-*       the same place, facing and the numbers of object, part and material at twice the size and without softened edges: the ink
-# So an hour is a mixing of lamps in paint.py, seconds, and Blender runs once a room.
+# So an hour's light is a mixing of lamps in paint.py, seconds; Blender runs once a scene.
 import math
 import os
 import struct

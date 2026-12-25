@@ -282,7 +282,7 @@ def stage_spot(x, y, depth):
     return stage.spot(x, y, depth)
 
 
-def build(room, rope):
+def build(room, rope, hour):
     smith(room)
     apprentice(room, rope)
     farmer(room)

@@ -216,7 +216,7 @@ def stitcher(room):
     room.put(s)
 
 
-def build(room):
+def build(room, hour):
     tailor_(room)
     fitted(room)
     stitcher(room)

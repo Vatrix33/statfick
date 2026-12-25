@@ -427,7 +427,7 @@ def lights():
     stage.lamp("fill", "AREA", (-0.2, 0.4, 2.4), 260, (0.1, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 
 
-def build(region="oak", people=True):
+def build(region="oak", people=True, hour="day"):
     room = Room(region)
     lit, shade, mark, mark_shade = WALLS[region]
     add("warm-lime", lit, shade, kind="plaster", mark=mark, mark_shade=mark_shade)
@@ -447,12 +447,12 @@ def build(region="oak", people=True):
     outside(room)
     if people:
         import tailor_people
-        tailor_people.build(room)
+        tailor_people.build(room, hour)
     lights()
     return room
 
 
-def facts():
+def facts(hour="day"):
     """What the painter must know of the room's shape (README.md)."""
     lamps_ = [[LAMP.x, LAMP.y, LAMP.z - 0.28, 1.0], [FAR_LAMP.x, FAR_LAMP.y, FAR_LAMP.z - 0.26, 0.85], [CANDLE.x, CANDLE.y, CANDLE.z + 0.21, 0.55]]
     frame = {"at": [LEFT, 0, KNEE], "u": [0, 1, 0], "v": list(UP), "into": list(INTO)}

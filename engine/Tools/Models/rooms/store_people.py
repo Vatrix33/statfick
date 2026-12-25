@@ -262,7 +262,7 @@ def girl(room):
     room.put(things.basket(0.105, 0.095), Matrix.Translation(Vector((-1.685, 6.60, 0.560))) @ Matrix.Rotation(math.radians(30), 4, "Z"))
 
 
-def build(room):
+def build(room, hour):
     keeper(room)
     traveller(room)
     girl(room)

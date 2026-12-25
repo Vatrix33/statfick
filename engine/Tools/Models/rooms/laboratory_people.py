@@ -128,6 +128,6 @@ def master(room):
     room.put(s, shadow=False)
 
 
-def build(room):
+def build(room, hour):
     master(room)
 
