@@ -1,6 +1,6 @@
 # Who is in the castle city's Apothecary (GM6 step C2): only the one behind the counter, as in the old picture; an old master now, tall and thin
-# and dark, white hair and a short white beard, in a robe of midnight blue with silver stars. He lets one drop fall from a glass rod into a flask that he
-# holds to the candle.
+# and dark, white hair and a short white beard, in a robe of wine-red wool with silver stars. One drop falls from the glass rod into the
+# flask held to the candle.
 import math
 
 from mathutils import Matrix, Vector
@@ -59,17 +59,18 @@ def stars(p, mesh, size, spots, tones):
 
 def master(room):
     p = Person("man", "slender", ("#a8765a", "#6c4440", "#8a5c4c"), "alchemist", 1.07)
-    robe, robe_ = p.cloth("master-robe", "#3b4a8c", "#222a5a")
+    robe, robe_ = p.cloth("master-robe", "#a8404f", "#642440")
     inner, inner_ = p.cloth("master-inner", "#d9dff0", "#8f95bc")
     silver = add("master-silver", "#e6e9f4", "#8f94b4", figure=1.0, gloss=0.6)
-    sash, sash_ = p.cloth("master-sash", "#a85a9c", "#63346c")
+    sash, sash_ = p.cloth("master-sash", "#e0b04c", "#94663a")
     white = add("master-white", "#f3efe8", "#a8a2b8", figure=1.0)
-    velvet = add("master-cap", "#6a3f86", "#3d2456", figure=1.0)
+    velvet = add("master-cap", "#8c3346", "#511c38", figure=1.0)
     p.arms(left="open", right="open")
     p.creases(p.trunk(inner, 0.96, 1.352, 0.010, 34), 72, body_folds(0.12, 1.0, 0.010), inner_)
     p.trunk(inner, 1.342, 1.372, 0.020, 5)
     long_ = body.torso_shell("robe", 0.93, 1.345, 0.024, 40, count=72)
-    front = {i for i in range(len(long_.f)) if (i // 72) >= 14 and ((i % 72) < 2 + ((i // 72) - 14) * 0.26 or (i % 72) > 69 - ((i // 72) - 14) * 0.26)}
+    gap = lambda i: ((i // 72) - 14) * 0.26                                       # noqa: E731, how far the robe stands open on this row
+    front = {i for i in range(len(long_.f)) if i // 72 >= 14 and (i % 72 < 2 + gap(i) or i % 72 > 69 - gap(i))}
     long_.m = [m for i, m in enumerate(long_.m) if i not in front]
     long_.f = [f for i, f in enumerate(long_.f) if i not in front]
     p.add(long_, robe, weights.trunk_weights)
@@ -97,7 +98,7 @@ def master(room):
     del sash_
     ring_of(p, silver, 1.340, 0.024, 0.0085, 0.0, "collar", 6, 0.94, "chest")
     p.add(hair.wreath(), white, "head")
-    p.add(hair.beard(0.95, 0.90, 0.85), white, "head")
+    p.add(hair.beard(0.95, 0.75, 0.85, 0.024), white, "head")
     p.add(hair.brows(), white, "head")
     round_cap(p, velvet, silver)
     p.add(people.spectacles(p.head, 0.0180, 0.0345, 1.4790), silver, "head")
@@ -105,12 +106,12 @@ def master(room):
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(-22), 4, "Z")
     to = room_matrix.inverted()
     flat = to.to_3x3()
-    flask, drop = Vector((1.235, 7.300, 1.330)), Vector((1.265, 7.300, 1.560))
-    pose = Pose(hips=(0, 0, 0), hip=(2, 0, 0), trunk=(6, -4, 0), chest=(3, -5, 0), head=(-1, -16, -5),
+    flask, drop = Vector((1.150, 7.230, 1.215)), Vector((1.170, 7.230, 1.390))
+    pose = Pose(hips=(0, 0, 0), hip=(2, 0, 0), trunk=(6, -4, 0), chest=(3, -5, 0), head=(12, -14, -5),
                 **{"collar.L": (10, 14), "collar.R": (4, 10),
                    "hand.R": (to @ (flask + Vector((-0.095, 0.055, -0.045))), flat @ Vector((-0.8, 0.3, -0.7)), flat @ Vector((0.42, -0.70, 0.42)),
                        flat @ Vector((0.80, 0.45, 0.10))),
-                   "hand.L": (to @ (drop + Vector((0.185, 0.060, 0.045))), flat @ Vector((0.9, 0.2, -0.5)), flat @ Vector((-0.86, -0.36, 0.10)),
+                   "hand.L": (to @ (drop + Vector((0.255, 0.050, 0.075))), flat @ Vector((0.9, 0.2, -0.5)), flat @ Vector((-0.86, -0.36, 0.10)),
                        flat @ Vector((-0.15, -0.20, -0.95)))})
     bones = p.put(room, pose, room_matrix, "alchemist")
     # The flask in the one hand and the rod in the other, both where the hands really are.
@@ -120,7 +121,7 @@ def master(room):
     room.put(thing.shape(place(c.x, c.y, c.z - 0.050) @ goods.stand(thing, 0, 0, 0, 0.215, -8)))
     s = Shape("rod", 1)
     a = left.translation + Vector((0.02, 0.0, 0.03))
-    tip = Vector((c.x + 0.005, c.y, c.z + 0.235))
+    tip = Vector((c.x + 0.005, c.y, c.z + 0.215))
     clear, light = add("rod-glass", "#e6f6f4", "#a9c8d4", gloss=0.6), add("rod-drop", "#8ff0ff", "#5fc4ec", glow=0.9)
     tube(s, [a + (a - tip).normalized() * 0.05, a.lerp(tip, 0.6), tip], 0.0055, 8, clear, 16, tint=0.0)
     lathe(s, [(0.0, -0.030), (0.0075, -0.022), (0.0085, -0.015), (0.004, -0.004), (0.0, 0.0)], place(tip.x, tip.y, tip.z), 12, light, tint=0.0)

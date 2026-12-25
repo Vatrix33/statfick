@@ -421,7 +421,8 @@ def lights():
     stage.lamp("lamp", "POINT", LAMP + Vector((0, 0, -0.28)), 42, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", FAR_LAMP + Vector((0, 0, -0.26)), 34, shadow_soft_size=0.05)
     stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.24)), 14, shadow_soft_size=0.03)
-    for at, power in (((0.62, 3.80, 1.95), 13), ((-1.05, 5.20, 1.80), 13), ((-0.02, 5.60, 1.50), 18)):       # what the walls throw back into three faces
+    # What the walls throw back into two faces and onto the bolts.
+    for at, power in (((0.62, 3.80, 1.95), 13), ((-1.05, 5.20, 1.80), 13), ((-0.02, 5.60, 1.50), 18)):
         stage.lamp("lamp", "POINT", at, power, shadow_soft_size=0.30)
     stage.lamp("fill", "AREA", (-0.2, 0.4, 2.4), 260, (0.1, 8.0, 1.2), shape="RECTANGLE", size=4.2, size_y=1.8)
 

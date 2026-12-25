@@ -275,9 +275,9 @@ def counter(room):
     s = Shape("counter-cloth", 1)
     a, b = x0 + 0.52, x0 + 1.42
     s.part(0.0, smooth=True)
-    rows = [[(a, y1, HIGH + 0.004), (b, y1, HIGH + 0.004)], [(a, y0 - 0.066, HIGH + 0.004), (b, y0 - 0.066, HIGH + 0.004)],
-        [(a, y0 - 0.080, HIGH - 0.008), (b, y0 - 0.080, HIGH - 0.008)], [(a, y0 - 0.082, HIGH - 0.30), (b, y0 - 0.082, HIGH - 0.30)],
-        [(a, y0 - 0.082, HIGH - 0.345), (b, y0 - 0.082, HIGH - 0.345)]]
+    rows = [[(a, y1, HIGH + 0.004), (b, y1, HIGH + 0.004)], [(a, y0 - 0.080, HIGH + 0.005), (b, y0 - 0.080, HIGH + 0.005)],
+        [(a, y0 - 0.095, HIGH - 0.010), (b, y0 - 0.095, HIGH - 0.010)], [(a, y0 - 0.098, HIGH - 0.30), (b, y0 - 0.098, HIGH - 0.30)],
+        [(a, y0 - 0.098, HIGH - 0.345), (b, y0 - 0.098, HIGH - 0.345)]]
     ids = [s.add(r) for r in rows]
     for i, (p, q) in enumerate(zip(ids, ids[1:])):
         s.face([p[0], q[0], q[1], p[1]], M.trim if i == 3 else M.cloth)
@@ -403,6 +403,8 @@ def lights():
         stage.lamp("lamp", "POINT", at + Vector((0, 0, -0.08)), 120, shadow_soft_size=0.22)
     stage.lamp("lamp", "POINT", (-0.5, 4.6, 2.9), 130, shadow_soft_size=0.35)                    # a third ring, over the picture's edge
     stage.lamp("lamp", "POINT", CANDLE + Vector((0, -0.03, 0.24)), 12, shadow_soft_size=0.03)
+    # What the counter throws back into the keeper's face.
+    stage.lamp("lamp", "POINT", (1.20, 6.55, 1.62), 30, shadow_soft_size=0.30)
     stage.lamp("fill", "AREA", (-0.6, 0.4, 2.6), 420, (0.0, 11.0, 1.4), shape="RECTANGLE", size=5.0, size_y=2.2)
 
 

@@ -85,7 +85,7 @@ def merchant(room):
     ellipsoid(links, path[17] + Vector((0, -0.016, -0.022)), X * 0.020, Y * 0.007, Z * 0.020, 0, 16, 8)
     p.add(links, gold, weights.trunk_weights)
     p.add(hair.wreath(), grey, "head")
-    p.add(hair.beard(1.35, 1.35, 1.15), grey, "head")
+    p.add(hair.beard(1.35, 1.05, 1.15, 0.020), grey, "head")
     p.add(hair.brows(), grey, "head")
     # The cap: a soft bag of velvet over a band of fur, falling to one side, a gold brooch with a feather.
     H = people.study("man_head").H

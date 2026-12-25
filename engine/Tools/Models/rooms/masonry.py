@@ -74,7 +74,7 @@ def ashlar(room, name, at, rect, holes, mat, long_=0.62, high=0.30, depth=0.012,
         z = z0 + r * high
         runs = [(x0, x1)]
         for hole in holes:
-            cuts = [width(hole, z + high * k, tuck) for k in (0.02, 0.25, 0.5, 0.75, 0.98)]
+            cuts = [width(hole, z + high * k, tuck) for k in (0.02, 0.25, 0.5, 0.75, 0.98) if z + high * k > hole[1] + 0.02]
             cuts = [c for c in cuts if c]
             if cuts:
                 a, b = min(c[0] for c in cuts), max(c[1] for c in cuts)
@@ -175,7 +175,10 @@ def glass(name, lit, shade):
 
 
 def pane(s, points, mat):
-    """A piece of coloured glass, its points in the room, turned to the sun."""
+    """A piece of coloured glass, its points in the room, turned to the sun; whichever way round they are given, it faces the room."""
+    points = [Vector(p) for p in points]
+    if sum(a.z * b.x - a.x * b.z for a, b in zip(points, points[1:] + points[:1])) > 0:
+        points.reverse()
     s.part(0.0, line=False)
     ids = s.add(points)
     for q in ids:

@@ -106,7 +106,7 @@ def keeper(room):
     p.trunk(gold, 0.990, 1.026, 0.038, 4, "belt")
     study = people.study("man_head")
     p.add(study.cap_mesh(), copper, "head")
-    p.add(hair.beard(1.75, 1.25, 1.3, 0.008), copper, "head")
+    p.add(hair.beard(1.75, 1.10, 1.3, 0.022), copper, "head")
     p.add(hair.brows(), copper, "head")
     # The beard's two braids, each in beads of hair, a ring of gold at its end.
     for side in (1, -1):
@@ -165,7 +165,7 @@ def knight(room):
     study = people.study("man_head")
     p.add(study.cap_mesh(), red, "head")
     p.add(study.hair_mesh(), red, "head")
-    p.add(hair.beard(0.62, 0.70, 0.75, 0.012), red, "head")
+    p.add(hair.beard(0.66, 0.62, 0.75, 0.028), red, "head")
     at = Vector((-0.36, 6.32, 0))
     room_matrix = Matrix.Translation(at) @ Matrix.Rotation(math.radians(24), 4, "Z")
     to = room_matrix.inverted()
@@ -222,7 +222,6 @@ def page(room):
     # The helm: the suit's own, taken from the figure's head and laid in her arms.
     pieces, _ = arms.armour("roundtable", "full-plate", 2)
     helm = [q for q in pieces if "helm" in q[0]]
-    print("checked the helm's pieces:", [q[0] for q in helm], "of", [q[0] for q in pieces])
     if helm:
         holder = Person("man", "average", ("#f1c6a2", "#bf7c66", "#dba08a"), "knight")
         holder.pieces.clear()

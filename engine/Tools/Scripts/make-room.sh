@@ -2,7 +2,8 @@
 # A shop's room as finished pictures (GM6 steps C1 and C2; Tools/Models/rooms/, its README): Blender (Tools/Scripts/blender.sh, 5.2) builds the
 # room and measures its light once, then the system's Python (numpy, scipy, Pillow) paints every hour from that.
 #   make-room.sh <room> --out <folder> [--region oak|sandstone|granite] [--hours day,dusk,night] [--size 2] [--samples 64] [--paint-only]
-# <room>: smithy, store or apothecary (scripts of Tools/Models/rooms); the last two need the things family, Tools/Models/things/ or ROOM_THINGS.
+# <room>: smithy, store, apothecary (the town's), armshall, emporium, laboratory (the castle city's Blacksmith, General Store and Apothecary) or
+# tailor (scripts of Tools/Models/rooms). All but smithy and armshall need the things family, Tools/Models/things/ or ROOM_THINGS.
 # The pictures: <folder>/<room>[-<region>]-<hour>.png, 1280 x 900 times --size; what Blender measured stays in <folder>/passes-<room>-<region>/
 # (some 700 MB at size 2; --paint-only paints it again without Blender).
 # A sample until the user has chosen: nothing here goes into Assets/ or the packs.

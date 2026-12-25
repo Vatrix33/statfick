@@ -24,9 +24,9 @@ from tones import M, add, mixed
 MIDDLE, ROUND = Vector((-0.25, 5.50, 0)), 4.30                    # the chamber's middle and how far its wall stands from it
 TOPMOST = 3.9
 ARC = ROUND * math.pi / 6                                         # a bay's length along the wall: twelve of them would go round
-WINDOW = (-0.60, 1.02, 0.60, 2.10, 0.60)                          # along the wall from its middle: x is MIDDLE.x more
-NICHES = [(side * ARC - 0.84, 0.46, side * ARC + 0.84, 1.98, 0.84) for side in (-1, 1)]
-BLIND = [(side * 2 * ARC - 0.70, 0.90, side * 2 * ARC + 0.70, 1.98, 0.70) for side in (-1, 1)]
+WINDOW = (-0.60, 1.108, 0.60, 2.10, 0.60)                          # along the wall from its middle: x is MIDDLE.x more
+NICHES = [(side * ARC - 0.84, 0.554, side * ARC + 0.84, 1.98, 0.84) for side in (-1, 1)]
+BLIND = [(side * 2 * ARC - 0.70, 0.831, side * 2 * ARC + 0.70, 1.98, 0.70) for side in (-1, 1)]
 DEEP = 0.36
 BOARDS = (0.88, 1.28, 1.67, 2.05)
 POT = Vector((-0.72, 7.05, 0.45))                                 # the cauldron's foot on its steps
@@ -34,12 +34,12 @@ UNIT = 0.345                                                      # a unit of th
 BREW = POT + Vector((0, 0, 1.56 * UNIT))
 COUNTER = (0.86, 2.62, 6.62, 7.20)
 HIGH = 0.98
-CANDLES = (Vector((1.06, 7.02, HIGH)), Vector((2.40, 6.96, HIGH)))
+CANDLES = (Vector((0.98, 7.02, HIGH)), Vector((2.40, 6.96, HIGH)))
 GREEN = "#7fd45a"
 
-STONE = {"oak": ("#cfcabd", "#7f7f8e", "#beb8ab", "#737282"), "sandstone": ("#f0d8ab", "#ad8a72", "#e1c695", "#9e7b66"),
+STONE = {"oak": ("#bfb8a9", "#73738a", "#aea798", "#68677c"), "sandstone": ("#f0d8ab", "#ad8a72", "#e1c695", "#9e7b66"),
     "granite": ("#aebaca", "#626a85", "#9da9ba", "#575e78")}
-FLOOR = {"oak": (("#b9b6ad", "#6f6d7c"), ("#6f8a8c", "#435668"), ("#d9b765", "#8f6d48")), "sandstone": (("#ecd3a4", "#a58269"),
+FLOOR = {"oak": (("#aca79c", "#686678"), ("#6f8a8c", "#435668"), ("#d9b765", "#8f6d48")), "sandstone": (("#ecd3a4", "#a58269"),
     ("#58989a", "#386273"),
     ("#e0a04a", "#96633f")), "granite": (("#a3adbc", "#5d647d"), ("#5a6c92", "#384566"), ("#cfd4da", "#868a9e"))}
 
@@ -61,14 +61,15 @@ def shell(room):
     holes = [BLIND[0], NICHES[0], WINDOW, NICHES[1], BLIND[1]]
     for i, hole in enumerate(holes):
         a = (i - 2.5) * ARC
-        masonry.wall(room, f"wall-{i}", on_wall, (a, -0.1, a + ARC, TOPMOST), hole, M.mortar, (0.10, DEEP, 0.42, DEEP, 0.10)[i])
-    # Between the arches the courses; the wall behind the eye goes on plain.
-    masonry.ashlar(room, "ashlar", on_wall, (-2.5 * ARC, 0.0, 2.5 * ARC, 3.60), holes, ash, 0.52, 0.27, seed=8, tuck=0.08)
-    room.backing("wall-behind", on_wall, (2.5 * ARC, 0, 9.5 * ARC, TOPMOST), [], M.mortar, step=0.5)
+        masonry.wall(room, f"wall-{i}", on_wall, (a, -0.1, a + ARC, TOPMOST), hole, M["round-joint"], (0.10, DEEP, 0.42, DEEP, 0.10)[i])
+    # Between the arches the courses; toward the eye the walls go on straight and plain.
+    masonry.ashlar(room, "ashlar", on_wall, (-2.5 * ARC, 0.0, 2.5 * ARC, 3.60), holes, ash, 0.52, 0.277, 0.028, 8, 0.08)
+    end = on_wall(2.5 * ARC, 0, 0)
+    room.dark(2 * MIDDLE.x - end.x, end.x, -1.0, end.y + 0.02, TOPMOST)
     for i, hole in enumerate(holes):
         masonry.surround(room, f"stones-{i}", on_wall, hole, ash, 0.15, 0.050, 11 + i, 15, sill=None)
     s = Shape("courses", 1)                                               # a string course under the niches' feet, a plinth
-    for z, h, d in ((0.36, 0.08, 0.075), (0.12, 0.24, 0.055)):
+    for z, h, d in ((0.515, 0.08, 0.090), (0.12, 0.24, 0.070)):
         n = 34
         for i in range(n):
             u = -2.5 * ARC + 5 * ARC * (i + 0.5) / n
@@ -96,7 +97,7 @@ def floor(room):
     s.face(s.add([Vector((MIDDLE.x + 6 * math.sin(a), MIDDLE.y + 7.6 * math.cos(a),
         -0.014)) for a in (2 * math.pi * k / 40 for k in range(40))][::-1]), M.mortar)
     room.put(s)
-    heart = Vector((POT.x, POT.y - 0.30, 0))
+    heart = Vector((POT.x, POT.y, 0))
     s = Shape("floor", 5)
 
     def slab(points, mat, tint=0.0, gap=0.005):
@@ -109,7 +110,7 @@ def floor(room):
         s.face(top, mat)
     at = lambda r, a: heart + Vector((r * math.sin(a), -r * math.cos(a), 0))                                                             # noqa: E731
     n = 16
-    inner, tips, edge = 1.30, (3.05, 2.25), 3.30
+    inner, tips, edge = 1.12, (3.15, 2.30), 3.42
     for k in range(n):                                                    # the star: long points and short ones by turns, each of two halves
         a, w = 2 * math.pi * k / n, math.pi / n
         tip = tips[k % 2]
@@ -246,8 +247,9 @@ def niche(room, side):
     rng = Random(5 + side)
     names = ["potion-of-greater-health", "arcane-draught", "storm-ward", "elixir-of-ascendance", "potion-of-greater-mana", "prismatic-ward",
         "archmages-elixir",
-        "phoenix-tonic", "tidal-ward", "emberward-tonic", "elixir-of-kinship", "clarity-draught", "draught-of-haste", "manaflow-tonic", "potion-of-health",
-        "potion-of-mana", "swiftwind-draught", "panacea", "viper-flask", "hexing-vial", "mindrot-toxin", "deathcap-essence", "stoneskin-potion", "draught-of-vigor"]
+        "phoenix-tonic", "tidal-ward", "emberward-tonic", "elixir-of-kinship", "clarity-draught", "draught-of-haste", "manaflow-tonic",
+        "potion-of-health", "potion-of-mana", "swiftwind-draught", "panacea", "viper-flask", "hexing-vial", "mindrot-toxin",
+        "deathcap-essence", "stoneskin-potion", "draught-of-vigor"]
     rng.shuffle(names)
     k = 0
     for j, z in enumerate((z0 + 0.018,) + BOARDS):
@@ -365,7 +367,7 @@ def cauldron(room):
             shadow=False)
 
 
-HERBS = (-0.72, 7.40, 2.46, 0.92)                                  # the wheel they hang from: its middle and radius
+HERBS = (-0.72, 7.30, 2.60, 0.96)                                  # the wheel they hang from: its middle and radius
 
 
 def hung(room):
@@ -453,10 +455,10 @@ def counter(room):
         candle(room, at)
     spiral(room, (2.08, y0 + 0.34, HIGH), 0.86)
     put = lambda shape, x, y, turn=0.0: room.put(shape, place(x, y, HIGH, turn=turn))                                                    # noqa: E731
-    put(wares.open_book(0.34, 0.24, 2), 1.16, y0 + 0.17, 6)
+    put(wares.open_book(0.34, 0.24, 2), 1.24, y0 + 0.17, 6)
     put(wares.mortar(0.092), 2.34, y0 + 0.14, 160)
     goods.put(room, goods.good("ingredients", "imp-horn"), 1.88, y0 + 0.12, HIGH, 0.15, 14)
-    goods.put(room, goods.good("ingredients", "old-growth-amber"), 1.42, y0 + 0.10, HIGH, 0.10, -12)
+    goods.put(room, goods.good("ingredients", "old-growth-amber"), 1.56, y0 + 0.10, HIGH, 0.10, -12)
 
 
 def sphere(room, at, size=1.0):
@@ -553,8 +555,8 @@ def floor_things(room):
 def outside(room):
     """High up: the castle's towers near by, and far below them woods and hills."""
     country.ground(room, (-60, 30, 60, 200), M.meadow, lambda x, y: -11.0, 20, 20)
-    emporium.castle(room, Vector((-10.5, 66.0, -4.6)))
-    country.wood(room, [(-34 + 3.8 * i, 120 + 4 * math.sin(2.1 * i), -7.5) for i in range(20)], 7.5, 2)
+    emporium.castle(room, Vector((-6.0, 185.0, -2.5)))
+    country.wood(room, [(-34 + 3.8 * i, 120 + 4 * math.sin(2.1 * i), -7.5) for i in range(20)], 5.5, 2)
     country.hills(room, (("hill", 190, 9.0, 0.05, 2), ("far-hill", 420, 44, 0.015, 3)), (-0.30, 0.30))
 
 
@@ -593,6 +595,7 @@ def build(region="oak", people=True):
     room = Room(region)
     lit, shade, mark, mark_shade = STONE[region]
     add("ashlar", lit, shade, kind="stone", mark=mark, mark_shade=mark_shade, strength=0.7)
+    add("round-joint", mixed(lit, shade, 0.50), mixed(shade, "#241a30", 0.18))
     pale, dark, gold = FLOOR[region]
     for name, (a, b), deeper in (("flag-pale", pale, 0.0), ("flag-dark", dark, 0.0), ("flag-dark-deep", dark, 0.30), ("flag-gold", gold, 0.0),
             ("flag-gold-dark", gold, 0.30)):
@@ -647,7 +650,7 @@ def facts():
             "#a8ff86"]], "dust": [420, 60, 1000, 720],
         "hours": {"day": {"light": {"brew": green(0.18), "flasks": ["#fff0d0", 0.30]}},
             "dusk": {"light": {"brew": green(0.36), "flasks": ["#ffd0b8", 0.34]}, "out": {"from": [-0.62, -0.42, 0.50]}},
-            "night": {"light": {"brew": green(0.95), "flasks": ["#b8c4ff", 0.62]}, "floor": 0.80, "air": ["#a9c0ff", 0.30],
+            "night": {"light": {"brew": green(0.95), "flasks": ["#b8c4ff", 0.80]}, "floor": 0.80, "air": ["#a9c0ff", 0.30],
                 "out": {"shade": ["#5568b8", 0.46], "light": ["#8fa9ea", 0.62]}}},
         "moon": [712, 128, 12.0], "stars": [560, 20, 750, 200], "clouds": [[590, 120, 40, 1],
             [700, 150, 46, 2]], "panes": [list(p) for p in country.panes]}

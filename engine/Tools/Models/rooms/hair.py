@@ -134,7 +134,8 @@ def beard(long_=1.0, moustache=1.0, full=1.0, low=0.0):
             lock(mb, [(root, n0), (mid, n1), (mid.lerp(tip, 0.6) + n1 * 0.008, n1), (tip, n1)], 0.034, 0.012, rings=16 if long_ < 1.4 else 24,
                 taper=0.5, root=0.25)
     for side in (1, -1):
-        a, b, c, d = (H(side * t, h - 0.4 * low, o) for t, h, o in ((2, 0.0415, 0.004), (18, 0.0390, 0.012), (34, 0.0290 - 0.004 * (moustache - 1), 0.014),
+        a, b, c, d = (H(side * t, h - 0.12 * low, o) for t, h, o in ((2, 0.0415, 0.004), (18, 0.0390, 0.012),
+            (34, 0.0290 - 0.004 * (moustache - 1), 0.014),
             (44, 0.0120 - 0.02 * (moustache - 1),
             0.018)))
         lock(mb, [a, b, c, d], 0.021 * moustache, 0.011, rings=16, taper=0.45, root=0.2)
