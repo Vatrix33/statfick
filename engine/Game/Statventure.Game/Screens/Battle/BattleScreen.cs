@@ -169,7 +169,7 @@ public sealed partial class BattleScreen : IGameScreen
     // ---------- The page ----------
 
     /// <summary>What the page shows beside the fighters, for a save.</summary>
-    BattlePage Page => new() { Target = _target, EscapeChance = _escapeChance, Log = _log!.Lines };
+    BattlePage Page => new() { Target = _target, EscapeChance = _escapeChance, Log = _log!.Lines, EndedIn = Now?.Outcome is null ? null : _acting };
 
     /// <summary>The open character's battle as a save holds it (step A11); none: they are in none. The hero's sheet is the save's own.</summary>
     internal BattleState? State() => Now?.ToState([GameSession.HeroInBattle], Page);
@@ -204,7 +204,7 @@ public sealed partial class BattleScreen : IGameScreen
             return;
         }
         var page = _parts!.Session.BattlePage;
-        (_target, _acting, _escapeChance) = (page.Target, battle.Current?.Id, page.EscapeChance);
+        (_target, _acting, _escapeChance) = (page.Target, battle.Current?.Id ?? page.EndedIn, page.EscapeChance);
         _log!.Fill(page.Log);
         Show();
         if (battle is { Current: null, Waiting: null, Outcome: null })

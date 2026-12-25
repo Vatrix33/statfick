@@ -108,6 +108,25 @@ public class BattleTurnsTests
         Assert.Equal(["foe", "foe"], battle.Forecast(2));
     }
 
+    /// <summary>However quick what never acts is (a broken save's, a mod's), its turns pass at most a thousand times for each one somebody has: the battle doesn't stand still.</summary>
+    [Fact]
+    public void AThingsTurnsHoldNobodyUp()
+    {
+        var (hero, foe, crystal) = (Hero(), Foe(), Foe(400_000, "crystal", new() { Inert = true }));
+        var battle = New(hero, foe, crystal);
+        for (var turn = 0; turn < 4; turn++)
+            battle.EndTurn();
+        // Three of the hero's turns have come, two of the foe's.
+        Assert.Equal((3, 2), (hero.Turns, foe.Turns));
+        Assert.InRange(crystal.Turns, 2500, 3000);
+        // One less quick than that has all of its own: a hundred for each of the hero's.
+        (hero, crystal) = (Hero(), Foe(6000, "crystal", new() { Inert = true }));
+        battle = New(hero, Foe(20), crystal);
+        battle.EndTurn();
+        Assert.Equal(2, hero.Turns);
+        Assert.InRange(crystal.Turns, 190, 210);
+    }
+
     [Fact]
     public void NobodyHasATurnWhenNobodyIsLeftWhoActs()
     {

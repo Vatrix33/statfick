@@ -1559,23 +1559,23 @@
     }
   },
   "plumes": {
-    "text 682": {
-      "fallen": "text 686",
-      "percent": 787.25,
+    "text 683": {
+      "fallen": "text 687",
+      "percent": 788.25,
       "cause": {
         "kind": "class",
-        "id": "text 684",
-        "name": "text 685"
+        "id": "text 685",
+        "name": "text 686"
       },
       "waits": true
     },
-    "text 683": {
-      "fallen": "text 690",
-      "percent": 791.25,
+    "text 684": {
+      "fallen": "text 691",
+      "percent": 792.25,
       "cause": {
         "kind": "class",
-        "id": "text 688",
-        "name": "text 689"
+        "id": "text 689",
+        "name": "text 690"
       },
       "waits": true
     }
@@ -1608,39 +1608,40 @@
       "manaCost": 116.25
     }
   ],
-  "summoned": 802,
+  "summoned": 803,
   "armorBreaks": 118,
   "outcome": "escaped",
   "spoils": {
-    "experience": 792.25,
+    "experience": 793.25,
     "learned": {
-      "text 693": 795.25,
-      "text 694": 796.25
+      "text 694": 796.25,
+      "text 695": 797.25
     },
-    "silver": 801.25,
+    "silver": 802.25,
     "loot": [
       {
-        "item": "text 698",
-        "from": "text 697"
+        "item": "text 699",
+        "from": "text 698"
       },
       {
-        "item": "text 700",
-        "from": "text 699"
+        "item": "text 701",
+        "from": "text 700"
       }
     ]
   },
   "page": {
-    "target": "text 681",
-    "escapeChance": 778.25,
+    "target": "text 682",
+    "escapeChance": 779.25,
     "log": [
       {
         "kind": "result",
-        "text": "text 679"
+        "text": "text 680"
       },
       {
         "kind": "result",
-        "text": "text 680"
+        "text": "text 681"
       }
-    ]
+    ],
+    "endedIn": "text 678"
   }
 }

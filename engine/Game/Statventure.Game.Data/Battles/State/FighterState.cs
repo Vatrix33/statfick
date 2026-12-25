@@ -108,7 +108,7 @@ public sealed record FighterState
             Meter = Math.Clamp(Meter, 0, TurnMeter.Full + 1),
             Turns = turns,
             LastLostTurn = Math.Clamp(LastLostTurn, 0, turns),
-            Effects = [.. Effects.Where(timed => IsWhole(timed, rules)).Select(timed => Corrected(timed, turns, rules))],
+            Effects = [.. Effects.Where(timed => IsWhole(timed, rules) && IsAllowed(timed)).Select(timed => Corrected(timed, turns, rules))],
             Barrier = Math.Max(0, Barrier),
             Waiting = new(Math.Max(0, Waiting.Roots), Math.Max(0, Waiting.Stagger), Math.Max(0, Waiting.Traps)),
             Classes = Classes with
@@ -118,7 +118,7 @@ public sealed record FighterState
                 Ki = Math.Max(0, Classes.Ki),
                 BloodSupplies = Math.Max(0, Classes.BloodSupplies),
             },
-            Passives = CalledAs == Battle.StandardId ? Passives : [],
+            Passives = CalledAs == Battle.StandardId ? [.. Passives.Where(IsAllowed)] : [],
             Tally = Tally with
             {
                 HitsWithoutCrit = Math.Max(0, Tally.HitsWithoutCrit), CritsInARow = Math.Max(0, Tally.CritsInARow), CountedAttacks = Math.Max(0, Tally.CountedAttacks),
@@ -156,6 +156,9 @@ public sealed record FighterState
                 Empty(slot);
         return gear;
     }
+
+    // Whether a save's checks take it, which would refuse the whole character: a class's effect or passive with a word it doesn't know.
+    static bool IsAllowed(object part) => RecordChecks.Check(part).Count == 0;
 
     // Not a status nobody knows, a stun without an end, nor what was used up.
     static bool IsWhole(TimedEffect timed, BattleRules rules) => timed.Effect switch

@@ -71,6 +71,7 @@ public sealed partial record BattleState
                 Target = Page.Target is { } target && ids.Contains(target) ? target : null,
                 EscapeChance = Page.EscapeChance is { } chance ? Math.Clamp(chance, 0, 100) : null,
                 Log = [.. Page.Log.Where(line => line.Text.Length > 0).TakeLast(BattlePage.MostLines)],
+                EndedIn = Outcome is not null && Page.EndedIn is { } last && ids.Contains(last) ? last : null,
             },
         };
     }

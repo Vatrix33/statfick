@@ -188,6 +188,25 @@ public class BattleStateCorrectedTests
         Assert.Equal([1000], after.Select(one => one.Turns));
     }
 
+    /// <summary>What holds a word no check of the data's own kinds takes: it would be the whole character a save refuses.</summary>
+    [Fact]
+    public void WhatASavesChecksRefuseIsGone()
+    {
+        static BattleEffect Less(string kind) => new BattleEffect.Held(new IncomingAttackDamagePercent { Amount = -5, AttackKinds = [kind] });
+        var broken = With(2, one => one with
+        {
+            CalledAs = Battle.StandardId, Passives = [Gives("nobody-at-all"), Gives(StandingEffect.AllAllies)],
+            Effects = [Lasting(Less("shouted")), Lasting(Less("melee")), Lasting(new BattleEffect.Undying(5)) with { Aftermath = [new(Less("shouted"), 1)] }],
+        });
+        Assert.Equal(3, RecordChecks.Check(broken).Count);
+        var good = Right(broken);
+        Assert.Empty(RecordChecks.Check(good));
+        Assert.Equal([StandingEffect.AllAllies], good.Fighters[2].Passives.Select(passive => passive.Effects[0].Recipient));
+        Assert.Equal(["melee"], good.Fighters[2].Effects.Select(timed => ((IncomingAttackDamagePercent)((BattleEffect.Held)timed.Effect).Effect).AttackKinds[0]));
+
+        static ClassPassive Gives(string whom) => new() { Id = "a", Name = "A", Effects = [new() { Recipient = whom, Effect = new OutgoingAttackDamagePercent { Amount = 5 } }] };
+    }
+
     [Fact]
     public void ASkillsEndIsHeldAsAnEffects() =>
         Assert.Equal(1003, Right(1, one => one with { Turns = 3, Classes = one.Classes with { Skills = new Dictionary<string, SkillState> { ["x"] = new(true, int.MaxValue) } } }).Classes.Skills["x"].Ends);
@@ -222,11 +241,11 @@ public class BattleStateCorrectedTests
         var state = Right(Good with
         {
             Plumes = new Dictionary<string, Plume> { ["friend"] = new("hero", 50, cause, true), ["gone"] = new("hero", 50, cause, true), ["hero"] = new("gone", 50, cause, true) },
-            Page = new() { Target = "gone", EscapeChance = 400, Log = [.. Enumerable.Range(0, 250).Select(i => new LogLine(LineKind.Hit, $"{i}")), new(LineKind.Hit, "")] },
+            Page = new() { Target = "gone", EscapeChance = 400, EndedIn = "foe", Log = [.. Enumerable.Range(0, 250).Select(i => new LogLine(LineKind.Hit, $"{i}")), new(LineKind.Hit, "")] },
             Spoils = new() { Experience = -1, Silver = -1, Learned = new Dictionary<string, double> { ["hero"] = 5, ["gone"] = 5, ["friend"] = -5 }, Loot = [new("", "Foe"), new("a-mod-item", "Foe")] },
         });
         Assert.Equal(["friend"], state.Plumes.Keys);
-        Assert.Equal((null, 100.0), (state.Page.Target, state.Page.EscapeChance));
+        Assert.Equal((null, 100.0, null), (state.Page.Target, state.Page.EscapeChance, state.Page.EndedIn));
         Assert.Equal(Enumerable.Range(50, 200).Select(i => $"{i}"), state.Page.Log.Select(line => line.Text));
         Assert.Equal((0, 0), (state.Spoils.Experience, state.Spoils.Silver));
         Assert.Equal(["hero"], state.Spoils.Learned.Keys);
@@ -255,7 +274,9 @@ public class BattleStateCorrectedTests
         var spoils = new BattleSpoils { Loot = [new("a", "Foe")] };
         foreach (var outcome in Enum.GetValues<BattleOutcome>())
         {
-            var over = Right(Good with { Outcome = outcome, Spoils = spoils, Answers = [Of("hero", "foe")] });
+            var over = Right(Good with { Outcome = outcome, Spoils = spoils, Answers = [Of("hero", "foe")], Page = new() { EndedIn = "foe" } });
+            Assert.Equal("foe", over.Page.EndedIn);
+            Assert.Null(Right(over with { Page = new() { EndedIn = "gone" } }).Page.EndedIn);
             Assert.Equal((null, 0.0, 0, outcome == BattleOutcome.Victory ? 1 : 0), (over.Current, over.ActionPoints, over.Answers.Count, over.Spoils.Loot.Count));
         }
     }

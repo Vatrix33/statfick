@@ -45,4 +45,8 @@ public sealed record BattlePage
     /// <summary>The log's lines, the latest last, those the page hasn't shown yet too.</summary>
     [Field(3)] [Help("The log's lines, the latest last.")]
     public IReadOnlyList<LogLine> Log { get; init; } = [];
+
+    /// <summary>Whose turn the battle ended in, which the turn order still shows; none: it goes on, and the rules know whose turn it is.</summary>
+    [Field(4)] [Help("The id of the one in whose turn the battle ended (none: it goes on).")]
+    public string? EndedIn { get; init; }
 }
