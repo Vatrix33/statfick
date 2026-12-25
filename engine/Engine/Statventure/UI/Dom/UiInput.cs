@@ -656,9 +656,13 @@ public sealed partial class UiInput
                 element.SelectAllForFocus();
             else if (origin != FocusOrigin.Pointer)
                 _document.SelectionMoved(element);
-            // HTMLInputElement::UpdateSelectionOnFocus: unless a click focused it, the selection is revealed.
+            // UpdateSelectionOnFocus: unless a click focused it, an input is shown, and then the caret in it; of a textarea only the caret.
             if (origin != FocusOrigin.Pointer)
-                _document.RevealSelection(element, SelectionReveal.IfNeeded);
+            {
+                if (element.Tag == "input")
+                    _document.ScrollIntoView(element, ScrollAlign.CenterIfNeeded, ScrollAlign.CenterIfNeeded);
+                _document.RevealSelection(element, SelectionReveal.Focus);
+            }
         }
     }
 

@@ -160,7 +160,7 @@ but for what is still open in "What the answers change", below the table:
 | GM5-70 | The window after an escape or a defeat (C2) | title "Battle over", the small line over it says "Escaped" or "Defeat" | the result itself is the title | `BattleMarkup.ResultWindow` | as built |
 | GM5-71 | The rules' text about pausing, which GM5-51 made untrue (C2) | "Enemies go on while you are on your character sheet or in a window." | other words | `BattleMarkup.View` | as built |
 | GM5-72 | The sheet's button pulses (C2) | only while the battle waits for the player | during the whole battle (old) | `SheetScreen.Render` | as built |
-| GM5-73 | The keyboard's focus on a button of the bar that greys out as the turn passes (C2) | the button has it again when it can be pressed next | it stays lost (old, as Chromium does) | `BattleScreen.AllowInBar` | as built |
+| GM5-73 | The keyboard's focus on a button of the bar that greys out as the turn passes (C2) | the button has it again when it can be pressed next and no window is open | it stays lost (old, as Chromium does) | `BattleScreen.GiveFocusBack` | as built |
 | GM5-74 | What a grey button says when a class forbids the action (A8, C2) | "A class or a skill forbids it" | the class or skill by name | `BattleTexts.Why` | **changed:** the class or skill by name |
 | GM5-75 | Do enemies know the player's traps? (The old ones minded only a Sentry Trap.) | yes, all of them, with what each does | no; only bosses do | `Judgement.Try`: take the other side's traps off the copies | as built |
 | GM5-76 | Whoever would hurt itself more than its enemy (spikes, traps) | still strikes if nothing better is there, a quarter as gladly | ends its turn, a battle can then stand still | `Mind.LeastShare` | as built |
@@ -1531,8 +1531,8 @@ at any moment.
 - **The pickers** (`BattleScreen.Windows.cs`): items with copies, price, text and a button that says why not; Camping Supplies aren't
   listed. Spells: the frame and "No spells learned yet." A picker that is open when the turn is over stays and is written anew: its line
   and its buttons say "It isn't your turn", and the focus stays in it (on the × when its button can't have it any more).
-- **The focus of a button that greys out** goes, as in Chromium; the button has it again as soon as it can be pressed, unless something else
-  has it by then (GM5-73, `AllowInBar`).
+- **The focus of a button that greys out** goes, as in Chromium; the button has it again as soon as it can be pressed and no window is open, unless something
+  else has it by then (GM5-73, `GiveFocusBack`).
 - **The question after damage** (GM5-20): the pickers' frame, "Decline" and "Retaliate · 50 Mana"; × and Escape decline.
 - **The rewards** (GM5-21, GM5-27): after every victory. Loot: "Discard items" and "Keep all items", and Escape does nothing. No loot:
   "Continue", which Escape does too. Each hero's EXP in a line of its own; a hero alone has the old single number.
@@ -2232,6 +2232,65 @@ prints each row twice, as the game is and with the changed entries over it (as a
 - **Checked** (`BattleStudyTests`, 26): what the casters do (tier, Mana, targets, healing, failing), that a seed is a fight, that each reaction's pair sets it off, what is compared with what, the errors, the choice of even fights, a folder of changes. 47 broken rules tried: 46 noticed (nine only after a test more), one is no change at whole Action
   Points. Held against the first study fight by fight: 3,801 of 3,822 the same to the last HP; the other 21 are of the two enemies whose loot draws differently. The whole study by the tool (85,640 fights, 10 seeds) finds the same: Shocked 0.0 on enemies, Steam −3.8, Miasma −4.4, Bloom +3.7.
 - For it the rules open two things to it alone (`InternalsVisibleTo("BattleStudy")`): `Battle.Pay` is internal instead of private, `BattleElements.Without(reaction)` is new.
+
+### The random player (GM5 and GM6, 2026-12-25)
+
+`Tests/Statventure.Game.Tests/RandomPlay/`. `PlaySetup.Of(seed)` gives a beginning (hero, race,
+pack, purse, window, zoom, theme, settings, place, sides), `PlayWorld` attaches the real screens as the game does (sheet, pack, catalogue, shops,
+Apothecary, battle; not the race carousel and the maker) and does one `PlayStep` at a time with real input events on the simulation's clock:
+clicks (once, twice in a frame, followed by a key in the same frame), keys, the pointer, wheel and drag, the settings, the window's size, the clock, the place, another
+battle, a battle closed and opened again from its state. `PlayRules` looks on after every step, each fault under the word of its rule:
+
+| rule | what must hold |
+|---|---|
+| quiet | nothing red or yellow in the log, nothing thrown |
+| bounds | HP, Mana, AP, stacks, turns and coins within their limits |
+| alive | whoever's turn it is acts, a question, the rewards and the result come within 5 s of an idle stage, a hero can end their turn, a page shows |
+| focus | on something that can have it, in the topmost window, in sight after Tab; a key pressed doesn't lose it |
+| escape | the topmost window closes (the rewards with loot don't), without one the menu opens |
+| fits | no text runs out of its box, no button lies outside the window or under another |
+| accounts | coins and items add up by the prices the rules give; what is worn or starred is owned |
+| truth | the sheet, the bars, the turn list, the badges, the counts and the prices say what the rules say |
+| off | a button that looks off changes nothing and says why |
+| end | what the battle left is what the save has; opened again from its state a battle is the same |
+| closed | no effects, sounds, windows, lines, timers or frame clients of a page that is closed |
+| figures | one figure for each fighter on the stage, none after the battle (only the run with figures) |
+
+Every other player means to win the battle, every third goes for a reforge or a brew.
+
+`RandomPlayer.Smallest` plays a found fault again with steps left out and a plainer beginning; it prints `new("click", …)` lines that `RandomPlayer.Again` plays.
+In the suite: four short games and `EveryRuleNoticesWhatItStandsFor`. The long run:
+`STATVENTURE_RANDOM_PLAY="1000,60,150,9,battle" STATVENTURE_RANDOM_PLAY_OUT=/tmp/found.txt dotnet test … --filter RandomPlayTests.PlaysForLong`
+(first seed, games, steps, minutes, what is opened first: battle, blacksmith, tailor, general, apothecary, pack; then `,mod` for a damaged mod over the data);
+with the battle's figures `STATVENTURE_RANDOM_PLAY_FIGURES` and `RandomPlayWithFiguresTests` (a display and a GPU or lavapipe).
+
+**What it found, mended** (each with a test that fails without the mend):
+
+- Tab and Shift+Tab bring what they reach into view, as Chromium's sequential focus does (`UiInput.MoveFocus`; in a window `GameWindows.Tab`): the focus went to
+  controls nobody saw. `UiDocument.RevealFocused` aligns as `Element::UpdateSelectionOnFocus` (152's source; nine cases tried in Chromium 159): in the middle when it
+  was out of sight, only as far as needed when a part of it showed, and then not sideways (`ScrollAlign.CenterIfNeeded`, `CenterIfHidden`). The shops use it also for the
+  focus they move themselves. A script's `Focus()` still leaves the page where it is, unlike Chromium's, except on a text field.
+- A text field that gets the focus, by Tab or from a script, goes to the middle too when it was out of sight (`SelectionReveal.Focus`): an input whole and then its caret, of a textarea only the caret; to a selected range neither goes.
+  Until then only the caret came into view, at the edge, and an input's selected text scrolled to its end. 30 cases with Chromium's numbers (`ATextFieldThatGetsTheFocusShows`).
+- Tab in a window from what is no control of it (its backdrop, pressed and let go elsewhere; a list at its end) stays in it (`GameWindows.IsLast`).
+- A star goes with the last copy of an item also when a battle used it up (`GameSession.SaveBattle`; fault T 12 only had the shops and the pack).
+- HP and Mana are held to their maxima when a piece that gave some is taken off or on (`SheetScreen.Gear`) and when a worn one is reforged without the part that gave them
+  (`TownShops.Keep`), as the old `updateDerivedValues` did: the save had 259 of 240 HP, and taking off and putting on again gave HP back.
+- The battle's log with a line or two shut and opened again with every frame while the pointer rested on its lower part (`battle.css`: open, it is at least as high as closed).
+- GM5-73's focus that a grey button of the bar gets back waits until no window is open (`BattleScreen.GiveFocusBack`): it went behind the open one, where Enter pressed it unseen.
+- "Reset", "−" and "+" of the settings' UI scale hand the keyboard's focus on when they go off by being pressed (`SettingsScreen.ShowZoom`).
+- Between 821 and 1240 px a shop's row has its price and buttons under its words (`shop.css`; GM6-140): a price of three coins ran over them.
+- In a window of up to 820 px the two panels of a shop keep 240 px and the window scrolls (`shop.css`; GM6-141): with a UI scale of 120 % at 820 × 600 the list was 20 px high.
+- A mod's word longer than its line goes on in the next, on the battle's page and in every window (`battle.css`, `overflow-wrap`), widens no shop's row, no box of the
+  cauldron and not the one column of a narrow window (`shop.css`), and is cut off in the pot's field as in a row, where it covered Brew (`apothecary.css`).
+
+**Seen, left as it is**: the sheet's rail at a UI scale of 110 % has "Platinum" 5 px wider than its box (the old layout, GM2); the file picker's date column is 2 px too narrow for
+"25 December 2026, 04:04" (GM1).
+
+The comparisons with the old shops put the old rows back for what the port has otherwise (`ShopReferenceTests.OldNarrowRows`, `OldOptions`).
+
+**Checked.** 1,026 random games with about 132,000 steps in all, those of the battle, the pack and the Apothecary also with a damaged mod (the other shops not); 13 rules broken on purpose, all noticed. The tests around the mends together on lavapipe:
+792 of the engine's and 1,540 of the game's; again for the text fields' focus, 2,524 and 1,057. In each round two failed, all of them this machine's known ones. Not run on a GPU or on Windows.
 
 ## Checks by hand on Linux
 

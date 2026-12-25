@@ -388,7 +388,7 @@ public sealed partial class UiDocument
 
     /// <summary>
     /// Shows what the keyboard moved the focus to (Element::UpdateSelectionOnFocus): in the middle when it was out of sight, only as far as
-    /// needed when a part of it showed, and then never sideways. A text field shows its caret instead (<see cref="RevealSelection"/>).
+    /// needed when a part of it showed, and then never sideways. A text field was shown as it got the focus (<see cref="UiInput.Focus"/>).
     /// </summary>
     internal void RevealFocused(UiElement element)
     {
